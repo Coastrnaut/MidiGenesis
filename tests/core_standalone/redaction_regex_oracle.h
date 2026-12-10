@@ -1,7 +1,7 @@
 #pragma once
 // MG-1031 test-only oracle: the retired regular-expression redaction, kept verbatim so core.redaction_parity can show
 // the boundary secret scanner removes at least everything the old code removed. Three functions:
-//   oracle::redactText     the redactText of src/ai/privacy.cpp before MG-1031 (listed and session secrets, the
+//   oracle::redactText     the redactText of src/ai/consent/privacy.cpp before MG-1031 (listed and session secrets, the
 //                          eleven std::regex passes, the MG-488 long-run fallback and the withheld text, personal terms)
 //   oracle::maskConnect    the redactKey of src/ai/provider/claude_connect.cpp before MG-1031
 //   oracle::maskCredential the token rules of redactSecrets in src/qt/credentials.cpp before MG-1031 (QRegularExpression

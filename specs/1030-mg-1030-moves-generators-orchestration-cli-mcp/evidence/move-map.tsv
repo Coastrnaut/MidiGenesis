@@ -48,18 +48,18 @@ src/orchestration/candidate_export.cpp	src/orchestration/candidates/candidate_ex
 src/orchestration/candidate_note_diff.cpp	src/orchestration/candidates/candidate_note_diff.cpp	orchestration/candidates	-
 src/orchestration/candidate_rejection.cpp	src/orchestration/candidates/candidate_rejection.cpp	orchestration/candidates	-
 src/orchestration/candidate_store.cpp	src/orchestration/candidates/candidate_store.cpp	orchestration/candidates	-
-src/orchestration/task_assignment.cpp	src/orchestration/task_assignment.cpp	stays (orchestration/tasks cluster)	cluster-blocked
-src/orchestration/task_conflicts.cpp	src/orchestration/task_conflicts.cpp	stays (orchestration/tasks cluster)	cluster-blocked
-src/orchestration/task_dag.cpp	src/orchestration/task_dag.cpp	stays (orchestration/tasks cluster)	checked-doc
-src/orchestration/task_lifecycle.cpp	src/orchestration/task_lifecycle.cpp	stays (orchestration/tasks cluster)	cluster-blocked
-src/orchestration/task_timeline_events.cpp	src/orchestration/task_timeline_events.cpp	stays (orchestration/tasks cluster)	cluster-blocked
-src/orchestration/role.cpp	src/orchestration/role.cpp	stays (orchestration/roles cluster)	checked-doc
-src/orchestration/role_catalog_view.cpp	src/orchestration/role_catalog_view.cpp	stays (orchestration/roles cluster)	cluster-blocked
-src/orchestration/role_configuration.cpp	src/orchestration/role_configuration.cpp	stays (orchestration/roles cluster)	cluster-blocked
-src/orchestration/role_context.cpp	src/orchestration/role_context.cpp	stays (orchestration/roles cluster)	cluster-blocked
-src/orchestration/role_task_cards.cpp	src/orchestration/role_task_cards.cpp	stays (orchestration/roles cluster)	cluster-blocked
-src/orchestration/role_tool_session.cpp	src/orchestration/role_tool_session.cpp	stays (orchestration/roles cluster)	cluster-blocked
-src/orchestration/role_tools.cpp	src/orchestration/role_tools.cpp	stays (orchestration/roles cluster)	cluster-blocked
+src/orchestration/task_assignment.cpp	src/orchestration/tasks/task_assignment.cpp	orchestration/tasks	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/task_conflicts.cpp	src/orchestration/tasks/task_conflicts.cpp	orchestration/tasks	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/task_dag.cpp	src/orchestration/tasks/task_dag.cpp	orchestration/tasks	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/task_lifecycle.cpp	src/orchestration/tasks/task_lifecycle.cpp	orchestration/tasks	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/task_timeline_events.cpp	src/orchestration/tasks/task_timeline_events.cpp	orchestration/tasks	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/role.cpp	src/orchestration/roles/role.cpp	orchestration/roles	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/role_catalog_view.cpp	src/orchestration/roles/role_catalog_view.cpp	orchestration/roles	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/role_configuration.cpp	src/orchestration/roles/role_configuration.cpp	orchestration/roles	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/role_context.cpp	src/orchestration/roles/role_context.cpp	orchestration/roles	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/role_task_cards.cpp	src/orchestration/roles/role_task_cards.cpp	orchestration/roles	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/role_tool_session.cpp	src/orchestration/roles/role_tool_session.cpp	orchestration/roles	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/role_tools.cpp	src/orchestration/roles/role_tools.cpp	orchestration/roles	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
 src/orchestration/variant_jobs.cpp	src/orchestration/variants/variant_jobs.cpp	orchestration/variants	-
 src/orchestration/variant_ranking.cpp	src/orchestration/variants/variant_ranking.cpp	orchestration/variants	-
 src/cli/studio_adherence.cpp	src/cli/studio_adherence.cpp	stays (cli/studio cluster)	checked-doc

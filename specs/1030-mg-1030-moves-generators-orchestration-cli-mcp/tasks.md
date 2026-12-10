@@ -73,3 +73,9 @@ MVP is US1+US2 (they unblock S13/S14/S20 successors); US3 follows on the same br
 - [x] T022 Write evidence/stay-list.tsv naming every source of src/generators, src/orchestration, src/cli and src/mcp that is not in a capability folder with its reason (cluster not moved, no cluster, legacy CLI, mcp/studio, blocker), and add the orchestration critique_check family to blockers.tsv as experiment-input (scripts/experiments/critique_templates.json) per SC-003/FR-005 (partial)
 - [x] T023 State in spec.md FR-002 and SC-001 that equality uses the MG-1029 method including its listed non-code causes (anonymous-namespace path tokens, /Brepro fields; 0 other bytes) per FR-002/SC-001 (partial)
 - [x] T024 Name the checked-doc blocker kind (a research-owned reference document whose source paths a CTest verifies) as a pinned record in spec.md FR-005 and data-model.md per FR-005 (partial)
+
+## Research rulings 2026-12-10 section 21 (a7 item 4; branch round8/r8-rulings-a5a7)
+
+- [X] T025 Move the `orchestration/roles` (7 files) and `orchestration/tasks` (5 files) clusters and in the same commit update the ruled cells ai-composer.md:305, 307, 317, 318 path-only, ranking.md:89 (already stale: `src/mcp/tools/evolution_tools.cpp`), the `governance.r8_regex_census` reviewed-files argument, and the move-map, blockers and stay-list evidence
+- [ ] T026 Move the `cli/studio` cluster (every `src/cli/studio_*.cpp` and `.h` and `studio_sources.cmake`) with the path-only `docs/lab/reference/cli/parity-map.json` diff (no call token, seam classification or exemption change) and the regenerated `parity-report.md` in the same commit
+- [X] T027 Run the guide-facts, source-paths, regex-census and orchestration tests through the test token

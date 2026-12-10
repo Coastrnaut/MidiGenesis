@@ -78,3 +78,8 @@ MVP is US1 (units with byte-equal programs). US2 and US3 follow on the same bran
 ## Phase 7: Convergence
 
 - [x] T028 Record the blocker kind `checked-doc` (a reference guide whose paths a guide-facts CTest checks, research-owned) as a pinned record in spec.md FR-006 and data-model.md blocker kinds, and name the research follow-up (update the guide paths, then move budget/online_offer/privacy/response_isolation) per FR-005/FR-006 (partial)
+
+## Research rulings 2026-12-10 section 21 (a7 item 4; branch round8/r8-rulings-a5a7)
+
+- [X] T029 Move `src/ai/budget.cpp` to `ai/keys`, `online_offer.cpp` and `response_isolation.cpp` to `ai/provider`, `privacy.cpp` to `ai/consent`, and in the same commit update the ruled cells ai-composer.md:321 and privacy-security.md:221, 222, 225, 226, 232, 233 path-only, the online_offer_check and redaction oracle comments, and the move-map, blockers and consumers evidence
+- [X] T030 Run `docs.guide_ai_composer`, `docs.guide_privacy_security`, `docs.guide_facts_negative`, `governance.r8_source_paths`, `governance.r6_repo_check_helpers`, `governance.temp_leak` and the ai tests through the test token

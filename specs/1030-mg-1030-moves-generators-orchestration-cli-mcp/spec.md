@@ -131,7 +131,10 @@ path; each finding has a disposition.
   product text (for example `src/evolution/lab.cpp` names `src/generators/catalog.cpp`), or is owned by a
   concurrently running group not sequenced after MG-1030; each such file is listed with its blocker. Pinned records include
   research-owned reference documents whose source paths a CTest verifies (blocker kind `checked-doc`, MG-1029 FR-006)
-  and experiment inputs under `scripts/experiments/` (kind `experiment-input`).
+  and experiment inputs under `scripts/experiments/` (kind `experiment-input`). Follow-up applied 2026-12-10 (research
+  rulings section 21, a7 item 4): with the ruled guide cells updated path-only in the same commit, the
+  `orchestration/roles` and `orchestration/tasks` clusters moved; `cli/studio` moves only with the path-only
+  `parity-map.json` diff in its own move commit.
 - **FR-006**: Public headers under `include/midigenesis/` MUST NOT move.
 - **FR-007**: Every active test, tool, CMake and CI reference to a moved path (literal path, glob or folder scan)
   MUST be updated in the same change.

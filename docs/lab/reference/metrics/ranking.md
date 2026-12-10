@@ -86,7 +86,7 @@ brute force and fronts by definition under both policies: 0 mismatches required.
 ## Scale in the product
 
 The MCP callers rank small pools: `evolve.rank` takes the project and at most 16 candidates, and `evolve.search` caps
-the population at 16, generations at 8 and evaluations at 64 (`src/mcp/evolution_tools.cpp`). Fronts there hold few
+the population at 16, generations at 8 and evaluations at 64 (`src/mcp/tools/evolution_tools.cpp`). Fronts there hold few
 members, so the in-front order is mostly the preference score; crowding rarely decides.
 
 ## Not used
