@@ -132,7 +132,8 @@ to the same category as `tool.loop_limit`.
 
 - **FR-001**: The tool loop MUST offer an option to send one final request without tools when the provider-call limit
   is reached; it is off unless the caller turns it on.
-- **FR-002**: The final request MUST contain the whole conversation so far, an empty tool list, the same model, system
+- **FR-002**: The final request MUST go to the same provider as the loop (never another provider or a fallback) and
+  MUST contain the whole conversation so far, an empty tool list, the same model, system
   text, output schema and max output tokens as the loop's requests, and nothing else new.
 - **FR-003**: Exactly one final request MUST be sent per loop; nothing is sent after it whatever its outcome.
 - **FR-004**: A final reply that is text ending the turn (and valid against the output schema when one is set) MUST be
