@@ -25,7 +25,7 @@ Autonomous run: each answer is the recommended option, a reversible agent decisi
 - Q: Should the input be copied into tests/fixtures or read from a pinned commit at run time? → A: Copied byte-unchanged to `tests/fixtures/x1_census/briefs.json` (the plan's first option): no git process in a CMake script, works in shallow CI clones, and the driver's sha256 guard proves equality with the paper pin.
 - Q: Is the original `docs/lab/paper/exp/briefs.json` moved (git mv) or left for research? → A: Left in place: `docs/lab/paper/` is research-owned and research's merge (MG-1121) retires it with a locator row; this feature only copies it.
 - Q: Where does the driver get the expected sha256 from? → A: A constant in `tests/cmake/x1_census.cmake` (`BRIEFS_SHA256`), equal to the manifest value at the base commit; the driver does not read `artifact-manifest.json`, which would itself be a paper reader.
-- Q: How is the "no working-tree read" item tested? → A: `regression.x1_census_negative` gains a case that runs the driver against a root whose `docs/lab/paper/exp/` is absent (the fixture lives under tests/) and a case with a one-byte-changed briefs copy that must be refused.
+- Q: How is the "no working-tree read" item tested? → A: `regression.x1_census_negative` gains a case that runs the driver against a copy root holding only `docs/lab/ep-pilot`, `docs/lab/songs`, `docs/lab/songs2` and `tests/fixtures/x1_census/briefs.json` (so `docs/lab/paper/exp/` is absent), and a case with a one-byte-changed briefs copy in that root that must be refused before any command runs.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -74,6 +74,7 @@ Autonomous run: each answer is the recommended option, a reversible agent decisi
 - **FR-006**: `regression.x1_census_negative` MUST gain a planted briefs-byte case that the driver refuses.
 - **FR-007**: The feature MUST NOT edit `artifact-manifest.json` or any file under `docs/lab/paper/` (research-owned).
 - **FR-008**: The spec and tasks MUST name the test for each acceptance item.
+- **FR-009**: The added copy-root case costs one more full census run (132 commands); `regression.x1_census_negative`'s TIMEOUT MUST rise from 900 s to 1800 s. The planted-byte case fails before any command and adds no run time.
 
 ### Test map
 
