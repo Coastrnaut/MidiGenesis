@@ -104,7 +104,8 @@ Qwen model wrote earlier, so it tests what the substrate does with model output,
 
 **Thesis.** On one machine and the pinned build, MidiGenesis's deterministic substrate makes the realisation of
 recorded LLM-written plans reproducible in the narrow sense of repeatable (same machine, same build, same inputs;
-repeatability in ACM's terms, not reproduction by others): all 183 plans that an earlier build had accepted from Claude and Qwen (of 229
+repeatability in ACM's terms, not reproduction by others; the planned Windows, Linux and macOS steps, none run, are
+listed in the reproducibility statement): all 183 plans that an earlier build had accepted from Claude and Qwen (of 229
 recorded cells, after up to two validator-guided repair turns) remained valid, realised byte-identically on rerun and
 identically to the output recorded on the earlier build, and survived decompilation (serialisation of the notes into an engine-free plan, not recovery of the model's plan) and
 recompilation except for 8 same-pitch overlapping notes. Separately, as a description of what the models wrote rather than of the substrate, the
@@ -671,7 +672,8 @@ at the cell's seed; (2) determinism, a second compile in a separate process; (3)
 parser-only proxies on the same prompts; and (6) construct usage. A same-team repetition by a second agent session (not an independent reproduction
 in ACM's terms) reran the analysis,
 reproduced both result files byte for byte, and recompiled a random sample of plans (its report was a working note of
-that session; the research ledger records its outcome, not its runs).
+that session; the research ledger records its outcome, not its runs). The planned step W (reproducibility statement;
+deviation item 40) is likewise a same-host repeatability check, not an independent reproduction.
 
 **Table 8.** X8 measures 1-4 (counts per plan file).
 
@@ -957,7 +959,8 @@ untested; the engines call math-library functions whose results can differ betwe
 item 10); the LLM step is recorded, not shown to be repeatable.
 
 **[RC1 SLOT I, empty: one sentence per pipeline step (plan, structure, tools, revision, metrics, re-execution) on
-what RC1 adds, written only after slots C-H are filled.]**
+what RC1 adds, written only after slots C-H are filled. The re-execution sentence names which planned steps (W, Linux
+Track A, macOS A-ind; reproducibility statement) have run and states no result for a step that has not.]**
 
 ### 7.3 Alternative explanations and falsifying conditions
 
@@ -999,7 +1002,9 @@ system by an equal-budget search that raises our metrics without lowering endpoi
 **Re-execution (C20).** Cross-build identity is consistent with the small code distance between the builds, and so
 says nothing about robustness of the design (Section 5.8). The claim would be falsified if the X1 and X8 censuses, run from the pinned
 build on a second machine with the same binary and runtime library, gave a hash mismatch, or if an outside party
-following the pinned build instructions could not build or run it.
+following the pinned build instructions could not build or run it. None of the planned steps in the reproducibility
+statement has run, and none is this same-binary test: step W and Linux Track A use the same host, and the macOS
+A-ind leg uses its own unpatched build with cross-architecture tolerances.
 
 ---
 
@@ -1101,8 +1106,11 @@ This internal report does not claim:
 8. That the plan/engine split causes any result. No ablation isolates it.
 9. That realised plans have long-range or album-level structure that a listener would perceive.
 10. Determinism beyond one machine and build, or for the LLM step. LLM outputs are recorded but not shown to be
-    reproducible: hosted API outputs often differ at temperature 0, and local Qwen repeatability is untested.
-11. Independent reproduction. Same-team reruns are repetitions, not reproduction.
+    reproducible: hosted API outputs often differ at temperature 0, and local Qwen repeatability is untested. The
+    planned macOS A-ind leg (deviation item 39) would test the single-machine part only once run; it has not run.
+11. Independent reproduction. Same-team reruns are repetitions, not reproduction. No independent-group reproduction
+    exists: every planned step (W, Linux Track A, macOS A-ind) is run by the same team, and A-ind is an independent
+    host, not an independent group.
 12. Edit safety beyond the paths tested (one CLI principal in X4), or safety of AI-proposed edits in general.
 13. A privacy guarantee, or that no data leaves the machine, beyond what a run observed.
 14. Tamper-evident provenance, or note-level attribution of who wrote what.
@@ -1212,6 +1220,18 @@ reproduction; its working note is not in the repository) reproduced those result
 until their inputs were lost (deviation 23), and can be recomputed again only from a hash-verified restore; the model step is not shown to be reproducible (hosted outputs often differ at temperature 0, and local Qwen repeatability is untested). Outside readers cannot yet
 re-execute the study: run outputs are outside version control and the release tag is on hold, so the claim rests on
 same-machine repeatability. Technical report Section 11 gives the continuous-integration hash agreement, the fixture line-ending hashes, the artifact gaps and the licence classes.
+
+**Planned reproduction order.** The owner fixed the order Windows, then Linux, then macOS. None of the three steps has
+run, and this report states or predicts no outcome for any of them. Step W is a same-host recomputation (Windows,
+same frozen binaries; deviation item 40): it recomputes every reported RC1 number from the stored outputs
+with the frozen bin-root binaries, at zero paid cost, and requires exact equality; it is a repeatability check, not
+an independent one. Linux Track A (deviation item 38) runs on the same host, same commit, alternate OS and toolchain
+(Linux under WSL2), in three legs (dev fixtures, recomputation from the stored outputs, offline re-execution of the
+RC1 offline entries) under frozen tolerances; it is not independent. macOS A-ind (deviation item 39) is an independent
+host, cross-platform, same project team: the first independent-host leg, not an independent group. It uses an
+unpatched build; a build that needs a platform patch is reported as "not reproduced (platform patch needed)", and its
+cross-architecture tolerances are fixed before any output is produced. Only the macOS leg, once run, bears on the
+single-machine limit (Section 9, item 10); none of the three is an independent-group reproduction (item 11).
 
 ## Ethical considerations
 
