@@ -91,6 +91,18 @@ that rule, so it is a STOP at E2. The second A-high line replays the first 6 cel
 | K14 | Quiet windows | No line of the block, and no dispatch, falls inside a logged quiet window for E46, E41 or E49. The five quiet entries ran in a hand-over gap with no paid line in flight, after research's "research quiet". |
 | K15 | Research stayed blind | Research ran only the section 5 commands. It opened no .mid, .mgl, plan, song, adherence, metric or rank file, and read only the path and sha256 columns of index.csv. |
 
+Order note (2026-12-09, owner via PM). New paid-lane order: RP-031 stage 2, then R-1..R-6 back to back with no MIDI
+block between them, then the quiet window (E06, E29, E41, E46, E49 in one gap with no paid line in flight), then MIDI
+M0-M5, leftover and reserve. The 35 non-quiet offline entries run beside the evidence lane. This replaces the
+interleaved order in K08 and the "M-k" steps in section 7 and T3: after R-k the next block is R-k+1, and after R-6
+the quiet window. K08 checks this order. A deviation row for it is proposed to the owner, not yet on main.
+
+"Experiments done" (research, before Round 8 merges into main; full text in the X06 checklist, "Experiments done
+gate"): (1) stage 2, R-1..R-6 and all 40 RC1 offline entries recorded; (2) every evidence block-end commit and offline
+record saved to MidiGenesis-out with its sha256 index, holdout path check 0; (3) an evidence spend snapshot
+(`spend-total` plus per-line wire sums); (4) a custody snapshot (bin-root against cddd8b152, every evidence run folder
+against its MANIFEST); (5) research's written verdict on a SHA. No merge, gate or build inside the quiet window.
+
 ### 3.2 Block-specific checks
 
 | Id | Applies to | Check | Pass condition |
