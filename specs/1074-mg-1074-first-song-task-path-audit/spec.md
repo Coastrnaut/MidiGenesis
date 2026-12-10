@@ -59,9 +59,10 @@ parses, and holds the created song's notes; the run writes a task log.
    it was written (file name, no full path in the status), and the song, its revision and its locks are unchanged.
 3. **Given** a created song that was played (Listened), **When** the person chooses the next action, **Then** Export MIDI
    is still available from the page (listening never blocks export).
-4. **Given** the export folder already holds a file of the same name, **When** the person exports again, **Then**
-   nothing is overwritten without the existing explicit replace confirmation (MG-1041 rules); declining leaves the old
-   file byte-identical and the page says nothing was written.
+4. **Given** the chosen folder already holds an export of the same song name, **When** the person exports again,
+   **Then** the existing production export refusal applies (an existing destination is never overwritten): the old
+   files stay byte-identical and the page says in words that nothing was written and that another folder or name is
+   needed.
 5. **Given** the person cancels the folder choice, **Then** nothing is written and the page says the export was
    cancelled.
 
@@ -146,8 +147,8 @@ read "not evaluated".
 - **FR-001**: The first-song flow MUST offer Export MIDI as a next action after a song is created, both before and after
   listening, and after playback was unavailable; it MUST NOT be offered in Empty, Ready, Creating, Failed or Cancelled.
 - **FR-002**: Export MIDI from the Compose page MUST write the song through the existing product export path (the same
-  writer used by File > Export production MIDI) into a folder the person chooses, with the existing no-silent-overwrite
-  rule, and MUST NOT change the song, its revision, selection or locks.
+  writer used by File > Export production MIDI) into a folder the person chooses, keeping that writer's refusal of an
+  existing destination (nothing is ever overwritten), and MUST NOT change the song, its revision, selection or locks.
 - **FR-003**: The folder choice MUST be injectable for automated runs (a provider replacing the dialog), as the existing
   journeys do for Save. The export writes what File > Export production MIDI writes, into a folder named from the song
   title inside the chosen folder.
