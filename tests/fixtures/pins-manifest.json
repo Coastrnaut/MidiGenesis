@@ -67,6 +67,21 @@
       "why": "MG-1042 dev brief-set catalog: planted brief-set sha256 values (repeated 1, 2), test input only; MG-1043 brief-sets-run.json holds the LF sha256 of tests/evidence/kit/briefs/*.json, which kit plan checks (a changed briefs file is refused by evidence.r8_kit_ops_plan)"
     },
     {
+      "glob": "tests/evidence/kit/records/*.json",
+      "class": "input",
+      "why": "MG-1044 planted dev brief manifest and pins (lock-set, context, scope and record-pin hashes as repeated two-digit planted values), test input only"
+    },
+    {
+      "glob": "tests/evidence/kit/records/*/attempts.jsonl",
+      "class": "input",
+      "why": "MG-1044 planted attempt records of the fidelity families (planted lock, template, context, scope, request, base and output hashes, repeated two-digit values); the verdicts come from the hand-written expected.json beside each file"
+    },
+    {
+      "glob": "tests/evidence/kit/records.cmake",
+      "class": "input",
+      "why": "MG-1044 records driver: planted lock and first-request hashes written into the sanitize fixture to show the view keeps them"
+    },
+    {
       "glob": "tests/evidence/kit/goldens/generate.sha256",
       "class": "determinism",
       "why": "MG-1043 kit generate_strategy/1 golden: sha256 of song.mid for dev-gen brief 0 seed 5 (strategy motif_sequence_up, 2 bars, master seed 11); evidence.r8_kit_ops_generate runs the plan twice and compares both artifacts with it, so a change needs a new golden with a reason, never an edit in place"
