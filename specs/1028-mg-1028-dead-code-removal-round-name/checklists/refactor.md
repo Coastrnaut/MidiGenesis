@@ -1,0 +1,60 @@
+# Refactor Requirements Quality Checklist: Dead-code removal and round-name renames (MG-1028)
+
+**Purpose**: Unit tests for the requirements of a tooling refactor (renames, dead-code proof, history, boundaries)
+**Created**: 2026-12-09
+**Feature**: [spec.md](../spec.md), [plan.md](../plan.md)
+
+Ownership: `[x]` means the reviewer judged the requirements-quality criterion satisfied; it does not mean the
+implementation is done. `/speckit-implement` reads these markers but never changes them.
+
+## Requirement Completeness
+
+- [ ] CHK001 Are all files in scope of the rename enumerated by path, so "the 14 round-named files" cannot be read two ways? [Completeness, Spec §FR-001, data-model]
+- [ ] CHK002 Are the identifier kinds that must lose round labels (file names, namespaces, namespace aliases, registration identifiers, comments) each named? [Completeness, Spec §FR-002, §FR-003]
+- [ ] CHK003 Is the list of stable public identifiers that must not change complete (subcommand names, CTest names, printed lines, exit codes, parity records, batch files, read document paths)? [Completeness, Spec §FR-004]
+- [ ] CHK004 Are the dead-code candidate sources defined (G6 forwards, duplicates of shared helpers, unused functions in renamed files)? [Completeness, Spec §FR-006]
+- [ ] CHK005 Are all three caller classes (static, dynamic registration, external use) required for every caller-map row? [Completeness, Spec §FR-007]
+
+## Requirement Clarity
+
+- [ ] CHK006 Is "round label" defined by an explicit pattern rather than by example only? [Clarity, Spec §FR-009, contracts/checks.md]
+- [ ] CHK007 Is "required caller" distinguished from a caller that can move to a successor in the same change? [Clarity, Spec §FR-008]
+- [ ] CHK008 Is "successor" tied to a stated contract so a reviewer can judge "identical results"? [Clarity, research R3, data-model caller map]
+- [ ] CHK009 Is the search scope of "external use" stated (tracked tree, out/ excluded, which file kinds count)? [Clarity, Spec Clarifications]
+- [ ] CHK010 Is "history comment" and what may remain (one provenance reference) defined? [Clarity, Spec §FR-003, Edge Cases]
+
+## Requirement Consistency
+
+- [ ] CHK011 Do the stable-id rule (FR-004) and the round-name rule (FR-009, SC-002) agree on round labels inside subcommand names and printed lines? [Consistency, Spec §FR-004, §FR-009, Edge Cases]
+- [ ] CHK012 Is the decision to add no subcommand aliases consistent across Clarifications, Assumptions and FR-004? [Consistency]
+- [ ] CHK013 Are the parity-record statements consistent between the spec (FR-011) and the plan/research (no parity record needed for add_test registrations)? [Consistency, Spec §FR-011, research R4]
+
+## Acceptance Criteria Quality
+
+- [ ] CHK014 Is every success criterion countable (0 files, 0 namespaces, equal list, 100% rows, 2 of 2 negatives)? [Measurability, Spec §SC-001..SC-007]
+- [ ] CHK015 Does each user story name the CTest or evidence file that proves it? [Measurability, contracts/checks.md, quickstart]
+
+## Scenario and Edge Case Coverage
+
+- [ ] CHK016 Are planted negatives specified for both new checks (round-named file; missing subcommand)? [Coverage, Spec §FR-009, §FR-010]
+- [ ] CHK017 Is the case of a forward whose successor differs (empty input, error text) addressed? [Edge Case, Spec Edge Cases]
+- [ ] CHK018 Is the case of a test source including a deleted helper directly addressed? [Edge Case, Spec Edge Cases]
+- [ ] CHK019 Is the expected-red state of the name inventory before the renames stated, so a reviewer knows the order? [Coverage, plan Summary step 2]
+
+## History, Boundaries and Dependencies
+
+- [ ] CHK020 Are the excluded areas (ledger, historical specs, docs/lab history, tools/ledger, src/include, earlier batch and parity files) listed and made checkable? [Completeness, Spec §FR-013, §SC-007]
+- [ ] CHK021 Is the shared-file rule S1 (append-only; comment-only edit to tools/repo_check/CMakeLists.txt) stated? [Dependency, plan]
+- [ ] CHK022 Is the boundary with F24/MG-1033 (tests layout, CTest renames, aliases) stated? [Dependency, Spec Assumptions]
+- [ ] CHK023 Is the dependency on the G6 merge and the re-check of candidates after it stated? [Dependency, Assumption, Spec Assumptions]
+- [ ] CHK024 Are census inputs that key on file paths (loc classes, regex purposes) addressed for the renames? [Dependency, research R6]
+
+## Non-Functional and Risk
+
+- [ ] CHK025 Is the merge/concurrency risk with other open branches handled by a stated rule (pure-move commits, re-runnable substitution)? [Non-Functional, Spec Edge Cases, research R5]
+- [ ] CHK026 Are the machine-load constraints (token wrappers, below-normal, -j 8, custody paths never read) stated for the validation steps? [Non-Functional, plan Constraints, quickstart]
+- [ ] CHK027 Is the evidence set named file by file (name-map.tsv, caller-map.tsv, searches, commands before/after, test logs)? [Traceability, plan Summary step 7]
+
+## Notes
+
+- Generated by /speckit-checklist; markers are set by the reviewer evaluation that follows.
