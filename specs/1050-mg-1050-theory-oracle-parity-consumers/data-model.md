@@ -11,3 +11,8 @@ tick, voices, subtype?}]}` or `{"entry": "E52", "key": {key, tied, margin, tol: 
 
 ## Invariant map row (existing schema, MG-1016)
 `entry | invariant | kind (native-new) | test | assertion | successor | notes`.
+
+## Parity log header and divergence row (FR-013, FR-014)
+Header lines: `shared-input: development passages from the product fixture generator`, `claim: port fidelity to the
+frozen Python reference, not correctness`, `frozen-list: <reference protocol path> <n files> ok`.
+Divergence row: `passage | definitions | profile | field | native | reference | proposed_class | ruling: pending`.

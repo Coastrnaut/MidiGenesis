@@ -48,3 +48,11 @@
 - invariants.tsv rows `E51/E52 ... pending ... F34 (MG-1049, MG-1050)` become kind `native-new`, test
   `oracle.theory_entry_boundary`, assertion text, successor `MG-1050 (call-site switch after the run window)`.
   entries.tsv is not edited (its hash column ties to the frozen record). The map check and its self-test must stay green.
+
+## R9 Research protocol review 2026-12-09 via PM (T4, T6, T9)
+- Decision: the parity driver writes a header (shared fixture-generator input; "parity shows port fidelity to the frozen
+  Python reference, not correctness"; the frozen file list checked, from theory-reference-protocol.md) and, for every
+  difference beyond FR-002's fallback, a divergence row with a proposed class (oracle port defect, Python reference
+  defect, product defect, spec ambiguity) left for research's ruling. The test still fails on any such row.
+- Rationale: research rules on classes (T4); the disclosure keeps the claim of the parity result honest (T6, T9).
+- Alternatives: auto-classifying by heuristics (rejected: classes need the written definition and a ruling).
