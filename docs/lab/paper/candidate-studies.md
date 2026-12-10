@@ -55,7 +55,7 @@ as confirmatory evidence, and never used to pick a question by its p value or by
   project's research session (an AI agent of the same model family as the model tested) and frozen by hash before A5 if
   ready, and in any case before any A5 output is read and before the paid pilot; no withheld set. RC1 tuning or holdout
   prompts are never evaluation data. See study400-exploratory-design.md rev b (6f54dedb2) section 12.2.)
-- **Endpoints.** Measured on realised notes by an independent oracle (Round 8 oracle rules R1-R7), never by the
+- **Endpoints.** Measured on realised notes by an independent oracle (the engineering backlog's oracle rules R1-R7), never by the
   product checker alone and never on declarations.
 - **Cap.** One hard cap of 400 USD covers every paid call: pilots, retries and replicates. Local Qwen and offline arms
   cost 0 USD.
@@ -117,9 +117,9 @@ S-4 → MG-1049 and MG-1050 (chord-at-bar check dropped); S-5 → MG-1047; S-8 �
 with research. See rev10-round8-handoff.md.
 
 The S-items come from the REV-10 handoff. They were designed for CS-1 (and CS-2, which shares its briefs). All are
-0 USD. Engineering total about 27 h, research about 10 h. Round 8 rows are proposals; no MG id is allocated here.
+0 USD. Engineering total about 27 h, research about 10 h. Backlog rows are proposals; no MG id is allocated here.
 
-| Item | What | Round 8 home | Owner |
+| Item | What | Backlog home | Owner |
 |---|---|---|---|
 | S-1 | O1 note-tuple layer on the SMF oracle: (track, pitch, onset, duration, velocity) at 480 PPQ; integer PPQ scaling with a defect flag; unclosed notes flagged; region by onset, half-open; channel not in the tuple | MG-1037, by amendment | engineering, separate author |
 | S-2 | O2/O3 lock and edit-cost oracle: L, O, P, D_lock, R_scope, E, E_max, acceptable flag | new; consumer MG-1045 | engineering, separate author |
@@ -233,7 +233,7 @@ oracle. The closed scope checks do not measure continuity, which is what arm C i
 ### 2.5 Readiness to P06 and the paid pilot (summary of study400-readiness.md, 33805182e)
 
 The tracker lists 48 prerequisites as of 33805182e: done 2 (R10 S-9/S-11 clauses, S-12), placed 14 (E01-E14, owner-approved
-Round 8 rows not yet built), open 15 (E15, J01, R01-R09, R11-R14), owner decision 17 (O01-O17). Plus 16
+backlog rows not yet built), open 15 (E15, J01, R01-R09, R11-R14), owner decision 17 (O01-O17). Plus 16
 conditional, release-only and not-blocking items (C01-C16). Since that pin, the R05 memo (394183433) and the R08 prep
 and full reads (584b7a542, 5afa9a1eb) are committed; the tracker states are not changed here.
 
@@ -739,9 +739,9 @@ committed figure." Splits: 1 n = 150, D kept, S-nolock in F2's primary family (r
 299). (superseded 2026-12-09: no split was chosen; the owner approved the staged plan, the triggers T1-T6 decide the
 outcome and T1 sets n; see section 10, "O14 decided" and study400-funding-triggers.md.)
 
-### 8.3 Routes and new Round 8 rows (design-gap-routes.md, option 3 section 4)
+### 8.3 Routes and new backlog rows (design-gap-routes.md, option 3 section 4)
 
-No product route or Round 8 row sent a scoped paid request when these files were written. The route spec defines one shared,
+No product route or backlog row sent a scoped paid request when these files were written. The route spec defines one shared,
 Qt-free **scoped plan request builder** (proposed schema `mg.scoped.request/1`: brief text, base MGL plan, the MG-453
 scope payload built once from the locked base, a fixed reply rule; template hash with slots blanked; proposed
 `first_request_sha256`). Two thin modes sit on it:
@@ -758,7 +758,7 @@ scope payload built once from the locked base, a fixed reply rule; template hash
 Proposed new ids (the lead allocates; research allocates none): MG-1109 paid edit routes S, W, S-nolock; MG-1110
 arm-D planner path (superseded 2026-12-09: MG-1110 is the brief overlap-audit tool; see
 rev14-new-study-protocol-draft.md section 9.3); MG-1111 continuity oracle, only if A5 picks candidate (2). Amendment notes for MG-1043, MG-1044 and
-MG-1062. Under the staged plan (section 10), the builder with the S, W and S-nolock templates becomes a Round 8 feature
+MG-1062. Under the staged plan (section 10), the builder with the S, W and S-nolock templates becomes a backlog feature
 now; the D path and the continuity oracle are held.
 
 ## 9. Bounded novelty per design (R08 prep, with the full-reads changes)
@@ -829,7 +829,7 @@ Times are EST.
   2. The working target for brief writing and engineering is the option 1 shape at n = 150 with D, on one shared
      sealed brief set. About 130 briefs are needed in any case, and about 195 for the full design. (Superseded 2026-12-09b: n is set by the sealed T1 rule, 100-150 when F2 is funded; planning view n = 110 with D; briefs written in two tranches of 140 and 210 at 1.4 per included brief. See rev14-new-study-protocol-draft.md sections 9.1 and 13.) (superseded 2026-12-09: "n = 110 with D" is not reached at planning prices under T1; the T1 grid gives Release at 0.60 USD per cell, n = 120 without D at 0.40 per cell, and D kept at n >= 100 only if 578m + 160d <= 278.8; see option3-400-proposal.md, "T1 grid".)
   3. The outcome-blind trigger for adding the paid family is written down now (below).
-  4. Engineering: the scoped paid request builder (S, W and S-nolock templates) becomes a Round 8 feature now. The
+  4. Engineering: the scoped paid request builder (S, W and S-nolock templates) becomes a backlog feature now. The
      arm-D planner path and the continuity oracle are held until A5 shows they are needed.
 - **Still open.** The split itself (option 3 question, section 8.2), O01-O12 and O14-O17. Nothing is registered or
   funded. O17 (budget activation at P08) is still needed before any paid call. (superseded 2026-12-09: O01 and O14
