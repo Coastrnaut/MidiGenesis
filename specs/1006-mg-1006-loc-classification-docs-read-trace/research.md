@@ -52,3 +52,14 @@
 ## R6 Test honesty
 - Decision: the two new drivers are judged by exit code (no PASS_REGULAR_EXPRESSION) so no test-honesty reason is
   needed; mg_add_repo_check registrations keep the existing driver reason.
+
+## R7 Implementation notes (recorded during implement)
+- Only files below the source or build root are graph nodes; a header resolved elsewhere (toolchain, Qt) is not
+  followed, which keeps the repository run small. On the slot build every unresolved quoted include is an AUTOMOC
+  `.moc` file (generated per configuration, not a source edit).
+- Build files for FR-009 are `CMakeLists.txt`, `CMakePresets.json` and anything under `cmake/`; a CTest driver script
+  elsewhere (for example under tests/) that a census row names is a resource and selects its tests.
+- The `full-gate` reason for many product targets names the first and counts the rest, and the `changed` line shows
+  at most eight targets, so a core header query stays readable.
+- Risk rules are coarse worst-case classes: `\s*[=:]\s*` style adjacent unbounded atoms rank `high` by rule even
+  where the classes do not overlap; reviewers record the real purpose and risk under Q-R8-2.

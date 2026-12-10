@@ -12,6 +12,8 @@
 - **RegexSummary**: counts per risk, per engine, unclassified count, `regex_* calls` per file, timing note
   `long-input timings: after the paid window`, final line `regex census: OK patterns=<n>`.
 - **Unit**: file, target, output, include dirs. **Edge**: includer → included (resolved path or `unresolved:<name>`).
-- **GraphSnapshot** (graph.tsv): `unit<TAB>target<TAB>header` rows sorted, digest in summary.
+- **GraphSnapshot** (graph.tsv): `unit<TAB><output><TAB><file><TAB><target>` and `edge<TAB><includer><TAB><included>`
+  rows (direct edges only, so the snapshot stays small on the repository), sorted; the digest (first 16 hex of its
+  sha256) is in summary.txt.
 - **Query result**: changed path → affected units/targets/tests, verdict `selected|full-gate`, reasons.
 - **TraceRead**: reader, path (checkout-relative, `<outside>` or `<excluded>`), status, dynamic-only flag.
