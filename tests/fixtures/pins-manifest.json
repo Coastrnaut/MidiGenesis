@@ -57,6 +57,11 @@
       "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
     },
     {
+      "glob": "tests/evidence/sources/fixtures/*/evidence/literature/*.json",
+      "class": "input",
+      "why": "MG-1017 (Round 8 F36) sources check hand fixtures: cache_sha256 of a claim link is a planted recorded hash (repeated digits) that only decides the provenance gate (a hash is recorded or not), test input, not an output pin"
+    },
+    {
       "glob": "tests/evidence/entries/crosswalk/entries.tsv",
       "class": "input",
       "why": "MG-1015 (Round 8 F31-A) 42-entry crosswalk: frozen_sha256 is the sha256 of each registered entry's frozen registration file, copied from the registration files as provenance and compared by evidence.r8_crosswalk against them; test input, not an output pin"
