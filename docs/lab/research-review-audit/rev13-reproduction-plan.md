@@ -1,5 +1,56 @@
 # REV-13: reproduction plan for the RC1 exploratory runs (draft, research, 2026-12-09)
 
+## Owner route 2026-12-09 (deviation item 38 / row 37 on main at 8d24fd057)
+
+The owner chose the post-run reproduction route. The PM relayed it verbatim on 2026-12-09: "reproduce the results
+with linux on wsl on this machine for track a".
+
+Research's reading (sent to the PM):
+
+- Track A is now a Linux reproduction on the evidence PC under WSL2. It is a no-patch build of the frozen commit
+  3190b5597 with the Linux GCC or Clang preset. It is the run that sections 4 and 7 below called Track B.
+- Track B is retired as a separate track. Its legs become Track A legs.
+- The tolerances of section 4 apply. They are fixed before any output and never changed after one is seen.
+- Label: "same host, same commit, alternate OS and toolchain (Linux under WSL2)". It is never called an
+  independent-host reproduction.
+- The independent second-computer track (A-ind) stays not done.
+- The lead builds the Linux binaries (old XC-18, now the build step of XC-17).
+- The old Windows legs: A1 becomes the zero-cost "Windows recompute check (diagnostic)". The owner approved it,
+  relayed verbatim by the PM on 2026-12-09: "Yes, diagnostic only (Recommended)". It runs after the window on the
+  same machine and is never counted as a reproduction. A2 and A3 are dropped.
+
+Input set by leg (PM, 2026-12-09):
+
+- A-L1: development fixtures only.
+- A-L2: recompute from the stored outputs of the 40 RC1 offline entries, plus the RP-031 stages and the supplement
+  blocks R-1 to R-6. The paid part is recomputed only after research's last evidence line has ended.
+- A-L3: re-execution of the offline entries only.
+- Excluded from every leg: the MIDI lane and the holdout (E43, E63; nothing in out/r6-holdout or its backup is opened).
+
+Commands: the command list is kept in [trackA-commands.md](trackA-commands.md), written separately. This plan holds
+no commands.
+
+Deviation row: **on main** at 8d24fd057 (deviations.md item 38, v2/deviation-log.md row 37; byte-checked by research). Earlier status: pending. The PM sent it to the lead with the owner's time (about 20:28 EST, 2026-12-09); it is not
+on main yet. The lead appends one dated row with the owner's words to the deviation record on main
+(the `v2/deviation-log.md` row named in section 1, or the next `deviations.md` item if the lead files it there).
+**Nothing in this plan runs before that row is on main.** Edit 1 of section 1 (freeze commit and record path in
+reproduction-rules.md) is still needed before any output.
+
+| Old leg | New leg | Status |
+|---|---|---|
+| B1, dev fixtures on Linux (section 4) | A-L1, dev fixtures on Linux (WSL2) | planned; waits for the row and the Linux build |
+| B2, recompute from stored outputs on Linux | A-L2, recompute on Linux from the stored Windows outputs (40 offline entries, RP-031 stages, R-1 to R-6) | planned; after A-L1 is reported; paid part after research's last evidence line |
+| B3, offline re-execution on Linux (optional) | A-L3, offline re-execution on Linux (offline entries only) | planned; after A-L2 |
+| Linux build of 3190b5597, no patch (old XC-18) | build step of XC-17 (lead) | planned; a needed patch makes every leg "not reproduced (platform patch needed)" |
+| A1, Windows recompute, frozen bin-root (section 3) | "Windows recompute check (diagnostic)" (XC-19) | approved by the owner ("Yes, diagnostic only (Recommended)"); after the window; never counted as a reproduction |
+| A2, Windows offline re-execution | none | dropped |
+| A3, Windows rebuilt binaries | none | dropped |
+| Section 1 label "same host, frozen binaries, recomputation" and edit 2 (A3 leg) | the new label above, in the new deviation row | superseded |
+| A-ind, independent second Windows host | A-ind | not done (unchanged) |
+| Track C (C1 done, C2 optional) | Track C | unchanged |
+
+Superseded parts below are marked "Superseded 2026-12-09". They stay as the record.
+
 Task: docs/lab/research-review.md, REV-13. "Independent reproduction track A, supported same-commit track B if
 feasible, separate Track C; fail transparently and preserve original record."
 
@@ -24,6 +75,9 @@ This is a plan only. Nothing was built, run or opened under out/ to write it. It
   that reproduction cannot undo; it only reports beside them.
 
 ## 1. Change to the rules this plan needs (before any reproduction output)
+
+> Superseded 2026-12-09 in part: the Track A label and edit 2 are replaced by the owner route at the top. Edit 1
+> still applies.
 
 reproduction-plan.md defines Track A as an independent second Windows host. REV-13 asks first for a same-host
 Track A on the frozen bytes. These are different claims, so:
@@ -50,7 +104,8 @@ Track A on the frozen bytes. These are different claims, so:
 - **Fixed before looking.** Tolerances, seeds, inputs and code are never changed after an output is seen.
   `input_drift` allows one rerun on the correct inputs. Nothing else is rerun to remove a mismatch.
 - **Excluded fields** (named in each report): wall time, dates, start_utc, end_utc, wall_ms, durations, host name,
-  run ids, process ids, absolute paths, binary sha256 in run manifests (A3 and B only).
+  run ids, process ids, absolute paths, binary sha256 in run manifests (A3 and B only; since 2026-12-09, the Linux
+  legs A-L1 to A-L3).
 - **Canonical JSON**: sorted keys, the run's own float formatting.
 - **Holdout.** E43 and E63 were not run. They are reported as "not run in the record; nothing to reproduce". No
   track opens the holdout or its backup.
@@ -61,6 +116,10 @@ Track A on the frozen bytes. These are different claims, so:
   cited beside the affected entry. The run of record is never overwritten or re-graded.
 
 ## 3. Track A: same host, frozen bin-root bytes
+
+> Superseded 2026-12-09: Track A is now the Linux track (section 4 legs, renamed A-L1 to A-L3). A1 below survives
+> only as the "Windows recompute check (diagnostic)", approved by the owner, never counted as a reproduction. A2 and
+> A3 are dropped.
 
 ### Inputs
 
@@ -123,6 +182,10 @@ Track A on the frozen bytes. These are different claims, so:
 - Paid cost: 0 USD.
 
 ## 4. Track B: Linux, same commit, no platform patches
+
+> Superseded 2026-12-09 as a name only: this is now Track A. B1, B2 and B3 are A-L1, A-L2 and A-L3. The inputs,
+> tolerances and failure rules below stay in force as written. The lead builds. A-L1's Windows reference side (the
+> frozen Windows binaries on the same dev fixtures) stays a zero-cost side step with no record data.
 
 ### Inputs
 
@@ -224,6 +287,9 @@ docs/lab/engineering/rounds/round7/equivalence-report.md). Deviation item 26 lis
 
 ## 6. What cannot be reproduced
 
+> Note 2026-12-09: on the Linux legs, "realised again with the frozen binaries" below means the Linux build of
+> 3190b5597, under the section 4 tolerances.
+
 - **Paid model calls** (RP-031 and the paid supplement, X38 reruns). Model output is not deterministic, and a new
   call would cost money. They are **recompute-only**: from the stored wire logs, plans and songs.
   - Cost: summed USD and token counts from the wire log equal the recorded totals exactly (decimal string).
@@ -242,6 +308,11 @@ docs/lab/engineering/rounds/round7/equivalence-report.md). Deviation item 26 lis
 
 ## 7. Order and owners
 
+> Superseded 2026-12-09: new order. (1) The lead appends the deviation row on main. (2) Research hashes the record
+> folders, then C1. (3) The lead builds 3190b5597 on Linux under WSL2 with no patch and runs A-L1, A-L2, A-L3.
+> (4) The lead runs the Windows diagnostic (approved). (5) Research compares under section 4 and writes
+> `v2/reproduction-A.md`, then hashes the record folders again.
+
 1. PM: approves the two dated rule edits of section 1 through the owner. Schedules tracks after Sat 2026-12-12
    23:59 EST, when no run of record is in progress.
 2. Research: hashes the record folders (section 2), then C1.
@@ -255,10 +326,10 @@ docs/lab/engineering/rounds/round7/equivalence-report.md). Deviation item 26 lis
 - Today `/Brepro` is set, but 7 of 8 binaries still differ on a rebuild. the byte-reproducible build item (F27 notes; no MG id yet) would need to remove the remaining
   causes: build-path embedding (for example `/pathmap` or `/d1trimfile`, and PDB path handling), timestamps in
   resources and version data, and any generated file that carries a date or path.
-- With it, A3 would become byte-equal on the binaries, not only on the outputs. A rebuild from source would then
+- (A3 is dropped since 2026-12-09.) With it, A3 would become byte-equal on the binaries, not only on the outputs. A rebuild from source would then
   prove the same binary, and custody would not rest on one stored folder.
 - A-ind (a second Windows host) could then start from source and still check binary identity against the record.
-- It would not make Track B byte-equal. Linux uses a different compiler and libraries, so the tolerances stay.
+- It would not make Track B (since 2026-12-09, the Linux Track A) byte-equal. Linux uses a different compiler and libraries, so the tolerances stay.
 - It applies to builds after Round 8. It cannot make the 3190b5597 bytes reproducible after the fact. The RC1 record
   keeps its stored bin-root as the identity.
 - Acceptance proposed to engineering: two clean builds of one commit from two different folders on one host give
