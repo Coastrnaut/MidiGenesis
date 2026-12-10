@@ -62,9 +62,9 @@ the core presets, never Debug.
 
 ## Phase 8: Polish
 
-- [ ] T020 Build through the token; run `ctest --preset agent-ninja-release -R "^core\.findings$|brief_adherence|adherence|^(governance|docs)\." -j 8 --timeout 900` through the test token; fix failures
-- [ ] T021 Confirm `midigenesis.adherence/1` output differs only in `score_vs_plan.key` on the existing goldens (SC-004); record the changed golden list in the commit
-- [ ] T022 Tick tasks, commit `MG-1054 implement: ...`, push the branch
+- [X] T020 Build through the token; run `ctest --preset agent-ninja-release -R "^core\.findings$|brief_adherence|adherence|^(governance|docs)\." -j 8 --timeout 900` through the test token; fix failures
+- [X] T021 Confirm `midigenesis.adherence/1` output differs only in `score_vs_plan.key` on the existing goldens (SC-004); record the changed golden list in the commit
+- [X] T022 Tick tasks, commit `MG-1054 implement: ...`, push the branch
 
 ## Dependencies
 
