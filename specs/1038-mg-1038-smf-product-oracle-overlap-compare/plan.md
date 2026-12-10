@@ -55,7 +55,7 @@ tests/CMakeLists.txt                  # one include line for tests/export/smf_co
 
 1. **Export cases** (built in code, PPQ 480, export version 3): `overlap_basic` (60@0 len 480, 60@240 len 480),
    `overlap_unison` (60@0 len 480, 60@0 len 240), `overlap_none` (60@0 len 240, 60@240 len 240), `overlap_chain`
-   (60@0 len 960, 60@240 len 960, 60@480 len 480), `overlap_cross_track` (Lead and Pad each 60@0 len 480 and 60@0 len 480 on different tracks... one note per track: Lead 60@0 len 480, Pad 60@240 len 480), `channels` (Drums ch 9 program 0: 36@0, 38@480; Bass ch 1 program
+   (60@0 len 960, 60@240 len 960, 60@480 len 480), `overlap_cross_track` (Lead 60@0 len 480 and Pad 60@240 len 480 on two tracks: no rewrite), `channels` (Drums ch 9 program 0: 36@0, 38@480; Bass ch 1 program
    33: 40@0 len 960 with CC64 127@0 and 0@1920; Keys ch 0 program 0: 60@0 len 1920 with bends +8191@0, -8192@480,
    0@960 and a stored program change 5 at 1920). `export` writes `<case>.mid` and prints the report lines
    (`SmfExportReport::describe`) or `no rewrites`.
