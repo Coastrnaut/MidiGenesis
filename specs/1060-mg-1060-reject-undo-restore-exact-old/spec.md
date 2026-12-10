@@ -14,6 +14,27 @@ Scope text: "reject and undo restores the exact old revision; imported owned hoo
 in scope". Files: `src/generators/edit.cpp` (continuation of MG-1059) and its tests. Predecessor MG-1059 (scope,
 protected notes, proposal and its compare-and-commit acceptance), whose contracts are fixed for this feature.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: Are proposal states (pending, rejected, accepted) stored in the workspace or kept in memory? → A: In memory for
+  the session, in a core proposal set; nothing about proposals is written to the workspace (MG-1072 adds stored
+  reject-all and distinctness in the candidate store).
+- Q: How is "a crash before commit" simulated in the test? → A: The workspace service object is dropped without a
+  commit while the Qt-free in-memory store is kept, and a new service is opened over the same store; the head and the
+  version count are read again.
+- Q: What does undo restore when the person edited again after accepting? → A: Undo follows the service's undo stack
+  (the latest change first); exactness to the proposal's base is asserted for an undo directly after the acceptance.
+- Q: How is the owned-and-shareable statement recorded on an imported song? → A: As the song metadata value
+  `source.rights` = `owned-shareable`, set only by a person; when it is absent or any other value, an imported song
+  (`source` = `smf-import`) is study-ineligible with reason `imported_without_rights`.
+- Q: Which strategies write the new bass and drums tracks around the imported hook? → A: The role defaults chosen by
+  MG-1059's stored-strategy resolution for tracks with no recorded engine (reported as "role default (no recorded
+  engine)"); the person may name an explicit strategy instead.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person auditioning regeneration proposals and deciding to keep none, one, or to take one back; and a
@@ -87,6 +108,8 @@ result with the independent SMF oracle.
 ### Edge Cases
 
 - Rejecting when no proposal exists: no-op, nothing stored.
+- Undo after a later edit: the service undoes the latest change first; exactness to the proposal's base is asserted
+  for an undo directly after the acceptance.
 - Undo when the accepted proposal was already undone: the next undo goes to the version before A, as the service's
   undo stack says; this feature adds nothing there.
 - A proposal accepted twice: the second acceptance is refused as stale (its base is no longer the head).
@@ -121,7 +144,8 @@ result with the independent SMF oracle.
   percussion channel.
 - **FR-008 (provenance and study eligibility)**: A song imported from a MIDI file MUST keep its import provenance on
   every derived version, and a study-eligibility check MUST report it ineligible unless an owned-and-shareable statement
-  is recorded for it. This feature only provides the check and its test; study and evidence exporters (MG-1045 kit)
+  is recorded for it (metadata `source.rights` = `owned-shareable`, set only by a person; otherwise reason
+  `imported_without_rights`). This feature only provides the check and its test; study and evidence exporters (MG-1045 kit)
   consume it.
 - **FR-009 (offline)**: Everything runs in the Qt-free core on synthetic in-memory songs and files written under the
   build tree; no provider, network or holdout access.
