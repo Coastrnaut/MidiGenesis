@@ -6,7 +6,7 @@
   recorded on every song.
 - **Command:** `aisong --provider claude --model claude-opus-5-5 --share <share> --cap C --effort high` with the
   defaults that F used ([L] exact flags), one song per brief, seed 1.
-- **Briefs:** about 40 new original briefs. They are written by an isolated brief-writer session, or by the owner, from
+- **Briefs:** up to 175 new original briefs (about 0.68 USD per song at M6b rates). They are written by an isolated brief-writer session, or by the owner, from
   the brief grammar. They name no artist, include no copied lyric, title or melody, and go through the imitation check.
   None comes from the tuning, holdout, RC1 or 400 USD pools. The briefs are hashed and their order is fixed before the
   first send.

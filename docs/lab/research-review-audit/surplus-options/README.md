@@ -6,12 +6,15 @@ current caps. Each option below is an exploratory line with a protocol fixed bef
 order, the quiet window and the run lock, no sealed or holdout material, and its own deviation item. The lead fills the
 [L] cells from dry-run worst cases and logged per-song wall time (process fields only). The owner approves the split.
 
-| Rank | Option | Paper value | Product value | Proposed cap (USD) | ETA | Protocol |
-|---|---|---|---|---|---|---|
-| 1 | P1: MIDI production lane (songs for the owner's Ableton use) | low, not evidence | high: the original goal | 120 | [L] | p1-midi-production.md |
-| 2 | P2: O extension (more F vs O pairs on new dev briefs) | exploratory, build comparison | high: is the optimised build better per USD | 60 | [L], after O | p2-o-extension.md |
-| 3 | P3: RR-6+ (further seeds on the RR arms) | moderate: narrows replication intervals | low | 60 | [L] | p3-rr-more-seeds.md |
-| 4 | P4: more T1b lines | low: narrow tool-iteration question | low | 0-40 | [L] | p4-t1b-more.md |
+| Rank | Option | Paper value | Product value | Cap (USD) | Size at today's rates (lead, V/I) | ETA | Protocol |
+|---|---|---|---|---|---|---|---|
+| 1 | P1: MIDI production lane | low, not evidence | high: the original goal | 120 | about 175 songs at 0.68/song (M6b: 19 songs 12.98 USD) | about 7 h on the frozen ring | p1-midi-production.md |
+| 2 | P2: O extension | exploratory, build comparison | high: is the optimised build better per USD | 60 | about 50 new-brief pairs at about 0.56/row | about 4 h, key-5 stream, parallel, after O and P5 | p2-o-extension.md |
+| 3 | P3: RR-6+ | moderate: narrows replication intervals | low | 60 | about 4 lines (seeds 33-36) at about 13 USD/line | about 4-5 h on the frozen ring | p3-rr-more-seeds.md |
+| 4 | P4: T1b-ext | low | low | 0-40 | about 3 lines at about 11-15 USD/line | about 1.5 h on the frozen ring | p4-t1b-more.md |
+
+Time is not binding: about 58 h remain until the last line start at Sat 22:30. The caps are what limit spend (lead,
+14:00). A block of X USD at rate r must start by Sat 22:30 - X/r - 2 h.
 
 Total proposed: 240-280 USD, matching the forecast surplus. Research's recommendation is P1 + P2 + P3. P4 runs only if
 money is left after them.
