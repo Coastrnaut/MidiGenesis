@@ -24,9 +24,10 @@ add_executable(mg_repo_check
     helpers/markdown.cpp
     helpers/report.cpp
     helpers/selftest.cpp
+    helpers/ctest_json.cpp
     ${MG_REPO_CHECK_CHECKS})
 target_include_directories(mg_repo_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-# MG-867 (R6-291): the Round 6 migration audit (checks/round6_migration.cpp) uses the ordered Python-semantics JSON, the
+# MG-867 (R6-291): the Round 6 migration audit (checks/migration_audit.cpp) uses the ordered Python-semantics JSON, the
 # round6_bootstrap ports and the in-process ledger validator of mg_ledger_lib (tools/ledger; Qt-free, no process start
 # on that path). Link only: its headers are included as "ledger/<name>.h" from tools/, because its include folder holds a
 # process.h that would shadow the CRT <process.h> (needed by <thread>).

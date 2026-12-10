@@ -29,13 +29,13 @@
 
 #include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
 #include "../../../tests/oracles/fileformat/smf.h"
-#include "r6_280_py.h"
+#include "py_values.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {
 namespace {
 
-using namespace r6_280;
+using namespace pyvalues;
 using oracle::EvKind;
 
 constexpr double kQnTol = 1e-4;   // quarter notes (well under one tick at 960 PPQ)

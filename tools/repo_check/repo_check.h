@@ -19,6 +19,7 @@
 #include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/core/text.h"
 
 namespace mg::repo_check {
 
@@ -104,8 +105,8 @@ std::optional<fs::path> findRoot(const fs::path& start);
 std::string pySuffix(std::string_view path);
 // Python str.splitlines() on UTF-8 text (LF, CR, CRLF, VT, FF, FS, GS, RS, NEL, LS, PS).
 std::vector<std::string> splitLines(std::string_view text);
-std::string asciiLower(std::string_view s);
-std::string trim(std::string_view s);  // ASCII whitespace
+using mg::text::asciiLower;  // MG-1028: the shared helpers (identical behaviour, MG-1023 contract)
+using mg::text::trim;        // ASCII whitespace
 
 // ---- files (helpers/files.cpp) ----
 // Sorted unique repository-relative posix paths of existing regular files: from the list file (NUL or newline
@@ -155,6 +156,22 @@ private:
 // ---- JSON ----
 // Parses a JSON file; nullopt plus an error message when it cannot be read or parsed.
 std::optional<mg::Json> readJson(const fs::path& p, std::string* error);
+
+// ---- CTest listing (helpers/ctest_json.cpp, MG-1005) ----
+// Value after the first `name` argument (empty when absent) and every value of a repeatable option, in order.
+std::string optionValue(const Context& ctx, std::string_view name);
+std::vector<std::string> optionValues(const Context& ctx, std::string_view name);
+// Reads a `ctest --show-only=json-v1` listing: nullopt plus an error when the file cannot be read or parsed, its
+// `kind` is not "ctestInfo" or it has no `tests` array.
+std::optional<mg::Json> readCtestListing(const fs::path& p, std::string* error);
+// Program key of a CTest command: the script after -P for cmake, the first non-option argument for python, otherwise
+// the executable file name; lower-case (".exe" kept). Empty when the command is absent.
+std::string ctestProgramKey(const mg::Json& command);
+// Registration chain of a test, innermost first, as "<file>:<line>" (files as listed). resolved is false when the
+// backtrace index or a parent index is out of range.
+std::vector<std::string> ctestBacktrace(const mg::Json& listing, const mg::Json& test, bool* resolved);
+// A test property by name, or nullptr.
+const mg::Json* ctestProperty(const mg::Json& test, std::string_view name);
 
 // ---- self-test support (helpers/selftest.cpp) ----
 class TempTree {

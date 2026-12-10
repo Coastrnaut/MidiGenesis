@@ -24,8 +24,8 @@ set(_allowed
     src/analysis/corpus_taxonomy.cpp
     src/analysis/corpus_util.h
     src/cli/studio_corpus.cpp
-    tests/r7/corpus/corpus_check.cpp
-    tests/r7/corpus/corpus_cli.cmake
+    tests/cli/studio/corpus/corpus_check.cpp
+    tests/cli/studio/corpus/corpus_cli.cmake
     tests/governance/r7/corpus_single_reader_test.cmake
     # Round 6 experiment tests that name the source list only to skip when the local recorded sources are absent.
     tests/r6/e02/test_e02.py

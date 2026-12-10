@@ -1,0 +1,2 @@
+# MG-1030 T018: walkthrough comment fixes (generator_tools.cpp, studio_commands.cpp) rebuilt with the provenance pin and compared
+# with the T012 moves build: repro_manifest: EQUAL 7 files (no program byte change from the fixes).

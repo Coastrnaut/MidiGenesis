@@ -1,0 +1,22 @@
+# MG-1030 T013: after the moves, at 1ee6d5208 (real provenance), agent-ninja-release, -j 4 --timeout 900, test token.
+# guards: ctest -R 'seam|heldout|corpus_single_reader|never_promotes|dependency_direction|album_duplicates|validity|catalog|architecture|engines_determinism|mcp_export|mcp_inspection|r8_source_paths|r8_module_edges|qt_free|threat_model|workspace_access|r6_cli_parity|claims_docs|registry_report|linux_build' -> 100% tests passed out of 85
+# compatibility (AC06): project import core.workspace_legacy_import_standalone, core.workspace_archive_import_standalone, core.project_large_import; MGL core.mgl_standalone, mgl.decompile; CLI cli.version, cli.r6_version_json, cli.r6_studio_help_json, cli.usage_exit_code, cli.r6_exit_codes_exact, cli.r6_auto_exit_codes, cli.r6_parity_golden, governance.r6_cli_parity; MCP mcp.tool_catalog_current, mcp.r6_mgl_grammar_tool, mcp.end_to_end; frozen governance.r6_construct_levels_frozen, governance.r7_generator_independence
+ 1/18 Test #1993: core.project_large_import .................. Passed 9.94 sec
+ 2/18 Test #17: core.mgl_standalone ........................ Passed 1.08 sec
+ 3/18 Test #1461: cli.r6_auto_exit_codes ..................... Passed 1.94 sec
+ 4/18 Test #1795: mgl.decompile .............................. Passed 1.18 sec
+ 5/18 Test #248: mcp.end_to_end ............................. Passed 0.22 sec
+ 6/18 Test #345: cli.r6_version_json ........................ Passed 2.52 sec
+ 7/18 Test #1947: core.workspace_archive_import_standalone ... Passed 0.08 sec
+ 8/18 Test #256: mcp.tool_catalog_current ................... Passed 0.15 sec
+ 9/18 Test #1529: cli.r6_exit_codes_exact .................... Passed 0.19 sec
+10/18 Test #1423: mcp.r6_mgl_grammar_tool .................... Passed 0.99 sec
+11/18 Test #1866: core.workspace_legacy_import_standalone .... Passed 0.05 sec
+12/18 Test #1508: governance.r6_cli_parity ................... Passed 0.04 sec
+13/18 Test #1520: cli.usage_exit_code ........................ Passed 0.05 sec
+14/18 Test #1071: governance.r6_construct_levels_frozen ...... Passed 0.03 sec
+15/18 Test #343: cli.version ................................ Passed 0.01 sec
+16/18 Test #1536: governance.r7_generator_independence ....... Passed 0.31 sec
+17/18 Test #1510: cli.r6_parity_golden ....................... Passed 0.72 sec
+18/18 Test #1479: cli.r6_studio_help_json .................... Passed 5.26 sec
+100% tests passed out of 18

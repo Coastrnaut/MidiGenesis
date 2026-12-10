@@ -16,7 +16,7 @@
 #include <utility>
 #include <vector>
 
-#include "checks/r6_277_jobs.h"
+#include "checks/doc_jobs.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {
@@ -56,12 +56,12 @@ std::vector<std::string> problems(const fs::path& root) {
         const fs::path p = root / pathFromUtf8(rel);
         std::error_code ec;
         bool ok = false;
-        const std::string bytes = r277::readBytes(p, &ok);
+        const std::string bytes = docjobs::readBytes(p, &ok);
         if (!fs::is_regular_file(p, ec) || !ok) {
             out.push_back(rel + ": missing file");
             continue;
         }
-        const std::string flat = flatten(r277::universal(bytes));
+        const std::string flat = flatten(docjobs::universal(bytes));
         for (const auto& phrase : phrases)
             if (flat.find(flatten(phrase)) == std::string::npos) out.push_back(rel + ": missing statement '" + phrase + "'");
         for (std::sregex_iterator it(flat.begin(), flat.end(), forbidden), end; it != end; ++it)
@@ -87,8 +87,8 @@ int run(const Context& ctx) {
 void selfTest(Cases& c, const Context& ctx) {
     TempTree t("online_offer");
     for (const auto& [rel, phrases] : required()) {
-        const auto text = r277::readBytes(ctx.root / pathFromUtf8(rel));
-        r277::writeBytes(t.root() / pathFromUtf8(rel), text);
+        const auto text = docjobs::readBytes(ctx.root / pathFromUtf8(rel));
+        docjobs::writeBytes(t.root() / pathFromUtf8(rel), text);
     }
     auto runOn = [&]() {
         Context sub;
@@ -97,12 +97,12 @@ void selfTest(Cases& c, const Context& ctx) {
     };
     c.expect("clean copy passes", runOn().exit == kExitOk);
     const std::string guide = "docs/guides/ai-composer.md";
-    const auto original = r277::readBytes(ctx.root / pathFromUtf8(guide));
-    r277::writeBytes(t.root() / pathFromUtf8(guide), r277::replaceAll(original, "always announced", "shown"));
+    const auto original = docjobs::readBytes(ctx.root / pathFromUtf8(guide));
+    docjobs::writeBytes(t.root() / pathFromUtf8(guide), docjobs::replaceAll(original, "always announced", "shown"));
     const auto missing = runOn();
     c.expect("missing statement", missing.exit == kExitDefects &&
                                       missing.contains("FAIL: docs/guides/ai-composer.md: missing statement 'always announced'"));
-    r277::writeBytes(t.root() / pathFromUtf8(guide), original + "\nOffline is the\n  default.\n");
+    docjobs::writeBytes(t.root() / pathFromUtf8(guide), original + "\nOffline is the\n  default.\n");
     const auto outdated = runOn();
     c.expect("outdated claim across a line break",
              outdated.exit == kExitDefects &&

@@ -13,7 +13,7 @@
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/theory/theory.h"
-#include "specialist_util.h"
+#include "specialists/specialist_util.h"
 
 namespace mg::orch {
 

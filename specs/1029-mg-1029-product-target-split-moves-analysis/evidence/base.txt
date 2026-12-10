@@ -1,0 +1,2 @@
+# MG-1029 base: b7b298880f63b25a84d6d382fbd9377327503e18 (MG-1028 implement on round8/mg-1028-1030-split merged with G2 024d6c03f, which carries the MG-1009 repeatable baseline driver)
+# slot reconfigured (cmake --preset windows-msvc-ninja) and built (agent-ninja-release) at this commit, both through the build token

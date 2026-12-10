@@ -1,0 +1,24 @@
+tools/repo_check/checks/human_factors_notes.cpp:886:         notetext::replaceAll(n304, "No statement in this note is observed", "Nothing here is"));
+tools/repo_check/checks/human_factors_notes.cpp:906:    note("missing_section", "MG-304", "section '## Limitations' missing", notetext::replaceAll(n304, "## Limitations", "## Caveats"));
+tools/repo_check/checks/human_factors_notes.cpp:970:             for (const auto& x : notetext::splitNl(notetext::replaceAll(m[1].str(), ",", "\n")))
+tools/repo_check/checks/human_factors_notes.cpp:981:         notetext::replaceAll(n306, kNoCopy, "Assets were handled carefully."));
+tools/repo_check/checks/human_factors_notes.cpp:1035:             return contains(row, "| meets |") ? notetext::replaceAll(row, "| meets |", "| below |")
+tools/repo_check/checks/human_factors_notes.cpp:1036:                                               : notetext::replaceAll(row, "| below |", "| meets |");
+tools/repo_check/checks/human_factors_notes.cpp:1038:    note("mg308_missing_criterion", "MG-308", "criterion 2.5.7 not covered", notetext::replaceAll(n308, "2.5.7", "2.5.x"));
+tools/repo_check/checks/onboarding_research.cpp:298:    add("drop limits heading", "structure", notetext::replaceAll(note, "## Limits", "## Limitations"));
+tools/repo_check/checks/onboarding_research.cpp:314:        notetext::replaceAll(note, "No user research was done for this note", "Some research was done for this note"));
+tools/repo_check/checks/research_register.cpp:522:               [sid](const std::string& md) { return notetext::replaceAll(md, "**" + sid + "**", "**removed**"); }};
+tools/repo_check/checks/research_register.cpp:532:               [](const std::string& md) { return notetext::replaceAll(md, "| MG-250 |", "| removed |"); }};
+tools/repo_check/checks/research_review.cpp:51:    const auto lines = notetext::splitNl(notetext::replaceAll(text, "\r\n", "\n"));
+tools/repo_check/checks/song_craft_register.cpp:90:    for (const auto& part : notetext::splitNl(notetext::replaceAll(p, "/", "\n")))
+tools/repo_check/checks/song_craft_register.cpp:277:    return notetext::replaceAll(text, ln, "| " + notetext::join(c, " | ") + " |");
+tools/repo_check/checks/song_craft_register.cpp:346:        {"coverage", "duplicate MG-612 row", notetext::replaceAll(text, row612, row612dup), reg},
+tools/repo_check/checks/song_craft_register.cpp:350:         notetext::replaceAll(text, row612, row612 + "\n" + notetext::replaceAll(row612, "MG-612", "MG-611")), reg},
+tools/repo_check/checks/song_craft_register.cpp:361:         notetext::replaceAll(text, "| `docs/lab/mcp-trial.md` |", "| `docs/lab/mcp-trial-old.md` |"), reg},
+tools/repo_check/checks/song_craft_register.cpp:364:         notetext::replaceAll(text, "## No listening or user research", "## Listening"), reg},
+tools/repo_check/checks/source_register.cpp:877:            notetext::writeFile(out / "md_crlf", "source-register.md", notetext::replaceAll(f.text, "\n", "\r\n"));
+tools/repo_check/checks/source_register.cpp:977:            t.write("crlf.md", notetext::replaceAll(f.text, "\n", "\r\n"));
+tools/repo_check/checks/source_register.cpp:1049:                onDisk[rel] = notetext::replaceAll(std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>()),
+tools/repo_check/checks/user_guides.cpp:445:                menuTitles.emplace_back(py::str(m.get("id")), notetext::replaceAll(title, "/", " > "));
+tools/repo_check/checks/user_guides.cpp:719:                    const std::string path = norm(notetext::replaceAll(idStr.substr(5), "/", " > "));
+tools/repo_check/checks/user_guides.cpp:910:        add("CONSENT", "billing wording missing", notetext::replaceAll(clean, "billed to your", "available with your"));

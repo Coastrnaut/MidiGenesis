@@ -137,7 +137,7 @@ set(_fx "${ROOT}/tests/fixtures")
 set(_golden_scripts
     "seeds|${ROOT}/tests/cli/studio/analyze_seeds/r6_studio_analyze_seeds.cmake"
     "composite|${ROOT}/tests/cli/studio/album_export/r6_studio_analyze_composite.cmake"
-    "seam|${ROOT}/tests/r7/analysis_outputs/seam_table_cli.cmake")
+    "seam|${ROOT}/tests/cli/studio/analyze_outputs/seam_table_cli.cmake")
 foreach(_gs IN LISTS _golden_scripts)
     string(REPLACE "|" ";" _gs "${_gs}")
     list(GET _gs 0 _gn)
