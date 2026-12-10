@@ -72,7 +72,8 @@ against the song's.
 
 1. **Given** Drums whose first note is at bar 3 (tick 3360), **When** the pack is exported, **Then** the Drums stem's
    first note is at tick 3360 and `stems.json` records `first_tick` 3360 for it.
-2. **Given** tracks ending at bars 3, 4 and 5, **When** exported, **Then** every stem's notes have the same absolute
+2. **Given** the four tracks Drums (channel 10, first note bar 3, last bar 5), Bass (bars 1-3), Keys (bars 1-4, with
+   the bar 2 beat 4 note) and Lead (bars 1-5), **When** exported, **Then** every stem's notes have the same absolute
    ticks as the same track in the song file, and every stem ends (end-of-track) at the song's end tick.
 3. **Given** the pack, **When** the conductor (track 0) of each stem is compared with the song file's, **Then** the
    tempo, meter, key and marker events are identical (one conductor for the pack).
