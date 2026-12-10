@@ -84,7 +84,7 @@ rhythm relation.
    (1920 ticks), and every onset and duration equals the worked table.
 2. **Given** protected notes in the phrase (note-locked), **When** a time transform would change them, **Then** it is
    refused with `motif.locked` and the phrase is unchanged.
-3. **Given** a variation whose notes would overrun the span or get a duration below 1 tick (negative), **When** it is
+3. **Given** a variation whose notes would overrun the span or get a duration that is not positive or is below the 30-tick figure minimum (negative), **When** it is
    applied, **Then** it is refused with `motif.overrun` or `motif.invalid` and nothing is written.
 
 ---

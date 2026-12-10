@@ -21,7 +21,7 @@
 **Goal**: an answer keeps the hook's intervals and rhythm. **Independent test**: hand note-pair table.
 
 - [ ] T005 [P] [US1] Hand-write tests/core_standalone/motif_develop/pairs_real.txt and pairs_diatonic.txt (4-bar C-major hook at 480 PPQ, real +5 at bar 5, diatonic +3; chromatic source note follows the degree below)
-- [ ] T006 [US1] Write the US1 cases in tests/core_standalone/motif_develop_check.cpp: pairs equal the tables; the locked hook is unchanged in the `placeDevelopment` proposal result; +24 leaving the Lead range -> `motif.range`; with allowOctave the report states the octave shift
+- [ ] T006 [US1] Write the US1 cases in tests/core_standalone/motif_develop_check.cpp: pairs equal the tables; the locked hook is unchanged in the `placeDevelopment` proposal result; +24 leaving the Lead range -> `motif.range`; with allowOctave the report states the octave shift; a diatonic answer over a source with a key change takes degrees in the key at each onset
 - [ ] T007 [US1] Implement `answer` (real / diatonic, range check, whole-octave move towards the range) and `placeDevelopment` (through `edit::makeScopedProposal` with a tick-range scope) in src/generators/motif_develop.cpp
 - [ ] T008 [US1] Build and run `core.motif_develop_standalone` through the tokens; fix until green
 
@@ -29,8 +29,8 @@
 
 **Goal**: each rhythm relation keeps the pitch sequence and span. **Independent test**: worked tick tables.
 
-- [ ] T009 [P] [US2] Hand-write tests/core_standalone/motif_develop/ticks_displacement.txt, ticks_dotted.txt, ticks_diminish.txt, ticks_rotate.txt (one-bar phrase, sum of durations and rests = 1920)
-- [ ] T010 [US2] Write the US2 cases: each relation equals its table and keeps the pitch sequence (cyclically rotated for displacement); augment 3/2 on a full bar -> `motif.overrun`; locked note displaced -> `motif.locked`; zero or below-30 duration -> `motif.invalid`; no equal pair for dotted -> `motif.invalid`
+- [ ] T009 [P] [US2] Hand-write tests/core_standalone/motif_develop/ticks_displacement.txt, ticks_dotted.txt, ticks_diminish.txt, ticks_rotate.txt (one-bar phrase, sum of durations and rests = 1920) and ticks_augment.txt (half-bar phrase in a one-bar span, augment 3/2 fits)
+- [ ] T010 [US2] Write the US2 cases: each relation equals its table and keeps the pitch sequence (cyclically rotated for displacement); augment 3/2 on a full bar -> `motif.overrun` and on the half-bar phrase equal to ticks_augment.txt; one-note source with a two-note relation -> `motif.invalid`; locked note displaced -> `motif.locked`; zero or below-30 duration -> `motif.invalid`; no equal pair for dotted -> `motif.invalid`
 - [ ] T011 [US2] Add `dottedPairs(const Figure&)` to include/midigenesis/generators/motif_transforms.h and src/generators/motif_transforms.cpp, not listed in `transformCatalog()`
 - [ ] T012 [US2] Implement `varyRhythm` on the index figure with MG-223 `displace`, `dottedPairs`, `augmentRational`, `diminishRational`, `rotateRhythm`, restoring pitches by index, in src/generators/motif_develop.cpp
 - [ ] T013 [US2] Run the targeted tests through the test token; fix until green
