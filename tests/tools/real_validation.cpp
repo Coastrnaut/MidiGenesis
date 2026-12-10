@@ -5289,6 +5289,10 @@ int resolveShare(const Args& a) {
     return 0;
 }
 
+// k4/p1-stream (owner-approved key-4 lane, 2026-12-10): the stream names are an allow-list, optimised and p1. Each stream
+// has its own ledger folder (<main ledger folder>/<stream>/) and its own run mutex; optimised behaves as before.
+bool knownStream(const QString& s) { return s == "optimised" || s == "p1"; }
+
 // Reserve lane v2: --stream optimised and --keys a,b[,...] (key-ring runs only). 0 = go on, 2 = usage. Without them
 // nothing changes. --stream optimised needs --keys (a parallel stream must not roll onto the other stream's keys).
 int resolveStream(const Args& a) {
@@ -5303,15 +5307,15 @@ int resolveStream(const Args& a) {
         return 2;
     }
     if (hasStream) {
-        if (a.get("stream") != "optimised") {
-            std::fprintf(stderr, "usage: --stream optimised (got '%s'); nothing sent\n", a.get("stream").toStdString().c_str());
+        if (!knownStream(a.get("stream"))) {
+            std::fprintf(stderr, "usage: --stream optimised|p1 (got '%s'); nothing sent\n", a.get("stream").toStdString().c_str());
             return 2;
         }
         if (!hasKeys) {
             std::fprintf(stderr, "usage: --stream optimised needs --keys LABEL[,LABEL...] (the keys of this stream only); nothing sent\n");
             return 2;
         }
-        g_share.stream = "optimised";
+        g_share.stream = a.get("stream").toStdString();
     }
     const QStringList labels = a.get("keys").split(',');
     std::set<std::string> seen;
@@ -5391,8 +5395,8 @@ int cmdStreamSeed(const Args& a) {
     }
     if (mainLedger.isEmpty()) mainLedger = studioLedgerPath();
     const QString fence = a.get("fence-main");
-    if (mainLedger.isEmpty() || a.get("stream") != "optimised" || (fence != "" && fence != "yes" && fence != "no")) {
-        std::fprintf(stderr, "usage: stream-seed --stream optimised --keys LABEL[,LABEL...] [--fence-main yes|no] [--out FILE]\n");
+    if (mainLedger.isEmpty() || !knownStream(a.get("stream")) || (fence != "" && fence != "yes" && fence != "no")) {
+        std::fprintf(stderr, "usage: stream-seed --stream optimised|p1 --keys LABEL[,LABEL...] [--fence-main yes|no] [--out FILE]\n");
         return 2;
     }
     std::vector<std::string> keys;
@@ -5405,10 +5409,11 @@ int cmdStreamSeed(const Args& a) {
         }
         keys.push_back(label);
     }
-    const QString streamLedger = streamLedgerFor(mainLedger, "optimised");
+    const std::string stream = a.get("stream").toStdString();
+    const QString streamLedger = streamLedgerFor(mainLedger, stream);
     const QString seedFile = streamSeedFileFor(streamLedger);
     if (QFileInfo::exists(streamLedger) || QFileInfo::exists(seedFile)) {
-        std::fprintf(stderr, "blocked: the optimised stream's ledger folder is already seeded; nothing changed (it is never overwritten)\n");
+        std::fprintf(stderr, "blocked: the %s stream's ledger folder is already seeded; nothing changed (it is never overwritten)\n", stream.c_str());
         return 3;
     }
     mg::platform::NamedProcessLock runLock(mgrv::seedRunLockName(mainLedger, mock));
@@ -5470,7 +5475,7 @@ int cmdStreamSeed(const Args& a) {
     const QByteArray mainBytes = mf.open(QIODevice::ReadOnly) ? mf.readAll() : QByteArray();
     Json rec = Json::object();
     rec["schema"] = "mg.real.stream_seed/1";
-    rec["stream"] = "optimised";
+    rec["stream"] = stream;
     rec["seeded_utc"] = nowUtc();
     rec["keys"] = seedKeys;
     rec["seed_total_micros"] = seedTotal;
@@ -5480,7 +5485,7 @@ int cmdStreamSeed(const Args& a) {
     if (!fenceError.empty()) rec["fence_error"] = fenceError;
     writeFile(seedFile, rec.dump(2) + "\n");
     if (!a.get("out").isEmpty()) writeFile(a.get("out"), rec.dump());
-    std::printf("stream-seed: optimised ledger seeded with %zu key(s), seed total %s, main fenced: %s\n", keys.size(),
+    std::printf("stream-seed: %s ledger seeded with %zu key(s), seed total %s, main fenced: %s\n", stream.c_str(), keys.size(),
                 ai::formatMicrosUsd(seedTotal).c_str(), fenced ? "yes" : fence == "yes" ? ("FAILED " + fenceError).c_str() : "no");
     return fenceError.empty() ? 0 : 3;
 }

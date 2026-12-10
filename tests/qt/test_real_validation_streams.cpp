@@ -543,5 +543,49 @@ void TestRealValidationStreams::twoLedgersNoCrossWrites() {
     }
 }
 
+// k4/p1-stream: a second named stream (p1) beside optimised. Each has its own folder, ledger, cap file and run mutex; seeding p1
+// fences its keys in the main ledger without touching optimised's fence; the two streams charge at once without crossing ledgers.
+void TestRealValidationStreams::p1StreamBesideOptimised() {
+    constexpr int kSends = 200;
+    QCOMPARE(QString::fromStdString(mgrv::ringRunLockName("p1")), QString("MidiGenesisRealKeyRingRun-p1"));
+    const QString mainLedger = plantLedger("p1", std::vector<std::int64_t>(5, 200'000'000), ai::kCombinedCapMicros, {{"key-3", 2'000}});
+    QVERIFY(!mainLedger.isEmpty());
+    const QString mainDir = QFileInfo(mainLedger).absolutePath();
+    const QString opt = QDir(mainDir).filePath("optimised/keyring-ledger.json"), p1 = QDir(mainDir).filePath("p1/keyring-ledger.json");
+    QCOMPARE(run({"stream-seed", "--mock", "yes", "--key-ring-ledger", mainLedger, "--stream", "other", "--keys", "key-4"}), 2);
+    QCOMPARE(seed(mainLedger, "key-5", {"--fence-main", "yes"}), 0);
+    QCOMPARE(run({"stream-seed", "--mock", "yes", "--key-ring-ledger", mainLedger, "--stream", "p1", "--keys", "key-4", "--fence-main", "yes"}), 0);
+    QCOMPARE(run({"stream-seed", "--mock", "yes", "--key-ring-ledger", mainLedger, "--stream", "p1", "--keys", "key-4", "--fence-main", "yes"}), 3);
+    QCOMPARE(QString::fromStdString(readJson(QDir(mainDir).filePath("p1/r6-stream-seed.json"))["stream"].asString()), QString("p1"));
+    auto m0 = ai::loadKeyRingLedger(mainLedger.toStdString());
+    QVERIFY(m0.ok());
+    QVERIFY(m0.value().find("key-4")->exhausted && m0.value().find("key-5")->exhausted && !m0.value().find("key-3")->exhausted);
+    QVERIFY(writeOptimisedCap(opt, capEntry("50", "owner 2026-12-10 (test)", "test cap")));
+    QVERIFY(writeOptimisedCap(p1, capEntry("50", "owner 2026-12-10 (test)", "test cap")));
+    const auto codes = runProcesses({stress(mainLedger, "optimised", path("p1/O"), kSends, "O", {"--stream", "optimised", "--keys", "key-5"}),
+                                     stress(mainLedger, "optimised", path("p1/P"), kSends, "P", {"--stream", "p1", "--keys", "key-4"}),
+                                     stress(mainLedger, "engineering", path("p1/D"), kSends, "D")});
+    QCOMPARE(codes, (std::vector<int>{0, 0, 0}));
+    auto m = ai::loadKeyRingLedger(mainLedger.toStdString());
+    auto o = ai::loadKeyRingLedger(opt.toStdString());
+    auto p = ai::loadKeyRingLedger(p1.toStdString());
+    QVERIFY(m.ok() && o.ok() && p.ok());
+    QCOMPARE(m.value().find("key-4")->spentMicros, std::int64_t(0));
+    QCOMPARE(m.value().find("key-5")->spentMicros, std::int64_t(0));
+    QCOMPARE(m.value().combinedSpentMicros(), 2'000 + std::int64_t(kSends) * kChargeMicros);
+    QCOMPARE(o.value().keys.size(), std::size_t(1));
+    QCOMPARE(QString::fromStdString(o.value().keys[0].label), QString("key-5"));
+    QCOMPARE(o.value().combinedSpentMicros(), std::int64_t(kSends) * kChargeMicros);
+    QCOMPARE(p.value().keys.size(), std::size_t(1));
+    QCOMPARE(QString::fromStdString(p.value().keys[0].label), QString("key-4"));
+    QCOMPARE(p.value().combinedSpentMicros(), std::int64_t(kSends) * kChargeMicros);
+    SpendFileCheck so = checkSpendFile(QDir(mainDir).filePath("optimised/r6-share-optimised.jsonl"));
+    SpendFileCheck sp = checkSpendFile(QDir(mainDir).filePath("p1/r6-share-optimised.jsonl"));
+    QVERIFY(so.allParse && sp.allParse);
+    QCOMPARE(so.dispatches["O"], std::int64_t(kSends));
+    QCOMPARE(sp.dispatches["P"], std::int64_t(kSends));
+    QVERIFY(!so.dispatches.count("P") && !sp.dispatches.count("O"));
+}
+
 MG_QTEST_GUILESS_MAIN(test_real_validation_streams, TestRealValidationStreams)
 #include "test_real_validation_streams.moc"
