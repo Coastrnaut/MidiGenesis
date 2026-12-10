@@ -5,7 +5,7 @@
 // (studio lab plant); expected outcomes are written by hand, not computed by the product. No run folder, no studio,
 // no recorded run and never the holdout. Prints "r8_call_provenance: OK" when every check passes; exit 1 otherwise.
 // Mutation evidence (FR-012): with "config" removed from the comparison key the config-only case fails
-// (specs/1015-mg-1015-42-entry-crosswalk/evidence/mutation-config-blind.log).
+// (specs/1015-mg-1015-42-entry-crosswalk/evidence/mutation-config-blind.txt).
 #include "entries/recorded.h"
 
 #include "midigenesis/core/json.h"

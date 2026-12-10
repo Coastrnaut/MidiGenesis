@@ -9,6 +9,6 @@ From the slot root, through the build/test token (CLAUDE.md slot rules):
 3. Retirement query by hand (no build needed): `cmake -DREPO=. -DRETIRE=E09 -P tests/evidence/entries/crosswalk/crosswalk.cmake`
    → `crosswalk: retire E09: refused: research approval pending`.
 4. Mutation (once, not committed): drop `"config"` from the key in `callLogDifference`, rebuild the test, run it:
-   the config-only case fails; revert; log in `evidence/mutation-config-blind.log`.
+   the config-only case fails; revert; log in `evidence/mutation-config-blind.txt`.
 5. Governance/docs: `ctest --preset agent-ninja-release -R "^(governance|docs)\." -j 4 --timeout 900` (4 known
    round8/integ failures ignored per the brief).

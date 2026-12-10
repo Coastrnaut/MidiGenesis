@@ -38,7 +38,7 @@
 - Rationale: AC03 asks that a recorded config/program mismatch is refused and a mutation is caught; the comparison
   keys on {program, config, argv}. No studio, run folder or recorded paid output is needed (planted synthetic lists).
 - Mutation: one local build with `"config"` removed from the comparison key must fail the config-only case; the
-  run log goes to `specs/.../evidence/mutation-config-blind.log`; the mutant is reverted and never committed.
+  run log goes to `specs/.../evidence/mutation-config-blind.txt`; the mutant is reverted and never committed.
 - Note: today no entry step list calls `call-log` itself (E17/E43 analyses read recorded calls by number and
   hash). Wiring the call-log refusal into the retained E17/E43 behaviour is recorded in the E17 and E43 rows as a
   kept invariant for their successors (MG-1016 / MG-1085); this feature changes no entry code.
