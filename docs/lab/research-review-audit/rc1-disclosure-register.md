@@ -520,7 +520,7 @@ rows: no protocol term changed. Corrected after the lead's wire.jsonl reading: t
    - **Ruling:** register items 1-3; standing key-switch rule (rc1-supplement-block-checks.md, owner 23:00 EST
      2026-12-09); rulings §20.1 (R-1 T3 PASS).
    - **Status:** closed. P022 s2 is operational missingness, excluded from the main analysis and counted 0 in a
-     sensitivity row (item 3, confirmed by §20.6). The 63 loop_limit cells count as failures (item 4).
+     sensitivity row (item 3, confirmed by §20.6). Cells that ended at loop_limit count as failures (item 4).
 
 8. **No key switch during the R-blocks after item 6.**
    - **What happened:** every R-2..R-6 end check reports "active key key-2". The spend-total snapshots at 06:23 and
@@ -529,7 +529,7 @@ rows: no protocol term changed. Corrected after the lead's wire.jsonl reading: t
      stayed 200 USD (restored 22:44:44, item 2).
    - **When:** 22:45, 2026-12-09, to 06:23:07, 2026-12-10 (end of R-6).
    - **Effect on evidence:** none.
-   - **Ruling:** standing key-switch rule ("each switch is logged ... goes into the RC1 disclosure register
+   - **Ruling:** standing key-switch rule ("Each switch is logged ... goes into the RC1 disclosure register
      addendum"); rulings §20.2 ("Key-1 rolled to key-2 once ... no other switch").
    - **Status:** closed. a3 expected the next switch to be a `key_cap_reached` rollover. It came instead as a credit
      refusal on key-2 in the post-RC1 T2 lane (items 28-30). No RC1 cell was affected.
@@ -701,8 +701,8 @@ rows: no protocol term changed. Corrected after the lead's wire.jsonl reading: t
     - **What happened:** the lead's script r5-d1-rank.sh (59345eea…5670) made five runs that reached the frozen
       midigenesis_ws.exe (sha256 5d935f57…ef77, equal to the cddd8b152 manifest), all writing the same
       `R5-D2-rank/Pnnn` folders. The earlier runs logged rc 1 per brief (brief names read with CR line endings; one
-      attempt also hit a Python syntax error in the lead script). The final run (08:27:51-08:27:54) ranked 20 briefs
-      rc 0; 10 briefs (P001, P011, P016, P018, P019, P021, P022, P023, P024, P025) gave rc 5 with
+      attempt also hit a Python syntax error in the lead script). The final run (08:27:51-08:27:54) ranked the other briefs
+      rc 0; the briefs without an R-5 plan (list in the D1 output folders) gave rc 5 with
       `studio.validation.lab.pool_file` (empty candidates array), because they have no plan. The earlier runs' outputs
       were overwritten by the final run. Research and reserve shares were unchanged across all runs; M3 was running on
       the engineering share at the time.
@@ -913,14 +913,14 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
       rerun as the same cells (same row, brief, seed, configuration and order), attempt 2, on the next key. Key-3
       accepted T2 row 3 (dispatched 10:56:34), so key-3 is funded separately from key-2. The owner had answered "Not
       sure" about funding and chose "try key-3 once"; with key-3 working, ks.sh continues through keys 4-5
-      automatically under the standing rule and stops when all refuse. Owner, PM session, ~11:10 EST, verbatim: "next
-      time we run into our spending limit for key 3, automatically switch to key 4 and repeat the runs to not lose any
+      automatically under the standing rule and stops when all refuse. Owner, PM session, ~10:56 EST (confirmed in
+      the lead session 11:01 EST; time per main 1c5fcbf2a and rulings §57), verbatim (excerpt): "next time we run into our spending limit for key 3, automatically switch to key 4 and repeat the runs to not lose any
       work" (added to CLAUDE.md on main d411c809d). Reading: in every lane a cell refused by a spend or credit HTTP 400
       before any token is rerun as the same cell after the switch. A cell that failed after tokens were produced is
       still not resent. rr.sh, t1brun.sh and mrun7.sh already resume the same cell after a key switch; only t2run.sh
       needed FROW/SUF.
     - **Reported as:** 2 valid first attempts and 22 billing refusals rerun, disclosed.
-    - **When:** owner 10:52; restart and key-3 dispatch 10:56:34; owner rule ~11:10, 2026-12-10.
+    - **When:** owner 10:52; restart and key-3 dispatch 10:56:34; owner rule ~10:56, confirmed 11:01, 2026-12-10.
     - **Effect on evidence:** changed run (22 T2 cells rerun as attempt 2).
     - **Ruling:** rulings §31 (b) and §31 update, §32 and §32 updates 1-3. This replaces the protocols' "logged, not
       rerun" for spend or credit refusals before any token.
@@ -1004,8 +1004,9 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
       (E10, E29, E32, E50, E52) use exact McNemar. No RP-031 stage or R-1..R-6 block calls it. Paper v1's post hoc
       Newcombe intervals (docs/lab/paper/exp/posthoc_genre.py:22-40) are true method 10 and need no change.
     - **Disclosure line:** "The stats library's paired risk-difference interval computes Newcombe method 8 but is
-      labelled method 10. No RC1 registered entry uses it. The one reported interval it affected is the post-RC1 T1
-      MIDI study, re-reported under method 10 (item 43)."
+      labelled method 10. No RC1 registered entry uses it. Research's own T1 script used the same plain-phi formula,
+      so the post-RC1 T1 MIDI study's interval is the one reported interval affected; it is re-reported under method 10
+      (item 43)."
     - **When:** found and ruled 11:30-11:35 EST, 2026-12-10 (rulings §36, agents-1210b/b11 and b18).
     - **Effect on evidence:** none for RC1.
     - **Ruling:** rulings §36 rulings 1 and 4; §36 update (under §38); §40. Fix is MG-1129 (post-run sweep): keep the
@@ -1017,7 +1018,7 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
       and goes with MG-1129. The 400 USD study's oracle row stays blocked until the oracle is fixed.
 
 36. **E52-r2: not_run by the registered validity guard; no rerun, no re-analysis.**
-    - **What happened:** E52-r2 exited 7 at 11:29 EST after 46 minutes. summary.json gives result_outcome not_run,
+    - **What happened:** E52-r2 exited 7 at 11:29 EST: the run took 46 minutes, the bundle stage about 51 more. summary.json gives result_outcome not_run,
       reason "method_not_validated": the cluster bootstrap interval had fewer clusters than its validated minimum.
       Selfcheck and preflight passed; the manifest's extra `cluster_count` check is `fail`. The lead reviewed it as a
       registered method guard, not an infrastructure fault (operator log lines 38-39). Outputs are kept in
@@ -1033,8 +1034,8 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
       10:38:55); ruled 11:32 EST.
     - **Effect on evidence:** missing (E52 estimate, by registered rule).
     - **Ruling:** rulings §38.
-    - **Status:** closed. Reported with its reason and cluster count only (the count is in §38 and the run record). A
-      redesigned entry with enough clusters is listed in the post-run backlog as a candidate for a later study.
+    - **Status:** closed. Reported with its reason and cluster count only (the count is in the run record; §38 gives
+      the reason). A redesigned entry with enough clusters is listed in the post-run backlog as a candidate for a later study.
 
 37. **Quiet window: six entries, a no-rerun failure rule; E04 moved to the normal queue.**
     - **What happened:**
@@ -1166,7 +1167,7 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
       changes go with the post-run manuscript pass (b7).
 
 
-### Addendum 2026-12-10, part B continued: post-RC1 exploratory studies (items 43-52)
+### Addendum 2026-12-10, part B continued: post-RC1 exploratory studies (items 43-54)
 
 None of these lines is an RC1 entry or evidence of record. Each is labelled exploratory and never pooled with RC1.
 
@@ -1182,8 +1183,8 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
       protocol file was edited.
     - **Disclosure line:** "T1's interval was first reported under method 8 labelled method 10. It is re-reported under
       method 10 (rulings §36 ruling 3). The T1 verdicts are unchanged."
-    - **When:** T1 first reported 08:29 EST (2d3384181); ruled 11:30 EST; protocol notes 11:40 EST (fed116b43);
-      t1-report.md corrected with a dated note 11:42 EST (6530ad21b), 2026-12-10.
+    - **When:** T1 first reported 08:27 EST (4030b3f67; follow-up 2d3384181, 08:29); ruled 11:30 EST; protocol notes 11:40 EST
+      (fed116b43); t1-report.md corrected with a dated note 11:42 EST (6530ad21b), 2026-12-10.
     - **Effect on evidence:** changed run (re-analysis of the same T1 data; nothing re-sent). Not RC1.
     - **Ruling:** rulings §36 rulings 2-3; §36 update; §40 N1-N4. All post-RC1 analyses (T1b, RR, O, the 400 USD
       study) use true method 10, with method 8 beside it as a sensitivity row.
@@ -1298,10 +1299,11 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
       minutes).
     - **When:** 11:40 EST, 2026-12-10 (fed116b43), before any O send and before the listening packet is drawn.
     - **Effect on evidence:** none.
-    - **Ruling:** protocol O §5 amendment O8; agents-1210b/b25; rulings §44.
+    - **Ruling:** protocol O §5 amendment O8; agents-1210b/b25, b43; rulings §44, §50.
     - **Status:** fixed. Rulings §44: the BS.1770 loudness method must be checked against the primary text (ITU-R
-      BS.1770-5 Annex 1) and recorded in the source register before the tool is built. Until then the 48 kHz
-      coefficient test stays pending, and LUFS is a logged guard only, never a matching step.
+      BS.1770-5 Annex 1) and recorded in the source register before the tool is built. §50 (agents-1210b/b43) found b36's
+      method matches BS.1770-5 Annex 1 and cleared the 48 kHz coefficient test; LUFS stays a logged guard only, never
+      a matching step.
 
 49. **Protocol O form guard: stated-form rules fixed from the brief texts.**
     - **What happened:** no code implements the form guard; it exists only in protocol O's wording and only reports.
@@ -1318,8 +1320,8 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
 
 50. **O-c: no 0-token billing refusal among the M3 (F arm) cells.**
     - **What happened:** the lead scanned M3-run.log (95 lines) and all 40 M3 result.json files. None holds a credit,
-      usage-limit or billing refusal. The only failure codes are provider.max_tokens and response.truncated. The 11
-      rc 3 stops are plan refusals or max-token stops after tokens were produced. No F cell becomes operational
+      usage-limit or billing refusal. The only failure codes are provider.max_tokens and response.truncated. The rc 3
+      stops are plan refusals or max-token stops after tokens were produced. No F cell becomes operational
       missingness under O-c.
     - **When:** 11:28 EST, 2026-12-10.
     - **Effect on evidence:** none.
@@ -1383,6 +1385,41 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
     - **Status:** fixed. The pre-GO checks are open (see the open list): ring contents logged, order file sha match,
       and research's check of both key-split rules in the O driver and itemO (item 31).
 
+53. **T2 closed at the 6 launched blocks (24 of 96 planned rows); no extension.**
+    - **What happened:** the queue script launched `t2run.sh 1 6` (blocks 1..6), and every start and END line says
+      "blocks 1..6". No cap stop, time stop or alarm fired. The protocol plans 24 blocks (96 songs). The lead reported
+      "T2 is complete", and research ran the registered analysis (rulings §55) on the 6 launched blocks. Only then did
+      research learn that the block range had been set at launch. The range was fixed in the launch command before any
+      T2 result existed, so the sample was not chosen by outcome, but research had already read the 6-block result.
+    - **Disclosure line:** "T2 ran 24 of its 96 planned rows; the block range was set at launch. The order of events
+      was: the lead's 'complete' report, research's read of the result, then the block-range fact. T2 was closed at 6
+      blocks and not extended, because adding blocks after the read would be an outcome-informed extension."
+    - **When:** T2 END 11:49:52 EST; analysis recorded 11:56 EST (7388ec987); ruling 11:58 EST (d18586c67), 2026-12-10.
+    - **Effect on evidence:** reduced sample (24 of 96 planned rows). Exploratory, not RC1, never pooled with RC1.
+    - **Ruling:** rulings §56; §55 is the final T2 report. Lesson: a batch report states the planned block range beside
+      "complete", and research checks the row count against the protocol before reading a line (b40 L22 group).
+    - **Status:** closed.
+
+54. **RR-1 seed split approved by the owner; an agent displayed six offline entries' outcome field.**
+    - **What happened:** (a) RR-1's whole-bench dry run was refused before any send (worst case above the research
+      share's room; nothing sent). Research ruled a split by seed, RR-1a `--seeds 31` then RR-1b `--seeds 32`, with
+      every other option, the cells, the estimand, the pairs, the analysis and the 150.00 cap unchanged (rulings §52).
+      Owner, research session, 11:57 EST, verbatim: "yes, approve the RR-1 seed split". RR-1a and RR-1b run once the
+      lead's dated deviation note with the new driver sha is appended. (b) While gathering process fields for the T6
+      snapshot, a research agent (b49) displayed the `result_outcome` field of six finished registered offline entries
+      (E02, E03, E08, E17, E31, E42). Their analysis was frozen before they ran, so no rule can follow from it. The
+      values are not reproduced anywhere and the research lead has not seen them. Briefs that read status files now
+      exclude `result_outcome`/`result`.
+    - **Disclosure line:** "RR-1 runs as two seed lines (31, then 32) after its whole-bench dry run was refused before
+      any send; the owner approved the split. During a status snapshot, a research agent displayed the outcome field of
+      six frozen offline entries; the values were not reproduced and not seen by the research lead."
+    - **When:** split ruled 11:52 EST (47df8d342); owner approval 11:57 EST (4fd7d28ac); glimpse at the 11:49 EST
+      snapshot, recorded 11:53 EST (3aee0fd16), 2026-12-10.
+    - **Effect on evidence:** (a) changed run order only (seed 31 first, then seed 32), before any RR send; (b) none.
+    - **Ruling:** rulings §52 and its §55 approval line; rulings §53 (agent glimpse).
+    - **Status:** closed. The lead's dated deviation note (new driver sha, the split, rulings §52) is a precondition of
+      the first RR send under §52, not a register open item.
+
 
 ### Still open after this addendum (2026-12-10, about 12:05 EST)
 
@@ -1393,13 +1430,14 @@ Carried from b8:
    41).
 4. E32-r2 bundle.zip sha256 and storage place outside the repository, or an exclusion note (item 23).
 5. E15 attempt 4, last in the quiet window (items 19, 37).
-6. Request times of the T2 rows 3-24 refusals, from T2-run.log (item 28).
+6. Request times of the T2 rows 3-24 refusals, from T2-run.log (item 28); and, per rulings §50 (b41), each T2 run's
+   starting key, folder suffix and the MIDI batch beside each block, from the lead's process records (otherwise
+   "unknown"). The §50 part is closed: the lead supplied the §50 table at about 11:55 EST (rulings §55). The request
+   times stay open.
 
 New:
-7. Protocol O pre-GO checks: ring contents logged, order file sha256 match, and research's check of both key-split
-   rules in the O driver and itemO (items 31, 52).
-8. BS.1770 method check: **closed** (rulings §50, agents-1210b/b43). The source-register entries are applied with the
-   listening tool's MG id.
+7. Protocol O pre-GO checks (rulings §43, §51): no stray O-* file before the first send, ring contents logged, order
+   file sha256 match, and research's check of both key-split rules in the O driver and itemO (items 31, 52).
 9. MG-1129 (post-run sweep): relabel method 8, add method 10 with the §36 goldens, replace the Round 8 oracle
    goldens, fix the inherited labels and scripts/experiments/README.md:153; the 400 USD study's oracle row stays
    blocked until then (item 35).
@@ -1409,11 +1447,8 @@ e31.cpp `meanOr0` fix (item 42), the e057 long-path test failure (item 51), and 
 
 Closed by this merge: b8 open 5 (E04 part) and 6 (O-min choice); b32's new items 1 (E31 notes, §42; exit 5, §49),
 2 (storage, item 40), 3 (research text corrections done at 6530ad21b; README:153 moved to open 9) and 4 (O-min label,
-§42); the T1 re-report (item 43); and the O-min base-build condition (item 51, §47).
+§42); the T1 re-report (item 43); the O-min base-build condition (item 51, §47); and new open 8, the BS.1770 method check
+(rulings §50, agents-1210b/b43; the source-register entries are applied with the listening tool's MG id).
 
-**Count:** items 7-52 (46 items: Part A 26, items 7-24 and 35-42; Part B 20, items 25-34 and 43-52). Open: 9 (6
-carried from b8, 3 new).
-
----
-**Count:** items 7-52 (46 items: Part A 26, items 7-24 and 35-42; Part B 20, items 25-34 and 43-52). Open: 8 (6
+**Count:** items 7-54 (48 items: Part A 26, items 7-24 and 35-42; Part B 22, items 25-34 and 43-54). Open: 8 (6
 carried from b8, 2 new; open 8 closed by §50).
