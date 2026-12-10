@@ -10,7 +10,9 @@ name: macos-ci
 # Budget: under 30 minutes with a warm compiler cache. A cold full-tree build takes about 44 minutes on one 3-core
 # runner, so the compile is split:
 #   compile (3 parallel shards): each shard compiles every third object file of the full tree (macos-appleclang) and
-#            saves its sccache cache. Failures here are ignored; the build jobs below are the check.
+#            saves its sccache cache. Failures here are ignored; the build jobs below are the check. The job is
+#            non-blocking (MG-1011): its compile step stops at 20 min and a failed, slow or cancelled shard never turns
+#            the run red.
 #   core:    restores the shard caches, builds the Qt-free core tree (macos-appleclang-core) and runs its ctest suite
 #            (governance/docs excluded as in the core test preset).
 #   qt:      restores the shard caches, builds the full tree and runs the full-tree tests that the core job does not
@@ -42,9 +44,11 @@ permissions:
   contents: read
   actions: write  # only to delete this workflow's superseded caches (last step of the qt job)
 
+# MG-1011: a push or pull-request run is superseded by a newer one on the same ref (one group per ref); a manual run
+# (workflow_dispatch, used for record and candidate commits) gets a group of its own and is never cancelled.
 concurrency:
-  group: macos-ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: macos-ci-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 env:
   HOMEBREW_NO_AUTO_UPDATE: '1'
@@ -61,6 +65,7 @@ jobs:
     name: compile shard ${{ matrix.shard }}/3
     runs-on: macos-26
     timeout-minutes: 28
+    continue-on-error: true  # MG-1011: cache warming only; this job never decides the run's result
     strategy:
       fail-fast: false
       matrix:
@@ -125,7 +130,11 @@ jobs:
             macos-${{ env.MG_CACHE_TAG }}-s${{ matrix.shard }}-
       - name: Configure (macos-appleclang into build/ci)
         run: cmake --preset macos-appleclang -B build/ci
+      # MG-1011: a slow shard (runner queueing, cold cache) ends this step at 20 min, inside the 28-min job limit, so the
+      # partial cache is still saved and the job ends green; core and qt compile whatever is missing.
       - name: Compile this shard's object files
+        timeout-minutes: 20
+        continue-on-error: true
         run: |
           ninja -C build/ci -f build-Release.ninja -t targets all | sed -nE 's/^(.*\.o): .*/\1/p' \
             | awk -v n="$MG_SHARDS" -v s="${{ matrix.shard }}" 'NR % n == s' > "$RUNNER_TEMP/objects.txt"
@@ -229,6 +238,18 @@ jobs:
             echo "runner pins: values differ from libsystem_m-macos-27 ($(grep -c '^[<>]' "$RUNNER_TEMP/pins.diff" || true) differing lines)"
             head -40 "$RUNNER_TEMP/pins.diff"
           fi
+      # MG-1011 (R8F27-AC04 disclosure): the 15 slowest tests of this job from ctest's own durations of this run (no
+      # sampling). Information only: it never fails the job.
+      - name: Slowest tests of this job (information only)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          f=build/ci/Testing/Temporary/CTestCostData.txt
+          if [ ! -f "$f" ]; then echo "no CTestCostData.txt: no slowest-test list"; exit 0; fi
+          { echo "### Slowest tests (core job, ctest durations of this run, information only)"; echo
+            awk '$0=="---"{exit} NF>=3{printf "%s %.0f
+", $1, $3}' "$f" | sort -k2,2nr | head -15 | awk '{print "- " $1 ": " $2 " s"}'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload test logs
         if: failure()
         uses: actions/upload-artifact@v4
@@ -412,6 +433,18 @@ jobs:
           ctest --test-dir build/ci -C Release -j 1 --timeout 1500 --output-on-failure --no-tests=error \
             -R "^($(printf '%s\n' $serial | sed 's/\./\\./g' | paste -sd '|' -))\$" || status=$?
           exit $status
+      # MG-1011 (R8F27-AC04 disclosure): the 15 slowest tests of this job from ctest's own durations of this run (no
+      # sampling). Information only: it never fails the job.
+      - name: Slowest tests of this job (information only)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          f=build/ci/Testing/Temporary/CTestCostData.txt
+          if [ ! -f "$f" ]; then echo "no CTestCostData.txt: no slowest-test list"; exit 0; fi
+          { echo "### Slowest tests (qt job, ctest durations of this run, information only)"; echo
+            awk '$0=="---"{exit} NF>=3{printf "%s %.0f
+", $1, $3}' "$f" | sort -k2,2nr | head -15 | awk '{print "- " $1 ": " $2 " s"}'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       # Chore C56: install, package and check the arm64 .dmg; a failed smoke check fails the job. The runner has a GUI
       # session, so the check also opens the studio window on the Cocoa plugin (--smoke-window).
       - name: Package (.dmg) and bundle smoke check
@@ -461,6 +494,28 @@ jobs:
           path: build/ci/package/MidiGenesis-*-macos-arm64.dmg
           if-no-files-found: error
           retention-days: 14
+      # MG-1011: per job of this run, the wait for a runner (start minus creation) and the run time (completion minus start),
+      # read from GitHub's own job records of this run; nothing is sampled. Information only: it never fails the run.
+      - name: Job queue and run times of this run (information only)
+        if: always()
+        continue-on-error: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $raw = gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs?per_page=100"
+          if ($LASTEXITCODE -ne 0 -or -not $raw) { Write-Host "::warning::job records of this run not readable; no queue facts"; exit 0 }
+          $jobs = ($raw | Out-String | ConvertFrom-Json).jobs
+          $out = @("## Job queue and run times (information only, from this run's job records)", "",
+                   "| job | queue wait (min) | run time (min) |", "|---|---|---|")
+          foreach ($j in ($jobs | Sort-Object created_at)) {
+            $q = if ($j.started_at -and $j.created_at) { [math]::Round(([datetime]$j.started_at - [datetime]$j.created_at).TotalMinutes, 1) } else { 'not started' }
+            $r = if ($j.completed_at -and $j.started_at) { [math]::Round(([datetime]$j.completed_at - [datetime]$j.started_at).TotalMinutes, 1) } else { 'running' }
+            $out += "| $($j.name) | $q | $r |"
+          }
+          $out | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          $out | Write-Host
+          exit 0
       - name: Upload build and test logs
         if: failure()
         uses: actions/upload-artifact@v4
