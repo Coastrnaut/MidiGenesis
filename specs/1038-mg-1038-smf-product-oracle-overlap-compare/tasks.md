@@ -60,4 +60,4 @@ MVP: US1 (overlap rule evidence for AC03). Then US2 (S-1 product side), US3 (AC0
 
 ## Phase 8: Convergence
 
-- [ ] T020 Print the overlap rule text (FR-001 sentence) once in the export.smf_contract log beside the before/after lists, in `tests/export/smf_contract/SmfExportContract.cmake`, per US1/AC4 (partial)
+- [X] T020 Print the overlap rule text (FR-001 sentence) once in the export.smf_contract log beside the before/after lists, in `tests/export/smf_contract/SmfExportContract.cmake`, per US1/AC4 (partial)
