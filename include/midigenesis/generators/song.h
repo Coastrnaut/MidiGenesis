@@ -16,6 +16,8 @@ struct RoleSpec {
     std::string instrument;   // theory::instruments() name; empty = role default
     double minEnergy = 0.0;   // section energy below which the role rests
     std::string name;         // optional track name
+    // MG-1068: declared pitch range (recipes). -1 = unchanged (instrument range narrowed by the role's lane).
+    int low = -1, high = -1;
 };
 
 struct GenrePreset {
@@ -62,6 +64,11 @@ struct ComposeRequest {
     std::map<TrackRole, std::map<std::string, double>> roleParams;
     std::uint64_t seed = 1;
     bool humanize = true;
+    // MG-1068 opt-in recipe seam: explicit roles (strategy, instrument, declared range, minimum energy, track name).
+    // Empty = the preset roles path, unchanged. Non-empty: exactly these roles (`roles` must be empty, else
+    // song.bad_roles); a role with low/high >= 0 passes that range to its engine and, after arrangement, pitched notes
+    // outside it are moved by octaves into it (counted in ComposeReport::rangeMoves).
+    std::vector<RoleSpec> roleSpecs;
 };
 
 struct ComposeReport {
@@ -70,6 +77,7 @@ struct ComposeReport {
     // MG-636: sections written by a fallback engine (or left silent) because the requested engine failed there.
     struct Fallback { std::string track, section; EngineFallback detail; };
     std::vector<Fallback> fallbacks;
+    std::map<std::string, int> rangeMoves;  // MG-1068: track name -> notes moved into the declared range (roleSpecs only)
 };
 
 Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report = nullptr);

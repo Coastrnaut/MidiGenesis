@@ -356,3 +356,18 @@ foreach(_mg_prom corpus determinism regress record drift)
                      -P "${CMAKE_CURRENT_LIST_DIR}/kit/promote.cmake")
     set_tests_properties(evidence.r8_kit_prom_${_mg_prom} PROPERTIES LABELS evidence TIMEOUT 600)
 endforeach()
+# MG-1069: recipe lifecycle decisions (mg_evidence kit recipe-decide | recipe-callers, midigenesis recipes status) on run
+# folders composed by the test from the built-in recipes; every composed file is also checked by mg_oracle_recipe;
+# exit status only.
+if(TARGET midigenesis)
+    foreach(_mg_rcp promote refusals status pair retire)
+        add_test(NAME evidence.r8_kit_recipe_${_mg_rcp}
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DMG=$<TARGET_FILE:midigenesis>"
+                         "-DORACLE=$<TARGET_FILE:mg_oracle_recipe>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit"
+                         "-DEXPECT=${PROJECT_SOURCE_DIR}/tests/fixtures/recipes/first-sketch-expect.json"
+                         "-DCUSTOM=${PROJECT_SOURCE_DIR}/tests/fixtures/recipes/custom_valid.json"
+                         "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_recipe_${_mg_rcp}" -DMODE=${_mg_rcp}
+                         -P "${CMAKE_CURRENT_LIST_DIR}/kit/recipes.cmake")
+        set_tests_properties(evidence.r8_kit_recipe_${_mg_rcp} PROPERTIES LABELS evidence TIMEOUT 600)
+    endforeach()
+endif()

@@ -1907,6 +1907,24 @@
     },
     {
       "coverage": "mcp",
+      "matched": "recipe.*",
+      "tool": "recipe.describe",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "recipe.*",
+      "tool": "recipe.list",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "recipe.*",
+      "tool": "recipe.validate",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
       "matched": "rhythm.*",
       "tool": "rhythm.accent",
       "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
@@ -2026,7 +2044,7 @@
         "studio": 12
       },
       "mcp": {
-        "mcp": 64,
+        "mcp": 67,
         "planned": 6,
         "studio": 10
       }
@@ -2034,7 +2052,7 @@
     "experiments": 18,
     "ia": 133,
     "legacy": 52,
-    "mcp": 80,
+    "mcp": 83,
     "unmapped": 0,
     "violations": 0
   }

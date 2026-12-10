@@ -10,7 +10,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the Round 6 f
 |---|---|---|
 | ia | 133 | none 93, planned 15, studio 25 |
 | legacy | 52 | legacy 27, planned 13, studio 12 |
-| mcp | 80 | mcp 64, planned 6, studio 10 |
+| mcp | 83 | mcp 67, planned 6, studio 10 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -281,6 +281,9 @@ None.
 | mgl.validate | studio | plan lint |
 | permissions.status | mcp | MCP session, permission or guide tool; no counterpart outside MCP |
 | plan.replay | studio | reproduce |
+| recipe.describe | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
+| recipe.list | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
+| recipe.validate | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | rhythm.accent | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | rhythm.apply | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | rhythm.drums | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |

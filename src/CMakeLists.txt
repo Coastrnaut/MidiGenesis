@@ -121,7 +121,7 @@ foreach(_unit IN LISTS MG_CORE_UNIT_TARGETS)
     target_link_libraries(${_unit} PRIVATE mg_platform)
 endforeach()
 
-add_executable(midigenesis cli/main.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/listen_cli.cpp cli/adherence_cli.cpp cli/version_cli.cpp cli/param_parse.cpp)
+add_executable(midigenesis cli/main.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/listen_cli.cpp cli/adherence_cli.cpp cli/version_cli.cpp cli/recipes_cli.cpp cli/param_parse.cpp)
 target_link_libraries(midigenesis PRIVATE mg_core)
 mg_apply_flags(midigenesis)
 
