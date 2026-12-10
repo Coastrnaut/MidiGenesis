@@ -20,6 +20,7 @@ from the file's own events); a CMake driver compares both with hand-typed expect
 `test_production_midi` rerun as targeted tests
 **Constraints**: no SMF byte change (FR-009); stems.json stays version 2 (additive `bar`); S16 first writer of
 production_midi.cpp; implement after MG-1038 (shares the test tool and driver folder)
+**Readers of changed text**: research R6 (no pinned hash; substring and repeat checks only)
 **Scale/Scope**: two fixtures (AC04 map, AC03 three changes), four tracks each
 
 ## Constitution Check

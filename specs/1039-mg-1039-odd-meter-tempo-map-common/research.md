@@ -16,3 +16,11 @@
 
 ## R5 Host behavior
 - Decision: documented in the checklist as pending human validation (planning note; R8F12-AC03 negative).
+
+## R6 Who reads the changed text
+- Finding: `stems.json` and `daw_import_checklist.md` are compared between two exports in `cli.midi_export`
+  (tests/cmake/midi_export_test.cmake, repeat identity, no fixed hash), searched for substrings in
+  `tests/unit/test_production_midi.cpp` ("4/4" still present), and read by the production oracle, which takes only
+  tick, numerator and denominator from meters (extra keys ignored). No pinned hash covers them.
+- Decision: the additions need no pin regeneration; the targeted tests are cli.midi_export, the production unit and
+  oracle tests and the Studio export tests that read the checklist.
