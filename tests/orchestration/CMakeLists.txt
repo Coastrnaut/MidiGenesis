@@ -92,3 +92,19 @@ target_link_libraries(redaction_long_input_check PRIVATE mg_core)
 mg_apply_flags(redaction_long_input_check)
 add_test(NAME core.redaction_long_input COMMAND mg_core_tests redaction_long_input_check)
 set_tests_properties(core.redaction_long_input PROPERTIES PASS_REGULAR_EXPRESSION "redaction_long_input_check: OK" TIMEOUT 600)
+
+# MG-1031: the boundary secret scanner never redacts less than the retired regular expressions (oracle parity with the
+# reviewed differences of tests/fixtures/privacy/mg1031-expected-differences.tsv; differences.tsv under the build tree).
+mg_test_program(mg_core_tests redaction_parity_check core_standalone/redaction_parity_check.cpp)
+target_link_libraries(redaction_parity_check PRIVATE mg_core)
+mg_apply_flags(redaction_parity_check)
+add_test(NAME core.redaction_parity COMMAND mg_core_tests redaction_parity_check
+         ${PROJECT_SOURCE_DIR}/tests/fixtures/privacy/mg1031-expected-differences.tsv ${CMAKE_BINARY_DIR}/mg1031_parity)
+set_tests_properties(core.redaction_parity PROPERTIES PASS_REGULAR_EXPRESSION "redaction_parity_check: OK" TIMEOUT 600)
+mg_test_program(mg_core_tests secret_scan_check core_standalone/secret_scan_check.cpp)
+target_link_libraries(secret_scan_check PRIVATE mg_core)
+mg_apply_flags(secret_scan_check)
+foreach(_mg1031_case golden unicode adversarial mask)
+  add_test(NAME core.secret_scan_${_mg1031_case} COMMAND mg_core_tests secret_scan_check ${_mg1031_case})
+  set_tests_properties(core.secret_scan_${_mg1031_case} PROPERTIES PASS_REGULAR_EXPRESSION "secret_scan_check: OK" TIMEOUT 600)
+endforeach()
