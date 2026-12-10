@@ -1,113 +1,73 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Inspector findings and opt-in findings JSON
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1054-1058-findings` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1055-mg-1055-inspector-findings/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add two inspector checks (hanging note from the SMF import report, measured register clash) and a selection filter to
+the Qt-free shell inspector, build them on the MG-1054 finding record, and expose the combined findings through an
+opt-in `--findings` flag on `midigenesis adherence` and an opt-in boolean `findings` parameter on `studio adherence`.
+The existing `inspect()` description and both adherence outputs stay byte-identical without the flag.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC record platform; GCC/Clang/Apple Clang dev)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core shell (inspector), analysis (MG-1054 findings, brief adherence), midi
+(`ImportReport` warnings `import.dangling_note_on`), core (time, score, json); CLI `midigenesis` and the studio
+command registry (`studio_adherence.cpp`)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: N/A (read-only)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: new `core.inspector_findings` (tests/core_standalone/inspector_findings_check.cpp) with the AC01 golden
+under tests/fixtures/inspector_findings/; `cli.adherence` (tests/scripts/adherence_cli_check.cpp) extended with
+`--findings` cases and a byte-identity case without it; `cli.r6_studio_adherence` extended with one `--findings` case;
+existing `core.shell_inspector` unchanged as the parity guard
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux x64, macOS arm64 (dev)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library + CLI
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: register clash is O(tracks^2 x notes) per section; songs have < 32 tracks
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free; inspection never mutates the song; outputs unchanged without the flag; studio catalogue
+entry updated in the same change (the catalog docs check reads it)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 2 edited sources (inspector.cpp/.h, adherence_cli.cpp, studio_adherence.cpp), 1 new test, 2 extended
+tests, 1 golden, docs/cli/README.md adherence section (one flag line)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Check | Status |
+|---|---|---|
+| I Native toolchains | portable C++ only | PASS |
+| II Offline deterministic core | read-only, deterministic; no network | PASS |
+| III Modular engines | shell reads analysis/midi (existing direction inside mg_core); CLI reads mg_core | PASS |
+| IV Verified MIDI correctness | hanging note from the product reader's own report on a hand-made byte fixture | PASS |
+| V Test-first evidence | golden and hand values first; ctest logs | PASS |
+| VI Honest quality | register clash advisory, measured, no dissonance claim (FR-004) | PASS |
+| VII Provenance | synthetic fixtures only | PASS |
+| Studio durable composition | repair preview never applied (FR-002); commit stays with MG-1057/StudioDocument | PASS |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1055-mg-1055-inspector-findings/ plan.md research.md data-model.md quickstart.md contracts/inspector-findings.md tasks.md
+include/midigenesis/shell/inspector.h   # + inspectorFindings, findingsForSelection, InspectorFindings
+src/shell/inspector.cpp                 # + hanging note, register clash, selection filter
+src/cli/adherence_cli.cpp               # + --findings
+src/cli/studio_adherence.cpp            # + findings param, catalogue schema
+tests/core_standalone/inspector_findings_check.cpp, tests/inspector_findings.cmake (new)
+tests/fixtures/inspector_findings/hanging_note.findings.json (golden)
+tests/scripts/adherence_cli_check.cpp, tests/cli/studio/adherence/r6_studio_adherence.cmake (extended)
+docs/cli/README.md (one line for --findings)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: inspector checks live with the inspector (S19) so the studio panel and the CLI share them; the
+CLI composes MG-1054 brief findings and inspector findings into one document.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
