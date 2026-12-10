@@ -1,0 +1,37 @@
+# MG-1006 (R8F05-AC01) LOC class table: pattern<TAB>class<TAB>note. A pattern ending in / is a folder prefix, other
+# patterns are exact paths; the longest match wins. Classes: source test generated vendor docs spec config script.
+# Every row is a review item (Q-R8-2 second reviewer for changed or uncertain rows); a tracked file no row covers
+# fails governance.r8_loc_census.
+pattern	class	note
+.autonomy/	config	execution ledger and baselines (data)
+.claude/	config	agent skills
+.gitattributes	config	
+.github/	config	CI workflows
+.gitignore	config	
+.specify/	config	Spec Kit templates and memory
+.specify/scripts/	script	Spec Kit Python scripts (kept by owner rule)
+CLAUDE.md	docs	agent runbook
+CMakeLists.txt	config	
+CMakePresets.json	config	
+CONTRIBUTING.md	docs	
+LICENSE	docs	
+README.md	docs	
+cmake/	config	CMake modules and -P scripts (build tooling)
+docs/	docs	
+docs/lab/engineering/reports/feature-evidence.md	generated	mg_ledger evidence
+docs/lab/engineering/rounds/round2/owner-review.md	generated	mg_ledger owner-review --write
+docs/lab/engineering/rounds/round6/evidence-release/cli.md	generated	cmake/regen_generated.cmake (MG-964)
+docs/lab/reference/cli/command-catalog.md	generated	cmake/regen_generated.cmake
+docs/lab/reference/cli/parity-map.json	generated	cmake/regen_generated.cmake
+docs/lab/reference/cli/parity-report.md	generated	cmake/regen_generated.cmake
+docs/lab/reference/cli/studio-action-audit.json	generated	cmake/regen_generated.cmake
+docs/lab/reference/cli/studio-action-audit.md	generated	cmake/regen_generated.cmake
+examples/	docs	example generation briefs
+include/	source	
+plugins/	source	sample extension
+scripts/	script	experiment and paper-evidence Python
+specs/	spec	Spec Kit feature folders
+src/	source	
+tests/	test	
+tests/oracles/	test	independent oracles (test code, not vendor)
+tools/	source	repository and ledger tooling

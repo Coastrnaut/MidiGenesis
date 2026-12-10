@@ -1,12 +1,46 @@
 {
   "batch": "R8-G2",
-  "mg": "MG-1005",
+  "mg": "MG-1005, MG-1006",
   "note": "Round 8 group G2: new checks only (no Python or script replaced), so no old/new parity cases",
   "checks": [
     {
       "check": "test-census",
       "tests": [
         "governance.r8_test_census_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "loc-census",
+      "tests": [
+        "governance.r8_loc_census_selftest",
+        "governance.r8_loc_census"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "regex-census",
+      "tests": [
+        "governance.r8_regex_census_selftest",
+        "governance.r8_regex_census"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "dep-graph",
+      "tests": [
+        "governance.r8_dep_graph_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "read-trace",
+      "tests": [
+        "governance.r8_read_trace_selftest"
       ],
       "replaces": [],
       "cases": []

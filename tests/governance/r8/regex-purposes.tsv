@@ -1,0 +1,4 @@
+# MG-1006 (R8F05-AC04) regex purpose table: file<TAB>digest<TAB>purpose<TAB>reviewer (digest: first 12 hex of the
+# sha256 of the pattern text, as regex.tsv prints it). Purposes are reviewer data under Q-R8-2: rows are added by a
+# reviewer, never by the census; a row that matches no pattern fails governance.r8_regex_census as stale.
+file	digest	purpose	reviewer

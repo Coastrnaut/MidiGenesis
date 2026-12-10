@@ -10,3 +10,32 @@ add_test(NAME governance.r8_test_census
             -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/test_census.cmake")
 # Judged by its exit code (the driver stops with FATAL_ERROR on any failure), so no test-honesty reason is needed.
 set_tests_properties(governance.r8_test_census PROPERTIES TIMEOUT 600 LABELS "governance")
+# MG-1006 (R8F05-AC01/AC03/AC04/AC06): LOC classification, regex census, dependency graph and docs-read trace.
+mg_add_repo_check(NAME governance.r8_loc_census_selftest CHECK loc-census ARGS --self-test
+    PASS_REGULAR_EXPRESSION "loc-census self-test: OK")
+mg_add_repo_check(NAME governance.r8_loc_census CHECK loc-census
+    ARGS --classes tests/governance/r8/loc-classes.tsv --out "${CMAKE_BINARY_DIR}/r8_loc_census")
+mg_add_repo_check(NAME governance.r8_regex_census_selftest CHECK regex-census ARGS --self-test
+    PASS_REGULAR_EXPRESSION "regex-census self-test: OK")
+mg_add_repo_check(NAME governance.r8_regex_census CHECK regex-census
+    ARGS --purposes tests/governance/r8/regex-purposes.tsv --out "${CMAKE_BINARY_DIR}/r8_regex_census")
+mg_add_repo_check(NAME governance.r8_dep_graph_selftest CHECK dep-graph ARGS --self-test
+    PASS_REGULAR_EXPRESSION "dep-graph self-test: OK")
+mg_add_repo_check(NAME governance.r8_read_trace_selftest CHECK read-trace ARGS --self-test
+    PASS_REGULAR_EXPRESSION "read-trace self-test: OK")
+# Test-only fixture program: builds a docs path at run time and records its read (FR-014).
+add_executable(mg_r8_read_trace_fixture "${PROJECT_SOURCE_DIR}/tests/governance/r8/read_trace_fixture.cpp")
+add_test(NAME governance.r8_read_trace_fixture
+    COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
+            "-DFIXTURE=$<TARGET_FILE:mg_r8_read_trace_fixture>" "-DSOURCE=${PROJECT_SOURCE_DIR}"
+            "-DWORK=${CMAKE_BINARY_DIR}/r8_read_trace"
+            -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/read_trace.cmake")
+set_tests_properties(governance.r8_read_trace_fixture PROPERTIES TIMEOUT 300 LABELS "governance")
+# Skipped (never passed) where the host has no Ninja or cannot configure the fixture with the build's compiler.
+add_test(NAME governance.r8_dep_graph_fixture
+    COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DSOURCE=${PROJECT_SOURCE_DIR}"
+            "-DWORK=${CMAKE_BINARY_DIR}/r8_dep_graph" "-DCXX=${CMAKE_CXX_COMPILER}"
+            "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" "-DGENERATOR=${CMAKE_GENERATOR}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}"
+            -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/dep_graph.cmake")
+set_tests_properties(governance.r8_dep_graph_fixture PROPERTIES TIMEOUT 600 LABELS "governance"
+    SKIP_REGULAR_EXPRESSION "SKIPPED:")
