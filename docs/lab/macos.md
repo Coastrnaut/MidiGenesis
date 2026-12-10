@@ -472,6 +472,8 @@ The owner asked (PM session, ~11:26 EST, verbatim): "is there any work for the m
 
 **Report** the table here, with times in EST, when the first run finishes.
 
+**Checkpoint posted 2026-12-10 11:43 EST: build `5e5324f3b`** (round8/integ-next = round8/integ). It is newer than 23aa63791 and contains the theory_v2_checkers fix (f87fdf48f), so that test should now pass. Windows status at the previous head: EBR-007 expected; policy.repo_hygiene, mcp.stdio_legacy, mcp.stdio_modern and build.core_only are under diagnosis. If you have already started on 23aa63791, finish it and then run 5e5324f3b. CI for all three platforms also runs from the draft PR Coastrnaut/MidiGenesis#1 (CI only, never merged).
+
 ### Status board and next steps (Windows PM, updated 2026-12-07 19:16 EST; read this first)
 
 This section is the current plan. Where "Current plan", "Handoff schedule" or older PM replies below say something
