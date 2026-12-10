@@ -27,7 +27,7 @@ the core presets, never Debug.
 **Goal**: one finding record with exact location. **Independent test**: `core.findings` case `record`.
 
 - [ ] T007 [US1] Write the `record` cases: location fields and text for a note at bar 3 beat 2 tick 120 (PPQ 480) and for a song-wide finding; note ids sorted; 101 findings of one code give 100 plus one `findings.truncated`
-- [ ] T008 [US1] Write the `json` cases: two runs byte-identical; `schema` `midigenesis.findings/1`; counts match the array
+- [ ] T008 [US1] Write the `json` cases: two runs byte-identical; `schema` `midigenesis.findings/1`; counts match the array; findings appear in check order key, tempo, metre, register/role, form, pitch and inside a check by track, start tick, note id (FR-004)
 
 ## Phase 4: User Story 2 - Key verdict from the notes (P1)
 
@@ -42,7 +42,7 @@ the core presets, never Debug.
 **Independent test**: case `tempo_metre`.
 
 - [ ] T012 [US3] Write the `tempo_metre` cases: stated 120 vs tempo map 120 then 90 at bar 9 → hard `tempo.mismatch` located at bar 9; metre 4/4 vs 3/4 change → `metre.mismatch`; no tempo event → default 120 compared, finding evidence says default; PPQ 96 song
-- [ ] T013 [US3] Implement the tempo and metre checks in `src/analysis/findings.cpp` from `TimeMap::tempos()`/`meters()` (tolerance from FR-007)
+- [ ] T013 [US3] Implement the tempo and metre checks in `src/analysis/findings.cpp` from `TimeMap::tempos()`/`meters()` (tolerance 0.5 BPM, one finding per deviating event at its tick, per meter change at its bar; evidence `default` when the song declares no tempo)
 
 ## Phase 6: User Story 4 - Form from note extent (P2)
 
@@ -58,7 +58,7 @@ the core presets, never Debug.
 - [ ] T016 [US5] Write the `register_role` cases: explicit role range violated → hard `register.out_of_range`; default window only → advisory `register.outside_default`; drum track on channel 1 when brief needs percussion → `role.channel`; required role with no notes → `role.missing`
 - [ ] T017 [US5] Write the `ambiguous_chromatic` cases: unstated key/tempo → `not_stated` only; `chromaticism: none` out-of-key note advisory `pitch.out_of_key`; `passing` stepwise passing note → `pitch.chromatic_passing` met; `free` gives none; excluded pitch class hard `pitch.excluded_class` under every setting
 - [ ] T018 [US5] Implement register/role and pitch checks in `src/analysis/findings.cpp` (`arrange::roleWindow`, `arrange::isPitchedTrack`)
-- [ ] T019 [US5] Parse `role_ranges`, `chromaticism`, `sections[].silent` in `src/analysis/brief_adherence.cpp` with the existing `adherence.brief.type`/`adherence.brief.value` refusals (unknown role, outside 0..127, low > high, unknown key, other chromaticism text)
+- [ ] T019 [US5] Add brief refusal cases to the `ambiguous_chromatic` case (FR-013: `role_ranges` not an array, unknown role, pitch 128, low > high, unknown entry key; `chromaticism` not a string or other text; `silent` not boolean) then parse `role_ranges`, `chromaticism`, `sections[].silent` in `src/analysis/brief_adherence.cpp` with the existing `adherence.brief.type`/`adherence.brief.value` refusals (unknown role, outside 0..127, low > high, unknown key, other chromaticism text)
 
 ## Phase 8: Polish
 
