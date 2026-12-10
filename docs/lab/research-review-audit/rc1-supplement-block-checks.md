@@ -1,0 +1,232 @@
+# RC1 supplement: per-block checks by research (R-1..R-6)
+
+Status: research checklist, written 2026-12-09 before any supplement call. No supplement output existed when it was
+written, and none was read. It changes nothing in the protocol.
+
+## 0. Scope and sources
+
+- Protocol: `docs/lab/research-review-audit/rc1-supplement-spend-plan.md` at 943095e2f (blob sha256 0802454d...),
+  §3 (ranked package) and §4 (cap-stop rule). R-k is rank k of §3.
+- `docs/lab/paper/v2/rp031-stage1-commands.md`: the fixed values and model-pinning ruling (Step 1 line 1 ruling), the
+  stage 2 guards, the rc 3 rule (1386e257b), the truncated-answer ruling (fcb838c67) and the supplement hand-over
+  order (791c068f9).
+- Frozen binary manifest: `docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt` at cddd8b152. Its
+  mg_qt_tests line is `379ee27670b00a1c5a4f3a5a7b975aa7100b87c2ead18271a77935de61eeb741  37836288  mg_qt_tests.exe`.
+- The R-1 bench line as approved (section 2).
+
+Roles. The lead runs every line. Research checks the lead's evidence after each block: room log lines, spend-total
+before and after, provenance, manifest and hashes. Research never reads a music outcome for any decision: no MIDI,
+no MGL plan, no song, no adherence, metric, score or rank. It hashes and lists files only (section 5).
+
+Wording note. The hand-over section says the lead runs the lines "as in the protocol's section 5 table". The rows
+are in §3; §5 is the owner question. Research reads it as §3. This changes no flag.
+
+## 1. Once, before R-1 (fit log)
+
+These are checked once. They are not counted in the per-block checks.
+
+| Id | Check | Pass condition |
+|---|---|---|
+| F1 | S0 | Read from `RV spend-total` after stage 2 closes (C2 and the variance block included), with nothing in flight. S0 = research spent + reserved. |
+| F2 | R0 and CAPS | R0 = min(370.00, 499.00 - S0). CAPS = S0 + R0, at most 499.00. Both logged before the first R-1 call. |
+| F3 | Included ranks | The longest prefix of §3 whose cumulative planned cost plus the reserve (50.00, or 10.00 if R0 < 71.55) fits R0. A partly fitting block is cut to the largest n in brief order from P001. Logged before R-1. |
+| F4 | Allocations | Each included block's allocation is logged: R-1 21.55; R-2 29.66 (A-low 9.89, A-high 19.77); R-3 46.17; R-4 138.51 (C-low 46.17, C-high 92.34); R-5 49.23; R-6 23.09; or the cut figure. |
+| F5 | Protocol hash | The run notes cite the protocol at 943095e2f with blob sha256 0802454d5c0908be43799b7a33c52a4121a757398ef99d519c87bdc109174205. No later deviation row exists, or each one is dated before the line it governs. |
+| F6 | Lines checked | Research has compared every planned line with section 2, flag by flag, and sent "lines checked" to the lead and PM. |
+
+## 2. Expected lines
+
+Fixed symbols: `RV` and `W` as in rp031-stage1-commands.md (frozen mg_qt_tests real_validation at 3190b5597; W =
+the freeze-mg769 worktree). `OS` = `C:/GIT/MidiGenesis-out/rc1-supp`. `CAPS` = the F2 value, the same on every line.
+
+Every paid line carries exactly: `--provider claude --model claude-opus-5-5 --share research --cap CAPS --timeout 600
+--repo W --effort <e> --checkpoint <fresh> --keep-copy OS/songs --out <block folder>`. Aisong lines also carry
+`--work <fresh folder>`. No paid line carries `--dry-run`. No `connect` line is run (Step 1 line 1 ruling).
+
+R-1 (approved):
+
+```
+RV bench --provider claude --model claude-opus-5-5 --share research --cap CAPS --timeout 600 --repo W --effort medium --arms claude-tools --prompts 30 --seeds 2,3,4 --repairs 1 --tool-iterations 2 --a4 no --checkpoint OS/R1-B2B4/checkpoint.jsonl --keep-copy OS/songs --out OS/R1-B2B4
+```
+
+R-2 to R-6 below are derived from the §3 rows and the R-1 pattern. Folder names are research's proposal. Before each
+block research compares the lead's line with this list. A differing §3 flag or value is a STOP. A differing folder
+name is noted only.
+
+```
+R-2  RV bench ... --effort low  --arms claude-direct-mgl --prompts 30 --seeds 1 --repairs 1 --a4 no --checkpoint OS/R2-A-low/checkpoint.jsonl --keep-copy OS/songs --out OS/R2-A-low
+R-2  RV bench ... --effort high --arms claude-direct-mgl --prompts 6  --seeds 1 --repairs 1 --a4 no --checkpoint OS/R2-A-high/checkpoint.jsonl --keep-copy OS/songs --out OS/R2-A-high-n6
+     (re-size recorded here: section 3, E2)
+R-2  RV bench ... --effort high --arms claude-direct-mgl --prompts N  --seeds 1 --repairs 1 --a4 no --checkpoint OS/R2-A-high/checkpoint.jsonl --keep-copy OS/songs --out OS/R2-A-high
+R-3  RV aisong ... --effort medium --brief-id P0nn --hints yes --seed 1 --checkpoint OS/R3-C3-P0nn/checkpoint.jsonl --keep-copy OS/songs --out OS/R3-C3-P0nn --work OS/R3-C3-P0nn-work
+R-4  RV aisong ... --effort low|high --brief-id P0nn --hints yes --seed 1 --checkpoint OS/R4-C<e>-P0nn/checkpoint.jsonl --keep-copy OS/songs --out OS/R4-C<e>-P0nn --work OS/R4-C<e>-P0nn-work
+R-5  RV bench ... --effort medium --arms claude-direct-mgl --prompts 30 --seeds 11,12,13,14,15,16,17,18,19,20 --repairs 0 --a4 no --checkpoint OS/R5-D2/checkpoint.jsonl --keep-copy OS/songs --out OS/R5-D2
+     then offline, 0 USD: studio lab rank --ranker composite over each brief's 10 plans, out OS/R5-D2-rank
+R-6  RV aisong ... --effort medium --brief-id P0nn --hints yes --seed 1 --checkpoint OS/R6-C4-P0nn/checkpoint.jsonl --keep-copy OS/songs --out OS/R6-C4-P0nn --work OS/R6-C4-P0nn-work   (P001-P015 only)
+```
+
+`...` stands for `--provider claude --model claude-opus-5-5 --share research --cap CAPS --timeout 600 --repo W`.
+A-high is split at 6 cells because §4 item 4 needs the re-size before cell 7. One 30-cell A-high line cannot meet
+that rule, so it is a STOP at E2. The second A-high line replays the first 6 cells from the same checkpoint at 0 USD.
+
+## 3. Checks per block
+
+### 3.1 Common checks (every block)
+
+| Id | Check | Pass condition |
+|---|---|---|
+| K01 | Command line | Each line run equals its section 2 line after substituting RV, W, OS and CAPS: the same flags, the same values, no flag added or missing. CAPS equals F2. Brief ids, prompts and seeds equal the §3 row or the logged cut. |
+| K02 | rc | Bench: rc 0 on every line. Aisong: rc 0, or rc 3 only when all of 1386e257b hold: `plan.status` "refused"; replay refused, uncertain and dispatched_without_result all 0; every dispatch and result names claude-opus-5-5; no offline fallback. Any other rc (rc 2 included) stops the line. |
+| K03 | Model pin | Every dispatch and every response in the wire log names claude-opus-5-5. Check C2 is "ok" on every line. No not_run / provenance_mismatch. No other provider, model or route. |
+| K04 | Replay and uncertain | Replay refused 0. Uncertain 0. Dispatched-without-result 0. Replayed equals the expected count: 0 on a fresh checkpoint, 6 on the second A-high line. |
+| K05 | Cell count | Cells run + failed (rc 3 under K02) + "not run (cap)" + "not started (room)" = expected n, or the cut logged in F3 or E2. Expected n: R-1 90; R-2 30 + 30; R-3 30; R-4 30 + 30; R-5 300; R-6 15. Each cell is listed once. |
+| K06 | Spend | Spend delta = research spent after - spent before, both from `RV spend-total`. It equals the sum of the charged cell costs in the lead's evidence, to 0.000001 per cell. Spent + reserved after is at most CAPS. Block spend is at most its allocation (F4); any overrun is on cells already started and fits the remaining reserve. |
+| K07 | Ring reserved | `RV spend-total` after the block shows reserved 0 for the research share and no reserved amount for the finished line. |
+| K08 | Lock free and order | The block started only after the previous side's "lock free" line (time stated) and a zero-reserved spend-total read. The block's own "lock free" line exists with a time after its last response. The next block (M-k or R-k+1) started after it. Order follows R-1, M0, R-2, M1, R-3, M2, R-4, M3, R-5, M4, R-6, M5, or a logged give-over. |
+| K09 | Binary | The binary sha256 the lead logs for the window equals 379ee27670b00a1c5a4f3a5a7b975aa7100b87c2ead18271a77935de61eeb741, size 37836288, as in the cddd8b152 manifest. The lead's whole-folder compare against the manifest (46 files) for that window reports no difference. |
+| K10 | Songs index | Every index.csv entry has a sha256 that re-checks with `cmake -E sha256sum` (section 5). No mismatch. No file named in the index is missing. Every path stays under OS. |
+| K11 | Run records | The sha256 of each result.json, wire log, checkpoint and index.csv that research computes equals the value the lead logs. |
+| K12 | Fresh, no resend | Each checkpoint and `--work` folder did not exist before its line (except the second A-high line's shared checkpoint). No cell or brief appears twice. Nothing was resent. |
+| K13 | Time stops | Every bench line started before Sat 2026-12-12 22:00 EST. Every aisong brief started before 22:30 EST. No dispatch after 23:59 EST. |
+| K14 | Quiet windows | No line of the block, and no dispatch, falls inside a logged quiet window for E46, E41 or E49. The five quiet entries ran in a hand-over gap with no paid line in flight, after research's "research quiet". |
+| K15 | Research stayed blind | Research ran only the section 5 commands. It opened no .mid, .mgl, plan, song, adherence, metric or rank file, and read only the path and sha256 columns of index.csv. |
+
+### 3.2 Block-specific checks
+
+| Id | Applies to | Check | Pass condition |
+|---|---|---|---|
+| E1 | R-2, R-4 | Effort dry run | Before the block's first paid call, a `bench --dry-run yes` (R-2) or `aisong --dry-run yes` (R-4) on the frozen binary accepted `--effort low` and `--effort high`, sent nothing and moved spend by 0. Never `fullsong --dry-run`. |
+| E2 | R-2 (A-high), R-4 (C-low, C-high) | 6-brief re-size | After the first 6 cells (A-high) or briefs (C-low, C-high), the lead logged m6 = the largest charged cost among them, and n = min(30, floor(allocation / (2 x m6))), never below 6. The log time is before the first dispatch of cell or brief 7. The rest of the sub-block ran to n, in order from P007. A-low has no re-size. |
+| S1 | R-3, R-4, R-6 | Per-brief room | Before every brief, with nothing in flight, the lead logged room = CAPS - spent - reserved, the threshold and the decision. Threshold = 2 x the largest charged brief cost so far in that block (failed briefs included), or 5.00 before the first medium or low brief and 10.00 before the first high brief. In R-4 a per-effort maximum or the larger block-wide maximum both pass; a lower threshold fails. The first brief with room below the threshold stops the block, and the rest are "not started (room)". |
+| S2 | R-3, R-4, R-6 | Truncated answers | Role results with ok=false or stop_reason max_tokens are counted per brief in the log as a number only (fcb838c67). They are not a stop and do not change the cell. Their cost counts. |
+| S3 | R-3, R-4, R-6 | One process per brief | Briefs ran one process at a time, each with its own `--out`, `--checkpoint` and `--work`. No two aisong processes overlap in time. |
+| S4 | R-4 | Effort order | The low/high order per brief was logged before the first R-4 call and alternates by brief. The run followed it. |
+| D1 | R-5 | Offline rank | `studio lab rank --ranker composite` ran after the paid line, on the frozen build, offline. Spend-total is unchanged across it. Research hashes and lists its output only. |
+
+### 3.3 Check count per block
+
+| Block | Type | Checks |
+|---|---|---|
+| R-1 | bench, fixed effort | K01-K15 = 15 |
+| R-2 | bench, effort low and high | K01-K15, E1, E2 = 17 |
+| R-3 | aisong, medium | K01-K15, S1, S2, S3 = 18 |
+| R-4 | aisong, effort low and high | K01-K15, E1, E2, S1, S2, S3, S4 = 21 |
+| R-5 | bench k = 10 plus offline rank | K01-K15, D1 = 16 |
+| R-6 | aisong, medium, P001-P015 | K01-K15, S1, S2, S3 = 18 |
+
+## 4. Evidence research needs from the lead, per block
+
+- Every line as run, with start and end time (EST) and rc.
+- `RV spend-total` before the first call and after the last response: spent and reserved per share.
+- Charged cost per cell or brief, and their sum.
+- Check C2 per line; the checkpoint summary (replayed, refused, uncertain, dispatched_without_result); fallback used
+  yes/no; for rc 3 the `plan.status` value.
+- The cell tally of K05.
+- The binary sha256 and the manifest compare for the window.
+- The sha256 of each result.json, wire log, checkpoint and index.csv.
+- The "lock free" lines on both sides of the block, with times.
+- R-2 and R-4: the dry-run result and the E2 re-size line. R-3, R-4 and R-6: every S1 room line and the S2 counts.
+  R-4: the S4 order. R-5: the rank line and spend-total around it.
+- The quiet-window times in force.
+
+## 5. Read-only commands research may run
+
+Git Bash. Only inside `C:/GIT/MidiGenesis-out/rc1-supp/<block>`. Never outside it, never at a parent folder, never
+under out/ of the repository, and never out/r6-holdout or the holdout backup. None of these commands runs inside a
+quiet window. They open no file content except the path and sha256 columns of index.csv.
+
+Set the folder (one per line run; aisong blocks have one folder per brief, named by brief id, never by a glob):
+
+```
+B=C:/GIT/MidiGenesis-out/rc1-supp/R1-B2B4
+```
+
+List files with size and time:
+
+```
+find "$B" -type f -printf '%TY-%Tm-%Td %TH:%TM:%TS  %s  %P\n' | sort -k3
+```
+
+Hash every file in the folder (K11):
+
+```
+find "$B" -type f -print0 | sort -z | xargs -0 cmake -E sha256sum
+```
+
+Hash the run records only:
+
+```
+cmake -E sha256sum "$B/result.json" "$B/checkpoint.jsonl" "$B/index.csv"
+```
+
+(add the wire log file by the name the lead logs.)
+
+Re-check index.csv (K10). It prints only OK or MISMATCH and the path. Relative paths are taken from the folder that
+holds index.csv. A path outside OS or naming r6-holdout is refused, not hashed.
+
+```
+awk -F, 'NR==1{for(i=1;i<=NF;i++){if($i=="path")p=i;if($i=="sha256")h=i};next}{print $h" "$p}' "$B/index.csv" |
+while read -r h p; do
+  case "$p" in /*|[A-Za-z]:*) f="$p" ;; *) f="$B/$p" ;; esac
+  case "$f" in *r6-holdout*|*holdout-backup*) echo "REFUSED $p"; continue ;; esac
+  case "$f" in C:/GIT/MidiGenesis-out/rc1-supp/*) ;; *) echo "REFUSED $p"; continue ;; esac
+  a=$(cmake -E sha256sum "$f" 2>/dev/null | cut -d' ' -f1)
+  [ "$a" = "$h" ] && echo "OK $p" || echo "MISMATCH $p"
+done
+```
+
+Aisong blocks, one brief folder at a time (R-3 shown; R-6 stops at P015):
+
+```
+for n in $(seq -w 1 30); do B=C:/GIT/MidiGenesis-out/rc1-supp/R3-C3-P0$n; find "$B" -type f -print0 | sort -z | xargs -0 cmake -E sha256sum; done
+```
+
+Manifest line for K09, from the repository:
+
+```
+git -C C:/GIT/MidiGenesis/.claude/worktrees/research-paper show cddd8b152:docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt | grep ' mg_qt_tests.exe$'
+```
+
+Open item. Every line writes `--keep-copy OS/songs`, which sits beside the block folders, not inside one. Research
+hashes files under `OS/songs` only after the PM confirms that the stage-check authorization covers that folder. Until
+then K10 for those files is not passed, and research says so in its status line.
+
+## 6. Status line template (one per block, in the run notes)
+
+```
+R-k <block> | PASS | <n>/<n> checks (K01-K15[, E1, E2, S1-S4, D1]) | spend before <spent+reserved> after <spent+reserved> delta <d> = cells <sum> | reserved after 0 | cells <run>/<failed>/<not run cap>/<not started room> of <n> | lock free <hh:mm EST> | index.csv sha256 <h> | research <yyyy-mm-dd hh:mm EST>
+R-k <block> | STOP | check <Id>: <reason in one line> | evidence <log line, file or hash> | nothing resent | research <yyyy-mm-dd hh:mm EST>
+```
+
+## 7. Messages research sends
+
+To the lead and PM, on PASS:
+
+> Research block check R-k (<block>): PASS, <n>/<n> checks. Spend <before> to <after>, delta <d>, equal to the
+> charged cells. Reserved after: 0. Lock free seen at <hh:mm EST>. The next block in the order may start. Research
+> listed and hashed files only and read no music outcome.
+
+To the lead and PM, on STOP:
+
+> Research block check R-k (<block>): STOP at <Id>: <reason>. Evidence: <log line, file, hash>. Under §4 item 7 the
+> line stops and nothing is resent. No further research block starts until the PM rules. <If K07 or K08 failed: the
+> ring is not free, so M-k does not start either.> Research listed and hashed files only and read no music outcome.
+
+When research holds a block only for the `OS/songs` open item:
+
+> Research block check R-k (<block>): all other checks pass; K10 for OS/songs waits for the PM's confirmation that the
+> stage-check authorization covers that folder. Not yet PASS.
+
+## Research rulings on the open points (2026-12-09)
+
+1. R-2..R-6 lines here are research's derivation. The lead's lines govern once checked; a flag or value difference
+   is a STOP until resolved, a folder-name difference is noted only.
+2. The A-high and C effort blocks run as a 6-cell (or 6-brief) first line, then the re-sized rest on the same
+   checkpoint, so the re-size is computed before cell 7. Agreed with the lead before R-2.
+3. Hash-only checks of rc1-supp/songs (the shared keep-copy index) are part of the supplement stage checks and are
+   covered: list and sha256 only, never reading music content for any decision, never any other folder.
+4. The hand-over record's "section 5 table" means the protocol's section 3 table; corrected by an appended note in
+   rp031-stage1-commands.md.
+5. Interpretations confirmed: re-size n = min(30, floor(allocation / (2 x m6))), never below 6; allocations from
+   the section 3 planning figures (A-low 9.89, A-high 19.77, C-low 46.17, C-high 92.34); for R-4 the room check
+   uses the larger of the per-level and block-wide maxima.

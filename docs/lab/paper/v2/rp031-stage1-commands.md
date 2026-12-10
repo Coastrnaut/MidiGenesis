@@ -284,3 +284,6 @@ offline entries start with R-1, and each operator line names the running line. T
 hand-over gap with no paid line in flight, after research reports "research quiet". Stops: no new research bench
 line after Sat Dec 12 22:00 EST and no new aisong brief after 22:30 EST; blocks that do not fit are cut from the
 bottom.
+
+Correction note (2026-12-09, appended): in the hand-over record above, "the protocol's section 5 table" means the
+section 3 table of rc1-supplement-spend-plan.md at 943095e2f (section 5 is the owner question).
