@@ -85,6 +85,11 @@ the oracle checks the product's quantile arithmetic on the product's own draws w
 - Q: What does the protocol say about the Monte Carlo standard error? → A: (research protocol review 2026-12-09 via PM,
   S9) The SE formula is frozen as declared before any run, and the 0.02 x width floor is stated as the binding term
   (FR-004).
+- Q: Which goldens need a published anchor? → A: (research protocol review 2026-12-09 via PM, S3) At least one cited
+  published value per method group, with source and table or page in its `citation`: adjustments (Holm 1979's worked
+  example), ICC (Shrout and Fleiss 1979 Table 2, ICC(1,1) = .17); for bootstrap and BCa on fixed indices no published
+  table exists, so their goldens are hand-worked and say so; a source the author cannot read is never cited as read
+  (the golden says "not reached" and the gap is reported to research) (FR-005).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -205,7 +210,7 @@ oracle's methods before research can rule on retiring `stats.py`.
 - **FR-004**: Tolerances, declared here before any run: exact-mode bounds exact; Monte Carlo bounds within
   max(0.02 x interval width, 3 x the Monte Carlo standard error of the quantile) of the exact-distribution quantile at
   200,000 resamples with seed 20261209 and stream 54; parity as in US3 #1.
-- **FR-005**: Hand goldens (at least 6 adjustment, 6 bootstrap exact, 4 BCa exact, 3 ICC per the clarifications) written before the code, with working, pinned by
+- **FR-005**: Goldens, at least one per group anchored to a cited published value where one exists (S3), and hand goldens (at least 6 adjustment, 6 bootstrap exact, 4 BCa exact, 3 ICC per the clarifications) written before the code, with working, pinned by
   the contract manifest; planted wrong expectations per group.
 - **FR-006**: Test-only mutation switches `holm-step` and `index-off-by-one` exist and each breaks at least one golden.
 - **FR-007**: A three-way parity driver compares product, `stats.py` on the pinned CPython and the native oracle on all
