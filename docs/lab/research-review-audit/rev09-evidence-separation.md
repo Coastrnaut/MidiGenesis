@@ -244,9 +244,9 @@ Added 2026-12-09. Closes review request 2.1-b ([rev18-reconciliation.md](rev18-r
 
 **The rule as applied.** A link counts when all four hold:
 1. `access = full_text`;
-2. an independent review of that link under that reason records identity ok, locator checked, finding accurate and verdict `supports` (`countable()`, [../paper/tools/integrate.py](../paper/tools/integrate.py):278-284);
+2. a link review of that link under that reason (by the review process, an independent reviewer) records identity ok, locator checked, finding accurate and verdict `supports` (`countable()`, [../paper/tools/integrate.py](../paper/tools/integrate.py):278-284). The tool does not check independence: it takes the latest link review by `review_order` from any `evidence/literature/review-*.json` ([../paper/tools/integrate.py](../paper/tools/integrate.py):31-39). Independence is procedural ([../paper/search-design.md](../paper/search-design.md):44-45);
 3. the same work is not already counted under the reason;
-4. for a link merged at revision 3 or later, a recorded `source_url` and `cache_sha256` ([../paper/tools/integrate.py](../paper/tools/integrate.py):346-349; [../paper/evidence/literature/WORKER-BRIEF.md](../paper/evidence/literature/WORKER-BRIEF.md):97-100).
+4. for a link merged at revision 3 or later, a recorded `source_url` (or `cache_source_url`; `l.get("source_url") or l.get("cache_source_url")`, line 346) and `cache_sha256`; a missing `revision` is read as 0 (line 348) ([../paper/tools/integrate.py](../paper/tools/integrate.py):346-349; [../paper/evidence/literature/WORKER-BRIEF.md](../paper/evidence/literature/WORKER-BRIEF.md):97-100).
 
 Directness is not one of the conditions. A reason passes its gate with at least two counted links, direct or not ([../paper/tools/integrate.py](../paper/tools/integrate.py):364). Directness is printed as its own line, "Indirect counted links" ([../paper/tools/integrate.py](../paper/tools/integrate.py):482; [../paper/validation-report.md](../paper/validation-report.md):9), and as the `directness` column of the matrix ([../paper/claim-evidence-matrix.csv](../paper/claim-evidence-matrix.csv):1).
 
@@ -260,7 +260,7 @@ Directness is not one of the conditions. A reason passes its gate with at least 
 - The round 2 addendum defines "direct" narrowly: the study tests the mechanism on symbolic music or LLM-driven music generation; analogues from other domains are indirect ([../paper/evidence/literature/WORKER-BRIEF.md](../paper/evidence/literature/WORKER-BRIEF.md):88-90). Many reasons are about systems properties (transactions, persistence, provider limits) that no music study tests.
 - The same addendum lets a reason close without a counted direct link after a logged no-direct trail ([../paper/evidence/literature/WORKER-BRIEF.md](../paper/evidence/literature/WORKER-BRIEF.md):91-93). That rule only makes sense if indirect links count.
 
-**What it costs.** Because indirect links count, the link count does not measure support. If only direct links counted, 21 of 80 reasons would fail the two-work minimum: 13 with one direct work and 8 with none (section 5, lines 208-209). The direct total would be 196, inside the 120-300 bounds. That is why sections 2-5 report direct, analogous and background links apart, and why manuscript limitation 15 names the weak claims.
+**What it costs.** Because indirect links count, the link count does not measure support. If only direct links counted, 21 of 80 reasons would fail the two-work minimum: 13 with one direct work and 8 with none (section 5, lines 208-210: 59, 13 and 8). The direct total would be 196, inside the 120-300 bounds. That is why sections 2-5 report direct, analogous and background links apart, and why manuscript limitation 15 names the weak claims.
 
 **Standards.** The search design says standards never fill a scholarly slot ([../paper/search-design.md](../paper/search-design.md):47). No counted link is a standard document. No link record in `evidence/literature/C??.json` carries the value `"standard"`. The counted works whose titles name a standard or a specification are research papers (for example OLMES, C11-R1; the OMR testbed paper, C08-R4). The 20 "theory, position or standard texts" of the design label (Summary) are a keyword class, not standards documents.
 
@@ -284,7 +284,7 @@ Added 2026-12-09. Closes review request 2.1-c ([rev18-reconciliation.md](rev18-r
 | 53d7ed127 (12-05) | RP-180 answers | 392 | 179 |
 | a6f090f39 (12-07) | REV-02 corrections | 392 | 196 |
 
-Each row is `validation-report.md` lines 6 and 9 at that commit. The count passed 300 with the revision-3 merges. Among the counted links now, 197 carry revision 3 or later (191 at 3, 2 at 4, 4 at 5) and 195 carry revision 0 or 2 (`revision` field of the 392 counted links in `evidence/literature/C??.json`, joined to the matrix on reason and work key). 139 counted links record a `merged_from` source: 92 from scouts, 32 from red teams and 15 from other review or gap searches.
+Each row is `validation-report.md` lines 6 and 9 at that commit. The count passed 300 with the revision-3 merges. Among the counted links now, 197 carry revision 3 or later (191 at 3, 2 at 4, 4 at 5) and 195 carry revision 2 (82) or no `revision` field (113, read as 0 by integrate.py line 348) (`revision` field of the 392 counted links in `evidence/literature/C??.json`, joined to the matrix on reason and work key). 139 counted links record a `merged_from` source: 92 from scouts, 32 from red teams and 15 from other review or gap searches. The split is by string match on `merged_from`, case-insensitive, in this order: contains `scout` (92), else contains `redteam` (32), else other (15); no value contains both. Three of the 15 come from red-team work without that string: two "C07-R4 (RP-144 merge)" (RP-144 is in the red-team range RP-138..157) and one "C07-R3 measurement reassigned (red team RP-144) ...". By source, red teams therefore account for 32 to 35.
 
 **What the overrun means.** Counted links per reason: 1 reason has 2, 13 have 3, 27 have 4, 16 have 5, 8 have 6, 8 have 7, 5 have 8, 1 has 9 and 1 has 10 (matrix rows with `counted = True`). Capped at 3 works per reason, the total would be 239, one under the 240 target. The other 153 links are works beyond the third in a reason. They were added to answer review and red-team findings, mostly as qualifications, concessions or second sources. They were verified like the rest and nothing removed them. The overrun is not padding by itself. But it means 392 is a count of verified links, not of independent support (section 5, "Links are not sources"). The bounds should not be read as met or failed. The figures that matter are the direct count (196), the distinct works (317) and the per-reason minimum (80 of 80 reasons pass; 59 with two direct works).
 
@@ -313,3 +313,21 @@ Added 2026-12-09. Closes review request 2.1-d ([rev18-reconciliation.md](rev18-r
 The 10 are matrix rows 26, 27, 96, 118, 122, 177, 178, 179, 315 and 316 of [../paper/claim-evidence-matrix.csv](../paper/claim-evidence-matrix.csv), each with no reviewer and `counted = False`. Counted totals are unchanged (392 links, 317 works, 196 indirect; [../paper/validation-report.md](../paper/validation-report.md):6-9).
 
 **Still open after this section:** none of 2.1-b, 2.1-c or 2.1-d. The manuscript wording is proposed in [rev09-manuscript-proposals.md](rev09-manuscript-proposals.md) and is not applied. Nothing here needs RC1 run outputs.
+
+## Correction note (2026-12-09, red team rev-tonight-redteam.md m2-m6)
+
+Sections 8 and 9 were corrected in place. Old text:
+- Section 8 rule 2: "an independent review of that link under that reason records identity ok, ..." (m4). The tool
+  does not check independence (`integrate.py:31-39` takes the latest link review from any `review-*.json`); the rule
+  now says so and names independence as procedural (search-design.md:44-45).
+- Section 8 rule 4: "a recorded `source_url` and `cache_sha256`" (m3). `integrate.py:346` also accepts
+  `cache_source_url`; now named.
+- Section 8, "What it costs": "(section 5, lines 208-209)" (m5). Line 208 is the 59, 209 the 13 and 210 the 8; now
+  "lines 208-210".
+- Section 9: "195 carry revision 0 or 2" (m2). Recounted: 82 carry revision 2 and 113 have no `revision` field (read
+  as 0, `integrate.py:348`); no counted link carries revision 0 or 1. The 191 / 2 / 4 at revisions 3 / 4 / 5 recount
+  exactly.
+- Section 9: "92 from scouts, 32 from red teams and 15 from other review or gap searches" with no rule (m6). The counts
+  recount exactly; the string-matching rule and the 32-35 range are now stated.
+Recount method: the 392 matrix rows with `counted = True`, joined on reason and lower-cased work key to the links of
+`evidence/literature/C??.json` at research/paper fd0438a9a. No other figure in the file changed.

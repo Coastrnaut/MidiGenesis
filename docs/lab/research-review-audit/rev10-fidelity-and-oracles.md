@@ -387,7 +387,7 @@ What changed since sections 3-4 were written:
 | O5 counts | range, density, GM program, bar count | READY E05, MG-1050 | covered (placed) |
 | Chord at a bar | withdrawn (PROT 4.2) | none needed | closed (S-12) |
 | O6 statistics, McNemar | exact McNemar for F1 and rates (DES 1.2) | READY E06, MG-1047 | covered (placed) |
-| O6 statistics, rev b methods | Newcombe hybrid score paired interval (method 10); BCa with the "fewer than 20 non-zero differences" percentile fallback; Hodges-Lehmann with the Wilcoxon-inverted interval from normal-approximation ranks; Wilcoxon with zeros dropped and Pratt's zero handling | `mg_oracle_stats` on research/paper implements exact Wilcoxon, rank-biserial r and Holm (stats.cpp:311-487). No Newcombe, BCa, percentile fallback, Hodges-Lehmann interval or Pratt variant was found there. MG-1047 adds McNemar only | **missing** (proposal NS-10-1) |
+| O6 statistics, rev b methods | Newcombe hybrid score paired interval (method 10); BCa with the "fewer than 20 non-zero differences" percentile fallback; Hodges-Lehmann with the Wilcoxon-inverted interval from normal-approximation ranks; Wilcoxon with zeros dropped and Pratt's zero handling | Oracle: `mg_oracle_stats` implements exact Wilcoxon, rank-biserial r and Holm only (`tests/oracles/stats/stats.cpp:311-487`, same at main 74acb434b). No Newcombe, BCa, percentile fallback, Hodges-Lehmann interval or Pratt variant there. MG-1047 adds McNemar only. Product (corrected 2026-12-09, see the note after 6.6; `include/midigenesis/analysis/experiment_stats.h` at main 74acb434b, not present at the pin f30c9b8d): Wilcoxon with `wilcox` or `pratt` zeros (145-155), Hodges-Lehmann with a percentile bootstrap (161-165), an exact Wilcoxon-inverted HL interval `hlExactInterval` (166-167; exact null distribution, not normal-approximation ranks), `bcaCi` (268-270, pinned in `tests/r6/stats/r7/r7_stats_check.cpp:381-399`), and the paired Newcombe score interval `pairedRiskDifference` (216; `src/analysis/experiment_stats_proportion.cpp:220-243`, method `newcombe_paired_score`). `newcombeHalfwidth` (282) is the unpaired sizing form. Not in the product: the "fewer than 20 non-zero differences" percentile fallback (`bcaCi` falls back only below 2 units, `src/analysis/experiment_stats_adjust.cpp`) and the normal-approximation HL interval | **missing on the oracle side**; product side narrowed to the fallback rule and the HL variant (proposal NS-10-1) |
 | Holm | no longer used (DES 13 item 1) | MG-1047, stats.cpp | not needed for the study |
 | Continuity oracle | F1 endpoint if A5 picks the continuity measure (DES 2.2, O11) | READY C17 (proposed MG-1111, held until A5); measures PCO and SJ in continuity-oracle-proposal.md | **open**: held until A5 (proposal NS-10-2) |
 | R7 spec reviews | one dated review per oracle target before implement (S11-2) | READY R02 | open (research) |
@@ -406,7 +406,7 @@ What changed since sections 3-4 were written:
 | Route none, declared context hash | C | S9-12a | covered |
 | Route paid, declared context hash, model pinned = served | D | S9-12a; DES 6 (changed id refused) | covered |
 | Loopback host only | Q-S, Q-W | S9-12 | covered |
-| Brief manifest equals the frozen list hash, before every send | S, W, S-nolock, D | DES 8.1 item 2(a), MG-1109 | proposed in DES; not yet in READY E16 |
+| Brief manifest equals the frozen list hash, before every send | S, W, S-nolock, D | DES 8.1 item 2(a), MG-1109 | proposed in DES; not yet in READY E16. Status 2026-12-09 (red team m10): this row was counted neither as covered nor as a gap in 6.6; it was open. READY rev e (38e72d300) now names it in E16 ("the manifest-hash check of design 8.1 item 2 (a)"), so it is placed |
 | Request templates T_S, T_W and the S-nolock clause equal the hashes in the freeze commit | S, W, S-nolock | DES 2.4 puts the template sha256 in the freeze commit. No pre-send check compares the sent template with it | **missing** (proposal NS-10-4) |
 | Arm order equals the seeded order (`seed_mismatch`) | all funded arms | READY E08, MG-1043/MG-1044 | covered in form. PROT 8 still derives seeds from a "public random beacon value or dice". DES 2.5 replaces that with the order seed. The checker must use the DES 2.5 derivation (proposal NS-10-5) |
 | Blind T3 pair count | pilot retest | READY E02 (FB-078 pair-count mode) | covered |
@@ -467,3 +467,24 @@ C01 and O12 (owner or P08).
 - New-study half: mapped. 25 oracle, fidelity and control rows are covered by placed items or decided rules (7, 11
   and 7). Nine gaps have proposals (NS-10-1 to NS-10-9). Five items in 6.4 and two control rows in 6.3 (D, same family) stay disclosures. The continuity oracle waits for A5.
 - Still open: the proposals' acceptance by their owners; READY R01, R02, R03, R11; O12; C01.
+
+**Status 2026-12-09 (added after commit e9ef97f94; red team rev-tonight-redteam.md m9-m11).** The text above is kept
+as written at 22:09. At 22:15 EST, 38e72d300 (design rev c, protocol rev g, readiness rev e) and 48db4314e folded the
+proposals in: DES and PROT name NS-10-1 and NS-10-3 to NS-10-9, and READY lists NS-10-1..9 as research rulings. So
+"Nine gaps have proposals" now reads: eight placed in DES/PROT/READY; NS-10-2 (continuity oracle) still waits for A5.
+The 6.2 brief-manifest row, counted in neither the 25 covered nor the nine gaps, was open at 22:09 and is now placed
+in READY E16 (rev e). Still open: owner acceptance of the engineering parts (NS-10-1 oracle side, NS-10-4, NS-10-5
+checker, NS-10-9 rules), READY R01, R02, R03, R11, O12 and C01.
+
+**Correction note (2026-12-09, red team m9).** Old text of the 6.1 "O6 statistics, rev b methods" row, "Where it is
+covered" cell: "`mg_oracle_stats` on research/paper implements exact Wilcoxon, rank-biserial r and Holm
+(stats.cpp:311-487). No Newcombe, BCa, percentile fallback, Hodges-Lehmann interval or Pratt variant was found there.
+MG-1047 adds McNemar only"; state "**missing** (proposal NS-10-1)". That was right for the oracle but silent on the
+product. Checked at main 74acb434b with `git show` (the header does not exist at the pin f30c9b8d, so "at the pin" the
+product had none of these; research/paper fd0438a9a has the same header as main): the product already has Pratt
+zeros, the percentile-bootstrap HL, an exact Wilcoxon-inverted HL interval, `bcaCi` and the paired Newcombe score
+interval (`pairedRiskDifference`, MG-900, 2d379d9dd). The red team's note that only paired Newcombe is absent from the
+product does not hold at main: it is present. NS-10-1 (6.5) is narrowed accordingly, without rewriting the row as
+proposed: its product part is now only the "fewer than 20 non-zero differences" percentile fallback in the BCa path
+and, if DES keeps "normal-approximation ranks", that HL interval variant beside the exact one; its oracle part is
+unchanged. Product effort falls from about 4 h to about 1-2 h engineering (estimate).

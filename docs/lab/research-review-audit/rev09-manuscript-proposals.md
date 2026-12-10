@@ -4,6 +4,14 @@ Research audit, 2026-12-09. Proposals only: `docs/lab/paper/manuscript.md` is no
 
 Nothing here needs RC1 run outputs.
 
+Correction (2026-12-09, red team rev-tonight-redteam.md m4, m7). Old P1 text: "A link counted when an independent
+review read it in full and judged that it supports its reason. Whether it bears directly or by analogy was recorded but
+did not decide the count". The counting tool does not check reviewer independence (`integrate.py:31-39`; independence
+is procedural, search-design.md:44-45), so P1 now says "a link review recorded it as read in full (`access =
+full_text`) and supporting", and names background beside analogy. Old P2 text: "Half of the 392 counted literature
+links (196) bear on their reason only by analogy (limitation 15)." The 196 are 118 analogous and 78 background
+(REV-02), and background is not analogy; P2 now gives the split.
+
 ## P1. Limitation 15: add the counting rule, the bounds and the unreviewed links
 
 Closes 2.1-b, 2.1-c and 2.1-d in the manuscript ([rev18-reconciliation.md](rev18-reconciliation.md):86-88).
@@ -20,9 +28,9 @@ Old (manuscript.md:1093-1096):
 New:
 
 ```
-15. **Thin direct literature for some claims** (REV-09 audit of the 392 counted links). A link counted when an
-   independent review read it in full and judged that it supports its reason. Whether it bears directly or by analogy
-   was recorded but did not decide the count, so 196 of the 392 are indirect. By direct evidence, the
+15. **Thin direct literature for some claims** (REV-09 audit of the 392 counted links). A link counted when a link
+   review recorded it as read in full (`access = full_text`) and supporting its reason. Whether it bears directly, by
+   analogy or as background was recorded but did not decide the count, so 196 of the 392 are indirect. By direct evidence, the
    weakest claims are C07, C09, C08, C19 and C03. C12's direct evidence all comes from outside music (general LLM
    systems and other fields). 8 of the 80 reasons have no direct work: C03-R4, C07-R3, C09-R1, C09-R4, C12-R2,
    C12-R3, C18-R3 and C19-R1; analogous or background sources fill their two-work minimum. The plan aimed at 2-3
@@ -53,10 +61,10 @@ New:
 
 ```
 Literature motivates each design choice, often by analogy from other fields; it is not evidence about this system.
-Half of the 392 counted literature links (196) bear on their reason only by analogy (limitation 15).
+Half of the 392 counted literature links (196) are indirect: 118 by analogy, 78 as background (limitation 15).
 ```
 
-Source: [../paper/validation-report.md](../paper/validation-report.md):6, 9; section 8. Apply only with P1, since it points to limitation 15.
+Source: [../paper/validation-report.md](../paper/validation-report.md):6, 9; section 8; the 118 / 78 split is in the rev09-evidence-separation.md Summary (REV-02 rating). Apply only with P1, since it points to limitation 15.
 
 ## Not proposed
 

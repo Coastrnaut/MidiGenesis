@@ -10,6 +10,15 @@ Old text is quoted exactly, with the file's own line breaks. New text may be re-
 Most of the earlier REV-04 wording is already in the working copy (the raw-record sentence, Table 7, the marks on
 the 58, Limitations item 17, the X38 paragraph). These five changes finish it.
 
+Correction (2026-12-09, red team rev-tonight-redteam.md M4): the taxonomy's code table pools all sources
+(taxonomy:2-216, no source field per code), so the X8 codes are a derivation, not a committed fact. Old text, changed:
+M1 source cells of the syntax, unknown-name and other-checks rows read "committed error taxonomy" (now "derived from
+the committed error taxonomy and P1 results"); the M1 shorter alternative read "committed results (total, the 37 / 9
+split and the 9 codes)" (now "committed results (total and the 37 / 9 split); the 9 codes derived from the committed
+error taxonomy and P1 results"); the M2 new text read "The 37 / 9 split and the 9 codes are in the committed error
+taxonomy." (now "The 37 / 9 split is in the committed error taxonomy; the 9 codes follow from it and the P1 results by
+elimination (REV-04)."). M3 says "Sources as in M2" and needs no change.
+
 File abbreviations in the sources: x8 = `docs/lab/paper/exp/x8-results.json`; census =
 `docs/lab/engineering/rounds/round6/results/corpus-census.json`; taxonomy =
 `docs/lab/engineering/rounds/round6/results/mgl-error-taxonomy.json`; p1 = `docs/lab/p1/RESULTS.md`.
@@ -43,9 +52,9 @@ New:
 | Recorded cells (one model answer per cell) | 229 | 56 | 55 | 59 | 59 | committed results |
 | Failed, no plan | 46 | 2 | 0 | 13 | 31 | committed results |
 | Failed with no compiler diagnostic | 37 | 0 | 0 | (a) | (a) | committed error taxonomy; the reasons only in the lost error strings |
-| Failed on a syntax diagnostic | 4 | 0 | 0 | (b) | (b) | committed error taxonomy |
-| Failed on an unknown name (engine, parameter, instrument) | 3 | 0 | 0 | (b) | (b) | committed error taxonomy |
-| Failed in other checks (engine precondition, patch overlap) | 2 | 2 | 0 | 0 | 0 | committed error taxonomy |
+| Failed on a syntax diagnostic | 4 | 0 | 0 | (b) | (b) | derived from the committed error taxonomy and P1 results |
+| Failed on an unknown name (engine, parameter, instrument) | 3 | 0 | 0 | (b) | (b) | derived from the committed error taxonomy and P1 results |
+| Failed in other checks (engine precondition, patch overlap) | 2 | 2 | 0 | 0 | 0 | derived from the committed error taxonomy and P1 results |
 | Accepted with no repair turn | 48 | 0 | 14 | 6 | 28 | lost raw record only; cannot be re-checked |
 | Accepted after one repair turn (within the product's turn limit, not under its repair content) | 77 | 12 | 41 | 24 | 0 | lost raw record only; cannot be re-checked |
 | Accepted after two repair turns (beyond the product's limit) | 58 | 42 | 0 | 16 | 0 | lost raw record only; cannot be re-checked |
@@ -78,7 +87,7 @@ Sources per cell:
 Shorter alternative if the table must stay three columns: replace only two rows.
 
 ```text
-| Failed, no plan (37 without diagnostics; 4 syntax, 3 names, 2 other) | 46 | committed results (total, the 37 / 9 split and the 9 codes); the reasons for the 37 only in the lost raw record |
+| Failed, no plan (37 without diagnostics; 4 syntax, 3 names, 2 other) | 46 | committed results (total and the 37 / 9 split); the 9 codes derived from the committed error taxonomy and P1 results; the reasons for the 37 only in the lost raw record |
 ```
 
 ```text
@@ -105,8 +114,8 @@ Of these 46, 37, all Qwen, failed with no compiler diagnostic (by their error st
 protocol; those strings were in the lost raw record). The other 9 ended on a compiler diagnostic at a repair turn,
 none on the first turn: 4 Qwen on syntax (all after truncated earlier turns, also by the lost error strings), 3 Qwen
 on unknown names (an engine, a parameter and an instrument) and 2 Claude direct in other checks (an engine
-precondition after validation and a patch overlap). The 37 / 9 split and the 9 codes are in the committed error
-taxonomy. Failed cells keep an error string with code and position, not the rejected text, and repair-turn
+precondition after validation and a patch overlap). The 37 / 9 split is in the committed error taxonomy; the 9 codes
+follow from it and the P1 results by elimination (REV-04). Failed cells keep an error string with code and position, not the rejected text, and repair-turn
 diagnostics were not recorded. Grammar-constrained decoding could have prevented at most the 4 syntax failures, or
 7 with the engine, parameter and instrument names enumerated in the grammar.
 ```

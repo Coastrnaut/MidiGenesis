@@ -132,10 +132,23 @@ by source. The codes of the 9 X8 failures follow by elimination:
 - Claude side. The two Claude X8 failures are both in Claude direct (Claude tools failed none, x8:12-13). The codes
   recorded at a repair turn for Claude are `mgl.compile.engine_failed` 1 (taxonomy:68-87) and `mgl.patch.overlap` 1
   (taxonomy:135-152): the "engine precondition after validation" and the "patch overlap" of the manuscript.
-  `lint.range.role_gate` (taxonomy:4-26) is not an X8 failure: one of its two records was removed by a later turn and
-  the other has no recorded provider.
+  `lint.range.role_gate` (taxonomy:4-26) is not an X8 failure. (Corrected 2026-12-09, see the correction note at the
+  end.) The taxonomy does not say which of its two attempts was removed (first claude 1, repair unrecorded 1, removed 1,
+  `no_next_turn` 1), so counts alone do not exclude it. Three other facts do: only stage records can have a next turn,
+  while cell and call records keep `next` null (`attemptsOf`, `src/analysis/corpus_taxonomy.cpp:202-261`; `next` is set
+  only for stage records, line 248), so the removed attempt is a stage record, not an X8 cell; the code is a lint-stage
+  code (`"stage": "lint"`, locators 31:1 and 33:1, taxonomy:4-26); and the X8 harness repairs a first-turn diagnostic
+  (`src/evolution/comparative_benchmark.cpp:529-569` at d1a4b24a), so an X8 failure ends at a repair turn.
 - Turn. Each of these 7 codes has an empty `first` field and a `repair` count (taxonomy:72-215). So all 9 coded X8
-  failures came at a repair turn, none on the first turn, and none had a next turn (`no_next_turn`).
+  failures came at a repair turn, none on the first turn. (For cell records "no next turn" holds by construction,
+  since their `next` is always null, so `no_next_turn` adds no evidence here.)
+- Unstated step, now stated: the 9 `status_failed` records with a diagnostic are exactly the 9 MG-286 ones. P1 rows are
+  graded `bindable` (`corpus_taxonomy.cpp:189-190`), and `status_failed` is set from an MG-286 LLM-arm cell's status
+  (`src/analysis/corpus.cpp:378-390`; record ids `cell:MG-286:...`, line 366). The only other `status_` reason is a
+  client session's error subtype (line 529). The other 4 records with a diagnostic (bindable 3, stage_refused 1;
+  taxonomy:349-368) are therefore not X8 cells: bindable 3 = P1 2 + MG-642 1 and stage_refused 1 = MG-642, as the red
+  team reads them (rev-tonight-redteam.md, "Checks asked for"). Both files
+  are cited at main 74acb434b; `corpus_taxonomy.cpp` does not exist at the pin f30c9b8d.
 
 Limits of this derivation:
 - It assumes that each code attempt is one record, as the totals agree: 13 attempts in the code table and 13 records
@@ -290,3 +303,19 @@ It **cannot** stand in for:
 2. When the X8 re-measurement on the X38 corpus is committed, add its repair-turn split beside the original, labelled
    as a new sample (deviation 23, "Effect on the paper").
 3. If the raw record is ever restored, check it against the committed hashes, then re-verify rows 5, 7-10 and 26.
+
+## Correction note (2026-12-09, red team rev-tonight-redteam.md m1)
+
+Section 3a, Claude-side and Turn bullets. Old text:
+
+> `lint.range.role_gate` (taxonomy:4-26) is not an X8 failure: one of its two records was removed by a later turn and
+> the other has no recorded provider.
+
+> ... So all 9 coded X8 failures came at a repair turn, none on the first turn, and none had a next turn (`no_next_turn`).
+
+Why changed: the taxonomy does not say which role_gate attempt was removed, so the first reason does not follow from
+the counts; the exclusion now rests on the stage-only `next` rule (`corpus_taxonomy.cpp:202-261`, line 248), the
+lint stage and locators, and the X8 harness repair loop (`comparative_benchmark.cpp:529-569` at d1a4b24a). The
+`no_next_turn` clause is qualified as true by construction for cell records. The unstated step (the 9 `status_failed`
+records with a diagnostic are the 9 MG-286 ones) is now stated with `corpus_taxonomy.cpp:189-190` and
+`corpus.cpp:378-390` at main 74acb434b. The conclusion of 3a (4 syntax, 3 unknown names, 2 Claude codes) is unchanged.

@@ -211,6 +211,10 @@ and the sections above.
 - **Gap found: the KIT originality attestation (A15) cannot be made as written.** KIT A15 and checklist item 1
   require: "I wrote this brief myself, by hand, without AI tools." Under DES 2.1 every brief is written by the
   research session, an AI agent. The attestation would be false. Proposal NS-15-1 below.
+  Status 2026-12-09 (added after e9ef97f94; red team m11): **gap found and closed (KIT A15, 38e72d300 and
+  48db4314e).** KIT A15 now states AI-session authorship (form AI) and keeps the hand form for a human author only
+  (r14-brief-authoring.md A15 row and the note under it, lines 53-58); checklist items 1 and 9 follow (change log items
+  2 and 3, lines 494-497; the worked example's item 9 corrected in 48db4314e).
 
 ### N2. Artifact table
 
@@ -274,8 +278,20 @@ above, by the SCAN method, before any record leaves MidiGenesis-out.
 ### N6. Still open for the new study
 
 - NS-15-1 to NS-15-5 (proposals; none placed).
+- Status 2026-12-09 (added after e9ef97f94, which committed the line above at 22:09 EST; red team m11): at 22:15
+  38e72d300 (design rev c, protocol rev g, readiness rev e) and 48db4314e placed them as research rulings: NS-15-1 in
+  KIT A15 (r14-brief-authoring.md:53-58) and DES; NS-15-2 to NS-15-5 in DES and PROT; READY lists NS-15-1..5, with
+  NS-15-5 as row E19 (open, operator). "None placed" is outdated. Still open: owner decisions on NS-15-3 (READY O21) and NS-15-4
+  (O07) and the operator's adoption of the N3 path pattern (E19).
 - Open items 1-10 above still apply where the study's paper cites the same works or ships the same files.
 - O07 (listening volunteers and consent), O08 (registration venue) and C15 (double-blind anonymisation) are owner
   decisions.
 - Copyright status of text written by an AI agent session (rows 2-3) is not assessed here. The MIT notice covers
   whatever rights the project holds; the paper states that an AI agent wrote the briefs.
+
+## Correction note (2026-12-09, red team rev-tonight-redteam.md m11)
+
+Nothing in the new-study section was rewritten; dated status lines were added under N1 and N6. The statements they
+supersede, as committed at e9ef97f94 (22:09 EST): N1 "Gap found: the KIT originality attestation (A15) cannot be made
+as written" (closed: KIT A15 form AI, 38e72d300 and 48db4314e, r14-brief-authoring.md:53-58); N6 "NS-15-1 to NS-15-5
+(proposals; none placed)" (placed as research rulings in DES, PROT and READY at 22:15).
