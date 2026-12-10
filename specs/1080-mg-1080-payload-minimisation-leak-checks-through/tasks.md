@@ -6,14 +6,14 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register core program `leak_check_check` (cases `bounds`, `scan`) in `tests/orchestration/CMakeLists.txt` as CTest `core.record_text_bounds`, `core.leak_check`
+- [x] T001 Register core program `leak_check_check` (cases `bounds`, `scan`) in `tests/orchestration/CMakeLists.txt` as CTest `core.record_text_bounds`, `core.leak_check`
 - [ ] T002 Register `test_real_validation_leaks` in `tests/qt/CMakeLists.txt` (linked to `mg_real_validation`, `RUN_SERIAL TRUE`, `TIMEOUT 300`)
 
 ## Phase 2: Foundational
 
-- [ ] T003 [P] `include/midigenesis/ai/record_text.h`, `src/ai/record_text.cpp` (mg_core): `boundedRedacted(text, maxBytes, policy)` - redact, then cut at the last UTF-8 boundary <= maxBytes; withheld marker unchanged; bounds constants 400 / 128 / 2000
-- [ ] T004 [P] `include/midigenesis/ai/leak_check.h`, `src/ai/leak_check.cpp` (mg_core): `scanText(text, sessionSecrets)` -> findings {line, kind secret|email|path} from `secretscan::redactPatterns` per-line report counts plus listed secrets; never the value
-- [ ] T005 Tests in `tests/core_standalone/leak_check_check.cpp`: `bounds` (straddling secret at byte 400, multi-byte character at the cut, empty, secret-only, 9 MB withheld) and `scan` (each kind found, clean text 0, escaped and invisible-split forms found)
+- [x] T003 [P] `include/midigenesis/ai/record_text.h`, `src/ai/record_text.cpp` (mg_core): `boundedRedacted(text, maxBytes, policy)` - redact, then cut at the last UTF-8 boundary <= maxBytes; withheld marker unchanged; bounds constants 400 / 128 / 2000
+- [x] T004 [P] `include/midigenesis/ai/leak_check.h`, `src/ai/leak_check.cpp` (mg_core): `scanText(text, sessionSecrets)` -> findings {line, kind secret|email|path} from `secretscan::redactPatterns` per-line report counts plus listed secrets; never the value
+- [x] T005 Tests in `tests/core_standalone/leak_check_check.cpp`: `bounds` (straddling secret at byte 400, multi-byte character at the cut, empty, secret-only, 9 MB withheld) and `scan` (each kind found, clean text 0, escaped and invisible-split forms found)
 - [ ] T006 Spy request recorder in `tests/tools/real_validation.{h,cpp}`: `mgrv::recordedRequests()` copies system, turns and tool results of every request reaching a mock adapter (tests only)
 
 ## Phase 3: User Story 1 - Requests hold only consented categories (P1)
@@ -47,3 +47,11 @@ T003 with T004; T010 with T011.
 ## Implementation strategy
 
 MVP = US2 (record redaction and bounds); then US1, US3.
+
+## Progress notes (2026-12-10, agent)
+
+- Done: T001 (`core.record_text_bounds`, `core.leak_check`), T003 (`boundedRedacted`, bounds 400/128/2000 in
+  include/midigenesis/ai/record_text.h), T004 (`scanText` over `secretscan::redactPatterns` + listed secrets), T005.
+- Partly done: T009 (wire `failure_message` and `request_id` through `boundedRedacted`; other record text, evidence,
+  checkpoint and console echoes still open), T010 (provider_audit request id; audit.cpp open).
+- Open: T002, T006-T008, T011-T014.

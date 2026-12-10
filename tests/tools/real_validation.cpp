@@ -103,6 +103,7 @@
 #include "../core_standalone/session_mode_fixture.h"
 #include "midigenesis/ai/authorization.h"
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/record_text.h"
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/model_parameters.h"
 #include "midigenesis/composer/ai_song_flow.h"
@@ -254,25 +255,42 @@ double spendTotal(const QString& path) {
 // MG-1079: micro-USD helpers. Limit decisions compare integers; a worst case is rounded up, an amount to the nearest.
 std::int64_t usdMicros(double usd) { return static_cast<std::int64_t>(std::llround(usd * 1e6)); }
 std::int64_t worstMicrosOf(double usd) { return static_cast<std::int64_t>(std::ceil(usd * 1e6 - 1e-6)); }
-// spendTotal() in micro-USD: every line's amount rounded to the micro-USD and summed as integers.
+// spendTotal() in micro-USD: every line's amount rounded to the micro-USD and summed as integers. The spend file is
+// append-only, so the parsed lines are cached per path and only the bytes appended since the last call are read (SC-007);
+// a file that shrank or was replaced is read again from the start.
 std::int64_t spendTotalMicros(const QString& path) {
+    struct Cache {
+        qint64 offset = 0;
+        std::map<std::string, std::int64_t> worst, actual;
+    };
+    static std::mutex m;
+    static std::map<QString, Cache> caches;
+    std::lock_guard<std::mutex> lk(m);
     QFile f(path);
-    if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return 0;
-    std::map<std::string, std::int64_t> worst, actual;
-    while (!f.atEnd()) {
-        const QByteArray line = f.readLine().trimmed();
+    if (!f.open(QIODevice::ReadOnly)) {
+        caches.erase(path);
+        return 0;
+    }
+    Cache& c = caches[path];
+    if (f.size() < c.offset) c = Cache{};
+    if (!f.seek(c.offset)) c = Cache{};
+    const QByteArray tail = f.readAll();
+    qsizetype pos = 0;
+    for (qsizetype nl = tail.indexOf('\n'); nl >= 0; pos = nl + 1, nl = tail.indexOf('\n', pos)) {
+        const QByteArray line = tail.mid(pos, nl - pos).trimmed();
         if (line.isEmpty()) continue;
         auto j = Json::parse(line.toStdString());
         if (!j.ok() || !j.value().isObject()) continue;
         const auto& o = j.value();
         const std::string id = o["id"].asString();
-        if (o["event"].asString() == "dispatch") worst[id] = worstMicrosOf(o["worst_usd"].asDouble());
-        else if (o["event"].asString() == "result") actual[id] = usdMicros(o["charged_usd"].asDouble());
+        if (o["event"].asString() == "dispatch") c.worst[id] = worstMicrosOf(o["worst_usd"].asDouble());
+        else if (o["event"].asString() == "result") c.actual[id] = usdMicros(o["charged_usd"].asDouble());
     }
+    c.offset += pos;  // an unfinished last line is read again next time
     std::int64_t t = 0;
-    for (const auto& [id, w] : worst) {
-        auto it = actual.find(id);
-        t += it != actual.end() ? it->second : w;
+    for (const auto& [id, w] : c.worst) {
+        auto it = c.actual.find(id);
+        t += it != c.actual.end() ? it->second : w;
     }
     return t;
 }
@@ -634,7 +652,7 @@ public:
         o["id"] = id;
         o["target"] = s_->target;
         o["ok"] = r.ok;
-        o["request_id"] = r.requestId;
+        o["request_id"] = ai::boundedRedacted(r.requestId, ai::kRecordIdBytes);  // MG-1080
         o["response_model"] = r.model;
         o["stop_reason"] = r.stopReasonRaw;
         o["usage_reported"] = r.usage.reported;
@@ -657,7 +675,7 @@ public:
         if (!r.ok) {
             o["failure_code"] = r.failure.code;
             o["failure_kind"] = ai::failureKindName(r.failure.kind);
-            o["failure_message"] = ai::redactText(r.failure.message, ai::PrivacyPolicy{}).substr(0, 400);
+            o["failure_message"] = ai::boundedRedacted(r.failure.message, ai::kRecordMessageBytes);  // MG-1080: redact, then cut on a UTF-8 boundary
             o["http_status"] = r.failure.httpStatus;
             o["failed_before_sending"] = ai::failedBeforeSending(r.failure);
         }
@@ -5481,7 +5499,7 @@ public:
         r.ok = true;
         r.text = "fake probe answer";
         r.usage.inputTokens = 100;
-        r.usage.outputTokens = 20;
+        r.usage.outputTokens = req.maxTokens;  // a full-length answer: charged close to the worst case
         r.usage.reported = true;
         r.stopReason = ai::StopReason::EndTurn;
         r.stopReasonRaw = "end_turn";

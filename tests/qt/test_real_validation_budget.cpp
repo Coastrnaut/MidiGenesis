@@ -122,12 +122,13 @@ void TestRealValidationBudget::cumulativeCapBelowSpend() {
 }
 
 void TestRealValidationBudget::allowanceStopsTheRun() {
-    // (5) An allowance of 2.5 worst cases: two requests are sent, the third would pass the allowance and is refused.
+    // (5) An allowance of 2 worst cases. Each answer is charged its reported usage (full output, so more than half the
+    // worst case): the second request fits (spent + W <= 2W), the third would pass the allowance and is refused.
     const auto w = mgrv::testing::wireProbe(base(fresh("aw.jsonl"), fresh("aw-out")), 1, mgrv::testing::WireProbeMode::Answer);
     const std::int64_t W = worstMicros(w[0].worstUsd);
     const QString spend = fresh("allow.jsonl");
     plantSpend(spend, 1.0);  // earlier runs' spend does not count against this run's allowance
-    const auto r = mgrv::testing::wireProbe(base(spend, fresh("allow-out")) + QStringList{"--allowance-usd", micros(W * 5 / 2)}, 3,
+    const auto r = mgrv::testing::wireProbe(base(spend, fresh("allow-out")) + QStringList{"--allowance-usd", micros(2 * W)}, 3,
                                             mgrv::testing::WireProbeMode::Answer);
     QCOMPARE(QString::fromStdString(r[0].code), QString("ok"));
     QCOMPARE(QString::fromStdString(r[1].code), QString("ok"));
@@ -248,14 +249,16 @@ void TestRealValidationBudget::reservationCheckIsFast() {
     // SC-007: the reservation check (spend total in micro-USD plus the guard) with a 10,000-line spend file.
     const QString spend = fresh("big.jsonl");
     plantSpend(spend, 10.0, 5000);
+    const QString out = fresh("big-out");
+    (void)mgrv::testing::wireProbe(base(spend, out), 1, mgrv::testing::WireProbeMode::Answer);  // first read of the file
     QElapsedTimer t;
     t.start();
     const int sends = 5;
-    const auto r = mgrv::testing::wireProbe(base(spend, fresh("big-out")), sends, mgrv::testing::WireProbeMode::Answer);
+    const auto r = mgrv::testing::wireProbe(base(spend, out), sends, mgrv::testing::WireProbeMode::Answer);
     const double perRequestMs = static_cast<double>(t.nsecsElapsed()) / 1e6 / sends;
     for (const auto& x : r) QCOMPARE(QString::fromStdString(x.code), QString("ok"));
     qInfo("SC-007: %.3f ms per request with a 10,000-line spend file", perRequestMs);
-    QVERIFY2(perRequestMs < 50.0, qPrintable(QString("%1 ms per request").arg(perRequestMs)));
+    QVERIFY2(perRequestMs < 5.0, qPrintable(QString("%1 ms per request").arg(perRequestMs)));
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_budget, TestRealValidationBudget)

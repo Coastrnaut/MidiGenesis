@@ -122,6 +122,13 @@ add_test(NAME core.provider_budget_concurrency COMMAND mg_core_tests budget_limi
 add_test(NAME core.provider_budget_crash COMMAND mg_core_tests budget_limits_check provider_budget_crash)
 set_tests_properties(core.budget_deadline core.provider_budget_concurrency core.provider_budget_crash PROPERTIES
                      PASS_REGULAR_EXPRESSION "budget_limits_check: OK")
+# MG-1080: bounded redacted record text and the leak check of paid-route records (Qt-free).
+mg_test_program(mg_core_tests leak_check_check core_standalone/leak_check_check.cpp)
+target_link_libraries(leak_check_check PRIVATE mg_core)
+mg_apply_flags(leak_check_check)
+add_test(NAME core.record_text_bounds COMMAND mg_core_tests leak_check_check bounds)
+add_test(NAME core.leak_check COMMAND mg_core_tests leak_check_check scan)
+set_tests_properties(core.record_text_bounds core.leak_check PROPERTIES PASS_REGULAR_EXPRESSION "leak_check_check: OK")
 foreach(_mg1031_case golden unicode adversarial mask)
   add_test(NAME core.secret_scan_${_mg1031_case} COMMAND mg_core_tests secret_scan_check ${_mg1031_case})
   set_tests_properties(core.secret_scan_${_mg1031_case} PROPERTIES PASS_REGULAR_EXPRESSION "secret_scan_check: OK" TIMEOUT 600)

@@ -164,9 +164,15 @@ if(MIDIGENESIS_BUILD_QT)
     add_library(mg_real_validation STATIC tools/real_validation.cpp tools/real_validation.h)
     target_link_libraries(mg_real_validation PUBLIC mg_provider_smoke mg_workspace_qt mg_mcp Qt6::Core Qt6::Network)
     mg_apply_flags(mg_real_validation)
-    mg_test_program(mg_qt_tests real_validation tools/real_validation_main.cpp)
-    target_link_libraries(real_validation PRIVATE mg_real_validation)
-    mg_apply_flags(real_validation)
+    # MG-1081: the paid-run client is its own executable (mg_real_run <command> ...), never a program of a test runner, so
+    # no test can start it (the tier check and the runner guard refuse it); no install rule.
+    if(MIDIGENESIS_BUILD_REAL_RUN)
+        add_executable(mg_real_run tools/real_validation_main.cpp)
+        set_target_properties(mg_real_run PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
+        target_include_directories(mg_real_run PRIVATE "${MG_TEST_SUPPORT_DIR}")
+        target_link_libraries(mg_real_run PRIVATE mg_real_validation)
+        mg_apply_flags(mg_real_run)
+    endif()
     target_link_libraries(test_real_validation_connect PRIVATE mg_real_validation)
     # Uses the real Windows Credential Manager (unique test target) and the shared tool code: serial.
     set_tests_properties(test_real_validation_connect PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
