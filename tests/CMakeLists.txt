@@ -207,6 +207,9 @@ if(Python3_EXECUTABLE)
 endif()
 
 # Link every mg_test_program into its runner (mg_core_tests, mg_qt_tests, mg_studio_tests).
+# MG-1035 (R8F25): native fixtures replacing recorded entry archives (pilot E07); declares a core-runner program, so
+# it sits before mg_finalize_test_runners().
+include("${CMAKE_CURRENT_SOURCE_DIR}/fixtures/native/native_fixtures.cmake")
 mg_finalize_test_runners()
 
 # Host-independent studio tests (MG-535/MG-536 follow-up): without a stored choice the studio follows the Windows text

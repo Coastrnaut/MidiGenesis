@@ -20,3 +20,14 @@ add_test(NAME governance.r8_test_families_selftest
             -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/test_families.cmake")
 set_tests_properties(governance.r8_test_families governance.r8_test_families_selftest
     PROPERTIES TIMEOUT 300 LABELS "governance")
+# MG-1035 (R8F25-AC01): the exact source of every recorded entry archive is reachable in history (archive at the repack
+# commit, unpacked folder and same manifest at its parent); a clone without that history reports a skip, never a pass.
+add_test(NAME governance.r8_recorded_history
+    COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_BINARY_DIR}/r8_recorded_history"
+            -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/recorded_history.cmake")
+add_test(NAME governance.r8_recorded_history_selftest
+    COMMAND ${CMAKE_COMMAND} -DSELF_TEST=ON "-DROOT=${PROJECT_SOURCE_DIR}"
+            "-DWORK=${CMAKE_BINARY_DIR}/r8_recorded_history_selftest"
+            -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/recorded_history.cmake")
+set_tests_properties(governance.r8_recorded_history governance.r8_recorded_history_selftest
+    PROPERTIES TIMEOUT 300 LABELS "governance" SKIP_REGULAR_EXPRESSION "recorded history: SKIP history not available")
