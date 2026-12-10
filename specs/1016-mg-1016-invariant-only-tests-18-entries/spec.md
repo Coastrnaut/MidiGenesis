@@ -135,7 +135,9 @@ approved estimand should instead be not_estimable is a research decision recorde
 
 - **FR-001**: The repository MUST hold a retained-invariant map with one row per (entry, invariant): entry id,
   invariant (one line), kind (`native-new`, `retained`, `harness`, `pending`), test (a registered CTest name, or `-`
-  for pending), assertion (the assertion id inside the test, or `-`), successor (who ports or owns it), notes.
+  for pending), assertion (the assertion id inside the test, or `-`), successor (who ports or owns it), notes. A
+  `retained` test that proves only part of the invariant MUST say `partial` in notes, and the entry then keeps its
+  `harness` row.
 - **FR-002**: The map MUST cover every crosswalk row with disposition `invariant-tests` (18 entries) and the kept
   invariants of E29 and E31; every map entry id MUST be a crosswalk id.
 - **FR-003**: A map check (CTest `evidence.r8_invariant_map`) MUST fail, naming entry and field, on: an uncovered
@@ -143,7 +145,8 @@ approved estimand should instead be not_estimable is a research decision recorde
   test; a named test not registered in the configured test list; a `native-new` row whose test is not one of this
   feature's tests. It MUST print counts per kind and the list of entries not yet retirable (any `harness` or
   `pending` row).
-- **FR-004**: The map check MUST include a planted self-test of each FR-003 failure.
+- **FR-004**: The map check MUST include a planted self-test of each FR-003 failure (CTest
+  `evidence.r8_invariant_map_selftest`).
 - **FR-005**: `evidence.r8_inv_step_loops` MUST assert scenarios 1-3 of User Story 2 on the E17 recorded dev cases,
   with hand-written expected values.
 - **FR-006**: `evidence.r8_inv_pair_fields` MUST assert scenarios 1-3 of User Story 3 (E42), with hand-written
@@ -186,6 +189,8 @@ approved estimand should instead be not_estimable is a research decision recorde
 - AC05's final estimand (ordinary row or not_estimable for B = C) is a research decision; this feature asserts the
   merged contract and records the open decision.
 - The map is plain tab-separated text beside the tests.
+- Dependency: MG-1015 (the crosswalk `tests/evidence/entries/crosswalk/entries.tsv` is read-only input; its
+  `evidence.r8_call_provenance` test is named as a retained test for E17).
 
 ## Clarifications
 
