@@ -102,7 +102,7 @@ The cap is not reachable from this pilot's dispositions. Owner decisions that wo
    asks for protected counts to be reported separately).
 2. **The paper.** The PM steer keeps all 553 paper files untouched; research's owner-approved decision packet
    (research/paper) merges them into 11 topic files plus 8 read-only records. The two must be reconciled before any
-   paper row changes.
+   paper row changes; the owner decides, through the PM, with research's view.
 3. **Generated files.** 164 generated files count until their generators write outside `docs/` (master plan: no
    generated-file loophole).
 4. **Kept prose with readers.** 171 prose files are read by code or tests; each needs its reader moved (MG-1018 and
