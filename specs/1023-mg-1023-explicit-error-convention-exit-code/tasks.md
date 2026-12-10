@@ -90,3 +90,7 @@ moves. One WIP commit after each phase.
   check: build inputs changed after the MG-769 freeze, which every Round 8 branch that touches build input does); and
   two caused by MG-1026's files on the same branch (r6_pin_manifest, cmake_script_policy), fixed in 491c7ba9d and
   1bed3821e and re-run with MG-1026.
+
+## Phase 8: Convergence
+
+- [ ] T023 Add hand-written `text` cases in `tests/core/util/errors_text_check.cpp` so that asciiLower, trim, split, join, replaceAll and crlfToLf each have at least 3 cases including an empty input per SC-005 (partial)
