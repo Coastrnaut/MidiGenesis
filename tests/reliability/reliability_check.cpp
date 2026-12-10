@@ -48,6 +48,7 @@ MG_TEST_MAIN_ARGS(reliability_check, int argc, char** argv) {
     else if (mode == "paths_device_names") pathsDeviceNames();
     else if (mode == "paths_unicode") pathsUnicode();
     else if (mode == "paths_unicode_cut") pathsUnicodeCut();
+    else if (mode == "paths_round_trip") pathsRoundTrip();
     else {
         std::cerr << "usage: reliability_check <case> [args] (see tests/reliability/CMakeLists.txt)\n";
         return 2;
