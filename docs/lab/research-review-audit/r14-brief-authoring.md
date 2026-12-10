@@ -36,7 +36,7 @@ JSON (sorted keys, UTF-8, LF), schema `mg.study400.brief/1` (proposed name).
 
 | # | Field | Type | Allowed values | Example |
 |---|---|---|---|---|
-| A1 | `prompt_text` | string | 20-80 words, English, the author's own words. Describes the song's character, instruments and form. No names of real people, artists, bands, composers, songs, albums, labels, films or games. No "in the style of". No lyrics, URLs or MGL keywords. Must not contradict A2-A8. | "A slow late-night groove with warm electric piano chords, a round bass that walks under them and soft brushed drums. A short intro, one verse, a chorus that lifts a little, and a quiet ending." |
+| A1 | `prompt_text` | string | 20-80 words, English, the author's own words. Describes the song's character, instruments and form. No names of real people, artists, bands, composers, songs, albums, labels, films or games. No "in the style of". No lyrics, URLs or MGL keywords. Must not contradict A2-A8. | "A slow late-night groove with warm electric piano chords, a round bass that follows the chord roots in octaves, and a steady drum beat. A short intro, one verse, a chorus that lifts a little, and a quiet ending." |
 | A2 | `genre` | enum | One label from the closed list in 1.3 | `soul` |
 | A3 | `key` | enum | `<tonic>_<MAJOR or MINOR>`; tonic one of C, C#, Db, D, Eb, E, F, F#, Gb, G, Ab, A, Bb, B. Major and minor only (the key check reads only these) | `E_MINOR` |
 | A4 | `tempo_bpm` | integer | 40-220; one tempo for the whole song | `84` |
@@ -100,8 +100,8 @@ exceed 15% of the sealed set (section 6.4). The list is a stratum label only. It
 ### 1.4 Worked example (original; written for this file)
 
 ```text
-A1  A slow late-night groove with warm electric piano chords, a round bass that walks under them and soft
-    brushed drums. A short intro, one verse, a chorus that lifts a little, and a quiet ending.
+A1  A slow late-night groove with warm electric piano chords, a round bass that follows the chord roots in
+    octaves, and a steady drum beat. A short intro, one verse, a chorus that lifts a little, and a quiet ending.
 A2  soul        A3  E_MINOR     A4  84      A5  4/4      A6  24
 A7  INTRO 4 (INTRO); VERSE 8 (VERSE); CHORUS 8 (CHORUS); OUTRO 4 (OUTRO)
 A8  KEYS  PIANO  4  1  C3..C5  comp_block
@@ -123,7 +123,7 @@ A9  MGL 1
     TRACK KEYS { ENGINE comp_block; ROLE PIANO; CHANNEL 1; PROGRAM 4; REGISTER C3..C5 }
     TRACK BASS { ENGINE bass_octave; ROLE BASS; CHANNEL 2; PROGRAM 33; REGISTER E1..E2 }
     TRACK PAD { ENGINE pad_voice_led; ROLE PAD; CHANNEL 3; PROGRAM 89; REGISTER G3..G4 }
-    TRACK LEAD { ROLE LEAD; THEME HOOK; CHANNEL 4; PROGRAM 73; REGISTER E4..E5; SECTIONS VERSE, CHORUS }
+    TRACK LEAD { ROLE LEAD; THEME HOOK; CHANNEL 4; PROGRAM 73; REGISTER E4..E5; SECTIONS VERSE, CHORUS, OUTRO }
     TRACK DRUMS { ENGINE drums_rock; ROLE DRUMS; CHANNEL 10; PROGRAM 0 }
 A10 In the chorus, make the bass busier and higher: keep it between A2 and A3 and play about six to eight notes
     per bar.
@@ -133,13 +133,25 @@ A14 RANGE  BASS  45..57   (A2..A3; base register E1..E2 = 28..40 is disjoint, so
 A15 true
 ```
 
-This plan validates with no diagnostics (MCP `mgl_validate` and `mgl_format`, offline, 2026-12-09; log in
-[r14-example-validation.md](r14-example-validation.md)). It has not been compiled. R04 compiles it with the pilot briefs (it may become a dev brief, never
-a withheld one). Two more scope shapes, for the author's orientation only:
+This plan validates with no diagnostics (MCP `mgl_validate` and `mgl_format`, offline, 2026-12-09, revalidated the
+same day after LEAD gained the OUTRO; log in [r14-example-validation.md](r14-example-validation.md)). A1 describes what
+the engines do (`bass_octave`: octave bass on the chord roots; `drums_rock`: a rock-style beat), so it does not
+contradict A8. It has not been compiled. R04 compiles it with the pilot briefs (it may become a dev brief, never
+a withheld one).
+
+Checklist item 9 for this example: HOOK (E5 D5 B4, rest, G4 A4 B4) was written by hand for this file. It is a short,
+plain figure (a step and a third down, then two steps up) and imitates no known tune, hook or riff. No search against
+outside melodies was run for it, and the author's tick is not proof. The control is the custodian's overlap audit
+(section 3). Note that the rest splits HOOK into two 3-note runs, shorter than M2's 6-note fingerprint, so for this
+theme the audit rests on the custodian's read and the M5 screen, not on M2.
+
+Two more scope shapes on the same base song, for the author's orientation only:
 - `track`: "Change the pad to a string section sound, held between C3 and C5." A12 `[PAD]`, A13 bars 1-24;
   PROGRAM PAD 48 (base 89: fails by construction); RANGE PAD 48..72.
 - `section`: "Stretch the outro to eight bars and let it end in A minor." A12 all tracks, A13 bars 21-24; BARS 8
-  (base 4: fails by construction); KEY A minor (signature 0 against E minor's 1 sharp).
+  (base 4: fails by construction); KEY A minor (signature 0 against E minor's 1 sharp). Every track plays in the
+  OUTRO (LEAD's `SECTIONS` includes it), so checklist item 16 holds. The scope ends at the last bar, so the KEY window
+  is [tick(20), end) and reads the whole stretched outro (2.1).
 
 ### 1.5 What each arm takes from the brief
 
@@ -167,7 +179,7 @@ declared context exist only after registration (C1-C6). This is why authors neve
 - Regions are by onset only, half-open (R-R1). A note that starts before the scope and sounds into it is locked.
 - **End of song (proposed, D3).** A scope that ends at the last bar runs to `end` (open), so a longer ending is inside
   the scope. Every other range ends at its bar tick. Lock ranges after the song end run to `end` too, so notes added
-  past the end on a locked track count as lock violations.
+  past the end on a locked track count as lock violations. Check windows follow the same rule (2.1).
 - Tracks are matched by name (S11-19). Names must be unique and non-empty, or the output is invalid.
 - A changed program on a locked track is a lock violation (S11-20). So PROGRAM checks are allowed only for `track`
   scopes, where the whole track is in scope.
@@ -212,12 +224,18 @@ product, and both must agree (S11-8).
 
 - Notes: O1 tuples at 480 PPQ (R-T1, R-P2). A note is in the check window by its onset, half-open (R-R1). The check
   window is the brief's scope bars [tick(s), tick(e)), from A13, never from the output. BARS uses its own rule.
+- **Window at the song end (proposed, part of D3).** When the scope ends at the last bar (e = A6), the window is
+  open: [tick(s), end). KEY, RANGE and DENSITY then read every scope-track note from tick(s) on, including bars an
+  output adds past the base end, so each check reads the whole edited span (a BARS lengthening is checked in full for
+  KEY and RANGE). The window start and the DENSITY divisor b = e - s still come from A13; the output never sets them.
+  Every other window ends at tick(e).
 - Track: matched by its name (S11-19). A missing scope track fails every check that names it.
 - Invalid or missing output: every check fails (S11-21; E = E_max anyway).
 - Unknown is never met (MG-1054). A check that cannot be evaluated on an output fails there.
 - Exact arithmetic. No tolerance on any value. Limits are inclusive.
 - 2-4 checks per brief. A check type may repeat on different tracks. Two checks may not contradict each other.
-- DENSITY and BARS may not be in the same brief (the density window would no longer be the edited length).
+- DENSITY and BARS may not be in the same brief (with the open window the count covers the new length while b stays
+  e - s, so the ratio would not be notes per edited bar).
 - Every check's target must appear in A10 in plain words. There are no hidden checks.
 
 ### 2.2 The five checks
@@ -274,8 +292,10 @@ Flag: any pair with T1, T2 or T3 ≥ 0.50 (REV-14 9.3 threshold, extended to T3)
 
 Planted pairs (goldens for the audit tool; computed with a scratch script, `python -I`, standard library only,
 no repo import, sha256 45cc9483c0ca819eca27d2dc3a0064d6860100d5bb46c639836e59a89ddba28f, kept in the session
-scratchpad, not committed). Base text: the A1 example of section 1.4's first sentence plus "Two verses, a short
-chorus and a quiet ending." Values are intersection / union.
+scratchpad, not committed). Base text: the first sentence of the earlier A1 example, "A slow late-night groove with
+warm electric piano chords, a round bass that walks under them and soft brushed drums.", plus "Two verses, a short
+chorus and a quiet ending." (A1 in 1.4 was reworded on 2026-12-09; the goldens keep this base text, so the values
+below stand.) Values are intersection / union.
 
 | Case | Pair | T1 word 5-gram | T2 char 8-gram | T3 masked (T1 / T2) | Flag |
 |---|---|---|---|---|---|
@@ -439,7 +459,7 @@ mode: counts reported; no quota.
 |---|---|---|---|
 | D1 | Base plan source: authors write MGL from the template (this file), or an engineering converter turns the structured fields into MGL | Authors write MGL by hand from the template; the custodian lints it. A converter needs a new row and would make every base plan look alike | Owner with O03, P05 |
 | D2 | Do native arms B, C and A read the scope checks as parameters (PROGRAM, REGISTER, DENSITY, key, bars)? If yes, PROGRAM and RANGE pass by construction in B and C, which lowers B vs C discordance (the master 7.3 under-10% risk) | Decide at P06 with the A5 result; the brief does not change either way | Owner or P08, P06 |
-| D3 | Open-ended scope and locks at the song end, and the BARS rule in 2.2 | Adopt; it changes the canonical form of B6-B8, so MG-1102 and MG-1050 must agree before S-7 pins fixtures | Research ruling to confirm at P04/P06 |
+| D3 | Open-ended scope, locks and check windows at the song end (1.6, 2.1), and the BARS rule in 2.2 | Adopt as one rule. The open end changes the canonical form of B6-B8 (the hash rule) and the check window of KEY, RANGE and DENSITY on a last-bar scope (2.1, amended 2026-12-09), so a check reads the whole edited span. The window and the hashed scope use the same `end`, so they are adopted or rejected together. MG-1102 and MG-1050 must agree before S-7 pins fixtures | Research ruling to confirm at P04/P06 |
 | D4 | REV-14 4.2 says each check must fail on the base; section 6 rule 4 says at least one must fail | Keep "at least one" (rule 4), with the by-construction requirement of 2.2. Fix the 4.2 wording at P06 | P06 |
 | D5 | O11: chord-only stratum | No chord stratum: there is no chord oracle (S11-15) and no chord check, so a chord edit could not be scored | Owner, P03 |
 | D6 | `track` scopes have no continuity window. If A5 picks the continuity primary (candidate 2), a third of the set drops out of it | Keep equal thirds unless A5 picks continuity; then shift to 2/5 `section`, 2/5 `region`, 1/5 `track` before the first tranche is sealed | Owner, at O11 with A5 |
