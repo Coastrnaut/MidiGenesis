@@ -1,0 +1,121 @@
+# MG-1083c4 evidence runner (pattern of the MG-1083c1..c3 runners): the subject is the live
+# scripts/experiments/run_experiment.py, which is never edited in the slot. Each tree is a scratch clone
+# (`git clone --shared --no-checkout` of ROOT, checked out detached at ROOT's HEAD, so it carries the baseline revision
+# of part d); a mutant replaces one literal of the clone's run_experiment.py and commits it in the clone (the evidence
+# tool's equivalence run checks out the root's HEAD). Then the old test (python -I <clone>/tests/r6/r7/
+# test_recording_step.py, its REPO is the clone) and the new `mg_core_tests r7_recording_harness --repo <clone>` run on
+# each tree; a tree agrees when both give the same verdict (pass/fail). Planted and development inputs only; no holdout
+# path. Run with the old full mode of test_recording_step.py still present (before T011).
+#   cmake -DROOT=<repo> -DBIN=<Release folder> -DPYTHON=<python> -DQTBIN=<Qt bin> [-DGIT=<git>] -DWORK=<scratch>
+#         -DLOG=<log file> [-DONLY=<tree,tree...>] -P mutation-run.cmake
+cmake_minimum_required(VERSION 3.25)
+if(NOT GIT)
+    find_program(GIT git REQUIRED)
+endif()
+foreach(_v ROOT BIN PYTHON QTBIN GIT WORK LOG)
+    if(NOT ${_v})
+        message(FATAL_ERROR "mutation-run: pass -D${_v}=")
+    endif()
+endforeach()
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")
+execute_process(COMMAND "${GIT}" -C "${ROOT}" rev-parse HEAD OUTPUT_VARIABLE _head OUTPUT_STRIP_TRAILING_WHITESPACE)
+set(_gid -c user.name=fixture -c user.email=fixture@example.invalid -c commit.gpgsign=false -c core.autocrlf=false)
+
+function(mutant_tree name from to)
+    set(_d "${WORK}/${name}")
+    execute_process(COMMAND "${GIT}" clone -q --shared --no-checkout "${ROOT}" "${_d}" RESULT_VARIABLE _r1)
+    execute_process(COMMAND "${GIT}" ${_gid} -C "${_d}" checkout -q --detach ${_head} RESULT_VARIABLE _r2)
+    if(NOT _r1 EQUAL 0 OR NOT _r2 EQUAL 0)
+        message(FATAL_ERROR "mutant ${name}: clone/checkout failed (${_r1} ${_r2})")
+    endif()
+    if(NOT "${from}" STREQUAL "")
+        set(_f "${_d}/scripts/experiments/run_experiment.py")
+        file(READ "${_f}" _t)
+        string(FIND "${_t}" "${from}" _at)
+        if(_at EQUAL -1)
+            message(FATAL_ERROR "mutant ${name}: '${from}' not found in run_experiment.py")
+        endif()
+        string(REPLACE "${from}" "${to}" _t "${_t}")
+        file(WRITE "${_f}" "${_t}")
+        execute_process(COMMAND "${GIT}" ${_gid} -C "${_d}" commit -qam "planted mutant ${name}" RESULT_VARIABLE _r3)
+        if(NOT _r3 EQUAL 0)
+            message(FATAL_ERROR "mutant ${name}: commit failed")
+        endif()
+    endif()
+endfunction()
+
+set(_trees base m_listing_path m_listing_hash m_index_hash m_argv m_hash_refusal m_tf_source m_reordered)
+if(ONLY)
+    string(REPLACE "," ";" _trees "${ONLY}")
+endif()
+function(mutant name from to)
+    if(name IN_LIST _trees)
+        mutant_tree("${name}" "${from}" "${to}")
+    endif()
+endfunction()
+mutant(base "" "")
+mutant(m_listing_path "rel = f\"recorded/call-{self.calls:04d}.json\"" "rel = f\"recorded/call-{self.calls:03d}.json\"")
+mutant(m_listing_hash "\"path\": rel, \"sha256\": sha256(data)," "\"path\": rel, \"sha256\": sha256(data + b\" \"),")
+mutant(m_index_hash "\"index_sha256\": sha256(index.read_bytes()) if have"
+       "\"index_sha256\": sha256(index.read_bytes() + b\"x\") if have")
+mutant(m_argv "\"argv\": [program, \"studio\", *[" "\"argv\": [program, \"studioX\", *[")
+mutant(m_hash_refusal "raise RecordedRefusal(\"recorded.hash_mismatch\")" "raise RecordedRefusal(\"recorded.hash_mismatchX\")")
+mutant(m_tf_source "\"source\": \"recorded_input\", \"path\": str(path)," "\"source\": \"recorded_inputX\", \"path\": str(path),")
+mutant(m_reordered "kind = \"reordered\"" "kind = \"reorderedX\"")
+
+set(_log "")
+set(_bad 0)
+function(run_tree tree)
+    set(_d "${WORK}/${tree}")
+    set(_env "${CMAKE_COMMAND}" -E env --modify "PATH=path_list_prepend:${QTBIN}" QT_QPA_PLATFORM=offscreen
+        MIDIGENESIS_TEST_SYSTEM_PREFS=neutral PYTHONDONTWRITEBYTECODE=1)
+    execute_process(COMMAND ${_env} "${PYTHON}" -I "${_d}/tests/r6/r7/test_recording_step.py"
+                            --midigenesis "${BIN}/midigenesis.exe" --studio-core "${BIN}/midigenesis_studio_core.exe"
+                            --evidence "${BIN}/mg_evidence.exe"
+                    WORKING_DIRECTORY "${WORK}" RESULT_VARIABLE _ro OUTPUT_VARIABLE _oo ERROR_VARIABLE _eo TIMEOUT 1800)
+    execute_process(COMMAND ${_env} "${BIN}/mg_core_tests.exe" r7_recording_harness
+                            --midigenesis "${BIN}/midigenesis.exe" --studio-core "${BIN}/midigenesis_studio_core.exe"
+                            --evidence "${BIN}/mg_evidence.exe" --python "${PYTHON}" --git "${GIT}" --repo "${_d}"
+                    WORKING_DIRECTORY "${WORK}" RESULT_VARIABLE _rn OUTPUT_VARIABLE _on ERROR_VARIABLE _en TIMEOUT 1800)
+    set(_op fail)
+    if(_ro EQUAL 0 AND _oo MATCHES "r7_recording_step: OK")
+        set(_op pass)
+    endif()
+    set(_np fail)
+    if(_rn EQUAL 0 AND _on MATCHES "r7_recording_step: OK")
+        set(_np pass)
+    endif()
+    string(REGEX MATCHALL "FAIL R[SR]-[0-9]+" _ids "${_on}")
+    list(REMOVE_DUPLICATES _ids)
+    string(REPLACE "FAIL " "" _ids "${_ids}")
+    string(REGEX MATCH "FAILED \(([0-9]+)\)" _m "${_oo}")
+    set(_ofn 0)
+    if(_m)
+        set(_ofn "${CMAKE_MATCH_1}")
+    endif()
+    string(REGEX MATCH "FAILED \(([0-9]+) of ([0-9]+) checks\)" _m "${_on}")
+    set(_nfn 0)
+    if(_m)
+        set(_nfn "${CMAKE_MATCH_1}")
+    endif()
+    set(_agree no)
+    if(_op STREQUAL _np)
+        set(_agree yes)
+    else()
+        math(EXPR _b "${_bad} + 1")
+        set(_bad ${_b} PARENT_SCOPE)
+    endif()
+    file(APPEND "${LOG}.detail" "==== ${tree}\n-- old (exit ${_ro})\n${_oo}${_eo}\n-- new (exit ${_rn})\n${_on}${_en}\n")
+    set(_log "${_log}tree ${tree} old=${_op}(${_ofn} failed) new=${_np}(${_nfn} failed) agree=${_agree} new_fail_ids=${_ids}\n" PARENT_SCOPE)
+endfunction()
+
+file(WRITE "${LOG}.detail" "")
+foreach(_tree ${_trees})
+    run_tree(${_tree})
+    file(WRITE "${LOG}" "${_log}")
+    # the equivalence run adds and removes worktrees in the clone; prune before the next tree
+endforeach()
+file(WRITE "${LOG}" "${_log}disagreements=${_bad}\n")
+file(REMOVE_RECURSE "${WORK}")
+message("mutation-run: disagreements=${_bad}")
