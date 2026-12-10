@@ -5,12 +5,17 @@ Scope: `docs/lab/paper/manuscript.md` only. Goal: write every money figure as "N
 
 ## Hashes
 
-| | sha256 |
-|---|---|
-| Before | `7bf2b2c5d010ee7a4a9f39845e15169b7ab7bf163fe223f545902e58a0c59edc` |
-| After | `648ee1e8db38ad17ded38affab4c47318682f60f6b059b32b10dfb63dcc325b5` |
+The three edits were picked up by commit d0266fbfe (a `git commit -a` on another task), so the before state is
+`d0266fbfe~1` and the after state is d0266fbfe, which matches the working copy. Hashes are of the CRLF working-copy
+form (the repository stores the file with LF under `core.autocrlf=true`; LF blob hashes `a09b7976...` before and
+`0d40e5cf...` after).
 
-## Changed lines (3)
+| | State | sha256 (CRLF working copy) |
+|---|---|---|
+| Before | `d0266fbfe~1` | `7bf2b2c5d010ee7a4a9f39845e15169b7ab7bf163fe223f545902e58a0c59edc` |
+| After | d0266fbfe and working copy | `648ee1e8db38ad17ded38affab4c47318682f60f6b059b32b10dfb63dcc325b5` |
+
+## Changed lines (3, against d0266fbfe~1)
 
 | Line | Before | After |
 |---|---|---|

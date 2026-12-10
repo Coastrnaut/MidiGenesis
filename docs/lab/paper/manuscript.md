@@ -524,8 +524,8 @@ change is musically useful.
 ### 5.4 X4: Transactional edit safety
 
 X4 used 8 workspaces and 10 cases per class per workspace, in the fixed order controls, stale, invalid, locked. Control,
-stale and locked edits each changed one note's velocity by a random nonzero amount (-20 to +20, drawn per case); the
-invalid edits injected one of 10 field or id faults instead. Every commit came from one command-line principal with no AI actor.
+stale and locked edits each changed one note's velocity by a random nonzero amount (-20 to +20, drawn per case and kept within
+1-127); the invalid edits made no velocity change and injected one of 10 field or id faults instead. Every commit came from one command-line principal with no AI actor.
 
 **Table 5.** X4 results (enumerated cases).
 
@@ -546,7 +546,7 @@ persistent locks across actors remain design only.
 
 The main X5 finding is an engine defect that the roundtrip exposed. The engines emit same-pitch overlapping notes on
 one track, which a standard MIDI file cannot pair unambiguously (a note-off does not say which same-key note it ends),
-in 22 of 24 generated projects: 2,505 of 57,529 note events (4.4%), 24 to 302
+in 22 of 24 generated projects: 2,505 of the 57,529 canonical note events of all 24 projects (4.4%), 24 to 302
 per affected piece. MIDI export rewrites these silently, and the decompiler drops them with a counted warning, so
 compile, decompile and compile gave identical note events for only 2 of the 24 generated projects (median preserved
 fraction 0.954). The MGL fixtures gave 19 of 20, but their roundtrip mostly exercises explicit-note serialisation.

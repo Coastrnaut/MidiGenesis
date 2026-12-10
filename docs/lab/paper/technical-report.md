@@ -926,9 +926,9 @@ studio and MCP paths were not tested.
 
 The main X5 finding is an engine defect that the roundtrip exposed. The engines emit same-pitch overlapping notes on
 one track. A standard MIDI file cannot pair such notes unambiguously, because a note-off does not say which same-key
-note it ends. They did so in 22 of the 24 generated projects. That is 2,505 of their 57,529 canonical note events
-(4.4%), from 24 to 302 events per affected piece (median over all 24 projects 84.5; 1.8-6.2% of an affected piece's
-events). MIDI export rewrites these overlaps without a count (manuscript Section 3.8). The decompiler drops them with
+note it ends. They did so in 22 of the 24 generated projects. That is 2,505 of the 57,529 canonical note events of all
+24 projects (4.4%), from 24 to 302 events per affected piece (median over all 24 projects 84.5; 1.8-6.2% of an
+affected piece's events). MIDI export rewrites these overlaps without a count (manuscript Section 3.8). The decompiler drops them with
 a counted warning. A breakdown by engine was not computed. The MGL fixtures are a weaker test. Their roundtrip mostly
 exercises explicit-note serialisation (below), so their 19 of 20 says little about the engines.
 
