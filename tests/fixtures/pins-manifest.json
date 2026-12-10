@@ -57,6 +57,16 @@
       "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
     },
     {
+      "glob": "tests/evidence/audit/audit.cmake",
+      "class": "input",
+      "why": "MG-1110 brief overlap audit tests: two planted 32-byte HMAC keys written to key.hex and one planted 64-hex token for the key-leak scan; test input only, never an output pin"
+    },
+    {
+      "glob": "tests/evidence/audit/rules-*.json",
+      "class": "input",
+      "why": "MG-1110 audit rules files (mg.audit.rules/1): rules_doc_sha256 is the provenance hash of the research rules document the file was written from; test input, not an output pin"
+    },
+    {
       "glob": "tests/evidence/entries/e56/*.json",
       "class": "input",
       "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
