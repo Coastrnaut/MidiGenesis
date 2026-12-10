@@ -13,6 +13,28 @@ validator in core), MG-1029 (moves of `src/ai` into `src/ai/{provider,consent,ke
 `src/ai/secret_scan.*` (new), the redaction calls in `src/ai/claude_connect.cpp`, `src/ai/audit.cpp` and the
 credential code (`src/qt/credentials.cpp`).
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: Is the time limit of SC-001 asserted in every build type? → A: Only in optimised builds (the Release and RelWithDebInfo
+  presets); every build prints the measured times to stderr, and a Debug build asserts only that the run ends (the CTest
+  timeout).
+- Q: Does the retired regular-expression oracle run on the long inputs too? → A: No. The oracle runs on the short parity
+  corpus only (each case at most 4 KiB, where the old engine is fast on every platform); long inputs are checked for
+  leakage of the planted values and for time.
+- Q: In what order do the listed secrets, the long-run rule and the pattern passes run? → A: Listed and session secrets
+  first, then the long-run rule (FR-003), then the pattern passes in today's order, then personal terms. A long run counts
+  as one secret, as today.
+- Q: Do the Unicode rules (FR-006, FR-007) also apply to the key-masking profile? → A: Yes. Both profiles share the token
+  scanners, so a key split by a zero-width character or a Bearer token after a Unicode space is masked in error messages
+  and credential details too.
+- Q: Where is the difference report written? → A: To the test's output folder under the build tree
+  (`<build>/mg1031_parity/differences.tsv`), never into the source tree; the reviewed expected-difference list is a
+  checked-in table in the test fixtures (`tests/fixtures/privacy/mg1031-expected-differences.tsv`).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are people who connect MidiGenesis to Claude or a local model: everything sent to a provider, written to an
@@ -151,7 +173,7 @@ covers both masking profiles.
   (`[path]`), then personal terms (`[personal]`).
 - **FR-002**: Every pattern pass MUST be a single left-to-right scan whose work is linear in the input length, with no
   recursion and no backtracking, so that the time and the stack used do not depend on the shape of the input.
-- **FR-003**: Unbroken runs longer than 256 characters (the separators of today's rule: whitespace, `"`, `'`, `<`, `>`,
+- **FR-003**: After the listed and session secrets, unbroken runs longer than 256 characters (the separators of today's rule: whitespace, `"`, `'`, `<`, `>`,
   `|`, `,`, `;`) MUST be replaced by `[long token]` on every platform before the pattern passes, as Linux and macOS
   already do (on Windows this was only done after an engine failure). This keeps unknown long secret shapes out.
 - **FR-004**: For every input of the parity corpus, every character replaced by the retired redaction MUST also be
@@ -194,7 +216,8 @@ covers both masking profiles.
 ### Measurable Outcomes
 
 - **SC-001**: A 1.2 MB synthetic text with planted fake values at start, middle and end is redacted in under 2 seconds
-  on the Windows Release build and every planted value is replaced; `core.redaction_long_input` runs all its cases on
+  on the Windows Release build (asserted in optimised builds; times printed in every build) and every planted value is
+  replaced; `core.redaction_long_input` runs all its cases on
   Windows (none skipped) in under 30 seconds in total.
 - **SC-002**: 100% of the parity corpus cases show no surviving old-redacted character; 100% of output differences are
   in the reviewed expected-difference list.
