@@ -1,113 +1,75 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Capability catalog TSV per preset and platform
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1005-1010-census` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1007-mg-1007-capability-catalog-tsv-per-preset/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+One new mg_repo_check subcommand, `capability-catalog`, reads MG-1005 census TSVs and a reviewed taxonomy table and
+writes `catalog.tsv` (one row per census row: capability, origin, critical, honesty flags, needs_review) and
+`summary.txt` (denominators per capability and config/platform, honest denominator, retry-is-not-pass, unmapped
+count, removal outcomes, disclosed denominator changes against a previous catalog). A CMake driver builds the slot's
+own census and catalog. No test is run; no timing sample is taken.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20; CMake 3.25+ script for the driver
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: standard library; MG-1005 census schema `mg.test_census/1` (columns by header name)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files only (census TSVs, taxonomy, critical, removals, known-flaky, previous catalog; outputs in `--out`)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: planted self-test; CTest `governance.r8_capability_catalog_selftest` and `governance.r8_capability_catalog`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux and macOS (dev)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: command-line repository tool (one subcommand) plus a CMake driver
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: inside the 300 s repo-check default on ~2,000 rows; no timing claim
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: starts no process; deterministic; census placeholders kept; never writes a reviewer
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 2,010 Release rows on the slot build; core/Linux/macOS lists later
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- I Native toolchains: C++20 tool, CMake driver, no Windows-only call. PASS
+- II Offline, deterministic: no network, no process start, sorted output. PASS
+- III Modular: self-registering check, group batch file only. PASS
+- IV MIDI: not touched. N/A
+- V Test-first: planted cases precede the run logic (tasks). PASS
+- VI Honest: unmapped and flagged rows need review; retry never counts as a pass; removals blocked, never applied. PASS
+- VII Privacy: placeholders kept; no path printed. PASS
+- Scope: no ledger write, no S11 edit, mg_core untouched. PASS
+
+Post-design re-check: unchanged, all PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1007-mg-1007-capability-catalog-tsv-per-preset/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/capability-catalog-cli.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/repo_check/checks/capability_catalog.cpp   # new
+tests/governance/r8/catalog_taxonomy.tsv         # new reviewed draft table
+tests/governance/r8/catalog_run.cmake            # new driver
+tests/repo_check/batches/r8-g2.cmake             # + registrations
+tests/repo_check/parity/r8-g2.json               # + check entry
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one check file; data and driver beside the other G2 drivers (S1 append-only).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No violations.
