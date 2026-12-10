@@ -3,6 +3,7 @@
 // accepts --trace-opens FILE: after a successful run it writes the canonical path of each file the command opened, one
 // per line (off by default; never written on a refusal). No kit command grants, checks or records authorization.
 #include "kit.h"
+#include "run/run.h"
 
 #include "canonjson.h"
 #include "commands.h"
@@ -24,6 +25,8 @@ std::string need(const Args& a, const std::string& name) {
     return *v;
 }
 
+}  // namespace
+
 // Runs a handler with a fresh open trace and writes the trace on success when --trace-opens is given.
 Command traced(Command c) {
     c.valueOptions.insert("trace-opens");
@@ -41,6 +44,8 @@ Command traced(Command c) {
     };
     return c;
 }
+
+namespace {
 
 Command validateCommand() {
     Command c;
@@ -241,7 +246,9 @@ Command scaffoldCommand() {
 }  // namespace kit
 
 std::vector<Command> kitCommands() {
-    return {kit::validateCommand(), kit::migrateCommand(), kit::mapCommand(), kit::scaffoldCommand()};
+    std::vector<Command> all = {kit::validateCommand(), kit::migrateCommand(), kit::mapCommand(), kit::scaffoldCommand()};
+    for (auto& c : kit::runCommands()) all.push_back(kit::traced(std::move(c)));  // MG-1043
+    return all;
 }
 
 }  // namespace mgevidence

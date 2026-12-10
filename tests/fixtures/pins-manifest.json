@@ -64,7 +64,12 @@
     {
       "glob": "tests/evidence/kit/catalogs/*.json",
       "class": "input",
-      "why": "MG-1042 dev brief-set catalog: planted brief-set sha256 values (repeated 1, 2), test input only"
+      "why": "MG-1042 dev brief-set catalog: planted brief-set sha256 values (repeated 1, 2), test input only; MG-1043 brief-sets-run.json holds the LF sha256 of tests/evidence/kit/briefs/*.json, which kit plan checks (a changed briefs file is refused by evidence.r8_kit_ops_plan)"
+    },
+    {
+      "glob": "tests/evidence/kit/goldens/generate.sha256",
+      "class": "determinism",
+      "why": "MG-1043 kit generate_strategy/1 golden: sha256 of song.mid for dev-gen brief 0 seed 5 (strategy motif_sequence_up, 2 bars, master seed 11); evidence.r8_kit_ops_generate runs the plan twice and compares both artifacts with it, so a change needs a new golden with a reason, never an edit in place"
     },
     {
       "glob": "tests/evidence/kit/goldens/*.json",

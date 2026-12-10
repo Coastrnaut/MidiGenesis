@@ -428,6 +428,12 @@ bool Catalogs::hasBriefSet(const std::string& id, std::int64_t v) const {
     return std::find(briefSets.begin(), briefSets.end(), std::make_pair(id, v)) != briefSets.end();
 }
 
+std::string Catalogs::briefSetHash(const std::string& id, std::int64_t v) const {
+    for (std::size_t i = 0; i < briefSets.size(); ++i)
+        if (briefSets[i] == std::make_pair(id, v)) return briefSetHashes[i];
+    return {};
+}
+
 Catalogs loadCatalogs(const std::string& operationsFile, const std::string& briefSetsFile) {
     Catalogs c;
     const Input ops = readInput(operationsFile);
@@ -453,6 +459,7 @@ Catalogs loadCatalogs(const std::string& operationsFile, const std::string& brie
         auto pr = std::make_pair(ba[i]["id"].asString(), v);
         if (c.hasBriefSet(pr.first, pr.second)) refuse("duplicate_id", p, "brief set " + pr.first + " version " + std::to_string(v) + " is repeated (" + briefSetsFile + ")");
         c.briefSets.push_back(pr);
+        c.briefSetHashes.push_back(ba[i]["sha256"].asString());
     }
     c.operationsSha256 = lfSha256(ops.bytes);
     c.briefSetsSha256 = lfSha256(briefs.bytes);

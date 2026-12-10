@@ -306,3 +306,14 @@ foreach(_mg_kit valid invalid version migrate map nodocs scaffold)
                      -DMODE=${_mg_kit} -P "${CMAKE_CURRENT_LIST_DIR}/kit/kit.cmake")
     set_tests_properties(evidence.r8_kit_def_${_mg_kit} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
+# MG-1043: kit operation registry, plan, run, parity, overhead (mg_evidence kit operations | plan | run | parity |
+# overhead) on dev fixtures, with the planted child mg_kit_fake_child; each test passes on its exit status.
+add_executable(mg_kit_fake_child "${CMAKE_CURRENT_LIST_DIR}/kit/fake_child/fake_child.cpp")
+mg_apply_flags(mg_kit_fake_child)
+foreach(_mg_kit plan modes env generate child parity cancel overhead catalog)
+    add_test(NAME evidence.r8_kit_ops_${_mg_kit}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DCHILD=$<TARGET_FILE:mg_kit_fake_child>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_ops_${_mg_kit}"
+                     -DMODE=${_mg_kit} -P "${CMAKE_CURRENT_LIST_DIR}/kit/run.cmake")
+    set_tests_properties(evidence.r8_kit_ops_${_mg_kit} PROPERTIES LABELS evidence TIMEOUT 600)
+endforeach()

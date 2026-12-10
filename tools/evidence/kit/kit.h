@@ -65,9 +65,11 @@ std::string lfSha256(const std::string& bytes);
 struct Catalogs {
     std::vector<std::pair<std::string, std::int64_t>> operations;  // file order
     std::vector<std::pair<std::string, std::int64_t>> briefSets;   // file order
+    std::vector<std::string> briefSetHashes;                       // sha256 of each brief set, same order (MG-1043)
     std::string operationsSha256, briefSetsSha256;
     bool hasOperation(const std::string& id, std::int64_t v) const;
     bool hasBriefSet(const std::string& id, std::int64_t v) const;
+    std::string briefSetHash(const std::string& id, std::int64_t v) const;  // "" when not listed
 };
 Catalogs loadCatalogs(const std::string& operationsFile, const std::string& briefSetsFile);
 
