@@ -20,7 +20,7 @@ fault map row F40-19 to `covered` and record the closure in this feature's evide
 **Storage**: files (project text save with backup)
 
 **Testing**: CTest: `core.r8_reliability_write_real`, `core.r8_reliability_write_faults`, `governance.r8_fault_map`,
-`governance.r8_fault_map_planted`, project save tests (`core.project*`, `core.util_save_atomic*`) through the test token
+`governance.r8_fault_map_planted`, save tests (`core.util_save_atomic_*`, `core.project_large_import`, `core.workspace_legacy_import_standalone`) and every `core.r8_reliability_*` case, through the test token
 
 **Target Platform**: Windows x64 (record), Linux/macOS development
 

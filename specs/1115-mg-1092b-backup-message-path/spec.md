@@ -57,7 +57,7 @@ contains the target path, and the folder and its contents are unchanged.
 
 - **FR-001**: A project save that fails at the backup step MUST report code `io.backup` with the message
   `cannot create backup of '<path>'; original preserved`, where `<path>` is the target path exactly as the caller
-  passed it (the same form the `io.open` refusal of the same save uses).
+  passed it (the same form the `io.open` refusal of the same save uses). No new error code is introduced.
 - **FR-002**: On that refusal the original file (or folder) at the target MUST be unchanged and no temporary file MUST
   remain (existing behaviour, re-asserted).
 - **FR-003**: No other refusal code or message of the save, and no successful save output, MUST change.
@@ -68,6 +68,8 @@ contains the target path, and the folder and its contents are unchanged.
   gap reason; `governance.r8_fault_map` MUST pass with it.
 - **FR-006**: The closure of MG-1092's finding 1 MUST be recorded in this feature's `evidence/findings-closure.md`
   (finding, old and new message, test that now asserts it, fault map row); MG-1092's spec folder is not edited.
+- **FR-007**: The build and the targeted test runs (feature tests, `^(governance|docs)\.` and the touched reliability
+  and save areas) MUST be recorded with their results in this feature's `evidence/targeted-tests.md`.
 
 ### Key Entities
 
