@@ -31,16 +31,17 @@ Autonomous run: each answer is a documented reversible default (no blocking ques
     sum S* has |S*| >= |S_obs|. Zero differences do not change any sum (enumerating them only multiplies both counts by
     a power of two). A sum counts as at least as extreme when |S*| >= |S_obs| - 1e-9 (sum of |d|) (floating sums of
     decimal inputs that are equal in exact arithmetic count as ties). Results: p_two_sided, n (all differences, zeros
-    included), mean (mean of all differences). The oracle refuses more than 20 non-zero differences; the product's
+    included), nonzero (m), mean (mean of all differences). The oracle refuses more than 20 non-zero differences; the product's
     exact branch is at most 16.
   - McNemar power (exact): n pairs, each discordant in the b direction with probability p_b, in the c direction with
     p_c, concordant otherwise; power = sum over all (B, C) with B + C <= n of the trinomial probability
     n! / (B! C! (n - B - C)!) p_b^B p_c^C (1 - p_b - p_c)^(n - B - C), restricted to the (B, C) where the oracle's own
     exact McNemar p for the alternative (two-sided, greater, less) is <= alpha (Miettinen 1968; Agresti 2013 §11.1).
-    At b + c = 0 the exact p is 1 (never rejects at alpha < 1).
+    At b + c = 0 the exact p is 1 (never rejects at alpha < 1). Defaults alpha 0.05, alternative greater; results
+    power and n.
   - Known groups estimate: high and low values pooled over all songs (a song with one empty side still contributes its
     other side); AUC and Cliff's delta of the pooled groups by the MG-1083j pair-count definitions; undefined with an
-    empty pooled group. Fields: auc, cliffs_delta, n_units (pooled count of values).
+    empty pooled group. Fields: auc, cliffs_delta, n_units (pooled count of values), n_high, n_low.
   - Wilson half-width: half the width of the Wilson 1927 score interval at the planned proportion p and n:
     z sqrt(p (1 - p) n + z^2 / 4) / (n + z^2), z = 1.959963984540054 unless given.
   - Newcombe half-width: half the width (U - L) / 2 of the Newcombe 1998 method 10 unpaired interval with the Wilson
