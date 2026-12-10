@@ -11,6 +11,16 @@ it, so it stays readable from git (`git show <sha>:<path>`).
 This draft changes no ledger, registration, grade, claim, manuscript or MG/RP id. It was written from committed
 files only. Pin: research/paper at 9515a2225.
 
+Merge of 2026-12-09 (EST), at research/paper 741f97b05, under
+[consolidation-map-addendum.md](../research-review-audit/consolidation-map-addendum.md): 15 settled working files
+merged here. Into REV-06: `rev06-manuscript-edits.md`. Into REV-09: `rev09-narrowings.md`. Into REV-16:
+`rev16-split-map.md`, `technical-report-assembly.md`. Into REV-17: `rev17-delta-check.md`, `rev17-leftovers.md`,
+`rev17-leftover-fixes.md`, `rev17-remaining-checks.md`. Into section 4: `directness-disagreements.md`,
+`uncounted-direct-ratings.md`, `track-c1-record-check.md`, `songwriter-guide-review.md`, `songwriter-guide-edits.md`,
+`c05-c20-manuscript-edits.md`, `manuscript-fix-pass-2026-12-09.md`. Not merged yet: `doc-cut-decision-packet.md`
+(merge last), `consolidation-map-addendum.md` (still in use until the cut). The source files stay until the cut. Log:
+[reviews-merge-log.md](../research-review-audit/reviews-merge-log.md).
+
 ## How to read this record
 
 - **Severity.** The advisory review graded its 18 items P0 (evidence or publication integrity), P1 (major scientific
@@ -151,7 +161,20 @@ Working files are under `docs/lab/research-review-audit/` unless a path is given
   Deferred to REV-16 and the doc cut: renumbering to the plan's 10 sections, evidence labels per paragraph, Figure 1
   and Table 1. Open: the closeout check (X06 item XR-07) and filling the slots after the runs (XR-22).
 - **Headline.** The primary comparative question now passes to the 400 USD study.
-- **Working file.** `rev06-manuscript-edits.md` (687eda93a).
+- **Working file.** `rev06-manuscript-edits.md` (687eda93a). Merged here 2026-12-09.
+- **Merged detail (`rev06-manuscript-edits.md`).** 35 edits in all, by id:
+  - E01-E22 (REV-06, 22 edits): front matter 1, abstract 2, introduction 3, method 2, results 3 (with new 5.13 and
+    its disclosure table), threats 2, limitations 1 (items 15-17), claims not made 1, conclusion 1, reproducibility
+    statement 2, AI statement 1, appendices G.8, I.4, J.1 3. Fixed: bc2552cc3.
+  - R01-R11 (REV-04 disclosures 4a-4i, 11 edits): 5.8 4, scope of X8 1, abstract 1, conclusion 1, 7.1 1, G.8 1,
+    reproducibility statement 1, limitations 1. No number changed. Fixed: bc2552cc3.
+  - L01 (reproducibility statement no longer claims an X8 recompute) and L02 (Section 3.8 blames our writer, not the
+    SMF format; REV-17 leftover fix 4). Fixed: 687eda93a.
+  - Not done in this pass, with dispositions: renumbering to 10 sections, evidence labels and Figure 1 deferred to
+    REV-16, then done in the split (febaab8dd, 354e86c4b). Section 6 (blocked arms) left unchanged on purpose:
+    which arms RC1 touches is a run result, so it belongs in the slots. REV-17 leftovers deferred, then fixed
+    (1cb810f3d, 687eda93a). Items 32-34 named as main-only; item 35 added later (738e97a45). The X8 recompute
+    sentence left open by REV-04, then fixed by L01.
 
 ### REV-07: closest-work matrix (P1)
 
@@ -187,11 +210,23 @@ Working files are under `docs/lab/research-review-audit/` unless a path is given
   study LLMs on symbolic music. 163 of 282 empirical links record no uncertainty. 8 reasons have no direct work and 6
   meet the minimum only through background items. 11 protocol deviations named, incl. 392 links against the 120-300
   bounds (review and red-team rounds added links; the tool checks only the lower bound).
-- **Dispositions.** Fixed: 14 reasons and the C12 claim now state their evidence type (ce69d9197); the bounds and the
+- **Dispositions.** Fixed: 12 reasons and the C12 claim now state their evidence type (ce69d9197; the commit says
+  14 because the lists of 8 and 6 share C07-R3 and C09-R1); the bounds and the
   counting rule are explained (026197f34, section 5-6) and carried into the manuscript limitations (bc2552cc3). Open:
   the two links with no review (validation report, "Links without any review: 2") are still not traced.
 - **Headline.** Weakest claims by direct evidence: C07, C09, C08, C19 and C03.
-- **Working files.** `rev09-evidence-separation.md` and `.csv` (026197f34), `rev09-narrowings.md` (ce69d9197).
+- **Working files.** `rev09-evidence-separation.md` and `.csv` (026197f34), `rev09-narrowings.md` (ce69d9197). The
+  narrowings file is merged here 2026-12-09.
+- **Merged detail (`rev09-narrowings.md`).** Scope: the 8 reasons with no direct work (C03-R4, C07-R3, C09-R1,
+  C09-R4, C12-R2, C12-R3, C18-R3, C19-R1), the 6 padded reasons (C07-R1, C07-R2, C07-R3, C08-R1, C08-R3, C09-R1)
+  and the C12 claim. 21 changes, all fixed in ce69d9197, each with a wording_log entry tagged "REV-09 narrowing":
+  - 12 reason texts gain one sentence naming their status. Design rationale: C03-R4, C07-R3, C09-R4, C12-R2,
+    C12-R3, C19-R1. Thin, one direct link: C07-R1, C07-R2, C08-R1, C08-R3. No direct link, outside music: C09-R1.
+    Analogous only: C18-R3.
+  - The C12 `revised_claim`: all counted evidence comes from outside music, so for music it is design rationale.
+  - 8 argument-node edits: C03, C07, C08, C09, C12 (two), C18, C19.
+  - No link, source, directness rating or count changed: still 392 links, 317 works, 196 indirect. The manuscript
+    was not touched in that pass.
 
 ### REV-10: treatment fidelity, independent evaluators, controls (P1)
 
@@ -285,7 +320,25 @@ Working files are under `docs/lab/research-review-audit/` unless a path is given
   (this file and `candidate-studies.md` are drafts), and the doc-cut owner decisions (packet 73b2cdc54).
 - **Headline.** One internal report and ten companion files replace about 939 research files.
 - **Working files.** `rev06-16-internal-paper-plan.md` (6fc06f539), `lab-consolidation-map.md` (9ed129208),
-  `doc-cut-decision-packet.md` (73b2cdc54).
+  `doc-cut-decision-packet.md` (73b2cdc54), `rev16-split-map.md` (a20ebd4bc), `technical-report-assembly.md`
+  (a60297e8e). The last two are merged here 2026-12-09.
+- **Merged detail (`rev16-split-map.md`, a20ebd4bc).** A map only. It placed all 107 manuscript headings (manuscript
+  at 51932a979, 2,709 lines) into a 10-section manuscript and a 12-section technical report, listed every
+  cross-reference to renumber and the drift-test limits (`## 5. Results` line, no `r6:` markers, no `[@key]`
+  citations). It recorded 7 reversible lead decisions, for example: related-work 2.1-2.6 moves whole to TR §1; the
+  review-wave record (old 7.1) goes to TR §10 and later here; only the `# Appendices` preamble and J.1 are cut; the
+  References list stays whole in the manuscript. Disposition: applied in the split, febaab8dd (2,739 to 1,061
+  lines, 55 cross-references rewritten) and 354e86c4b (evidence labels, prior art, Figure 1, Table 2 inserted).
+  Open: the full review-wave text in TR §10 is summarised in section 5.2 here, not yet merged in full.
+- **Merged detail (`technical-report-assembly.md`, a60297e8e).** Log of the first `technical-report.md` draft:
+  1,747 lines, 61 headings, text verbatim except 167 cross-reference changes on 160 lines. Input hash matched the
+  map (CRLF working copy; the LF blob hash differs, and checks should use the blob). 12 choices where the map did not
+  apply cleanly. Dispositions: duplicated related-work text (choice 1) merged later (4c1e5b487, 741f97b05); heading
+  text, "this section" wording, the Appendix B heading, C.1-C.4 headings, mid-line splits, the Section 12 intro and
+  map rows needing a reading (choices 2-8) fixed in a60297e8e; no omitted reference found (choice 9); TR §7 left as
+  empty RC1 slots (choice 10); identifiers in TR §1 and §12 handled at the split (354e86c4b, "identifiers back to
+  158"). Open: inputs outside the map (choice 12: `novelty-matrix.md`, `baseline.md`, `exp/x8-results.md`, `v2/*`
+  and others) each need a placement.
 
 ### REV-17: final citation, locator and number recheck (P2)
 
@@ -301,7 +354,45 @@ Working files are under `docs/lab/research-review-audit/` unless a path is given
   the rerun on the filled manuscript (XR-23); the 113 vs 115 narrowing count; one DOI not checkable offline.
 - **Headline.** Every found problem has a fix; a rerun after the rewrite is still owed.
 - **Working files.** `rev17-findings.csv`, `rev17-edits.json` (a620862bd), `rev17-leftovers.md` (1cb810f3d),
-  `rev17-remaining-checks.md` (d97e22a0e), `rev17-leftover-fixes.md` (687eda93a).
+  `rev17-remaining-checks.md` (d97e22a0e), `rev17-leftover-fixes.md` (687eda93a), `rev17-delta-check.md`
+  (8b0f62aa0). The last four are merged here 2026-12-09.
+- **Merged detail (`rev17-leftovers.md`, 1cb810f3d).** Three items from REV-18's open list:
+  - (a) "which MIDI cannot represent": 3 manuscript phrasings now say a note-off cannot be paired unambiguously, and
+    Section 3.8 gains one sentence on SMF plan-field loss. Fixed: 1cb810f3d (that sentence was later corrected by
+    fix 4 below).
+  - (b) C17 years: claim, R1 text, R1 entailment, R1 argument note and the outline now say "studies published
+    2018-2023" (8 edits, 4 wording_log entries). Fixed: 1cb810f3d. The argument node C17.md was fixed in the same
+    commit.
+  - (c) Okuda and Jo: 10.5281/zenodo.8329764 is the concept DOI (DataCite); the reference now names version 8329765
+    and both authors. Fixed: 1cb810f3d. No register key changed.
+  - Left open then: SCoRe, Tan, Angermeir (closed by the next file) and the rerun (still open, XR-23).
+- **Merged detail (`rev17-remaining-checks.md`, d97e22a0e).** The 3 sources with no MG-doc copy (findings rows 30,
+  31, 47), checked against arXiv HTML, DataCite, Crossref and OpenAlex. SCoRe (arXiv 2409.12917): correct, numbers
+  15.8% to 1.4% confirmed (Table 2). Tan et al. (arXiv 2612.00693): fix needed (missing bibliographic fields, locator,
+  one run-count clause). Angermeir et al. (ICSE 2026): numbers and bibliography correct; locator gap. 7 fixes
+  proposed: SCoRe limitations 1; Tan fields, locator, finding, limitations 4; Angermeir locator and limitations 2.
+  Fixed: all 7 in 6ebfbb92d, with wording_log entries and `SOURCES.md` rebuilt offline. None of the three is cited
+  in the manuscript.
+- **Merged detail (`rev17-leftover-fixes.md`, 687eda93a).** Re-check of 1cb810f3d. Fixes 1-3 (overlap phrasings):
+  verified, no change. Fix 4 (Section 3.8 blamed the format, not our writer): fixed in 687eda93a (lead edit L02).
+  Fix 5 (one C17-R1 `must_answer` response still said 2018-2021): fixed in 7e01158d3. Open: read RP-001 (source
+  S085) once the owner adds it, and confirm the SMF analysis against it. The check rests on the MIDI message layout
+  and REV-12's loss table until then.
+- **Merged detail (`rev17-delta-check.md`, 8b0f62aa0).** A REV-17-style check of the manuscript text changed on
+  2026-12-09 (REV-06 E01-E22, REV-04 R01-R11, L01-L02). 170 sentences: 159 correct, 11 fix needed (6 substantive,
+  5 minor). No new citation; no RC1 outcome stated. The 11 fixes:
+  - 1-3 (overstated): the abstract, introduction and claims-not-made item 5 said no arm compared roles at a matched
+    budget; paid supplement arm C vs arm D is such a contrast.
+  - 4-6 (stale): deviation item 35 (pinned model id) missing from Section 4.5, SLOT G and the disclosure table.
+  - 7 (overstated tense): "The RC1 runs used" a build, before the runs ended.
+  - 8-11 (minor): E43 and E63 not run; a raw-only qualifier unmarked; limitation 16 blamed the SMF format; a date
+    with no time zone.
+  - Disposition: all 11 fixed in 738e97a45 (manuscript fix pass, section 4.6). Fix 7 changed rule: it cites the
+    operator contract's environment check (a mismatch is `not_run`, `environment_mismatch`), not the older Round 8
+    plan text.
+  - Notes: fixes 1-3 also applied to the internal paper plan (cd15d9e4d). Open: at the next merge of main into
+    research/paper, check for deviation items after 35. Open, wording only: the manuscript uses both "400 USD
+    study" and "$400 study".
 
 ### REV-18: reconciliation with the owner's decisions (P2)
 
@@ -321,6 +412,91 @@ Working files are under `docs/lab/research-review-audit/` unless a path is given
 | Uncounted-link directness | 7e01158d3 | 45 uncounted links rated REV-02 style. 10 changed: 8 direct to indirect, 2 indirect to direct. Rows 11, 24, 28 borderline | Fixed (7e01158d3). Counts unchanged: 392 links, 317 works, 196 indirect | `uncounted-direct-ratings.md` (7e01158d3) |
 | Track C1 record check | c094637f9, 32c168faf | No hash mismatch. Two record gaps (see REV-13) | Gaps to the PM | `track-c1-record-check.md` (c094637f9) |
 | Literature currency sweep, 2025-10 to 2026-12 | 9515a2225 | 56 new works from abstracts only. One partly contradicts C05. Qualifiers for C01, C04, C06/C13, C20. ARRANGE supports C07 and CS-1 | Open: none added yet; each needs a REV-02-style read before it counts | `lit-sweep-2026-12.md` (9515a2225) |
+| Songwriter guide review and edits | 2eaf3e6a8, 344a6282a | 24 problems in `songwriter-guide.md` | Fixed: 24 of 24 (344a6282a) | `songwriter-guide-review.md`, `songwriter-guide-edits.md` |
+| C05 and C20 manuscript edits | 9a074da35 | 8 text edits and 4 references (1 optional) for the narrowed C05 and C20 wording | Fixed (738e97a45); 3 optional items not taken | `c05-c20-manuscript-edits.md` (9a074da35) |
+| Manuscript fix pass | 738e97a45 | 3 fix queues, 29 edits | 29 applied, 0 skipped | `manuscript-fix-pass-2026-12-09.md` (738e97a45) |
+
+The files below were merged here on 2026-12-09. Each subsection keeps every finding and its disposition. Full text:
+`git show <commit>:docs/lab/research-review-audit/<file>`.
+
+### 4.1 Directness: claim JSONs against REV-02 (`directness-disagreements.md`, d4fd298fd)
+
+- **Scope.** The `directness` value of every link in C01-C19.json against the REV-02 rating, prompted by the REV-09
+  narrowings (RetryBench in C12-R3; MOODS and SeraEdit in C07-R3).
+- **Findings.** Counted links: 0 of 392 disagree (369 in C01-C19). The flagged works are among 94 uncounted links
+  (43 marked direct, 51 indirect), which REV-02 never rated. Of the 3 flagged: RetryBench should be indirect; MOODS
+  borderline, lean indirect; SeraEdit is direct as marked. Side notes: 3 uncounted links differ from older
+  pre-REV-02 reviews; 8 use a work REV-02 rates differently under another reason (not an error, since directness is
+  per reason); 40 other uncounted direct links were never rated.
+- **Dispositions.** RetryBench and MOODS set to indirect: fixed in 7e01158d3. SeraEdit: kept direct (rejected as a
+  directness problem; its gap is scope, so it stays uncounted). The 3 side-note links and the 40 unrated links:
+  rated in the next audit (7e01158d3). The 8 per-reason differences: rejected as errors (directness is rated per
+  reason). Count effect: none.
+
+### 4.2 Directness of uncounted links (`uncounted-direct-ratings.md`, 7e01158d3)
+
+- **Scope.** 45 uncounted links rated by REV-02's rule: the 43 marked direct plus 2 side-note links marked
+  indirect.
+- **Findings.** 10 changed. Direct to indirect, 8: RetryBench (C12-R3), MOODS (C07-R3 and C07-R1), two C01-R3 links
+  (verifiable rewards ABC; twelve-tone harness), Sears et al. 2017 (C02-R3), LLM Critics (C06-R4), Velardo et al.
+  2016 (C19-R2). Indirect to direct, 2: Braga et al. IJCAI-25 (C03-R2), Aria-Structure (C13-R1). 35 kept, SeraEdit
+  and MeloForm direct among them. Rows 11, 24 and 28 are borderline calls.
+- **Dispositions.** Fixed: the 10 changes and MOODS's `directness_scope` text (7e01158d3), one wording_log entry
+  each. Count effect: none (392 links, 317 works, 196 indirect). The same commit applied REV-17 leftover fix 5.
+  Limit, open as a caveat: one AI reader, mostly from the record; only 8 links had a cached extract.
+
+### 4.3 Track C1 record check (`track-c1-record-check.md`, c094637f9)
+
+- **Scope.** The four records of the PM brief for XR-08: the freeze record (3b30d4a9b), the bin-root manifest
+  (cddd8b152), the record pins in `v2/reproduction-rules.md`, and the post-freeze gate MG-769/20261209T213937Z on
+  06b90be17. Committed files only. A record check, not a reproduction.
+- **Findings.** Freeze record: pass (all hashes of committed files equal; 102 predecessor entries all pass; all 25
+  revisions are ancestors of 3190b5597; 8 tool hashes agree with the manifest). Bin-root manifest: pass (46 rows;
+  4 files have no other record). Record pins: pass. Gate record: pass for the chain (no build input after the
+  freeze); its logs and the 2007/2007 and 921/921 counts are not in git. Commit chain: linear. No hash mismatch.
+  Three gaps: (1) gate logs and counts rest on the ledger only; (2) XR-08 also names the MG-963 equivalence gate,
+  which this pass did not check; (3) the XR-08 output file `v2/reproduction-C.md` did not exist yet.
+- **Dispositions.** No custody finding. Gap 1: open as a stated limit (`v2/reproduction-C.md`, part 1). Gaps 2 and
+  3: fixed in 32c168faf (`v2/reproduction-C.md`: MG-963 gate 200610Z hashes pass); that file found a new citation
+  gap, open item 7 below (PM).
+
+### 4.4 Songwriter guide review and edits (`songwriter-guide-review.md` 2eaf3e6a8, `songwriter-guide-edits.md` 344a6282a)
+
+- **Scope.** Every command, flag, MGL keyword, engine, parameter, diagnostic and metric id in
+  `docs/lab/songwriter-guide.md`, checked with `git grep` against the freeze 3190b5597 (no source diff to main).
+  Quality claims traced to their lab source. No binary run.
+- **Findings.** 24 problems. Wrong reference 2 (R1 stale Round 5 header; R2 link text to a missing file). Stale
+  behaviour 12 (S1-S12, for example ENERGY ramps, VARIATION, DEVELOPMENT and CADENCE now generate; THEME can follow
+  chords and switch per section; `chord_snap`; Lead-track merge; per-preset profiles; `theme_recurrence`; range
+  codes). Unsupported quality claim 6 (U1-U6: no listening exists). Missing finding 3 (F1 key verdict passes C major
+  on empty input; F2 tool loop limit, 6 of 6 cells in RP-031 stage 1; F3 two "composite" rankers). Missing route and
+  consent rule 1 (C1). All names in the guide exist.
+- **Dispositions.** Fixed: 24 of 24 in 344a6282a. 23 applied as written. S11 was first skipped (the proposed text
+  said the rest of a prompt is unused, but the planner also uses a stated key and tempo); the research lead then
+  applied a corrected text in the same commit.
+
+### 4.5 C05 and C20 manuscript edits (`c05-c20-manuscript-edits.md`, 9a074da35)
+
+- **Scope.** Places in the manuscript to carry the C05 and C20 wording narrowed by the literature sweep
+  (`lit-sweep-integration.md`, c7f5935b6).
+- **Findings.** C20: 6 edits (LLM results "not shown to be reproducible", not "not reproducible"). C05: 2 edits
+  ("tool access by itself is not enough", from two preprints, Laban et al. and Rajesh et al.). Edit 9: 4 reference
+  entries (Gond, Laban, Rajesh, Rover) and an optional fifth (Khatchadourian and Franco). Places checked and left
+  unchanged: 5 for C20, 4 for C05; the songwriter guide needs no edit.
+- **Dispositions.** Fixed: edits 1-8 and all 5 references in 738e97a45 (section 4.6). Not taken, optional: the J.3
+  contrary-entry list, the I.3 tool sentence and the songwriter-guide sentence (the existing wording already
+  matches the narrowed claims).
+
+### 4.6 Manuscript fix pass (`manuscript-fix-pass-2026-12-09.md`, 738e97a45)
+
+- **Scope.** Three queues applied to `manuscript.md` and to the matching passages of `technical-report.md`: REV-17
+  delta fixes 1-11, C05/C20 edits 1-9, and experiments-discrepancies item 1 (X4 velocity wording). Matched on old
+  text only.
+- **Findings.** 29 applied (25 manuscript: 11 + 8 + 5 references + 1; 4 technical report), 0 skipped. 16 had no copy
+  in the technical report, so nothing was needed there. Drift-test limits held before and after. Two choices
+  differ from the queues: fix 7 cites the operator contract's environment check instead of the superseded Round 8
+  plan wording; the Khatchadourian reference was placed in alphabetical order.
+- **Dispositions.** Fixed: all 29 in 738e97a45. Not taken: the optional J.3 and I.3 items (section 4.5).
 
 ## 5. Literature red teams and earlier review waves
 
@@ -382,3 +558,9 @@ Limitations that block nothing (for example REV-04's six raw-only numbers) are n
 | 18 | Independent-host reproduction and a byte-reproducible build (F27 notes, no MG id) | REV-13 | 400 USD study reproduction claims | Round 8 | Engineering |
 | 19 | Licence items 1-4, 7, 8 (missing licence fields, MIDI Association documents, provider terms per key) | REV-15 | 400 USD study artifact release | None | Research; provider terms PM |
 | 20 | Disposition of the 56 sweep works, first the partial contradiction of C05 | Literature sweep | Neither for X06; study design input | Research-lead read | Research |
+| 21 | Read RP-001 (source S085) and confirm the SMF analysis of REV-17 leftover fixes, section 1 | REV-17 (`rev17-leftover-fixes.md`) | Neither | Owner adds the PDF | Research |
+| 22 | Placement of inputs outside the split map (`novelty-matrix.md`, `baseline.md`, `exp/x8-results.md`, `v2/*` and others) | REV-16 (`technical-report-assembly.md`, choice 12) | The merges into the 11 files | None | Research |
+
+Added by the 2026-12-09 merge: items 21 and 22. Limits that block nothing are kept in their sections, not here:
+the MG-769 gate logs and counts rest on the ledger (4.3); the three borderline directness calls (4.2); the two names
+"400 USD study" and "$400 study" (REV-17).
