@@ -100750,12 +100750,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": null,
+      "updated_utc": "2026-12-10T17:11:36+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "e057 long-path archive export (archive_container.cpp:291, ws.archive.io at a working folder over ~155 chars; probe in MidiGenesis-out reserve-build/v2-evidence/e057-pathlength/probe.txt); lead allocation on the coordinator's brief 2026-12-10; after T6"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -100774,12 +100776,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": null,
+      "updated_utc": "2026-12-10T17:11:35+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "b63 P3: null instead of 0, with n and no_source; a missing evaluations field is skipped; ships with P2 (MG-1138); tests C1-C6; the frozen v1 output is never rewritten. source: research proposal docs/lab/research-review-audit/agents-1210b/b63-e31-round8-proposals.md on origin/research/paper (cites 3190b5597); research rulings section 46 and section 49; allocation only, implementation after T6"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -100798,12 +100802,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": null,
+      "updated_utc": "2026-12-10T17:11:29+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "b63 P1 (product): --album-run N on auto log and auto status, refused together with --run; auto album returns run; log_run documented as a log index; tests A1-A8. source: research proposal docs/lab/research-review-audit/agents-1210b/b63-e31-round8-proposals.md on origin/research/paper (cites 3190b5597); research rulings section 46 and section 49; allocation only, implementation after T6"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -100824,19 +100830,21 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": null,
+      "updated_utc": "2026-12-10T17:11:33+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "b63 P2 (entry, after P1 = MG-1137): E31 v2 registration; tests B1-B5; the studio.py:821-823 album_run argument and scripts/experiments README:87. Ships together with P3 (MG-1136). source: research proposal docs/lab/research-review-audit/agents-1210b/b63-e31-round8-proposals.md on origin/research/paper (cites 3190b5597); research rulings section 46 and section 49; allocation only, implementation after T6"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-10T16:49:20+00:00",
+  "updated_utc": "2026-12-10T17:11:37+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
