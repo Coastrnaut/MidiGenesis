@@ -148,7 +148,7 @@ appear only in the repro block and no optimisation, /fp or warning flag changes.
 ### Functional Requirements
 
 - **FR-001**: A manifest tool MUST write, for a given folder, a header line `release_manifest qt <version|none|unknown>
-  (sha256  size  path, sorted)` followed by one line per file `<sha256>  <size>  <relative path>`, sorted by path,
+  (sha256  size  path, sorted)` followed by one line per file `<sha256>  <size>  <relative path>`, sorted by the relative path's bytes (ASCII order),
   covering every regular file except the excluded by-products (Clarifications), with "\n" line endings and no absolute
   path, host name or time in the content.
 - **FR-002**: The tool MUST compare two manifests and pass only when they are byte-equal; otherwise it MUST name every
