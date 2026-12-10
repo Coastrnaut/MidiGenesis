@@ -1,0 +1,104 @@
+# MIDI-lane exploratory studies T1 and T2: frozen protocol (2026-12-09, about 23:30 EST)
+
+Status: exploratory, MIDI lane, **not evidence**. Never pooled with RC1 or the paper's evidence. Frozen at the commit
+that adds this file; its sha256 is sent to the PM before any T1 or T2 send. A change before the first send is an
+appended, dated amendment; after the first send nothing in sections 1-4 changes, and any departure is disclosed.
+
+Owner decisions, verbatim:
+- Research session, 23:09 EST 2026-12-09: "can wwe add automatic key switching that doesnt interrupt runs as a new
+  feature to the backlog, yes i approve the two studies, we can do them both, execute about half the midids on the
+  frozen build and half on the new optmized build fi thats possible".
+- PM session, 23:09 EST: "Both T1 and T2 (Recommended)", on the designs in midi-tooluse-synthesis.md (0bbc15a6f).
+
+Background and rationale: midi-tooluse-synthesis.md, midi-tooluse-evidence.md, midi-tooluse-traces.md,
+midi-tooluse-literature.md. Listening claims are left to the owner's own blind A/B; research makes none.
+
+## 1. Common rules (both studies)
+
+- Every paid line goes through the lead's MIDI-lane wrapper at a research-approved sha256, under the per-song or
+  per-line credit gate, the 6.00 USD per-song tail alarm (T2) or 1.00 USD per-cell tail alarm (T1), the standing
+  automatic key-switching rule (rc1-supplement-block-checks.md, 8e6d52316) and the interleave with the R-blocks.
+- Time stops: no new T1 line after Sat 2026-12-12 22:00 EST; no new T2 song after 22:30 EST.
+- Briefs and prompts: never holdout.json or anything sealed. T1 uses the tuning set P001-P030 only. T2 uses MIDI-lane
+  briefs only (not the tuning set).
+- Every output carries its build sha, wrapper sha, share and the label "MIDI lane exploratory, not evidence".
+- Analysis runs only after the study's last line ends (no interim look). Provider-refused requests are operational
+  missingness, not outcomes. Results are reported with n, cost, every failure and every exclusion.
+
+## 2. T1: bench tool budget on the frozen binary
+
+- **Binary.** Frozen 3190b5597 (mg_qt_tests.exe sha256 379ee276…eb741), re-hash 46/46 before the line.
+- **Share.** engineering. Label: "MIDI lane exploratory study T1, engineering share; not evidence".
+- **Line (one bench line, 120 cells).** `bench --provider claude --model claude-opus-5-5 --share engineering --cap C
+  --timeout 600 --repo W --effort medium --arms claude-direct-mgl,claude-tools --prompts 30 --seeds 2,3 --repairs 1
+  --tool-iterations 6 --a4 no --checkpoint <fresh> --keep-copy <T1>/songs --out <T1>`, with C = S + the line's
+  `--dry-run yes` worst case (logged). `--tool-iterations` applies to the claude-tools arm only. Cell order is the
+  binary's own.
+- **Unit and pairing.** A pair is (prompt, seed) with both arms present: up to 60 pairs.
+- **Primary outcome.** Accepted cell (the bench's own acceptance field) per arm. Estimand: paired difference in
+  acceptance, tools minus direct, over complete pairs; 90% two-sided interval by the paired Newcombe hybrid score
+  method (Newcombe 1998, method 10).
+- **Secondary.** loop_limit cells in the tools arm; provider calls and repair turns per cell; USD per accepted cell per
+  arm (total charged USD of the arm / its accepted cells); offline diagnostics of the kept plans as guards only.
+- **Decision rules.**
+  - (a) Limit no longer binding: at most 3 of the tools arm's cells end in `tool.loop_limit` (scaled to 5% of the
+    tools cells run if fewer than 60 run).
+  - (b) Not worse: point estimate >= 0 and the 90% lower bound > -0.10.
+  - (c) Cost: tools USD per accepted cell <= 2 x direct USD per accepted cell.
+  - All three hold: "the validator tool loop pays at limit 6 on this task". (a) fails: "limit 6 still binding".
+    (a) holds and (b) or (c) fails: "no benefit per USD shown at limit 6".
+- **Exclusions.** Pairs with a provider-refused cell are excluded from the primary analysis and listed; sensitivity
+  analysis counts the refused cell as not accepted.
+- **Stops.** Any rc other than 0, apart from a pre-ruled key-switch cause, stops the line; nothing is resent. A resume
+  on the same checkpoint follows the standing key rule. If the line is cut, complete pairs are analysed and the cut is
+  reported.
+- **Kept MIDI.** Compiled plan-only songs under <T1>/songs with index.csv and sha256; recompiled offline at 0 USD if
+  needed. They count toward the frozen-build half of the MIDI lane.
+
+## 3. T2: role answer length and turns on the optimised reserve build
+
+- **Binary.** The optimised reserve build (new sha256, recorded here by amendment before the first send) with
+  reserve-only `--role-max-tokens` (default 400) and `--role-tool-turns` (default 4, range 2..8). Before the first
+  send research checks the build's test record that both defaults are byte-identical to the current reserve build.
+  Label: "unfrozen build <sha>, MIDI lane exploratory study T2; not evidence". The lead appends the deviation entry
+  with the owner's words before the first send.
+- **Share.** reserve (100 USD cap, enforced by the binary).
+- **Cells.** 2 x 2: role tokens {400, 1500} x role turns {4, 8}.
+- **Briefs and seeds.** The first 12 MIDI-lane briefs, by id, from the lead's M-batch brief list, recorded with the
+  list's sha256 by amendment before the first send; seeds 1 and 2. Blocks: 12 x 2 = 24; songs: 96.
+- **Line per song.** `aisong --provider claude --model claude-opus-5-5 --share reserve --cap C --effort high
+  --duration 180 --timeout 600 --repo W --seed s --brief-id <id> --brief "<text>" --role-max-tokens t
+  --role-tool-turns k --checkpoint <fresh> --keep-copy <T2>/songs --out <T2>/<id>_s<s>_t<t>_k<k> --work <fresh>`,
+  other options at their defaults, C = S + that configuration's dry-run worst case.
+- **Order.** Brief-major in list order, then seed 1 before seed 2; inside each block the 4 cells in a random order
+  drawn before the first send with Python `random.Random(20261209)` shuffling the 4 cells per block in turn, written
+  to an order file whose sha256 is recorded by amendment. One song at a time.
+- **Primary outcome.** Role-loop failure rate per song = role loops ending in `response.tool_input`,
+  `response.truncated` or `tool.loop_limit`, divided by role loops in that song (from the run's own records).
+- **Estimands.** Over complete blocks: tokens effect = mean over blocks of [mean(f(400,4), f(400,8)) -
+  mean(f(1500,4), f(1500,8))]; turns effect on loop_limit hits per song = mean over blocks of [mean(h(.,4)) -
+  mean(h(.,8))]; turns effect on approved proposals per song likewise (8 minus 4). 90% percentile bootstrap intervals
+  over blocks (10,000 resamples, seed 20261209).
+- **Decision rules.**
+  - Tokens positive: the mean failure rate at 1500 (over both turn settings) <= 0.30, the tokens effect's 90% lower
+    bound > 0, completed songs at 1500 >= completed songs at 400 minus 1 per 24, and mean USD per song at 1500
+    <= 2 x at 400.
+  - Turns positive: both turns intervals exclude 0 in the favourable direction (fewer loop_limit hits and more approved
+    proposals at 8).
+- **Secondary.** Approved proposals per song, song completion, plan validity, offline diagnostics as guards, USD and
+  wall time per song.
+- **Exclusions and stops.** Only complete 4-cell blocks enter the paired analysis; incomplete blocks are listed. A song
+  stopped by the cap, a key refusal or the reserve's 100 USD limit is logged, not rerun. The reserve cap ends the
+  study; the cut is reported with the number of complete blocks.
+- **Listening.** Optional, owner only: blind pairs (400, 4) vs (1500, k*) on the same brief and seed, where k* is 8 if
+  turns are positive and 4 otherwise; randomised order; the answer key is kept outside the listening folder.
+
+## 4. The rest of the optimised-build half
+
+- The owner asked for about half the MIDI songs on each build, if possible. After T2's last song, the other
+  optimised-build songs use role tokens 1500 and role turns k* (4 until T2 is analysed). Frozen-build and
+  optimised-build batches alternate by brief over the same briefs and seeds where possible, so a time stop leaves the
+  halves balanced.
+- If the optimised build is not GO by Thursday 2026-12-10 20:00 EST, every MIDI song stays on the frozen build and the
+  split is reported as not possible; T2 is then not run.
+- Comparisons between the two halves are descriptive only (different builds, different settings); no claim is made.
