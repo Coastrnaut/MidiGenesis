@@ -1,6 +1,6 @@
 {
   "batch": "R8-G2",
-  "mg": "MG-1005, MG-1006, MG-1007, MG-1009",
+  "mg": "MG-1005, MG-1006, MG-1007, MG-1009, MG-1010",
   "note": "Round 8 group G2: new checks only (no Python or script replaced), so no old/new parity cases",
   "checks": [
     {
@@ -65,6 +65,14 @@
       "check": "coverage-denominator",
       "tests": [
         "governance.r8_coverage_denominator_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "musical-baseline",
+      "tests": [
+        "governance.r8_musical_baseline_selftest"
       ],
       "replaces": [],
       "cases": []

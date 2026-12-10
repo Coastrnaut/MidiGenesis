@@ -73,3 +73,14 @@ add_test(NAME governance.r8_baseline_repeatable
             -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/baseline_repeatable.cmake")
 # Judged by its exit code (the driver stops with FATAL_ERROR on any failure).
 set_tests_properties(governance.r8_baseline_repeatable PROPERTIES TIMEOUT 900 LABELS "governance")
+# MG-1010 (R8F06-AC04): musical baseline on development input (offline generation with requested tempo and key, read
+# by the independent SMF reader; objective deviations only, no score, not auditioned). AC05/AC06 stay not evaluated.
+mg_add_repo_check(NAME governance.r8_musical_baseline_selftest CHECK musical-baseline ARGS --self-test
+    PASS_REGULAR_EXPRESSION "musical-baseline self-test: OK")
+add_test(NAME governance.r8_musical_baseline
+    COMMAND ${CMAKE_COMMAND} -DMODE=test "-DCLI=$<TARGET_FILE:midigenesis>" "-DORACLE=$<TARGET_FILE:mg_oracle_smf>"
+            "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DSOURCE=${PROJECT_SOURCE_DIR}"
+            "-DOUT=${CMAKE_BINARY_DIR}/r8_musical_baseline"
+            -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/musical_baseline.cmake")
+# Judged by its exit code (the driver stops with FATAL_ERROR on any failure).
+set_tests_properties(governance.r8_musical_baseline PROPERTIES TIMEOUT 900 LABELS "governance")
