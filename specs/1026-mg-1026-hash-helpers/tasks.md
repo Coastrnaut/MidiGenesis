@@ -103,3 +103,8 @@ MVP = US1 + US2 (AC03). Then US3 (AC06) and US4. WIP commit per phase.
   cmake_script_policy pass after 491c7ba9d and 1bed3821e. Failures: the four known round8/integ ones and
   governance.r6_evidence_build_record (build inputs changed after the MG-769 freeze; every Round 8 branch with build
   input trips it). governance.r8_oracle_contamination is not registered yet (T016); its standalone run is OK.
+
+## Phase 8: Convergence
+
+- [ ] T024 Compute the 300 MiB zero-byte golden once with a one-off build of the independent oracle SHA-256 (`tests/oracles/fileformat/sha256.cpp`, built outside every product target through the build token), confirm it equals the value committed in `tests/core/util/hash_check.cpp`, and record the command in the test comment per FR-011 (partial)
+- [ ] T025 List the six additional oracle SHA-256 users moved to the product hash (claims_docs.cpp, daw_reports.cpp, protocol.cpp, r6_284_util.h, release_readiness.cpp, studio_cli.cpp) with disposition "moved" in `specs/1026-mg-1026-hash-helpers/plan.md` per SC-005 (partial)
