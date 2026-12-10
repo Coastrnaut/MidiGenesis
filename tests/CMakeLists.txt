@@ -79,6 +79,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/export/smf_contract/CMakeLists.txt")
 include("${CMAKE_CURRENT_SOURCE_DIR}/export/bundle_safety/CMakeLists.txt")
 # MG-1059..1071 (Round 8 F14-F16): scoped regeneration, proposals and undo, region context, motif development.
 include("${CMAKE_CURRENT_SOURCE_DIR}/regen_scope.cmake")
+# MG-1092 (Round 8 F40-A): reliability cases (crash save, races, write failure, malformed input, process cleanup) and the fault map.
+include("${CMAKE_CURRENT_SOURCE_DIR}/reliability/CMakeLists.txt")
 # MG-906 (Round 7 G1): mg_evidence skeleton and guard (later G1/G2/G6/OA-OD commands add their tests there).
 include("${CMAKE_CURRENT_SOURCE_DIR}/evidence/CMakeLists.txt")
 
