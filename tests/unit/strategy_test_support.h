@@ -127,10 +127,14 @@ inline void verifyBaselineFingerprints() {
         if (!fx.contains(s.id)) continue;
         auto out = reg.run(s.id, catalogFixtureInput(s), RandomStream(kCatalogFixtureSeed));
         QVERIFY2(out.ok(), s.id.c_str());
-        QVERIFY2(fx[s.id]["sha256"].asString() == catalogFingerprint(out.value()), (s.id + " baseline fingerprint changed").c_str());
+        const std::string got = catalogFingerprint(out.value());
+        QVERIFY2(fx[s.id]["sha256"].asString() == got, (s.id + " baseline fingerprint changed (now " + got + ")").c_str());
         // MG-653 (R6-015): the six drum engines are version 2 (energy now scales velocities; outputs at non-default
         // energies changed) while their default-parameter fingerprints above stay frozen.
-        QCOMPARE(s.version, s.id.rfind("drums_", 0) == 0 ? 2 : 1);
+        // MG-1108 (FB-028): ambient_texture is version 2 (the swell third follows chord and mode); its fixture context
+        // is minor, so its fingerprint was regenerated with the version change (listed in specs/1108-.../tasks.md).
+        const bool v2 = s.id.rfind("drums_", 0) == 0 || s.id == "ambient_texture";
+        QCOMPARE(s.version, v2 ? 2 : 1);
         ++checked;
     }
     QCOMPARE(checked, 118);

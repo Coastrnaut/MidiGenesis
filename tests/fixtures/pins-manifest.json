@@ -2636,8 +2636,9 @@
     {
       "path": "tests/fixtures/catalog_baseline_118.json",
       "class": "determinism",
-      "count": 118,
+      "count": 119,
       "values": [
+        "021a6489e5086fe0d2b239dbf24a4ca55f35640174d170413e9d9c4102c09539",
         "02ff394b058f5d7f92baf1a601b1ac0b7c857858c73863620d907af56a0c5ef8",
         "07954042aef308a5fbf078218c5c8dbdeabe83599c69c18975a42b2c80f98963",
         "09790f9b4d6fb6dc24635707414d362f1509efb1c90b871a1ad86a3a8992be7b",
