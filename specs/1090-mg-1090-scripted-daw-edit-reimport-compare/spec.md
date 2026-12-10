@@ -89,8 +89,9 @@ steps and the record fields.
 **Acceptance Scenarios**:
 
 1. **Given** no REAPER, **When** the owner script runs, **Then** it reports SKIPPED and starts nothing.
-2. **Given** a host whose export cannot be automated, **When** the owner runs the step, **Then** the record names the
-   export as an owner (manual) step and never as a scripted export.
+2. **Given** a host whose export cannot be scripted, **When** the owner script runs, **Then** the record names the export
+   `unavailable` with the host version and the missing action; no manual export is ever asked for or recorded
+   (amendment docs/lab/engineering/rounds/round8/amendments/001-no-manual-daw.md).
 
 ### Edge Cases
 
@@ -125,8 +126,8 @@ steps and the record fields.
 - **FR-006**: The host step (deterministic edit: pitch +1 on note 0 of the first track with notes, -1 at pitch 127) (scripted edit with the host's note get/set/sort calls, host project MIDI export, reimport)
   MUST be an owner step: without the host it reports SKIPPED (exit 4) and starts nothing; it never downloads anything, never
   touches a user project and never runs during the paid window, a gate or CI.
-- **FR-007**: The owner record MUST name the host version, the edit description, the export method (scripted or owner
-  step), and the SHA-256 of the input file, the exported file and the three reports. A file written by MidiGenesis or a
+- **FR-007**: The owner record MUST name the host version, the edit description, the export method (scripted, or
+  `unavailable` when the host cannot script it; never a manual step), and the SHA-256 of the input file, the exported file and the three reports. A file written by MidiGenesis or a
   custom writer MUST NOT be recorded as a host export.
 - **FR-008**: Committed before/after/reimport fixtures and planted negatives (another note changed, a note lost, the
   expected edit missing, a different amount, a reimport loss) MUST be checked by a test run on every build.
@@ -152,4 +153,5 @@ steps and the record fields.
 - Reports follow MG-1088 schema 2 (note_list with channel, pitch, velocity, start/end in quarter notes).
 - REAPER is not installed in this window; the host step, its Lua edit code path and the owner record are specified
   here and implemented only where they need no host; nothing is claimed as host-tested.
-- Ableton stays a manual operator task (MG-1091); no manual Ableton steps here.
+- No manual DAW steps anywhere (owner rule; amendment 001-no-manual-daw.md): REAPER 7.86 Lua automation only; Ableton
+  is claimed only where an automated run exists (MG-1091).

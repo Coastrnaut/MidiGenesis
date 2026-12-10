@@ -10,7 +10,7 @@ markers and the track names with the after report; CTest `daw.edit_delta` runs i
 committed edited report and five planted negatives. **Part B (host step, owner, not implemented before the REAPER
 install)**: an edit mode in `tools/daw/reaper_import_check.lua` (MIDI_GetNote / MIDI_SetNote / MIDI_Sort on a scratch
 import, before and after reports), an owner script `cmake/owner/reaper_roundtrip.cmake` (import, scripted edit, host
-Export Project MIDI or an owner step, reimport, Part A checks, record with host version and hashes; SKIPPED exit 4
+Export Project MIDI (scripted; `unavailable` if the host cannot script it, never a manual step), reimport, Part A checks, record with host version and hashes; SKIPPED exit 4
 without REAPER). Part B's tasks stay open after analyze, per the lead's brief.
 
 ## Technical Context
@@ -66,7 +66,8 @@ cmake/owner/reaper_roundtrip.cmake       # Part B: owner roundtrip script (not i
 
 - Lua: when `MG_REAPER_EDIT` is set, after import write the before report, pick note 0 of the first track with notes
   (sorted as above), `MIDI_SetNote` pitch ±1, `MIDI_Sort`, write the after report, then run the host's Export Project MIDI
-  action to the given path if the host version supports it scripted, else stop and leave the export to the owner.
+  action to the given path if the host version supports it scripted, else stop and record the export `unavailable`
+  (no manual export; amendment 001-no-manual-daw.md).
 - Owner script: REAPER path given (-DREAPER), else SKIPPED exit 4; runs the scratch import+edit, then a second
   reaper_import run on the exported file; runs Part A twice (before/after with the edit, after/reimport with `none`);
   writes `roundtrip-record.json` (host version, edit, export method, SHA-256 of input, export and three reports).
