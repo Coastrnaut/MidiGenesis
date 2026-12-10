@@ -55,7 +55,7 @@ Entry lists used below:
 | `{REC}/E-NN` | the record's run output folder of entry Exx inside `{DATA}`: the folder that holds result.json, manifest.json, attempts.jsonl, steps.json, recorded/ and raw.json (if any). Located by section 0.9 |
 | `{RECSONGS}/E-NN` | the record's songs folder of Exx inside `{DATA}`: the folder that manifest.json `songs.folder` names (it holds index.csv). Located by section 0.9 |
 | `{RESROOT}` | a second fresh clone of 3190b5597 (`core.autocrlf=false`) plus only the record's `docs/lab/engineering/rounds/round6/results/` and `evidence-release/` folders, unpacked from `{DATA}` (section 1.2) |
-| `{X38}` | the regenerated X38 corpus that E13 and E56-E58 read, unpacked from `{DATA}` at the same root-relative path inside `{SRC}` after the identity checks |
+| `{X38}` | not used. Deviation item 42 (74acb434b): the frozen build reads no route to the regenerated X38 corpus, so the 11 corpus entries ran without it. It is not a record input and is not in `{LIST}` (section 10.1, O7) |
 | `{RP1}`, `{RP2}`, `{RPA}` | RP-031 stage 1 outputs (`O`), stage 2 outputs (`O2`), and the stored offline analysis folder of rp031-report.md section 5 |
 | `{R1}`..`{R6}` | the stored output folders of supplement blocks R-1..R-6 (ranks 1-6 of rc1-supplement-spend-plan.md at 943095e2f) |
 | `{REPRO}` | `repro/<part>/<utc>/`, a new empty folder per part and attempt, outside every repository and outside `{DATA}` |
@@ -233,10 +233,10 @@ Each host proves zero spend in its own way.
 ### 0.8 Inputs: transport and custody
 
 The named input list `{LIST}` is one relative folder per line: the 40 `{REC}/E-NN` and `{RECSONGS}/E-NN` folders, the
-record's `results/` and `evidence-release/` folders, `{X38}`, `{RP1}`, `{RP2}`, `{RPA}`, `{R1}`..`{R6}`, all
-relative to `{DATA}`. It is written into this file before freeze, from the "Run path" and "MANIFEST sha256" columns of
-experiments.md section 5 and the RP-031 and R-1..R-6 path tables (open item O7, section 10). It is never built by
-searching out/. No line may contain "holdout".
+record's `results/` and `evidence-release/` folders, `{RP1}`, `{RP2}`, `{RPA}`, `{R1}`..`{R6}`, all
+relative to `{DATA}`. Its line table is in section 10.1 (O7, closed in writing): known names are written there, and
+the rest are filled from the run notes and the "Run path" and "MANIFEST sha256" columns of experiments.md section 5.
+It is never built by searching out/. No line may contain "holdout".
 
 On the evidence PC (Windows), by the lead, before each part:
 
@@ -489,7 +489,7 @@ P-1   cost totals, per wire.jsonl:  {PY} {TS}/ta_paid.py totals <wire.jsonl> --a
       file order; integers exact, charged_usd the same double, printed with repr; wall_ms_sum not compared)
 P-2   provenance (C2):  {PY} {TS}/ta_paid.py provenance <wire.jsonl> <that run's result.json>
       (dispatch models = {claude-opus-5-5}; summary model claude-opus-5-5; effort "medium". Timeout 600 is not stored
-      in the wire log or the summary: it is checked from the recorded command line in the run notes, open item O5)
+      in the wire log or the summary: it is checked from the recorded command line in the run notes, section 10.1 O5)
 P-3   {WS} studio mgl validate --mgl <plan.mgl> --json                         -> {OUT}/<cell>/validate.json
 P-4   {MG} mgl compile <plan.mgl> --out {OUT}/<cell>/s<seed>.mid --seed <seed>   (seeds 1-5)
 P-5   {PY} {TS}/ta_files.py songs <stored songs folder> <a folder holding the P-4 songs and an index.csv built from them>
@@ -513,7 +513,8 @@ P-12  item 34 admission decisions:
       arm C room rule: {PY} {TS}/ta_paid.py room <rooms.csv>
       (rows transcribed from the room log in run order; costs from P-1; rule quoted from rp031-stage1-commands.md at
       ceccd8df3 lines 72-74, 89-92 and 203-204; every logged decision must equal the rule)
-      stage 2 n: recomputed by hand from the rule at lines 77-78, text written into the part log before W (open item O8)
+      stage 2 n: recomputed by hand from the rule at lines 77-78 with the formula of section 10.1 O8, written into
+      the part log before W
 ```
 
 - Every P output is compared with the stored file of the same step: JSON by `ta_json.py diff` (exact on W; section 7
@@ -650,10 +651,115 @@ data, never the holdout), show the result to research, and record the outcome he
 | O2 | N-L1 runs as uid 0 inside the namespace (`--map-root-user`); a test that checks an unwritable folder may fail only for that reason | to confirm on a dev fixture before freeze: A1-0b once under N-L1. If a test fails only for uid 0, use `unshare --net --map-root-user -- sh -c 'ip link set lo up && exec unshare --user --map-user=<outer uid> --map-group=<outer gid> -- env -i ...'` (util-linux 2.39 or later) and log the form used |
 | O3 | Mac sandbox profile with localhost allowed | to confirm on a dev fixture before freeze: M-L1 once under the profile; the loopback probe passes |
 | O4 | E15 expected endpoint set under N-L1 and the Mac profile | to confirm on a dev fixture before freeze: E15's dev-fixture test under N-L1; research writes the set into this file |
-| O5 | P-2 timeout: no stored field at 3190b5597 | research names the run-notes file and line form that records `--timeout 600` for each paid line |
+| O5 | P-2 timeout: no stored field at 3190b5597 | **closed in writing (2026-12-09)**: record line and check in section 10.1. The run-notes file name and sha256 are filled from the run notes |
 | O6 | P-9a rebuild of the diffs from P-8 outputs | to confirm on a dev fixture before freeze: the format of the stored diffs and cell files; then a pinned `ta_paid.py` subcommand is added, with its new sha256 in section 0.2 |
-| O7 | `{LIST}`: the named input folders and the record layout | written from experiments.md section 5 ("Run path", "MANIFEST sha256", "result.json sha256", once filled) and the RP-031 and R-1..R-6 path tables; no search under out/ |
-| O8 | P-12 stage 2 n: the wording at rp031-stage1-commands.md lines 77-78 does not say whether the per-brief cost sums 2x each arm's maximum | research writes the exact formula before W; then it may become a pinned subcommand |
+| O7 | `{LIST}`: the named input folders and the record layout | **closed in writing (2026-12-09)**: line table and record layout in section 10.1. Values unknown before the runs are marked "filled from the run notes"; research checks the lead's list against the table before T-1 |
+| O8 | P-12 stage 2 n: the wording at rp031-stage1-commands.md lines 77-78 does not say whether the per-brief cost sums 2x each arm's maximum | **closed in writing (2026-12-09)**: formula and adopted reading in section 10.1. A pinned subcommand is not added; the scripts are unchanged |
+
+### 10.1 Closures of O5, O7 and O8 (writing only)
+
+Sources, read only: `docs/lab/paper/v2/rp031-stage1-commands.md` (lines cited below), `rp031-protocol.md` §4,
+`paid-supplement-draft.md` §3-§4, `docs/lab/paper/deviations.md` items 32, 33 and 42,
+`docs/lab/paper/experiments.md` sections 5 and 6, `rc1-supplement-block-checks.md` sections 2 and 4,
+`rc1-disclosure-register.md` (the three 2026-12-09 addenda), `operator-contract.md:173-174`, and
+`tests/tools/real_validation.cpp` at 3190b5597 by `git show`. Nothing under out/ or MidiGenesis-out was opened.
+
+**O5. The record line P-2 checks for `--timeout 600`.**
+
+- Record: the operator log in the run notes (MidiGenesis-out). It holds one line per paid invocation with the exact
+  command line as run (operator-contract.md:173-174; rp031-stage1-commands.md:59; rc1-supplement-block-checks.md
+  section 4, "Every line as run"). File name, path and sha256: filled from the run notes, and logged in the part log
+  before W.
+- Lines in scope: every `bench` and `aisong` line without `--dry-run` in RP-031 stage 1, stage 2 (C2 and the variance
+  block included) and R-1..R-6. Not in scope: the step 0 dry runs, the refused `connect` line (no timeout flag) and
+  the arm C P001 rc 2 attempt (nothing sent).
+- Expected form of the command-line field (after the runner name, rv.sh or rv2.sh, whose arguments are byte-identical):
+  `RV bench|aisong --provider claude --model claude-opus-5-5 --share research --cap <cap> ... --timeout 600 ... --out <folder>`
+  (rp031-stage1-commands.md:23-24, :44-46, :179-198; rc1-supplement-block-checks.md:42-44).
+- Check, per line: split on spaces; the token `--timeout` occurs exactly once; the next token is exactly `600`. The
+  line's `--out` value names the folder of the result.json that P-2 reads, so lines and results match one to one.
+  The count of lines equals the count of paid result.json files (filled from the run notes).
+- A missing line, a missing flag or another value is a P-2 mismatch, cause `unexplained` (the closed list has no other
+  fit), reported with "timeout not recorded" and never rerun. A
+  missing flag matters: at 3190b5597 `bench` and `aisong` default to 300 s for Claude
+  (real_validation.cpp:2319, :2887), and neither result.json nor the wire log stores the value.
+- The check is done by hand and its outcome is written into the part log. `ta_paid.py` is not changed.
+
+**O7. `{LIST}` and the record layout.**
+
+The `{LIST}` file holds only the first column below, one folder per line, relative to `{DATA}`, with no comment lines
+(`ta_files.py pack` reads every non-empty line as a folder). The lead writes it from the run notes. Research checks it
+against this table before T-1. "Run notes" means the run notes and operator log in MidiGenesis-out.
+
+| Line (relative to `{DATA}`) | Placeholder | Source of the name | Record files expected (0.9) |
+|---|---|---|---|
+| `rp031/<stage 1 run id>` | `{RP1}` | rp031-stage1-commands.md:17 gives `rp031/<run-id>/`; the run id is filled from the run notes | subfolders `00-preflight`, `00-dry-ab`, `00-dry-d`, `00-dry-c`, `02-ab`, `03-d`, `04-c-P001`..`04-c-P006` with each `-work` folder, `songs` (:31-46, :125); `01-connect` only if the refused line wrote one. Per paid folder: result.json, the wire log (name filled from the run notes), checkpoint.jsonl |
+| `rp031/stage2` | `{RP2}` | rp031-stage1-commands.md:159 | root files `ab-checkpoint.jsonl`, `d-checkpoint.jsonl`, `var-checkpoint.jsonl`; folders `b2-ab`..`b5-ab`, `b2-d`..`b5-d`, `c-P007`..`c-P030`, `c2-P001`..`c2-P030` (each with its `-work` folder), `var-a`, `songs` (:166-198). `c-P011` is a failed brief (rc 3, :214-219) and stays in |
+| `<RP-031 analysis folder>` | `{RPA}` | filled from the run notes (rp031-report.md section 5 names no folder) | the step 6-13 outputs: pool and rank files, arm R songs, validate and compile outputs, attributes outputs, diffs, stats outputs |
+| `rc1-supp/R1-B2B4` | `{R1}` | rc1-supplement-block-checks.md:40, :49 | result.json, wire log, checkpoint.jsonl |
+| `rc1-supp/R2-A-low`, `rc1-supp/R2-A-high-n6`, `rc1-supp/R2-A-high` | `{R2}` | :57-60 (research's proposed names; the lead's logged names govern, :52-54) | as R-1 |
+| `rc1-supp/R3-C3-P001`..`P030`, each with `-work` | `{R3}` | :61 | per brief: result.json, wire log, checkpoint.jsonl |
+| `rc1-supp/R4-Clow-P0nn`, `rc1-supp/R4-Chigh-P0nn`, each with `-work` | `{R4}` | :62, with `<e>` as logged | as R-3 |
+| `rc1-supp/R5-D2`, `rc1-supp/R5-D2-rank` | `{R5}` | :63-64 | as R-1, plus the rank output |
+| `rc1-supp/R6-C4-P001`..`P015`, each with `-work` | `{R6}` | :65 | as R-3 |
+| `rc1-supp/songs` | (keep-copy of R-1..R-6) | :43, :205-207 | index.csv and the listed songs. If a MIDI-lane line wrote into it, stop and report (0.10) |
+| `<record results folder>` | `results/` of `{RESROOT}` | filled from the run notes | the record's `docs/lab/engineering/rounds/round6/results/` |
+| `<record evidence-release folder>` | `evidence-release/` of `{RESROOT}` | filled from the run notes | as stored |
+| `<offline root>/E-NN/<run id>`, 40 lines (ALL40) | `{REC}/E-NN` | experiments.md section 5 "Run path" column once filled, else the run notes; the run root pattern is `out/experiments/E-NN/<run-id>/` (experiments.md:455) | result.json, manifest.json, attempts.jsonl, steps.json, recorded/index.jsonl, raw.json if any, MANIFEST.sha256 |
+| `<offline songs root>/E-NN/<stamp>/songs`, one line per entry whose manifest names a songs folder | `{RECSONGS}/E-NN` | manifest.json `songs.folder` names, via the run notes; never opened to find it | index.csv and the listed songs |
+
+- Partly or not run blocks: only the R ranks included in the fit log (F3) get lines; a cut block lists the folders it
+  wrote. A rank not run gets no line.
+- Offline attempts. The `{REC}` line names the attempt that ran: `E15-r3` for E15, and `Exx-r2` for E03, E04, E08,
+  E17, E31, E32 and E52 (rc1-disclosure-register.md, addenda "offline execution root" and "offline root at the
+  freeze-record commit"), unless the run notes show a later attempt. The refused folders (`Exx/`, `E15-r2/`) hold no
+  result values. They are not inputs and are not in `{LIST}`. They appear in the 0.9 layout list as "refused, kept".
+- Not in `{LIST}`: E43 and E63; the holdout and its backup; `{X38}` (deviation item 42); the MIDI lane and the
+  reserve-build outputs (0.10).
+- Fixed checks on the written list: no line contains "holdout"; no line is absolute or holds `..`; the 40 `{REC}`
+  lines are exactly ALL40; each `{REC}` result.json sha256 equals the experiments.md section 5 column (0.9).
+
+**O8. The stage 2 n formula.**
+
+Rule (rp031-stage1-commands.md:77-78): "n is the largest in the fixed brief order whose cost, at 2x the measured
+per-cell maximum of every arm (with C's second sample), fits the remaining balance less 1.00 USD (row 33), capped at
+30." Background: rp031-protocol.md §4 (largest n in the fixed brief order that fits), paid-supplement-draft.md §3 (each
+block priced at 2x) and §4 item 2, deviation item 33 (1.00 margin, can only lower n).
+
+Symbols, all read from the record:
+- `mA`, `mB`, `mC`, `mD`: the largest charged USD of one stage 1 cell of that arm, from that arm's wire log (P-1),
+  results mapped to cells in order by each cell's request count (:139-140). An arm D cell is one brief's k = 10 plans.
+  An arm C cell is one aisong brief, failed briefs included.
+- `mC2 = mC` (C's second sample is priced at C's stage 1 maximum; stage 1 has no C2 cell). The variance block is 3
+  extra arm A samples per brief, priced `3 x mA`.
+- `S`, `R`: research share spent and reserved from `RV spend-total`, read after stage 1 and before the first stage 2
+  call (run notes).
+
+Formula:
+
+```
+cost(n) = (n - 6) x 2 x (mA + mB + mC + mD)  +  n x 2 x (mC2 + 3 x mA)
+n       = the largest n in 6..30 with cost(n) <= (500.00 - S - R) - 1.00
+```
+
+The first term covers the new briefs P007..Pn in arms A, B, C and D (P001-P006 are paid in stage 1 and replayed at 0
+USD). The second term covers C2 and the variance block, which run on all n briefs. n counts briefs from P001 in the
+fixed order. Stage 2 never goes below the 6 briefs of stage 1.
+
+Adopted reading: the per-brief cost is the sum, over arms, of 2x each arm's own measured maximum. Reasons:
+1. The text says "2x the measured per-cell maximum of every arm". That is a maximum per arm, not one maximum over
+   all arms.
+2. It matches the registered budget: paid-supplement-draft.md §3 prices each block separately and doubles each.
+3. It is the computation research recorded before any stage 2 call (:139-156; A 0.164776, B 0.119724, D 0.820440, C
+   0.769500; remaining 431.312618, less 1.00 = 430.312618; cost(30) = 89.973120 + 75.829680 = 165.802800; n = 30).
+
+The other reading, 2x the single largest cell maximum over all arms (0.820440) for every arm and sample, gives
+cost(30) = 24 x 4 x 1.640880 + 30 x 4 x 1.640880 = 354.430080. That is also at most 430.312618, so n = 30 under both
+readings. The choice does not change n in this record.
+
+P-12 check: recompute `mA..mD` from P-1, read `S` and `R` from the run notes, evaluate cost(n) for n = 6..30, and
+confirm that n = 30 and that the logged figures at :142-155 equal the recomputed ones. Any difference is reported
+with the recomputed value. Nothing is rerun.
 
 ## 11. Disposition of the red-team findings
 
@@ -693,3 +799,12 @@ data, never the holdout), show the result to research, and record the outcome he
 | G2 | E26 clean-room step | E26 A3/M3 not run, labelled; A-L2 and bundle verify kept | 4 |
 | G3 | 4 ULP and 1e-12 rows by hand | full-diff script with ULP and relative columns; row rules and the `stats_calls` rule written out | 7.1 |
 | G4 | fp_contract | removed; closed cause list; owner row needed for any new cause | 7.2 |
+
+## 12. Change log
+
+- 2026-12-09, draft rev 2 (still DRAFT, not frozen): O5, O7 and O8 closed in writing in the new section 10.1. O5: the
+  run-notes operator-log line and the token check for `--timeout 600`. O7: the `{LIST}` line table and record layout,
+  with values unknown before the runs marked "filled from the run notes". O8: the stage 2 n formula, with the
+  per-arm 2x reading adopted (n = 30 under both readings). `{X38}` taken out of `{LIST}` and its 0.1 row marked "not
+  used" under deviation item 42 (74acb434b). Pointers in 0.8, P-2 and P-12 now cite section 10.1. O1-O4 and O6 stay
+  open (dev-fixture runs). The pinned scripts and their sha256 values are unchanged.
