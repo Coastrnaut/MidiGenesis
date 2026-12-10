@@ -6,14 +6,14 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add rows `clips_basic`, `clips_timebase`, `clips_invalid` to `tests/export/smf_contract/cases.txt`
+- [X] T001 Add rows `clips_basic`, `clips_timebase`, `clips_invalid` to `tests/export/smf_contract/cases.txt`
 
 ## Phase 2: Foundational (expectations before code)
 
-- [ ] T002 [P] Hand-type `tests/export/smf_contract/expected/clips_basic.txt`: clip `chorus` bars 9-16 of the 16-bar 4/4 fixture; per track local notes; tail (pitch, 29760, 31680, cut 30720 → local 14400-15360); pickup (14880, end); end-of-track 15360; sustain edges (CC64 down at bar 8 held into bar 9 → value at local 0; down at bar 16 → 0 at local 15359)
-- [ ] T003 [P] Hand-type `tests/export/smf_contract/expected/clips_timebase.txt`: clip bars 5-6 with tempo 90 from bar 3 and 3/4 at bar 6 (conductor: 666667 and the current meter at local 0, 3/4 at the local tick of bar 6)
-- [ ] T004 [P] Hand-type `tests/export/smf_contract/expected/clips_invalid.txt`: start 0, bars 0, bars -1, end after bar 16, unknown section `bridge`, duplicate name → `production.clip_range` each, destination absent, no `.partial-` folder left
-- [ ] T005 Write planted files `tests/export/smf_contract/planted/clips_tail_not_cut.txt`, `clips_pickup_written.txt`, `clips_wrong_length.txt`
+- [X] T002 [P] Hand-type `tests/export/smf_contract/expected/clips_basic.txt`: clip `chorus` bars 9-16 of the 16-bar 4/4 fixture; per track local notes; tail (pitch, 29760, 31680, cut 30720 → local 14400-15360); pickup (14880, end); end-of-track 15360; sustain edges (CC64 down at bar 8 held into bar 9 → value at local 0; down at bar 16 → 0 at local 15359)
+- [X] T003 [P] Hand-type `tests/export/smf_contract/expected/clips_timebase.txt`: clip bars 5-6 with tempo 90 from bar 3 and 3/4 at bar 6 (conductor: 666667 and the current meter at local 0, 3/4 at the local tick of bar 6)
+- [X] T004 [P] Hand-type `tests/export/smf_contract/expected/clips_invalid.txt`: start 0, bars 0, bars -1, end after bar 16, unknown section `bridge`, duplicate name → `production.clip_range` each, destination absent, no `.partial-` folder left
+- [X] T005 Write planted files `tests/export/smf_contract/planted/clips_tail_not_cut.txt`, `clips_pickup_written.txt`, `clips_wrong_length.txt`
 - [ ] T006 Commit inputs (WIP) before code
 
 ## Phase 3: User Story 1 - clips with the crossing-note policy (P1)
