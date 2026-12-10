@@ -16,7 +16,7 @@
    `real.duplicate_option`) before `resolveShare`, the ring lock or any file write.
 3. **Authorization gate** in `mgrv::run`, right after option checks and before `resolveShare`/`RingRunLock`: a
    non-mock, non-dry-run, non-offline, non-preflight run of `fullsong`, `bench`, `aisong`, `production`, `resume`,
-   `connect` needs `--authorization FILE`; mock runs validate when given and require it with
+   `resolve`, `connect` needs `--authorization FILE`; mock runs validate when given and require it with
    `--require-authorization yes`. The verdict and the record's `authorization_id` and SHA-256 go into `result.json` /
    `dry-run.json` (`authorization` object). The effective cap is min(record cap, `--cap`, share).
 4. **Real `fullsong` dry run**: a new branch at the top of `cmdFullSong` (after options and the offline reference,

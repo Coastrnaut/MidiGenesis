@@ -10,7 +10,7 @@
 | model | string | 1..128 printable ASCII, exact id |
 | share | string | `research`/`engineering` for paid, `none` for local_model |
 | cap_usd | string | decimal, <= 6 fraction digits; > 0 for paid, `0` for local_model; parsed to micro-USD |
-| commands | array of string | non-empty, each one of fullsong, bench, aisong, production, resume, connect; no duplicates |
+| commands | array of string | non-empty, each one of fullsong, bench, aisong, production, resume, resolve, connect; no duplicates |
 | not_before_utc, not_after_utc | string | `YYYY-MM-DDTHH:MM:SS[.mmm]Z`, not_before < not_after |
 | approved_by | string | 1..64 characters |
 | approval_quote | string | 1..2000 characters |

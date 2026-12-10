@@ -20,8 +20,8 @@ refuses `paid` and `local_model` with `evidence.kit.authorization_missing` until
 Autonomous run: each answer is a documented reversible default (no blocking questions).
 
 - Q: Which option names does every command accept, beside its own? → A: A common set accepted by every command (`out`,
-  `work`, `share`, `mock`, `preflight`, `key-ring-ledger`, `authorization`, `require-authorization`, `dry-run` where the
-  command has a dry run); every other name must be in the command's own list.
+  `work`, `share`, `mock`, `preflight`, `key-ring-ledger`, `authorization`, `require-authorization`, `cap`,
+  `spend-file`, and `dry-run` where the command has a dry run); the CLI contract holds the same list; every other name must be in the command's own list.
 - Q: What does a `fullsong --dry-run yes` with `--variant offline` report? → A: Zero provider windows, a run worst case of
   0 USD, verdict accepted (exit 0); the spy still reads 0.
 - Q: How do tests read the spy counts? → A: In process (the tool is a library): the spy is reset at the start of each
@@ -154,7 +154,7 @@ built; and a consent store that denies the cloud destination.
   but nothing is sent (an operator can check a record without spending).
 - `--preflight yes` (chore C27) keeps its current no-send behaviour and also reports the record verdict.
 - The clock used for the validity window is the system UTC clock in real runs and an injected clock in tests; a record
-  is never accepted when the clock cannot be read.
+  is never accepted when the clock cannot be read (`auth.clock_unavailable`).
 - `fullsong --dry-run yes --variant offline` reports zero provider windows and a 0 USD worst case (exit 0).
 - `spend-total` (read-only) needs no record and accepts only its own names.
 
@@ -164,7 +164,8 @@ built; and a consent store that denies the cloud destination.
 
 - **FR-001**: `real_validation fullsong` MUST honour `--dry-run yes`: price every provider window and the run (worst case
   from the price table, `--max-tokens` and the input estimate), write `dry-run.json` (`mg.real.dry_run/1`) and stop
-  before any provider, chain, key, spend file, key-ring ledger, checkpoint or wire log is opened or created. Exit 0 when
+  before any provider, chain, key, spend file, key-ring ledger, opening-balance file, run lock, checkpoint or wire log
+  is opened, taken or created. Exit 0 when
   accepted, 3 when refused.
 - **FR-002**: The tool MUST provide a transport spy for tests: it counts provider chain builds, adapter sends and the
   process transport counters (attempts, host lookups, network objects) for one command run (reset at the start of the
@@ -180,10 +181,12 @@ built; and a consent store that denies the cloud destination.
   `not_before < not_after`, form `YYYY-MM-DDTHH:MM:SSZ` with optional `.mmm`), `approved_by` (1..64 characters), `approval_quote` (1..2000 characters) and
   `approved_utc`. Any other field MUST be refused (`auth.unknown_field`), any missing field MUST be refused
   (`auth.missing_field`).
-- **FR-005**: Every command that can send to Claude or to a local model in a non-mock, non-dry-run, non-offline run MUST
+- **FR-005**: Every command that can send to Claude or to a local model (`fullsong`, `bench`, `aisong`, `production`,
+  `resume`, `resolve` with its retry decision, `connect`) in a non-mock, non-dry-run, non-offline, non-preflight run MUST
   require `--authorization <file>` and MUST validate the record before the run lock, share resolution, key access or chain
   building; a refusal MUST exit 3 with one of `auth.missing`, `auth.malformed`, `auth.unknown_field`,
-  `auth.missing_field`, `auth.mismatch`, `auth.expired`, `auth.not_yet_valid`, `auth.over_share`, naming the field.
+  `auth.missing_field`, `auth.mismatch`, `auth.expired`, `auth.not_yet_valid`, `auth.over_share`,
+  `auth.clock_unavailable`, naming the field.
 - **FR-006**: Mock runs MUST validate a record when one is given and MUST require one when `--require-authorization yes`
   is given, so every refusal is testable on the mock adapter without a real key.
 - **FR-007**: A record MUST NOT be able to raise a cap: `cap_usd` above the configured share for `share` MUST be refused
@@ -201,7 +204,9 @@ built; and a consent store that denies the cloud destination.
 - **FR-012**: A single Qt-free validator for `mg.auth/1` MUST live in the composition core so the evidence kit (MG-1043)
   and the developer tool use the same rules; it MUST take the clock as a parameter.
 - **FR-013**: All tests MUST use mock adapters, planted records with obviously fake values and an injected clock; no test
-  reads a key file, a credential store or a key environment variable, and no test opens a network connection.
+  reads a key file, a credential store or a key environment variable, and no test opens a network connection. The
+  evidence is the CTest logs of `core.auth_record_parse`, `core.auth_record_check`, `core.consent_policy_table` and
+  `test_real_validation_authz`.
 
 ### Key Entities
 
@@ -226,7 +231,8 @@ built; and a consent store that denies the cloud destination.
 - **SC-003**: 9 of 9 planted invalid records (missing, malformed, unknown field, missing field, wrong provider, wrong
   command, expired, not yet valid, over share) are refused with the expected code and 0 sends; 1 of 1 valid record is
   accepted and named in the result.
-- **SC-004**: an unknown or repeated option is refused with exit 2 and 0 sends on every command (7 of 7 commands).
+- **SC-004**: an unknown or repeated option is refused with exit 2 and 0 sends on every command (8 of 8 commands: resume, resolve, fullsong, bench,
+  connect, aisong, production, spend-total).
 - **SC-005** (R8F39-AC04): a failing local provider leads to 0 cloud adapter builds; a denied cloud consent leads to 0
   adapter builds; a planted provider or model swap is refused with 0 sends of the swapped request.
 - **SC-006**: no test in this feature reads a key, a credential or a key environment variable, and the process transport

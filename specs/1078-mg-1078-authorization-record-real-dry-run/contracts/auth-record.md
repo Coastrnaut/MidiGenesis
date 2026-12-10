@@ -11,6 +11,7 @@ Refusal codes (first failure wins, in this order):
 5. `auth.mismatch` (field: mode, provider, model, share, command)
 6. `auth.not_yet_valid` / `auth.expired`
 7. `auth.over_share` (cap_usd micro > shareCapMicros; equal accepted)
+8. `auth.clock_unavailable` (the caller could not read the UTC clock; checked before 6)
 
 `auth.provider_swap` is raised by the tool's provider pin at send time, not by the validator.
 Messages never contain the approval quote.
