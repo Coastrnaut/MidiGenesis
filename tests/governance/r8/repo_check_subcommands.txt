@@ -1,6 +1,7 @@
 # MG-1028 (R8F09-AC02): recorded mg_repo_check subcommand names; renames must keep every one (repo_check_list.cmake).
 # Captured with `mg_repo_check list` at base 237f2df88 (G6 merge) plus the merge fix 1b4d9d1ca; list and self-test built-ins excluded.
 # Updated at the G2 merge b7b298880 (MG-1009/1010): coverage-denominator, musical-baseline, timing-summary added. A new subcommand is added here in the same change.
+# Updated on round8/integ-next (pre-integration merge of the Round 8 groups): candidate-checks, docs-count, python-census, release-checklist, retirement, stats-oracle-coverage, test-select added (registered by the merged groups).
 accessibility-claims
 accessibility-review
 active-scope
@@ -9,6 +10,7 @@ artwork
 audit-fields
 authority-matrix
 batch-parity
+candidate-checks
 capability-catalog
 check-package
 claims-docs
@@ -21,6 +23,7 @@ design-tokens
 dispositions
 distribution
 docs-check
+docs-count
 draw-targets
 edit-paths
 evaluation-protocol
@@ -58,18 +61,21 @@ performance-gate
 prompt-kit-ab
 protocol
 provider-privacy
+python-census
 qt-attribution
 qt-forward-decl
 qt-free-core
 quality-gate
 read-trace
 regex-census
+release-checklist
 release-docs
 release-readiness
 repin-cause
 research-register
 research-review
 retired-checks
+retirement
 role-toolsets-doc
 round3-guides
 round3-research
@@ -88,6 +94,7 @@ source-bytes
 source-register
 spec-readers
 startup-resume
+stats-oracle-coverage
 studio-action-audit
 studio-cli
 style-band-sources
@@ -96,6 +103,7 @@ task-success
 temp-cleanup
 test-census
 test-honesty
+test-select
 threat-model
 timing-summary
 tooling-portable
