@@ -6,8 +6,8 @@
 |---|---|---|
 | stats.py functions called by tests/r6/stats covered by the native parity (governance.r8_stats_oracle_coverage) | 10 of 64 | 17 of 64 |
 | Oracle methods (`mg_oracle_stats_methods --list`, oracle.stats_methods_contract) | 17 | 26 |
-| Native parity rows / values (governance.r6_stats_parity_native) | 116 / 333 (MG-1048 cases) | 170 / 425 |
-| Planted product values caught | 5/5 | 9/9 |
+| Native parity rows / values (governance.r6_stats_parity_native) | 116 / 267 (MG-1048 cases) | 170 / 425 |
+| Planted product values caught | 5/5 | 10/10 |
 
 Newly covered (coverage record): auc_mann_whitney (mann_whitney_auc), cliffs_delta (cliffs_delta), spearman_row
 (spearman, estimate only), mcnemar_odds_ratio (mcnemar_odds_ratio), risk_difference (newcombe_unpaired_score),
