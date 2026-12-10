@@ -1291,6 +1291,20 @@
    "cited_by_counted_link": true
   },
   {
+   "work_key": "arxiv:2505.08203",
+   "title": "Not that Groove: Zero-Shot Symbolic Music Editing",
+   "authors": "Li Zhang",
+   "year": 2026,
+   "venue": "arXiv preprint (no venue comment)",
+   "doi": "10.48550/arxiv.2505.08203",
+   "arxiv": "2505.08203",
+   "openalex": "",
+   "url": "https://arxiv.org/abs/2505.08203",
+   "version": "arXiv preprint (v2, 2026-05-05; v1 2025-05-13)",
+   "bibkey": null,
+   "cited_by_counted_link": false
+  },
+  {
    "work_key": "arxiv:2507.02076",
    "title": "Reasoning on a Budget: A Survey of Adaptive and Controllable Test-Time Compute in LLMs",
    "authors": "Mohammad Ali Alomrani; Yingxue Zhang; Derek Li; et al. (17 authors)",
@@ -1471,6 +1485,20 @@
    "version": "arXiv v1 preprint",
    "bibkey": "Siddiq2025large",
    "cited_by_counted_link": true
+  },
+  {
+   "work_key": "arxiv:2512.14629",
+   "title": "Evaluating Music Context Preservation: A Multi-facet Framework for Music Editing Systems",
+   "authors": "Yash Vishe; Eric Xue; Xunyi Jiang; Zachary Novack; Junda Wu; Julian McAuley; Xin Xu",
+   "year": 2026,
+   "venue": "arXiv preprint (accepted per the arXiv comment; no DOI of record found 2026-12-09)",
+   "doi": "10.48550/arxiv.2512.14629",
+   "arxiv": "2512.14629",
+   "openalex": "W4417474200",
+   "url": "https://arxiv.org/abs/2512.14629",
+   "version": "arXiv preprint (v2, 2026-08-18; v1 2025-12-16); ISMIR 2026 acceptance stated in the arXiv comment only. Proceedings DOI searched 2026-12-09 in DataCite (title and author queries), Crossref (bibliographic query), OpenAlex (title search) and the Zenodo ISMIR community (newest records are ISMIR 2025): none found; cite v2 until one exists.",
+   "bibkey": null,
+   "cited_by_counted_link": false
   },
   {
    "work_key": "arxiv:2601.06007",
@@ -1933,6 +1961,20 @@
    "version": "preprint",
    "bibkey": "Radzikowski2026finitesample",
    "cited_by_counted_link": true
+  },
+  {
+   "work_key": "arxiv:2610.36715",
+   "title": "SMEBENCH: Benchmarking Neural Music Editing with Synthetized MIDI Edits",
+   "authors": "Matthieu Cervera; Francesco Paissan; Micael Antunes; Mirco Ravanelli; Ricard Marxer; Cem Subakan",
+   "year": 2026,
+   "venue": "arXiv preprint (no venue comment)",
+   "doi": "10.48550/arxiv.2610.36715",
+   "arxiv": "2610.36715",
+   "openalex": "W7224108808",
+   "url": "https://arxiv.org/abs/2610.36715",
+   "version": "arXiv preprint (v1, 2026-10-27, only version)",
+   "bibkey": null,
+   "cited_by_counted_link": false
   },
   {
    "work_key": "arxiv:2610.41045",
@@ -3783,6 +3825,20 @@
    "cited_by_counted_link": true
   },
   {
+   "work_key": "doi:10.1609/aaai.v39i2.32138",
+   "title": "MIDI-GPT: A Controllable Generative Model for Computer-Assisted Multitrack Music Composition",
+   "authors": "Philippe Pasquier; Jeff Ens; Nathan Fradet; Paul Triana; Davide Rizzotti; Jean-Baptiste Rolland; Maryam Safi",
+   "year": 2025,
+   "venue": "Proceedings of the AAAI Conference on Artificial Intelligence 39(2) (AAAI-25), pp. 1474-1482",
+   "doi": "10.1609/aaai.v39i2.32138",
+   "arxiv": "2501.17011",
+   "openalex": "W4409346471",
+   "url": "https://doi.org/10.1609/aaai.v39i2.32138",
+   "version": "published (AAAI-25; Crossref 10.1609/aaai.v39i2.32138, issued 2025-04-11, pp. 1474-1482). Edition read: arXiv 2501.17011v2 (4 Feb 2025; v1 28 Jan 2025; comment 'AAAI 25'); locators are v2 sections; the AAAI OJS page refused automated access on 2026-12-09, so differences from the version of record are unchecked.",
+   "bibkey": null,
+   "cited_by_counted_link": false
+  },
+  {
    "work_key": "doi:10.1609/aies.v8i1.36528",
    "title": "Sound Check: Auditing Recent Audio Dataset Practices",
    "authors": "William Agnew; Julia Barnett; Annie Chu; Rachel Hong; Michael Feffer; Robin Netzorg; Harry H. Jiang; Ezra Awumey; Sauvik Das",
@@ -4761,6 +4817,20 @@
    "version": "published",
    "bibkey": "jr2016further",
    "cited_by_counted_link": true
+  },
+  {
+   "work_key": "doi:10.5281/zenodo.14877367",
+   "title": "Composer's Assistant 2: Interactive Multi-Track MIDI Infilling with Fine-Grained User Control",
+   "authors": "Martin E. Malandro",
+   "year": 2024,
+   "venue": "Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024)",
+   "doi": "10.5281/zenodo.14877367",
+   "arxiv": "2407.14700",
+   "openalex": "W4406072155",
+   "url": "https://arxiv.org/abs/2407.14700",
+   "version": "published (ISMIR 2024 proceedings; DataCite DOI 10.5281/zenodo.14877367 is the version DOI of Zenodo record 14877367, ISMIR community, issued 2024-11-10, file 000047.pdf of 434,045 bytes, IsVersionOf the concept DOI 10.5281/zenodo.14877366. A second ISMIR-community record with the same title and issue date, version DOI 10.5281/zenodo.14877074 (concept 10.5281/zenodo.14877073), holds a 226-byte file of the same name and is not used. Neither DOI is indexed in OpenAlex or Crossref (DataCite-registered)). Edition read: arXiv 2407.14700v1 (19 Jul 2024, only version; comment 'To be published in ISMIR 2024'), OpenAlex W4406072155; the Zenodo proceedings PDF was not read.",
+   "bibkey": null,
+   "cited_by_counted_link": false
   },
   {
    "work_key": "doi:10.5281/zenodo.14877425",
@@ -6083,6 +6153,60 @@
     "notes": "REV-02 verdict: accurate / supports-narrowly (entailment narrowed); the verdict applies to the wording in lit/C01.json as of this round. Table 23 (raw layer) confirms every figure: key 0.767/0.719, others 0.125-0.468, metre max 0.248 (MiniMax), length max 0.281, structure max 0.150, ChatMusician metre 0.378, Direct MusicRLVR 0.735/0.820/0.657/0.658/0.580; verifier agreement 0.890/0.750. That a compiler sets these fields by construction is the paper's inference, not the source's."
    },
    "counted": true
+  },
+  {
+   "claim": "C01",
+   "reason": "C01-R4",
+   "work_key": "doi:10.5281/zenodo.14877367",
+   "locator": "Sec 3-4 (new controls: onset density, pitch classes per onset, rhythmic interest, step/leap propensity, pitch range, rhythmic conditioning); Sec 5.1 and Table 1 (note F1); Sec 5.2 (control adherence per bin)",
+   "finding": "A learned infilling model given explicit per-measure controls (density, rhythmic interest, pitch step/leap propensity, pitch range and others) followed them imperfectly: for example, outputs hit the requested medium rhythmic-interest bin 42% of the time against 35.2% unconditioned (Sec 5.2), and the author notes the model occasionally fails to follow prompted rhythms (Sec 5.1). Note F1 rose to 77.01 / 70.74 / 78.34 from CA1's 52.59 / 31.65 / 53.74 (Table 1), with CA2 also receiving control information CA1 could not use.",
+   "entailment": "supports R4: a learned realiser given explicit attributes delivered them partially and unevenly by attribute.",
+   "context": "Multi-track MIDI infilling of selected track-measures inside the REAPER DAW; T5-like encoder-decoder trained on public-domain and permissively licensed MIDI; Lakh folders used only for validation and test.",
+   "limitations": "Single-author paper; learned model, not an LLM or a deterministic compiler; bins learned loosely; no comparison with a rule-based realiser on the same requests; the note-F1 gain over CA1 confounds model and control information.",
+   "directness_worker": "indirect",
+   "counterevidence": "Note F1 rose sharply over CA1 with the added controls (Table 1), so explicit controls did help the learned realiser even though adherence stayed partial.",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": 4,
+   "provenance_ok": false,
+   "review": {
+    "reviewer": null,
+    "identity": null,
+    "locator_checked": null,
+    "finding_accurate": null,
+    "verdict": null,
+    "directness": null,
+    "notes": null
+   },
+   "counted": false
+  },
+  {
+   "claim": "C01",
+   "reason": "C01-R4",
+   "work_key": "doi:10.1609/aaai.v39i2.32138",
+   "locator": "Sec 2.2 and 3 (track- and bar-level infilling with past, current and future context); Sec 4 and 7.3 (attribute controls: instrument, style, note density, polyphony and duration ranges; control accuracy over 100 trials)",
+   "finding": "A GPT-2-style multitrack model (about 20M parameters, trained on GigaMIDI) given explicit attribute controls followed them unevenly: note-density control was mostly exact, while polyphony control was weaker than duration control (Sec 7.3, 100 trials). Infilled bars were judged stylistically equivalent to originals by StyleRank at temperature 1.0 (Sec 7.2).",
+   "entailment": "supports R4: a learned realiser delivered explicit attributes unevenly, with some fields followed closely and others only partly.",
+   "context": "Controllable multitrack symbolic generation and infilling for computer-assisted composition; event representation with track concatenation; hard polyphony limit by masked sampling.",
+   "limitations": "Learned model, not an LLM pipeline or a deterministic compiler; exact control accuracies and duplication rates are given in figures only; 8-16 bar context; heuristic originality search; dataset bias and unclear legal status (ethics statement); no user study of its own; read as arXiv v2, not the AAAI version of record.",
+   "directness_worker": "indirect",
+   "counterevidence": "Density control was mostly exact (Sec 7.3), so for some fields a learned realiser closes most of the gap.",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": 4,
+   "provenance_ok": false,
+   "review": {
+    "reviewer": null,
+    "identity": null,
+    "locator_checked": null,
+    "finding_accurate": null,
+    "verdict": null,
+    "directness": null,
+    "notes": null
+   },
+   "counted": false
   },
   {
    "claim": "C02",
@@ -8516,6 +8640,33 @@
   },
   {
    "claim": "C05",
+   "reason": "C05-R3",
+   "work_key": "arxiv:2505.08203",
+   "locator": "Abstract; Sec 3.2 and Table 1 (31 development and 1,116 test tuples; unit tests as Boolean symbolic checks); Sec 4.2 (unit tests against the drummer's labels: TPR 89%, TNR 94%); Sec 4.3 (swing example); Sec 5 (limitations)",
+   "finding": "LLMs edited one-bar 4/4 drum grooves written as a 16-step text grid, zero-shot; each item's unit test, a Boolean combination of symbolic checks of the requested change, is described as necessary but not sufficient. Against one professional drummer's labels on the 31 development items, the tests had a true-positive rate of 89% and a true-negative rate of 94%; the best model passed 68%. A swing request was passed by an output reduced to two notes, an edit that lost the genre.",
+   "entailment": "supports R3 with its stated limit: symbolic checks of the requested change rejected most edits a musician rejected, and passing them did not show an edit was right.",
+   "context": "Zero-shot LLM editing of drum grooves (GPT-4.1-nano and -mini, two DeepSeek-R1-Distill-Llama models, QwQ-32B; the text says eight LLMs but names five); offline evaluation, not a validator that refuses commits in an editor.",
+   "limitations": "Preprint, single author; one bar, drums only, no triplets or swing in the notation; 31 development items and one annotator, no agreement statistic; the 1,116 test tuples are templated over 8 seed grooves; groove source and licence not stated; the tests check request constraints only, not preservation of unrequested material; body and figure disagree on which model scored 68%.",
+   "directness_worker": "indirect",
+   "counterevidence": "Sec 4.3: a constraint test passed an edit a musician would reject (swing request answered with two notes).",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": 4,
+   "provenance_ok": false,
+   "review": {
+    "reviewer": null,
+    "identity": null,
+    "locator_checked": null,
+    "finding_accurate": null,
+    "verdict": null,
+    "directness": null,
+    "notes": null
+   },
+   "counted": false
+  },
+  {
+   "claim": "C05",
    "reason": "C05-R4",
    "work_key": "arxiv:2503.13657",
    "locator": "Sec 3.2 (IAA rounds, kappa 0.88), Sec 3.3 Table 2 (LLM annotator kappa 0.77), Sec 3.4 (out-of-domain kappa 0.79)",
@@ -10118,6 +10269,33 @@
    "limitations": "Preprint; round-trip reconstruction, not per-edit non-target change; no scoped-edit or enforcement arm; no separate music result; documents of 3-5k tokens.",
    "directness_worker": "indirect",
    "counterevidence": null,
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": 4,
+   "provenance_ok": false,
+   "review": {
+    "reviewer": null,
+    "identity": null,
+    "locator_checked": null,
+    "finding_accurate": null,
+    "verdict": null,
+    "directness": null,
+    "notes": null
+   },
+   "counted": false
+  },
+  {
+   "claim": "C07",
+   "reason": "C07-R4",
+   "work_key": "doi:10.5281/zenodo.14877367",
+   "locator": "Fig 2 caption, Sec 1 and Sec 4 (selected track-measures infilled; unmasked track-measures form the encoder prompt; unselected items stay unchanged in the DAW); Sec 5.1 and Table 1; Sec 5.3 and Table 2 (listening study)",
+   "finding": "Composer's Assistant 2 infills only the track-measures a user selects in REAPER; the unmasked track-measures form the prompt and unselected items stay unchanged in the DAW. A listening study (18 snippets, 28 volunteers) found no significant real vs co-created difference after Holm-Bonferroni correction, which the author attributes possibly to low power.",
+   "entailment": "Region-scoped regeneration of selected track-measures keeps the rest of a multi-track MIDI piece in place by construction of the host workflow; preservation is not measured.",
+   "context": "Multi-track MIDI infilling of selected track-measures inside the REAPER DAW; T5-like encoder-decoder trained on public-domain and permissively licensed MIDI; Lakh folders used only for validation and test.",
+   "limitations": "Single-author paper; preservation of unselected material is a property of the host workflow and is not counted; learned model; occasional failure to follow prompted rhythms (Sec 5.1); subjective results depend on the composer.",
+   "directness_worker": "indirect",
+   "counterevidence": "none on preservation; the author notes imperfect control understanding (Sec 5.2).",
    "access": "full_text",
    "cache_sha256": null,
    "source_url": null,
@@ -13778,6 +13956,60 @@
     "notes": "REV-02 verdict: accurate / supports-narrowly (entailment narrowed); the verdict applies to the wording in lit/C13.json as of this round. p.9 paragraph 'Limitations of Symbolic Music Evaluation' (inside Sec 4.1): symbolic evaluation lags audio, simplistic features may miss quality and perception, lacks standard benchmarks and validated features; Sec 4.3 and the abstract list poor correlation with human perception. Survey opinion without new data, so it supports 'not validated' only as an expert reading."
    },
    "counted": true
+  },
+  {
+   "claim": "C13",
+   "reason": "C13-R1",
+   "work_key": "arxiv:2610.36715",
+   "locator": "Abstract; Sec 3.1 and App B-D (twelve MIDI-expressible operations, FluidSynth rendering); Sec 4.2 (measures); Sec 4.3 and Table 3 (rankings by metric); Sec 4.1 and App E (dataset listening check); Sec 5 (limitations)",
+   "finding": "On a benchmark of 11,160 rendered source-target pairs built from MIDI edits, six audio editing systems were scored on source preservation and target agreement (CLAP-Audio, LPAPS), textual compatibility (CLAP-Text) and an aesthetics guard; the best system depended on the metric: under caption conditioning CLAP-Text favoured MusicGen (0.350) while both target-reference metrics favoured SteerMusic, and under instruction conditioning CLAP-Text favoured VCI while the target metrics favoured ZETA. The authors conclude that the metric used to rank a system can change the conclusion.",
+   "entailment": "supports R1: each automatic edit measure captured a different construct, and the system ranking changed with the measure chosen, so no single metric stood for edit quality.",
+   "context": "Neural (audio) music editing benchmark; MIDI is only the layer used to build ground truth; source and target rendered with one SoundFont; six systems (SDEdit, DDIM inversion, ZETA, VCI, SteerMusic on an AudioLDM2 backbone, MusicGen).",
+   "limitations": "Preprint; audio-domain learned metrics against a rendered source, not symbolic note counts; twelve operations only; some edits barely audible; filters and judge depend on pretrained models; a paired target is one valid answer among several; the dataset listening check had 9 complete participants. No system output is scored as symbolic notes.",
+   "directness_worker": "indirect",
+   "counterevidence": "none on R1; the benchmark's own listening check found three operations below the scale midpoint on instruction alignment (App E), a limit of the ground truth rather than of the rank-flip finding.",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": 4,
+   "provenance_ok": false,
+   "review": {
+    "reviewer": null,
+    "identity": null,
+    "locator_checked": null,
+    "finding_accurate": null,
+    "verdict": null,
+    "directness": null,
+    "notes": null
+   },
+   "counted": false
+  },
+  {
+   "claim": "C13",
+   "reason": "C13-R1",
+   "work_key": "arxiv:2512.14629",
+   "locator": "Abstract; Sec 2 (ten metrics in four facets); Sec 3.1, Table 2 and App B (500 planted edit pairs from 50 Lakh MIDI files); Sec 3.2, Table 3 and App C (listener check); Sec 4 (case studies)",
+   "finding": "Ten preservation metrics in four facets (harmony, rhythm and meter, structure, melody and motif), computed on rendered audio, mostly moved in the expected direction under 500 planted edits, but structure metrics also dropped under non-structural edits (ARI 0.30 for a +7 semitone shift, traced to segmentation); metric-human agreement on which of two edits deviates more was 100% for rhythm, 65.9% for harmony and structure and 45.5% for melody (11 valid listeners, 4 items per facet, no significance tests).",
+   "entailment": "supports R1: each preservation metric captured its own facet, with validity that varied by facet and had to be checked per metric; one facet's measure moved with changes it was not meant to measure.",
+   "context": "Evaluation framework for audio music-editing systems (case studies on MusicMagus, ZETA, AP-Adapter, Instruct-MusicGen); MIDI used only to build planted pairs, then rendered with FluidSynth.",
+   "limitations": "Preprint (ISMIR 2026 acceptance per the arXiv comment); all metrics on rendered audio; small planted set and small listener check (33 responses, 11 kept); no limitations section. Only MotifRecall (share of reference pitch-interval 3-grams that reappear) is defined on notes, and the paper does not apply it to MIDI. Our count of 44 judgements per facet is inferred from the percentages.",
+   "directness_worker": "indirect",
+   "counterevidence": "Rhythm metrics agreed with listeners in every judgement (100%), so for some facets a metric does track its construct.",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": 4,
+   "provenance_ok": false,
+   "review": {
+    "reviewer": null,
+    "identity": null,
+    "locator_checked": null,
+    "finding_accurate": null,
+    "verdict": null,
+    "directness": null,
+    "notes": null
+   },
+   "counted": false
   },
   {
    "claim": "C13",

@@ -275,6 +275,72 @@
      "redteam_note": "RP-179 stats-02",
      "cache_sha256": "d6925938d2b9b7147dbe0fb810adb61c58bb3515de99b150d0f04a5420b69852",
      "cache_file": "docs/lab/pdf/arxiv-2509.00051.pdf"
+    },
+    {
+     "work_key": "arxiv:2610.36715",
+     "title": "SMEBENCH: Benchmarking Neural Music Editing with Synthetized MIDI Edits",
+     "authors": "Matthieu Cervera; Francesco Paissan; Micael Antunes; Mirco Ravanelli; Ricard Marxer; Cem Subakan",
+     "year": 2026,
+     "venue": "arXiv preprint (no venue comment)",
+     "doi": "10.48550/arxiv.2610.36715",
+     "arxiv": "2610.36715",
+     "openalex": "W7224108808",
+     "url": "https://arxiv.org/abs/2610.36715",
+     "version": "arXiv preprint (v1, 2026-10-27, only version)",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v1) read through a text extraction; main text read, last ~15% of the HTML (appendix tail) not read; no PDF downloaded or cached",
+     "locator": "Abstract; Sec 3.1 and App B-D (twelve MIDI-expressible operations, FluidSynth rendering); Sec 4.2 (measures); Sec 4.3 and Table 3 (rankings by metric); Sec 4.1 and App E (dataset listening check); Sec 5 (limitations)",
+     "finding": "On a benchmark of 11,160 rendered source-target pairs built from MIDI edits, six audio editing systems were scored on source preservation and target agreement (CLAP-Audio, LPAPS), textual compatibility (CLAP-Text) and an aesthetics guard; the best system depended on the metric: under caption conditioning CLAP-Text favoured MusicGen (0.350) while both target-reference metrics favoured SteerMusic, and under instruction conditioning CLAP-Text favoured VCI while the target metrics favoured ZETA. The authors conclude that the metric used to rank a system can change the conclusion.",
+     "entailment": "supports R1: each automatic edit measure captured a different construct, and the system ranking changed with the measure chosen, so no single metric stood for edit quality.",
+     "context": "Neural (audio) music editing benchmark; MIDI is only the layer used to build ground truth; source and target rendered with one SoundFont; six systems (SDEdit, DDIM inversion, ZETA, VCI, SteerMusic on an AudioLDM2 backbone, MusicGen).",
+     "limitations": "Preprint; audio-domain learned metrics against a rendered source, not symbolic note counts; twelve operations only; some edits barely audible; filters and judge depend on pretrained models; a paired target is one valid answer among several; the dataset listening check had 9 complete participants. No system output is scored as symbolic notes.",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: tests metric dependence of rankings on audio editing, not hand-crafted symbolic metrics.",
+     "counterevidence": "none on R1; the benchmark's own listening check found three operations below the scale midpoint on instruction alignment (App E), a limit of the ground truth rather than of the rank-flip finding.",
+     "music_domain": true,
+     "review_status": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
+     "verified": {
+      "identity": "arXiv API (2610.36715v1, 2026-10-27, only version; six authors as listed); DataCite 10.48550/arxiv.2610.36715 (licence arXiv non-exclusive distribution 1.0; OpenAlex W7224108808 reports cc-by-nc-sa for its best OA location, not used)",
+      "hash_match": false,
+      "locator_read": "Abstract, Sec 3.1, 3.3, 4.1-4.3 with Table 3, Sec 5 and App B-E located in the HTML text (v1)",
+      "date": "2026-12-09",
+      "by": "research agent, R08 register integration (no PDF downloaded or cached)"
+     },
+     "source_note": "research-review-audit/r08-full-reads.md (full read 2026-12-09); identity rechecked 2026-12-09 against the arXiv API, DataCite, Crossref, OpenAlex and the Zenodo ISMIR community records (no key); no PDF downloaded",
+     "revision": 4
+    },
+    {
+     "work_key": "arxiv:2512.14629",
+     "title": "Evaluating Music Context Preservation: A Multi-facet Framework for Music Editing Systems",
+     "authors": "Yash Vishe; Eric Xue; Xunyi Jiang; Zachary Novack; Junda Wu; Julian McAuley; Xin Xu",
+     "year": 2026,
+     "venue": "arXiv preprint (accepted per the arXiv comment; no DOI of record found 2026-12-09)",
+     "doi": "10.48550/arxiv.2512.14629",
+     "arxiv": "2512.14629",
+     "openalex": "W4417474200",
+     "url": "https://arxiv.org/abs/2512.14629",
+     "version": "arXiv preprint (v2, 2026-08-18; v1 2025-12-16); ISMIR 2026 acceptance stated in the arXiv comment only. Proceedings DOI searched 2026-12-09 in DataCite (title and author queries), Crossref (bibliographic query), OpenAlex (title search) and the Zenodo ISMIR community (newest records are ISMIR 2025): none found; cite v2 until one exists.",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v2) read through a text extraction; no PDF downloaded or cached",
+     "locator": "Abstract; Sec 2 (ten metrics in four facets); Sec 3.1, Table 2 and App B (500 planted edit pairs from 50 Lakh MIDI files); Sec 3.2, Table 3 and App C (listener check); Sec 4 (case studies)",
+     "finding": "Ten preservation metrics in four facets (harmony, rhythm and meter, structure, melody and motif), computed on rendered audio, mostly moved in the expected direction under 500 planted edits, but structure metrics also dropped under non-structural edits (ARI 0.30 for a +7 semitone shift, traced to segmentation); metric-human agreement on which of two edits deviates more was 100% for rhythm, 65.9% for harmony and structure and 45.5% for melody (11 valid listeners, 4 items per facet, no significance tests).",
+     "entailment": "supports R1: each preservation metric captured its own facet, with validity that varied by facet and had to be checked per metric; one facet's measure moved with changes it was not meant to measure.",
+     "context": "Evaluation framework for audio music-editing systems (case studies on MusicMagus, ZETA, AP-Adapter, Instruct-MusicGen); MIDI used only to build planted pairs, then rendered with FluidSynth.",
+     "limitations": "Preprint (ISMIR 2026 acceptance per the arXiv comment); all metrics on rendered audio; small planted set and small listener check (33 responses, 11 kept); no limitations section. Only MotifRecall (share of reference pitch-interval 3-grams that reappear) is defined on notes, and the paper does not apply it to MIDI. Our count of 44 judgements per facet is inferred from the percentages.",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: validates audio-domain metrics, not hand-crafted symbolic metrics; the one note-level metric is not run on symbolic data.",
+     "counterevidence": "Rhythm metrics agreed with listeners in every judgement (100%), so for some facets a metric does track its construct.",
+     "music_domain": true,
+     "review_status": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
+     "verified": {
+      "identity": "arXiv API and DataCite 10.48550/arxiv.2512.14629 (v1 submitted 2025-12-16, v2 2026-08-18; seven authors as listed; cc-by-4.0); OpenAlex W4417474200 (preprint)",
+      "hash_match": false,
+      "locator_read": "Sec 2, Sec 3.1 with Table 2, Sec 3.2 with Table 3, Sec 4 and App B-C located in the HTML text (v2)",
+      "date": "2026-12-09",
+      "by": "research agent, R08 register integration (no PDF downloaded or cached)"
+     },
+     "source_note": "research-review-audit/r08-full-reads.md (full read 2026-12-09); identity rechecked 2026-12-09 against the arXiv API, DataCite, Crossref, OpenAlex and the Zenodo ISMIR community records (no key); no PDF downloaded",
+     "revision": 4
     }
    ],
    "contrary": [
@@ -2421,7 +2487,9 @@
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; The 1-2% comes from image FID (link 327); the reason reads as a magnitude for any metric. REV-02 fixed the number, not its scope. Optional if the lead prefers the settled wording.): reasons[C13-R4] revised_text was: 'so gaps of about 1-2% can be seed artefacts,'; now: 'so FID gaps of about 1-2% can be seed artefacts (shown for image generators; the size for music metrics is not established),'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; the finding cites Table 57, which the locator omitted (2609.23665.pdf PDF p.35)): reasons[id=C13-R3].contrary[work_key=arxiv:2609.23665].locator was: 'Appendix D.21 (variety and degeneration)'; now: 'Appendix D.21 (variety and degeneration); Table 57 (single-run diagnostic, PDF p.35)'",
   "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C13-R1] arxiv:2612.00553 directness was: 'indirect'; now: 'direct'",
-  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C13-R3].contrary added doi:10.1109/access.2026.3751322 (Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control; stance mixed, directness direct; contrary entry, never counted)"
+  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C13-R3].contrary added doi:10.1109/access.2026.3751322 (Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control; stance mixed, directness direct; contrary entry, never counted)",
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C13-R1].links added arxiv:2610.36715 (SMEBENCH: Benchmarking Neural Music Editing with Synthetized MIDI Edits; directness indirect; not counted: no independent review and no cached PDF hash)",
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C13-R1].links added arxiv:2512.14629 (Evaluating Music Context Preservation: A Multi-facet Framework for Music Editing Systems; directness indirect; not counted: no independent review and no cached PDF hash)"
  ],
  "redteam_response": {
   "source": "lit/redteam-C13.json (RP-150)",

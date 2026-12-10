@@ -475,7 +475,7 @@
     "items": 19
    },
    "unanswered": [],
-   "wording_log": 109,
+   "wording_log": 111,
    "unknown_shapes": []
   },
   {
@@ -1264,6 +1264,15 @@
     },
     {
      "level": "reason",
+     "scope": "C04-R1",
+     "work_key": "arxiv:2609.04217",
+     "title": "At Equal Inference Cost, Multi-Agent Structure Does Not Beat a Single Frozen Agent",
+     "stance": null,
+     "review_status": "unreviewed (R08 full reads integration; contrary entry, never counted); supplementary only (identity unverified, date caveat)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
      "scope": "C04-R2",
      "work_key": "arxiv:2503.13657",
      "title": "Why Do Multi-Agent LLM Systems Fail?",
@@ -1522,11 +1531,11 @@
    "review": {
     "a": 0,
     "b": 9,
-    "c": 16,
+    "c": 17,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 25
+    "items": 26
    },
    "claim_level_CL": {
     "a": 0,
@@ -1538,7 +1547,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 137,
+   "wording_log": 138,
    "unknown_shapes": []
   },
   {
@@ -1955,7 +1964,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 181,
+   "wording_log": 182,
    "unknown_shapes": []
   },
   {
@@ -2101,6 +2110,15 @@
      "title": "Training Language Models to Self-Correct via Reinforcement Learning",
      "stance": null,
      "review_status": "reviewed (review-round15-agents: identity ok, locator partly, finding accurate with corrected wording, contradicts)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C06-R2",
+     "work_key": "doi:10.24963/ijcai.2023/640",
+     "title": "Evaluating Human-AI Interaction via Usability, User Experience and Acceptance Measures for",
+     "stance": "mixed",
+     "review_status": "unreviewed (R08 full reads integration; contrary entry, never counted)",
      "reviewed_by": []
     },
     {
@@ -2294,11 +2312,11 @@
    "review": {
     "a": 0,
     "b": 0,
-    "c": 1,
+    "c": 2,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 1
+    "items": 2
    },
    "claim_level_CL": {
     "a": 0,
@@ -2310,7 +2328,7 @@
     "items": 8
    },
    "unanswered": [],
-   "wording_log": 117,
+   "wording_log": 118,
    "unknown_shapes": []
   },
   {
@@ -2689,7 +2707,7 @@
     "items": 18
    },
    "unanswered": [],
-   "wording_log": 96,
+   "wording_log": 97,
    "unknown_shapes": []
   },
   {
@@ -4576,7 +4594,7 @@
     "items": 5
    },
    "unanswered": [],
-   "wording_log": 123,
+   "wording_log": 125,
    "unknown_shapes": []
   },
   {

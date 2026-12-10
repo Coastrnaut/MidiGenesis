@@ -2023,6 +2023,72 @@
       "openalex_check": "2026-12-03 round 7: OpenAlex W7214058364 re-verified with the bearer header: 'Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation' (2026)"
      },
      "change": "2026-12-03 RP-041 round 6: added from redteam-C01-R3R4 missed_contrary (general-LLM per-family profile) after independent verification; the red team's 'meter <= 0.378' corrected to 0.248 for general LLMs; 2026-12-03 RP-041 round 7: scope wording for 0.378 and the gate-rejection rule added (review-round7-C01)"
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.14877367",
+     "title": "Composer's Assistant 2: Interactive Multi-Track MIDI Infilling with Fine-Grained User Control",
+     "authors": "Martin E. Malandro",
+     "year": 2024,
+     "venue": "Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024)",
+     "doi": "10.5281/zenodo.14877367",
+     "arxiv": "2407.14700",
+     "openalex": "W4406072155",
+     "url": "https://arxiv.org/abs/2407.14700",
+     "version": "published (ISMIR 2024 proceedings; DataCite DOI 10.5281/zenodo.14877367 is the version DOI of Zenodo record 14877367, ISMIR community, issued 2024-11-10, file 000047.pdf of 434,045 bytes, IsVersionOf the concept DOI 10.5281/zenodo.14877366. A second ISMIR-community record with the same title and issue date, version DOI 10.5281/zenodo.14877074 (concept 10.5281/zenodo.14877073), holds a 226-byte file of the same name and is not used. Neither DOI is indexed in OpenAlex or Crossref (DataCite-registered)). Edition read: arXiv 2407.14700v1 (19 Jul 2024, only version; comment 'To be published in ISMIR 2024'), OpenAlex W4406072155; the Zenodo proceedings PDF was not read.",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v1) read through a text extraction; no PDF downloaded or cached",
+     "context": "Multi-track MIDI infilling of selected track-measures inside the REAPER DAW; T5-like encoder-decoder trained on public-domain and permissively licensed MIDI; Lakh folders used only for validation and test.",
+     "music_domain": true,
+     "review_status": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
+     "verified": {
+      "identity": "DataCite 10.5281/zenodo.14877367 (ConferencePaper, Malandro, ISMIR 2024, issued 2024-11-10, cc-by-4.0, IsVersionOf 10.5281/zenodo.14877366) and Zenodo record 14877367 (ISMIR community, meeting ISMIR 2024, 000047.pdf 434,045 bytes); duplicate record 14877074 (226-byte file) noted, not used; arXiv/DataCite 10.48550/arxiv.2407.14700 (v1 2024-07-19, cc-by-4.0); OpenAlex W4406072155 (preprint)",
+      "hash_match": false,
+      "locator_read": "Sec 1, 3-5 with Table 1 and Table 2, Fig 2 caption and Sec 7 located in the HTML text (v1)",
+      "date": "2026-12-09",
+      "by": "research agent, R08 register integration (no PDF downloaded or cached)"
+     },
+     "source_note": "research-review-audit/r08-full-reads.md (full read 2026-12-09); identity rechecked 2026-12-09 against the arXiv API, DataCite, Crossref, OpenAlex and the Zenodo ISMIR community records (no key); no PDF downloaded",
+     "revision": 4,
+     "locator": "Sec 3-4 (new controls: onset density, pitch classes per onset, rhythmic interest, step/leap propensity, pitch range, rhythmic conditioning); Sec 5.1 and Table 1 (note F1); Sec 5.2 (control adherence per bin)",
+     "finding": "A learned infilling model given explicit per-measure controls (density, rhythmic interest, pitch step/leap propensity, pitch range and others) followed them imperfectly: for example, outputs hit the requested medium rhythmic-interest bin 42% of the time against 35.2% unconditioned (Sec 5.2), and the author notes the model occasionally fails to follow prompted rhythms (Sec 5.1). Note F1 rose to 77.01 / 70.74 / 78.34 from CA1's 52.59 / 31.65 / 53.74 (Table 1), with CA2 also receiving control information CA1 could not use.",
+     "entailment": "supports R4: a learned realiser given explicit attributes delivered them partially and unevenly by attribute.",
+     "limitations": "Single-author paper; learned model, not an LLM or a deterministic compiler; bins learned loosely; no comparison with a rule-based realiser on the same requests; the note-F1 gain over CA1 confounds model and control information.",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: measures attribute adherence of a trained symbolic generator, not an LLM pipeline or a deterministic compiler; consistent with R4's other indirect learned-realiser evidence.",
+     "counterevidence": "Note F1 rose sharply over CA1 with the added controls (Table 1), so explicit controls did help the learned realiser even though adherence stayed partial."
+    },
+    {
+     "work_key": "doi:10.1609/aaai.v39i2.32138",
+     "title": "MIDI-GPT: A Controllable Generative Model for Computer-Assisted Multitrack Music Composition",
+     "authors": "Philippe Pasquier; Jeff Ens; Nathan Fradet; Paul Triana; Davide Rizzotti; Jean-Baptiste Rolland; Maryam Safi",
+     "year": 2025,
+     "venue": "Proceedings of the AAAI Conference on Artificial Intelligence 39(2) (AAAI-25), pp. 1474-1482",
+     "doi": "10.1609/aaai.v39i2.32138",
+     "arxiv": "2501.17011",
+     "openalex": "W4409346471",
+     "url": "https://doi.org/10.1609/aaai.v39i2.32138",
+     "version": "published (AAAI-25; Crossref 10.1609/aaai.v39i2.32138, issued 2025-04-11, pp. 1474-1482). Edition read: arXiv 2501.17011v2 (4 Feb 2025; v1 28 Jan 2025; comment 'AAAI 25'); locators are v2 sections; the AAAI OJS page refused automated access on 2026-12-09, so differences from the version of record are unchecked.",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v2) read through a text extraction; no PDF downloaded or cached",
+     "locator": "Sec 2.2 and 3 (track- and bar-level infilling with past, current and future context); Sec 4 and 7.3 (attribute controls: instrument, style, note density, polyphony and duration ranges; control accuracy over 100 trials)",
+     "finding": "A GPT-2-style multitrack model (about 20M parameters, trained on GigaMIDI) given explicit attribute controls followed them unevenly: note-density control was mostly exact, while polyphony control was weaker than duration control (Sec 7.3, 100 trials). Infilled bars were judged stylistically equivalent to originals by StyleRank at temperature 1.0 (Sec 7.2).",
+     "entailment": "supports R4: a learned realiser delivered explicit attributes unevenly, with some fields followed closely and others only partly.",
+     "context": "Controllable multitrack symbolic generation and infilling for computer-assisted composition; event representation with track concatenation; hard polyphony limit by masked sampling.",
+     "limitations": "Learned model, not an LLM pipeline or a deterministic compiler; exact control accuracies and duplication rates are given in figures only; 8-16 bar context; heuristic originality search; dataset bias and unclear legal status (ethics statement); no user study of its own; read as arXiv v2, not the AAAI version of record.",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: attribute adherence of a trained symbolic generator; no LLM, no compiler, no same-brief comparison.",
+     "counterevidence": "Density control was mostly exact (Sec 7.3), so for some fields a learned realiser closes most of the gap.",
+     "music_domain": true,
+     "review_status": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
+     "verified": {
+      "identity": "Crossref 10.1609/aaai.v39i2.32138 (title, seven authors as listed, Proceedings of the AAAI Conference on Artificial Intelligence 39(2):1474-1482, issued 2025-04-11); OpenAlex W4409346471; arXiv/DataCite 10.48550/arxiv.2501.17011 (v1 2025-01-28, v2 2025-02-04, same title and authors)",
+      "hash_match": false,
+      "locator_read": "Sec 2.2, 3, 4, 5, 7.1-7.3 and the ethics statement located in the HTML text (arXiv v2)",
+      "date": "2026-12-09",
+      "by": "research agent, R08 register integration (no PDF downloaded or cached)"
+     },
+     "source_note": "research-review-audit/r08-full-reads.md (full read 2026-12-09); identity rechecked 2026-12-09 against the arXiv API, DataCite, Crossref, OpenAlex and the Zenodo ISMIR community records (no key); no PDF downloaded",
+     "revision": 4
     }
    ],
    "contrary": [
@@ -2695,7 +2761,9 @@
   "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C01-R1].contrary added doi:10.1145/3839592.3839710 (Personalized Music Composition with Large Language Models: A Pilot Study of Profile-Conditioned Generation and Rule-Based Quality Evaluation; stance mixed, directness direct; contrary entry, never counted)",
   "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C01-R1].contrary added doi:10.48550/arxiv.2608.03999 (Agogic: Performance-Timed Music Tokens for LLM-Native Text-to-Symbolic-Music Generation; stance mixed, directness indirect; contrary entry, never counted)",
   "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): reasons[id=C01-R1].links[work_key=arxiv:2201.10936].version was: 'published'; now: edition note (identity checked against arXiv, OpenReview, DataCite and OpenAlex; title and DOI unchanged)",
-  "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): displaced_reasons[former_id=C01-R4].links[work_key=doi:10.5281/zenodo.10265291].version was: 'published'; now: edition note (identity checked against arXiv, OpenReview, DataCite and OpenAlex; title and DOI unchanged)"
+  "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): displaced_reasons[former_id=C01-R4].links[work_key=doi:10.5281/zenodo.10265291].version was: 'published'; now: edition note (identity checked against arXiv, OpenReview, DataCite and OpenAlex; title and DOI unchanged)",
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C01-R4].links added doi:10.5281/zenodo.14877367 (Composer's Assistant 2: Interactive Multi-Track MIDI Infilling with Fine-Grained User Control; directness indirect; not counted: no independent review and no cached PDF hash)",
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C01-R4].links added doi:10.1609/aaai.v39i2.32138 (MIDI-GPT: A Controllable Generative Model for Computer-Assisted Multitrack Music Composition; directness indirect; not counted: no independent review and no cached PDF hash)"
  ],
  "displaced_reasons": [
   {

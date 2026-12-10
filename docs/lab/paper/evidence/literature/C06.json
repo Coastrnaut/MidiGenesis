@@ -969,6 +969,40 @@
      "merged_from": "peer-review RP-179 (agents referee)",
      "review_status": "reviewed (review-round15-agents: identity ok, locator partly, finding accurate with corrected wording, contradicts)",
      "redteam_note": "RP-179 agents-07"
+    },
+    {
+     "work_key": "doi:10.24963/ijcai.2023/640",
+     "title": "Evaluating Human-AI Interaction via Usability, User Experience and Acceptance Measures for MMM-C: A Creative AI System for Music Composition",
+     "authors": "Renaud Bougueng Tchemeube; Jeffrey Ens; Cale Plut; Philippe Pasquier; Maryam Safi; Yvan Grabit; Jean-Baptiste Rolland",
+     "year": 2023,
+     "venue": "Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence (IJCAI-23), AI and Arts track, pp. 5769-5778",
+     "doi": "10.24963/ijcai.2023/640",
+     "arxiv": "",
+     "openalex": "W4385764036",
+     "url": "https://www.ijcai.org/proceedings/2023/640",
+     "version": "published (IJCAI-23 proceedings; read as the IJCAI proceedings HTML of the version of record, 2026-12-09)",
+     "access": "full_text",
+     "access_note": "IJCAI proceedings page (HTML extraction of the version of record); no PDF downloaded or cached",
+     "locator": "Sec 4.2 (select bars, click Generate, undo; one temperature control); Sec 4.3-4.4 (three tasks; SUS, adapted CSI, two controllability items, TAM); Sec 5-6 and 6.1 (18 completers; SUS 71-76; ease of control 5.23/10, desire for more control 9.54/10; coded themes)",
+     "finding": "In a usability study of selection-and-regenerate composition in Cubase (MMM with one temperature control; 18 of 34 onboarded users completed at least one task), SUS was 71-76, but ease of control averaged 5.23/10 against a desire for more control of 9.54/10, and coded themes included difficulty steering (9/18) and repeated regeneration to find usable output.",
+     "entailment": "contrary in part: confining regeneration to selected bars did not by itself give users control of the result; they regenerated repeatedly to find usable output. It does not measure preservation of accepted material, and whether material outside the selection is locked is not stated.",
+     "bearing": "A qualifier to R2's benefit of local changes in practice: region-bounded regeneration with a single temperature control left users wanting more control. R2's claim concerns preservation of checked properties, which this study does not measure, so no wording change.",
+     "context": "Human-AI co-composition in a DAW (MMM in Cubase); vendor beta testers, June-July 2022, about 20-30 h each over 4-5 weeks; arrangement, variation and original-composition tasks on 16-bar material.",
+     "limitations": "Usability study, not a blinded preference of outputs; 18 completers, 17 male; adapted CSI and unvalidated custom items; some tests unnamed; vendor co-authors and vendor recruitment; no limitations section; no preservation measure.",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: user-reported control of region regeneration, not a test of confined revision on checked properties.",
+     "music_domain": true,
+     "stance": "mixed",
+     "review_status": "unreviewed (R08 full reads integration; contrary entry, never counted)",
+     "verified": {
+      "identity": "Crossref 10.24963/ijcai.2023/640 (title, seven authors as listed, Proceedings of IJCAI-23, pp. 5769-5778, issued 2023-08); OpenAlex W4385764036",
+      "hash_match": false,
+      "locator_read": "Sec 4.2-4.4, 5, 6 and 6.1 located in the proceedings HTML",
+      "date": "2026-12-09",
+      "by": "research agent, R08 register integration (no PDF downloaded or cached)"
+     },
+     "source_note": "research-review-audit/r08-full-reads.md (full read 2026-12-09); identity rechecked 2026-12-09 against the arXiv API, DataCite, Crossref, OpenAlex and the Zenodo ISMIR community records (no key); no PDF downloaded",
+     "revision": 4
     }
    ],
    "note": "Narrowed per red team RP-143 and the round-4 review: preservation of checked properties comes from re-checking accepted constraints (a design property of the gate; no counted study tests it), with locality helping only when a sound check supplies the location. Counted: Huang, PDB, minimal-edits, RARR, Tyen, Liu (oracle locations). Partial, not counted: Snell, MusiChat, Ding, Cococo, BeatEdit (not LLM revision). Contrary: Fernandes et al. 2026 (direct, music; 29.37% is checker admission, about 21% passed), Patchwork and ControlScope (indirect for R2).",
@@ -2527,7 +2561,8 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; SCoRe (arXiv 2409.12917) absent from MG-doc index.csv and pdf/ by id and title): reasons[id=C06-R2].contrary[work_key=doi:10.48550/arxiv.2409.12917].limitations was: 'two attempts; not music.'; now: 'two attempts; not music. No copy in the private archive (MG-doc), so these figures are unchecked there.'",
   "2026-12-09 REV-17 source check (research-review-audit/rev17-remaining-checks.md; SCoRe numbers and locator checked against the arXiv v2 HTML text: Table 2, Sec 3, Sec 6.1, abstract; all correct): reasons[id=C06-R2].contrary[work_key=doi:10.48550/arxiv.2409.12917].limitations was: 'No copy in the private archive (MG-doc), so these figures are unchecked there.'; now: 'No copy in the private archive (MG-doc); figures and locator checked against the arXiv v2 text on 2026-12-09 (Table 2, Sec 3, Sec 6.1, abstract; REV-17 remaining checks).'",
   "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C06-R4] arxiv:2407.00215 directness was: 'direct'; now: 'indirect'",
-  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C06-R4].contrary added doi:10.1109/access.2026.3751322 (Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control; stance mixed, directness indirect; contrary entry, never counted)"
+  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C06-R4].contrary added doi:10.1109/access.2026.3751322 (Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control; stance mixed, directness indirect; contrary entry, never counted)",
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C06-R2].contrary added doi:10.24963/ijcai.2023/640 (Evaluating Human-AI Interaction via Usability, User Experience and Acceptance Measures for MMM-C: A Creative AI System for Music Composition; stance mixed, directness indirect; contrary entry, never counted)"
  ],
  "aesthetic_clause_evidence": [
   {
@@ -2722,6 +2757,18 @@
    "action": "C06-R4 contrary entry (indirect, mixed); wording_log",
    "evidence": [
     "doi:10.1109/access.2026.3751322"
+   ]
+  },
+  {
+   "round": "R08 full reads 2026-12",
+   "date": "2026-12-09",
+   "id": "R8F-01",
+   "finding": "MMM-C usability study (IJCAI-23, doi 10.24963/ijcai.2023/640): selection-and-regenerate in a DAW with one temperature control; ease of control 5.23/10, desire for more control 9.54/10; users regenerated repeatedly to find usable output (n = 18).",
+   "answer_type": "c",
+   "response": "Conceded as a qualifier outside the claim's scope: confining regeneration to selected bars did not give users control of the result. R2 concerns loss on checked properties under confined change, which this study does not measure (no preservation count; whether material outside the selection is locked is not stated), and the claim already says nothing about aesthetics. No wording change.",
+   "action": "C06-R2 contrary entry (indirect, mixed); wording_log",
+   "evidence": [
+    "doi:10.24963/ijcai.2023/640"
    ]
   }
  ]

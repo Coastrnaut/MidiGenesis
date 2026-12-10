@@ -8,7 +8,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (132 items): a 9, b 49, c 70, d 5 (combined 1); no answer_type 0
 - Review-response answers (2 items): a 0, b 0, c 2, d 0; no answer_type 0
 - Claim-level CL- items (19): a 2, b 8, c 8, d 1; no answer_type 0
-- wording_log entries: 109
+- wording_log entries: 111
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -132,11 +132,11 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C04
 
-- Contrary entries: 34 (claim 0, reason 34, displaced 0); named in a review file: 22; removed_contrary: 0
+- Contrary entries: 35 (claim 0, reason 35, displaced 0); named in a review file: 22; removed_contrary: 0
 - Red-team answers (53 items): a 0, b 20, c 29, d 4; no answer_type 0
-- Review-response answers (25 items): a 0, b 9, c 16, d 0; no answer_type 0
+- Review-response answers (26 items): a 0, b 9, c 17, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 1, c 2, d 0; no answer_type 0
-- wording_log entries: 137
+- wording_log entries: 138
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -151,6 +151,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C04-R1 | Beyond Division of Labor: How Roles Shape Feedback and Recovery in Multi-Agent Systems (openalex:w7225258514) | - | reviewed (review-round15-agents: identity ok, locator yes, finding accurate, con | none |
 | reason | C04-R1 | PACE: More Agents, More Samples, or More Thinking? Untangling Coordination, Ensembling, an (openalex:w7233915691) | - | reviewed (review-round15-agents: identity ok, locator yes, finding accurate, par | none |
 | reason | C04-R1 | SAFEdit: Does Multi-Agent Decomposition Resolve the Reliability Challenges of Instructed C (arxiv:2604.25737) | mixed | unreviewed (lit sweep 2026-12 integration; contrary entry, never counted) | none |
+| reason | C04-R1 | At Equal Inference Cost, Multi-Agent Structure Does Not Beat a Single Frozen Agent (arxiv:2609.04217) | - | unreviewed (R08 full reads integration; contrary entry, never counted); suppleme | none |
 | reason | C04-R2 | Why Do Multi-Agent LLM Systems Fail? (arxiv:2503.13657) | - | - | review-round4-C04.json, review-round5-C04.json |
 | reason | C04-R2 | Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinki (arxiv:2604.02460) | - | - | none |
 | reason | C04-R2 | From Spark to Fire: Modeling and Mitigating Error Cascades in LLM-Based Multi-Agent Collab (arxiv:2603.04474) | - | - | review-round4-C04.json, review-round5-C04.json |
@@ -181,7 +182,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (52 items): a 3, b 21, c 27, d 1; no answer_type 0
 - Review-response answers (26 items): a 1, b 10, c 15, d 0; no answer_type 0
 - Claim-level CL- items (0): a 0, b 0, c 0, d 0; no answer_type 0
-- wording_log entries: 181
+- wording_log entries: 182
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -221,11 +222,11 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C06
 
-- Contrary entries: 30 (claim 0, reason 30, displaced 0); named in a review file: 18; removed_contrary: 0
+- Contrary entries: 31 (claim 0, reason 31, displaced 0); named in a review file: 18; removed_contrary: 0
 - Red-team answers (74 items): a 4, b 22, c 48, d 0; no answer_type 0
-- Review-response answers (1 items): a 0, b 0, c 1, d 0; no answer_type 0
+- Review-response answers (2 items): a 0, b 0, c 2, d 0; no answer_type 0
 - Claim-level CL- items (8): a 0, b 3, c 5, d 0; no answer_type 0
-- wording_log entries: 117
+- wording_log entries: 118
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -242,6 +243,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C06-R2 | From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Inst (arxiv:2609.34994) | - | awaiting re-review | review-round4-C06.json, review-round5-C06.json |
 | reason | C06-R2 | ControlScope: Workflow Revision and Reliability in LLM Agents (arxiv:2609.34313) | - | awaiting re-review | review-round4-C06.json, review-round5-C06.json |
 | reason | C06-R2 | Training Language Models to Self-Correct via Reinforcement Learning (doi:10.48550/arxiv.2409.12917) | - | reviewed (review-round15-agents: identity ok, locator partly, finding accurate w | none |
+| reason | C06-R2 | Evaluating Human-AI Interaction via Usability, User Experience and Acceptance Measures for (doi:10.24963/ijcai.2023/640) | mixed | unreviewed (R08 full reads integration; contrary entry, never counted) | none |
 | reason | C06-R3 | Improving Factuality and Reasoning in Language Models through Multiagent Debate (arxiv:2305.14325) | - | - | none |
 | reason | C06-R3 | Is Self-Repair a Silver Bullet for Code Generation? (arxiv:2306.09896) | - | - | none |
 | reason | C06-R3 | Reflexion: Language Agents with Verbal Reinforcement Learning (Shinn et al., NeurIPS 2023) (arxiv:2303.11366) | - | - | none |
@@ -266,7 +268,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (70 items): a 2, b 20, c 44, d 4; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (18): a 0, b 8, c 9, d 1; no answer_type 0
-- wording_log entries: 96
+- wording_log entries: 97
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -496,7 +498,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (61 items): a 7, b 21, c 33, d 0; no answer_type 0
 - Review-response answers (14 items): a 0, b 1, c 13, d 0; no answer_type 0
 - Claim-level CL- items (5): a 0, b 2, c 3, d 0; no answer_type 0
-- wording_log entries: 123
+- wording_log entries: 125
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|

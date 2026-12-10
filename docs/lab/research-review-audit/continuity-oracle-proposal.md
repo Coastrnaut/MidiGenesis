@@ -53,7 +53,7 @@ arXiv: infilling + boundary, inpainting + transition + smooth, infilling + evalu
 | Tan, Su and Yang, "Melody Infilling with User-Provided Structural Context", arXiv 2210.02829 | arXiv, OpenAlex (abstract) | yes | Notes that infilling "connects smoothly locally" yet can be "overly smooth": local continuity is not the whole goal. Supports pairing PCO and SJ with edit success |
 | Malandro, "Composer's Assistant: ... Multi-Track MIDI Infilling", ISMIR 2023, arXiv 2301.12525 | arXiv, OpenAlex, cached text | yes, as 10.5281/zenodo.10265291 (OpenAlex resolves it to 10.5281/zenodo.10265290; Crossref has no record, the DOI is DataCite) | Per-example pitch-class histogram entropy difference and groove similarity against the masked ground truth; Wilcoxon signed-rank with Holm. A separate preference test |
 | Guo, Simpson, Kiefer and Magnusson, "MusIAC", LNCS 2022 pp. 341-356, 10.1007/978-3-031-03789-4_22 (arXiv 2202.05528) | Crossref, cached text | yes | Compares chromagram, interval, duration and onset-interval histograms of the infill with the original span; says the listening check is future work |
-| von Rütte et al., "FIGARO", ICLR 2023, arXiv 2201.10936 | arXiv, OpenAlex, cached text | yes (stored under an older version title, "FIGARO: Controllable Music Generation using Learned ...") | Reports that overlapping area (citing Choi et al. 2020 and Wu and Yang 2021) ignores order: "a sequence has maximal overlapping area with itself in reverse order". Bar-wise chroma and grooving cosine similarity. Notes that reconstruction accuracy and sample quality "are not necessarily correlated" |
+| von Rütte et al., "FIGARO", ICLR 2023, arXiv 2201.10936 | arXiv, OpenAlex, cached text | yes (stored under the ICLR 2023 venue title, "FIGARO: Controllable Music Generation using Learned ..."; arXiv keeps the v1 title; edition read arXiv v4) | Reports that overlapping area (citing Choi et al. 2020 and Wu and Yang 2021) ignores order: "a sequence has maximal overlapping area with itself in reverse order". Bar-wise chroma and grooving cosine similarity. Notes that reconstruction accuracy and sample quality "are not necessarily correlated" |
 | Wu and Yang, "MuseMorphose", IEEE/ACM TASLP 31:1953-1967, 10.1109/taslp.2023.3270726 (arXiv 2105.04090) | Crossref, arXiv | yes | Source of the chroma and groove similarity that FIGARO reuses. Full text not read in this pass |
 | Choi et al., "Encoding Musical Style with Transformer Autoencoders", ICML 2020, arXiv 1912.05537 | arXiv, OpenAlex | no | Overlapping-area similarity of feature histograms (via FIGARO's citation; full text not read) |
 | Chen et al., "Music SketchNet", arXiv 2008.01291 | arXiv, cached text | no | Splits test songs by past/future context similarity; on repetitive contexts "copying is the correct behaviour". Supports the copy guard being a flag, not a failure |
@@ -281,9 +281,11 @@ Mutation log (one row per planted value):
 - Measures: 2 (PCO, SJ) plus 1 review flag (copy guard). Binary endpoints: 2 (PCO kept, SJ kept).
 - Golden cases: 8 (CO-1..CO-8), 12 planted wrong values (12 mutation-log rows), 10 binary verdicts (two each in CO-1,
   CO-3, CO-4, CO-5 and CO-7; CO-7's two are exclusions).
-- Works checked: 18 (9 already in sources.json, 9 not). Two sources.json records differ from their current API record:
-  FIGARO's stored title is an older version title; Composer's Assistant's stored DOI ...291 resolves in OpenAlex to
-  ...290.
+- Works checked: 18 (9 already in sources.json, 9 not). Two sources.json records differ from their current API record,
+  and neither is an identity error ([register-identity-fixes.md](register-identity-fixes.md), 2026-12-09): FIGARO's
+  stored title is the ICLR 2023 venue title (OpenReview), while arXiv and OpenAlex keep the v1 preprint title; the
+  edition read is arXiv v4, the camera-ready PDF. Composer's Assistant's stored DOI ...291 is the version DOI of the
+  ISMIR 2023 proceedings record, and OpenAlex resolves it to the concept DOI ...290.
 - Rulings that A5 or the owner may change before registration, never after: k = 2; counts not durations; side mean not
   pooled; top voice for seams; no look-back past k; no minimum note count.
 - Not settled here: whether candidate (2) is chosen (owner, after A5); the oracle's MG row (engineering); a grooving

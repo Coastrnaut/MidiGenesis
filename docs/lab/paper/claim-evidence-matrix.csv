@@ -23,6 +23,8 @@ C01,C01-R4,doi:10.48550/arxiv.2407.04331,Shu2024musebarcontrol,Abstract (PDF p.1
 C01,C01-R4,arxiv:2306.00110,Lu2023musecoco,"App. B.4, Table 13 (PDF p.16); attribute values and extraction methods, Tables 9-10 (PDF p.14)",direct,independent-review-round17-rev02,supports,True
 C01,C01-R4,doi:10.48550/arxiv.2607.11334,Dai2026verifierguided,Table 6 (App. B); Sec 1 (arXiv v2),indirect,independent-review-round17-rev02,supports,True
 C01,C01-R4,doi:10.48550/arxiv.2609.23665,Liu2026do,App. D.1 Table 23 (PDF p.25); Sec 5.6 (PDF p.8); key-verifier calibration (PDF p.19),direct,independent-review-round17-rev02,supports,True
+C01,C01-R4,doi:10.5281/zenodo.14877367,,"Sec 3-4 (new controls: onset density, pitch classes per onset, rhythmic interest, step/leap propensity, pitch range, rhythmic conditioning); Sec 5.1 and Table 1 (note F1); Sec 5.2 (control adherence per bin)",indirect,,,False
+C01,C01-R4,doi:10.1609/aaai.v39i2.32138,,"Sec 2.2 and 3 (track- and bar-level infilling with past, current and future context); Sec 4 and 7.3 (attribute controls: instrument, style, note density, polyphony and duration ranges; control accuracy over 100 trials)",indirect,,,False
 C02,C02-R1,arxiv:2405.09901,Wang2024wholesong,Sec 3.1 and Table 1 (PDF pp.3-4); Sec 5.3 'Objective evaluation' and Table 2 (PDF p.8); Sec 5.3 whole-song survey and Fig. 3 (PDF pp.8-9),direct,independent-review-round17-rev02,supports,True
 C02,C02-R1,doi:10.1109/icassp43922.2022.9747802,Zou2022melons,"Sec 2.1-2.2 and Table 1 (bar-level structure graph); Sec 4.1 (relation accuracy); Sec 4.2, Table 3 and Fig. 4 (listening test) (arXiv v3 PDF)",direct,independent-review-round17-rev02,supports,True
 C02,C02-R1,doi:10.1109/icassp49357.2023.10095098,Wu2023compose,"Sec 3 and Fig. 2 (PDF p.2); Sec 4.3-4.5 (PDF p.3); Sec 5, Tables 2-4 (PDF p.4) (arXiv v4 PDF)",direct,independent-review-round17-rev02,supports,True
@@ -113,6 +115,7 @@ C05,C05-R3,doi:10.1162/tacl_a_00713,Kamoi2024when,"Sec 5.1, Table 5; Abstract fi
 C05,C05-R3,doi:10.1145/3613904.3642495,,Sec 5.1 RQ1 (p4); Sec 5.2 RQ2 (p4-5),indirect,independent-review-round3-C05,partial,False
 C05,C05-R3,doi:10.31224/7995,Ding2026executable,Abstract; Sec 6.1 RQ1 (p10-11); Sec 6.2 RQ2 (p11); Sec 9 Threats to Validity (p15-16),direct,independent-review-round17-rev02,supports,True
 C05,C05-R3,arxiv:2611.10063,Rodrigues2026done,"Abstract (p1); Sec 3 populations; F1 (p6-7, single-variable ablation paragraph); tolerance-scaling table",direct,independent-review-round17-rev02,supports,True
+C05,C05-R3,arxiv:2505.08203,,"Abstract; Sec 3.2 and Table 1 (31 development and 1,116 test tuples; unit tests as Boolean symbolic checks); Sec 4.2 (unit tests against the drummer's labels: TPR 89%, TNR 94%); Sec 4.3 (swing example); Sec 5 (limitations)",indirect,,,False
 C05,C05-R4,arxiv:2503.13657,Cemri2025why,"Sec 3.2 (IAA rounds, kappa 0.88), Sec 3.3 Table 2 (LLM annotator kappa 0.77), Sec 3.4 (out-of-domain kappa 0.79)",direct,independent-review-round17-rev02,supports,True
 C05,C05-R4,arxiv:2505.00212,Zhang2025which,"Abstract (p.1; 53.5% and 14.2%); Sec 4, Table 1 (p.6; per-setting values whose four-cell means equal the abstract figures, agent from all-at-once and step from step-by-step, with and without ground truth)",direct,independent-review-round17-rev02,supports,True
 C05,C05-R4,doi:10.1145/3491102.3517582,Wu2022ai,Sec 5.2 (p10); Sec 5.3.4 debuggability (p12); Sec 5.3.6 (p13),indirect,independent-review-round17-rev02,supports,True
@@ -173,6 +176,7 @@ C07,C07-R4,doi:10.5281/zenodo.10265291,Malandro2023composers,Sec 1 (PDF p.1); Se
 C07,C07-R4,arxiv:1612.01010,Hadjeres2017deepbach,"Sec 1 (PDF p.2, 'positional, unary user-defined constraints'); Sec 4.1 'Interactive composition' (PDF p.7); Sec 5 (PDF p.7)",indirect,independent-review-round17-rev02,supports,True
 C07,C07-R4,arxiv:2611.29283,,"Sec 3 (typed operations validated and applied by script); Sec 5.1 and Table 2 (16 frozen revision requests x 3 draws x 4 conditions x 5 models, 960 draws); Sec 6-7 (limitations)",direct,,,False
 C07,C07-R4,arxiv:2604.15597,,"Abstract; Sec 4.1 and Table 1 (end-of-simulation reconstruction); Sec 5, Table 9 and Fig 7 (critical failures; deletion vs corruption)",indirect,,,False
+C07,C07-R4,doi:10.5281/zenodo.14877367,,"Fig 2 caption, Sec 1 and Sec 4 (selected track-measures infilled; unmasked track-measures form the encoder prompt; unselected items stay unchanged in the DAW); Sec 5.1 and Table 1; Sec 5.3 and Table 2 (listening study)",indirect,,,False
 C08,C08-R1,url:colinraffel.com/publications/ismir2016extracting.pdf,Raffel2016extracting,"Sec 1; Sec 2.1-2.6; Fig. 1 (178,561 unique MIDI files)",direct,independent-review-round17-rev02,supports,True
 C08,C08-R1,arxiv:2008.01951,Dong2020muspy,Sec 3.1 and Table 2; Sec 3.2 Table 1,indirect,independent-review-round17-rev02,supports,True
 C08,C08-R1,arxiv:2206.01071,CancinoChacon2022partitura,"Introduction (unnumbered, arXiv p.2); Sec 2.2 (arXiv p.4); Sec 3.1 (arXiv p.6; load_score_midi / load_performance_midi)",indirect,independent-review-round17-rev02,supports,True
@@ -308,6 +312,8 @@ C13,C13-R1,doi:10.1007/s10844-013-0249-4,Urbano2013evaluation,"Sec. 3.3 Validity
 C13,C13-R1,arxiv:2510.05881,Chen2025segmentfactorized,Table 1 (p.4); Sec 3 (pp.3-4); App. E user study (p.10),direct,independent-review-round17-rev02,supports,True
 C13,C13-R1,arxiv:2612.00553,Soatto2026ariastructure,Sec 2.4 (p.4); Table 1 (p.5); Sec 3 (pp.5-6),direct,independent-review-round15-stats,partial,False
 C13,C13-R1,arxiv:2509.00051,Kader2025a,Abstract; Sec 4.1 'Limitations of Symbolic Music Evaluation' and Sec 4.3 'Summary of Major Limitations' (PDF p.9),indirect,independent-review-round17-rev02,supports,True
+C13,C13-R1,arxiv:2610.36715,,"Abstract; Sec 3.1 and App B-D (twelve MIDI-expressible operations, FluidSynth rendering); Sec 4.2 (measures); Sec 4.3 and Table 3 (rankings by metric); Sec 4.1 and App E (dataset listening check); Sec 5 (limitations)",indirect,,,False
+C13,C13-R1,arxiv:2512.14629,,"Abstract; Sec 2 (ten metrics in four facets); Sec 3.1, Table 2 and App B (500 planted edit pairs from 50 Lakh MIDI files); Sec 3.2, Table 3 and App C (listener check); Sec 4 (case studies)",indirect,,,False
 C13,C13-R2,doi:10.1007/s00521-018-3849-7,Yang2020on,"Sec 4.1 Experiment 1, Sec 4.1.2, Table 2, Fig. 3 (pp. 7-8)",direct,independent-review-round17-rev02,supports,True
 C13,C13-R2,arxiv:2008.01951,Dong2020muspy,"Sec 4 ""Dataset Analysis"", Fig. 5 (p. 4) and Figs. 6-7 (p. 5)",direct,independent-review-round17-rev02,supports,True
 C13,C13-R2,ismir:2004-000240,McKay2004automatic,"Sec 3 (109 features: instrumentation, texture, rhythm, dynamics, pitch statistics, melody, chords); Sec 6 and Fig. 2",indirect,independent-review-round17-rev02,supports,True

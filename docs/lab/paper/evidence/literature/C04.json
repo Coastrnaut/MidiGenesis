@@ -624,6 +624,40 @@
       "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
      },
      "revision": 4
+    },
+    {
+     "work_key": "arxiv:2609.04217",
+     "title": "At Equal Inference Cost, Multi-Agent Structure Does Not Beat a Single Frozen Agent",
+     "authors": "David Dylan; Aoife Brennan; Cian Murphy; Niamh O'Sullivan; Conor Kelly; Saoirse Walsh",
+     "year": 2026,
+     "venue": "arXiv preprint (no venue comment)",
+     "doi": "10.48550/arxiv.2609.04217",
+     "arxiv": "2609.04217",
+     "openalex": "W7211870663",
+     "url": "https://arxiv.org/abs/2609.04217",
+     "version": "arXiv preprint (v1, only version). DATE CAVEAT: arXiv gives v1 as submitted 2026-06-25, but an id beginning 2609 belongs to September 2026. DataCite 10.48550/arxiv.2609.04217 records Submitted 2026-06-25, Updated 2026-09-07 and Available 2026-09 (DOI registered 2026-09-07); OpenAlex W7211870663 gives publication date 2026-06-25, record created 2026-09-08. This fits a June submission first announced in September, but the registries do not say why, and the paper names no venue; identity treated as unverified.",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v1) read through a text extraction; no PDF downloaded or cached",
+     "evidence_role": "supplementary only (date caveat): not to be cited as primary evidence; the matched-budget point rests on arXiv 2604.02460 and arXiv 2601.12307, already under this reason",
+     "locator": "Sec III-V (one frozen Qwen2.5-7B for every role, greedy decoding; MA-Evolve vs an evolved single agent at an equal number of LLM calls); Sec VI and App C (ALFWorld 134 tasks, WebShop 80 sessions; McNemar, paired bootstrap); Sec VII-B; Sec IX (limitations)",
+     "finding": "With one frozen Qwen2.5-7B serving every role, a Planner-Executor-Critic team whose prompts were evolved at an equal LLM-call budget did not beat an evolved single agent: ALFWorld 0.769 vs 0.754 (McNemar 9-7, p = 0.80) at 32.2 vs 18.0 evaluation calls per task, with the gain over the stock agent coming from the executor; WebShop 0.185 vs 0.245 (p = 0.12).",
+     "entailment": "contrary: at a matched call budget during optimisation, role separation across agents gave no measurable gain over one agent and cost more calls at evaluation; consistent with R1's concession that no accuracy benefit is claimed.",
+     "bearing": "Adds one more matched-budget null result to arXiv 2604.02460 and arXiv 2601.12307; no wording change, since R1 already claims no accuracy benefit and the claim names parity or loss at matched budgets. Supplementary only, because of the unresolved date-id mismatch.",
+     "context": "Text-based embodied and web-shopping agent benchmarks (ALFWorld, WebShop); not music.",
+     "limitations": "Preprint with an unresolved date-id mismatch and uncited companion manuscripts; one 7B backbone, one topology, one optimiser, two benchmarks; single greedy runs, no seeds; some leave-one-in cells unfinished after a planner-path error (Sec VII-B).",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: not symbolic or LLM-driven music.",
+     "music_domain": false,
+     "review_status": "unreviewed (R08 full reads integration; contrary entry, never counted); supplementary only (identity unverified, date caveat)",
+     "verified": {
+      "identity": "arXiv API (2609.04217v1, published 2026-06-25, six authors as listed); DataCite 10.48550/arxiv.2609.04217 (cc-by-4.0; Submitted 2026-06-25, Updated 2026-09-07, Available 2026-09); OpenAlex W7211870663 (publication date 2026-06-25, created 2026-09-08); date-id mismatch not explained by any registry: UNVERIFIED",
+      "hash_match": false,
+      "locator_read": "Sec III-IX and App C located in the HTML text (v1)",
+      "date": "2026-12-09",
+      "by": "research agent, R08 register integration (no PDF downloaded or cached)"
+     },
+     "source_note": "research-review-audit/r08-full-reads.md (full read 2026-12-09); identity rechecked 2026-12-09 against the arXiv API, DataCite, Crossref, OpenAlex and the Zenodo ISMIR community records (no key); no PDF downloaded",
+     "revision": 4
     }
    ],
    "note": "Original reason assumes partitioning helps; literature supports that roles change and often improve outputs but almost never under matched budgets, so narrowed.",
@@ -3193,7 +3227,8 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; work_key is the ISMIR (zenodo) copy but cache_sha256 and the Fig. 4/Table 6 numbering are the arXiv v2 file; in the ISMIR copy the listening result is Figure 2 and Table 6 is a prompt table.): reasons[id=C04-R1].links[work_key=doi:10.5281/zenodo.14877425].locator was: 'Sec 2.3.1 (role assignment), Sec 3.3, Fig. 4, Table 6'; now: 'Sec 2.3.1 (role assignment), Sec 3.3, Fig. 4, Table 6 (arXiv v2 numbering; ISMIR copy Fig. 2)'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; 47%/11% are in Sec 4.2.1 Overall takeaways (PDF p.5); Sec 5 is the Discussion (arxiv-2502.05227.pdf)): reasons[id=C04-R2].contrary[work_key=arxiv:2502.05227].locator was: 'Abstract; Sec 5'; now: 'Abstract; Sec 4.2.1'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; same locator correction inside the finding): reasons[id=C04-R2].contrary[work_key=arxiv:2502.05227].finding was: '(Abstract; Sec 5)'; now: '(Abstract; Sec 4.2.1)'",
-  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C04-R1].contrary added arxiv:2604.25737 (SAFEdit: Does Multi-Agent Decomposition Resolve the Reliability Challenges of Instructed Code Editing?; stance mixed, directness indirect; contrary entry, never counted)"
+  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C04-R1].contrary added arxiv:2604.25737 (SAFEdit: Does Multi-Agent Decomposition Resolve the Reliability Challenges of Instructed Code Editing?; stance mixed, directness indirect; contrary entry, never counted)",
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C04-R1].contrary added arxiv:2609.04217 (At Equal Inference Cost, Multi-Agent Structure Does Not Beat a Single Frozen Agent; stance contrary, directness indirect; contrary entry, never counted; supplementary only, date caveat)"
  ],
  "round5_review_response": [
   {
@@ -3260,6 +3295,18 @@
    "action": "C04-R1 contrary entry (indirect, mixed); wording_log",
    "evidence": [
     "arxiv:2604.25737"
+   ]
+  },
+  {
+   "round": "R08 full reads 2026-12",
+   "date": "2026-12-09",
+   "id": "R8F-01",
+   "finding": "At Equal Inference Cost (arXiv 2609.04217, preprint, identity unverified): with one frozen Qwen2.5-7B, an evolved Planner-Executor-Critic team did not beat an evolved single agent at an equal LLM-call budget (ALFWorld 0.769 vs 0.754, p = 0.80, at 32.2 vs 18.0 calls per task; WebShop 0.185 vs 0.245).",
+   "answer_type": "c",
+   "response": "Conceded and consistent: R1 claims no accuracy benefit and the claim already reports parity or loss at matched budgets. Entered as a supplementary contrary entry only, with the date caveat (v1 stamped 2026-06-25 under a September 2026 id); the matched-budget point rests on arXiv 2604.02460 and arXiv 2601.12307. No wording change.",
+   "action": "C04-R1 contrary entry (indirect, supplementary only); wording_log",
+   "evidence": [
+    "arxiv:2609.04217"
    ]
   }
  ]

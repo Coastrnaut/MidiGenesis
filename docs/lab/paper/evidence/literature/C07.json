@@ -1360,6 +1360,40 @@
       "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
      },
      "revision": 4
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.14877367",
+     "title": "Composer's Assistant 2: Interactive Multi-Track MIDI Infilling with Fine-Grained User Control",
+     "authors": "Martin E. Malandro",
+     "year": 2024,
+     "venue": "Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024)",
+     "doi": "10.5281/zenodo.14877367",
+     "arxiv": "2407.14700",
+     "openalex": "W4406072155",
+     "url": "https://arxiv.org/abs/2407.14700",
+     "version": "published (ISMIR 2024 proceedings; DataCite DOI 10.5281/zenodo.14877367 is the version DOI of Zenodo record 14877367, ISMIR community, issued 2024-11-10, file 000047.pdf of 434,045 bytes, IsVersionOf the concept DOI 10.5281/zenodo.14877366. A second ISMIR-community record with the same title and issue date, version DOI 10.5281/zenodo.14877074 (concept 10.5281/zenodo.14877073), holds a 226-byte file of the same name and is not used. Neither DOI is indexed in OpenAlex or Crossref (DataCite-registered)). Edition read: arXiv 2407.14700v1 (19 Jul 2024, only version; comment 'To be published in ISMIR 2024'), OpenAlex W4406072155; the Zenodo proceedings PDF was not read.",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v1) read through a text extraction; no PDF downloaded or cached",
+     "context": "Multi-track MIDI infilling of selected track-measures inside the REAPER DAW; T5-like encoder-decoder trained on public-domain and permissively licensed MIDI; Lakh folders used only for validation and test.",
+     "music_domain": true,
+     "review_status": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
+     "verified": {
+      "identity": "DataCite 10.5281/zenodo.14877367 (ConferencePaper, Malandro, ISMIR 2024, issued 2024-11-10, cc-by-4.0, IsVersionOf 10.5281/zenodo.14877366) and Zenodo record 14877367 (ISMIR community, meeting ISMIR 2024, 000047.pdf 434,045 bytes); duplicate record 14877074 (226-byte file) noted, not used; arXiv/DataCite 10.48550/arxiv.2407.14700 (v1 2024-07-19, cc-by-4.0); OpenAlex W4406072155 (preprint)",
+      "hash_match": false,
+      "locator_read": "Sec 1, 3-5 with Table 1 and Table 2, Fig 2 caption and Sec 7 located in the HTML text (v1)",
+      "date": "2026-12-09",
+      "by": "research agent, R08 register integration (no PDF downloaded or cached)"
+     },
+     "source_note": "research-review-audit/r08-full-reads.md (full read 2026-12-09); identity rechecked 2026-12-09 against the arXiv API, DataCite, Crossref, OpenAlex and the Zenodo ISMIR community records (no key); no PDF downloaded",
+     "revision": 4,
+     "locator": "Fig 2 caption, Sec 1 and Sec 4 (selected track-measures infilled; unmasked track-measures form the encoder prompt; unselected items stay unchanged in the DAW); Sec 5.1 and Table 1; Sec 5.3 and Table 2 (listening study)",
+     "finding": "Composer's Assistant 2 infills only the track-measures a user selects in REAPER; the unmasked track-measures form the prompt and unselected items stay unchanged in the DAW. A listening study (18 snippets, 28 volunteers) found no significant real vs co-created difference after Holm-Bonferroni correction, which the author attributes possibly to low power.",
+     "entailment": "Region-scoped regeneration of selected track-measures keeps the rest of a multi-track MIDI piece in place by construction of the host workflow; preservation is not measured.",
+     "limitations": "Single-author paper; preservation of unselected material is a property of the host workflow and is not counted; learned model; occasional failure to follow prompted rhythms (Sec 5.1); subjective results depend on the composer.",
+     "directness": "indirect",
+     "directness_note": "mechanism only, as for Composer's Assistant (ISMIR 2023) under this reason: unselected measures are held by the DAW workflow; no count of preserved notes.",
+     "directness_scope": "mechanism only: region infilling inside the REAPER DAW keeps unselected track-measures unchanged; preservation of non-target material is not measured",
+     "counterevidence": "none on preservation; the author notes imperfect control understanding (Sec 5.2)."
     }
    ],
    "contrary": [
@@ -1581,7 +1615,8 @@
   "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C07-R1] doi:10.1145/568513.568515 directness was: 'direct'; now: 'indirect'",
   "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C07-R4].links added arxiv:2611.29283 (ARRANGE: Agentic Skills for Layering Vocals; directness direct; not counted: no independent review and no cached PDF hash)",
   "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C07-R4].links added arxiv:2604.15597 (LLMs Corrupt Your Documents When You Delegate; directness indirect; not counted: no independent review and no cached PDF hash)",
-  "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): reasons[id=C07-R4].links[work_key=doi:10.5281/zenodo.10265291].version was: 'published'; now: edition note (identity checked against arXiv, OpenReview, DataCite and OpenAlex; title and DOI unchanged)"
+  "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): reasons[id=C07-R4].links[work_key=doi:10.5281/zenodo.10265291].version was: 'published'; now: edition note (identity checked against arXiv, OpenReview, DataCite and OpenAlex; title and DOI unchanged)",
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C07-R4].links added doi:10.5281/zenodo.14877367 (Composer's Assistant 2: Interactive Multi-Track MIDI Infilling with Fine-Grained User Control; directness indirect; not counted: no independent review and no cached PDF hash)"
  ],
  "displaced_reasons": [
   {
