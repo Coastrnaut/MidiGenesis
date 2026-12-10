@@ -1,131 +1,253 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Independent statistics oracle, part a: independence guard, paired exact methods and proportions (MG-1047, F33-a)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/mg-1047-1050-oracles` (group G12 agent, plan group G11; spec folder
+`specs/1047-mg-1047-stats-oracle-independence-paired-exact`)
 
-**Created**: [DATE]
+**Created**: 2026-12-09
 
-**Status**: Draft
+**Status**: Draft (pipelined: specify..analyze now; implement waits until the lead reports MG-1026 done and names the
+commit to merge)
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1047 (Round 8 F33-a, group G11, Wave 2): independent native statistics oracle, part
+a. Acceptance R8F33-AC01 (independence: planted product include or link rejected by the configure/build guard,
+separate authorship documented, no portable_math.h), R8F33-AC02 (paired exact: hand-worked paired sample with ties
+and zeros, Wilcoxon signed-rank and sign test exact p and Hodges-Lehmann estimate; planted wrong tie handling caught;
+goldens), R8F33-AC03 (proportions: zero/all successes and small contingency tables, Wilson, Clopper-Pearson, rule of
+three, exact binomial, exact McNemar, Fisher exact; invalid n/count refused; goldens)."
+
+Plan entry: `docs/lab/engineering/rounds/round8/round8-plan.md` MG-1047 (Dependency MG-1015, MG-1026; files
+`tests/oracles/stats_methods/**`, `cmake/OracleIndependence.cmake`; shared file order S18, first writer). Master
+plan: R8F33 and the F33 acceptance references (`round8-master-plan.md` section 6). Research rules R1-R7:
+`docs/lab/round8/oracle-independence.md`. The F33 planning note (round8/plan-g3-f19,
+`docs/lab/engineering/rounds/round8/planning/F33-native-stats-oracle.md`) is folded into this spec and the plan; it
+is not copied anywhere permanent.
+
+## Background
+
+The project's experiment statistics (the C++ port of `scripts/experiments/stats.py`, Round 7) are checked today
+only against `stats.py`, from which they were translated line by line. An oracle that shares the algorithm of the
+code it checks tends to be wrong in the same way. Round 8 replaces that Python oracle with an independent native one
+that shares no code, no tables and no derivation with the product: written from the cited statistical literature
+and hand calculation, using a different algorithm wherever one exists, and anchored by small hand-checked goldens
+that both the oracle and the product must reproduce.
+
+This feature delivers the first part: the separate oracle program with the paired exact methods and the proportion
+methods, the goldens for them, and extensions of the oracle independence guard for the oracle-to-product direction
+(the product-to-oracle direction is MG-1026's `governance.r8_oracle_contamination`). Multiplicity adjustments,
+bootstrap and the three-way parity against the product and `stats.py` are MG-1048. Nothing in the product statistics
+or in `stats.py` changes.
+
+## Clarifications
+
+(Filled by /speckit-clarify.)
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A contaminated oracle cannot pass the independence guard (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A reviewer wants proof that the new statistics oracle cannot quietly start sharing product code or numbers. The
+independence guard reads every oracle program's build description and sources and rejects a product library link, a
+product include folder, an include of a product header (by path, or by the name of a product statistics or
+portable-math header wherever it lives), and a critical numeric constant copied from the product statistics sources.
+Planted cases prove each rule fires. The oracle's authorship record says who wrote it, from which cited sources,
+and which product and Python files were not read.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: R8F33-AC01 and research rules R1, R5 and R7. Without it the oracle's values carry no weight.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: Run the independence check (CTest `governance.oracle_independence`) on the repository: the
+real oracle list (now including the statistics methods oracle) is clean and every planted case is reported.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the real oracle targets, **When** the guard runs, **Then** it reports 0 defects and counts the new
+   statistics methods oracle among the checked targets.
+2. **Given** a planted oracle target that links a product library, **When** the guard runs, **Then** it reports a
+   product link defect naming the target and the library.
+3. **Given** a planted oracle source that includes the product portable-math header by its file name from a local
+   copy (not through the `midigenesis/` path), **When** the guard runs, **Then** it reports a forbidden product
+   header name defect naming the source and the header.
+4. **Given** a planted oracle source containing a long numeric literal that also appears in the product statistics
+   sources and is not on the cited-constant allow-list, **When** the guard runs, **Then** it reports a shared
+   constant defect naming the source, the literal and the product file.
+5. **Given** the authorship record of the statistics methods oracle, **When** the guard runs, **Then** it fails if
+   the record is missing or lacks the author, the sources read, the files not read or the date.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Paired exact methods reproduce hand-worked goldens, including ties and zeros (Priority: P1)
 
-[Describe this user journey in plain language]
+A statistician gives the oracle small paired samples with tied absolute differences and zero differences and checks
+the exact Wilcoxon signed-rank result (positive rank sum and exact one- and two-sided p), the exact sign test, and
+the Hodges-Lehmann estimate against values worked out by hand and written into the golden table before the code
+existed. A planted defect in tie handling must make a golden fail.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: R8F33-AC02. Paired exact tests are the main decision rule of the experiments.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: Run the oracle contract check (CTest `oracle.stats_methods_contract`): every paired golden
+matches exactly; the planted tie-handling defect run fails at least one golden; every planted wrong expectation is
+rejected.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a hand-worked sample with no ties and no zeros, **When** the oracle computes the Wilcoxon signed-rank
+   test, **Then** the positive rank sum and the exact p values equal the golden exactly (they are rationals with a
+   power-of-two denominator).
+2. **Given** a sample with tied absolute differences, **When** the oracle computes the test, **Then** tied values get
+   their average (mid) rank and the exact p values come from the permutation distribution of those mid-ranks, equal
+   to the golden.
+3. **Given** a sample containing zero differences, **When** the oracle computes the test under each zero rule
+   (zeros dropped before ranking, or zeros ranked and then given no sign), **Then** the results equal the goldens for
+   that rule.
+4. **Given** the same samples, **When** the oracle computes the sign test (zeros dropped), **Then** the counts and the
+   exact binomial p values equal the goldens.
+5. **Given** a sample, **When** the oracle computes the Hodges-Lehmann one-sample estimate, **Then** it equals the
+   golden median of the pairwise (Walsh) averages.
+6. **Given** the oracle run with the planted tie-handling defect switched on (ordinal instead of mid ranks), **When**
+   the contract check compares it with the goldens, **Then** at least one tie golden fails and the check reports the
+   defect as caught.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Proportion methods reproduce boundary goldens and refuse invalid counts (Priority: P1)
 
-[Describe this user journey in plain language]
+A statistician checks intervals and exact tests for proportions at their boundaries: zero successes, all successes,
+small two-by-two tables, and discordant-pair counts. Invalid counts are refused with a named field instead of
+producing a number.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: R8F33-AC03. Proportion intervals and exact tests decide many experiment claims, and their
+boundary cases are where implementations differ.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: Run `oracle.stats_methods_contract`: every proportion golden matches within its declared
+tolerance, and every invalid-input case is refused with exit code 5 naming the field.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** 0 of n and n of n successes, **When** the oracle computes the Wilson score interval, the
+   Clopper-Pearson exact interval and the rule-of-three upper bound, **Then** the bounds equal the goldens (exact 0
+   or 1 at the closed boundary; the open boundary within the declared tolerance).
+2. **Given** k of n successes and a null proportion, **When** the oracle computes the exact binomial test, **Then**
+   the one-sided and two-sided p values equal the goldens.
+3. **Given** discordant counts b and c, **When** the oracle computes the exact McNemar test (one- and two-sided),
+   **Then** the p values equal the goldens, including b = c = 0.
+4. **Given** a small two-by-two table, **When** the oracle computes Fisher's exact test, **Then** the one- and
+   two-sided p values equal the goldens.
+5. **Given** a negative count, a success count above n, or a table cell that is negative or not an integer, **When**
+   the oracle is asked for any proportion method, **Then** it exits with code 5 and names the offending field.
+6. **Given** n = 0, **When** the oracle computes the Wilson interval or the rule of three, **Then** it reports the
+   result as undefined (null bounds with a reason) rather than inventing a number.
 
 ---
-
-[Add more user stories as needed, each with an assigned priority]
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Empty paired sample, or a sample whose differences are all zero: Wilcoxon and sign test report n = 0 with p = 1
+  for every alternative and the HL estimate undefined (null), never a division by zero.
+- A sample larger than the exact enumeration limit (n > 25 non-zero differences for Wilcoxon): refused with exit
+  code 5 naming `diffs` and the limit, never silently switched to a normal approximation.
+- Non-finite input values (NaN, infinity, strings): refused with exit code 5 naming the field.
+- A golden or expected file that is missing or not valid JSON: the contract check fails and names the file.
+- A planted wrong expectation that the check accepts: the check fails (the planted row must be rejected).
+- A method name the oracle does not know: exit code 2 (usage) naming the method.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: A separate statistics oracle program (`mg_oracle_stats_methods`) MUST exist under
+  `tests/oracles/stats_methods/`, built from standard-library-only sources registered through the existing oracle
+  target function, and MUST link no product target and include no product header (rule R1).
+- **FR-002**: The oracle MUST take a method id and a case file and print one result per case as JSON, with exit codes
+  0 ok, 1 internal error, 2 usage, 3 input/output, 5 validation (the field named on standard error), the same table
+  as the other oracles. It MUST accept the MG-721 reference case layout (`{"cases": [{"name", "args", ...}]}`, the
+  argument names of `tests/r6/stats/reference/*.json`) so MG-1048 can run it on those files unchanged.
+- **FR-003**: Method ids in this feature: `wilcoxon_signed_rank_exact`, `sign_test`, `hodges_lehmann`, `wilson_ci`,
+  `clopper_pearson_ci`, `rule_of_three`, `exact_binomial`, `exact_mcnemar`, `fisher_exact`. Ids equal to MG-721
+  validated method ids where one exists.
+- **FR-004**: The exact Wilcoxon signed-rank p values MUST be computed by full enumeration of all 2^n sign
+  assignments over the (mid-)ranks (rule R2: a different algorithm from the product's recursion), for n up to 25
+  non-zero differences, with exact rational results reported as decimal numbers; mid-ranks for tied absolute values;
+  two zero rules: `wilcox` (zeros dropped before ranking, the default) and `pratt` (zeros ranked, then excluded from
+  the signed sum).
+- **FR-005**: The sign test MUST drop zeros and compute exact binomial(n, 1/2) tail probabilities by integer
+  enumeration; the two-sided p is twice the smaller tail, capped at 1.
+- **FR-006**: The Hodges-Lehmann one-sample estimate MUST be the median of all n(n+1)/2 Walsh averages
+  (d_i + d_j)/2 for i <= j, computed by listing and sorting them (rule R2).
+- **FR-007**: Wilson score interval at z = 1.959963984540054 (the 97.5% normal quantile, cited), Clopper-Pearson
+  exact interval at a given level (default 0.95) by bisection on the exact binomial tail sums, rule of three
+  (upper = 3/n), exact binomial test (two-sided by the method of small p-values: the sum of the probabilities no
+  larger than the observed one, with a relative tolerance of 1e-7 on that comparison, cited), exact McNemar (the
+  binomial test on b of b + c at 1/2), Fisher's exact test on a two-by-two table by hypergeometric enumeration
+  (two-sided by the method of small p-values). Every formula MUST cite its source in the source file.
+- **FR-008**: Invalid inputs (negative counts, k > n, non-integer counts, non-finite numbers, a level outside (0, 1))
+  MUST be refused with exit code 5 naming the field; n = 0 for Wilson and rule of three MUST give null bounds with a
+  `reason`.
+- **FR-009**: A golden table (`tests/oracles/stats_methods/goldens/*.json`) MUST hold at least 6 paired cases
+  (including at least two with ties, two with zeros, one empty, one all-zero) and at least 12 proportion cases
+  (including 0/n, n/n, b = c = 0 and at least two Fisher tables), each with its expected values worked out by hand or
+  taken from a cited published table, the working or citation written in the case, before the oracle code exists
+  (rule R3). The goldens MUST be pinned by a sha256 manifest checked by the contract test.
+- **FR-010**: Exact results (counts, rank sums, enumeration p values, decisions) MUST match goldens exactly; interval
+  bounds from bisection or square roots MUST match within a relative tolerance of 1e-12 declared in the golden file
+  before the first run (rule R6); tolerances are never widened after a failure.
+- **FR-011**: The oracle MUST have a planted-defect switch for tie handling (ordinal ranks) used only by the contract
+  check; the check MUST show that with the switch on at least one tie golden fails, and with it off all pass.
+- **FR-012**: The contract check MUST also hold planted wrong expectations (one field changed per row, at least one
+  per method group) and fail unless every one is rejected.
+- **FR-013**: The independence guard MUST be extended with (a) a forbidden product header name rule: an include
+  whose file name is one of the product statistics or portable-math headers (`portable_math.h`, `python_math.h`,
+  `experiment_stats.h`, `paired_stats.h`, `py_random.h`, `py_sum.h`) is a defect wherever the file lives; (b) a shared
+  constant rule: a floating literal with 8 or more significant digits in a statistics methods oracle source that
+  also appears in the product statistics sources is a defect unless listed, with its citation, on the oracle's
+  cited-constant allow-list; (c) an authorship record rule: the oracle folder MUST hold a protocol file naming the
+  author, date, the sources read, and the product and Python files not read, and the guard fails if it is missing
+  or a field is empty.
+- **FR-014**: Each new guard rule MUST have a planted case that the independence test reports; the test's pass line
+  MUST state the number of planted cases detected out of the number planted, and the existing three planted cases
+  MUST still be detected.
+- **FR-015**: No file under `src/`, `include/`, `scripts/experiments/` (including `stats.py`) or the product test
+  programs changes; MG-1026's product-to-oracle guard and its exception list are not edited.
+- **FR-016**: The oracle author MUST NOT read the bodies of the product statistics sources
+  (`src/analysis/experiment_stats_*.cpp`, `paired_stats.cpp`, `portable_math.cpp`) or of `stats.py` while writing
+  the oracle; the protocol file records what was read (cited literature, the MG-721 case argument names, the product
+  header declarations already seen while planning) and what was not.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Oracle method**: a method id, its arguments, its result fields, its algorithm, its cited source.
+- **Golden case**: method id, arguments, expected result fields, per-field tolerance (exact or relative 1e-12),
+  working or citation.
+- **Planted case**: for the guard, a target or source that breaks one rule; for the contract, an expectation with one
+  wrong field, or the tie-handling defect switch.
+- **Authorship record (protocol file)**: author, date, sources read, files not read, rule R2 case per method.
+- **Cited-constant allow-list**: literal, source citation, reason.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The independence test reports 0 defects on the real oracle list and detects 6 of 6 planted cases (the
+  existing 3 plus product header name, shared constant and missing authorship record).
+- **SC-002**: The contract test passes with 100% of paired and proportion goldens matching (at least 18 cases) and
+  100% of planted wrong expectations rejected.
+- **SC-003**: With the tie-handling defect switched on, at least one golden fails and the contract test reports it
+  caught.
+- **SC-004**: Every invalid-input case (at least 6: negative n, k > n, non-integer count, NaN, level outside (0,1),
+  oversize Wilcoxon sample) exits with code 5 and names the field.
+- **SC-005**: No product source, product header, `stats.py` or MG-1026 guard file changes (checked by the diff of the
+  feature branch).
+- **SC-006**: The contract test finishes in under 60 seconds on the development machine.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-1026 (merged on the lead's word) provides the product-to-oracle contamination guard; this feature only covers the
+  oracle-to-product direction and does not duplicate it.
+- Research's final oracle-independence criteria note is still owed; rules R1-R7 of `oracle-independence.md` are the
+  criteria in force. The 8-digit threshold and the header name list are reversible defaults recorded for research
+  review (R7) before implement.
+- The oracle's JSON reader is the oracle family's own (`tests/oracles/metric_family/json.cpp`), recorded as shared
+  oracle-side infrastructure, not product code.
+- The Wilson z value and other true constants are written from the cited standard reference and placed on the
+  cited-constant allow-list if they also occur in product sources.
+- Exact p values are rationals k / 2^n (or hypergeometric ratios of integers); they are printed as shortest
+  round-trip decimals so equal values print equally.
+- Builds and tests run only through the build and test token wrappers, below normal priority, `-j 8`; no full ctest.
