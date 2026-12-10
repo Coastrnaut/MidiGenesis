@@ -13,9 +13,10 @@
 
 ## Retirement query
 
-Same command plus `-DRETIRE=<id>`. After the full check passes, prints exactly one line:
-`crosswalk: retire <id>: allowed` (exit 0) or `crosswalk: retire <id>: refused: <reason>` (exit non-zero). A missing
-row is refused before the coverage check fails, so the answer for a missing id is always the named refusal.
+Same command plus `-DRETIRE=<id>`. After the check runs (whether it passed or not) it prints exactly one answer
+line: `crosswalk: retire <id>: allowed` or `crosswalk: retire <id>: refused: <reason>`. Exit 0 only when the check
+passed and the answer is allowed; otherwise non-zero. So a missing row always gives the named refusal
+"no crosswalk row" even though the coverage check fails for the same row.
 
 ## CTest
 
