@@ -26,6 +26,25 @@ reachable in history, a first native replacement (pilot entry E07) proven equiva
 failure, mutation and cost evidence for it, and an open list for the other 22 entries and for the prune, which happens
 only at X06.
 
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: Which entry is the pilot for the native replacement? → A: E07 (the smallest archive: 4,470 bytes, 25 files, one
+  normal test and one dry-run test, eight recorded mutation cases in two groups of cases); the other 22 entries stay
+  open with their archive and reason (recommended option, reversible lead-agent default).
+- Q: What counts as "equivalent on dev/synthetic inputs" for the pilot? → A: the natively written folder holds, for
+  every file the entry's manifest lists, a file with the same path and the same sha256, and the unchanged entry test
+  (same program, same hand-written expected values) passes on it; equivalence is byte identity of the inputs plus the
+  same verdict, not a looser semantic match.
+- Q: Is the archive retired by this feature? → A: No. The retirement mapping (archive -> native fixture, proof, test)
+  is recorded as `proposed`; the archive and its registry row, extraction and pins stay until the X06 closeout
+  (R8F25-AC06 open).
+- Q: What does the history check do in a clone without full history? → A: it reports the test as skipped with the
+  reason "history not available" (CTest skip, never a pass); CI checkouts use full history, so the check runs there.
+- Q: Where may the native fixture writer put its output? → A: only below the build tree folder given to it, which it
+  creates fresh; on any failure it removes what it wrote and exits non-zero.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Prove every archive's source is reachable before anything is retired (Priority: P1)
