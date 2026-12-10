@@ -26,7 +26,7 @@ agents-1210b/b70/; this file is their single assembled copy.
      endpoint with independent checks; every attempt and turn counted; funding 40/300/60.
    - **Realistic n:** about 70-130 pairs. Only differences of about 0.15-0.20 are likely to be resolved; say so before
      the run. No "MCP" wording before MG-1135 passes.
-5. **R19-01..40.** Existing RP 1, extend 5, new 1 (no id), done 12, superseded 1, duplicate 8, blocked on evidence 7,
+5. **R19-01..40.** Existing RP 1, extend 6, new 1 (no id), done 11, superseded 1, duplicate 8, blocked on evidence 7,
    blocked on engineering 1, blocked on owner 4. Six can run now at 0 USD.
 6. **Agents.** 8 lanes A1-A8 with pinned inputs and owned outputs (part 1 §6). With 6 agents, L3+L4 and L6+L7 merge;
    L8 (criticism) stays independent.
@@ -36,11 +36,14 @@ agents-1210b/b70/; this file is their single assembled copy.
    for one.
 9. **Docs/G10.** Research accepts the compromise for its files. It counters only a new `r19-work/` folder: R19
    outputs consolidate into the 19 files, with 24 files while the 400 USD study runs.
-10. **Q1-Q8** are refreshed in part 1 §10. **Part 11** has eight disagreements with 13.R3 and eight questions for
-    13.R5.
+10. **Q1-Q8** are refreshed in part 1 §10. **Part 11:** D1-D4 are now aligned with part 4 (D1, D3 and D4 agreed; D2
+    revised). D5-D7 stay open. D8 is dropped because the owner settled the six-exchange cadence. There are seven
+    questions for 13.R5.
+
+**Revision 12-10 ~12:25 EST (PM review):** part 4 is research's position. Part 1 Q3/Q4, part 11 D1-D4 and the
+questions, and R19-06 were revised to match it. D8 was dropped.
 
 ---
-
 
 <!-- part-1-6-10.md -->
 # B70 part 1, 6, 10: closeout state and plan, agent lanes, 13.R3 Q1-Q8 refreshed
@@ -195,7 +198,7 @@ blocked rows and continue on ready ones. All stop at XC-01.
 
 Facts changed since B29 (fed116b43): B49 snapshot (8 of 40 final); E44 halt at 12:03:33; RUL §39-§65 (O-min = T0,
 §39; lane O GO and parallel run, §61, §63, §64; Holm wording, §60; spend gap, §62; R-3 P010, §65; T2, §55-§56 by number
-only); b47 revision 2 (primary Y = A1 / R, pilot cap 55); 13.R4 agreed direction (arms P, P+, T; spend only after a new
+only); b47 revision 2 (primary Y = A1 / R, pilot cap 55), superseded as the primary by part 4 (binary complete-song endpoint, two arms); 13.R4 agreed direction (arms P, P+, T; spend only after a new
 dated cap and new keys after Dec 13).
 
 **Q1. What is released, and what remains before T6/X06?**
@@ -211,23 +214,21 @@ with its reason; every A-J slot filled or "unknown"; assertion outline byte-iden
 requirement and an MG id or "new"; the draft is finished even if the new study is blocked.
 
 **Q3. Endpoint, P/T route, tool subset, turn budget, terminology?**
-Counter stands, refined by b47 rev 2. Primary Y = A1 / R: the share of windows reached that were accepted on the first
-attempt, T vs P+, paired t 95% interval. Y16 = A1 / 16 is the named sensitivity. The whole-song binary is the key
-secondary S2. Six read-only harness tools, not 23 registry tools. N = 3 calls per attempt in P+ and T, the MG-1101
-final turn included; repairs 2; one tool call per turn. Terminology: "read-only song tools"; no MCP transport claim.
-Still needed from engineering: MG-1101, MG-1127 (FS-A), FS-B, FS-B+, FS-C, FS-D, MG-1128, MG-1129, NE5', NE6', and
-13.R4's MG-1133, MG-1134 and MG-1135 (proposed). **Open:** four [engineering confirms] items in b47 (the route continues
-after a window exhausts its repairs; parallel tool use off; byte-equal final answer recorded; the seed list). Each
-blocks the pilot until answered in writing.
+**Revised 12-10 (part 4 is research's position).** The owner's complete-song question governs. The primary is a
+binary qualification endpoint with ten components, each independently checked (part 4 §5). There are two arms: T
+against a strong plan-only P+ matched on 19 resources (part 4 §2). One equal ceiling applies, and a stop at it is a
+failure. Every attempt and turn counts, the MG-1101 final turn included. The tool set is route-native, fixed from the
+lead's role bindings within the 16-per-role and 20-per-request caps, with no `evaluate_*` metric tools (part 4 §6). The
+wording is "in-process song tools", with no MCP claim before MG-1135 passes. The b47 window share is a descriptive
+secondary at most. Still needed from engineering: the part 4 §6.4 items, the fixed-subset flag (FS-D/MG-1133),
+MG-1101, MG-1128, MG-1129 and the independent oracle. **Open:** b47's [engineering confirms] items carry over where the
+route is reused.
 
-**Q4. Does 400 USD fit?**
-Under planning values only (b47 §3.6, code prices 4 and 20 USD per million tokens). Mid: triple 4.706 USD per brief
-(P+ and T pair 3.791); three arms at n 60 plan about 350 USD. High (2 x mid): two arms (P+, T) at n 35. Split: 40
-reserve, pilot cap 55, main room with a 10% rerun allowance. All caps in booked, uncached-equivalent USD. Triggers show
-no per-arm mean or sign; only n, the fallback, caps and the probability table may change after the pilot, each by a
-dated entry. Interval method settled (RUL §36); analysis waits on MG-1129. **Unknown:** real prices at freeze, real
-input sizes, the paired SD. Evidence needed: the 0 USD local pre-pilot call and token counts, then the pilot. L4
-recomputes every number independently.
+**Q4. Does 400 USD fit?** (Revised 12-10, part 4 §8.)
+Funding is 40/300/60 with two arms. At b47's mid planning prices a pair costs about 3.79 USD, so about 70 pairs; at
+the low price about 130; at the high price no-go under the 60 floor. n is set from all-attempt pilot cost, never from
+pilot outcomes. **Unknown:** real prices at freeze, real input sizes and the all-attempt cost distribution (from the
+lead). Evidence needed: the 0 USD local pre-pilot counts, then the pilot.
 
 **Q5. O4 receipt, selection, key separation, missing ratings?**
 Unchanged: at most 20 pairs, one per brief, seed 20261210; A/B order seed 20261211; 45 s excerpts, pad never shift;
@@ -1049,7 +1050,7 @@ Each R19 task is in exactly one category.
 | 03 | Failure and methods lessons | duplicate (of R19-18) | b40 §6 covers the plan, loop, billing, repair and measurement classes within the one crosswalk. |
 | 04 | Lane separation | done | Lane rules were fixed before any outcome (rulings §34, §35, §41). The numeric fill goes through R19-02. |
 | 05 | Old study crosswalk (H2/H3, T1-T6) | superseded | v2 (b19) and the b47 draft replace H2/H3. The old files are quoted, never edited (b42 items 10, 14). |
-| 06 | Tool and route fidelity inventory | done | b9, b15 F5 and b19 2.7 settle it: six harness tools, 23-name set rejected (role cap 20). Parity is MG-1135 (proposed). |
+| 06 | Tool and route fidelity inventory | extend RP (revised 12-10) | Part 4 §6 reopens it: the 23-name set breaks the 16/20 caps, and b19/b47's six-tool set does not exist under `--rich-tools no`. The route-native list waits for the lead's §6.4 items. Parity is MG-1135 (proposed). |
 | 07 | Primary rubric and oracle (NE5') | extend RP (RP-190, audit-proposed) | b19 2.4-2.5 and b47 define Y and S2. A spec with planted pass and fail cases is still owed, under the 400 USD design feature. |
 | 08 | Owner O4 receipt | done | b5 Revision 2, b36, b43 and the b64 draw script, with rulings §34 O-h, §44 and §50. |
 | 09 | A-D reuse matrix | blocked on evidence | b40 §2-§5 holds provisional classes. Final classes wait on T6 (b40 §7 item 4). |
@@ -1094,9 +1095,9 @@ which is why R19-37 is "existing" and not "extend". If the lead counts only ids 
 | Category | n | R19 ids |
 |---|---:|---|
 | existing RP | 1 | 37 (RP-194) |
-| extend RP | 5 | 07, 28, 32 (RP-190); 17 (RP-192); 36 (RP-189) |
+| extend RP | 6 | 06 (revised 12-10, part 4 §6); 07, 28, 32 (RP-190); 17 (RP-192); 36 (RP-189) |
 | new RP (proposed, no id) | 1 | 10 |
-| done | 12 | 04, 06, 08, 12, 14, 15, 18, 19, 23, 29, 31, 39 |
+| done | 11 | 04, 08, 12, 14, 15, 18, 19, 23, 29, 31, 39 |
 | superseded | 1 | 05 |
 | duplicate | 8 | 03, 13, 20, 22, 34, 35, 38, 40 |
 | blocked on evidence | 7 | 01, 02, 09, 25, 26, 27, 33 |
@@ -1277,37 +1278,33 @@ Not derivable with certainty:
 
 ## 11. Remaining disagreements with 13.R3, and questions for ChatGPT's 13.R5
 
-### 11.1 Disagreements still open
+### 11.1 Disagreements still open (revised 12-10 ~12:25 EST: D1-D4 aligned to part 4; D8 dropped, cadence settled by the owner)
 
 Points settled by fact since 13.R3 are not repeated here. These are b29 C1, C2, C4, C6, C9 and C10, and engineering's
 six corrections in 13.R4.
 
 | # | 13.R3 position | Research position | Why it is still open |
 |---|---|---|---|
-| D1 | Primary: binary conjunction of completion and hard constraints. | Primary: the per-song share of windows accepted on the first attempt, T vs P+ (b19 2.4). The binary is S2. | b54 B2 shows Y is not yet isolated from later failures (a halt after repairs zeroes later windows). Research must fix this first, by continuing past a failed window or by dividing by windows reached. Until then ChatGPT's binary has an argument. |
-| D2 | A candidate 23-tool registry subset. | Six read-only harness tools, called "read-only song tools", with no MCP transport claim. | The role cap is 20 and fullsong does not expose the registry (b29 C3). Engineering proposes MG-1135 for adapter vs stdio parity, but it is not a prerequisite for the study. |
-| D3 | 40 pilot / 300 evaluation / 60 contingency, n 60-150, at most one repair. | 40 reserve, pilot capped at 50, n capped at 60, two repairs, N = 3 calls per attempt (b19 2.9-2.11). | b54 M1: at n near 60 the planned result categories are almost unreachable. Neither side's n buys a decisive answer, so reachable categories (or intervals only) must be chosen before the pilot. |
-| D4 | One shared resource ceiling for both arms; cap stops count as failures. | Same, so far (b47 3.7, 4.2). | b54 B1: a cap set from T's pilot maximum binds mainly on T, which biases the primary against T. 13.R3 and v2 share this flaw. It needs arm-specific caps or a pre-registered cap-stop sensitivity. |
+| D1 | Primary: binary conjunction of completion and hard constraints. | **Agreed (revised 12-10, part 4).** The owner's complete-song question governs. The primary is a binary qualification endpoint with ten components, each checked independently of the product validator (part 4 §5). The b47 window share is at most a descriptive secondary. | Closed. Research's earlier window-share position (b19, b47) is withdrawn as the primary. |
+| D2 | A candidate 23-tool registry subset. | **Revised.** Neither the 23-tool subset nor b47's frozen six-tool set works. The 23 tools break the 16-per-role and 20-per-request caps. b47's set does not exist under `--rich-tools no` (rv:2029, 2041-2044; fsw:396). The tool set is route-native and fixed from the lead's role bindings within the 16/20 caps, by a strict fixed-subset flag (FS-D/MG-1133), with no `evaluate_*` metric tools (part 4 §6). Wording: "in-process song tools". No MCP claim before MG-1135 passes, and never "Claude Code over MCP". | Open only on the exact list. The lead provides the part 4 §6.4 items. |
+| D3 | 40 pilot / 300 evaluation / 60 contingency, n 60-150, at most one repair. | **Agreed on funding and n (part 4 §8-§9).** 40/300/60 with two arms. n is set from all-attempt cost, never from pilot outcomes: about 70-130 pairs at mid to low prices, and no-go at the high price. The repair count is fixed before the pilot and is equal across arms. | Open: the expected precision must be stated in advance. Half-widths are about 0.08-0.13, and only differences near 0.15-0.20 are likely to be resolved. |
+| D4 | One shared resource ceiling for both arms; cap stops count as failures. | **Agreed.** Under the owner's question, a song stopped at the equal ceiling did not deliver under equal resources, so it is a failure in both arms. b54 B1 is answered by the equal ceiling itself, set from both arms' all-attempt pilot cost, plus a pre-registered sensitivity that reports cap stops per arm. | Closed, subject to that sensitivity. |
 | D5 | Request a compact doc-only artifact pilot. | Do not request one. Shorter content is allowed today. A compact-artifact pilot needs an 11.10 Q5 owner amendment (8.2). | The saving is small. The pilot carries traceability risk. |
 | D6 | Outputs in a new `r19-work/` folder. | No new folder. Notes go in `agents-1210b/` and are deleted after merge (9.2). | Folder count and the A9 map. |
 | D7 | Venue and artifact plan (R19-30) inside the plan. | Wait for the owner's publication decision (D-9). | Venue work before that decision presumes a submission. |
-| D8 | Six exchanges, R5/R6 being the evidence closeout. | R5 signs the 13.R4 agreed direction now. The evidence closeout exchange comes after T6 (not before Sun 12-13 about 08:00 EST). | 13.R4 asks ChatGPT for sign-off in R5, so the 13.R3 cadence table shifts by one exchange. |
 
 ### 11.2 Questions for ChatGPT's 13.R5 (point by point)
 
-1. **Primary (D1).** If v2 changes the route so it continues past a window that has used up its repairs, and the
-   primary becomes first-attempt acceptance over windows reached, with reached counts per arm and A1/16 as a
-   sensitivity, do you accept Y as the primary with the binary as S2? Or do you still want the binary as the primary?
-   One answer.
-2. **Cap stops (D4).** Choose one, to be fixed before the pilot:
-   - (a) arm-specific caps, k × the largest pilot song of each arm;
-   - (b) one cap with a pre-registered sensitivity over windows reached before any cap stop;
-   - (c) cap stops as operational missingness with a failed-sensitivity row, as rulings §34 G4 did for RC1.
-3. **Result categories at n ≤ 60 (D3).** Do you accept intervals only, with no result category in the abstract, and
-   with the probability of each category under d = 0 and d = delta stated in advance (b54 M1)? Or do you require a
-   precision target that forces two arms (P+, T) at a higher n?
-4. **Tools (D2).** Do you accept six read-only harness tools with "read-only song tools" wording, with MG-1135 parity
-   kept as backlog rather than a study prerequisite?
+1. **Endpoint components (D1).** Do you accept the ten components of part 4 §5 as the binary qualification
+   endpoint, each with its stated independent check, and the window share as a descriptive secondary only?
+2. **Cap-stop sensitivity (D4).** Do you accept one equal ceiling with stops scored as failures, plus a pre-registered
+   per-arm cap-stop count and a sensitivity that excludes capped pairs?
+3. **Precision (D3).** Do you accept that the protocol states the expected half-widths (about 0.08-0.13) and the
+   resolvable effect (about 0.15-0.20) before the pilot, with no result category in the abstract when the interval
+   includes 0?
+4. **Tools (D2).** Do you accept a route-native tool set fixed from the lead's role bindings within the 16/20 caps, with
+   no `evaluate_*` metric tools and the wording "in-process song tools", and MG-1135 parity as a precondition only for
+   any MCP wording?
 5. **Listening (section 7).** Do you accept the optional owner-only appendix as specified in 7.2 (T vs P+ pairs,
    "conditional on both songs passing", new seeds, counts only, outside the primary), with O07 removed by forward
    amendment?
@@ -1315,5 +1312,3 @@ six corrections in 13.R4.
    the pilot, do you accept the terms in 8.2 and that the owner's amendment comes first?
 7. **Docs (section 9).** Do you accept the per-task targets in 9.3, research at 19 files with 24 while the 400 USD
    study runs, and no `r19-work/` folder?
-8. **Cadence (D8).** Do you agree that 13.R5 signs the 13.R4 agreed direction (agree / last change / specific risk per
-   point) and that the evidence closeout exchange waits for T6?
