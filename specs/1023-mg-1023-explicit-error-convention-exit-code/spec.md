@@ -170,11 +170,11 @@ empty separators and lone carriage returns.
   `io` (`io.not_found`, `io.too_large`, `io.read`, `io.write`, `io.rename`), `json` (`json.duplicate_key`,
   `json.int_range`, `json.utf8`) and `proc` (`proc.start`, `proc.timeout`, `proc.output_cap`). Later features add codes
   to it only by appending.
-- **FR-002**: Every registered code MUST match `<family>.<detail>` with lower-case ASCII letters, digits and `_`, MUST
-  be unique, and its family MUST be registered; a unit test enforces this.
+- **FR-002**: Every registered code MUST match `<family>.<detail>`, where each of the two segments starts with a
+  lower-case ASCII letter and continues with lower-case ASCII letters, digits and `_`; it MUST be unique, and its family MUST be registered; a unit test enforces this.
 - **FR-003**: The registry header MUST offer no-throw helpers: make an error from a registered code and message; test
   whether an error belongs to a family (whole first segment only); add path or field context to a message in the
-  fixed form `<message>: <context>`; return a result's value or a fallback. None of them may throw.
+  fixed form `<message>: <context>` (just `<context>` when the message is empty; the code is never changed); return a result's value or a fallback. None of them may throw.
 - **FR-004**: The convention MUST be written once, in the registry header's comment: new helpers return a typed result
   with a registered code; they never throw, never return `false` or an empty string to mean failure; messages name the
   path or field and never contain secrets; exceptions remain only at command boundaries that already use them
@@ -188,14 +188,19 @@ empty separators and lone carriage returns.
   the canonical table or gives a number a different meaning key; a planted mismatch case proves it.
 - **FR-007**: The repository checker's exit codes (0 ok, 1 defects, 2 error) MUST be named in one place with a comment
   saying why they differ, and the agreement check MUST list it as a separate documented table.
-- **FR-008**: `mg_evidence` and `mg_repo_check` MUST each have one named mapping from a helper error to an exit code
-  (and, for `mg_evidence`, an error envelope code `evidence.<class>.<detail>`); unregistered codes map to the internal
-  error exit, never to 0 or to "defects".
+- **FR-008**: `mg_evidence` and `mg_repo_check` MUST each have one named mapping from a helper error to an exit code.
+  For `mg_evidence` it also gives the envelope code, following the existing `evidence.<class>.<detail>` codes:
+  `io.<detail>` -> exit 3, `evidence.io.<detail>`; `json.*` -> exit 5, `evidence.validation.json`; `proc.*` -> exit 1,
+  `evidence.internal.proc`; any other code -> exit 1, `evidence.internal.unmapped`; the envelope message is
+  `<helper code>: <helper message>`. For `mg_repo_check` every helper error maps to exit 2 (error). No code maps to 0,
+  and no helper error maps to repo_check's 1 (defects).
 - **FR-009**: The project MUST provide Qt-free string helpers usable without the core library: ASCII lower-case, trim
   (space, tab, LF, CR, FF, VT), split on one character (empty fields kept), join, replace-all (empty needle returns
-  the input), CRLF-to-LF (lone CR kept), with prefix and suffix tests taken from the standard library.
+  the input), CRLF-to-LF (lone CR kept); every helper returns an empty result for empty input except split, which
+  returns one empty field; prefix and suffix tests taken from the standard library.
 - **FR-010**: Local copies in `src/` (outside RC1 paths) MAY be replaced by the shared string helpers only where a
-  reviewer confirms byte-identical behaviour and the caller's existing tests pass unchanged; the replaced call sites
+  reviewer confirms byte-identical behaviour (same characters affected, no locale dependence beyond the "C" locale
+  the product runs in, same result on empty input) and the caller's existing tests pass unchanged; the replaced call sites
   are listed in the plan. Copies in tests, `tools/evidence`, `tools/ledger` (shared file order S2) and
   `tools/repo_check` are not edited by this feature.
 - **FR-011**: No existing exit code, error code string, error envelope, catalog output or fixture hash may change; the

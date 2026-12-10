@@ -13,55 +13,55 @@ Depth: standard. Audience: reviewer before implement. Focus: contract clarity an
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all registered error codes listed by name with their family? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the full canonical exit table (number and meaning key for each of 0..10) written in the requirements? [Completeness, Spec §US2]
-- [ ] CHK003 Is every subset table that must agree named, with its location? [Completeness, Spec §FR-005, Plan]
-- [ ] CHK004 Are the outputs of each boundary mapping (exit code and envelope code) specified for every family and for unregistered codes? [Completeness, Spec §FR-008]
-- [ ] CHK005 Is each string helper's behaviour on empty input specified? [Completeness, Spec §FR-009, Edge Cases]
-- [ ] CHK006 Are the call sites that move to the shared string helpers listed? [Completeness, Spec §FR-010, research R7]
+- [x] CHK001 Are all registered error codes listed by name with their family? [Completeness, Spec §FR-001]
+- [x] CHK002 Is the full canonical exit table (number and meaning key for each of 0..10) written in the requirements? [Completeness, Spec §US2]
+- [x] CHK003 Is every subset table that must agree named, with its location? [Completeness, Spec §FR-005, Plan]
+- [x] CHK004 Are the outputs of each boundary mapping (exit code and envelope code) specified for every family and for unregistered codes? [Completeness, Spec §FR-008]
+- [x] CHK005 Is each string helper's behaviour on empty input specified? [Completeness, Spec §FR-009, Edge Cases]
+- [x] CHK006 Are the call sites that move to the shared string helpers listed? [Completeness, Spec §FR-010, research R7]
 
 ## Requirement Clarity
 
-- [ ] CHK007 Is "well-formed code" defined by an exact character rule? [Clarity, Spec §FR-002]
-- [ ] CHK008 Is the exact message format of the context helper fixed (separator, empty-message case)? [Clarity, Spec §FR-003]
-- [ ] CHK009 Is the family test defined so that a partial segment (`i`, `io.not`) does not match? [Clarity, Spec §US1]
-- [ ] CHK010 Is "byte-identical behaviour" for moved callers defined by a concrete review rule (whitespace set, locale)? [Clarity, Spec §FR-010]
-- [ ] CHK011 Is the meaning of "refer to it or be checked against it" made precise for each table (compile-time vs run-time)? [Clarity, Spec §FR-005, §FR-006]
-- [ ] CHK012 Is the trim whitespace set stated exactly? [Clarity, Spec §FR-009]
+- [x] CHK007 Is "well-formed code" defined by an exact character rule? [Clarity, Spec §FR-002]
+- [x] CHK008 Is the exact message format of the context helper fixed (separator, empty-message case)? [Clarity, Spec §FR-003]
+- [x] CHK009 Is the family test defined so that a partial segment (`i`, `io.not`) does not match? [Clarity, Spec §US1]
+- [x] CHK010 Is "byte-identical behaviour" for moved callers defined by a concrete review rule (whitespace set, locale)? [Clarity, Spec §FR-010]
+- [x] CHK011 Is the meaning of "refer to it or be checked against it" made precise for each table (compile-time vs run-time)? [Clarity, Spec §FR-005, §FR-006]
+- [x] CHK012 Is the trim whitespace set stated exactly? [Clarity, Spec §FR-009]
 
 ## Requirement Consistency
 
-- [ ] CHK013 Is the exit-code 6 naming difference (export vs MGL generation) resolved consistently in spec and data model? [Consistency, Spec Edge Cases, data-model]
-- [ ] CHK014 Do the evidence mapping's envelope codes agree with the existing `evidence.<class>.<detail>` codes? [Consistency, Spec §FR-008, research R5]
-- [ ] CHK015 Is the repository-checker table (1 = defects) consistent between the user story, FR-007 and the agreement check? [Consistency, Spec §US2, §FR-007]
-- [ ] CHK016 Is the scope of string-helper caller moves consistent between FR-010, the clarifications and the plan? [Consistency]
-- [ ] CHK017 Is the "unregistered code" exit consistent between the edge cases and FR-008 (1 for evidence, 2 for repo_check)? [Consistency, Spec Edge Cases, §FR-008]
+- [x] CHK013 Is the exit-code 6 naming difference (export vs MGL generation) resolved consistently in spec and data model? [Consistency, Spec Edge Cases, data-model]
+- [x] CHK014 Do the evidence mapping's envelope codes agree with the existing `evidence.<class>.<detail>` codes? [Consistency, Spec §FR-008, research R5]
+- [x] CHK015 Is the repository-checker table (1 = defects) consistent between the user story, FR-007 and the agreement check? [Consistency, Spec §US2, §FR-007]
+- [x] CHK016 Is the scope of string-helper caller moves consistent between FR-010, the clarifications and the plan? [Consistency]
+- [x] CHK017 Is the "unregistered code" exit consistent between the edge cases and FR-008 (1 for evidence, 2 for repo_check)? [Consistency, Spec Edge Cases, §FR-008]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK018 Can SC-002 be measured (number of tables, number of planted mismatches)? [Measurability, Spec §SC-002]
-- [ ] CHK019 Does each success criterion map to a named test? [Traceability, contracts]
-- [ ] CHK020 Are the Given/When/Then scenarios present for every user story? [Acceptance Criteria, Spec §US1-US4]
+- [x] CHK018 Can SC-002 be measured (number of tables, number of planted mismatches)? [Measurability, Spec §SC-002]
+- [x] CHK019 Does each success criterion map to a named test? [Traceability, contracts]
+- [x] CHK020 Are the Given/When/Then scenarios present for every user story? [Acceptance Criteria, Spec §US1-US4]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK021 Is the failure scenario (a subset table disagrees) specified with what the report must name? [Coverage, Spec §FR-006]
-- [ ] CHK022 Are non-ASCII bytes, empty separators and lone CR covered by the helper requirements? [Edge Case, Spec §US4]
-- [ ] CHK023 Is Python `splitlines` explicitly excluded from the plain split? [Edge Case, Spec Edge Cases]
+- [x] CHK021 Is the failure scenario (a subset table disagrees) specified with what the report must name? [Coverage, Spec §FR-006]
+- [x] CHK022 Are non-ASCII bytes, empty separators and lone CR covered by the helper requirements? [Edge Case, Spec §US4]
+- [x] CHK023 Is Python `splitlines` explicitly excluded from the plain split? [Edge Case, Spec Edge Cases]
 
 ## Non-Functional, Privacy and Safety
 
-- [ ] CHK024 Is the no-secret rule for messages stated together with how the helpers limit context to a path or field? [Security, Spec §FR-004, Edge Cases]
-- [ ] CHK025 Is the Qt-free / network-free constraint stated for every new header? [Constraint, Spec §FR-012]
-- [ ] CHK026 Are the RC1 paths that must not be edited named? [Constraint, Spec Edge Cases]
-- [ ] CHK027 Is "no behaviour change" stated with the evidence that proves it (existing tests unchanged, catalog output, fixture hashes)? [Measurability, Spec §FR-011, §SC-003]
-- [ ] CHK028 Is it stated that the helpers never throw, including the fallback helper? [Clarity, Spec §FR-003]
+- [x] CHK024 Is the no-secret rule for messages stated together with how the helpers limit context to a path or field? [Security, Spec §FR-004, Edge Cases]
+- [x] CHK025 Is the Qt-free / network-free constraint stated for every new header? [Constraint, Spec §FR-012]
+- [x] CHK026 Are the RC1 paths that must not be edited named? [Constraint, Spec Edge Cases]
+- [x] CHK027 Is "no behaviour change" stated with the evidence that proves it (existing tests unchanged, catalog output, fixture hashes)? [Measurability, Spec §FR-011, §SC-003]
+- [x] CHK028 Is it stated that the helpers never throw, including the fallback helper? [Clarity, Spec §FR-003]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK029 Is the predecessor (MG-1006 caller map) and what waits on it stated? [Dependency, Spec Input, Assumptions]
-- [ ] CHK030 Are shared-file orders (S2, S6, S9) and the files this feature must not touch stated? [Dependency, Plan]
-- [ ] CHK031 Is the exclusion of the ~22 copied error structs stated with the owner of that later work? [Scope, Spec §FR-013]
+- [x] CHK029 Is the predecessor (MG-1006 caller map) and what waits on it stated? [Dependency, Spec Input, Assumptions]
+- [x] CHK030 Are shared-file orders (S2, S6, S9) and the files this feature must not touch stated? [Dependency, Plan]
+- [x] CHK031 Is the exclusion of the ~22 copied error structs stated with the owner of that later work? [Scope, Spec §FR-013]
 
 ## Notes
 
