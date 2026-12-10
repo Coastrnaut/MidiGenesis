@@ -8,6 +8,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -62,10 +63,19 @@ mg::Json operationRow(const Operation& op);  // the descriptor as JSON (kit oper
 
 // The transport seam. send() counts the call; the spy returns the canned mock response in mode `mock` and refuses in
 // every other mode. realSends stays 0: no implementation here sends anything.
+// MG-1044: when recordDir is set, every response is written as responses/<attempt id>-<seq>.json
+// (mg.kit.response/1) and listed in `recorded` ({seq, file, sha256}) for the attempt's terminal line. In mode `replay`
+// the spy answers from `replayResponses` (keyed "<attempt id>-<seq>", read from a recorded run), still with 0 sends.
 struct Transport {
     std::string mode;
     std::int64_t mockCalls = 0;
     std::int64_t realSends = 0;
+    std::filesystem::path recordDir;
+    std::string attemptId;
+    int seq = 0;
+    mg::Json recorded = mg::Json::array();
+    std::map<std::string, std::string> replayResponses;
+    void beginAttempt(const std::string& id);
     std::optional<std::string> send(const std::string& request);
 };
 

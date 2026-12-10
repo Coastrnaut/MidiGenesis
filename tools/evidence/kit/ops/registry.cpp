@@ -1,6 +1,9 @@
 // MG-1043: the registry rows and the transport spy (see registry.h).
 #include "registry.h"
 
+#include "canonjson.h"
+#include "files.h"
+
 #include <algorithm>
 #include <tuple>
 
@@ -45,10 +48,38 @@ mg::Json operationRow(const Operation& op) {
     return r;
 }
 
+void Transport::beginAttempt(const std::string& id) {
+    attemptId = id;
+    seq = 0;
+    recorded = mg::Json::array();
+}
+
 std::optional<std::string> Transport::send(const std::string& request) {
     ++mockCalls;
-    if (mode == "mock") return "mock response to " + request + "\n";
-    return std::nullopt;
+    const std::string key = attemptId + "-" + std::to_string(++seq);
+    std::optional<std::string> reply;
+    if (mode == "mock") reply = "mock response to " + request + "\n";
+    else if (mode == "replay" && replayResponses.count(key)) reply = replayResponses.at(key);
+    if (reply && !recordDir.empty()) {
+        mg::Json doc = mg::Json::object();
+        doc["schema"] = "mg.kit.response/1";
+        doc["attempt_id"] = attemptId;
+        doc["seq"] = static_cast<std::int64_t>(seq);
+        doc["mode"] = mode;
+        doc["request_sha256"] = sha256(request);
+        doc["response"] = *reply;
+        const std::string bytes = dumps(doc, Form::PrettyUnicode) + "\n";
+        std::error_code ec;
+        std::filesystem::create_directories(recordDir, ec);
+        const std::string name = key + ".json";
+        if (!writeBytes(recordDir / name, bytes)) return std::nullopt;
+        mg::Json r = mg::Json::object();
+        r["seq"] = static_cast<std::int64_t>(seq);
+        r["file"] = "responses/" + name;
+        r["sha256"] = sha256(bytes);
+        recorded.push(r);
+    }
+    return reply;
 }
 
 }  // namespace mgevidence::kit

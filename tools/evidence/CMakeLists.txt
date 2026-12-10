@@ -137,7 +137,14 @@ add_library(mg_evidence_lib STATIC
     kit/ops/operations.cpp
     kit/run/plan.cpp
     kit/run/run.cpp
-    kit/run/report.cpp)
+    kit/run/report.cpp
+    # Round 8 MG-1044: kit attempt records (lineage, verify, sanitize, recover, curate, replay, fidelity)
+    kit/records/record.cpp
+    kit/records/lineage.cpp
+    kit/records/integrity.cpp
+    kit/records/sanitize.cpp
+    kit/records/replay.cpp
+    kit/records/fidelity.cpp)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(mg_evidence_lib PUBLIC cxx_std_20)
 target_link_libraries(mg_evidence_lib PUBLIC mg_core mg_ledger_lib)
