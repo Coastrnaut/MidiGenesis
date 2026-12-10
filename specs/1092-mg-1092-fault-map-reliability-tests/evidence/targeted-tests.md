@@ -20,6 +20,6 @@ process_temp; governance.r8_fault_map (25 rows at that commit; 26 after F40-19) 
   r8_loc_census, r8_source_paths and their siblings).
 - 14 build-provenance tests (r6_release_*, r6_reproduce_*, r6_selfcheck_*, r6_runner_*, r6_pipeline_reuse,
   r6_evidence_build_configurations): `wrong_build: midigenesis_studio_core release source_commit '<head>-dirty' != ...`,
-  because only `mg_core_tests` had been rebuilt in the slot; they are rerun after the full build below.
+  because only `mg_core_tests` had been rebuilt in the slot. After the full build (659/659) all 14 were rerun and passed (with governance.r6_pipeline_order and r6_runner_wrong_build, 24 of 24).
 - governance.r6_corpus_census, r6_critique_stored_corpus and ledger_extend_negative failed under load and passed when
   rerun alone (4 tests, -j 4).

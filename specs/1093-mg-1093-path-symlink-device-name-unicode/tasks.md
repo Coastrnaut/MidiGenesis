@@ -61,7 +61,7 @@
 - [X] T010 Update `tests/reliability/fault-map.tsv` (F40-17 covered with the six tests; F40-18 junctions gap with reason)
   and add R8F40-AC04 to the required ids in `tests/reliability/rel_fault_map.cpp`
 - [X] T011 Reconfigure and build `agent-ninja-release` (target `mg_core_tests`) through the build token
-- [ ] T012 Run `^(core\.r8_reliability_paths_|governance\.r8_fault_map)` through the test token; record results in
+- [X] T012 Run `^(core\.r8_reliability_paths_|governance\.r8_fault_map)` through the test token; record results in
   `specs/1093-mg-1093-path-symlink-device-name-unicode/evidence/targeted-tests.md`
 - [X] T013 Record every FINDING line with the shared-name-rule request to F08 in
   `specs/1093-mg-1093-path-symlink-device-name-unicode/evidence/findings.md`

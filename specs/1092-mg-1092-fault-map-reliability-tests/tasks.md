@@ -93,7 +93,7 @@
 - [X] T020 Configure and build `agent-ninja-release` through the build token; fix compile errors
 - [X] T021 Run `ctest -R ^core\.r8_reliability_` through the test token; record counts in
   `specs/1092-mg-1092-fault-map-reliability-tests/evidence/targeted-tests.md`
-- [ ] T022 Run `^(governance|docs)\.` and `^core\.util_` through the test token; record results (known integ failures
+- [X] T022 Run `^(governance|docs)\.` and `^core\.util_` through the test token; record results (known integ failures
   listed separately) in the same evidence file
 - [X] T023 Record any product defect found as a finding (row marked `gap`) in the evidence file and the map (FR-011)
 
