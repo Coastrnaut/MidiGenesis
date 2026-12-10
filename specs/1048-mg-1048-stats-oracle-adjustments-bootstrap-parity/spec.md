@@ -101,7 +101,8 @@ oracle's methods before research can rule on retiring `stats.py`.
 **Acceptance Scenarios**:
 
 1. **Given** every MG-721 reference case and every committed development, synthetic and planted case (the MG-721
-   D/S/P sets and the runtime pins) of the 13 oracle methods (MG-1047's 9 and this feature's 4), **When** the three
+   D/S/P sets and the runtime pins) of the 13 oracle methods (MG-1047's 9 and this feature's 4; 12 of them have MG-721 reference cases,
+   `clopper_pearson_ci` has none and is compared on its D/S/P and pin cases only), **When** the three
    programs compute them, **Then** all three agree within the per-method tolerance declared in this spec: exact for
    counts, decisions and discrete p; at most 4 ULP or relative 1e-12 (whichever is larger) for continuous values;
    exact on fixed indices for bootstrap.
@@ -109,7 +110,8 @@ oracle's methods before research can rule on retiring `stats.py`.
    the native comparison flag it.
 3. **Given** a CPython other than the pinned one, **When** the native mode runs, **Then** the product-versus-native
    comparison still runs and the Python leg is reported Not Run (the existing rule), never passed.
-4. **Given** the MG-721 ids the oracle does not implement (for example Spearman, Kendall, ICC, kappa, TOST), **Then**
+4. **Given** the MG-721 ids the oracle does not implement (8 ids: `cluster_mean_t`, `cohen_kappa`, `icc_oneway`,
+   `kendall_tau_b`, `mann_whitney_auc`, `permutation_test`, `spearman`, `tost`), **Then**
    the parity report lists them as "not in the oracle" with a reason, so no method is silently uncovered.
 
 ### Edge Cases
@@ -144,7 +146,7 @@ oracle's methods before research can rule on retiring `stats.py`.
   published output for its stated seed; it shares no code or constant with the product generator.
 - **FR-004**: Tolerances, declared here before any run: exact-mode bounds exact; Monte Carlo bounds within
   max(0.02 x interval width, 3 x the Monte Carlo standard error of the quantile) of the exact-distribution quantile at
-  200,000 resamples; parity as in US3 #1.
+  200,000 resamples with seed 20261209 and stream 54; parity as in US3 #1.
 - **FR-005**: Hand goldens (at least 6 adjustment, 6 bootstrap exact) written before the code, with working, pinned by
   the contract manifest; planted wrong expectations per group.
 - **FR-006**: Test-only mutation switches `holm-step` and `index-off-by-one` exist and each breaks at least one golden.
@@ -163,7 +165,9 @@ oracle's methods before research can rule on retiring `stats.py`.
   product stats files, protocol updated); guard edits follow MG-1047's (S18).
 - **FR-011**: No change under `src/`, `include/`, `scripts/experiments/` (stats.py kept) or the MG-721 reference files.
 - **FR-012**: The author does not read the product's stats sources or `stats.py` bodies while writing the methods
-  (MG-1047 FR-016 rule), only cited sources and the MG-721 contract text.
+  (MG-1047 FR-016 rule), only cited sources and the MG-721 contract text. The parity driver calls `stats.py` and the
+  product only through the command lines the existing `governance.r6_stats_parity` test uses (reading that test file
+  for its call surface is allowed; it is not a method body).
 
 ### Key Entities
 

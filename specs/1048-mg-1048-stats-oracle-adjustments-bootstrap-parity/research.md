@@ -21,14 +21,14 @@
 
 ## R4 Parity driver
 - Legs: product via `midigenesis_studio_core stats <method> --in <json>` and `mg_core_tests r6_stats_parity` (as the
-  existing Python test calls them); Python leg `python -I scripts/experiments/stats.py ...` only on the pinned CPython
+  existing Python test calls them); Python leg through the same call surface `tests/r6/runner/test_stats_parity.py` uses, only on the pinned CPython
   (`pins/crt.json` "python"), otherwise reported Not Run; native leg `mg_oracle_stats_methods`.
 - Case sources: `tests/r6/stats/reference/<id>.json` (13 ids), `tests/r6/stats/r7/cases/*.txt` and `data/*.json` for
   the same methods, the runtime pins under `tests/r6/stats/r7/pins/` that name these methods.
 - Tolerances: counts, decisions, discrete p exact; continuous at max(4 ULP, relative 1e-12) via the oracle's
   test-only number comparison (MG-1047 tolerance classes `exact`, `rel:1e-12`, plus `ulp:4`).
 - Planted product values: one per group (paired, exact, proportion, adjust, bootstrap), changed in the driver's copy.
-- Not-in-oracle list: the other 7 MG-721 ids and BCa, each with a reason line.
+- Not-in-oracle list: the 8 MG-721 ids not in the oracle and BCa, each with a reason line.
 - Logs: `<evidence>/parity-<group>.log`, `<evidence>/mutation-<group>.log`.
 
 ## R5 Registration (S11)
