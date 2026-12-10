@@ -16,6 +16,18 @@
 - Readers of the legal files: `cmake/MidiGenesisInstall.cmake` installs `THIRD_PARTY_NOTICES.md` and falls back to `docs/licenses/texts/<name>` for the LGPL-3 and GFDL-1.3 texts it ships when the runner's own copies are missing (also described in `.github/workflows/macos-ci.yml`); `tools/repo_check/checks/sbom.cpp` and `distribution.cpp` read `dependencies.json` and the notices; `tests/cmake/musicxml_xsd_skip_reason_check.cmake` reads both; `src/export/package.cpp` writes the string `see docs/licenses/dependencies.json` into package metadata; `tests/repo_check/r6-281/repo/docs/licenses/dependencies.json` is a frozen test-input copy (pinned in `tests/fixtures/pins-manifest.json`).
 - The 8 registration files of count record rule R03 (the `tools/ledger/repath.cpp` list, every tracked `*frozen.json` and the paths they name) are never folded here; the 5 engineering ones fold only under MG-1124.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, a reversible agent decision reported in the hand-back.
+
+- Q: Where does `dependencies.json` go? → A: `resources/licenses/dependencies.json` (MG-1113's convention: `resources/` for product data; a `.json` outside `docs/` is out of the count's scope). Its bytes are unchanged; `sbom.cpp`, `distribution.cpp` and `musicxml_xsd_skip_reason_check.cmake` are repointed in the same commit; the frozen test-input copy under `tests/repo_check/r6-281/` stays as it is (pinned).
+- Q: Does `THIRD_PARTY_NOTICES.md` stay at `docs/licenses/`? → A: Yes; only the two texts fold into it. Keeping its path keeps the install rule and the distribution check unchanged; the count record's step 9 already counts it as one of the 2 kept legal files.
+- Q: How does the install still ship the full LGPL-3 and GFDL-1.3 files once the separate copies are gone? → A: The texts sit in the notices between marker lines `<!-- BEGIN LICENSE TEXT <file name> sha256=<hex> -->` and `<!-- END LICENSE TEXT <file name> -->`, byte for byte (LF); `cmake/MidiGenesisInstall.cmake` extracts the block, checks its sha256 and installs it under the original file name. A mismatch fails the configure step, never installs a wrong licence.
+- Q: Does the string `see docs/licenses/dependencies.json` that `src/export/package.cpp` writes into package metadata change? → A: Yes, to `see resources/licenses/dependencies.json`. This changes exported package bytes, so it is an explicit, recorded output change: any golden or pin that holds the string is updated in the same commit with a reason line, as the pin rule requires.
+- Q: Where are the engineering locator rows kept? → A: In the history section of MG-1100's engineering manual volume (count record section 10 step 5); research rows in the paper README's RC1 closeout section. Both are existing kept documents, so the table costs no file. The verifier reads rows from both.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A folded file stays provable (Priority: P1)
@@ -73,9 +85,9 @@
 - **FR-003**: Each of the 205 fold paths MUST leave only with a resolving locator row, in a wave whose paths the owner approved one by one.
 - **FR-004**: Before a path leaves, every reader of it MUST be repointed or removed (reader search scope as in US2).
 - **FR-005**: The registration files (R03 list) MUST stay byte-unchanged (`mg_ledger registration-unchanged`).
-- **FR-006**: The GFDL-1.3 and LGPL-3.0 texts MUST be folded complete into `THIRD_PARTY_NOTICES.md` between marker lines; the install MUST still ship byte-identical licence files.
+- **FR-006**: The GFDL-1.3 and LGPL-3.0 texts MUST be folded complete into `docs/licenses/THIRD_PARTY_NOTICES.md` between `BEGIN/END LICENSE TEXT` marker lines carrying the sha256; the install MUST extract, verify and ship them byte-identical under their original file names.
 - **FR-007**: `LICENSE` MUST stay byte-unchanged.
-- **FR-008**: `dependencies.json` MUST move out of `docs/` with every reader repointed in the same change.
+- **FR-008**: `dependencies.json` MUST move byte-unchanged to `resources/licenses/dependencies.json` with every reader repointed in the same change; the package metadata string in `src/export/package.cpp` changes with it as a recorded output change (goldens and pins updated with a reason).
 - **FR-009**: Each wave MUST be followed by a new count record; record 1 is never edited.
 - **FR-010**: No archive tag MUST be created without the owner's separate authorization.
 - **FR-011**: The 24 E17 transition variants MUST move unchanged to `tests/fixtures/` (owner Q1 A) with their `manifest.sha256` still verifying.
