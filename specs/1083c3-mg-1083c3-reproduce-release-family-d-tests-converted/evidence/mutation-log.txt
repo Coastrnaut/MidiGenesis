@@ -1,0 +1,40 @@
+# MG-1083c3 oracle mutation proof (T012), slot-5 at e90fc9e7f build, 2026-12-10 ~11:05-12:00 EST, two groups in parallel through the test pool
+# runner: evidence/mutation-run.cmake; base tree: evidence/new-run.txt
+## group A (-DONLY=m_outcome_word,m_exit_validation,m_exit_io,m_build_missing,m_files_count,m_claim_header)
+case m_outcome_word reproduce old=fail(4 failed) new=fail(4 failed) agree=yes new_fail_ids=RP-033;RP-034;RP-038;RP-039
+case m_outcome_word tracks old=pass(0 failed checks=51) new=pass(0 failed checks=51) agree=yes new_fail_ids=
+case m_outcome_word release old=pass(0 failed checks=76) new=pass(0 failed checks=76) agree=yes new_fail_ids=
+case m_exit_validation reproduce old=fail(3 failed) new=fail(3 failed) agree=yes new_fail_ids=RP-031;RP-036;RP-051
+case m_exit_validation tracks old=pass(0 failed checks=51) new=pass(0 failed checks=51) agree=yes new_fail_ids=
+case m_exit_validation release old=pass(0 failed checks=76) new=pass(0 failed checks=76) agree=yes new_fail_ids=
+case m_exit_io reproduce old=fail(2 failed) new=fail(2 failed) agree=yes new_fail_ids=RP-041;RP-056
+case m_exit_io tracks old=pass(0 failed checks=51) new=pass(0 failed checks=51) agree=yes new_fail_ids=
+case m_exit_io release old=fail(4 failed) new=fail(4 failed) agree=yes new_fail_ids=RL-012;RL-014;RL-038;RL-077
+case m_build_missing reproduce old=fail(1 failed) new=fail(1 failed) agree=yes new_fail_ids=RP-045
+case m_build_missing tracks old=pass(0 failed checks=51) new=pass(0 failed checks=51) agree=yes new_fail_ids=
+case m_build_missing release old=pass(0 failed checks=76) new=pass(0 failed checks=76) agree=yes new_fail_ids=
+case m_files_count reproduce old=fail(8 failed) new=fail(8 failed) agree=yes new_fail_ids=RP-012;RP-013;RP-025;RP-026;RP-033;RP-034;RP-038;RP-039
+case m_files_count tracks old=pass(0 failed checks=51) new=pass(0 failed checks=51) agree=yes new_fail_ids=
+case m_files_count release old=pass(0 failed checks=76) new=pass(0 failed checks=76) agree=yes new_fail_ids=
+case m_claim_header reproduce old=fail(14 failed) new=fail(14 failed) agree=yes new_fail_ids=RP-010;RP-011;RP-012;RP-013;RP-015;RP-023;RP-024;RP-025;RP-026;RP-030;RP-033;RP-034;RP-038;RP-039
+case m_claim_header tracks old=fail(4 failed) new=fail(4 failed) agree=yes new_fail_ids=RT-010;RT-013;RT-016;RT-021
+case m_claim_header release old=fail(0 failed) new=fail(0 failed) agree=yes new_fail_ids=
+## group B (-DONLY=m_release_step,m_check_outcome,m_readme_record,m_assembled,m_run_name)
+case m_release_step reproduce old=pass(0 failed checks=53) new=pass(0 failed checks=53) agree=yes new_fail_ids=
+case m_release_step tracks old=pass(0 failed checks=51) new=pass(0 failed checks=51) agree=yes new_fail_ids=
+case m_release_step release old=fail(4 failed) new=fail(4 failed) agree=yes new_fail_ids=RL-012;RL-014;RL-017;RL-020
+case m_check_outcome reproduce old=pass(0 failed checks=53) new=pass(0 failed checks=53) agree=yes new_fail_ids=
+case m_check_outcome tracks old=pass(0 failed checks=51) new=pass(0 failed checks=51) agree=yes new_fail_ids=
+case m_check_outcome release old=fail(1 failed) new=fail(1 failed) agree=yes new_fail_ids=RL-044
+case m_readme_record reproduce old=pass(0 failed checks=53) new=pass(0 failed checks=53) agree=yes new_fail_ids=
+case m_readme_record tracks old=pass(0 failed checks=51) new=pass(0 failed checks=51) agree=yes new_fail_ids=
+case m_readme_record release old=fail(1 failed) new=fail(1 failed) agree=yes new_fail_ids=RL-014
+case m_assembled reproduce old=pass(0 failed checks=53) new=pass(0 failed checks=53) agree=yes new_fail_ids=
+case m_assembled tracks old=pass(0 failed checks=51) new=pass(0 failed checks=51) agree=yes new_fail_ids=
+case m_assembled release old=pass(0 failed checks=76) new=pass(0 failed checks=76) agree=yes new_fail_ids=
+case m_run_name reproduce old=pass(0 failed checks=53) new=pass(0 failed checks=53) agree=yes new_fail_ids=
+case m_run_name tracks old=pass(0 failed checks=51) new=pass(0 failed checks=51) agree=yes new_fail_ids=
+case m_run_name release old=pass(0 failed checks=76) new=pass(0 failed checks=76) agree=yes new_fail_ids=
+disagreements=0
+
+Note: 'm_claim_header release' did not run: both processes failed to start (exit 0xc0000142, the slot's orphan processes were stopped at ~11:57 EST). Not counted; rerun in mutation-log-2.txt.
