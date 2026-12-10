@@ -29,11 +29,13 @@ description: "Task list for MG-1019 MGL diagnostics registry moved to resources/
 
 ## Phase 5: User Story 3 - compile unchanged (P2)
 
-- [ ] T009 [US3] Run core.r7_linux_build_part1 (pinned reference.mgl SMF digest) and governance.r6_mgl_grammar_fresh after the move; record results
+- [X] T009 [US3] Run core.r7_linux_build_part1 (pinned reference.mgl SMF digest) and governance.r6_mgl_grammar_fresh after the move; record results
+  T009: core.r7_linux_build_part1 and governance.r6_mgl_grammar_fresh passed (r8-test1.log; grammar_fresh again in r8-test5.log).
 
 ## Phase 6: Polish
 
-- [ ] T010 Build and run the feature tests plus `^(governance|docs)\.`, the MGL and CLI corpus suites touched; record results here
+- [X] T010 Build and run the feature tests plus `^(governance|docs)\.`, the MGL and CLI corpus suites touched; record results here
+  Result (2026-12-09, slot-1, build agent-ninja-release): feature and touched-area tests 61/62 (build/r8-test1.log; the one failure, cli.r8_install_tree_offline, fixed and passing in r8-test4/r8-test7); `^(governance|docs)\.` 373/380 (r8-test5.log). The 7 failures: known governance.r6_evidence_build_record, r6_spec_frozen_at_gate, temp_leak (listed, not fixed), and four caused by this group, fixed in a7f06d7c9 and 37dc93209 (r6_pin_manifest: moved-file digests classified as determinism pins; cmake_script_policy: cmake_minimum_required in cmake/MidiGenesisResources.cmake; r6_test_honesty: reasons for the four G5 drivers; r6_studio_catalog_docs: command catalog regenerated). Re-run after the fixes: 14/14 passed (r8-test7.log).
 - [X] T011 Confirm no reader of the old path remains in code (git grep), and no recorded capture or run record was rewritten
 
 ## Dependencies

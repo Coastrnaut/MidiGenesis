@@ -29,7 +29,8 @@ description: "Task list for MG-1020 DAW host scripts to tools/daw; installed tre
 
 ## Phase 5: Polish
 
-- [ ] T009 Build and run cli.r8_install_tree_offline, the owner-tools repo_check test, the no-Python-tooling test and `^(governance|docs)\.`; record results here
+- [X] T009 Build and run cli.r8_install_tree_offline, the owner-tools repo_check test, the no-Python-tooling test and `^(governance|docs)\.`; record results here
+  Result (2026-12-09, slot-1, build agent-ninja-release): feature and touched-area tests 61/62 (build/r8-test1.log; the one failure, cli.r8_install_tree_offline, fixed and passing in r8-test4/r8-test7); `^(governance|docs)\.` 373/380 (r8-test5.log). The 7 failures: known governance.r6_evidence_build_record, r6_spec_frozen_at_gate, temp_leak (listed, not fixed), and four caused by this group, fixed in a7f06d7c9 and 37dc93209 (r6_pin_manifest: moved-file digests classified as determinism pins; cmake_script_policy: cmake_minimum_required in cmake/MidiGenesisResources.cmake; r6_test_honesty: reasons for the four G5 drivers; r6_studio_catalog_docs: command catalog regenerated). Re-run after the fixes: 14/14 passed (r8-test7.log).
 - [X] T010 git grep: no code, cmake or test file names the old script paths (history files excluded)
 
 ## Dependencies

@@ -48,8 +48,10 @@ contracts/resources-manifest.md, quickstart.md)
 
 ## Phase 7: Polish
 
-- [ ] T017 Configure, build (agent-ninja-release, token) and run the feature tests plus `^(governance|docs)\.` and the touched areas (core shell/pianoroll, design, evidence build record, cli parity, gui catalogue tests); record results in this file's notes
-- [ ] T018 If a docs/link check reports a Markdown link to a moved file, repoint only that link (no other docs edit); confirm no tracked file is left under the old resource locations other than the generated docs views, and no edit touched .autonomy/evidence, the frozen MG-769 record, registration files or docs/lab/paper
+- [X] T017 Configure, build (agent-ninja-release, token) and run the feature tests plus `^(governance|docs)\.` and the touched areas (core shell/pianoroll, design, evidence build record, cli parity, gui catalogue tests); record results in this file's notes
+  Result (2026-12-09, slot-1, build agent-ninja-release): feature and touched-area tests 61/62 (build/r8-test1.log; the one failure, cli.r8_install_tree_offline, fixed and passing in r8-test4/r8-test7); `^(governance|docs)\.` 373/380 (r8-test5.log). The 7 failures: known governance.r6_evidence_build_record, r6_spec_frozen_at_gate, temp_leak (listed, not fixed), and four caused by this group, fixed in a7f06d7c9 and 37dc93209 (r6_pin_manifest: moved-file digests classified as determinism pins; cmake_script_policy: cmake_minimum_required in cmake/MidiGenesisResources.cmake; r6_test_honesty: reasons for the four G5 drivers; r6_studio_catalog_docs: command catalog regenerated). Re-run after the fixes: 14/14 passed (r8-test7.log).
+- [X] T018 If a docs/link check reports a Markdown link to a moved file, repoint only that link (no other docs edit); confirm no tracked file is left under the old resource locations other than the generated docs views, and no edit touched .autonomy/evidence, the frozen MG-769 record, registration files or docs/lab/paper
+  T018: docs.check passed (no link to a moved file); no tracked file left at docs/mgl/grammar/diagnostics.json or docs/design; the branch diff touches nothing under .autonomy/evidence or docs/lab/paper and no registration file.
 
 ## Dependencies
 
