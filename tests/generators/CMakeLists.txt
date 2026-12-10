@@ -169,8 +169,8 @@ foreach(_genre pop rock lofi rnb trap)
         PASS_REGULAR_EXPRESSION "recipe ${_id} v1 seed=7 [^\n]*\n.*wrote [^\n]*\nmanifest ")
     add_test(NAME cli.recipes_oracle_${_genre} COMMAND mg_oracle_recipe "${MG_RECIPE_WORK}/${_id}.mid"
              "${MG_FIXTURE_DIR}/recipes/first-sketch-expect.json" ${_id})
-    set_tests_properties(cli.recipes_oracle_${_genre} PROPERTIES FIXTURES_REQUIRED mg_recipe_${_genre}
-        PASS_REGULAR_EXPRESSION "recipe oracle ok: ${_id} ")
+    # Passes on the oracle's exit status (0 ok, 1 mismatch, 2 usage), not on its output text (test honesty rule).
+    set_tests_properties(cli.recipes_oracle_${_genre} PROPERTIES FIXTURES_REQUIRED mg_recipe_${_genre})
 endforeach()
 # mcp.recipe_tools: read-only MCP recipe tools (links mg_mcp).
 mg_test_program(mg_core_tests recipe_tools_check core_standalone/recipe_tools_check.cpp)

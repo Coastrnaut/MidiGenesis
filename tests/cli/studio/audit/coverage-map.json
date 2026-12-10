@@ -236,6 +236,7 @@
     "mgl.validate": "studio:plan lint",
     "permissions.status": "mcp:mcp_meta",
     "plan.replay": "studio:reproduce",
+    "recipe.*": "mcp:mcp_musical",
     "rhythm.*": "mcp:mcp_musical",
     "score.*": "mcp:mcp_musical",
     "workspace.*": "mcp:mcp_meta"
