@@ -45,7 +45,8 @@ Summary of the revision:
   only if T6 holds). F2 (scope and lock): paid S vs W, with S vs S-nolock as a secondary. Each family has its own
   Holm family and pilot stop.
 - **Endpoints.** F2 keeps REV-14's primaries, H1 (P) and H2 (E). Moving H3 into the primaries is a separate,
-  optional owner question.
+  optional owner question. Note (2026-12-09, O01 decided): the owner chose "H2 and H3 (Recommended)". F2 primary
+  is H2 + H3 (Holm m = 2); H1 is a tested secondary. See section 3 and REV-14 rev 2026-12-09c.
 - **Prices.** S and S-nolock are now priced like W (0.60 USD per cell), because under the route spec both return a
   full revised plan and carry the base plan. At planning prices the full design fits n = 110, not 150.
 - **Planned at planning prices, full design (n = 110 with D):** 300 USD; reserve 80; committed 380; 10 USD below
@@ -284,6 +285,13 @@ What this shows:
 
 ## 3. Endpoints: REV-14 primaries are the default
 
+**Note, 2026-12-09 (O01 decided).** The owner answered question (a), relayed verbatim by the PM: "H2 and H3
+(Recommended)". The F2 primary family is now H2 (S vs W on E) and H3 (S vs S-nolock on E), Holm m = 2, as in the
+sealed funding rule (study400-funding-triggers.md at aa9786350, section 1, outcome 1). H1 (P) is a tested F2
+secondary; the secondary family is the acceptable-as-is rate, the full preservation rate and H1, Holm m = 3. Under
+"H2 alone", H2 is tested at two-sided alpha 0.025 (sealed rule, section 5). The text below is the earlier
+recommendation and is kept as written. The protocol is REV-14 rev 2026-12-09c.
+
 F2's primary family stays as REV-14 section 11 has it: **H1 (P) and H2 (E), Holm m = 2**, exact Wilcoxon on W - S.
 This matches the binding owner decision (the primary "measures locked-material preservation and the edits needed",
 protocol lines 8-11). The split, the final-n rule and the triggers do not depend on the endpoint choice.
@@ -325,6 +333,8 @@ any data, as the protocol requires (section 4).
 - **F2 secondary:** acceptable-as-is rate (exact McNemar), full preservation rate (exact McNemar), H3 (Wilcoxon):
   Holm m = 3. Cost per acceptable export is taken out of the Holm family and reported with a bootstrap CI and no
   test claim. (REV-14 lists it as a fourth member; this is a P06 edit.)
+- Note (2026-12-09, O01 decided, "H2 and H3 (Recommended)"): the two bullets above are superseded. F2 primary: H2
+  and H3, Holm m = 2. F2 secondary: the two rates and H1 (Wilcoxon), Holm m = 3. H3 is in the primary family only.
 - **Study-wide bound.** Each claim is made per family. With two primary families and no correction across them,
   the chance of at least one false primary claim in the study is at most 0.10 (Bonferroni bound, any dependence).
   The protocol states this.
@@ -432,7 +442,8 @@ family, the study-wide bound sentence, the F2 pilot-stop D branch.
 
 ## 7. Owner questions
 
-**(a) Endpoint question (new, optional; part of O01).**
+**(a) Endpoint question (new, optional; part of O01).** Answered 2026-12-09: "H2 and H3 (Recommended)" (owner,
+relayed verbatim by the PM). Option 2 below is adopted; see the note in section 3.
 
 "For the paid family of the 400 USD study (S vs W), keep REV-14's primaries, H1 locked-material preservation P and
 H2 edits needed E (default, recommended), or put H3 (S vs S-nolock on E) in the primary family in place of H1? This

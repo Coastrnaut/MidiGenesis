@@ -253,7 +253,8 @@ Under the staged plan (section 10) CS-1 is the paid family F2, added only if the
   preservation unseen. A no-repair replay of S's first responses as a 0 USD offline secondary.
 - **Proposed primary change (option 3 section 2.4).** F2 primary family = H2 (E, W - S) and H3 (E, S-nolock - S),
   Holm m = 2; H1 (P) moves to the secondary family, since P under S is near 1 by construction. This answers O01 and
-  O05 together. Not decided.
+  O05 together. Not decided. (Note 2026-12-09: O01 decided, see "O01 decided" at the end of this file. The primary
+  change is adopted; the "near 1 by construction" reason no longer holds under the no-output rule.)
 
 - **Question.** When a user asks to change one part of a song, does scoped regeneration keep the rest intact (Q1) and
   need fewer edits to reach an acceptable export (Q2) than regenerating the whole song?
@@ -270,6 +271,7 @@ Under the staged plan (section 10) CS-1 is the paid family F2, added only if the
   (edits needed), where D_lock = |L \ O| + |O \ L|, R_scope = 0 if all scope checks pass, else N_scope, and
   E_max = N_base + N_scope for an invalid or missing export. Acceptable export exactly when E = 0. Primary family:
   H1 on P and H2 on E, Holm m = 2, exact Wilcoxon on paired W - S, Hodges-Lehmann shifts with exact CIs.
+  (Note 2026-12-09: superseded by O01. Primary family H2 and H3 on E, Holm m = 2; H1 a tested secondary.)
 - **n.** Target 100 briefs (MDE d_z about 0.32); range 60-150 by the final-n rule fixed before the pilot. 130 briefs
   written to allow for exclusions.
 - **Cost.** Without S-nolock: 0.90 USD per brief; about 126 USD planned (main 90, pilot 9, replicates 27). With CS-2:
@@ -285,7 +287,8 @@ Under the staged plan (section 10) CS-1 is the paid family F2, added only if the
 
 ### CS-2. Lock enforcement vs scope instruction only
 
-**Status: CANDIDATE, nested in CS-1 as its secondary H3.** First arm dropped under the REV-14 final-n rule. Option 3
+**Status: CANDIDATE, nested in CS-1 as its secondary H3.** (Note 2026-12-09: H3 is now an F2 primary by O01,
+see "O01 decided" at the end of this file.) First arm dropped under the REV-14 final-n rule. Option 3
 proposes moving H3 into F2's primary family and dropping D first instead. R08 found the lock-on vs lock-off ablation at
 an identical request template to be the new part of F2 (section 9). The S-nolock route is specified in
 design-gap-routes.md section 4 (same stored request bytes as S, lock-free copy never promoted, scored against the
@@ -782,3 +785,12 @@ commit before A5.
 Owner: "Raise the pilot cap to $28 (Recommended)". The paid pilot plus the T3 retest may use up to 28 USD of the 400
 USD study budget, after X06, in place of 20 USD. Recorded as amendment 001 to the sealed trigger rule
 (research-review-audit/study400-funding-triggers-amendment-001.md); the sealed file at aa9786350 is not edited.
+
+### O01 decided: F2 primary endpoints (2026-12-09, owner via the PM session, verbatim)
+
+Owner: "H2 and H3 (Recommended)". The F2 primary family is H2 (S vs W on E) and H3 (S vs S-nolock on E), Holm m = 2,
+as in outcome 1 of the sealed funding rule (study400-funding-triggers.md at aa9786350, section 1). H1 (P) becomes a
+tested F2 secondary; that family is the acceptable-as-is rate, the full preservation rate and H1, Holm m = 3. If the
+triggers give "H2 alone", H2 is tested alone at two-sided alpha 0.025 (sealed rule, section 5). Earlier text in
+sections 3, 7 and 10 that names H1 + H2 as primary or O01 as open is kept as written and is superseded by this entry.
+The protocol is rev14-new-study-protocol-draft.md rev 2026-12-09c.

@@ -26,6 +26,14 @@ Owner decisions of 2026-12-09 evening, relayed verbatim by the PM (rev 2026-12-0
   may use up to 28 USD of the 400, after X06.
 - Pilot design, research ruling before any study call (amendment 002, cee7b2dd0): option (f), section 14.
 
+Owner decision O01, 2026-12-09, relayed verbatim by the PM (rev 2026-12-09c): "H2 and H3 (Recommended)".
+- The F2 primary family is H2 (S vs W on E) and H3 (S vs S-nolock on E), Holm m = 2. This is the primary family of
+  outcome 1 of the sealed funding rule (study400-funding-triggers.md at aa9786350, section 1).
+- H1 (preservation P, S vs W) becomes a tested F2 secondary.
+- If the triggers give "H2 alone", H2 is tested alone at two-sided alpha 0.025, as the sealed rule says (section 5).
+- Both primaries are on E. So O01's other choice is settled too: E is the single primary endpoint, and P is a tested
+  secondary. Preservation still enters E through D_lock (E = D_lock + R_scope).
+
 ## 1. Questions and hypotheses
 
 Q1. When a person asks for a change to one part of an existing song, does scoped regeneration keep the rest of the
@@ -33,13 +41,15 @@ song intact more often than regenerating the whole song?
 
 Q2. Does scoped regeneration need fewer note edits to reach an acceptable export?
 
-Q3 (secondary, mechanism). Is any benefit due to lock enforcement in the workspace, or only to telling the model
+Q3 (mechanism; primary from rev 2026-12-09c, was secondary). Is any benefit due to lock enforcement in the workspace, or only to telling the model
 the scope?
 
 Hypotheses (two-sided tests; the expected direction is stated, not assumed):
-- H1: locked-material preservation is higher under scoped regeneration (S) than under whole-song regeneration (W).
-- H2: edits needed (E, section 4) are lower under S than under W.
-- H3 (secondary): E is lower under S than under S-nolock (same scoped request, locks not enforced).
+- H1 (tested secondary; rev 2026-12-09c, was primary): locked-material preservation is higher under scoped
+  regeneration (S) than under whole-song regeneration (W).
+- H2 (primary): edits needed (E, section 4) are lower under S than under W.
+- H3 (primary; rev 2026-12-09c, was secondary): E is lower under S than under S-nolock (same scoped request, locks
+  not enforced).
 
 Nulls: no difference in the paired per-brief distribution. A null result means "not distinguishable at this n",
 never equivalence.
@@ -160,12 +170,14 @@ The primary endpoint (or endpoints) is fixed in the registered protocol before a
 (rev 2026-12-09). SMEBENCH (arXiv:2610.36715, sec. 4.3, Table 3) found that the metric chosen to rank editing systems
 can flip the ranking. So the choice between P and E as co-primaries and E alone (owner slot O01) is made at
 registration and is never revisited after an outcome is seen. The pilot reads no P or E (section 14).
+O01 is decided (rev 2026-12-09c; owner, 2026-12-09: "H2 and H3 (Recommended)"): E is the single primary endpoint,
+tested as H2 (S vs W) and H3 (S vs S-nolock). P is a tested secondary (H1). This is fixed before any data.
 
 All note comparisons use note tuples (track id, MIDI pitch, onset tick, duration ticks, velocity) after
 normalising to 480 PPQ. Tracks are matched by track id and General MIDI program. Comparisons are exact: no
 tolerance on any field.
 
-### 4.1 Locked-material preservation (primary P1)
+### 4.1 Locked-material preservation (tested secondary, H1; rev 2026-12-09c, was primary P1)
 
 - L = the multiset of base-song note tuples inside the lock set (locked tracks, and locked sections or regions
   on all tracks).
@@ -192,7 +204,7 @@ tolerance on any field.
   per arm as the denominator (SeraEdit's leakage denominator). Both are reported side by side, so a refusal cannot buy
   preservation unseen (r08-full-reads.md section 4, item 4).
 
-### 4.2 Acceptable export and edits needed (primary P2)
+### 4.2 Acceptable export and edits needed (primary endpoint E, H2 and H3; rev 2026-12-09c, was primary P2)
 
 An output is an **acceptable export** when all three hold:
 1. the exported SMF parses, and a re-import gives the same note tuples (round trip);
@@ -220,8 +232,8 @@ A finer scope cost is an exploratory secondary measure, never the primary.
 
 ### 4.3 Secondary and exploratory endpoints
 
-Secondary, tested (F2 Holm family, m = 3, section 11; rev 2026-12-09b): acceptable-as-is rate; full preservation
-rate (P = 1); S vs S-nolock on E (H3).
+Secondary, tested (F2 Holm family, m = 3, section 11; rev 2026-12-09c): acceptable-as-is rate; full preservation
+rate (P = 1); preservation P, S vs W (H1). (rev 2026-12-09b had H3 as the third member; H3 is now primary.)
 Secondary, reported without a test (rev 2026-12-09b): cost USD per acceptable export (bootstrap CI); refusal rate in
 S (the wrong-refusal rate below); changed locked chords; D vs S (descriptive, section 11).
 Exploratory: wall time, tokens, repairs used, Qwen strata, E0 comparisons, listening sub-study.
@@ -352,12 +364,14 @@ Run by the custodian before sealing. Research sees counts and hashes only.
 
 Two families on one brief set (rev 2026-12-09b, option3-400-proposal.md section 4). Each claim is made per family.
 
-- **F2 primary family (Holm, m = 2, two-sided alpha 0.05):** H1 on P and H2 on E, each an exact Wilcoxon
-  signed-rank test on per-brief differences W - S (zero differences dropped, by Pratt as a sensitivity).
-  Reported with Hodges-Lehmann shifts and exact CIs. This is the default. O01 is open (section 17).
-- **F2 secondary family (Holm, m = 3; rev 2026-12-09b, was m = 4):** acceptable-as-is rate S vs W (exact McNemar);
-  full preservation rate S vs W (exact McNemar); H3 E for S vs S-nolock (Wilcoxon). Cost per acceptable export is
-  taken out of the family and reported with a bootstrap CI and no test claim.
+- **F2 primary family (Holm, m = 2, two-sided alpha 0.05; rev 2026-12-09c):** H2 on E (differences W - S) and H3
+  on E (differences S-nolock - S), each an exact Wilcoxon signed-rank test on per-brief differences (zero
+  differences dropped, by Pratt as a sensitivity). Reported with Hodges-Lehmann shifts and exact CIs. Owner decision
+  O01, 2026-12-09: "H2 and H3 (Recommended)" (section 17). Was (rev 2026-12-09b default): H1 on P and H2 on E.
+- **F2 secondary family (Holm, m = 3; rev 2026-12-09c):** acceptable-as-is rate S vs W (exact McNemar); full
+  preservation rate S vs W (exact McNemar); H1 P for S vs W (exact Wilcoxon on W - S). H3 is not in this family; it
+  is primary. Was (rev 2026-12-09b): the same two rates and H3, m = 3 (and m = 4 before that, cost included). Cost
+  per acceptable export stays out of the family, reported with a bootstrap CI and no test claim.
 - **F1 primary (m = 1, two-sided alpha 0.05):** native B vs C on the endpoint chosen after A5 (exact McNemar).
 - **F1 secondary (Holm m = 1, two-sided alpha 0.05), only if D is funded (T6):** D vs C on the same endpoint. D vs
   C is the clean pair: same generator (MG-1059), same locks, same context bytes; only who plans the scope differs.
@@ -367,14 +381,13 @@ Two families on one brief set (rev 2026-12-09b, option3-400-proposal.md section 
 - **Study-wide bound.** There are two primary families and no correction across them. The chance of at least one
   false primary claim in the study is at most 0.10 (Bonferroni bound, under any dependence). The families share
   briefs, so their results are correlated. S is used only in F2's tests; C is shared within F1 only.
-- **Arms the triggers do not fund (rev 2026-12-09b).** If the decision table gives "H2 alone", S-nolock is not
-  run and H3 is reported as "not run". The F2 primary family is unchanged. H3 keeps its place in the secondary Holm
-  family with p = 1, so no alpha moves to the other members (research default, reversible until registration; it
-  follows the trigger note's "no alpha is moved" rule). If D is not funded, F1's secondary is "not run". If F2 is
-  released, F2 is "not run" and F1 runs alone.
-- **If O01 puts H3 in the F2 primary family** (optional owner answer, section 17) and the triggers drop S-nolock,
-  the trigger note's own rule applies: H2 is tested at two-sided alpha 0.025, the first Holm step, and no alpha moves
-  to H2 (study400-funding-triggers.md section 5).
+- **Arms the triggers do not fund (rev 2026-12-09c).** If the decision table gives "H2 alone", S-nolock is not run
+  and H3 is reported as "not run". The sealed rule then applies: H2 is analysed by Wilcoxon on E at two-sided alpha
+  0.025, the same level as the first Holm step. No alpha is moved to H2 because H3 was dropped
+  (study400-funding-triggers.md at aa9786350, section 5, "Analysis under H2 alone"). The F2 secondary family is
+  unchanged (the two rates and H1, m = 3); H3 is not in it. If D is not funded, F1's secondary is "not run". If F2
+  is released, F2 is "not run" and F1 runs alone. Removed (rev 2026-12-09c): the research default "H3 keeps its
+  place in the secondary Holm family with p = 1"; H3 is no longer a secondary, and the sealed rule governs.
 - Every power figure at alpha 0.025 is Holm step 1, a lower bound.
 - **Exploratory:** everything else. No p value outside the four families above is called confirmatory.
 - Expected ceiling: under the no-output rule (section 4.1) an S refusal or compile failure gives P = 0, so P under
@@ -382,7 +395,8 @@ Two families on one brief set (rev 2026-12-09b, option3-400-proposal.md section 
   refusals (rev 2026-12-09). H1 is therefore not "near 1 by construction". It measures what S's refusals cost
   against what W's lock damage costs; a modest S no-output share can cancel or reverse H1 and H2, because no-output
   cells take the top ranks (option3-400-proposal.md section 2.3; rev 2026-12-09b). This is said plainly in the
-  report.
+  report. The same holds for H3 (rev 2026-12-09c): an S refusal-heavy mix takes it to about 0.04, and H3 can reject
+  in S-nolock's favour, meaning lock enforcement cost more completions than it saved. That is reported as found.
 - Reporting: all prespecified outcomes, nulls and deviations; effect sizes with intervals; per-stratum tables by
   scope kind (descriptive).
 
@@ -393,6 +407,15 @@ The F2 n is not fixed here (rev 2026-12-09b). It is set by trigger T1's formula 
 approximation, Wilcoxon efficiency 0.955 (effective n 95.5), two-sided alpha 0.025 at the Holm first step (a lower
 bound), power 0.80. Minimum detectable standardised paired effect d_z ≈ 0.32 (0.315 at n = 100, 0.301 at 110,
 0.258 at 150; option3-400-proposal.md section 2.3).
+
+**n is sized mainly for H3 (rev 2026-12-09c).** With H2 and H3 as the primaries (O01), H3 is the weaker primary: its
+discordance is expected to be lower than H2's (option3-400-proposal.md section 2.3: H3 d 0.05 / 0.25 / 0.40 against
+H2 d 0.10 / 0.30 / 0.50). So the n target is read off H3's power, not H2's. The sealed T1 formula still sets n by
+arithmetic, in [100, 150] when F2 is funded; nobody picks a value. The reading only says that the largest n the
+formula allows serves H3 first, and that the d_z MDEs above are the bar H3 must clear. With H3 likely small, H2 is
+mostly tested at the Holm first step (0.025): at d_z 0.3, H2 power is 0.76 at n = 100, 0.80 at 110, 0.91 at 150
+(it would have been 0.83 / 0.87 / 0.95 if a primary partner rejected first). Under "H2 alone", H2 is tested at 0.025
+by the sealed rule, so the same figures apply.
 
 Sensitivity table (d_z = mean paired difference / SD of differences):
 
@@ -416,7 +439,9 @@ Sensitivity table (d_z = mean paired difference / SD of differences):
   simulation, assumptions not data). At the central derived splits, H2 power is about 0.26 at n = 100 and 0.38 at
   n = 150; H3 about 0.19 and 0.29. An S refusal-heavy mix takes both to 0.04-0.05. Only the high case (W often
   damages locks) reaches 0.80 for H2. So the paid family is underpowered at central assumptions at any n under the
-  cap. This is why F2 runs only if T1-T5 hold.
+  cap. This is why F2 runs only if T1-T5 hold. For H3, now primary (rev 2026-12-09c): central power 0.19 at
+  n = 100, 0.22 at 110, 0.29 at 150; 0.72 / 0.79 / 0.89 only in the high case. H3 does not reach 0.80 at any funded
+  n under central assumptions. A null H3 is reported as "not distinguishable at this n", never as equivalence.
 - F1 (exact McNemar, alpha 0.05, derived splits, option3-400-proposal.md section 2.2). B vs C at central d = 0.06:
   power 0.35 at n = 100, 0.65 at n = 150. D vs C at central d = 0.30: 0.52 at n = 100, 0.74 at n = 150. The count of
   discordant briefs limits F1, not the money.
@@ -427,12 +452,16 @@ Rewritten (rev 2026-12-09b) from option3-400-proposal.md sections 1.1-1.4, the a
 (study400-funding-triggers.md at aa9786350, T1 and section 5) and amendments 001 and 002. No budget is committed
 now (staged plan). The table is a planning view, not an allocation.
 
+O01 (rev 2026-12-09c) changes no line, price or rule here. S-nolock now carries primary H3, but it is still funded
+only by T3 and T4 and never by cost, as the sealed rule says. Without S-nolock the outcome is "H2 alone".
+
 **Planning prices per cell.** S, W and S-nolock 0.60 USD each: all three return a full revised plan and carry the
 base plan (option3-400-proposal.md section 1.1). D 0.40 USD, an assumption, with 0.60 as a sensitivity row. B, C,
 native A, R0, E0 and the controls 0 USD. Only W has an RC1 analogue (RC1 arm A's largest stage-1 cell, 0.164776
 USD), and an imperfect one. The paid pilot measures the real cost per arm.
 
-**Planning view: full design at planning prices (n = 110 with D).**
+**Planning view: full design at planning prices (n = 110 with D (optimistic; see T1 grid)).** (rev 2026-12-09c:
+this view leaves out the sealed T1's in-flight term K; option3-400-proposal.md, section "T1 grid".)
 
 | Line | Cells | Planning USD |
 |---|---|---|
@@ -581,11 +610,12 @@ that depend on it are unknown, and unknown counts as not met.
 
 ## 17. Open questions for the owner
 
-1. Primary endpoints: keep P and E as co-primaries (draft), or make E the single primary? OPEN. (rev 2026-12-09b)
-   A third, optional answer is on the table (option3-400-proposal.md section 7 (a)): H3 (S vs S-nolock on E) in
-   place of H1. The default stays REV-14's primaries, H1 on P and H2 on E, and research recommends it. Under the
-   no-output rule P under S is no longer near 1 by construction (section 11). Putting H3 in the primaries would cost
-   H2 power (0.83 to 0.76 at n = 100, d_z 0.3), and T4 may drop H3 before the main block.
+1. Primary endpoints. DECIDED (rev 2026-12-09c). Owner, 2026-12-09, relayed verbatim by the PM: "H2 and H3
+   (Recommended)". F2 primary family: H2 and H3 on E, Holm m = 2. H1 on P is a tested secondary. Under "H2 alone",
+   H2 is tested at 0.025 (sealed rule, section 5). Known costs, accepted with the answer: H2 power 0.83 to 0.76 at
+   n = 100 (d_z 0.3); H3's central power about 0.2-0.3; T4 may drop H3 before the main block.
+   Earlier text (rev 2026-12-09b): "keep P and E as co-primaries (draft), or make E the single primary? OPEN", with
+   H3-for-H1 as a third, optional answer and H1 + H2 as the default that research recommended.
 2. W route: the one-shot whole-song plan (draft; isolates scope, cheap), or the product's `aisong` route (more
    realistic, planning price about 3.20 USD per W cell; only about 40-45 briefs would fit even with S and W alone,
    rev 2026-12-09b, option3-400-proposal.md section 1.3)? The budget of section 13 assumes the one-shot route.
@@ -595,7 +625,7 @@ that depend on it are unknown, and unknown counts as not met.
    the adopted trigger rule, n comes from T1's formula (100-150 when F2 is funded) and the 80 USD reserve is
    committed only if F2 is funded (section 13). The slot stays open for the owner to confirm that reading.
 5. Keep the S-nolock mechanism arm, or drop it to raise n? (rev 2026-12-09b) Under the adopted trigger rule,
-   S-nolock runs only if T3 and T4 are met. At planning prices it costs 66 USD at n = 110. The slot stays open for
+   S-nolock runs only if T3 and T4 are met. At planning prices it costs 66 USD at n = 110 (optimistic; see T1 grid). The slot stays open for
    the owner to confirm that reading.
 6. Model and effort: newest Opus at registration, effort medium, as in the RC1 supplement?
 7. Listening: target number of volunteers, the consent text, and whether owner ratings are shown only separately.
@@ -609,18 +639,21 @@ Owner-decision slots (rev 2026-12-09). Questions 1-11 above are slots O01-O11 in
 O12-O17 are listed there too: O12 primary analysis on oracle or product values (S11-18); O13 REV-14 design or
 master 7.3 design; O14 use of the headroom; O15 the protocol as its own frozen file or a section; O16 the secondary
 family under "measurement not agreed"; O17 the separate owner activation of the budget and keys. Question 1 (O01)
-must be answered at registration, before any data (section 4).
+must be answered at registration, before any data (section 4); it was answered on 2026-12-09, before any data
+(rev 2026-12-09c).
 
 Owner answers recorded (rev 2026-12-09b; earlier text: "All seventeen are open. This draft records no answer to any
 of them."), verbatim as relayed by the PM:
 - O13: "i agree, as you recommneded" (staged plan, about 20:30 EST; candidate-studies.md section 10). Both designs
   run on one shared sealed brief set (F1 master 7.3, F2 REV-14). The free A5 pilot comes first. No budget is
   committed now.
+- O01 (rev 2026-12-09c): "H2 and H3 (Recommended)". F2 primary family H2 + H3, Holm m = 2; H1 a tested secondary;
+  "H2 alone" tests H2 at 0.025 (sections 4, 11, 12).
 - O14: "Approve both (Recommended)" (candidate-studies.md, "O14 decided"). The trigger rule T1-T6 decides whether
   the held money funds F2 and D, and the final n. No second paid study is in this plan. Follow-up decision: "Raise the
   pilot cap to $28 (Recommended)" (amendment 001).
 
-Still open: O01 (with REV-14's primaries as the default), O02-O12 and O15-O17. O04 and O05 are now governed by the
+Still open (rev 2026-12-09c; O01 removed from this list): O02-O12 and O15-O17. O04 and O05 are now governed by the
 adopted trigger rule, but stay open for the owner's confirmation. O17 is still needed before any paid call,
 the pilot included.
 
@@ -689,6 +722,25 @@ the pilot included.
       question 2's `aisong` figure (old: "about 3-5x the cost, n would fall to about 40-60"; now 3.20 USD per W cell,
       about 40-45 briefs); questions 4 and 5 note that the trigger rule now governs and stay open; O13 and O14 owner
       answers quoted verbatim (old: "All seventeen are open").
+- rev 2026-12-09c (owner decision O01, research). Owner, 2026-12-09, relayed verbatim by the PM: "H2 and H3
+  (Recommended)". Source rule: study400-funding-triggers.md at aa9786350 (section 1, outcome 1; section 5, "Analysis
+  under H2 alone"). No run output was read.
+  1. Preamble: O01 quoted, with its meaning.
+  2. Section 1: Q3 and H3 primary, H1 a tested secondary. Old: "Q3 (secondary, mechanism)", "H3 (secondary)".
+  3. Section 4: O01 decided; E the single primary endpoint, P a tested secondary; headings 4.1 and 4.2 relabelled.
+     Old: "primary P1", "primary P2", O01 open.
+  4. Section 4.3: tested secondaries are the acceptable-as-is rate, the full preservation rate and H1, m = 3. Old:
+     the two rates and H3, m = 3.
+  5. Section 11: F2 primary H2 + H3, Holm m = 2; F2 secondary the two rates + H1, Holm m = 3; H3 in no secondary
+     family. "H2 alone" now tests H2 at 0.025 by the sealed rule. Removed: the research default "H3 keeps its place
+     in the secondary Holm family with p = 1" and the conditional bullet "If O01 puts H3 in the F2 primary family".
+     Old primary: H1 on P and H2 on E. Added the H3 refusal and reverse-direction caution.
+  6. Section 12: n is sized mainly for H3 (within T1's arithmetic); H2 power at Holm step 1 (0.76 / 0.80 / 0.91 at
+     d_z 0.3) and H3 simulated power stated as primary figures.
+  7. Section 13: one note that O01 changes no budget line and that S-nolock is still funded only by T3 and T4.
+  8. Section 17: question 1 DECIDED, O01 answer recorded, O01 removed from "still open".
+  9. Sections 13 and 17: the "n = 110 with D" planning view is marked "(optimistic; see T1 grid)": it leaves out the
+     sealed T1's K term (option3-400-proposal.md, section "T1 grid", ebbacb814). The budget table is not reworked.
 
 ### Research ruling on the S refusal reversal (2026-12-09, research lead; reversible until registration)
 
