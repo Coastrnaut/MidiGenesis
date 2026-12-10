@@ -707,13 +707,13 @@ void MainWindow::buildMenus() {
     });
     act(file, tr("&Save"), "actionSave", QKeySequence::Save, [this] { (void)saveCommand(); });
     act(file, tr("Export &bundle..."), "actionExportBundle", QKeySequence(), [this] {
-        QString dir = chooseExportFolder(tr("Export production bundle into"));
+        QString dir = exportFolderProvider_ ? exportFolderProvider_() : QFileDialog::getExistingDirectory(this, tr("Export production bundle into"));
         if (dir.isEmpty()) return;
         exportBundleTo(dir, QString::fromStdString(doc_->comp().title));
     });
     // MG-295: production MIDI (song + per-track stems + stems.json + DAW import checklist) with default options.
     auto* prod = act(file, tr("Export production &MIDI..."), "actionExportProductionMidi", QKeySequence(), [this] {
-        QString dir = chooseExportFolder(tr("Export production MIDI into"));
+        QString dir = exportFolderProvider_ ? exportFolderProvider_() : QFileDialog::getExistingDirectory(this, tr("Export production MIDI into"));
         if (dir.isEmpty()) return;
         exportProductionMidiTo(dir, QString::fromStdString(doc_->comp().title));
     });

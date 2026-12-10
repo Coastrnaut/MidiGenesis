@@ -1031,6 +1031,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `simpleSave` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > Save song; also Ctrl+S | 1 | MG-539 runs File > Save (attached: stores pending edits and names the version) |
 | `simpleProgress` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab | 0 | Actual job state; no percentage or estimate |
 | `simpleSaveState` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab | 0 | Saved version, read-only or not saved to a file |
+| `simpleExportMidi` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab; Alt+X (page key compose.export) or Tab, Space | 1 | MG-1074 Export MIDI through the production MIDI writer once a song exists |
+| `simpleExportState` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab | 0 | MG-1074 export result in words: exported file name, cancelled, or not exported with the reason |
 | `simpleMoreOptions` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > More options; also Ctrl+G | 1 | Opens Generate > Compose (model planning with consent) |
 | `actionToggleLevel` | action | View > Professional level (Studio 2.0 shell) | Global | Both | Header Professional button, Ctrl+Shift+L or View menu | 1 | MG-395; changes panels only, never the song |
 | `actionResetLayout` | action | View > Reset layout (Studio 2.0 shell) | Global | Both | View menu > Reset layout | 2 | Default panels for the current workspace and level |

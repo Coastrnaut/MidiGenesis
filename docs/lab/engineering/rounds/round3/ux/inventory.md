@@ -154,7 +154,7 @@ Splitter (vertical): TimelineWidget, QWidget.
 | `dialog:QInputDialog:Promote candidate` | source-scan | yes | function:MainWindow::promoteCandidateInteractive | src/gui/mainwindow.cpp | 0 |
 | `dialog:QInputDialog:Restore version` | source-scan | yes | function:MainWindow::restoreVersionInteractive | src/gui/mainwindow.cpp | 0 |
 | `dialog:QInputDialog:Switch branch` | source-scan | yes | function:MainWindow::switchBranchInteractive | src/gui/mainwindow.cpp | 0 |
-| `dialog:QMessageBox` | source-scan | yes | dock:dockComposerSession, function:ExportAssistantDialog::askReplace, function:MainWindow::MainWindow, function:MainWindow::askCloseAfterFailedSave, function:MainWindow::newSongCommand, function:TrackManagerPanel::confirmRemoval | src/gui/composer_session.cpp, src/gui/export_assistant_dialog.cpp, src/gui/mainwindow.cpp, src/gui/track_manager_panel.cpp | 0 |
+| `dialog:QMessageBox` | source-scan | yes | dock:dockComposerSession, function:ExportAssistantDialog::askReplace, function:MainWindow::MainWindow, function:MainWindow::askCloseAfterFailedSave, function:MainWindow::exportBundleTo, function:MainWindow::newSongCommand, function:TrackManagerPanel::confirmRemoval | src/gui/composer_session.cpp, src/gui/export_assistant_dialog.cpp, src/gui/mainwindow.cpp, src/gui/track_manager_panel.cpp | 0 |
 | `dialog:QMessageBox:About MidiGenesis` | live | yes | action:actionAbout | src/gui/mainwindow.cpp | 0 |
 | `dialog:QMessageBox:Backup status` | live | yes | action:actionBackupStatus | src/gui/mainwindow.cpp | 0 |
 | `dialog:QMessageBox:Cancel run` | source-scan | yes | function:SessionControlsBar::SessionControlsBar | src/gui/session_controls_bar.cpp | 0 |
