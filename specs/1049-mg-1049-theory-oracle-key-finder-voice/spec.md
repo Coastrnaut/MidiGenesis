@@ -176,6 +176,16 @@ without a chord map, key or phrase end yields a not-applicable record, never a g
   consumers see the same codes).
 - An unknown rule outcome or a bug: exit 1 with `internal error`, never a verdict.
 
+### Acceptance-to-test map
+
+| Acceptance | Test (CTest) | Golden kinds |
+|---|---|---|
+| R8F34-AC01 key finder | `oracle.theory_contract` | 12a, 12c, 12d, empty/flat, metadata trap, dorian; rotation mutation |
+| R8F34-AC02 voice leading | `oracle.theory_contract` | parallel fifths/octaves, oblique, contrary, hidden outer, crossing; interval and voice-order mutations |
+| R8F34-AC03 spacing | `oracle.theory_contract` | 7a, 7b, 7c, two-voice not applicable, pop version 2 info |
+| R8F34-AC04 cadence | `oracle.theory_contract` | PAC, IAC with reason, DC, PC or HC, unknown chord, missing inputs; both versions; cadence-order mutation |
+| Independence (R1, R5, R7) | `governance.oracle_independence` | theory strict folder clean; planted theory header-name case |
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
@@ -207,7 +217,7 @@ without a chord map, key or phrase end yields a not-applicable record, never a g
   from open implementations in the definitions, 1982/1999 tables not read).
 - **FR-007**: Hand goldens (`tests/oracles/theory/contract/`) MUST cover: AC01 at least 6 key cases (12a, 12c, 12d, an
   empty or flat case, the metadata trap, the dorian case); AC02 at least 6 voice cases (parallel fifths, parallel
-  octaves, oblique no-finding, contrary no-finding, hidden outer, crossing); AC03 at least 4 spacing cases (7a, 7b,
+  octaves, oblique no-finding, contrary no-finding, hidden outer, crossing); AC03 at least 5 spacing cases (7a, 7b,
   7c, two-voice not applicable, pop version 2 info); AC04 at least 6 cadence cases (PAC, IAC with reason, DC, PC or
   HC, unknown chord not applicable, no chord map / no key / no phrase end) under both definition versions where the
   versions differ. Each golden gives the notes file and the expected fields written by hand before the oracle code
@@ -245,7 +255,7 @@ without a chord map, key or phrase end yields a not-applicable record, never a g
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of at least 22 hand goldens match (key 6, voice 6, spacing 4, cadence 6).
+- **SC-001**: 100% of at least 23 hand goldens match (key 6, voice 6, spacing 5, cadence 6).
 - **SC-002**: Each of the 4 mutation switches breaks at least one golden (4/4 caught); 100% of planted wrong
   expectations are rejected.
 - **SC-003**: The independence test stays clean on the real list and detects every planted case including the new

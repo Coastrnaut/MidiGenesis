@@ -70,10 +70,10 @@
 ## R7 Guard additions (S18, after MG-1047 and MG-1048)
 
 - Forbidden names: `checkers.h`, `checkers_cadence_v2.h`, `checkers_harmony.h`, `fixtures.h`, `preprocess_v2.h`,
-  `theory.h`, `key_estimate.h`. Note `fixtures.h`/`theory.h` are generic names: the rule matches the include's file
-  name only when the include path is not under the oracle's own folder (a local `theory/xyz.h` is fine; a bare
-  `#include "theory.h"` resolved outside the oracle folder is not). Planted case: `strict_theory_header` includes
-  `key_estimate.h` from a local stub.
+  `theory.h`, `key_estimate.h`, matched by file name on any include path, the same rule as MG-1047's (a). Generic
+  names (`fixtures.h`, `theory.h`) are therefore never used for oracle files (the plan's file names avoid them; an
+  existing oracle that used one would be found on the first guard run and renamed in this feature). Planted case:
+  `strict_theory_header` includes `key_estimate.h` from a local stub.
 - Comparison set for shared constants of the theory folder: `src/theory/*.cpp`, `src/analysis/key_estimate.cpp`.
   Expected effect nil (profiles have at most 3 significant digits).
 
