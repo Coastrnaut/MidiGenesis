@@ -4,8 +4,12 @@ Refreshed on 2026-12-09 at about 20:30 EST, on `research/paper` at 6154a8f17. Th
 through from the end of the RC1 runs (Sat 2026-12-12 23:59 EST) to the X06 closeout. Items 1-3 start inside the run
 window, because later items need them.
 
-Round 8's first merge into main waits for X06 (owner, Q-R8-1, 2026-12-09 16:47 EST: "After X06 (Recommended)"). The
-documentation cut comes after X06 (doc-cut-decision-packet.md, answer sheet).
+Round 8's first merge into main waits for the "Experiments done gate" (section below; owner via PM, 2026-12-09). It
+no longer waits for X06. X06 still closes the RC1 record. The documentation cut comes after X06
+(doc-cut-decision-packet.md, answer sheet).
+
+Earlier: Round 8's first merge into main waits for X06 (owner, Q-R8-1, 2026-12-09 16:47 EST: "After X06
+(Recommended)").
 
 It is a plan. It changes no ledger, registration, deviation row, spec, protocol or MG/RP id. No run output was read to
 write it, and it states or predicts no RC1 outcome. out/, the holdout, its backup and the private results repository
@@ -16,7 +20,7 @@ were not opened or searched.
 Owner, relayed verbatim by the PM on 2026-12-09: "round8 can merge into main after the experiments are done, while
 the midi run is happening. so focus on finishing the epxeriments plan and completing those runs first, so we can
 merge ronud8 into main and start gating again". For the first Round 8 merge into main, this replaces the wait for
-X06 (Q-R8-1) stated above. X06 itself still closes the RC1 record.
+X06 (Q-R8-1) given as the "Earlier:" line above. X06 itself still closes the RC1 record.
 
 New paid-lane order: RP-031 stage 2; then supplement blocks R-1..R-6 back to back, with no MIDI block between them;
 then the quiet window (the five quiet entries E06, E29, E41, E46 and E49 in one gap with no paid line in flight);
@@ -29,7 +33,7 @@ Research's definition of "experiments done". All five hold before main changes:
    holdout path check returns 0.
 3. An evidence spend snapshot exists: `spend-total` plus the wire-log sum per evidence line.
 4. A custody snapshot exists: the bin-root against cddd8b152, and every evidence run folder against its MANIFEST.
-5. Research's written verdict exists on a named SHA.
+5. Research's written verdict exists on a named SHA (template T6 in BLK).
 
 Gates:
 
@@ -108,10 +112,10 @@ These were items of the earlier version. They need no further work except where 
 
 | ID | Step | Input | Pass condition | Who | Blocked until done | State | Before R8 merge |
 |---|---|---|---|---|---|---|---|
-| XC-01 | Send "research quiet" before the quiet window for E06, E29, E41, E46 and E49. Research stops every command it runs on the machine (no hashing, no `find`, no ctest, no build token) and has no research agent running. It sends "research quiet" with the EST time to the lead and PM. It stays quiet until the lead reports the window closed. | The lead's report that a hand-over gap is coming (the last side's "lock free" line, no paid line in flight). DISC "Superseded start condition"; CMD hand-over order; EXP 5.4. | The message exists with its time. The lead's window opens after it. Research ran nothing between the message and the lead's "window closed" report. | Research sends; lead opens and closes the window | The quiet window and its five entries. BLK K14 for every block. The quiet-window disclosure line (XC-23). | open | before |
+| XC-01 | Send "research quiet" before the quiet window for E06, E29, E41, E46 and E49. Research stops every command it runs on the machine (no hashing, no `find`, no ctest, no build token) and has no research agent running. It sends "research quiet" with the EST time to the lead and PM. It stays quiet until the lead reports the window closed. | The lead's "R-6 ended" line (R-6's "lock free" line, no paid line in flight; BLK 7.0 step 5). Earlier (before 2026-12-09): "The lead's report that a hand-over gap is coming (the last side's "lock free" line, no paid line in flight)." DISC "Superseded start condition"; CMD hand-over order; EXP 5.4. | The message exists with its time. The lead's window opens after it. Research ran nothing between the message and the lead's "window closed" report. | Research sends; lead opens and closes the window | The quiet window and its five entries. BLK K14 for every block. The quiet-window disclosure line (XC-23). | open | before |
 | XC-02a | Stage 2 close check, under the CMD stage 2 guards. | The lead's stage 2 evidence: every line with rc and time; result.json `checkpoint` summaries; C2 per line; room lines before each C and C2 brief; `spend-total` after. | A+B replayed 23, D replayed 60, refused 0. C2 ok on every line. rc 0, or rc 3 only under the 1386e257b rule. Room rule logged before every C and C2 brief. Cap 499.00 on every line. Nothing resent. Reserved 0 after the last line. | Research checks; lead runs | F1 (S0) and so every supplement block. | open | before |
 | XC-02b | Fit log before R-1: F1-F6 of BLK section 1. | XC-02a's `spend-total`; SPEND §3 and §4; the lead's R-1 to R-6 lines. | S0, R0 = min(370.00, 499.00 - S0), CAPS = S0 + R0 (at most 499.00), the included ranks and the allocations are logged before the first R-1 call. Protocol cited at 943095e2f, blob 0802454d.... "Lines checked" sent to the lead and PM. | Research checks; lead logs | R-1. | open (check list ready, 312d14308) | before |
-| XC-02c | Per-block checks, R-1 to R-6: K01-K15 for every block, plus E1, E2 (R-2, R-4), S1-S3 (R-3, R-4, R-6), S4 (R-4) and D1 (R-5). One status line per block (BLK section 6). | The lead's per-block evidence (BLK section 4). Research's own hashes from BLK section 5 commands, run only inside `rc1-supp/<block>` and `rc1-supp/songs` (ruling 3), never in a quiet window. | Each included block has a PASS line with n of n checks (15, 17, 18, 21, 16, 18), or a STOP message. A block cut by the fit log or a stop is listed as not run with its reason. Research read no music outcome (K15). | Research checks; lead runs | The next research block. On a K07 or K08 failure, the next M-k too. XC-03. | open | before |
+| XC-02c | Per-block checks, R-1 to R-6: K01-K15 for every block, plus E1, E2 (R-2, R-4), S1-S3 (R-3, R-4, R-6), S4 (R-4) and D1 (R-5). One status line per block (BLK section 6). | The lead's per-block evidence (BLK section 4). Research's own hashes from BLK section 5 commands, run only inside `rc1-supp/<block>` and `rc1-supp/songs` (ruling 3), never in a quiet window. | Each included block has a PASS line with n of n checks (15, 17, 18, 21, 16, 18), or a STOP message. A block cut by the fit log or a stop is listed as not run with its reason. Research read no music outcome (K15). | Research checks; lead runs | The next research block (R-k+1), and after R-6 the quiet window. On a K07 or K08 failure no next block starts. Earlier (before 2026-12-09): "On a K07 or K08 failure, the next M-k too." XC-03. | open | before |
 | XC-03 | Released-room report. After research's last evidence line ends, research reports the room it releases on the research share and says that its last evidence line has ended. | The lead's `spend-total` after the last research block (spent and reserved per share); the last XC-02c status line. | The message names the end time of the last evidence line, research spent and reserved, and the room = 499.00 - spent - reserved. The figures equal `spend-total`. Reserved is 0. Every included block has a status line. Sent to the lead and PM with the time. | Research | MIDI-lane batches on the leftover research share (DEVm item 37, part 1). The unfrozen build's reserve spend (item 37, part 2), unless the lead has first shown on a mock or dry run that it leaves the frozen guard's totals and replay checks unchanged. | open | before |
 
 ## B. Right after the window
@@ -187,10 +191,30 @@ XR-14/15 mean XC-26 and XC-11/XC-12.
 (20 open rows), 1 merged into another item (XC-18). 9 earlier items done tonight. Updated 2026-12-09 for the owner's
 Track A route (REV13 "Owner route 2026-12-09") and the owner's order W, Linux, macOS (REV13 "Order 2026-12-09").
 
+Merge column (2026-12-09, "Experiments done gate"). 10 rows "before" the first Round 8 merge: XC-01, XC-02a, XC-02b,
+XC-02c, XC-03, XC-04, XC-05, XC-06, and the snapshot parts of XC-08 and XC-10. All 10 are open. 1 row done (XC-16).
+23 rows "may follow", during MIDI and Round 8. The gate has 5 conditions; condition 5 is research's verdict (BLK T6),
+which cites the 10 "before" rows. The first Round 8 merge waits for the gate, not for X06 (XC-29).
+
+Earlier: the counts paragraph above stood alone, and the first Round 8 merge waited for XC-29 (X06 sign-off,
+Q-R8-1).
+
 ## Gaps (no clear owner or input)
 
-- XC-01: no committed signal names who picks the hand-over gap, or how the lead reports the window closed.
-- XC-03: no committed template for the released-room message; this list defines its fields.
+- XC-01: the gap is now fixed by the order: right after R-6. The signal is the lead's "R-6 ended"; research then
+  stops its agents and sends "research quiet" with its sha (BLK 7.0 step 5, T1). Still open: no committed format for
+  the lead's "window closed" report beyond BLK T5's acknowledgement. Earlier: "no committed signal names who picks
+  the hand-over gap, or how the lead reports the window closed."
+- XC-03: template committed as BLK T4, sent after R-6's T3 and before "research quiet". Earlier: "no committed
+  template for the released-room message; this list defines its fields."
+- Experiments done gate: the verdict template is BLK T6. No committed record names who confirms to the lead that the
+  gate is met before the first Round 8 merge (research's reading: the PM relays T6). The deviation row for the new
+  order is proposed to the owner, not yet on main.
+- Experiments done gate, item 1: the 35 non-quiet offline entries run beside the evidence lane, with no set end time.
+  The gate cannot close until all 40 offline entries are recorded.
+- BLK T2 shows S0 as research spent plus the whole ring's printed reserved. F1 says "research spent + reserved". They
+  agree when the ring's reserved is 0 after stage 2 (nothing in flight). F1 is unchanged; research reports any
+  difference to the PM.
 - XC-05: needs a current Release build tree in this worktree; the list does not name who refreshes it.
 - XC-13: engine seeds 6-10 (SPEND 2.6, "maybe", 0 USD) have no one named to decide whether they run.
 - XC-17: the Linux build of 3190b5597 has an owner (the lead) but no date yet.

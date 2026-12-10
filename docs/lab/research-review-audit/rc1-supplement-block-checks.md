@@ -82,7 +82,7 @@ that rule, so it is a STOP at E2. The second A-high line replays the first 6 cel
 | K05 | Cell count | Cells run + failed (rc 3 under K02) + "not run (cap)" + "not started (room)" = expected n, or the cut logged in F3 or E2. Expected n: R-1 90; R-2 30 + 30; R-3 30; R-4 30 + 30; R-5 300; R-6 15. Each cell is listed once. |
 | K06 | Spend | Spend delta = research spent after - spent before, both from `RV spend-total`. It equals the sum of the charged cell costs in the lead's evidence, to 0.000001 per cell. Spent + reserved after is at most CAPS. Block spend is at most its allocation (F4); any overrun is on cells already started and fits the remaining reserve. |
 | K07 | Ring reserved | `RV spend-total` after the block shows reserved 0 for the research share and no reserved amount for the finished line. |
-| K08 | Lock free and order | The block started only after the previous side's "lock free" line (time stated) and a zero-reserved spend-total read. The block's own "lock free" line exists with a time after its last response. The next block (M-k or R-k+1) started after it. Order follows R-1, M0, R-2, M1, R-3, M2, R-4, M3, R-5, M4, R-6, M5, or a logged give-over. |
+| K08 | Lock free and order | The block started only after the previous block's "lock free" line (time stated) and a `RV spend-total` read that shows no reserved amount for the previous block (for R-1, the previous block is stage 2). The block's own "lock free" line exists with a time after its last response. The next block started after it. Order (2026-12-09): stage 2, then R-1, R-2, R-3, R-4, R-5, R-6 back to back with no MIDI block between them, then the quiet window, then M0-M5, or a logged give-over. No M-k started between two R blocks. After R-6, the lead's "R-6 ended" line and research's "research quiet" line come before the quiet window opens. ~~Earlier (before 2026-12-09): The block started only after the previous side's "lock free" line (time stated) and a zero-reserved spend-total read. The block's own "lock free" line exists with a time after its last response. The next block (M-k or R-k+1) started after it. Order follows R-1, M0, R-2, M1, R-3, M2, R-4, M3, R-5, M4, R-6, M5, or a logged give-over.~~ |
 | K09 | Binary | The binary sha256 the lead logs for the window equals 379ee27670b00a1c5a4f3a5a7b975aa7100b87c2ead18271a77935de61eeb741, size 37836288, as in the cddd8b152 manifest. The lead's whole-folder compare against the manifest (46 files) for that window reports no difference. |
 | K10 | Songs index | Every index.csv entry has a sha256 that re-checks with `cmake -E sha256sum` (section 5). No mismatch. No file named in the index is missing. Every path stays under OS. |
 | K11 | Run records | The sha256 of each result.json, wire log, checkpoint and index.csv that research computes equals the value the lead logs. |
@@ -96,6 +96,9 @@ block between them, then the quiet window (E06, E29, E41, E46, E49 in one gap wi
 M0-M5, leftover and reserve. The 35 non-quiet offline entries run beside the evidence lane. This replaces the
 interleaved order in K08 and the "M-k" steps in section 7 and T3: after R-k the next block is R-k+1, and after R-6
 the quiet window. K08 checks this order. A deviation row for it is proposed to the owner, not yet on main.
+Applied on 2026-12-09 to K08, section 7 (new steps 7.0 and the PASS and STOP messages) and templates T1 to T5; T6
+added. Each change keeps
+the earlier text beside it as an "Earlier (before 2026-12-09)" line.
 
 "Experiments done" (research, before Round 8 merges into main; full text in the X06 checklist, "Experiments done
 gate"): (1) stage 2, R-1..R-6 and all 40 RC1 offline entries recorded; (2) every evidence block-end commit and offline
@@ -212,17 +215,46 @@ R-k <block> | STOP | check <Id>: <reason in one line> | evidence <log line, file
 
 ## 7. Messages research sends
 
+### 7.0 Steps in order (2026-12-09)
+
+1. Stage 2 closes. Before R-1 the lead sends, in one message: the stage-2 close numbers (XC-02a); S0, with research
+   spent and the whole ring's printed reserved both shown; R0; the fit log (F1-F4); and R-1's exact lines.
+2. Research checks F1-F6 and sends T2. R-1 starts only after T2 says "R-1 may start".
+3. R-1 runs. The lead sends R-1's evidence (section 4), its "lock free" line and `RV spend-total` after. Research
+   checks and sends T3.
+4. Between blocks. The next R block starts only once `RV spend-total` shows no reserved amount for the finished block.
+   Each block has its own "lock free" line with its time. R-2 to R-6 follow back to back, each as in step 3. No MIDI
+   block runs between them.
+5. After R-6. The lead says "R-6 ended". Research sends T3 for R-6 and T4 (released room). Research stops its agents
+   and sends "research quiet" with its sha (T1).
+6. The quiet window runs: E06, E29, E41, E46 and E49, with no paid line in flight. The lead reports "window closed".
+   Research sends T5.
+7. MIDI M0-M5, leftover and reserve follow, after the window closes.
+8. Once the "experiments done" items hold, research sends T6 (its verdict with a sha). The first Round 8 merge into
+   main waits for it.
+
+Earlier (before 2026-12-09): the steps interleaved one MIDI block after each research block (R-1, M0, R-2, M1, R-3,
+M2, R-4, M3, R-5, M4, R-6, M5), and the quiet window took any hand-over gap.
+
 To the lead and PM, on PASS:
 
 > Research block check R-k (<block>): PASS, <n>/<n> checks. Spend <before> to <after>, delta <d>, equal to the
-> charged cells. Reserved after: 0. Lock free seen at <hh:mm EST>. The next block in the order may start. Research
-> listed and hashed files only and read no music outcome.
+> charged cells. Reserved after: 0. Lock free seen at <hh:mm EST>; spend-total shows no reserved amount for R-k.
+> <R-(k+1) may start. | After R-6: no further R block; research waits for the lead's "R-6 ended", then sends
+> "research quiet".> Research listed and hashed files only and read no music outcome.
+
+Earlier (before 2026-12-09): "> Research block check R-k (<block>): PASS, <n>/<n> checks. Spend <before> to <after>,
+delta <d>, equal to the charged cells. Reserved after: 0. Lock free seen at <hh:mm EST>. The next block in the order
+may start. Research listed and hashed files only and read no music outcome."
 
 To the lead and PM, on STOP:
 
 > Research block check R-k (<block>): STOP at <Id>: <reason>. Evidence: <log line, file, hash>. Under §4 item 7 the
 > line stops and nothing is resent. No further research block starts until the PM rules. <If K07 or K08 failed: the
-> ring is not free, so M-k does not start either.> Research listed and hashed files only and read no music outcome.
+> ring is not free, so no next block starts either: not R-(k+1), and after R-6 not the quiet window.> Research listed
+> and hashed files only and read no music outcome.
+
+Earlier (before 2026-12-09): "<If K07 or K08 failed: the ring is not free, so M-k does not start either.>"
 
 When research holds a block only for the `OS/songs` open item:
 
@@ -253,9 +285,14 @@ the quiet window; deviation item 37 on main for the released room.
 
 ### T1. "research quiet" (XC-01)
 
-Send after the lead reports a hand-over gap is coming (last side's "lock free" line, no paid line in flight).
+Send after the lead says "R-6 ended" (R-6's "lock free" line, spend-total with no reserved amount for R-6, no paid
+line in flight) and after research has stopped its agents.
+
+Earlier (before 2026-12-09): "Send after the lead reports a hand-over gap is coming (last side's "lock free" line, no
+paid line in flight)."
 
 > From research to the lead, cc PM. Research quiet at {yyyy-mm-dd hh:mm} EST, research/paper at {sha}.
+> R-6 ended at {hh:mm} EST (the lead's line). Research agents stopped: {all, none were running | list}.
 > From now on research runs nothing on this machine: no research agent, no build, no ctest, no build or test token,
 > no gate, no hashing and no `find`. Research holds no token.
 > The window is for the five quiet entries only: E06, E29, E41, E46 and E49, in matrix order, each in its own fresh
@@ -264,8 +301,14 @@ Send after the lead reports a hand-over gap is coming (last side's "lock free" l
 
 ### T2. Fit-log acknowledgement, before R-1 (XC-02b, F1-F6)
 
+Send after the lead's pre-R-1 message (section 7.0 step 1): stage-2 close numbers, S0, R0, the fit log and R-1's
+exact lines.
+
 > From research to the lead, cc PM. Fit log check before R-1: {PASS | STOP at F{n}: <reason>} at {hh:mm} EST.
-> S0 = {spent} + {reserved} = {S0} (spend-total after stage 2, nothing in flight).
+> Lead's pre-R-1 message received at {hh:mm} EST: stage-2 close numbers {yes | missing}; fit log {yes | missing};
+> R-1 lines {yes | missing}.
+> S0 = {research spent} + {whole ring's printed reserved} = {S0}, both shown (spend-total after stage 2, nothing in
+> flight).
 > R0 = min(370.00, 499.00 - S0) = {R0}. CAPS = S0 + R0 = {CAPS} (at most 499.00); the same on every line.
 > Reserve: {50.00 | 10.00}. Included ranks: {R-1..R-k}{; R-j cut to n = <n> from P001 | ; none cut}.
 > Allocations: {R-1 21.55; R-2 29.66 (A-low 9.89, A-high 19.77); R-3 46.17; R-4 138.51 (C-low 46.17, C-high 92.34);
@@ -274,17 +317,27 @@ Send after the lead reports a hand-over gap is coming (last side's "lock free" l
 > 0802454d5c0908be43799b7a33c52a4121a757398ef99d519c87bdc109174205; later deviation rows: {none | item <n>, dated <t>}.
 > Lines checked flag by flag against section 2: {yes | difference at <line>: <flag>}. {R-1 may start. | R-1 does not start.}
 
+Earlier (before 2026-12-09), the S0 line: "> S0 = {spent} + {reserved} = {S0} (spend-total after stage 2, nothing in
+flight)." The pre-R-1 lines (send condition, "Lead's pre-R-1 message received") are new.
+
 ### T3. Per-block result (XC-02c)
 
 > From research to the lead, cc PM. Block check R-{k} ({block}): {PASS | STOP at {Id}: <reason in one line>} at
 > {hh:mm} EST.
 > Checks: {passed}/{n} ({15 | 17 | 18 | 21 | 16 | 18}). Spend delta {d} = charged cells {sum} (before {spent+reserved},
 > after {spent+reserved}); reserved after {0}.
+> Lock free: R-{k} at {hh:mm} EST. Spend-total at {hh:mm} EST shows no reserved amount for R-{k}.
 > Holdout path count in rc1-supp/{block} and rc1-supp/songs: {0} (index.csv paths naming r6-holdout or the holdout
 > backup, refused unhashed; any count above 0 is a STOP).
-> {PASS: The next block in the order may start. | STOP: under §4 item 7 the line stops and nothing is resent; no
-> further research block starts until the PM rules{; K07/K08 failed, so M-k does not start either}.}
+> {PASS: R-{k+1} may start. | PASS (R-6): no further R block; research waits for the lead's "R-6 ended", then sends
+> T4 and "research quiet" (T1). | STOP: under §4 item 7 the line stops and nothing is resent; no further research
+> block starts until the PM rules{; K07/K08 failed, so the ring is not free and no next block starts: not R-{k+1},
+> and after R-6 not the quiet window}.}
 > Research listed and hashed files only and read no music outcome.
+
+Earlier (before 2026-12-09), the last decision line: "> {PASS: The next block in the order may start. | STOP: under §4
+item 7 the line stops and nothing is resent; no further research block starts until the PM rules{; K07/K08 failed, so
+M-k does not start either}.}" The "Lock free" line is new.
 
 ### T4. Released room (XC-03; deviation item 37)
 
@@ -297,11 +350,37 @@ Send after the lead reports a hand-over gap is coming (last side's "lock free" l
 > the route's hard stop, 23:59 Sat 2026-12-12 EST.
 > The unfrozen reserve-share build may spend from now (item 37, part 2), outside the frozen bin-root, with its own
 > manifest and label "unfrozen build <sha>, MIDI lane". No RC1 line may use it.
+> Order (2026-12-09): the quiet window runs first; MIDI M0 starts only after the lead reports "window closed".
+
+The order line is new (2026-12-09). Send T4 after R-6's T3 and before T1.
 
 ### T5. Window closed acknowledgement (XC-01 end)
 
 > From research to the lead, cc PM. Received "window closed" at {hh:mm} EST (window opened {hh:mm}).
 > Research ran nothing between "research quiet" at {hh:mm} and now: no agent, build, ctest, token, gate, hash or `find`.
-> Research resumes its read-only checks now; the next is {block check R-k | XC-04 merge | none pending}.
+> Research resumes its read-only checks now; the next is {experiments-done check (T6) | XC-04 merge | none pending}.
+> MIDI M0 may start now.
 > For the operator record and the K-QW sheets: {all five quiet entries ran in the window | window broken at <hh:mm>
 > by <cause>; disclosed, not rerun}.
+
+Earlier (before 2026-12-09): "> Research resumes its read-only checks now; the next is {block check R-k | XC-04 merge
+| none pending}." (No R block follows the window in the new order.) The "MIDI M0" line is new.
+
+### T6. "Experiments done" verdict (X06 checklist, "Experiments done gate")
+
+Send once all five items hold. The first Round 8 merge into main waits for this message. A "not yet" verdict names
+the item that is open.
+
+> From research to the lead, cc PM. Experiments done: {YES | NOT YET, open: item <n>} at {yyyy-mm-dd hh:mm} EST,
+> research/paper at {sha}.
+> 1. Recorded: stage 2 {yes}; R-1..R-6 {all six have a status line | list}; RC1 offline entries {40 of 40 | n of 40}.
+> 2. Records saved to MidiGenesis-out with a sha256 index: every evidence block-end commit and offline record {yes |
+>    missing: <list>}; MidiGenesis-out commit {sha}. Holdout path check: {0} (any count above 0 is NOT YET).
+> 3. Evidence spend snapshot: `spend-total` at {hh:mm} EST, research spent {spent}, reserved {reserved}; wire-log sum
+>    per evidence line: RP-031 {x}, stage 2 {x}, R-1 {x} ... R-6 {x}; equal to spend-total {yes | no: <line>}.
+> 4. Custody snapshot: bin-root against cddd8b152 {46 of 46 equal, 0 extra, 0 missing | difference: <file>}; every
+>    evidence run folder against its MANIFEST {all equal | difference: <folder>}.
+> 5. This verdict, on the sha above. "Before" items cited: XC-01, XC-02a/b/c, XC-03, XC-04, XC-05, XC-06, XC-08
+>    (snapshot), XC-10 (snapshot): {all met | open: <ids>}.
+> No merge, gate or build ran inside the quiet window: {confirmed | broken at <hh:mm>, disclosed}.
+> Research listed and hashed files only and read no music outcome.
