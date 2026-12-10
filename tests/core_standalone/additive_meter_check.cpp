@@ -99,6 +99,7 @@ int caseAccents() {
     CHECK(code(applyAdditiveAccents(eighths, {2, 2, 3}, 240, four)) == "rhythm.meter_mismatch");
     CHECK(code(applyAdditiveAccents(eighths, {2, 2, 3}, 240, tm, 65)) == "rhythm.bad_accent");
     CHECK(code(applyAdditiveAccents(eighths, {2, 2, 3}, 240, tm, -1)) == "rhythm.bad_accent");
+    CHECK(code(applyAdditiveAccents({Note{0, -10, 100, 60, 80}}, {2, 2, 3}, 240, tm)) == "rhythm.bad_tick");
     for (std::size_t i = 0; i < eighths.size(); ++i) CHECK(eighths[i].velocity == before[i].velocity);
     std::printf("accents: 6 of 14 eighths accented to 104; clamp, off-grid and refusals checked\n");
     return 0;

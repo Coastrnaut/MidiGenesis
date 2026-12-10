@@ -100,7 +100,7 @@ struct AdditiveDrumSpec {
 Result<std::vector<Note>> additiveDrumPattern(const AdditiveDrumSpec& spec, const TimeMap& tm);
 // Adds `accent` (0..64) to every note starting exactly on a group start of its bar, clamped to 1..127; other notes,
 // onsets and durations unchanged; same meter check on every bar holding a note. Refusals: gen.bad_meter,
-// rhythm.meter_mismatch, rhythm.bad_accent.
+// rhythm.meter_mismatch, rhythm.bad_accent, rhythm.bad_tick (a note before tick 0).
 Result<std::vector<Note>> applyAdditiveAccents(const std::vector<Note>& notes, const std::vector<int>& groups, Tick unit, const TimeMap& tm,
                                                int accent = 24);
 
