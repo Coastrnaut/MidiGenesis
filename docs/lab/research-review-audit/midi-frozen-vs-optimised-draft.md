@@ -188,3 +188,20 @@ becomes the $400 study's main question after Round 8 wires it in." Design: `tool
 5. **Independence:** these briefs and seeds are development material. The 400 USD study uses fresh briefs and seeds
    and cites this pilot only as design input.
 6. **Listening:** O4 is unchanged (part A stays F vs O).
+
+**O6 (2026-12-10, research, before any O send): O-min variant rule (tools off if ready, else 2 turns).** Owner, PM
+session, 11:08 EST, relayed verbatim: "Tools off if ready, else 2". This amends O5 item 1 only; everything else in
+O5 stands.
+1. **Variant T0 (tools off):** the same v2 binary, preset and options as O, but with `--role-tools off` (roles are
+   offered no tools and get one turn).
+2. **Variant T2 (fallback):** as O5 item 1, with `--role-tool-turns 2`.
+3. **Choosing rule, fixed now.** O-min is T0 only if all of these hold before the first O send:
+   - (a) `--role-tools off` is in the merged v2 binary that was copied out and identity-checked, and omitting the
+     option leaves the output byte-identical to the defaults;
+   - (b) its no-send tests pass: the option is refused together with `--role-tool-turns`, and an unknown value is
+     refused;
+   - (c) research has reviewed the diff and the tests and given GO.
+   Otherwise O-min is T2. Research records the choice in a dated line in the rulings file before the first O send.
+   The variant is never switched once O has started.
+4. **Labels:** T0 is "exploratory tools-off pilot on development briefs"; T2 keeps "exploratory tool-turn pilot". Either
+   way it is not RC1, not confirmatory, and the 400 USD study uses fresh briefs and seeds.
