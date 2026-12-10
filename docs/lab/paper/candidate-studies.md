@@ -743,7 +743,7 @@ Times are EST.
   1. No budget commitment now. The split (D kept or not; n = 100 or 150; whether the paid family runs) is decided
      after the free A5 pilot and the stage-2 results.
   2. The working target for brief writing and engineering is the option 1 shape at n = 150 with D, on one shared
-     sealed brief set. About 130 briefs are needed in any case, and about 195 for the full design.
+     sealed brief set. About 130 briefs are needed in any case, and about 195 for the full design. (Superseded 2026-12-09b: n is set by the sealed T1 rule, 100-150 when F2 is funded; planning view n = 110 with D; briefs written in two tranches of 140 and 210 at 1.4 per included brief. See rev14-new-study-protocol-draft.md sections 9.1 and 13.)
   3. The outcome-blind trigger for adding the paid family is written down now (below).
   4. Engineering: the scoped paid request builder (S, W and S-nolock templates) becomes a Round 8 feature now. The
      arm-D planner path and the continuity oracle are held until A5 shows they are needed.

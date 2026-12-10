@@ -151,7 +151,7 @@ Add to the MG-1079 scope (fold-register text for the amendment window):
      study keys).
 4. **Owner-only shares** stay unselectable by any flag. A profile may open one only by an appended ledger entry that
    quotes the owner (the same pattern as the opening-balance file), never by a flag. Example for the study: the
-   80 USD reserve and the main block open only after the funding decision record; the 20 USD pilot share is the only
+   80 USD reserve and the main block open only after the funding decision record; the 28 USD pilot share (amendment 001, 35c4038c3) is the only
    one open before it (funding note sections 7-8). The amounts are set by the protocol at P06 and P08, not here.
 5. **Profile pin.** The profile's sha256 is recorded in result.json, in every wire dispatch line and in the attempt
    record. A changed profile after the first dispatch of a run refuses before the next send.

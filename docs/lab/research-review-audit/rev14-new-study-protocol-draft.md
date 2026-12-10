@@ -14,6 +14,18 @@ Binding owner decisions (2026-12-09):
   no participant payments.
 - The RC1 exploratory study is cited only as design rationale. No pooling with RC1.
 
+Owner decisions of 2026-12-09 evening, relayed verbatim by the PM (rev 2026-12-09b):
+- Staged plan, about 20:30 EST: "i agree, as you recommneded" (candidate-studies.md section 10). No budget is
+  committed now. Two families run on one shared sealed brief set: F1, native B vs C (0 USD) with paid D as its
+  secondary; F2, paid S vs W with S-nolock. The free A5 pilot comes first. The scoped paid request builder for S, W
+  and S-nolock is a Round 8 feature now (proposed MG-1109). The arm-D path and the continuity oracle wait for A5.
+- Funding triggers: "Approve both (Recommended)". T1-T6 of study400-funding-triggers.md (aa9786350) are adopted as
+  written. Whether F2 runs, with or without S-nolock, whether D runs, and the final n follow from T1-T6 by
+  arithmetic (sections 13 and 14). Nobody picks them by judgment.
+- Pilot cap: "Raise the pilot cap to $28 (Recommended)" (amendment 001, 35c4038c3). The paid pilot and the T3 retest
+  may use up to 28 USD of the 400, after X06.
+- Pilot design, research ruling before any study call (amendment 002, cee7b2dd0): option (f), section 14.
+
 ## 1. Questions and hypotheses
 
 Q1. When a person asks for a change to one part of an existing song, does scoped regeneration keep the rest of the
@@ -55,7 +67,7 @@ drafts until integrated.
   budget-matched, and its tasks are development tasks that overlap its pilots. So the matched-budget and
   fresh-brief contrasts stay open. Its main cost is wrong refusal. This study reports wrong refusal as a secondary
   (section 4.3).
-- If the master 7.3 design is chosen (owner slot O13), its remaining contrast is narrower: explicit declared context
+- For F1, the master 7.3 arms (run under the staged plan, rev 2026-12-09b), the remaining contrast is narrower: explicit declared context
   to one native generator vs the same generator without it, under exact locks, with oracle-counted preservation.
   Implicit context conditioning is standard (Composer's Assistant 2, MIDI-GPT).
 
@@ -89,6 +101,12 @@ drafts until integrated.
 - W gets the base plan (rev 2026-12-09). Without it the model cannot keep anything the same, and S and W would
   differ in more than scope. W's request is S's request with the `scope` member removed; every other member has the
   same bytes (design-gap-routes.md section 6.1). This holds only if W is the one-shot route (owner slot O02).
+- Route (rev 2026-12-09b). S, W and S-nolock are modes of one scoped paid request builder (proposed MG-1109), run
+  only from `mg_real_run` (MG-1081). S sends the scope payload under the lock table. W is scope mode `whole`, with no
+  `scope` member and the base plan included. S-nolock sends the stored first-request bytes of the paired S cell, on a
+  recorded lock-free copy that is never promoted. The builder writes `refusal_code` from the studio plan path and
+  never routes S through MCP, where the code is renamed. Its dependencies are MG-1043, MG-1044, MG-1078, MG-1079,
+  MG-1080 and MG-1081, not MG-1059 (round8-amendments-study400.md section 3).
 - Model: the newest Opus on the official list at registration, pinned by id, effort medium. Requested and served
   ids are logged per call. An unknown or changed id is refused, never substituted. No silent switch between
   providers or keys; key rollover is announced.
@@ -99,8 +117,9 @@ drafts until integrated.
 ### 3.1 Mechanisms and arm map (rev 2026-12-09)
 
 Fidelity rules are keyed on mechanisms, not arm names (s9-s11-protocol-clauses.md, S9-5 and its 2026-12-09
-revision). Each final arm maps to exactly one mechanism. The map below is valid for either design. The design is not
-chosen here (owner slot O13). At registration only the rows of the chosen design are kept.
+revision). Each final arm maps to exactly one mechanism. Under the staged plan (rev 2026-12-09b) both designs run on
+one brief set: the REV-14 rows are F2 and the master 7.3 rows are F1. Rows of an arm the triggers do not fund
+(S-nolock, D) are kept and the arm is reported as "not run".
 
 | Mechanism | Meaning |
 |---|---|
@@ -201,8 +220,10 @@ A finer scope cost is an exploratory secondary measure, never the primary.
 
 ### 4.3 Secondary and exploratory endpoints
 
-Secondary (own Holm family, section 11): acceptable-as-is rate; full preservation rate (P = 1); refusal rate in S;
-S vs S-nolock on E (H3); cost USD per acceptable export; changed locked chords.
+Secondary, tested (F2 Holm family, m = 3, section 11; rev 2026-12-09b): acceptable-as-is rate; full preservation
+rate (P = 1); S vs S-nolock on E (H3).
+Secondary, reported without a test (rev 2026-12-09b): cost USD per acceptable export (bootstrap CI); refusal rate in
+S (the wrong-refusal rate below); changed locked chords; D vs S (descriptive, section 11).
 Exploratory: wall time, tokens, repairs used, Qwen strata, E0 comparisons, listening sub-study.
 
 Reported secondaries (rev 2026-12-09), descriptive, with exact CIs, no test claim; they do not change the Holm
@@ -243,8 +264,10 @@ section 4; the defect is reported.
 ## 7. Attempt ledger, failures and missing data
 
 - Every attempt is logged before dispatch: attempt id, brief, arm, replicate, model requested and served, seeds,
-  tokens, reserved and charged USD, status (complete, refused, provider_error, uncertain, invalid_export),
-  output sha256, protocol sha256 and release SHA. Also, before dispatch (rev 2026-12-09, S9-5): `route`,
+  tokens, reserved and charged USD, status, output sha256, protocol sha256, release SHA and the budget profile's
+  sha256 (MG-1079; rev 2026-12-09b). Status is a closed set, as proposed for MG-1044: `ok` (the earlier "complete"),
+  `refused`, `provider_error`, `uncertain`, `invalid_export`, `not_sent`, `not_run` (rev 2026-12-09b). A status
+  outside the set fails record validation. Also, before dispatch (rev 2026-12-09, S9-5): `route`,
   `context_sha256` and `regen_scope_sha256`; the brief manifest holds `declared_context_sha256`, `scope_sha256` and
   `whole_song_scope_sha256` (section 3.1). A missing field is a fidelity failure (`field_missing`), never a pass.
 - **Refusal code (rev 2026-12-09, trigger T4).** Every attempt record carries the refusal code the workspace
@@ -252,6 +275,11 @@ section 4; the defect is reported.
   status `refused` and no refusal code is a fidelity failure (`field_missing`), never a pass, and makes T4 unknown.
   Source: [study400-funding-triggers.md](study400-funding-triggers.md) at aa9786350, T4 (input fields and unknown
   rule).
+  Field details (rev 2026-12-09b, MG-1044 amendment, round8-amendments-study400.md section 1): the field is
+  `refusal_code`, typed and separate from the free `reason`. It holds the workspace code verbatim, never the MCP
+  rename `mcp.compile.locked`. It is empty unless status is `refused`. A refused S or S-nolock attempt with an empty
+  code fails `refusal_code_missing`; an absent field fails `field_missing`. A repair attempt carries its own code;
+  T4 and the checker read the first attempt only. MG-1109 writes the field; MG-1044 owns it and its check.
 - **No resend of an uncertain request.** An uncertain cell is scored as its end state (normally no output, E_max).
 - A definite transport failure with no response and no charge may be retried once as a new logged attempt from
   the reserve. Nothing else is retried. The scored attempt is the first one that reaches a response.
@@ -260,15 +288,16 @@ section 4; the defect is reported.
   scores E_max, so the worst-case view differs from the primary only if a later deviation changes that rule
   (rev 2026-12-09).
 - A brief with a missing arm because the cap was reached is "not run" (administrative). It is excluded from the
-  paired analysis and listed. Arm order within a brief is randomized, so this cannot favour one arm.
+  paired analysis and listed. Arm order within a brief is randomized, so this cannot favour one arm. If a cap stop
+  leaves fewer than 60 complete F2 briefs, F2 is reported as exploratory (rev 2026-12-09b).
 - All outputs, including failures and every replicate, go to the private MidiGenesis-out repository with an
   index.csv of sha256 values. This repository keeps only run ids, paths and hashes.
 
 ## 8. Randomization, blocking and seeds
 
 - Blocks of 10 briefs, stratified by scope kind (track, section, region) in about equal thirds.
-- Within each brief, the order of the three paid arms is randomized. Briefs are run in block order, so drift
-  over time is spread evenly across arms.
+- Within each brief, the order of all funded arms is seeded and interleaved (MG-1043 bench mode; rev 2026-12-09b,
+  was "the three paid arms"). Briefs are run in block order, so drift over time is spread evenly across arms.
 - One master seed is drawn at registration (a public random beacon value or dice, recorded in the protocol). The
   oracle's specified generator, not a standard-library distribution, derives every brief seed, arm order and the
   replicate subset from it.
@@ -283,7 +312,11 @@ section 4; the defect is reported.
   template and the closed scope-check list. They do not see RC1 prompts, the product's prompt kit or any output.
 - A custodian outside engineering and research holds the set. Developers and research never see brief text before
   the protocol is registered and the release is qualified.
-- Target: 130 briefs written, to leave room for exclusions and the 100-brief target.
+- Target (rev 2026-12-09b): authors write slots in a seeded slot order, in two tranches, both sealed before P06:
+  slots 1-140 (about 100 included) and slots 141-210 (about 150 included), at 1.4 written per included brief
+  (option3-400-proposal.md section 5.1). F2's n is the first n included briefs in slot order; F1 takes every
+  included brief. The earlier target was 130 written. Trigger T5 is unchanged: it needs at least 130 sealed briefs,
+  and final n never exceeds the largest multiple of 10 at or below N_sealed / 1.3.
 
 ### 9.2 Sealing
 
@@ -317,24 +350,49 @@ Run by the custodian before sealing. Research sees counts and hashes only.
 
 ## 11. Analysis and multiplicity
 
-- **Primary family (Holm, m = 2, two-sided alpha 0.05):** H1 on P and H2 on E, each an exact Wilcoxon
+Two families on one brief set (rev 2026-12-09b, option3-400-proposal.md section 4). Each claim is made per family.
+
+- **F2 primary family (Holm, m = 2, two-sided alpha 0.05):** H1 on P and H2 on E, each an exact Wilcoxon
   signed-rank test on per-brief differences W - S (zero differences dropped, by Pratt as a sensitivity).
-  Reported with Hodges-Lehmann shifts and exact CIs.
-- **Secondary family (Holm, m = 4):** acceptable-as-is rate S vs W (exact McNemar); full preservation rate S vs W
-  (exact McNemar); H3 E for S vs S-nolock (Wilcoxon); cost per acceptable export (bootstrap CI, no test claim beyond
-  the family).
-- **Exploratory:** everything else. No p value outside the two families is called confirmatory.
-- Expected ceiling: P under S is near 1 by construction, so H1 mostly measures how much W loses. This is said
-  plainly in the report. H2 and H3 carry the substantive question. Under the no-output rule (section 4.1) an S
-  refusal or compile failure gives P = 0, so P under S falls below 1 by the no-output share; the produced-output
-  view shows the ceiling, the all-briefs view the cost of refusals (rev 2026-12-09).
+  Reported with Hodges-Lehmann shifts and exact CIs. This is the default. O01 is open (section 17).
+- **F2 secondary family (Holm, m = 3; rev 2026-12-09b, was m = 4):** acceptable-as-is rate S vs W (exact McNemar);
+  full preservation rate S vs W (exact McNemar); H3 E for S vs S-nolock (Wilcoxon). Cost per acceptable export is
+  taken out of the family and reported with a bootstrap CI and no test claim.
+- **F1 primary (m = 1, two-sided alpha 0.05):** native B vs C on the endpoint chosen after A5 (exact McNemar).
+- **F1 secondary (Holm m = 1, two-sided alpha 0.05), only if D is funded (T6):** D vs C on the same endpoint. D vs
+  C is the clean pair: same generator (MG-1059), same locks, same context bytes; only who plans the scope differs.
+- **D vs S is descriptive only.** D differs from S in the declared context, the reply kind (`transaction` vs
+  `revised_plan`) and the generator that writes the notes. A difference cannot be put down to context. It is
+  reported with exact CIs and no test.
+- **Study-wide bound.** There are two primary families and no correction across them. The chance of at least one
+  false primary claim in the study is at most 0.10 (Bonferroni bound, under any dependence). The families share
+  briefs, so their results are correlated. S is used only in F2's tests; C is shared within F1 only.
+- **Arms the triggers do not fund (rev 2026-12-09b).** If the decision table gives "H2 alone", S-nolock is not
+  run and H3 is reported as "not run". The F2 primary family is unchanged. H3 keeps its place in the secondary Holm
+  family with p = 1, so no alpha moves to the other members (research default, reversible until registration; it
+  follows the trigger note's "no alpha is moved" rule). If D is not funded, F1's secondary is "not run". If F2 is
+  released, F2 is "not run" and F1 runs alone.
+- **If O01 puts H3 in the F2 primary family** (optional owner answer, section 17) and the triggers drop S-nolock,
+  the trigger note's own rule applies: H2 is tested at two-sided alpha 0.025, the first Holm step, and no alpha moves
+  to H2 (study400-funding-triggers.md section 5).
+- Every power figure at alpha 0.025 is Holm step 1, a lower bound.
+- **Exploratory:** everything else. No p value outside the four families above is called confirmatory.
+- Expected ceiling: under the no-output rule (section 4.1) an S refusal or compile failure gives P = 0, so P under
+  S falls below 1 by the no-output share; the produced-output view shows the ceiling, the all-briefs view the cost of
+  refusals (rev 2026-12-09). H1 is therefore not "near 1 by construction". It measures what S's refusals cost
+  against what W's lock damage costs; a modest S no-output share can cancel or reverse H1 and H2, because no-output
+  cells take the top ranks (option3-400-proposal.md section 2.3; rev 2026-12-09b). This is said plainly in the
+  report.
 - Reporting: all prespecified outcomes, nulls and deviations; effect sizes with intervals; per-stratum tables by
   scope kind (descriptive).
 
 ## 12. Power and precision
 
-n = 100 briefs, paired. Normal approximation, Wilcoxon efficiency 0.955 (effective n 95.5), two-sided alpha
-0.025 at the Holm first step, power 0.80. Minimum detectable standardised paired effect d_z ≈ 0.32.
+The F2 n is not fixed here (rev 2026-12-09b). It is set by trigger T1's formula once, after the paid pilot
+(section 13). When F2 is funded, n lies between 100 and 150. Reference point: n = 100 briefs, paired. Normal
+approximation, Wilcoxon efficiency 0.955 (effective n 95.5), two-sided alpha 0.025 at the Holm first step (a lower
+bound), power 0.80. Minimum detectable standardised paired effect d_z ≈ 0.32 (0.315 at n = 100, 0.301 at 110,
+0.258 at 150; option3-400-proposal.md section 2.3).
 
 Sensitivity table (d_z = mean paired difference / SD of differences):
 
@@ -354,46 +412,143 @@ Sensitivity table (d_z = mean paired difference / SD of differences):
   be added only as extra sensitivity rows, labelled as RC1-derived. They never set n alone and are never pooled.
 - d_z = 0.2 is not detectable within the cap. If the true effect is that small, the study reports a precise
   interval, not a significant result.
+- Power on a stated E distribution with ties and E_max cells (rev 2026-12-09b; option3-400-proposal.md section 2.3,
+  simulation, assumptions not data). At the central derived splits, H2 power is about 0.26 at n = 100 and 0.38 at
+  n = 150; H3 about 0.19 and 0.29. An S refusal-heavy mix takes both to 0.04-0.05. Only the high case (W often
+  damages locks) reaches 0.80 for H2. So the paid family is underpowered at central assumptions at any n under the
+  cap. This is why F2 runs only if T1-T5 hold.
+- F1 (exact McNemar, alpha 0.05, derived splits, option3-400-proposal.md section 2.2). B vs C at central d = 0.06:
+  power 0.35 at n = 100, 0.65 at n = 150. D vs C at central d = 0.30: 0.52 at n = 100, 0.74 at n = 150. The count of
+  discordant briefs limits F1, not the money.
 
 ## 13. Budget arithmetic (hard cap 400 USD)
 
-Recorded prices (paid-supplement-draft.md §3): about 0.15 USD per one-shot cell. Planning prices are doubled
-for safety and for a possibly dearer newest model: S and S-nolock 0.30 USD per cell; W 0.60 USD per cell (W
-writes the whole song, so assume twice S).
+Rewritten (rev 2026-12-09b) from option3-400-proposal.md sections 1.1-1.4, the adopted trigger rule
+(study400-funding-triggers.md at aa9786350, T1 and section 5) and amendments 001 and 002. No budget is committed
+now (staged plan). The table is a planning view, not an allocation.
 
-| Block | Paid slots | Planning USD |
+**Planning prices per cell.** S, W and S-nolock 0.60 USD each: all three return a full revised plan and carry the
+base plan (option3-400-proposal.md section 1.1). D 0.40 USD, an assumption, with 0.60 as a sensitivity row. B, C,
+native A, R0, E0 and the controls 0 USD. Only W has an RC1 analogue (RC1 arm A's largest stage-1 cell, 0.164776
+USD), and an imperfect one. The paid pilot measures the real cost per arm.
+
+**Planning view: full design at planning prices (n = 110 with D).**
+
+| Line | Cells | Planning USD |
 |---|---|---|
-| Pilot: 10 dev briefs x 3 arms (cost and readiness only; no outcome read) | 30 | 12 |
-| Main: 100 briefs x (S, W, S-nolock) | 300 | 120 |
-| Replicates: a random 30 of the 100 briefs, second sample of S and W | 60 | 27 |
-| **Planned** | **390** | **159** |
-| Reserve: definite transport failures (one retry each) and price overrun only; never to enlarge n after outcomes | | 80 |
-| **Committed** | | **239** |
-| Unallocated headroom under the cap | | 161 |
-| **Hard cap (key ring, enforced in code)** | | **400** |
+| Paid pilot, option (f): 10 research-written dev briefs x (S, W, S-nolock, D) | 40 | 22.00 |
+| T3 retest: second S sample on the first 8 pilot briefs | 8 | 4.80 |
+| F2 main: 110 briefs x (S, W, S-nolock) | 330 | 198.00 |
+| F1 arm D: 110 briefs x D (only if D's condition holds) | 110 | 44.00 |
+| Replicates: 30 completed F2 briefs, second sample of S and W | 60 | 36.00 |
+| **Planned** | **548** | **304.80** |
+| Reserve: one retry of a definite transport failure, or a price overrun; never raises n; not committed under Release | | 80.00 |
+| **Committed if everything is funded** | | **384.80** |
+| Slack to the run cap 390 / to the key-ring cap 400 | | 5.20 / 15.20 |
 
-Final n rule, fixed now: after the pilot, the route's dry-run worst case per cell is measured. The final n is the
-largest multiple of 10 between 60 and 150 whose worst case fits in 400 - pilot spend - 80 reserve - replicate
-cost. If fewer than 60 briefs fit, S-nolock is dropped first (H3 then becomes "not run"). If still fewer than 60,
-the study is narrowed and re-approved, never run underpowered as confirmatory. n is recorded before the main block.
-Using the headroom for n above 100 is allowed only by this rule, before any main-block output.
+A cell has at most 2 calls (one repair). There is no unallocated headroom any more: the rest of the 400 stays
+held until the decision moment and is released if the triggers do not fund it.
 
-Qwen strata, offline arms, audio rendering and all analysis cost 0 USD.
+**Pilot cap.** Up to 28 USD for the paid pilot and the T3 retest, on dev briefs, after X06 (owner, amendment 001:
+"Raise the pilot cap to $28 (Recommended)"). Nothing else from the 400 is released before the decision moment. No
+paid call before O17.
+
+**Final n rule (rev 2026-12-09b).** Applied once, at the decision moment, after the paid pilot and before the
+withheld set is opened. The sealed trigger rule governs; option3-400-proposal.md section 1.3 is its illustration.
+- For each funded arm a, the priced cost c_a = 1.5 x the largest charged USD among its pilot cells. The price factor
+  f is c_a divided by the planning price of the arm.
+- r_a = the largest reserved USD among its pilot cells (not scaled).
+- B = the sum of c_a over the funded F2 arms; R = 30 x (c_S + c_W); K = 10 x the sum of r_a; P = actual pilot
+  spend.
+- Room = 390 - 80 - P - R - K.
+- n = the largest multiple of 10 in [60, 150] with n x B <= Room, then capped by T5 (at or below N_sealed / 1.3).
+- Funding (T1): F2 is funded only if this n, computed on S, W and S-nolock together, is at least 100. D is added
+  only if n computed with c_D added to B and 10 x r_D added to K is still at least 100 (and T6 and D's failure
+  share hold). D is dropped first. S-nolock is dropped only by T3 or T4, never by cost: if S, W and S-nolock
+  together give n below 100, the outcome is Release.
+- n is recorded before the withheld set is opened. The reserve never raises it.
+
+What the rule gives at a common price factor f (option3-400-proposal.md section 1.3; pilot at its 22 USD planning
+line; committed = planned + 80):
+
+| f | Arms kept | n | Planned | Committed |
+|---|---|---|---|---|
+| 0.50 | S, W, S-nolock, D | 150 (ceiling) | 205.0 | 285.0 |
+| 0.75 | S, W, S-nolock, D | 150 (ceiling) | 296.5 | 376.5 |
+| 1.00 | S, W, S-nolock, D | 110 | 300.0 | 380.0 |
+| 1.25 | S, W, S-nolock (D dropped) | 100 | 292.0 | 372.0 |
+| 1.50 | S, W, S-nolock | 80 | 292.0 | 372.0 |
+| 2.00 | S, W, S-nolock | 60 | 310.0 | 390.0 |
+| 2.50 | S, W (S-nolock dropped) | 60 | 292.0 | 372.0 |
+
+Limits of this table. It uses the mean pilot cost, the 22 USD pilot line and no in-flight term K. The sealed T1
+uses the largest pilot cell, the actual pilot spend (26.80 USD at planning prices with the retest) and K, so it gives
+the same or a smaller n. Example (research arithmetic, reservation assumed at the RC1 dry-run ratio of 0.78 USD per
+cell): at f = 1.0, T1 gives n = 120 without D (B 1.80, R 36, K 23.4, Room 223.8) and n = 90 with D (B 2.20, K 31.2,
+Room 216.0), so D is not added. Rows with n below 100 are not funded under T1 at all. T1 is met only if the largest
+S, W or S-nolock pilot cell costs at most about 0.49-0.53 USD (option3-400-proposal.md sections 1.3 and "Pilot within
+the 20 USD cap"). At planning prices exactly (0.60 actual), T1 fails and F2 is released.
+
+**Cap safety (option3-400-proposal.md section 1.4).**
+- The per-request guard keeps spend under the cap: it refuses any send with spent + in flight + worst case above the
+  cap, under a cross-process lock. The 10 USD between the 390 run cap and the 400 key-ring cap is slack against a
+  wrong price table, not money in flight.
+- Every paid line runs with `--cap 390` on the study ring's cumulative spent plus reserved.
+- Blocks of 10 briefs, replicates included. A block starts only if spent + reserved + the block's dry-run worst case
+  is at most 390. Otherwise the rest is "not run (cap)". The replicates never run as one 60-cell block.
+- Uncertain requests are never resent.
+- **Budget profile (MG-1079 amendment, round8-amendments-study400.md section 2).** The frozen build's ring cannot run
+  this study (1000 combined, RC1 shares, stop 2026-12-12 23:59 EST, opening balance outside the cap). MG-1079 adds a
+  budget profile. With no profile, the program behaves exactly as the frozen build. The study profile has a 400 USD
+  cap counted over every key and process, no opening balance outside the cap, its own end date and its own ledger,
+  and only dedicated study keys. Owner-only shares (the reserve and the main block) open only by an appended ledger
+  entry that quotes the owner, never by a flag. The profile's sha256 is on every dispatch line and attempt record; a
+  changed profile refuses the next send.
+- Dedicated study keys whose provider console limits sum to at most 400 USD, as a second guard outside the code.
+  Rollover stays announced and does not reset the cumulative cap.
+
+Qwen strata, offline arms (B, C, native A, R0, E0), audio rendering and all analysis cost 0 USD.
 
 ## 14. Stages and stopping rules
 
-1. Mock dry run on the qualified release (0 USD), then a no-send real-path probe (stops before dispatch).
-2. Pilot on 10 research-written dev briefs: cost, validity and refusal mechanics only. No P or E is read. Pilot
-   outputs are kept but never pooled with the main block.
-   - **Narrow T3 exception (rev 2026-12-09).** One exception to "no P or E is read". The engineering lead scores
-     the pilot retest pairs (first and second S sample on the same dev brief) after the paid pilot closes. The
-     output is only two numbers: the count of briefs where the two S samples differ on E = 0, and the number of
-     pairs. Nothing per brief is shown, recorded or read by research or the authors. No success level (no count
-     or share of E = 0 in either sample) is reported. Source: [study400-funding-triggers.md](study400-funding-triggers.md)
-     at aa9786350, T3.
-3. Pilot stop: if more than half of pilot cells fail technically in any arm, stop and fix by a dated amendment
-   before the withheld set is opened.
-4. Main block, by blocks of 10.
+Order of events (rev 2026-12-09b; study400-funding-triggers.md section 2). If a step does not happen, the triggers
+that depend on it are unknown, and unknown counts as not met.
+
+1. The trigger rule is sealed by its commit (aa9786350) before A5.
+2. Free A5 pilot: nine dev briefs, native, 0 USD. T6 is recorded when A5 closes, before the paid pilot. Only the
+   discordance share is read for T6, never its direction.
+3. Registration, P06, P07, and the owner's activation of the budget and keys at P08 (O17).
+4. Mock dry run on the qualified release (0 USD), then a no-send real-path probe (stops before dispatch).
+5. **Paid pilot (rev 2026-12-09b; amendments 001 and 002).** After X06, because it needs the scoped request builder
+   (MG-1109). Up to 28 USD. Option (f): 10 research-written dev briefs x S, W, S-nolock and D, plus a second S sample
+   on the first 8 pilot briefs in seeded order. Fixed order:
+   1. S, W and S-nolock, interleaved per brief in seeded order (30 cells);
+   2. the 8 retest cells of S;
+   3. D on the 10 briefs (10 cells), last, so a cap stop can cut only D cells.
+   Planning prices 0.60 USD per S, W, S-nolock and retest cell, 0.40 per D cell. Planned 26.80 USD; 27.58 with one
+   in-flight worst-case reservation (0.78 USD).
+   - **Cost stop after step 1.** Compute T1 with P = step-1 spend + 4.80 USD. If T1 cannot be met, stop: the outcome
+     is Release, and neither the retest nor D runs. This reads cost fields only.
+   - Every pilot line runs under the cap-stop rule of section 13.
+   - Cost, validity and refusal mechanics only. No P or E is read. Pilot outputs are kept but never pooled with the
+     main block.
+   - **Narrow T3 exception (rev 2026-12-09; pair count rev 2026-12-09b).** One exception to "no P or E is read".
+     The engineering lead scores the 8 retest pairs (first and second S sample on the same dev brief) after the paid
+     pilot closes. The output is only two numbers: the count of briefs where the two S samples differ on E = 0, and
+     the number of pairs. Nothing per brief is shown, recorded or read by research or the authors. No success level
+     (no count or share of E = 0 in either sample) is reported. 8 pairs is T3's own minimum; below 8, T3 is
+     unknown. Source: [study400-funding-triggers.md](study400-funding-triggers.md) at aa9786350, T3; amendment 002.
+6. Pilot stop: if more than half of pilot cells fail technically in any arm, stop and fix by a dated amendment
+   before the withheld set is opened. If that arm is D only, D may instead be dropped ("not run") and F2 goes on
+   without an amendment (rev 2026-12-09b, option3-400-proposal.md section 5.3). Trigger T2 (at most 0.20 failure per
+   S, W and S-nolock, and no `uncertain` attempt in any paid arm) is stricter and decides funding.
+7. T1-T5 are computed and recorded (T3 by the engineering lead as above; the rest by research, re-checked by the PM).
+8. **The decision moment (rev 2026-12-09b).** Exactly one. The PM puts one record to the owner: the six trigger
+   values with inputs, the outcome of the decision table (Full F2, H2 alone, or Release; D added or not), the final
+   n (section 13) and the committed amount, and the RC1 sensitivity rows. The owner accepts that outcome or releases
+   the money; the owner may not fund more arms or a larger n. It is not revisited.
+9. Only then is the withheld set opened, and only then may a main-block paid call be made.
+10. Main block, by blocks of 10.
 - No interim efficacy or futility look at P or E.
 - Hard stop at the cap. Remaining briefs are "not run".
 - Stop for a privacy or key-safety incident; resume only after a dated deviation entry.
@@ -426,14 +581,22 @@ Qwen strata, offline arms, audio rendering and all analysis cost 0 USD.
 
 ## 17. Open questions for the owner
 
-1. Primary endpoints: keep P and E as co-primaries (draft), or make E the single primary, since P under S is near 1
-   by construction?
+1. Primary endpoints: keep P and E as co-primaries (draft), or make E the single primary? OPEN. (rev 2026-12-09b)
+   A third, optional answer is on the table (option3-400-proposal.md section 7 (a)): H3 (S vs S-nolock on E) in
+   place of H1. The default stays REV-14's primaries, H1 on P and H2 on E, and research recommends it. Under the
+   no-output rule P under S is no longer near 1 by construction (section 11). Putting H3 in the primaries would cost
+   H2 power (0.83 to 0.76 at n = 100, d_z 0.3), and T4 may drop H3 before the main block.
 2. W route: the one-shot whole-song plan (draft; isolates scope, cheap), or the product's `aisong` route (more
-   realistic, about 3-5x the cost, n would fall to about 40-60)?
+   realistic, planning price about 3.20 USD per W cell; only about 40-45 briefs would fit even with S and W alone,
+   rev 2026-12-09b, option3-400-proposal.md section 1.3)? The budget of section 13 assumes the one-shot route.
 3. Who writes the withheld briefs, and who is custodian? Can the owner be custodian, or must it be someone outside
    the project?
-4. n = 100 with a range of 60-150 by the final-n rule, and an 80 USD reserve: acceptable?
-5. Keep the S-nolock mechanism arm (about 30-60 USD), or drop it to raise n?
+4. n = 100 with a range of 60-150 by the final-n rule, and an 80 USD reserve: acceptable? (rev 2026-12-09b) Under
+   the adopted trigger rule, n comes from T1's formula (100-150 when F2 is funded) and the 80 USD reserve is
+   committed only if F2 is funded (section 13). The slot stays open for the owner to confirm that reading.
+5. Keep the S-nolock mechanism arm, or drop it to raise n? (rev 2026-12-09b) Under the adopted trigger rule,
+   S-nolock runs only if T3 and T4 are met. At planning prices it costs 66 USD at n = 110. The slot stays open for
+   the owner to confirm that reading.
 6. Model and effort: newest Opus at registration, effort medium, as in the RC1 supplement?
 7. Listening: target number of volunteers, the consent text, and whether owner ratings are shown only separately.
 8. Registration: private timestamped commit, or a public registry?
@@ -445,9 +608,21 @@ Qwen strata, offline arms, audio rendering and all analysis cost 0 USD.
 Owner-decision slots (rev 2026-12-09). Questions 1-11 above are slots O01-O11 in study400-readiness.md. Slots
 O12-O17 are listed there too: O12 primary analysis on oracle or product values (S11-18); O13 REV-14 design or
 master 7.3 design; O14 use of the headroom; O15 the protocol as its own frozen file or a section; O16 the secondary
-family under "measurement not agreed"; O17 the separate owner activation of the budget and keys. All seventeen are
-open. This draft records no answer to any of them. Question 1 (O01) must be answered at registration, before any
-data (section 4).
+family under "measurement not agreed"; O17 the separate owner activation of the budget and keys. Question 1 (O01)
+must be answered at registration, before any data (section 4).
+
+Owner answers recorded (rev 2026-12-09b; earlier text: "All seventeen are open. This draft records no answer to any
+of them."), verbatim as relayed by the PM:
+- O13: "i agree, as you recommneded" (staged plan, about 20:30 EST; candidate-studies.md section 10). Both designs
+  run on one shared sealed brief set (F1 master 7.3, F2 REV-14). The free A5 pilot comes first. No budget is
+  committed now.
+- O14: "Approve both (Recommended)" (candidate-studies.md, "O14 decided"). The trigger rule T1-T6 decides whether
+  the held money funds F2 and D, and the final n. No second paid study is in this plan. Follow-up decision: "Raise the
+  pilot cap to $28 (Recommended)" (amendment 001).
+
+Still open: O01 (with REV-14's primaries as the default), O02-O12 and O15-O17. O04 and O05 are now governed by the
+adopted trigger rule, but stay open for the owner's confirmation. O17 is still needed before any paid call,
+the pilot included.
 
 ## Change log
 
@@ -472,6 +647,48 @@ data (section 4).
   8. Section 14 item 2: the narrow T3 exception (two numbers only, scored by the engineering lead). Section 7: the
      T4 refusal-code field (`ws.service.locked`; `field_missing` if absent). Both from study400-funding-triggers.md
      at aa9786350. Engineering check: t4-refusal-code-check.md.
+- rev 2026-12-09b (tonight's committed decisions, research). Sources: study400-funding-triggers.md (aa9786350,
+  adopted); amendment 001 (35c4038c3); amendment 002 (cee7b2dd0); option3-400-proposal.md (latest);
+  candidate-studies.md section 10; round8-amendments-study400.md. No run output was read.
+  1. Preamble: the evening owner decisions quoted verbatim (staged plan, trigger rule, 28 USD pilot cap) and the
+     amendment 002 pilot ruling.
+  2. Section 1.1, 3.1: F1 (master 7.3 arms) and F2 (REV-14 arms) both run on one brief set. Old: "If the master 7.3
+     design is chosen (owner slot O13)" and "At registration only the rows of the chosen design are kept".
+  3. Section 3: S, W and S-nolock are modes of the MG-1109 builder, run from `mg_real_run`, with its dependency
+     list (MG-1059 out). The builder writes `refusal_code`.
+  4. Section 4.3: cost per acceptable export and the refusal rate in S moved out of the tested secondaries. Old:
+     one secondary Holm family listing six items, cost included.
+  5. Section 7: typed `refusal_code` (MG-1044 amendment), checker codes `refusal_code_missing` and `field_missing`,
+     first attempt only for T4; closed status set (old: "complete, refused, provider_error, uncertain,
+     invalid_export"; "complete" is now `ok`, `not_sent` and `not_run` added); budget profile sha256 on the attempt
+     record (MG-1079); fewer than 60 complete F2 briefs after a cap stop makes F2 exploratory.
+  6. Section 8: arm order seeded and interleaved over all funded arms. Old: "the order of the three paid arms is
+     randomized".
+  7. Section 9.1: seeded slot order, two tranches of 140 and 210 written, spare 1.4. Old: "Target: 130 briefs
+     written". T5's 130 sealed and N_sealed / 1.3 cap unchanged.
+  8. Section 11: four families (F1 primary, F1 secondary D vs C, F2 primary, F2 secondary), D vs S descriptive
+     only, study-wide bound 0.10, the "not run" handling of H3 and D, and the trigger note's alpha rule if O01 puts H3
+     in the primaries. Old: one primary family (m = 2) and one secondary family (m = 4, cost included). The
+     "expected ceiling" bullet no longer says P under S is "near 1 by construction".
+  9. Section 12: n set by T1, 100-150 when funded (old: "n = 100 briefs" as the design n); MDEs at 100, 110 and 150;
+     simulated H2 and H3 power and F1 McNemar power from option3-400-proposal.md sections 2.2-2.3.
+  10. Section 13 rewritten. Old values: planning prices S and S-nolock 0.30, W 0.60 (now 0.60 for all three, D 0.40);
+      pilot 10 x 3 arms, 30 slots, 12 USD (now option (f), 48 cells, 26.80 USD, cap 28); main 100 x 3 arms, 300
+      slots, 120 USD (now 110 x 3 arms, 198 USD, plus D 44 USD); replicates 60 slots, 27 USD (now 36 USD); planned
+      390 slots, 159 USD (now 548 cells, 304.80 USD); committed 239 USD (now 384.80 if everything is funded);
+      unallocated headroom 161 USD (now none: held money is funded or released by the triggers). Old final-n rule:
+      dry-run worst case per cell, 400 - pilot - 80 - replicates, S-nolock dropped first below 60 (now the sealed T1
+      formula on 1.5 x the largest pilot cell, with the in-flight term K, Room = 390 - 80 - P - R - K; D dropped
+      first; S-nolock only by T3 or T4; cost shortfall gives Release). Added the option 3 price-factor table with its
+      limits, the cap-safety rules and the MG-1079 budget profile.
+  11. Section 14 rewritten as the order of events: A5 and T6 first; O17; paid pilot option (f) with fixed order,
+      prices, the 28 USD cap and the cost stop after step 1; T3 exception now on 8 pairs (old: "the pilot retest
+      pairs", 10 in the sealed section 8); pilot stop with the D-only branch; the decision moment; then the withheld
+      set. Old pilot: "10 research-written dev briefs", 3 arms, no retest count.
+  12. Section 17: question 1 gains the optional H3-for-H1 answer and stays OPEN, REV-14's primaries the default;
+      question 2's `aisong` figure (old: "about 3-5x the cost, n would fall to about 40-60"; now 3.20 USD per W cell,
+      about 40-45 briefs); questions 4 and 5 note that the trigger rule now governs and stay open; O13 and O14 owner
+      answers quoted verbatim (old: "All seventeen are open").
 
 ### Research ruling on the S refusal reversal (2026-12-09, research lead; reversible until registration)
 
