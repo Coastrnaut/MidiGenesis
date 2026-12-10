@@ -321,6 +321,12 @@ foreach(_mg_kit plan modes env generate child parity cancel overhead catalog)
                      -DMODE=${_mg_kit} -P "${CMAKE_CURRENT_LIST_DIR}/kit/run.cmake")
     set_tests_properties(evidence.r8_kit_ops_${_mg_kit} PROPERTIES LABELS evidence TIMEOUT 600)
 endforeach()
+# MG-1062: the basic and context arms of selective regeneration as kit operations in a paired dev run, a planted
+# register conflict recorded as failures, the basic arm's parameter refusal, and the anonymous listening pair.
+add_test(NAME evidence.r8_kit_regen_arms
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit"
+                 "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_regen_arms" -P "${CMAKE_CURRENT_LIST_DIR}/kit/regen_arms.cmake")
+set_tests_properties(evidence.r8_kit_regen_arms PROPERTIES LABELS evidence TIMEOUT 600)
 # MG-1044: kit attempt records (mg_evidence kit lineage | verify | sanitize | recover | curate | replay | fidelity) on
 # planted records (tests/evidence/kit/records/, hand-written expected verdicts) and dev runs; exit status only.
 foreach(_mg_rec lineage verify sanitize recover curate replay fidelity_s8 fidelity_s9 seed_request refusal)

@@ -136,6 +136,7 @@ add_library(mg_evidence_lib STATIC
     # Round 8 MG-1043: kit operation registry, plan, run, parity, overhead
     kit/ops/registry.cpp
     kit/ops/operations.cpp
+    kit/ops/regen_arms.cpp
     kit/run/plan.cpp
     kit/run/run.cpp
     kit/run/report.cpp

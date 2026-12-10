@@ -41,6 +41,14 @@ mg_apply_flags(region_context_core_check)
 add_test(NAME core.region_context_standalone COMMAND mg_core_tests region_context_core_check)
 set_tests_properties(core.region_context_standalone PROPERTIES PASS_REGULAR_EXPRESSION "region_context_check: OK")
 
+# MG-1062: motif continuity (independent note oracle), constraint conflict refusals with an unchanged event hash, the
+# octave-shift alternative, context-only options, and the native variant generator's context mode.
+mg_test_program(mg_core_tests motif_continuity_check core_standalone/motif_continuity_check.cpp)
+target_link_libraries(motif_continuity_check PRIVATE mg_core)
+mg_apply_flags(motif_continuity_check)
+add_test(NAME core.motif_continuity COMMAND mg_core_tests motif_continuity_check)
+set_tests_properties(core.motif_continuity PROPERTIES PASS_REGULAR_EXPRESSION "motif_continuity_check: OK" TIMEOUT 300)
+
 # MG-1070: motif identity from actual notes: answers, rhythm relations and endings against the hand-written tables in
 # core_standalone/motif_develop, landing as an MG-1054 finding, placement through the MG-1059 proposal path.
 mg_test_program(mg_core_tests motif_develop_core_check core_standalone/motif_develop_check.cpp)
