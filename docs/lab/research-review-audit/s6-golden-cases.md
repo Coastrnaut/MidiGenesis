@@ -389,3 +389,14 @@ All four hold. They belong to MG-1047, not to G01-G21.
 3. **Invalid or missing output.** O is empty: P = 0/|L|, D_lock = |L| and E = E_max. G10b, G10c, G17 and G20 use this.
 4. **Empty lock set.** P is reported as 0/0, meaning not defined, and never as 1. Analyses exclude such units from P
    and report the count.
+
+## Added cases for the rulings (from s9-s11-protocol-clauses.md, S11-19 and S11-22)
+
+- **G11b:** the base song with the Piano track's name meta event removed. Expect flag `track_id_ambiguous`, scored as
+  invalid output: P = 0/8, D_lock = 8, E = 16 (E_max). Planted wrong value: P = 8/8.
+- **G11c:** the base song with the Strings track renamed "Piano", giving a duplicate name. Expect the same flag and
+  values as G11b. Planted wrong value: D_lock = 0.
+- **G22:** a song with no locked notes (|L| = 0) and the Bass scope unchanged from G01's edit. Expect P = 0/0 (not
+  defined, excluded from P and counted), D_lock = 0, and E = R_scope = 4, as in G01's scope term. Planted wrong value:
+  P = 1.
+All three belong to MG-1102.
