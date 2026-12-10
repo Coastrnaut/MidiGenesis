@@ -13,6 +13,25 @@ case first; its outcome is a valid answer or an invalid outcome with a reason; i
 it again. Predecessors: MG-1078 (transport spy), MG-1079 (durable reserve). Acceptance R8F39-AC02 (budget: refuse
 before send when the remaining cap is below the worst case) and R8F39-AC03 (uncertain: no automatic resend).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: Is the option on by default in the library? → A: No; it is off unless the caller sets it, so recorded experiment
+  fixtures and journal-less callers stay byte-identical; the probe and studio role tasks set it; flipping the default
+  at X06 is a lead/owner item.
+- Q: Does the final request tell the model it may not use tools (an extra user line)? → A: No new text; only the tool
+  list is emptied (FR-002), so the conversation stays byte-identical apart from the tool list and nothing new reaches
+  the provider (payload minimisation).
+- Q: What is the loop's result code when the final answer is valid? → A: Success (`ok`), with `finalTurn` = answered
+  and `limitReached` = true in the result; no failure code.
+- Q: How many tool calls count as `tool_call` in a final reply? → A: Any tool-use block, or stop reason tool use, makes
+  it `tool_call`; the blocks are recorded in the transcript but never run.
+- Q: What iteration number do journal hooks see for the final request? → A: limit + 1 (for limit 4, iteration 5), so
+  existing journals reserve, record and replay it like any other request.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the people who run role tasks and experiment cells with tools (studio role tasks, the paid client), and
@@ -117,8 +136,9 @@ to the same category as `tool.loop_limit`.
   text, output schema and max output tokens as the loop's requests, and nothing else new.
 - **FR-003**: Exactly one final request MUST be sent per loop; nothing is sent after it whatever its outcome.
 - **FR-004**: A final reply that is text ending the turn (and valid against the output schema when one is set) MUST be
-  returned as the loop's answer, marked as coming from the final turn after the limit.
-- **FR-005**: Any other final outcome MUST be `tool.final_turn_invalid` with one reason among `tool_call`, `truncated`,
+  returned as a successful loop result with `limitReached` true and `finalTurn` answered.
+- **FR-005**: Any other final outcome MUST be `tool.final_turn_invalid` with one reason among `tool_call` (any tool-use
+  block or tool-use stop reason), `truncated`,
   `malformed`, `refusal`, or the provider's failure code; no tool from it runs.
 - **FR-006**: The final request MUST pass through the journal hooks like every other request (dispatch recorded and
   budget reserved before the send, answer recorded before use), with the iteration number limit + 1.
