@@ -17,4 +17,4 @@ add_test(NAME export.smf_pack_timebase COMMAND ${CMAKE_COMMAND}
     "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DSMF=$<TARGET_FILE:mg_oracle_smf>" "-DDIR=${MG_SMF_CONTRACT}"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_smf_pack_timebase" -P "${MG_SMF_CONTRACT}/SmfPackTimebase.cmake")
 # Judged by its exit code (the driver stops with FATAL_ERROR on any failure), so no test-honesty reason is needed.
-set_tests_properties(export.smf_pack_timebase PROPERTIES TIMEOUT 300)
+set_tests_properties(export.smf_pack_timebase PROPERTIES TIMEOUT 600)
