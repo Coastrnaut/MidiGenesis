@@ -13,6 +13,25 @@ evidence.r7_op_plan, evidence.r7_op_transcript, evidence.r7_op_replay, evidence.
 MG-1083b: one-to-one assertion map, the old Python test and the new compiled test run side by side on the same planted
 inputs and mutants, all agreeing, before the Python file is removed. Acceptance R8F35-AC02.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: What is a mutant for the side-by-side proof, given that the subject is a built binary? → A: a copy of the
+  evidence.r7_oracle_runner export with one planted change in its studio operator sources (a refusal message, a verify
+  outcome, a replay outcome or field, a lint rule name, a freeze refusal, a session file byte); both the old and the
+  new test run against each copy (MG_R7_ORACLE_RUNNER pointed at it) and must give the same verdict per case.
+- Q: Must the compiled planted runner root equal the one plant.py writes? → A: yes, byte for byte: the side-by-side
+  log records one tree comparison of the two roots (file list and sha256 of every file).
+- Q: How are rewritten transcript lines serialized? → A: as the old test did (sorted keys, no spaces, non-ASCII
+  escaped as \uXXXX), so a re-linked chain hashes the same bytes; the hashes are sha256 of those bytes.
+- Q: Are per-call timeouts and the work folders kept? → A: yes: 1200 s per tool call, the same `--work` folders in
+  the build tree, the same folder moves between the tools.
+- Q: Is the old argument contract kept (`--case`, `--evidence`, `--bin`, `--work`)? → A: yes, with the same refusals
+  (`--bin` required except for new-experiment; missing MG_R7_ORACLE_RUNNER named).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead, who merges and gates the slice, QA and research reviewers, who must see that no
@@ -111,6 +130,8 @@ completion comment in the slice plan.
   copy with only its repository and import-path lines re-pointed; the subject MUST stay the evidence tool's `op` verbs.
 - **FR-006**: The census MUST drop the op_check.py row; the family D map MUST drop its row; the slice plan MUST drop
   MG-1083c1 with a completion comment; the MG-965 reconciliation consumers MUST equal the tree.
+- **FR-008**: The compiled planted runner root MUST equal the root `plant.py --write-root` writes (every file and its
+  sha256), shown once in the side-by-side log.
 - **FR-007**: No registration or deviation file, frozen record, evidence_registry/frozen.json, gated spec, pinned doc or
   live scripts/experiments Python is changed; no holdout path is read, listed or hashed.
 
