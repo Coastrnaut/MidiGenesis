@@ -40,3 +40,17 @@ Metrics: 14 FR, 5 SC, 17 tasks; coverage 100%; ambiguities 0 open; duplications 
 ## Next actions
 
 Implement after MG-1047 is done and the lead names the MG-1042 commit.
+
+## Re-analysis after the research objection, interim ruling and protocol review (2026-12-09 via PM)
+
+Run through the speckit-analyze Skill after clarify, plan, checklist (29/29) and tasks were updated.
+
+| ID | Category | Severity | Location | Summary | Disposition |
+|----|----------|----------|----------|---------|-------------|
+| I2 | Inconsistency | MEDIUM | spec US3 #1 vs FR-015 | parity tolerance said "exact on fixed indices" for all bootstrap, BCa declares rel 1e-12 | fixed: US3 #1 names rel 1e-12 for `bca_ci` |
+| U3 | Underspecification | LOW | FR-009 census | the header-declaration regex may miss overloads or inline helpers | accepted: T008 lists every declared name; research reviews the coverage report |
+| D2 | Dependency | MEDIUM | T001 | MG-1042 still not merged; BCa and bootstrap exact goldens wait for its index format | accepted: implement stays parked on the lead's word; ICC and adjustments could proceed earlier but stay in order with S18 guard edits |
+| C2 | Coverage | LOW | product finding (BCa fallback below 2 units) | evidence for it comes from research, not from reading product code | accepted: recorded as research's finding; the parity run on 2..19 non-zero captures, if any exist, shows it |
+
+Coverage: FR-015 -> T004a, T011a, T008; FR-016 -> T004b, T005, T011a; FR-017 -> T016a; FR-018 -> T002, T013;
+FR-009 -> T008. Metrics: 18 FR, 5 SC, 21 tasks; coverage 100%; critical 0; high 0.

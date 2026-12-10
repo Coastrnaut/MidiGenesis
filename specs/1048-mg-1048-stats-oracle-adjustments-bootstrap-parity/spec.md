@@ -165,7 +165,8 @@ oracle's methods before research can rule on retiring `stats.py`.
    differences are non-zero), **When** the three
    programs compute them, **Then** all three agree within the per-method tolerance declared in this spec: exact for
    counts, decisions and discrete p; at most 4 ULP or relative 1e-12 (whichever is larger) for continuous values;
-   exact on fixed indices for bootstrap.
+   exact on fixed indices for the percentile and cluster bootstrap, relative 1e-12 for `bca_ci` on fixed indices
+   (normal-function steps).
 2. **Given** a planted wrong product value per method group, **When** the parity runs, **Then** both the Python and
    the native comparison flag it.
 3. **Given** a CPython other than the pinned one, **When** the native mode runs, **Then** the product-versus-native
