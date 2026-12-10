@@ -14,6 +14,26 @@ R8F10-AC06 (retained regex). Predecessor: MG-1031 (boundary secret scanner; its 
 `src/mgl/schema.cpp`. MG-1042 (experiment kit definitions, F46) waits on this feature and reuses the simple-id checks
 for its experiment and feature ids.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: What error code does a refused simple id carry? → A: One code, `id.malformed`, with a message naming the failing part
+  (`empty`, `prefix`, `digit count`, `character at byte <N>`, `range`); callers that already have their own codes (MCP,
+  corpus) keep returning those, so their outputs do not change.
+- Q: How many digits may a numbered id have? → A: `MG-` ids 3 to 18 digits (18 always fits in 64 bits), `E` ids 2 or 3
+  digits; leading zeros are allowed only up to the minimum width (`E02` yes, `MG-0999` no: a 4-digit MG id must not
+  start with 0).
+- Q: When are the schema-pattern bounds checked: at schema load or at validation? → A: At validation, where the keyword
+  is met, exactly as today's invalid-pattern error; no new load step.
+- Q: Does the census reviewed-files option change the existing `governance.r8_regex_census` outcome for other files? →
+  A: No. Files not named keep today's behaviour (unclassified rows are listed, not failed); only named files fail on a
+  missing row.
+- Q: Do the MCP id checks change their error messages? → A: No. The messages and codes stay byte-identical; only the
+  checking code changes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the tools and agents that address MidiGenesis objects by id (MCP clients reading resources and prompts,
@@ -132,9 +152,9 @@ fail.
 - **FR-001**: A Qt-free simple-id module MUST provide checks for: prefixed hex ids (prefix plus an exact count of
   lower-case hex digits), lower-case hex digests of an exact length, and numbered ids (prefix plus a decimal number with
   a minimum and maximum digit count, value within 64 bits), all ASCII only, whole-string, without regular expressions.
-- **FR-002**: A refused id MUST give a reason that names the failing part (empty, prefix, digit count, character at a
+- **FR-002**: A refused id MUST give the code `id.malformed` and a reason that names the failing part (empty, prefix, digit count, character at a
   byte offset, range).
-- **FR-003**: `MG-` ids MUST accept three or more digits and `E` ids exactly two or three digits; a leading `+`, `-`,
+- **FR-003**: `MG-` ids MUST accept 3 to 18 digits (no leading zero beyond 3 digits) and `E` ids exactly two or three digits; a leading `+`, `-`,
   space, non-ASCII digit or trailing character MUST be refused.
 - **FR-004**: The MCP resource reader and prompt-argument checks MUST use the simple-id checks; outcomes for well-formed
   and malformed input MUST stay as today (same error codes and messages).
