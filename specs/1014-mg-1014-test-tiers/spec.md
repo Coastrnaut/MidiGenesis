@@ -200,8 +200,9 @@ each by preset name instead of a hand-written pattern.
 - **SC-001**: In the agent configuration, 100% of registered tests carry exactly one primary tier, and the gate tier list
   equals the default full run list (difference 0 names).
 - **SC-002**: The extended and release tiers have 0 members at delivery.
-- **SC-003**: Each of the 5 planted refusals (missing disposition, stale entry, duplicate/two tiers, paid-run test,
-  incomplete unavailable declaration) stops configuration with an error naming the cause.
+- **SC-003**: Each of the 6 planted configure refusals (missing disposition, stale entry, duplicate entry, two primary
+  tiers, `paid` label, incomplete unavailable declaration) stops configuration with an error naming the cause, and the
+  planted `real_validation` command fails the membership reconciliation (7 of 7 refused).
 - **SC-004**: The planted full-gate scenario finds the unrelated failure in 1 of 1 gate runs while the fast run passes,
   and the rerun-only pass is reported as flaky in 1 of 1 runs.
 - **SC-005**: The planted unavailable extended check appears as not run (passed count unchanged) with its reason and

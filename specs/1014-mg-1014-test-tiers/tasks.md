@@ -42,12 +42,12 @@ token wrappers (`cmake -P cmake/msvc_env.cmake -- cmake [-DPOOL=test] -DMODE=try
 ## Phase 6: User Story 4 - tier presets (P2)
 
 - [ ] T010 [US4] Add test presets to CMakePresets.json: `agent-ninja-tier-{fast,gate,extended,release}` inheriting `agent-ninja-release`, `windows-msvc-tier-*` inheriting `windows-msvc-release`, `windows-msvc-ninja-tier-*` inheriting `windows-msvc-ninja-release`; `filter.include.label` `^tier_<t>$`; extended and release `execution.noTestsAction: ignore`, fast and gate `error`
-- [ ] T011 [US4] Reconfigure (`cmake --preset windows-msvc-ninja`), build (`agent-ninja-release`, token), and list `ctest --preset agent-ninja-tier-{fast,gate,extended,release} -N` counts; run cmake/tier_manifest.cmake on build/windows-msvc-ninja and keep the manifests under the TEMP folder
+- [ ] T011 [US4] Reconfigure (`cmake --preset windows-msvc-ninja`), build (`agent-ninja-release`, token), and list `ctest --preset agent-ninja-tier-{fast,gate,extended,release} -N` counts; run cmake/tier_manifest.cmake on build/windows-msvc-ninja and keep the manifests under the TEMP folder; `ctest --list-presets` must list all 12 tier presets (the VS-family presets are not run by agents)
 
 ## Phase 7: Polish & cross-cutting
 
 - [ ] T012 Targeted ctest through the test token: `^build\.` plus `^(governance|docs)\.` (`-j 4 --timeout 900`), including governance.r7_linux_presets and governance.r7_fp_flags; known round8/integ failures (r6_ledger_lint, r6_spec_frozen_at_gate, round6_migration, temp_leak) ignored
-- [ ] T013 SC-006: compare `ninja -t commands` of the agent build before and after (base = this feature's first commit's parent) and record "0 compile/link changes"; confirm no file under .github/workflows changed and no custody path was read (FR-011, FR-012)
+- [ ] T013 SC-006: compare `ninja -t commands` of the agent build before and after (base = the commit just before T005's commit, so MG-1011..1013 changes are excluded) and record "0 compile/link changes"; confirm no file under .github/workflows changed and no custody path was read (FR-011, FR-012)
 - [ ] T014 Tick tasks, commit, then run /speckit-converge
 
 ## Dependencies
