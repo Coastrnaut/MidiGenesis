@@ -4,7 +4,7 @@
 # controls), FR-007 (refusal messages end with " at offset N", codes unchanged). Every expected file was written by
 # hand from that rule text before the product tool ran.
 #
-# export <case>                 export the code-built case; oracle notes == expected/<case>.notes.txt and the product
+# export <case>                 export the code-built case, oracle notes == expected/<case>.notes.txt and the product
 #                               report == expected/<case>.report.txt
 # import <name> <fixture>       product import notes and warnings == expected/import_<name>.txt == the oracle tuples
 #                               and mapped flags of the same file (fixtures relative to tests/oracles/fileformat)
