@@ -536,7 +536,7 @@ Later items, not part of X1-X8: items 23-25 record the regenerated recorded corp
 restore. Items 26-31 (2026-12-08) and 32-35 (2026-12-09, on the main branch) concern the RC1 runs. Section 6
 names each one beside the slot it touches. Table 11 also lists items 22, 23 and 25 beside the RC1 entries that cite them.
 
-**Summary of items 26-52.** Item 26: the move of the analyses from Python to C++ was compared old against new on
+**Summary of items 26-54.** Item 26: the move of the analyses from Python to C++ was compared old against new on
 development, synthetic, planted and intermediate inputs only; its open comparisons are deviations for 13 entries. Items
 27, 28, 30 and 31 record contact with registered material before the runs. The album near-duplicate guard was run once
 by hand on one registered song, with no statistic computed (E32). A product test planted one registered positive, one of
@@ -562,7 +562,9 @@ refused each whole line before any send: RR-1 runs as one line per seed, and T1b
 10 cells, with the same cells, settings, order, analysis and caps; item 50 also stops the lane-process check from
 counting lane O's binary. Item 51 records the P1 production lane on key 4 (Section 6.4). Item 52 discloses that the
 frozen runner runs E39's registered dependency closure as sub-runs, against its registered "no new CLI run"; E39-r2 was
-stopped before any E43 or E63 sub-run (Slot D). Items 46 and 49 each re-run one entry's analysis step alone on its recorded results, with no
+stopped before any E43 or E63 sub-run (Slot D). Items 53 and 54 follow up items 51 and 52: P1's funds rule as run and
+its 195.00 USD cap, and how E39 is rerun as a single entry over staged records and why E26 is not run (Slot D,
+Slot H). Items 46 and 49 each re-run one entry's analysis step alone on its recorded results, with no
 studio call and no spend: E32's on a corrected analysis build (Section 6.2, Slot E), and E44's unchanged on the frozen
 tool with the same 900 s bound (Slot D; one run only; a longer bound would be a new deviation, and no second rerun is
 made, rulings §79); each is reported beside the frozen record, never in its place. Protocol O and
@@ -908,7 +910,7 @@ by itself is not enough: in one preprint on long delegated document edits (52 do
 four GPT-family models given a basic harness with file and Python tools degraded documents more than without tools (on
 average 6% more after 20 interactions; Laban et al. 2026, Section 4.2), and
 in one music-analysis preprint, five audio-language models followed a tool's stated conclusion even when it was wrong,
-and most failed more often as the reasoning left to them grew (Rajesh et al. 2026). None of this tests
+and most failed more often as the reasoning left to them grew (Rajesh et al. 2026, Section 3). None of this tests
 whether tools help.
 
 ### 5.12 Claims-versus-code audit
@@ -1050,8 +1052,10 @@ Item 43's number was reserved in item 44, so the file order is 42, 44, 45, 43, 4
 | 48 | Protocol O: the frozen-build MIDI batch M3 (20 briefs x seeds 4-5) (F) against one copied optimised build 65bcd68d7 (O) on 40 pairs, with an O-min arm whose roles are offered no tools ("exploratory tools-off pilot on development briefs", never pooled with O against F), then production batches; fixed before the first send; own ledger, key 5 only, hard cap 300.00 USD, run beside the frozen lines under its own lock, never in the quiet window (contention disclosed as a limitation, Section 8.2, item 23); not evidence, not RC1, not pooled | Section 6.4; SLOT K |
 | 49 | E44: the analysis step alone, which reached the runner's 900 s bound in the run of record, re-run unchanged on a hash-checked copy of E44-r2's recorded calls with the frozen tool copied out, the identical command and the identical 900 s bound; no studio call, no spend; reported apart as exploratory, beside the frozen record and never in its place; one run only; a longer bound would be a new deviation, and no second rerun is made (rulings §79) | E44; SLOT D |
 | 50 | T1b line 2 (item 44) runs as consecutive segments of about 10 cells, each with its own dry run, credit gate and cap, because the whole-line dry run was refused before any send; same 30 cells, settings and order, pooled as one line, with the split reported as a process fact; a refused segment ends the line and its later segments are recorded as not run (budget); the study cap is unchanged. Also: the shared lane-process check now excludes lane O's binary path only. Not evidence, not RC1, not pooled | Section 6.4 |
-| 51 | P1: MIDI production lane on key 4, a separate p1 stream on the patched optimised build 65bcd68d7 + 0a05f7f21, cap up to 195 USD; not evidence, not RC1, not pooled | Section 6.4; SLOT K |
+| 51 | P1: MIDI production lane on key 4, a separate p1 stream on the patched optimised build 65bcd68d7 + 0a05f7f21, cap 195.00 USD (item 53); not evidence, not RC1, not pooled | Section 6.4; SLOT K |
 | 52 | E39: the frozen runner runs E39's registered dependency closure as sub-runs, against its registered "no new CLI run"; E39-r2 was stopped before any E43 or E63 sub-run; no sub-run is reported as its entry | E39; SLOT D |
+| 53 | P1 (item 51 follow-up): each row is sent while P1's room is at least 2.00 USD; cap 195.00 USD from the owner's key-4 console reading; not evidence, not RC1, not pooled | Section 6.4; SLOT K |
+| 54 | E39 run of record: `mg_evidence run --entry E39` on a fresh export of 3190b5597 over the closure entries' own records, no sub-run file staged; E26 not run (frozen runner needs live sub-runs over a set that includes sealed entries) | E39; E26; SLOT D; SLOT H |
 | new | **[RC1 placeholder, empty: any deviation added during or after the RC1 runs (a fill sheet's "+ new" field), by its deviations.md item number, with a short summary.]** | the entry or slot it touches |
 
 ### 6.4 Separate prospective exploratory studies (not RC1)
@@ -1086,8 +1090,10 @@ billed USD beside it.
   pooled with the 8192-token songs. MIDI lane; not evidence.
 - **P1, P2, P3 and P5** (owner-approved surplus and cost lanes, research rulings 2026-12-10 §80-§87, §89-§92 and §99;
   deviation item 51; not the earlier pilot P1 of Section 5.8): P1 is the MIDI production lane on key 4 (optimised build
-  65bcd68d7 + p1-stream patch 0a05f7f21, the label of rulings §90-§91; cap up to 195 USD, or key 4's verified room
-  less a margin if lower, rulings §89). P2 extends protocol O (O/O-min pairs, batches 01-02; key 5; cap 60 USD); it is reported
+  65bcd68d7 + p1-stream patch 0a05f7f21, the label of rulings §90-§91; cap 195.00 USD, set from the owner's key-4 console reading; a row is sent only
+  while P1's room is at least 2.00 USD (rulings §89, §92; deviation items 51 and 53). P1's max_tokens was raised
+  partway through by the owner (2026-12-10 ~17:41 EST, "Raise the token limit now"), so P1 is reported as two
+  labelled segments, P1-a and P1-b, never pooled into one rate). P2 extends protocol O (O/O-min pairs, batches 01-02; key 5; cap 60 USD); it is reported
   apart from O and never pooled into O's primary (one labelled pooled sensitivity row only, §99). P3 runs RR with more seeds on key 3 (cap 60 USD). P5 is a 5 USD cost and API
   pilot on key 5, a pricing input only, on the optimised build, so its costs may not hold for the frozen build. All
   four are exploratory production and cost records, not evidence and not RC1; they test no hypothesis and are never
@@ -1353,7 +1359,7 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    map, motif records, planned section energy and tension, or track roles (Section 3.8), so metrics that read them
    lose or change their input after export and re-import. After re-import every section has the default planned
    energy, so the energy-fit metric returns a known middle value (0.5) instead of unknown, and the composite counts it;
-   metrics that read the chord map return unknown, and the composite is then a weighted mean over fewer metrics. No metric has listener evidence. No listening study was run. The owner's one blind session (protocol O amendments O4 and O8) is planned and has not run:
+   metrics that read the chord map return unknown, and the composite is then a weighted mean over fewer metrics. No metric has listener evidence. No listening study was run. The owner's one blind session (protocol O amendments O4 and O8) is planned and has not run (as of 2026-12-10 evening):
    it cannot start until its listening packet tool exists and passes its own tests (rulings §66, §67). If it runs, it
    gives one listener's counts and validates no metric.
 17. **The X8 inputs are lost.** The raw MG-286 record, from which X8's plans came, was found missing on 2026-12-07.
@@ -1390,7 +1396,7 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
    3190b5597. Not every registered entry ran (Slot H). Later lines ran on other builds: T2 on the reserve build
    8555d5e46, O and O-min on 65bcd68d7, and the E32 re-analysis on a writer fix (c268946b9). Each is labelled by build
    and never pooled with RC1. The P lanes run (or are set to run) on the builds their rulings name, each labelled by build; P2 and P5 had not
-   started when this was written (GO conditions, rulings §99).
+   started when this was written (as of 2026-12-10 evening; GO conditions, rulings §99).
 2. **Development material, not a withheld set.** The tuning prompts and the MIDI-lane briefs were written by the
    project's research session, an AI agent of the same model family as the model under test, which knew the
    hypotheses. Wording that favours one arm cannot be ruled out, and its direction is unknown. P1 and P2 briefs came from a
@@ -1400,7 +1406,8 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
    album briefs are built from 24 songs, and neighbouring briefs share 5 of 6 songs.
 4. **Order and load confounds.** In R-2 the low and high effort cells ran after the medium cells, so drift is
    confounded with effort. R-3 ran in three segments, and two MIDI-lane songs ran inside its pause. Offline entries ran
-   beside paid lines and development agents working on other branches; timing entries were moved to a quiet window
+   beside paid lines and development agents working on other branches, and from 2026-12-10 beside main-branch builds and
+   gates outside the quiet windows (CLAUDE.md owner amendment, ~13:20 EST; item 41); timing entries were moved to a quiet window
    after E15's third attempt timed out under load. The stopped E39-r2 attempt sub-ran E06 and E29, both quiet-window
    entries, beside the paid lanes; those sub-runs are not records of either entry (rulings §94-§96).
 5. **Arms that do not differ as registered.** In E31, arms B and C realise the same songs and both carry a bible, so B
@@ -1475,7 +1482,7 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
 
 **Process**
 
-19. **Deviations.** The deviation log grew during the runs (items 36-52, Table 11; items 32-35 were fixed before any paid call). Owner-approved changes include the
+19. **Deviations.** The deviation log grew during the runs (items 36-54, Table 11; items 32-35 were fixed before any paid call). Owner-approved changes include the
     pinned model id instead of a live selection, arm C admitted on measured cost, extra exploratory paid cells, MIDI
     lines on an unfrozen build, the release of held corpus entries and the E32 re-analysis. **[post-run: deviations
     added during or after the runs.]**

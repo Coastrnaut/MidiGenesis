@@ -19,7 +19,8 @@ Tables T13-T15 were added after the first numbering and keep their numbers, so t
 appearance (T13 in Section 2.1, T14 and T15 in Section 6.8).
 "Manuscript Section N", "manuscript Table N" and "manuscript limitation N" refer to `manuscript.md` as numbered after
 the split. Manuscript limitations are the numbered list in manuscript Section 8.2. Literature is cited author-year
-against the reference list of `manuscript.md`. This report has no reference list of its own.
+against the reference list of `manuscript.md`. This report has no reference list of its own. "Rulings §N" is section N of the research rulings file named in
+manuscript Section 6.1, at the commit given there.
 
 **Terminology.** Rounds were the project's former planning batches; work is now tracked in one living backlog.
 
@@ -53,11 +54,11 @@ How well general-purpose LLMs meet explicit constraints when they write notes di
 three works below are preprints. On MusicConstraintBench, Llama-3.1-70B writing ABC satisfied every constraint on 0.630
 of single-constraint items, but on 0.044 of four-constraint items. Each count pools a different item suite (354 to 700
 items), so this is not a controlled stacking effect. The same model wrote a parseable score for 0.970 of mixed items,
-but satisfied all their constraints on only about 0.38 (Liu and Tang 2026). Across families, zero-shot general LLMs did
+but satisfied all their constraints on only about 0.38 (Liu and Tang 2026, Table 23). Across families, zero-shot general LLMs did
 far worse on metre and length than the two strongest did on key. The metre family checks the requested time signature
 and every bar's duration; on it, these models scored at most 0.248. On length they scored at most 0.281. The key check accepts the
 relative major or minor; the two strongest scored 0.719 and 0.767 on it. A 4B model trained on the benchmark's
-deterministic verifiers, with no plan layer, reached 0.580 all-satisfied over all items (Liu and Tang 2026). An 8B
+deterministic verifiers, with no plan layer, reached 0.580 all-satisfied over all items (Liu and Tang 2026, Table 2). An 8B
 instruction model editing a persistent ABC score was admissible to an operation checker in 29.37% of 1,750 attempts,
 partly through format failures (Fernandes et al. 2026). One pipeline compiles the brief to a structured specification,
 plans, assigns pitch content symbolically and verifies. On 40 twelve-tone briefs with four paired models, it raised
@@ -667,12 +668,12 @@ paired tests. X3 uses the strategy as its unit, a deviation from the brief unit 
 - **Missing data:** a failed generation, refused input or unknown metric value counts as a failure in the primary
   analysis and is excluded in a sensitivity analysis. All counts are reported.
 
-### 5.2 Deviations (entries 1-22 of 50)
+### 5.2 Deviations (entries 1-22 of 54)
 
 This section copies the first 22 entries of the deviations file (`docs/lab/paper/deviations.md`). As of 2026-12-10 the
-file has 50 entries. Entries 23-50 were added from 2026-12-07 to 2026-12-10. They concern the regenerated X38 corpus,
+file on the main branch has 54 entries. Entries 23-54 were added from 2026-12-07 to 2026-12-10. They concern the regenerated X38 corpus,
 the RC1 runs, their reproduction and the later exploratory studies, not X1-X7. They are not copied here; Section 6.8
-cites deviation 23. Entries 1-7 were written during the runs. Entries 8-16 were added after the
+cites deviation 23, Section 7.2 item 46 and Section 11 items 38-40. Entries 1-7 were written during the runs. Entries 8-16 were added after the
 adversarial review; they disclose departures the first draft had missed. Entries 17-21 were added later the same day
 (19 and 20 updated on 2026-12-04, UTC). Entry 22, for X8, was added after its run. Entries 19-21 record the literature
 process and a wording correction; the other 19 concern experiments. None changes a preregistered result. In
@@ -1377,7 +1378,8 @@ version, mostly **one run per cell**, and none is a matched comparison. None use
 pilot's Claude arm ran on a build that includes a post-pin prompt fix (Section 4). The earlier engineering runs used
 the builds of their time. We therefore report them as a catalogue of failure modes, not as rates. The counts are below
 (Table T10). The cells differ in model, settings, prompt version and build. So the counts must not be read as
-Claude-vs-Qwen, plan-vs-notes or tools-vs-no-tools comparisons. The runs come from two sources. One is the P1a pilot:
+Claude-vs-Qwen, plan-vs-notes or tools-vs-no-tools comparisons. The runs come from two sources. One is the P1a pilot (the earlier pilot P1, `docs/lab/p1`, before RC1; not the P1
+production lane of manuscript Section 6.4):
 the product's AI song flow on four briefs from the earlier lab EP pilot. The other is earlier owner-approved
 engineering runs: MG-286 real arms, MG-375 full-song windows, and MG-607 connect plus one song each. Claude spend
 booked by the harness over the earlier engineering runs was about 62.24 USD (worst case for dispatches without a
@@ -1401,7 +1403,7 @@ for search, a calculator (one fine-tuned model) and, by small or mixed margins, 
 note inspection (Yao et al. 2023; Gou et al. 2024; Schick et al. 2023). Tool access by itself is not enough. One
 preprint studied long delegated document edits (52 domains, music notation among them). There, four GPT-family models given a basic harness with generic
 file and Python tools degraded documents more than without tools, by 6% on average after 20 interactions (Laban et al. 2026, Section 4.2). In one music-analysis preprint, five audio-language models followed a tool's stated conclusion even when it was wrong.
-Most failed more often as the reasoning left to them grew (Rajesh et al. 2026). Musical diagnoses are untested, and
+Most failed more often as the reasoning left to them grew (Rajesh et al. 2026, Section 3). Musical diagnoses are untested, and
 validators err in both directions. Recorded action-observation traces let failures like these be classified coarsely
 by inspection. Automated attribution to a specific step is still unreliable (Cemri et al. 2025; Zhang et al. 2025).
 None of this tests whether tools help.
@@ -1486,8 +1488,9 @@ descriptive fallback (modifier M-1). Declared before the runs:
 - E43 and E63: not run (holdout sealed; registered code `holdout_sealed`; OD-R8-1). If the run list confirms it, each
   row reads "not run (holdout sealed)" and "keeps p = 1 in Holm" (rule O-6).
 
-E31's B vs C (shared bible vs independent songs) secondary is not estimable as well: B and C are equal by construction
-on the frozen build (rulings §42), so it is never reported as "no shared-bible effect".
+E31's B vs C (shared bible vs independent songs) secondary has no source: B and C are equal by construction on the
+frozen build (rulings §42), so it is reported as "no source" (manuscript Section 6.2, Slot H), never as zero, null or
+"no shared-bible effect".
 
 These rows never say "null", "no effect" or "not distinguished".
 
@@ -1962,7 +1965,9 @@ macOS step is "A-ind (macOS arm64): independent host, cross-platform, same proje
 `cb74b0013`). It is the first independent-host leg, not an independent group. It uses an unpatched
 `macos-appleclang-release` build and cross-architecture tolerances. If a platform patch is needed, its legs are
 reported as "not reproduced (platform patch needed)". Track B is retired, and the earlier Windows A2 and A3 legs are
-dropped. No step has run yet, so this report states no reproduction outcome. Plan:
+dropped. No step has run yet, so this report states no reproduction outcome. No leg recomputes or re-executes E26, which was not
+run (rulings §98; manuscript Section 10.2, item 6). A call that hits an analysis timeout the record did not hit counts
+as a mismatch and is not rerun. The frozen build stores no field for the 600 s request timeout. Plan:
 `docs/lab/research-review-audit/rev13-reproduction-plan.md` (REV-13). Commands:
 `docs/lab/research-review-audit/trackA-commands.md` (draft rev 2, not frozen).
 
@@ -2048,7 +2053,7 @@ status note (old Appendix J.1) was cut in the split. Its text stays in git.
   details came from) are kept in `evidence/literature/*.json`, not in the reference entries. The 2021 ISMIR paper by S. Dai, Jin, Gomes and Dannenberg was removed from the list in
   pass 3 because no passage cites it.
 
-- 2.2 Roles and multiple agents (first revision): bib: Khatua2026cooperbench (counted link C04-R4). Tran and Kiela (arxiv:2604.02460) and OneFlow (arxiv:2601.12307) are evidence/literature/C04.json C04-R1 contrary entries, not counted links, so uncited (RP-002 T060d).
+- 2.2 Roles and multiple agents (first revision): bib: Khatua2026cooperbench (counted link C04-R4). Tran and Kiela (2026, arXiv:2604.02460) and Xu et al. (2026, OneFlow, arXiv:2601.12307) are evidence/literature/C04.json C04-R1 contrary entries, not counted links, so uncited (RP-002 T060d).
 - 5.8 Earlier negative results (first revision): verified at pin f30c9b8d (RP-002 T060f): coordinator.cpp:629-646 calls proposeRevisions once per session; DurableCritiqueLoop::run is called only from full_song_workflow.cpp:431, and runFullSongWorkflow only from tests (full_song_check, test_composer_journey, tests/tools/real_validation.cpp:1446); revision_specialist.cpp and localization.cpp identical to origin/main
 
 ### 12.3 Pass-2 placement of X8
