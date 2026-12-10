@@ -16,6 +16,18 @@
 - Research owns `docs/lab/paper`; engineering does not author its text. This feature is engineering's landing of research's merge commits: the checks, gates and records.
 - The engineering readers that block the merge are handled by MG-1115 (reproduction rules), MG-1116 (citations), MG-1117 (style bands), MG-1118 (X1 briefs), MG-1119 (X8 results) and MG-1120 (manuscript readers).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, a reversible agent decision reported in the hand-back.
+
+- Q: How many of the 19 live under `docs/lab/paper`? → A: 17. `../songwriter-guide.md` (`docs/lab/songwriter-guide.md`) and `../round6/experiments-r6.md` (`docs/lab/round6/experiments-r6.md`) are outside it. The final-set check requires the 17 to be the only tracked files under `docs/lab/paper` and the 2 others to exist at their paths.
+- Q: Which 8 records does the byte check cover while the 400 USD study protocol is not yet written? → A: The 8 named in Context, `preregistration.json` included. When research writes the protocol, the record list fixture changes in a later id (protocol in, `preregistration.json` out after X06 with its bytes at a named commit); this feature does not anticipate it.
+- Q: Is a renumbered E-line (same content, new E-number) a census difference? → A: Yes. The key is (claim id, reason id, E-number, citation key, locator); any renumbering is a reshape and needs the owner's separate decision, as the plan says.
+- Q: Is the finding text after the locator part of the census? → A: No. Only the keys and locators are compared (the plan's "claim ids, reason ids and evidence keys with locators"); wording edits of a finding are research's to make. A deleted or added E-line is still caught by its key.
+- Q: Where do the census and final-set fixtures live, and from which commit are they taken? → A: `tests/fixtures/r8_paper_merge/outline-census.tsv` and `final-set.txt`, both `-text` in the attributes file, written from the merge's base commit (the last commit before research's first merge commit lands) and named in their header line.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The assertion outline survives whole (Priority: P1)
@@ -37,7 +49,7 @@ The owner's one condition: "dont lose the assertion outline".
 
 **Acceptance Scenarios**:
 
-1. **Given** the merge commit, **When** the final-set check runs, **Then** exactly research's 19 paths exist for the paper set (no extra tracked file under `docs/lab/paper`, none missing).
+1. **Given** the merge commit, **When** the final-set check runs, **Then** the 17 paper paths are the only tracked files under `docs/lab/paper` and the 2 outside paths exist (19 in all, none missing).
 2. **Given** the 8 records and `deviations.md`, **When** their bytes are compared with the base commit, **Then** each record is byte-identical and `deviations.md` differs only by appended rows (the base bytes are a prefix of the new bytes).
 
 ---
@@ -73,7 +85,7 @@ The owner's one condition: "dont lose the assertion outline".
 
 - **FR-001**: Research performs the merge on its branch; engineering MUST NOT author paper text, and lands research's commits through batch gates only.
 - **FR-002**: A new repository check MUST compute the outline census (claim ids, reason ids, evidence keys with citation key and locator) of `docs/lab/paper/assertionoutline.md` and compare it with a census file recorded from the base commit; any difference fails.
-- **FR-003**: A new repository check MUST confirm the final paper set: exactly research's 19 paths (from a committed list) and no other tracked file under `docs/lab/paper`.
+- **FR-003**: A new repository check MUST confirm the final paper set from a committed list of research's 19 paths: the 17 under `docs/lab/paper` are the only tracked files there, and the 2 outside paths exist.
 - **FR-004**: The 8 records MUST be byte-identical to the base commit; `deviations.md` MUST have the base bytes as a prefix.
 - **FR-005**: A hash-pinned working file MUST be deleted only after X06 and amendment 11 a are recorded, and only with a locator row that the MG-1123 locator verifier resolves from git objects.
 - **FR-006**: A merge commit MUST NOT land while it removes a path that MG-1115..MG-1120 list as read, until that feature is recorded pass.
@@ -93,8 +105,8 @@ The owner's one condition: "dont lose the assertion outline".
 
 ### Key Entities
 
-- **Outline census**: sorted rows `claim, reason, E-number, citekey, locator` from the base commit, committed as a test fixture.
-- **Final-set list**: the 19 research paths, committed as a test fixture from research's map.
+- **Outline census**: sorted rows `claim, reason, E-number, citekey, locator` from the base commit, committed as `tests/fixtures/r8_paper_merge/outline-census.tsv`; finding text is not part of the key.
+- **Final-set list**: the 19 research paths, committed as `tests/fixtures/r8_paper_merge/final-set.txt` from research's map.
 - **Locator row**: path, last commit, blob id, sha256, new home (shared with MG-1123).
 
 ## Success Criteria *(mandatory)*
@@ -102,7 +114,7 @@ The owner's one condition: "dont lose the assertion outline".
 ### Measurable Outcomes
 
 - **SC-001**: 0 census differences; 3 of 3 planted outline defects caught.
-- **SC-002**: 19 of 19 paths present; 0 other tracked files under `docs/lab/paper`.
+- **SC-002**: 19 of 19 paths present (17 under `docs/lab/paper`, 2 outside); 0 other tracked files under `docs/lab/paper`.
 - **SC-003**: 8 of 8 records byte-identical; `deviations.md` prefix-equal.
 - **SC-004**: every deleted hash-pinned file has 1 resolving locator row.
 - **SC-005**: 0 landed removals of a path a still-open D1-D6 feature reads.
