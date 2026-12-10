@@ -8,6 +8,26 @@ shared execution with R8F33-AC01), round8-master-plan.md section 6; planning not
 Hashing, §3.3, §6. Depends on MG-1023 (error registry). Shared-file orders: S1 (repo_check CMake/registration and
 tests/governance/r8, append) and S11 (tests/governance/CMakeLists.txt: MG-1004, then MG-1021, then MG-1026).
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: What exactly does the line-end-normalised hash change before hashing? → A: Only each CR immediately followed by
+  LF is dropped (CRLF becomes LF); a lone CR is kept. This is exactly today's corpus rule (pyjson::lf), so corpus
+  values stay the same.
+- Q: Which code counts as "product" for the contamination check? → A: Build files and sources under `src/`,
+  `include/` and `tools/`. Tests (including `tests/harness/` and the oracles themselves) are not product and may use
+  oracle sources.
+- Q: Does the large-file case run in every test run, and how is it kept from slowing parallel tests? → A: Yes, it runs
+  every time as its own CTest case marked to run alone (RUN_SERIAL), writes the 300 MiB file into its own build-tree
+  folder (sparse where the platform allows) and removes it at the end, pass or fail.
+- Q: Are other hash families in the checker (its SHA-1 for git blob ids) in scope? → A: No. Only SHA-256, CRC-32 and
+  FNV-1a are consolidated here; SHA-1 stays where it is.
+- Q: Does the FNV-1a in the workspace id header (16-byte id hashing) move too? → A: Yes; it is a byte stream with the
+  project basis, so it calls the shared routine with that basis and gives the same values.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every content hash in the product is the published SHA-256, and a read failure is never a hash (Priority: P1)
@@ -111,6 +131,7 @@ the published values for "" and "a"; each moved caller's output on recorded inpu
 - The ledger tool keeps its own SHA-256 (it does not link the core; shared-file order S2); the evidence tool's CRC-32
   (RC1 binary) is not edited.
 - The independent oracle keeps its own SHA-256 (independence rule); this feature only stops product code from using it.
+- SHA-1 (the checker's git blob ids) is out of scope and stays where it is.
 - An empty file hashes to the published empty digest; an unreadable file is an error, never that digest.
 - A file that changes size while it is hashed: the reported size is the number of bytes actually read.
 
@@ -122,7 +143,8 @@ the published values for "" and "a"; each moved caller's output on recorded inpu
   form that streams in fixed blocks and returns either `(hex digest, byte count)` or a typed error.
 - **FR-002**: The file form MUST return `io.not_found` for a missing path or a folder and `io.read` for an open or read
   failure; it MUST NOT return a digest in those cases.
-- **FR-003**: There MUST be a line-end-normalised hash (`sha256HexLf`) that hashes text after CRLF→LF normalisation,
+- **FR-003**: There MUST be a line-end-normalised hash (`sha256HexLf`) that hashes text after dropping each CR that is
+  directly followed by LF (a lone CR is kept),
   giving exactly today's corpus values; the corpus helper becomes a forward to it.
 - **FR-004**: The repository checker's private SHA-256 copies (shot_util.cpp:31, ux_inventory.cpp:63) and its use of
   the oracle SHA-256 (release_util.h:298, r6_283_util.h:248, and holdout_seal.h through release_util) MUST be replaced
@@ -131,9 +153,11 @@ the published values for "" and "a"; each moved caller's output on recorded inpu
   update form; the product's archive container and the checker's screenshot utility MUST use it.
 - **FR-006**: There MUST be one FNV-1a 64-bit byte routine taking its starting value, with two named constants: the
   project basis 1469598103934665603 and the standard basis 14695981039346656037; the existing `fnv1a64(text)` keeps the
-  project basis. Byte-stream callers in `src/` move to it keeping their current starting value.
-- **FR-007**: A governance check MUST fail when a product target compiles a source under `tests/oracles/` or a product
-  source (under `src/`, `include/`, `tools/`) includes a header under `tests/oracles/`, except entries on an exception
+  project basis. Byte-stream callers in `src/` and `include/` (including the workspace id hash) move to it keeping
+  their current starting value.
+- **FR-007**: A governance check MUST fail when a build file under `src/` or `tools/` names a source under
+  `tests/oracles/`, or a source or header under `src/`, `include/` or `tools/` includes a file under `tests/oracles/`
+  (tests are not product and are not scanned), except entries on an exception
   list stored with the check, each with a reason; the only initial entry is the checker's independent MIDI reader
   (MG-862).
 - **FR-008**: The check MUST include planted contamination fixtures (one build-file case, one include case) that it must
