@@ -1,22 +1,33 @@
 // MG-1045 `kit check --base FILE [--output FILE] --locks FILE --out FILE [--case ID] [--tuples]` (mg.kit.check/1).
 //
-// Note tuples (research R1, rev10 S-1) from the product SMF import (mg::midi::readSmf): per track, note-on/off paired
-// first-in first-out per (channel, key), a note-on with velocity 0 is a note-off, ticks scaled to 480 PPQ by
-// tick*480/division (a remainder is the flag `ppq_not_integral`, never a rounding), a note still sounding at the end of
-// its track ends there (flag `unclosed_note`). A tuple is (track, pitch, onset, duration, velocity); the channel is not
-// part of it. The track id is the track's name (its first meta 0x03) when it has one, else its 0-based index as text,
-// so reordering named tracks changes no tuple (G11).
+// Note tuples (research R1, rev10 S-1, S-6 R-T1) from the product SMF import (mg::midi::readSmf, scoring path with
+// `refuseDataAfterEot`): per track, note-on/off paired first-in first-out per (channel, key), a note-on with velocity 0
+// is a note-off, ticks scaled to 480 PPQ by tick*480/division (a remainder is the flag `ppq_not_integral`, never a
+// rounding), a note still sounding at the end of its track ends there (flag `unclosed_note`). A tuple is (track,
+// program, pitch, onset, duration, velocity); the channel is not part of it; the program is the track's first program
+// change (-1 none). The track id is the track's name (its first meta 0x03), so reordering named tracks changes no tuple
+// (G11). A track holding notes with no name, or with a name another track also has, gets the flag `track_id_ambiguous`
+// (S-6 ruling 1): such an output is invalid, so there is no chunk-index fallback in the scores; an unnamed track's
+// tuples carry its 0-based index as text for reporting only (S-1 T1-T8).
+//
+// Validity (S-6 R-P3, ruling 3; research a6 PL-02, PL-03, PL-05): the output is invalid when it is missing, fails the
+// strict import (including bytes after End Of Track inside the chunk), or carries `ppq_not_integral` or
+// `track_id_ambiguous`. An invalid output scores O empty, P = 0/|L|, D_lock = |L|, R_scope = N_scope, E = E_max.
 //
 // Lock set (spec FR-002): tuples on a locked track whose onset lies in one of its ranges, half-open [start, end), at
 // 480 PPQ; a lock entry without ranges covers the whole track. L (base) and O (output) are multisets: P = |L n O| / |L|
-// (`p_defined` false when |L| = 0), D_lock = |L \ O| + |O \ L|, E_max = N_base + N_scope, R_scope = failing scope
-// checks, E = D_lock + (N_scope if R_scope > 0) with an output, E_max when the output is missing or fails the import;
-// acceptable = output present and D_lock = 0 and R_scope = 0. The round trip writes each imported file with the product
-// SMF writer, reads it again and compares tuples; round_trip_ok is false without an output.
+// (`p_defined` false when |L| = 0), D_lock = |L \ O| + |O \ L|, E_max = N_base + N_scope, R_scope = 0 when every scope
+// check passes, else N_scope (S-6 R-E1, REV-14; research a6 PL-01), with the count of failing checks in
+// `scope_checks_failed`; E = D_lock + R_scope with a valid output, E_max otherwise; acceptable = round_trip_ok and
+// D_lock = 0 and R_scope = 0. A locked track whose first program differs in the output is flagged
+// `locked_program_changed` and its notes are left out of O (S-6 ruling 2, second pass A1; research a6 PL-04).
+// round_trip_ok is S-6's verdict: the output parses with no defect flag (valid). `reimport_equal` (O4, research a6) is
+// the product-only check: each imported file written with the product SMF writer and read again gives equal tuples;
+// false without an output.
 //
-// Fault flags (FR-007), values unchanged: tempo_changed, metre_changed, track_count_changed, program_changed (first
-// program of a locked track), out_of_scope_edit (an added or removed tuple whose onset is outside the scope region),
-// plus the import flags ppq_not_integral, unclosed_note and import_failed.
+// Fault flags (FR-007): tempo_changed, metre_changed, track_count_changed, locked_program_changed (changes the lock
+// values, above), out_of_scope_edit (an added or removed tuple whose onset is outside the scope region), plus the import
+// flags ppq_not_integral, track_id_ambiguous, unclosed_note and import_failed.
 #include "verify.h"
 
 #include "canonjson.h"
@@ -45,7 +56,8 @@ constexpr std::int64_t kPpq = 480;
 struct Tuple {
     std::string track;
     std::int64_t pitch = 0, onset = 0, duration = 0, velocity = 0;
-    auto key() const { return std::tie(track, pitch, onset, duration, velocity); }
+    std::int64_t program = -1;  // the track's first program change (S-6 R-T1), -1 none
+    auto key() const { return std::tie(track, program, pitch, onset, duration, velocity); }
     bool operator<(const Tuple& o) const { return key() < o.key(); }
     bool operator==(const Tuple& o) const { return key() == o.key(); }
 };
@@ -53,10 +65,12 @@ struct Tuple {
 struct Extract {
     bool present = false;  // a file was given and exists
     bool ok = false;       // the product import read it
+    bool defect = false;   // ppq_not_integral or track_id_ambiguous (S-6 R-P3, ruling 1)
     std::string errorCode, errorMessage;
     std::int64_t tracks = 0;
     std::vector<Tuple> notes;  // sorted
     std::map<std::string, std::int64_t> program;  // track id -> first GM program
+    std::set<std::string> trackIds;               // every track id in the file
     std::vector<std::string> tempo, metre;        // "tick@480:payload hex", in file order per track
     mg::Json flags = mg::Json::array();
     mg::midi::SmfFile smf;
@@ -82,6 +96,7 @@ Extract tuplesOf(const mg::midi::SmfFile& f, const std::string& file) {
     auto scale = [&](std::int64_t tick) {
         const std::int64_t num = tick * kPpq;
         if (num % div != 0 && badTicks.insert(tick).second) {
+            x.defect = true;
             mg::Json fl = mg::Json::object();
             fl["code"] = "ppq_not_integral";
             fl["file"] = file;
@@ -91,19 +106,44 @@ Extract tuplesOf(const mg::midi::SmfFile& f, const std::string& file) {
         }
         return num / div;
     };
+    // Track names (first meta 0x03, "" none) and which tracks hold a note-on, for S-6 ruling 1.
+    std::vector<std::string> names(f.tracks.size());
+    std::vector<bool> named(f.tracks.size(), false), hasNotes(f.tracks.size(), false);
+    std::map<std::string, int> nameCount;
+    for (std::size_t ti = 0; ti < f.tracks.size(); ++ti) {
+        for (const auto& e : f.tracks[ti].events) {
+            if (e.isMeta() && e.metaType == 0x03 && !named[ti]) {
+                names[ti].assign(e.data.begin(), e.data.end());
+                named[ti] = true;
+            }
+            if (!e.isMeta() && !e.isSysEx() && e.kind() == 0x90 && e.data.size() >= 2 && e.data[1] > 0) hasNotes[ti] = true;
+        }
+        if (named[ti]) ++nameCount[names[ti]];
+    }
     for (std::size_t ti = 0; ti < f.tracks.size(); ++ti) {
         const auto& evs = f.tracks[ti].events;
-        std::string id = std::to_string(ti);
+        std::string id = named[ti] ? names[ti] : std::to_string(ti);
+        if (hasNotes[ti] && (!named[ti] || nameCount[names[ti]] > 1)) {
+            x.defect = true;
+            mg::Json fl = mg::Json::object();
+            fl["code"] = "track_id_ambiguous";
+            fl["file"] = file;
+            fl["track_index"] = static_cast<std::int64_t>(ti);
+            fl["reason"] = named[ti] ? "duplicate name" : "no name";
+            x.flags.push(fl);
+        }
+        x.trackIds.insert(id);
+        std::int64_t program = -1;
         for (const auto& e : evs)
-            if (e.isMeta() && e.metaType == 0x03) {
-                id.assign(e.data.begin(), e.data.end());
+            if (!e.isMeta() && !e.isSysEx() && e.kind() == 0xC0 && !e.data.empty()) {
+                program = e.data[0];
                 break;
             }
         std::map<std::pair<int, int>, std::deque<std::pair<std::int64_t, std::int64_t>>> open;  // (channel, key) -> (on tick, velocity)
         std::int64_t end = 0;
         auto emit = [&](int key, std::int64_t on, std::int64_t off, std::int64_t vel) {
             const std::int64_t s = scale(on), t = scale(off);
-            x.notes.push_back(Tuple{id, key, s, t - s, vel});
+            x.notes.push_back(Tuple{id, key, s, t - s, vel, program});
         };
         for (const auto& e : evs) {
             end = std::max<std::int64_t>(end, e.tick);
@@ -150,7 +190,9 @@ Extract importFile(const std::optional<std::string>& pathText, const std::string
     if (!fs::exists(p, ec)) return x;
     const auto bytes = readBytes(p);
     if (!bytes) throw EvidenceError(kExitIo, "evidence.io.read", "cannot read " + *pathText);
-    auto r = mg::midi::readSmf(std::vector<std::uint8_t>(bytes->begin(), bytes->end()));
+    mg::midi::ReadLimits strict;
+    strict.refuseDataAfterEot = true;  // scoring path only (S-6 G17; research a6 PL-05)
+    auto r = mg::midi::readSmf(std::vector<std::uint8_t>(bytes->begin(), bytes->end()), strict);
     if (!r.ok()) {
         x.present = true;
         x.errorCode = r.error().code;
@@ -207,7 +249,9 @@ mg::Json roundTrip(const Extract& x, const std::string& file) {
     mg::Json r = mg::Json::object();
     r["tuples"] = static_cast<std::int64_t>(x.notes.size());
     const auto bytes = mg::midi::writeSmf(x.smf);
-    auto back = mg::midi::readSmf(bytes);
+    mg::midi::ReadLimits strict;
+    strict.refuseDataAfterEot = true;
+    auto back = mg::midi::readSmf(bytes, strict);
     std::int64_t equal = 0;
     if (back.ok()) {
         const Extract y = tuplesOf(back.value(), file);
@@ -227,7 +271,7 @@ mg::Json roundTrip(const Extract& x, const std::string& file) {
 Command checkCommand() {
     Command c;
     c.name = "kit check";
-    c.summary = "MG-1045: product-side lock and edit-cost values (P, D_lock, E), round trip and fault flags of one output";
+    c.summary = "MG-1045: product-side lock and edit-cost values (P, D_lock, E), validity, re-import and fault flags of one output";
     c.schema = "mg.kit.check/1";
     c.usage = "--base FILE [--output FILE] --locks FILE --out FILE [--case ID] [--tuples]";
     c.valueOptions = {"base", "output", "locks", "out", "case"};
@@ -252,11 +296,11 @@ Command checkCommand() {
             locks.push_back(l);
         }
         mg::Json checks = mg::Json::array();
-        std::int64_t rScope = 0;
+        std::int64_t checksFailed = 0;
         if (lk.contains("scope_checks"))
             for (const auto& sc : lk["scope_checks"].asArray()) {
                 if (!sc["pass"].isBool()) fail5("locks_invalid", "a scope check has a boolean `pass`");
-                if (!sc["pass"].asBool()) ++rScope;
+                if (!sc["pass"].asBool()) ++checksFailed;
                 checks.push(sc);
             }
         const bool hasScope = lk.contains("scope");
@@ -275,22 +319,42 @@ Command checkCommand() {
             }
             return false;
         };
-        std::vector<Tuple> L, O;
-        for (const auto& t : base.notes)
-            if (inLock(t)) L.push_back(t);
-        for (const auto& t : output.notes)
-            if (inLock(t)) O.push_back(t);
-        const std::int64_t inter = common(L, O);
-        const std::int64_t dLock = static_cast<std::int64_t>(L.size()) - inter + static_cast<std::int64_t>(O.size()) - inter;
-        const std::int64_t eMax = nBase + nScope;
-        const bool usable = base.ok && output.ok;
-        const std::int64_t E = usable ? dLock + (rScope > 0 ? nScope : 0) : eMax;
+        // S-6 R-P3 / ruling 3: a missing output, one that fails the strict import, or one with a defect flag is invalid.
+        const bool valid = output.ok && !output.defect;
+        const bool usable = base.ok && valid;
 
         mg::Json faults = mg::Json::array();
         auto fault = [&](const std::string& code, mg::Json detail) {
             detail["code"] = code;
             faults.push(detail);
         };
+        // S-6 ruling 2 with A1: a locked track whose first program differs in the output is left out of O.
+        std::set<std::string> lockedTracks, programChanged;
+        for (const auto& l : locks) lockedTracks.insert(l.track);
+        if (usable)
+            for (const auto& t : lockedTracks) {
+                const auto b = base.program.find(t), o = output.program.find(t);
+                const std::int64_t bp = b == base.program.end() ? -1 : b->second, op = o == output.program.end() ? -1 : o->second;
+                if (output.trackIds.count(t) && bp != op) {
+                    programChanged.insert(t);
+                    mg::Json d = mg::Json::object();
+                    d["track"] = t;
+                    d["base"] = bp;
+                    d["output"] = op;
+                    fault("locked_program_changed", d);
+                }
+            }
+        std::vector<Tuple> L, O;
+        for (const auto& t : base.notes)
+            if (inLock(t)) L.push_back(t);
+        if (usable)
+            for (const auto& t : output.notes)
+                if (inLock(t) && !programChanged.count(t.track)) O.push_back(t);
+        const std::int64_t inter = common(L, O);
+        const std::int64_t dLock = static_cast<std::int64_t>(L.size()) - inter + static_cast<std::int64_t>(O.size()) - inter;
+        const std::int64_t eMax = nBase + nScope;
+        const std::int64_t rScope = (usable && checksFailed == 0) ? 0 : nScope;
+        const std::int64_t E = usable ? dLock + rScope : eMax;
         for (const Extract* x : {&base, &output}) {
             const std::string file = x == &base ? "base" : "output";
             if (x->present && !x->ok) {
@@ -310,19 +374,6 @@ Command checkCommand() {
                 d["base"] = base.tracks;
                 d["output"] = output.tracks;
                 fault("track_count_changed", d);
-            }
-            std::set<std::string> lockedTracks;
-            for (const auto& l : locks) lockedTracks.insert(l.track);
-            for (const auto& t : lockedTracks) {
-                const auto b = base.program.find(t), o = output.program.find(t);
-                const std::int64_t bp = b == base.program.end() ? -1 : b->second, op = o == output.program.end() ? -1 : o->second;
-                if (bp != op) {
-                    mg::Json d = mg::Json::object();
-                    d["track"] = t;
-                    d["base"] = bp;
-                    d["output"] = op;
-                    fault("program_changed", d);
-                }
             }
             if (hasScope) {
                 std::int64_t n = 0;
@@ -349,22 +400,25 @@ Command checkCommand() {
             }
         }
 
+        // reimport_equal (O4, product only): the product write and re-import give equal tuples for base and output.
         mg::Json rt = mg::Json::object();
-        bool rtOk = base.ok;
+        bool reimportEqual = base.ok;
         if (base.ok) {
             rt["base"] = roundTrip(base, "base");
-            rtOk = rt["base"]["ok"].asBool();
+            reimportEqual = rt["base"]["ok"].asBool();
         }
         if (output.present) {
             if (output.ok) {
                 rt["output"] = roundTrip(output, "output");
-                rtOk = rtOk && rt["output"]["ok"].asBool();
+                reimportEqual = reimportEqual && rt["output"]["ok"].asBool();
             } else {
-                rtOk = false;
+                reimportEqual = false;
             }
         } else {
-            rtOk = false;  // no export to round-trip (REV-14 4.1: a cell with no output has round_trip_ok false)
+            reimportEqual = false;  // no export to re-import
         }
+        // round_trip_ok (S-6, REV-14 4.1): the output parses with no defect flag; false without an output.
+        const bool rtOk = valid;
 
         mg::Json r = mg::Json::object();
         r["schema"] = "mg.kit.check/1";
@@ -377,12 +431,14 @@ Command checkCommand() {
         r["p_defined"] = !L.empty();
         r["D_lock"] = dLock;
         r["R_scope"] = rScope;
+        r["scope_checks_failed"] = checksFailed;
         r["N_scope"] = nScope;
         r["N_base"] = nBase;
         r["E"] = E;
         r["E_max"] = eMax;
-        r["acceptable"] = usable && dLock == 0 && rScope == 0;
+        r["acceptable"] = usable && rtOk && dLock == 0 && rScope == 0;
         r["round_trip_ok"] = rtOk;
+        r["reimport_equal"] = reimportEqual;
         r["round_trip"] = rt;
         r["scope_checks"] = checks;
         r["faults"] = faults;

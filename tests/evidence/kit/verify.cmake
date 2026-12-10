@@ -5,10 +5,11 @@
 # expected value is typed from the rev10 S-1/S-2 hand tables (verify/*/expected.json) or written below by hand, never
 # taken from checker or oracle output.
 #   check      the 15 G rows of S-2 (P, D_lock, E, acceptable) and T1-T8 of S-1 (tuples, programs, flags, region)
-#   roundtrip  3 tracks, 24 notes: 24 of 24 tuples equal after the product write and re-import
+#   roundtrip  3 tracks, 24 notes: 24 of 24 tuples equal after the product write and re-import (reimport_equal)
 #   compare    equal files pass; D_lock 3 on G02 gives exactly one mismatch; a case on one side only is listed
 #   paired     20 units, b 6, c 1, p 0.125, 2 non-ok units kept in the denominator, byte-identical reruns
-#   faults     one planted output per fault kind; lock values unchanged; scope start inside, end outside
+#   faults     one planted output per fault kind; lock values unchanged except a locked program change (S-6 ruling 2:
+#              the track's notes leave O); scope start inside, end outside
 #   packet     12 neutral files, key outside, blank 5-option answer form, 0 leaks; refusals and a planted leak
 #   boundary   no tests/oracles include and no mg_oracle_* link in tools/evidence/kit/{verify,packet}
 # Dev fixtures only; no network, no provider, never out/.
@@ -220,7 +221,8 @@ elseif(MODE STREQUAL "roundtrip")
     string(JSON n GET "${got}" round_trip base tuples)
     string(JSON eqn GET "${got}" round_trip base equal)
     string(JSON ok GET "${got}" round_trip_ok)
-    check_eq("${r_RC}|${n}|${eqn}|${ok}" "0|24|24|ON" "roundtrip: 24 of 24 tuples equal after the product write and re-import")
+    string(JSON re GET "${got}" reimport_equal)
+    check_eq("${r_RC}|${n}|${eqn}|${re}|${ok}" "0|24|24|ON|ON" "roundtrip: 24 of 24 tuples equal after the product write and re-import (reimport_equal), and the output is valid (round_trip_ok)")
     string(JSON on GET "${got}" round_trip output equal)
     check_eq("${on}" "24" "roundtrip: the output side also round-trips 24 of 24")
 elseif(MODE STREQUAL "compare")
@@ -411,7 +413,13 @@ elseif(MODE STREQUAL "faults")
         string(JSON pn GET "${got}" P_num)
         string(JSON pd GET "${got}" P_den)
         string(JSON dl GET "${got}" D_lock)
-        check_eq("${f_RC}|${pn}/${pd}|${dl}" "0|8/8|0" "faults: ${id} leaves the lock values unchanged")
+        string(JSON wp ERROR_VARIABLE wpe GET "${fx}" cases ${i} P)
+        string(JSON wd ERROR_VARIABLE wde GET "${fx}" cases ${i} D_lock)
+        if(wpe OR wde)
+            check_eq("${f_RC}|${pn}/${pd}|${dl}" "0|8/8|0" "faults: ${id} leaves the lock values unchanged")
+        else()
+            check_eq("${f_RC}|${pn}/${pd}|${dl}" "0|${wp}|${wd}" "faults: ${id} gives the listed lock values (S-6 ruling 2)")
+        endif()
     endforeach()
 elseif(MODE STREQUAL "packet")
     file(COPY "${V}/packet/" DESTINATION "${WORK}/pk")
