@@ -234,3 +234,18 @@ Nothing else changes: arms, cells, order, estimand, interval, decision rules and
   - the block driver's sha256, reviewed by research. It must run whole blocks, log per-song times and the preceding MIDI batch, apply key switching and the 6.00 per-song alarm, and stop at Sat 22:30;
   - the lead's deviation item 43 on main with the owner's words;
   - row 1's logged dry-run W.
+
+**A8 (2026-12-10 ~10:30 EST, research, before any T2 send): block driver pinned.** C:/GIT/MidiGenesis-tmp/t2run.sh,
+sha256 068667a9789b4b7b422c7c7c96a407e162826334bbfd52b9be4156c8fa88e059, read in full by research. It checks mwt2.sh
+759b4d30 at start; runs whole blocks of t2-order.txt in file order, one song at a time; logs the preceding MIDI batch
+per block and start and end per song; per row reads reserve S, takes the dry-run W through mwt2, applies the 800-window
+credit gate with ring-gap.txt, and sends with C = min(S + W, 100.00); pauses with exit 6 when a song's charge exceeds
+6.00 USD; on a key refusal logs the song, does not rerun it, switches key under ks.sh and continues (A6); logs rc 3 and
+continues; ends the study at reserve 100.00; stops on any other rc; starts no song after Sat 2026-12-12 22:30 EST and
+logs a cut block as incomplete with its row count. spend-total is read with the frozen bin-root mg_qt_tests only.
+Notes, not conditions: (a) restarting a block that was cut part-way starts at its first row, which mwt2's order check
+refuses (nothing is sent; the driver stops); resuming a cut block therefore needs a first-row argument, added as a new
+driver sha reviewed by research, or the lead runs the remaining rows by hand through mwt2. (b) The credit-gate failure
+message says "next R-block first"; there are no R-blocks left, so read it as "stop and report". Placement after T1b L1
+and before M5a is accepted. Remaining before row 1: item 43 on main with the owner's words given in the lead session
+and this protocol's sha256 after A8; row 1's logged dry-run W.
