@@ -191,6 +191,32 @@ int caseArrangement() {
     bad = req;
     bad.sections[0].transitionIn = "fill";
     CHECK(code(songFromSource(bad)) == "song_from_source.bad_sections");
+    // MG-1066 T016: 15 melodic source tracks fill every melodic channel; a generated role has none left.
+    bad = req;
+    for (int ch = 0, k = 0; ch < 16; ++ch) {
+        if (ch == kPercussionChannel || ch == 0 || ch == 1) continue;
+        Track x;
+        x.name = "Extra" + std::to_string(k++);
+        x.role = T::Other;
+        x.channel = ch;
+        bad.source.tracks.push_back(x);
+    }
+    CHECK(code(songFromSource(bad)) == "score.channels_exhausted");
+    // MG-1066 T017: partial cycles: a 12-bar section holds 1.5 source cycles, a following 4-bar one the first 4 bars.
+    auto part = req;
+    part.requestedBars = 16;
+    part.sections = {{"a", "verse", 12, 0.5, {T::Lead, T::Chords}, true, "none"}, {"b", "verse", 4, 0.5, {T::Lead, T::Chords}, true, "none"}};
+    auto pr = songFromSource(part);
+    CHECK(pr);
+    std::multiset<Tick> pgot, pwant;
+    for (const auto& n : pr.value().tracks[static_cast<std::size_t>(trackIndex(pr.value(), "Hook"))].notes) pgot.insert(n.start);
+    for (const auto& n : req.source.tracks[0].notes) {
+        pwant.insert(n.start);                                       // a, cycle 1 (bars 0-7)
+        if (n.start < 4 * kBar) pwant.insert(8 * kBar + n.start);    // a, half cycle (bars 8-11)
+        if (n.start < 4 * kBar) pwant.insert(12 * kBar + n.start);   // b, first 4 bars (bars 12-15)
+    }
+    CHECK(pgot == pwant);
+    CHECK(diagnoseArrangement(pr.value(), part).empty());
     std::printf("arrangement: 64 bars, 5 sections, 32 chords, %zu protected hook notes exact; truncated, repeat_only, protected_changed and refusals checked\n",
                 got.size());
     return 0;

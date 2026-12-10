@@ -167,7 +167,7 @@ Track emptyLike(const Track& t) {
     return o;
 }
 
-void finish(Composition& c, const std::vector<int>& fixedChannels) {
+std::optional<Error> finish(Composition& c, const std::vector<int>& fixedChannels) {
     // Source tracks keep their channels; new tracks take free melodic channels (drums on the percussion channel).
     std::set<int> used(fixedChannels.begin(), fixedChannels.end());
     for (std::size_t i = 0; i < c.tracks.size(); ++i) {
@@ -179,7 +179,9 @@ void finish(Composition& c, const std::vector<int>& fixedChannels) {
         }
         int ch = 0;
         while (ch < 16 && (ch == kPercussionChannel || used.count(ch))) ++ch;
-        t.channel = ch < 16 ? ch : 15;
+        if (ch >= 16)
+            return Error{"score.channels_exhausted", "more than 15 melodic tracks: MIDI channels exhausted; merge tracks or export per-track files"};
+        t.channel = ch;
         used.insert(t.channel);
     }
     for (auto& t : c.tracks) {
@@ -187,6 +189,7 @@ void finish(Composition& c, const std::vector<int>& fixedChannels) {
         for (auto& n : t.notes) n.id = c.allocateId();
         t.sortEvents();
     }
+    return std::nullopt;
 }
 
 using Key = std::tuple<Tick, Tick, int, int>;
@@ -227,7 +230,7 @@ Composition repeatOnly(const Composition& source, const std::vector<SourceSectio
         c.tracks.push_back(std::move(o));
     }
     c.metadata["arrangement"] = std::string("repeat_only");
-    finish(c, channels);
+    (void)finish(c, channels);  // every track keeps its source channel: nothing to exhaust
     return c;
 }
 
@@ -389,7 +392,7 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
         return R::fail("song_from_source.too_large", "the song needs " + std::to_string(noteCount) + " notes, above the limit of " + std::to_string(req.maxNotes));
     c.metadata["arrangement"] = std::string("song_from_source");
     c.metadata["preset"] = req.preset;
-    finish(c, channels);
+    if (auto e = finish(c, channels)) return *e;
     auto diags = validateComposition(c);
     if (hasErrors(diags)) return R::fail("song_from_source.invalid", "the song failed validation:\n" + formatDiagnostics(diags));
     const auto roles = sectionRoles(c);
