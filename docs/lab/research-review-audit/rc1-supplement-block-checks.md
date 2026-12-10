@@ -88,7 +88,7 @@ that rule, so it is a STOP at E2. The second A-high line replays the first 6 cel
 | K11 | Run records | The sha256 of each result.json, wire log, checkpoint and index.csv that research computes equals the value the lead logs. |
 | K12 | Fresh, no resend | Each checkpoint and `--work` folder did not exist before its line (except the second A-high line's shared checkpoint). No cell or brief appears twice. Nothing was resent. |
 | K13 | Time stops | Every bench line started before Sat 2026-12-12 22:00 EST. Every aisong brief started before 22:30 EST. No dispatch after 23:59 EST. |
-| K14 | Quiet windows | No line of the block, and no dispatch, falls inside the logged quiet window (E06, E29, E41, E46, E49; E29 confirmed back in by the PM 2026-12-09 after deviation item 42). The five quiet entries ran in a hand-over gap with no paid line in flight, after research's "research quiet". |
+| K14 | Quiet windows | No line of the block, and no dispatch, falls inside the logged quiet window (E06, E29, E41, E46, E49; E29 confirmed back in by the PM 2026-12-09 after deviation item 42). The five quiet entries ran in a hand-over gap with no paid line in flight, after research's "research quiet". Replaced 2026-12-10: see "## Record", XC-38 (K14 replacement row; six runs on Sunday). |
 | K15 | Research stayed blind | Research ran only the section 5 commands. It opened no .mid, .mgl, plan, song, adherence, metric or rank file, and read only the path and sha256 columns of index.csv. |
 
 Order note (2026-12-09, owner via PM). New paid-lane order: RP-031 stage 2, then R-1..R-6 back to back with no MIDI
@@ -227,7 +227,7 @@ R-k <block> | STOP | check <Id>: <reason in one line> | evidence <log line, file
    block runs between them.
 5. After R-6. The lead says "R-6 ended". Research sends T3 for R-6 and T4 (released room). Research stops its agents
    and sends "research quiet" with its sha (T1).
-6. The quiet window runs: E06, E29, E41, E46 and E49, with no paid line in flight. The lead reports "window closed".
+6. The quiet window runs on Sunday: E06, E29, E41, E46 and E49, then E15 attempt 4, with nothing else on the machine. The lead reports "window closed".
    Research sends T5.
 7. MIDI M0-M5, leftover and reserve follow, after the window closes.
 8. Once the "experiments done" items hold, research sends T6 (its verdict with a sha). The first Round 8 merge into
@@ -295,7 +295,7 @@ paid line in flight)."
 > R-6 ended at {hh:mm} EST (the lead's line). Research agents stopped: {all, none were running | list}.
 > From now on research runs nothing on this machine: no research agent, no build, no ctest, no build or test token,
 > no gate, no hashing and no `find`. Research holds no token.
-> The window is for the five quiet entries only: E06, E29, E41, E46 and E49, in matrix order, each in its own fresh
+> The window is for the five quiet entries E06, E29, E41, E46 and E49, in matrix order, then E15 attempt 4, each in its own fresh
 > process and output folder. It needs no paid line in flight, no gate, no build and no agents (rule D).
 > Research stays quiet until the lead reports the window closed. A broken window is disclosed, never rerun.
 
@@ -359,8 +359,8 @@ The order line is new (2026-12-09). Send T4 after R-6's T3 and before T1.
 > From research to the lead, cc PM. Received "window closed" at {hh:mm} EST (window opened {hh:mm}).
 > Research ran nothing between "research quiet" at {hh:mm} and now: no agent, build, ctest, token, gate, hash or `find`.
 > Research resumes its read-only checks now; the next is {experiments-done check (T6) | XC-04 merge | none pending}.
-> MIDI M0 may start now.
-> For the operator record and the K-QW sheets: {all five quiet entries ran in the window | window broken at <hh:mm>
+> The MIDI lane continues.
+> For the operator record and the K-QW sheets: {all six quiet-window runs ran | window broken at <hh:mm>
 > by <cause>; disclosed, not rerun}.
 
 Earlier (before 2026-12-09): "> Research resumes its read-only checks now; the next is {block check R-k | XC-04 merge
@@ -430,3 +430,63 @@ claude". This makes research's earlier key-3/4/5 GO standing for every R-block a
    leave that song incomplete; it is logged, not rerun.
 3. At most one refused request per key. Each switch is logged with its time, key label and the refused run#, and goes
    into the RC1 disclosure register addendum. If every key refuses, the lane stops.
+
+## Record (2026-12-10): XC-02a/b/c, XC-03, XC-08 snapshot, XC-38
+
+Sources: MidiGenesis-out (2b0788763) rc1-supp/endcheck-summary.txt (sha256
+54529eef3bb367976fe022cc034e9fe6096869ad951f65be76abb0b13a246b23); rc1-supp/room.log (sha256
+cb8abf0ab61569faf400049f1bab846a3aff354d44acf0c80261303a50a932b2, 401 lines); rp031/stage2/room.log end lines (sha256
+b219b4337a1fd759b8d910c0156bd5999bd17c64128674918b6b9606bbbf1721); rc1-supp/songs/index.csv (cumulative over R-1..R-6,
+sha256 4d979026cf305de1fec3037f4f80f06aab197a32fe30eaec8dc0636820a480d7, tracked since 235d633fa; no per-block copy
+exists); K05 cell tallies from room.log start/end rc and plan.status tokens (aisong) and from cells.jsonl row counts,
+distinct prompt-seed ids and usage_complete with the line rc and "fails" count (bench), never from cells.jsonl status;
+the A2 reconciliation adopted in rulings 2026-12-10 §20.2; agents-1210b/b28 (stage 1 wire sum); agents-1210b/b62
+(tallies and line checks; R-3 as ruled in §65). Reserved: the research share holds 0.137250 and the ring 0.130600 (ring
+0.147432 after R-3 P010) from before stage 1. These are the pre-stage-1 holds of rulings §20.4 and §24, kept by the
+no-resend rule. They are the one ruled exception to "reserved 0" in XC-02a, K07 and T4. Nothing else was reserved at
+any block end.
+
+### XC-02a, stage 1 and stage 2 close (rulings §20.1, §20.4, §24)
+
+Stage 1 | PASS | 02-ab 17:34:37 -> 04-c-P006 18:14:50 EST 12-09, 8 run folders, key-1 only | 01-connect rc 3 (keyfile.path_empty, 0 Claude requests) and P001 attempt 1 rc 2 (nothing sent), both 0 USD | spent 59.320934 -> 68.556782, delta 9.235848 = wire 9.235848 (228 dispatched, 228 results, 228 ok, 0 without result, 0 uncertain not resent) | ring 59.097536 -> 68.333384, gap 0.223398 unchanged | reserved: pre-stage-1 holds only (ring 0.130600 unchanged) | agents-1210b/b28 | research 2026-12-10 12:39 EST
+Stage 2 | PASS | ended 2026-12-09 22:18:02 EST (var-a rc 0, rp031/stage2/room.log:254) | c2 rc 3 P001, P009, P021, P025: plan refused, 0 under ITT (1386e257b) | spent 68.556782 -> 130.396822, delta 61.840040 = wire 61.840040 (§20.2) | reserved: pre-stage-1 holds only (§20.4, §24) | checks read from room.log end lines as ruled in §20.1 | research 2026-12-10 12:39 EST
+
+### XC-02b, fit log before R-1 (rulings §20.3)
+
+Fit log | PASS (T2) | sent 2026-12-09 22:21 EST, cited in rc1-supp/room.log 22:21:17 (room.log:1) | S0 130.396822 | R0 = min(370.00, 499.00 - S0) = 368.603178 | CAPS 499.00 | reserve 50.00 | ranks R-1..R-6, none cut (308.20 + 50 = 358.20 <= R0) | allocations as F4 | protocol 943095e2f, blob 0802454d5c0908be43799b7a33c52a4121a757398ef99d519c87bdc109174205 | research 2026-12-10 12:39 EST
+
+### XC-02c, per-block checks R-1..R-6 (rulings §20.1, §20.2; §3b, §4, §2b; §65)
+
+R-1 R1-B2B4 | PASS | 15/15 checks (K01-K15) | spent 130.396822 -> 138.981198 delta 8.584376 = wire 8.584376 | reserved after: pre-stage-1 holds only | cells 89 run / 1 failed (P022 s2, rc 3 under K02, usage-limit 400 on key-1, not resent) / 0 not run (cap) / 0 not started of 90 (room.log:3 seg1 64 incl. P022 s2; room.log:10 seg2 26; cells.jsonl 90 rows, 90 distinct prompt-seed cells, 1 with usage_complete false) | lock free 22:54:05 EST 12-09 (room.log:10, R-1 END CHECK CLEAN) | index.csv cumulative at R-6 end 4d979026…80d7 | key-1 -> key-2 once at P022 s2 (key-1 ring spent 135.753128, R1-B2B4.txt:64) | research 2026-12-10 12:39 EST
+R-2 R2-A-low, R2-A-high-n6, R2-A-high | PASS | 17/17 checks (K01-K15, E1, E2) | spent 138.981198 -> 145.600990 delta 6.619792 = wire 6.619792 | reserved after: pre-stage-1 holds only | cells A-low 30 run / 0 failed / 0 not run (cap) / 0 not started of 30 (room.log:20 rc=0, :21 fails 0; cells.jsonl 30 rows, 30 distinct, usage_complete 30/30); A-high 30 / 0 / 0 / 0 of 30, n = 30 by E2 (room.log:26), of which 6 cells from the A-high-n6 line (room.log:24 rc=0, :25 fails 0; cells.jsonl 6 rows) replayed at 0 USD on the second line (room.log:29 rc=0, :30 fails 0; cells.jsonl 30 rows, 30 distinct, usage_complete 30/30; checkpoint 53 answers - wire 44 fresh dispatches = 9 replayed requests = n6's 9 dispatches) | lock free 23:24:13 EST 12-09 (room.log:31; END CLEAN 23:24:26, :32) | index.csv cumulative 4d979026…80d7 | research 2026-12-10 12:39 EST
+R-3 R3-C3-P001..P030 | PASS | 18/18 checks (K01-K15, S1, S2, S3); K07 under amended K07 (15394c207): ring reserved +0.016832 tied to P010's listed 503 | spent 145.600990 -> 162.468310 delta 16.867320 = wire 16.867320 | reserved after: pre-stage-1 holds plus the P010 0.016832 | cells 28 rc 0 / 1 failed P017 (K02: rc=3 plan.status=refused, room.log:89, failed under ITT) / 1 route failure P010 (HTTP 503 on call 10, rc 3 with plan.status=proposed, room.log:63, :66, fails 1; not resent, :65-66; not a K02 refusal, so not counted failed under K05; the plan realised offline in the main analysis and a route failure in the route-completion rate, rulings §20.6) / 0 not run (cap) / 0 not started, 30 of 30 (room.log:35-135: 30 distinct start lines, 30 distinct end lines; rulings §65) | lock free 00:24:44 EST 12-10 (room.log:136; END CLEAN 00:24:46, :137) | index.csv cumulative 4d979026…80d7 | research 2026-12-10 12:39 EST
+R-4 R4-Clow, R4-Chigh P001..P030 | PASS | 21/21 checks (K01-K15, E1, E2, S1-S4); C-low 11 plan-refused briefs failed under ITT (rulings §4) | spent 162.468310 -> 190.821654 delta 28.353344 = wire 28.353344 | reserved after: as R-3 | cells C-low 30/30 and C-high 30/30 attempted (room.log:341); C-low 19 run / 11 failed / 0 not run (cap) / 0 not started of 30 (room.log:148-339: 30 distinct starts and ends; 19 rc=0; rc=3 plan.status=refused for P002 :158, P004 :171, P007 :189, P011 :214, P012 :224, P013 :228, P015 :241, P019 :266, P022 :288, P023 :292, P024 :302, the list of rulings line 39); C-high 30 run / 0 / 0 / 0 of 30 (room.log:151-336: 30 distinct starts and ends, all rc=0) | lock free 04:15:10 EST 12-10 (room.log:340; END CLEAN 04:15:12, :341) | index.csv cumulative 4d979026…80d7 | research 2026-12-10 12:39 EST
+R-5 R5-D2 + R5-D2-rank | PASS | 16/16 checks (K01-K15, D1; D1 audited 08:27:51-08:27:54 EST 12-10, rulings §3b) | spent 190.821654 -> 211.016974 delta 20.195320 = wire 20.195320 | reserved after: as R-3 | cells 300 run / 0 failed / 0 not run (cap) / 0 not started of 300 (room.log:344 start 04:15:15, :345 end rc=0 05:59:04, :346 fails 0; cells.jsonl 300 rows, 300 distinct prompt-seed cells, usage_complete 300/300; wire 300 dispatch / 300 result) | lock free 05:59:05 EST 12-10 after the paid line (room.log:347; D1 rank offline afterwards) | index.csv cumulative 4d979026…80d7 | open evidence item: D1 binary hash and exact command line from the lead (§20.9 (c), REG open 2); changes no check | research 2026-12-10 12:39 EST
+R-6 R6-C4-P001..P015 | PASS | 18/18 checks (K01-K15, S1, S2, S3; rulings §2b) | spent 211.016974 -> 219.371478 delta 8.354504 = wire 8.354504 | reserved after: as R-3 | cells 14 run / 1 failed (P001 rc=3 plan.status=refused, room.log:353, failed under ITT) / 0 not run (cap) / 0 not started of 15 (room.log:352-396: 15 distinct starts and ends, 14 rc=0; last end P015 rc=0 06:23:03, :396) | lock free 06:23:04 EST 12-10 (room.log:397; END CLEAN 06:23:07, re-hash 46/46, :398) | index.csv 4d979026cf305de1fec3037f4f80f06aab197a32fe30eaec8dc0636820a480d7 | research 2026-12-10 12:39 EST
+
+K14 for every block: R-1..R-6 all ended before the quiet window, which is on Sunday after the paid lane's last line
+(BLK standing-GO amendment; rulings §37). No block line can fall inside it. K14's wording is replaced below (XC-38).
+
+### XC-03, released room and "last evidence line has ended" (rulings §2b, §20.2, §24)
+
+XC-03 | DONE | research's last evidence line, R-6 (R6-C4-P001..P015), ended 2026-12-10 06:23:03 EST (room.log:396) | spend-total R6-C4-P015-spend-after.json (sha256 90f353ce…1361): research spent 219.371478, reserved 0.137250 (pre-stage-1 holds, §24) | CAPS 499.00 | room released under deviation item 37: 499.00 - 219.371478 - 0.137250 = 279.491272 USD (replaces 279.628522, §2b) | sentinel 499.00 written 08:22:19 EST (room.log:401) | research share unchanged at 219.371478 at 11:53:04 EST 12-10 (midi/M6a/after-lofi-1-s8.json) | RR (item 45), T1b (item 44), T2 (item 43) and lane O are exploratory, not evidence lines, and reopen no evidence line | research 2026-12-10 12:39 EST
+
+### XC-08 snapshot, evidence spend (rulings §20.2, §62; A2 sections 2-3)
+
+XC-08 snapshot | evidence half at R-6 end, 2026-12-10 06:23:03 EST (R6-C4-P015-spend-after.json, sha256 90f353ce…1361): research spent 219.371478, reserved 0.137250 (pre-stage-1 holds, §24) | wire-log charged_usd per evidence line: RP-031 stage 1 9.235848 (spent 59.320934 -> 68.556782, delta = wire, 228/228/228, 0 without result, 0 uncertain not resent; agents-1210b/b28) | stage 2 61.840040 | R-1 8.584376 | R-2 6.619792 | R-3 16.867320 | R-4 28.353344 | R-5 20.195320 | R-6 8.354504 (A2, §20.2) | R-1..R-6 88.974656 against 308.20 + 50 | stage 1 + stage 2 + R-1..R-6 = 160.050544 = 219.371478 - 59.320934 | delta minus wire 0.000000 on every block and run folder | equal to spend-total: yes | now, each share from the build that knows it (§62): research and engineering from the frozen 3190b5597 spend-total at 2026-12-10 11:53:04 EST (MidiGenesis-out 2b0788763, midi/M6a/after-lofi-1-s8.json sha256 3db77aa87f623f9482b72e5dc4c19f9b287e2b9abb954e4482a99f026cea2e3e): research unchanged at 219.371478 / 0.137250, engineering 116.212772; reserve from the reserve-build view, 23.534042 at T2's END (midi/T2/after-24-a2.json 11:49:51, sha256 71e4eeb058346a3acbf608bdf0ce5ca70d6ca8a6326490f6b6db9d80d17ec95c; the frozen view prints no reserve spent figure); ring (either build) spent 346.397344 reserved 0.147432, active key-3, rollovers 2 (key-1 135.753128 at R-1 P022 s2; key-2 192.399724, capped 192.42 at 10:55) | shares minus ring (reserve-build view at T2's END) 12.573516: pre-stage-1 gap 0.223398 (b28); evidence-lane growth 1.752356 (§20.5); 4.204130 T2 zero-token key-2 credit refusals (rows 3-24, 10:47:00-10:47:45, booked in the reserve share at worst case, not billed on the ring; §31 (c), §62); about 6.40 (6.393632 by subtraction) unreconciled, under review: the lead lists it per send in the reconciliation (§62); outside the evidence lines, so the evidence half is unaffected | MIDI lane (engineering and reserve shares; released research room after 08:22:19 EST, labelled not evidence), RR, T1b, T2 and O kept apart | research 2026-12-10 12:39 EST
+
+### XC-38, quiet-window list (rulings §5, §37)
+
+XC-38 | DONE | K14 (row below), T1, T5 and section 7.0 step 6 now name the Sunday window with six runs: E06, E29, E41, E46, E49, then E15 attempt 4; changed in this commit | E04 runs in the normal queue (operator.log 08:54:41; rulings §19, §37); the 11:30:14 "same HOLD (E29 E04)" line awaits the lead's one-line placement note (B49 C2) | research 2026-12-10 12:39 EST
+
+K14 replacement row (replaces the §3.1 K14 row for every check from 2026-12-10; the §3.1 row stays as the earlier text):
+
+| K14 | Quiet windows | No line of the block, and no dispatch, falls inside the logged quiet window. The window is on Sunday 2026-12-13. It opens after the paid lane's last line has ended (or Sat 2026-12-12 23:59 EST, whichever is later), "lock free" is logged and research's "research quiet" is sent. It holds six runs with nothing else on the machine: the five quiet entries E06, E29, E41, E46 and E49 (E29 confirmed back in by the PM 2026-12-09 after deviation item 42), then E15 attempt 4 (rulings 2026-12-10 §5, §37). A run that fails is recorded not_run with its cause and is not rerun in the window (§37). ~~Earlier (before 2026-12-10): The five quiet entries ran in a hand-over gap with no paid line in flight, after research's "research quiet".~~ |
+
+Earlier wording, kept here because this commit changes it in place (rulings §37):
+- 7.0 step 6, earlier (before 2026-12-10): "The quiet window runs: E06, E29, E41, E46 and E49, with no paid line in flight.
+  The lead reports "window closed". Research sends T5."
+- T1, earlier (before 2026-12-10): "The window is for the five quiet entries only: E06, E29, E41, E46 and E49, in matrix
+  order, each in its own fresh process and output folder."
+- T5, earlier (before 2026-12-10): "MIDI M0 may start now." and "{all five quiet entries ran in the window | window broken
+  at <hh:mm> by <cause>; disclosed, not rerun}".
