@@ -1,113 +1,57 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Eight-bar source to song
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `round8/mg-1063-1067-rhythm` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A song-from-source composer in the arrangement module: validate the 8-bar source and section list, build the time
+map and the tiled chord list, copy source tracks per section (protected copies for locked tracks), generate the
+preset roles that the source lacks per section with the song engine's role runner (shared, not duplicated), place
+local transitions, assign channels and ids. A diagnosis returns MG-1054 findings, and a comparison runs three arms on
+one brief without choosing a winner. The song engine's role runner steps move into three small shared functions with
+byte-identical behaviour (guarded by the MG-1063 parity pins and the existing golden tests).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC record; GCC/Clang dev)
+**Primary Dependencies**: mg_core generators (song engine presets, registry, runWithFallback, generateTransition,
+orchestration lanes), core (Composition, TimeMap, assignChannels, validateComposition, sha256), analysis findings
+**Storage**: N/A
+**Testing**: `song_from_source_check` (`core.song_from_source`), independent per-bar tick table; `core.rhythm_guide`
+parity pins and coordinated cases; song/engine/golden area tests
+**Target Platform**: Windows x64 record; Linux/macOS dev
+**Project Type**: library
+**Performance Goals**: a 64-bar song in well under a second on the record machine
+**Constraints**: Qt-free, deterministic, no network/provider/file I/O, song engine bytes unchanged
+**Scale/Scope**: 1 header + 1 source in arrange; 3 shared runner functions in song.h/.cpp; 1 test + cmake fragment
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Check | Status |
+|---|---|---|
+| I Native toolchains | Plain C++20 | PASS |
+| II Offline deterministic core | Seeded substreams; no I/O | PASS |
+| III Modular engines | Reuses registry, runner and transition generator | PASS |
+| IV Verified MIDI correctness | Exact bar total, independent tick table, validateComposition | PASS |
+| V Test-first evidence | Hand source + planted faults first | PASS |
+| VI Honest quality | No winner, no listening claim, uncertainty note | PASS |
+| VII Provenance | Original rules; no copied music | PASS |
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/generators/song.h          # + RoleLane, roleLane, roleSectionInput, scaleSectionVelocity
+src/generators/song.cpp                        # composeSong uses them (same order of operations)
+include/midigenesis/arrange/song_from_source.h # request, report, songFromSource, repeatOnly, diagnoseArrangement, compareArms
+src/arrange/song_from_source.cpp
+tests/core_standalone/song_from_source_check.cpp, tests/song_from_source.cmake
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the plan entry's files; the shared runner lives with the song engine so there is one composer.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+Estimate about 4 h (over the 3 h line): split note: (a) shared runner + composer + protected copy + dropout (US1, US2),
+(b) transitions, diagnosis and comparison (US3, US4). Both on this branch; no new ids (brief).
