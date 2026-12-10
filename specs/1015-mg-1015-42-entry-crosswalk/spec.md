@@ -128,7 +128,7 @@ paid run, never the holdout).
 - **FR-002**: Each row MUST carry: entry id; purpose (one line); registering MG feature and R6 id (as in the
   registry); frozen entry sha256 (as in `scripts/experiments/frozen.json`); input class (`dev-inputs` or
   `holdout-input`); dependencies on other entries (from the registry, joined with ",", or `none`); call provenance (the registry's
-  studio steps joined with "; ", or `none`); proposed disposition; kept invariants; successor; historical commit;
+  studio steps joined with " | ", or `none`); proposed disposition; kept invariants; successor; historical commit;
   approval; reviewer; approval date; notes.
 - **FR-003**: Disposition MUST be one of `kit-operation`, `invariant-tests`, `retire`, `research-decides`. The
   committed proposals are the planning defaults: 6 kit-operation (E03, E07, E26, E32, E59, E65), 18 invariant-tests
@@ -166,6 +166,8 @@ paid run, never the holdout).
   `frozen.json`, `evidence_registry.json`, the ledger (other than bind/record through `mg_ledger` on the branch) or
   any registration path; no registered run, provider call, `real_validation` or read of `out/`.
 - **FR-014**: The checks MUST run offline, be Qt-free, and use only C++ and CMake tooling.
+- **FR-015**: No crosswalk field may contain a tab, a semicolon or a square bracket (they break plain-text tools and
+  list handling); the check names the id and field that does.
 
 ### Key Entities
 
@@ -210,7 +212,7 @@ Autonomous run: each answer is the recommended reversible default (lead decision
   registration files? → A: `tests/evidence/entries/crosswalk/entries.tsv`, beside its check and self-test (a new
   folder; MG-1016 owns `tests/evidence/entries/m*`, so the folders stay disjoint).
 - Q: What exactly is the call-provenance column, and how is it checked? → A: the registry's `studio_steps` of the
-  entry joined with "; " in registry order, or `none` when the list is empty; the check requires equality with the
+  entry joined with " | " in registry order, or `none` when the list is empty; the check requires equality with the
   registry (10 entries record studio calls: E04, E07, E11, E13, E17, E31, E32, E43, E47, E51).
 - Q: Does the call-provenance test drive the evidence tool's command line or the comparison itself? → A: the
   comparison itself (the recorded call-log difference shared by `run step call-log`), linked from the evidence
