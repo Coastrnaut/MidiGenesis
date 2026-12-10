@@ -96,7 +96,9 @@ build.
 
 1. **Given** `MIDIGENESIS_BUILD_REAL_RUN=OFF`, **When** the project configures, **Then** there is no `mg_real_run`
    target and the mock tests that need the command library still build (the library stays a test dependency).
-2. **Given** the release folder manifest, **When** it is produced, **Then** `mg_real_run` is not in it.
+2. **Given** an installed package (`cmake --install`), **When** it is produced, **Then** `mg_real_run` is not in it
+   (the program has no install rule; the build folder that paid runs use as bin-root still holds it and its manifest
+   lists it, so the freeze can hash it).
 
 ---
 
@@ -138,7 +140,8 @@ current (non-historical) runbooks finds no `mg_qt_tests real_validation`.
 - **FR-005**: The tier check MUST refuse any test whose resolved command's executable base name is `mg_real_run`
   (with or without `.exe`, which covers the target-file form) or passes
   `real_validation`, naming the test and the reason "paid program".
-- **FR-006**: The release folder manifest MUST NOT include `mg_real_run`.
+- **FR-006**: `mg_real_run` MUST have no install rule, so no installed package contains it; the build-folder manifest
+  (MG-1012, bin-root) lists it like every other built program.
 - **FR-007**: The freeze tool list, the lab binary check and the current runbooks MUST name `mg_real_run` as the paid
   client; historical records MUST stay byte-identical.
 - **FR-008**: Tests MUST be configure-time and mock only; none starts `mg_real_run` against a provider.
@@ -166,5 +169,5 @@ current (non-historical) runbooks finds no `mg_qt_tests real_validation`.
   unchanged.
 - The Python experiment pipeline's freeze tool list (`scripts/experiments/evidence.py`) is updated in place (one line
   and its comment); it is engineering-owned and stays the only Python touched.
-- The release manifest (MG-1012) already lists only shipped binaries; this feature adds a check, not a change, if
-  `mg_real_run` is absent.
+- The MG-1012 manifest covers a whole build folder (the bin-root), not an installed package; it therefore lists
+  `mg_real_run`, which the freeze must hash.
