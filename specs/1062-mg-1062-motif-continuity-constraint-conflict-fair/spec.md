@@ -13,6 +13,26 @@ Dependencies MG-1043 (kit operation registry) and MG-1061 (read-only region cont
 continuity, constraint conflict and a fair two-arm comparison registered as kit operations; files: the selective
 regeneration context arm, `variant_jobs.cpp` native generator context mode, two kit operation rows. Offline only.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: Which chord counts as the "locked adjacent harmony" a register can conflict with? → A: The chord sounding at the
+  onset of the last fresh note when that note starts in the region's final beat (MG-1061's final-beat chord); chords are
+  never edited by regeneration, so they act as locked for this check.
+- Q: What fixture song do the kit arms regenerate? → A: A song built in code from the brief seed: 4 bars in C major at
+  480 ticks per beat, chords C-F-G-C one per bar, a lead track with a 4-note hook in bar 1 (pitches and rhythm chosen
+  from the brief seed), bars 2-3 the region, bar 4 a fixed cadence note; no copied music.
+- Q: Which parameters may the two arms differ in? → A: Only `motif` and `register_low`/`register_high`, which only the
+  context arm accepts (the basic arm refuses them with `evidence.kit.param`); region, track, strategy and seed come
+  from the same definition fields for both.
+- Q: How is the A/B order of the listening pair chosen? → A: From the plan's brief seed: even puts the basic arm in A;
+  the key file (`pair-key.json`) is written beside, never inside, the pair folder.
+- Q: Does a refused regeneration through the variant service count as failed or refused? → A: It stays the service's
+  existing outcome for a generator error (failed, with the code), so nothing new is added to the job records.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a songwriter who regenerates a region of a song next to a hook they want kept and echoed, and the
@@ -124,8 +144,8 @@ and motif on, the patch's in-region notes match the hook relation.
   placed pitches fit; if no shift fits, the request MUST fail with `regen.context_conflict` naming the motif span and
   the register. Other fresh notes outside the register move by octaves into it, or are left out (counted) when the
   register holds no such pitch class.
-- **FR-005**: With a hard register, when the last fresh note lies in the region's final beat under a chord that is not
-  locked-compatible (its pitch is not a chord tone) and no chord tone within 6 semitones lies inside the register, the
+- **FR-005**: With a hard register, when the last fresh note lies in the region's final beat and its pitch is not a tone of the
+  chord sounding at its onset (the locked adjacent harmony, see Clarifications), and no chord tone within 6 semitones lies inside the register, the
   request MUST fail with `regen.context_conflict` naming the chord and the register.
 - **FR-006**: Every refusal MUST leave the song unchanged (the event hash before equals after) and never rewrite or
   unlock a lock; no constraint is relaxed without a report.
