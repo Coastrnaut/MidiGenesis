@@ -30,9 +30,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# MG-1011: a push or pull-request run is superseded by a newer one on the same ref (one group per ref); a manual run
+# (workflow_dispatch, used for record and candidate commits) gets a group of its own and is never cancelled.
 concurrency:
-  group: linux-ci-${{ github.ref }}
-  cancel-in-progress: true  # C54: a newer push supersedes a running one, as in windows-ci and macos-ci
+  group: linux-ci-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   build-release:
     runs-on: ubuntu-latest

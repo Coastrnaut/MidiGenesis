@@ -42,9 +42,11 @@ permissions:
   contents: read
   actions: write  # only to delete this workflow's superseded caches (last step of the qt job)
 
+# MG-1011: a push or pull-request run is superseded by a newer one on the same ref (one group per ref); a manual run
+# (workflow_dispatch, used for record and candidate commits) gets a group of its own and is never cancelled.
 concurrency:
-  group: macos-ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: macos-ci-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 env:
   HOMEBREW_NO_AUTO_UPDATE: '1'

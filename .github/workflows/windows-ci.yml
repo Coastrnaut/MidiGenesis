@@ -31,9 +31,11 @@ permissions:
 # One run per ref; a newer push cancels the running one (C54). The old `false` (2026-12-01) let a started run finish
 # because a run then took 1-2 hours and record commits arrive minutes apart, so cancelling would have starved main of
 # finished runs; with a run under 30 minutes the newest run covers the newest commit.
+# MG-1011: a push or pull-request run is superseded by a newer one on the same ref (one group per ref); a manual run
+# (workflow_dispatch, used for record and candidate commits) gets a group of its own and is never cancelled.
 concurrency:
-  group: windows-ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: windows-ci-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   # Release build for the test shards (critical path; about 10 min warm with sccache).
   build-release:
