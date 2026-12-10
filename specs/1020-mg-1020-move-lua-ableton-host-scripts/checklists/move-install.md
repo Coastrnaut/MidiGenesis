@@ -37,3 +37,4 @@ PR reviewer.
 - [ ] CHK014 - Is the treatment of historical records naming the old paths stated? [Edge Case, Spec §Edge Cases]
 - [ ] CHK015 - Is it stated that owner host qualification is not run? [Scope, Spec §Assumptions]
 - [ ] CHK016 - Is the test's write scope (scratch only; no checkout, out/ or holdout) stated? [Non-Functional, Spec §Edge Cases]
+- [ ] CHK017 - Is the outcome specified when the install step itself fails (no product runs, reason reported)? [Exception Flow, Gap]
