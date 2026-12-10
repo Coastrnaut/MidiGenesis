@@ -37,3 +37,15 @@ Metrics: 12 FR, 5 SC, 14 tasks; coverage 100%; ambiguities 1 (accepted); duplica
 ## Next actions
 
 Implement after MG-1049 is done in this branch.
+
+## Re-analysis after the research protocol review (2026-12-09 via PM)
+
+Run through the speckit-analyze Skill after clarify (FR-013, FR-014), plan (R9), checklist (25/25) and tasks (T006a, T013a).
+
+| ID | Category | Severity | Location | Summary | Disposition |
+|----|----------|----------|----------|---------|-------------|
+| K1 | Consistency | LOW | SC-001 vs FR-013 | SC-001 needs 1,976/1,976 agreement; FR-013 logs divergence rows | consistent: any row fails the test, so SC-001 still holds only with zero rows; no change |
+| K2 | Dependency | LOW | T013a | classes are proposed by engineering, ruled by research | accepted: open until a row exists; reported in the hand-back |
+| K3 | Coverage | LOW | T006a | the PROTOCOL.md disclosure edits a file MG-1049 creates | accepted: MG-1050 implements after MG-1049 (Assumptions) |
+
+Coverage: FR-013 -> T006a, T013a; FR-014 -> T006a. Metrics: 14 FR, 5 SC, 16 tasks; coverage 100%; critical 0; high 0.
