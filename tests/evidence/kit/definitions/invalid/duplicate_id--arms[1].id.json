@@ -1,0 +1,17 @@
+{
+  "schema": "mg.kit.definition/1",
+  "id": "dev-two-arm",
+  "question": "Does the variant operation change the pocket score against the baseline on the dev briefs?",
+  "brief_set": {"id": "dev-briefs-a", "version": 1},
+  "seeds": [101, 102, 103],
+  "design": {"unit": "brief_seed", "pairing": "brief_seed"},
+  "arms": [
+    {"id": "a", "operation": "dev-offline-baseline", "version": 1, "params": {}},
+    {"id": "a", "operation": "dev-offline-variant", "version": 1, "params": {"density": 3, "style": "sparse", "swing": true, "bars": [4, 8]}}
+  ],
+  "checks": ["pocket-score", "lock-violations"],
+  "analysis": {"primary": "pocket-score", "method": "paired-difference"},
+  "outputs": {"midi": true, "blind_packet": false},
+  "requested_mode": "offline_development",
+  "requested_budget_usd": "0"
+}

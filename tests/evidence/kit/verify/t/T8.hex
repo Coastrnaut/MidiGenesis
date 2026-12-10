@@ -1,0 +1,14 @@
+# MG-1045 planted SMF T8: T1 with the note on channel 5
+# hex bytes; '#' starts a comment; built by mg_kit_hex2bin at test time (never by product code)
+4d 54 68 64 00 00 00 06 00 01 00 02 03 c0   # MThd format 1, 2 tracks, division 960
+# track 0
+4d 54 72 6b 00 00 00 14   # MTrk, 20 bytes
+00 ff 51 03 07 a1 20                     # @0 tempo 500000 us/qn
+00 ff 58 04 04 02 18 08                  # @0 time signature 4/4
+8f 00 ff 2f 00                           # @1920 end of track
+# track 1
+4d 54 72 6b 00 00 00 12   # MTrk, 18 bytes
+00 c5 00                                 # @0 program ch5 0
+87 40 95 3c 5a                           # @960 note on ch5 key 60 vel 90
+83 60 85 3c 40                           # @1440 note off ch5 key 60
+83 60 ff 2f 00                           # @1920 end of track

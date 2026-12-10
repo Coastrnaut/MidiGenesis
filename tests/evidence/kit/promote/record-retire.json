@@ -1,0 +1,17 @@
+{
+  "subject": {"kind": "strategy", "id": "section_sketch", "version": 1},
+  "base": {"id": "section_sketch", "version": 1},
+  "use_case": ["melody"],
+  "corpus": {"id": "kit-dev", "version": 1, "sha256": "2e5c77faf2a80d34d3ee4fd25092b8d31f0726fdaf5124235afc9217f052489e"},
+  "comparisons": [
+    {"definition_id": "prom-base", "definition_sha256": "e8f5a96f7fc8338bde08a3e4fd386bffec54d2374361547004dc7485a8fef8ab", "attempt_ids": ["prom-base-0-1-a", "prom-base-0-1-b"],
+     "roles": ["melody", "drums"], "subjects": [{"id": "section_sketch", "version": 1}, {"id": "section_sketch", "version": 2}]}
+  ],
+  "evidence_level": "technical",
+  "decision": "retire_candidate",
+  "limits": "Technical evidence only: kit-dev v1 dev split, three seeds, two event diagnostics; no listening and no study.",
+  "next_hypothesis": "",
+  "date": "2026-12-10",
+  "reviewer": "lead",
+  "callers": []
+}

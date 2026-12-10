@@ -1,0 +1,6 @@
+{
+  "schema": "mg.kit.briefs/1",
+  "briefs": [
+    {"id": "dev-brief-only", "text": "Synthetic dev brief for the child-process cases."}
+  ]
+}

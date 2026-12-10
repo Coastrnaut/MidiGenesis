@@ -1,0 +1,15 @@
+# MG-1045 planted SMF T5: T4 with running status and velocity-0 offs
+# hex bytes; '#' starts a comment; built by mg_kit_hex2bin at test time (never by product code)
+4d 54 68 64 00 00 00 06 00 01 00 02 01 e0   # MThd format 1, 2 tracks, division 480
+# track 0
+4d 54 72 6b 00 00 00 14   # MTrk, 20 bytes
+00 ff 51 03 07 a1 20                     # @0 tempo 500000 us/qn
+00 ff 58 04 04 02 18 08                  # @0 time signature 4/4
+83 60 ff 2f 00                           # @480 end of track
+# track 1
+4d 54 72 6b 00 00 00 12   # MTrk, 18 bytes
+00 90 40 64                              # @0 note on ch0 key 64 vel 100
+64 40 64                                 # @100 running status: note on key 64 vel 100
+64 40 00                                 # @200 running status: note on vel 0 = off
+64 40 00                                 # @300 running status: note on vel 0 = off
+81 34 ff 2f 00                           # @480 end of track

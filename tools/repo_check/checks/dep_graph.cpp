@@ -19,7 +19,7 @@
 #include <sstream>
 #include <tuple>
 
-#include "midigenesis/core/project.h"  // mg::sha256Hex (MG-1026: the checker no longer compiles the oracle SHA-256)
+#include "midigenesis/core/hash.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {
@@ -357,7 +357,7 @@ int run(const Context& ctx) {
     std::sort(graphRows.begin(), graphRows.end());
     std::string graphTsv = "kind\tfrom\tto\textra\n";
     for (const auto& r : graphRows) graphTsv += r + "\n";
-    const std::string digest = mg::sha256Hex(graphTsv).substr(0, 16);
+    const std::string digest = mg::sha256Hex(std::string(graphTsv)).substr(0, 16);
     // Queries.
     std::vector<std::string> query;
     std::set<std::string> objects, tests, reasons;
