@@ -79,7 +79,7 @@ consent studies, not the owner's own listening. Proposed limits:
 - **Time limit (owner, PM session ~11:00 EST; the PM wrote 11:35, but its message arrived before 11:01):** "for listening, i dont wanna spend more than 1 hour listening to
   songs". One session of at most 60 minutes in total: 20 blind F vs O pairs of fixed 45 s excerpts first, then a
   10-excerpt garbage screen (draft: `listening-plan-owner-60min-draft.md`). The same limit applies to the 400 USD study.
-ChatGPT's G9 objection is noted; research asks the owner to confirm this reading as an owner decision.
+ChatGPT's G9 objection is answered by the owner's decision, research session 11:01 EST: "Yes, limited evidence". O4 is appended to protocol O (63de26bfd).
 
 ## Accepted without change
 
