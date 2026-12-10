@@ -8,7 +8,9 @@
 
 **Input**: MG-1032 (Round 8, handle F10-b, group G7, wave 2, start PRE: branch only, merge after X06). Master plan
 `round8-master-plan.md` section R8F10 and acceptance R8F10-AC01 (simple IDs), R8F10-AC04 (malformed registration) and
-R8F10-AC06 (retained regex). Predecessor: MG-1031 (boundary secret scanner; its scan primitives are reused). Files:
+R8F10-AC06 (retained regex). Predecessor: MG-1031 (boundary secret scanner; an ordering predecessor: it removes the redaction regexes first, and
+this feature's minimization scans follow the same explicit-scan style while keeping their own detection grammar so the
+answers stay identical). Files:
 `src/orchestration/role.cpp` (prompt-minimization check, lines 306-316 at the branch base), the id checks in
 `src/mcp/resources.cpp`, the line parser of `src/analysis/corpus_holdout.cpp` and the pattern bounds in
 `src/mgl/schema.cpp`. MG-1042 (experiment kit definitions, F46) waits on this feature and reuses the simple-id checks
@@ -163,8 +165,9 @@ fail.
   whole record on any malformed line (no partial registry). It MUST additionally refuse the file names `.` and `..`
   (today's pattern accepts them; this is the only stricter outcome, and no shipped record uses them).
 - **FR-006**: The prompt-minimization check MUST return the same result as today for every input, using explicit scans.
-- **FR-007**: MGL JSON-schema patterns MUST be bounded: pattern length at most 256, no back-reference, no quantified group
-  containing a quantifier (refused as `mgl.jsonschema.unsupported`), checked values at most 4,096 bytes
+- **FR-007**: MGL JSON-schema patterns MUST be bounded: pattern length at most 256, no back-reference (``..`\9`,
+  `\k<`), no quantified group containing a quantifier (a parenthesised group directly followed by `*`, `+`, `?` or `{`
+  whose content, outside character classes and escapes, holds one of `*`, `+`, `?`, `{`) (refused as `mgl.jsonschema.unsupported`), checked values at most 4,096 bytes
   (`mgl.jsonschema.pattern_bound`), and the compiled-pattern cache at most 64 entries.
 - **FR-008**: The regex census MUST support a reviewed-files option that fails when a pattern in a named file has no
   purpose row; the census governance test MUST use it for the four files of this feature, and the purpose table MUST
