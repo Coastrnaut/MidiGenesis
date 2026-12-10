@@ -138,11 +138,15 @@ base revision and every new path in the head revision.
 
 ### Functional Requirements
 
-- **FR-001**: Each of the 14 round-named files in `tools/repo_check/checks` MUST be renamed to a capability name, with
-  the rename recorded as a pure move before any content edit.
+- **FR-001**: Each of the 14 round-named files in `tools/repo_check/checks` (`r6_274_text.h`, `r6_277_jobs.h`,
+  `r6_278_util.h`, `r6_280_py.h`, `r6_283_util.h`, `r6_284_util.h`, `round3_guides.cpp`, `round3_research.cpp`,
+  `round4_accessibility_gate.cpp`, `round4_journeys.cpp`, `round4_research.cpp`, `round5_handoff.cpp`,
+  `round5_research.cpp`, `round6_migration.cpp`) MUST be renamed to a capability name (new names in data-model.md),
+  with the rename recorded as a pure move before any content edit.
 - **FR-002**: Round-labelled C++ namespaces and registration identifiers inside the renamed files (for example
-  `r274`, `r6_280`, `round3_guides`) MUST be renamed by capability, and every user of them anywhere in
-  `tools/repo_check` updated, with no namespace alias for the old name.
+  `r274`, `r6_280`, `round3_guides`) and namespace aliases that point at them (for example `namespace r277 = ...`)
+  MUST be renamed by capability, and every user of them anywhere in `tools/repo_check` updated, with no namespace
+  alias for the old name.
 - **FR-003**: Header comments of the renamed files MUST say what the file checks or provides; round and batch history
   is reduced to at most one provenance reference.
 - **FR-004**: Stable public identifiers MUST NOT change: subcommand names, CTest names, printed result and defect
@@ -157,13 +161,19 @@ base revision and every new path in the head revision.
   and CI naming the subcommand), plus the successor and the decision.
 - **FR-008**: A candidate MUST be deleted only if it has no remaining required caller after its callers are moved to
   the successor in the same change; a candidate with an unresolved caller MUST be kept with its reason.
-- **FR-009**: A name inventory check MUST fail when a file under `tools/repo_check` has a round-labelled name, and MUST
-  be proven by a planted round-named file.
-- **FR-010**: A subcommand list check MUST compare the checker's registered subcommands with a recorded list (a
+- **FR-009**: A name inventory check (CTest `governance.r8_repo_check_round_names`, self-test
+  `governance.r8_repo_check_round_names_selftest`) MUST fail when a file under `tools/repo_check` has a round-labelled
+  name, when a namespace or namespace alias is named `rN`, `rN_N` or `roundN`, or when a registration identifier starts
+  with `rN` or `roundN` (a round label is `r` or `round` followed by digits, then `_` or the end of the name), and MUST
+  be proven by planted cases for each rule.
+- **FR-010**: A subcommand list check (CTest `governance.r8_repo_check_subcommands`, self-test
+  `governance.r8_repo_check_subcommands_selftest`) MUST compare the checker's registered subcommands with a recorded list (a
   committed sorted file under `tests/governance/r8/`, captured at the base revision) and fail
   on any missing or extra name, proven by a planted missing name.
-- **FR-011**: The new checks MUST be registered through the group's own batch file and parity record, editing no shared
-  registration list, and MUST run with the governance tests.
+- **FR-011**: The new checks MUST be registered through the group's own batch file
+  (`tests/repo_check/batches/r8-g7.cmake`), editing no shared registration list, and MUST run with the governance
+  tests. They register no checker subcommand, so no parity record is added (the batch parity check covers only
+  checker subcommand registrations).
 - **FR-012**: Behaviour of every renamed or cleaned check MUST be unchanged: the existing tests of those checks and the
   checker self-tests pass with the same names, outputs and case counts.
 - **FR-013**: The change MUST NOT edit `.autonomy/`, historical `specs/` folders, `docs/lab/` history, `tools/ledger`,
