@@ -9,34 +9,34 @@ through the token wrappers; targeted tests only.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `tests/core_standalone/hook_checks_check.cpp` dispatching on `generate`, `checks`, `reject`, `json`, printing `hook_checks_check: OK`
-- [ ] T002 Create `tests/hook_checks.cmake` (`mg_test_program(mg_core_tests hook_checks_check core_standalone/hook_checks_check.cpp)`, link `mg_core`, `add_test(NAME core.hook_checks ...)`, PASS_REGULAR_EXPRESSION `hook_checks_check: OK`); include from `tests/CMakeLists.txt`
+- [X] T001 Create `tests/core_standalone/hook_checks_check.cpp` dispatching on `generate`, `checks`, `reject`, `json`, printing `hook_checks_check: OK`
+- [X] T002 Create `tests/hook_checks.cmake` (`mg_test_program(mg_core_tests hook_checks_check core_standalone/hook_checks_check.cpp)`, link `mg_core`, `add_test(NAME core.hook_checks ...)`, PASS_REGULAR_EXPRESSION `hook_checks_check: OK`); include from `tests/CMakeLists.txt`
 
 ## Phase 2: Foundational
 
-- [ ] T003 Create `include/midigenesis/analysis/hook_checks.h` per the contract: `kHooksSchema = "midigenesis.hooks/1"`, `HookRequest {count = 3, bars = 2, startBar, ctx, seed = 1, optional low/high}`, `HookCandidate`, `HookSet`, `generateHooks`, `checkHook`, `keepHook`, `toJson`
-- [ ] T004 Create `src/analysis/hook_checks.cpp` skeleton; re-run `cmake --preset windows-msvc-ninja`
+- [X] T003 Create `include/midigenesis/analysis/hook_checks.h` per the contract: `kHooksSchema = "midigenesis.hooks/1"`, `HookRequest {count = 3, bars = 2, startBar, ctx, seed = 1, optional low/high}`, `HookCandidate`, `HookSet`, `generateHooks`, `checkHook`, `keepHook`, `toJson`
+- [X] T004 Create `src/analysis/hook_checks.cpp` skeleton; re-run `cmake --preset windows-msvc-ninja`
 
 ## Phase 3: US1 - Up to three hooks from existing engines (P1)
 
-- [ ] T005 [US1] Write the `generate` cases: count 1..3 honoured; engines in order motif_repetition, motif_sequence_up, phrase_contrasting_period; slot seed = request seed + 1000*slot + attempt; refusals `hooks.count` (0, 4), `hooks.bars` (1, 5), `hooks.start` (start bar -1; 0 is valid), `hooks.range` (span 11, 37, outside 0..127); default range 60..78
-- [ ] T006 [US1] Implement `generateHooks` in `src/analysis/hook_checks.cpp` via `GeneratorRegistry::builtin().run(...)` with chord snap off, up to 3 extra attempts per slot; result counts requested/produced/rejected
+- [X] T005 [US1] Write the `generate` cases: count 1..3 honoured; engines in order motif_repetition, motif_sequence_up, phrase_contrasting_period; slot seed = request seed + 1000*slot + attempt; refusals `hooks.count` (0, 4), `hooks.bars` (1, 5), `hooks.start` (start bar -1; 0 is valid), `hooks.range` (span 11, 37, outside 0..127); default range 60..78
+- [X] T006 [US1] Implement `generateHooks` in `src/analysis/hook_checks.cpp` via `GeneratorRegistry::builtin().run(...)` with chord snap off, up to 3 extra attempts per slot; result counts requested/produced/rejected
 
 ## Phase 4: US2 - Checks on actual notes (P1)
 
-- [ ] T007 [US2] Write the `checks` cases on hand fixtures: hard `hook.length`, `hook.too_few` (< 3 notes), `hook.bounds` (one per note outside range); advisory `hook.phrase` (bars and beats), `hook.rhythm` (onsets, distinct durations), `hook.contour` (span, direction changes from sign changes of non-zero intervals), `hook.repetition` (share of interval pairs occurring more than once; 0 with < 2 pairs), `hook.strong_beat_chord_tones` (count over strong-beat onsets via `isStrongBeat` and `Context::chordAt`); non-chord tones located, never altered
-- [ ] T008 [US2] Implement `checkHook` in `src/analysis/hook_checks.cpp` using MG-1054 `Finding`/`locateNotes`
+- [X] T007 [US2] Write the `checks` cases on hand fixtures: hard `hook.length`, `hook.too_few` (< 3 notes), `hook.bounds` (one per note outside range); advisory `hook.phrase` (bars and beats), `hook.rhythm` (onsets, distinct durations), `hook.contour` (span, direction changes from sign changes of non-zero intervals), `hook.repetition` (share of interval pairs occurring more than once; 0 with < 2 pairs), `hook.strong_beat_chord_tones` (count over strong-beat onsets via `isStrongBeat` and `Context::chordAt`); non-chord tones located, never altered
+- [X] T008 [US2] Implement `checkHook` in `src/analysis/hook_checks.cpp` using MG-1054 `Finding`/`locateNotes`
 
 ## Phase 5: US3 - Reject invalid or identical, keep unusual (P1)
 
-- [ ] T009 [US3] Write the `reject` cases: empty, 2 notes, out of bars, out of range, exact copy and transposed copy (same relative onsets, durations and interval sequence) rejected naming the earlier index; single-pitch 4-note hook valid (contour span 0, 0 changes); `keepHook` index -1 keeps none, out-of-range index refused `hooks.keep`
-- [ ] T010 [US3] Implement the identity rule and `keepHook` in `src/analysis/hook_checks.cpp`
-- [ ] T011 [US3] Write the `json` cases and implement `toJson`: two runs byte-identical; range note text "declared range; not a singability guarantee"; no score, quality or catchiness field anywhere
+- [X] T009 [US3] Write the `reject` cases: empty, 2 notes, out of bars, out of range, exact copy and transposed copy (same relative onsets, durations and interval sequence) rejected naming the earlier index; single-pitch 4-note hook valid (contour span 0, 0 changes); `keepHook` index -1 keeps none, out-of-range index refused `hooks.keep`
+- [X] T010 [US3] Implement the identity rule and `keepHook` in `src/analysis/hook_checks.cpp`
+- [X] T011 [US3] Write the `json` cases and implement `toJson`: two runs byte-identical; range note text "declared range; not a singability guarantee"; no score, quality or catchiness field anywhere
 
 ## Phase 6: Polish
 
-- [ ] T012 Build through the token; run `-R "^core\.(hook_checks|findings)$|^(governance|docs)\."`; fix failures
-- [ ] T013 Tick tasks, commit `MG-1056 implement: ...`, push
+- [X] T012 Build through the token; run `-R "^core\.(hook_checks|findings)$|^(governance|docs)\."`; fix failures
+- [X] T013 Tick tasks, commit `MG-1056 implement: ...`, push
 
 ## Dependencies
 
