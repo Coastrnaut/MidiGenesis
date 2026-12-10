@@ -208,9 +208,10 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
   (including 0/n, n/n, b = c = 0 and at least two Fisher tables), each with its expected values worked out by hand or
   taken from a cited published table, the working or citation written in the case, before the oracle code exists
   (rule R3). The goldens MUST be pinned by a sha256 manifest checked by the contract test.
-- **FR-010**: Exact results (counts, rank sums, enumeration p values, decisions) MUST match goldens exactly; interval
-  bounds from bisection or square roots MUST match within a relative tolerance of 1e-12 declared in the golden file
-  before the first run (rule R6); tolerances are never widened after a failure.
+- **FR-010**: Each golden field declares its tolerance in the golden file before the first run (rule R6), in one of
+  three classes: exact (counts, rank sums, enumeration p values, decisions, rational p values), relative 1e-12
+  (interval bounds from closed forms, square roots or bisection), or the rounding of a cited published table (absolute
+  half a unit of its last digit). Tolerances are never widened after a failure.
 - **FR-011**: The oracle MUST have a planted-defect switch for tie handling (ordinal ranks) used only by the contract
   check; the check MUST show that with the switch on at least one tie golden fails, and with it off all pass.
 - **FR-012**: The contract check MUST also hold planted wrong expectations (one field changed per row, at least one
