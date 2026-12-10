@@ -4783,6 +4783,9 @@ int authorizationGate(Args& a, const QString& cmd) {
     const auto requireOpt = strictYesNo(a, "require-authorization", false);
     if (!requireOpt) return 2;
     const bool mock = a.get("mock") == "yes";
+    // Usage errors come before the authorization: test seams exist only in mock mode (each command refuses them too).
+    for (const char* seam : {"stop-at", "mock-script", "mock-claude-limit-usd"})
+        if (!mock && !a.get(seam).isEmpty()) return 2;
     const bool dry = a.get("dry-run") == "yes" || a.get("preflight") == "yes" || a.get("variant") == "offline";
     const bool required = mock ? *requireOpt : !dry && !(cmd == "resolve" && a.get("retry") != "yes");
     const QString file = a.get("authorization");
