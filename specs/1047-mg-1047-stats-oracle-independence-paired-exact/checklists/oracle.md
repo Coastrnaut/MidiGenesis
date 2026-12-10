@@ -62,6 +62,15 @@ Defaults taken (no interaction): depth standard, audience reviewer, focus as nam
 - [x] CHK032 Do the method count and success counts agree after the scope change (11 methods, at least 25 goldens)? [Consistency, Spec §FR-003, §SC-002]
 - [x] CHK033 Is it stated that the new methods are derived from primary sources only, never from the product code that research pointed at? [Constraint, Spec §FR-016, §Clarifications]
 
+## Research protocol review (2026-12-09 via PM)
+
+- [ ] CHK034 Is the large-n Wilcoxon method defined with its range (26 to 500), algorithm, cross-check against enumeration and refusal above the range? [Completeness, Spec §FR-004, §Clarifications S2]
+- [ ] CHK035 Is the tolerance for the large-n p values declared as its own class with a stated reason, so no existing class is widened? [Clarity, Spec §FR-010]
+- [ ] CHK036 Is the published-anchor requirement stated per method group, including what happens when no source was read? [Coverage, Spec §FR-009, §Clarifications S3]
+- [ ] CHK037 Are the divergence classes, who proposes, who rules and the no-silent-edit rule specified? [Completeness, Spec §FR-019]
+- [ ] CHK038 Are the two-sided convention source and the secondary-source label for 1 + 1e-7 stated without contradicting the earlier clarification? [Consistency, Spec §Clarifications, §FR-019]
+- [ ] CHK039 Are the forbidden build and data paths (compile definitions, forced includes, include directories, data files) and the shared json.cpp named as requirements? [Constraint, Spec §FR-020]
+
 ## Notes
 
 - Evaluated right after generation, before /speckit-tasks and /speckit-analyze (CLAUDE.md lesson 2026-12-03): 27/27 after spec fixes (CHK001 acceptance-to-test map; CHK003 refusal line form; CHK004 R2 table in the record; CHK005/011/012 strict-folder scope, digit rule and product file list in FR-013; CHK009 McNemar two-sided; CHK018 tie goldens built to change; CHK019 missing tol is an error; CHK022 empty inputs per method; CHK023 manifest mismatch).
