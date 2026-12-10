@@ -42,9 +42,9 @@ foreach(spec "tools/daw/reaper_import_check.lua=b712500c012c739a89973c453a503ca0
     endif()
 endforeach()
 
-# ---- 2. install into a path with spaces and a non-ASCII character ----
+# ---- 2. install into a path with spaces ----
 file(REMOVE_RECURSE "${WORK}")
-file(MAKE_DIRECTORY "${WORK}/elsewhere")
+file(MAKE_DIRECTORY "${WORK}/elsewhere/export")  # midi-export needs an existing destination (production.no_parent)
 set(PREFIX "${WORK}/mg install tree")
 set(cfg "")
 if(CONFIG)
