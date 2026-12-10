@@ -592,3 +592,32 @@ The following choices are standalone and intentionally fewer than the original s
 10. **Timing (V12):** A. Doc-only planning now on round8/integ; actual implementation after evidence completion and owner activation, deletion only after X06 plus per-path approval. B. All planning and execution after X06. No option permits RC1 interference.
 
 **PM next action:** present questions, obtain precise owner decisions once, reconcile with DOCMOD and active backlog in the authorized planning lane. Do not allocate DV/MG features, implement, change CI, create tags, retire folders or modify main code on the basis of this review. Refresh actual main and branch refs at activation. This review did not run tests or prove archive migration, and did not verify all dynamic readers or a real full-stack performance result. Preserve these limits in the handoff.
+
+### 11.9 Owner decisions on DOC-V1..DOC-V12 (2026-12-09, about 21:24 EST)
+
+The owner answered "all recommended" in the PM session, given after the choices in 11.5 were presented with recommendations first. So every DOC-V decision takes its option (A):
+
+| Decision | Approved option |
+|---|---|
+| DOC-V1 | A: Sphinx + MyST + Sphinx-Needs + Sphinx-Test-Reports, in a locked, separate docs environment |
+| DOC-V2 | A: docs build only in their own CI job and local command; no CMake target; DOCMOD-05's `mg_docs` is dropped |
+| DOC-V3 | A: rebuild top-down from the running product, then link in still-valid Spec Kit FR/SC as `derived_from`; retire the rest |
+| DOC-V4 | A: four V levels, each paired with a test level |
+| DOC-V5 | A: requirement ids in CTest labels or properties, exported with `ctest --output-junit`, imported by Sphinx-Test-Reports |
+| DOC-V6 | A: keep the eight-skill Spec Kit workflow, retargeted to write needs pages; `specs/NNN/` becomes temporary |
+| DOC-V7 | A: wave-by-wave deletion of spec folders behind one annotated archive tag |
+| DOC-V8 | A: the manual sources live in one top-level `manual/` tree, counted as one system; `docs/` stays within the cap |
+| DOC-V9 | A: `.autonomy/ledger.json` stays the status authority; the manual reads it only |
+| DOC-V10 | A: Wave 0 scope as in 11.5; later waves follow the backlog |
+| DOC-V11 | A: paper and research records stay out of the manual, which links to them |
+| DOC-V12 | A: the backlog chore now; DV items planned on `round8/integ` now (doc-only); Wave 0 implementation after Round 8 reaches main; deletions only after X06 |
+
+These decisions supersede DOCMOD-05 (C++ extraction and `mg_docs`) and narrow DOCMOD-15 (the scientific volumes become links). All other DOCMOD decisions stand where compatible.
+
+Still to come, each needing separate owner words:
+1. **Python exception:** the CLAUDE.md wording for the Sphinx docs environment (DOC-V1/V2), in the lead session.
+2. **Spec Kit rule:** the CLAUDE.md change retargeting Spec Kit output to the manual (DOC-V6), in the lead session.
+3. **Archive tag:** creating the annotated archive tag before the first retirement wave (DOC-V7).
+4. **Publication:** GitHub Pages or PDF (DOCMOD-10 stays: separate authorization).
+
+The independent ChatGPT review (11.8), when added, may recommend changes. The owner decides whether to revisit any choice.
