@@ -105,6 +105,10 @@ CredentialSource makeCredentialSource(std::shared_ptr<CredentialStore> store, Cr
     return [fetch] { return fetch(nullptr); };
 }
 
+std::string scrubFailureMessage(const std::string& message, const QStringList& secrets) {
+    return mg::ai::redactText(redactSecrets(QString::fromStdString(message), secrets).toStdString(), mg::ai::PrivacyPolicy{});
+}
+
 QString redactSecrets(const QString& text, const QStringList& secrets) {
     // MG-1031: the Credential profile of the boundary secret scanner on the UTF-8 text. Listed values are trimmed and
     // kept from 4 characters (as before); every key loaded in this process (key-file accounts, the credential store)

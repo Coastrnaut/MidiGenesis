@@ -9,6 +9,7 @@
 #          primary tiers, label `paid`, mg_tier_unavailable without FOLLOWUP. Each must stop configure with `tiers:`
 #          and the test name.
 #   T7     a test whose command names real_validation fails cmake/tier_manifest.cmake.
+#   T8, T9 a test whose executable is mg_real_run(.exe) fails cmake/tier_manifest.cmake (MG-1081, paid program).
 # With BUILD_DIR: the reconciliation on the real build must print `tiers: OK` with extended=0, release=0.
 # Everything is written under WORK. Prints `tiers_test: OK` last.
 cmake_minimum_required(VERSION 3.25)
@@ -171,6 +172,29 @@ else()
         message("tiers_test: T7 refused")
     endif()
 endif()
+
+# T8/T9 (MG-1081) the paid-run client as a test's executable is refused by the reconciliation (paid program), with
+# and without the .exe suffix; the executable is never started (the planted projects only configure and list).
+foreach(_t8 "T8;mg_real_run.exe" "T9;mg_real_run")
+    list(GET _t8 0 label)
+    list(GET _t8 1 exe)
+    # ctest lists a command only when its executable exists: a stand-in file (a copy of cmake, never started).
+    file(MAKE_DIRECTORY "${WORK}/${label}-bin")
+    file(COPY_FILE "${CMAKE_COMMAND}" "${WORK}/${label}-bin/${exe}")
+    _tt_project(${label} "add_test(NAME cli.paid COMMAND \"${WORK}/${label}-bin/${exe}\" spend-total)")
+    if(NOT tt_rc EQUAL 0)
+        _tt_fail("${label}: planted project did not configure: ${tt_out}")
+    else()
+        execute_process(COMMAND "${CMAKE_COMMAND}" "-DBUILD_DIR=${WORK}/${label}/build" "-DOUT=${WORK}/${label}/manifests"
+                                -P "${SOURCE}/cmake/tier_manifest.cmake"
+                        RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
+        if(rc EQUAL 0 OR NOT "${o}${e}" MATCHES "tiers: FAIL.*cli[.]paid.*paid program")
+            _tt_fail("${label}: the paid program was not refused (${rc}): ${o}${e}")
+        else()
+            message("tiers_test: ${label} refused")
+        endif()
+    endif()
+endforeach()
 
 # the real build
 if(BUILD_DIR AND NOT EXISTS "${BUILD_DIR}/CTestTestfile.cmake")

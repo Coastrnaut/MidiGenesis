@@ -68,37 +68,34 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
     int invalidInputs = 0;
     bool usageComplete = true;
     out.transcript = req.turns;
-    for (int iteration = 1; iteration <= maxIterations; ++iteration) {
-        out.iterations = iteration;
-        // MG-494: a saved answer replaces the call; otherwise the journal records the dispatch before sending and the
-        // answer before any tool runs.
+    // One provider call: MG-494 a saved answer replaces the call; otherwise the journal records the dispatch before
+    // sending and the answer before any tool runs. Refused = the journal stopped it before the send (out.failure set);
+    // Failed = the answer could not be recorded (out.failure set).
+    enum class Call { Done, Refused, Failed };
+    auto oneCall = [&](int iteration, const StructuredRequest& request, StructuredResponse& r) {
         std::optional<StructuredResponse> saved = opts.journal ? opts.journal->savedResponse(iteration) : std::nullopt;
-        StructuredResponse r;
         if (saved) {
             r = std::move(*saved);
             ++out.replayedTurns;
-        } else {
-            if (opts.journal) {
-                if (auto f = opts.journal->beforeSend(iteration, req)) {
-                    out.failure = *f;
-                    return out;
-                }
-            }
-            r = provider.send(req);
-            ++out.providerCalls;
-            if (opts.journal) {
-                if (auto f = opts.journal->afterResponse(iteration, r)) {
-                    out.failure = *f;
-                    return out;
-                }
+            return Call::Done;
+        }
+        if (opts.journal) {
+            if (auto f = opts.journal->beforeSend(iteration, request)) {
+                out.failure = *f;
+                return Call::Refused;
             }
         }
-        if (!r.ok) {
-            out.failure = r.failure;
-            return out;
+        r = provider.send(request);
+        ++out.providerCalls;
+        if (opts.journal) {
+            if (auto f = opts.journal->afterResponse(iteration, r)) {
+                out.failure = *f;
+                return Call::Failed;
+            }
         }
-        out.stopReason = r.stopReason;
-        out.stopReasonRaw = r.stopReasonRaw;
+        return Call::Done;
+    };
+    auto addUsage = [&](const StructuredResponse& r) {
         if (r.usage.reported) {
             out.usage.inputTokens += r.usage.inputTokens;
             out.usage.outputTokens += r.usage.outputTokens;
@@ -106,6 +103,18 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
             out.usage.cacheReadInputTokens += r.usage.cacheReadInputTokens;
         } else usageComplete = false;
         out.usage.reported = usageComplete;
+    };
+    for (int iteration = 1; iteration <= maxIterations; ++iteration) {
+        out.iterations = iteration;
+        StructuredResponse r;
+        if (oneCall(iteration, req, r) != Call::Done) return out;
+        if (!r.ok) {
+            out.failure = r.failure;
+            return out;
+        }
+        out.stopReason = r.stopReason;
+        out.stopReasonRaw = r.stopReasonRaw;
+        addUsage(r);
         ChatTurn assistant{"assistant", r.text, r.toolCalls, {}};
         switch (r.stopReason) {
             case StopReason::EndTurn:
@@ -187,7 +196,50 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         out.transcript.push_back(assistant);
         out.transcript.push_back(results);
     }
-    return fail(FailureKind::LimitExceeded, "tool.loop_limit", "the tool loop reached " + std::to_string(maxIterations) + " provider calls");
+    out.limitReached = true;
+    if (!opts.finalTurnWithoutTools) {
+        out.finalTurn = FinalTurn::NotSent;
+        return fail(FailureKind::LimitExceeded, "tool.loop_limit", "the tool loop reached " + std::to_string(maxIterations) + " provider calls");
+    }
+    // MG-1101: one final request without tools (same provider, model, system, schema and max tokens; nothing added).
+    const int finalIteration = maxIterations + 1;
+    out.iterations = finalIteration;
+    StructuredRequest finalReq = req;
+    finalReq.tools.clear();
+    StructuredResponse r;
+    const Call c = oneCall(finalIteration, finalReq, r);
+    if (c != Call::Done) {
+        out.finalTurn = c == Call::Refused ? FinalTurn::Refused : FinalTurn::Invalid;
+        out.finalTurnReason = out.failure.code;
+        out.ok = false;
+        return out;
+    }
+    out.finalTurn = FinalTurn::Invalid;
+    if (!r.ok) {  // the provider's own failure code; nothing is sent after it
+        out.finalTurnReason = r.failure.code;
+        out.failure = r.failure;
+        return out;
+    }
+    out.stopReason = r.stopReason;
+    out.stopReasonRaw = r.stopReasonRaw;
+    addUsage(r);
+    auto invalid = [&](const std::string& reason, FailureKind k) {
+        out.finalTurnReason = reason;
+        return fail(k, "tool.final_turn_invalid", "the final turn without tools was not a usable answer (" + reason + "); nothing more is sent");
+    };
+    if (!r.toolCalls.empty() || r.stopReason == StopReason::ToolUse) return invalid("tool_call", FailureKind::MalformedResponse);
+    if (r.stopReason == StopReason::MaxTokens || r.stopReason == StopReason::ContextWindowExceeded) return invalid("truncated", FailureKind::MalformedResponse);
+    if (r.stopReason == StopReason::Refusal) return invalid("refusal", FailureKind::Refusal);
+    if (r.stopReason != StopReason::EndTurn && r.stopReason != StopReason::StopSequence) return invalid("malformed", FailureKind::MalformedResponse);
+    if (req.outputSchema) {
+        auto parsed = Json::parse(r.text);
+        if (!parsed.ok() || validateJsonSchema(parsed.value(), *req.outputSchema)) return invalid("malformed", FailureKind::MalformedResponse);
+    }
+    out.transcript.push_back(ChatTurn{"assistant", r.text, {}, {}});
+    out.text = r.text;
+    out.finalTurn = FinalTurn::Answered;
+    out.ok = true;
+    return out;
 }
 
 }  // namespace mg::ai

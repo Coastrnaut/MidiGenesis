@@ -120,6 +120,9 @@ CredentialSource makeCredentialSource(std::shared_ptr<CredentialStore> store, Cr
 // Replaces every occurrence of the given secrets and of key-like tokens (sk-ant-..., Bearer <token>,
 // x-api-key: <token>) with a fixed marker. Safe to call on any diagnostic text.
 QString redactSecrets(const QString& text, const QStringList& secrets = {});
+// MG-1080 FR-001: a provider failure message as the adapters keep it: redactSecrets with the listed secrets, then the
+// privacy redaction (paths, e-mails, credential fields, session secrets). Offline; no length bound (records bound later).
+std::string scrubFailureMessage(const std::string& message, const QStringList& secrets = {});
 inline constexpr const char* kRedactionMarker = "[REDACTED]";
 
 }  // namespace mg::qt

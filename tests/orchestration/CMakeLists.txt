@@ -104,6 +104,31 @@ set_tests_properties(core.redaction_parity PROPERTIES PASS_REGULAR_EXPRESSION "r
 mg_test_program(mg_core_tests secret_scan_check core_standalone/secret_scan_check.cpp)
 target_link_libraries(secret_scan_check PRIVATE mg_core)
 mg_apply_flags(secret_scan_check)
+# MG-1078: mg.auth/1 authorization record and the consent policy table (Qt-free).
+mg_test_program(mg_core_tests auth_record_check core_standalone/auth_record_check.cpp)
+target_link_libraries(auth_record_check PRIVATE mg_core)
+mg_apply_flags(auth_record_check)
+add_test(NAME core.auth_record_parse COMMAND mg_core_tests auth_record_check parse)
+add_test(NAME core.auth_record_check COMMAND mg_core_tests auth_record_check check)
+add_test(NAME core.consent_policy_table COMMAND mg_core_tests auth_record_check consent_table)
+set_tests_properties(core.auth_record_parse core.auth_record_check core.consent_policy_table PROPERTIES PASS_REGULAR_EXPRESSION "auth_record_check: OK")
+# MG-1079: request deadline against the campaign end, provider budget concurrency over separate ledger handles and
+# crash recovery of open reservations (Qt-free).
+mg_test_program(mg_core_tests budget_limits_check core_standalone/budget_limits_check.cpp)
+target_link_libraries(budget_limits_check PRIVATE mg_core)
+mg_apply_flags(budget_limits_check)
+add_test(NAME core.budget_deadline COMMAND mg_core_tests budget_limits_check deadline)
+add_test(NAME core.provider_budget_concurrency COMMAND mg_core_tests budget_limits_check provider_budget_concurrency)
+add_test(NAME core.provider_budget_crash COMMAND mg_core_tests budget_limits_check provider_budget_crash)
+set_tests_properties(core.budget_deadline core.provider_budget_concurrency core.provider_budget_crash PROPERTIES
+                     PASS_REGULAR_EXPRESSION "budget_limits_check: OK")
+# MG-1080: bounded redacted record text and the leak check of paid-route records (Qt-free).
+mg_test_program(mg_core_tests leak_check_check core_standalone/leak_check_check.cpp)
+target_link_libraries(leak_check_check PRIVATE mg_core)
+mg_apply_flags(leak_check_check)
+add_test(NAME core.record_text_bounds COMMAND mg_core_tests leak_check_check bounds)
+add_test(NAME core.leak_check COMMAND mg_core_tests leak_check_check scan)
+set_tests_properties(core.record_text_bounds core.leak_check PROPERTIES PASS_REGULAR_EXPRESSION "leak_check_check: OK")
 foreach(_mg1031_case golden unicode adversarial mask)
   add_test(NAME core.secret_scan_${_mg1031_case} COMMAND mg_core_tests secret_scan_check ${_mg1031_case})
   set_tests_properties(core.secret_scan_${_mg1031_case} PROPERTIES PASS_REGULAR_EXPRESSION "secret_scan_check: OK" TIMEOUT 600)

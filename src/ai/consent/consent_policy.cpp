@@ -23,7 +23,7 @@ bool consentRequired(ProviderKind kind, bool remote, const ConsentPolicy& p, Pro
         case ProviderKind::Offline:
         case ProviderKind::Mock: return false;
     }
-    return true;  // unknown kind: fail closed
+    return true;  // unknown kind: fail closed (MG-1078 core.consent_policy_table checks every kind, action and policy)
 }
 
 bool consentRequired(ProviderKind kind, bool remote, const ConsentPolicy& p, const BindObservation& obs, ProviderAction action) {
