@@ -53,9 +53,10 @@ every expected verdict is hand-written from the research tables before the check
 
 - [ ] T021 [P] [US7] Dev rules file `resources/kit/fidelity-rules-dev.json` (`mg.kit.fidelity_rules/1`: constants as planted hashes, arm map of both designs, M1-M8 required fields and checks, S9-6 global checks, `flag_rate` 0.05) plus a row in the resources MANIFEST
 - [ ] T022 [P] [US7] Planted families with hand-written `expected.json`: `records/s8/` (the ten rev10 section 9 rows, the rate rows as 20-unit blocks), `records/s9_mech/` (8 pass + 8 fail + the 2 extra rows), `records/s9_codes/` (one record per S9-13 code), with `manifest.json`, `pins.json`, `plan.json`, `wire.jsonl`
-- [ ] T023 [US7] Implement `kit fidelity` in `tools/evidence/kit/records/fidelity.cpp`: rules-file sha256 and validity check, per-mechanism required fields (`field_missing`), clause checks S9-6 to S9-12b, route scope of S9-6 (FR-011a), `not_checked` without wire log, per-arm table over scored units, rate and flag above 5%, `attempts_total` = ledger count
+- [ ] T023 [US7] Implement `kit fidelity` in `tools/evidence/kit/records/fidelity.cpp`: rules-file sha256 and validity check, per-mechanism required fields (`field_missing`), clause checks S9-6 to S9-12b, route scope of S9-6 (FR-011a), `not_checked` without wire log, pre-dispatch line later than the attempt's first wire-log line → `field_missing` for the late fields, per-arm table over scored units, rate and flag above 5%, `attempts_total` = ledger count
 - [ ] T024 [US7] Implement `seed_mismatch` via `mg.kit.order/1` and `request_differs` (S-nolock vs paired S `first_request_sha256`; W vs paired S `scope_stripped_request_sha256`) in `tools/evidence/kit/records/fidelity.cpp`
-- [ ] T025 [US7] Test modes `fidelity_s8`, `fidelity_s9` and `seed_request` (FB-011 swapped pair, two one-byte request cases)
+- [ ] T025 [US7] Test modes `fidelity_s8`, `fidelity_s9` and `seed_request` (FB-011 swapped pair, two one-byte request cases, a zero-attempt block giving an empty verdict list and no flag, a
+  late pre-dispatch line)
 
 ## Phase 10: US8 refusal code and status set (P1, slice b)
 
