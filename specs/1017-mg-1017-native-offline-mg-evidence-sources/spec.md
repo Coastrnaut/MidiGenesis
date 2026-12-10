@@ -187,10 +187,14 @@ port quota.
 - **FR-006**: The claims map MUST list, per claim and reason, each linked work key with status `ok`,
   `missing-source` or `provenance-ungated`, and the claim's limitation text or `no-limitation-stated`.
 - **FR-007**: `--public` MUST redact absolute paths, `MidiGenesis-out` locators and key/token-shaped strings
-  (the patterns of the Clarifications) from every output, replacing each with `[redacted]` and counting them.
+  (the patterns of the Clarifications); the sha256 exemption applies only to a
+  value of exactly 64 lowercase hex characters in a field whose name contains `sha256`, so a secret is never
+  exempted by its field name alone from every output, replacing each with `[redacted]` and counting them.
 - **FR-008**: Output MUST be deterministic: sorted keys and rows, no timestamps in the compared part, paths relative
   to the paper folder.
-- **FR-009**: The program MUST NOT link a network library; a link check fails the build test if one is linked.
+- **FR-009**: The program MUST NOT link a network library; `evidence.r8_sources_no_network` fails if one is in
+  the link closure of mg_evidence (with none linked, no connection can be attempted at run time), and the
+  configure-time Qt/network guard of mg_evidence stays in place.
 - **FR-010**: The feature MUST add an equivalence test against citations.py on planted roots (FR-001..FR-005 scope)
   and a method-mismatch report when rule versions differ; historical golden files are not edited.
 - **FR-011**: The feature MUST add a caller/disposition record (`tests/evidence/sources/dispositions.tsv`) for citations.py and the docs/lab/paper tools named
