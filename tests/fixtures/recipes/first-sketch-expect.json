@@ -1,0 +1,33 @@
+{
+  "_comment": "MG-1068 hand-written expectations for mg_oracle_recipe, typed from the spec's built-in recipe table (data-model.md); never generated from product output. sections: [label, start bar (0-based)].",
+  "pop_first_sketch": {
+    "tempo_bpm": 112, "meter": [4, 4],
+    "sections": [["intro", 0], ["verse", 4], ["chorus", 12], ["outro", 20]],
+    "tracks": [{"name": "drums"}, {"name": "bass", "low": 31, "high": 55}, {"name": "piano", "low": 48, "high": 79},
+               {"name": "pad", "low": 50, "high": 72}, {"name": "lead", "low": 67, "high": 88}]
+  },
+  "rock_first_sketch": {
+    "tempo_bpm": 120, "meter": [4, 4],
+    "sections": [["intro", 0], ["verse", 4], ["chorus", 12], ["solo", 20]],
+    "tracks": [{"name": "drums"}, {"name": "bass", "low": 31, "high": 55}, {"name": "guitar", "low": 45, "high": 76},
+               {"name": "lead", "low": 67, "high": 86}]
+  },
+  "lofi_first_sketch": {
+    "tempo_bpm": 74, "meter": [4, 4],
+    "sections": [["intro", 0], ["loop1", 4], ["break", 12], ["loop2", 16], ["outro", 24]],
+    "tracks": [{"name": "drums"}, {"name": "bass", "low": 31, "high": 55}, {"name": "piano", "low": 48, "high": 79},
+               {"name": "lead", "low": 67, "high": 86}]
+  },
+  "rnb_first_sketch": {
+    "tempo_bpm": 80, "meter": [4, 4],
+    "sections": [["intro", 0], ["verse", 4], ["chorus", 12], ["outro", 20]],
+    "tracks": [{"name": "drums"}, {"name": "bass", "low": 31, "high": 55}, {"name": "piano", "low": 48, "high": 79},
+               {"name": "strings", "low": 55, "high": 84}, {"name": "lead", "low": 67, "high": 88}]
+  },
+  "trap_first_sketch": {
+    "tempo_bpm": 140, "meter": [4, 4],
+    "sections": [["intro", 0], ["hook1", 4], ["verse", 12], ["hook2", 20]],
+    "tracks": [{"name": "drums"}, {"name": "percussion"}, {"name": "bass", "low": 30, "high": 55},
+               {"name": "chords", "low": 48, "high": 76}, {"name": "lead", "low": 67, "high": 88}]
+  }
+}

@@ -123,3 +123,58 @@ set_tests_properties(oracle.smf_reader_selftest PROPERTIES PASS_REGULAR_EXPRESSI
 # MG-513: independent exact-fraction oracle for the tempo/meter reference fixture (with a mutation self-test); C++ since MG-861.
 add_test(NAME oracle.tempo_map COMMAND mg_oracle_tempo_map "${MG_FIXTURE_DIR}/tempo_map/reference_v1.json" --self-test)
 set_tests_properties(oracle.tempo_map PROPERTIES PASS_REGULAR_EXPRESSION "tempo_map_oracle: OK cases=5 probes=35 inverse=18")
+
+# MG-1068 (Round 8 F19-a): recipes interface, validation, CLI and MCP tools.
+# core.recipes: planted single-defect table, built-in catalog compose (5 recipes x seeds 1/7/42) and stable ids.
+mg_test_program(mg_core_tests recipes_check core_standalone/recipes_check.cpp)
+target_link_libraries(recipes_check PRIVATE mg_core)
+mg_apply_flags(recipes_check)
+add_test(NAME core.recipes COMMAND mg_core_tests recipes_check)
+set_tests_properties(core.recipes PROPERTIES PASS_REGULAR_EXPRESSION "recipes_check: OK" TIMEOUT 300)
+# CLI: list, show, validate (catalog id and files), compose of every built-in recipe with the independent oracle on the
+# written file (mg_oracle_recipe against hand-written expectations), refusals.
+set(MG_RECIPE_WORK "${CMAKE_CURRENT_BINARY_DIR}/recipes")
+file(MAKE_DIRECTORY "${MG_RECIPE_WORK}")
+add_test(NAME cli.recipes_list COMMAND midigenesis recipes list)
+set_tests_properties(cli.recipes_list PROPERTIES PASS_REGULAR_EXPRESSION "^pop_first_sketch\tv1\t[^\n]*\nrock_first_sketch\tv1\t[^\n]*\nlofi_first_sketch\tv1\t[^\n]*\nrnb_first_sketch\tv1\t[^\n]*\ntrap_first_sketch\tv1\t[^\n]*\n5 recipes")
+add_test(NAME cli.recipes_list_json COMMAND midigenesis recipes list --json)
+set_tests_properties(cli.recipes_list_json PROPERTIES PASS_REGULAR_EXPRESSION "\"schema\": \"mg.recipe.list/1\"")
+add_test(NAME cli.recipes_show COMMAND midigenesis recipes show pop_first_sketch)
+set_tests_properties(cli.recipes_show PROPERTIES PASS_REGULAR_EXPRESSION "tempo 100/112/120 key 0 major meter 4/4 form intro:4,verse:8,chorus:8,outro:4\n.*role lead strategy=motif_repetition instrument=synth_lead range=67..88")
+add_test(NAME cli.recipes_validate_ok COMMAND midigenesis recipes validate pop_first_sketch)
+set_tests_properties(cli.recipes_validate_ok PROPERTIES PASS_REGULAR_EXPRESSION "^valid pop_first_sketch v1\n$")
+add_test(NAME cli.recipes_validate_file_ok COMMAND midigenesis recipes validate --file "${MG_FIXTURE_DIR}/recipes/custom_valid.json")
+set_tests_properties(cli.recipes_validate_file_ok PROPERTIES PASS_REGULAR_EXPRESSION "^valid my_pop_sketch v2\n$")
+add_test(NAME cli.recipes_validate_bad COMMAND midigenesis recipes validate --file "${MG_FIXTURE_DIR}/recipes/bad_pairing.json")
+set_tests_properties(cli.recipes_validate_bad PROPERTIES PASS_REGULAR_EXPRESSION "\[recipe\.role_pairing\] roles\[1\]\.strategy: [^\n]*\ninvalid: 1 findings")
+add_test(NAME cli.recipes_validate_bad_exit COMMAND midigenesis recipes validate --file "${MG_FIXTURE_DIR}/recipes/bad_pairing.json")
+set_tests_properties(cli.recipes_validate_bad_exit PROPERTIES WILL_FAIL TRUE)
+add_test(NAME cli.recipes_validate_json COMMAND midigenesis recipes validate --file "${MG_FIXTURE_DIR}/recipes/bad_pairing.json" --json)
+set_tests_properties(cli.recipes_validate_json PROPERTIES PASS_REGULAR_EXPRESSION "\"code\": \"recipe.role_pairing\"")
+add_test(NAME cli.recipes_unknown_id COMMAND midigenesis recipes show Pop_first_sketch)
+set_tests_properties(cli.recipes_unknown_id PROPERTIES PASS_REGULAR_EXPRESSION "\[recipe\.unknown\]")
+add_test(NAME cli.recipes_compose_bad_tempo COMMAND midigenesis recipes compose pop_first_sketch --tempo 150 --out "${MG_RECIPE_WORK}/never.mid")
+set_tests_properties(cli.recipes_compose_bad_tempo PROPERTIES PASS_REGULAR_EXPRESSION "\[recipe\.tempo_range\]")
+add_test(NAME cli.recipes_compose_invalid COMMAND midigenesis recipes compose --file "${MG_FIXTURE_DIR}/recipes/bad_pairing.json" --out "${MG_RECIPE_WORK}/never.mid")
+set_tests_properties(cli.recipes_compose_invalid PROPERTIES PASS_REGULAR_EXPRESSION "\[recipe\.role_pairing\]")
+add_test(NAME cli.recipes_usage COMMAND midigenesis recipes frobnicate)
+set_tests_properties(cli.recipes_usage PROPERTIES PASS_REGULAR_EXPRESSION "unknown recipes subcommand 'frobnicate'")
+add_test(NAME cli.recipes_compose_file COMMAND midigenesis recipes compose --file "${MG_FIXTURE_DIR}/recipes/custom_valid.json" --seed 3)
+set_tests_properties(cli.recipes_compose_file PROPERTIES PASS_REGULAR_EXPRESSION "recipe my_pop_sketch v2 seed=3 tempo=108 bars=24 tracks=5")
+foreach(_genre pop rock lofi rnb trap)
+    set(_id "${_genre}_first_sketch")
+    add_test(NAME cli.recipes_compose_${_genre} COMMAND midigenesis recipes compose ${_id} --seed 7
+             --out "${MG_RECIPE_WORK}/${_id}.mid" --manifest "${MG_RECIPE_WORK}/${_id}.json")
+    set_tests_properties(cli.recipes_compose_${_genre} PROPERTIES FIXTURES_SETUP mg_recipe_${_genre}
+        PASS_REGULAR_EXPRESSION "recipe ${_id} v1 seed=7 [^\n]*\n.*wrote [^\n]*\nmanifest ")
+    add_test(NAME cli.recipes_oracle_${_genre} COMMAND mg_oracle_recipe "${MG_RECIPE_WORK}/${_id}.mid"
+             "${MG_FIXTURE_DIR}/recipes/first-sketch-expect.json" ${_id})
+    set_tests_properties(cli.recipes_oracle_${_genre} PROPERTIES FIXTURES_REQUIRED mg_recipe_${_genre}
+        PASS_REGULAR_EXPRESSION "recipe oracle ok: ${_id} ")
+endforeach()
+# mcp.recipe_tools: read-only MCP recipe tools (links mg_mcp).
+mg_test_program(mg_core_tests recipe_tools_check core_standalone/recipe_tools_check.cpp)
+target_link_libraries(recipe_tools_check PRIVATE mg_mcp)
+mg_apply_flags(recipe_tools_check)
+add_test(NAME mcp.recipe_tools COMMAND mg_core_tests recipe_tools_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(mcp.recipe_tools PROPERTIES PASS_REGULAR_EXPRESSION "recipe_tools_check: OK" TIMEOUT 300)

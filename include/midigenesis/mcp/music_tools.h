@@ -51,6 +51,10 @@ void registerEvaluationTools(ToolRegistry& r);
 // evaluate.critique_support (read only): critique statements checked against measured facts (MG-747).
 void registerCritiqueCheckTools(ToolRegistry& r);
 
+// recipe.list, recipe.describe, recipe.validate (read only, catalog.read): curated recipes (MG-1068).
+// Contract: specs/1068-mg-1068-recipes-interface-validation-cli-mcp/contracts/recipe-mcp-tools.md
+void registerRecipeTools(ToolRegistry& r);
+
 // evolve.operators (read only, catalog), evolve.rank|mutate|recombine|refine (read only; previews on copies) and evolve.search
 // (candidate write): a bounded, seeded search over region regenerations expressed as MGL transactions, with hard caps
 // (population <= 16, generations <= 8, evaluations <= 64, kept candidates <= 4), full lineage and deterministic replay; stored

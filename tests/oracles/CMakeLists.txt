@@ -22,6 +22,8 @@ set(MG_FF_JSON "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family/json.cpp")
 mg_add_oracle_target(mg_oracle_smf SOURCES "${MG_FF}/smf_main.cpp" "${MG_FF}/production.cpp" "${MG_FF}/smf.cpp"
     "${MG_FF}/sha256.cpp" "${MG_FF}/pyval.cpp" "${MG_FF_JSON}")
 mg_add_oracle_target(mg_oracle_tempo_map SOURCES "${MG_FF}/tempo_map_main.cpp" "${MG_FF_JSON}")
+# MG-1068: independent check of MIDI files composed from first-sketch recipes (hand-written expectations).
+mg_add_oracle_target(mg_oracle_recipe SOURCES "${MG_FF}/recipe_main.cpp" "${MG_FF}/smf.cpp" "${MG_FF_JSON}")
 mg_add_oracle_target(mg_oracle_visual SOURCES "${MG_FF}/visual_main.cpp" "${MG_FF}/smf.cpp" "${MG_FF}/wav.cpp"
     "${MG_FF}/sha256.cpp" "${MG_FF}/pyval.cpp" "${MG_FF_JSON}")
 mg_add_oracle_target(mg_oracle_bundle SOURCES "${MG_FF}/bundle_main.cpp" "${MG_FF}/smf.cpp" "${MG_FF}/wav.cpp"
