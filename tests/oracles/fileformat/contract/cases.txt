@@ -1,0 +1,79 @@
+# MG-1037 SMF oracle contract cases, read by SmfContract.cmake (CTest oracle.smf_contract).
+# case  <name> <mode> <fixture, relative to tests/oracles/fileformat> <expected file in expected/> [region start end]
+#   modes: check (--check), dump (--dump), tuples (--tuples), spans (--spans, strict pairing), region (--region)
+# planted <case name> <file in planted/>: a wrong expectation (one field changed) that the case must reject.
+# mutate <fixture>: the fixed-seed mutation run (seed 1037, 64 mutations) on that fixture.
+case ac01_dump dump contract/mid/ac01_format1_three_tracks.mid ac01_format1_three_tracks.dump.txt
+case ac01_check check contract/mid/ac01_format1_three_tracks.mid ac01_format1_three_tracks.check.txt
+case ac01_truncated check contract/mid/ac01_truncated_chunk.mid ac01_truncated_chunk.check.txt
+case ac01_oversize check contract/mid/ac01_oversize_chunk.mid ac01_oversize_chunk.check.txt
+case ac02_vel0 tuples contract/mid/ac02_vel0_off.mid ac02_vel0_off.tuples.txt
+case ac02_vel0_strict spans contract/mid/ac02_vel0_off.mid ac02_vel0_off.spans.txt
+case ac02_missing tuples contract/mid/ac02_missing_off.mid ac02_missing_off.tuples.txt
+case ac02_missing_strict spans contract/mid/ac02_missing_off.mid ac02_missing_off.spans.txt
+case ac02_unmatched tuples contract/mid/ac02_unmatched_off.mid ac02_unmatched_off.tuples.txt
+case ac05_vlq_too_long check contract/mid/ac05_vlq_too_long.mid ac05_vlq_too_long.check.txt
+case ac05_vlq_past_chunk check contract/mid/ac05_vlq_past_chunk.mid ac05_vlq_past_chunk.check.txt
+case ac05_running_after_meta check contract/mid/ac05_running_after_meta.mid ac05_running_after_meta.check.txt
+case ac05_data_high_bit check contract/mid/ac05_data_high_bit.mid ac05_data_high_bit.check.txt
+case corrupt_bad_magic check planted/corrupt_bad_magic.mid corrupt_bad_magic.check.txt
+case corrupt_data_after_eot check planted/corrupt_data_after_eot.mid corrupt_data_after_eot.check.txt
+case corrupt_five_byte_vlq check planted/corrupt_five_byte_vlq.mid corrupt_five_byte_vlq.check.txt
+case corrupt_missing_data_byte check planted/corrupt_missing_data_byte.mid corrupt_missing_data_byte.check.txt
+case corrupt_no_end_of_track check planted/corrupt_no_end_of_track.mid corrupt_no_end_of_track.check.txt
+case corrupt_no_running_status check planted/corrupt_no_running_status.mid corrupt_no_running_status.check.txt
+case corrupt_smpte check planted/corrupt_smpte.mid corrupt_smpte.check.txt
+case corrupt_track_count check planted/corrupt_track_count.mid corrupt_track_count.check.txt
+case corrupt_truncated_chunk check planted/corrupt_truncated_chunk.mid corrupt_truncated_chunk.check.txt
+case t1 tuples contract/mid/t1.mid t1_t2_t8.tuples.txt
+case t2 tuples contract/mid/t2.mid t1_t2_t8.tuples.txt
+case t3 tuples contract/mid/t3.mid t3.tuples.txt
+case t4 tuples contract/mid/t4.mid t4_t5.tuples.txt
+case t5 tuples contract/mid/t5.mid t4_t5.tuples.txt
+case t6 tuples contract/mid/t6.mid t6.tuples.txt
+case t7 region contract/mid/t7.mid t7.region.txt 960 1920
+case t8 tuples contract/mid/t8.mid t1_t2_t8.tuples.txt
+case g09 tuples contract/mid/g09.mid b0_g09_g10a.tuples.txt
+case g10a tuples contract/mid/g10a.mid b0_g09_g10a.tuples.txt
+case g10b tuples contract/mid/g10b.mid g10b.tuples.txt
+case g10c tuples contract/mid/g10c.mid g10c.tuples.txt
+case g14_plain tuples contract/mid/g14_plain.mid g14.tuples.txt
+case g14_running tuples contract/mid/g14_running.mid g14.tuples.txt
+case tid_missing tuples contract/mid/tid_missing_name.mid tid_missing_name.tuples.txt
+case tid_duplicate tuples contract/mid/tid_duplicate_name.mid tid_duplicate_name.tuples.txt
+planted ac01_check ac01_chunk_length.txt
+planted ac02_vel0 ac02_duration.txt
+planted ac05_vlq_too_long ac05_offset.txt
+planted t4 t4_lifo.txt
+planted t7 t7_closed_end.txt
+planted g09 g09_unscaled.txt
+planted g10a g10a_false_flag.txt
+planted g10b g10b_rounded.txt
+planted g14_running g14_lifo.txt
+planted tid_missing tid_no_flag.txt
+mutate contract/mid/ac01_format1_three_tracks.mid
+mutate contract/mid/ac01_oversize_chunk.mid
+mutate contract/mid/ac01_truncated_chunk.mid
+mutate contract/mid/ac02_missing_off.mid
+mutate contract/mid/ac02_unmatched_off.mid
+mutate contract/mid/ac02_vel0_off.mid
+mutate contract/mid/ac05_data_high_bit.mid
+mutate contract/mid/ac05_running_after_meta.mid
+mutate contract/mid/ac05_vlq_past_chunk.mid
+mutate contract/mid/ac05_vlq_too_long.mid
+mutate contract/mid/g09.mid
+mutate contract/mid/g10a.mid
+mutate contract/mid/g10b.mid
+mutate contract/mid/g10c.mid
+mutate contract/mid/g14_plain.mid
+mutate contract/mid/g14_running.mid
+mutate contract/mid/t1.mid
+mutate contract/mid/t2.mid
+mutate contract/mid/t3.mid
+mutate contract/mid/t4.mid
+mutate contract/mid/t5.mid
+mutate contract/mid/t6.mid
+mutate contract/mid/t7.mid
+mutate contract/mid/t8.mid
+mutate contract/mid/tid_duplicate_name.mid
+mutate contract/mid/tid_missing_name.mid

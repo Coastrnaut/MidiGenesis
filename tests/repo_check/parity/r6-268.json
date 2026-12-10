@@ -295,7 +295,7 @@
       "tests": [
         "governance.ia_catalogue",
         "governance.ia_catalogue_negative"
-      ],
+      , "docs.ia_catalogue_view"],
       "replaces": [
         "scripts/ia_catalogue_check.py",
         "tests/scripts/test_ia_catalogue_check.py"

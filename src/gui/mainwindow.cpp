@@ -1568,6 +1568,26 @@ Status MainWindow::saveProjectAs(const QString& path) {
 Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name, const exporter::BundleOptions& bo) {
     auto req = doc_->composeRequest();  // recorded so `midigenesis reproduce` can verify studio exports
     exporter::BundleOptions opt = bo;
+    // MG-1041 (FR-004): an existing bundle is replaced only after the person agrees (default Cancel); Cancel writes
+    // nothing. A caller that already passes replace (bo.replace) has made that choice.
+    if (!opt.replace) {
+        const QString safe = QString::fromStdString(exporter::safeFileName(name.toStdString()));
+        if (QFileInfo::exists(QDir(parentDir).filePath(safe))) {
+            QMessageBox box(QMessageBox::Question, tr("Replace bundle"),
+                            tr("A bundle named %1 already exists in %2. Replace it? The old bundle is removed only after the new one is complete.")
+                                .arg(safe, QDir::toNativeSeparators(parentDir)),
+                            QMessageBox::NoButton, this);
+            auto* replaceButton = box.addButton(tr("Replace"), QMessageBox::AcceptRole);
+            auto* cancelButton = box.addButton(QMessageBox::Cancel);
+            box.setDefaultButton(cancelButton);
+            box.exec();
+            if (box.clickedButton() != replaceButton) {
+                statusBar()->showMessage(tr("Export cancelled: the existing bundle %1 was not changed").arg(safe));
+                return Status::fail("bundle.cancelled", "export cancelled; the existing bundle was not changed");
+            }
+            opt.replace = true;
+        }
+    }
     opt.originalityScreen = true;  // MG-669: originality_screen.json (no reference picker yet: outcome not_screened)
     auto backend = instrumentPreview_->backend();  // MG-294: keeps the loaded library alive during the export
     if (!opt.audioBackend && instrumentPreview_->resolution().usingFluidSynth) opt.audioBackend = backend.get();

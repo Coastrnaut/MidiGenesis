@@ -1,0 +1,13 @@
+track Bass channel 1 program 33
+control Bass cc 0 64 127
+control Bass cc 1920 64 0
+note Bass 40 0 960 90
+track Drums channel 9 program 0
+note Drums 36 0 240 100
+note Drums 38 480 240 100
+track Keys channel 0 program 0
+control Keys bend 0 0 8191
+control Keys bend 480 0 -8192
+control Keys bend 960 0 0
+control Keys program 1920 5 0
+note Keys 60 0 1920 80

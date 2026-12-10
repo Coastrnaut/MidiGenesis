@@ -23,7 +23,7 @@
 #include <set>
 #include <sstream>
 
-#include "../../../tests/oracles/fileformat/sha256.h"
+#include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
 #include "helpers/py_json.h"
 #include "repo_check.h"
 
@@ -855,7 +855,7 @@ int runEvidence(const fs::path& root, const std::string& outArg) {
         c.set("exit_code", py::Value::integer(exit));
         c.set("duration_s", py::Value::real(dur));
         c.set("log", py::Value::string(rel.rfind("..", 0) == 0 ? utf8(lp) : rel));
-        c.set("log_sha256", py::Value::string(oracle::sha256Hex(log)));
+        c.set("log_sha256", py::Value::string(mg::sha256Hex(std::string(log))));
         c.set("result_line", py::Value::string(result));
         checks.items().push_back(c);
         allPassed = allPassed && exit == 0;

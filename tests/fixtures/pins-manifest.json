@@ -8,6 +8,11 @@
   ],
   "rules": [
     {
+      "glob": "tests/oracles/fileformat/contract/*",
+      "class": "input",
+      "why": "MG-1037 (Round 8 F11-1) SMF oracle contract: manifest.sha256 pins the hand-typed fixture bytes (contract/mid) and the nine G17 corrupt files with the S6 values, and README.md cites the S6 source digest; provenance of test input checked by oracle.smf_contract, not an output pin"
+    },
+    {
       "glob": "tests/r6/*/fixtures/MANIFEST.json",
       "class": "input",
       "why": "MG-976..982 (Round 7 HD/HE) entry fixture manifests (mg.r7.entry_fixtures/1): the sha256 of each captured or planted fixture file, provenance of the test input, not an output pin; research.r6_eNN checks the files against them"
@@ -515,6 +520,11 @@
       "why": "owner 2026-12-05: byte copies of recorded reports from the local-only .autonomy/evidence/ (provenance hashes inside the records, read as test input)"
     },
     {
+      "glob": "tests/ledger_cpp/spec_history/citation.cmake",
+      "class": "input",
+      "why": "MG-1003 spec history citation driver: the all-zero sha256 is a planted wrong record digest written into a copied citation file (the verify negative case), test input only"
+    },
+    {
       "glob": "tests/ledger_cpp/fixtures/gate-manifest-*.json",
       "class": "input",
       "why": "owner 2026-12-05: byte copies of recorded gate manifests (log SHA-256 per step), input of the mg_ledger record and validate cases"
@@ -912,6 +922,29 @@
         "e74a98253232debadec62c43a7bf52877571ebbbeac450d791937db04d6e498f"
       ],
       "why": "MG-830: SMF export version 3 bytes of clean_major.mgl seed 1 (pinned from main fed79d96): the export report never changes the MIDI writer"
+    },
+    {
+      "path": "tests/core/util/file_io_check.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "96b9f6459c75d4da775df463f308060982b4e83a315d06a52eedd613451624a6"
+      ],
+      "why": "MG-1025: SHA-256 of the test's own old-content text, typed by hand; core.util_save_atomic_faults and core.util_save_atomic_kill check that a failed or killed save leaves the old file with this hash; never change in place"
+    },
+    {
+      "path": "tests/core/util/hash_check.cpp",
+      "class": "determinism",
+      "count": 6,
+      "values": [
+        "17a88af83717f68b8bd97873ffcf022c8aed703416fe9b08e0fa9e3287692bf0",
+        "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1",
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0",
+        "cf5b16a778af8380036ce59e7b0492370b249b11e8f07a51afac45037afee9d1",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "why": "MG-1026: published FIPS 180-4 SHA-256 vectors (empty, abc, 448-bit, 896-bit, one million a) and the 300 MiB zero-byte golden computed with CPython hashlib; core.util_hash_vectors and core.util_hash_large_file check mg_core's SHA-256 against them; never change in place"
     },
     {
       "path": "tests/core_standalone/mgl_directives_check.cpp",
@@ -5330,6 +5363,32 @@
       "why": "RP-180 #7 X1 census: input and SMF bytes of the paper's X1 compile/generate runs (regression.x1_census); a change is a new hashes_v(N+1).tsv with a reason (paper determinism pin)"
     },
     {
+      "path": "tests/governance/r8/resources_digests.cmake",
+      "class": "determinism",
+      "count": 18,
+      "values": [
+        "13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53",
+        "2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e",
+        "53d48330593c5ee704b4c3b5ca951e022280949a2d23ec28f1dc95bdb0ae1f70",
+        "5d7066f11a5ad2ebb1824ff03282547503c0272c47f63e46f67207a8f9d47aa7",
+        "6c0a4248de316025df8084aff3812aff299e2b73b7c12d5c89f537818eb1a093",
+        "7b5af6da60dcaff995c3f50dfc0f6017ede29f1d03be1f34c7e42d1ba6e77d30",
+        "9d926eb0fbcc7fffcefd3fb61e0cb27635375df20736a052763b47dd1a8425c7",
+        "a480eeb6786a40cc1cd8d4e5666182789f893c9e81d57c265229f2900c7ea8e1",
+        "a555b0ff447e6e167c4b65ef477ca982dd931e3acfc6042a07f3b5ee16e9d9b6",
+        "b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb",
+        "b60c3a8bd252a1f07ec9479aff903d11fb6a96910fee2cc5b4399bb826e4160d",
+        "c4c29cd92e8c19eeb248fc05149941967415c5aa9278cc8105457cc40465e9f7",
+        "c55cdbe84e5e6c1773a82d7c2600e06557e1a73865a676a2a0a550d83e3b1f5e",
+        "ca974f346cf70c6369c1e6f093fa3061a31d68e76cb787a38429bdec140b4bb5",
+        "d6e896b49be766c912fab1e9734ca1b1f374e4ee9156ea706e9c502f7ac01e30",
+        "ede90d197759c9c6995e32bdfa5eef80809591b771a2cb9426a905d736f4edc2",
+        "efa64ca91e7b2fcc54050e790f451476198dab36db5c5967cf2e4f6be56966bd",
+        "f19bb2349f2da46c1a06197eafd12d21d91ecbe6b5f440e24b252d7a983dc819"
+      ],
+      "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place"
+    },
+    {
       "path": "tests/harness/selftest/harness_selftest.cpp",
       "class": "determinism",
       "count": 4,
@@ -6091,6 +6150,24 @@
       "class": "input",
       "count": 6,
       "why": "owner 2026-12-05: byte copies of recorded gate manifests (log SHA-256 per step), input of the mg_ledger record and validate cases"
+    },
+    {
+      "path": "tests/ledger_cpp/spec_history/citation.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1003 spec history citation driver: the all-zero sha256 is a planted wrong record digest written into a copied citation file (the verify negative case), test input only"
+    },
+    {
+      "path": "tests/oracles/fileformat/contract/README.md",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1037 (Round 8 F11-1) SMF oracle contract: manifest.sha256 pins the hand-typed fixture bytes (contract/mid) and the nine G17 corrupt files with the S6 values, and README.md cites the S6 source digest; provenance of test input checked by oracle.smf_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/fileformat/contract/manifest.sha256",
+      "class": "input",
+      "count": 35,
+      "why": "MG-1037 (Round 8 F11-1) SMF oracle contract: manifest.sha256 pins the hand-typed fixture bytes (contract/mid) and the nine G17 corrupt files with the S6 values, and README.md cites the S6 source digest; provenance of test input checked by oracle.smf_contract, not an output pin"
     },
     {
       "path": "tests/r6/album_arc/r6_studio_album_arc.cmake",
@@ -14418,6 +14495,16 @@
       "class": "input",
       "count": 36,
       "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r8/install/install_tree.cmake",
+      "class": "determinism",
+      "count": 2,
+      "values": [
+        "2eec7c9325b51b1b0ce98ecd73e9c1e69bb17f5c8442d0f94c790998027bbddb",
+        "b712500c012c739a89973c453a503ca010c6c9f5b255bcaeef93fe3b7922264a"
+      ],
+      "why": "MG-1020 DAW host scripts moved to tools/daw: SHA-256 (CRLF folded to LF) of the two scripts taken before the move; the moved and installed scripts must keep these bytes, a value never changes in place"
     },
     {
       "path": "tests/repo_check/r6-281/golden/Qt-third-party-attributions.html",

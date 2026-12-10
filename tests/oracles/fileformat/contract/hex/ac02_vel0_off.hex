@@ -1,0 +1,7 @@
+# MG-1037 R8F11-AC02: note-on 60 vel 100 at 0, note-on 60 vel 0 at 480 ends it. One track.
+4D 54 68 64 00 00 00 06 00 01 00 01 01 E0
+4D 54 72 6B 00 00 00 16                                     # length 22
+00 FF 03 05 50 69 61 6E 6F                                  # t0 name "Piano"
+00 90 3C 64                                                 # t0 note-on 60 vel 100
+83 60 90 3C 00                                              # t480 note-on 60 vel 0 = note-off
+00 FF 2F 00                                                 # t480 end of track

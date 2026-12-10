@@ -234,6 +234,106 @@ JValue loadProject(const std::string& path) {
     return parseJson(body);
 }
 
+// MG-1040 (FR-009): every clip of a version 3 pack, derived from the song file alone. The region is half-open
+// [start_tick, end_tick); a note starting inside and ending after it is cut at the end (a tail); a note starting before
+// and sounding into it is left out (a pickup); every clip file ends at its length, holds no event after it and no
+// event at it except note-offs and the end of track, pairs every note, and carries the song's tempo and meter in force
+// at the start (at local 0) and the changes inside at local ticks.
+static void checkClips(const fs::path& folder, const JValue& meta, const SmfFile& song, const std::vector<Event>& cond, int ppq,
+                std::vector<std::string>& bad) {
+    auto expect = [&](const std::string& what, const Py& got, const Py& want) {
+        if (!pyEq(got, want)) bad.push_back(what + ": got " + pyRepr(got) + " want " + pyRepr(want));
+    };
+    const auto tempos = tempoList(cond);
+    const auto meters = meterList(cond);
+    std::vector<I> exported;
+    for (const JValue& st : at(meta, "stems").arr)
+        if (!at(st, "file").isNull()) exported.push_back(num(at(st, "index")));
+    for (const JValue& k : at(meta, "clips").arr) {
+        const std::string tag = "clip " + at(k, "name").s();
+        const I sb = num(at(k, "start_bar")), bars = num(at(k, "bars"));
+        const I s = num(at(k, "start_tick")), e = num(at(k, "end_tick")), len = num(at(k, "length_ticks"));
+        expect(tag + ".start_tick", pi(s), pi(barToTick(sb - 1, meters, ppq)));
+        expect(tag + ".end_tick", pi(e), pi(barToTick(sb - 1 + bars, meters, ppq)));
+        expect(tag + ".length_ticks", pi(len), pi(e - s));
+        std::vector<std::pair<I, I>> wantTempo;
+        std::vector<std::tuple<I, int, int>> wantMeter;
+        {
+            std::pair<I, I> t0{0, 500000};
+            for (const auto& [t, us] : tempos)
+                if (t <= s) t0 = {0, us};
+            wantTempo.push_back(t0);
+            for (const auto& [t, us] : tempos)
+                if (t > s && t < e) wantTempo.emplace_back(t - s, us);
+            std::tuple<I, int, int> m0{0, 4, 4};
+            for (const auto& [t, n, d] : meters)
+                if (t <= s) m0 = {0, n, d};
+            wantMeter.push_back(m0);
+            for (const auto& [t, n, d] : meters)
+                if (t > s && t < e) wantMeter.emplace_back(t - s, n, d);
+        }
+        std::map<I, std::string> files;
+        for (const JValue& f : at(k, "files").arr) files[num(at(f, "track"))] = at(f, "file").s();
+        std::set<I> empty;
+        for (const JValue& x : at(k, "empty").arr) empty.insert(num(x));
+        std::vector<Py> wantPickups, wantTails, gotPickups, gotTails;
+        for (const JValue& x : at(k, "pickups").arr)
+            gotPickups.push_back(Py::tuple({fromJson(at(x, "track")), fromJson(at(x, "pitch")), fromJson(at(x, "start")), fromJson(at(x, "end"))}));
+        for (const JValue& x : at(k, "tails").arr)
+            gotTails.push_back(Py::tuple({fromJson(at(x, "track")), fromJson(at(x, "pitch")), fromJson(at(x, "start")),
+                                          fromJson(at(x, "end")), fromJson(at(x, "cut_end"))}));
+        for (I idx : exported) {
+            const std::string ttag = tag + " track " + std::to_string(idx);
+            std::vector<Span> want;
+            for (const auto& [on, off, key, vel] : noteSpans(vitem(song.tracks, idx))) {
+                if (on >= s && on < e) {
+                    want.emplace_back(on - s, std::min(off, e) - s, key, vel);
+                    if (off > e) wantTails.push_back(tup({idx, key, on, off, e}));
+                } else if (on < s && off > s) {
+                    wantPickups.push_back(tup({idx, key, on, off}));
+                }
+            }
+            std::sort(want.begin(), want.end());
+            auto fit = files.find(idx);
+            if (fit == files.end()) {
+                expect(ttag + ".listed_empty", Py::boolean(empty.count(idx) > 0), Py::boolean(true));
+                expect(ttag + ".notes_in_region", pi(static_cast<I>(want.size())), pi(0));
+                continue;
+            }
+            SmfFile clip = parseSmf(readText(folder / fs::path(fit->second)));
+            expect(ttag + ".tracks", pi(static_cast<I>(clip.tracks.size())), pi(2));
+            if (clip.tracks.size() != 2) continue;
+            for (std::size_t t = 0; t < 2; ++t) {
+                const auto& evs = clip.tracks[t];
+                expect(ttag + ".eot" + std::to_string(t), pi(evs.empty() ? -1 : evs.back().tick), pi(len));
+                I late = 0;
+                for (const Event& x : evs) {
+                    const bool eot = x.kind == EvKind::Meta && x.type == 0x2F;
+                    if (x.tick > len || (x.tick == len && !eot && x.kind != EvKind::NoteOff)) ++late;
+                }
+                expect(ttag + ".events_at_or_after_length" + std::to_string(t), pi(late), pi(0));
+            }
+            std::vector<Span> got;
+            try {
+                got = noteSpans(clip.tracks[1]);
+                std::sort(got.begin(), got.end());
+                expect(ttag + ".notes", spansPy(got), spansPy(want));
+            } catch (const SmfError& err) {
+                bad.push_back(ttag + ": stuck note (" + std::string(err.what()) + ")");
+            }
+            std::vector<Py> gt, wt, gm, wm;
+            for (const auto& [t, us] : tempoList(clip.tracks[0])) gt.push_back(tup({t, us}));
+            for (const auto& [t, us] : wantTempo) wt.push_back(tup({t, us}));
+            for (const auto& [t, n, d] : meterList(clip.tracks[0])) gm.push_back(tup({t, n, d}));
+            for (const auto& [t, n, d] : wantMeter) wm.push_back(tup({t, n, d}));
+            expect(ttag + ".tempos", Py::list(gt), Py::list(wt));
+            expect(ttag + ".meters", Py::list(gm), Py::list(wm));
+        }
+        expect(tag + ".pickups", Py::list(gotPickups), Py::list(wantPickups));
+        expect(tag + ".tails", Py::list(gotTails), Py::list(wantTails));
+    }
+}
+
 ProductionResult checkExport(const std::string& folderArg, const JValue* project, const JValue* lanesDoc) {
     fs::path folder(folderArg);
     JValue meta = parseJson(readText(folder / "stems.json"));
@@ -245,8 +345,11 @@ ProductionResult checkExport(const std::string& folderArg, const JValue* project
 
     expect("format", get(meta, "format"), Py::str("mg.stems"));
     Py version = get(meta, "version");
-    if (!pyEq(version, pi(1)) && !pyEq(version, pi(2))) bad.push_back("version: got " + pyRepr(version) + " want 1 or 2");
-    bool v2 = pyEq(version, pi(2));
+    // MG-1040: version 3 adds the clips array; versions 1 and 2 keep their checks and texts.
+    if (!pyEq(version, pi(1)) && !pyEq(version, pi(2)) && !pyEq(version, pi(3)))
+        bad.push_back("version: got " + pyRepr(version) + " want 1, 2 or 3");
+    const bool v3 = pyEq(version, pi(3));
+    bool v2 = pyEq(version, pi(2)) || v3;
     if (v2) {
         Py sev = get(meta, "smf_export_version");
         if (!pyEq(sev, pi(2)) && !pyEq(sev, pi(3)))
@@ -481,6 +584,7 @@ ProductionResult checkExport(const std::string& folderArg, const JValue* project
             if (any) laneTotal += sum;
         }
     }
+    if (v3) checkClips(folder, meta, song, cond, ppq, bad);
     res.files = files;
     res.notes = notesTotal;
     res.keyswitches = ksTotal;

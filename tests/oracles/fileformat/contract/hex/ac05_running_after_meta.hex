@@ -1,0 +1,7 @@
+# MG-1037 R8F11-AC05: running status after a meta event (the meta cancelled it); data byte at [32].
+4D 54 68 64 00 00 00 06 00 01 00 01 01 E0
+4D 54 72 6B 00 00 00 10                                     # length 16, body [22..37]
+00 90 3C 64                                                 # [22] t0 note-on 60
+00 FF 03 01 41                                              # [26] t0 name "A"
+00 3C 00                                                    # [31] delta, [32] data byte with no status
+00 FF 2F 00

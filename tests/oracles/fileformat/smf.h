@@ -12,8 +12,15 @@
 
 namespace oracle {
 
+// what() is the reason text only (pinned by governance.r6_oracle_smf_parity). MG-1037: a parse refusal also carries the
+// 0-based file offset of the first byte that cannot be accepted, the MTrk index (-1 for the header and file-level
+// faults) and the status byte in effect (-1 when none).
 struct SmfError : std::runtime_error {
-    using std::runtime_error::runtime_error;
+    explicit SmfError(const std::string& reason, std::int64_t off = -1, int trk = -1, int st = -1)
+        : std::runtime_error(reason), offset(off), track(trk), status(st) {}
+    std::int64_t offset = -1;
+    int track = -1;
+    int status = -1;
 };
 
 enum class EvKind { NoteOn, NoteOff, Cc, Program, Pressure, Poly, Bend, Meta, Sysex };

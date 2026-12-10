@@ -6,7 +6,7 @@
 // or an `unreachable` note), a source scan helper and a census that runs the seeds plus the MG-726 invalid cases
 // through the matching MGL stage pipeline and scores each produced diagnostic of the seeded code on Q1 (registered
 // code), Q2 (locator inside or next to the seeded span), Q3 (message names the offending text), Q4 (non-empty hint),
-// with Wilson 95% intervals. The JSON registry (docs/mgl/grammar/diagnostics.json) and the census table are generated
+// with Wilson 95% intervals. The JSON registry (resources/mgl/diagnostics.json, MG-1019) and the census table are generated
 // in process. Part of mg_core: no Qt, no I/O, no threads.
 #include <array>
 #include <cstddef>

@@ -753,7 +753,7 @@ def holdout_main(argv) -> int:
 # Reads only the diagnostic fields of the loader's records (plus the P1 refusal rows the scope names) and writes codes,
 # locators and counts; never message text, MGL text, prompt or reply text. A canary in a read field is a refusal.
 TAXONOMY_SCHEMA = "midigenesis.r6.mgl_error_taxonomy.v1"
-REGISTRY_FILE = "docs/mgl/grammar/diagnostics.json"
+REGISTRY_FILE = "resources/mgl/diagnostics.json"
 P1_FILE = "docs/lab/p1/RESULTS.md"
 CANARIES = ("MG739-CANARY-UNREDACTED", "sk-ant-")
 CODE = r"[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+"

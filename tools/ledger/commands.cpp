@@ -157,15 +157,12 @@ void fillStarted(Value& f, const fs::path& root) {
     }
 }
 
-// _fnum / premerge num: int of MG-(\d+), -1 otherwise
+// _fnum / premerge num: the number of a canonical MG id (tools/ledger/mgid.h), -1 otherwise. MG-1001 (four-digit
+// chore QA note b): a leading zero or five or more digits is not an id (it was read as a number before).
 long long fnum(const Value* fid) {
     if (!truthyOpt(fid)) return -1;
     if (!fid->isString()) throw PythonError("TypeError: expected string");
-    const std::string& s = fid->text;
-    if (s.size() < 4 || s.compare(0, 3, "MG-") != 0) return -1;
-    for (size_t i = 3; i < s.size(); ++i)
-        if (!isPyDigit(static_cast<unsigned char>(s[i]))) return -1;
-    return pyIntOfString(s.substr(3));
+    return ledgerIdNumber(fid->text);
 }
 
 std::string mg(long long n) {
@@ -300,6 +297,14 @@ int cmdSet(const Paths& P, const SetArgs& a) {
         }
         notesSetdefault(f).arr.push_back(
             Value::str("owner reopen " + nowIso() + " (pass -> " + a.state + "): " + reason));
+    }
+    // MG-1001 (R8F01-AC03): a retired feature keeps its original state; it is never newly passed
+    if (a.state == "pass" && !pyEq(old, Value::str("pass"))) {
+        if (const Value* r = pyGet(f, "retired")) {
+            printLine("REFUSED " + a.id + ": retired features are never newly passed (" +
+                      (r->isString() ? r->text : std::string()) + ")");
+            return 1;
+        }
     }
     f.set("state", Value::str(a.state));
     if (a.blocker) f.set("blocker", Value::str(*a.blocker));
@@ -882,12 +887,8 @@ idMapNotes(const RoundCfg& cfg, const std::vector<std::string>& ids, const Paths
     return {by, errs};
 }
 
-bool mgIdAtLeast3(const std::string& s) {
-    if (s.size() < 6 || s.compare(0, 3, "MG-") != 0) return false;
-    for (size_t i = 3; i < s.size(); ++i)
-        if (!isPyDigit(static_cast<unsigned char>(s[i]))) return false;
-    return true;
-}
+// MG-1001 (four-digit chore QA note b): canonical MG ids only (mgid.h), no leading zero, at most four digits.
+bool mgIdAtLeast3(const std::string& s) { return mgid::isCanonical(s); }
 
 // round_records(plan, prior_ids, cfg)
 std::pair<std::vector<Value>, std::vector<std::string>> roundRecords(const std::vector<PlanFeature>& plan,
@@ -1353,6 +1354,104 @@ int cmdSummary(const Paths& P) {
     printArgs({"states:", countsJson(counts)});
     printArgs({"real-validation:", countsJson(real)});
     return 0;
+}
+
+
+// ------------------------------------------------------------------------------------------- MG-1001 id helpers
+
+long long ledgerIdNumber(const std::string& id) {
+    const auto n = mgid::number(id);
+    return n ? *n : -1;
+}
+
+std::vector<std::string> laterIdOrdering(const std::string& scope) {
+    static const std::string kMarker = "Later-id ordering (kept out of the Dependency line):";
+    std::vector<std::string> out;
+    const size_t at = scope.find(kMarker);
+    if (at == std::string::npos) return out;
+    size_t i = at + kMarker.size();
+    // a list of ids separated by ", " (or " and "), ended by the first other text
+    while (true) {
+        while (i < scope.size() && (scope[i] == ' ' || scope[i] == ',')) ++i;
+        if (scope.compare(i, 4, "and ") == 0) i += 4;
+        if (scope.compare(i, 3, "MG-") != 0) break;
+        size_t e = i + 3;
+        while (e < scope.size() && scope[e] >= '0' && scope[e] <= '9') ++e;
+        const std::string id = scope.substr(i, e - i);
+        if (!mgid::isCanonical(id)) break;
+        out.push_back(id);
+        i = e;
+    }
+    return out;
+}
+
+
+bool laterIdSoft(const std::string& scope, const std::string& pred) {
+    return scope.find(pred + " (soft") != std::string::npos;
+}
+
+std::vector<LaterIdEdge> laterIdEdges(const Value& features) {
+    std::map<std::string, std::vector<std::string>> graph;  // feature -> features it waits on
+    std::vector<LaterIdEdge> edges;
+    if (!features.isArray()) return edges;
+    for (const Value& f : features.arr) {
+        const Value* id = f.isObject() ? f.find("id") : nullptr;
+        if (!id || !id->isString()) continue;
+        auto& g = graph[id->text];
+        if (const Value* p = f.find("predecessors"); p && p->isArray())
+            for (const Value& x : p->arr)
+                if (x.isString()) g.push_back(x.text);
+        const Value* sc = f.find("scope");
+        if (!sc || !sc->isString()) continue;
+        for (const auto& to : laterIdOrdering(sc->text)) edges.push_back({id->text, to, laterIdSoft(sc->text, to), true});
+    }
+    for (const auto& e : edges)
+        if (!e.soft) graph[e.from].push_back(e.to);
+    auto reaches = [&](const std::string& from, const std::string& target) {
+        std::set<std::string> seen;
+        std::vector<std::string> todo{from};
+        while (!todo.empty()) {
+            std::string u = todo.back();
+            todo.pop_back();
+            if (u == target) return true;
+            if (!seen.insert(u).second) continue;
+            if (auto it = graph.find(u); it != graph.end())
+                for (const auto& v : it->second) todo.push_back(v);
+        }
+        return false;
+    };
+    // a soft ordering edge whose predecessor already waits on the feature is not enforced (it would deadlock both);
+    // every other soft edge is enforced like a hard one
+    for (auto& e : edges) {
+        if (!e.soft) continue;
+        if (reaches(e.to, e.from)) e.enforced = false;
+        else graph[e.from].push_back(e.to);
+    }
+    return edges;
+}
+
+bool laterIdCycle(const Value& features, const std::string& from, const std::string& to) {
+    std::map<std::string, std::vector<std::string>> graph;
+    for (const Value& f : features.arr) {
+        const Value* id = f.isObject() ? f.find("id") : nullptr;
+        if (!id || !id->isString()) continue;
+        if (const Value* p = f.find("predecessors"); p && p->isArray())
+            for (const Value& x : p->arr)
+                if (x.isString()) graph[id->text].push_back(x.text);
+    }
+    for (const auto& e : laterIdEdges(features))
+        if (e.enforced) graph[e.from].push_back(e.to);
+    std::set<std::string> seen;
+    std::vector<std::string> todo{to};
+    while (!todo.empty()) {
+        std::string u = todo.back();
+        todo.pop_back();
+        if (u == from) return true;
+        if (!seen.insert(u).second) continue;
+        if (auto it = graph.find(u); it != graph.end())
+            for (const auto& v : it->second) todo.push_back(v);
+    }
+    return false;
 }
 
 }  // namespace mgledger
