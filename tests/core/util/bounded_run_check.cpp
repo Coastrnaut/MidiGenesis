@@ -185,7 +185,8 @@ MG_TEST_MAIN_ARGS(util_bounded_run_check, int argc, char** argv) {
         return 2;
     }
     const std::string which = argv[1], child = argv[2];
-    const fs::path work = fs::u8path(argv[3]);
+    const std::string workText = argv[3];
+    const fs::path work(std::u8string(workText.begin(), workText.end()));
     std::error_code ec;
     fs::remove_all(work, ec);
     fs::create_directories(work, ec);
