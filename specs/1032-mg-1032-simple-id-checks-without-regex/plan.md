@@ -21,7 +21,8 @@
 5. **Schema pattern bounds** (`src/mgl/schema.cpp`): before compiling, refuse patterns longer than 256 bytes, with a
    back-reference (`\1`..`\9`, `\k<`), or with a repeated group whose content is all repeated atoms (a small linear scan of the
    pattern text, the same high-risk rule as the MG-1006 census); refuse values over 4,096 bytes with
-   `mgl.jsonschema.pattern_bound`; the thread-local cache keeps at most 64 compiled patterns (cleared when full).
+   `mgl.jsonschema.pattern_bound`; the thread-local cache keeps at most 64 compiled patterns (cleared when full; `schemaPatternCacheSize()` reports the
+   calling thread's size for the test).
 6. **Retained-regex review** (`tools/repo_check/checks/regex_census.cpp`): option `--reviewed-files A,B,...`; a pattern
    in a named file without a purpose row is a defect (exit 1, `unreviewed pattern in <file>:<line> digest <d>`); self-test
    case added. `tests/repo_check/batches/r8-g2.cmake` passes the four files; `tests/governance/r8/regex-purposes.tsv`
