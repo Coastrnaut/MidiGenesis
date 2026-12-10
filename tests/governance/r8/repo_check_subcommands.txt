@@ -1,5 +1,6 @@
 # MG-1028 (R8F09-AC02): recorded mg_repo_check subcommand names; renames must keep every one (repo_check_list.cmake).
 # Captured with `mg_repo_check list` at base 237f2df88 (G6 merge) plus the merge fix 1b4d9d1ca; list and self-test built-ins excluded.
+# Updated at the G2 merge b7b298880 (MG-1009/1010): coverage-denominator, musical-baseline, timing-summary added. A new subcommand is added here in the same change.
 accessibility-claims
 accessibility-review
 active-scope
@@ -12,6 +13,7 @@ capability-catalog
 check-package
 claims-docs
 cmake-script-policy
+coverage-denominator
 daw-ableton-reports
 daw-reaper-reports
 dep-graph
@@ -44,6 +46,7 @@ metric-validity-table
 mgl-grammar-diff
 mgl-grammar-doc
 model-ref-single-source
+musical-baseline
 no-python-tooling
 offline-probe
 online-offer-docs
@@ -94,6 +97,7 @@ temp-cleanup
 test-census
 test-honesty
 threat-model
+timing-summary
 tooling-portable
 track-b-runbook
 ux-baseline

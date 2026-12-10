@@ -58,8 +58,8 @@ Builds and tests run only through `cmake/build_token.cmake` (tests with `-DPOOL=
 ## Phase 6: Polish and validation
 
 - [x] T022 Save `ninja -t commands` after the change as evidence/commands-after.txt and record that only mg_repo_check compile/link lines differ (no product command changes)
-- [ ] T023 Targeted tests (cycle-time rule 2, test token): `ctest --preset agent-ninja-release -R "^(governance|docs|research)\." -j 4 --timeout 900`; only the four known round8/integ failures allowed; log saved as evidence/targeted.txt
-- [ ] T024 Run quickstart.md steps 1-4 and tick the tasks; commit "MG-1028 implement: ..." with the evidence folder
+- [x] T023 Targeted tests (cycle-time rule 2, test token): `ctest --preset agent-ninja-release -R "^(governance|docs|research)\." -j 4 --timeout 900`; only the four known round8/integ failures allowed; log saved as evidence/targeted.txt
+- [x] T024 Run quickstart.md steps 1-4 and tick the tasks; commit "MG-1028 implement: ..." with the evidence folder
 
 ## Dependencies
 
