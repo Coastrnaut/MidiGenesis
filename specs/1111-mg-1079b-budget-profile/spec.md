@@ -14,6 +14,26 @@ tasks T018-T022 (now marked "moved to MG-1079b" there). The data shapes are MG-1
 adds only what slice B needs. Predecessors: MG-1079 (slice A: reservations, limit report, deadlines, truncation),
 MG-1078 (authorization record).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-default decision.
+
+- Q: Against which spend is the profile's combined cap compared? → A: Against this profile's own spend: the spent and
+  reserved amounts of all the profile's share spend files plus the request's worst case. The key ring's own combined cap
+  (1000 USD over the key-ring ledger) still applies unchanged beside it.
+- Q: Where is a profile share's spend kept, so a study never mixes with the RC1 shares? → A: In a share spend file named
+  from the profile id and the share, `budget-<profile_id>-share-<share>.jsonl`, beside the key-ring ledger; the RC1
+  files `r6-share-<share>.jsonl` are not read or written while a profile is given.
+- Q: What happens to the opening-balance file with a profile? → A: The profile's `opening_balance_usd` is reported as
+  the opening balance; the RC1 opening-balance file is neither read nor seeded while a profile is given.
+- Q: Which hard stop does the key ring apply with a profile? → A: The profile's `end_utc`; the key-ring session takes it
+  as its hard stop for that run (compiled 2026-12-12 23:59 EST otherwise), and the stop notice names the profile end.
+- Q: When does a key label outside the profile stop the run? → A: At run start, when the key-ring ledger holds any key
+  that is not removed and whose label is not in `key_labels` (`budget.profile_key_label`, nothing reserved or sent);
+  removed keys keep their spend and are ignored.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A study's limits come from one profile file (Priority: P1)
@@ -143,7 +163,11 @@ number.
 - **FR-005**: `real_validation --budget-profile FILE` MUST, for the whole run, take the combined cap, the share cap of
   the selected share, the campaign end, the opening balance and the album-bible limit from the profile instead of the
   compiled constants (combined cap 1000 USD, shares research/engineering, hard stop 2026-12-12 23:59 EST, album limit
-  4096), and MUST apply the key ring's hard stop at the profile's end time.
+  4096), and MUST apply the key ring's hard stop at the profile's end time. The profile's combined cap MUST be compared
+  with this profile's own spend (all its share spend files, spent plus reserved, plus the request's worst case,
+  `budget.over_combined`); the key ring's compiled combined cap still applies beside it. Share spend MUST be kept in
+  `budget-<profile_id>-share-<share>.jsonl` beside the key-ring ledger, and the RC1 share and opening-balance files MUST
+  NOT be read or written while a profile is given.
 - **FR-006**: With a profile, the selected share MUST be one of the profile's shares (`usage.share` otherwise), and a
   usable key-ring key whose label is not in `key_labels` MUST stop the run with `budget.profile_key_label` before
   anything is reserved or sent.
