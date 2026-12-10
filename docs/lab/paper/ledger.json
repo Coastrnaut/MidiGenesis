@@ -3,7 +3,7 @@
  "scope": "computational-only; no participant research",
  "baseline": "f30c9b8df05c47f5569f60d12fd0d29c05294b0a",
  "current": null,
- "next_action": "RP-031: close stage 2 (n = 30, cap 499.00, hard stop Sat 2026-12-12 23:59 EST), then the 0 USD offline steps, the registered analysis and the report fill; allocate the features proposed in docs/lab/research-review-audit/ledger-audit-2026-12-09.md (lead decision, not done by the audit). Earlier: RP-179 chores and RP-180 follow-ups; Table A1 rows as engineering sends commit ids",
+ "next_action": "RP-031: stage 2 (n = 30, ended 22:18:02 EST 2026-12-09) and the supplement blocks R-1..R-6 are recorded, block status PASS (docs/lab/research-review-audit/rulings-2026-12-10.md section 20.1; R-3 tally section 65); after the window: the 0 USD offline steps, the registered analysis and the report fill (XC-13); allocate the features proposed in docs/lab/research-review-audit/ledger-audit-2026-12-09.md (lead decision, not done by the audit). Earlier: RP-179 chores and RP-180 follow-ups; Table A1 rows as engineering sends commit ids",
  "features": [
   {
    "id": "RP-001",

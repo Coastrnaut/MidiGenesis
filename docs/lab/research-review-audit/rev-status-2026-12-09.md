@@ -349,3 +349,29 @@ Rev b (this version, against 4b1009bb1). Old values are those of rev a (cf7ef13e
 
 Line numbers of unchanged rows outside MS sections 5.8, 8 and 3-4 (for example 10A.4-3 and 10A.4-5) were not
 re-read for rev b.
+
+## 14. 2026-12-10 status (appended about 12:15 EST; rev b above is unchanged)
+
+Source: agents-1210b/b73-rev-status.md section 5. Each line names the stale rev b text and what overtook it. Commits
+checked with `git log -1` on research/paper. Outcome-blind: no RC1 result field read.
+
+- **S1, REV-12 row (section 2).** "Proposals R12-M1..M7 not yet in MS" is stale: R12-M1..M6 are in MS (1fa3c8e6e).
+  R12-M7 (reporting rules for the RC1 post-run slots) was left out by instruction (rev-integration-log-2.md:22) and is
+  applied with the REV-11 fills.
+- **S2, REV-17 row and do-now item 2 (section 11).** RV now records the DOI (a769c746b) and the settled count 113
+  (c6a7fb436, 0ec50cbd9). Item 2 is done. The REV-17 rerun on the filled MS and TR (XC-25) stays post-run.
+- **S4, REV-11 and REV-14 "in progress tonight" (sections 2, 10, 13) and do-now items 3-5 (section 11).** The work
+  committed: REV-11 closeout bbaccd5ef and MS integration 9a18dc237; new-study fold 38e72d300; TR sync cac7e9db4; red
+  team fd0438a9a; R12-M1..M6 1fa3c8e6e (W2 merged). The mark "in progress tonight" no longer applies to any row; REV-11
+  and REV-14 keep their base status post-run.
+- **S7, REV-14 row.** The design named there, study400-exploratory-design.md rev b, is superseded by b19 v2, b47 rev 2
+  (eb3e521dd) and the 13.R4 arms P, P+ and T.
+- **S8, do-now item 6 (section 11).** The XC-28 question is in the owner packet (agents-1210b/b42 item 13, 0bde4ae8d),
+  answer due at X06. Nothing is left for research to send.
+
+Also checked: **do-now item 1 (REV-16, P019).** `paper/exp/x8-results.json:2152` is the P019 prompt descriptor only
+(baroque, minor, tempo 84, tonic_pc 9); the file records no per-cell failure code. It agrees with the parenthesis:
+claude-direct-mgl has 56 recorded cells and 54 accepted (`inputs_coverage`), and its seed-2026 plan list has no P019
+or P023 file. The failure code is in a committed review record: `archive/review-wave2/pl.md:62-64` gives the Claude
+direct cell P019, seed 2026, final-turn `mgl.compile.engine_failed` ("bass range must span at least an octave"). The
+parenthesis at MS:293 and MS Table 2 row 3 is right; the manuscript wording is left to the manuscript editor.
