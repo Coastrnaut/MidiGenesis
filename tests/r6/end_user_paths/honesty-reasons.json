@@ -437,6 +437,7 @@
       "programs": [
         "backlog.cmake",
         "citation.cmake",
+        "coverage_index.cmake",
         "dispositions_list.cmake",
         "integration_allowed_paths.cmake",
         "integration_cherry_picks.cmake",
@@ -451,7 +452,7 @@
         "stale.cmake",
         "status_accounting.cmake"
       ],
-      "reason": "Round 8 group G1 drivers (MG-1001 ledger roundtrip, stale writes, status accounting and later-id ordering; MG-1002 integration review; MG-1003 spec history; MG-1004 dispositions, oracle isolation and run honesty; CR-19 backlog and allocate). Each counts its cases or checks and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any failed; only a run where every case passed prints its summary as the last line (`<driver>.cmake: all N cases ok`, `dispositions: OK (...)` from mg_repo_check after a successful json-v1 listing, `oracle isolation: OK (...)`), which is the pass pattern."
+      "reason": "Round 8 group G1 drivers (MG-1001 ledger roundtrip, stale writes, status accounting and later-id ordering; MG-1002 integration review; MG-1003 spec history; MG-1004 dispositions, oracle isolation and run honesty; CR-19 backlog and allocate; CR-11 coverage_index.cmake, whose summary `coverage index: OK (...)` is printed only after its planted self-test and every count check passed). Each counts its cases or checks and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any failed; only a run where every case passed prints its summary as the last line (`<driver>.cmake: all N cases ok`, `dispositions: OK (...)` from mg_repo_check after a successful json-v1 listing, `oracle isolation: OK (...)`), which is the pass pattern."
     },
     {
       "id": "r8-g19-drivers",

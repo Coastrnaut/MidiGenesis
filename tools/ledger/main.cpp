@@ -69,7 +69,7 @@ int usage(const std::string& why) {
                          "       mg_ledger [--root DIR] lint [--before FILE | --base REV] [--from N] [--no-frozen]\n"
                          "       mg_ledger [--root DIR] extend --round N [--dry-run] [--baseline-rev REV] [--manifest P]"
                          " [--write-manifest | --check-manifest]\n"
-                         "       mg_ledger [--root DIR] backlog [--state S]\n"
+                         "       mg_ledger [--root DIR] backlog [--state S | --write | --check] [--out FILE]\n"
                          "       mg_ledger [--root DIR] allocate [--count N] [--apply --name T --slug S --deps LIST"
                          " --scope T --acceptance T --note T [--phase T] [--manifest P]]\n", why.c_str());
     return 2;
