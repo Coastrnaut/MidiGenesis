@@ -1310,6 +1310,24 @@
       "why": "MG-985: scored-notes and identity SHA-256 (metric seam rule) of the 5 genre dev fixtures (tests/fixtures/mgl/genres) x seeds 1 and 20261203 x engine arms default and boundary-aware, taken from the Windows x64 MSVC Release build after the MG-984 part 1 fixes and before any mg_core part 2 source edit; compared on every platform with no tolerance (reproduction-rules.md); a mismatch is fixed in its own feature (MG-994..MG-999), never by changing a pin"
     },
     {
+      "path": "tests/core_standalone/rhythm_guide_check.cpp",
+      "class": "determinism",
+      "count": 10,
+      "values": [
+        "105c8668d12efcb4b9b574634b75588765f13356da144724be38b67b33743878",
+        "6d46014568c3d1cce6faa6d96ef8b760304e42ff9663498cc5b59de1ce76c52f",
+        "73d9bb8b6b0c5f7897cd57212421145e4d3670bdafc95e532a1884b85697acb8",
+        "8490ad3d0eba573ca2173a72b89bd2bd23e40507aa7b77a9019fb408e491bc11",
+        "96a16abcb0ecafd2090f055b995f832b55ae61e8e3becf0569e4a6a3bdf716d2",
+        "c50e980fb64e0d0bf5098f5d52183d063d5f64c59eebc5d0f6ca64bf7bd764f0",
+        "d8ddcb2d7a0325bb11e9953506fb3d8e3a62f5db2a4b4c2f9a2fb712af347f39",
+        "e4359c2ef3f5d8da62424b65981c8939dadc65291eef2cd651f633c6eaf00869",
+        "ec6225cd8d59440a7178927db29d86609733a0c8e0c2513fa8d7904b3e8ec7ef",
+        "ed6db45b3db370c90c12ab55a144229c20cc36606c6ee775d7f9d087e6ec1452"
+      ],
+      "why": "MG-1063 song engine parity pins (5 presets x seeds 1 and 7), taken before the coordinated route; the default output must stay byte-identical"
+    },
+    {
       "path": "tests/core_standalone/songwriter_guide_check.cpp",
       "class": "behaviour",
       "count": 12,
