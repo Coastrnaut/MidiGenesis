@@ -64,7 +64,7 @@ struct Ctx {
     }
     const Attempt* paired() const { return ledger.find(s("paired_attempt_id")); }
     bool refusedWithoutWorkspaceCode() const {
-        return s("status") == "refused" && s("refusal_code").rfind("ws.", 0) != 0;
+        return rec.contains("refusal_code") && s("status") == "refused" && s("refusal_code").rfind("ws.", 0) != 0;
     }
 };
 
