@@ -443,6 +443,11 @@
       "why": "workspace schema migration digests (independent schema oracle, converted to C++ by MG-967): immutable migrations"
     },
     {
+      "glob": "tests/scripts/test_workspace_sqlite_oracle_native.cpp",
+      "class": "determinism",
+      "why": "MG-1083h native SQLite workspace oracle: hand-pinned digests of the ten shipped migrations and the planted all-zero digest; immutable migrations"
+    },
+    {
       "glob": "tests/unit/test_project.cpp",
       "class": "determinism",
       "why": "SHA-256 known-answer vectors (empty string, abc): never change"
@@ -15088,6 +15093,25 @@
         "6f45545a3a5176c0101f5c9083a0e4a8046c6b16442ab16ef5e3b20514184bc9"
       ],
       "why": "workspace schema migration digests (independent schema oracle, converted to C++ by MG-967): immutable migrations"
+    },
+    {
+      "path": "tests/scripts/test_workspace_sqlite_oracle_native.cpp",
+      "class": "determinism",
+      "count": 11,
+      "values": [
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "5aa27547ec9131a28f991029f591281ea94aff7c0631701848e95282fcb34595",
+        "5df1bd8e8227b0c185b3211564ee37a9fdb8c5a2f97e30de14ccd6506b0a2dc4",
+        "6706ef98b7844d57cd31a75254febf5a2344b06051caeb210bef46cede570e89",
+        "6f45545a3a5176c0101f5c9083a0e4a8046c6b16442ab16ef5e3b20514184bc9",
+        "708b3f77a1447332efc87de8b4ddcafcc5cd2b22e678e7f8814144ccf152ab9d",
+        "8ab533a5f8755f7d0d6354a76bb65df83ea64bbb6218a963d8c1a6dd8be33d19",
+        "a5d761cec59011a211133ec6a5551a8154c3d87288be13fd7195b99c616a0286",
+        "bbfc3fd60f435947e5a91fa46324de402f25d598a40bff345186e0e711dcf31b",
+        "dad1545f9d839f65723d0edf1b155763f12f165e512f58c20f90c71b82d528fc",
+        "e95805643ac5e1fa84f872ae57c22db08a7625cf0ec156a224db388a901f5d63"
+      ],
+      "why": "MG-1083h native SQLite workspace oracle: hand-pinned digests of the ten shipped migrations and the planted all-zero digest; immutable migrations"
     },
     {
       "path": "tests/unit/test_mcp_role_tools.cpp",
