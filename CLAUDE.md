@@ -244,11 +244,53 @@ Engineering plans, round folders, release, security, research register and repor
   gates. From that point this replaces the "no merge into main", "no full gates" and "main's ledger gets no Round 8
   change until X06" rules above. Gates and builds never touch the frozen bin-root, the freeze worktree, the reserve-build
   binary or the MidiGenesis-out run folders; the MIDI lane uses the bin-root binaries only.
+  Owner amendment 2026-12-10 (~13:20 EST, PM session: "use key 5 to run a five dollar pilot, we need the steering get
+  development and all branches consolidated so we start gaating again", then "Now, beside the runs (Rec.)"; confirmed in
+  the lead session, "Yes, amend and start"): Round 8 consolidation into main starts now, beside the paid runs, instead of
+  after the experiments. round8/integ, integ-next and the other round8/* branches merge into main through batch gates; the
+  round8/integ pending ledger moves into main's ledger and Round 8 passes are recorded from main gates. Gates and builds
+  never touch the frozen bin-root, the freeze worktree, the reserve-build binaries or the MidiGenesis-out run folders, and
+  they pause during quiet windows (E13, E06, E29, E41, E46, E49). The paid runs keep priority on the machine.
   Stages: last gate, candidate reconciliation (the 12 Round 7 ids, the 97 predecessors,
   MG-890/891/894/895/897 and all MG-898..993, three CIs green on the candidate), measurement containment (steer
   FZ-01..03), certificates A/B/C on one candidate, then one detached MG-769 freeze only on the PM's GO, then per-entry
   release. The gate result, candidate SHA, freeze record, MG-769 pass and first registered run are separate facts.
   Never use real_validation fullsong --dry-run as a no-send probe.
+- **Paid key switching (owner 2026-12-09 and 2026-12-10, lesson from the 12-10 key-2 stop)**: owner, PM session ~10:56
+  EST: "learn the lesson from this stop and commit it to memor and claude, next time we run into our spending limit for
+  key 3, automatically switch to key 4 and repeat the runs to not lose any work"; confirmed in the lead session 11:01 EST
+  ("Yes, add it (Recommended)"). Any provider spend refusal ('reached your specified API usage limits', 'Your credit
+  balance is too low' or another billing/credit refusal) switches to the next key automatically (2->3->4->5) with no
+  owner or PM ask. The driver stops at the first spend refusal, never continues later rows on a dead key, and reruns the
+  refused song as the same cell (row, brief, seed, settings, order) on the next key as attempt 2, keeping the attempt-1
+  log. Zero-token refusals are operational, not study failures; their worst-case bookings are corrected in the
+  reconciliation. Ledger caps are not account balances. The lane stops and reports only when every remaining key refuses.
+- **Token budget (owner 2026-12-10, lesson from the 12-10 pace)**: owner, PM session 12:19 EST: "learn the lesson, remember
+  the lesson and commit it to memory so we dont hit 5 hour session limits"; 12:21 "yea update claude too"; confirmed in the
+  lead session 12:22 EST ("Yes, add it"). The 5-hour plan window is shared by every session. At every heartbeat and before any
+  large task, the PM and the lead check usage with `mcp__ccd_session_mgmt__get_usage` and compare the percent used with the
+  time elapsed in the window (about 20% per hour is sustainable). If the projected use reaches 100% before the reset, cut
+  agents in both sessions at once (on 12-10: 3 engineering and 2 research agents, the paid-run and T6 critical path keeping
+  priority) and tell the owner the numbers. This overrides the 6-8 agent rule while the budget is short. Briefs and reports
+  stay short and point to files rather than pasting them.
+  Owner amendment (lead session 12:24 EST): "the rule should try to target 100% usage, not just make cuts, it also needs to
+  keep agents working to maintain full usage". The aim is to use the whole window, reaching about 100% at the reset, not
+  to stay under it: when the projected use at the reset is clearly below 100%, add agents back (resume paused ones from
+  ROSTER.md first, then the ready queue) until the projection is near 100%; when it is above, cut. Re-check at every
+  heartbeat and adjust both ways, so agents keep working and no usage is left unspent at the reset.
+  Owner, PM session 12:26 EST (confirmed in the lead session 12:34 EST, "Yes, extend it"): "use agents effiencinty and
+  intelligently to achieve 100% usage on the 5 hour windows. dont just cut agents, also make sure we are working on things
+  and backlog to keep the system progressing and research flowing with the 100% usage target". So: spend the window on
+  the highest-value ready work (paid-run and T6 path first, then the ready backlog: paused agents, queued ids, open
+  research asks); match the work to the budget rather than idling, and keep research's requests answered so its lane
+  never stalls on engineering.
+  Owner, PM session 12:58 EST (confirmed in the lead session, "Yes, add it"): "if we are at 40% usage with 4 hours left,
+  why did research just add new agents, that will make us hit the session usage limit early. learn the lesson, remember it
+  and commit it claude". Pacing decisions use the required pace = (100 - used%) / hours left, from `get_usage`, against
+  the slope of the last 30 minutes or more; never a window of 15 minutes or less, and never the whole-window average.
+  Add agents only when that slope is clearly under the required pace (at least 3 points per hour), one agent at a time,
+  waiting a heartbeat to see the effect. Cut at once when over. Count the PM's own heavy drafting as load: while it
+  runs, no session adds agents. When unsure, hold.
 
 ## Round 3 Studio 2.0 rules
 - Single durable Song Workspace Service for manual edits, MGL, agents, workbench, CLI and MCP. Persistent revision and branches, atomic validated commits, lock checks and stale revision refusal. No competing mutable scores. Preserve old .mgproj import/export and support a project directory plus portable archive.
