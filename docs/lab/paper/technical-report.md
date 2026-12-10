@@ -870,7 +870,8 @@ reading of it. This note states which. It is not a deviation item, and the regis
   constraint list defines metre with no arm limit (`:25`). The secondaries name both "each constraint separately ...
   McNemar exact on seed 1" and "metre and duration satisfaction in the prose arm" (`:27`). Metre is not in the primary,
   which is {tempo, key} only (`:26`). The analysis used both secondary readings. The run script scored metre for every
-  generation in both arms (`exp/x12_run.py:57`). The seed-1 McNemar loop covers tempo, key and metre in both arms
+  generation in both arms (`exp/x12_run.py:52` at its first commit 1420d236b; the same line is :57 at HEAD after
+  later edits that changed no scoring). The seed-1 McNemar loop covers tempo, key and metre in both arms
   (`exp/x12_analyze.py:53-67`); this is Table T3 row 1. The all-seed metre and duration counts are prose-only
   (`exp/x12_analyze.py:70-73`); these are rows 2 and 3. In the structured arm metre comes from the preset, so its
   seed-1 metre score is met by construction (the ceiling above).
