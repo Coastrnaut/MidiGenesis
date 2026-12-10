@@ -45,8 +45,8 @@ Every build and ctest run goes through the token wrappers from the slot root (`c
 ## Phase 7: Polish
 
 - [X] T016 Real-map check (SC-005): add `--check-map` to test-select (exit 1 naming each non-`full` row that matches no test of the listing) and call it from tests/governance/r8/test_select.cmake on the real map with a fresh listing of BUILD_DIR/CONFIG (passed by T001's registration); also run the driver once with DRY_RUN=ON on the slot build and record the verdict in the commit
-- [ ] T017 Targeted tests through the test token: `^governance\.r8_test_select`, `^(governance|docs|build)\.`, `^governance\.r8_` (known 4 failures ignored); record results in the commit
-- [ ] T018 Tick tasks and update quickstart if commands changed
+- [X] T017 Targeted tests through the test token: `^governance\.r8_test_select`, `^(governance|docs|build)\.`, `^governance\.r8_` (known 4 failures ignored); record results in the commit
+- [X] T018 Tick tasks and update quickstart if commands changed
 
 ## Dependencies
 
@@ -56,3 +56,12 @@ US2-US4 build on the same source file, so they run in order; T013 can run beside
 ## Implementation strategy
 
 MVP = US1 + US2 (fail-closed selection). US3 and US4 complete the AC set. One commit per task group.
+
+## Results (2026-12-09)
+
+- Targeted run (`^(governance|docs|build)\.`, 388 tests, test token, -j 4): 381 passed, 7 failed. Four are the known
+  failures named in the brief (r6_ledger_lint, r6_spec_frozen_at_gate, round6_migration, temp_leak);
+  r6_evidence_build_record (EBR-007) fails on the base as well. Two were caused by this group and are fixed:
+  governance.r6_test_honesty (the fixture had a pass pattern without a reviewed reason; it now passes on its exit code)
+  and governance.r6_repo_check_batch_parity (the new checks had no parity record; tests/repo_check/parity/r8-g11.json
+  added). Both re-run green with the MG-1051 run (9/9).
