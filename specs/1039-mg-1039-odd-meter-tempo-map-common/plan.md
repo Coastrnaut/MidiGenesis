@@ -1,113 +1,66 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Odd-meter tempo map, common origin and one conductor in the production MIDI pack
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `round8/mg-1037-1041-smf` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Prove with the independent oracle that the production MIDI pack keeps one conductor and absolute ticks in an
+odd-meter song with tempo changes, and add the two small product changes the acceptance needs: `bar` on each
+`stems.json` meter entry and the host note plus meter bars in the import checklist. The product test tool of MG-1038
+(`smf_contract_tool`) gains a `pack <case> DIR` mode; the oracle gains `--bars FILE` (bar starts and microseconds
+from the file's own events); a CMake driver compares both with hand-typed expectations under
+`tests/export/smf_contract/`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (mg_core, Qt-free); oracle standard C++ only; CMake script driver
+**Primary Dependencies**: `exportProductionMidi`, `buildProductionSmf`, `stemSmf` (src/export/production_midi.cpp);
+`mg_oracle_smf` (`--tuples`, new `--bars`)
+**Testing**: CTest `export.smf_pack_timebase` (new); existing `core.*production*`, `oracle.*`, Qt unit
+`test_production_midi` rerun as targeted tests
+**Constraints**: no SMF byte change (FR-009); stems.json stays version 2 (additive `bar`); S16 first writer of
+production_midi.cpp; implement after MG-1038 (shares the test tool and driver folder)
+**Scale/Scope**: two fixtures (AC04 map, AC03 three changes), four tracks each
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|-----------|--------|
+| IV Verified MIDI correctness | Pass: independent oracle, hand expectations. |
+| V Test-first | Pass: expectations and planted values before code. |
+| Qt-free core | Pass: production_midi is mg_core; test tool in mg_core_tests. |
+| Determinism / goldens | Pass: SMF bytes unchanged; checklist and stems.json text additions are reviewed (pins if any). |
+| Oracle independence | Pass: `--bars` is standard C++ in tests/oracles; no product include. |
 
-[Gates determined based on constitution file]
+Post-design re-check: Pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/export/production_midi.cpp            # meter entries gain "bar"; checklist meter lines name the bar; host note line
+tests/oracles/fileformat/smf_main.cpp     # --bars FILE
+tests/oracles/fileformat/tuples.cpp/.h    # barStarts(meters, tempos) helper (oracle side)
+tests/export/smf_contract/
+├── smf_contract_tool.cpp                 # + pack <case> DIR (cases timebase_ac04, timebase_ac03)
+├── SmfPackTimebase.cmake                 # driver
+├── expected/timebase_*.txt               # hand-typed bars, seconds, stem notes, conductor, stems.json fields
+└── planted/timebase_*.txt                # note moved one tick, stripped silence, wrong meter bar
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+1. Fixture `timebase_ac04` (480 PPQ): meters 7/8 at bar 1, 4/4 at bar 3; tempos 120 at bar 1, 90 at bar 3; tracks
+   Drums (ch 9, first note at bar 3 tick 3360, ends bar 5), Bass (notes from 0 to bar 3 end), Keys (to bar 4 end, a
+   note at tick 2400 = bar 2 beat 4), Lead (to bar 5 end). Fixture `timebase_ac03`: three tempos and three meters
+   (Clarifications) over six bars.
+2. `pack` exports with `exportProductionMidi` into DIR (fresh name each run) and prints nothing else.
+3. Driver: for the song and each stem run `mg_oracle_smf --tuples` (notes, tempo, meter) and `--bars` (bar start
+   ticks and microseconds); compare stem tuples with the song's tuples of the same track id; compare each stem's
+   tempo/meter with the song's; compare bars with expectations; read `stems.json` with `string(JSON)` for meter
+   `bar`, `first_tick` and names; grep the checklist for the meter lines and the host note.
+4. Product: in the stems.json meter loop add `e["bar"] = mc.bar + 1`; checklist meter line
+   `- [ ] Time signature N/D at tick T (bar B)`; after the "Every stem file starts at bar 1" line add the host note.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
