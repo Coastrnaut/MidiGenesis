@@ -93,4 +93,5 @@ moves. One WIP commit after each phase.
 
 ## Phase 8: Convergence
 
-- [ ] T023 Add hand-written `text` cases in `tests/core/util/errors_text_check.cpp` so that asciiLower, trim, split, join, replaceAll and crlfToLf each have at least 3 cases including an empty input per SC-005 (partial)
+- [X] T023 Add hand-written `text` cases in `tests/core/util/errors_text_check.cpp` so that asciiLower, trim, split, join, replaceAll and crlfToLf each have at least 3 cases including an empty input per SC-005 (partial)
+- T023 result: core.util_text passed (2026-12-09, build of 4f312b86a; 43/43 targeted tests incl. all core.util_*).
