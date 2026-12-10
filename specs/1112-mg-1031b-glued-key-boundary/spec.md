@@ -76,7 +76,7 @@ counts are recorded and every match is reviewed.
 ### User Story 3 - Hostile inputs stay fast (Priority: P2)
 
 An attacker-sized input built from repeated glued prefixes (`_sk-` repeated, `xoxa-` repeated, `aghp_` repeated) is
-redacted within MG-1031's time limit (SC-001 of MG-1031), never by rescanning the same run again and again.
+redacted within MG-1031's time limit (MG-1031 SC-001: under 2 seconds for a 1.2 MB text in optimised builds), never by rescanning the same run again and again.
 
 **Why this priority**: MG-1031 SC-001 (no pathological rescans).
 
@@ -88,8 +88,9 @@ redacted within MG-1031's time limit (SC-001 of MG-1031), never by rescanning th
 
 ### Edge Cases
 
-- A glued key whose prefix is itself a complete key: both are replaced (two counts), or the first replacement already
-  covers both (one count); no key byte survives.
+- A glued key whose prefix is itself a complete key (for example a generic `sk-` key followed by `-ghp_...`): the first
+  key's token already runs through the glued part, so one `[secret]` replaces both and one secret is counted; when the
+  first token stops before the glued key, the glued key is replaced separately and counted again. No key byte survives.
 - A key glued to a prefix inside a JSON string value or a URL query: replaced; the quotes and the `?name=` text are kept.
 - The connection-flow and credential-store masking profiles (MG-1031 FR-010) are unchanged by this feature: they already
   replace `sk-ant-` tokens anywhere and do not handle third-party families.
@@ -132,7 +133,8 @@ redacted within MG-1031's time limit (SC-001 of MG-1031), never by rescanning th
   `-`, `_`) are replaced with the prefix kept.
 - **SC-002**: 0 repository false positives for the forms FR-001 and FR-002 make redacted, recorded with the search used;
   the generic `sk-` after a letter or digit, which stays unredacted, is recorded with its match count.
-- **SC-003**: every new 1 MiB adversarial input completes within MG-1031's adversarial limit.
+- **SC-003**: every new 1 MiB adversarial input completes within MG-1031's adversarial limit (MG-1031 SC-001: under 2
+  seconds per input in optimised builds).
 - **SC-004**: the existing MG-1031 golden, Unicode, adversarial and mask cases and `core.redaction_parity` pass, with
   any new parity difference listed as a glued key.
 

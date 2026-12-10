@@ -10,32 +10,35 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the shape of each key family (start text, body characters, minimum length) defined for the glued rule? [Completeness, Spec §FR-001, data-model.md]
-- [ ] CHK002 Is it specified which prefix characters may precede a glued key, per family? [Completeness, Spec §FR-001, §FR-002, Clarifications]
-- [ ] CHK003 Is it specified what is kept (prefix) and what is counted (one secret per key)? [Completeness, Spec §FR-003]
-- [ ] CHK004 Are the masking profiles' scope (in or out) stated? [Completeness, Edge Cases, Assumptions]
+- [x] CHK001 Is the shape of each key family (start text, body characters, minimum length) defined for the glued rule? [Completeness, Spec §FR-001, data-model.md]
+- [x] CHK002 Is it specified which prefix characters may precede a glued key, per family? [Completeness, Spec §FR-001, §FR-002, Clarifications]
+- [x] CHK003 Is it specified what is kept (prefix) and what is counted (one secret per key)? [Completeness, Spec §FR-003]
+- [x] CHK004 Are the masking profiles' scope (in or out) stated? [Completeness, Edge Cases, Assumptions]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the outcome for a glued key whose prefix is itself a key stated without an "either/or"? [Clarity, Edge Cases]
-- [ ] CHK006 Is "MG-1031's adversarial limit" traceable to a numeric limit? [Clarity, Spec §SC-003, MG-1031 SC-001]
+- [x] CHK005 Is the outcome for a glued key whose prefix is itself a key stated without an "either/or"? [Clarity, Edge Cases]
+- [x] CHK006 Is "MG-1031's adversarial limit" traceable to a numeric limit? [Clarity, Spec §SC-003, MG-1031 SC-001]
 
 ## Requirement Consistency
 
-- [ ] CHK007 Do the clarifications (measured counts) and FR-002 (generic `sk-` only after `-`/`_`) agree? [Consistency]
-- [ ] CHK008 Is the stage rule (second stage only) consistent between FR-004, the clarifications and the plan? [Consistency]
+- [x] CHK007 Do the clarifications (measured counts) and FR-002 (generic `sk-` only after `-`/`_`) agree? [Consistency]
+- [x] CHK008 Is the stage rule (second stage only) consistent between FR-004, the clarifications and the plan? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Is the number of planted cases and their spread over families and prefixes measurable? [Measurability, Spec §SC-001]
-- [ ] CHK010 Is the false-positive measurement reproducible (search text named, tracked files only)? [Measurability, Spec §FR-005, §SC-002]
+- [x] CHK009 Is the number of planted cases and their spread over families and prefixes measurable? [Measurability, Spec §SC-001]
+- [x] CHK010 Is the false-positive measurement reproducible (search text named, tracked files only)? [Measurability, Spec §FR-005, §SC-002]
 
 ## Security and Privacy
 
-- [ ] CHK011 Are test values required to be obviously fake and offline? [Coverage, Spec §FR-007]
-- [ ] CHK012 Are hostile repeated inputs for each new glued form covered by a requirement? [Coverage, Spec §FR-006, User Story 3]
+- [x] CHK011 Are test values required to be obviously fake and offline? [Coverage, Spec §FR-007]
+- [x] CHK012 Are hostile repeated inputs for each new glued form covered by a requirement? [Coverage, Spec §FR-006, User Story 3]
 
 ## Notes
+
+- Review 2026-12-10 (feature agent): CHK005 fixed (edge case rewritten without either/or); CHK006 fixed (SC-003 and
+  User Story 3 name MG-1031 SC-001's 2-second limit). Other items met as written.
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation
