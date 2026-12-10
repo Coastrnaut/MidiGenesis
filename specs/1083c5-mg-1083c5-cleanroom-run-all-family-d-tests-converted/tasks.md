@@ -52,7 +52,7 @@
 
 - [X] T014 Targeted tests (-j 4, --timeout 900): `^evidence\.r7_(cleanroom|run_all)$`, `^(governance|docs)\.`,
   `^evidence\.r7_`, `^governance\.r6_cleanroom_`; evidence/targeted.txt and a quickstart run record
-- [ ] T015 Tick tasks, commit and push
+- [X] T015 Tick tasks, commit and push
 
 ## Dependencies
 
