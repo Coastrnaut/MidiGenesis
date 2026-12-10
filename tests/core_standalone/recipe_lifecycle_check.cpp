@@ -227,6 +227,7 @@ int refusals() {
         [](Json& d) { d["entries"].mutArray()[0]["score"] = Json(1); },
         [](Json& d) { d["entries"].mutArray()[0]["recipe_sha256"] = Json("ABC"); },
         [](Json& d) { d["entries"].push(d["entries"].asArray()[0]); },
+        [](Json& d) { d["entries"].mutArray()[0]["roles"].mutArray()[0] = Json("kazoo"); },
     };
     for (const auto& m : tablePlants) {
         Json d = good;
@@ -340,6 +341,13 @@ int pairsAndMigration() {
     const Json& rec = pr.value().record;
     CHECK(rec["grade"].asString() == "paired" && rec["label"].asString() == "paired technical comparison; not listening-validated");
     CHECK(rec["pairs"]["items"].size() == 2 && rec["pairs"]["with"]["version"].asInt() == 1 && rec["run"]["songs"].asInt() == 4);
+    {
+        const Json& item = rec["pairs"]["items"].asArray()[0];
+        CHECK(item["roles"].size() == v2.roles.size());
+        std::int64_t sumB = 0;
+        for (const auto& pe : item["roles"].asArray()) sumB += pe["b_notes"].asInt();
+        CHECK(sumB == item["b_notes"].asInt() && item["roles"].asArray()[1]["role"].asString() == "bass");
+    }
     // A seed with one side only.
     Evidence lop = ev;
     lop.songs.pop_back();

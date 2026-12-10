@@ -89,8 +89,8 @@ MVP = US1 (promotion with honest grade through the kit). US2 completes AC04; US3
 
 ## Phase 8: Convergence
 
-- [ ] T021 Record both note counts per role (not only song totals) in each pair item of the decision record in `src/generators/recipe_lifecycle.cpp`, checked in `core.recipe_lifecycle` per FR-010 / SC-004 (partial)
-- [ ] T022 Prefix every `decide` refusal message with its field (`[code] field: message`) in `src/generators/recipe_lifecycle.cpp` per FR-017 (partial)
-- [ ] T023 Compose three seeds (1, 7, 42) per recipe in the `promote` mode of `tests/evidence/kit/recipes.cmake` per SC-001 (partial)
-- [ ] T024 Compare the table bytes as well as the record bytes in the `promote` determinism check of `tests/evidence/kit/recipes.cmake` per SC-005 (partial)
-- [ ] T025 Refuse an entry role that is not a role name (`recipe.lifecycle.bad_table`) in `parseLifecycleTable`, with a planted case in `core.recipe_lifecycle`, per FR-001 (partial)
+- [X] T021 Record both note counts per role (not only song totals) in each pair item of the decision record in `src/generators/recipe_lifecycle.cpp`, checked in `core.recipe_lifecycle` per FR-010 / SC-004 (partial)
+- [X] T022 Prefix every `decide` refusal message with its field (`[code] field: message`) in `src/generators/recipe_lifecycle.cpp` per FR-017 (partial)
+- [X] T023 Compose three seeds (1, 7, 42) per recipe in the `promote` mode of `tests/evidence/kit/recipes.cmake` per SC-001 (partial)
+- [X] T024 Compare the table bytes as well as the record bytes in the `promote` determinism check of `tests/evidence/kit/recipes.cmake` per SC-005 (partial)
+- [X] T025 Refuse an entry role that is not a role name (`recipe.lifecycle.bad_table`) in `parseLifecycleTable`, with a planted case in `core.recipe_lifecycle`, per FR-001 (partial)

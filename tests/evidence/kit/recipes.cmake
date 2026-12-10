@@ -3,8 +3,9 @@
 # reading the table. `cmake -P` with -DEXE=<mg_evidence> -DMG=<midigenesis> -DORACLE=<mg_oracle_recipe>
 # -DSRC=<tests/evidence/kit> -DEXPECT=<tests/fixtures/recipes/first-sketch-expect.json>
 # -DCUSTOM=<tests/fixtures/recipes/custom_valid.json> -DWORK=<scratch dir> -DMODE=<mode>; passes on its exit status.
-#   promote   all five built-in recipes promoted from seeds 1 and 7 (SC-001); every composed file also passes the
-#             independent oracle; status shows five promoted lines with the fixed label; same inputs, same record bytes
+#   promote   all five built-in recipes promoted from seeds 1, 7 and 42 (SC-001); every composed file also passes the
+#             independent oracle; status shows five promoted lines with the fixed label; same inputs, same record
+#             and table bytes
 #   refusals  one planted defect, one code (SC-002): score, delete, listening, unknown recipe, missing evidence, a
 #             changed MIDI byte, a missing file, an open attempt, a path escape (exit 7), other-version evidence, an
 #             existing record, a bad table; the table and the record are untouched on every refusal
@@ -106,7 +107,7 @@ if(MODE STREQUAL "promote")
         mg(show-${id} recipes show ${id} --json)
         roles_of(${id} rs)
         set(run "${WORK}/run-${id}")
-        foreach(seed 1 7)
+        foreach(seed 1 7 42)
             compose("${run}" "${id}-${seed}" ${id} ${seed})
             execute_process(COMMAND "${ORACLE}" "${run}/artifacts/${id}-${seed}.mid" "${EXPECT}" ${id} RESULT_VARIABLE orc OUTPUT_QUIET ERROR_QUIET)
             check_eq("${orc}" "0" "promote: ${id} seed ${seed} passes the independent oracle")
@@ -114,7 +115,7 @@ if(MODE STREQUAL "promote")
         ev(d-${id} kit recipe-decide --table "${T}" --run-dir "${run}" --kind promote --recipe ${id} --version 1 --use-case ${id}
            --roles ${rs} ${BASE} --out "${WORK}/${id}-promote.json")
         check_eq("${d-${id}_RC}" "0" "promote: ${id} promoted")
-        ck("promote: ${id} line" "${d-${id}_OUT}" MATCHES "^decision promote ${id}@1 use_case=${id} status=promoted grade=technical songs=2 record=${id}-promote.json")
+        ck("promote: ${id} line" "${d-${id}_OUT}" MATCHES "^decision promote ${id}@1 use_case=${id} status=promoted grade=technical songs=3 record=${id}-promote.json")
         file(READ "${WORK}/${id}-promote.json" rec)
         string(JSON lab GET "${rec}" label)
         check_eq("${lab}" "technical checks only; not listening-validated" "promote: ${id} label")
@@ -139,6 +140,13 @@ if(MODE STREQUAL "promote")
     file(SHA256 "${WORK}/pop_first_sketch-promote.json" h1)
     file(SHA256 "${WORK}/pop-again.json" h2)
     check_eq("${again_RC}|${h2}" "0|${h1}" "promote: same inputs give the same record bytes")
+    # The table too: the same decision into two fresh tables gives byte-identical tables.
+    file(MAKE_DIRECTORY "${WORK}/d2")
+    ev(again2 kit recipe-decide --table "${WORK}/fresh2.json" --run-dir "${WORK}/run-pop_first_sketch" --kind promote --recipe pop_first_sketch
+       --version 1 --use-case pop_first_sketch --roles ${POP_ROLES} ${BASE} --out "${WORK}/d2/pop-again.json")
+    file(SHA256 "${WORK}/fresh.json" f1)
+    file(SHA256 "${WORK}/fresh2.json" f2)
+    check_eq("${again2_RC}|${f2}" "0|${f1}" "promote: same inputs give the same table bytes")
     # The table is never rewritten by status.
     file(SHA256 "${T}" t1)
     mg(st2 recipes status --table "${T}")

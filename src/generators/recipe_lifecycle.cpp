@@ -253,6 +253,7 @@ Result<LifecycleTable> parseLifecycleTable(const Json& doc) {
         std::set<std::string> seen;
         for (const auto& r : e["roles"].asArray()) {
             if (!r.isString() || !seen.insert(r.asString()).second) return bad(f + ".roles", "roles must be unique strings");
+            if (!roleFromName(r.asString())) return bad(f + ".roles", "'" + r.asString() + "' is not a role name");
             x.roles.push_back(r.asString());
         }
         x.status = e["status"].asString();
@@ -401,7 +402,7 @@ Result<DecisionOutcome> decide(const LifecycleTable& t, const RecipeCatalog& cat
                                const std::string& recordFile, const GeneratorRegistry& reg) {
     auto fail = [](const std::string& code, const std::string& msg) { return RT::fail("recipe.lifecycle." + code, msg); };
     // 1. Request shape.
-    if (req.hasDelete) return fail("no_delete", "the lifecycle never removes an entry, a decision record or a recipe");
+    if (req.hasDelete) return fail("no_delete", "delete: the lifecycle never removes an entry, a decision record or a recipe");
     if (req.hasScore) return fail("bad_request", "score: a decision carries no score, rank or best flag (no universal score)");
     if (!kinds().count(req.kind)) return fail("bad_request", "kind: must be candidate, promote, demote or retire");
     if (req.grade == "listening")
@@ -431,33 +432,33 @@ Result<DecisionOutcome> decide(const LifecycleTable& t, const RecipeCatalog& cat
     }
     // 3. Transition.
     const LifecycleEntry* prev = findEntry(t, req.recipe, req.version, req.useCase);
-    if (prev && prev->status == "retired") return fail("retired", "the entry is retired; a returning recipe needs a new version");
+    if (prev && prev->status == "retired") return fail("retired", "status: the entry is retired; a returning recipe needs a new version");
     if (!prev && (req.kind == "demote" || req.kind == "retire"))
-        return fail("no_entry", "no decision exists for " + req.recipe + "@" + std::to_string(req.version) + " use case " + req.useCase);
+        return fail("no_entry", "use_case: no decision exists for " + req.recipe + "@" + std::to_string(req.version) + " use case " + req.useCase);
     // 4. Version discipline.
     const std::string docSha = recipeDocumentSha256(*r);
     if (prev && prev->recipeSha256 != docSha)
-        return fail("version_unchanged", "the recipe document changed under the same id and version; publish a new version");
+        return fail("version_unchanged", "recipe_sha256: the recipe document changed under the same id and version; publish a new version");
     // 5. Evidence presence and integrity.
-    if (!ev.integrityFinding.empty()) return fail("evidence_integrity", ev.integrityFinding);
-    if (!ev.attemptsComplete) return fail("evidence_integrity", "attempts.jsonl has an attempt without a terminal line");
+    if (!ev.integrityFinding.empty()) return fail("evidence_integrity", "run: " + ev.integrityFinding);
+    if (!ev.attemptsComplete) return fail("evidence_integrity", "attempts: attempts.jsonl has an attempt without a terminal line");
     std::vector<const EvidenceSong*> mine, old;
     for (const auto& s : ev.songs) {
         if (s.manifestSha256.empty() || s.midiSha256 != s.doc["midi"]["sha256"].asString())
-            return fail("evidence_integrity", s.manifest + ": the manifest's midi.sha256 does not match the indexed MIDI file");
+            return fail("evidence_integrity", "midi: " + s.manifest + ": the manifest's midi.sha256 does not match the indexed MIDI file");
         if (manifestNames(s.doc, req.recipe, req.version))
             mine.push_back(&s);
         else if (req.pairWith && manifestNames(s.doc, req.pairWith->first, req.pairWith->second))
             old.push_back(&s);
         else if (s.doc["recipe"]["id"].asString() == req.recipe)
-            return fail("stale_evidence", s.manifest + ": composed from " + req.recipe + "@" + std::to_string(s.doc["recipe"]["version"].asInt()) +
+            return fail("stale_evidence", "recipe: " + s.manifest + ": composed from " + req.recipe + "@" + std::to_string(s.doc["recipe"]["version"].asInt()) +
                                               ", not version " + std::to_string(req.version));
     }
     if (ev.indexRows == 0 || mine.empty())
-        return fail("no_evidence", "the run folder holds no compose manifest of " + req.recipe + "@" + std::to_string(req.version));
+        return fail("no_evidence", "run: the run folder holds no compose manifest of " + req.recipe + "@" + std::to_string(req.version));
     // 6. Staleness.
     for (const auto* s : mine)
-        if (auto why = evidenceMismatch(s->doc, *r); !why.empty()) return fail("stale_evidence", s->manifest + ": " + why);
+        if (auto why = evidenceMismatch(s->doc, *r); !why.empty()) return fail("stale_evidence", "roles: " + s->manifest + ": " + why);
     // 7. Technical checks.
     Json failures = Json::array();
     for (const auto* s : mine) technicalChecks(*s, *r, failures);
@@ -469,7 +470,7 @@ Result<DecisionOutcome> decide(const LifecycleTable& t, const RecipeCatalog& cat
             reason = "technical checks failed on new evidence: " + failures.asArray()[0]["role"].asString() + " " +
                      failures.asArray()[0]["check"].asString();
         } else {
-            return fail("checks_failed", failures.asArray()[0]["song"].asString() + " role " + failures.asArray()[0]["role"].asString() + ": " +
+            return fail("checks_failed", "checks: " + failures.asArray()[0]["song"].asString() + " role " + failures.asArray()[0]["role"].asString() + ": " +
                                              failures.asArray()[0]["check"].asString());
         }
     }
@@ -477,24 +478,24 @@ Result<DecisionOutcome> decide(const LifecycleTable& t, const RecipeCatalog& cat
     std::string grade = req.grade;
     Json pairs(nullptr);
     if (req.pairWith || grade == "paired") {
-        if (!req.pairWith) return fail("unpaired", "grade paired needs --pair-with (the old side)");
+        if (!req.pairWith) return fail("unpaired", "pair_with: grade paired needs --pair-with (the old side)");
         std::map<std::string, const EvidenceSong*> oldBySeed, newBySeed;
         for (const auto* s : old)
-            if (!oldBySeed.emplace(seedOf(s->doc), s).second) return fail("unpaired", "seed " + seedOf(s->doc) + " has two old-side songs");
+            if (!oldBySeed.emplace(seedOf(s->doc), s).second) return fail("unpaired", "pairs: seed " + seedOf(s->doc) + " has two old-side songs");
         for (const auto* s : mine)
-            if (!newBySeed.emplace(seedOf(s->doc), s).second) return fail("unpaired", "seed " + seedOf(s->doc) + " has two new-side songs");
-        if (oldBySeed.empty()) return fail("unpaired", "no song of the old side " + req.pairWith->first + "@" + std::to_string(req.pairWith->second));
+            if (!newBySeed.emplace(seedOf(s->doc), s).second) return fail("unpaired", "pairs: seed " + seedOf(s->doc) + " has two new-side songs");
+        if (oldBySeed.empty()) return fail("unpaired", "pair_with: no song of the old side " + req.pairWith->first + "@" + std::to_string(req.pairWith->second));
         for (const auto& [seed, s] : newBySeed) {
             (void)s;
-            if (!oldBySeed.count(seed)) return fail("unpaired", "seed " + seed + " has no old-side song");
+            if (!oldBySeed.count(seed)) return fail("unpaired", "pairs: seed " + seed + " has no old-side song");
         }
         for (const auto& [seed, s] : oldBySeed) {
             auto it = newBySeed.find(seed);
-            if (it == newBySeed.end()) return fail("unpaired", "seed " + seed + " has no new-side song");
-            if (s->doc["tempo"].dump() != it->second->doc["tempo"].dump()) return fail("unpaired", "seed " + seed + ": the two sides differ in tempo");
+            if (it == newBySeed.end()) return fail("unpaired", "pairs: seed " + seed + " has no new-side song");
+            if (s->doc["tempo"].dump() != it->second->doc["tempo"].dump()) return fail("unpaired", "pairs: seed " + seed + ": the two sides differ in tempo");
         }
         if (req.differences.empty() || req.limitations.empty())
-            return fail("missing_rationale", "a paired decision states its intended differences and its limitations");
+            return fail("missing_rationale", "differences: a paired decision states its intended differences and its limitations");
         pairs = Json::object();
         Json with = Json::object();
         with["recipe"] = Json(req.pairWith->first);
@@ -509,6 +510,18 @@ Result<DecisionOutcome> decide(const LifecycleTable& t, const RecipeCatalog& cat
             p["b_midi_sha256"] = Json(s->midiSha256);
             p["a_notes"] = Json(totalNotes(*o));
             p["b_notes"] = Json(totalNotes(*s));
+            Json perRole = Json::array();
+            for (const auto& x : r->roles) {
+                const std::string role = roleName(x.role);
+                auto ia = o->tracks.find(role);
+                auto ib = s->tracks.find(role);
+                Json pr = Json::object();
+                pr["role"] = Json(role);
+                pr["a_notes"] = Json(ia == o->tracks.end() ? std::int64_t{0} : ia->second.notes);
+                pr["b_notes"] = Json(ib == s->tracks.end() ? std::int64_t{0} : ib->second.notes);
+                perRole.push(std::move(pr));
+            }
+            p["roles"] = std::move(perRole);
             items.push(std::move(p));
         }
         pairs["items"] = std::move(items);
@@ -519,7 +532,7 @@ Result<DecisionOutcome> decide(const LifecycleTable& t, const RecipeCatalog& cat
     // 9. Retirement.
     Json callers(nullptr), migration(nullptr);
     if (kind == "retire") {
-        if (!req.callers) return fail("callers_unmigrated", "retirement needs the caller map of the version (kit recipe-callers)");
+        if (!req.callers) return fail("callers_unmigrated", "callers: retirement needs the caller map of the version (kit recipe-callers)");
         const Json& c = *req.callers;
         if (c["schema"].asString() != kCallersSchema || c["recipe"].asString() != req.recipe || c["version"].asInt(-1) != req.version)
             return fail("bad_request", "callers: the caller map is not for " + req.recipe + "@" + std::to_string(req.version));
@@ -531,10 +544,10 @@ Result<DecisionOutcome> decide(const LifecycleTable& t, const RecipeCatalog& cat
         if (count > 0) {
             const std::string self = req.recipe + "@" + std::to_string(req.version);
             if (!req.migration || (*req.migration)["from"].asString() != self)
-                return fail("callers_unmigrated", std::to_string(count) + " caller(s) reference " + self + " and no approved migration from it is given");
+                return fail("callers_unmigrated", "migration: " + std::to_string(count) + " caller(s) reference " + self + " and no approved migration from it is given");
             const std::string to = (*req.migration)["to"].asString();
             if (!req.pairWith || req.pairWith->first + "@" + std::to_string(req.pairWith->second) != to)
-                return fail("unpaired", "retirement with callers needs the regression map: a paired run against the migration target " + to);
+                return fail("unpaired", "pair_with: retirement with callers needs the regression map: a paired run against the migration target " + to);
             migration = Json::object();
             migration["file"] = Json(req.migrationFile);
             migration["sha256"] = Json(req.migrationSha256);
@@ -603,7 +616,7 @@ Result<DecisionOutcome> decide(const LifecycleTable& t, const RecipeCatalog& cat
     std::sort(v.begin(), v.end(), [](const LifecycleEntry& a, const LifecycleEntry& b) {
         return std::tie(a.recipe, a.version, a.useCase) < std::tie(b.recipe, b.version, b.useCase);
     });
-    if (v.size() > kMaxLifecycleEntries) return fail("bad_table", "the table would exceed 4096 entries");
+    if (v.size() > kMaxLifecycleEntries) return fail("bad_table", "entries: the table would exceed 4096 entries");
     return out;
 }
 
