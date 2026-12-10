@@ -105,7 +105,10 @@ slice MG-1083c5 replaced by a completion comment, closing MG-1083c.
 - The two tools run one after the other on the same planted root; the first tool's outputs are moved aside or removed
   before the second, as before.
 - Bytecode caches written by the oracle under the planted scripts folder are removed before the evidence tool runs.
-- The clean-room work folder and worktree are named by a UTC stamp; only that stamp is declared volatile.
+- The clean-room work folder and worktree are named by a UTC stamp, declared volatile; in commit mode the report's
+  environment-differences part is also blanked (it records the driver, a declared code identity), and in run-all the
+  summary entries' manifest_sha256 is blanked (fresh studio ids per call; the bundle content covers the manifests).
+  Nothing else is normalized.
 - The dry-run plan of the repository's registry reads the tree only and writes nothing.
 - The tests keep their timeouts (900 s clean room, 1800 s run all), the offscreen environment, the clean room's "FAIL "
   fail regex and both pass lines.
