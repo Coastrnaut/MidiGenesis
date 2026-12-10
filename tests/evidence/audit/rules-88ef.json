@@ -1,0 +1,86 @@
+{
+  "corpus": {
+    "rest_bridge_ticks": 960,
+    "run_notes": 16
+  },
+  "melody": {
+    "e3_chords": [
+      [
+        0,
+        4,
+        7
+      ],
+      [
+        0,
+        3,
+        7
+      ],
+      [
+        0,
+        3,
+        6
+      ],
+      [
+        0,
+        4,
+        8
+      ],
+      [
+        0,
+        4,
+        7,
+        10
+      ],
+      [
+        0,
+        4,
+        7,
+        11
+      ],
+      [
+        0,
+        3,
+        7,
+        10
+      ],
+      [
+        0,
+        3,
+        6,
+        10
+      ],
+      [
+        0,
+        3,
+        6,
+        9
+      ]
+    ],
+    "m2a_hard_notes": 8,
+    "m2a_review_notes": 7,
+    "m2b_chain_max": 9,
+    "m2b_chain_min": 6,
+    "m2b_review_notes": 10,
+    "m2c_window_notes": 12,
+    "window_notes": 6
+  },
+  "rules_doc_sha256": "5409b14a1f60f321b1d431728b3ad96ded13e0dcfd2f6af687ec26737c728d80",
+  "rules_version": "r14-brief-authoring.md section 3.2 at 88ef63c85 (key names and numbers masked; no word floor; no T5)",
+  "schema": "mg.audit.rules/1",
+  "text": {
+    "line": [
+      1,
+      2
+    ],
+    "mask_steps": [
+      "key_quality",
+      "digits"
+    ],
+    "t3_hard_min_words": 0,
+    "t5_enabled": false,
+    "t5_line": [
+      1,
+      2
+    ]
+  }
+}

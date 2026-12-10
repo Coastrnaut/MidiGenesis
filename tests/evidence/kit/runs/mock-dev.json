@@ -1,0 +1,17 @@
+{
+  "schema": "mg.kit.definition/1",
+  "id": "dev-mock",
+  "question": "A provider-using mock operation beside a native one, run in each no-send mode.",
+  "brief_set": {"id": "dev-one", "version": 1},
+  "seeds": [3],
+  "design": {"unit": "brief_seed", "pairing": "brief_seed"},
+  "arms": [
+    {"id": "reply", "operation": "mock_reply", "version": 1, "params": {}},
+    {"id": "gen", "operation": "generate_strategy", "version": 1, "params": {"strategy": "motif_sequence_up", "bars": 1}}
+  ],
+  "checks": ["reply-present"],
+  "analysis": {"primary": "reply-present", "method": "count"},
+  "outputs": {"midi": false, "blind_packet": false},
+  "requested_mode": "MODE",
+  "requested_budget_usd": "BUDGET"
+}

@@ -1,0 +1,64 @@
+# Tasks: Scoped paid request builder, modes S, W and S-nolock (MG-1109)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/builder.md, quickstart.md
+**Start condition**: implement at X06 after MG-1043, MG-1044, MG-1078, MG-1079, MG-1080, MG-1081 are implemented.
+Phases follow the rule-7 slices (a, c1, b1, b2, s, c2). Every test runs on a mock provider or zero transport; no
+task makes a paid call.
+
+## Phase 1: Setup
+
+- [ ] T001 Add `src/evolution/scoped_request.cpp` to mg_core sources and `include/midigenesis/evolution/scoped_request.h`; add `tools/evidence/kit/ops/scoped/{store,apply,ops}.cpp` to the evidence tool
+- [ ] T002 [P] Register `evolution.scoped_request` (tests/evolution/scoped_request_test.cpp) and `evidence.r8_kit_scoped_{dryrun,pair,nolock,refusal,repair,nopromote,records,safety,determinism,bench,nottest}` (`tests/evidence/kit/scoped.cmake -DMODE=<name>`), label `evidence`, TIMEOUT 600, pass on exit status only
+
+## Phase 2: Slice a - builder and T_S (US1, P1)
+
+- [ ] T003 [US1] Implement `buildScopedRequest()` in `src/evolution/scoped_request.cpp`: shared scope-neutral system constant (wording from design-gap-routes.md 6.1 at f7dbb4411, plus `mgl::modelReference()` and the no-imitation sentence); canonical `mg.scoped.request/1` user turn with members `schema`, `prompt`, `description`, `hints`, `base_plan`, `scope`, `reply` = `revised_plan`, `instruction`; `scope` from `instructionPayload(song, instruction, base_sha256)` on the locked base; error `base_plan_missing`
+- [ ] T004 [US1] Implement hashes: `first_request_sha256`, `request_template_sha256` (slots blanked to "", `hints` values only), `system_prompt_sha256`
+- [ ] T005 [P] [US1] Dev briefs `tests/fixtures/scoped/briefs/{b1,b2}.json` and the T_S golden `tests/fixtures/scoped/T_S.golden` with its sha256
+- [ ] T006 [US1] Tests (study400 3.3 test 2 S part, test 11): golden match, determinism, same bytes on two branches of one base, bench template hash fails `template_mismatch`; a brief without a stored base plan fails `base_plan_missing`
+
+## Phase 3: Slice c1 - W mode and T_W (US2, P1)
+
+- [ ] T007 [US2] Add scope mode `whole` (no `scope` member) and `scope_stripped_request_sha256` for S in `src/evolution/scoped_request.cpp`
+- [ ] T008 [P] [US2] T_W golden `tests/fixtures/scoped/T_W.golden` (= T_S golden minus `"scope":""`)
+- [ ] T009 [US2] Tests (test 2 W part, test 4): system turns equal; user turns differ only in `scope`; W first hash = S scope-stripped hash; planted instruction, dropped `base_plan`, changed `hints`, different system turn each fail `request_differs`; W with scope fails `template_mismatch`
+
+## Phase 4: Slice b1 - stored once, S-nolock pairing (US3, P1)
+
+- [ ] T010 [US3] Implement `tools/evidence/kit/ops/scoped/store.cpp`: build S and W once per brief from the stored base and write `mg.kit.scoped_store/1` before any dispatch; S-nolock reads `S.path`; set `paired_attempt_id`
+- [ ] T011 [US3] Test (test 3): S-nolock first request byte-equal to S; planted one-byte change fails `request_differs`; planted S send failure leaves S-nolock bytes and hash unchanged
+
+## Phase 5: Slice b2 - lock-free copy, no promotion (US3, P1)
+
+- [ ] T012 [US3] Implement the recorded `kit.scoped.copy_unlocked` step in `tools/evidence/kit/ops/scoped/apply.cpp`: cell-local branch, lock table L0, tag `ablation`, excluded from candidates and promotion
+- [ ] T013 [US3] Tests (tests 6, 7, 8): S-nolock applies a locked-note change (no `ws.service.locked`) with D_lock = 2 against the manifest L equal in product and MG-1102 oracle; one repair with the bench text and no lock line for W and S-nolock; base revision and person-facing branches unchanged, copy not a candidate
+
+## Phase 6: Slice s - S operation and refusal code (US4, P1)
+
+- [ ] T014 [US4] Implement S apply in `tools/evidence/kit/ops/scoped/apply.cpp` through the studio plan path with lock table L; copy the plan-path error code verbatim into `refusal_code`; one repair with the T_S lock line; second failure → no output, P = 0/|L|, E = E_max; never through MCP
+- [ ] T015 [US4] Test (test 5): mock lock-changing reply → `refused`, `refusal_code` = `ws.service.locked`, spy delta 2, second refusal ends the cell with no output
+- [ ] T016 [US4] Repair-text equality test: the builder's compile-error repair constant equals the literal pieces at comparative_benchmark.cpp:602-604 (read from source)
+
+## Phase 7: Slice c2 - W operation, records, safety (US5, P1)
+
+- [ ] T017 [US5] Register operations `scoped_S`, `scoped_S_nolock`, `scoped_W` (version 1) in `tools/evidence/kit/ops/scoped/ops.cpp` with MG-1043 modes; write the MG-1044 fields (`route`, `lock_table_sha256`, `request_template_sha256`, `context_sha256` K0, `regen_scope_sha256` X or G, `first_request_sha256`, `paired_attempt_id`, `reply_kind`, `repairs` 0-1, `refusal_code`); refusals before send `model_mismatch`, `effort_mismatch`, `request_too_large` (profile `max_request_bytes`, default 400000)
+- [ ] T018 [P] [US5] Planted records `tests/fixtures/scoped/records/` for S (S9-7), W (S9-8), S-nolock (S9-9): one pass and one record per failing field (12 codes)
+- [ ] T019 [US5] Tests (tests 1, 9, 10): dry-run spy deltas 0 on `attempts`, `hostLookups`, `networkObjects`, `sent` 0, `worst_usd` per cell, records `not_sent`; planted records pass/fail on the MG-1044 checker; mock marked and refused as a result; reserve shortfall refuses before send; uncertain charged and not resent after restart; consent denied sends nothing; planted secret and private path absent from logs, records and manifests; a refused S cell is never replaced by an S-nolock, W, E0, bench or Qwen output (no substitute written)
+- [ ] T020 [US5] Tests (tests 12, 13): bench tests and goldens pass unchanged and `git diff` of comparative_benchmark.cpp and real_validation.cpp is empty; the CTest list has no test that dispatches the route (only `mg_real_run` reaches it)
+
+## Phase 8: Polish
+
+- [ ] T021 Report the slice layout and the recorded T_S/T_W hashes to the PM for P06 (research registers them)
+- [ ] T022 Run the targeted tests through the test token: `^evolution\.scoped_request`, `^evidence\.r8_kit_`, `^governance\.`, `^docs\.`; record results here
+
+## Dependencies
+
+Slice a, then c1 (lands with a). b1 after a. b2 and s after b1. c2 last. US2-US5 depend on US1.
+
+## Parallel examples
+
+Fixtures T005, T008, T018 together; b2 and s in parallel after b1.
+
+## Implementation strategy
+
+MVP: slices a + c1 (the registered templates for P06). Then b1, b2, s, c2.
