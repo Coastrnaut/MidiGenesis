@@ -7,6 +7,7 @@
 #include <string>
 
 #include "midigenesis/generators/bass_interaction.h"
+#include "midigenesis/generators/generators.h"
 
 namespace mg::gen {
 
@@ -217,6 +218,70 @@ Result<Composition> applyArticulation(const Composition& c, const ArticulationRe
         ++rep.edited;
     }
     if (report) *report = rep;
+    return out;
+}
+
+// ---------------- MG-1065 (F18-c) ----------------
+namespace {
+// Group starts (offsets in the bar) after the per-bar meter check of every bar in `barsToCheck`.
+Result<std::vector<Tick>> additiveStarts(const std::vector<int>& groups, Tick unit, const TimeMap& tm, const std::vector<int>& barsToCheck) {
+    using R = Result<std::vector<Tick>>;
+    if (groups.empty()) return R::fail("gen.bad_meter", "additive groups must not be empty");
+    if (unit <= 0) return R::fail("gen.bad_meter", "the additive unit must be positive");
+    auto starts = additiveMeter(groups, unit);
+    if (!starts) return starts;
+    Tick total = 0;
+    for (int g : groups) total += g * unit;
+    for (int b : barsToCheck)
+        if (tm.ticksPerBar(b) != total)
+            return R::fail("rhythm.meter_mismatch", "bar " + std::to_string(b) + " is " + std::to_string(tm.ticksPerBar(b)) + " ticks but the groups fill " +
+                                                        std::to_string(total) + " ticks; no 4/4 fallback");
+    return starts;
+}
+}  // namespace
+
+Result<std::vector<Note>> additiveDrumPattern(const AdditiveDrumSpec& spec, const TimeMap& tm) {
+    using R = Result<std::vector<Note>>;
+    if (spec.startBar < 0 || spec.bars < 1) return R::fail("rhythm.bad_span", "startBar must be >= 0 and bars >= 1");
+    std::vector<int> bars;
+    for (int b = spec.startBar; b < spec.startBar + spec.bars; ++b) bars.push_back(b);
+    auto starts = additiveStarts(spec.groups, spec.unit, tm, bars);
+    if (!starts) return R::fail(starts.error().code, starts.error().message);
+    const auto& gs = starts.value();
+    const Tick dur = std::min<Tick>(60, spec.unit);
+    std::vector<Note> out;
+    for (int b : bars) {
+        const Tick t0 = tm.barToTick(b);
+        const Tick len = tm.ticksPerBar(b);
+        for (Tick o = 0; o < len; o += spec.unit) {
+            const bool group = std::find(gs.begin(), gs.end(), o) != gs.end();
+            if (group) out.push_back(Note{0, t0 + o, dur, gm::Kick, o == 0 ? 110 : 96});
+            if (o == gs.back()) out.push_back(Note{0, t0 + o, dur, gm::Snare, 100});
+            out.push_back(Note{0, t0 + o, dur, gm::ClosedHat, group ? 84 : 66});
+        }
+    }
+    std::stable_sort(out.begin(), out.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
+    return out;
+}
+
+Result<std::vector<Note>> applyAdditiveAccents(const std::vector<Note>& notes, const std::vector<int>& groups, Tick unit, const TimeMap& tm, int accent) {
+    using R = Result<std::vector<Note>>;
+    if (accent < 0 || accent > 64) return R::fail("rhythm.bad_accent", "the accent must be 0..64");
+    std::vector<int> bars;
+    for (const auto& n : notes) {
+        if (n.start < 0) return R::fail("rhythm.bad_tick", "a note starts before tick 0");
+        const int b = tm.tickToBar(n.start).bar;
+        if (std::find(bars.begin(), bars.end(), b) == bars.end()) bars.push_back(b);
+    }
+    std::sort(bars.begin(), bars.end());
+    auto starts = additiveStarts(groups, unit, tm, bars);
+    if (!starts) return R::fail(starts.error().code, starts.error().message);
+    const auto& gs = starts.value();
+    std::vector<Note> out = notes;
+    for (auto& n : out) {
+        const Tick in = tm.tickToBar(n.start).tickInBar;
+        if (std::find(gs.begin(), gs.end(), in) != gs.end()) n.velocity = std::clamp(n.velocity + accent, 1, 127);
+    }
     return out;
 }
 

@@ -59,6 +59,6 @@ T005 and T007 (test sections) can be written together; T010 (analysis file) para
 
 MVP = US2 + US1 (guide, guided bass, swing, diagnostic); then US3 controls; then the opt-in US4 route with the parity pins.
 
-## Phase 7: Convergence
+## Phase 8: Convergence
 
 - [ ] T018 Extend the coordinated case in tests/core_standalone/rhythm_guide_check.cpp to a preset with a non-straight groove (jazz) and assert that every final bass onset placed on a guide onset still equals a final kick onset after groove and humanize, per FR-010 (partial)

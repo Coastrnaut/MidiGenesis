@@ -85,4 +85,23 @@ struct ArticulationRequest {
 // articulation.bad_ratio, articulation.bad_overlap.
 Result<Composition> applyArticulation(const Composition& c, const ArticulationRequest& r, ExpressionReport* report = nullptr);
 
+// ---------------- MG-1065 (F18-c): additive drum pattern unit and additive accents ----------------
+// Contract: specs/1065-mg-1065-seven-eight-additive-meter/contracts/additive.md. Deterministic; no random stream.
+struct AdditiveDrumSpec {
+    std::vector<int> groups{2, 2, 3};  // positive integers; group starts via additiveMeter
+    Tick unit = 240;                   // ticks > 0; sum(groups) x unit must equal every requested bar's length
+    int startBar = 0;                  // >= 0
+    int bars = 1;                      // >= 1
+};
+// Kick 36 on every group start (110 on the bar start, 96 others), snare 38 (100) on the last group start of each bar,
+// closed hat 42 on every unit (84 on group starts, 66 others); each hit lasts min(60, unit); sorted by start, then pitch.
+// Refusals (no output, no 4/4 fallback): gen.bad_meter (empty or non-positive groups, unit <= 0), rhythm.bad_span,
+// rhythm.meter_mismatch (names the first mismatching bar).
+Result<std::vector<Note>> additiveDrumPattern(const AdditiveDrumSpec& spec, const TimeMap& tm);
+// Adds `accent` (0..64) to every note starting exactly on a group start of its bar, clamped to 1..127; other notes,
+// onsets and durations unchanged; same meter check on every bar holding a note. Refusals: gen.bad_meter,
+// rhythm.meter_mismatch, rhythm.bad_accent.
+Result<std::vector<Note>> applyAdditiveAccents(const std::vector<Note>& notes, const std::vector<int>& groups, Tick unit, const TimeMap& tm,
+                                               int accent = 24);
+
 }  // namespace mg::gen

@@ -180,6 +180,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/hook_checks.cmake")
 # MG-1063: rhythm guide, guided bass, swing and the coordinated song route (Qt-free).
 include("${CMAKE_CURRENT_SOURCE_DIR}/rhythm_guide.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/dynamics_articulation.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/additive_meter.cmake")
 # MG-1057: finding repair refused inside protected scope (Qt-free).
 include("${CMAKE_CURRENT_SOURCE_DIR}/findings_repair.cmake")
 # MG-1055: inspector findings (Qt-free).
