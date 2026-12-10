@@ -458,7 +458,8 @@ int caseCleanroom(const Bins& bins) {
                 res = c.both("no preset", {"--commit", "HEAD", "--reference", rb.string()}, "CR-056", "CR-057", "CR-058",
                              "CR-059", 0, root);
                 bool configure5 = false;
-                const JsonValue* steps = docOf(res["evidence"].r).find("steps");
+                const JsonValue noPreset = docOf(res["evidence"].r);  // kept: steps points into it
+                const JsonValue* steps = noPreset.find("steps");
                 if (steps && steps->kind == Kind::Array)
                     for (const auto& s : steps->items)
                         if (s.kind == Kind::Object && s.members.size() == 2 && hb::text(s.find("name")) == "configure" &&
