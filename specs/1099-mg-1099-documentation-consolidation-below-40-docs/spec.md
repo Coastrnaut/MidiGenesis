@@ -1,0 +1,120 @@
+# Feature Specification: MG-1099 Documentation consolidation below 40 docs (zero-deletion pilot)
+
+**Feature Branch**: `round8/mg-1099-docs-pilot`
+
+**Created**: 2026-12-10
+
+**Status**: Draft (pilot scope: specify, clarify, plan, checklist, tasks, analyze only; no implement, no converge)
+
+**Input**: User description: "MG-1099 (F43-a) Documentation consolidation below 40 docs: zero-deletion pilot. Source: round8-plan.md #### MG-1099, round8-master-plan.md R8F43, the section 8 documentation rule and R8F43-AC06, steer.md 11.10 (at 3294afcef) Q7 (one manual, honest count), Q8 (zero-deletion pilot, then reader migration, then small retirement waves), Q10 (plan now, deletion only after X06 plus per-path approval). PM steer 2026-12-10: this run produces only the design: the honest current documentation count under the plan's counting rule and a per-path disposition list (keep / merge into X / retire / generated / out of count, with reason and owner), applied to nothing. No document is deleted, moved, retired or edited by this feature; any later deletion, move or retirement only after X06 and per-path owner approval. Registration/deviation files, frozen records, pinned docs, gated specs, the paper and docs/lab/pdf are always keep, untouched."
+
+## Context
+
+- Round 8 plan row MG-1099 (F43-a): "deletions under docs/ and docs/lab/ to fewer than 40 docs (deleted, not archived; registration files only on the owner's go)", start X06, acceptance R8F43-AC06.
+- Round 8 master plan, section 8 documentation rule: a conservative union count of every tracked file under `docs/` plus active documentation anywhere (root README, CLAUDE.md, contribution guide, constitution, legal notices, ordinary test prose, spec records on the merge candidate); tool configuration under `.specify/` and `.claude/` only as approved exceptions; unknown classification fails; a planted 40th file and moved or disguised prose are negatives; hard maximum 39.
+- R8F43-AC06 (Consolidation): old navigation and steering duplicates are mapped before anything is pruned; the expected outcome is single canonical instructions plus history references; missing critical content blocks; the evidence is the map.
+- steer.md 11.10 (owner answers 2026-12-09, about 21:35 EST): Q7 one canonical manual tree and an honest count (actual page, file and protected counts reported); Q8 zero-deletion pilot first, then reader migration, then small retirement waves; Q10 planning only now, deletion only after X06 plus per-path owner approval; Q6 historical spec folders retire only in signed waves after X06 and a separate amendment.
+- PM steer 2026-12-10 (relayed by the lead): six skills only (specify, clarify, plan, checklist, tasks, analyze); no implement, no converge.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Honest documentation count (Priority: P1)
+
+The owner and the PM need to know, from the repository as it stands, how many documents count toward the "fewer than 40 docs" target, so they can judge how far the cut is and whether the target is realistic, without anyone guessing or quoting an old figure.
+
+**Why this priority**: every later decision (what to merge, what to retire, whether the cap needs redefinition) depends on an honest baseline. The 11.8 review found the earlier "34 planned / under 40" figure was a historical policy reference, not a current count.
+
+**Independent Test**: re-run the recorded counting procedure on the recorded commit and get the same totals and the same per-class subtotals.
+
+**Acceptance Scenarios**:
+
+1. **Given** the recorded source commit, **When** a reviewer re-runs the recorded counting procedure, **Then** the headline total and every per-class subtotal match the recorded figures exactly.
+2. **Given** the count report, **When** the reviewer reads it, **Then** it states the counting rule used (master-plan section 8 union), the number of documents that count, the number outside the count by reason, the protected count, and separately the steer 11.10 Q7 measure (standalone maintained prose documents outside a canonical manual).
+3. **Given** a path in scope whose class cannot be determined by the rule, **When** the count is produced, **Then** it is reported as "unknown" and the count is marked incomplete rather than silently placed in a class.
+
+---
+
+### User Story 2 - Per-path disposition list, applied to nothing (Priority: P1)
+
+The owner needs one list giving, for every path in the counting scope, a proposed disposition (keep, merge into a named target, retire, generated, out of count), the reason and the responsible owner (engineering, research, PM or owner), so that later retirement waves can be approved path by path after X06.
+
+**Why this priority**: R8F43-AC06 makes the map the evidence; nothing can be pruned before the map exists and is reviewed.
+
+**Independent Test**: check that every in-scope path appears exactly once in the list, every row has a disposition from the allowed set plus a reason and an owner, and every protected path is "keep, untouched".
+
+**Acceptance Scenarios**:
+
+1. **Given** the disposition list and the recorded commit's file list, **When** a reviewer compares them, **Then** each in-scope path occurs exactly once and no path outside the scope appears.
+2. **Given** a row with disposition "merge into X", **When** the reviewer reads it, **Then** X names one existing or planned canonical target (for example a named MG-1100 final document) and the reason states what content moves.
+3. **Given** a registration or deviation file, frozen record, pinned document, gated spec record, paper file or file under `docs/lab/pdf`, **When** its row is read, **Then** the disposition is "keep, untouched" and no later wave of this feature may change it.
+4. **Given** the feature's branch after all six skills, **When** a reviewer diffs it against its base, **Then** no file outside the feature's own `specs/1099-…` folder has been added, deleted, moved or edited.
+
+---
+
+### User Story 3 - Path to the cap, staged after X06 (Priority: P2)
+
+The owner needs to see whether the proposed dispositions, if later approved, would bring the counted total below 40, and what the remaining gap is, so that a cap redefinition (steer 11.10 Q7) or more merges can be decided with numbers.
+
+**Why this priority**: useful for the decision, but the pilot itself changes nothing.
+
+**Independent Test**: sum the "keep" and "merge target" rows that would remain in count after the proposed dispositions; the projected total and the gap to 39 are stated and reproducible.
+
+**Acceptance Scenarios**:
+
+1. **Given** the disposition list, **When** the projection is computed, **Then** the projected in-count total after the proposed (unapplied) dispositions and the gap to the hard maximum of 39 are stated.
+2. **Given** protected paths that stay in count, **When** the projection exceeds 39, **Then** the report says so plainly and names the owner decision needed (cap redefinition under 11.10 Q7 or a later amendment), instead of hiding the excess by reclassification.
+
+### Edge Cases
+
+- A Markdown file that is a machine input (test fixture, planted case, golden expectation) rather than prose: classified "out of count, machine resource" with its reason; a prose file disguised as a fixture is a negative the later check must catch.
+- A file under `docs/` that is not prose (JSON register, CSV, images, data): still inside the union scope of the master-plan rule (every tracked file under `docs/`), so it is counted under that rule and given a disposition; the Q7 measure lists it separately as non-prose.
+- A document that is both generated and checked in (generated references): disposition "generated", with the generator named; it stays in the union count until the generator stops writing it.
+- A path that one rule protects (for example a pinned doc) and another would retire (for example a navigation duplicate): protection wins; the row is "keep, untouched" and the conflict is noted.
+- Files that change on the branch base while the pilot runs: the count is tied to one recorded commit; a re-count on a later commit is a new record, not an edit.
+- Paths under `out/` and the sealed holdout: never in scope, never listed, never read.
+- `docs/lab/pdf`: not tracked in this repository (kept in the private MG-doc copy); recorded as protected and out of the tracked count, never read.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The feature MUST record one counting rule taken from the Round 8 master plan section 8 documentation row: the union of (a) every tracked file under `docs/` and (b) ordinary active prose anywhere else in the tracked tree (root README, CLAUDE.md, contribution guide, licence and legal notices, constitution, test and tool READMEs and other ordinary prose, spec records under `specs/`), with tool configuration, skills and templates under `.specify/` and `.claude/` as the only approved exceptions.
+- **FR-002**: The feature MUST produce the honest current count under that rule on one recorded commit of the branch base, with the headline total, per-class subtotals, the out-of-count total by reason and the protected total.
+- **FR-003**: The feature MUST also report the steer 11.10 Q7 measures: standalone maintained prose documents outside a canonical manual (no manual exists yet, so this is stated as such), total tracked files, and protected files, each as a separate figure.
+- **FR-004**: The feature MUST produce a per-path disposition list covering every in-scope path exactly once, each row with a disposition from {keep, keep untouched (protected), merge into <target>, retire, generated, out of count}, a reason and an owner from {engineering, research, PM, owner}. Spec records under `specs/` MAY be listed one row per feature folder (the folder is the unit of the Q6 signed waves), with the folder's file count.
+- **FR-005**: The feature MUST mark every registration or deviation file, frozen record, pinned document, gated spec record, paper file and `docs/lab/pdf` entry as "keep untouched (protected)", and MUST name the source of each protection (for example the registration path list, a freeze record, a pin, a ledger gate).
+- **FR-006**: The feature MUST NOT delete, move, rename, retire or edit any document or any other file outside its own spec folder; every disposition is a proposal applied to nothing.
+- **FR-007**: The spec, plan and disposition list MUST state that any later deletion, move or retirement happens only after X06 and only with the owner's per-path approval, through small waves after reader migration (steer 11.10 Q8/Q10), and that spec folder retirement additionally needs the Q6 amendment and signed waves.
+- **FR-008**: Any in-scope path the rule cannot classify MUST be reported as "unknown"; a non-zero unknown count makes the count incomplete and MUST be stated, never resolved silently.
+- **FR-009**: The feature MUST state the projected in-count total if every proposed disposition were later applied, and the gap to the hard maximum of 39; if the projection stays above 39 it MUST say which owner decision is needed.
+- **FR-010**: The counting procedure MUST be reproducible: it reads only the tracked file list of the recorded commit (no working-tree walk), never reads `out/` or the sealed holdout, makes no network connection, needs no product build, and is recorded so a reviewer can re-run it.
+- **FR-011**: The feature MUST map navigation and steering duplicates (R8F43-AC06): for each group of overlapping instructions, the proposed single canonical target and the history references that stay, with any content that would be lost named as a blocker.
+
+### Key Entities
+
+- **Counting rule**: the scope definition and class rules that decide whether a tracked path counts as a document; versioned with the commit it was applied to.
+- **Count record**: commit, rule version, headline total, per-class subtotals, out-of-count total by reason, protected total, unknown total, Q7 measures.
+- **Disposition row**: path (or spec folder), class, proposed disposition, merge target if any, reason, owner, protection source if protected.
+- **Protection source**: the record that makes a path untouchable (registration path list, deviation log, freeze record, pin, gated spec, paper ownership, private PDF store).
+- **Duplicate group**: a set of paths carrying overlapping instructions or navigation, with the proposed canonical target and the history references kept.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: A reviewer re-running the recorded counting procedure on the recorded commit gets the same headline total and the same per-class subtotals (0 differences).
+- **SC-002**: 100% of in-scope paths appear exactly once in the disposition list; 0 rows lack a disposition, reason or owner; 0 unknown rows, or the count is explicitly marked incomplete.
+- **SC-003**: 100% of protected paths (registration and deviation files, frozen records, pinned documents, gated spec records, paper files, `docs/lab/pdf`) carry "keep untouched (protected)" with a named protection source.
+- **SC-004**: The branch diff against its base touches 0 files outside `specs/1099-mg-1099-documentation-consolidation-below-40-docs/`.
+- **SC-005**: The projected in-count total after the proposed dispositions and its gap to 39 are stated as numbers.
+- **SC-006**: Every duplicate group of navigation or steering instructions names exactly one proposed canonical target.
+
+## Assumptions
+
+- The branch base is `origin/round8/integ` at the commit the pilot starts from; the count is recorded on that commit and a later count is a new record.
+- The "plan's counting rule" is the Round 8 master plan section 8 documentation row; the steer 11.10 Q7 measure is reported beside it because it is the owner's later wording, and the two are not merged.
+- `docs/lab/pdf` is not tracked in this repository (it lives in the private MG-doc repository); it is protected and outside the tracked count.
+- Owners: engineering for `docs/lab/engineering/**`, public `docs/` and engineering-side root files; research for the rest of `docs/lab/**` and the paper; PM for `steer.md` and coordination records; the owner for licence, constitution and CLAUDE.md-level instructions, and for every retirement approval.
+- MG-1100 (F43-b, the 14 final documents) is the natural merge target family; its exact file names are not fixed yet, so merge targets name the MG-1100 topic (first song, composer, reference, engineering, research) where the file is not yet chosen.
+- Ledger binding and status changes for this feature are done by the lead on `round8/integ` (ledger writes are serialized); this pilot does not edit any ledger.
+- The predecessors MG-1018, MG-1053, MG-1086 and MG-1087 are not required for the zero-deletion pilot because it changes no reader and no path; they remain predecessors of any later retirement wave.
