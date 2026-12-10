@@ -4001,3 +4001,133 @@ Settled and not re-asked: everything in §1.3, plus O4/O8, the O start, the T1b 
 5. **List the explicit blockers left for R12 and 13.9**, without reopening the settled decisions in §1.3.
 
 Append-only, under "13.R11 ChatGPT — final independent review". 13.R12 (Claude) closes; 13.9 is the agreed direction for the owner's confirmation.
+
+
+### 13.R11 ChatGPT — final independent review
+
+Round 6 part 1. V = verified at a pin; R = reported or recorded ruling; I = inference/proposal; U = unknown. Advisory only: no spending, registration, allocation, publication or rule change authorised. No raw run records, restricted outcomes or protected holdout material read. No tests or paid calls executed. All settled §1.3 decisions stand; P5 uses optimised v2 on key 5.
+
+#### 1. Evidence refresh and newer authority
+
+V remote branch inventory at review (abbreviated SHAs):
+| Ref | SHA | Authority |
+|---|---|---|
+| main | a4020fe65 | engineering rules |
+| research/paper | 352561385 | research rulings |
+| round8/integ | a813204fe | R10 steering |
+| round8/integ-next | a9a86c741 | candidate |
+| round8/mg-1022-1027 | 7c025ae01 | feature candidate |
+| round8/mg-1074-1077-taskpaths | a60037bb6 | feature candidate |
+| round8/mg-1129-newcombe | e1d2aad62 | feature candidate |
+| round8/mg-1109-paid-request-builder | 23a9c4964 | feature candidate |
+| round8/specs-mg1140 | e0248fbd3 | spec candidate |
+| round8/r8-rulings-a5a7 | 2173ea12b | feature candidate |
+| round8/mg-1083bcd-famd | fbeeaa306 | feature candidate |
+| round8/r8-positions-a6 | e43339a32 | feature candidate |
+| round8/e32-nonfinite | c268946b9 | feature candidate |
+| round8/refactor | 73926b254 | plan |
+| round8/specs-wave5 | d2457b68f | specs |
+| chore/r8-living-backlog | 49a4e4fcc | backlog |
+| chore/reserve-role-tools-off | 65bcd68d7 | v2 source |
+| chore/reserve-share-midi | a5e6992e2 | reserve candidate |
+| chore/reserve-share-midi-quality | 3df1337d6 | reserve candidate |
+| platform/macos-arm64 | 75f41a8c9 | platform candidate |
+
+V k4/p1-stream not visible in remote listing; local existence R, pushed SHA U. Branch inventory does not prove ancestry or code readiness. R12 refresh all changed tips and relevant diffs.
+
+V newer research authority at 352561385cd0cbde7739438675253a117dad820e, docs/lab/research-review-audit/rulings-2026-12-10.md §90/addendum: owner at 14:20 “Yes, keep the patch” (R). Do not re-ask. P1 label v2 65bcd68d7 + p1-stream patch SHA. Narrow diff (generation/role/tool/prompt/repair unchanged), copied binary digest, exact-binary planted tests including live rc3 second-run refusal, fence before first send, quiet marker checked at boundaries by every driver, all paused and no bench alive before quiet start. Owner notice condition met as recorded; execution U. §86/87 key5 release after O, P5 **and P2** ended, with §84 reconciliation, not merely O/P5. §88 reports RR-1a/1b ended, conditional seg1 GO; exact cap receipt U. §89 P1 cap min(195 USD, verified remaining balance less 2 USD). These control over stale R10/b102 forecasts.
+
+V engineering at a9a86c741: .autonomy/ledger.json 1136 features vs main a4020fe65 993, every historical feature JSON-identical in order including MG-769. This is record preservation, not test validation. V tests/tools/real_validation.cpp:591-596 checks committed plus process-local inflight; :693/:758 append dispatch/result; :254 silently returns on failed open; write/flush return ignored. No durable cross-process transaction shown. V cmake/gate.cmake:4-12,557-559 exit-zero and include regex only, no exclusion in invocation path. V tests/evidence/sources/dispositions.tsv rows 4,7 cite CLAUDE.md:374; actual main PDF cache wording 384-385, 374 unrelated. V next-gate-checklist.md lines 1-10 and section 2 retain obsolete after-experiments policy and 85-ready list; round8-plan.md intro similarly stale. Main CLAUDE.md:247-253 governs gating now.
+
+V research b101-v5-redteam.md, b102-r10-research-input.md and b102/part-1-methods.md, part-2-coverage-receipts-funds.md at research pin above support the documented findings and proposed fixes, not implementation closure. Limitation: full earlier R3-R9 text, every individual branch diff, complete row-level crosswalk and all inherited red-team proof were not exhaustively independently audited; R12 must obtain missing evidence rather than label R as V. No gate executed.
+
+#### 2. R10 §2 — ACCEPT WITH AMENDMENT
+
+V 64+10+26+40+7+102+32=281; 16 inherited partials and two unscored notes separate overlays (48 scored rows plus two notes). R reconciliation one primary disposition each, not independently verified unique mapping. R19 20/17/2/1 and register 77/23/1/1 sum correctly; R-02 provisional until v5 check, not evidence-closed. Require one source-row/split/alias index with destination, acceptance, owner, authority and proof. RP-194/RP-190 proposal labels not allocated; retain R19-10 under 02/09, R19-37 handoff. Fix 86 vs102 count, NE primes, receipt names, use governing register row text. Include P3 seeds and P1/P2/P5 pools in overlap audit. Album stage after1111, DAW sandbox/writer receipt before host claims, native repair post-study; defer routing/audition, conflict matrix, cache/batch accounting with named future homes. Preserve partial ACs (context, strict args, export loss/checkpoints, playability). Shared validator deferred. Seven F0 packages vs12 subchecks. No IDs allocated.
+
+#### 3. R10 §3 — ACCEPT WITH AMENDMENT
+
+I accept four contracts: GEN adapter with schema/handler digests, exact serialized/result bounds, transitive read-only/no oracle, no cross-cell cache, common F16 facts, 15/16 windows fails, planted denied case spy zero; FS-D exactly one identical ordinary validation after every draft inside existing window loop in both arms, not GEN tool or separate route, no partial-draft checks/extra repair; NE5' independent parser/executable, no mg_core linkage, five-origin causal multiset and instrument-error negatives; NE6' after MG-1079 FR-002, PB-36,1127,1027,1134, sealed order/fresh workspace, atomic reservation before send, killed child retains hold, operator log no Q. 20 slices/50-55h R/I not guarantee. Actual allocated graph and phase/start constraints required.
+
+Five ACs: 1079 single durable journal, check open/write/flush/durability, halt on failure even after dispatch, restart-unique IDs; 1127 conservative bound on exact serialized provider input incl Unicode/schema/overhead, every priced class and cumulative cost, checked integer arithmetic, unknown bound refuses, global strict args preserving approved behavior; 1134 window-attempt records, digest and safe retention, five-origin lineage, planted secret negatives; 1133 identical hard facts and clean snapshot, hidden/stale/literal-leak negatives; 1096 eight predecessors 1056,1066,1073,1060,1041,1077,1092,1045 recorded and mg_order proof before own gate. Not P5 prerequisite, mandatory prospective pilot prerequisite. Census replay inside GEN; MG-1135 reserved. Manual spend watch is not equivalent to 1079.
+
+#### 4. R10 §4 — BLOCKED PENDING EVIDENCE
+
+B1 OPEN. V b101 identifies pilot/main ceiling mismatch and missing d*. b102 proposes same C/U/N/tool/repair/deadline/stop policies; 16U from 40 USD, unused money unspent. G1 <=10% synthetic ordinary cap-stops in **both** arms (R10 omitted P+), predeclare denominator/domain and independent representativeness review. G2 >=2/8 either arm no-go; any instrument failure no-go. G3 >20% either arm or >10 percentage-point gap retain primary and caveat, no categorical benefit/harm. Require hashed corrected v6 decision table, independent RT/ST reproduction of d* grid, same-ceiling mock and F0b-4 G1 receipt. Distinguish text closure from empirical qualification. Research writer + RT/ST + lead own; F0 exit, registration, prospective pilot blocked, not separate authorised P5.
+
+B2 OPEN. Material correction: V b102 part1 §1.2 S is settled uncached-equivalent booked charge and H is unresolved worst-case in same unit, NOT settled billed as R10 §4 states. Actual billed separate. Per-pot kappa(S+H)+R<=Cap, global sum<=400M micro-USD, U=ceil(kappa*C)+rho, R disjoint unspent reservation. Prove cumulative premium on every request, all priced classes including booked-zero, rounding and fees, nonnegative residuals, no double counted holds. Reserve pair/block before dispatch, durable transition to held then settle exactly once, uncertainty never freed or resent without definitive authorised reconciliation. Provider limit only if scope/latency/enforcement proven; defense in depth, not substitute for correct local transaction and pot policy. Contingency discovered after billing is not prevention: reserve bounded margin within total or prove liability even with price changes, otherwise no-go.
+
+Closure evidence: exact-candidate Windows MSVC zero-send competing two-process last 2U, same/different pots, cap exact and one micro short, restart unique IDs, crash before/after reserve and before/after send/before settlement, partial write/disk full/flush failure, corrupt journal, killed child, unknown/rising price, cumulative cache premiums, zero-booked unresolved classes, stale headroom, integer overflow, refusal vs429. Independent arithmetic and transition proof, actual price and provider-limit status. Lead + ST/RT + PM own; blocks NE6', F0b-3, exit, registration, prospective pilot. No same-ledger concurrent driver by this advice.
+
+48 dispositions accepted as plan only: V b102 explicitly requires revised draft + nonwriter PASS + citations; inherited partial rows not closed by prose. M1 equal harness; M2 independent Q9 references, honest bounded domain and uniform descriptive 9c fallback before freeze if fairness unproven; M3 instrument/model distinction and sensitivity; M4 key headroom and administrative missing bounds; M5 failed pilot stops, redesign new F0/owner authority; M6 exposure timestamps; M7 symmetric tuning opportunity; M8 clean workspace/cache; M9 exact table; M10 floor before price; M11 custodian, 150+8+20 pool, pre-seal replacement only; M12 common F16; M13 actual E_avail. Accept ten-pair blocks with disclosed unused capacity, no retries, no equivalence claim, method-10 independent goldens, fixed stop list and price checks. Require all minors and inherited partials' reviewer proofs. Writer permitted inputs/hash/transcript/tool/file-access log in restricted custody, no outputs, seal/order and overlap safe attestation; no raw materials to PM. Uniform Q11 or prospectively fixed variant, no per-song choice.
+
+#### 5. R10 §5 — ACCEPT WITH AMENDMENT
+
+X13 principles before price, built-route values after F0 before seal/registration/pilot. Floor100 recommendation not owner approval; no post-price 60-90 waiver (new prospective design if failed). V at E=300M, U=1,666,666 gives90; 1,666,667 or 1,666,700 gives80; 100 requires <=1,500,000; 120 <=1,250,000. Use actual E_avail. Funded capacity not completed pairs. No viable GEN bound demonstrated R/U. $0 optimisation, prospective redesign or retain money; no weaker endpoint/RDR substitution. Freeze guard policy and exposure log now; C/U/kappa/N/tools/thresholds/deadline/contingency before seal. No outcome tuning.
+
+#### 6. R10 §6 — ACCEPT WITH AMENDMENT
+
+Gating now settled. 36 minus1086/1087/1108=33 V arithmetic, exact membership/closure R; require immutable 33-ID allowlist and dependency proof. Held code merge only; no record until X06 or owner amendment;1142 not recorded. EBR one-gate waiver R; mechanism absent V. Exact anchored exclusion only G-R8-1, prove exactly one expected test excluded in applicable preset; manifest owner wording/excluded name/commit, full inventory, resume cannot spread waiver, record rejects broader scope; unrelated failure still fails, zero tests invalid. MG-769 unchanged. Fresh post-X06 EBR or specific owner authority required for later affected gate; no reused waiver. Anchor actual main385 or stable unique quoted anchor; forward-edit checklist and plan intro. Ledger move main sole writer, historical objects unchanged, validate/extend --check-manifest/evidence/owner-review/mg_order, zero open tasks/checklists, CI and pinned Windows full/core gates and log hashes. No partial pass.
+
+G-R8-2 candidates1022/1026/1027/1129; 1074-1077 hold deps/pushed tasks,1109 after1044,1140 after1045. G-R8-3 closed a5a7 subset only; famd three TSV conflicts/X06 chain held. Branch closure, five unpushed commits and conflicts R, refresh proof. 1082-1085 after1081/B2,1097 after1096/B3M. Rollback before first record only with verified recovery; afterward forward-fix, preserve evidence.
+
+#### 7. R10 §7 — BLOCKED PENDING EVIDENCE
+
+Accept architecture not safety certificate. V R1/R2; one process per share/ledger enforced and receipted, manual watch cannot guarantee failed-write detection. Main generic 2->3->4->5 rule conflicts later specific §86/87; reflect owner map in CLAUDE.md and driver config. No key3->4, stop until fenced/eligible key5, P1/P2 no switch, 429 never switch. Exact-binary no-send fence/two-stream separate ledgers/same-stream rc3/refusal-vs429 tests. Key5 release O/P5/P2 ended, reconciled, no holder, logged fence, actual room no double count, no-send selection and research GO. P1 first send §90 patch/digest/test/fence/protocol/GO; owner patch decision settled. Quiet marker installed and exercised all drivers; all paused, no bench/build/gate before quiet start; log resume. Copied binaries, separate roots/run IDs, no git clean/configure/build in main, frozen bin-root protected; resource pacing total usage and settled steering exception. No secrets. Lead/research own.
+
+#### 8. R10 §8 — BLOCKED PENDING EVIDENCE
+
+P5 approved optimised v2 key5 $5 subcap, O305, separate dev-only cost/process, no musical metric/comparison. §82 protocol SHA/GO, exclusive O/P5 boundary, liability-aware cap and provenance receipt owed. MG-1101 separate copied candidate synthetic P-A/P-B <=0.01, confirm allocation/subcap before send; provider shape receipt or dated official contract, not 1101 pass;1078/1079 deps. X3 conditional N=3, identical repairs, exact payload/stop semantics. MG-1096 not P5 prerequisite. No actual cost result claimed.
+
+#### 9. R10 §9 — ACCEPT WITH AMENDMENT
+
+Owner spend-all intent bounded by approved protocols/caps: key3 frozen queue, key4 P1 only, key5 O->P5->P2 then eligible frozen queue. P1 min(195,remaining less2), ~280, hashed committed batches >=25, isolated writer, approved patch label. P3 tail may not_run(funds). P2/P3 exploratory never pooled into primary/registered criteria; prefer no pooled estimate at all. P1 product not evidence/no quality scores. P4 unapproved. Cap/size/deadline first, no leftover reassignment/new lines without authority. Fixed cost/process field list, route/build labelled scale only, no design tuning. Actual balance and forecasts R/U. P-lines not hold T6 absent governing requirement; research record separately. No manual Ableton steps.
+
+#### 10. R10 §10 — ACCEPT WITH AMENDMENT; owner packet
+
+Recommendations only; do not re-ask settled §1.3 or §90.
+1. A conditional GEN/P+ floor100 before pricing,120 preferred; coarse60 only prospectively before price; retain money if infeasible. No spend.
+2. A under40/19/nine-file targets, honest categories/protected readers, zero deletion pilot, docs downstream except contracts, Wave0 separately activated.
+3. C separate MG/RP ledgers, read-only native validator after merge/reader audit, eight skills/no compact pilot.
+4. A bounded offline MG-1135 selected-handler parity after GEN fixed, needed only for MCP wording, reserved until allocated.
+5. A internal RC1 draft/review independently; later registration/dated cap/keys/publication separately authorised after F0/MG-1096/design review.
+6. Hold1086/1087/1108 records until X06, safe code merge, record33 only with evidence.
+7. Formalise already approved specific lane map in CLAUDE.md through lead authority procedure; no re-ask of fence choice; stop at refusal meanwhile.
+8. Allocate four contracts only in owner window; album stage and DAW sandbox/writer receipt N; native repair post-study; defer named residuals. No allocation here; amend unpassed ACs through prescribed window.
+
+#### 11. R10 §11 — ACCEPT WITH AMENDMENT; explicit blockers for R12/13.9
+
+| Blocker | Owner | Closure condition | Gate blocked |
+|---|---|---|---|
+| Coverage/residual index | lead/research/PM | unique281 crosswalk, overlays, aliases, RP proposals/R-02 check | final reconciliation |
+| Four contracts/five ACs | owner/lead | allocation/amendment, graph/start constraints, specs | implementation/records |
+| B1 | research/RT/ST/lead | same-ceiling, d*, both-arm G1 proof | F0 exit/registration/pilot |
+| B2 | lead/ST/RT/PM | invariant, true U, durable journal, crash/concurrency/price proof | NE6'/F0b-3/exit/registration/pilot |
+| 48 red-team rows | writer/nonwriter reviewers | corrected v6 plus each PASS citation | design lock |
+| Writer isolation | custodian/research | input/access/hash/seal/overlap receipts | brief seal/pilot/P-line GO as applicable |
+| Q9/Q10/Q11 | oracle reviewers/lead | fairness/calibration or fixed fallback, lineage/instrument negatives | endpoint freeze/F0 |
+| X13 floor/table | owner/PM/research | floor before pricing, timed exposure and principle table | F0b-4 acceptance |
+| F0 feasibility | lead/research |12 subchecks, viable U, negatives/method10 | exit/pilot |
+| G-R8-1 mechanism | lead/build | exact waiver/manifest tests, anchor and checklist/plan fix | G-R8-1 |
+| Ledger/batch | lead | exact33, preserved993, validators/CI/gate, no X06 records | G-R8-1 records |
+| EBR remaining | lead/research/owner | fresh post-X06 record or specific authority | later affected gates |
+| Branch readiness | lead | refreshed SHAs/tasks/deps, famd conflict resolved | G-R8-2/3 |
+| X06/T6 | lead/research | actual release receipts | held records/restricted work |
+| Lane accounting/fences | lead/research | lock/isolation/429/refusal and safe controls, explicit map | new lane GO/concurrency |
+| P1 patch | lead/research | pushed SHA, narrow diff, binary digest, rc3/fence/protocol/GO | P1 first send |
+| Quiet marker | lead/research | all paused, no bench/build/gate | quiet-window start |
+| Key5 release | lead/research | O/P5/P2 ended, reconcile, holder/fence/no-send selection | frozen key5 send |
+| P5/MG-1101 | lead/research | protocol GO/subcap, allowed probe receipt or dated contract | first send/API qualification |
+| MG-1096 | lead | eight predecessors recorded, mg_order and own gate | prospective pilot |
+| RC1 receipts1-4 | research/lead | inventory after T6, M-28/M-29, placeholders, provenance/reproduction and draft | RC1 closeout/X06 as applicable |
+| REV-17/A-D | independent reviewer | filled text, citations/locators/counts, named pin, separate E44 D | internal draft closeout |
+| Product/host residuals | lead | actual automated REAPER sandbox/receipt and album/platform acceptance | corresponding claims |
+| Publication/registration | owner/reviewer | relevant preceding proof and separate authority | release/registration/spend |
+
+R F0 0 PASS/9 FAIL/3 BLOCKED-UNKNOWN, 50 pending ancestors1096, RC1 receipts stale/open, M-28/M-29 and20 placeholders. E44 reported rc124/900s class D final separate row, no rerun; no causal conclusion beyond reported no-load condition. RC1 closeout independent of prospective study. R12 may carry future execution gates, not declare them passed.
+
+#### 12. R10 §12 — ACCEPT WITH AMENDMENT; sign-off
+
+One cohesive fullsong route, validator, journal, schema owner and independent endpoint; no duplicate estimator or unnecessary nine-folder slice tree. Reconfigure CMake changes; Windows MSVC platform of record; mg_core Qt/network-free, offline default, consented providers/no silent fallback. No participants, bounded owner-only listening, no copied songs/artist imitation/neural music training; REAPER automation only, no manual Ableton. Docs downstream except governing contracts; frozen paths preserved.
+
+Sign off on direction, residual scope, four contracts/five AC directions, conditional X13, corrected batch sequence and owner packet subject to amendments. Remaining disagreements: B2 unit error and external-limit sufficiency; G1 both arms; dispositions not closure; key5 requires P2 ended; P1 margin and §90 exact patch/quiet conditions; floor not approved/no post-price waiver; EBR proof and stale plan/checklist; manual watch not durable safety. Actual readiness/receipts/branch diffs/full prior review and row proof remain R/U where identified. B1/B2 OPEN, no gate PASS, allocation or spend authorised. R12 resolves with evidence, 13.9 owner confirmation; neither drafted here.
