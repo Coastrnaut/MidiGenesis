@@ -12,6 +12,25 @@ R8F41-AC02 "Scoped work", whose distinct assertion "protected events exact" is k
 set, reject/undo restores the exact old revision, imported locked hook with bass and drums generated in scope, stale
 refusal with a regenerate hint) and MG-1074 (first-song path and Compose page export).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended reversible default (no blocking questions).
+
+- Q: Which bars does Add bass and drums cover? → A: The hook's bars: from the first bar that holds a note of the locked
+  hook track(s) to the end of the last such bar, in whole bars; when no track is locked, the bars of the first imported
+  track with notes. Choosing other bars is out of scope here; the scope display shows the range.
+- Q: Which track is "the hook" for Lock hook? → A: The track selected in the panel's track list, by default the first
+  imported track that has notes; Lock hook uses the existing track lock (the same as the inspector's Lock track).
+- Q: How is a proposal accepted when the song is not in a song workspace (legacy document)? → A: As one document change
+  after the same base check (the document's current revision token must equal the proposal's base token); with a song
+  workspace attached, through the workspace's compare-and-commit acceptance. Both refuse a moved base the same way.
+- Q: Which control performs Undo? → A: The window's existing Undo command (Edit > Undo, Ctrl+Z); the panel's Undo
+  button runs that same command and is shown only while the accepted proposal's revision is the current one.
+- Q: Where is the task log written? → A: As JSON (`midigenesis.develop_idea_task/1`) to the path in the environment
+  variable `MG_DEVELOP_IDEA_REPORT` when set; nothing is written otherwise.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The user is a person who already has a short musical idea of their own as a MIDI file (a hook) and wants the studio to
@@ -117,19 +136,22 @@ evaluated".
 - **FR-003**: The Compose workspace MUST show a Develop idea panel with: the imported song's tracks and lock state, a
   Lock hook control, Add bass and drums, and the scope display of the current proposal.
 - **FR-004**: Add bass and drums MUST add empty bass and drum tracks (only those missing) and create one proposal that
-  regenerates only those new tracks over the hook's bars, using the existing scoped regeneration with its lock and scope
+  regenerates only those new tracks over the hook's bars (first to last bar holding a locked hook note, whole bars), using the existing scoped regeneration with its lock and scope
   checks; locked tracks MUST stay unchanged.
 - **FR-005**: The scope display MUST state in words the tracks that change, the bar range, the protected tracks and
   their protected note counts, and the strategies used, before anything is committed.
-- **FR-006**: Accept MUST commit the proposal through the existing compare-and-commit path; Reject MUST leave the song
-  unchanged; Undo after accept MUST restore the exact previous content and show the scope it takes back.
+- **FR-006**: Accept MUST commit the proposal through the existing compare-and-commit path (workspace attached) or as one
+  document change after the same base check (legacy document); Reject MUST leave the song unchanged; Undo after accept
+  (the window's Undo command, also offered on the panel while the accepted revision is current) MUST restore the exact
+  previous content and show the scope it takes back.
 - **FR-007**: Accepting a proposal whose base is no longer the current song MUST be refused with no change, mark the
   proposal out of date, show a plain message (cause and action) and offer to make a new proposal; nothing is resent,
   retried or merged automatically.
 - **FR-008**: The whole path MUST make zero outbound connections and need no account or provider.
 - **FR-009**: An automated offscreen run MUST drive import, lock, add bass and drums, accept, undo and the stale case
   with key events only and write a task log (steps, interactions, measured times, completion, friction, hook file hash,
-  hook-exact counts, stale outcome) with human task time and scope clarity "not evaluated".
+  hook-exact counts, stale outcome) with human task time and scope clarity "not evaluated", as JSON to the path in
+  `MG_DEVELOP_IDEA_REPORT` when set.
 
 ### Key Entities
 

@@ -33,4 +33,4 @@
 
 - Product-facing names (Import MIDI, Develop idea panel, Add bass and drums, scope display) are product names, not
   implementation details (CLAUDE.md Spec Kit note).
-- Human task time and friction are recorded "not evaluated" (R8F23-AC01 negative case); manual part belongs to MG-1095 (R8F23-AC02).
+- Human task time and friction are recorded "not evaluated" (R8F23-AC02, no simulated participant); manual part belongs to MG-1095 (R8F23-AC02).
