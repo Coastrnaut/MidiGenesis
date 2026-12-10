@@ -8,8 +8,9 @@ Code references were found by `git grep` at origin/main 74acb434b. Round 8 items
 not in round8-master-plan.md). Backlog: `docs/lab/engineering/backlog.md` at 2df1d91f6. Metric names refer to the
 REV-12 register, `rev12-metric-validity.md` section 8.
 
-Status: N1 and N2 are complete drafts. N3, N4 and N5 are **PARTIAL**: written under an owner deadline, and some
-inputs were not checked (marked "not checked").
+Status: N1 and N2 are complete drafts. N3, N4 and N5 were **PARTIAL** (written under an owner deadline, some
+inputs marked "not checked"); rev b (2026-12-10, end of file) checks those inputs against the frozen code and
+folds in steer.md 12.4/12.6 and the T1/T2 protocol. Read each N3-N5 section together with rev b.
 
 Common rules for all five: no holdout input (E43 and E63 stay sealed); metrics are guards, never quality judgements;
 every song is kept as .mid with a sha256 index; each runs as a Spec Kit RP feature. The MIDI-lane songs are under
@@ -245,3 +246,61 @@ record missing.
 RP-192) or a new RP.
 
 **Dependencies.** The RC1 bench records exist and research's last-evidence verdict has been given.
+
+---
+
+## Rev b (2026-12-10, EST): N3-N5 inputs checked, and the 12.6 rulings
+
+This revision checks the "not checked" inputs against the frozen code (3190b5597, read with `git show`; nothing run).
+It also folds in:
+- the owner's all-A answers (steer.md 12.4, round8/integ b5af6d19b);
+- the PM's 12.6 (3294afcef);
+- the frozen T1/T2 protocol (`midi-lane-studies-protocol.md`, 0568fe356).
+
+All three stay RP drafts, to be written as Spec Kit RP features only after T6 and the evidence closeout (PM, 12.6).
+
+### N3: response retention, now checked
+
+- **Response text.** Every response a run receives is kept when the run uses `--checkpoint`.
+  - The checkpoint's `responseToJson` stores `ok`, the full `text`, each tool call (`id`, `name`, `input`), `stop_reason`, `stop_reason_raw` and usage (tests/tools/real_validation.cpp:625-642).
+  - `wire.jsonl` holds the per-request accounting only, not the text.
+- **Accepted plans** are also written to `mgl/<arm>_<prompt>_<seed>.mgl` (:2390). A failed cell writes no .mgl file. Its responses survive only in the checkpoint.
+- **What this means for the denominators:** a run line without `--checkpoint`, or a checkpoint not kept, puts its cells in "response not kept".
+- **Before the RP is final, confirm per run line** that `--checkpoint` was given and the file is kept. Use the wrappers' argument logs, process fields only.
+- **New sources since the draft:**
+  - T1's loop_limit cells and T2's failed role loops (12.6 step 8);
+  - aisong role loops: their tool-call inputs are in the same checkpoint records, so a role call cut at 400 tokens shows up as `stop_reason_raw` max_tokens with a partial `tool_calls[].input`.
+- **Rule:** strata stay separate (RC1, MIDI frozen, MIDI optimised, T1, T2).
+
+### N4: the local route, now checked
+
+- **bench takes the local provider.**
+  - `--provider local` sets a 900 s default timeout (real_validation.cpp:2319).
+  - It prices as "local model, no price" in the dry run (:2308).
+  - It uses the same `generateRealArm` code path as the Claude cells (src/evolution/comparative_benchmark.cpp:531-605).
+- **So N4 can match T1 cell for cell:**
+  - the same arms (`claude-direct-mgl,claude-tools` logic with the local model);
+  - prompts P001-P030 (tuning set only), seeds 2 and 3;
+  - `--repairs 1`, `--tool-iterations 6`, `--a4 no`.
+  - Run that way, the comparison with T1 is paired by prompt × seed × arm.
+- **Settings T1 has that a local route may not honour:** `--effort medium` and the model's own sampling defaults. They are recorded as declared, not assumed equal.
+- **Still to record before the first local cell:**
+  - the LM Studio model id (owner's choice qwen/qwen3.8-27b), quantisation, file sha256 and LM Studio version;
+  - a 2-cell timing pilot.
+- **Who runs it:** a later scoped brief, after T6. Research runs no binaries from the frozen bin-root and does not use the machine before closeout.
+- **Briefs:** P001-P030 do not overlap the 400 USD study's development briefs, which are written separately. The MG-1110 overlap audit still reports counts.
+
+### N5: field names, now checked, and the merge with T1
+
+- **Bench cell fields** (comparative_benchmark.cpp:821-852): `status` ("ok" means a plan was accepted by the MGL compiler), `repairs`, `tool_calls`, `requests`, `error`, `stop_reasons`, `usd`, `mgl_sha256`.
+- **`repairs` counts the extra attempts after the first** (comparative_benchmark.cpp:561-562). So:
+  - "accepted with at most one repair turn" is `status == "ok" && repairs <= 1`;
+  - "accepted at 2 or more" is `status == "ok" && repairs >= 2`.
+- **Correction to the draft:** the cell's integer `accepted` field is the refinement stage's accepted-proposal count (comparative_benchmark.cpp:136), not plan acceptance. N5 must not read it as acceptance. The same rule applies to T1's analysis.
+- **Tools-arm detail** (comparative_benchmark.cpp:576-583):
+  - A loop that ends on its limit, a truncation or an unknown tool ends the cell with no repair turn. `error` holds the code, and `repairs` stays at what it was.
+  - So in the tools arm, a loop_limit cell is "not accepted" with whatever repairs had been used.
+  - Only a loop that returns text the compiler rejects gets a repair turn.
+- **Merge with T1** (12.6 row 14):
+  - T1 runs `--repairs 1`, so every T1 cell is already within the product limit. T1's own analysis reports acceptance at 0 and at 1 repair per arm.
+  - N5 then needs only the RC1 bench records, kept separate. Those ran with their own registered repair settings, so "accepted at 2 or more" exists only there.
