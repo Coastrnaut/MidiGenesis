@@ -2405,6 +2405,12 @@
       "why": "MG-1044 planted attempt records of the fidelity families (planted lock, template, context, scope, request, base and output hashes, repeated two-digit values); the verdicts come from the hand-written expected.json beside each file"
     },
     {
+      "path": "tests/evidence/kit/verify/midi.sha256",
+      "class": "input",
+      "count": 45,
+      "why": "MG-1045 planted SMF fixtures: sha256 of the bytes mg_kit_hex2bin builds from each commented hex listing under tests/evidence/kit/verify (rev10 S-1/S-2 cases, round trip, faults, packet sources); evidence.r8_kit_ver_* refuses a built fixture that does not match"
+    },
+    {
       "path": "tests/evidence/registry/registry.cmake",
       "class": "input",
       "count": 1,
