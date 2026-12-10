@@ -15,3 +15,23 @@ add_test(NAME oracle.theory_contract COMMAND ${CMAKE_COMMAND}
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/oracle_theory_contract"
     -P "${MG_THEORY_ORACLE_DIR}/TheoryContract.cmake")
 set_tests_properties(oracle.theory_contract PROPERTIES TIMEOUT 300)
+
+# MG-1050 (R8F34): port fidelity of mg_oracle_theory to the frozen Python reference on the committed development
+# fixtures (parity/TheoryParity.cmake; needs Python 3 for the reference, the script stops with a message without it).
+add_test(NAME oracle.theory_parity COMMAND ${CMAKE_COMMAND}
+    "-DORACLE=$<TARGET_FILE:mg_oracle_theory>" "-DPYTHON=${Python3_EXECUTABLE}" "-DROOT=${PROJECT_SOURCE_DIR}"
+    "-DWORK=${CMAKE_BINARY_DIR}/oracles/theory/parity" -P "${MG_THEORY_ORACLE_DIR}/parity/TheoryParity.cmake")
+set_tests_properties(oracle.theory_parity PROPERTIES TIMEOUT 1800 PROCESSORS 2)
+
+# MG-1050: E51/E52 call-site boundary on synthetic replay passages, plus two planted failing oracles that must fail.
+add_test(NAME oracle.theory_entry_boundary COMMAND ${CMAKE_COMMAND}
+    "-DORACLE=$<TARGET_FILE:mg_oracle_theory>" "-DDIR=${MG_THEORY_ORACLE_DIR}/boundary"
+    -P "${MG_THEORY_ORACLE_DIR}/boundary/EntryBoundary.cmake")
+set_tests_properties(oracle.theory_entry_boundary PROPERTIES TIMEOUT 300)
+foreach(_mg_stub exit5 badjson)
+    add_test(NAME oracle.theory_entry_boundary_planted_${_mg_stub} COMMAND ${CMAKE_COMMAND}
+        "-DORACLE=$<TARGET_FILE:mg_oracle_theory>" "-DDIR=${MG_THEORY_ORACLE_DIR}/boundary"
+        "-DSTUB=${MG_THEORY_ORACLE_DIR}/boundary/stub_${_mg_stub}.cmake"
+        -P "${MG_THEORY_ORACLE_DIR}/boundary/EntryBoundary.cmake")
+    set_tests_properties(oracle.theory_entry_boundary_planted_${_mg_stub} PROPERTIES TIMEOUT 300 WILL_FAIL TRUE)
+endforeach()

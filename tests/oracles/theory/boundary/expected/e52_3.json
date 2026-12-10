@@ -1,0 +1,14 @@
+{
+ "entry": "E52",
+ "profile": "temperley",
+ "working": "definitions 12 worked example 12c: only C sounds; temperley C major and C minor tie at 0.4575; D7 reports C major, tied, margin 0",
+ "key": {
+  "key": {
+   "tonic_pc": 0,
+   "mode": "major"
+  },
+  "tied": true,
+  "margin": 0.0,
+  "tol": "abs:0.00005"
+ }
+}
