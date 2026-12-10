@@ -56,3 +56,7 @@ T001 -> T002 -> T003 -> US1 (T004..T005) -> US2 (T006..T008) -> US3 (T009) -> US
 ## Implementation strategy
 
 MVP = US1 + US2 (keyboard journeys and focus recovery); then layout cells and the report.
+
+## Phase 8: Convergence
+
+- [ ] T012 Make the Export MIDI hidden-by-state case deterministic in tests/gui/test_access_task_paths.cpp: hide Export by starting a new compose job outside the button (the brief edit keeps the Created state, so Export never hides), assert it is hidden, and require focus on the documented recovery target (no silent skip) per US2/AC1 (partial)
