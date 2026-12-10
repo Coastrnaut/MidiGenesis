@@ -6098,6 +6098,18 @@
       "why": "owner 2026-12-05: byte copies of recorded gate manifests (log SHA-256 per step), input of the mg_ledger record and validate cases"
     },
     {
+      "path": "tests/oracles/fileformat/contract/README.md",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1037 (Round 8 F11-1) SMF oracle contract: manifest.sha256 pins the hand-typed fixture bytes (contract/mid) and the nine G17 corrupt files with the S6 values, and README.md cites the S6 source digest; provenance of test input checked by oracle.smf_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/fileformat/contract/manifest.sha256",
+      "class": "input",
+      "count": 35,
+      "why": "MG-1037 (Round 8 F11-1) SMF oracle contract: manifest.sha256 pins the hand-typed fixture bytes (contract/mid) and the nine G17 corrupt files with the S6 values, and README.md cites the S6 source digest; provenance of test input checked by oracle.smf_contract, not an output pin"
+    },
+    {
       "path": "tests/r6/album_arc/r6_studio_album_arc.cmake",
       "class": "input",
       "count": 1,
