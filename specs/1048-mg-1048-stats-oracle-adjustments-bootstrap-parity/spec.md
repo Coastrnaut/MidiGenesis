@@ -34,8 +34,22 @@ the oracle checks the product's quantile arithmetic on the product's own draws w
 - Q: How is a "planted wrong product value" made without editing the product? → A: The parity driver alters one
   recorded product result per method group in its own working copy before comparison (test-only), and both oracle legs
   must flag it.
-- Q: Is BCa in scope? → A: No: the MG-721 reference ids have no BCa case; BCa is listed in the parity report as "not in
-  the oracle: no committed case; follow-up if the F31 consumer census needs it".
+- Q: Is BCa in scope? → A: (superseded by the next answer) No: the MG-721 reference ids have no BCa case.
+- Q: Is BCa in scope after research's review? → A: Yes (research objection 2026-12-09 via PM; 400 USD design rev c
+  §1.2, NS-10-1, readiness row E18): new method `bca_ci` for the paired mean difference, in exact mode (MG-1042 index
+  matrix) and Monte Carlo mode, with the fixed percentile fallback below 20 non-zero paired differences (FR-015). It is
+  removed from the not-in-oracle list, which keeps 8 ids.
+- Q: How are BCa's normal functions written without product code? → A: (research objection 2026-12-09 via PM) The
+  oracle's own Phi via the complementary error function of the C++ standard library and its own Phi^-1 by bisection on
+  that Phi to a bracket of at most 1e-15 relative (or 200 halvings); cited Abramowitz and Stegun 26.2.2 and Efron 1987.
+- Q: Which goldens does NS-10-1 require for BCa? → A: (research objection 2026-12-09 via PM) at least 4 exact-mode
+  hand goldens: a case with exactly 19 non-zero differences (fallback, `method: "percentile_fallback"`), one with
+  exactly 20 (full BCa, z0 and acceleration in the working), a z0-undefined case (every resample statistic on one side,
+  fallback with reason), and an all-tied-differences case; one planted wrong BCa bound.
+- Q: What if the product's BCa falls back at a different threshold? → A: (research objection 2026-12-09 via PM) The
+  product is reported to fall back only below 2 units; that is a product finding recorded in the parity report with
+  the cases it affects, never a parity tolerance change; three-way BCa parity covers only cases with at least 20
+  non-zero differences, and the 2..19 band is listed as "differs by design, product finding".
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -86,6 +100,10 @@ statistically with the oracle's own generator.
    **Then** at least one fails.
 5. **Given** an index matrix with an out-of-range index, a wrong row length or a malformed header, **Then** the oracle
    refuses with exit 5.
+6. **Given** a hand BCa case with exactly 20 non-zero paired differences and its index matrix, **When** the oracle
+   computes `bca_ci` in exact mode, **Then** z0, the acceleration and both bounds equal the hand working; **and Given**
+   exactly 19 non-zero differences, **Then** the result is the percentile interval of the same resamples with
+   `method: "percentile_fallback"` (research objection 2026-12-09 via PM).
 
 ---
 
@@ -101,8 +119,10 @@ oracle's methods before research can rule on retiring `stats.py`.
 **Acceptance Scenarios**:
 
 1. **Given** every MG-721 reference case and every committed development, synthetic and planted case (the MG-721
-   D/S/P sets and the runtime pins) of the 13 oracle methods (MG-1047's 9 and this feature's 4; 12 of them have MG-721 reference cases,
-   `clopper_pearson_ci` has none and is compared on its D/S/P and pin cases only), **When** the three
+   D/S/P sets, the runtime pins and the committed R7 captures) of the 16 oracle methods (MG-1047's 11 and this feature's
+   5; 12 of them have MG-721 reference cases; `clopper_pearson_ci`, `hodges_lehmann_ci`, `newcombe_paired_score` and
+   `bca_ci` have none and are compared on their D/S/P, pin and capture cases only, BCa only where at least 20
+   differences are non-zero), **When** the three
    programs compute them, **Then** all three agree within the per-method tolerance declared in this spec: exact for
    counts, decisions and discrete p; at most 4 ULP or relative 1e-12 (whichever is larger) for continuous values;
    exact on fixed indices for bootstrap.
@@ -147,16 +167,28 @@ oracle's methods before research can rule on retiring `stats.py`.
 - **FR-004**: Tolerances, declared here before any run: exact-mode bounds exact; Monte Carlo bounds within
   max(0.02 x interval width, 3 x the Monte Carlo standard error of the quantile) of the exact-distribution quantile at
   200,000 resamples with seed 20261209 and stream 54; parity as in US3 #1.
-- **FR-005**: Hand goldens (at least 6 adjustment, 6 bootstrap exact) written before the code, with working, pinned by
+- **FR-005**: Hand goldens (at least 6 adjustment, 6 bootstrap exact, 4 BCa exact per the clarification) written before the code, with working, pinned by
   the contract manifest; planted wrong expectations per group.
 - **FR-006**: Test-only mutation switches `holm-step` and `index-off-by-one` exist and each breaks at least one golden.
 - **FR-007**: A three-way parity driver compares product, `stats.py` on the pinned CPython and the native oracle on all
-  committed cases of the 13 oracle methods, with one parity log and one mutation log per method group in the feature's
+  committed cases of the 16 oracle methods, with one parity log and one mutation log per method group in the feature's
   evidence folder.
 - **FR-008**: `governance.r6_stats_parity_native` is registered beside `governance.r6_stats_parity` (which stays
   unchanged); it reports Not Run for the Python leg on an unpinned CPython and still fails on a product-versus-native
   difference.
-- **FR-009**: The parity report lists every MG-721 id not implemented by the oracle, and BCa, with a reason.
+- **FR-009**: The parity report lists every MG-721 id not implemented by the oracle (8: `cluster_mean_t`,
+  `cohen_kappa`, `icc_oneway`, `kendall_tau_b`, `mann_whitney_auc`, `permutation_test`, `spearman`, `tost`) with a
+  reason, and the BCa fallback-band product finding (FR-015).
+- **FR-015**: `bca_ci` (research objection 2026-12-09 via PM; Efron 1987; Efron and Tibshirani 1993 §14.3): args
+  `diffs` (paired differences, the statistic is their mean), `level` (0.95 default), and either an index matrix (exact
+  mode, MG-1042 format) or `seed` and `resamples` (Monte Carlo mode, FR-003). If fewer than 20 differences are non-zero
+  the result is the percentile interval of the same resamples (FR-014 rule) with `method: "percentile_fallback"` and
+  the reason. Otherwise z0 = Phi^-1(#{theta* < theta_hat} / B), falling back the same way with reason "z0 undefined"
+  when that proportion is 0 or 1; acceleration a = sum((m - theta_(i))^3) / (6 (sum((m - theta_(i))^2))^1.5) over the
+  jackknife leave-one-out means theta_(i) with m their mean, a = 0 when the denominator is 0; alpha_k = Phi(z0 + (z0 +
+  z_k) / (1 - a (z0 + z_k))) for z_k = Phi^-1(alpha/2) and Phi^-1(1 - alpha/2); bounds are the FR-014 quantiles at
+  alpha_1 and alpha_2. Result fields `estimate`, `low`, `high`, `z0`, `acceleration`, `nonzero`, `method`. Tolerance:
+  exact mode relative 1e-12 (Phi and Phi^-1 involved), Monte Carlo as FR-004.
 - **FR-013**: The product's values come only from its existing command surfaces (`midigenesis_studio_core stats`,
   `mg_core_tests r6_stats_parity`); planted wrong product values are made in the driver's working copy of the product
   results, never in the product.
@@ -179,9 +211,9 @@ oracle's methods before research can rule on retiring `stats.py`.
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of at least 12 hand goldens match; 100% of planted expectations rejected.
+- **SC-001**: 100% of at least 16 hand goldens match; 100% of planted expectations rejected.
 - **SC-002**: 2 of 2 mutation switches caught; every Monte Carlo bound within its declared tolerance.
-- **SC-003**: 100% of committed cases of the 13 methods agree three-way within tolerance; non-implemented MG-721 ids
+- **SC-003**: 100% of committed cases of the 16 methods (BCa: cases with at least 20 non-zero differences) agree three-way within tolerance; non-implemented MG-721 ids
   listed with reasons.
 - **SC-004**: Planted wrong product values caught by both oracles, one per method group.
 - **SC-005**: No diff under FR-011 folders (the parity driver's logs go to the feature evidence folder only); contract within 300 s, Monte Carlo within 600 s, parity within 900 s (no
