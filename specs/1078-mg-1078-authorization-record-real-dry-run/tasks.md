@@ -114,4 +114,6 @@ Implement pass (2026-12-10): T029 `overShareRecordThroughTool` (paid record 500.
 
 ## Phase 10: Convergence
 
-- [ ] T031 Assert 0 network objects in the failing-local fullsong case of tests/qt/test_real_validation_authz.cpp so every transport counter is checked per SC-006 (partial)
+- [x] T031 Assert 0 network objects in the failing-local fullsong case of tests/qt/test_real_validation_authz.cpp so every transport counter is checked per SC-006 (partial)
+
+Implement pass (2026-12-10): T031 network objects asserted 0 in the failing-local case; test_real_validation_authz passed.

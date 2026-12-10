@@ -334,6 +334,7 @@ void TestRealValidationAuthz::failingLocalNeverFallsBackToClaude() {
     QCOMPARE(s.cloudAdapterSends, std::int64_t(0));
     QCOMPARE(s.transportAttempts, std::int64_t(0));
     QCOMPARE(s.hostLookups, std::int64_t(0));
+    QCOMPARE(s.networkObjects, std::int64_t(0));
     QVERIFY(QFileInfo::exists(QDir(out).filePath("result.json")));
     QFile rf(QDir(out).filePath("result.json"));
     QVERIFY(rf.open(QIODevice::ReadOnly));
