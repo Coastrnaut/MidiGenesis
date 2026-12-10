@@ -47,8 +47,10 @@ tests/reliability/rel_fault_map.cpp     # R8F40-AC04 required (edit)
 
 1. **paths_contain**: real folders `<tmp>/root/a/b`, `<tmp>/outside`, `<tmp>/Root2`; rows (path, folder, rule,
    expected, windowsOnly) for: the folder itself; `root/a/../x`; `root/a/../../outside/x`; `root/./a`; `root/../root/a`;
-   trailing separator on folder and on path; `root` vs `rootx` (prefix by characters, not components); `ROOT/a` under
-   exact (outside on case-sensitive file systems... compare components exactly: outside) and insensitive (inside);
+   trailing separator on folder and on path; `root` vs `rootx` (prefix by characters, not components); letter case: on folders that do not exist (so canonical
+   resolution keeps the spelling) `nx/alpha/x` against `nx/Alpha` is outside under the exact rule and inside under the
+   case-insensitive rule; on an existing folder `ROOT/a` against `root` is inside on Windows (the file system resolves
+   the stored spelling) and outside on Linux, a platform-specific row;
    relative forms against the current folder; a not-yet-existing deep path; Windows-only `root\a`, `root/a\..\..\outside`.
 2. **paths_links**: try `create_directory_symlink(<tmp>/outside, <tmp>/root/escape)`; on error print
    `SKIPPED: <error>` and exit 3. Rows: `root/escape/song.mid` outside; `root/inner -> root/a` inside; chain
