@@ -358,3 +358,196 @@ MG-1059 is not extended: under `revised_plan`, S-nolock does not use scoped rege
    MG-1079 start at X06). The request builder and planted tests can be drafted PRE on the branch, as MG-1080 allows.
    No route is exercised against a real provider before X06, the qualified release, gates S11-7 and the owner's
    registration.
+
+## 6. Route C: W whole-song
+
+Status: appended 2026-12-09 on the same pins as this file. It closes the W template gap named in section 4.5
+(REV-14 owner question 2). It applies under options 2 and 3. Under options 1 and 4 it applies only if P06 makes
+master arm A a paid LLM whole-song plan (A = M2, S9-5 note). If the owner picks the product `aisong` route for W
+(REV-14 section 17, question 2), this section does not apply, and S and W are no longer one route family. **No paid
+run is proposed.** Every test below runs on a mock provider, a transport spy or offline fixtures.
+
+### 6.1 What it sends
+
+W sends the same brief, the same base plan and the same reply kind as S. It sends no scope payload, and no lock is
+applied. It asks for the full revised song.
+
+- Template T_W: the T_S request of section 2.1 with **one change**: the `scope` member is absent. Every other member
+  is the same key with the same bytes as the paired S request: `schema`, `prompt`, `description`, `hints`,
+  `base_plan`, `reply`, `instruction`.
+- `reply` = `revised_plan` (section 2.2). The model returns the complete revised MGL 1 plan, as S does.
+- The system turn is **the same constant** as for S and S-nolock. So its wording must not assume a scope is present.
+  Proposed wording for the change-only sentence (replaces the section 2.1 sentence, which named "the given scope"):
+  "Revise the base plan as the change request asks. If a scope is given, change only the material inside it.
+  Keep everything the change request does not ask to change the same." The last sentence is REV-14's W instruction
+  ("keep everything else the same"). S gets it too, so it is not a difference between the arms.
+- The `instruction` sentence is fixed per `reply` value (section 2.1), so S and W get the same one.
+- No tools are offered (direct reply, as the bench `DirectMgl` mode). The model id, effort, `max_tokens`, no
+  fallback and the unknown-id refusal are the same as for S.
+- Repair: at most 1, on a compile error only, with the bench text (comparative_benchmark.cpp:602-604) byte for byte.
+  No lock refusal can happen, so the lock line of section 2.1 never appears.
+- Built once per brief, from the stored base, by the same builder call as S with the scope mode set to `whole`. It is
+  stored before any arm of the brief is dispatched. A failed S send never changes W's stored bytes.
+
+**Comparison with the RC1 whole-song bench route** (read only; `realArmSystemPrompt()` at :425,
+`realArmUserText()` at :441):
+
+| Part | RC1 bench route | W (this route) |
+|---|---|---|
+| System turn | "Write a plan in MGL 1 ... for the person's prompt"; "Write a complete piece (typically 32 to 128 bars) with several sections ... three to six tracks"; "If tools are offered you may use them"; then `mgl::modelReference()` | the shared S/W constant: revise the base plan; keeps the `mgl::modelReference()` tail and the no-imitation sentence; no new-piece length rule; no tool sentence |
+| User turn | JSON `prompt`, `hints`, `instruction` ("Write the MGL 1 plan for this prompt. Hints only fill what the prompt text leaves open.") | `mg.scoped.request/1` without `scope`: adds `schema`, `description`, `base_plan`, `reply`; a revise instruction |
+| Base song | none: the model writes a new piece | the base MGL plan is in the request |
+| Tools | `ToolLoop` arms offer `mgl_check` and `mgl_engines` | none |
+| Repair text | :602-604 | the same bytes |
+| Plan extraction | `extractMgl()` :514 | the same function |
+| Apply | `checkPlan(mgl, seed)`, a fresh compile at the cell seed | the studio plan path over a copy of the base head with an empty lock table, as S-nolock (section 4.1) |
+| Driver and input | `cmdBench` in tests/tools/real_validation.cpp; `tuning.json` | the `mg_real_run` paid program (MG-1081); the brief manifest |
+| Records | `system_prompt_sha256` (:2437), `transport_attempts_delta` (:2445) | S9-2 core, S9-5 fields, the fields of 6.2 |
+
+The bench route answers a different question: write a new song for a prompt. If W reused it, S and W would differ in
+the system turn, the user schema, the presence of the base plan, the tool offer, the apply step and the driver. Scope
+would be confounded with route. REV-14 section 3 forbids that.
+
+**Recommendation: W is a mode of the new scoped request builder (scope mode `whole`), not the bench route.** It
+reuses only three pieces of the bench code: the `mgl::modelReference()` tail, `extractMgl()` and the repair text.
+The bench route stays unchanged, so RC1 records and their reproduction are not touched.
+
+Note for P06: REV-14 section 3 describes W as "the description plus the change request". Under this route W also
+gets the base plan. Without it the model cannot keep anything the same, and S and W would differ in more than scope.
+The registered arm text should say "the description, the base plan and the change request".
+
+### 6.2 What it records (S9-8, mechanism M2)
+
+Every S9-2 core field on every attempt, as in 3.2. Pre-dispatch values for W:
+
+| Field | W value | Rule and code |
+|---|---|---|
+| `route` | `paid` | S9-5, `route_mismatch` |
+| `lock_table_sha256` | L0, the empty-table hash | S9-8, `lock_applied` |
+| `request_template_sha256` | T_W | S9-8, `template_mismatch` |
+| `context_sha256` | K0, the empty-context hash | S9-5, `context_given` |
+| `regen_scope_sha256` | G, the brief's `whole_song_scope_sha256` | proposed S9-8 item, `scope_not_whole` |
+| `repairs` | 0 or 1 | S9-6 (g), `repair_limit` |
+| model, effort, seed, order, pins | as S | S9-6 (a)-(f) |
+
+Proposed additions (the same names as sections 2 and 4, may change at specify):
+- `first_request_sha256`: the full first request, slots filled;
+- `reply_kind` = `revised_plan`;
+- `paired_attempt_id`: the paired S attempt of the same brief and replicate;
+- `scope_stripped_request_sha256`, written on every **S** attempt: the hash of S's first request with the `scope`
+  member removed. Rule: W's `first_request_sha256` equals the paired S value. Code `request_differs`. This makes
+  "S and W differ only in scope" a record check, not a claim.
+
+Proposed S9-8 additions for P06 (S9-8 today checks the lock table and the template only):
+- `regen_scope_sha256` equals G. Code `scope_not_whole` (as S9-12b).
+- `context_sha256` equals K0 is already global (S9-5). It needs no new item.
+- The pairing rule above, code `request_differs`.
+
+### 6.3 Template-hash rule
+
+- T_W = sha256 of the canonical first-request bytes (system turn and user turn, in the same framing as T_S) with
+  every slot replaced by the empty string. Canonical JSON: sorted keys, compact, LF, UTF-8.
+- The `scope` key is **absent** in W, not blanked. So T_W differs from T_S by construction: the blanked T_S bytes
+  hold the member `"scope":""`, the blanked T_W bytes do not. Removing that one member from blanked T_S gives
+  blanked T_W exactly. T_W also differs from T_D (no `declared_context`).
+- The repair text is part of the registered template, as for T_S. W registers the compile-error text only.
+- T_W is never the hash of the bench template. A record carrying the bench template hash fails `template_mismatch`.
+- T_W is a `<P06>` value in S9-8. A Q-W sub-arm (M6) uses the same T_W over loopback (S9-12).
+
+### 6.4 Scoring locked-note preservation on W output
+
+W applies no locks, but it is scored against **the brief's lock set**, exactly like S.
+- L comes from the brief manifest (`lock_set_sha256`), never from the workspace lock table, which is L0 for W.
+- O = the output note tuples inside the same tracks and tick ranges, after normalising to 480 PPQ (REV-14 4.1).
+- P = |L ∩ O| / |L| and D_lock = |L \ O| + |O \ L|, computed twice: by the product and by the MG-1102 oracle.
+- Tracks are matched by track id and General MIDI program, with no tolerance. So a W plan that renames a locked
+  track, or changes its program, loses every locked note of that track. A W plan that shortens the song loses the
+  locked notes past its end. Both follow from the exact rule. The report says so.
+- Locked chord symbols are compared too and reported as a secondary count, not folded into P.
+- E = D_lock + R_scope, with the brief's scope checks applied to the scope region of W's output.
+- No accepted plan after the repair: no output. E = E_max (REV-14 4.2). With O empty, P = 0. Open point for P06:
+  REV-14 section 5 gives an S lock refusal P = 1 and E = N_scope (base kept), but says nothing on P for an empty
+  output. The protocol must state P for a failed W cell and for a failed S compile, the same way for both arms.
+
+### 6.5 Inherited rules
+
+As route B (4.3): offline default and recorded consent; no fallback and no silent switch (a refused W cell is never
+replaced by an S, E0, bench or Qwen output); worst-case reservation before each request against the share cap and
+the 400 USD cap; uncertain never resent; save before send; key rollover announced; model ids matched; raw-media and
+leak checks; no tools, so MG-1101 does not apply. The lock-free copy lives only inside the cell's own workspace. It
+is never promoted, merged into the base or offered to a person.
+
+Cost note: under `revised_plan` both S and W return a full plan, so the output size is similar. W's input is a little
+smaller (no scope payload). REV-14's planning price of twice S for W stays a safe upper bound. The dry-run gives the
+real worst case per cell.
+
+### 6.6 Acceptance tests (mock provider, transport spy, offline fixtures only)
+
+1. **Dry-run sends nothing.** `--dry-run yes` on two dev briefs with S and W: the spy (`mg::qt::TransportCounters`:
+   `attempts`, `hostLookups`, `networkObjects`) shows a delta of 0 on all three. `dry-run.json` has `sent` = 0 and a
+   `worst_usd` per W cell. Each W attempt record has status `not_sent` and its pre-dispatch fields: route `paid`, L0,
+   K0, T_W, G.
+2. **Template golden.** Blanking the slots of a built W request gives the checked-in golden bytes and T_W. The golden
+   equals the T_S golden with the `"scope":""` member removed, byte for byte. A W request built with a scope fails
+   `template_mismatch`. A W template with the lock-refusal repair line fails `template_mismatch`. A planted record
+   with the bench template hash fails `template_mismatch`.
+3. **Planted-record fail.** Pass record (M2 row of S9-5): route `paid`, lock L0, template T_W, context K0, scope G,
+   1 call, model pinned = served, effort medium, `first_request_sha256` = paired S `scope_stripped_request_sha256`.
+   Fail records, one field each: template T_S → `template_mismatch`; lock L → `lock_applied`; context K →
+   `context_given`; route `none` → `route_mismatch`; scope X → `scope_not_whole`; a different first-request hash →
+   `request_differs`; served model differs → `model_mismatch`; effort low → `effort_mismatch`; 2 repairs →
+   `repair_limit`; an attempt after an `uncertain` one → `resend_uncertain`; swapped arm order → `seed_mismatch`;
+   `regen_scope_sha256` missing → `field_missing`.
+4. **S-W byte difference limited to the scope field.** On two dev briefs, build S and W. The system turns are
+   byte-equal. The canonical user turns differ in exactly one member: S has `"scope":{...}` at its sorted place, W has
+   no such member; every other byte is equal. The registered repair text, `max_tokens`, model and effort are equal.
+   Planted changes each fail: a different `instruction` sentence in W; `base_plan` dropped from W; a changed `hints`
+   value; a different system turn. Building W on two workspace branches of the same base gives the same bytes.
+5. **Scoring with the brief's lock set.** On a dev brief, mock W replies, scored by the product and the MG-1102
+   oracle, with equal results: all locked notes kept → P = 1, D_lock = 0; one locked note's velocity changed →
+   D_lock = 2, P = (|L| - 1) / |L|; one locked track renamed → every note of that track counted lost; song shortened
+   by its last locked bar → those notes lost; no accepted plan after the repair → E = E_max. The workspace lock
+   table is L0 in every case; the score uses the manifest's L.
+6. **Repair only on compile errors.** A mock invalid plan gets exactly one repair turn with the bench text; spy delta
+   2; `repairs` = 1; no lock-refusal line.
+7. **No promotion.** After a W cell, the base revision and every person-facing branch are unchanged; the lock-free
+   copy is not listed as a candidate.
+8. **Bench route untouched.** The W operation does not call `realArmSystemPrompt()` or `realArmUserText()`; the
+   existing bench tests and goldens pass unchanged.
+9. **Mock is never a result; reserve, uncertain, consent, leak; determinism.** As tests 3.4-2, 3.4-7, 3.4-8, 3.4-9,
+   3.4-12 and 3.4-11 for W.
+
+### 6.7 Effort
+
+| Piece | Engineering | Research |
+|---|---|---|
+| `whole` scope mode in the builder; the shared scope-neutral system constant | about 1 h | system text review, 0.5 h |
+| W kit operation: apply over the L0 copy (reuses route B's lock-free copy step) | about 1 h (about 2.5 h if route B is not built) | none |
+| `scope_stripped_request_sha256`, pairing to S, `regen_scope_sha256` = G | about 0.5 h | none |
+| Template golden and the S-W byte-difference test (tests 2, 4) | about 1 h | none |
+| Planted rows and scoring tests (3, 5) on the MG-1044 checker and the MG-1102 oracle | about 1.5 h | expected verdicts and P values, 1 h |
+| Safety tests (1, 6-9) on the MG-1078/1079 harness | about 0.5 h | none |
+| P06: T_W hash, W arm text with the base plan, the S9-8 items, P for a failed cell | none | 1 h |
+
+About 5.5 h engineering beyond the shared builder (about 7 h without route B; about 11 h if the builder is also new),
+about 2.5 h research. Under cycle-time rule 7 it splits into two slices of 3 h or less: (c1) the `whole` mode, the
+system constant, T_W, the pairing hash and tests 2 and 4 (about 2.5 h); (c2) the W operation, the other record
+fields, planted rows and tests 1, 3 and 5-9 (about 3 h, if route B's lock-free copy exists).
+Slice (c1) should land with the builder slice (a), because the shared system wording changes T_S too. If T_S is
+registered first with the scope-only wording, T_S changes and must be re-registered.
+
+### 6.8 MG rows it extends
+
+| Row | What it gains |
+|---|---|
+| MG-1043 (KIT-02 operation registry and modes) | the W operation with its version; zero transport under dry-run and mock; W in the seeded arm order (FB-011) |
+| MG-1044 (KIT-03 attempt lineage) | for W: `route`, `context_sha256`, `regen_scope_sha256`, `first_request_sha256`, `paired_attempt_id`, `reply_kind`; for S: `scope_stripped_request_sha256`; the planted rows of test 3 (FB-006, FB-015) |
+| MG-1078 (F39-A) | dry-run and consent coverage of W (tests 1, 9) |
+| MG-1079 (F39-B) | reserve and uncertain coverage of W (test 9) |
+| MG-1080 (F39-C) | `base_plan` in W's request through the leak scanner |
+| MG-1081 (F39-D) | W runs only in `mg_real_run`, never as a test and never through `cmdBench` |
+| MG-1102, MG-1045 | consumers: W scored against the manifest's L by both sides, including the renamed-track and empty-output cases (test 5) |
+| MG-1097, MG-1098 | W is in the zero-send rehearsal (P07) |
+
+MG-1059 is not extended: W does not use scoped regeneration. The bench route (src/evolution/comparative_benchmark.cpp,
+tests/tools/real_validation.cpp) is not changed by any row. Research allocates no id.
