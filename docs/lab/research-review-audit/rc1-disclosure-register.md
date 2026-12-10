@@ -490,3 +490,9 @@ rows: no protocol term changed. Corrected after the lead's wire.jsonl reading: t
    excluded from ITT; sensitivity row: counted as 0.
 4. **R-1 outcomes.** The 63 completed cells all ended with `tool.loop_limit` at the registered `--tool-iterations 2`
    (as stage 1's 6 of 6), failures and 0 under ITT (ruling 15883d90a). The plan was not changed after seeing them.
+5. **Key credit.** Key-1 was stopped by an account-level console usage limit at 135.753128 USD of ring spend
+   (22:36 EST 2026-12-09). The owner reported the remaining credit at 22:46 EST, verbatim: "there is now exactly 800
+   left accross the keys 2 to 5, try to spend it all before the deadline". The physical bound on all remaining paid
+   work (evidence and MIDI lanes together) is therefore 800 USD, below the research share's room; if it binds, the
+   frozen rank-order cut applies to the R-blocks. Key-2 accepted R-1 segment 2's first new dispatch at 22:45 EST, and
+   the response model matched segment 1.
