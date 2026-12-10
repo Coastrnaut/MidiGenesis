@@ -337,3 +337,42 @@ Research conditions on provenance: the unfrozen binary lives outside the frozen 
 file; every RC1 operator line records the binary sha256 it ran; the unfrozen build's spend runs only after
 research's last evidence line has ended, unless the lead first shows on a mock or dry run that its spend records
 leave the frozen guard's accounting and replay checks unchanged; the one-stream process lock applies to it too.
+
+## Addendum: MG-769 reopen and re-record (2026-12-09)
+
+This addendum records a ledger correction. It changes no RC1 entry, caveat or count above.
+
+The first MG-769 pass record (244efc807, 17:29 EST) ticked tasks T015-T021 and T023 in specs/769 tasks.md after the
+post-freeze gate. That made the spec drift from the gated revision. The lead corrected the record under the owner's
+standing rule of 2026-12-06, with the PM's GO (about 18:20 EST). The correction is described in
+specs/769-mg-769-evidence-build-freeze/amendments/002.md.
+
+Sequence, as the commits on origin main show:
+1. 077cfc9ee (17:50 EST): the ledger note became an amendment note naming amendments/002.md.
+2. Correction gate 20261209T225056Z failed governance.r6_ledger_lint and governance.r6_spec_frozen_at_gate (the pass
+   record was not reopened). The fix was the reopen.
+3. 3f9a0d94f: MG-769 reopened, pass -> in_progress. The ledger stamp is 2026-12-09T23:31:42Z (18:31:42 EST); the
+   commit time is 18:31:55 EST.
+4. Correction gate 20261209T233207Z failed only governance.owner_review. 539659b55 (19:16 EST) fixed it by
+   regenerating the evidence index and the owner review.
+5. Correction gate 20261210T001944Z on 539659b55 passed every step (Release, core build and core tests).
+6. 6834610c2 (20:25 EST): MG-769 re-recorded pass, source_revision 539659b55, attempts 3.
+
+The failed gates and their fixes are named in the ledger's re-record note in 6834610c2. The gate revisions of the two
+failed gates are not named in any commit.
+
+The reopen window was local to main's ledger. Origin main moved from 244efc807 straight to 6834610c2 at 20:25 EST, so
+origin's tip never showed MG-769 as in_progress. Origin main is now 6834610c2ef8fcfe07f20b264d2407ac91920f23.
+
+The reopen changed no frozen input, no frozen binary and no registration. Its four commits (077cfc9ee, 3f9a0d94f,
+539659b55, 6834610c2) touch only .autonomy/ledger.json, amendments/002.md, feature-evidence.md and owner-review.md.
+The freeze facts are unchanged:
+- freeze on 3190b5597;
+- freeze record 3b30d4a9b;
+- bin-root manifest cddd8b152;
+- post-freeze gate 20261209T213937Z on 06b90be17 (2007/2007 Release, 921/921 core).
+
+Origin main between the two records also carries three owner-approved deviation commits, appended verbatim:
+412db032c (item 35 / row 34), 09b64b285 (item 36 / row 35) and 6deba9dcf (item 37 / row 36). They touch only
+docs/lab/paper/deviations.md and docs/lab/paper/v2/deviation-log.md. Research byte-checked them on origin (as relayed
+by the PM).

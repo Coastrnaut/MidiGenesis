@@ -1785,6 +1785,15 @@ Licences differ by class. The code is MIT. The model-written plans and their out
 terms. SoundFonts used for listening renders keep their own licences. A per-class licence statement will accompany the
 release.
 
+RC1 evidence build. The RC1 build was frozen on `3190b5597` (freeze record `3b30d4a9b`, bin-root manifest
+`cddd8b152`). The post-freeze gate 20261209T213937Z on `06b90be17` passed 2007 of 2007 Release and 921 of 921 core
+tests. On 2026-12-09 the MG-769 pass record was corrected, because it had ticked tasks after the gated revision. MG-769
+was reopened in main's local ledger (`3f9a0d94f`, 18:31 EST) and re-recorded pass at 20:25 EST (`6834610c2`) from
+correction gate 20261210T001944Z on `539659b55`, which passed every step. Two earlier correction gates failed on
+governance checks (20261209T225056Z, fixed by the reopen; 20261209T233207Z, fixed by `539659b55`). The reopen never
+reached origin's tip. It changed no frozen input, binary or registration. The full sequence is in the RC1 disclosure
+register's addendum and in MG-769 amendment 002.
+
 ---
 
 ## 12. Verification notes
