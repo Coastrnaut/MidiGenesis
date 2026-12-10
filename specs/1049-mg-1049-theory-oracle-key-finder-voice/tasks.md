@@ -54,9 +54,9 @@ The guard edits (T020-T022) wait until MG-1047's and MG-1048's guard commits are
 ## Phase 7: Independence guard (S18, after MG-1047 and MG-1048)
 
 - [X] T019 Confirm MG-1047's and MG-1048's guard commits are in the branch (git log on `cmake/OracleIndependence.cmake`); if MG-1048 is still waiting on MG-1042 when T018 is done, park T020-T022, report it to the lead and ask whether to reorder S18 (default: wait; everything else proceeds)
-- [ ] T020 Extend `cmake/OracleIndependence.cmake`: theory header names in rule (a); `tests/oracles/theory` comparison set `src/theory/*.cpp`, `src/analysis/key_estimate.cpp` for rule (b)
-- [ ] T021 Register the planted target `mg_oracle_planted_theory_header` (LIST planted, EXCLUDE_FROM_ALL) and `include(.../oracles/theory/Register.cmake)` in `tests/oracles/CMakeLists.txt`; update the pass regex count
-- [ ] T022 Extend `tests/oracles/OracleIndependenceTest.cmake`: require `target=mg_oracle_theory`; count the theory header-name planted case
+- [X] T020 Extend `cmake/OracleIndependence.cmake`: theory header names in rule (a); `tests/oracles/theory` comparison set `src/theory/*.cpp`, `src/analysis/key_estimate.cpp` for rule (b)
+- [X] T021 Register the planted target `mg_oracle_planted_theory_header` (LIST planted, EXCLUDE_FROM_ALL) and `include(.../oracles/theory/Register.cmake)` in `tests/oracles/CMakeLists.txt`; update the pass regex count
+- [X] T022 Extend `tests/oracles/OracleIndependenceTest.cmake`: require `target=mg_oracle_theory`; count the theory header-name planted case
 
 Implementation notes (2026-12-09): T013, T015 and T017 landed in one file, `tests/oracles/theory/rules.h/.cpp` (key
 estimate, voice rules and tonal rules, each function naming the reference function it ports) instead of key/voice_rules/

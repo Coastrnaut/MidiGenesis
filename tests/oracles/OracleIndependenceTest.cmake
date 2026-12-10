@@ -3,6 +3,7 @@
 #   2. the planted list: must fail naming mg_oracle_planted_link + mg_core, and mg_oracle_planted_include with the
 #      product include directory and the product header include;
 #   3. an empty list: must fail.
+#   MG-1049: the real list must contain mg_oracle_theory; the planted list must report key_estimate.h (strict_theory_header).
 #   MG-1047: the real list must contain mg_oracle_stats_methods; the planted list must also report the forbidden header
 #   name (strict_header), the shared constant (strict_constant) and the missing PROTOCOL.md (strict_noprotocol).
 # Inputs: -DCHECK=<OracleIndependence.cmake> -DREAL=<oracles.targets> -DPLANTED=<planted.targets> -DROOT=<source dir>
@@ -40,6 +41,10 @@ endif()
 if(NOT "target=mg_oracle_stats_methods" IN_LIST real_targets)
     list(APPEND failures "mg_oracle_stats_methods is not registered in ${REAL}")
 endif()
+# MG-1049 (R8F34): the independent theory oracle.
+if(NOT "target=mg_oracle_theory" IN_LIST real_targets)
+    list(APPEND failures "mg_oracle_theory is not registered in ${REAL}")
+endif()
 
 # 2. planted list
 set(detected 0)
@@ -75,6 +80,13 @@ else()
     else()
         list(APPEND failures "planted missing PROTOCOL.md not reported")
     endif()
+    # MG-1049: theory header name
+    if(text MATCHES "oracle independence: mg_oracle_planted_theory_header: source [^
+]* includes forbidden product header name key_estimate.h")
+        math(EXPR detected "${detected} + 1")
+    else()
+        list(APPEND failures "planted theory header name (key_estimate.h) not reported")
+    endif()
 endif()
 
 # 3. empty list
@@ -92,4 +104,4 @@ if(failures)
     string(REPLACE ";" "\n  " f "${failures}")
     message(FATAL_ERROR "oracle independence test failed:\n  ${f}")
 endif()
-message("oracle independence test: real list clean, ${detected}/6 planted cases detected")
+message("oracle independence test: real list clean, ${detected}/7 planted cases detected")

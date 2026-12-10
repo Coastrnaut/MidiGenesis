@@ -15,6 +15,9 @@
 #       not on the folder's constants.txt allow-list;
 #   (c) a missing PROTOCOL.md, or one lacking a non-empty Author:, Date:, Sources read: or Not read: line or the
 #       method -> R2 case table.
+#   MG-1049 (S18, after MG-1047 and MG-1048): rule (a) also names the product theory headers (checkers.h,
+#   checkers_cadence_v2.h, checkers_harmony.h, fixtures.h, preprocess_v2.h, theory.h, key_estimate.h); rule (b) compares
+#   tests/oracles/theory with src/theory/*.cpp and src/analysis/key_estimate.cpp.
 #   MG-1048 (S18, after the MG-1047 guard): the new statistics oracle sources (adjust, pcg32, bootstrap, normal, bca,
 #   icc) sit in the strict stats folder and are checked by (a)-(c) as they are; the product comparison set already
 #   holds every src/analysis/experiment_stats*.cpp file, which includes the product's adjustment and bootstrap code.
@@ -35,7 +38,9 @@ function(_defect target text)
     message("oracle independence: ${target}: ${text}")
 endfunction()
 
-set(_forbidden_headers portable_math.h python_math.h experiment_stats.h paired_stats.h py_random.h py_sum.h)
+set(_forbidden_headers portable_math.h python_math.h experiment_stats.h paired_stats.h py_random.h py_sum.h
+    # MG-1049 (R8F34, research R7): the product theory header names
+    checkers.h checkers_cadence_v2.h checkers_harmony.h fixtures.h preprocess_v2.h theory.h key_estimate.h)
 
 # Strict folder kind: stats (statistics oracle and the planted strict cases), theory (MG-1049), or empty.
 function(_strict_kind folder out)
@@ -56,6 +61,10 @@ function(_product_files kind out)
         list(APPEND files "${root}/src/analysis/paired_stats.cpp" "${root}/src/core/portable_math.cpp"
             "${root}/include/midigenesis/core/portable_math.h" "${root}/include/midigenesis/core/python_math.h"
             "${root}/include/midigenesis/analysis/experiment_stats.h" "${root}/include/midigenesis/analysis/paired_stats.h")
+    elseif(kind STREQUAL "theory")
+        # MG-1049 (R8F34): the product theory checkers and the key estimate
+        file(GLOB files "${root}/src/theory/*.cpp")
+        list(APPEND files "${root}/src/analysis/key_estimate.cpp")
     endif()
     set(${out} "${files}" PARENT_SCOPE)
 endfunction()
