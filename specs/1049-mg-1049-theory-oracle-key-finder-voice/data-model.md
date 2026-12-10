@@ -31,4 +31,7 @@ An expected file with one field changed and `"planted_field"`; must be rejected.
 
 ## Protocol file (tests/oracles/theory/PROTOCOL.md)
 
-`Author:`, `Date:`, `Sources read:`, `Not read:`, R2 table per rule, shared derivations, retired profile `as`.
+`Author:`, `Date:`, `Sources read:`, `Not read:`, R2 table per rule (with the `key.estimate` R2 exception), shared
+derivations (profile table shared with product and Python reference; checks are rotation, correlation, ties, argmax;
+fixture-generator passages), retired profile `as` with research's reason, "Not in the oracle" table, Divergence
+section, guard-limit note, build and data paths.

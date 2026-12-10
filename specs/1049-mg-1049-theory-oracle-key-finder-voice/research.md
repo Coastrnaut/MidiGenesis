@@ -14,13 +14,19 @@
 
 ## R2 Tables (R5)
 
-- Typed from the definitions: section 2 (vocabulary, dominant and tonic sets, bar/beat ticks, range profiles),
-  12.1 (`kk`, `temperley`), 12.3 (tie tolerance 1e-9). Not copied from the Python file.
-- Shared derivation: both product and oracle transcribe the same open-implementation values (1982/1999 tables not
-  read). Mitigation: worked examples 12a-12d as goldens; research ruling requested in the R7 review.
-- `as` profile: not ported (definitions GAP: unverified; no consumer: E51 uses the default `kk`, E52 calls
-  `estimate_key(..., profile="kk")`); `--profile as` exits 2 with "profile as is retired (definitions 12.1: unverified;
-  no consumer)".
+- Typed by hand from `docs/lab/engineering/rounds/round6/contracts/theory-definitions.md`: section 2 (vocabulary,
+  dominant and tonic sets, bar/beat ticks, range profiles), heading "12.1 Profiles" (`kk`, `temperley`; numbered 10.1
+  in `docs/lab/eng-support/theory-definitions/definitions.md`), 12.3 (tie tolerance 1e-9).
+- Shared derivation, disclosed (research protocol review 2026-12-09 via PM, option c): the author has seen the same
+  table in the Python reference being ported; the product holds it too (key_estimate.cpp:17-21 per research). The
+  oracle therefore checks rotation, correlation, ties and argmax, not the values. Beside the tables goes research's
+  comment (r8-key-profile-sources.md §4): music21, Essentia and partitura cross-check, 48/48 equal; primary locators
+  Krumhansl 1990 p. 30 and Temperley 2007 Table 6.1 p. 86, not read. Upgrade to option (a) when a primary table is read.
+- R2 exception for `key.estimate` (recorded for research's ruling): same Krumhansl-Schmuckler Pearson procedure;
+  mitigation: worked examples 12a-12d as goldens and the planted wrong-rotation switch.
+- `as` profile: not ported; `--profile as` exits 2 with "profile as is retired from the oracle scope; no primary claim
+  uses it; port with the G21d values if one ever does" (research interim ruling: verified in g21d-key-profile.md §3;
+  one consumer, E52's `notes_only_as` arm, moves no claim).
 
 ## R3 Output format for byte parity (for MG-1050)
 
@@ -79,5 +85,17 @@
 
 ## R8 Open questions for research (R7 review)
 
-- Ruling on the shared definitions text (by design) and on profiles transcribed from open implementations.
-- Ruling on the dev fixtures being made by the product generator (`src/theory/fixtures_v1.cpp`); MG-1050 uses them.
+- Ruled 2026-12-09 (protocol review): shared definitions text and profiles accepted as a disclosed shared derivation
+  (option c); dev fixtures from the product generator accepted as a known shared input (T6).
+- Still open: the primary-table read (Krumhansl 1990 / KK 1982, Temperley 1999 / 2007) and research's second review
+  of PROTOCOL.md once written.
+
+## R9 PROTOCOL.md additions (research protocol review T4, T5, T7; interim item 4)
+- "Not in the oracle" table: `bass_weight` and `final_root_boost` (product key parameters; the oracle runs the plain
+  procedure: product extension, follow-up if a claim uses them), the chord labeller (not in FR-003; follow-up for the
+  O5 check), `as` (retired, reason above).
+- Divergence section: same text as the stats oracle's (MG-1047 FR-019).
+- Guard limit: the 8-digit shared-constant rule cannot see profile values (at most 3 significant digits) and the oracle
+  must equal them; reliance is on the disclosure and research's external cross-check.
+- Build and data paths: target via `mg_add_oracle_target`, no product compile definitions, forced includes or product
+  include directories; the oracle opens only the files named on its command line.
