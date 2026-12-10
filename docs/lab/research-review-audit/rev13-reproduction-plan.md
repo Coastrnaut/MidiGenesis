@@ -87,7 +87,7 @@ This is a plan only. Nothing was built, run or opened under out/ to write it. It
 
 - Freeze commit: `3190b5597e03c27e7654af6060f7b9c455e4675c`. Record commit 3b30d4a9b. Windows x64 only.
 - Records: evidence-build.json (43dd397e...), freeze-env.json (0e65b221...), qt-listing.txt (3aa654f4...),
-  bin-root-release-manifest.txt (cddd8b152, blob f3557d99..., 46 files).
+  bin-root-release-manifest.txt (commit cddd8b152; file sha256 f3557d99... of the LF bytes, Git blob 874881e3; 46 files).
 - Build: Visual Studio 18 2026, MSBuild 18.11.1, MSVC 19.51.36260.0, Qt 6.11.1, Python 3.12.10 (-I),
   ucrtbase 10.0.26100.10248.
 - T017 rebuild of the same commit: every version field matches, but 7 of 8 tool binaries have a different sha256.
