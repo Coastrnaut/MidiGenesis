@@ -529,8 +529,8 @@ struct Stored5 {
     TaskId t;
     EventId job;
     std::vector<std::string> hashes;  // by variant index
-    std::string headBefore;
-    std::size_t branchesBefore = 0;
+    std::string headBefore, songKeyBefore;
+    std::size_t branchesBefore = 0, versionsBefore = 0;
     std::string error;
     Stored5() {
         if (!w.error.empty()) { error = w.error; return; }
@@ -547,6 +547,14 @@ struct Stored5 {
         }
         headBefore = w.mainHead();
         branchesBefore = w.song->branches().value().size();
+        songKeyBefore = songKey();
+        versionsBefore = w.song->history("main", 1000).value().size();
+    }
+    // The accepted song's canonical event hash (its locked Keys track included).
+    std::string songKey() { return distinctKey(w.song->snapshot("main").value().envelope.score); }
+    bool songUnchanged() {
+        return w.mainHead() == headBefore && songKey() == songKeyBefore && w.song->history("main", 1000).value().size() == versionsBefore &&
+               w.song->branches().value().size() == branchesBefore;
     }
     Status decide(int index, DecisionChoice choice) {
         ModeDecision d;
@@ -585,13 +593,25 @@ std::string rejectAllSkips() {
     VJ_CHECK(rejectionEvents(s.w) == before + 1);
     VJ_CHECK(candidateDisposition(*s.w.song, s.revisionOf(4)).value().rejected);
     VJ_CHECK(!candidateDisposition(*s.w.song, s.revisionOf(0)).value().rejected);
-    // Nothing else changed: the accepted song, the branches, the candidates stay loadable (retained).
-    VJ_CHECK(s.w.mainHead() == s.headBefore && s.w.song->branches().value().size() == s.branchesBefore);
+    // Nothing else changed: the accepted song (head, versions, canonical event hash with the locked track), the
+    // branches; the candidates stay loadable (retained) and a rejected one can be reinstated.
+    VJ_CHECK(s.songUnchanged());
     for (const auto& h : s.hashes) VJ_CHECK(loadCandidate(*s.w.song, h).ok());
+    {
+        auto main = s.w.song->snapshot("main").value().envelope.score;
+        bool lockedKeys = false;
+        for (const auto& tr : main.tracks)
+            if (tr.name == "Keys" && tr.locked) lockedKeys = true;
+        VJ_CHECK(lockedKeys);
+    }
+    auto back = reinstateCandidate(*s.w.song, s.w.ids, s.revisionOf(4), "second look", Actor::user(), utcNow());
+    VJ_CHECK(back.ok() && !back->rejected);
+    VJ_CHECK(s.w.jobs->rejectAll(s.t, std::nullopt, "none of these", Actor::user()).ok());
     // Again: nothing left to reject, nothing written.
     auto again = s.w.jobs->rejectAll(s.t, std::nullopt, "again", Actor::user());
     VJ_CHECK(again.ok() && again->nothingToReject() && again->skipped.size() == 5 && again->skipped[4].reason == "already_rejected");
-    VJ_CHECK(rejectionEvents(s.w) == before + 1);
+    VJ_CHECK(rejectionEvents(s.w) == before + 2);
+    VJ_CHECK(s.songUnchanged());
     std::printf("variant_jobs_check: R8F20-AC04 reject_all, reject_all_skips: 1 rejected, approved/revise/rejected/already_rejected skipped\n");
     return {};
 }
@@ -631,14 +651,31 @@ std::string rejectAllFailures() {
     VJ_CHECK(!failed.ok() && failed.error().code == "ws.store.io");
     VJ_CHECK(rejectionEvents(s.w) == before);
     for (int i = 0; i < 5; ++i) VJ_CHECK(!candidateDisposition(*s.w.song, s.revisionOf(i)).value().rejected);
-    // A preview that crashes after its pair was prepared changes nothing in the store; the candidates stay undecided.
+    {  // reopened over the same store: the same state
+        auto reopened = WorkspaceService::open(s.w.store, s.w.ids);
+        VJ_CHECK(reopened.ok());
+        VJ_CHECK(reopened->snapshot("main").value().revision.id.str() == s.headBefore);
+        VJ_CHECK(distinctKey(reopened->snapshot("main").value().envelope.score) == s.songKeyBefore);
+    }
+    VJ_CHECK(s.songUnchanged());
+    // A preview that crashes after its pairs and a switch were planned changes nothing in the store: reopened, the head,
+    // the accepted hash and the candidate list are unchanged and the candidates stay undecided.
+    const auto listBefore = listCandidates(*s.w.song, s.t).value().size();
     {
         auto base = s.w.song->snapshot("main").value().envelope.score;
         auto cand = loadCandidate(*s.w.song, s.hashes[0]).value().envelope.score;
         auto pair = exporter::prepareAbPair(base, cand, exporter::PreviewMix{}, "base", s.hashes[0]);
         VJ_CHECK(!pair.keyB.empty());
+        auto sw = exporter::planAbSwitch(pair.a, pair.b, 3.0, true, exporter::AbSide::B);
+        VJ_CHECK(sw.resume);
     }  // the preview dies here
-    VJ_CHECK(rejectionEvents(s.w) == before);
+    {
+        auto reopened = WorkspaceService::open(s.w.store, s.w.ids);
+        VJ_CHECK(reopened.ok());
+        VJ_CHECK(reopened->snapshot("main").value().revision.id.str() == s.headBefore);
+        VJ_CHECK(listCandidates(reopened.value(), s.t).value().size() == listBefore);
+    }
+    VJ_CHECK(rejectionEvents(s.w) == before && s.songUnchanged());
     // Read-only and not permitted: refused before anything is read or written.
     s.w.store.setReadOnly(true);
     auto ro = s.w.jobs->rejectAll(s.t, std::nullopt, "none", Actor::user());
@@ -650,6 +687,7 @@ std::string rejectAllFailures() {
     // After the failures the person's reject-all works.
     auto ok = s.w.jobs->rejectAll(s.t, std::nullopt, "none", Actor::user());
     VJ_CHECK(ok.ok() && ok->rejected.size() == 5 && rejectionEvents(s.w) == before + 5);
+    VJ_CHECK(s.songUnchanged());
     std::printf("variant_jobs_check: R8F20-AC04 reject_all_commit_fails, preview_crash, reject_all_read_only, reject_all_not_permitted\n");
     return {};
 }

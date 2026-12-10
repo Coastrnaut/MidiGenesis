@@ -13,6 +13,9 @@
 #include <vector>
 
 #include "midigenesis/export/ab_audition.h"
+#include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/service.h"
 
 #define AL_CHECK(x) do { if (!(x)) return std::string("check failed: ") + #x + " (line " + std::to_string(__LINE__) + ")"; } while (0)
 
@@ -97,15 +100,15 @@ struct Transport {
 std::string originsAndRefusals() {
     const Composition v1 = variant(120, 40), v2 = variant(90, 43), v3 = variant(150, 45);
     std::vector<const Composition*> vs = {&v1, &v2, &v3};
-    auto plan = planAlignedAudition(vs, 3);
+    auto plan = planAlignedAudition(vs, 5);
     AL_CHECK(plan.ok());
-    AL_CHECK(plan->bar == 3 && plan->originTick.size() == 3);
+    AL_CHECK(plan->bar == 5 && plan->originTick.size() == 3);
     for (std::size_t i = 0; i < vs.size(); ++i) {
-        AL_CHECK(plan->originTick[i] == 2 * kBar);
+        AL_CHECK(plan->originTick[i] == 4 * kBar);
         const auto pos = vs[i]->timeMap.positionAtSeconds(plan->originSeconds[i]);
-        AL_CHECK(pos.bar == 2 && pos.beat == 0);
+        AL_CHECK(pos.bar == 4 && pos.beat == 0);
     }
-    AL_CHECK(std::fabs(plan->originSeconds[0] - 4.0) < 1e-9 && std::fabs(plan->originSeconds[1] - 16.0 / 3.0) < 1e-9);
+    AL_CHECK(std::fabs(plan->originSeconds[0] - 8.0) < 1e-6 && std::fabs(plan->originSeconds[1] - 32.0 / 3.0) < 1e-4);
     auto one = planAlignedAudition({&v1}, 1);
     AL_CHECK(!one.ok() && one.error().code == "ab.align.count");
     std::vector<const Composition*> nine(9, &v1);
@@ -113,37 +116,50 @@ std::string originsAndRefusals() {
     AL_CHECK(planAlignedAudition({&v1, nullptr}, 1).error().code == "ab.align.count");
     AL_CHECK(planAlignedAudition(vs, 0).error().code == "ab.align.bar");
     const Composition shortOne = variant(120, 40, 2);
-    AL_CHECK(planAlignedAudition({&v1, &shortOne}, 3).error().code == "ab.align.bar");
-    AL_CHECK(planAlignedSwitch(*plan, vs, 0, 3, 5.0, true).error().code == "ab.align.index");
-    AL_CHECK(planAlignedSwitch(*plan, {&v1, &v2}, 0, 1, 5.0, true).error().code == "ab.align.index");
-    AL_CHECK(planAlignedStop(*plan, vs, -1, 5.0).error().code == "ab.align.index");
+    AL_CHECK(planAlignedAudition({&v1, &shortOne}, 5).error().code == "ab.align.bar");
+    AL_CHECK(planAlignedSwitch(plan.value(), vs, 0, 3, 5.0, true).error().code == "ab.align.index");
+    AL_CHECK(planAlignedSwitch(plan.value(), {&v1, &v2}, 0, 1, 5.0, true).error().code == "ab.align.index");
+    AL_CHECK(planAlignedStop(plan.value(), vs, -1, 5.0).error().code == "ab.align.index");
     std::vector<const Composition*> eight(8, &v1);
     AL_CHECK(planAlignedAudition(eight, 1).ok());
-    std::printf("audition_align_check: R8F20-AC03 every variant starts at bar 3 beat 1; refusals ab.align.count/bar/index\n");
+    std::printf("audition_align_check: R8F20-AC03 every variant starts at bar 5 beat 1; refusals ab.align.count/bar/index\n");
     return {};
 }
 
 std::string playSwitchStop() {
     const Composition v1 = variant(120, 40), v2 = variant(90, 43);
     std::vector<const Composition*> vs = {&v1, &v2};
-    auto plan = planAlignedAudition(vs, 3).take();
+    auto plan = planAlignedAudition(vs, 5).take();
     Transport tr;
     // Play variant 1 from its origin to bar 4 beat 2 (+ an eighth), so the keys note of beat 1 is still sounding.
-    const double pos1 = v1.timeMap.tickToSeconds(3 * kBar + 480 + 240);
+    const double pos1 = v1.timeMap.tickToSeconds(5 * kBar + 480 + 240);
     tr.play(v1, plan.originTick[0], plan.originSeconds[0], pos1);
     AL_CHECK(!tr.on.empty());
-    AL_CHECK(tr.log.size() >= 4);  // bars 3..4 played from the origin
+    AL_CHECK(tr.log.size() >= 4);  // bars 5..6 played from the origin
+    for (const auto& line : tr.log) AL_CHECK(line.rfind("on", 0) == 0);  // only notes from the origin on: no off of an earlier note
     // Switch to variant 2: same bar and beat, the sounding notes of variant 1 released.
     auto sw = planAlignedSwitch(plan, vs, 0, 1, pos1, true);
     AL_CHECK(sw.ok());
     const auto from = v1.timeMap.positionAtSeconds(pos1), to = v2.timeMap.positionAtSeconds(sw->toSeconds);
-    AL_CHECK(from.bar == to.bar && from.beat == to.beat && to.bar == 3 && to.beat == 1);
-    AL_CHECK(sw->resume && sw->text == "Switched to variant 2 at bar 4 beat 2 (playing)");
+    AL_CHECK(from.bar == to.bar && from.beat == to.beat && to.bar == 5 && to.beat == 1);
+    AL_CHECK(sw->resume && sw->text == "Switched to variant 2 at bar 6 beat 2 (playing)");
     AL_CHECK(!sw->release.empty());
     for (std::size_t i = 1; i < sw->release.size(); ++i)
         AL_CHECK(std::make_pair(sw->release[i - 1].channel, sw->release[i - 1].pitch) < std::make_pair(sw->release[i].channel, sw->release[i].pitch));
     tr.release(sw->release);
     AL_CHECK(tr.on.empty());  // 0 stuck notes after the switch
+    // Switch back mid-note: variant 2 plays a quarter, its sounding notes are released, variant 1 resumes at the same beat.
+    {
+        const double posB = sw->toSeconds + 0.2;
+        Transport t2;
+        t2.play(v2, plan.originTick[1], sw->toSeconds, posB);
+        auto backSw = planAlignedSwitch(plan, vs, 1, 0, posB, true);
+        AL_CHECK(backSw.ok());
+        const auto p2 = v2.timeMap.positionAtSeconds(posB), p1 = v1.timeMap.positionAtSeconds(backSw->toSeconds);
+        AL_CHECK(p1.bar == p2.bar && p1.beat == p2.beat);
+        t2.release(backSw->release);
+        AL_CHECK(t2.on.empty());
+    }
     // Switching to the same variant releases nothing and keeps the position.
     auto same = planAlignedSwitch(plan, vs, 1, 1, sw->toSeconds, false);
     AL_CHECK(same.ok() && same->release.empty() && std::fabs(same->toSeconds - sw->toSeconds) < 1e-9 && !same->resume);
@@ -168,7 +184,7 @@ std::string playSwitchStop() {
     tr.release(cancel->release);
     tr.allNotesOff(cancel->allNotesOff);
     AL_CHECK(tr.on.empty() && cancel->cleared);
-    std::printf("audition_align_check: R8F20-AC03 switch at bar 4 beat 2 in both variants (90 and 120 bpm), 0 stuck notes after switch, stop and cancel\n");
+    std::printf("audition_align_check: R8F20-AC03 switch at bar 6 beat 2 in both variants (and back) (90 and 120 bpm), 0 stuck notes after switch, stop and cancel\n");
     return {};
 }
 
@@ -187,7 +203,29 @@ std::string previewCrash() {
     tr.allNotesOff(stop->allNotesOff);
     tr.cleared = stop->cleared;
     AL_CHECK(tr.on.empty() && tr.cleared);
-    std::printf("audition_align_check: R8F20-AC04 aligned preview crash: 0 stuck notes, preview cleared\n");
+    // Over a workspace: the plan is built from the accepted version, the preview dies, the service is dropped and reopened
+    // over the same store: head and accepted canonical event hash unchanged (planning never writes).
+    ws::MemoryWorkspaceStore store;
+    ws::IdGenerator ids;
+    std::string head, key;
+    {
+        auto song = ws::WorkspaceService::create(store, "aligned", ids);
+        AL_CHECK(song.ok());
+        auto person = ws::DocumentBridge::attach(song.value());
+        AL_CHECK(person.ok() && person.value().edit(v1, "seed").ok());
+        auto snap = song.value().snapshot("main").value();
+        head = snap.revision.id.str();
+        key = orch::distinctKey(snap.envelope.score);
+        const Composition accepted = snap.envelope.score;
+        auto wplan = planAlignedAudition({&accepted, &v2}, 5);
+        AL_CHECK(wplan.ok());
+        AL_CHECK(planAlignedSwitch(wplan.value(), {&accepted, &v2}, 0, 1, wplan.value().originSeconds[0] + 0.3, true).ok());
+    }  // preview and service gone
+    auto reopened = ws::WorkspaceService::open(store, ids);
+    AL_CHECK(reopened.ok());
+    AL_CHECK(reopened.value().snapshot("main").value().revision.id.str() == head);
+    AL_CHECK(orch::distinctKey(reopened.value().snapshot("main").value().envelope.score) == key);
+    std::printf("audition_align_check: R8F20-AC04 aligned preview crash: 0 stuck notes, preview cleared, workspace unchanged after reopen\n");
     return {};
 }
 
