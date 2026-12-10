@@ -34,6 +34,20 @@ boundary on synthetic replay now.
 - Q: Does "product link denied" need a new guard case? → A: No new case: the existing planted product-link case of the
   guard covers it; this feature requires `mg_oracle_theory` in the guard's real list and the guard green.
 
+### Session 2026-12-09 (research protocol review 2026-12-09 via PM)
+
+- Q: Who classifies and rules on a parity difference? → A: (T4) Every difference beyond FR-002's fallback is written to
+  the parity log as a divergence row; engineering proposes a class by the written definition (oracle port defect,
+  Python reference defect, product defect, spec ambiguity) and research rules; an oracle defect is fixed only under a
+  dated deviation entry with the whole grid rerun; no silent edit of the oracle, the goldens or the tolerances
+  (FR-013).
+- Q: How is the use of product-generated development passages disclosed? → A: (T6) As a known shared input in the
+  parity log header and the oracle protocol: the passages come from the product fixture generator, which limits
+  coverage but not correctness of the comparison; MG-1049's hand goldens remain the only independent anchor (FR-014).
+- Q: What does a green parity result claim? → A: (T9) Port fidelity only: the native oracle reproduces the frozen
+  Python reference on the grid; it does not show either is correct. The log and the protocol say this in one sentence
+  and name the reference protocol's frozen file list that was checked (FR-014).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Whole-set parity with the Python reference (Priority: P1)
@@ -158,6 +172,13 @@ the run window is a small, already-tested change.
   `tests/r6/theory/fixtures/` changes; the Python reference is not deleted.
 - **FR-012**: Parity, boundary and consumer tests read committed files only; they never read experiment outputs,
   `out/` or the holdout.
+- **FR-013**: Every parity difference beyond FR-002's fallback MUST be logged as a divergence row with a proposed class
+  (oracle port defect, Python reference defect, product defect, spec ambiguity) for research's ruling; the oracle,
+  goldens and tolerances are never changed silently, and an oracle defect is fixed only under a dated deviation entry
+  with the grid rerun (research protocol review T4).
+- **FR-014**: The parity log header and the oracle protocol MUST state that the development passages come from the
+  product fixture generator (known shared input, T6) and that parity shows port fidelity, not correctness, naming the
+  reference protocol's frozen file list (T9).
 
 ### Key Entities
 
@@ -188,8 +209,8 @@ the run window is a small, already-tested change.
   registered beside the oracle; `invariants.tsv` (S8, after MG-1016) changes in two rows only; MG-1049's
   `tests/oracles/theory/Register.cmake` and `main.cpp` gain the two tests and a test-only `compare-number` subcommand,
   edited only after MG-1049 is done. None of these makes MG-1050 wait beyond MG-1049.
-- The dev passages are produced by the product fixture generator; research rules on this in the R7 review (open item
-  from MG-1049).
+- The dev passages are produced by the product fixture generator; research ruled this a known shared input (protocol
+  review 2026-12-09, T6), disclosed per FR-014.
 - The entry call-site switch, and retiring the Python reference, are later decisions (after the run window and after
   research's retirement ruling).
 - Builds and tests only through the token wrappers, below normal priority, -j 8 builds and -j 4 tests.
