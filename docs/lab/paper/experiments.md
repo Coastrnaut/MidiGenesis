@@ -52,7 +52,7 @@ descriptive. "Preregistered" means only "fixed in the internal plan before the r
 | **Exploratory provider logs** | MG-286 real arms, MG-375, MG-607, P1a | Pointer only: technical-report.md section 6.11 and baseline.md section 4.3; never a test of a claim |
 | **Exploratory lab** | P0 EP pilot, parameter sweep, song trials, MCP trial | Exploratory; the planner in P0 was this research session (Claude Code), not an in-app provider |
 | **Excluded** | Owner listening and ratings, human-study tooling | Out of scope (no human-participant evidence) |
-| **Not run (arms of `preregistration.json`)** | Direct-notation LLM vs MGL+engines (RQ01), roles vs generalist (RQ04), LLM tool-grounded diagnosis (RQ05), matched Claude vs Qwen (RQ11), and the deferred RQ09, RQ10, RQ19 tests. RQ18 (album plan): the album layer now exists (MG-629/630); RC1 E31 and E32 part 1 test it (deviation item 17) | Listed in preregistration.json; full list in technical-report.md section 8 |
+| **Not run (arms of `preregistration.json`)** | Direct-notation LLM vs MGL+engines (RQ01), roles vs generalist (RQ04), LLM tool-grounded diagnosis (RQ05), matched Claude vs Qwen (RQ11), and the deferred RQ09, RQ10, RQ19 tests. RQ18 (album plan): the album layer now exists (MG-629/630); RC1 E32 part 1 tests its duplicate guard; RC1 E31 runs its arms but its primary and B vs C comparison have no source on the frozen build (deviation item 17; rulings §42) | Listed in preregistration.json; full list in technical-report.md section 8 |
 
 ---
 

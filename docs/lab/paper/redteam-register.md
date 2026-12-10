@@ -178,11 +178,11 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C05
 
-- Contrary entries: 33 (claim 0, reason 33, displaced 0); named in a review file: 27; removed_contrary: 0
+- Contrary entries: 34 (claim 0, reason 34, displaced 0); named in a review file: 27; removed_contrary: 0
 - Red-team answers (52 items): a 3, b 21, c 27, d 1; no answer_type 0
-- Review-response answers (26 items): a 1, b 10, c 15, d 0; no answer_type 0
+- Review-response answers (28 items): a 1, b 11, c 16, d 0; no answer_type 0
 - Claim-level CL- items (0): a 0, b 0, c 0, d 0; no answer_type 0
-- wording_log entries: 182
+- wording_log entries: 183
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -205,6 +205,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C05-R2 | Characterizing the Failure Modes of LLMs in Resolving Real-World GitHub Issues (arxiv:2605.12270) | - | reviewed (review-round5-C05: accurate yes, direct) | review-round4-C05.json, review-round5-C05.json |
 | reason | C05-R2 | Characterizing Multi-Hunk Patches: Divergence, Proximity, and LLM Repair Challenges (doi:10.1109/ase63991.2025.00137) | mixed | reviewed (review-round5-C05: accurate yes, indirect) | review-round4-C05.json, review-round5-C05.json |
 | reason | C05-R2 | From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Inst (doi:10.48550/arxiv.2609.34994) | mixed | reviewed (review-round7-C05: mixed, indirect; contrary entry, never counted) | review-round7-C05.json, review-round8-C05.json |
+| reason | C05-R2 | ScoreSpeak: An Agentic System for Natural Language Control of Musical Scores (openalex:w7165984335) | mixed | unreviewed (agents-1210b b17; contrary entry, abstract only, never counted) | none |
 | reason | C05-R3 | When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of (doi:10.1162/tacl_a_00713) | - | - | none |
 | reason | C05-R3 | Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human P (doi:10.1145/3654777.3676450) | - | reviewed (review-round3-C05: accurate yes, N = 9 added; status recorded and re-c | review-round3-C05.json, review-round8-C05.json |
 | reason | C05-R3 | tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains (arxiv:2406.12045) | - | reviewed (review-round3-C05: accurate partly, bearing reworded; status recorded  | review-round3-C05.json, review-round8-C05.json |
@@ -669,7 +670,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (57 items): a 1, b 20, c 36, d 0; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (7): a 0, b 5, c 2, d 0; no answer_type 0
-- wording_log entries: 96
+- wording_log entries: 97
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|

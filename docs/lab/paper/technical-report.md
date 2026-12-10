@@ -1458,36 +1458,45 @@ neither. Outcome categories are quoted as registered names: `support`, `null`, `
 **Verb rules.** The verb rules of manuscript Section 1 (evidence-label table) and manuscript Section 9, item 18 apply
 here too. Every RC1 result is exploratory. A grade is a historical record of applying the frozen rules to an
 exploratory run. It is not a claim. "Supports" is never used as a claim; `support` appears only as a quoted category
-name. Every raw p is written "raw p (exploratory, unadjusted)". Every Holm value is written "Holm-adjusted p (m = 17,
-exploratory)".
+name. Every raw p is written "raw p (exploratory, unadjusted)". Every family Holm value is written "Holm-adjusted p (family {F}, m = {m},
+exploratory)". The value across all 17 primaries is written "Holm-adjusted p (m = 17, exploratory)" and is used only
+in the round-level count (rule RL-1).
 
 **Inputs per entry** (`v2/decision-rules.md` section 2):
 
 - `outcome`: the registered result category, from the entry's result file (`result.outcome`);
 - raw p, from the result file (for E03 and E59, the entry p, the largest of five or of three);
-- Holm-adjusted p and the predicate on the adjusted p, from the R6-242 family table (the fill sheets' Holm step 1.7
-  recomputes them and must match);
+- Holm-adjusted p within the entry's family, with its m, and the predicate on that value, from the R6-242 family table
+  (rules O-1, O-2);
+- Holm-adjusted p across the 17 primaries (m = 17), from the fill sheets' Holm step 1.7, for the round-level count
+  only (rule RL-1); step 1.7 checks it against an independent m = 17 recompute, not against the family table;
 - claim-table status of the reason, from R6-242;
 - fallback used, from the deviations file of the result (modifier M-1);
 - E39 robustness label of the primary (modifier M-2);
 - E26 file-level identity for the entry's content files (modifier M-3).
 
-**Members with p = 1.** The 17 primaries enter Holm in this order: E02, E03, E04, E05, E06, E08, E10, E17, E29, E31,
-E32, E43, E47, E50, E52, E59, E63. A member that is not run or not estimable enters with p = 1 (rule RL-1). So does a
-member analysed with a descriptive fallback (modifier M-1). Declared before the runs:
+**Members with p = 1.** The 17 primaries enter the round-level Holm (m = 17, rule RL-1) in this order: E02, E03,
+E04, E05, E06, E08, E10, E17, E29, E31, E32, E43, E47, E50, E52, E59, E63. A member that is not run or not estimable
+enters with p = 1, here and in its own family's Holm (rules RL-1, O-5, O-6). So does a member analysed with a
+descriptive fallback (modifier M-1). Declared before the runs:
 
 - E31: its primary was declared not estimable, because no command measures cross-track motif links. If the result file
   confirms it, the row reads "was not estimable (reason)" and "keeps p = 1 in Holm" (rule O-5).
 - E43 and E63: registered not_run because the holdout stays sealed (OD-R8-1). If the run list confirms it, each row
   reads "was not run (`holdout_sealed`)" and "keeps p = 1 in Holm" (rule O-6).
 
+E31's B vs C (shared bible vs independent songs) secondary is not estimable as well: B and C are equal by construction
+on the frozen build (rulings §42), so it is never reported as "no shared-bible effect".
+
 These rows never say "null", "no effect" or "not distinguished".
 
 **E08 has two parts.** Its row gives both: the loss count (label: observed) and the registered one-sided exact binomial
-test of the loss rate against 0.01 (label: exploratory association; raw p, then Holm-adjusted p with m = 17).
+test of the loss rate against 0.01 (label: exploratory association; raw p, then Holm-adjusted p in family C09-R1,
+m = 1). A loss count above 0 is stated beside the outcome in the same sentence and does not change the outcome
+category.
 
-**Row fields** (filled after the runs, one row per primary): entry; `outcome`; raw p; Holm-adjusted p; predicate on
-the adjusted p; claim-table status; fallback used; E39 label; E26 identity; rule applied (O-1 to O-6, with M-1 to M-4);
+**Row fields** (filled after the runs, one row per primary): entry; `outcome`; raw p; Holm-adjusted p within the family (m stated); predicate on
+that value; Holm-adjusted p across the 17 primaries (m = 17, round-level count only); claim-table status; fallback used; E39 label; E26 identity; rule applied (O-1 to O-6, with M-1 to M-4);
 reason state change; historical grade (G-1, G-2).
 
 **[TR SLOT 7.2, empty: historical grades under `v2/decision-rules.md` (plan section 8 item 1; not in the main text).]**
@@ -1507,7 +1516,7 @@ Three are deferred.
 | RQ04: role agents vs a single generalist | Blocked (provider) | A cap; a budget-matched single agent following the same role partition, and uncoordinated-role baselines (published role gains were not budget-matched: Deng et al. 2024; Qian et al. 2024); coordination measured between generated parts (onset alignment against shuffled pairings; pitch-range overlap); ideally the coordinator running more than 9 of the 20 roles |
 | RQ05: LLM tool-grounded diagnosis | Blocked (provider) | A cap; offline seeded faults (constructible now); three arms: no tools, precomputed facts, tool calls; scoring of supported vs unsupported diagnoses |
 | RQ11: matched Claude vs Qwen | Blocked (provider and LM Studio time) | A cap and local compute time; pinned model versions (at the pin the connect step selected the newest Opus; main now has an optional pinned model and records the requested model when the served id differs (Section 4)); one prompt contract with multiple prompt variants (Liang et al. 2023; Biderman et al. 2024); several runs per cell; recorded sampling parameters, weights checksum and runtime version, which the MG-286 records lack; results compare stated configurations (model, precision, runtime, hardware), not local against hosted execution, which needs the same open weights run both ways |
-| RQ18: album-level shared plan | Not run | The pinned build had no album layer; one has since been merged on the main branch (Section 4), so the offline arms (shared bible vs independent songs vs shuffled order) can run at 0 USD, off the pinned build. In that layer the album palette and harmonic signature are stored but never checked, and there is one fixed arc template, so the order profile is not user-chosen; a provider cap is needed only for an LLM-planned shared-plan arm; such arms could check album-level constraints, not perceived coherence, heard links or diversity |
+| RQ18: album-level shared plan | Not run | The pinned build had no album layer; one has since been merged on the main branch (Section 4), so the offline arms (shared bible vs independent songs vs shuffled order) can run at 0 USD, off the pinned build. RC1 E31 ran them on the frozen build, but the shared-bible vs independent-songs contrast cannot be computed there (no link command; the two arms are equal by construction; rulings §42). In that layer the album palette and harmonic signature are stored but never checked, and there is one fixed arc template, so the order profile is not user-chosen; a provider cap is needed only for an LLM-planned shared-plan arm; such arms could check album-level constraints, not perceived coherence, heard links or diversity |
 | RQ09: persistence under crash injection | Deferred | A paper harness for crash injection and archive roundtrip beyond the existing repository tests, which we cite as tests, not as paper experiments |
 | RQ10: network boundary | Deferred | A traffic-capture setup around the command line and MCP server, with canary payloads; even then, no privacy guarantee |
 | RQ19: reference-overlap screening error rates | Deferred | A command-line or harness entry point to the core screening (a product change), synthetic positive and negative controls, a commonness-weighted baseline, adjudicated cases and a stated operating point, and lawful reference material; even then, the screen sees only user-chosen references |

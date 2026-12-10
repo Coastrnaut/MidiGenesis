@@ -9,7 +9,7 @@ Recorded LLM-Written Plans". Repository: MidiGenesis (internal). Licence: MIT.
 AI-assisted pass. One team, one Windows host, no human participants and no listening. Everything from runs is
 exploratory and descriptive. The registered primary question is not answered here. The later study planned under a 400
 USD hard cap (the "400 USD study") does not take it up either. It asks narrower questions about scoped regeneration
-under locks and about declared context (Section 10.3). It is planned as a pre-specified exploratory study on development briefs
+under locks and about declared context (Section 10.3). It is the next study. After RC1 the owner steered its primary toward MCP tool use on full songs; that change is not decided (Section 10.3). It is planned as a pre-specified exploratory study on development briefs
 written by the project's research session (an AI agent), not on a withheld set, so it will make no confirmatory claim. A
 paid pilot of up to 28 USD comes first. Any further paid spending is planned, subject to the owner's funding decision: a
 separate, dated owner decision on fixed arithmetic. It cites this report only as design rationale, never as evidence.
@@ -26,8 +26,8 @@ general-purpose LLMs, the MGL plan language and deterministic engines brings adv
 tasks and resources. This report does not answer it: no arm compared plans with direct note writing, or models with each
 other, at a matched budget. One registered contrast, the paid supplement's role route (arm C) against one-shot plans
 designed to match arm C's median cost (arm D), is part of the RC1 runs; like every RC1 result it is exploratory and is
-held in Section 6. The question stays open; the later 400 USD study asks narrower questions about scoped regeneration
-and declared context (Section 10.3). The question this internal report does answer is descriptive: what one system's
+held in Section 6. The question stays open; the later 400 USD study, which comes next, asks a narrower question. Its written design concerns scoped regeneration
+and declared context; its primary is being re-scoped toward MCP tool use on full songs, not yet decided (Section 10.3). The question this internal report does answer is descriptive: what one system's
 deterministic substrate did with plans it was given.
 
 In the open-source system MidiGenesis, a language model (Claude or a local Qwen) writes a song plan in a schema- and range-validated
@@ -49,7 +49,7 @@ realised. 79 of 183 replayed plans held constructs the compiler validates but do
 generated projects roundtripped exactly, because the engines emit same-pitch overlapping notes (Sections 5.5 and 5.8).
 
 The RC1 exploratory runs (the 42 Round 6 entries, two of them declared not run, the paid supplement and RP-031,
-planned on the frozen release-candidate build) had not ended when this text was written. Their place is held by empty slots (Section 6); no outcome is
+planned on the frozen release-candidate build) had not ended when this text was written. By the owner's decision of 2026-12-09 they are registered exploratory: a dry run of the machinery and the MIDI production system, to develop a strategy for later research. Later studies on the same machine (T1b, T2, RR, protocol O with its O-min pilot, and plan16k) are separate exploratory studies, reported apart and never pooled with RC1. Their place is held by empty slots (Section 6); no outcome is
 predicted. **[RC1 SLOT A, empty: one sentence giving RC1 attempted, completed, valid, failed and not-run counts from
 the run inventory. To be filled only from verified counts.]**
 
@@ -80,8 +80,9 @@ design; they are not evidence that it works.
   and resource constraints, what measurable controllability, structural adherence, validity and reproducibility
   advantages or disadvantages arise from combining general-purpose LLM agents, MGL and deterministic symbolic
   engines?" This report does not answer it. No arm compares plans with direct note writing, or models with each other,
-  at a matched budget. The question stays open, with its wording unchanged. The later 400 USD study does not test it;
-  it asks narrower questions about scoped regeneration under locks and about declared context (Section 10.3).
+  at a matched budget. The question stays open, with its wording unchanged. The later 400 USD study, which comes next, does not test it
+  either. Its written design asks about scoped regeneration under locks and declared context; its primary is being
+  re-scoped toward MCP tool use on full songs, and that is not decided (Section 10.3).
 - **Registered contrast held for RC1 (exploratory).** The one contrast of roles against one-shot plans registered as a
   matched-budget contrast (paid supplement arm C against arm D) is part of RC1 and is held in Section 6. It does not
   turn the open question into an answered one. **[post-run: arm C against arm D exploratory estimate, interval, n and
@@ -109,9 +110,9 @@ from this report.
 | **Untested hypothesis** | A claim that no run has tested | we expect, is untested, would be tested by | any result verb | That edits to other track-section cells leave a cell's random stream unchanged is untested (Section 3.2) |
 | **Not run / not estimable** | A registered entry, arm or part did not run (reason code from the run list or result file), or ran but the data its primary needs do not exist (reason from the result file); in a Holm family it keeps p = 1 (`v2/decision-rules.md` rules O-5 and O-6) | was not run (reason code), was not estimable (reason), keeps p = 1 in Holm | "null", "no effect", "not distinguished" | Eight arms of the analysis plan could not run (Section 10.1) |
 
-This report covers a system and an offline audit. It describes the system at one pinned build and tests, without people
+This report covers a system, an offline audit and the held slots of the RC1 exploratory runs. It describes the system at one pinned build and tests, without people
 or provider spending, the engines, plan compiler and decompiler, workspace and metrics (X1-X7), and the recorded output
-of real models passed through them (X8). No experiment calls a language model: X8 replays plans that Claude and a local
+of real models passed through them (X8). No X1-X8 experiment calls a language model (the RC1 paid lines and the later exploratory studies do; Section 6): X8 replays plans that Claude and a local
 Qwen model wrote earlier, so it tests what the substrate does with model output, not the models.
 
 **Thesis.** On one machine and the pinned build, MidiGenesis's deterministic substrate makes the realisation of recorded
@@ -236,7 +237,7 @@ touch each stage.
  Plan-prompt text
    |
    v
- Provider writes an MGL plan                               No experiment calls a model (Section 1).
+ Provider writes an MGL plan                               No X1-X8 run calls a model (Section 1). 
  (Claude API or local Qwen on loopback;                    X8 replays 183 plans recorded earlier
   offline default, consent, spend caps)                        (Section 5.8)
    |
@@ -277,7 +278,7 @@ with no silent offline fallback (Sections 3.1, 3.2). Seeded engines compile an a
 workspace is the single authority for the score: role tasks stage proposals, and a commit is refused on a stale base
 revision or a locked item (Sections 3.5, 3.6). The decompile branch is the roundtrip back to MGL, which
 serialises the notes, not the model's plan (Sections 1, 5.5). The right column names the experiment that tested each
-stage; no experiment here calls a language model, and X8 replays plans recorded on an earlier build (Sections 1, 5.8).
+stage; no X1-X8 experiment calls a language model, and X8 replays plans recorded on an earlier build (Sections 1, 5.8).
 Metrics are diagnostics, not measures of musical value (Section 3.7).
 
 ### 3.2 The MGL plan language (implemented, tested-repo, tested-X1, tested-X5, tested-X8)
@@ -434,7 +435,7 @@ against the pin was empty. We built the Release configuration (MSVC, Qt 6.11.1) 
 records the compiler only as "MSVC" (deviation 18); recovered post hoc from the build tree, it was MSVC 19.51.36260.0
 (Visual Studio 2026). The executables were `midigenesis.exe` (sha256 `d5590d71...f67b7`) and `midigenesis_ws.exe`
 (sha256 `69333a75...e83371`); every experiment used these binaries (X8 ran only the first). The manifest hashes the briefs, plan, scripts, fixtures and
-outputs. No experiment used the network or called a language model.
+outputs. No X1-X8 experiment used the network or called a language model.
 
 The RC1 runs use a different build from `f30c9b8d`: the frozen release-candidate build. By the operator contract, a run
 whose environment check against the freeze record fails before it starts is recorded as not run (environment mismatch). **[RC1 SLOT B, empty:
@@ -888,7 +889,9 @@ design documents needed 23 corrections once the code was read (technical report 
 
 ### 6.1 Scope and labels
 
-**No RC1 result is reported or predicted in this version.** The runs had not ended when this text was written. Each
+RC1 is registered exploratory: its entries were fixed before the runs, and by the owner's decision of 2026-12-09 the
+whole of RC1 was a dry run of the machinery and the MIDI production system. A registered primary therefore yields an
+exploratory estimate, never a confirmation. **No RC1 result is reported or predicted in this version.** The runs had not ended when this text was written. Each
 slot below is filled only from verified result files, with its full denominator. Every RC1 result is exploratory. A
 result is labelled as observed, product test or exploratory association, never as confirmation of a claim. Run
 attempts, compositions, seeds, variants, tracks and files are counted apart. Registered grades and registered outcome
@@ -907,7 +910,10 @@ beside it.
   carries a pre-run interpretation guard: its row gives "guard check computed: yes/no; agrees: yes/no", and with no
   computed, agreeing check it gives no direction reading. These move no claim.
 - **[RC1 SLOT E, empty: registered contrasts.]** The 17 entries registered as primaries. For each: estimate, interval,
-  raw p (exploratory, unadjusted), Holm-adjusted p (m = 17, exploratory) as computed, and the MDE at the achieved n.
+  raw p (exploratory, unadjusted), the Holm-adjusted p within the entry's registered claim family with its m stated
+  (exploratory; m = 1 for every family except C13-R1, where E43 and E59 give m = 2) as computed, and the MDE at the
+  achieved n. Holm across all 17 primaries (m = 17) is used only for the round-level count of newly backed reasons
+  (`v2/decision-rules.md` rule RL-1; technical report Section 7.2), never in a single entry's row.
   Registered outcome categories and grades stay out of the main text (Section 6.1); technical report Section 7.2 holds
   them. Labelled exploratory association, except: E08's loss count is observed (its registered test of the loss rate
   against 0.01 is an exploratory association); E31's primary was declared not estimable before the run (not run / not
@@ -979,7 +985,7 @@ arms are run in later work, replay lets the engine stage be re-executed exactly 
 binary and runtime library, so engine output can be held fixed or sampled deliberately. Recorded trails make inspection
 possible without ensuring it (Pineau et al. 2021; Raji et al. 2020), and LLM results remain recorded but not shown to be
 reproducible (hosted outputs often differ at temperature 0; local Qwen repeatability is untested). The registered
-primary question stays unanswered here. The later 400 USD study does not test it (Section 10.3); that study cites this
+primary question stays unanswered here. The later 400 USD study, which comes next, does not test it whatever its final primary (Section 10.3); that study cites this
 report only as design rationale.
 
 ### 7.2 Per pipeline step
@@ -1141,7 +1147,8 @@ this version.
 Beyond the threats above (full list of the earlier limitations in technical report Section 9.2):
 1. **One machine and one build;** X8's cross-build identity covers two builds of one project, 10 changed core files
    apart.
-2. **No language model was run;** X8 replays one recorded, accepted answer per cell (Section 5.8).
+2. **No language model was run in X1-X8;** X8 replays one recorded, accepted answer per cell (Section 5.8). Models were
+   called only in the RC1 paid lines and the later exploratory studies (Section 6).
 3. **The prose parser** caused the X2 ceiling, mapped 18 of 23 non-default genres to one preset and, in X8, missed keys
    in two phrasing classes; an unrecognised genre name falls back to the default preset without notice.
 4. **Metrics:** two misassigned, one failed velocity invariance, two were gameable in the earlier metric study, and 71
@@ -1184,7 +1191,8 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    map, motif records, planned section energy and tension, or track roles (Section 3.8), so metrics that read them
    lose or change their input after export and re-import. After re-import every section has the default planned
    energy, so the energy-fit metric returns a known middle value (0.5) instead of unknown, and the composite counts it;
-   metrics that read the chord map return unknown, and the composite is then a weighted mean over fewer metrics. No metric has listener evidence; no listening study was run.
+   metrics that read the chord map return unknown, and the composite is then a weighted mean over fewer metrics. No metric has listener evidence. No listening study was run; the owner's one blind session (protocol O amendment O4)
+   gives one listener's counts and validates no metric.
 17. **The X8 inputs are lost.** The raw MG-286 record, from which X8's plans came, was found missing on 2026-12-07.
    X8's committed counts stand as recorded but cannot be recomputed. The repair-turn split (48, 77, 58), the
    tool-call counts, the 125 (48 + 77) accepted within the product's one-turn limit and the reasons for the 37
@@ -1238,8 +1246,9 @@ The "400 USD study" is the later study named in the abstract. Technical report S
 
 ## 10. Open tests and the planned 400 USD study
 
-Sections 10.1 and 10.2 list tests this report could not run. The planned 400 USD study does not run these arms or reruns
-(Section 10.3). It scores its own endpoints on realised notes, which touches Section 10.2, item 3 only for its own
+Sections 10.1 and 10.2 list tests this report could not run. The planned 400 USD study, as written, does not run these arms or reruns
+(Section 10.3). If its primary is re-scoped to MCP tool use on full songs, it would add a tools-on against tools-off
+contrast, which is not the tool-grounded diagnosis arm of Section 10.1. It scores its own endpoints on realised notes, which touches Section 10.2, item 3 only for its own
 briefs. The tests stay open for later work under a separate approval.
 
 ### 10.1 Arms that did not run
@@ -1247,7 +1256,8 @@ briefs. The tests stay open for later work under a separate approval.
 Eight arms of the analysis plan could not run (technical report Section 8, Table T11). Five need provider calls under an approved cap or
 a product feature: direct-notation LLM writing against MGL plus engines and against engines only, roles against a
 budget-matched single agent, tool-grounded diagnosis, a matched Claude-Qwen comparison with pinned model versions, and
-an album-level plan (the pinned build had no album layer; the album claim C18 is a design proposal). Three are deferred: persistence under crash injection, a
+an album-level plan (the pinned build had no album layer; the album claim C18 is a design proposal, and RC1 entry E31
+could not estimate its registered contrasts on the frozen build). Three are deferred: persistence under crash injection, a
 traffic-capture test of the network boundary and reference-overlap screening error rates. X8 covers a sliver of the first
 arm at no cost, recorded plans against the offline parser on declared attributes; the direct-notes arm remains
 blocked.
@@ -1256,7 +1266,7 @@ blocked.
 
 1. Run the blocked provider arms (direct notes, roles, tool-grounded diagnosis, model comparison) under a separately
    approved cap. Use matched budgets, several runs per cell, pinned model versions and the product's repair limit. The
-   400 USD study does not include them.
+   400 USD study as written does not include them; the re-scoping under discussion (Section 10.3) would not add them either.
 2. Run the reruns of Table 10 under a new plan committed before the runs, and extend X6 and X7 to X8's recorded plans
    and to a random floor as outside reference groups.
 3. Score realised (not declared) attributes and the sections and chords a brief requests.
@@ -1268,9 +1278,15 @@ blocked.
 ### 10.3 Candidate questions
 
 The questions in this subsection are untested hypotheses. The design facts below describe a plan; no part of the study
-has run. The design is chosen but not registered. No money is committed. The owner approved a cap of up to 28 USD for a
+has run. A design was chosen but not registered, and its primary is being reconsidered (below). No money is committed. The owner approved a cap of up to 28 USD for a
 paid pilot, to be spent only after budget activation (O17). The owner approved a staged plan with two families on one
-set of fresh briefs, then chose to run it as a pre-specified exploratory study on development briefs (2026-12-09). There
+set of fresh briefs, then chose to run it as a pre-specified exploratory study on development briefs (2026-12-09). On 2026-12-10, after RC1 was declared a dry run,
+the owner steered the study toward MCP tool use: whether the product's tools improve full MIDI songs. Research proposes,
+as a candidate single primary, tools against plan-only on full songs with the same model, briefs, budget and seeds,
+after the tool route's loop-limit failure is fixed and qualified in the next engineering round. This is not decided. A
+sealed primary changes only by a prospective amendment before any outcome or spend. Until then the F1 and F2 design
+below is the written design; if the change is made, F2's scoped-regeneration question becomes a secondary or a later
+study. The O-min pilot and the T1b and RR bench lines are design input only (Section 6.4). There
 is no withheld set. Every brief is written by the project's research session, an AI agent session (Claude Code) that
 also wrote the request templates. That agent is of the same model family as the model under test, so briefs and answers
 may share wording habits, and it wrote this report, knows the planned Round 8 changes and will write the briefs
@@ -1390,7 +1406,8 @@ fixtures, analysis plans and scripts and drafts of this manuscript is an LLM cod
 the authors; most of the audited product code was also written by LLM coding agents under the authors' direction; the
 literature reviews, red teams, review rounds, the claims-versus-code audit and the simulated review panel of technical report
 Section 10 were agent work, and X8's repetition check was a second agent session of the same team, not a person; X8's plans were
-written by Claude and Qwen; no experiment called a model.
+written by Claude and Qwen; no X1-X8 experiment called a model. The RC1 paid lines and the later exploratory studies
+called Claude through the product's provider path (Section 6).
 
 ---
 

@@ -1,6 +1,6 @@
 {
  "schema": "midigenesis.paper.sources.v1",
- "generated": "2026-12-09",
+ "generated": "2026-12-10",
  "cache_roots": [
   "docs/lab/pdf",
   ".claude/worktrees/research-paper/out/paper-cache"
@@ -13,17 +13,17 @@
   "evidence-register.json"
  ],
  "summary": {
-  "works": 714,
+  "works": 715,
   "works_with_counted_link": 317,
   "compared_systems": 16,
   "links_total": 501,
-  "contrary_entries": 539,
+  "contrary_entries": 540,
   "counted_links": 392,
   "counted_links_with_pdf_url": 374,
   "counted_links_hash_verified": 392,
   "verdicts": {
    "counted": 392,
-   "contrary": 539,
+   "contrary": 540,
    "not_counted": 1,
    "partial": 98,
    "unreviewed": 10
@@ -33,33 +33,33 @@
   "pdf_url_method": {
    "manual": 33,
    "cache-match": 241,
-   "none": 61,
+   "none": 62,
    "arxiv": 309,
    "openalex-oa": 67,
    "acl": 3
   },
   "cache_status": {
    "hash-verified": 619,
-   "not-cached": 51,
+   "not-cached": 52,
    "name-only": 24,
    "hash-not-found": 20
   },
   "hash_verified": 619,
   "cache_root": {
    "docs/lab/pdf": 643,
-   "none": 71
+   "none": 72
   },
   "venue_type": {
    "conference": 297,
-   "other": 61,
+   "other": 62,
    "preprint": 241,
    "journal": 109,
    "book/chapter": 6
   },
-  "preprint_share": 0.338,
+  "preprint_share": 0.337,
   "round": {
    "1": 208,
-   "2": 506
+   "2": 507
   },
   "with_license": 360
  },
@@ -34995,6 +34995,47 @@
     }
    ],
    "round": 1,
+   "compared_system": false
+  },
+  {
+   "work_key": "openalex:w7165984335",
+   "bibkey": null,
+   "authors": "Nathan S. Lim",
+   "title": "ScoreSpeak: An Agentic System for Natural Language Control of Musical Scores",
+   "year": 2026,
+   "venue": "Master's thesis, California Polytechnic State University, San Luis Obispo",
+   "venue_type": "other",
+   "version": "submitted version (thesis, June 2026)",
+   "doi": "",
+   "arxiv": "",
+   "openalex": "W7165984335",
+   "landing_url": "https://digitalcommons.calpoly.edu/theses/3338",
+   "pdf_url": "",
+   "pdf_url_method": "none",
+   "pdf_url_none_reason": "DOI not found in OpenAlex",
+   "license": null,
+   "oa_status": null,
+   "access": "abstract_only",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C05",
+     "reason": "C05-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
+    }
+   ],
+   "round": 2,
    "compared_system": false
   },
   {
