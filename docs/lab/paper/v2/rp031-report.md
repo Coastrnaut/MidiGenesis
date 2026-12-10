@@ -254,10 +254,10 @@ Rulings are in `rp031-stage1-commands.md`.
 
 | # | What | Where | sha |
 |---|---|---|---|
-| D32 | `--timeout 600` on every paid bench and aisong line; owner-approved | deviations.md item 32 (log row 32) | 2cee6a447 |
+| D32 | `--timeout 600` on every paid bench and aisong line; owner-approved | deviations.md item 32 | 2cee6a447 |
 | D33 | 1.00 USD margin for stage 2's n; owner-approved | deviations.md item 33 | f3ea014ef |
-| D34 | arm C admitted on measured cost, not the per-cell worst case; owner-approved | deviations.md item 34 (log row: see note above) | f37e7f2a2 |
-| D35 | model pinned without a live `connect` selection; owner-approved | deviations.md item 35 (log row 34) | 412db032c |
+| D34 | arm C admitted on measured cost, not the per-cell worst case; owner-approved | deviations.md item 34 | f37e7f2a2 |
+| D35 | model pinned without a live `connect` selection; owner-approved | deviations.md item 35 | 412db032c |
 | R0 | step 0 result: A+B n = 6, D n = 6 with k = 10, recorded before any call; arm C on measured cost (owner 16:29 EST) | command file, step 0 | 474afb218 |
 | R0b | arm C exact lines and the pre-brief room check | command file | e6a53c632 |
 | R1 | step 1 line 1: plain `connect` skipped, not retried; pin via preflight, `--model`, ring refusal and C2 | command file | 17a498cd8 |
