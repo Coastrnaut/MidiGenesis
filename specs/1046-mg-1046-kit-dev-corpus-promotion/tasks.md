@@ -58,4 +58,4 @@ MVP: US1 + US2 (AC01, AC02). Then US3 (AC04), US4 (AC05).
 
 ## Phase 8: Convergence
 
-- [ ] T019 Add the MG-1045 check that applies without a lock set (`import_failed`: an artifact that the product SMF reader refuses, with MG-1045's fault name) to `kit regress` as a third diagnostic with per-run counts and briefs, and check it in the regress mode (baseline and planted 0; a planted unreadable artifact counted) per FR-004 (partial)
+- [X] T019 Add the MG-1045 check that applies without a lock set (`import_failed`: an artifact that the product SMF reader refuses, with MG-1045's fault name) to `kit regress` as a third diagnostic with per-run counts and briefs, and check it in the regress mode (baseline and planted 0; a planted unreadable artifact counted) per FR-004 (partial)

@@ -7,6 +7,8 @@
 //                        end is after section k's end
 //   offgrid_at_boundary  a drum-role onset (track name "drums") in the first bar of a section whose tick is not a
 //                        multiple of PPQ/4 (a sixteenth, 120 at 480 PPQ)
+// plus the MG-1045 check that needs no lock set:
+//   import_failed        an ok attempt's artifact that the product SMF reader refuses (or that is missing)
 // For each diagnostic and each run: the count and the briefs with their counts. The report carries no quality, score
 // or preference field. Runs of different corpus versions or seeds are refused (exit 7 evidence.kit.not_comparable);
 // the output is written first, then exit 5 evidence.kit.regress when the candidate has findings.
@@ -83,7 +85,7 @@ struct Counts {
     std::vector<std::string> unreadable;
 };
 
-void diagnose(const Run& run, Counts& crossing, Counts& offgrid, std::int64_t& artifacts) {
+void diagnose(const Run& run, Counts& crossing, Counts& offgrid, Counts& imported, std::int64_t& artifacts) {
     const rec::Ledger L = rec::readLedger(run.dir);
     for (const auto& at : run.plan["attempts"].asArray()) {
         const std::string id = at["attempt_id"].asString();
@@ -96,13 +98,12 @@ void diagnose(const Run& run, Counts& crossing, Counts& offgrid, std::int64_t& a
         const mg::Json& brief = run.plan["briefs"].asArray().at(bi);
         const std::string bid = brief["id"].asString();
         std::string err;
-        if (!bytes) {
+        std::map<std::string, std::vector<Note>> tracks;
+        if (bytes) tracks = spans(*bytes, err);
+        if (!bytes || !err.empty()) {
             crossing.unreadable.push_back(id);
-            continue;
-        }
-        const auto tracks = spans(*bytes, err);
-        if (!err.empty()) {
-            crossing.unreadable.push_back(id);
+            ++imported.total;
+            ++imported.byBrief[bid];
             continue;
         }
         ++artifacts;
@@ -154,13 +155,14 @@ Command regressCommand() {
         if (base.corpusKey != cand.corpusKey)
             refuse7("not_comparable", "the runs used different corpora (" + base.corpusKey + " and " + cand.corpusKey + ")");
         if (base.seeds != cand.seeds) refuse7("not_comparable", "the runs used different seeds (" + base.seeds + " and " + cand.seeds + ")");
-        Counts bc, bo, cc, co;
+        Counts bc, bo, bi, cc, co, ci;
         std::int64_t ba = 0, ca = 0;
-        diagnose(base, bc, bo, ba);
-        diagnose(cand, cc, co, ca);
+        diagnose(base, bc, bo, bi, ba);
+        diagnose(cand, cc, co, ci, ca);
         mg::Json diags = mg::Json::array();
         for (const auto& [name, b, k] : {std::tuple<std::string, Counts*, Counts*>{"boundary_crossing", &bc, &cc},
-                                         std::tuple<std::string, Counts*, Counts*>{"offgrid_at_boundary", &bo, &co}}) {
+                                         std::tuple<std::string, Counts*, Counts*>{"offgrid_at_boundary", &bo, &co},
+                                         std::tuple<std::string, Counts*, Counts*>{"import_failed", &bi, &ci}}) {
             mg::Json d = mg::Json::object();
             d["name"] = name;
             d["base"] = side(*b, ba);
@@ -184,9 +186,9 @@ Command regressCommand() {
         for (const auto& id : cc.unreadable) un.push(id);
         r["unreadable_artifacts"] = un;
         writeNew(out, dumps(r, Form::PrettyUnicode) + "\n");
-        if (cc.total + co.total > 0)
-            fail5("regress", "the candidate has " + std::to_string(cc.total) + " boundary_crossing and " + std::to_string(co.total) +
-                                 " offgrid_at_boundary findings (base " + std::to_string(bc.total) + " and " + std::to_string(bo.total) + ")");
+        if (cc.total + co.total + ci.total > 0)
+            fail5("regress", "the candidate has " + std::to_string(cc.total) + " boundary_crossing, " + std::to_string(co.total) +
+                                 " offgrid_at_boundary and " + std::to_string(ci.total) + " import_failed findings (base " + std::to_string(bc.total) + " and " + std::to_string(bo.total) + ")");
         return Outcome::ok(r);
     };
     return c;
