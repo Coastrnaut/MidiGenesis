@@ -322,3 +322,18 @@ paid line by name and the active agent count, and E26 runs last among them. Rule
 matrix order in one quiet window with no paid line in flight, no gate, no build and no agents, under the four
 grouping conditions. The disclosure line's last sentence becomes: "The other 35 entries ran beside the paid MIDI lane;
 each operator line names the concurrent paid line."
+
+## Spending outside the RC1 evidence lines (2026-12-09 evening)
+
+Owner direction, verbatim via the PM session: "yes, increase the midi batches to use the leftover, its fine, spend
+the extra 100 on an unfrozen build if required". Disclosure lines for the RC1 report and the operator record:
+1. "Research-share room left after the RC1 exploratory supplement was spent on MIDI-lane batches under the research
+   share, labelled 'MIDI lane, owner reallocation, not evidence'. Those batches are not RC1 entries, not evidence and
+   not pooled into any RC1 estimate; RC1 spend figures are reported per evidence line, apart from them."
+2. "A separate unfrozen build (one change: the 100 USD reserve share selectable, capped at 100) was used for
+   MIDI-lane spending only. No RC1 entry, stage, supplement block or offline entry used it; every RC1 operator line
+   records a binary hash that matches the frozen bin-root manifest cddd8b152."
+Research conditions on provenance: the unfrozen binary lives outside the frozen bin-root and never replaces a frozen
+file; every RC1 operator line records the binary sha256 it ran; the unfrozen build's spend runs only after
+research's last evidence line has ended, unless the lead first shows on a mock or dry run that its spend records
+leave the frozen guard's accounting and replay checks unchanged; the one-stream process lock applies to it too.
