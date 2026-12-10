@@ -151,7 +151,8 @@ the published values for "" and "a"; each moved caller's output on recorded inpu
   the oracle SHA-256 (release_util.h:298, r6_283_util.h:248, and holdout_seal.h through release_util) MUST be replaced
   by the product helper, and the oracle SHA-256 source MUST no longer be compiled into the checker.
 - **FR-005**: There MUST be one CRC-32 (IEEE, reflected 0xEDB88320, init and final XOR 0xFFFFFFFF) with a chunked
-  update form; the product's archive container and the checker's screenshot utility MUST use it.
+  update form (the running value starts at 0 and each call returns the value for all bytes so far, as the
+  archive container's form does today); the product's archive container and the checker's screenshot utility MUST use it.
 - **FR-006**: There MUST be one FNV-1a 64-bit byte routine taking its starting value, with two named constants: the
   project basis 1469598103934665603 and the standard basis 14695981039346656037; the existing `fnv1a64(text)` keeps the
   project basis. Byte-stream callers in `src/` and `include/` (including the workspace id hash) move to it keeping
@@ -160,7 +161,7 @@ the published values for "" and "a"; each moved caller's output on recorded inpu
   `tests/oracles/`, or a source or header under `src/`, `include/` or `tools/` includes a file under `tests/oracles/`
   (tests are not product and are not scanned), except entries on an exception
   list stored with the check, each with a reason; the only initial entry is the checker's independent MIDI reader
-  (MG-862).
+  (MG-862). Each list entry names the product file, the oracle path and the reason.
 - **FR-008**: The check MUST include planted contamination fixtures (one build-file case, one include case) that it must
   report, and print an OK line only when the real scan is clean and every planting was reported.
 - **FR-009**: Every digest, checksum and FNV value written to any output MUST be unchanged; fixture hashes stay as

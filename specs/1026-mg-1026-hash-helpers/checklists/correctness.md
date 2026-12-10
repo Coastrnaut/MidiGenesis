@@ -13,45 +13,45 @@ Depth: standard. Audience: reviewer before implement.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all five published SHA-256 vectors named, and is it stated that their expected values are typed by hand? [Completeness, Spec §US1, §FR-011]
-- [ ] CHK002 Is the large-file case's size, content and golden source specified? [Completeness, Spec §US1, Assumptions]
-- [ ] CHK003 Is every SHA-256 file-form failure (missing, folder, open, read) listed with its error code? [Completeness, Spec §FR-002]
-- [ ] CHK004 Is the CRC-32 variant (polynomial, init, final XOR, chunking contract) fully specified? [Completeness, Spec §FR-005]
-- [ ] CHK005 Are both FNV-1a starting values given numerically with their names? [Completeness, Spec §FR-006]
-- [ ] CHK006 Is the line-end rule of the normalised hash defined exactly (CR before LF vs lone CR)? [Clarity, Spec §FR-003, Clarifications]
+- [x] CHK001 Are all five published SHA-256 vectors named, and is it stated that their expected values are typed by hand? [Completeness, Spec §US1, §FR-011]
+- [x] CHK002 Is the large-file case's size, content and golden source specified? [Completeness, Spec §US1, Assumptions]
+- [x] CHK003 Is every SHA-256 file-form failure (missing, folder, open, read) listed with its error code? [Completeness, Spec §FR-002]
+- [x] CHK004 Is the CRC-32 variant (polynomial, init, final XOR, chunking contract) fully specified? [Completeness, Spec §FR-005]
+- [x] CHK005 Are both FNV-1a starting values given numerically with their names? [Completeness, Spec §FR-006]
+- [x] CHK006 Is the line-end rule of the normalised hash defined exactly (CR before LF vs lone CR)? [Clarity, Spec §FR-003, Clarifications]
 
 ## Requirement Clarity
 
-- [ ] CHK007 Is "product" defined for the contamination check (which folders are scanned, which are not)? [Clarity, Spec §FR-007, Clarifications]
-- [ ] CHK008 Is the exception-list entry format and its only initial entry stated with a reason? [Clarity, Spec §FR-007]
-- [ ] CHK009 Is "unchanged output" tied to named evidence (existing caller tests, fixture hashes)? [Measurability, Spec §FR-009, §SC-004]
+- [x] CHK007 Is "product" defined for the contamination check (which folders are scanned, which are not)? [Clarity, Spec §FR-007, Clarifications]
+- [x] CHK008 Is the exception-list entry format and its only initial entry stated with a reason? [Clarity, Spec §FR-007]
+- [x] CHK009 Is "unchanged output" tied to named evidence (existing caller tests, fixture hashes)? [Measurability, Spec §FR-009, §SC-004]
 
 ## Requirement Consistency
 
-- [ ] CHK010 Are the error codes in US1 scenario 3 consistent with FR-002 after the plan correction? [Consistency]
-- [ ] CHK011 Is the list of kept copies consistent between Edge Cases, FR-010 and the plan? [Consistency]
-- [ ] CHK012 Is the oracle MIDI reader exception consistent between US2, FR-007 and the plan? [Consistency]
+- [x] CHK010 Are the error codes in US1 scenario 3 consistent with FR-002 after the plan correction? [Consistency]
+- [x] CHK011 Is the list of kept copies consistent between Edge Cases, FR-010 and the plan? [Consistency]
+- [x] CHK012 Is the oracle MIDI reader exception consistent between US2, FR-007 and the plan? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 Are SC-001..SC-004 countable (vectors, failure paths, plantings, private copies)? [Measurability]
-- [ ] CHK014 Does every success criterion map to a named test? [Traceability, contracts]
+- [x] CHK013 Are SC-001..SC-004 countable (vectors, failure paths, plantings, private copies)? [Measurability]
+- [x] CHK014 Does every success criterion map to a named test? [Traceability, contracts]
 
 ## Scenario Coverage
 
-- [ ] CHK015 Is chunked input covered as well as one-piece input? [Coverage, Spec §US1, §US4]
-- [ ] CHK016 Are both contamination kinds (build file, include) planted? [Coverage, Spec §US3, §FR-008]
-- [ ] CHK017 Are structured-value hashers excluded with a reason so they are not "fixed" by mistake? [Edge Case, Spec Edge Cases]
-- [ ] CHK018 Is the seeded FNV caller's arithmetic explicitly preserved? [Edge Case, Spec Edge Cases]
-- [ ] CHK019 Is an empty file distinguished from an unreadable file? [Edge Case, Spec Edge Cases]
+- [x] CHK015 Is chunked input covered as well as one-piece input? [Coverage, Spec §US1, §US4]
+- [x] CHK016 Are both contamination kinds (build file, include) planted? [Coverage, Spec §US3, §FR-008]
+- [x] CHK017 Are structured-value hashers excluded with a reason so they are not "fixed" by mistake? [Edge Case, Spec Edge Cases]
+- [x] CHK018 Is the seeded FNV caller's arithmetic explicitly preserved? [Edge Case, Spec Edge Cases]
+- [x] CHK019 Is an empty file distinguished from an unreadable file? [Edge Case, Spec Edge Cases]
 
 ## Independence and Scope
 
-- [ ] CHK020 Is it stated that the oracle keeps its own SHA-256 and product code stops using it? [Independence, Spec Edge Cases, §FR-004]
-- [ ] CHK021 Is the large-file golden's provenance independent of the code under test? [Independence, Spec §FR-011]
-- [ ] CHK022 Are the untouched areas (ledger S2, evidence RC1, SHA-1) named with reasons? [Scope, Spec §FR-010, Clarifications]
-- [ ] CHK023 Are the shared-file orders (S1, S11) and the MG-1023 dependency stated? [Dependency, Spec Input]
-- [ ] CHK024 Is the cost of the large-file case handled (serial run, cleanup) without a timing claim? [Non-Functional, Clarifications, Assumptions]
+- [x] CHK020 Is it stated that the oracle keeps its own SHA-256 and product code stops using it? [Independence, Spec Edge Cases, §FR-004]
+- [x] CHK021 Is the large-file golden's provenance independent of the code under test? [Independence, Spec §FR-011]
+- [x] CHK022 Are the untouched areas (ledger S2, evidence RC1, SHA-1) named with reasons? [Scope, Spec §FR-010, Clarifications]
+- [x] CHK023 Are the shared-file orders (S1, S11) and the MG-1023 dependency stated? [Dependency, Spec Input]
+- [x] CHK024 Is the cost of the large-file case handled (serial run, cleanup) without a timing claim? [Non-Functional, Clarifications, Assumptions]
 
 ## Notes
 
