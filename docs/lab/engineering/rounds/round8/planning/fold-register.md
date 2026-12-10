@@ -137,3 +137,12 @@ Folded now; the plan entries change at the amendment window.
 | Budget profile: a Qt-free profile (cap, shares, end date, opening balance, key labels, its own ledger), byte-identical to the frozen behaviour when absent (today hard-coded at real_validation.h:21-26 and key_ring.h:31-40, hard stop 2026-12-13T04:59Z, so the frozen design cannot run the 400 study after Dec 13); owner-only shares open only through a ledger entry quoting the owner; the profile sha256 on every dispatch line; 12 mock tests, about 5.5 h in two slices | MG-1079 | the one-off chore/reserve-share-midi branch (this window only, never merged, X06 decides) is not this design |
 | Dependencies MG-1043, 1044, 1078, 1079, 1080, 1081 (not MG-1059); specify input re-pinned from d00a009aa (withdrawn "base kept" rule) to f7dbb4411; effort 4-6 h (research) vs about 16.5 h (this register) reconciled at specify with the rule-7 split; 13 mock tests | MG-1109 | |
 | Arm D and the continuity oracle | held | no id until A5 |
+
+## Study blockers FB-075, FB-076, FB-078 (research `docs/lab/paper/findings-backlog.md` at 88ef63c85, sha256 9ef4680528627cd850911ed38291fa065f3007374d5cf65d07b710ee0e3f57ed)
+
+| Fold | Into | Notes |
+|---|---|---|
+| FB-076: the brief overlap-audit tool, a Qt-free `mg_evidence` command with research's goldens OA-1..OA-7 and the planted motif pairs; no 400-study brief is sealed without it | MG-1110 (new) | owner, PM session 2026-12-09, verbatim: "Add MG-1110 (Recommended)"; one extend on round8/integ, 110 -> 111 |
+| FB-075: the export writes each MGL track name as the SMF track-name meta event (brief locks match tracks by name), and every engine note stays within its declared register (the RANGE checks rely on it); tests for both | MG-1059 / MG-1050 (at specify) | consistent with the track-identity rule above (key on the track-name meta text) |
+| FB-078: a blind pair-count mode for T3 that prints only the discordant count and n_pairs, never a per-brief field; planted test that no per-brief field is printed | MG-1102 | falls back to the kit operations if MG-1102 is too full at specify; the PM is told |
+| Holm fill uses the existing `studio stats adjust` (MG-902) | none | no change needed |
