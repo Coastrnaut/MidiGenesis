@@ -1,0 +1,52 @@
+{
+  "schema": "mg.kit.definition/1",
+  "id": "dev-paired",
+  "question": "Planted paired block: arms a and b on the two synthetic fidelity briefs, ten seeds each (20 pairing units).",
+  "brief_set": {
+    "id": "dev-fidelity",
+    "version": 1
+  },
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "design": {
+    "unit": "brief_seed",
+    "pairing": "brief_seed"
+  },
+  "arms": [
+    {
+      "id": "b",
+      "operation": "dev-arm-b",
+      "version": 1,
+      "params": {}
+    },
+    {
+      "id": "a",
+      "operation": "dev-arm-a",
+      "version": 1,
+      "params": {}
+    }
+  ],
+  "checks": [
+    "paired"
+  ],
+  "analysis": {
+    "primary": "paired",
+    "method": "mcnemar_exact"
+  },
+  "outputs": {
+    "midi": false,
+    "blind_packet": false
+  },
+  "requested_mode": "offline_development",
+  "requested_budget_usd": "0"
+}

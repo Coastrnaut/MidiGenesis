@@ -1,0 +1,105 @@
+# Implementation Plan: Scoped paid request builder, modes S, W and S-nolock (MG-1109)
+
+**Branch**: `round8/mg-1042-1110-expkit` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
+
+## Summary
+
+A new paid route for the 400 USD study beside the RC1 whole-song bench route. A pure, Qt-free builder in
+`src/evolution/scoped_request.{h,cpp}` makes the S, W and S-nolock first requests (`mg.scoped.request/1`) and their
+hashes; kit operations in `tools/evidence/kit/ops/scoped/` store the request once per brief, dispatch it through
+`mg_real_run` (MG-1081) and apply the reply through the studio plan path (S with locks, S-nolock and W over a
+recorded lock-free copy). Thirteen mock or zero-transport tests. Implement starts at X06 after MG-1043, MG-1044 and
+MG-1078..MG-1081; work is split into six slices (rule 7).
+
+## Technical Context
+
+**Language/Version**: C++20.
+
+**Primary Dependencies**: `mgl::modelReference()`; `extractMgl()` (declared in
+include/midigenesis/evolution/comparative_benchmark.h:164, read-only reuse); `instructionPayload()`
+(include/midigenesis/orchestration/region_instructions.h:91) for the `scope` member; the studio plan path
+(`preview()`, src/cli/studio_plan.cpp, refusal at :283); MG-1043 operation registry and seeded order; MG-1044
+record fields and checker; MG-1078 consent/dry-run/spy; MG-1079 study profile and reserve; MG-1080 leak scan;
+MG-1081 `mg_real_run`; MG-1102 oracle for D_lock parity.
+
+**Storage**: stored requests and attempt records in the run folder (MG-1044 layout).
+
+**Testing**: `tests/evolution/scoped_request_test.cpp` (builder, goldens, determinism) and
+`tests/evidence/kit/scoped.cmake` (operations on mock provider and spy); goldens under
+`tests/fixtures/scoped/`.
+
+**Target Platform**: Windows x64 (record), Linux and macOS (development).
+
+**Project Type**: core library function plus kit operations.
+
+**Performance Goals**: none (one request per cell).
+
+**Constraints**: builder in mg_core must not link Qt or network; no CTest runs the paid route; the bench files
+(src/evolution/comparative_benchmark.cpp, tests/tools/real_validation.cpp) get no diff.
+
+**Scale/Scope**: about 1,300 lines across 6 slices; 13 tests; about 16.5 h.
+
+## Constitution Check
+
+| Principle | Check | Status |
+|---|---|---|
+| I Native toolchains, Qt-free core | builder in mg_core, Qt-free | pass |
+| II Offline default, consent, no silent fallback | MG-1078 consent; no substitute output; tests zero transport | pass |
+| III Locks, transactional changes | S applies locks; lock-free copy recorded, never promoted | pass |
+| IV MIDI correctness | scoring against manifest L by product and oracle | pass |
+| V Test-first evidence | goldens and planted records first | pass |
+| VI Honest quality; mocks never real | mock refused as a result | pass |
+| VII Privacy, spend limits | leak scan; reserve before send; uncertain never resent | pass |
+
+Post-design re-check: pass.
+
+## Project Structure
+
+```text
+include/midigenesis/evolution/scoped_request.h   ScopedMode {S, S_nolock, W}; build(); hashes
+src/evolution/scoped_request.cpp                 system constant, canonical user turn, blanking, hashes
+tools/evidence/kit/ops/scoped/store.cpp          build once per brief, store before dispatch, pairing
+tools/evidence/kit/ops/scoped/apply.cpp          S apply with L; lock-free copy (L0) for S-nolock and W; refusal_code
+tools/evidence/kit/ops/scoped/ops.cpp            operation registration (S, S_nolock, W) with versions
+tests/evolution/scoped_request_test.cpp          tests 2, 4, 11 (and the golden checks)
+tests/evidence/kit/scoped.cmake                  tests 1, 3, 5-10, 12, 13
+tests/fixtures/scoped/                           T_S and T_W goldens, dev briefs, planted records, mock replies
+```
+
+**Structure Decision**: as the spec Clarifications.
+
+## Slices (rule 7, reported to the PM)
+
+| Slice | Content | Tests | About |
+|---|---|---|---|
+| a | builder, system constant, T_S golden | 2 (S part), 11 | 3 h |
+| c1 | `whole` mode, T_W, scope-stripped hash | 2 (W part), 4 | 2.5 h |
+| b1 | stored-once request, S-nolock pairing | 3 | 2 h |
+| b2 | lock-free copy, no promotion | 6, 7, 8 | 2.5 h |
+| s | S operation, `refusal_code` | 5 | 2.5 h |
+| c2 | W operation, planted rows, safety | 1, 9, 10, 12, 13 | 3 h |
+
+## Complexity Tracking
+
+| Item | Why | Simpler option rejected |
+|---|---|---|
+| Repair text held as a constant in the new builder | the bench file must stay byte-unchanged | moving it to a shared function would edit the bench file; a test proves the two texts are equal |
+
+## Implementation notes (implement step, 2026-12-10)
+
+- **Done on this branch: slices a and c1** (T003-T009): `include/midigenesis/evolution/scoped_request.h`,
+  `src/evolution/scoped_request.cpp` (mg_core, Qt-free, picked up by the module glob), `tests/evolution/` with
+  `evolution.scoped_request`, the dev briefs and the T_S/T_W goldens under `tests/fixtures/scoped/` (`-text` in
+  .gitattributes; pins rule class determinism). The bench files have no diff.
+- **First-request and template bytes.** First request = canonical JSON `{"system": <text>, "user": <mg.scoped.request/1
+  object>}`; the user turn sent is the compact user object. Template bytes = line 1 the blanked first request, then one
+  JSON-string line per registered repair text of the mode (compile error for all modes, the lock-refusal line for S and
+  S_nolock). FR-005 "T_W = T_S minus `"scope":""`" therefore holds for line 1 (the request), checked byte for byte; the
+  lock-refusal line is in T_S only, as the Clarifications require. Recorded hashes: see `tests/fixtures/scoped/T_S.sha256`
+  and `T_W.sha256` (T021 reports them to the PM).
+- **Scope version label.** `instructionPayload()` writes the version label only into its plain-language `scopeText`, not
+  into the payload object, so the sent bytes never carry a branch or revision id; the builder takes the payload object.
+- **Not done here: slices b1, b2, s and c2** (T001 kit part, T002 kit tests, T010-T020). Their start condition
+  (tasks.md) is MG-1078..MG-1081 implemented; those features are on `round8/mg-1078-1101-paidroute`, not on this
+  branch, and MG-1102's oracle (D_lock parity) is not here either. They stay open for the slot that holds the paid
+  route, or for this group after that branch lands in round8/integ. No provider is called by anything in this feature.

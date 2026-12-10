@@ -1,0 +1,276 @@
+{
+  "schema": "mg.kit.approved_differences/1",
+  "note": "Reviewed by the MG-1043 author against the planted old-runner result tests/evidence/runner/runs/d_clean/result.json; each row names one field path, its old and new JSON type, and why the change is accepted. The lead reviews this list at merge.",
+  "rows": [
+    {
+      "field": "achieved",
+      "old": "object",
+      "new": "absent",
+      "reason": "the old runner outcome summary field, replaced by the kit result counts"
+    },
+    {
+      "field": "achieved.arms",
+      "old": "object",
+      "new": "absent",
+      "reason": "the old runner outcome summary field, replaced by the kit result counts"
+    },
+    {
+      "field": "achieved.arms.a",
+      "old": "integer",
+      "new": "absent",
+      "reason": "the old runner outcome summary field, replaced by the kit result counts"
+    },
+    {
+      "field": "achieved.metrics",
+      "old": "array",
+      "new": "absent",
+      "reason": "the old runner outcome summary field, replaced by the kit result counts"
+    },
+    {
+      "field": "achieved.metrics[]",
+      "old": "string",
+      "new": "absent",
+      "reason": "the old runner outcome summary field, replaced by the kit result counts"
+    },
+    {
+      "field": "artifacts",
+      "old": "absent",
+      "new": "integer",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "attempts_total",
+      "old": "absent",
+      "new": "integer",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "by_status",
+      "old": "absent",
+      "new": "object",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "by_status.failed",
+      "old": "absent",
+      "new": "integer",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "by_status.ok",
+      "old": "absent",
+      "new": "integer",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "checks",
+      "old": "absent",
+      "new": "integer",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "definition_sha256",
+      "old": "absent",
+      "new": "string",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "environment",
+      "old": "absent",
+      "new": "object",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "environment.actual",
+      "old": "absent",
+      "new": "object",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "environment.actual.build_id",
+      "old": "absent",
+      "new": "string",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "environment.actual.cpu_count",
+      "old": "absent",
+      "new": "integer",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "environment.actual.host",
+      "old": "absent",
+      "new": "string",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "environment.actual.operation_versions",
+      "old": "absent",
+      "new": "object",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "environment.actual.operation_versions.cli_export",
+      "old": "absent",
+      "new": "integer",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "environment.actual.operation_versions.generate_strategy",
+      "old": "absent",
+      "new": "integer",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "environment.actual.operation_versions.mock_reply",
+      "old": "absent",
+      "new": "integer",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "environment.actual.operation_versions.null_base",
+      "old": "absent",
+      "new": "integer",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "environment.actual.platform",
+      "old": "absent",
+      "new": "string",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "environment.actual.temp_dir",
+      "old": "absent",
+      "new": "string",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "environment.actual.tool_version",
+      "old": "absent",
+      "new": "string",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "environment.mismatch",
+      "old": "absent",
+      "new": "null",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "environment.pin",
+      "old": "absent",
+      "new": "null",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "environment.report_only_differences",
+      "old": "absent",
+      "new": "array",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "layers",
+      "old": "absent",
+      "new": "object",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "layers.child",
+      "old": "absent",
+      "new": "integer",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "layers.in_process",
+      "old": "absent",
+      "new": "integer",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "mode",
+      "old": "absent",
+      "new": "string",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "outcome",
+      "old": "string",
+      "new": "absent",
+      "reason": "the old runner outcome summary field, replaced by the kit result counts"
+    },
+    {
+      "field": "plan_sha256",
+      "old": "absent",
+      "new": "string",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "primary",
+      "old": "object",
+      "new": "absent",
+      "reason": "the old runner outcome summary field, replaced by the kit result counts"
+    },
+    {
+      "field": "primary.interval",
+      "old": "array",
+      "new": "absent",
+      "reason": "the old runner outcome summary field, replaced by the kit result counts"
+    },
+    {
+      "field": "primary.interval[]",
+      "old": "number",
+      "new": "absent",
+      "reason": "the old runner outcome summary field, replaced by the kit result counts"
+    },
+    {
+      "field": "primary.metric",
+      "old": "string",
+      "new": "absent",
+      "reason": "the old runner outcome summary field, replaced by the kit result counts"
+    },
+    {
+      "field": "processes_started",
+      "old": "absent",
+      "new": "integer",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "schema",
+      "old": "absent",
+      "new": "string",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "spy",
+      "old": "absent",
+      "new": "object",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "spy.mock_calls",
+      "old": "absent",
+      "new": "integer",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "spy.real_sends",
+      "old": "absent",
+      "new": "integer",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "status",
+      "old": "absent",
+      "new": "string",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    },
+    {
+      "field": "tool_version",
+      "old": "absent",
+      "new": "string",
+      "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
+    }
+  ]
+}
