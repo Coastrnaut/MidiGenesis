@@ -1,0 +1,47 @@
+# Tasks: Bundle staging, replace consent and repeat-export byte identity (MG-1041)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/bundle-safety.md
+**Tests**: required (test-first). **Order**: implement after MG-1025 (I/O helpers) and MG-1040 are on the branch;
+S17 first writer of `src/export/package.cpp`; the lead releases implement.
+
+## Phase 1: Setup
+
+- [ ] T001 Create `tests/export/bundle_safety/` with `CMakeLists.txt` (`mg_test_program(mg_core_tests bundle_safety_check bundle_safety_check.cpp)`, CTest `export.bundle_safety` TIMEOUT 300, exit code) and one include line in `tests/CMakeLists.txt`
+
+## Phase 2: Foundational (expectations before code)
+
+- [ ] T002 Hand-type `tests/export/bundle_safety/expected.txt`: one line per case with the expected code and folder outcome: collision without replace (`bundle.exists`, old hashes unchanged), with replace (new bundle, no helper folders), user `song.partial`/`song.previous` untouched, failure after swap (`bundle.swap`, old restored), target is a file (`bundle.exists`), `CON`→`_CON`, `aux.txt`→`_aux.txt`, `Café Ünïcode` kept, `a:b*c?`→`a_b_c`, `AC/DC`→`AC_DC`, `..\..\escape`/`../escape`/`..`→`bundle.unsafe_name`, missing parent→`bundle.no_parent`, read-only parent→`bundle.io`, repeat identity (all .mid/.json/.musicxml equal), planted MIDI byte change detected
+- [ ] T003 Commit inputs (WIP) before code
+
+## Phase 3: User Story 1 - consent and safe swap (P1)
+
+- [ ] T004 [US1] Add `bool replace = false;` (and the `failAfterSwap` test hook) to `BundleOptions` and document the codes of FR-008 in `include/midigenesis/export/package.h`
+- [ ] T005 [US1] Replace the fixed `.partial`/`.previous` handling with unique-token folders, refuse an existing target without replace, swap and restore per FR-003, clean only this call's staging, in `src/export/package.cpp`
+- [ ] T006 [US1] Add `--replace` to the CLI `export` command (option table and `exportOne`) in `src/cli/main.cpp`
+- [ ] T007 [US1] Ask before replacing in `MainWindow::exportBundleTo` (prompt text and buttons per Clarifications; Cancel writes nothing and shows a status message) in `src/gui/mainwindow.cpp`
+- [ ] T008 [US1] Set `replace = true` in test programs that intentionally re-export into one folder (check tests/cli/studio/parity/parity_check.cpp, studio_album_export_check.cpp, r6_export_drop_report_check.cpp, gate_reasons_check.cpp) and confirm the library batch and album export write fresh folders (src/qt/library.cpp, src/cli/studio_album_export.cpp)
+- [ ] T009 [US1] Implement the collision, user-folder, swap-failure and file-target cases in `tests/export/bundle_safety/bundle_safety_check.cpp`
+
+## Phase 4: User Story 2 - names (P1)
+
+- [ ] T010 [US2] Refuse names with a `..` segment (`bundle.unsafe_name`) before any write and re-check the final path is a direct child of the parent, in `src/export/package.cpp`
+- [ ] T011 [US2] Implement the name cases, missing parent and read-only parent in `tests/export/bundle_safety/bundle_safety_check.cpp`
+
+## Phase 5: User Story 3 - repeat identity (P2)
+
+- [ ] T012 [US3] Add the `identity` block (byte_identical, build_dependent, audio; Clarifications answer 5) to `manifest.json` in `src/export/package.cpp`; check readers of manifest.json (research R6)
+- [ ] T013 [US3] Implement the repeat-export case (two folders, hash every file, wav reported separately) and the planted byte change in `tests/export/bundle_safety/bundle_safety_check.cpp`
+
+## Phase 6: Polish
+
+- [ ] T014 Build through the build token (agent-ninja-release, -j 8, below normal)
+- [ ] T015 Run through the test token: `export.bundle_safety`, `cli\.export.*`, bundle/album/parity/drop-report/gate-reasons core tests, Studio export tests, `^(governance|docs)\.`
+- [ ] T016 Record results and the behavior-change note in `specs/1041-mg-1041-bundle-staging-replace-consent-repeat/quickstart.md`; commit
+
+## Dependencies
+
+T001 → T002 → T003 → US1 (T004 → T005 → T006, T007, T008 → T009) → US2 → US3 → T014..T016.
+
+## Implementation strategy
+
+MVP: US1 (no replace without consent). Then US2 (names), US3 (identity).
