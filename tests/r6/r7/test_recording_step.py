@@ -129,31 +129,31 @@ def check_refusals(run, run_id, tmp):
     for reason, (folder, path) in cases.items():
         try:
             R.read_recorded(folder, path, run_id)
-            expect(False, f"{reason}: read_recorded accepted {path}")
+            expect(False, f"RR-001: {reason}: read_recorded accepted {path}")
         except R.RecordedRefusal as r:
-            expect(r.reason == reason, f"{reason}: read_recorded refused with {r.reason}")
+            expect(r.reason == reason, f"RR-001: {reason}: read_recorded refused with {r.reason}")
         songs = tmp / f"ctx-{reason}" / run_id / "songs"
         ctx = R.Context(REPO, types.SimpleNamespace(id="E93"), "dry_run", False, [7], folder, {}, None, songs)
         got = ctx.recorded(path)
         tf = [a for a in lines(folder / "attempts.jsonl") if a.get("kind") == "technical_failure"]
         expect(got is None and tf == [{"kind": "technical_failure", "source": "recorded_input", "path": path,
-                                       "reason": reason, "seq": 1}], f"{reason}: Context.recorded record {tf}")
+                                       "reason": reason, "seq": 1}], f"RR-002: {reason}: Context.recorded record {tf}")
     # the clean copy still reads
     expect(R.read_recorded(run, "recorded/call-0001.json", run_id) == (run / "recorded/call-0001.json").read_bytes(),
-           "a listed file with a matching hash reads")
+           "RR-003: a listed file with a matching hash reads")
     return len(cases)
 
 
 def check_call_log(listing):
     """(c): the expected calls are the listing; a planted extra and a planted reordered call are reported."""
     exp = [{k: x[k] for k in ("program", "config", "argv")} for x in listing]
-    expect(R.call_log_difference(exp, listing) is None, "identical call logs")
+    expect(R.call_log_difference(exp, listing) is None, "RR-004: identical call logs")
     extra = listing[:2] + [dict(listing[0], argv=listing[0]["argv"] + ["--planted"])] + listing[2:]
     d = R.call_log_difference(exp, extra)
-    expect(d is not None and d["kind"] == "extra" and d["position"] == 2, f"planted extra call: {d}")
+    expect(d is not None and d["kind"] == "extra" and d["position"] == 2, f"RR-005: planted extra call: {d}")
     swapped = listing[:2] + [listing[3], listing[2]] + listing[4:]
     d = R.call_log_difference(exp, swapped)
-    expect(d is not None and d["kind"] == "reordered" and d["position"] == 2, f"planted reordered call: {d}")
+    expect(d is not None and d["kind"] == "reordered" and d["position"] == 2, f"RR-006: planted reordered call: {d}")
     return 2
 
 
@@ -194,12 +194,36 @@ def check_baseline(evidence, release, tmp):
     return verdict
 
 
+def residual(run):
+    """MG-1083c4: parts (b) and (c) only, on the run folder of the compiled program's planted dry run."""
+    man = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
+    run_id, listing = (man.get("recorded_inputs") or {}).get("run_id"), lines(run / R.RECORDED_INDEX)
+    tmp = Path(tempfile.mkdtemp(prefix="mg909-residual-"))
+    try:
+        n_ref = check_refusals(run, run_id, tmp)
+        n_log = check_call_log(listing)
+    finally:
+        cleanup_temp(tmp)
+    for f in failures:
+        print("FAIL", f)
+    if failures:
+        print(f"recording_residual: FAILED ({len(failures)})")
+        return 1
+    print(f"recording_residual: OK ({n_ref} refusals, {n_log} call-log cases)")
+    return 0
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--midigenesis", required=True)
-    ap.add_argument("--studio-core", required=True)
-    ap.add_argument("--evidence", required=True)
+    ap.add_argument("--midigenesis")
+    ap.add_argument("--studio-core")
+    ap.add_argument("--evidence")
+    ap.add_argument("--run")  # MG-1083c4: the residual parts (b) and (c) on a planted run folder of r7_recording_harness
     a, _ = ap.parse_known_args(argv)
+    if a.run:
+        return residual(Path(a.run))
+    if not (a.midigenesis and a.studio_core and a.evidence):
+        ap.error("--midigenesis, --studio-core and --evidence are required without --run")
     bins = {"midigenesis": a.midigenesis, "midigenesis_studio_core": a.studio_core}
     tmp = Path(tempfile.mkdtemp(prefix="mg909-record-"))
     verdict, n_ref, n_log = None, 0, 0

@@ -1582,8 +1582,25 @@ if(TARGET mg_evidence AND TARGET midigenesis_ws)
     set_tests_properties(research.r7_helpers PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r7_helpers: OK"
                          SKIP_REGULAR_EXPRESSION "r7_helpers: Not Run"
                          TIMEOUT 900 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
-    add_test(NAME research.r7_recording_step COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/r7/test_recording_step.py" ${_mg_r6x_bins} --evidence "$<TARGET_FILE:mg_evidence>")
+    # MG-1083c4 (Round 8): research.r7_recording_step converted from tests/r6/r7/test_recording_step.py to the C++ program
+    # r7_recording_harness (same name, label, timeout, environment and pass line); the in-process refusal and call-log
+    # parts stay in tests/r6/r7/test_recording_step.py --run (census pending MG-1084, retired with run_experiment.py).
+    # Assertion map: specs/1083c4-mg-1083c4-helpers-recording-family-d-tests-converted/evidence/.
+    mg_r7_converted_test(
+        NAME research.r7_recording_step
+        PROGRAM r7_recording_harness RUNNER mg_core_tests
+        SOURCES "${PROJECT_SOURCE_DIR}/tests/r6/r7/recording_harness.cpp"
+        SUBJECT_HEADERS
+        SUBJECT_LIBS
+        ALLOW_INCLUDES
+        ALLOW_LINKS
+        FIXTURES "${PROJECT_SOURCE_DIR}/tests/r6/runner/fixtures" "${PROJECT_SOURCE_DIR}/tests/r6/r7/planted_e93.py"
+        OLD_HARNESS tests/r6/r7/test_recording_step.py
+        SUBPROCESS_SCRIPTS scripts/experiments/freeze.py scripts/experiments/run_experiment.py
+                           tests/r6/r7/test_recording_step.py)
+    add_test(NAME research.r7_recording_step COMMAND mg_core_tests r7_recording_harness ${_mg_r6x_bins}
+             --evidence "$<TARGET_FILE:mg_evidence>" --python "${Python3_EXECUTABLE}" --git "${GIT_EXECUTABLE}"
+             --repo "${PROJECT_SOURCE_DIR}")
     set_tests_properties(research.r7_recording_step PROPERTIES LABELS research PASS_REGULAR_EXPRESSION
                          "r7_recording_step: OK" TIMEOUT 1800 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     # MG-951: the analysis step's ForwardingContext against Context (attributes, exception types, analysis_error)
