@@ -35,7 +35,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T013 Confirm no edit under src/, docs/, specs/ (other than this folder), .autonomy/, out/, pins manifest, recorded archives (`git diff --stat` against the base, evidence/changed-files.txt)
+- [x] T013 Confirm no edit under src/, docs/, specs/ (other than this folder), .autonomy/, out/, pins manifest, recorded archives (`git diff --stat` against the base, evidence/changed-files.txt)
 
 ## Dependencies
 
