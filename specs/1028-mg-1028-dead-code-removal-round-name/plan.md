@@ -18,7 +18,7 @@ this branch and names the commit. Steps, each its own commit:
    the list check passes.
 3. Pure moves: `git mv` of the 14 files to the names in [data-model.md](data-model.md) (no content change in the move
    commit, so other branches' edits follow the rename).
-4. Identifier renames: the six round-labelled namespaces and the nine registration identifiers, with every use in
+4. Identifier renames: the six round-labelled namespaces and the eight registration identifiers, with every use in
    `tools/repo_check` (about 700 qualified uses in 22 files, mechanical), the `#include` lines and the
    `tools/repo_check/CMakeLists.txt` comment that names `checks/round6_migration.cpp` (S1, comment only).
 5. Header comments of the 14 files rewritten to say what the file checks or provides (FR-003).
@@ -39,7 +39,7 @@ this branch and names the commit. Steps, each its own commit:
 **Constraints**: stable public ids unchanged (FR-004); no edits under `.autonomy/`, historical `specs/`, `docs/lab/`
 history, `tools/ledger`, `src/`, `include/`, earlier batch and parity files (FR-013); never read `out/r6-evidence`,
 `out/r6-holdout`, the freeze worktree or the bin-root; every search prunes `out/`
-**Scale/Scope**: 14 file renames, 6 namespaces, 9 registration identifiers, about 10 dead-code candidates, 2 new checks
+**Scale/Scope**: 14 file renames, 6 namespaces, 8 registration identifiers, about 10 dead-code candidates, 2 new checks
 **Unknowns**: none (research.md R1-R6)
 
 ## Constitution Check
