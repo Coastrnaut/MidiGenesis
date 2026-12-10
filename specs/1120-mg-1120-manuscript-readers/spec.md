@@ -91,6 +91,7 @@ No `r6:table` or `r6:num` marker may sit in text that moves to topic 3, because 
 | Drift passes on the rewrite (SC-001) | `governance.r6_drift_clean`, `governance.r6_drift_planted`, `governance.r6_drift_unmarked` |
 | Tables output passes, bytes equal (SC-002) | `governance.r6_tables_render`, `governance.r6_tables_deterministic`, `governance.r6_tables_all_outcomes` |
 | No table source in a moved appendix (SC-003) | new `governance.r8_manuscript_markers` (clean and planted cases) |
+| Other default-path readers unchanged (SC-004) | `evidence.r7_claims`, `evidence.r7_release`, `governance.r6_release_*` (claims_commands and release.cpp use `kManuscriptFile` as default) |
 
 ### Key Entities
 
@@ -104,6 +105,7 @@ No `r6:table` or `r6:num` marker may sit in text that moves to topic 3, because 
 - **SC-001**: The three drift tests pass; verdict counts differ by 0 from the base.
 - **SC-002**: The three tables tests pass; rendered bytes differ by 0.
 - **SC-003**: 0 markers in appendix sections or topic-3 text; the planted case fails.
+- **SC-004**: The claims and release tests pass unchanged on the change's commit.
 
 ## Assumptions
 
