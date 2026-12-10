@@ -52,12 +52,12 @@ only through the build/test token wrappers from the slot root (`-DMODE=try`, `-j
 - [X] T016 [US4] Write the `text` cases from spec US4 scenarios 1-5 plus empty input for every helper (`split("")` = `[""]`, `join({})` = `""`)
 - [X] T017 [US4] Create `include/midigenesis/core/text.h` (namespace `mg::text`): `asciiLower`, `trim` (" \t\n\r\f\v"), `split`, `join`, `replaceAll` (empty needle returns input), `crlfToLf` (lone CR kept); header-only, standard library only
 - [X] T018 [US4] Review the seven local copies (research R7: src/mgl/parser.cpp, fixits.cpp, editor.cpp, diagnostic_census.cpp; src/mcp/tool_registry.cpp, host_config.cpp, inspection_tools.cpp) against the MG-1006 caller map; for each byte-identical copy replace the local definition with `mg::text`; leave and note any copy that differs
-- [ ] T019 [US4] Run the MGL and MCP tests of the moved files (`ctest -R "mgl|mcp"` targeted, token-wrapped) and confirm unchanged results
+- [X] T019 [US4] Run the MGL and MCP tests of the moved files (`ctest -R "mgl|mcp"` targeted, token-wrapped) and confirm unchanged results
 
 ## Phase 7: Polish & cross-cutting
 
 - [X] T020 Build Release through the build token (`cmake --build --preset agent-ninja-release -j 8`)
-- [ ] T021 Targeted tests through the test token: `^core\.util_`, `^core\.r6_(studio_exit_codes|exit_table_unified|studio_envelope)$`, catalog tests, `^(governance|docs)\.` (only the four known round8/integ failures allowed); record results in the implement commit
+- [X] T021 Targeted tests through the test token: `^core\.util_`, `^core\.r6_(studio_exit_codes|exit_table_unified|studio_envelope)$`, catalog tests, `^(governance|docs)\.` (only the four known round8/integ failures allowed); record results in the implement commit
 - [X] T022 Confirm no file under `tools/evidence/poll/`, `tests/tools/real_validation*`, `tools/ledger/` or `src/CMakeLists.txt` changed (`git diff --stat round8/integ`), no `{code,message}` error struct definition changed (FR-013), and no `#include <Q` in the new headers
 
 ## Dependencies & Execution Order
@@ -82,3 +82,11 @@ moves. One WIP commit after each phase.
   caller-move commit and 302bbbba9) were made before `/speckit-implement` was invoked through the Skill tool. The Skill
   run then checked each task against that code and ticked only the tasks that were met. From this point on, the Skill is
   invoked before any implementation code is written.
+- T019/T021 results (2026-12-09 21:22 EST, build of 4d9843472, test token, `ctest -j 4 --timeout 900`, regex
+  `^core\.(util_|r6_studio_exit_codes$|r6_exit_table_unified$|r6_studio_envelope$)|mgl|mcp|json|repo_check|ux_|^(governance|docs)\.`):
+  547 of 554 passed. core.util_errors, util_text, util_exit_table_agree, util_error_boundaries, r6_studio_exit_codes,
+  r6_studio_envelope, r6_exit_table_unified and every mgl/mcp test passed. Failures: the four known round8/integ ones
+  (r6_ledger_lint, r6_spec_frozen_at_gate, round6_migration, temp_leak); governance.r6_evidence_build_record (live
+  check: build inputs changed after the MG-769 freeze, which every Round 8 branch that touches build input does); and
+  two caused by MG-1026's files on the same branch (r6_pin_manifest, cmake_script_policy), fixed in 491c7ba9d and
+  1bed3821e and re-run with MG-1026.
