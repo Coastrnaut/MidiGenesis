@@ -3349,6 +3349,42 @@
       "reason": "protects a build invariant (no partial or silent resource registration); planted cases are its own mutants; new in Round 8 (MG-1018)"
     },
     {
+      "test": "governance.r8_retirement",
+      "invariant": "MG-1087 (R8F03): the retirement record tests/governance/retirement.json is consistent with the live CTest registry and the disposition table; retired/relabelled names are unregistered, keep their invariant guarded and are not named in gate/preset/registration files",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "planted cases of the same policy in governance.r8_retirement_selftest (tools/repo_check/checks/retirement.cpp)",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_retirement_selftest",
+      "invariant": "MG-1087 (R8F03-AC01): planted cases of mg_repo_check retirement (removed RC1 file with a kept replacement passes; unguarded, still-registered, stale-disposition, missing-target, stale-reference and malformed rows fail)",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "planted cases in tools/repo_check/checks/retirement.cpp",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_retirement_tl009",
+      "invariant": "MG-1087 (TL-009): the snapshot rule drops only names recorded as retired or relabelled; an unrecorded removal still fails and a malformed table stops the run",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "planted tables in tests/governance/r8/retirement_tl009.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r8_run_honesty",
       "invariant": "governance.r8_run_honesty (MG-1004, R8F03-AC06): planted runners (exit before any assertion, misleading OK, pass on a retry, honest) run with `cmake -P`; each captured log goes through `mg_repo_check run-honesty`; the three dishonest runners are refused with their finding and the honest one is accepted. Every refusa...",
       "consumers": [
@@ -3420,6 +3456,45 @@
         "label:ledger_cpp"
       ],
       "mutation_group": "none",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_spec_lifecycle_delete",
+      "invariant": "MG-1086 (R8F02-AC04 lifecycle, AC06 staged deletion, owner rule refusal): spec-lifecycle on disposable repositories under the build tree; the refusal driver also runs apply against the real source tree, which must refuse and leave it unchanged (no authorization record exists in this repository)",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance",
+        "label:ledger_cpp"
+      ],
+      "mutation_group": "planted cases in tests/ledger_cpp/spec_lifecycle/delete.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_spec_lifecycle_merge",
+      "invariant": "MG-1086 (R8F02-AC04 lifecycle, AC06 staged deletion, owner rule refusal): spec-lifecycle on disposable repositories under the build tree; the refusal driver also runs apply against the real source tree, which must refuse and leave it unchanged (no authorization record exists in this repository)",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance",
+        "label:ledger_cpp"
+      ],
+      "mutation_group": "planted cases in tests/ledger_cpp/spec_lifecycle/merge.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_spec_lifecycle_refusal",
+      "invariant": "MG-1086 (R8F02-AC04 lifecycle, AC06 staged deletion, owner rule refusal): spec-lifecycle on disposable repositories under the build tree; the refusal driver also runs apply against the real source tree, which must refuse and leave it unchanged (no authorization record exists in this repository)",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance",
+        "label:ledger_cpp"
+      ],
+      "mutation_group": "planted cases in tests/ledger_cpp/spec_lifecycle/refusal.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },

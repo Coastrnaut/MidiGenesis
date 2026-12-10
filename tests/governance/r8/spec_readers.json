@@ -80,6 +80,21 @@
       "reason": "MG-1003 AC02 driver plants specs/ folders in disposable repositories"
     },
     {
+      "path": "tests/ledger_cpp/spec_lifecycle/delete.cmake",
+      "class": "fixture",
+      "reason": "MG-1086 AC06 driver plants and deletes specs/ folders in disposable repositories under the build tree"
+    },
+    {
+      "path": "tests/ledger_cpp/spec_lifecycle/merge.cmake",
+      "class": "fixture",
+      "reason": "MG-1086 AC04 driver plants specs/ folders in disposable repositories under the build tree"
+    },
+    {
+      "path": "tests/ledger_cpp/spec_lifecycle/refusal.cmake",
+      "class": "fixture",
+      "reason": "MG-1086 owner-rule driver plants specs/ folders in a disposable repository; against the real tree it only proves the refusal with a nonexistent folder"
+    },
+    {
       "path": "tests/r6/agent_slot/slot_refusals_test.cmake",
       "class": "fixture",
       "reason": "plants checklist files under specs/ in a scratch slot"
@@ -148,6 +163,11 @@
       "path": "tools/ledger/spec_history.cpp",
       "class": "historical",
       "reason": "MG-1003 history reader: cites and reads specs/ records from reachable commits"
+    },
+    {
+      "path": "tools/ledger/spec_lifecycle.cpp",
+      "class": "historical",
+      "reason": "MG-1086 lifecycle and staged deletion: reads specs/ through cited history; deletion refused without a committed owner authorization record (none in this repository)"
     },
     {
       "path": "tools/repo_check/checks/accessibility_claims.cpp",

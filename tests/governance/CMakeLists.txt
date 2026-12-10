@@ -507,7 +507,7 @@ if(Python3_FOUND)
         SCRIPT tests/r6/process/test_lists_per_area.cmake
         SUBJECT_HEADERS
         SUBJECT_LIBS
-        ALLOW_INCLUDES
+        ALLOW_INCLUDES tests/r6/process/retired_names.cmake
         ALLOW_LINKS
         OLD_HARNESS tests/r6/process/test_test_lists_per_area.py)
     add_test(NAME governance.r6_test_lists_per_area COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
