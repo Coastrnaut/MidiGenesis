@@ -148,3 +148,21 @@ primary are unchanged. Added, all labelled exploratory and descriptive:
    tied to the record that supports it and marked exploratory, goes into songwriter-guide.md after the lane ends.
 
 Every song is kept as .mid under MidiGenesis-out/midi with an index of paths and sha256; nothing is overwritten.
+
+**O4 (2026-12-10, research, before any O send): owner-only blind listening as limited evidence, one 60-minute
+session.** Owner, research session, 11:01 EST: "Yes, limited evidence" (answering whether the owner's blind listening
+counts as limited research evidence rather than private use only). Owner, PM session, ~11:00 EST, relayed verbatim:
+"for listening, i dont wanna spend more than 1 hour listening to songs". O3 item 1 is replaced by the design in
+`listening-plan-owner-60min-draft.md` (research/paper, this commit), which is fixed before any listening:
+1. **One session, at most 60 minutes in total.** The owner is the only listener, so this is not a human-participant
+   study. Listening is blind and randomised with a recorded seed, and the answer key stays outside the listening
+   folder until every rating is recorded.
+2. **Excerpts:** 45 s from the first bar line at or after 30% of the song's length, with a 1 s fade. Every excerpt
+   uses the same renderer and loudness normalisation, and whole songs are never played.
+3. **Part A:** 20 complete F/O pairs, at most one per brief, chosen by a seeded draw. The owner states prefer A,
+   prefer B or no preference.
+4. **Part B:** a 10-excerpt garbage screen across the paid lanes after RC1, rated usable, weak or garbage. Part B is
+   cut first if time runs short.
+5. **Reporting:** counts only, as one listener's preferences and a garbage screen, in their own table. The O3 sign test
+   is dropped (no inferential reading), the counts are never pooled with metrics, and they are never a primary
+   outcome. Whether metrics agree with the preferences is described only. No general listener claim is made.

@@ -76,7 +76,7 @@ consent studies, not the owner's own listening. Proposed limits:
   never research listening; O4 adds the sentences above, removes the sign test's inferential reading (count and
   description only), and states the same rules for listening after the T1/T2/RR runs. Research drafts O4 after the
   owner confirms this reading.
-- **Time limit (owner, PM session ~11:35 EST):** "for listening, i dont wanna spend more than 1 hour listening to
+- **Time limit (owner, PM session ~11:00 EST; the PM wrote 11:35, but its message arrived before 11:01):** "for listening, i dont wanna spend more than 1 hour listening to
   songs". One session of at most 60 minutes in total: 20 blind F vs O pairs of fixed 45 s excerpts first, then a
   10-excerpt garbage screen (draft: `listening-plan-owner-60min-draft.md`). The same limit applies to the 400 USD study.
 ChatGPT's G9 objection is noted; research asks the owner to confirm this reading as an owner decision.
