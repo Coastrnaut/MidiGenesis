@@ -311,3 +311,14 @@ A broken window is disclosed, never rerun. Disclosure line for the operator reco
 "The five quiet-window entries (E06, E29, E41, E46, E49) ran consecutively in one quiet window after the other 35
 entries, not in frozen.json matrix order. Order changed execution timing only; inputs, binaries and parameters were
 unchanged. All offline entries started after the last paid line ended."
+
+### Superseded start condition (2026-12-09, later the same evening)
+
+Owner direction, verbatim via the PM session: "do all the offline runs except the 2 wuiet ones, in tandem with the
+midi runs, think fo ways to suplement the midi runs and experiments to spend the full 1000". The PM reads "the 2 quiet
+ones" as the five quiet-window entries; research agrees. This replaces "after the paid runs" above. The 35 non-quiet
+entries run in frozen.json matrix order beside the MIDI paid lane. Rule B: each operator line records the concurrent
+paid line by name and the active agent count, and E26 runs last among them. Rule D: E06, E29, E41, E46 and E49 run in
+matrix order in one quiet window with no paid line in flight, no gate, no build and no agents, under the four
+grouping conditions. The disclosure line's last sentence becomes: "The other 35 entries ran beside the paid MIDI lane;
+each operator line names the concurrent paid line."
