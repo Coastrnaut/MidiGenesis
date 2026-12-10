@@ -145,7 +145,8 @@ imported, fail.
 - **FR-001**: A native pack check MUST read a pack directory (stems.json version 3, the song file, `stems/*.mid`,
   `clips/<folder>/*.mid`) and one pack report (MG-1088 schema 2 plus `"pack": true` and, per item, `source`: the file's
   path relative to the pack) and print one line per check: `<check> agree|DIFFER|info[ - details]`, then a summary
-  line `pack placement: checks=N differ=D info=I`; exit 0 when nothing is `DIFFER`, else 1; 2 on usage errors.
+  line `pack placement: checks=N differ=D info=I`; exit 0 when nothing is `DIFFER` (`info` allowed); 1 on any `DIFFER`, on a report that is not a schema 2 pack report, or
+  on an unreadable or invalid input file (the message names the file); 2 on usage errors.
 - **FR-002**: `one_origin`: every stem item MUST start at quarter note 0 (the pack origin), and its notes (schema 2
   `note_list`) MUST equal, as a multiset in whole ticks, the notes of song-file track N (the N-th track after the
   conductor, N = the stem's `index`) read by the independent SMF reader.
@@ -156,7 +157,7 @@ imported, fail.
   clip name, the declared and the actual end in quarter notes; it MUST NOT count as a disagreement or as agreement.
 - **FR-005**: `single_conductor`: the host tempo/time-signature markers MUST hold each tempo change of the song's
   conductor (stems.json `tempos`) and each meter change (`meters`) exactly once at its position; a duplicated or
-  missing change is `DIFFER`.
+  missing change, or a marker at a position that is no declared change, is `DIFFER`.
 - **FR-006**: `roles`: every non-excluded stem file and every clip file listed in stems.json MUST appear as the source
   of exactly one item; a stem's item MUST be on a track whose name equals the stem's `name` (clip items may be on any
   track); an item with an unknown source, or with the song file as source, is `DIFFER`.
