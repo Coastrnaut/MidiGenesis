@@ -1,0 +1,78 @@
+# Feature Specification: MG-1119 Corpus census input (F43-D5)
+
+**Feature Branch**: `round8/specs-wave5` (Spec Kit through analyze; implement waits for the start condition)
+
+**Created**: 2026-12-10
+
+**Status**: Draft (pipelined: specify, clarify, plan, checklist, tasks, analyze; no implement, no converge yet)
+
+**Input**: User description: "MG-1119 (F43-D5) Corpus census input. Source: round8-plan.md #### MG-1119 and count-record.md section 12 id D5. Scope: tests/r6/corpus/corpus_census_check.cpp reads exp/x8-results.md (kX8, CC-002 plan counts); repoint it to topic 5 or a pinned commit. Dependencies MG-1099, MG-1113. Start after the experiments end. Acceptance: CC-002 counts identical before and after; the spec names the tests for each."
+
+## Context
+
+- `governance.r6_corpus_census` (`tests/governance/CMakeLists.txt`, program `corpus_census_check` in `tests/r6/corpus/corpus_census_check.cpp`) has check CC-002: it parses the X8 "Inputs" table of `docs/lab/paper/exp/x8-results.md` (`kX8`), takes the "Plan sha256 = record" column of the first row per arm and requires `claude-direct-mgl 54, claude-tools 55, local-llm 46, local-llm-tools 28` (`kExpected`). CC-003/CC-004 then check the regenerated census against the same numbers (total 183).
+- The program reads no other file under `docs/lab/paper/`.
+- Research's merge (MG-1121) folds `exp/x8-results.md` into a topic file (topic 5) or retires it after X06; the topic text may be reworded, which would break a table parser.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - CC-002 gives the same counts after the X8 file moves (Priority: P1)
+
+**Independent Test**: run `governance.r6_corpus_census` before and after; CC-002 reads the same four counts.
+
+**Acceptance Scenarios**:
+
+1. **Given** the change, **When** the check runs, **Then** CC-002 passes with counts 54, 55, 46, 28.
+2. **Given** a root without `docs/lab/paper/exp/`, **When** the check runs, **Then** CC-002 still passes.
+
+---
+
+### User Story 2 - The X8 source is provably the recorded one (Priority: P1)
+
+**Acceptance Scenarios**:
+
+1. **Given** the pinned X8 source, **When** its sha256 is computed, **Then** it equals the value recorded in the program, taken from the base commit's `docs/lab/paper/exp/x8-results.md`.
+2. **Given** a copy with one changed count, **When** the check runs, **Then** CC-002 fails (planted test).
+
+### Edge Cases
+
+- Test skip rule: with any listed recorded corpus source absent the program prints the old skip line and exits 0; that rule is unchanged and does not cover the X8 copy (the copy is committed, never absent).
+- A future change of the X8 counts is a new feature with a new pin; this feature changes no number.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: CC-002 MUST read the X8 Inputs table from a byte-unchanged copy at `tests/fixtures/r6_corpus_census/x8-results.md`.
+- **FR-002**: The program MUST verify the copy's sha256 against a recorded constant before parsing; a mismatch fails CC-002 with a message naming the file.
+- **FR-003**: `kExpected` and the parser MUST stay unchanged; CC-002 counts MUST be identical before and after.
+- **FR-004**: After the change no part of the program MUST open a path under `docs/lab/paper/`.
+- **FR-005**: The header comment MUST cite the source as `<base commit>:docs/lab/paper/exp/x8-results.md`.
+- **FR-006**: A planted case MUST change one count in a temporary copy and require CC-002 to fail.
+- **FR-007**: The feature MUST NOT edit any file under `docs/lab/paper/`.
+- **FR-008**: The spec and tasks MUST name the test for each acceptance item.
+
+### Test map
+
+| Acceptance item | Test |
+|---|---|
+| CC-002 counts identical (SC-001) | `governance.r6_corpus_census` (CC-002, CC-003, CC-004) |
+| Pinned source (SC-002) | `governance.r6_corpus_census` sha256 guard plus the new planted case inside the same program |
+| No paper read (SC-003) | `governance.r6_corpus_census` run with `REPO_ROOT` pointing at a copy root without `docs/lab/paper/exp/` (new planted case in the program) |
+
+### Key Entities
+
+- **X8 copy**: `tests/fixtures/r6_corpus_census/x8-results.md`, bytes of the base commit's file; sha256 recorded in the program.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: CC-002 reads 54, 55, 46, 28 (183) before and after.
+- **SC-002**: the copy's sha256 equals the recorded constant; 1 of 1 planted count change fails CC-002.
+- **SC-003**: 0 opens under `docs/lab/paper/`.
+
+## Assumptions
+
+- MG-1113 is recorded first; the census file `docs/lab/engineering/rounds/round6/results/corpus-census.json` and the tuning prompts follow MG-1112/MG-1113 relocations in those features, not here.
+- Ledger binding and status for Round 8 ids live on `round8/integ`; this spec edits no ledger.
