@@ -132,7 +132,9 @@ and the landing finding.
 - **FR-003 (rhythmic variation)**: The permitted rhythm relations MUST be: displacement (cyclic within the span), dotted
   pairing (each pair of equal adjacent notes becomes 3:1 of their sum; unpaired or unequal notes are kept; no
   qualifying pair refuses with `motif.invalid`), rational augmentation/diminution (the MG-223 ratios, only
-  when the result fits the span), and rotation of durations. Each MUST keep the pitch sequence and the span; a result
+  when the result fits the span), and rotation of durations. Each MUST keep the pitch sequence (each source note keeps its pitch;
+  in onset order the sequence is unchanged, except displacement, where it is the same sequence rotated cyclically) and
+  the span; a result
   with a note past the span refuses with `motif.overrun`; a non-positive or below-minimum duration with
   `motif.invalid`; a change to a locked note with `motif.locked`.
 - **FR-004 (phrase ending)**: An ending variation MUST keep every note that starts before the final N beats (default 2)
@@ -172,6 +174,13 @@ and the landing finding.
 - **SC-003**: In the ending fixture, 100% of notes before the final two beats are unchanged; the requested landing is
   `met`, the planted wrong ending is `violated` and the open ending is advisory (3 of 3 as expected).
 - **SC-004**: 100% of the existing MG-223 motif transform tests and catalog fixtures give the same results.
+
+### Evidence
+
+- `core.motif_develop_standalone` output (`motif_develop_check: OK`, one line per hand table compared) and the rerun
+  MG-223 tests (`unit.motif_transforms`, catalog fixtures), saved by the implement step as
+  `evidence/motif-develop-ctest.log` in this feature folder; the hand tables live in
+  `tests/core_standalone/motif_develop/`.
 
 ## Assumptions
 

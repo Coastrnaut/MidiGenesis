@@ -10,4 +10,4 @@
 - **RelationPair**: source (onset, duration, pitch), result (onset, duration, pitch), interval, timeOffset, holds,
   note (`chromatic_source` when applicable).
 - **RelationReport**: relation text, pairs, holds (all pairs hold), octaveShift (int), landing (optional Finding).
-- **Errors**: motif.invalid, motif.range, motif.overrun, motif.locked, motif.contour.
+- **Errors**: motif.invalid, motif.range, motif.overrun, motif.locked.

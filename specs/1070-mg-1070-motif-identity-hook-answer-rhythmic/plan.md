@@ -68,7 +68,8 @@ tests/regen_scope.cmake                          # registration line
    rotate(k). Implemented on `nf.figure` with MG-223 functions (`displace`, `dottedPairs`, `augmentRational`,
    `diminishRational`, `rotateRhythm`); pitches restored by index; post-check: last note end <= span else
    `motif.overrun`, duration < 30 or <= 0 `motif.invalid`, locked note changed `motif.locked` (MG-223 errors pass
-   through). Contour check: pitch sequence by onset order equals the source order (else refuse `motif.contour`).
+   through). Pitch sequence: pitches are restored by note index, so the sequence is kept by construction (cyclically rotated for
+   displacement, FR-003); the test compares it with the hand table.
 4. **alternateEnding(nf, EndingSpec{beats = 2, landingDegree | open})**: boundary = span - beats*beat; notes before
    kept; final notes keep onsets/durations; pitches step by scale steps from the last kept note toward the landing
    degree (nearest octave), last = landing degree nearest previous; `open` = each final note +1 scale step.

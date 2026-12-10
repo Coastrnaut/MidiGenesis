@@ -10,45 +10,51 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are all figure fields taken from actual notes (onset, duration, velocity, lock, pitch, degree, span) listed? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Is the complete set of permitted rhythm relations enumerated with their refusal codes? [Completeness, Spec §FR-003]
-- [ ] CHK003 - Are all relation report fields per note pair specified? [Completeness, Spec §FR-005]
-- [ ] CHK004 - Are the evidence logs for each acceptance case named? [Gap]
+- [x] CHK001 - Are all figure fields taken from actual notes (onset, duration, velocity, lock, pitch, degree, span) listed? [Completeness, Spec §FR-001]
+- [x] CHK002 - Is the complete set of permitted rhythm relations enumerated with their refusal codes? [Completeness, Spec §FR-003]
+- [x] CHK003 - Are all relation report fields per note pair specified? [Completeness, Spec §FR-005]
+- [x] CHK004 - Are the evidence logs for each acceptance case named? [Gap]
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Is "keeps the pitch sequence" defined for displacement, where the cyclic shift changes which note sounds first? [Ambiguity, Spec §FR-003]
-- [ ] CHK006 - Is the octave alternative's direction and amount defined (whole octaves, towards the range)? [Clarity, Spec §FR-002]
-- [ ] CHK007 - Is the deterministic ending rule (step direction, nearest landing octave, `open` rule) quantified? [Clarity, Spec §FR-004]
-- [ ] CHK008 - Is the chromatic-source rule for diatonic answers defined? [Clarity, Spec Clarifications]
-- [ ] CHK009 - Is the voice selection for several notes per onset defined? [Clarity, Spec Edge Cases]
+- [x] CHK005 - Is "keeps the pitch sequence" defined for displacement, where the cyclic shift changes which note sounds first? [Ambiguity, Spec §FR-003]
+- [x] CHK006 - Is the octave alternative's direction and amount defined (whole octaves, towards the range)? [Clarity, Spec §FR-002]
+- [x] CHK007 - Is the deterministic ending rule (step direction, nearest landing octave, `open` rule) quantified? [Clarity, Spec §FR-004]
+- [x] CHK008 - Is the chromatic-source rule for diatonic answers defined? [Clarity, Spec Clarifications]
+- [x] CHK009 - Is the voice selection for several notes per onset defined? [Clarity, Spec Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK010 - Do the refusal codes in FR-003 match those named in the user stories and edge cases? [Consistency, Spec §FR-003, §US2]
-- [ ] CHK011 - Is the landing finding's format consistent with MG-1054 (severity, status, location)? [Consistency, Spec §FR-004]
-- [ ] CHK012 - Is writing through the MG-1059 proposal consistent with a tick-range (non-bar) scope? [Consistency, Spec §FR-006, Clarifications]
+- [x] CHK010 - Do the refusal codes in FR-003 match those named in the user stories and edge cases? [Consistency, Spec §FR-003, §US2]
+- [x] CHK011 - Is the landing finding's format consistent with MG-1054 (severity, status, location)? [Consistency, Spec §FR-004]
+- [x] CHK012 - Is writing through the MG-1059 proposal consistent with a tick-range (non-bar) scope? [Consistency, Spec §FR-006, Clarifications]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 - Are hand tables (note pairs, tick tables) required to be written before the code? [Measurability, Spec §US1, §US2]
-- [ ] CHK014 - Are SC-001..SC-004 stated as checkable percentages or equalities? [Measurability, Spec §SC-001..SC-004]
+- [x] CHK013 - Are hand tables (note pairs, tick tables) required to be written before the code? [Measurability, Spec §US1, §US2]
+- [x] CHK014 - Are SC-001..SC-004 stated as checkable percentages or equalities? [Measurability, Spec §SC-001..SC-004]
 
 ## Scenario Coverage
 
-- [ ] CHK015 - Are primary (answer), alternate (diatonic, octave alternative) and exception (range, overrun, locked) scenarios all covered? [Coverage, Spec §US1, §US2]
-- [ ] CHK016 - Is the violated-landing negative covered so the finding is not a label? [Coverage, Spec §US3]
+- [x] CHK015 - Are primary (answer), alternate (diatonic, octave alternative) and exception (range, overrun, locked) scenarios all covered? [Coverage, Spec §US1, §US2]
+- [x] CHK016 - Is the violated-landing negative covered so the finding is not a label? [Coverage, Spec §US3]
 
 ## Edge Case Coverage
 
-- [ ] CHK017 - Are rests, one-note sources, key changes, locked target bars and sub-minimum durations addressed? [Edge Case, Spec Edge Cases]
+- [x] CHK017 - Are rests, one-note sources, key changes, locked target bars and sub-minimum durations addressed? [Edge Case, Spec Edge Cases]
 
 ## Non-Functional Requirements
 
-- [ ] CHK018 - Are offline, deterministic and Qt-free constraints stated? [Non-Functional, Spec §FR-008]
-- [ ] CHK019 - Is MG-223 byte-identity stated as a requirement with its evidence (existing tests and catalog fixtures)? [Non-Functional, Spec §FR-007, §SC-004]
+- [x] CHK018 - Are offline, deterministic and Qt-free constraints stated? [Non-Functional, Spec §FR-008]
+- [x] CHK019 - Is MG-223 byte-identity stated as a requirement with its evidence (existing tests and catalog fixtures)? [Non-Functional, Spec §FR-007, §SC-004]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK020 - Are dependencies on MG-1059 (proposal, scope), MG-1054 (finding) and MG-223 (transforms) documented? [Dependency, Spec Input]
-- [ ] CHK021 - Is the boundary with MG-1071 (imported motif, conflict, audition, MGL fold, melody.vary) stated? [Assumption, Spec Assumptions]
+- [x] CHK020 - Are dependencies on MG-1059 (proposal, scope), MG-1054 (finding) and MG-223 (transforms) documented? [Dependency, Spec Input]
+- [x] CHK021 - Is the boundary with MG-1071 (imported motif, conflict, audition, MGL fold, melody.vary) stated? [Assumption, Spec Assumptions]
+
+## Review notes (2026-12-10)
+
+- CHK004 (no evidence logs) fixed with an Evidence subsection; CHK005 (pitch sequence under cyclic displacement
+  ambiguous) fixed in FR-003, and the plan's extra `motif.contour` refusal (not in the spec) was removed. Other items
+  met as written. Result: 21/21.
