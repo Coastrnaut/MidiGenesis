@@ -636,3 +636,4 @@ MG_REPO_CHECK(capability_catalog, "capability-catalog",
               "MG-1007: capability catalog per preset/platform from the census (taxonomy, removals, denominator, "
               "honesty flags)",
               run, selfTest);
+}  // namespace mg::repo_check
