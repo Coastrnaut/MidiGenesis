@@ -54,6 +54,11 @@ defect, oracle defect, spec ambiguity. Engineering proposes the class with the w
 research rules. An oracle defect is fixed only under a dated deviation entry, and every leg (goldens, planted rows,
 parity) is rerun. No silent golden or oracle edit; no tolerance widening after a failure.
 
+Ruling on the `key.estimate` R2 exception (research second review, r8-oracle-protocol-review-2.md, at 90fe769c0):
+accepted on three conditions: (1) no primary claim rests on product-oracle agreement for `key.estimate` alone; (2) this
+ruling is recorded here in Divergence; (3) the primary profile tables (Krumhansl 1990, Temperley 2007) are cited here
+when read.
+
 Known input-handling differences from the Python reference (outside the fixture contract; none occurs in committed
 fixtures): the shared JSON reader refuses `NaN` and `Infinity` literals that Python's json accepts; integers beyond
 2^53 lose precision; option abbreviations accepted by argparse (`--prof kk`) are refused; the result is written with
@@ -70,7 +75,7 @@ and research's review.
 
 On the 573 committed mg.theory.notes/1 fixtures (`tests/r6/theory/fixtures/dev` 415, `fixtures-v2/dev` 158), each
 under definitions 1, 2 and 2 with `--performed` and profiles `kk` and `temperley` (3438 runs), stdout, stderr and the
-exit code were byte-identical to the Python reference. This shows port fidelity, not correctness; the recorded parity
+exit code were byte-identical to the Python reference after LF normalisation. This shows port fidelity, not correctness; the recorded parity
 check is MG-1050's. The fixture passages come from the product fixture generator (a known shared input).
 
 ## Build and data
@@ -81,5 +86,5 @@ Sources `main.cpp`, `pyout.cpp`, `passage.cpp`, `rules.cpp` (plus the shared JSO
 
 ## Status
 
-Ready for research's second review (requested in the protocol review of 2026-12-09). Open: primary profile table read
-(Krumhansl 1990, Temperley 2007); research's ruling on the `key.estimate` R2 exception.
+Second review by research (r8-oracle-protocol-review-2.md, at 90fe769c0): PASS, the `key.estimate` R2 exception accepted
+on the conditions in Divergence. Open: primary profile table read (Krumhansl 1990, Temperley 2007).

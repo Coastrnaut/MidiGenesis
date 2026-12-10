@@ -21,6 +21,54 @@ Not read: the bodies of `src/analysis/experiment_stats_*.cpp`, `src/analysis/pai
 | fisher_exact | hypergeometric support enumerated with integer counts; two-sided by small p-values | Fisher 1935; Agresti 2013 §3.5; R `fisher.test` documentation | one method |
 | newcombe_paired_score | Wilson limits of both marginals, phi, delta and epsilon | Newcombe 1998 method 10 | one method, from the paper |
 
+## Not in the oracle (research second review S5)
+
+Built from the product's public statistics header declarations (`include/midigenesis/analysis/experiment_stats.h`,
+`include/midigenesis/analysis/paired_stats.h`, declarations only, as read for this table on 2026-12-09) and the MG-721
+ids; one row per declared function (helpers grouped by name), covered by a named oracle method or not covered with a
+reason. MG-1048 FR-009 and US3 #4 carry the same list.
+
+| Header | Product function(s) | Oracle coverage |
+|---|---|---|
+| experiment_stats.h | wilcoxonSignedRank, signedRanks | covered: `wilcoxon_signed_rank_exact` |
+| experiment_stats.h | signTest | covered: `sign_test` |
+| experiment_stats.h | walshMedian | covered: `hodges_lehmann` (estimate) |
+| experiment_stats.h | hodgesLehmann (percentile-bootstrap HL row) | not in the oracle: the bootstrap HL interval is not ported; only its estimate (`hodges_lehmann`) is covered; follow-up |
+| experiment_stats.h | hodgesLehmannClustered | not in the oracle: cluster-bootstrap HL; follow-up |
+| experiment_stats.h | hlExactInterval | not in the oracle: `hodges_lehmann_ci` is NOT its counterpart (normal-approximation C at level 0.95, HWC 2014 §3.2; the product function is the exact interval, default level 0.90); follow-up |
+| experiment_stats.h | wilson, wilsonHalfwidth | `wilson` covered by `wilson_ci`; `wilsonHalfwidth` (planning formula) not in the oracle: sizing helper, no claim rests on it |
+| experiment_stats.h | clopperPearson | covered: `clopper_pearson_ci` |
+| experiment_stats.h | ruleOfThree | covered: `rule_of_three` |
+| experiment_stats.h | binomialExact | covered: `exact_binomial` |
+| experiment_stats.h | mcnemarExact | covered: `exact_mcnemar` |
+| experiment_stats.h | fisherExact | covered: `fisher_exact` |
+| experiment_stats.h | pairedRiskDifference | covered: `newcombe_paired_score` (Newcombe 1998 method 10) |
+| experiment_stats.h | riskDifference | not in the oracle: unpaired Newcombe difference; follow-up |
+| experiment_stats.h | mcnemarOddsRatio | not in the oracle: follow-up |
+| experiment_stats.h | bcaCi | not in the oracle yet: `bca_ci` planned in MG-1048 (waits on MG-1042); not in the oracle until it lands |
+| experiment_stats.h | bcaCi percentile fallback below 20 non-zero differences | not in the oracle yet: part of `bca_ci` in MG-1048 (FR-015, the fallback-band product finding) |
+| experiment_stats.h | percentileBootstrapCi, clusterBootstrapCi, bootValues, bootIndexed, bootClusterIndexed, limits, quantile7 | not in the oracle yet: `percentile_bootstrap_ci`, `cluster_bootstrap_ci` planned in MG-1048 (waits on MG-1042); not in the oracle until it lands |
+| experiment_stats.h | holm, bh, adjustFamilies | not in the oracle yet: `holm`, `bh_fdr` planned in MG-1048 (waits on MG-1042); not in the oracle until it lands; `adjustFamilies` (registry plumbing) stays out |
+| experiment_stats.h | icc1 | not in the oracle yet: ICC(1) planned in MG-1048 (waits on MG-1042); not in the oracle until it lands |
+| experiment_stats.h | permutationTest | not in the oracle: research ruling, Round 8 follow-up after MG-1048, oracle before first primary use |
+| experiment_stats.h | tostPaired | not in the oracle: research ruling, follow-up, oracle before first primary use |
+| experiment_stats.h | cohenKappa | not in the oracle: research ruling, follow-up, oracle before first primary use |
+| experiment_stats.h | clusterMeanT, tSf | not in the oracle: research ruling, Round 8 follow-up after MG-1048, oracle now |
+| experiment_stats.h | spearman, ranks, spearmanHalfwidth | not in the oracle: research ruling for `spearman`, follow-up, oracle now; helpers with it |
+| experiment_stats.h | aucMannWhitney | not in the oracle: research ruling for `mann_whitney_auc`, follow-up, oracle now |
+| experiment_stats.h | kendallTauB | not in the oracle: research ruling, no oracle |
+| experiment_stats.h | rankBiserial | not in the oracle: effect-size row beside Wilcoxon; follow-up |
+| experiment_stats.h | pearsonR, correlationRow, correlationMatrix, jacobiEigenvalues, averageLinkage, clustersAt, effectiveNumber, effectiveNumberCi, mtmm, knownGroups, cliffsDelta, songMeans | not in the oracle: metric-structure analyses (redundancy, MTMM, known groups), no primary claim; follow-up |
+| experiment_stats.h | powerWilcoxon, powerSign, powerMcnemar, powerTost, powerBinomialLess, binomialMde, mde, wilcoxonCritical, nForPower, sizeEntry, freezeProblem, designEffect, effectiveN, newcombeHalfwidth, retrodesign | not in the oracle: sizing and power planning, no test result rests on them |
+| experiment_stats.h | phi, phiInv, zOf, binomCdf, mean, median, finite, pySum, plainSum, pyRound6, equivalenceOutcome, effectRow | not in the oracle as separate methods: numeric and row helpers; the oracle has its own arithmetic |
+| experiment_stats.h | PyRandom, RandomStream, drawIndices, drawClusterUnits, drawFlips, recordDraw, DrawRecordScope, PyInt | not in the oracle: random streams and CPython emulation; MG-1048 exact mode reads an index file instead |
+| experiment_stats.h | validateMultiverse, specificationCurve, curveSvg, multiversePreregistered, analyseSpecificationRow, simCells, simReplication, runSimulation | not in the oracle: multiverse and coverage-simulation tooling |
+| experiment_stats.h | registeredConstants, validatedMethods, methodBindings, referenceCall, checkReference, validatedMethodsDocument, normalizeEntryId, entryField, isPyNumber, pyNumber, pyRepr, pyFormatG, pyReprString, pyJsonDumps, pyFormatFixed, htmlEscape, pyStr, pyReprJson, sha256Text | not in the oracle: registry, formatting and I/O plumbing, not statistics |
+| paired_stats.h | wilcoxonSignedRank (paired_stats) | covered: `wilcoxon_signed_rank_exact` |
+| paired_stats.h | rankBiserial, bootstrapRankBiserial | not in the oracle: effect size and its percentile bootstrap; follow-up |
+| paired_stats.h | holm (paired_stats) | not in the oracle yet: `holm` planned in MG-1048 (waits on MG-1042); not in the oracle until it lands |
+| paired_stats.h | quantile7, mean, median (paired_stats) | not in the oracle as separate methods: helpers (quantile rule with MG-1048's bootstrap) |
+
 ## Shared code
 
 `tests/oracles/metric_family/json.cpp` (the oracle family's own minimal JSON reader, MG-843) is shared oracle test
@@ -29,7 +77,8 @@ includes or product include directories; the program reads only the files named 
 
 ## Published anchors
 
-Per method group (paired, Hodges-Lehmann, proportions, Newcombe): not reached. No published table or worked example
+Per method group (paired, Hodges-Lehmann, proportions, Newcombe): not reached (S3 stays open: research supplies one
+published value per group before the 400 USD study). No published table or worked example
 was read in this session, so every golden is hand-worked (exact rational counting or written closed forms) and no
 golden carries a `citation` to a table. Open item for research: one cited value per group.
 
@@ -46,7 +95,9 @@ parity) is rerun. No silent golden or oracle edit; no tolerance widening after a
 - Two-sided p for the exact binomial and Fisher tests: sum of the probabilities no larger than the observed one times
   1 + 1e-7 (method of small p-values; the factor is the convention of R, secondary).
 - Result field `n` of Wilcoxon and the sign test is the number of non-zero differences.
+- Hodges-Lehmann (`hodges_lehmann`, `hodges_lehmann_ci`) keeps zero differences: they are in the Walsh list and in n.
 
 ## Status
 
-Ready for research's R7 review (second PROTOCOL review requested in the protocol review of 2026-12-09 is pending).
+Second review by research (r8-oracle-protocol-review-2.md, at 90fe769c0): S2, S4, S6, S7, S8 accepted; S1 accepted for
+Newcombe and the HL interval, its BCa part closed by the S5 rows above; S3 anchors open (research supplies them).

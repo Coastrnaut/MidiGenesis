@@ -174,7 +174,9 @@ oracle's methods before research can rule on retiring `stats.py`.
 4. **Given** the MG-721 ids the oracle does not implement (7 ids: `cluster_mean_t`, `cohen_kappa`, `kendall_tau_b`,
    `mann_whitney_auc`, `permutation_test`, `spearman`, `tost`) and every public product statistics function, **Then**
    the parity report lists each as covered (by which oracle method) or "not in the oracle" with a reason (FR-009), so
-   no method is silently uncovered.
+   no method is silently uncovered; the list is the one in `tests/oracles/stats_methods/PROTOCOL.md` "Not in the
+   oracle" and names at least `bcaCi`, the percentile fallback below 20 non-zero differences, the percentile-bootstrap
+   HL and `hlExactInterval`.
 
 ### Edge Cases
 
@@ -224,8 +226,11 @@ oracle's methods before research can rule on retiring `stats.py`.
   reason: `cluster_mean_t`, `spearman`, `mann_whitney_auc` (Round 8 follow-up after MG-1048, oracle now); `cohen_kappa`,
   `tost`, `permutation_test` (Round 8 follow-up after MG-1048, oracle before first primary use); `kendall_tau_b` (no
   oracle); plus one line per public product statistics function (declarations of `experiment_stats.h` and
-  `paired_stats.h`), covered by a named oracle method or not covered with a reason (research protocol review S5); and
-  the BCa fallback-band product finding (FR-015).
+  `paired_stats.h`), covered by a named oracle method or not covered with a reason (research protocol review S5), as
+  listed in `tests/oracles/stats_methods/PROTOCOL.md` "Not in the oracle"; that list names at least `bcaCi`, the
+  percentile fallback below 20 non-zero differences, the percentile-bootstrap HL (`hodgesLehmann`) and
+  `hlExactInterval` (not covered: `hodges_lehmann_ci` is the normal-approximation interval, not its counterpart)
+  (research second review 2026-12-09); and the BCa fallback-band product finding (FR-015).
 - **FR-018**: The oracle protocol (`tests/oracles/stats_methods/PROTOCOL.md`, shared with MG-1047) carries a
   Divergence section (research protocol review 2026-12-09 via PM, S4): classes product defect, oracle defect, spec
   ambiguity; engineering proposes the class with the written definition; research rules; an oracle defect needs a
