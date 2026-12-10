@@ -49,3 +49,9 @@ add_test(NAME governance.r8_capability_catalog
             -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/catalog_run.cmake")
 # Judged by its exit code (the driver stops with FATAL_ERROR on any failure).
 set_tests_properties(governance.r8_capability_catalog PROPERTIES TIMEOUT 600 LABELS "governance")
+# MG-1008 (R8F28-AC01..AC03 tooling): build timing runner additions proven on the planted fixture project only.
+add_test(NAME governance.r8_build_timing_fixture
+    COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_BINARY_DIR}/r8_build_timing"
+            -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/build_timing_fixture.cmake")
+# Judged by its exit code (the driver stops with FATAL_ERROR on any failure).
+set_tests_properties(governance.r8_build_timing_fixture PROPERTIES TIMEOUT 600 LABELS "governance")

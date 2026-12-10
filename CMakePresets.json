@@ -99,6 +99,13 @@
       }
     },
     {
+      "name": "timing-ninja-release",
+      "inherits": "windows-msvc-ninja",
+      "displayName": "Timing samples, Ninja Release (MG-1008)",
+      "description": "Same build as windows-msvc-ninja in its own folder, for cmake/build_timing.cmake samples (R8F28): never an agent, slot or gate tree. Take samples only in a quiet window (no competing build or test).",
+      "binaryDir": "${sourceDir}/build/timing-ninja-release"
+    },
+    {
       "name": "gate",
       "displayName": "Gate driver (MG-841)",
       "description": "Driver for `cmake --workflow --preset gate`: runs the gate steps (default configure, build-release, test-release, core-configure, core-build-release, core-test-release) as CTest tests through cmake/gate.cmake and writes .autonomy/evidence/<feature>/<run id>/. Inputs: MG_GATE_FEATURE (required), MG_GATE_STEPS, MG_GATE_RESUME, MG_GATE_COMMIT, MG_GATE_WORKTREE (ON or a path), MG_GATE_TEST_REGEX, MG_GATE_PRESET_FAMILY (empty: the host family; windows-msvc-ninja: the Ninja presets inside msvc_env, chore C38); build jobs from CMAKE_BUILD_PARALLEL_LEVEL (default 24).",
@@ -312,6 +319,13 @@
       "configuration": "Release",
       "jobs": 8,
       "displayName": "Ninja Release build limited to 8 jobs (agents)"
+    },
+    {
+      "name": "timing-ninja-release",
+      "configurePreset": "timing-ninja-release",
+      "configuration": "Release",
+      "jobs": 8,
+      "displayName": "Timing samples, Ninja Release build with 8 jobs (MG-1008)"
     },
     {
       "name": "linux-gcc-debug",
