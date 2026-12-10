@@ -1,113 +1,94 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: LOC classification, docs-read trace, regex census and dependency graph
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1005-1010-census` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1006-mg-1006-loc-classification-docs-read-trace/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Four new mg_repo_check subcommands, each one check file with planted self-tests: `loc-census` (physical, non-blank,
+non-comment lines per tracked file, class from a reviewed table, unknown fails), `regex-census` (one row per pattern,
+risk from fixed rules, purpose from a reviewed table, no deletion proposal, timings after the paid window),
+`dep-graph` (compile command list plus static include scan, MG-1005 census for resources, conservative full-gate
+verdict, snapshot with digest) and `read-trace` (record-format and strace traces, docs/specs reads per reader,
+`dynamic-only` and `not traced`, outside and excluded paths never printed). Two CMake drivers prove the graph against
+Ninja's planned rebuild of a three-unit fixture project and the trace against a fixture program that reads a docs
+path built at run time.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20; CMake 3.25+ scripts for the drivers
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: standard library, mg_core JSON reader (as every check), in-tree sha256 (already linked),
+the MG-1005 helpers (`optionValue`, CTest listing reader, census TSV schema `mg.test_census/1`)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files: inputs (`--files` list, tables, `compile_commands.json`, census TSV, traces), outputs in `--out`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: planted self-tests; CTest registrations in `tests/repo_check/batches/r8-g2.cmake` (repository runs of
+loc-census and regex-census, the dep-graph fixture driver, the read-trace fixture driver)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux and macOS (dev); std::filesystem only
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: command-line repository tool (subcommands of an existing program) plus test fixtures
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: repository runs inside the 300 s repo-check default; no timing claim, no timing sample
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: checks start no process (drivers do); no network; deterministic; root-relative output; holdout and
+outside paths never printed
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: ~21,850 tracked files (LOC), ~600 regex mentions in C++ and ~250 CMake files with MATCHES/REGEX,
+~2,225 compile units
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- I Native toolchains: C++20 in mg_repo_check; fixture project uses the configured compiler through CMake/Ninja;
+  no Windows-only call. PASS
+- II Offline, deterministic: no network; checks start no process; sorted outputs. PASS
+- III Modular: self-registering checks; group batch file; no shared list edited. PASS
+- IV MIDI: not touched. N/A
+- V Test-first: planted cases per scenario before the run logic (tasks order); CTest names in the contract. PASS
+- VI Honest: unknown class fails; unclassified regex marked; skipped fixture is skipped, never passed; `not traced`
+  never "no reads"; no timing numbers. PASS
+- VII Privacy: holdout and outside paths replaced; placeholders. PASS
+- Scope: mg_core and src/ untouched (the product trace seam is MG-1025); no ledger write; S11 not edited. PASS
+
+Post-design re-check: unchanged, all PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1006-mg-1006-loc-classification-docs-read-trace/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/census-tools-cli.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/repo_check/checks/
+├── loc_census.cpp            # new
+├── regex_census.cpp          # new
+├── dep_graph.cpp             # new
+└── read_trace.cpp            # new
+tests/governance/r8/
+├── loc-classes.tsv           # new reviewed class table
+├── regex-purposes.tsv        # new reviewed purpose table
+├── dep_graph_fixture/        # new: CMakeLists.txt, shared.h, mid.h, a.cpp, b.cpp, c.cpp
+├── dep_graph.cmake           # new driver
+├── read_trace_fixture.cpp    # new test-only program
+└── read_trace.cmake          # new driver
+tests/repo_check/batches/r8-g2.cmake   # + registrations, fixture executable target
+tests/repo_check/parity/r8-g2.json     # + four checks
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one check file per subcommand in the existing program; data tables and fixtures beside the
+G2 drivers under tests/governance/r8/ (S1, append only).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No violations.
