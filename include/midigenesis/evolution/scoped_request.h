@@ -5,8 +5,9 @@
 //
 // First request bytes: the canonical JSON (sorted keys, compact, UTF-8) of {"system": <system text>, "user":
 // <mg.scoped.request/1 object>}. The user turn sent is the compact canonical JSON of the user object.
-// Template bytes: line 1 the first request with every slot blanked to "" (prompt, description, base_plan, scope and the
-// values of hints; keys stay), then one line per registered repair text of the mode (the bench compile-error text for
+// Template bytes: line 1 the canonical JSON {"system_sha256": <sha256 of the system text>, "user": <the user object with
+// every slot blanked to "" (prompt, description, base_plan, scope and the values of hints; keys stay)>} (the system text
+// enters by its hash so the schema hash inside mgl::modelReference() keeps its one source), then one line per registered repair text of the mode (the bench compile-error text for
 // every mode, the lock-refusal line for S and S_nolock only), each with its slot shown as "{...}". T_S and T_W are
 // these bytes; their line 1 differs only by the `,"scope":""` member.
 #pragma once
