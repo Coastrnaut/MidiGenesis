@@ -28,6 +28,18 @@ The Round 8 statistics oracle repeats the plain formula under the method-10 labe
 In this repository the package's cells are named a (both), b (arm 1 only), c (arm 2 only), d (neither), so e = a,
 f = b, g = c, h = d and eh - fg = ad - bc.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (CLAUDE.md "never stop a run to ask"): each answer is the recommended default, a reversible lead decision.
+
+- Q: Does the proportion command echo the `newcombe_method` option in its output? → A: No; only the risk_difference row's method id changes (`newcombe_paired_score_m10`), so an absent or 8 option gives the old bytes.
+- Q: What type does `newcombe_method` accept? → A: A JSON integer (command) or Python int (not bool) equal to 8 or 10; 8.0, "10", 9 and true are refused.
+- Q: Which tolerance do the exact goldens use? → A: Relative 1e-12 against the 60-digit values (absolute 1e-15 where the expected value is 0); printed Table III values are checked by rounding to four decimals.
+- Q: Which Table III row is excluded from the printed-digit check? → A: The method-10 lower limit of (1, 97, 1, 1) (b11 print slip); its other three printed values are checked.
+- Q: May the oracle's two paired methods share code inside the oracle? → A: Yes, one oracle helper with a corrected flag; the oracle still shares no code with the product (PROTOCOL independence rule).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Analyst computes a true method-10 paired interval (Priority: P1)
@@ -87,7 +99,8 @@ with 8 or no option and compare with the old output.
    `newcombe_paired_score_m10_tost`).
 2. **Given** the option set to 8, **When** they run, **Then** the output equals the output with the option absent.
 3. **Given** the option set to any other value (9, "10", 10.5) or given with a non-paired form, **When** they run,
-   **Then** the call is refused with a usage error (command) or a ValueError (Python) naming the option.
+   **Then** the call is refused with a usage error (command) or a ValueError (Python) naming the option; the command
+   also refuses the option with the single or independent form.
 
 ### User Story 4 - Tests and the oracle catch a method mix-up (Priority: P1)
 
