@@ -20,6 +20,17 @@ Nine family D Python files, all helpers (no file in the slice is a test that CTe
 The slice's tests (evidence.r7_release, evidence.r7_reproduce*, evidence.r7_cleanroom, evidence.r7_run_all) are
 started by `tests/r6/r7/*_check.py` files that the map assigns to MG-1083c; slice D changes no test registration.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision.
+
+- Q: Should planted.py be converted rather than deleted? → A: Deleted; tests/r6/process/planted.cmake already carries its function (MG-840) and nothing calls it, so there is no assertion to map.
+- Q: Which successor owns the pipeline fixture analyses? → A: MG-1085 (per-entry analysis migration), the same successor MG-1083b used for the runner fixtures.
+- Q: Do historical mentions of planted.py in docs, older specs and CMake comments change? → A: No; gated specs and docs stay as written; only live data rows and the allowance change. The two CMake comments that call it "the former Python helper" stay true.
+- Q: Which tests prove the slice? → A: governance.r8_python_census(_selftest), governance.no_python_tooling, the governance and docs set, and the evidence.r7_release, evidence.r7_reproduce*, evidence.r7_cleanroom and evidence.r7_run_all tests that load the fixtures.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Retire the dead process helper (Priority: P1)
