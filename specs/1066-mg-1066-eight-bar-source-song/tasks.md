@@ -47,3 +47,8 @@ T001 -> T002 -> T003 -> T004 -> US1 (T005 -> T006 -> T007) -> US2 (T008 -> T009)
 ## Implementation strategy
 
 MVP = shared runner + US1 + US2 (split part a); then transitions and the baseline (part b).
+
+## Phase 8: Convergence
+
+- [ ] T016 Refuse with `score.channels_exhausted` (no output) when a new melodic track finds no free channel, instead of reusing channel 15, in src/arrange/song_from_source.cpp, with a test of 16 melodic tracks in tests/core_standalone/song_from_source_check.cpp per Clarifications (track order and channels: existing channel assignment) (partial)
+- [ ] T017 Test the partial-cycle edge cases (a 12-bar carrying section holds 1.5 source cycles, a 4-bar one the first 4 bars) with independent tick tables in tests/core_standalone/song_from_source_check.cpp per Edge Cases (partial)
