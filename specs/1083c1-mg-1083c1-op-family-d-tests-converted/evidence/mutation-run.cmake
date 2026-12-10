@@ -6,7 +6,7 @@
 # are logged per case. Planted and development inputs only; no holdout path.
 #   cmake -DROOT=<repo> -DBIN=<Release folder> -DPYTHON=<python> -DORACLE=<build>/evidence/r7-oracle/runner
 #         -DWORK=<scratch> -DLOG=<log file> -P mutation-run.cmake
-# Run with op_check.py still present (before the removal commit). -DONLY=<tree;tree...> runs only those trees (the
+# Run with op_check.py still present (before the removal commit). -DONLY=<tree,tree...> runs only those trees (the
 # second run added m_plan_json, m_session_json and m_blob for the session-file ids; evidence/mutation-log-2.txt).
 cmake_minimum_required(VERSION 3.25)
 foreach(_v ROOT BIN PYTHON ORACLE WORK LOG)
@@ -35,13 +35,13 @@ endfunction()
 set(_trees base m_verified m_chain_broken m_replayed m_provider m_unverified m_secret m_scaffold m_lint m_plan_json
     m_session_json m_blob)
 if(ONLY)
-    set(_trees ${ONLY})
+    string(REPLACE "," ";" _trees "${ONLY}")
 endif()
-macro(mutant name)
-    if(${name} IN_LIST _trees)
-        mutant_copy(${ARGV})
+function(mutant name from to)  # a function, not a macro: its arguments are not re-parsed (escapes stay literal)
+    if(name IN_LIST _trees)
+        mutant_copy("${name}" "${from}" "${to}")
     endif()
-endmacro()
+endfunction()
 mutant(base "" "")
 mutant(m_verified "return {\"outcome\": \"verified\", \"step\": None, \"records\": len(lines), \"head\": prev}"
        "return {\"outcome\": \"verifiedX\", \"step\": None, \"records\": len(lines), \"head\": prev}")
