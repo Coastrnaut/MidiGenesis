@@ -764,9 +764,14 @@ path. Distinct hashes across seeds show only that outputs differ, not by how muc
 machines or compilers, where missing dependencies and environment drift are measured leading causes of failed
 re-execution (Trisovic et al. 2022; Pimentel et al. 2021), nor about the model step, where in contrast to the engine
 hosted LLMs varied across runs even at temperature 0 (Atil et al. 2025, accuracy by up to 15% over 10 runs; Ouyang et
-al. 2025, no equal test outputs for 48% to 76% of code tasks over five requests), so LLM results are recorded, not
-reproducible (by default as hashes and the musical result; prompt and reply text only with opt-in transcripts,
-manuscript Section 3.4). Repetition on one machine is not replication, robustness or correctness.
+al. 2025, no equal test outputs for 48% to 76% of code tasks over five requests), so LLM results are recorded but not
+shown to be reproducible (by default as hashes and the musical result; prompt and reply text only with opt-in
+transcripts, manuscript Section 3.4). In one preprint, API-served models repeated their own temperature-0 outputs in
+22.1% of 4,104 runs and locally deployed models in 95.6% (Rover et al. 2026, abstract only, not peer reviewed); in
+another, two 7-8B models repeated exactly, one of them hosted, so the hosted path often fails to repeat, not always
+(Khatchadourian and Franco 2025). Whether the local Qwen path repeats under fixed hardware, software and settings is
+untested here: self-hosted serving can be made deterministic (LLM-42, Gond et al. 2026), but LM Studio is not such a
+design. Repetition on one machine is not replication, robustness or correctness.
 
 ### 6.2 X2: Brief-constraint adherence, prose vs structured (RQ01, RQ17; offline path)
 
@@ -841,8 +846,9 @@ where drum output is identical, and the targets they meet are style- and tempo-r
 ### 6.4 X4: Transactional edit safety (RQ07)
 
 X4 used 8 workspaces (briefs B01-B08, prose arm, seed 1) and 10 cases per class per workspace, in a fixed order:
-controls, then stale, then invalid, then locked. Every edit in every class was the same velocity change to one note,
-so the classes differ only in their fault. Every commit came from one command-line principal; no AI actor and no
+controls, then stale, then invalid, then locked. Control, stale and locked edits each changed one note's velocity by a random
+nonzero amount (-20 to +20, drawn per case and kept within 1-127); invalid edits made no velocity change and injected
+one of 10 field or id faults instead, so the stale and locked classes differ from the controls only in their fault. Every commit came from one command-line principal; no AI actor and no
 actor or permission distinction was exercised.
 
 **Table T4.** X4 results.
@@ -1252,7 +1258,11 @@ USD).
 
 Tool observations can ground a model's reasoning in computed facts and reduce hallucinated claims, but this was
 shown for search, a calculator (one fine-tuned model) and, by small or mixed margins, interpreters, not for note inspection (Yao et al. 2023; Gou et al. 2024; Schick et
-al. 2023). Musical diagnoses are untested, and validators err in both directions. Recorded action-observation traces
+al. 2023). Tool access by itself is not enough: in one preprint on long delegated document edits (52 domains, music
+notation among them), four GPT models given generic file and Python tools damaged documents more than without tools,
+and no tool checked the content (Laban et al. 2026); in one music-analysis preprint, five models followed a tool's
+stated conclusion even when it was wrong and failed more often as the reasoning left to them grew (Rajesh et al.
+2026). Musical diagnoses are untested, and validators err in both directions. Recorded action-observation traces
 let failures like these be classified coarsely by inspection, although automated attribution to a specific step is
 still unreliable (Cemri et al. 2025; Zhang et al. 2025). None of this tests whether tools help.
 
@@ -1557,7 +1567,7 @@ archiving a complete environment is expected to address a leading cause of
 failed re-execution, though not data, path or nondeterminism failures (Trisovic et al. 2022; Pimentel et al. 2021; no cited study compares pinned with unpinned environments),
 and available code, documented settings and recorded derivation trails make it possible for reviewers to inspect how
 results were produced, which does not mean that they do (Pineau et al. 2021; Raji et al. 2020). LLM results remain
-recorded, not reproducible.
+recorded but not shown to be reproducible; local Qwen repeatability is untested.
 
 ---
 

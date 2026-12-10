@@ -17,8 +17,9 @@ never as evidence. Section 9 lists the claims this report does not make.
 
 This is an internal exploratory report, not for submission. The registered primary question asks whether combining
 general-purpose LLMs, the MGL plan language and deterministic engines brings advantages or disadvantages under matched
-tasks and resources. This report does not answer it: no arm compared plans with direct note writing, roles with one
-generalist, or models with each other at a matched budget. The question passes unchanged to a later 400 USD study.
+tasks and resources. This report does not answer it: no arm compared plans with direct note writing, or models with each other, at a
+matched budget. One registered contrast, the paid supplement's role route (arm C) against one-shot plans at a matched
+median cost (arm D), is part of the RC1 runs; like every RC1 result it is exploratory and is held in Section 5.13. The question passes unchanged to a later 400 USD study.
 What follows describes one system and what its deterministic substrate did with plans it was given.
 
 In the open-source system MidiGenesis, a language model (Claude or a local Qwen) writes a song plan in a schema- and range-validated
@@ -37,8 +38,8 @@ prompts against the parser's 20, a measure of the parser's phrasing coverage rat
 models and claim nothing about musical quality: a deterministic compiler makes the realisation of recorded LLM plans
 repeatable on one machine and build, and inspectable.
 
-The RC1 exploratory runs (the 42 Round 6 entries, the paid supplement and RP-031, on the frozen release-candidate
-build) had not ended when this text was written. Their place is held by empty slots (Section 5.13); no outcome is
+The RC1 exploratory runs (the 42 Round 6 entries, two of them declared not run, the paid supplement and RP-031,
+planned on the frozen release-candidate build) had not ended when this text was written. Their place is held by empty slots (Section 5.13); no outcome is
 predicted. **[RC1 SLOT A, empty: one sentence giving RC1 attempted, completed, valid, failed and not-run counts from
 the run inventory. To be filled only from verified counts.]**
 
@@ -63,8 +64,9 @@ design; they are not evidence that it works.
 **What this report answers, and what it does not.** The registered primary question (`researchquestions.md`) is
 comparative: "Under matched tasks and resource constraints, what measurable controllability, structural adherence,
 validity and reproducibility advantages or disadvantages arise from combining general-purpose LLM agents, MGL and
-deterministic symbolic engines?" This report does not answer it. No arm compares plans with direct note writing, roles with one generalist, or models
-with each other at a matched budget. The question passes, with its wording unchanged, to the later 400 USD study. The
+deterministic symbolic engines?" This report does not answer it. No arm compares plans with direct note writing, or models with each other, at a matched budget.
+The one registered matched-budget contrast of roles against one-shot plans (paid supplement arm C against arm D) is
+part of RC1, is exploratory, and is held in Section 5.13. The question passes, with its wording unchanged, to the later 400 USD study. The
 question this report can answer is narrower: what the deterministic substrate does with plans it is given, on one
 machine and build, and which of its mechanisms worked, failed or could not be measured as built. Its most useful
 results are failures, listed with counts. Literature motivates each design choice, often by analogy from other
@@ -393,7 +395,8 @@ records the compiler only as "MSVC" (deviation 18); recovered post hoc from the 
 (sha256 `69333a75...e83371`); every experiment used these binaries (X8 ran only the first). The manifest hashes the briefs, plan, scripts, fixtures and
 outputs. No experiment used the network or called a language model.
 
-The RC1 runs used a different build: the frozen release-candidate build, not `f30c9b8d`. **[RC1 SLOT B, empty:
+The RC1 runs use a different build from `f30c9b8d`: the frozen release-candidate build. By the operator contract, a run
+whose environment check against the freeze record fails before it starts is recorded as not run (environment mismatch). **[RC1 SLOT B, empty:
 candidate SHA, toolchain, run window and operator environment as recorded per run.]**
 
 ### 4.3 Briefs and fixtures
@@ -425,7 +428,7 @@ the unrecorded compiler version (18) and the X8 analysis script written after it
 22.
 
 Later items, not part of X1-X8: items 23-25 record the regenerated recorded corpus (X38), a new sample, not a
-restore. Items 26-31 (2026-12-08) and 32-34 (2026-12-09, on the main branch) concern the RC1 runs. Section 5.13
+restore. Items 26-31 (2026-12-08) and 32-35 (2026-12-09, on the main branch) concern the RC1 runs. Section 5.13
 names each one beside the slot it touches.
 
 ### 4.6 Execution
@@ -459,7 +462,11 @@ humanisation (three Gaussian draws and a sine phrase arc per non-drum note) and 
 not fix these functions and which can differ between math-library versions (Monniaux 2008; Glatard et al. 2015), so byte identity is
 expected only for the same binary and runtime library. Missing dependencies and environment drift are measured leading causes of
 failed re-execution elsewhere (Trisovic et al. 2022; Pimentel et al. 2021), and hosted LLMs vary across runs even at
-temperature 0 (Atil et al. 2025; Ouyang et al. 2025), so LLM outputs are recorded, not reproducible. Repetition on one
+temperature 0 (Atil et al. 2025; Ouyang et al. 2025), so LLM outputs are recorded but not shown to be reproducible: on
+the hosted API path identical temperature-0 requests often return different outputs (22.1% exact repeats against 95.6%
+for local models in one preprint; Rover et al. 2026), and whether the local Qwen path repeats under fixed hardware,
+software and settings is untested here (self-hosted serving can be made deterministic, as in LLM-42 (Gond et al.
+2026), but LM Studio is not such a design). Repetition on one
 machine is not replication, robustness or correctness.
 
 ### 5.2 X2: Brief-constraint adherence, prose vs structured (offline parser)
@@ -582,12 +589,12 @@ plan (`llm_song_plan.cpp:155-166` at f30c9b8d). It recorded each accepted plan's
 Accepted plans exist for 183 of 229 recorded cells (54 Claude direct, 55 Claude with tools, 46 Qwen direct, 28 Qwen
 with tools); the 2 Claude and 44 Qwen cells that failed have no plan. Of these 46, 37 failed with no compiler diagnostic (by their error strings, on the output budget or the tool protocol; those
 strings were in the lost raw record), 4 on syntax
-(all after truncated earlier turns), 3 on unknown names and 2 in other checks (an engine precondition after validation
+(all after truncated earlier turns, also by the lost error strings), 3 on unknown names and 2 in other checks (an engine precondition after validation
 and a patch overlap); failed cells keep an error string with code and position, not the rejected text, and repair-turn
 diagnostics were not recorded. Grammar-constrained decoding could have prevented at most the 4 syntax failures, or
 7 with the engine and theme names enumerated in the grammar. Of the 183, 48 were accepted without a repair
 turn (0, 14, 6 and 28 by arm; all 28 Qwen-tools plans and 6 of the 14 Claude-tools plans had made tool calls (`mgl_check` or `mgl_engines`) inside the loop), 77 after one and 58 after two (42 Claude direct, 16 Qwen direct). These repair-turn counts and the tool-call counts
-were read from the raw MG-286 cell file on 2026-12-03. The raw MG-286 record was found missing from disk on
+were read from the raw MG-286 cell file on 2026-12-03 (EST; 2026-12-04 UTC). The raw MG-286 record was found missing from disk on
 2026-12-07 (deviation 23). No committed result file holds these counts, so they can no longer be re-verified. The
 other X8 counts are kept in committed result files (`exp/x8-results.json` and the corpus census). Those cannot be
 recomputed either, because their inputs are gone. Their 187 input hashes are committed and would verify a restore.
@@ -737,7 +744,11 @@ modes (counts in Appendix B; no comparison of models, plans or tools): plans ref
 attributes lost between brief and plan (a default `Tempo: 120 BPM` line overrode the prose tempo, fixed after the
 pin); output cut off by reasoning in the local model; tool use that varied with settings from 0 to 520 calls; and a
 diagnosis tool that misled on 2 of 4 songs. Tool observations can ground a model in computed facts (Yao et al. 2023;
-Gou et al. 2024), but this was shown for search, a calculator (one fine-tuned model) and, by small or mixed margins, interpreters, not note inspection. None of this tests
+Gou et al. 2024), but this was shown for search, a calculator (one fine-tuned model) and, by small or mixed margins, interpreters, not note inspection. Tool access
+by itself is not enough: in one preprint on long delegated document edits (52 domains, music notation among them),
+four models given generic file and Python tools damaged documents more than without tools (Laban et al. 2026), and
+in one music-analysis preprint models followed a tool's stated conclusion even when it was wrong and failed more often
+as the reasoning left to them grew (Rajesh et al. 2026). None of this tests
 whether tools help.
 
 ### 5.12 Claims-versus-code audit
@@ -765,7 +776,7 @@ outside the main text.
   raw and Holm-adjusted p as computed, and the registered outcome category as a historical fact. Labelled exploratory
   association.
 - **[RC1 SLOT F, empty: re-analyses of recorded X8 units.]** E56, E57, E58. Description only.
-- **[RC1 SLOT G, empty: paid supplement and RP-031.]** Arms A+B, D and C as run under items 32-34; cost per arm;
+- **[RC1 SLOT G, empty: paid supplement and RP-031.]** Arms A+B, D and C as run under items 32-35; cost per arm;
   failures. Exploratory; RP-031 has no significance test by its protocol.
 - **[RC1 SLOT H, empty: not run or not estimable.]** Every entry or part that did not run, with its reason. Already
   declared before the runs: E43 and E63 are not run (holdout sealed); E32 part 2 is not run (item 29). A part not run
@@ -784,6 +795,7 @@ outside the main text.
 | 32 | Paid requests use a 600 s timeout; an unanswered request fails and is never resent | SLOT G |
 | 33 | Stage 2's n uses the share balance less a 1.00 USD margin, capped at 30; it can only lower n | SLOT G |
 | 34 | Arm C admitted on measured cost, not the per-cell worst case; results exploratory | SLOT G |
+| 35 | RP-031 and the paid supplement: the model was pinned by id (`claude-opus-5-5`, the newest Opus in the official model list on 2026-12-09) at the preflight and on every paid command line, with a per-line check that every requested and served model id equals the pin, instead of a live `connect` selection; results exploratory | SLOT G |
 
 ---
 
@@ -962,7 +974,7 @@ Beyond the threats above (full list of the earlier limitations in Appendix I.2):
 16. **Metric validity** (REV-12 audit). Only 8 of the 124 metrics in the current registry (110 in the unpinned
    inventory above) have any construct evidence (a known-groups or invariance check), from the earlier metric study
    and X6. Every metric check so far used
-   the system's own outputs only, with no outside reference material. A standard MIDI file does not keep the chord
+   the system's own outputs only, with no outside reference material. Our MIDI export does not write the chord
    map, motif records, planned section energy and tension, or track roles (Section 3.8), so metrics that read them
    lose or change their input after export and re-import. No metric has listener evidence; no listening study was run.
 17. **The X8 inputs are lost.** The raw MG-286 record, from which X8's plans came, was found missing on 2026-12-07.
@@ -984,12 +996,14 @@ This internal report does not claim:
    accepted X8 plans held constructs the compiler validates but does not generate).
 4. That models write valid MGL unaided, or any success rate for the product. X8 is conditioned on earlier acceptance,
    with up to two repair turns where the product allows one.
-5. That roles, tools, critics or several agents help. Those comparisons did not run at matched budget.
+5. That roles, tools, critics or several agents help. Apart from the paid supplement's exploratory arm C against arm D
+   (Section 5.13), those comparisons did not run at matched budget.
 6. That Claude and Qwen, or any two models, differ in ability.
 7. That any metric measures musical quality, or that Pareto or composite selection picks better pieces.
 8. That the plan/engine split causes any result. No ablation isolates it.
 9. That realised plans have long-range or album-level structure that a listener would perceive.
-10. Determinism beyond one machine and build, or for the LLM step. LLM outputs are recorded, not reproducible.
+10. Determinism beyond one machine and build, or for the LLM step. LLM outputs are recorded but not shown to be
+    reproducible: hosted API outputs often differ at temperature 0, and local Qwen repeatability is untested.
 11. Independent reproduction. Same-team reruns are repetitions, not reproduction.
 12. Edit safety beyond the paths tested (one CLI principal in X4), or safety of AI-proposed edits in general.
 13. A privacy guarantee, or that no data leaves the machine, beyond what a run observed.
@@ -1053,7 +1067,8 @@ plan: a ceiling, a truncated parameter test and a ranking endpoint that a random
 the music is good, that plans beat notes, or that roles, tools or models differ. When those arms run, replay lets the
 engine stage be re-executed exactly for each plan and seed on the same binary and runtime library, so engine output can be held fixed or sampled
 deliberately. Recorded trails make inspection possible without ensuring it (Pineau et al. 2021; Raji et al. 2020),
-and LLM results remain recorded, not reproducible. The registered primary question stays unanswered here and passes
+and LLM results remain recorded but not shown to be reproducible (hosted outputs often differ at temperature 0; local
+Qwen repeatability is untested). The registered primary question stays unanswered here and passes
 unchanged to the later 400 USD study, which cites this report only as design rationale.
 
 ### Future work
@@ -1080,7 +1095,7 @@ X8 analysis plan keep the pre-rewrite id of the same pinned build. X8's 187
 inputs are hashed in `exp/x8-results.json`; `x8_run.py` and `x8_analyze.py` regenerated its results until the inputs were lost (deviation 23); the hashes remain
 and would verify a restore. Before the loss, a same-team repetition by a second agent session (not an independent
 reproduction; its working note is not in the repository) reproduced those results byte for byte. Every deterministic result (X1, X4 and X5) is a count the scripts recompute; X8 measures 1-4 were recomputed the same way
-until their inputs were lost (deviation 23), and can be recomputed again only from a hash-verified restore; the model step is not reproducible. Outside readers cannot yet
+until their inputs were lost (deviation 23), and can be recomputed again only from a hash-verified restore; the model step is not shown to be reproducible (hosted outputs often differ at temperature 0, and local Qwen repeatability is untested). Outside readers cannot yet
 re-execute the study: run outputs are outside version control and the release tag is on hold, so the claim rests on
 same-machine repeatability. Continuous-integration (windows-2022, Visual Studio 2022, Qt 6.8.3) and study (Visual Studio 2026, Qt 6.11.1) builds pass
 the same pinned MIDI hashes when CI is green: 21 SMF hashes of the MGL corpus (2 using `contour_wave`) and 26 song hashes
@@ -1162,6 +1177,7 @@ identified and read are in Appendix J.3.
 - Saibo Geng, Martin Josifoski, Maxime Peyrard and Robert West (2023). Grammar-Constrained Decoding for Structured NLP Tasks without Finetuning. EMNLP 2023. doi:10.48550/arxiv.2305.13971; arXiv:2305.13971.
 - Jon Gillick, Adam Roberts, Jesse Engel, Douglas Eck and David Bamman (2019). Learning to Groove with Inverse Sequence Transformations. Proceedings of the 36th International Conference on Machine Learning (ICML), PMLR 97. arXiv:1905.06118.
 - Tristan Glatard et al. (2015). Reproducibility of neuroimaging analyses across operating systems. Frontiers in Neuroinformatics 9:12. doi:10.3389/fninf.2015.00012.
+- Raja Gond, Aditya K Kamath, Ramachandran Ramjee and Ashish Panwar (2026). LLM-42: Enabling Determinism in LLM Inference with Verified Speculation. SOSP 2026, pp. 916-931. doi:10.1145/3830418.3843901; arXiv:2601.17768 (v2 read).
 - Zhibin Gou, Zhihong Shao, Yeyun Gong, Yelong Shen, Yujiu Yang, Nan Duan, et al. (2024). CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing. ICLR 2024. arXiv:2305.11738.
 - J. N. Gray, R. A. Lorie, G. R. Putzolu and I. L. Traiger (1976). Granularity of Locks and Degrees of Consistency in a Shared Data Base. Modelling in Data Base Management Systems (G. M. Nijssen, ed.), North-Holland, pp. 365ff. https://www.cs.purdue.edu/homes/bb/cs542-20Spr/readings/cc/granularity-locks.pdf.
 - Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz and Mario Fritz (2023). Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection. Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security (AISec 2023), pp. 79-90. doi:10.1145/3605764.3623985; arXiv:2302.12173.
@@ -1180,10 +1196,12 @@ identified and read are in Appendix J.3.
 - Sayash Kapoor, Benedikt Stroebl, Zachary S. Siegel, Nitya Nadgir and Arvind Narayanan (2025). AI Agents That Matter. Transactions on Machine Learning Research. arXiv:2407.01502.
 - Karystinaios (2025). WeaveMuse: An Open Agentic System for Multimodal Music Understanding and Generation. ISMIR 2025 / LLM4MA. arXiv:2509.11183v1. **Preprint.**
 - Robert M. Keller and David R. Morrison (2007). A Grammatical Approach to Automatic Improvisation. Proceedings of the 4th Sound and Music Computing Conference (SMC'07), Lefkada, Greece, pp. 330-337. doi:10.5281/zenodo.849479.
+- Raffi Khatchadourian and Rolando Franco (2025). LLM Output Drift: Cross-Provider Validation & Mitigation for Financial Workflows. arXiv preprint (AI4F at ACM ICAIF 2025 per the arXiv comment; abstract read). arXiv:2511.07585. **Preprint.**
 - Arpandeep Khatua, Hao Zhu, Peter Tran, Arya Prabhudesai, Frederic Sadrieh, et al. (2026). CooperBench: Why Coding Agents Cannot be Your Teammates Yet. arXiv preprint. arXiv:2601.13295. **Preprint.**
 - Kim, Gandhi, Chung, Neubig and Donahue (2026). Decomposer: Learning to Decompile Symbolic Music to Programs. arXiv preprint. arXiv:2607.01849v1. **Preprint.**
 - Martin Kleppmann, Adam Wiggins, Peter van Hardenberg and Mark McGranaghan (2019). Local-first software: you own your data, in spite of the cloud. Proceedings of the 2019 ACM SIGPLAN International Symposium on New Ideas, New Paradigms, and Reflections on Programming and Software (Onward! 2019), pp. 154-178. doi:10.1145/3359591.3359737.
 - H. T. Kung and John T. Robinson (1981). On optimistic methods for concurrency control. ACM Transactions on Database Systems 6(2):213-226. doi:10.1145/319566.319567.
+- Philippe Laban, Tobias Schnabel and Jennifer Neville (2026). LLMs Corrupt Your Documents When You Delegate. arXiv preprint. arXiv:2604.15597. **Preprint.**
 - Alexander Lerch, Claire Arthur, Nick Bryan-Kinns, Corey Ford, Qianyi Sun and Ashvala Vinay (2025). Survey on the Evaluation of Generative Models in Music. ACM Computing Surveys 58(4):1-36. doi:10.1145/3769106; arXiv:2506.05104.
 - Percy Liang, Rishi Bommasani, Tony Lee, Dimitris Tsipras, Dilara Soylu, Michihiro Yasunaga, et al. (2023). Holistic Evaluation of Language Models. Transactions on Machine Learning Research (08/2023). arXiv:2211.09110.
 - Liang et al. (2024). ByteComposer: a Human-like Melody Composition Method based on Language Model Agent. arXiv preprint. arXiv:2402.17785v2. **Preprint.**
@@ -1215,7 +1233,9 @@ identified and read are in Appendix J.3.
 - Poćwiardowski, Modrzejewski and Tatara (2025). M6(GPT)3: Generating Multitrack Modifiable Multi-Minute MIDI Music from Text using Genetic Algorithms, Probabilistic Methods and GPT Models in any Progression and Time Signature. IEEE ICME Workshops (ICMEW) 2025, pp. 1-6. doi:10.1109/ICMEW68306.2025.11152218; arXiv:2409.12638v3 (the edition read; the IEEE version is not in the archive).
 - Gabriel Poesia, Oleksandr Polozov, Vu Le, Ashish Tiwari, Gustavo Soares, Christopher Meek, et al. (2022). Synchromesh: Reliable code generation from pre-trained language models. ICLR 2022. arXiv:2201.11227.
 - Chen Qian, Wei Liu, Hongzhang Liu, Nuo Chen, Yufan Dang, Jiahao Li, et al. (2024). ChatDev: Communicative Agents for Software Development. Proceedings of the 62nd Annual Meeting of the ACL (Volume 1: Long Papers), pp. 15174-15186. doi:10.18653/v1/2024.acl-long.810; arXiv:2307.07924.
+- Rupali Rajesh, Sethuraman T, Savya Khosla, Srinidhi Sunkara, Aditya Shanmugham, Rohan Maheshwari, et al. (2026). Derivation Depth Exposes Reasoning Failures in Tool-Augmented Music Analysis. arXiv preprint. arXiv:2610.29060. **Preprint.**
 - Inioluwa Deborah Raji, Andrew Smart, Rebecca N. White, Margaret Mitchell, Timnit Gebru, Ben Hutchinson, et al. (2020). Closing the AI accountability gap: defining an end-to-end framework for internal algorithmic auditing. Proceedings of the 2020 Conference on Fairness, Accountability, and Transparency (FAT*), pp. 33-44. doi:10.1145/3351095.3372873; arXiv:2001.00973.
+- Lucas Rover, Hugo Siqueira, Anibal Azevedo, Eduardo Bacalhau and Yara Tadano (2026). Same Prompt, Different Answer: Exposing the Reproducibility Illusion in Large Language Model APIs. Research Square preprint, not peer reviewed (abstract read). doi:10.21203/rs.3.rs-9096283/v1. **Preprint.**
 - Dimitri von Rütte, Luca Biggio, Yannic Kilcher and Thomas Hofmann (2023). FIGARO: Controllable Music Generation using Learned and Expert Features. ICLR 2023 (International Conference on Learning Representations). arXiv:2201.10936.
 - Seyed Mahmoud Sajjadi Mohammadabadi (2026). PACE: More Agents, More Samples, or More Thinking? Untangling Coordination, Ensembling, and Test-Time Compute in Multi-Agent LLMs. arXiv preprint. arXiv:2611.17610. **Preprint.**
 - Sheeba Samuel and Daniel Mietchen (2024). Computational reproducibility of Jupyter notebooks from biomedical publications. GigaScience 13, giad113. doi:10.1093/gigascience/giad113; arXiv:2308.07333.
@@ -1905,9 +1925,14 @@ path. Distinct hashes across seeds show only that outputs differ, not by how muc
 machines or compilers, where missing dependencies and environment drift are measured leading causes of failed
 re-execution (Trisovic et al. 2022; Pimentel et al. 2021), nor about the model step, where in contrast to the engine
 hosted LLMs varied across runs even at temperature 0 (Atil et al. 2025, accuracy by up to 15% over 10 runs; Ouyang et
-al. 2025, no equal test outputs for 48% to 76% of code tasks over five requests), so LLM results are recorded, not
-reproducible (by default as hashes and the musical result; prompt and reply text only with opt-in transcripts,
-Section 3.4). Repetition on one machine is not replication, robustness or correctness.
+al. 2025, no equal test outputs for 48% to 76% of code tasks over five requests), so LLM results are recorded but not
+shown to be reproducible (by default as hashes and the musical result; prompt and reply text only with opt-in
+transcripts, Section 3.4). In one preprint, API-served models repeated their own temperature-0 outputs in 22.1% of
+4,104 runs and locally deployed models in 95.6% (Rover et al. 2026, abstract only, not peer reviewed); in another,
+two 7-8B models repeated exactly, one of them hosted, so the hosted path often fails to repeat, not always
+(Khatchadourian and Franco 2025). Whether the local Qwen path repeats under fixed hardware, software and settings is
+untested here: self-hosted serving can be made deterministic (LLM-42, Gond et al. 2026), but LM Studio is not such a
+design. Repetition on one machine is not replication, robustness or correctness.
 
 ### G.2 X2: Brief-constraint adherence, prose vs structured (RQ01, RQ17; offline path)
 
@@ -1982,8 +2007,9 @@ where drum output is identical, and the targets they meet are style- and tempo-r
 ### G.4 X4: Transactional edit safety (RQ07)
 
 X4 used 8 workspaces (briefs B01-B08, prose arm, seed 1) and 10 cases per class per workspace, in a fixed order:
-controls, then stale, then invalid, then locked. Every edit in every class was the same velocity change to one note,
-so the classes differ only in their fault. Every commit came from one command-line principal; no AI actor and no
+controls, then stale, then invalid, then locked. Control, stale and locked edits each changed one note's velocity by a random
+nonzero amount (-20 to +20, drawn per case and kept within 1-127); invalid edits made no velocity change and injected
+one of 10 field or id faults instead, so the stale and locked classes differ from the controls only in their fault. Every commit came from one command-line principal; no AI actor and no
 actor or permission distinction was exercised.
 
 **Table G4.** X4 results.
@@ -2393,7 +2419,11 @@ USD).
 
 Tool observations can ground a model's reasoning in computed facts and reduce hallucinated claims, but this was
 shown for search, a calculator (one fine-tuned model) and, by small or mixed margins, interpreters, not for note inspection (Yao et al. 2023; Gou et al. 2024; Schick et
-al. 2023). Musical diagnoses are untested, and validators err in both directions. Recorded action-observation traces
+al. 2023). Tool access by itself is not enough: in one preprint on long delegated document edits (52 domains, music
+notation among them), four GPT models given generic file and Python tools damaged documents more than without tools,
+and no tool checked the content (Laban et al. 2026); in one music-analysis preprint, five models followed a tool's
+stated conclusion even when it was wrong and failed more often as the reasoning left to them grew (Rajesh et al.
+2026). Musical diagnoses are untested, and validators err in both directions. Recorded action-observation traces
 let failures like these be classified coarsely by inspection, although automated attribution to a specific step is
 still unreliable (Cemri et al. 2025; Zhang et al. 2025). None of this tests whether tools help.
 
@@ -2625,7 +2655,7 @@ archiving a complete environment is expected to address a leading cause of
 failed re-execution, though not data, path or nondeterminism failures (Trisovic et al. 2022; Pimentel et al. 2021; no cited study compares pinned with unpinned environments),
 and available code, documented settings and recorded derivation trails make it possible for reviewers to inspect how
 results were produced, which does not mean that they do (Pineau et al. 2021; Raji et al. 2020). LLM results remain
-recorded, not reproducible.
+recorded but not shown to be reproducible; local Qwen repeatability is untested.
 
 ## Appendix J. Verification notes
 
