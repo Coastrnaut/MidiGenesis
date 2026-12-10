@@ -23,7 +23,7 @@ MG-1029 apply). Prerequisite: MG-1029 implemented and committed on this branch. 
    `studio_sources.cmake` moves to `src/cli/studio/` with its globs adjusted to the new folder and `../../mcp/studio`,
    the host main exclusion kept, `include()` path in `src/CMakeLists.txt` and `cli/studio_core.h` path in the
    mg_studio_cli source list updated. The link-rule checks of `src/CMakeLists.txt` (lines with "Architecture
-   violation") are not edited.
+   violation") and the MG-1018 `mg_embed_resources(TARGET mg_core ...)` block are not edited.
 5. Consumers: every row of the consumer search (research R2) updated in the same change; history untouched.
 6. Byte proof: programs `EQUAL`, member lists of mg_core, mg_mcp and mg_studio_cli equal with folder parts stripped,
    normalised commands equal, baseline song hashes equal.
