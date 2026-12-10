@@ -18,7 +18,7 @@
 # record's metrics as recorded on that runtime, every other field unchanged) is read on the runtime it was recorded on;
 # RECORD_SET records it. core.r7_stats_runtime_pins checks that every decision in it equals the Windows oracle.
 cmake_minimum_required(VERSION 3.25)
-include("${CMAKE_CURRENT_LIST_DIR}/../../fixtures/runtime-pins/runtime_pins.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../../fixtures/runtime-pins/runtime_pins.cmake")
 
 set(_failures 0)
 macro(fail msg)

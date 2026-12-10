@@ -2,6 +2,8 @@
 # declared with mg_test_program(<runner> <name> ...) and linked into one of three runners (mg_core_tests, mg_qt_tests,
 # mg_studio_tests); see tests/cmake/MidiGenesisTestRunners.cmake.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/MidiGenesisTestRunners.cmake")
+# MG-1034: test families declared once (mg_param_tests), each case with its own TEMP folder under <build>/test-temp.
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/MidiGenesisParamTests.cmake")
 set(MG_FIXTURE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
 # Chore C47c-1: separator after ${MG_QT_BIN_DIR} in test ENVIRONMENT "PATH=..." values. On Windows it is the escaped
 # list separator, so every generated string is the same as the former literal "\;"; elsewhere PATH joins with ':'.
@@ -53,7 +55,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/provider.cmake")
 # MG-692 (R6-113): tool contract audit.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/toolsafety/toolsafety.cmake")
 # MG-871: multi-key Claude key ring and announced key rollover.
-include("${CMAKE_CURRENT_SOURCE_DIR}/r6/multikey/multikey.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/ai/multikey/multikey.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/keys/keys.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/roles/roles.cmake")  # MG-688
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/critique/critique.cmake")  # MG-731
@@ -192,7 +194,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r6_screen.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6_campaign_guards.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/qt_headless.cmake")
 # Round 7 G4 (MG-920..MG-923): analysis-output commands (form score, seam table, lock cases, auto trace, attributes).
-include("${CMAKE_CURRENT_SOURCE_DIR}/r7/analysis_outputs/analysis_outputs.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/analyze_outputs/analysis_outputs.cmake")
 # Round 7 group L3 (MG-989..MG-991): Linux Qt services and hosts on the platform seams.
 include("${CMAKE_CURRENT_SOURCE_DIR}/r7/linux_qt/linux_qt.cmake")
 
@@ -205,6 +207,9 @@ if(Python3_EXECUTABLE)
 endif()
 
 # Link every mg_test_program into its runner (mg_core_tests, mg_qt_tests, mg_studio_tests).
+# MG-1035 (R8F25): native fixtures replacing recorded entry archives (pilot E07); declares a core-runner program, so
+# it sits before mg_finalize_test_runners().
+include("${CMAKE_CURRENT_SOURCE_DIR}/fixtures/native/native_fixtures.cmake")
 mg_finalize_test_runners()
 
 # Host-independent studio tests (MG-535/MG-536 follow-up): without a stored choice the studio follows the Windows text

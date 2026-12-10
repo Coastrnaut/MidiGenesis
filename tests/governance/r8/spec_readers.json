@@ -30,6 +30,11 @@
       "reason": "Spec Kit script persists specs/<feature> in .specify/feature.json"
     },
     {
+      "path": "tests/fixtures/native/mutation_groups.cmake",
+      "class": "operational",
+      "reason": "MG-1035 reads the MG-978 E07 mutation case list specs/978-.../evidence/test_e07.mutation-cases.txt from the active tree (governance.r8_e07_mutation_groups)"
+    },
+    {
       "path": "tests/ledger_cpp/bind_diff.cmake",
       "class": "fixture",
       "reason": "bind expected-output cases plant specs/ folders in a scratch tree"
