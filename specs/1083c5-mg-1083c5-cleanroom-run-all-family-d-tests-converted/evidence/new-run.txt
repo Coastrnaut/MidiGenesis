@@ -1,0 +1,10 @@
+# T007 side by side (slot-5, 86680b81d, 2026-12-10 16:20:05 EST)
+old: python -I tests/r6/r7/cleanroom_check.py / run_all_check.py on the same build
+slot5-c5old-cr.log:r7_cleanroom: OK (56 checks)
+slot5-c5old-ra.log:r7_run_all: OK (32 checks)
+new: ctest -R ^evidence\.r7_(cleanroom|run_all)$ (mg_core_tests r7_pipeline_harness)
+1727: r7_cleanroom: OK (56 checks)
+1731: r7_run_all: OK (32 checks)
+The following tests passed:
+100% tests passed out of 2
+first new run found CR-060 (dangling stdout document); fixed in 86680b81d; counts equal: 56 = 56, 32 = 32

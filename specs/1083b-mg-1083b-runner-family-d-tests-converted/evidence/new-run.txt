@@ -1,0 +1,66 @@
+-- build_token: test token 2/3 taken
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-5/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1016
+    Start 1016: governance.r6_deviation_report
+
+1016: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc-ninja\Release\mg_core_tests.exe "r6_runner_harness" "deviation_report" "--repo" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5" "--python" "C:/Users/rpanc/AppData/Local/Programs/Python/Python312/python.exe" "--git" "C:/Program Files/Git/mingw64/bin/git.exe" "--midigenesis" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/midigenesis.exe" "--studio-core" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/midigenesis_studio_core.exe"
+1016: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/tests
+1016: Environment variables: 
+1016:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1016:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/mg_evidence.exe
+1016:  PYTHONDONTWRITEBYTECODE=1
+1016: Environment variable modifications: 
+1016:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1016: Test timeout computed to be: 600
+test 1031
+    Start 1031: governance.r6_runner_refuses_unvalidated_method
+
+1031: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc-ninja\Release\mg_core_tests.exe "r6_runner_harness" "unvalidated_method" "--repo" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5" "--python" "C:/Users/rpanc/AppData/Local/Programs/Python/Python312/python.exe" "--git" "C:/Program Files/Git/mingw64/bin/git.exe" "--midigenesis" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/midigenesis.exe" "--studio-core" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/midigenesis_studio_core.exe" "--evidence" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/.autonomy/evidence/MG-721/runner-refusal.json"
+1031: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/tests
+1031: Environment variables: 
+1031:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1031:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/mg_evidence.exe
+1031:  PYTHONDONTWRITEBYTECODE=1
+1031: Environment variable modifications: 
+1031:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1031: Test timeout computed to be: 900
+test 1015
+    Start 1015: governance.r6_deviation_planted
+
+1015: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc-ninja\Release\mg_core_tests.exe "r6_runner_harness" "deviation_planted" "--repo" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5" "--python" "C:/Users/rpanc/AppData/Local/Programs/Python/Python312/python.exe" "--git" "C:/Program Files/Git/mingw64/bin/git.exe" "--midigenesis" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/midigenesis.exe" "--studio-core" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/midigenesis_studio_core.exe"
+1015: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/tests
+1015: Environment variables: 
+1015:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1015:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/mg_evidence.exe
+1015:  PYTHONDONTWRITEBYTECODE=1
+1015: Environment variable modifications: 
+1015:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1015: Test timeout computed to be: 600
+1016: r6_deviation_report: OK checks=17
+1/3 Test #1016: governance.r6_deviation_report ....................   Passed    5.01 sec
+1031: r6_runner_refuses_unvalidated_method: OK checks=9
+2/3 Test #1031: governance.r6_runner_refuses_unvalidated_method ...   Passed    5.04 sec
+1015: r6_deviation_planted: OK checks=39
+3/3 Test #1015: governance.r6_deviation_planted ...................   Passed    5.14 sec
+
+The following tests passed:
+	governance.r6_deviation_report
+	governance.r6_runner_refuses_unvalidated_method
+	governance.r6_deviation_planted
+
+100% tests passed out of 3
+
+Label Time Summary:
+governance    =  15.19 sec*proc (3 tests)
+tier_fast     =  15.19 sec*proc (3 tests)
+tier_gate     =  15.19 sec*proc (3 tests)
+
+Total Test time (real) =   5.32 sec
+-- build_token: test token 2/3 released (exit 0)

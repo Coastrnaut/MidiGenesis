@@ -162,7 +162,7 @@ const std::vector<Entry>& realAllowlist() {
              "research-owned Spec Kit features (specs/rp-*/), never run by the build or CTest"},
         };
         for (const char* f : {"tests/scripts/test_workspace_fault_oracle.py",
-                              "tests/scripts/test_workspace_sqlite_oracle.py", "tests/r6/process/planted.py"})
+                              "tests/scripts/test_workspace_sqlite_oracle.py"})  // MG-1083d: tests/r6/process/planted.py retired
             l.push_back({f, Kind::Temporary, "MG-869c (port)", kPending869c});
         return l;
     }();
