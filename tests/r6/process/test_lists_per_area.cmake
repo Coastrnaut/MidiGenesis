@@ -6,6 +6,7 @@
 # problems and the committed name snapshot tests/r6/process/test-names-before-split.txt. CMake only.
 #
 #   cmake -DROOT=<repo> -DWORK=<scratch> [-DCTEST=<exe> -DBUILD_DIR=<tree> -DCONFIG=<cfg> -DOPTIONS=QT=ON]
+#         [-DRETIREMENT=<mg.r8.retirement/1 table>]
 #         -P tests/r6/process/test_lists_per_area.cmake
 # With CTEST and BUILD_DIR, every snapshot name must still be listed by `ctest -N` when OPTIONS equals the snapshot's
 # options line (the Release configuration of the windows-msvc preset); otherwise that case is skipped (exit 0, as the
@@ -142,6 +143,16 @@ if(_have_snap)
         # build.parallel_compile checks the Visual Studio project file, so only VS-generator trees register it.
         set(_missing ${_names})
         list(REMOVE_ITEM _missing ${_listed} build.parallel_compile)
+        # MG-1087: names recorded as retired or relabelled in tests/governance/retirement.json are moved, not lost
+        # (RETIREMENT overrides the table; a malformed table stops the run)
+        if(NOT RETIREMENT)
+            set(RETIREMENT "${ROOT}/tests/governance/retirement.json")
+        endif()
+        include("${CMAKE_CURRENT_LIST_DIR}/retired_names.cmake")
+        mg_retired_names("${RETIREMENT}" _recorded)
+        if(_recorded)
+            list(REMOVE_ITEM _missing ${_recorded})
+        endif()
         # Off Windows, names registered only inside if(WIN32) blocks are listed in tests/windows_only.cmake, whose
         # registry rows carry present 0 there; those are not lost names. Windows keeps the full comparison (the rule of
         # the Python check this replaced, carried over for MAC-TEST-041).
