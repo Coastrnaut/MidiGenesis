@@ -245,6 +245,8 @@ Committed X8 artifacts (sha256 of the files in this worktree):
 - `exp/x8-results.md` 5ef47d21b08930b5896135147cea7781740260f9d6a423cfecd66259b37d39ab
 - `exp/x8-plan.md` f52ae393ead60c6afdb5feeacb75cf9cdc5f8bc818bf827fdf77609bbc8133cf
 
+The same-team repetition above is repetition, not reproduction. The planned RC1 reproduction order is in section 5.4.
+
 ### 4.5 X8 denominator flow
 
 From REV-04 section 3. The repair-turn split is from the lost record and cannot be re-checked.
@@ -293,6 +295,8 @@ number is in section 4.4. The metric registry and its tests cite "experiments.md
 - **Scope:** this is determinism for a fixed build, input and seed on one machine. It says nothing about cross-machine,
   cross-compiler or LLM-dependent outputs. No environment perturbation was tried. LLM results are recorded, not
   reproducible, and repetition on one machine is not replication, robustness or correctness. <!-- node: C20 -->
+- **Planned RC1 reproduction:** the order is Windows (step W), then Linux (Track A), then macOS (A-ind); see section
+  5.4. Only the macOS step uses an independent host. None has run.
 
 #### X2 Brief-constraint adherence, prose vs structured (RQ01 and RQ17, offline path)
 - Every scored constraint was satisfied in both arms on all 24 briefs × 3 seeds.
@@ -638,6 +642,20 @@ sections (research rulings of 2026-12-09 evening), and the hand-over record in
   ran consecutively in one quiet window after the other 35 entries, not in frozen.json matrix order. Order changed
   execution timing only; inputs, binaries and parameters were unchanged. The other 35 entries ran beside the paid MIDI
   lane; each operator line names the concurrent paid line."
+- **Planned reproduction (after the runs; no outcome yet).** Order set by the owner on 2026-12-09: Windows, then
+  Linux, then macOS. Each step is reviewed by research before the next one starts. Step W, "same-host recomputation
+  (Windows, same frozen binaries)", recomputes every reported RC1 number from the stored outputs with the frozen
+  bin-root binaries (manifest `cddd8b152`). It makes no paid calls and requires exact equality (deviation item 40
+  (pending)). It is a repeatability check, not an independent reproduction. Linux Track A is "same host, same commit,
+  alternate OS and toolchain (Linux under WSL2)" (deviation item 38, `8d24fd057`). Its legs are A-L1 (dev fixtures),
+  A-L2 (recompute from stored outputs) and A-L3 (offline re-execution of the RC1 offline entries), under the REV-13
+  section 4 tolerances. It is not independent. The macOS step is "A-ind (macOS arm64): independent host,
+  cross-platform, same project team" (deviation item 39, `cb74b0013`). It is the first independent-host leg, not an
+  independent group. It uses an unpatched `macos-appleclang-release` build and cross-architecture tolerances. If a
+  platform patch is needed, its legs are reported as "not reproduced (platform patch needed)". Track B is retired, and
+  the earlier Windows A2 and A3 legs are dropped. No step has run yet, so this file states no reproduction outcome.
+  Plan: `docs/lab/research-review-audit/rev13-reproduction-plan.md` (REV-13). Commands:
+  `docs/lab/research-review-audit/trackA-commands.md` (in preparation).
 
 ### 5.5 E43 and E63: registered not_run
 

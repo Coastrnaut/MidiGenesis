@@ -1627,7 +1627,7 @@ The notes below give the evidence behind some of these items. They are kept from
    environment, thread count, second machine) to X1.
 8. Run the deferred tests: traffic capture (RQ10), crash injection and archive roundtrip (RQ09), and reference-overlap
    screening error rates (RQ19).
-9. Repeat X1 across machines and compilers.
+9. Repeat X1 across machines and compilers. The planned RC1 reproduction in Section 11 covers the RC1 runs, not X1.
 10. Check the cited SeraEdit sections and numbers against the SoftwareX version of record, and the M6(GPT)3 plan
     schema and evaluation against its IEEE ICMEW version, once those are reachable; measure false refusals as SeraEdit
     does.
@@ -1690,7 +1690,8 @@ paper:
   (manuscript Table 10).
 - **Statistics** (statistics). Pseudo-replication on one preset and the missing sample-size step are now named threats.
   "Reproducible" is defined as same-machine, same-build repeatability, and outside readers cannot yet re-execute the
-  study.
+  study. The planned RC1 reproduction keeps this line: step W and Linux Track A use the same host, and only the macOS
+  step uses an independent host (Section 11).
 - **Determinism across machines** (systems). The Gaussian sampler, the four chaotic maps and at least six further generator
   files call library transcendental functions, so byte identity holds for one binary and runtime library (manuscript Section 5.1, manuscript limitation 10);
   the second wave added that these calls reach default humanisation and `contour_wave`.
@@ -1768,7 +1769,8 @@ Continuous-integration builds (windows-2022, Visual Studio 2022, Qt 6.8.3) and s
 6.11.1) pass the same pinned MIDI hashes when CI is green. These are 21 SMF hashes of the MGL corpus (2 using
 `contour_wave`) and 26 song hashes through default humanisation. This is agreement across two toolchains on one
 operating system family, not a cross-machine study (deviation 18). We did not check whether any CI run failed on a hash
-alone. Running the X1 census in CI is future work.
+alone. Running the X1 census in CI is future work. The planned RC1 reproduction at the end of this section adds the
+first independent host; none of its steps has run.
 
 The fixture hashes are of files with LF line endings. They fail on a default Windows checkout that converts them to
 CRLF (0 of 20; 20 of 20 after LF normalisation). X1 kept booleans, not output hashes, for the fixture compiles. The
@@ -1793,6 +1795,21 @@ correction gate 20261210T001944Z on `539659b55`, which passed every step. Two ea
 governance checks (20261209T225056Z, fixed by the reopen; 20261209T233207Z, fixed by `539659b55`). The reopen never
 reached origin's tip. It changed no frozen input, binary or registration. The full sequence is in the RC1 disclosure
 register's addendum and in MG-769 amendment 002.
+
+Planned RC1 reproduction (order set by the owner on 2026-12-09: Windows, then Linux, then macOS). Each step is
+reviewed by research before the next one starts. Step W, "same-host recomputation (Windows, same frozen binaries)",
+recomputes every reported RC1 number from the stored outputs with the frozen bin-root binaries (manifest `cddd8b152`).
+It makes no paid calls and requires exact equality (deviation item 40). It is a repeatability check, not an
+independent reproduction. Linux Track A is "same host, same commit, alternate OS and toolchain (Linux under WSL2)"
+(deviation item 38, `8d24fd057`). Its legs are A-L1 (dev fixtures), A-L2 (recompute from stored outputs) and A-L3
+(offline re-execution of the RC1 offline entries), under the REV-13 section 4 tolerances. It is not independent. The
+macOS step is "A-ind (macOS arm64): independent host, cross-platform, same project team" (deviation item 39,
+`cb74b0013`). It is the first independent-host leg, not an independent group. It uses an unpatched
+`macos-appleclang-release` build and cross-architecture tolerances. If a platform patch is needed, its legs are
+reported as "not reproduced (platform patch needed)". Track B is retired, and the earlier Windows A2 and A3 legs are
+dropped. No step has run yet, so this report states no reproduction outcome. Plan:
+`docs/lab/research-review-audit/rev13-reproduction-plan.md` (REV-13). Commands:
+`docs/lab/research-review-audit/trackA-commands.md` (in preparation).
 
 ---
 

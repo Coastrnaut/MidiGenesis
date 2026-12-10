@@ -596,6 +596,11 @@ agent's reach (CS-6, CS-8); matched per-role accounting (CS-7); best-of-N at equ
 
 ## 6. Reproduction principles (from the CS-1 draft)
 
+> Superseded 2026-12-09 for RC1: the owner set the order Windows (step W, same-host recomputation, deviation item
+> 40 (pending)), then Linux Track A (same host, alternate OS, deviation item 38), then macOS A-ind (first
+> independent host, deviation item 39). Track B is retired. Plan: `docs/lab/research-review-audit/rev13-reproduction-plan.md`.
+> The bullets below are the earlier CS-1 draft, kept unchanged.
+
 - Track A (independent Windows host) recomputes every metric and test from stored outputs and reruns the offline arms
   and base songs. Paid calls are not repeated.
 - Track B (Linux, same commit) does the same under the tolerances of `v2/reproduction-rules.md`.
