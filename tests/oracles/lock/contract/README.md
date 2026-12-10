@@ -1,7 +1,7 @@
 # mg_oracle_lock contract fixtures (MG-1102)
 
-Source: S-6 golden cases, `docs/lab/research-review-audit/s6-golden-cases.md` at research/paper 41942816c (sha256
-9fad50fa81aa470d30534d5d94f85d395de802cd299e9d40206251d6fb65ff6c), with the second-pass rulings A1 and A2.
+Source: S-6 golden cases, `docs/lab/research-review-audit/s6-golden-cases.md` at research/paper 41942816c (sha256 9fad50fa...ff6c, written
+out in full in `expected.json`), with the second-pass rulings A1 and A2.
 
 - `hex/`: hand-typed SMF listings in S-6's plain encoding, one event per line with its absolute tick in the comment.
 - `mid/`: the bytes of each listing, written with `mg_oracle_smf --hex2mid hex/NAME.hex mid/NAME.mid`; the test
