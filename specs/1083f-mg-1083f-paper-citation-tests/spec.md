@@ -13,6 +13,20 @@ MG-1083f of `tests/governance/r8/family_d_slices.tsv` and its 3 map rows: tests/
 helper). Goal: convert every assertion group whose subject is not retained Python, keep the rest with the rule and
 reason, record the disposition per assertion and the slice outcome, and keep the Python census green.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: Where does the disposition record live? → A: `evidence/disposition.md` in this spec folder (a review record; no new
+  check, since the subjects are fixed by the census classes and no native successor is created).
+- Q: How is an importer of tmpclean.py found? → A: Tracked files outside specs/ and docs/lab/ whose text has
+  `from tmpclean import` or `import tmpclean` (git grep), the same whole-word rule as the census consumer rule.
+- Q: Does the residual's route follow oracle_evidence.py? → A: Yes: it observes stats.holm calls inside the pre-MG-964
+  evidence copy, so it retires with that copy (slice MG-1083c, historical evidence oracles) and with evidence.py (MG-1084);
+  it is never converted because a native process cannot count calls inside Python.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead, who plans the retirement of family D and of the experiment pipeline (MG-1084), and
