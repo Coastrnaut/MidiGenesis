@@ -93,3 +93,8 @@ tools/CMakeLists.txt, mg_apply_warning_flags and its oracle call, four check scr
 passing in the targeted run, FR-003 comparison recorded. Fixed during validation: T008 wording now names the documented
 usage exit codes (mg_ledger 2) instead of "exit 0"; T013 plants the three flags one at a time on one copied tree
 (same coverage as three trees). No code change was needed.
+
+## Phase 9: Convergence
+
+- [ ] T017 Extend tests/cmake/option_split_fp_test.cmake with a fourth plant in the research-tools block of tools/CMakeLists.txt (`if(MIDIGENESIS_BUILD_RESEARCH_TOOLS)`), and plant `/fp:fast` or `-ffast-math` (not only `-Ofast`) in the repro block, so every block FR-010 names carries one of the two flags it names per FR-010 (partial)
+- [ ] T018 Record the justification of two edits outside the plan's file list: cmake/MidiGenesisInstall.cmake (warning text names MIDIGENESIS_BUILD_TOOLS, wording only) and tests/r6/end_user_paths/honesty-reasons.json (governance.r6_test_honesty requires a reason for each new pass-pattern check) per plan: Project Structure (unrequested)
