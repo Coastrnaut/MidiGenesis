@@ -17,7 +17,7 @@ None (the shared rule exists from MG-1093b).
 
 Goal: `proposeFolderName` never returns a device name under the shared rule. Independent test: `core.composer_quickstart`.
 
-- [ ] T002 [US1] Add proposal cases to tests/core_standalone/composer_quickstart_check.cpp: `COM0`->`COM0 song`, `lpt0`->`lpt0 song`, `CONIN$`->`CONIN$ song`, `CONOUT$.mid`->`CONOUT$ song.mid`, `conin$ .mid`->`conin$  song.mid` is not required (trailing space trimmed by the stem rule; assert only that the result is not a device name and passes checkLocation under `C:\Music`), and keep `COM¹ song`, `CON song`, `NUL song.txt`, `Console` unchanged
+- [ ] T002 [US1] Add proposal cases to tests/core_standalone/composer_quickstart_check.cpp: `COM0`->`COM0 song`, `lpt0`->`lpt0 song`, `CONIN$`->`CONIN$ song`, `CONOUT$.mid`->`CONOUT$ song.mid`, `conin$ .mid`->`conin$  song.mid` (stem keeps its trailing space; the result is not a device name and passes checkLocation under `C:\Music`), and keep `COM¹ song`, `CON song`, `NUL song.txt`, `Console` unchanged
 - [ ] T003 [US1] In src/composer/quickstart.cpp include "midigenesis/core/file_names.h", delete `reservedDeviceName` and call `mg::isReservedDeviceName` in `proposeFolderName` (repair unchanged: stem + " song" + ext, cut to kMaxFolderChars code points)
 
 ## Phase 4: User Story 2 - A typed folder or location that is a device name is refused (P1)
@@ -29,7 +29,7 @@ Goal: `checkLocation` reports `composer.location.reserved` for the new forms. In
 
 ## Phase 5: Polish
 
-- [ ] T006 Build Release through the build token and run `core.composer_quickstart`, `core.r8_reliability_paths` and `^(governance|docs)\.` through the test token; record results in specs/1114-mg-1093c-quickstart-name-rule/evidence/targeted-tests.md
+- [ ] T006 Build Release through the build token and run `core.composer_quickstart`, the `core.r8_reliability_paths_*` cases (regex `^core\.r8_reliability_paths`) and `^(governance|docs)\.` through the test token; record results in specs/1114-mg-1093c-quickstart-name-rule/evidence/targeted-tests.md
 - [ ] T007 Confirm `git grep -n reservedDeviceName -- src include` has no hit in src/composer/ (SC-004)
 
 ## Dependencies
