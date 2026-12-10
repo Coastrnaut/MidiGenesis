@@ -258,6 +258,14 @@ Engineering plans, round folders, release, security, research register and repor
   refused song as the same cell (row, brief, seed, settings, order) on the next key as attempt 2, keeping the attempt-1
   log. Zero-token refusals are operational, not study failures; their worst-case bookings are corrected in the
   reconciliation. Ledger caps are not account balances. The lane stops and reports only when every remaining key refuses.
+- **Token budget (owner 2026-12-10, lesson from the 12-10 pace)**: owner, PM session 12:19 EST: "learn the lesson, remember
+  the lesson and commit it to memory so we dont hit 5 hour session limits"; 12:21 "yea update claude too"; confirmed in the
+  lead session 12:22 EST ("Yes, add it"). The 5-hour plan window is shared by every session. At every heartbeat and before any
+  large task, the PM and the lead check usage with `mcp__ccd_session_mgmt__get_usage` and compare the percent used with the
+  time elapsed in the window (about 20% per hour is sustainable). If the projected use reaches 100% before the reset, cut
+  agents in both sessions at once (on 12-10: 3 engineering and 2 research agents, the paid-run and T6 critical path keeping
+  priority) and tell the owner the numbers. This overrides the 6-8 agent rule while the budget is short. Briefs and reports
+  stay short and point to files rather than pasting them.
 
 ## Round 3 Studio 2.0 rules
 - Single durable Song Workspace Service for manual edits, MGL, agents, workbench, CLI and MCP. Persistent revision and branches, atomic validated commits, lock checks and stale revision refusal. No competing mutable scores. Preserve old .mgproj import/export and support a project directory plus portable archive.
