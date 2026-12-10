@@ -43,8 +43,8 @@ data-model.md, contracts/harness-cli.md, quickstart.md)
 
 ## Phase 7: User Story 4 - census and removal (P1)
 
-- [ ] T015 [US4] Delete tests/r6/r7/reproduce_check.py, tests/r6/r7/release_check.py, tests/r6/pipeline/reproduce/test_reproduce.py and tests/r6/release/test_release.py
-- [ ] T016 [US4] Update tests/governance/r8/python_census.tsv, family_d.tsv (rows dropped; pipeline_plant.py and oracle_evidence.py reasons no longer name removed importers), family_d_slices.tsv (row removed, completion comment), mg965_reconciliation.tsv (consumers equal the tree) and tests/r6/end_user_paths/honesty-reasons.json; census, no-python-tooling and honesty tests pass
+- [X] T015 [US4] Delete tests/r6/r7/reproduce_check.py, tests/r6/r7/release_check.py, tests/r6/pipeline/reproduce/test_reproduce.py and tests/r6/release/test_release.py
+- [X] T016 [US4] Update tests/governance/r8/python_census.tsv, family_d.tsv (rows dropped; pipeline_plant.py and oracle_evidence.py reasons no longer name removed importers), family_d_slices.tsv (row removed, completion comment), mg965_reconciliation.tsv (consumers equal the tree) and tests/r6/end_user_paths/honesty-reasons.json; census, no-python-tooling and honesty tests pass
 
 ## Phase 8: Polish
 

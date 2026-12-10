@@ -296,8 +296,6 @@
         "test_null_wording.py",
         "test_power.py",
         "test_recording_step.py",
-        "reproduce_check.py",
-        "release_check.py",
         "test_stats_parity.py",
         "test_theory_reference.py",
         "test_tost.py",

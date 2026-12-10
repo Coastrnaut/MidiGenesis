@@ -21,8 +21,11 @@
 # cleanroom_check.py, run_all_check.py, cleanroom_common.py and test_cleanroom_planted_diff.py removed after the
 # side-by-side and oracle-mutant proof (specs/1083c5-mg-1083c5-cleanroom-run-all-family-d-tests-converted/evidence/);
 # pipeline_plant.py and oracle_evidence.py take the extended-after-audit route.
+# MG-1083c3 done (2026-12-10): evidence.r7_reproduce, evidence.r7_reproduce_tracks and evidence.r7_release run as
+# mg_core_tests r7_repro_harness; reproduce_check.py, release_check.py, test_reproduce.py and test_release.py removed
+# after the side-by-side, oracle-mutant and paired tracks-label proof
+# (specs/1083c3-mg-1083c3-reproduce-release-family-d-tests-converted/evidence/).
 slice	area	tests	assertions	expected	hours
-MG-1083c3	tests/r6/r7 reproduce and release	evidence.r7_reproduce, evidence.r7_reproduce_tracks, evidence.r7_release	case-by-case assertion map from the Python tests to C++ cases	hand expected values written beside each case, not computed by the code under test	4
 MG-1083c4	tests/r6/r7 helpers and recording step	research.r7_helpers, research.r7_recording_step	case-by-case assertion map from the Python tests to C++ cases	hand expected values written beside each case, not computed by the code under test	3
 MG-1083e	tests/r6/stats	governance.r6_stats_*, governance.r6_null_wording, governance.r6_multiplicity_*, governance.r6_construct_stats, governance.r6_mtmm_stats, governance.r6_multiverse	every reference value and refusal; outcome (MG-1083e): every file imports stats.py in-process, so all stay Python under lead rule T4 until governance.r6_stats_parity covers every method (coverage: tests/governance/r8/stats_oracle_coverage.tsv)	published or hand-worked reference values; never the product statistics module	3
 MG-1083f	tests/r6/paper	governance.r6_citations_*, paper claim-table checks	claim-table and citation assertions; outcome (MG-1083f): all stay Python (citations.py's test under lead rule T4; the residual is an in-process stats.holm count that retires with oracle_evidence.py and evidence.py; tmpclean.py has 20 importers)	committed fixtures; citations.py stays an exception	2

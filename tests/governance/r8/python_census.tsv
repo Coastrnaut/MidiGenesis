@@ -223,18 +223,14 @@ tests/r6/pipeline/orchestrator/fixtures/analyses/e85.py	pending	MG-1085	pipeline
 tests/r6/pipeline/orchestrator/fixtures/analyses/e86.py	pending	MG-1085	pipeline fixture analysis plug-in (loaded by the retained runner in the planted pipeline roots, tests/r6/hb/hb_pipeline_root.h); goes with the per-entry analysis migration (R8F31-C); MG-1083d
 tests/r6/pipeline/orchestrator/fixtures/analyses/e87.py	pending	MG-1085	pipeline fixture analysis plug-in (loaded by the retained runner in the planted pipeline roots, tests/r6/hb/hb_pipeline_root.h); goes with the per-entry analysis migration (R8F31-C); MG-1083d
 tests/r6/pipeline/orchestrator/pipeline_plant.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/pipeline/reproduce/test_reproduce.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/pipeline/selfcheck/selfcheck_common.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/r7/equiv_e06.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/r7/equiv_m6.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/r7/planted_e93.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/r7/release_check.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/r7/reproduce_check.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/r7/residual_template.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/r7/run_routes_analysis.py	pending	MG-1085	fixture analysis plug-in (planted as E93's analysis.py by mg_core_tests r7_run_harness, evidence.r7_run_entry, and loaded by the retained runner); goes with the per-entry analysis migration (R8F31-C); MG-1083c2
 tests/r6/r7/test_helpers.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/r7/test_recording_step.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/release/test_release.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/runner/entry_m3.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/runner/entry_m7.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/runner/entry_m8.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
