@@ -19,6 +19,7 @@ Files:
 - **Disconfirming evidence:** the records hold 527 contrary entries (479 distinct works when each claim counts a work once). 170 entries are rated direct. The strongest per reason is REV-08's counterexample. 2 reasons (C13-R2, C13-R4) have no contrary entry.
 - **Count targets:** the 4-reasons rule was met by rule, not by evidence (section 5). The 2-3 works-per-reason target was exceeded: 66 of 80 reasons count more than 3 works. 59 reasons meet the two-work minimum with real direct sources. 13 have one direct work, and 8 have none. In 6 reasons, background items fill the minimum.
 - **Weakest claims by direct evidence:** C07, C09, C08, C19 and C03 (section 3).
+- **Counting rule, bounds and unreviewed links (sections 8-10, added 2026-12-09):** directness was never a counting condition, from the first integration on; indirect links are reported as a separate count, not excluded. The 120-300 bounds were planning figures; only the two-work minimum per reason was enforced. Capped at 3 works per reason, the 392 would be 239. The two unreviewed links of the review are RoCo (C04-R3) and AGDebugger (C05-R4). Both are uncounted. The register now holds 10 unreviewed links; none is counted.
 
 ## 1. Method and definitions
 
@@ -234,5 +235,81 @@ Each deviation is from [../paper/protocol.md](../paper/protocol.md) or the worke
 - Design, analogous/background and uncertainty labels come from keyword rules, checked on 40 random links. They are estimates (section 1).
 - Uncertainty is what the register text records, not what the source reports.
 - "Strongest disconfirming source" takes REV-08's choice per reason, and the claim record's strongest counterargument per claim. It is not a new ranking.
-- Not counted links (101) and displaced reasons are left out.
+- Not counted links (101 at the audit; 109 now, see section 10) and displaced reasons are left out.
 - No source was re-read. Directness, finding and entailment verdicts are REV-02's.
+
+## 8. The operative rule for counting indirect links (2.1-b)
+
+Added 2026-12-09. Closes review request 2.1-b ([rev18-reconciliation.md](rev18-reconciliation.md):86). The review read the search design as excluding indirect links from the count ([../research-review.md](../research-review.md):69).
+
+**The rule as applied.** A link counts when all four hold:
+1. `access = full_text`;
+2. an independent review of that link under that reason records identity ok, locator checked, finding accurate and verdict `supports` (`countable()`, [../paper/tools/integrate.py](../paper/tools/integrate.py):278-284);
+3. the same work is not already counted under the reason;
+4. for a link merged at revision 3 or later, a recorded `source_url` and `cache_sha256` ([../paper/tools/integrate.py](../paper/tools/integrate.py):346-349; [../paper/evidence/literature/WORKER-BRIEF.md](../paper/evidence/literature/WORKER-BRIEF.md):97-100).
+
+Directness is not one of the conditions. A reason passes its gate with at least two counted links, direct or not ([../paper/tools/integrate.py](../paper/tools/integrate.py):364). Directness is printed as its own line, "Indirect counted links" ([../paper/tools/integrate.py](../paper/tools/integrate.py):482; [../paper/validation-report.md](../paper/validation-report.md):9), and as the `directness` column of the matrix ([../paper/claim-evidence-matrix.csv](../paper/claim-evidence-matrix.csv):1).
+
+**What the search design says.** Its counting rule names full text, locator, finding and a `supports` verdict, and nothing about directness ([../paper/search-design.md](../paper/search-design.md):44-45). The next line says "Abstract-only and indirect links are reported separately" ([../paper/search-design.md](../paper/search-design.md):46). The two halves of that line work differently. Abstract-only links cannot count, because line 44 requires full text. Indirect links can count, and are reported as a separate figure. The line is ambiguous, and the review's reading was fair. The tool reading is the one that was applied.
+
+**It did not change later.** The first integration (commit 643eb104d, 2026-12-03) already counted 126 indirect links of 201 ([../paper/validation-report.md](../paper/validation-report.md):6,9 at that commit). Later steps of the figure: 140 of 248 (796fd9623), 179 of 392 (53d7ed127), 196 of 392 (a6f090f39). The last rise, 179 to 196, came from the REV-02 re-rating of directness, not from a rule change ([rev18-reconciliation.md](rev18-reconciliation.md):50).
+
+**Why indirect links count.**
+- The protocol defines the evidence slot without a directness condition: "Only verified supportive links count" ([../paper/protocol.md](../paper/protocol.md):14). The research brief defines evidence as a "verified scholarly finding that supports that specific reason" ([../engineering/research/research.md](../engineering/research/research.md):21).
+- The protocol expects indirect evidence to be used and qualified: "qualify indirect transfer to MIDI/LLMs" ([../paper/protocol.md](../paper/protocol.md):6).
+- The round 2 addendum defines "direct" narrowly: the study tests the mechanism on symbolic music or LLM-driven music generation; analogues from other domains are indirect ([../paper/evidence/literature/WORKER-BRIEF.md](../paper/evidence/literature/WORKER-BRIEF.md):88-90). Many reasons are about systems properties (transactions, persistence, provider limits) that no music study tests.
+- The same addendum lets a reason close without a counted direct link after a logged no-direct trail ([../paper/evidence/literature/WORKER-BRIEF.md](../paper/evidence/literature/WORKER-BRIEF.md):91-93). That rule only makes sense if indirect links count.
+
+**What it costs.** Because indirect links count, the link count does not measure support. If only direct links counted, 21 of 80 reasons would fail the two-work minimum: 13 with one direct work and 8 with none (section 5, lines 208-209). The direct total would be 196, inside the 120-300 bounds. That is why sections 2-5 report direct, analogous and background links apart, and why manuscript limitation 15 names the weak claims.
+
+**Standards.** The search design says standards never fill a scholarly slot ([../paper/search-design.md](../paper/search-design.md):47). No counted link is a standard document. No link record in `evidence/literature/C??.json` carries the value `"standard"`. The counted works whose titles name a standard or a specification are research papers (for example OLMES, C11-R1; the OMR testbed paper, C08-R4). The 20 "theory, position or standard texts" of the design label (Summary) are a keyword class, not standards documents.
+
+## 9. The 392 counted links against the 120-300 bounds (2.1-c)
+
+Added 2026-12-09. Closes review request 2.1-c ([rev18-reconciliation.md](rev18-reconciliation.md):87).
+
+**Where the bounds come from.** The research brief sets 20 claims, 3-5 reasons each and 2-3 distinct verified works per reason. It then says: "Target 4 reasons and 3 works each = 80 reasons and 240 evidence links; acceptable bounds 60–100 reasons and 120–300 links" ([../engineering/research/research.md](../engineering/research/research.md):21). The protocol repeats "2–3 distinct verified supporting works each" ([../paper/protocol.md](../paper/protocol.md):14). The validation report prints the bounds as text beside the count ([../paper/tools/integrate.py](../paper/tools/integrate.py):479; [../paper/validation-report.md](../paper/validation-report.md):6).
+
+**Planning target or acceptance constraint.** The same brief sentence names what blocks the gate: "If evidence is insufficient revise or narrow claims; if unresolved keep the gate blocked" ([../engineering/research/research.md](../engineering/research/research.md):21). The tool enforces only that floor: a reason with fewer than two counted links is blocked ([../paper/tools/integrate.py](../paper/tools/integrate.py):364). No tool fails on a total above 300 or on a reason with more than 3 works. The citation check recounts the total and reports pass at 392 ([../engineering/rounds/round6/evidence-release/citation-integrity.md](../engineering/rounds/round6/evidence-release/citation-integrity.md):5,10). So the upper bound was a planning figure, never applied. It was not recorded as a deviation in [../paper/deviations.md](../paper/deviations.md) (entries 19-21, the literature-process entries, start at lines 116, 127 and 138). Section 6 row 1 lists it here instead.
+
+**How the count passed 300.** The validation report at each regeneration:
+
+| Commit (date) | Step | Counted | Indirect |
+|---|---|---|---|
+| 643eb104d (12-03) | first integration | 201 | 126 |
+| 796fd9623 (12-03) | evidence round 2 | 248 | 140 |
+| 3b955a8bb (12-03) | revision-3 merges (scouts, red teams) | 351 | 160 |
+| 3dc20cd66 (12-03) | review rounds 5-6 | 366 | 158 |
+| 58a4529f9 (12-04) | RP-179 panel answers | 385 | 173 |
+| 53d7ed127 (12-05) | RP-180 answers | 392 | 179 |
+| a6f090f39 (12-07) | REV-02 corrections | 392 | 196 |
+
+Each row is `validation-report.md` lines 6 and 9 at that commit. The count passed 300 with the revision-3 merges. Among the counted links now, 197 carry revision 3 or later (191 at 3, 2 at 4, 4 at 5) and 195 carry revision 0 or 2 (`revision` field of the 392 counted links in `evidence/literature/C??.json`, joined to the matrix on reason and work key). 139 counted links record a `merged_from` source: 92 from scouts, 32 from red teams and 15 from other review or gap searches.
+
+**What the overrun means.** Counted links per reason: 1 reason has 2, 13 have 3, 27 have 4, 16 have 5, 8 have 6, 8 have 7, 5 have 8, 1 has 9 and 1 has 10 (matrix rows with `counted = True`). Capped at 3 works per reason, the total would be 239, one under the 240 target. The other 153 links are works beyond the third in a reason. They were added to answer review and red-team findings, mostly as qualifications, concessions or second sources. They were verified like the rest and nothing removed them. The overrun is not padding by itself. But it means 392 is a count of verified links, not of independent support (section 5, "Links are not sources"). The bounds should not be read as met or failed. The figures that matter are the direct count (196), the distinct works (317) and the per-reason minimum (80 of 80 reasons pass; 59 with two direct works).
+
+## 10. The two unreviewed links (2.1-d)
+
+Added 2026-12-09. Closes review request 2.1-d ([rev18-reconciliation.md](rev18-reconciliation.md):88).
+
+**Where "two" comes from.** The validation report said "Links without any review: 2" from commit 3dc20cd66 (2026-12-03) to commit a6f090f39 (2026-12-07). The citation integrity check names them by verdict `unreviewed` ([../engineering/rounds/round6/evidence-release/citation-integrity.md](../engineering/rounds/round6/evidence-release/citation-integrity.md):12; [../engineering/rounds/round6/evidence-release/citation-integrity.json](../engineering/rounds/round6/evidence-release/citation-integrity.json):4110, 4622). A link is `unreviewed` when no review file holds a link review for that reason and work key ([../../../scripts/experiments/citations.py](../../../scripts/experiments/citations.py):141-162; the same rule as `build_sources.py`). Both links are outside the 392: neither appears in [rev01-link-ledger.csv](rev01-link-ledger.csv) or [rev02-link-verdicts.csv](rev02-link-verdicts.csv) (392 rows each).
+
+**Link 1: RoCo, C04-R3.** Mandi, Jain and Song (2024), *RoCo: Dialectic Multi-Robot Collaboration with Large Language Models*, ICRA 2024, doi:10.1109/icra57147.2024.10610855.
+- Matrix: indirect, no reviewer, `counted = False` ([../paper/claim-evidence-matrix.csv](../paper/claim-evidence-matrix.csv):96). Outline: "not counted ... (review: none; )" ([../paper/assertionoutline.md](../paper/assertionoutline.md):211).
+- Why no review: the round 3 reviewer read it at full text, hash matched, under C04-R4 and found it "partial", not countable there. The reviewer suggested C04-R3 as "an indirect, robotics analogue" ([../paper/evidence/literature/review-round3-C04.json](../paper/evidence/literature/review-round3-C04.json):164-175). RP-052 moved it to C04-R3 ([../paper/evidence/literature/C04.json](../paper/evidence/literature/C04.json):1857-1905; status line 1896, `counted: false` line 1897). No review under C04-R3 followed. Rounds 4, 5 and 6 note "RoCo unreviewed" ([../paper/evidence/literature/review-round4-C04.json](../paper/evidence/literature/review-round4-C04.json):254; [review-round5-C04.json](../paper/evidence/literature/review-round5-C04.json):199; [review-round6-C04.json](../paper/evidence/literature/review-round6-C04.json):165).
+- Status: **not counted; context and analogue only.** The C04-R3 argument says "EvalGen and RoCo are context and analogue only" ([../paper/assertionoutline.md](../paper/assertionoutline.md):212). C04-R3 passes on its own counted links. The manuscript and technical report do not cite RoCo.
+
+**Link 2: AGDebugger, C05-R4.** Epperson et al. (2025), *Interactive Debugging and Steering of Multi-Agent AI Systems*, CHI 2025, doi:10.1145/3706598.3713581.
+- Matrix: indirect, no reviewer, `counted = False` ([../paper/claim-evidence-matrix.csv](../paper/claim-evidence-matrix.csv):122). Outline: "not counted ... (review: none; )" ([../paper/assertionoutline.md](../paper/assertionoutline.md):272).
+- Why no review: the round 3 reviewer read it at full text, hash matched, as a contrary entry (in `contrary_reviews`, which starts at line 73) and found it mixed, not contrary ([../paper/evidence/literature/review-round3-C05.json](../paper/evidence/literature/review-round3-C05.json):111-118). It was then moved from contrary to links ([../paper/evidence/literature/C05.json](../paper/evidence/literature/C05.json):1838-1868; "Moved from contrary to links (stance mixed)", line 1854). A contrary review is not a link review, so the link has none. Round 5: "AGDebugger stays in links, unreviewed and uncounted" ([../paper/evidence/literature/review-round5-C05.json](../paper/evidence/literature/review-round5-C05.json):257). Round 8: "has no link review and is not counted, as before" ([../paper/evidence/literature/review-round8-C05.json](../paper/evidence/literature/review-round8-C05.json):160).
+- Status: **not counted; described as mixed.** The C05-R4 argument says "AGDebugger is mixed" ([../paper/assertionoutline.md](../paper/assertionoutline.md):273). C05-R4 passes on its four direct counted links (review-round8-C05.json:160). The manuscript and technical report do not cite it.
+
+**Neither would count under a link review as read.** Both were read in full, but neither verdict was `supports`: RoCo was partial (under C04-R4), and AGDebugger's finding was accurate only in part (`"accurate": "partly"`, review-round3-C05.json:116). No count changes. A link review under the current reason is the only route to counting either one. This audit does not start one (research-review.md:668: no count change until a source-level review supports it).
+
+**The register has grown since.** The validation report now says "Links without any review: 10" ([../paper/validation-report.md](../paper/validation-report.md):8), and 501 links are proposed, so 109 are uncounted ([../paper/validation-report.md](../paper/validation-report.md):6; [../paper/SOURCES.md](../paper/SOURCES.md):8-9). The 8 new ones were added on 2026-12-09 and are uncounted by their own records: "not counted: no independent review and no cached PDF hash".
+- Literature sweep, 2 links, both C07-R4: arxiv:2611.29283 and arxiv:2604.15597 ([../paper/evidence/literature/C07.json](../paper/evidence/literature/C07.json):1323, 1354; [lit-sweep-integration.md](lit-sweep-integration.md):29-30, 141).
+- R08 full reads, 6 links: C01-R4 doi:10.5281/zenodo.14877367 and doi:10.1609/aaai.v39i2.32138 ([C01.json](../paper/evidence/literature/C01.json):2042, 2082); C05-R3 arxiv:2505.08203 ([C05.json](../paper/evidence/literature/C05.json):1368); C07-R4 doi:10.5281/zenodo.14877367 ([C07.json](../paper/evidence/literature/C07.json):1379); C13-R1 arxiv:2610.36715 and arxiv:2512.14629 ([C13.json](../paper/evidence/literature/C13.json):301, 334). Summary in [r08-register-integration.md](r08-register-integration.md):29-34, 150.
+
+The 10 are matrix rows 26, 27, 96, 118, 122, 177, 178, 179, 315 and 316 of [../paper/claim-evidence-matrix.csv](../paper/claim-evidence-matrix.csv), each with no reviewer and `counted = False`. Counted totals are unchanged (392 links, 317 works, 196 indirect; [../paper/validation-report.md](../paper/validation-report.md):6-9).
+
+**Still open after this section:** none of 2.1-b, 2.1-c or 2.1-d. The manuscript wording is proposed in [rev09-manuscript-proposals.md](rev09-manuscript-proposals.md) and is not applied. Nothing here needs RC1 run outputs.
