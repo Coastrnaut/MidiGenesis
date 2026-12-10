@@ -1,113 +1,84 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Invariant-only tests for the 18 entries (MG-1016, F31-B)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1015-1017-crosswalk` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1016-mg-1016-invariant-only-tests-18-entries/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add a retained-invariant map (`tests/evidence/entries/minv/invariants.tsv`) with a CMake check and planted self-test,
+and three small fixture-fed C++ invariant tests on the committed recorded dev cases: E17 step-loop failures (AC02),
+E42 pair inputs (AC04) and E31 B = C (AC05), each with a `--mutate` mode registered as a `WILL_FAIL` mutant test.
+E06 and E29 step loops and the product-behaviour invariants are mapped to existing tests by name; nothing in entry
+code, old harnesses, registration files or the crosswalk changes.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC/GCC/Clang) for the three invariant programs; CMake 3.25+ script mode for the map
+check.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: `r7_entry_cases` (tests/r6/r7/entry_cases.h: builds recorded-case run folders and runs
+`mg_evidence entry analyze` as a subprocess; product-free, links mg_test_harness only), the recorded dev archives
+extracted at configure time (`<build>/r6-recorded/e17|e31|e42`), `mg_evidence` (subprocess).
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: tab-separated `invariants.tsv`; scratch run folders under the test's binary dir, removed at exit.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `evidence.r8_invariant_map`, `evidence.r8_invariant_map_selftest`, `evidence.r8_inv_step_loops`,
+`evidence.r8_inv_pair_fields`, `evidence.r8_inv_by_construction` and the three `..._mutant` (`WILL_FAIL`).
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux/macOS full builds (CI).
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: test tooling.
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: each invariant test under its 900 s timeout (the old E17/E31/E42 tests take well under that).
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: dev and planted inputs only; no studio process, provider, registered run, `out/` or holdout; new
+files only (FR-010); registration through `mg_r7_converted_test` so `governance.r7_test_oracle_allowlist` checks the
+include and link allow-lists.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 40 map rows for 20 entries; 3 programs of about 100-150 lines each.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS | C++ and CMake only. |
+| II Offline deterministic core | PASS | No core change; tests offline and deterministic. |
+| III Safe integrations | PASS | No provider, no network; recorded replies only. |
+| IV Verified MIDI | N/A | |
+| V Test-first evidence | PASS | Expected values hand-written; mutants registered as WILL_FAIL; map self-test planted. |
+| VI Honest claims | PASS | Gaps are `harness`/`pending` rows listed as "not yet retirable"; AC05 estimand left to research. |
+| VII Provenance/privacy | PASS | Committed dev fixtures only. |
+| Qt-free mg_core | PASS | Programs link only the product-free harness. |
+| Paid window / holdout | PASS | No holdout input; E43/E63 not touched. |
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1016-mg-1016-invariant-only-tests-18-entries/
+├── plan.md, research.md, data-model.md, quickstart.md, contracts/invariant-map.md, checklists/, tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tests/evidence/entries/
+├── CMakeLists.txt                       # +1 include line (minv/CMakeLists.txt)
+└── minv/                                # new, MG-1016
+    ├── invariants.tsv                   # the retained-invariant map
+    ├── invariant_map.cmake              # map check (cmake -P)
+    ├── invariant_map_selftest.cmake     # planted maps
+    ├── inv_step_loops.cpp               # AC02, E17 recorded cases
+    ├── inv_pair_fields.cpp              # AC04, E42 recorded cases
+    ├── inv_by_construction.cpp          # AC05, E31 recorded case
+    └── CMakeLists.txt                   # registrations (mg_r7_converted_test + add_test)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one new folder matching the plan's `tests/evidence/entries/m*`; disjoint from MG-1015's
+`crosswalk/` (read-only input here) and from `tests/r6/**`.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No violations.
