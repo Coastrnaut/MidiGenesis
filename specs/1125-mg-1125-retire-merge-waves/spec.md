@@ -19,6 +19,18 @@
 - Owner 2026-12-09 (RC1 exploratory, Round 8 budgets): documents are deleted, not archived; history stays in git.
 - MG-1123 supplies `governance.r8_fold_readers`; MG-1126 supplies the permanent count check used for each new count record.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run. Each answer below is the recommended option, recorded as a reversible agent decision and reported in the hand-back.
+
+- Q: Where do the wave lists and approvals live? → A: In tracked files under `tests/fixtures/r8_waves/` (`wave-NN.tsv`, `-text`). They are not under specs/, so this spec's folder is never edited after its gate. A `.tsv` file is outside the document count. The approval column refers to an approval entry kept in the same folder's `approvals.tsv` (path, words verbatim, time EST, session, research confirmation).
+- Q: How large is a wave? → A: At most 50 paths, all from one rule and one owner. This keeps each owner approval readable and each revert small. Merges into one target volume go in one wave.
+- Q: Does a merge need proof that the content arrived? → A: The wave row names the target file and heading. `governance.r8_wave_rows` checks that the heading exists at the head. Whether the content is faithful is judged by the reviewer, not a byte check: merged prose is rewritten for its new volume (MG-1100). The reviewer's sign-off is the approval entry.
+- Q: Which count tool writes each new record? → A: MG-1126's `mg_repo_check docs-count --record`. If this feature lands before MG-1126, the record is written with MG-1099's existing counting-rule tool and recounted by MG-1126 at the end.
+- Q: What happens to the 17 cited-untracked paths if their branches never merge? → A: They get rows only if they are tracked at the record's commit. A path that never becomes tracked needs no row, and the record lists it as "not tracked".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A retired file leaves no reader and no lost record (Priority: P1)
@@ -63,7 +75,7 @@
 ### Functional Requirements
 
 - **FR-001**: Waves MUST start only after X06; merge waves also need their MG-1100 target written.
-- **FR-002**: Each wave MUST list for every path: disposition (retire or merge), rule, owner approval (verbatim, time, session), last commit, and for merges the target file and heading.
+- **FR-002**: Each wave (at most 50 paths, one rule and one owner; file `tests/fixtures/r8_waves/wave-NN.tsv`, approvals in `approvals.tsv`) MUST list for every path: disposition (retire or merge), rule, owner approval (verbatim, time, session), last commit, and for merges the target file and heading.
 - **FR-003**: A C++ check `mg_repo_check wave-rows` (CTest `governance.r8_wave_rows`) MUST verify each wave list against the current count record's disposition list and the head tree, with a planted-row self-test.
 - **FR-004**: Before a path leaves, every reader MUST be migrated (`governance.r8_fold_readers` on the wave list).
 - **FR-005**: Retired files MUST be deleted with `git rm` (no archive folder); their history stays in git.
@@ -71,7 +83,7 @@
 - **FR-007**: Research-owned rows (R23 steering history, R27) MUST carry research's confirmation as well as the owner's approval.
 - **FR-008**: `steer.md` and `inventory-review.md` MUST retire only after X06 and after every item citing them is recorded; `steer.md`'s operative rules are merged into CLAUDE.md first.
 - **FR-009**: Each wave MUST be followed by a new count record on the wave commit; record 1 is never edited.
-- **FR-010**: The 17 cited-untracked paths and every document added after 597bcf918 MUST get rows in the next count record.
+- **FR-010**: The 17 cited-untracked paths that are tracked at the record's commit, and every document added after 597bcf918, MUST get rows in the next count record; untracked ones are listed as "not tracked".
 - **FR-011**: A failed wave MUST be undone with a revert commit (no history rewrite).
 - **FR-012**: The holdout rule MUST hold for every listing; the spec and tasks MUST name the test for each acceptance item.
 
