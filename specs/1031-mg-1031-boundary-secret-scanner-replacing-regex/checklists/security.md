@@ -13,59 +13,59 @@ Depth: standard. Audience: reviewer before implement. Defaults (autonomous run):
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all data classes the old redaction replaced (secrets, e-mails, paths, personal terms) listed with their placeholders and order? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is every third-party key family named with its minimum length? [Completeness, Spec §FR-001, Contract pass 3]
-- [ ] CHK003 Are all three redaction callers outside `redactText` (connection flow, audit, credential store) covered by a requirement? [Completeness, Spec §FR-010, §FR-011]
-- [ ] CHK004 Are the exact invisible characters, Unicode spaces and full-width separators enumerated by code point? [Completeness, Spec §FR-006, §FR-007]
-- [ ] CHK005 Is the removal of the regular expressions from product code required, and their test-only home stated? [Completeness, Spec §FR-014]
-- [ ] CHK006 Is the content of the difference report (fields, location) specified? [Completeness, Spec Clarifications, Data model]
+- [x] CHK001 Are all data classes the old redaction replaced (secrets, e-mails, paths, personal terms) listed with their placeholders and order? [Completeness, Spec §FR-001]
+- [x] CHK002 Is every third-party key family named with its minimum length? [Completeness, Spec §FR-001, Contract pass 3]
+- [x] CHK003 Are all three redaction callers outside `redactText` (connection flow, audit, credential store) covered by a requirement? [Completeness, Spec §FR-010, §FR-011]
+- [x] CHK004 Are the exact invisible characters, Unicode spaces and full-width separators enumerated by code point? [Completeness, Spec §FR-006, §FR-007]
+- [x] CHK005 Is the removal of the regular expressions from product code required, and their test-only home stated? [Completeness, Spec §FR-014]
+- [x] CHK006 Is the content of the difference report (fields, location) specified? [Completeness, Spec Clarifications, Data model]
 
 ## Requirement Clarity
 
-- [ ] CHK007 Is "never weaker" defined operationally (which characters, compared how) rather than as an adjective? [Clarity, Spec §FR-004]
-- [ ] CHK008 Is the size limit given as an exact byte count and is the over-limit output defined? [Clarity, Spec §FR-009]
-- [ ] CHK009 Is "unbroken run" defined by its separator set and length threshold? [Clarity, Spec §FR-003]
-- [ ] CHK010 Is "complete token, not substring" defined per family (start boundary, minimum, end)? [Clarity, Spec §FR-005, Contract]
-- [ ] CHK011 Are the kept prefixes and the marker of each mask profile stated exactly? [Clarity, Spec §FR-010, Data model]
+- [x] CHK007 Is "never weaker" defined operationally (which characters, compared how) rather than as an adjective? [Clarity, Spec §FR-004]
+- [x] CHK008 Is the size limit given as an exact byte count and is the over-limit output defined? [Clarity, Spec §FR-009]
+- [x] CHK009 Is "unbroken run" defined by its separator set and length threshold? [Clarity, Spec §FR-003]
+- [x] CHK010 Is "complete token, not substring" defined per family (start boundary, minimum, end)? [Clarity, Spec §FR-005, Contract]
+- [x] CHK011 Are the kept prefixes and the marker of each mask profile stated exactly? [Clarity, Spec §FR-010, Data model]
 
 ## Requirement Consistency
 
-- [ ] CHK012 Is the order of listed secrets, size check, long-run rule and passes the same in the spec, clarifications, plan and contract? [Consistency, Spec Clarifications, Plan §Summary 2, Contract]
-- [ ] CHK013 Do the report-count rules (FR-012) agree with the long-run and withheld counting stated in the data model? [Consistency, Spec §FR-012, Data model]
-- [ ] CHK014 Are the SC-001 timing assertion scope (optimised builds) and the User Story 1 scenario consistent? [Consistency, Spec §SC-001, Clarifications]
-- [ ] CHK015 Is the statement that existing expected strings stay unchanged consistent with FR-003 changing Windows outputs for long runs? [Consistency, Spec §SC-005, §FR-003]
+- [x] CHK012 Is the order of listed secrets, size check, long-run rule and passes the same in the spec, clarifications, plan and contract? [Consistency, Spec Clarifications, Plan §Summary 2, Contract]
+- [x] CHK013 Do the report-count rules (FR-012) agree with the long-run and withheld counting stated in the data model? [Consistency, Spec §FR-012, Data model]
+- [x] CHK014 Are the SC-001 timing assertion scope (optimised builds) and the User Story 1 scenario consistent? [Consistency, Spec §SC-001, Clarifications]
+- [x] CHK015 Is the statement that existing expected strings stay unchanged consistent with FR-003 changing Windows outputs for long runs? [Consistency, Spec §SC-005, §FR-003]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK016 Are SC-001..SC-006 each measurable with a number or a yes/no outcome? [Measurability, Spec §SC]
-- [ ] CHK017 Is the parity corpus size and makeup (hand cases, generated cases, seed) specified so the evidence is reproducible? [Measurability, Research R6]
-- [ ] CHK018 Is a reviewed expected-difference list required, and is an unlisted difference defined as a failure? [Acceptance Criteria, Spec §US2 scenario 2]
+- [x] CHK016 Are SC-001..SC-006 each measurable with a number or a yes/no outcome? [Measurability, Spec §SC]
+- [x] CHK017 Is the parity corpus size and makeup (hand cases, generated cases, seed) specified so the evidence is reproducible? [Measurability, Research R6]
+- [x] CHK018 Is a reviewed expected-difference list required, and is an unlisted difference defined as a failure? [Acceptance Criteria, Spec §US2 scenario 2]
 
 ## Scenario Coverage
 
-- [ ] CHK019 Are planted values at start, middle and end of a long text required? [Coverage, Spec §US1]
-- [ ] CHK020 Are adversarial repeated inputs (each anchor repeated) required with a time bound? [Coverage, Spec §US4 scenario 3, §SC-004]
-- [ ] CHK021 Are safe Unicode texts (no credential) required to keep their output? [Coverage, Spec §US3 scenario 6]
-- [ ] CHK022 Are the forms the old rules leaked (quoted api_key value, escaped JSON names, unterminated value, zero-width split) each required? [Coverage, Spec §US3]
+- [x] CHK019 Are planted values at start, middle and end of a long text required? [Coverage, Spec §US1]
+- [x] CHK020 Are adversarial repeated inputs (each anchor repeated) required with a time bound? [Coverage, Spec §US4 scenario 3, §SC-004]
+- [x] CHK021 Are safe Unicode texts (no credential) required to keep their output? [Coverage, Spec §US3 scenario 6]
+- [x] CHK022 Are the forms the old rules leaked (quoted api_key value, escaped JSON names, unterminated value, zero-width split) each required? [Coverage, Spec §US3]
 
 ## Edge Case Coverage
 
-- [ ] CHK023 Are empty text, placeholder-only text, overlapping listed secret and token, invalid UTF-8, CRLF/NUL and the exact size boundary addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK024 Is concurrent redaction (shared session-secret list) addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK025 Is the behaviour for a key-like token longer than the long-run limit specified? [Edge Case, Spec §Edge Cases]
+- [x] CHK023 Are empty text, placeholder-only text, overlapping listed secret and token, invalid UTF-8, CRLF/NUL and the exact size boundary addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK024 Is concurrent redaction (shared session-secret list) addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK025 Is the behaviour for a key-like token longer than the long-run limit specified? [Edge Case, Spec §Edge Cases]
 
 ## Non-Functional Requirements
 
-- [ ] CHK026 Are the Qt-free and network-free constraints stated for the scanner? [Non-Functional, Spec §FR-013]
-- [ ] CHK027 Is linear-time, non-recursive behaviour required independently of input shape? [Non-Functional, Spec §FR-002]
-- [ ] CHK028 Is "never throws" required? [Non-Functional, Spec §FR-009]
+- [x] CHK026 Are the Qt-free and network-free constraints stated for the scanner? [Non-Functional, Spec §FR-013]
+- [x] CHK027 Is linear-time, non-recursive behaviour required independently of input shape? [Non-Functional, Spec §FR-002]
+- [x] CHK028 Is "never throws" required? [Non-Functional, Spec §FR-009]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK029 Is the requirement that tests use only fake values built in the test (no real key, no key file) stated? [Assumption, Spec §Assumptions]
-- [ ] CHK030 Is the MG-1029 dependency characterised (move only) and the file placement after it stated? [Dependency, Spec §Assumptions, Research R8]
-- [ ] CHK031 Is the source-guard constraint (`apiKey"`/`api_key"` byte sequences in `src/`) recorded so new code does not break the credentials test? [Dependency, Plan §Technical Context]
+- [x] CHK029 Is the requirement that tests use only fake values built in the test (no real key, no key file) stated? [Assumption, Spec §Assumptions]
+- [x] CHK030 Is the MG-1029 dependency characterised (move only) and the file placement after it stated? [Dependency, Spec §Assumptions, Research R8]
+- [x] CHK031 Is the source-guard constraint (`apiKey"`/`api_key"` byte sequences in `src/`) recorded so new code does not break the credentials test? [Dependency, Plan §Technical Context]
 
 ## Ambiguities and Conflicts
 
-- [ ] CHK032 Is the out-of-scope Unicode handling (full-width Latin letters in key prefixes, NFKC) recorded as a limitation rather than left implicit? [Ambiguity, Research R5]
+- [x] CHK032 Is the out-of-scope Unicode handling (full-width Latin letters in key prefixes, NFKC) recorded as a limitation rather than left implicit? [Ambiguity, Research R5]

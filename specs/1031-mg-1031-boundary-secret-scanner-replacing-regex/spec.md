@@ -226,7 +226,9 @@ covers both masking profiles.
 - **SC-004**: The adversarial repeated inputs of User Story 4 (at least 6, each at least 1 MB) each finish in under
   2 seconds.
 - **SC-005**: The existing redaction-related tests (privacy, context minimization, tool-result redaction, provider,
-  key accounts, connection flow, credentials) pass with unchanged expected outputs.
+  key accounts, connection flow, credentials) pass with unchanged expected outputs. (No existing test asserts that a run
+  over 256 characters is kept: `test_context_minimization` and `core.redaction_long_input` already accept `[long token]`,
+  so FR-003 needs no expected-string edit.)
 - **SC-006**: The regex census shows no regular expression left in `privacy.cpp` and `credentials.cpp`.
 
 ## Assumptions
@@ -239,3 +241,6 @@ covers both masking profiles.
 - MG-1024's UTF-8 validator is used only to describe invalid bytes in tests; the scanner itself treats bytes, so invalid
   UTF-8 never shortens a token.
 - No change to MCP, CLI or Studio behaviour other than outputs that are redacted more.
+- Limitation (recorded, not handled): full-width or other confusable Latin letters inside key prefixes (for example a
+  full-width `ｓｋ-ant-`) and Unicode normalisation (NFKC) are out of scope; such text is redacted only by the long-run
+  rule or the listed/session secrets.
