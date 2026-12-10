@@ -42,5 +42,6 @@ endif()
 # MG-862 (R6-280): the DAW report comparers (checks/daw_reports.cpp) read MIDI with the independent SMF reader of the
 # file-format oracles (MG-861), never mg_core's reader; both sources are standard C++ only.
 target_sources(mg_repo_check PRIVATE
-    "${PROJECT_SOURCE_DIR}/tests/oracles/fileformat/smf.cpp"
-    "${PROJECT_SOURCE_DIR}/tests/oracles/fileformat/sha256.cpp")
+    "${PROJECT_SOURCE_DIR}/tests/oracles/fileformat/smf.cpp")
+# MG-1026: the oracle SHA-256 is no longer compiled into the checker; every checker hash uses mg_core's sha256Hex
+# (governance.r8_oracle_contamination keeps oracle sources out of tool and product builds; smf.cpp is its one exception).
