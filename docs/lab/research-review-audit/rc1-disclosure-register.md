@@ -627,7 +627,7 @@ rows: no protocol term changed. Corrected after the lead's wire.jsonl reading: t
     - **When:** present at 16:27:57, 2026-12-09; unchanged through 06:23:07, 2026-12-10.
     - **Effect on evidence:** none. They change no block check. Room is computed with them subtracted.
     - **Ruling:** rulings §20.4, §24; amended K07 (15394c207) holds as written.
-    - **Status:** accepted. A per-request reservation journal is in the Round 8 backlog (lead). Whether the two holds
+    - **Status:** accepted. A per-request reservation journal is in the engineering backlog (lead). Whether the two holds
       are the same request is unknown and stays so.
 
 12. **R-3 ran in three segments; one 39 s false stop.**
@@ -637,8 +637,8 @@ rows: no protocol term changed. Corrected after the lead's wire.jsonl reading: t
       slot-8's Round 8 test binary (`mg_qt_tests.exe`, PID 3824), not a paid-lane process. P018's end check had passed
       with fails 0. The check became path-based (frozen bin-root or reserve build only). R-3 resumed at P019 after a
       re-hash of 46/46.
-    - **Disclosure line:** "A Round 8 build slot was running product tests on the same machine during R-3. This is
-      allowed: Round 8 runs in parallel with the paid lanes. A lead-script process check mistook its test binary for a
+    - **Disclosure line:** "A Round 8 build slot was running product tests on the same machine during R-3. This was
+      allowed: Round 8 work ran in parallel with the paid lanes. A lead-script process check mistook its test binary for a
       paid process and stopped the chain for 39 s. No request was in flight and nothing was resent."
     - **When:** stop 23:46:30, resume 23:51:33 (2026-12-09); false stop 00:04:35, resume 00:05:14; END CLEAN 00:24:46,
       lock free 00:24:44 (2026-12-10). 30/30 briefs.
@@ -764,7 +764,7 @@ rows: no protocol term changed. Corrected after the lead's wire.jsonl reading: t
     - **What happened:** E32-r2 ended run_failed, result not_run, reason `analysis_error: RuntimeError`, with no message
       or input line. Engineering's diagnosis (f1f4240ab on round8/e32-nonfinite) found that fold A's cross-fit
       threshold was k = +inf, a registered candidate meaning "flag nothing" (e32.cpp:506-521 at 3190b5597). The analysis
-      wrote it raw to /result/primary/thresholds/A, and the canonical writer refuses a non-finite number. A Round 8 fix
+      wrote it raw to /result/primary/thresholds/A, and the canonical writer refuses a non-finite number. A backlog fix
       (round8/e32-nonfinite c268946b9) writes non-finite values as null with `k_status` "infinite" or "not_a_number"
       and changes nothing else. Byte-identity against a frozen-equivalent build was shown on five finite planted cases
       (report.json bfaf89b7…55cf). The analysis step alone was re-run on E32-r2's recorded results, hash-checked, with
@@ -838,8 +838,8 @@ rows: no protocol term changed. Corrected after the lead's wire.jsonl reading: t
 
 None of these lines is an RC1 entry or evidence of record. Each is labelled exploratory and never pooled with RC1.
 
-25. **E32 exploratory rerun after the Round 8 album-route fix (planned).**
-    - **What happened:** the album-route fix is a Round 8 feature under its own id (MG-1111, on round8/integ), with its
+25. **E32 exploratory rerun after the album-route fix, backlog item MG-1111 (planned).**
+    - **What happened:** the album-route fix is a backlog feature under its own id (MG-1111, on round8/integ), with its
       own spec, tests and gate. A rerun after it is outcome-informed and is labelled "E32 rerun on Round 8 build <sha>
       after the album-route fix; exploratory, not RC1, not confirmatory". Before the rerun, research records in a dated
       note the build sha, the one changed step with its diff, and that every other input, registered constant
@@ -1009,7 +1009,7 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
       phi) under the label "method 10". Their test (tests/r6/stats/test_effects.py:122-133) uses the same plain
       formula, so it could not catch this. The corrected numerator reproduces 17 of 18 method-10 rows of Newcombe's
       Table III; plain phi reproduces 7. `tost_paired_proportions` (stats.py:784-790) and `studio stats proportion`
-      paired (studio_stats.cpp:344) inherit the label. The Round 8 stats oracle (round8/integ-next,
+      paired (studio_stats.cpp:344) inherit the label. The engineering backlog's stats oracle (round8/integ-next,
       tests/oracles/stats_methods/proportion.cpp:145-176, goldens newcombe_paired_score.json) repeats the plain
       formula under the method-10 label.
     - **RC1 scope (b18):** no RC1 registered analysis calls the function. The package lists it as not validated and
@@ -1024,7 +1024,7 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
     - **Effect on evidence:** none for RC1.
     - **Ruling:** rulings §36 rulings 1 and 4; §36 update (under §38); §40. Fix is MG-1129 (post-run sweep): keep the
       existing function's numbers (frozen parity), relabel it method 8, add a separate method-10 function in Python and
-      C++ with the §36 goldens, and replace the Round 8 oracle goldens. No frozen binary or registered script is
+      C++ with the §36 goldens, and replace the backlog stats oracle's goldens. No frozen binary or registered script is
       touched.
     - **Status:** closed for RC1. The research text corrections are done (rev-redteam-fix-log-b.md and
       r8-oracle-protocol-review-2.md, dated notes at 6530ad21b). scripts/experiments/README.md:153 is a product path
@@ -1175,7 +1175,7 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
       the within-album diversity check, and the registered B vs C contrast; C18 has no RC1 test). Exclusions 0 is
       correct: the registered rule excludes only crashes and timeouts.
     - **Ruling:** rulings §42, §46, §48 (meanOr0 backlog), §49; agents-1210b/b33, b38.
-    - **Status:** closed. Round 8 follow-ups: a product id so `auto log` can address an album run (own test), a
+    - **Status:** closed. Backlog follow-ups: a product id so `auto log` can address an album run (own test), a
       separate entry id for a new E31 version that uses it, and the `meanOr0` fix (lead's backlog). C18 wording
       changes go with the post-run manuscript pass (b7).
 
@@ -1338,7 +1338,7 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
       missingness under O-c.
     - **When:** 11:28 EST, 2026-12-10.
     - **Effect on evidence:** none.
-    - **Ruling:** rulings §34 O-c result. The plan-token fix is Round 8 MG-1128 (citing 7c01540bd).
+    - **Ruling:** rulings §34 O-c result. The plan-token fix is backlog item MG-1128 (citing 7c01540bd).
     - **Status:** closed.
 
 51. **O-min = T0 (`--role-tools off`) on binary 65bcd68d7, recorded before any O send.**
@@ -1354,7 +1354,7 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
       base-build check added commits to a5e6992e2, with a T2 fallback if it failed. The lead's check added no commits.
       The quality files match byte for byte and defaults identity against 8555d5e46 is 77/77. Its one test failure
       (`cli.r6_studio_client_cli_parity` e057) also occurs on 8555d5e46, comes from long Windows working paths
-      (`ws.archive.io`, archive_container.cpp:291) and does not touch aisong; it is a separate Round 8 fix. No fullsong
+      (`ws.archive.io`, archive_container.cpp:291) and does not touch aisong; it is a separate backlog fix. No fullsong
       ran. O and O-min use the single binary 65bcd68d7, O-min stays T0, and the a5e6992e2 copy is kept for reference
       only. The choice never switches once O has started.
     - **Label (rulings §42):** O6 item 4 governs. The O-min line is labelled "exploratory tools-off pilot on
@@ -1504,7 +1504,7 @@ Carried from b8:
 New:
 7. Protocol O pre-GO checks (rulings §43, §51): no stray O-* file before the first send, ring contents logged, order
    file sha256 match, and research's check of both key-split rules in the O driver and itemO (items 31, 52).
-9. MG-1129 (post-run sweep): relabel method 8, add method 10 with the §36 goldens, replace the Round 8 oracle
+9. MG-1129 (post-run sweep): relabel method 8, add method 10 with the §36 goldens, replace the backlog stats oracle's
    goldens, fix the inherited labels and scripts/experiments/README.md:153; the 400 USD study's oracle row stays
    blocked until then (item 35).
 10. Silent offline fallback after truncated role answers (item 56, rulings §70): per-line truncated-role counts are
@@ -1512,7 +1512,7 @@ New:
 11. E44 analysis-only rerun (item 57, rulings §69, §71): deviation item 49 with the owner's words, then the run and
     its report beside the frozen not_run.
 
-Tracked as Round 8 backlog, not counted here: the `auto log` album-run product id and the new E31 entry id, the
+Tracked in the engineering backlog, not counted here: the `auto log` album-run product id and the new E31 entry id, the
 e31.cpp `meanOr0` fix (item 42), the e057 long-path test failure (item 51), and MG-1128 (item 46).
 
 Closed by this merge: b8 open 5 (E04 part) and 6 (O-min choice); b32's new items 1 (E31 notes, §42; exit 5, §49),
