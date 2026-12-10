@@ -35,7 +35,7 @@ std::vector<RecipeFinding> validateRecipeDocument(const Json& document);   // pa
 
 struct RecipeComposeOptions { std::uint64_t seed = 1; std::optional<double> tempo; std::string title; };
 struct RecipeComposeResult { Composition composition; ComposeReport report; double tempo = 0; };
-// Refuses an invalid recipe (first finding's code) and a tempo outside the recipe range (recipe.tempo_range).
+// Refuses an invalid recipe (recipe.invalid, message = first finding) and a tempo outside the recipe range (recipe.tempo_range).
 Result<RecipeComposeResult> composeRecipe(const Recipe& r, const RecipeComposeOptions& options);
 // The mg.recipe.compose/1 manifest; midiBytes are the exact bytes written (count and sha256).
 Json recipeComposeManifest(const Recipe& r, const std::optional<RecipeMigration>& migration,

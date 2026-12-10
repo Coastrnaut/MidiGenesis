@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Publish the contract header `include/midigenesis/generators/recipes.h` exactly as contracts/recipes-api.md (types, constants `kRecipeSchema` "mg.recipe/1", `kRecipeComposeSchema` "mg.recipe.compose/1", `kMaxRecipeDocumentBytes` 256 KiB, `kMaxRecipeRoles` 12; function declarations; no implementation) and commit it on its own
+- [X] T001 Publish the contract header `include/midigenesis/generators/recipes.h` exactly as contracts/recipes-api.md (types, constants `kRecipeSchema` "mg.recipe/1", `kRecipeComposeSchema` "mg.recipe.compose/1", `kMaxRecipeDocumentBytes` 256 KiB, `kMaxRecipeRoles` 12; function declarations; no implementation) and commit it on its own
 
 ## Phase 2: Foundational (blocks every story)
 
