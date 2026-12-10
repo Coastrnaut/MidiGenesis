@@ -26,7 +26,7 @@ token wrappers (`-DMODE=try`, -j 8, below-normal, ctest -j 4 --timeout 900).
 - [X] T005 [US1] Compute the 300 MiB zero-byte golden once with the independent oracle (tests/oracles/fileformat/sha256 through its existing runner or a one-off build of it), record command and value in a comment, and write `large`: create the file (sparse where possible), `sha256File` equals golden and size 314572800, remove the file in every path
 - [X] T006 [US1] Write `errors`: missing path, a folder, and (POSIX) a file with no read permission -> `io.read`, no digest
 - [X] T007 [US1] Add the regular-file check to `sha256File` in `src/core/project.cpp` (folder/non-regular -> `io.read` "not a regular file"; open failure message unchanged)
-- [ ] T008 [US1] Switch `sha256LfOf` in `src/analysis/corpus.cpp:99` to `sha256HexLf`; run the corpus tests (`-R corpus`)
+- [X] T008 [US1] Switch `sha256LfOf` in `src/analysis/corpus.cpp:99` to `sha256HexLf`; run the corpus tests (`-R corpus`)
 
 ## Phase 4: User Story 2 - Repository checker uses the product hash (P1)
 
@@ -34,8 +34,8 @@ token wrappers (`-DMODE=try`, -j 8, below-normal, ctest -j 4 --timeout 900).
 
 - [X] T009 [US2] Replace the private SHA-256 in `tools/repo_check/checks/shot_util.cpp:31` and `tools/repo_check/checks/ux_inventory.cpp:53` with forwards to `mg::sha256Hex`
 - [X] T010 [US2] Replace oracle use in `tools/repo_check/checks/release_util.h:25,298` and `tools/repo_check/checks/r6_283_util.h:22,248` with `mg::sha256Hex` (holdout_seal.h follows through `rel::`), removing the oracle includes
-- [ ] T011 [US2] Remove `tests/oracles/fileformat/sha256.cpp` from `tools/repo_check/CMakeLists.txt:46` (keep smf.cpp with its MG-862 comment); re-run `cmake --preset` for the slot
-- [ ] T012 [US2] Run the repo_check, release, holdout-seal and ux tests touched (`-R "repo_check|release|holdout|ux_|shot"`) and compare with the pre-change results
+- [X] T011 [US2] Remove `tests/oracles/fileformat/sha256.cpp` from `tools/repo_check/CMakeLists.txt:46` (keep smf.cpp with its MG-862 comment); re-run `cmake --preset` for the slot
+- [X] T012 [US2] Run the repo_check, release, holdout-seal and ux tests touched (`-R "repo_check|release|holdout|ux_|shot"`) and compare with the pre-change results
 
 ## Phase 5: User Story 3 - Contamination guard (P1)
 
@@ -54,11 +54,11 @@ token wrappers (`-DMODE=try`, -j 8, below-normal, ctest -j 4 --timeout 900).
 - [X] T018 [P] [US4] `src/core/random.cpp:11` forward; `src/mcp/studio/studio_toolsafety_fuzz.cpp:55` forward; `src/orchestration/pairwise_judge.cpp:39` `fnv1a(s, h)` -> `fnv1a64(s, h)`
 - [X] T019 [P] [US4] `src/pianoroll/proposal.cpp:16` Fnv::byte -> `fnv1a64Update`; `include/midigenesis/workspace/ids.h:152` -> `fnv1a64Update(kMgFnvBasis, ...)`; `src/mgl/motif.cpp:38` -> `kStdFnvBasis`
 - [X] T020 [US4] `src/workspace/archive_container.cpp:75` `crc32Update` forwards to the core one (header declaration kept); `tools/repo_check/checks/shot_util.cpp:75` `crc32` forwards
-- [ ] T021 [US4] Run the callers' tests (`-R "pianoroll|pairwise|motif|workspace|archive|toolsafety|shot"`) unchanged
+- [X] T021 [US4] Run the callers' tests (`-R "pianoroll|pairwise|motif|workspace|archive|toolsafety|shot"`) unchanged
 
 ## Phase 7: Polish
 
-- [ ] T022 Build Release through the build token; targeted tests through the test token: `^core\.util_(hash|crc)`, `^governance\.r8_oracle_contamination$`, the area tests of T008/T012/T021, `^(governance|docs)\.` (only the four known failures)
+- [X] T022 Build Release through the build token; targeted tests through the test token: `^core\.util_(hash|crc)`, `^governance\.r8_oracle_contamination$`, the area tests of T008/T012/T021, `^(governance|docs)\.` (only the four known failures)
 - [X] T023 Confirm `tools/ledger/`, `tools/evidence/`, `tests/oracles/`, `src/analysis/analysis.cpp`, `src/pianoroll/render_cache.cpp` and `src/CMakeLists.txt` unchanged; plan lists every copy with its disposition (SC-005)
 
 ## Dependencies & Execution Order
@@ -95,3 +95,11 @@ MVP = US1 + US2 (AC03). Then US3 (AC06) and US4. WIP commit per phase.
   script already runs standalone: `cmake -DROOT=<repo> -P tests/governance/r8/oracle_contamination.cmake` printed
   `r8_oracle_contamination: OK files=1780 exceptions=2` on 874f40761.
 - T008/T011/T012/T021/T022 wait for the rebuild and the test token (T011's slot re-configure runs with the rebuild).
+- T008/T011/T012/T021/T022 results (2026-12-09 ~22:15 EST; slot re-configured, Release build of 1bed3821e through the
+  build token, then the test token, `ctest -j 4 --timeout 900`, regex `^core\.util_|corpus|repo_check|release|holdout|
+  ux_|shot|pianoroll|pairwise|motif|workspace|archive|toolsafety|^(governance|docs)\.`): 517 of 522 passed.
+  core.util_hash_vectors, util_hash_large_file, util_hash_errors, util_crc_fnv, core.r7_corpus, cli.r7_corpus and every
+  repo_check/release/holdout/ux/pianoroll/workspace/archive/toolsafety test passed; governance.r6_pin_manifest and
+  cmake_script_policy pass after 491c7ba9d and 1bed3821e. Failures: the four known round8/integ ones and
+  governance.r6_evidence_build_record (build inputs changed after the MG-769 freeze; every Round 8 branch with build
+  input trips it). governance.r8_oracle_contamination is not registered yet (T016); its standalone run is OK.
