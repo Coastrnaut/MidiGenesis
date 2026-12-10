@@ -178,24 +178,29 @@ A brief says only "dark and moody" (R8F13-AC05). A jazz brief has chromatic pass
 - **FR-002**: The location format MUST carry: track index (-1 when song-wide), track name, role name, 1-based bar,
   1-based beat, tick within beat (the `bar.beat.tick` text of the existing position format), start tick, end tick
   (exclusive), section label when the location lies in a declared section, and the sorted note ids. Its one-line text
-  form is `T<track>:<bar.beat.tick>` (song-wide: `song:<bar.beat.tick>`), followed by ` [<start>,<end>)`.
+  form is `T<track>:<bar.beat.tick>` (song-wide: `song:<bar.beat.tick>`), followed by ` [<start>,<end>)`. A
+  song-wide finding (key, unstated fields, `role.missing`, length) has track -1 and the span [0, song end tick), where
+  the song end tick is the latest note end (0 for an empty song).
 - **FR-003**: Findings MUST serialise to deterministic JSON (`midigenesis.findings/1`): a `findings` array in the
   order of FR-004 and a `counts` object with the number of findings per severity and status; byte-identical across
   runs on the same input.
 - **FR-004**: The checks MUST run in the fixed order key, tempo, metre, register/role, form, pitch; inside a check,
   findings are ordered by track index, then start tick, then note id. A check emits at most 100 findings per code and
   then one advisory `findings.truncated` finding naming the code and the number left out.
-- **FR-005 (key, AC01/AC06)**: The key check MUST use only the notes-only key estimate (the chord map and declared key
+- **FR-005 (key, AC01/AC06)**: The key check (code `key.mismatch`, hard when the brief states a key) MUST use only
+  the notes-only key estimate (the chord map and declared key
   are never read for the verdict). Rules: undefined estimate → `not_estimable` with the estimate's reason; tie set with
-  more than one key → `ambiguous` with the tied keys listed; third-degree share of the realised tonic below 5% of the
-  pitched duration → `ambiguous`, mode `undecided`, tonic reported (FB-029); otherwise for a major-family or
+  more than one key → `ambiguous` with the tied keys listed; third-degree share below 5% (share = histogram weight on the
+  realised tonic's minor and major third, tonic + 3 and tonic + 4 semitones, divided by the total histogram weight,
+  using the estimate's own weighted histogram: duration, Bass-role notes x2) → `ambiguous`, mode `undecided`, tonic reported (FB-029); otherwise for a major-family or
   minor-family target: `met` when tonic and family equal, else `violated`; for any other mode: `met` only when tonic
   equal AND scale pitch-class set equal (REV-12 modal tonic). Confidence is the estimate's correlation and the margin
   to the runner-up is reported. A declared (metadata) key different from the realised one is reported in the same
   finding's message and `declared` field and never changes the status.
 - **FR-006 (key verdict in the instrument)**: The existing adherence instrument's notes-only key verdict MUST stop
   passing on an undefined estimate: on undefined input its key field reports `pass: false` with `status:
-  not_estimable` and the reason; on a tie it reports `status: ambiguous` and the tied keys; on a defined untied
+  not_estimable` and the reason (`empty` or `flat_distribution`); on a tie it reports `status: ambiguous`, reason `tie` and the tied keys
+  (`tied_keys`, empty otherwise); a third-poor estimate reports `status: ambiguous`, reason `third_poor`; on a defined untied
   estimate the existing rule applies plus the modal tonic check of FR-005, with `status: met|violated`.
 - **FR-007 (tempo/metre, AC02)**: The tempo check MUST compare the stated tempo with every tempo event of the realised
   map (within 0.5 BPM) and report one hard `tempo.mismatch` finding per deviating event located at its tick; the metre
@@ -205,7 +210,8 @@ A brief says only "dark and moody" (R8F13-AC05). A jazz brief has chromatic pass
   0..127, low <= high). A note of a track with that role outside the range gives one hard `register.out_of_range`
   finding per note. Without an explicit range, notes outside the role's default register give advisory
   `register.outside_default` findings. A required Drums or Percussion role whose track is not on the GM percussion
-  channel gives a hard `role.channel` finding.
+  channel gives a hard `role.channel` finding. A role the brief requires anywhere in the song with no track of that
+  role holding a note gives a hard song-wide `role.missing` finding.
 - **FR-009 (form, AC04)**: When the brief states sections or a length in bars, the form check MUST compare the
   requested bar count with the actual note extent (last note end) and report `form.truncated` (actual extent ends
   more than one bar early) or `form.extra_bars` (an event starts at or after the requested end), located at the last
@@ -220,7 +226,8 @@ A brief says only "dark and moody" (R8F13-AC05). A jazz brief has chromatic pass
   semitones within the same track, duration at most one beat) or other. Under `passing`, passing notes are counted in
   one advisory `pitch.chromatic_passing` finding with status `met`; under `free`, all out-of-key notes are counted in
   that finding; other out-of-key notes give advisory `pitch.out_of_key` findings. Out-of-key notes are never hard.
-  Explicitly excluded pitch classes and explicit role ranges remain hard under every setting.
+  Explicitly excluded pitch classes (hard `pitch.excluded_class`, one per note) and explicit role ranges remain hard
+  under every setting.
 - **FR-012**: The checks MUST be read-only, deterministic and offline, live in the Qt-free core library, and reuse the
   existing brief parsing, structure adherence and key estimate; they add no metric to the metric registry.
 - **FR-013**: The brief parser MUST refuse invalid new fields with the existing codes: `adherence.brief.type` (wrong
@@ -248,6 +255,9 @@ A brief says only "dark and moody" (R8F13-AC05). A jazz brief has chromatic pass
 - **SC-003**: Two runs over the same input give byte-identical findings JSON.
 - **SC-004**: Inputs using no new brief field give byte-identical `midigenesis.adherence/1` documents before and after
   the change, except the instrument key field of FR-006 (checked on the existing adherence tests).
+- **SC-006 (evidence)**: SC-001..SC-003 and SC-005 are shown by the CTest `core.findings`
+  (tests/core_standalone/findings_check.cpp, log line `findings_check: OK`); SC-004 by the existing adherence tests
+  (`core.brief_adherence`, `cli.adherence`, `cli.r6_studio_adherence`, `core.r6_adherence*`) in the targeted run log.
 - **SC-005**: Every hard finding carries a location with a valid track or `song` scope and a tick span inside the
   song (100% of hard findings).
 

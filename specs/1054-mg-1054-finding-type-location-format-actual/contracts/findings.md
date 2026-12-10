@@ -34,7 +34,7 @@
 
 ## Instrument key field (FR-006)
 
-`score_vs_plan.key` gains `status` (met, violated, ambiguous, not_estimable), `reason` (empty, empty, flat_distribution,
+`score_vs_plan.key` gains `status` (met, violated, ambiguous, not_estimable), `reason` ("", empty, flat_distribution,
 tie, third_poor) and `tied_keys` (array, empty unless tied); `pass` is true only for `met`; `rule` becomes
 `tonic_and_mode` (major/minor family) or `tonic_and_pitch_class_set` (other modes). Other fields unchanged.
 
