@@ -117,3 +117,21 @@ Section 2 defines the primary outcome as "the bench's own acceptance field". The
 - The `accepted` integer is not used.
 
 Nothing else changes: arms, cells, order, estimand, interval, decision rules and stops stay as frozen. This amendment is made before any T1 send, so the analysis stays pre-specified.
+
+**A2 (2026-12-10, research, before any T1 send): T1 runs as two seed halves.**
+
+- **Why.** The full line's dry-run worst case is W = 405.225980 USD: claude-tools at (1 + 1 repair) × 6 iterations × 8192 tokens. That exceeds the engineering share cap, so the binary refused it (S 1.416072 + W > 400.00). Nothing was sent; the expected actual cost is still about 30-40 USD.
+- **The change.** The frozen line runs as two lines that differ only in `--seeds`:
+  - first `--seeds 2`, then `--seeds 3`;
+  - every other flag is unchanged: arms `claude-direct-mgl,claude-tools`, `--prompts 30`, `--repairs 1`, `--tool-iterations 6`, `--a4 no`, `--effort medium`.
+- **Bound and gate per half:**
+  - each half has its own dry-run W (about 203) and its own cap of min(S + W, share cap), with S re-read before each half;
+  - each half passes the per-line credit gate on its own W.
+- **Why the analysis is unaffected.** A pair is (prompt, seed), and both arms of a pair are in the same half. So pairing, the estimand, the interval method and the decision rules are as frozen.
+- **If only the seed-2 half completes** (time stop or credit): the analysis uses its complete pairs, and the report says so.
+  - Rule (a) keeps its rate: at most 1 loop_limit cell out of 30 tools cells (3 out of 60 scaled; 1.5 rounded down).
+  - Rules (b) and (c) apply unchanged.
+- **Not chosen:**
+  - (a) the research share: it is held for the evidence lane until the sentinel and for MIDI leftover after;
+  - (c) fewer tool iterations: that changes the question the study asks;
+  - (d) waiting: the room only shrinks.
