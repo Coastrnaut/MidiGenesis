@@ -24,7 +24,7 @@ planted defect or on the missing option before the change it guards.
 
 - [X] T006 [US2] Add the core-only part of tests/cmake/core_only_test.cmake: Qt OFF, tests OFF, `-DCMAKE_DISABLE_FIND_PACKAGE_Python3=ON -DCMAKE_DISABLE_FIND_PACKAGE_Python=ON` in WORK/a and WORK/bb-second; target sets from the CMake file API codemodel (query written before configure); require mg_core, mg_ledger, mg_repo_check, mg_evidence; refuse mg_*_tests and test_* targets; each artifact path under its own binary dir
 - [X] T007 [US2] Add the docs-absent run: copy CMakeLists.txt, CMakePresets.json, cmake/, include/, src/, tools/, plugins/, tests/oracles/ into WORK/src-nodocs; configure; every docs/ path in the output must start with a pending entry (`docs/lab/engineering/rounds/round3/design/tokens.json`, `docs/lab/engineering/rounds/round3/design/icons/`); print `pending docs read: <path>`
-- [X] T008 [US2] Add FULL=ON mode: build mg_core, mg_ledger, mg_evidence in both dirs and run each tool's usage/self check (exit 0); not registered by default
+- [X] T008 [US2] Add FULL=ON mode: build mg_core, mg_ledger, mg_evidence in both dirs and run each tool's usage/self check (documented exit code: mg_evidence 0, mg_ledger 2, spec US2 scenario 3); not registered by default
 
 ## Phase 5: User Story 3 - Oracle warnings (P2)
 
@@ -83,3 +83,13 @@ round8/integ ones (r6_ledger_lint, r6_spec_frozen_at_gate, round6_migration, tem
 governance.r6_tooling_portable (fixed in 91e809f31 and c32c68502, both re-run and passing); governance.r6_evidence_build_record
 (EBR-007 "build input after freeze": every Round 8 branch that changes a build input fails it, including MG-1005/1008
 commits from the census group; not fixable on a round8 branch without changing the freeze rule, reported to the lead).
+
+## /speckit-implement validation (2026-12-09)
+
+Process note: the tasks above were carried out before /speckit-implement was invoked for this feature (a slip; every
+other step went through its skill). The implement run then validated each task against the code: checklists
+requirements 16/16 and build 26/26; options and refusals in CMakeLists.txt, evidence behind its option in
+tools/CMakeLists.txt, mg_apply_warning_flags and its oracle call, four check scripts registered in tests/build.cmake and
+passing in the targeted run, FR-003 comparison recorded. Fixed during validation: T008 wording now names the documented
+usage exit codes (mg_ledger 2) instead of "exit 0"; T013 plants the three flags one at a time on one copied tree
+(same coverage as three trees). No code change was needed.
