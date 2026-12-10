@@ -25,7 +25,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T007 Build and run `^core\.(additive_meter|rhythm_guide)$` (parity pins, SC-004) and `^(governance|docs)\.` through the tokens; log under specs/1065-mg-1065-seven-eight-additive-meter/evidence/
+- [X] T007 Build and run `^core\.(additive_meter|rhythm_guide)$` (parity pins, SC-004) and `^(governance|docs)\.` through the tokens; log under specs/1065-mg-1065-seven-eight-additive-meter/evidence/
 - [X] T008 Run quickstart.md; tick tasks
 
 ## Dependencies

@@ -27,7 +27,7 @@ implement step (same files).
 
 ## Phase 5: Polish
 
-- [ ] T010 Build and run `^core\.(dynamics_articulation|rhythm_guide)$` and `^(governance|docs)\.` through the tokens; log under specs/1064-mg-1064-dynamics-curve-articulation/evidence/
+- [X] T010 Build and run `^core\.(dynamics_articulation|rhythm_guide)$` and `^(governance|docs)\.` through the tokens; log under specs/1064-mg-1064-dynamics-curve-articulation/evidence/
 - [X] T011 Run quickstart.md; tick tasks
 
 ## Dependencies

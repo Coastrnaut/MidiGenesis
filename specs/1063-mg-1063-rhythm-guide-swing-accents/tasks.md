@@ -44,8 +44,8 @@
 
 ## Phase 7: Polish
 
-- [ ] T016 Build, run `core.rhythm_guide`, `^(governance|docs)\.` and the generator/song/engine areas (`bass|song|engine|golden|generator`) through the tokens; save logs under specs/1063-mg-1063-rhythm-guide-swing-accents/evidence/
-- [ ] T017 Run quickstart.md and tick tasks
+- [X] T016 Build, run `core.rhythm_guide`, `^(governance|docs)\.` and the generator/song/engine areas (`bass|song|engine|golden|generator`) through the tokens; save logs under specs/1063-mg-1063-rhythm-guide-swing-accents/evidence/
+- [X] T017 Run quickstart.md and tick tasks
 
 ## Dependencies
 

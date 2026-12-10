@@ -36,8 +36,8 @@
 
 ## Phase 7: Polish
 
-- [ ] T014 Build and run `^core\.(song_from_source|rhythm_guide)$`, `^(governance|docs)\.` and the song/engine/golden areas through the tokens; logs under specs/1066-mg-1066-eight-bar-source-song/evidence/
-- [ ] T015 Run quickstart.md; tick tasks
+- [X] T014 Build and run `^core\.(song_from_source|rhythm_guide)$`, `^(governance|docs)\.` and the song/engine/golden areas through the tokens; logs under specs/1066-mg-1066-eight-bar-source-song/evidence/
+- [X] T015 Run quickstart.md; tick tasks
 
 ## Dependencies
 
@@ -50,5 +50,5 @@ MVP = shared runner + US1 + US2 (split part a); then transitions and the baselin
 
 ## Phase 8: Convergence
 
-- [ ] T016 Refuse with `score.channels_exhausted` (no output) when a new melodic track finds no free channel, instead of reusing channel 15, in src/arrange/song_from_source.cpp, with a test of 16 melodic tracks in tests/core_standalone/song_from_source_check.cpp per Clarifications (track order and channels: existing channel assignment) (partial)
-- [ ] T017 Test the partial-cycle edge cases (a 12-bar carrying section holds 1.5 source cycles, a 4-bar one the first 4 bars) with independent tick tables in tests/core_standalone/song_from_source_check.cpp per Edge Cases (partial)
+- [X] T016 Refuse with `score.channels_exhausted` (no output) when a new melodic track finds no free channel, instead of reusing channel 15, in src/arrange/song_from_source.cpp, with a test of 16 melodic tracks in tests/core_standalone/song_from_source_check.cpp per Clarifications (track order and channels: existing channel assignment) (partial)
+- [X] T017 Test the partial-cycle edge cases (a 12-bar carrying section holds 1.5 source cycles, a 4-bar one the first 4 bars) with independent tick tables in tests/core_standalone/song_from_source_check.cpp per Edge Cases (partial)

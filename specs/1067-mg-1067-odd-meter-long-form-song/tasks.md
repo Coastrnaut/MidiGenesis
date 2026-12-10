@@ -36,7 +36,7 @@
 ## Phase 6: Polish
 
 - [X] T010 Build mg_core_tests through the build token; run core.song_from_source_meter and core.song_from_source (SC-005) through the test token; save the log to specs/1067-mg-1067-odd-meter-long-form-song/evidence/ctest-feature.log
-- [ ] T011 Run `^(governance|docs)\.` and the touched-area tests through the test token at the group end; record results in evidence/
+- [X] T011 Run `^(governance|docs)\.` and the touched-area tests through the test token at the group end; record results in evidence/
 
 ## Dependencies
 
@@ -53,5 +53,5 @@ MVP = US1 (meter kept and conversion refused, R8F17-AC02). Then pickups, then lo
 
 ## Phase 7: Convergence
 
-- [ ] T012 Check the cancel token and deadline before each section of each source track (not once per track) in src/arrange/song_from_source.cpp per FR-005 and Clarifications (check points) (partial)
-- [ ] T013 Test the 5/8 (2+3) and 9/8 (2+2+2+3) default groupings and a pickup whose first section does not carry the source (no pickup before bar 0) in tests/core_standalone/song_from_source_meter_check.cpp per FR-003 and Edge Cases (partial)
+- [X] T012 Check the cancel token and deadline before each section of each source track (not once per track) in src/arrange/song_from_source.cpp per FR-005 and Clarifications (check points) (partial)
+- [X] T013 Test the 5/8 (2+3) and 9/8 (2+2+2+3) default groupings and a pickup whose first section does not carry the source (no pickup before bar 0) in tests/core_standalone/song_from_source_meter_check.cpp per FR-003 and Edge Cases (partial)
