@@ -35,6 +35,11 @@
       "reason": "MG-1035 reads the MG-978 E07 mutation case list specs/978-.../evidence/test_e07.mutation-cases.txt from the active tree (governance.r8_e07_mutation_groups)"
     },
     {
+      "path": "tests/governance/r8/docs_spec_absence.cmake",
+      "class": "fixture",
+      "reason": "MG-1053 disposable-repository fixture: plants and retires specs/001-x in a git repo under the build tree"
+    },
+    {
       "path": "tests/ledger_cpp/bind_diff.cmake",
       "class": "fixture",
       "reason": "bind expected-output cases plant specs/ folders in a scratch tree"
@@ -183,6 +188,11 @@
       "path": "tools/repo_check/checks/claims_docs.cpp",
       "class": "operational",
       "reason": "reads the MG-215 spec and amendment under specs/215-... from the active tree"
+    },
+    {
+      "path": "tools/repo_check/checks/docs_count.cpp",
+      "class": "operational",
+      "reason": "MG-1053 docs-count: --require-no-specs refuses any file under specs/ (spec absence after X06)"
     },
     {
       "path": "tools/repo_check/checks/freeze_pass.cpp",

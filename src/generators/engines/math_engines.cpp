@@ -448,6 +448,22 @@ std::vector<int> scalePitchesOf(const Context& ctx, int low, int high) {
     for (int p = std::max(0, low); p <= std::min(127, high); ++p) if (theory::inScale(p, ctx.key.tonic, s)) v.push_back(p);
     return v;
 }
+
+// MG-1108 (FB-028): the swell third above `root` (pitch class): the sounding chord's major third, else its minor third;
+// with no chord or a chord without a third, the key scale's major third above the root, else its minor third; else none
+// (0). Major chords and major keys keep the major tenth of the earlier fixed rule. Draws no random number.
+int swellThird(const Context& ctx, const ChordEvent* ch, int root) {
+    auto has = [](const std::vector<int>& pcs, int p) { return std::find(pcs.begin(), pcs.end(), ((p % 12) + 12) % 12) != pcs.end(); };
+    if (ch) {
+        if (has(ch->pitchClasses, root + 4)) return 4;
+        if (has(ch->pitchClasses, root + 3)) return 3;
+    }
+    const Scale sc = ctx.scale();
+    const int rel = ((root - ctx.key.tonic) % 12 + 12) % 12;
+    if (has(sc.intervals, rel + 4)) return 4;
+    if (has(sc.intervals, rel + 3)) return 3;
+    return 0;
+}
 }  // namespace
 
 Result<std::vector<Note>> generateAmbience(const AmbienceSpec& s, const Context& ctx, RandomStream& rng) {
@@ -481,7 +497,9 @@ Result<std::vector<Note>> generateAmbience(const AmbienceSpec& s, const Context&
             int root = ch ? ch->root : ctx.key.tonic;
             int base = s.low + 12 + pc(root - s.low - 12);
             Tick d = std::min(ctx.barTick(b + 4), end) - ctx.barTick(b);
-            for (int iv : {0, 7, 16}) add(ctx.barTick(b), d, base + iv, 40 + static_cast<int>(noise[static_cast<std::size_t>(i)] * 30));
+            const int third = swellThird(ctx, ch, root);
+            for (int iv : {0, 7, third ? 12 + third : -1})
+                if (iv >= 0) add(ctx.barTick(b), d, base + iv, 40 + static_cast<int>(noise[static_cast<std::size_t>(i)] * 30));
         }
         if (s.sparkle > 0 && !pitches.empty() && rng.chance(s.sparkle)) {
             Tick beat = ctx.beatTicks(b);

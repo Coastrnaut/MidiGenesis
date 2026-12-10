@@ -38,7 +38,7 @@ Result<std::vector<TrackRole>> rolesFrom(const Json& j, const std::string& field
 Result<SectionRequest> sectionFrom(const Json& j, std::size_t index) {
     const std::string at = "sections[" + std::to_string(index) + "]";
     if (!j.isObject()) return bad("type", at + " must be an object");
-    static const std::set<std::string, std::less<>> known = {"label", "bars", "energy", "required_roles", "excluded_roles", "motif_return", "key"};
+    static const std::set<std::string, std::less<>> known = {"label", "bars", "energy", "required_roles", "excluded_roles", "motif_return", "key", "silent"};
     for (const auto& [k, v] : j.asObject())
         if (!known.count(k)) return bad("field", at + ": unknown field '" + k + "'");
     SectionRequest s;
@@ -74,7 +74,34 @@ Result<SectionRequest> sectionFrom(const Json& j, std::size_t index) {
         if (!k.ok()) return k.error();
         s.key = k.value();
     }
+    if (j.contains("silent")) {  // MG-1054
+        if (!j["silent"].isBool()) return bad("type", at + ".silent must be a boolean");
+        s.silent = j["silent"].asBool();
+    }
     return s;
+}
+
+// MG-1054 role_ranges: [{role, low, high}], every key required, MIDI 0..127, low <= high.
+Result<std::vector<RoleRange>> roleRangesFrom(const Json& j) {
+    if (!j.isArray()) return bad("type", "role_ranges must be an array of {role, low, high} objects");
+    std::vector<RoleRange> out;
+    for (std::size_t i = 0; i < j.asArray().size(); ++i) {
+        const Json& e = j.asArray()[i];
+        const std::string at = "role_ranges[" + std::to_string(i) + "]";
+        if (!e.isObject()) return bad("type", at + " must be an object {role, low, high}");
+        for (const auto& [k, v] : e.asObject())
+            if (k != "role" && k != "low" && k != "high") return bad("value", at + ": unknown key '" + k + "'");
+        if (!e.contains("role") || !e.contains("low") || !e.contains("high")) return bad("value", at + " needs role, low and high");
+        if (!e["role"].isString()) return bad("type", at + ".role must be a role name");
+        auto role = roleFromName(e["role"].asString());
+        if (!role.ok()) return bad("value", at + ": unknown role '" + e["role"].asString() + "'");
+        if (!e["low"].isInt() || !e["high"].isInt()) return bad("type", at + ".low and .high must be integers");
+        const std::int64_t lo = e["low"].asInt(), hi = e["high"].asInt();
+        if (lo < 0 || lo > 127 || hi < 0 || hi > 127) return bad("value", at + ": low and high must lie in 0..127");
+        if (lo > hi) return bad("value", at + ": low must not exceed high");
+        out.push_back(RoleRange{role.value(), static_cast<int>(lo), static_cast<int>(hi)});
+    }
+    return out;
 }
 
 Json regionJson(const AdherenceRegion& r) {
@@ -90,7 +117,8 @@ Json regionJson(const AdherenceRegion& r) {
 Result<AdherenceBrief> adherenceBriefFromJson(const Json& j) {
     if (!j.isObject()) return bad("type", "the brief must be a JSON object");
     static const std::set<std::string, std::less<>> known = {"schema", "prompt", "tempo", "key", "meter", "duration_seconds", "genre", "instruments", "plan",
-                                                             "sections", "required_roles", "excluded_roles", "excluded_pitch_classes", "energy_tolerance"};
+                                                             "sections", "required_roles", "excluded_roles", "excluded_pitch_classes", "energy_tolerance",
+                                                             "role_ranges", "chromaticism"};
     for (const auto& [k, v] : j.asObject())
         if (!known.count(k)) return bad("field", "unknown brief field '" + k + "'");
     if (j.contains("schema") && j["schema"].asString() != kBriefSchema)
@@ -192,6 +220,17 @@ Result<AdherenceBrief> adherenceBriefFromJson(const Json& j) {
         if (!t.ok()) return t.error();
         sr.energyTolerance = t.value();
         anyStructure = true;
+    }
+    if (j.contains("role_ranges")) {  // MG-1054
+        auto rr = roleRangesFrom(j["role_ranges"]);
+        if (!rr.ok()) return rr.error();
+        b.roleRanges = rr.value();
+    }
+    if (j.contains("chromaticism")) {  // MG-1054
+        if (!j["chromaticism"].isString()) return bad("type", "chromaticism must be a string");
+        const std::string ch = j["chromaticism"].asString();
+        if (ch != "none" && ch != "passing" && ch != "free") return bad("value", "chromaticism must be none, passing or free");
+        b.chromaticism = ch;
     }
     if (anyPrompt) b.prompt = q;
     if (anyStructure) b.structure = sr;

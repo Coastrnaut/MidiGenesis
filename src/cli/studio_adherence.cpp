@@ -4,14 +4,20 @@
 // (midigenesis/analysis/brief_adherence.h) that the MCP tool evaluate.adherence also uses. Verdicts go in
 // result.outcome (pass | fail, exit 0). Offline, read-only, writes nothing. Contract:
 // docs/lab/engineering/rounds/round6/contracts/adherence.md. Qt-free.
+// MG-1055: --findings adds "findings" (midigenesis.findings/1): with --brief the MG-1054 checks of the brief targets
+// (key, tempo, metre, sections), then the inspector checks (hanging notes not estimable here: no import report);
+// without the flag the result is unchanged.
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "studio_core.h"
 
 #include "midigenesis/analysis/brief_adherence.h"
+#include "midigenesis/analysis/findings.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/shell/inspector.h"
 
 namespace mg::studio {
 
@@ -67,6 +73,31 @@ Result<Json> cmdAdherence(Invocation& inv) {
     if (!report.ok()) return Result<Json>::fail("studio.validation.plan", "[" + report.error().code + "] " + report.error().message);
     Json j = std::move(report).take();
     j["inputs"] = std::move(inputs);
+    if (inv.params["findings"].asBool()) {
+        std::vector<analysis::Finding> all;
+        if (brief) {
+            analysis::FindingRequest q;
+            q.key = brief->key;
+            q.tempo = brief->tempo;
+            q.metre = brief->metre;
+            if (brief->sections) {
+                int total = 0;
+                for (const auto& s : *brief->sections) {
+                    analysis::FindingSection fs;
+                    fs.label = s.label;
+                    fs.bars = s.bars;
+                    q.sections.push_back(std::move(fs));
+                    total += s.bars;
+                }
+                q.lengthBars = total;
+            } else {
+                q.lengthBars = brief->lengthBars;
+            }
+            all = analysis::actualEventFindings(q, snap->envelope.score);
+        }
+        for (auto& f : shell::inspectorFindings(snap->envelope.score, nullptr)) all.push_back(std::move(f));
+        j["findings"] = analysis::findingsJson(all);
+    }
     return j;
 }
 
@@ -81,6 +112,7 @@ CatalogInfo adherenceCatalog() {
         "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is checked (--project)"},
         "brief": {"type": "string", "minLength": 1, "maxLength": 4096,
                   "description": "brief JSON file: a midigenesis.r6.brief_targets.v1 sidecar or a midigenesis.brief/1 object"},
+        "findings": {"type": "boolean", "description": "MG-1055: add located findings (midigenesis.findings/1)"},
         "plan": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the song's MGL plan (.mgl or MGL .json)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "interpretation", "outcome", "failed_fields", "score_vs_plan",
         "realised_key", "shipped", "declared_key", "chord_fit", "inputs", "note"], "properties": {
@@ -97,6 +129,7 @@ CatalogInfo adherenceCatalog() {
         "declared_key": {"type": "string"},
         "chord_fit": {"type": "object", "description": "threshold, threshold_status uncalibrated, in_outcome false, tracks"},
         "inputs": {"type": "object", "description": "plan and brief: {file, sha256}"},
+        "findings": {"type": "object", "description": "with --findings: midigenesis.findings/1 {schema, counts, findings}"},
         "note": {"type": "string"}}})js");
     c.outcomes = {"pass", "fail"};
     c.sideEffect = "read";  // reads the plan, brief and song; writes nothing
