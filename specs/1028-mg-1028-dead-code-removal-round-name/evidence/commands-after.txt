@@ -1,0 +1,22 @@
+# ninja -t commands after MG-1028 (build/windows-msvc-ninja)
+lines-before: 3289 sha256-before: 087c52b29f4faa18897b5eee7d6c06ccc967722f27f7ec953003e08770d2a68b
+lines-after: 3289 sha256-after: ba3fc564900098ab9217c92d04f7b889df97b808a78575b4c537f9778464b058
+differing-lines: 16
+differing-lines-outside-mg_repo_check: 0
+differing targets (object/output basenames):
+  accessibility_gate_report.cpp.obj
+  handoff_record.cpp.obj
+  human_factors_notes.cpp.obj
+  migration_audit.cpp.obj
+  onboarding_research.cpp.obj
+  round3_guides.cpp.obj
+  round3_research.cpp.obj
+  round4_accessibility_gate.cpp.obj
+  round4_journeys.cpp.obj
+  round4_research.cpp.obj
+  round5_handoff.cpp.obj
+  round5_research.cpp.obj
+  round6_migration.cpp.obj
+  scripted_journeys.cpp.obj
+  song_craft_register.cpp.obj
+  user_guides.cpp.obj

@@ -1,0 +1,4 @@
+tools/evidence/zipstore.cpp:33:std::uint32_t crc32(std::string_view data) {
+tools/evidence/zipstore.cpp:55:        const std::uint32_t crc = crc32(data);
+tools/evidence/zipstore.cpp:159:        out.crcOk.push_back(crc32(data) == crc);
+tools/evidence/zipstore.h:18:std::uint32_t crc32(std::string_view data);
