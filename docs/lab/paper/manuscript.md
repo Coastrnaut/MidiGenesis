@@ -1712,7 +1712,8 @@ independent one. Linux Track A (deviation item 38) would run on the same host, s
 (Linux under WSL2), under frozen tolerances; it is not independent. It has three legs: dev fixtures, recomputation from
 the stored outputs, and offline re-execution of the RC1 offline entries. Re-execution uses single-entry invocations
 only, never `run-all` or another closure run. It covers only entries that have a run of record; E43 and E63 (holdout
-sealed), E26 (not run) and any other not-run entry are listed as not re-executed, and E39 is re-run only over staged
+sealed), E26 (not run), E44 (not run of record; its E44-r2-analysis line is reported apart and not re-executed as a
+primary) and any other not-run entry are listed as not re-executed, and E39 is re-run only over staged
 records, as in its run of record. macOS A-ind (deviation item 39) is an
 independent host, cross-platform, same project team: the first independent-host leg, not an independent group. It would
 use an unpatched build; a build that needs a platform patch would be reported as "not reproduced (platform patch
