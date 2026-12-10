@@ -62,7 +62,7 @@ history.
 
 1. **Given** the 23 registry rows and the repack commit `906c105f8`, **When** the history check runs, **Then** for each
    entry the archive blob at that commit has the registry's sha256 and byte count, and the commit's parent holds the
-   entry's unpacked `recorded/` folder with every file the manifest lists, and the check prints
+   entry's unpacked `recorded/` folder with the archive's file paths and the same manifest, and the check prints
    `recorded history: OK 23 archives`.
 2. **Given** a planted registry row whose archive is not in history (self-test), **When** the check runs, **Then** it
    fails naming the entry and `MISSING` (deletion stays blocked).
@@ -142,8 +142,10 @@ versus native writing for the same preset, including the honest result when the 
 ### Functional Requirements
 
 - **FR-001**: The history check MUST verify, for each of the 23 rows of `tests/r6/recorded-archives.json`, that the
-  archive at the named repack commit has the row's sha256 and byte count and that the commit's parent holds every file
-  the entry manifest lists, with the listed sha256 after the same line-ending rule the entry tests use (R8F25-AC01).
+  archive at the named repack commit has the row's sha256 and byte count, that the commit's parent holds the entry's
+  unpacked `recorded/` folder with exactly the file paths the archive holds (plus `manifest.json`), and that the
+  parent's `manifest.json` is the same object as the tracked one, so the per-file sha256 the entry tests check also
+  binds the parent's files (R8F25-AC01).
 - **FR-002**: The history check MUST fail naming the entry (`MISSING` or `HASH`) on any unreachable or mismatching
   source, and MUST report a skip (never a pass) when the repository has no full history.
 - **FR-003**: A native fixture writer for E07 MUST write, into a fresh folder below the build tree, exactly the files
