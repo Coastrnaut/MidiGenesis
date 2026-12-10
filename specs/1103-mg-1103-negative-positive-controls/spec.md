@@ -15,6 +15,24 @@ run; generator links no oracle code; both product and oracle reproduce every val
 Source: `docs/lab/research-review-audit/rev10-round8-handoff.md` section 11 (research/paper at 32c168faf); plan
 entry MG-1103 (owner "Add MG-1102 and 1103 (Recommended)").
 
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: Which offline arm supplies the outputs for N2 and N3? → A: The offline baseline operation of MG-1043 run on the
+  dev fixtures (named with its version in the manifest); no other arm. On the acceptance brief that output keeps all
+  20 locked notes (research fixture), so the section 11 numbers apply.
+- Q: How is "expectations written before the run" proven? → A: Each expectation file is committed before the
+  generator's first run of its brief; the manifest records the expectation file's sha256 and the commit it was read
+  at; the comparison refuses (`expectation_changed`) if the file's sha256 differs from the one recorded at first run.
+- Q: How are the controls run? → A: Two commands: `kit controls generate --briefs DIR --seed N --out DIR` and
+  `kit controls compare --controls DIR --expect DIR --product DIR --oracle DIR --out FILE`; the oracle is run
+  separately on the generated files.
+- Q: What if a deranged pair's lock tracks do not exist in the output? → A: Scored as is (missing tracks lose all
+  their locked notes, so P can be 0); research's expected value states it.
+- Q: Is P3 given any placeholder in this feature? → A: No code; only the manifest row `not_run`
+  `undefined_in_rev10`; when research defines P3 it becomes a later task or a new id.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - N1 and N3: the measures move as they must (Priority: P1)
@@ -79,7 +97,8 @@ acceptable edit for 10 briefs, with notes supplied by research.
 
 - An expectation file missing for a brief or control: that control is `not_run` (`expectation_missing`); the
   generator never writes or derives an expected value.
-- An expectation file dated after the generator's first run of that brief: refused (`expectation_after_run`).
+- An expectation file changed after the generator's first run of that brief (sha256 differs from the recorded one):
+  refused (`expectation_changed`).
 - Fewer than 2 dev briefs: N2 is `not_run` (`derangement_impossible`).
 - A brief with fewer than 5 locked notes: N3 k = 5 is `not_run` for that brief (`too_few_locks`).
 - N3 pitch +1 that leaves MIDI range (127): that note is skipped and the next locked note is used; the expectation
