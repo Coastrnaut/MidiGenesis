@@ -31,8 +31,8 @@
 
 ## Notes
 
-- Product-facing names (the , ,  and  subcommands, the
-   record format, the build's compile command list, Ninja's dry-run planned rebuild, the strace log
+- Product-facing names (the `loc-census`, `regex-census`, `dep-graph` and `read-trace` subcommands, the
+  `MG_TRACE_READS` record format, the build's compile command list, Ninja's dry-run planned rebuild, the strace log
   format and CTest names) are interface and evidence names, not implementation details (CLAUDE.md Spec Kit note).
 - Validation pass 1 (2026-12-09): all items pass; no clarification markers (reversible defaults in Assumptions: the
   product-side trace seam belongs to MG-1025, timings after the paid window, table rows are review items).
