@@ -1,113 +1,79 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Read-only region context with harmonic and rhythm joins
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `round8/mg-1059-1071-regen` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/1061-mg-1061-read-only-regioncontext-harmonic-rhythm/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A new Qt-free unit `generators/region_context` builds a read-only `RegionContext` (one-bar window each side of an
+MG-1059 scope: boundary chords, the regenerated track's nearest notes, other-role onsets, availability with reason) and a
+`JoinDiagnostic` (harmonic: prepared/resolved/interval; rhythm: entry offset, pickup overlap, accent tick and distance)
+for any (song, scope, track). `RegenSpec` gains `bool contextAware = false`; when set, `regenerateRegion` (MG-1059)
+generates the basic fresh notes with the same seed, then `applyContext` delays or drops entry notes that start inside a
+same-track pickup and retargets the last fresh note in the final beat to the nearest chord tone, before MG-1059's
+collision rule and post-check run unchanged. Context off = byte-identical to MG-1059.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20, Qt-free mg_core
+**Primary Dependencies**: MG-1059 contract (RegenScope, regenerateRegion, collision rule, post-check); core TimeMap
+(bar/beat ticks, signature at a tick), ChordEvent pitch classes, theory::defaultInstrumentFor
+**Storage**: none
+**Testing**: `core.region_context_standalone` (new): cadence fixture, pickup/accent fixture, three empty-context
+fixtures, parity (context off) against MG-1059 results
+**Target Platform**: Windows x64 of record
+**Project Type**: core library addition
+**Constraints**: no new module edge (generators -> core/theory only); read-only context (const inputs); implement after
+MG-1060 per the group order
+**Scale/Scope**: about 250 lines product, about 350 lines test
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|-----------|--------|
+| II Deterministic core | Pass: no randomness beyond the MG-1059 seed; context rules are deterministic. |
+| III Modular engines | Pass: current generator family, no search (R8F15). |
+| V Test-first | Pass: hand-written expected boundary values before code. |
+| VI Honest quality | Pass: diagnostics descriptive, no arm ranking (FR-005). |
 
-[Gates determined based on constitution file]
+Post-design re-check: Pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/generators/region_context.h   # RegionContext, ContextSide, JoinDiagnostic, buildRegionContext,
+                                                  # joinDiagnostic, applyContext (new)
+src/generators/region_context.cpp                 # (new; listed in the generators unit sources)
+include/midigenesis/generators/edit.h             # RegenSpec.contextAware; RegenReport context counts
+src/generators/edit.cpp                           # call applyContext between generation and the collision rule
+tests/core_standalone/region_context_check.cpp    # (new)
+tests/regen_scope.cmake                           # registration line (file of MG-1059)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+1. **Window**: before = [max(0, barToTick(startBar-1)), a); after = [b, min(songEnd, barToTick(endBar+1))) where
+   songEnd = latest note end or chord end; a side is `unavailable` with `song_start` (startBar == 0), `song_end`
+   (b >= songEnd), or `empty` (no chord and no note in its window).
+2. **Context contents**: chord sounding at a (before side) and at b (after side; a chord starting at b counts), the
+   regenerated track's last note starting before a (and its end) and first note starting at or after b, other tracks'
+   onsets in each window (sorted, unique).
+3. **applyContext(fresh, ctx, track range, retained)**: (a) for each fresh note with onset < pickupEnd (pickup = same
+   track note starting in the before window with end > a): delay to pickupEnd if `next fresh onset - pickupEnd >= 30`
+   (duration trimmed to keep the next onset), else drop; counts `delayed`, `dropped`. (b) last fresh note with onset >=
+   lastBeatStart (beat = 4*PPQ/denominator of the signature at b): pitch -> nearest chord tone of the chord sounding at
+   its onset (tie -> lower), only if inside the track range and not colliding with a retained same-pitch note; else
+   `target_skipped`. (c) both sides unavailable/empty: return fresh unchanged, flag `context_unavailable`.
+4. **joinDiagnostic(song, scope, track)**: FR-003/FR-004 fields; `no_chord`, `no_following_note` markers; accent =
+   earliest onset of another track in [b, b + beat).
+5. **Parity**: `contextAware == false` skips steps 3-4 entirely in regenerateRegion.
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Tests
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Scenario | Check |
+|---|---|
+| US1, SC-001 | cadence fixture (G7 locked bar 8, C bar 9), both arms seed 7: locks/outside identical (MG-1059 checkScopedResult), context last note pc in {G,B,D,F}, diagnostic fields equal hand values for both arms |
+| US2, SC-002 | pickup at bar 4 beat 4.5 (tick from table), accent kick+bass at bar 9 beat 1: context entry >= pickup end, no note past b, paired event table equals expected |
+| US2-3 | basic arm with overlapping entry: diagnostic `overlaps_pickup = true`, no refusal |
+| US3, SC-003 | scope at bar 0, scope ending at song end, empty window: reasons, context == basic bytes, `context_unavailable` |
+| SC-004 | context off: canonicalEventHash equal to MG-1059 result for 3 fixtures |
