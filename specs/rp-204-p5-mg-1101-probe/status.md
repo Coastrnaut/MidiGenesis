@@ -31,3 +31,9 @@ final receipt exist.
 
 - T009: k5-p5-test-lead4.log (18:34:32): TOTAL 37 passed, 0 failed, on p5-run.sh dd9ba63c (18:21:47), before the P5 start at 18:34:45. Verified by the research lead (tail, FAIL count 0, driver sha). The lead3 failures (18:25/18:26) were a shared scratch-folder collision, not the send path.
 - P5/PAUSE marker noted in P5-lead.log.
+
+## P5 ENDED (lead report, verbatim)
+
+"2026-12-10 18:48:04 EST P5 ENDED: all rows of p5-order.txt done; S0 48.677600, final S 52.479228, P5 spend 3.801628; MG-1101 probe not run (no entry point in any built binary), 0.01 held; songs this run 6"
+
+Process facts only: the spend of 3.801628 is within the 5.00 line, and the probe is not run and its 0.01 held, as the protocol allows. T012 (final grep receipt) can now run.
