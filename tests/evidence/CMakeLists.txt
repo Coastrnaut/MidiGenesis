@@ -342,3 +342,17 @@ endforeach()
 # MG-1017 (Round 8 F36): mg_evidence sources check (keys, recount, cache, claims, privacy, equivalence with
 # citations.py, caller dispositions, no network library).
 include("${CMAKE_CURRENT_LIST_DIR}/sources/CMakeLists.txt")
+# MG-1046: kit dev corpus, regress, promotion record and grouped report on the shipped dev corpus kit-dev v1, a planted
+# v2 and planted records; the test executable mg_evidence_kit_planted adds the test-only operation planted_boundary/1
+# (never in the shipped catalog). Exit status only.
+add_executable(mg_evidence_kit_planted "${CMAKE_CURRENT_LIST_DIR}/kit/promote/planted_main.cpp")
+target_link_libraries(mg_evidence_kit_planted PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_kit_planted)
+foreach(_mg_prom corpus determinism regress record drift)
+    add_test(NAME evidence.r8_kit_prom_${_mg_prom}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DPLANTED=$<TARGET_FILE:mg_evidence_kit_planted>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit" "-DRES=${PROJECT_SOURCE_DIR}/resources/kit"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_prom_${_mg_prom}" -DMODE=${_mg_prom}
+                     -P "${CMAKE_CURRENT_LIST_DIR}/kit/promote.cmake")
+    set_tests_properties(evidence.r8_kit_prom_${_mg_prom} PROPERTIES LABELS evidence TIMEOUT 600)
+endforeach()

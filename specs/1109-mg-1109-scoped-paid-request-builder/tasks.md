@@ -12,16 +12,16 @@ task makes a paid call.
 
 ## Phase 2: Slice a - builder and T_S (US1, P1)
 
-- [ ] T003 [US1] Implement `buildScopedRequest()` in `src/evolution/scoped_request.cpp`: shared scope-neutral system constant (wording from design-gap-routes.md 6.1 at f7dbb4411, plus `mgl::modelReference()` and the no-imitation sentence); canonical `mg.scoped.request/1` user turn with members `schema`, `prompt`, `description`, `hints`, `base_plan`, `scope`, `reply` = `revised_plan`, `instruction`; `scope` from `instructionPayload(song, instruction, base_sha256)` on the locked base; error `base_plan_missing`
-- [ ] T004 [US1] Implement hashes: `first_request_sha256`, `request_template_sha256` (slots blanked to "", `hints` values only), `system_prompt_sha256`
-- [ ] T005 [P] [US1] Dev briefs `tests/fixtures/scoped/briefs/{b1,b2}.json` and the T_S golden `tests/fixtures/scoped/T_S.golden` with its sha256
-- [ ] T006 [US1] Tests (study400 3.3 test 2 S part, test 11): golden match, determinism, same bytes on two branches of one base, bench template hash fails `template_mismatch`; a brief without a stored base plan fails `base_plan_missing`
+- [X] T003 [US1] Implement `buildScopedRequest()` in `src/evolution/scoped_request.cpp`: shared scope-neutral system constant (wording from design-gap-routes.md 6.1 at f7dbb4411, plus `mgl::modelReference()` and the no-imitation sentence); canonical `mg.scoped.request/1` user turn with members `schema`, `prompt`, `description`, `hints`, `base_plan`, `scope`, `reply` = `revised_plan`, `instruction`; `scope` from `instructionPayload(song, instruction, base_sha256)` on the locked base; error `base_plan_missing`
+- [X] T004 [US1] Implement hashes: `first_request_sha256`, `request_template_sha256` (slots blanked to "", `hints` values only), `system_prompt_sha256`
+- [X] T005 [P] [US1] Dev briefs `tests/fixtures/scoped/briefs/{b1,b2}.json` and the T_S golden `tests/fixtures/scoped/T_S.golden` with its sha256
+- [X] T006 [US1] Tests (study400 3.3 test 2 S part, test 11): golden match, determinism, same bytes on two branches of one base, bench template hash fails `template_mismatch`; a brief without a stored base plan fails `base_plan_missing`
 
 ## Phase 3: Slice c1 - W mode and T_W (US2, P1)
 
-- [ ] T007 [US2] Add scope mode `whole` (no `scope` member) and `scope_stripped_request_sha256` for S in `src/evolution/scoped_request.cpp`
-- [ ] T008 [P] [US2] T_W golden `tests/fixtures/scoped/T_W.golden` (= T_S golden minus `"scope":""`)
-- [ ] T009 [US2] Tests (test 2 W part, test 4): system turns equal; user turns differ only in `scope`; W first hash = S scope-stripped hash; planted instruction, dropped `base_plan`, changed `hints`, different system turn each fail `request_differs`; W with scope fails `template_mismatch`
+- [X] T007 [US2] Add scope mode `whole` (no `scope` member) and `scope_stripped_request_sha256` for S in `src/evolution/scoped_request.cpp`
+- [X] T008 [P] [US2] T_W golden `tests/fixtures/scoped/T_W.golden` (= T_S golden minus `"scope":""`)
+- [X] T009 [US2] Tests (test 2 W part, test 4): system turns equal; user turns differ only in `scope`; W first hash = S scope-stripped hash; planted instruction, dropped `base_plan`, changed `hints`, different system turn each fail `request_differs`; W with scope fails `template_mismatch`
 
 ## Phase 4: Slice b1 - stored once, S-nolock pairing (US3, P1)
 
@@ -37,7 +37,7 @@ task makes a paid call.
 
 - [ ] T014 [US4] Implement S apply in `tools/evidence/kit/ops/scoped/apply.cpp` through the studio plan path with lock table L; copy the plan-path error code verbatim into `refusal_code`; one repair with the T_S lock line; second failure → no output, P = 0/|L|, E = E_max; never through MCP
 - [ ] T015 [US4] Test (test 5): mock lock-changing reply → `refused`, `refusal_code` = `ws.service.locked`, spy delta 2, second refusal ends the cell with no output
-- [ ] T016 [US4] Repair-text equality test: the builder's compile-error repair constant equals the literal pieces at comparative_benchmark.cpp:602-604 (read from source)
+- [X] T016 [US4] Repair-text equality test: the builder's compile-error repair constant equals the literal pieces at comparative_benchmark.cpp:602-604 (read from source)
 
 ## Phase 7: Slice c2 - W operation, records, safety (US5, P1)
 
@@ -49,7 +49,8 @@ task makes a paid call.
 ## Phase 8: Polish
 
 - [ ] T021 Report the slice layout and the recorded T_S/T_W hashes to the PM for P06 (research registers them)
-- [ ] T022 Run the targeted tests through the test token: `^evolution\.scoped_request`, `^evidence\.r8_kit_`, `^governance\.`, `^docs\.`; record results here
+- [X] T022 Run the targeted tests through the test token: `^evolution\.scoped_request`, `^evidence\.r8_kit_`, `^governance\.`, `^docs\.`; record results here
+  Results 2026-12-10 (slot-1, test token, Release Ninja, head after da5adfc94): r8_kit_ plus evolution.scoped_request 39/39 passed; docs 49/49 passed; governance 350 run: the 16 wrong_build stale-binary failures (r6_runner_*, r6_pipeline_reuse, r6_selfcheck_*, r6_reproduce_*, r6_release_*, r6_evidence_build_configurations) pass on a fresh full build (rerun 16/17), r6_model_ref_single_source fixed and passing, quality_gate and quality_gate_negative pass after the T11 fake-key fix (da5adfc94); remaining failures are the known integ ones not to fix: EBR-007 (r6_evidence_build_record), r8_dispositions, r8_spec_readers, r8_loc_census.
 
 ## Dependencies
 
@@ -62,3 +63,8 @@ Fixtures T005, T008, T018 together; b2 and s in parallel after b1.
 ## Implementation strategy
 
 MVP: slices a + c1 (the registered templates for P06). Then b1, b2, s, c2.
+
+## Phase 9: Convergence
+
+- [ ] T023 Complete slices b1, b2, s and c2 (the kit part of T001 and T002, T010-T020: stored-once requests, lock-free copy, S apply with `refusal_code`, W operation, planted records, dry-run and safety tests) once MG-1078..MG-1081 and MG-1102 are on this branch (now on round8/mg-1078-1101-paidroute) per FR-006, FR-007, FR-008, FR-010, FR-012, FR-013 (missing)
+- [ ] T024 Have research confirm in P06 that FR-005's "T_W = T_S minus `"scope":""`" is checked on the template request line (the S-only lock-refusal line follows it, as the Clarifications require) and that the system turn enters the template by its sha256 per FR-005 (partial)

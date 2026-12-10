@@ -77,3 +77,32 @@ All pass on exit status only.
 ## Complexity Tracking
 
 None.
+
+## Implementation notes and divergences (implement step)
+
+- **MG-1069 seam (T018).** A promotion record's id is the sha256 of its written bytes; `kit promote` writes
+  `<sha256>.json` once (temporary name, then rename; the same bytes again is a no-op, other bytes under the name are
+  `record_exists`). This feature makes no lifecycle write: no status, no index and no promotion state outside the record
+  files. F19/MG-1069 reads records by id and owns every lifecycle change; `supersedes` only names an earlier record id.
+- **Corpus in `kit plan`.** `definition/1` is a closed schema with no corpus or purpose field (MG-1042), so a corpus
+  enters through `kit plan --corpus FILE [--split dev|withheld] [--purpose development|tuning|evaluation]
+  [--exclusions FILE]`, the alternative to `--briefs`. The definition's `brief_set {id, version}` must be the corpus id
+  and version (else `corpus_unknown`, exit 7, checked before catalog validation); the brief-set catalog row's sha256 is
+  the corpus sha256; only the chosen split is planned and the plan records `corpus {id, version, sha256, split,
+  purpose}`. "A tuning definition naming withheld" is therefore `--split withheld` with a purpose other than evaluation
+  (`withheld_tuning`, exit 7).
+- **Baseline operation.** The dev corpus needs a native operation that reads a brief's section plan, so the shipped
+  registry gains `section_sketch/1` (route none): a deterministic melody and drums sketch, every melody note inside its
+  bar and every drum hit on a beat. `planted_boundary/1` wraps it with the two research R4 defects. It is registered
+  only by the test executable `mg_evidence_kit_planted` (`registerTestOperation` before `runCli`) instead of a compile
+  flag, so the shipped `mg_evidence` binary and its catalog never contain it (checked in the regress mode).
+- **Two arms.** `definition/1` requires 2-16 arms, so the test definitions run two identical arms (`a`, `b`). The
+  determinism mode has 24 units (8 dev briefs x 3 seeds) and 48 attempts; regress counts are per attempt (144 per
+  diagnostic = 24 sections x 3 seeds x 2 arms); `kit report` counts planned units by pair_key (24 for v1, 30 for v2)
+  and also lists planned attempts.
+- **Extra refusals.** `corpus_split` (a brief in no split, two splits, or an unknown id in a split), `corpus_schema`,
+  `corpus_other_id` (diff of two corpora) and `brief_params` (a sketch brief with missing or out-of-range params) are
+  additions beyond the spec's list; all exit 7 except `brief_params`, which fails its attempt.
+- **Hashing.** The corpus sha256 is over mg_evidence's compact canonical JSON (sorted keys, no white space, UTF-8);
+  the committed v1 and v2 values were cross-checked with an independent `json.dumps(sort_keys=True,
+  separators=(",", ":"))` computation during implement.

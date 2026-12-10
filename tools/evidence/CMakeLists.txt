@@ -150,7 +150,12 @@ add_library(mg_evidence_lib STATIC
     kit/verify/compare.cpp
     kit/verify/paired.cpp
     kit/packet/packet.cpp
-    sources.cpp)  # Round 8 F36 (MG-1017): sources check
+    sources.cpp  # Round 8 F36 (MG-1017): sources check
+    # Round 8 MG-1046: kit dev corpus, regress, promotion record and grouped report
+    kit/promote/corpus.cpp
+    kit/promote/regress.cpp
+    kit/promote/promote.cpp
+    kit/promote/report.cpp)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 # MG-1017: the counting rule data (sources/rule-v1.json) embedded as a raw string, LF only, so the command needs no
 # source tree; --rule FILE replaces it for one run.

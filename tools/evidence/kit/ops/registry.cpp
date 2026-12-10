@@ -13,19 +13,33 @@ OpOutcome opGenerateStrategy(const OpContext& c);  // operations.cpp
 OpOutcome opNullBase(const OpContext& c);
 OpOutcome opCliExport(const OpContext& c);
 OpOutcome opMockReply(const OpContext& c);
+namespace prom {
+OpOutcome opSectionSketch(const OpContext& ctx);  // MG-1046, promote/corpus.cpp
+}
 
-const std::vector<Operation>& operations() {
-    static const std::vector<Operation> rows = [] {
+namespace {
+std::vector<Operation>& table() {
+    static std::vector<Operation> rows = [] {
         std::vector<Operation> r = {
             {"cli_export", 1, "none", "none", "studio command line (params.args)", "one exported file", false, 64 * 1024 * 1024, 300, &opCliExport},
             {"generate_strategy", 1, "none", "none", "strategy id, role, bars, integer parameters", "song.mid (SMF)", false, 1024 * 1024, std::nullopt, &opGenerateStrategy},
             {"mock_reply", 1, "none", "none", "the attempt id as the request", "reply.txt (canned mock response)", true, 4096, std::nullopt, &opMockReply},
             {"null_base", 1, "M4", "none", "the brief's base notes", "base.mid (SMF of the base song)", false, 1024 * 1024, std::nullopt, &opNullBase},
+            {"section_sketch", 1, "none", "none", "the corpus brief's key, mode, metre, tempo and section plan", "song.mid (melody and drums)", false, 1024 * 1024, std::nullopt, &prom::opSectionSketch},
         };
         std::sort(r.begin(), r.end(), [](const Operation& a, const Operation& b) { return std::tie(a.id, a.version) < std::tie(b.id, b.version); });
         return r;
     }();
     return rows;
+}
+}  // namespace
+
+const std::vector<Operation>& operations() { return table(); }
+
+void registerTestOperation(const Operation& op) {
+    auto& t = table();
+    t.push_back(op);
+    std::sort(t.begin(), t.end(), [](const Operation& a, const Operation& b) { return std::tie(a.id, a.version) < std::tie(b.id, b.version); });
 }
 
 const Operation* findOperation(const std::string& id, std::int64_t version) {

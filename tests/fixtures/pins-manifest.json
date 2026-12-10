@@ -87,6 +87,16 @@
       "why": "MG-1045 planted SMF fixtures: sha256 of the bytes mg_kit_hex2bin builds from each commented hex listing under tests/evidence/kit/verify (rev10 S-1/S-2 cases, round trip, faults, packet sources); evidence.r8_kit_ver_* refuses a built fixture that does not match"
     },
     {
+      "glob": "tests/evidence/kit/promote/*.json",
+      "class": "input",
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "glob": "tests/fixtures/scoped/*",
+      "class": "determinism",
+      "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
+    },
+    {
       "glob": "tests/evidence/kit/goldens/generate.sha256",
       "class": "determinism",
       "why": "MG-1043 kit generate_strategy/1 golden: sha256 of song.mid for dev-gen brief 0 seed 5 (strategy motif_sequence_up, 2 bars, master seed 11); evidence.r8_kit_ops_generate runs the plan twice and compares both artifacts with it, so a change needs a new golden with a reason, never an edit in place"
@@ -2376,6 +2386,72 @@
       "class": "input",
       "count": 3,
       "why": "MG-1042 planted legacy registry copy (evidence_registry.json form): planted entry_sha256 and experiments_sha256 values (repeated a, b, c), test input only"
+    },
+    {
+      "path": "tests/evidence/kit/promote/brief-sets.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/kit-dev-v2.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-broad.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-notcompared.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-retire.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-score.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-stale.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-supersedes.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-uncited.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-v2.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-valid.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
     },
     {
       "path": "tests/evidence/kit/records.cmake",
@@ -5198,6 +5274,42 @@
         "what": "every decision equals the Windows capture; cli.r7_stats_* compare the capture exactly on that runtime"
       },
       "why": "chore C48-2 runtime pin sets: `studio stats` captures that differ on that C runtime from tests/r6/stats/r7/captures (floating point only), recorded by record.cmake; curve and SVG hashes are outputs"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_S.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "4539a655d326b9173eeb068ccf282eaaa374dc605c57ac0cc8131531f31e229c"
+      ],
+      "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_S.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "fd5e7b0267e4ac2d2834706651aa0decfb3be9d9ac1ff1418ee0950157a544ed"
+      ],
+      "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "4539a655d326b9173eeb068ccf282eaaa374dc605c57ac0cc8131531f31e229c"
+      ],
+      "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "309f9ae854b01cf5609b401160c9e6b012df7a2c40fc105ab81c1a0ac969c8e9"
+      ],
+      "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
     },
     {
       "path": "tests/fixtures/workspace/schema/v1_negative.sql",
