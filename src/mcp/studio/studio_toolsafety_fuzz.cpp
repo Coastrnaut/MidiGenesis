@@ -20,6 +20,7 @@
 #include "studio_core.h"
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/core/hash.h"
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/mcp/permissions.h"
 #include "midigenesis/mcp/protocol.h"
@@ -52,11 +53,7 @@ struct Rng {
     bool coin() { return (next() & 1) != 0; }
 };
 
-std::uint64_t fnv(const std::string& s) {
-    std::uint64_t h = 1469598103934665603ull;
-    for (unsigned char c : s) h = (h ^ c) * 1099511628211ull;
-    return h;
-}
+std::uint64_t fnv(const std::string& s) { return mg::fnv1a64Update(mg::kMgFnvBasis, s); }  // MG-1026
 
 // A sample of a simple ECMAScript pattern (literals, classes with ranges, groups with |, ? * + {n} {n,m}, ^ $).
 // Unsupported constructs give nullopt; labels never depend on it (the oracle decides).

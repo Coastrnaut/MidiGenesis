@@ -1,0 +1,11 @@
+exit=0
+{
+  "check": "record",
+  "outcome": "build_input_after_freeze",
+  "problems": [
+    "<D:12> changes build input resources/MANIFEST.json",
+    "<D:12> changes build input resources/design/icons/play.svg",
+    "<D:12> changes build input resources/design/tokens.json",
+    "<D:12> changes build input resources/ux/ia-catalogue.json"
+  ]
+}
