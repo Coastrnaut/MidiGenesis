@@ -247,6 +247,11 @@ section 4; the defect is reported.
   output sha256, protocol sha256 and release SHA. Also, before dispatch (rev 2026-12-09, S9-5): `route`,
   `context_sha256` and `regen_scope_sha256`; the brief manifest holds `declared_context_sha256`, `scope_sha256` and
   `whole_song_scope_sha256` (section 3.1). A missing field is a fidelity failure (`field_missing`), never a pass.
+- **Refusal code (rev 2026-12-09, trigger T4).** Every attempt record carries the refusal code the workspace
+  returned with the attempt, as its own field. A lock refusal is recorded as `ws.service.locked`. An attempt with
+  status `refused` and no refusal code is a fidelity failure (`field_missing`), never a pass, and makes T4 unknown.
+  Source: [study400-funding-triggers.md](study400-funding-triggers.md) at aa9786350, T4 (input fields and unknown
+  rule).
 - **No resend of an uncertain request.** An uncertain cell is scored as its end state (normally no output, E_max).
 - A definite transport failure with no response and no charge may be retried once as a new logged attempt from
   the reserve. Nothing else is retried. The scored attempt is the first one that reaches a response.
@@ -380,6 +385,12 @@ Qwen strata, offline arms, audio rendering and all analysis cost 0 USD.
 1. Mock dry run on the qualified release (0 USD), then a no-send real-path probe (stops before dispatch).
 2. Pilot on 10 research-written dev briefs: cost, validity and refusal mechanics only. No P or E is read. Pilot
    outputs are kept but never pooled with the main block.
+   - **Narrow T3 exception (rev 2026-12-09).** One exception to "no P or E is read". The engineering lead scores
+     the pilot retest pairs (first and second S sample on the same dev brief) after the paid pilot closes. The
+     output is only two numbers: the count of briefs where the two S samples differ on E = 0, and the number of
+     pairs. Nothing per brief is shown, recorded or read by research or the authors. No success level (no count
+     or share of E = 0 in either sample) is reported. Source: [study400-funding-triggers.md](study400-funding-triggers.md)
+     at aa9786350, T3.
 3. Pilot stop: if more than half of pilot cells fail technically in any arm, stop and fix by a dated amendment
    before the withheld set is opened.
 4. Main block, by blocks of 10.
@@ -458,6 +469,9 @@ data (section 4).
      fields `route`, `context_sha256`, `regen_scope_sha256`, `declared_context_sha256`, `scope_sha256`,
      `whole_song_scope_sha256` (s9-s11-protocol-clauses.md, revision 2026-12-09).
   7. Section 17: owner-decision slots O01-O17 named and left open.
+  8. Section 14 item 2: the narrow T3 exception (two numbers only, scored by the engineering lead). Section 7: the
+     T4 refusal-code field (`ws.service.locked`; `field_missing` if absent). Both from study400-funding-triggers.md
+     at aa9786350. Engineering check: t4-refusal-code-check.md.
 
 ### Research ruling on the S refusal reversal (2026-12-09, research lead; reversible until registration)
 

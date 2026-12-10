@@ -194,7 +194,8 @@ Rules it must pass: S9-6 (a)-(g) and S9-12a D items: `route_mismatch`, `lock_not
    (no `declared_context`) fails `template_mismatch`.
 5. **Lock refusal and one repair.** A mock reply whose transaction changes a locked note is refused with
    `ws.service.locked`. Exactly one repair request follows (spy delta 2 on the mock transport). A second refusal ends
-   the cell: base kept, output = base, scored P = |L|/|L| and E = N_scope (REV-14 section 5).
+   the cell with no output: P = 0/|L|, E = E_max (protocol draft 03e08ce71, one no-output rule for every arm; "base
+   kept" is a labelled sensitivity analysis only).
 6. **Planted fidelity records (S9-5, S9-13).** Pass: route `paid`, lock L, context K, template T_D, scope X, 1
    call, model pinned = served, effort medium. Each fail differs in one field:
    lock L0 → `lock_not_applied`; context K0 → `context_mismatch`; manifest K = K0 → `context_empty`;
@@ -466,8 +467,9 @@ W applies no locks, but it is scored against **the brief's lock set**, exactly l
 - Locked chord symbols are compared too and reported as a secondary count, not folded into P.
 - E = D_lock + R_scope, with the brief's scope checks applied to the scope region of W's output.
 - No accepted plan after the repair: no output. E = E_max (REV-14 4.2). With O empty, P = 0. Open point for P06:
-  REV-14 section 5 gives an S lock refusal P = 1 and E = N_scope (base kept), but says nothing on P for an empty
-  output. The protocol must state P for a failed W cell and for a failed S compile, the same way for both arms.
+  Settled (rev 2026-12-09): the protocol draft at 03e08ce71 scores every no-output cell the same way in every arm,
+  a failed W cell, a failed S compile and an S lock refusal alike: P = 0/|L|, E = E_max. "Base kept" for a refused S
+  is a labelled sensitivity analysis only.
 
 ### 6.5 Inherited rules
 
