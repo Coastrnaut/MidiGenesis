@@ -144,7 +144,8 @@ counted document.
 - Paths with spaces or non-ASCII names count once, printed in UTF-8.
 - A document reachable by two links counts once.
 - Licence and legal files at the root (LICENSE, NOTICE) count as documents unless a rule exempts them with a reason.
-- Files below `out/`, `build/`, `.git/` and `r6-holdout*` are never read.
+- Files below `out/`, `build/`, `.git/`, `.claude/worktrees/` and any `r6-holdout*` folder are never read; the rest of
+  `.claude/` and `.specify/` is classified like any other folder (tool configuration is exempt only by rule).
 - A rules file or reads file that cannot be read is an input error (exit 2), never a pass.
 
 ## Requirements *(mandatory)*
@@ -154,8 +155,8 @@ counted document.
 - **FR-001**: The check MUST list every repository file (git file list when given, else a walk with the existing
   pruning) and classify each as `document`, `exempt` (with its rule), `unknown` or `other`.
 - **FR-002**: A file is a `document` when its extension is one of `.md`, `.markdown`, `.rst`, `.adoc`, `.txt`,
-  `.html`, `.htm`, `.org`, `.tex`, or it is a root file named `README`, `LICENSE`, `NOTICE`, `CHANGELOG`,
-  `CONTRIBUTING`, `SECURITY`, `CODE_OF_CONDUCT` (any extension or none), wherever it lives, unless an exemption rule
+  `.html`, `.htm`, `.org`, `.tex`, or its file name without extension is `README`, `LICENSE`, `NOTICE`, `CHANGELOG`,
+  `CONTRIBUTING`, `SECURITY`, `CODE_OF_CONDUCT` (any extension or none, in any folder), wherever it lives, unless an exemption rule
   matches it.
 - **FR-003**: A file is `unknown` when it is not a document by FR-002, is valid UTF-8 text, and its first non-blank
   line starts with `# ` followed by text (Markdown heading) and no rule declares it data; `unknown` files fail the
@@ -167,13 +168,14 @@ counted document.
   option `--max`), and always prints the sorted list of counted paths, the exempt paths with their rule, and the
   unknown paths.
 - **FR-006**: For each counted Markdown document the check MUST report broken local links (missing target, missing
-  anchor) with file and line, source-commit links whose commit is not a 40-hex id or not in the optional known-commit
+  anchor) with file and line, source-commit links (an `https://github.com/<owner>/<repo>/` link followed by
+  `blob/<id>/`, `tree/<id>/` or `commit/<id>`) whose commit is not a 40-hex id or not in the optional known-commit
   list, and list external links as `external (not checked)`; it opens no network connection.
 - **FR-007**: With `--require-no-specs` the check MUST fail for every file under `specs/`, and with a citations file
   (`<path>\t<commit>`) MUST fail for each citation whose commit is not 40 hex or whose path is still present.
   Reachability of the cited commit is proven by the disposable-repository test.
 - **FR-008**: With a reads file (MG-1006 `reads.tsv`: reader, path, status, dynamic) and one or more
-  `--product-reader NAME` options (a reads file without any is an input error), the check MUST fail for each read by a product reader of a counted document.
+  `--product-reader NAME` options (a reads file without any is an input error), the check MUST fail for each read by a product reader of a counted document, and for each product reader the reads file marks `not traced` (no evidence is not "no reads").
 - **FR-009**: The check is the subcommand `mg_repo_check docs-count`; it prints the counted, exempt and unknown paths,
   the defects and `docs-count: <n> of max <m>`, and with `--out DIR` writes `DIR/counted.txt`. It is read-only except for its optional output folder, offline, starts no process, and exits
   0 (pass), 1 (defects) or 2 (input error) per the repo_check exit table.
