@@ -213,9 +213,18 @@ strategy.
   recorded but unknown. An explicit unknown strategy keeps `regen.unknown_strategy`. The resolution MUST be one named
   function shared by every caller (studio, CLI/MCP and the native variant generator), so no caller substitutes an
   engine silently.
+- **FR-009a (engine sentinels; research rulings 2026-12-10 section 21, a7 item 2)**: the recorded "engines" `import`
+  (an imported SMF track, `src/midi/smf.cpp`) and `pipeline` (a track made by the `pipeline` command,
+  `src/generators/pipeline.cpp`) are track-origin markers, not engine ids. This closed list counts as "no recorded
+  engine": the track gets the role default, reported as "role default (track origin: import)" or "... pipeline)" in the
+  report, the log and the undo label, so the substitution is announced, never silent. The role-default table is
+  Drums -> `drums_rock`, Bass -> `bass_root_fifth`, every other role -> `contour_arch`; a change to the table or the
+  sentinel list is a spec change. `regen.unknown_stored_strategy` stays for every other unknown or retired engine id.
+  Experiment kits (MG-1062, MG-1072) always pass an explicit strategy and record it, whatever this rule says.
 - **FR-010 (callers)**: The studio's regenerate-selection action and the native variant generator MUST keep working
   through the copy-on-success contract and MUST surface the new refusal codes unchanged. Their behaviour on songs with
-  no locks, no crossing notes and a known engine MUST stay byte-identical to before (parity with the MG-1010 baseline
+  no locks, no crossing notes and a known engine, no recorded engine or an engine sentinel (FR-009a) MUST stay
+  byte-identical to before (parity with the MG-1010 baseline
   arm and the existing edit tests), except that a fresh note colliding with a retained same-pitch note is now shortened
   or left out.
 - **FR-011 (findings location)**: Refusals that name a note (FR-003) MUST give its location in the MG-1054 location text
