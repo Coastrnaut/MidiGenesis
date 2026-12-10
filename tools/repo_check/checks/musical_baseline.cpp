@@ -274,8 +274,7 @@ std::string dumpOf(const std::vector<std::string>& events) {
 
 std::string joined(const Outcome& o) {
     std::string s;
-    for (const auto& l : o.lines) s += l + "
-";
+    for (const auto& l : o.lines) s += l + '\n';
     return s;
 }
 
