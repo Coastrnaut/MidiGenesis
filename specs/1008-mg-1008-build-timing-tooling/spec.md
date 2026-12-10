@@ -33,6 +33,7 @@ Autonomous run: each answer is a documented reversible default.
 - Q: What makes an edit-loop sample stale? → A: The `edit` step touches `EDIT_FILE` and requires that the declared
   output `EDIT_OUTPUT` (relative to the binary folder) is newer after the build than before it. If it is not, the
   sample is `stale`, the step counts as failed and the run exits 1.
+  The existing `touch-*` steps keep their behaviour (kind `edit`, `stale` null: they name no output).
 - Q: How are competing builds detected? → A: Before the first step the runner probes the machine-wide token folder
   (the build-token wrapper's folder: `-DTOKEN_DIR`, else `MG_BUILD_TOKEN_DIR`, else the main checkout's
   `.claude/worktrees/build-tokens`) without waiting: gate lock held, build tokens held, test tokens held. A sample is
@@ -135,7 +136,8 @@ a generation command whose declared output is missing.
 - **FR-003**: The runner MUST write `<LABEL>.manifest.json` (schema `mg.timing_sample/1`) with label, preset,
   configuration, jobs, host id, logical processors, compiler-cache status, revision, dirty flag, competing builds,
   comparable flag with reasons, test set and one sample per step (step, kind, seconds, exit code, stale, outputs).
-- **FR-004**: Step `warm-rebuild` MUST clean (untimed, logged) and time a full build, kind `warm`.
+- **FR-004**: Step `warm-rebuild` MUST clean (untimed, logged) and time a full build, kind `warm`; a failed warm-rebuild
+  stops the run like a failed configure or clean build.
 - **FR-005**: Step `edit` MUST touch `EDIT_FILE`, time the build and mark the sample stale when `EDIT_OUTPUT` is not
   newer after the build; a stale sample fails the run (exit 1, `stale edit sample`).
 - **FR-006**: Steps `generate-sketch`, `generate-variant`, `generate-export` MUST time their command and hash every
