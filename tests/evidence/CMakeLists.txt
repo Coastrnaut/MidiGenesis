@@ -338,15 +338,3 @@ foreach(_mg_ver check roundtrip compare paired faults packet boundary)
                      -DMODE=${_mg_ver} -P "${CMAKE_CURRENT_LIST_DIR}/kit/verify.cmake")
     set_tests_properties(evidence.r8_kit_ver_${_mg_ver} PROPERTIES LABELS evidence TIMEOUT 600)
 endforeach()
-# MG-1045: kit paired checks and the blind listening packet (mg_evidence kit check | compare | paired | packet) on
-# planted SMF listings (tests/evidence/kit/verify/, hand tables of rev10 S-1/S-2) turned into bytes by the test helper
-# mg_kit_hex2bin (no product code writes the goldens); exit status only.
-add_executable(mg_kit_hex2bin "${CMAKE_CURRENT_LIST_DIR}/kit/hex2bin/hex2bin.cpp")
-mg_apply_flags(mg_kit_hex2bin)
-foreach(_mg_ver check roundtrip compare paired faults packet boundary)
-    add_test(NAME evidence.r8_kit_ver_${_mg_ver}
-             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DHEX2BIN=$<TARGET_FILE:mg_kit_hex2bin>"
-                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_ver_${_mg_ver}"
-                     -DMODE=${_mg_ver} -P "${CMAKE_CURRENT_LIST_DIR}/kit/verify.cmake")
-    set_tests_properties(evidence.r8_kit_ver_${_mg_ver} PROPERTIES LABELS evidence TIMEOUT 600)
-endforeach()
