@@ -29,6 +29,7 @@
 #include "aux_window.h"
 #include "project_header_bar.h"
 #include "context_inspector.h"
+#include "focus_recovery.h"
 #include "notification_area.h"
 #include "offline_fallback_panel.h"
 #include "cost_token_panel.h"
@@ -235,9 +236,27 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
     connect(w_->presentation(), &ShellPresentation::viewStateChanged, this, [this] { onViewState(); });
     onSongPublished();
     onViewState();
+    // MG-1076: focus is never left null or on a hidden control of this window (contracts/focus-recovery.md).
+    focusRecovery_ = new FocusRecovery(
+        w_, [this]() -> QWidget* { return topStack_ && topStack_->currentWidget() == pages_ ? pages_->currentWidget() : nullptr; },
+        [this] { return centreEditor(); });
+}
+
+FocusRecovery* StudioShell::focusRecovery() const { return focusRecovery_.data(); }
+
+QWidget* StudioShell::centreEditor() const {
+    QWidget* c = nullptr;
+    switch (workspace()) {
+        case Workspace::Compose: c = composePage_ ? composePage_->promptEdit() : nullptr; break;
+        case Workspace::Edit: c = roll_.data(); break;
+        case Workspace::Arrange: c = arrangeTimeline_.data(); break;
+        default: break;
+    }
+    return FocusRecovery::usable(c) ? c : FocusRecovery::firstTabControl(page(workspace()));
 }
 
 StudioShell::~StudioShell() {
+    delete focusRecovery_.data();  // MG-1076: its page lookups use this shell
     if (panelsTab_) panelsTab_->returnAll();  // MG-597: a panel in the Panels tab goes back before the window closes
     // Round 4 integration: the AI connection's cached chain holds a consent gate registered on the window's consent
     // store; drop it (and the connection flow's dialogs) while that store still exists.
@@ -1249,7 +1268,11 @@ void StudioShell::installMenus() {
         a->setShortcut(QKeySequence(Qt::CTRL | static_cast<Qt::Key>(Qt::Key_0 + shell::workspaceDigit(ws))));
         a->setStatusTip(tr("Show %1; the song, selection and transport stay as they are").arg(a->text().remove(QLatin1Char('&'))));
         group->addAction(a);
-        connect(a, &QAction::triggered, this, [this, ws] { switchTo(ws, triggerSource()); });
+        connect(a, &QAction::triggered, this, [this, ws] {
+            // MG-1076 FR-004: a switch by key or menu puts focus on the new page's first Tab control.
+            if (switchTo(ws, triggerSource()) && focusRecovery_)
+                focusRecovery_->recoverTo(FocusRecovery::firstTabControl(page(ws)), QStringLiteral("workspace_switch"));
+        });
     }
     // MG-396: transport commands in the Transport menu (Play/Pause and Stop already there). MG-596: the shell's second
     // "Return to start" entry is retired (the classic Return to start, Ctrl+Home, stays); the command id stays for the
@@ -2004,6 +2027,12 @@ void StudioShell::unfoldArea(shell::PanelArea a) {
 }
 
 void StudioShell::toggleFold(shell::PanelArea a) {
+    // MG-1076 FR-004: folding the area that holds focus moves focus to the page's centre editor.
+    QWidget* f = QApplication::focusWidget();
+    bool holdsFocus = false;
+    if (!fold_.folded(a) && f)
+        for (QDockWidget* d : openDocksIn(a)) holdsFocus = holdsFocus || d->isAncestorOf(f);
+    if (holdsFocus && focusRecovery_) focusRecovery_->recoverTo(centreEditor(), QStringLiteral("area_folded"));
     if (fold_.folded(a)) {
         // The musician brings back an automatically folded area: it stays until the window has room for every area.
         if (fold_.at(a).mode == shell::FoldMode::Automatic) pinned_[static_cast<std::size_t>(a)] = true;

@@ -234,6 +234,9 @@ void DevelopIdeaPanel::refresh() {
     accept_->setVisible(pending);
     reject_->setVisible(pending);
     repropose_->setVisible(st == QStringLiteral("out_of_date"));
+    // MG-1076: the panel's primary next control (the focus-recovery target when a focused control hides).
+    repropose_->setDefault(st == QStringLiteral("out_of_date"));
+    accompany_->setDefault(st != QStringLiteral("out_of_date"));
     undo_->setVisible(!acceptedToken_.isEmpty() && w_->document()->displayToken() == acceptedToken_);
     if (!acceptedToken_.isEmpty() && proposal()) undo_->setToolTip(QString::fromStdString(shell::undoScopeText(*proposal(), proposal()->base)));
 }
