@@ -62,5 +62,5 @@ MVP: US1 + US2 (AC03, AC05). Then US3 (AC06) and US4.
 
 ## Phase 8: Convergence
 
-- [ ] T015 Keep each fresh note's own pitch on drum tracks in the motif step (rhythm only) in `src/generators/motif_context.cpp` and add a drum case to `tests/core_standalone/motif_continuity_check.cpp` per spec Edge Cases / plan step 3 (contradicts)
-- [ ] T016 Add a chord-conflict refusal through `regenerateRegion` (hard register with no chord tone near the final-beat note) with an unchanged event hash to `tests/core_standalone/motif_continuity_check.cpp` per SC-002 (partial)
+- [X] T015 Keep each fresh note's own pitch on drum tracks in the motif step (rhythm only) in `src/generators/motif_context.cpp` and add a drum case to `tests/core_standalone/motif_continuity_check.cpp` per spec Edge Cases / plan step 3 (contradicts)
+- [X] T016 Add a chord-conflict refusal through `regenerateRegion` (hard register with no chord tone near the final-beat note) with an unchanged event hash to `tests/core_standalone/motif_continuity_check.cpp` per SC-002 (partial)

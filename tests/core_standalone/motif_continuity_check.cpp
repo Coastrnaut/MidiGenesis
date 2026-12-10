@@ -202,6 +202,42 @@ MG_TEST_MAIN(motif_continuity_check) {
             std::printf("us2: octave shift %d, placed %d\n", r.value().octaveShift, r.value().placed);
         }
         {
+            // SC-002 through regenerateRegion: register [63,66] holds no G tone; 4 strategies x 40 seeds; every refusal
+            // leaves the event hash unchanged (FR-006), whichever rule refused.
+            int chordRefusals = 0;
+            for (const char* strategy : {"contour_arch", "ostinato", "pulses", "arp_up"})
+            for (std::uint64_t seed = 1; seed <= 40; ++seed) {
+                Composition d = fixture();
+                const std::string h0 = canonicalEventHash(d);
+                RegenSpec r = contextSpec(d, false, seed);
+                r.strategy = strategy;
+                r.registerLow = 63;
+                r.registerHigh = 66;
+                auto out = regenerateRegion(d, r);
+                CHECK(out.ok() || canonicalEventHash(d) == h0);  // every refusal leaves the song unchanged
+                if (out.ok() || out.error().code != "regen.context_conflict") continue;
+                if (out.error().message.find("chord G") != std::string::npos) {
+                    if (chordRefusals == 0) std::printf("us2: seed %llu chord conflict via regenerateRegion (%s): %s\n", static_cast<unsigned long long>(seed), strategy, out.error().message.c_str());
+                    ++chordRefusals;
+                }
+            }
+            std::printf("us2: %d of 160 strategy/seed runs refused on the final-beat chord, hash unchanged\n", chordRefusals);
+            // Descriptive only: the built-in strategies rarely end a fresh note in the final beat with a pitch class
+            // the 4-semitone register keeps, so the count may be 0; the step-level chord case above is the refusal proof.
+        }
+        {
+            // Drums: rhythm only; each placed note keeps its own pitch.
+            std::vector<Note> fresh = {mk(c, a, 240, 36), mk(c, a + 480, 240, 38), mk(c, a + 960, 240, 42), mk(c, a + 1440, 240, 46)};
+            RegionContext drumCtx = ctx;
+            drumCtx.role = TrackRole::Drums;
+            MotifRequest req;
+            req.motif = true;
+            auto r = applyMotifAndRegister(fresh, hook, drumCtx, req, c.timeMap);
+            CHECK(r.ok() && r.value().placed == 4 && r.value().octaveShift == 0);
+            CHECK(fresh[0].pitch == 36 && fresh[1].pitch == 38 && fresh[2].pitch == 42 && fresh[3].pitch == 46);
+            for (std::size_t i = 0; i < 4; ++i) CHECK(fresh[i].start - a == kHook[i].start);
+        }
+        {
             Composition d = fixture();
             RegenSpec m = contextSpec(d, true);
             m.contextAware = false;

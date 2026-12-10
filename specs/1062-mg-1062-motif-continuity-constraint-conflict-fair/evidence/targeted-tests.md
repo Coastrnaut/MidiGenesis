@@ -30,3 +30,14 @@ the batch gate is the full run. Dev fixtures only; no provider, no network, noth
 r6_studio_catalog_docs, r6_cli_reference_complete, r6_studio_cli_reference, r8_repo_check_subcommands, r8_module_edges,
 r8_loc_census, r8_source_paths) and r6_corpus_census / r6_critique_stored_corpus, which skip when run alone (corpus
 absent). None of the failure outputs names a file of this feature.
+
+## Convergence pass (T015, T016)
+
+- T015: drum tracks keep each fresh note's own pitch (rhythm only); new step-level drum case passes.
+- T016: 4 strategies x 40 seeds through `regenerateRegion` with register [63,66]: every refusal leaves the event hash
+  unchanged. 0 of the 160 runs were refused on the final-beat chord, because the built-in strategies did not end on a
+  kept pitch class in the final beat. So the chord-conflict refusal is proven at step level (`applyMotifAndRegister`,
+  same code path) and the unchanged-hash rule through `regenerateRegion` by the motif-span refusal. Open item: a
+  deterministic regen-level chord-conflict fixture would need a generator hook; it is not added here.
+- Rerun after rebuild: core.motif_continuity, core.region_context_standalone, core.variant_jobs,
+  evidence.r8_kit_regen_arms, evidence.r8_kit_ops_parity: 5 of 5 passed.

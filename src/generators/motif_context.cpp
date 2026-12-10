@@ -70,8 +70,7 @@ Result<MotifApplication> applyMotifAndRegister(std::vector<Note>& fresh, const s
                 Note& n = placed[i];
                 n.start = a + (hook[i].start - ctx.before.windowBegin);
                 n.duration = std::max<Tick>(1, std::min(hook[i].duration, b - n.start));
-                if (!drums) n.pitch = anchor + (hook[i].pitch - hook.front().pitch);
-                else n.pitch = hook[i].pitch;
+                if (!drums) n.pitch = anchor + (hook[i].pitch - hook.front().pitch);  // drums: rhythm only (own pitch)
                 spanEnd = std::max(spanEnd, n.start + 1);
             }
             // Whole-motif octave shift: smallest |shift|, ties upward; only when a register is set or a pitch leaves
