@@ -4791,8 +4791,7 @@ int authorizationGate(Args& a, const QString& cmd) {
         g_auth["verdict"] = "refused";
         g_auth["code"] = code;
         g_auth["field"] = field;
-        std::fprintf(stderr, "blocked: %s%s%s: %s; nothing was sent
-", code.c_str(), field.empty() ? "" : " ", field.c_str(), message.c_str());
+        std::fprintf(stderr, "blocked: %s%s%s: %s; nothing was sent\n", code.c_str(), field.empty() ? "" : " ", field.c_str(), message.c_str());
         if (!a.get("out").isEmpty()) {
             QDir().mkpath(a.get("out"));
             Json j = g_auth;
