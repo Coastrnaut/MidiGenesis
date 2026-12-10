@@ -13,6 +13,28 @@ section 6). Planning note `round8/plan-f07-f08:docs/lab/engineering/rounds/round
 sections 3.1, 3.2, 6 and 8 item 1. Dependencies MG-1020 (host scripts in `tools/daw/`) and MG-1040 (section clips),
 both in this branch. Shared files S1 and S10 (`tools/daw/reaper_import_check.lua`: this feature first, then MG-1090).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended reversible default.
+
+- Q: Are host positions compared in the take's PPQ or in quarter notes? → A: In project quarter notes only; the take
+  PPQ values are recorded for information, because REAPER may hold an imported item at a different PPQ than the
+  file's division.
+- Q: How are host tracks matched to file tracks for the exact compare? → A: As in the existing checks: REAPER tracks
+  holding a MIDI item, in order, against file tracks that hold channel events, in order; a count mismatch is already
+  `track_count` DIFFER and the exact checks then compare the common prefix.
+- Q: Does the newest archived run now have to be schema 2? → A: No. The run-root version gate stays as it is
+  (export version 2); the gate on export version 3 and schema 2 belongs to MG-1091. The archived MG-104 runs keep
+  passing.
+- Q: How are the planted negatives produced? → A: At test time, from the one committed agreeing report, by exact text
+  replacements written in the test driver (each replacement must match once); no copies of near-identical reports are
+  committed.
+- Q: How does the script turn REAPER's raw control data into values? → A: Pitch bend = MSB x 128 + LSB - 8192;
+  channel pressure value = first data byte; poly aftertouch number = key, value = second data byte; CC number = first
+  data byte, value = second; program = first data byte.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every imported note is checked, not only a summary (Priority: P1)
@@ -135,7 +157,8 @@ re-checked after it: same bytes, exit 0.
   `controls_exact` after the existing checks. Each compares the sorted multiset of host tuples with the multiset
   computed from the MIDI file by the independent SMF reader of the file-format oracles (never the product reader),
   track by track in the existing track order.
-- **FR-004**: Positions MUST be compared in quarter notes with tolerance `1e-6` (twice the 6-decimal report rounding);
+- **FR-004**: Positions MUST be compared in project quarter notes (take PPQ values are informational only) with
+  tolerance `1e-6` (twice the 6-decimal report rounding);
   the comparator MUST refuse a file whose division makes half a tick not larger than this tolerance (division above
   500000), so one tick of difference can never agree.
 - **FR-005**: Each difference MUST be listed as one line: "file note missing in host: track T ch C pitch P vel V
