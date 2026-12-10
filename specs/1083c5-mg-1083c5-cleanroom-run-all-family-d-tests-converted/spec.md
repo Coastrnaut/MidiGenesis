@@ -17,6 +17,28 @@ old Python tests and the new compiled tests run side by side on the same planted
 oracle export with one planted change in its evidence.py), all agreeing, before the Python files are removed.
 Acceptance R8F35-AC02.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: What is a mutant for the side-by-side proof? → A: a copy of the evidence.r7_oracle_runner export with one planted
+  change in its scripts/experiments/evidence.py (a clean-room outcome word, a failed-step name, an exit code, a run-all
+  status or summary key, a journal reason); the old and the new test both run against each copy (MG_R7_ORACLE_RUNNER
+  pointed at it) and must give the same verdict per test, as in MG-1083c3.
+- Q: Is there one program or two? → A: one program with two cases (`--case cleanroom|run_all`), as the c3 program; the
+  two tests keep their own names, pass lines and properties.
+- Q: Where do the bundle-pair, bundle-rewrite and planted-root steps come from? → A: from the existing compiled ports
+  (the clean-room helpers of MG-970 and the planted pipeline root); a step that now lives inside one converted program
+  (the bundle rewrite) is moved unchanged into the shared clean-room helper header so both programs use one copy.
+- Q: How are the clean-room reports compared? → A: as before: both report files concatenated, the work-folder stamp
+  blanked, and in commit mode the environment-differences part blanked (declared code identity); compared byte for
+  byte, with the old error line compared when the exit is not zero (usage exits excepted).
+- Q: Do helpers survive the slice? → A: cleanroom_common.py and test_cleanroom_planted_diff.py are removed with their
+  last importer; pipeline_plant.py stays (selfcheck_common.py, historical parity) and oracle_evidence.py stays (the
+  historical oracles), both moved to slice extended-after-audit with their remaining importers named.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead, who merges and gates the slice, QA and research reviewers, who must see that no
