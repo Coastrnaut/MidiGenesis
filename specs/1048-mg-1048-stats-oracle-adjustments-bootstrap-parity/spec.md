@@ -55,6 +55,21 @@ the oracle checks the product's quantile arithmetic on the product's own draws w
   exact-distribution tolerance does not apply to `bca_ci`; its Monte Carlo mode is checked by consistency: the oracle
   writes its own PCG32 draws as an index matrix in the MG-1042 format and exact mode on that matrix must give the same
   bounds exactly; BCa accuracy itself rests on the exact-mode hand goldens and three-way parity.
+- Q: Where does `icc_oneway` go, and how is it defined? → A: (research interim ruling 2026-12-09 via PM: a 400 USD
+  study method, with an unbalanced-cluster golden) In MG-1048, not MG-1047: it is a cluster method beside the cluster
+  bootstrap and it has an MG-721 reference case, so it joins this feature's three-way parity. Definition (FR-016):
+  one-way random-effects ICC(1) from the one-way ANOVA mean squares with the unbalanced group-size term n0 (Shrout and
+  Fleiss 1979; McGraw and Wong 1996). It is removed from the not-in-oracle list.
+- Q: What reason does the parity report give for the MG-721 ids the oracle does not implement? → A: (research interim
+  ruling 2026-12-09 via PM) Research's ruling, verbatim in substance: `cluster_mean_t`, `spearman`,
+  `mann_whitney_auc` "Round 8 follow-up after MG-1048: oracle now, follow-up feature"; `cohen_kappa`, `tost`,
+  `permutation_test` "Round 8 follow-up after MG-1048: oracle before first primary use"; `kendall_tau_b` "no oracle"
+  (FR-009). None of them is in this feature's scope.
+- Q: Which build and data paths must the oracle avoid, beyond the current guard's rules? → A: (research interim
+  criteria note 2026-12-09 via PM, provisional) The oracle sources and targets use no product compile definitions, no
+  forced includes, no product include directories and read no product data files (only their own contract folder and
+  the committed MG-721/D/S/P/capture case files named by the parity driver); the guard hardening for these gaps is a
+  separate backlog row, not done here (FR-017).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -124,8 +139,8 @@ oracle's methods before research can rule on retiring `stats.py`.
 **Acceptance Scenarios**:
 
 1. **Given** every MG-721 reference case and every committed development, synthetic and planted case (the MG-721
-   D/S/P sets, the runtime pins and the committed R7 captures) of the 16 oracle methods (MG-1047's 11 and this feature's
-   5; 12 of them have MG-721 reference cases; `clopper_pearson_ci`, `hodges_lehmann_ci`, `newcombe_paired_score` and
+   D/S/P sets, the runtime pins and the committed R7 captures) of the 17 oracle methods (MG-1047's 11 and this feature's
+   6; 13 of them have MG-721 reference cases; `clopper_pearson_ci`, `hodges_lehmann_ci`, `newcombe_paired_score` and
    `bca_ci` have none and are compared on their D/S/P, pin and capture cases only, BCa only where at least 20
    differences are non-zero), **When** the three
    programs compute them, **Then** all three agree within the per-method tolerance declared in this spec: exact for
@@ -172,18 +187,27 @@ oracle's methods before research can rule on retiring `stats.py`.
 - **FR-004**: Tolerances, declared here before any run: exact-mode bounds exact; Monte Carlo bounds within
   max(0.02 x interval width, 3 x the Monte Carlo standard error of the quantile) of the exact-distribution quantile at
   200,000 resamples with seed 20261209 and stream 54; parity as in US3 #1.
-- **FR-005**: Hand goldens (at least 6 adjustment, 6 bootstrap exact, 4 BCa exact per the clarification) written before the code, with working, pinned by
+- **FR-005**: Hand goldens (at least 6 adjustment, 6 bootstrap exact, 4 BCa exact, 3 ICC per the clarifications) written before the code, with working, pinned by
   the contract manifest; planted wrong expectations per group.
 - **FR-006**: Test-only mutation switches `holm-step` and `index-off-by-one` exist and each breaks at least one golden.
 - **FR-007**: A three-way parity driver compares product, `stats.py` on the pinned CPython and the native oracle on all
-  committed cases of the 16 oracle methods, with one parity log and one mutation log per method group in the feature's
+  committed cases of the 17 oracle methods, with one parity log and one mutation log per method group in the feature's
   evidence folder.
 - **FR-008**: `governance.r6_stats_parity_native` is registered beside `governance.r6_stats_parity` (which stays
   unchanged); it reports Not Run for the Python leg on an unpinned CPython and still fails on a product-versus-native
   difference.
-- **FR-009**: The parity report lists every MG-721 id not implemented by the oracle (8: `cluster_mean_t`,
-  `cohen_kappa`, `icc_oneway`, `kendall_tau_b`, `mann_whitney_auc`, `permutation_test`, `spearman`, `tost`) with a
-  reason, and the BCa fallback-band product finding (FR-015).
+- **FR-009**: The parity report lists every MG-721 id not implemented by the oracle (7) with research's ruling as the
+  reason: `cluster_mean_t`, `spearman`, `mann_whitney_auc` (Round 8 follow-up after MG-1048, oracle now); `cohen_kappa`,
+  `tost`, `permutation_test` (Round 8 follow-up after MG-1048, oracle before first primary use); `kendall_tau_b` (no
+  oracle); and the BCa fallback-band product finding (FR-015).
+- **FR-016**: `icc_oneway` (research interim ruling 2026-12-09 via PM): args `groups` (list of lists of numbers, the
+  MG-721 name), result `icc`; with k groups, sizes n_i, N = sum n_i: MSB = sum n_i (mean_i - grand)^2 / (k - 1), MSW =
+  sum sum (x - mean_i)^2 / (N - k), n0 = (N - sum n_i^2 / N) / (k - 1), icc = (MSB - MSW) / (MSB + (n0 - 1) MSW);
+  refused (exit 5) with fewer than 2 groups, an empty group or N = k; `icc` null with a reason when the denominator is
+  0. Goldens: the Shrout and Fleiss 1979 Table 2 data (published .17, tol published:2), the same data hand-worked to
+  relative 1e-12, and at least one unbalanced-cluster case hand-worked; one planted wrong `icc`.
+- **FR-017**: The oracle's sources and CMake target use no product compile definitions, forced includes or product
+  include directories and read no product data files; only the parity driver reads committed case files.
 - **FR-015**: `bca_ci` (research objection 2026-12-09 via PM; Efron 1987; Efron and Tibshirani 1993 §14.3): args
   `diffs` (paired differences, the statistic is their mean), `level` (0.95 default), and either an index matrix (exact
   mode, MG-1042 format) or `seed` and `resamples` (Monte Carlo mode, FR-003). If fewer than 20 differences are non-zero
@@ -216,9 +240,9 @@ oracle's methods before research can rule on retiring `stats.py`.
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of at least 16 hand goldens match; 100% of planted expectations rejected.
+- **SC-001**: 100% of at least 19 hand goldens match; 100% of planted expectations rejected.
 - **SC-002**: 2 of 2 mutation switches caught; every Monte Carlo bound within its declared tolerance.
-- **SC-003**: 100% of committed cases of the 16 methods (BCa: cases with at least 20 non-zero differences) agree three-way within tolerance; non-implemented MG-721 ids
+- **SC-003**: 100% of committed cases of the 17 methods (BCa: cases with at least 20 non-zero differences) agree three-way within tolerance; non-implemented MG-721 ids
   listed with reasons.
 - **SC-004**: Planted wrong product values caught by both oracles, one per method group.
 - **SC-005**: No diff under FR-011 folders (the parity driver's logs go to the feature evidence folder only); contract within 300 s, Monte Carlo within 600 s, parity within 900 s (no
