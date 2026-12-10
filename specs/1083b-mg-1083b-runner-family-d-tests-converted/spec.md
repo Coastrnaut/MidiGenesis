@@ -150,7 +150,9 @@ oracle loader moved to the slice of its remaining active importers, and slice B 
 - **SC-001**: 3 of 3 tests pass on the converted tree; 0 Python test files remain for them.
 - **SC-002**: 100% of the old assertions (test_deviation.py planted and report, test_unvalidated_method.py) appear in an
   assertion map with a new id; 0 dropped without a recorded reason.
-- **SC-003**: Every new assertion id is caught by at least one planted mutation in the evidence log.
+- **SC-003**: Every new assertion id whose subject reads a planted input is caught by at least one planted mutation in
+  the evidence log, with old and new agreeing on every case; the ids that guard fixed output of a native tool (no
+  planted input can change it) are listed by name in the assertion maps.
 - **SC-004**: The census check reports OK; family D has 0 rows naming MG-1083b.
 
 ## Assumptions

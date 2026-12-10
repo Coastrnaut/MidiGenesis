@@ -249,23 +249,21 @@ tests/r6/runner/entry_m7.py	pending	MG-1083	family D Python test, oracle or harn
 tests/r6/runner/entry_m8.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/runner/entry_plant.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/runner/entry_sim.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/runner/fixtures/analyses/_common.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/runner/fixtures/analyses/e90.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/runner/fixtures/analyses/e91.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/runner/fixtures/analyses/e92.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/runner/fixtures/analyses/e93.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/runner/fixtures/analyses/e94.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/runner/fixtures/analyses/e95.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/runner/fixtures/analyses/e97.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/fixtures/analyses/_common.py	pending	MG-1085	runner fixture analysis plug-in (loaded by the retained runner in the r6_runner_harness planted roots); goes with the per-entry analysis migration (R8F31-C); MG-1083b
+tests/r6/runner/fixtures/analyses/e90.py	pending	MG-1085	runner fixture analysis plug-in (loaded by the retained runner in the r6_runner_harness planted roots); goes with the per-entry analysis migration (R8F31-C); MG-1083b
+tests/r6/runner/fixtures/analyses/e91.py	pending	MG-1085	runner fixture analysis plug-in (loaded by the retained runner in the r6_runner_harness planted roots); goes with the per-entry analysis migration (R8F31-C); MG-1083b
+tests/r6/runner/fixtures/analyses/e92.py	pending	MG-1085	runner fixture analysis plug-in (loaded by the retained runner in the r6_runner_harness planted roots); goes with the per-entry analysis migration (R8F31-C); MG-1083b
+tests/r6/runner/fixtures/analyses/e93.py	pending	MG-1085	runner fixture analysis plug-in (loaded by the retained runner in the r6_runner_harness planted roots); goes with the per-entry analysis migration (R8F31-C); MG-1083b
+tests/r6/runner/fixtures/analyses/e94.py	pending	MG-1085	runner fixture analysis plug-in (loaded by the retained runner in the r6_runner_harness planted roots); goes with the per-entry analysis migration (R8F31-C); MG-1083b
+tests/r6/runner/fixtures/analyses/e95.py	pending	MG-1085	runner fixture analysis plug-in (loaded by the retained runner in the r6_runner_harness planted roots); goes with the per-entry analysis migration (R8F31-C); MG-1083b
+tests/r6/runner/fixtures/analyses/e97.py	pending	MG-1085	runner fixture analysis plug-in (loaded by the retained runner in the r6_runner_harness planted roots); goes with the per-entry analysis migration (R8F31-C); MG-1083b
 tests/r6/runner/oracle_evidence.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/runner/oracle_runner.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/runner/plant.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/runner/test_deviation.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/runner/test_stats_parity.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/runner/test_unvalidated_method.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/test_stats_parity.py	exception	stats-oracle	the stats parity oracle's own test (governance.r6_stats_parity: stats.py against the C++ statistics); deleted with stats.py under R8-07 (owner Q1 option A); MG-1083b
 tests/r6/runner/tmpclean.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/stats/power_reference.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/stats/r7/make_pins.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/stats/r7/make_pins.py	exception	stats-oracle	pin writer of the stats parity oracle (the stats.py pins, runtime-pins/record.cmake); deleted with stats.py under R8-07 (owner Q1 option A); MG-1083b
 tests/r6/stats/stats_reference.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/stats/test_construct_stats.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/stats/test_effects.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
