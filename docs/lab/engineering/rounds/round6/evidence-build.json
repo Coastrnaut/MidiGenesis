@@ -1,0 +1,645 @@
+{
+  "bin_root": "out/r6-evidence/3190b5597e03c27e7654af6060f7b9c455e4675c",
+  "binary_sha256_note": "binary sha256 values are informational only: MSVC binaries embed paths and link timestamps; builds are matched on source commit, build type, /fp mode, Qt flag and compiler",
+  "checked": [
+    {
+      "id": "MG-644",
+      "revision": "fc704e5dc8478f3d72c56b4fd442ce8c2a6c2471",
+      "state": "pass"
+    },
+    {
+      "id": "MG-645",
+      "revision": "d2b8ea879df63f7ffe1593ec232802c69bafa132",
+      "state": "pass"
+    },
+    {
+      "id": "MG-646",
+      "revision": "d2b8ea879df63f7ffe1593ec232802c69bafa132",
+      "state": "pass"
+    },
+    {
+      "id": "MG-647",
+      "revision": "fc704e5dc8478f3d72c56b4fd442ce8c2a6c2471",
+      "state": "pass"
+    },
+    {
+      "id": "MG-648",
+      "revision": "45776421841b70375aead2d7bb9374fabb5cdcf5",
+      "state": "pass"
+    },
+    {
+      "id": "MG-649",
+      "revision": "fc704e5dc8478f3d72c56b4fd442ce8c2a6c2471",
+      "state": "pass"
+    },
+    {
+      "id": "MG-651",
+      "revision": "e6e3e50ae38f44310650eee68c74217f4c65369a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-652",
+      "revision": "c8af899379c18db65d586b1b153fb7f8a8dceea7",
+      "state": "pass"
+    },
+    {
+      "id": "MG-653",
+      "revision": "b6f4821f16f004fda3246df2e2e8fcdfe9dc032d",
+      "state": "pass"
+    },
+    {
+      "id": "MG-654",
+      "revision": "45776421841b70375aead2d7bb9374fabb5cdcf5",
+      "state": "pass"
+    },
+    {
+      "id": "MG-655",
+      "revision": "b6f4821f16f004fda3246df2e2e8fcdfe9dc032d",
+      "state": "pass"
+    },
+    {
+      "id": "MG-656",
+      "revision": "c8af899379c18db65d586b1b153fb7f8a8dceea7",
+      "state": "pass"
+    },
+    {
+      "id": "MG-657",
+      "revision": "e6e3e50ae38f44310650eee68c74217f4c65369a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-659",
+      "revision": "45776421841b70375aead2d7bb9374fabb5cdcf5",
+      "state": "pass"
+    },
+    {
+      "id": "MG-660",
+      "revision": "e6e3e50ae38f44310650eee68c74217f4c65369a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-661",
+      "revision": "e6e3e50ae38f44310650eee68c74217f4c65369a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-662",
+      "revision": "e6e3e50ae38f44310650eee68c74217f4c65369a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-665",
+      "revision": "e6e3e50ae38f44310650eee68c74217f4c65369a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-666",
+      "revision": "f1b3dad8a00315ddd1ebbe448fc23903d1e94d34",
+      "state": "pass"
+    },
+    {
+      "id": "MG-667",
+      "revision": "19af21125a0367ad3183c253ef6137ea1632123a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-668",
+      "revision": "b3171243a8b74b53fbcbe80eb2e5d3a62003a35f",
+      "state": "pass"
+    },
+    {
+      "id": "MG-669",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-670",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-671",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-673",
+      "revision": "f1b3dad8a00315ddd1ebbe448fc23903d1e94d34",
+      "state": "pass"
+    },
+    {
+      "id": "MG-674",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-675",
+      "revision": "b993e8dbf445d6decd51c11ef3a36c2ab018e0f4",
+      "state": "pass"
+    },
+    {
+      "id": "MG-676",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-677",
+      "revision": "19af21125a0367ad3183c253ef6137ea1632123a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-678",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-680",
+      "revision": "d2b6441287059bd4286561589f6cf742c38c8e85",
+      "state": "pass"
+    },
+    {
+      "id": "MG-682",
+      "revision": "91c6bee93b9bb541a74977be74c53038837593a3",
+      "state": "pass"
+    },
+    {
+      "id": "MG-684",
+      "revision": "c23f5a911703743a38b5b43a11374a58b4da57ee",
+      "state": "pass"
+    },
+    {
+      "id": "MG-685",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-686",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-687",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-688",
+      "revision": "3d3a0eb75f042812dc43c632bf6fdf0900ff487b",
+      "state": "pass"
+    },
+    {
+      "id": "MG-689",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-690",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-691",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-692",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-693",
+      "revision": "d2b6441287059bd4286561589f6cf742c38c8e85",
+      "state": "pass"
+    },
+    {
+      "id": "MG-695",
+      "revision": "3d3a0eb75f042812dc43c632bf6fdf0900ff487b",
+      "state": "pass"
+    },
+    {
+      "id": "MG-696",
+      "revision": "91c6bee93b9bb541a74977be74c53038837593a3",
+      "state": "pass"
+    },
+    {
+      "id": "MG-697",
+      "revision": "91c6bee93b9bb541a74977be74c53038837593a3",
+      "state": "pass"
+    },
+    {
+      "id": "MG-698",
+      "revision": "3d3a0eb75f042812dc43c632bf6fdf0900ff487b",
+      "state": "pass"
+    },
+    {
+      "id": "MG-699",
+      "revision": "3d3a0eb75f042812dc43c632bf6fdf0900ff487b",
+      "state": "pass"
+    },
+    {
+      "id": "MG-700",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-702",
+      "revision": "10188214cef24edb0ee2d848c053614661b3be80",
+      "state": "pass"
+    },
+    {
+      "id": "MG-703",
+      "revision": "10188214cef24edb0ee2d848c053614661b3be80",
+      "state": "pass"
+    },
+    {
+      "id": "MG-704",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-707",
+      "revision": "34c36546924af1243123d61ff2f26c3374f485c7",
+      "state": "pass"
+    },
+    {
+      "id": "MG-711",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-712",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-717",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-719",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-720",
+      "revision": "3d3a0eb75f042812dc43c632bf6fdf0900ff487b",
+      "state": "pass"
+    },
+    {
+      "id": "MG-722",
+      "revision": "91c6bee93b9bb541a74977be74c53038837593a3",
+      "state": "pass"
+    },
+    {
+      "id": "MG-723",
+      "revision": "08c1dddc693fc60382c3a235887ffafe208c7164",
+      "state": "pass"
+    },
+    {
+      "id": "MG-724",
+      "revision": "4c90754ce3f92850b7d84e0e8ca6b9ddad586101",
+      "state": "pass"
+    },
+    {
+      "id": "MG-726",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-729",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-730",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-731",
+      "revision": "75d8fe6e5a66332b2ac994062f0fec594424c7bd",
+      "state": "pass"
+    },
+    {
+      "id": "MG-733",
+      "revision": "3d3a0eb75f042812dc43c632bf6fdf0900ff487b",
+      "state": "pass"
+    },
+    {
+      "id": "MG-734",
+      "revision": "91c6bee93b9bb541a74977be74c53038837593a3",
+      "state": "pass"
+    },
+    {
+      "id": "MG-735",
+      "revision": "91c6bee93b9bb541a74977be74c53038837593a3",
+      "state": "pass"
+    },
+    {
+      "id": "MG-736",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-737",
+      "revision": "3d3a0eb75f042812dc43c632bf6fdf0900ff487b",
+      "state": "pass"
+    },
+    {
+      "id": "MG-740",
+      "revision": "10188214cef24edb0ee2d848c053614661b3be80",
+      "state": "pass"
+    },
+    {
+      "id": "MG-741",
+      "revision": "08c1dddc693fc60382c3a235887ffafe208c7164",
+      "state": "pass"
+    },
+    {
+      "id": "MG-742",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-743",
+      "revision": "3d3a0eb75f042812dc43c632bf6fdf0900ff487b",
+      "state": "pass"
+    },
+    {
+      "id": "MG-744",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-745",
+      "revision": "91c6bee93b9bb541a74977be74c53038837593a3",
+      "state": "pass"
+    },
+    {
+      "id": "MG-746",
+      "revision": "10188214cef24edb0ee2d848c053614661b3be80",
+      "state": "pass"
+    },
+    {
+      "id": "MG-747",
+      "revision": "52ae97baeac4b49ba039c3669dcfb5a37bb2f6c4",
+      "state": "pass"
+    },
+    {
+      "id": "MG-748",
+      "revision": "52ae97baeac4b49ba039c3669dcfb5a37bb2f6c4",
+      "state": "pass"
+    },
+    {
+      "id": "MG-749",
+      "revision": "52ae97baeac4b49ba039c3669dcfb5a37bb2f6c4",
+      "state": "pass"
+    },
+    {
+      "id": "MG-750",
+      "revision": "10188214cef24edb0ee2d848c053614661b3be80",
+      "state": "pass"
+    },
+    {
+      "id": "MG-751",
+      "revision": "10188214cef24edb0ee2d848c053614661b3be80",
+      "state": "pass"
+    },
+    {
+      "id": "MG-752",
+      "revision": "52ae97baeac4b49ba039c3669dcfb5a37bb2f6c4",
+      "state": "pass"
+    },
+    {
+      "id": "MG-753",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-755",
+      "revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
+      "state": "pass"
+    },
+    {
+      "id": "MG-756",
+      "revision": "08c1dddc693fc60382c3a235887ffafe208c7164",
+      "state": "pass"
+    },
+    {
+      "id": "MG-757",
+      "revision": "75d8fe6e5a66332b2ac994062f0fec594424c7bd",
+      "state": "pass"
+    },
+    {
+      "id": "MG-758",
+      "revision": "08c1dddc693fc60382c3a235887ffafe208c7164",
+      "state": "pass"
+    },
+    {
+      "id": "MG-759",
+      "revision": "10188214cef24edb0ee2d848c053614661b3be80",
+      "state": "pass"
+    },
+    {
+      "id": "MG-760",
+      "revision": "c12bde0a51af8645b777b63b881b6103dadc0afc",
+      "state": "pass"
+    },
+    {
+      "id": "MG-761",
+      "revision": "08c1dddc693fc60382c3a235887ffafe208c7164",
+      "state": "pass"
+    },
+    {
+      "id": "MG-762",
+      "revision": "08c1dddc693fc60382c3a235887ffafe208c7164",
+      "state": "pass"
+    },
+    {
+      "id": "MG-763",
+      "revision": "52ae97baeac4b49ba039c3669dcfb5a37bb2f6c4",
+      "state": "pass"
+    },
+    {
+      "id": "MG-764",
+      "revision": "08c1dddc693fc60382c3a235887ffafe208c7164",
+      "state": "pass"
+    },
+    {
+      "id": "MG-765",
+      "revision": "10188214cef24edb0ee2d848c053614661b3be80",
+      "state": "pass"
+    },
+    {
+      "id": "MG-766",
+      "revision": "c12bde0a51af8645b777b63b881b6103dadc0afc",
+      "state": "pass"
+    },
+    {
+      "id": "MG-767",
+      "revision": "52ae97baeac4b49ba039c3669dcfb5a37bb2f6c4",
+      "state": "pass"
+    },
+    {
+      "id": "MG-768",
+      "revision": "52ae97baeac4b49ba039c3669dcfb5a37bb2f6c4",
+      "state": "pass"
+    },
+    {
+      "id": "MG-890",
+      "revision": "1b5be5fbcf786bb78d23650c4759a83aa256618d",
+      "state": "pass"
+    },
+    {
+      "id": "MG-891",
+      "revision": "1b5be5fbcf786bb78d23650c4759a83aa256618d",
+      "state": "pass"
+    },
+    {
+      "id": "MG-894",
+      "revision": "38975049c9873e7b3487ccc5c6f33dd8a4c21d18",
+      "state": "pass"
+    },
+    {
+      "id": "MG-895",
+      "revision": "38975049c9873e7b3487ccc5c6f33dd8a4c21d18",
+      "state": "pass"
+    },
+    {
+      "id": "MG-897",
+      "revision": "75a0f0e67449e1fe591a436c2dc11ceb2d82db21",
+      "state": "pass"
+    }
+  ],
+  "configurations": {
+    "core-release": {
+      "bin_dir": "out/r6-evidence/3190b5597e03c27e7654af6060f7b9c455e4675c/core-release",
+      "binary_sha256": {
+        "midigenesis": "365d4a6f43de56a1a88c9b6abeb74064d9f4e589416f425132c17ed1222b374e",
+        "midigenesis_studio_core": "0892a8f2e596428b3aaf9ae4281132378c9e7e70342f95cc885c3155638a9450"
+      },
+      "build_command": "cmake --build trees/core-release --config Release -j 8 --target midigenesis midigenesis_studio_core",
+      "build_tree": "out/r6-evidence/3190b5597e03c27e7654af6060f7b9c455e4675c/trees/core-release",
+      "build_type": "Release",
+      "clis": [
+        "midigenesis",
+        "midigenesis_studio_core"
+      ],
+      "compile_flags": "/DWIN32 /D_WINDOWS /EHsc /O2 /Ob2 /DNDEBUG",
+      "compiler": "MSVC 19.51.36260.0",
+      "configure_command": "cmake -S src --preset windows-msvc-core -B trees/core-release",
+      "engine_version": "midigenesis 0.1.0",
+      "extra_flags": "",
+      "fp_mode": "precise",
+      "make_program": "MSBuild.exe",
+      "named_as": "windows-msvc-core-release",
+      "preset": "windows-msvc-core",
+      "qt": false,
+      "tools": []
+    },
+    "fp-fast-probe": {
+      "bin_dir": "out/r6-evidence/3190b5597e03c27e7654af6060f7b9c455e4675c/fp-fast-probe",
+      "binary_sha256": {
+        "midigenesis": "8d3c7e75f46bb700d31273648d10ee9acdf6efca2929d7d9f534ba51ea0794e1",
+        "midigenesis_studio_core": "38a4b7e2716c68e90db883130a4cb6311c642d57bfd89fce399678c87d3e53ac",
+        "midigenesis_ws": "5dc2063a594f245e953192be50e57b11375d46c821bf47df361cde84809fbb09",
+        "midigenesis_ws_mcp": "a7f1a0ef057cd6d5d74777137da915bfdb7e90cb27ac50128a6a10bad156fb6d"
+      },
+      "build_command": "cmake --build trees/fp-fast-probe --config Release -j 8 --target midigenesis midigenesis_ws midigenesis_ws_mcp midigenesis_studio_core",
+      "build_tree": "out/r6-evidence/3190b5597e03c27e7654af6060f7b9c455e4675c/trees/fp-fast-probe",
+      "build_type": "Release",
+      "clis": [
+        "midigenesis",
+        "midigenesis_ws",
+        "midigenesis_ws_mcp",
+        "midigenesis_studio_core"
+      ],
+      "compile_flags": "/fp:fast  /DWIN32 /D_WINDOWS /EHsc /O2 /Ob2 /DNDEBUG",
+      "compiler": "MSVC 19.51.36260.0",
+      "configure_command": "cmake -S src --preset windows-msvc -B trees/fp-fast-probe",
+      "engine_version": "midigenesis 0.1.0",
+      "extra_flags": "CXXFLAGS=/fp:fast",
+      "fp_mode": "fast",
+      "make_program": "MSBuild.exe",
+      "named_as": "windows-msvc-release with /fp:fast",
+      "preset": "windows-msvc",
+      "qt": true,
+      "tools": []
+    },
+    "release": {
+      "bin_dir": "out/r6-evidence/3190b5597e03c27e7654af6060f7b9c455e4675c/release",
+      "binary_sha256": {
+        "mg_evidence": "07c1b19096ea26f55bc8de105d2fa806a6dadd5b986edb1a4ab1fecd34691c20",
+        "mg_evidence_poll": "ed9eb762d6d3556651e81b1f485573e1256fe5ec009b48d445abf084ebca6954",
+        "mg_qt_tests": "379ee27670b00a1c5a4f3a5a7b975aa7100b87c2ead18271a77935de61eeb741",
+        "mg_repo_check": "a934605b0f42598896f4f819acf47e8a30fe1053e9e7b20791c9fca5b4ca3be5",
+        "midigenesis": "a2de46d189793d76f30956715f367ff80ffa0b3a2d4d42bc72ba8d99e244b2f9",
+        "midigenesis_studio_core": "966bc5ac1259487e4d06a6d992795faadb311451bfac79bed59c2ccf8277a52f",
+        "midigenesis_ws": "5d935f57bd2d9e8b8a1bfbce4ee79f7b82c4966816fbfd5c1d920af3d38bef77",
+        "midigenesis_ws_mcp": "d38194045ada5c33569acf6943ce407d196f91c9ceb6d854641587cbdf254d2c"
+      },
+      "build_command": "cmake --build trees/release --config Release -j 8 --target midigenesis midigenesis_ws midigenesis_ws_mcp midigenesis_studio_core mg_evidence mg_evidence_poll mg_repo_check mg_qt_tests",
+      "build_tree": "out/r6-evidence/3190b5597e03c27e7654af6060f7b9c455e4675c/trees/release",
+      "build_type": "Release",
+      "clis": [
+        "midigenesis",
+        "midigenesis_ws",
+        "midigenesis_ws_mcp",
+        "midigenesis_studio_core"
+      ],
+      "compile_flags": "/DWIN32 /D_WINDOWS /EHsc /O2 /Ob2 /DNDEBUG",
+      "compiler": "MSVC 19.51.36260.0",
+      "configure_command": "cmake -S src --preset windows-msvc -B trees/release",
+      "engine_version": "midigenesis 0.1.0",
+      "extra_flags": "",
+      "fp_mode": "precise",
+      "make_program": "MSBuild.exe",
+      "named_as": "windows-msvc-release",
+      "preset": "windows-msvc",
+      "qt": true,
+      "tools": [
+        "mg_evidence",
+        "mg_evidence_poll",
+        "mg_repo_check",
+        "mg_qt_tests"
+      ]
+    }
+  },
+  "feature": "MG-769",
+  "fixture_set": {
+    "path": "tests/fixtures/r6/manifest.json",
+    "set_sha256": "e274c2e7349a79aa74c6fdf1da7e98bd146d08453ce5876c97c6a4e0de3ac906",
+    "sha256": "b9cc8ccd7e79179653b201d741ab7ededb59ae4cf937319cf30ae8795a11a181"
+  },
+  "fixture_set_sha256": "e274c2e7349a79aa74c6fdf1da7e98bd146d08453ce5876c97c6a4e0de3ac906",
+  "holdout_hash_file": {
+    "path": "tests/fixtures/r6/holdout/sealed.sha256",
+    "sha256": "647199e7f94fe2b5d3764d5cb541845024ba4b3d70959e324aefbd7c03761019"
+  },
+  "parser_inputs": {
+    "prompt_key_parser_fix": {
+      "commit_checked": "4effd7d0558b717fa75c34fa086cecc6212fd6b0",
+      "decision": "merged",
+      "merge_commit": "1fe09d7231a1b648014806457007987df8c10b87"
+    },
+    "prompt_tempo_parser_fix": {
+      "commit_checked": "68d69280bc5ab5c98e640633435a9972fef590fc",
+      "decision": "merged",
+      "merge_commit": "1fe09d7231a1b648014806457007987df8c10b87"
+    }
+  },
+  "recorded_utc": "2026-12-09T21:25:24Z",
+  "runtime": {
+    "crt_mode": "dynamic (MultiThreadedDLL, the CMake default)",
+    "job_desktop": "none",
+    "math_runtime": "ucrtbase 10.0.26100.10248",
+    "note": "recorded only (chore C30b); no compiler or runtime pin",
+    "ucrtbase": "10.0.26100.10248"
+  },
+  "schema": "midigenesis.r6.evidence_build.v1",
+  "source_commit": "3190b5597e03c27e7654af6060f7b9c455e4675c",
+  "source_worktree": "out/r6-evidence/3190b5597e03c27e7654af6060f7b9c455e4675c/src",
+  "supersedes": null
+}

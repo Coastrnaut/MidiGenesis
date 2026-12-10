@@ -1,0 +1,17 @@
+{
+  "compiler": "MSVC 19.51.36260.0",
+  "crt_mode": "dynamic (MultiThreadedDLL, the CMake default)",
+  "env_PYTHONDONTWRITEBYTECODE": "1",
+  "env_PYTHONDONTWRITEBYTECODE_operator_shell": "1",
+  "evidence_build_sha256": "43dd397e4e4069cd4b5878128c0f9cee116407d3b1832aba50e1d581d041b869",
+  "make_program": "MSBuild.exe",
+  "math_runtime": "ucrtbase 10.0.26100.10248",
+  "python_interpreter": "~\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+  "python_interpreter_sha256": "4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a",
+  "python_isolated": true,
+  "python_version": "3.12.10",
+  "record_source_commit": "3190b5597e03c27e7654af6060f7b9c455e4675c",
+  "root_head": "3190b5597e03c27e7654af6060f7b9c455e4675c",
+  "schema": "mg.r6.freeze_env/1",
+  "ucrtbase": "10.0.26100.10248"
+}
