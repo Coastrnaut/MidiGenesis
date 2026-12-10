@@ -13,6 +13,22 @@ expression/humanize ... deterministic accents/durations/velocity") and §6 "F18 
 dynamics, AC04 articulation). Predecessor MG-1063 (same files: rhythm_guide.*). Start: PRE for code; the pop
 listening part (WIN, owner session) is not evaluated here.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended reversible default; recorded as lead-reviewable decisions in the commit.
+
+- Q: Do the operations edit the song in place or return a new one? → A: Copy-on-success: each returns a new
+  composition and a report; on refusal the caller's composition is untouched (the existing transactional rule).
+- Q: For legato in a track with chords, what is "the next onset"? → A: The next distinct start tick strictly after the
+  note's start in the same track; notes of one chord share that next onset.
+- Q: Are zero-velocity notes outside the target tracks refused? → A: No; only target tracks are checked, because only
+  they are rewritten. The refusal names the first such note (track, id, tick) and the count.
+- Q: Does the curve change articulation marks or durations? → A: No; it changes velocities only.
+- Q: Is the oracle a product function or a test helper? → A: A product function in the analysis layer
+  (`articulation oracle`) so later features (MG-1066/1067) can run it; it is written without calling the transforms.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person shaping a phrase (crescendo into a chorus, staccato stabs on repeated chords) who has locked
@@ -90,12 +106,12 @@ legato with overlap 0 and 20; run an independent oracle over before/after.
 - **FR-003**: The curve MUST refuse: no breakpoint, unsorted or duplicate ticks, a factor outside 0.25..2.0, a span
   end not after the first breakpoint (`dynamics.bad_curve`); a target track that is locked or missing
   (`dynamics.locked_track`, `dynamics.bad_track`); any note with velocity 0 in a target track (`dynamics.zero_velocity`).
-  A refusal changes nothing.
+  A refusal changes nothing (copy-on-success: the operation returns a new composition).
 - **FR-004**: Tracks not named as targets, the tempo map, the meter and all note starts, pitches and durations MUST be
   unchanged by the curve.
 - **FR-005**: The system MUST apply articulation to the notes of one target track starting in [spanStart, spanEnd):
   staccato with ratio r in (0, 1]: duration = max(1, round(duration x r)); legato with overlap o in 0..60 ticks:
-  duration = (next onset of the track after the note's start) - start + o, cut so that the note ends at or before
+  duration = (next onset of the track: the next distinct start tick strictly after the note's start) - start + o, cut so that the note ends at or before
   the next onset of the same pitch and at or before spanEnd; the articulation mark is set to staccato or legato.
 - **FR-006**: Articulation MUST never change a start or a pitch, and never touch locked notes, notes outside the span or
   other tracks; refusals as in User Story 2 scenario 5 change nothing.
