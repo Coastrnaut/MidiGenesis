@@ -1244,7 +1244,7 @@ add_test(NAME core.r7_note_identity COMMAND mg_core_tests r7_note_identity_check
 set_tests_properties(core.r7_note_identity PROPERTIES PASS_REGULAR_EXPRESSION "r7_note_identity_check: OK" TIMEOUT 600)
 # MG-1023 (Round 8 F08-1): error registry, canonical exit-code table and its subsets, ASCII string helpers and (when the
 # evidence tool is built) the helper-error boundary mappings of mg_evidence and mg_repo_check. Every preset.
-mg_test_program(mg_core_tests util_errors_text_check util/errors_text_check.cpp)
+mg_test_program(mg_core_tests util_errors_text_check "${CMAKE_CURRENT_LIST_DIR}/util/errors_text_check.cpp")
 target_link_libraries(util_errors_text_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(util_errors_text_check)
 add_test(NAME core.util_errors COMMAND mg_core_tests util_errors_text_check errors)
