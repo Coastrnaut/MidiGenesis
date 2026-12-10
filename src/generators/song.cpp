@@ -153,7 +153,10 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
 
     // Roles
     std::vector<RoleSpec> roles;
-    if (req.roles.empty()) roles = preset.roles;
+    if (!req.roleSpecs.empty()) {  // MG-1068 opt-in recipe seam
+        if (!req.roles.empty()) return R::fail("song.bad_roles", "give either roles or explicit role specs, not both");
+        roles = req.roleSpecs;
+    } else if (req.roles.empty()) roles = preset.roles;
     else
         for (TrackRole r : req.roles) {
             auto it = std::find_if(preset.roles.begin(), preset.roles.end(), [&](const RoleSpec& s) { return s.role == r; });
@@ -234,6 +237,7 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
         int low = inst.low, high = inst.high;
         for (const auto& l : lanes)
             if (l.role == rs.role) { int lo = std::max(low, l.low), hi = std::min(high, l.high); if (hi - lo >= 12) { low = lo; high = hi; } }
+        if (rs.low >= 0 && rs.high >= 0) { low = rs.low; high = rs.high; }  // MG-1068: declared range (recipes)
         Track t;
         t.role = rs.role;
         t.name = rs.name.empty() ? roleName(rs.role) : rs.name;
@@ -319,6 +323,23 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                           t.notes.end());
         }
     }
+
+    // MG-1068: a declared range is kept after arrangement (orchestration may move a clashing note an octave inside its
+    // lane); every pitched note outside it is moved by octaves into it and counted, never silently.
+    if (!req.roleSpecs.empty())
+        for (std::size_t ri = 0; ri < roles.size() && ri < c.tracks.size(); ++ri) {
+            const RoleSpec& rs = roles[ri];
+            if (rs.low < 0 || rs.high < 0 || rs.role == TrackRole::Drums || rs.role == TrackRole::Percussion) continue;
+            int moves = 0;
+            for (auto& n : c.tracks[ri].notes) {
+                if (n.pitch >= rs.low && n.pitch <= rs.high) continue;
+                int x = n.pitch;
+                while (x < rs.low) x += 12;
+                while (x > rs.high) x -= 12;
+                if (x >= rs.low && x <= rs.high) { n.pitch = x; ++moves; }
+            }
+            rep.rangeMoves[c.tracks[ri].name] = moves;
+        }
 
     // Groove and humanization
     Tick songEnd = c.timeMap.barToTick(c.totalBars());

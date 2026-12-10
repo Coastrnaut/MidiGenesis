@@ -3,7 +3,7 @@
 // the boundary secret scanner removes at least everything the old code removed. Three functions:
 //   oracle::redactText     the redactText of src/ai/privacy.cpp before MG-1031 (listed and session secrets, the
 //                          eleven std::regex passes, the MG-488 long-run fallback and the withheld text, personal terms)
-//   oracle::maskConnect    the redactKey of src/ai/claude_connect.cpp before MG-1031
+//   oracle::maskConnect    the redactKey of src/ai/provider/claude_connect.cpp before MG-1031
 //   oracle::maskCredential the token rules of redactSecrets in src/qt/credentials.cpp before MG-1031 (QRegularExpression
 //                          there; std::regex with icase here, on UTF-8; identical for the ASCII rules they use)
 // Never used by product code. Patterns and pass order are copied unchanged from base 74acb434b.
@@ -178,7 +178,7 @@ inline std::string redactText(std::string_view text, const mg::ai::PrivacyPolicy
     return s;
 }
 
-// redactKey of src/ai/claude_connect.cpp before MG-1031.
+// redactKey of src/ai/provider/claude_connect.cpp before MG-1031.
 inline std::string maskConnect(std::string text, std::string_view key) {
     auto isSpace = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\f' || c == '\v'; };
     auto lower = [](std::string s) {

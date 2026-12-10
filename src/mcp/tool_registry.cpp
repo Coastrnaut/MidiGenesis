@@ -264,6 +264,7 @@ ToolRegistry builtinRegistry() {
     registerWorkspaceTools(r);
     registerInspectionTools(r);
     registerGeneratorTools(r);
+    registerRecipeTools(r);  // MG-1068
     registerHarmonyTools(r);
     registerMelodyTools(r);
     registerRhythmTools(r);

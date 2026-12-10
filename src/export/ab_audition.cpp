@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <map>
+#include <set>
 
 namespace mg::exporter {
 
@@ -75,6 +76,93 @@ AbSwitch planAbSwitch(const Composition& from, const Composition& to, double pos
     s.text = std::string("Switched to ") + abSideName(target) + " at bar " + std::to_string(pos.bar + 1) + " beat " + std::to_string(pos.beat + 1) +
              (playing ? " (playing)" : " (paused)");
     return s;
+}
+
+// ---------------- MG-1072 aligned audition ----------------
+
+namespace {
+Error alignFail(const char* code, std::string message) { return Error{code, std::move(message)}; }
+
+bool planMatches(const AlignedAudition& plan, const std::vector<const Composition*>& variants) {
+    const auto n = variants.size();
+    if (n < 2 || n > static_cast<std::size_t>(kMaxAlignedVariants) || plan.originTick.size() != n || plan.originSeconds.size() != n) return false;
+    for (const auto* v : variants)
+        if (!v) return false;
+    return true;
+}
+
+// Notes of variant `index` sounding at `tick`: origin <= start <= tick < end; sorted (channel, pitch), unique.
+std::vector<NoteRelease> sounding(const Composition& c, int index, Tick origin, Tick tick) {
+    std::set<std::pair<int, int>> keys;
+    for (const auto& t : c.tracks)
+        for (const auto& n : t.notes)
+            if (n.start >= origin && n.start <= tick && tick < n.end()) keys.insert({t.channel, n.pitch});
+    std::vector<NoteRelease> out;
+    for (const auto& [ch, pitch] : keys) out.push_back(NoteRelease{index, ch, pitch});
+    return out;
+}
+
+Tick tickAt(const Composition& c, double seconds) { return c.timeMap.secondsToTick(std::max(0.0, seconds)); }
+}  // namespace
+
+Result<AlignedAudition> planAlignedAudition(const std::vector<const Composition*>& variants, int bar) {
+    if (variants.size() < 2 || variants.size() > static_cast<std::size_t>(kMaxAlignedVariants))
+        return alignFail("ab.align.count", "choose 2 to 8 variants to audition");
+    for (const auto* v : variants)
+        if (!v) return alignFail("ab.align.count", "a variant to audition is missing");
+    if (bar < 1) return alignFail("ab.align.bar", "the start bar is 1 or later");
+    AlignedAudition plan;
+    plan.bar = bar;
+    for (std::size_t i = 0; i < variants.size(); ++i) {
+        const Composition& c = *variants[i];
+        const Tick origin = c.timeMap.barToTick(bar - 1);
+        Tick end = 0;
+        for (const auto& t : c.tracks)
+            for (const auto& n : t.notes) end = std::max(end, n.end());
+        if (origin >= end)
+            return alignFail("ab.align.bar", "bar " + std::to_string(bar) + " is after the end of variant " + std::to_string(i + 1));
+        plan.originTick.push_back(origin);
+        plan.originSeconds.push_back(c.timeMap.tickToSeconds(origin));
+    }
+    return plan;
+}
+
+Result<AlignedSwitch> planAlignedSwitch(const AlignedAudition& plan, const std::vector<const Composition*>& variants, int from, int to,
+                                        double positionSeconds, bool playing) {
+    const int n = static_cast<int>(variants.size());
+    if (!planMatches(plan, variants) || from < 0 || from >= n || to < 0 || to >= n)
+        return alignFail("ab.align.index", "the variant to switch is not part of this audition");
+    const Composition& a = *variants[static_cast<std::size_t>(from)];
+    const Composition& b = *variants[static_cast<std::size_t>(to)];
+    AlignedSwitch s;
+    s.resume = playing;
+    if (from == to) {
+        s.toSeconds = std::max(positionSeconds, plan.originSeconds[static_cast<std::size_t>(to)]);
+    } else {
+        const AbSwitch base = planAbSwitch(a, b, positionSeconds, playing, AbSide::B);
+        s.toSeconds = std::max(base.toSeconds, plan.originSeconds[static_cast<std::size_t>(to)]);
+        s.release = sounding(a, from, plan.originTick[static_cast<std::size_t>(from)], tickAt(a, positionSeconds));
+    }
+    const auto pos = b.timeMap.positionAtSeconds(s.toSeconds);
+    s.text = "Switched to variant " + std::to_string(to + 1) + " at bar " + std::to_string(pos.bar + 1) + " beat " + std::to_string(pos.beat + 1) +
+             (playing ? " (playing)" : " (paused)");
+    return s;
+}
+
+Result<AlignedStop> planAlignedStop(const AlignedAudition& plan, const std::vector<const Composition*>& variants, int current,
+                                    double positionSeconds) {
+    const int n = static_cast<int>(variants.size());
+    if (!planMatches(plan, variants) || current < 0 || current >= n) return alignFail("ab.align.index", "the variant playing is not part of this audition");
+    const Composition& c = *variants[static_cast<std::size_t>(current)];
+    AlignedStop out;
+    out.release = sounding(c, current, plan.originTick[static_cast<std::size_t>(current)], tickAt(c, positionSeconds));
+    std::set<int> channels;
+    for (const auto* v : variants)
+        for (const auto& t : v->tracks) channels.insert(t.channel);
+    out.allNotesOff.assign(channels.begin(), channels.end());
+    out.cleared = true;
+    out.resetSeconds = plan.originSeconds[static_cast<std::size_t>(current)];
+    return out;
 }
 
 }  // namespace mg::exporter

@@ -1,0 +1,78 @@
+{
+  "schema": "mg.kit.fidelity_expected/1",
+  "note": "Hand-written from the research tables; codes are code:field.",
+  "verdicts": [
+    {
+      "attempt_id": "seedreq-01-s",
+      "arm": "s",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "seed_mismatch:arm_order_index"
+      ]
+    },
+    {
+      "attempt_id": "seedreq-02-w",
+      "arm": "w",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "seed_mismatch:arm_order_index"
+      ]
+    },
+    {
+      "attempt_id": "seedreq-03-s",
+      "arm": "s",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "seedreq-04-w",
+      "arm": "w",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "request_differs:first_request_sha256"
+      ]
+    },
+    {
+      "attempt_id": "seedreq-05-w",
+      "arm": "w",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "seedreq-06-s-nolock",
+      "arm": "s-nolock",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "request_differs:first_request_sha256"
+      ]
+    },
+    {
+      "attempt_id": "seedreq-07-s",
+      "arm": "s",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "field_missing:arm_order_index",
+        "field_missing:base_sha256",
+        "field_missing:brief_seed",
+        "field_missing:context_sha256",
+        "field_missing:first_request_sha256",
+        "field_missing:lock_table_sha256",
+        "field_missing:model_pinned",
+        "field_missing:model_requested",
+        "field_missing:protocol_sha256",
+        "field_missing:regen_scope_sha256",
+        "field_missing:release_sha",
+        "field_missing:request_template_sha256",
+        "field_missing:route",
+        "field_missing:scope_stripped_request_sha256"
+      ]
+    }
+  ]
+}

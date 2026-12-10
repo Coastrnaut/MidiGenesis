@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/export/mixer.h"
 
@@ -37,5 +38,44 @@ struct AbSwitch {
 // Same tick: tick = from.timeMap.secondsToTick(position), toSeconds = to.timeMap.tickToSeconds(tick), clamped to the
 // end of `to` (seconds of its last note end).
 AbSwitch planAbSwitch(const Composition& from, const Composition& to, double positionSeconds, bool playing, AbSide target);
+
+// MG-1072 aligned audition of 2..8 variants (contract: specs/1072-mg-1072-variant-distinctness-reject-all-aligned/
+// contracts/aligned-audition.md). Every variant starts at the selected bar's first beat through its own tempo map; a
+// switch keeps the musical position (planAbSwitch rule, never before the target's origin) and releases every note of
+// the source sounding there; stop and cancel release every sounding note, list all-notes-off for every channel of every
+// variant and clear the preview. Notes that start before the origin are never started. Pure.
+inline constexpr int kMaxAlignedVariants = 8;
+struct AlignedAudition {
+    int bar = 1;                       // 1-based selected bar
+    std::vector<Tick> originTick;      // per variant: timeMap.barToTick(bar - 1)
+    std::vector<double> originSeconds; // per variant
+};
+// Errors: ab.align.count (not 2..8 or a null variant), ab.align.bar (bar < 1 or the origin at/after the end of a
+// variant's last note).
+Result<AlignedAudition> planAlignedAudition(const std::vector<const Composition*>& variants, int bar);
+
+struct NoteRelease {
+    int variant = 0, channel = 0, pitch = 0;
+    bool operator==(const NoteRelease&) const = default;
+};
+struct AlignedSwitch {
+    double toSeconds = 0.0;
+    bool resume = false;
+    std::string text;
+    std::vector<NoteRelease> release;  // sorted (channel, pitch), unique
+};
+// Errors: ab.align.index (from/to out of range or the plan does not match the variants).
+Result<AlignedSwitch> planAlignedSwitch(const AlignedAudition& plan, const std::vector<const Composition*>& variants, int from, int to,
+                                        double positionSeconds, bool playing);
+
+struct AlignedStop {
+    std::vector<NoteRelease> release;  // sounding notes of `current`, sorted (channel, pitch), unique
+    std::vector<int> allNotesOff;      // every channel of every variant, ascending
+    bool cleared = true;
+    double resetSeconds = 0.0;         // the current variant's origin
+};
+// Errors: ab.align.index.
+Result<AlignedStop> planAlignedStop(const AlignedAudition& plan, const std::vector<const Composition*>& variants, int current,
+                                    double positionSeconds);
 
 }  // namespace mg::exporter

@@ -1,0 +1,8 @@
+{
+  "schema": "mg.kit.operations/1",
+  "operations": [
+    {"id": "dev-offline-baseline", "version": 1},
+    {"id": "dev-offline-variant", "version": 1},
+    {"id": "dev-mock-arranger", "version": 2}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "mg.kit.differences/1",
+  "rows": [
+    {"field": "inputs", "legacy": "experiments.md section and the planted manifest", "successor": "brief set dev-briefs-a version 1", "note": "The legacy entry read its plan from prose; the successor names a catalogued brief set."},
+    {"field": "runner", "legacy": "runner E01", "successor": "arms baseline and variant", "note": "The single legacy runner becomes two catalogued operations compared on paired brief and seed units."}
+  ]
+}

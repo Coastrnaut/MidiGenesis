@@ -1,0 +1,40 @@
+{
+  "schema": "mg.kit.verify_expected/1",
+  "note": "One planted fault per output on the G base; the lock values stay P 8/8, D_lock 0. A note at the scope start is inside, at the scope end outside.",
+  "cases": [
+    {
+      "id": "tempo",
+      "faults": [
+        "tempo_changed"
+      ]
+    },
+    {
+      "id": "metre",
+      "faults": [
+        "metre_changed"
+      ]
+    },
+    {
+      "id": "tracks",
+      "faults": [
+        "track_count_changed"
+      ]
+    },
+    {
+      "id": "program",
+      "faults": [
+        "program_changed"
+      ]
+    },
+    {
+      "id": "scope_end",
+      "faults": [
+        "out_of_scope_edit"
+      ]
+    },
+    {
+      "id": "scope_start",
+      "faults": []
+    }
+  ]
+}

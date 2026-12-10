@@ -1,0 +1,194 @@
+{
+  "note": "Verdicts copied from the named research rows (yes = at least one shared run). HOOK = E5 D5 B4 R G4 A4 B4; 1/4 1/8 3/8 1/8 1/8 1/4 3/4 (ticks 480 240 720 r240 240 480 1440). Where research named a variant without its exact values (transposition amount, which note), the choice is stated in briefs-motif.json ids and the verdict does not depend on it.",
+  "rows": [
+    {
+      "a": "HOOK",
+      "b": "AR-M2a",
+      "case": "AR-M2a",
+      "m2a_7": true,
+      "m2a_8": false,
+      "m2b_10": true,
+      "m2c_12": false,
+      "read_list": null,
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.3 (FB-076 pair 1: a transposed copy is flagged)"
+    },
+    {
+      "a": "HOOK",
+      "b": "AR-M2b",
+      "case": "AR-M2b",
+      "m2a_7": true,
+      "m2a_8": false,
+      "m2b_10": true,
+      "m2c_12": false,
+      "read_list": null,
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.3"
+    },
+    {
+      "a": "HOOK",
+      "b": "AR-M2c",
+      "case": "AR-M2c",
+      "m2a_7": true,
+      "m2a_8": false,
+      "m2b_10": true,
+      "m2c_12": false,
+      "read_list": null,
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.3"
+    },
+    {
+      "a": "HOOK",
+      "b": "AR-M2d",
+      "case": "AR-M2d",
+      "m2a_7": true,
+      "m2a_8": false,
+      "m2b_10": true,
+      "m2c_12": false,
+      "read_list": null,
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.3"
+    },
+    {
+      "a": "HOOK",
+      "b": "AR-M2f",
+      "case": "AR-M2f",
+      "m2a_7": true,
+      "m2a_8": false,
+      "m2b_10": true,
+      "m2c_12": false,
+      "read_list": null,
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.3"
+    },
+    {
+      "a": "HOOK",
+      "b": "AR-M2v",
+      "case": "AR-M2v",
+      "m2a_7": true,
+      "m2a_8": false,
+      "m2b_10": true,
+      "m2c_12": false,
+      "read_list": null,
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.3"
+    },
+    {
+      "a": "HOOK",
+      "b": "AR-M2w",
+      "case": "AR-M2w",
+      "m2a_7": false,
+      "m2a_8": false,
+      "m2b_10": false,
+      "m2c_12": false,
+      "read_list": [
+        0,
+        2
+      ],
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.3 (two 3-note chains: read list)"
+    },
+    {
+      "a": "HOOK",
+      "b": "AR-M2g-1",
+      "case": "AR-M2g note 1",
+      "m2a_7": false,
+      "m2a_8": false,
+      "m2b_10": false,
+      "m2c_12": false,
+      "read_list": null,
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.3 (FB-076 pair 2: one note changed in a 6-note theme is not flagged; every position)"
+    },
+    {
+      "a": "HOOK",
+      "b": "AR-M2g-2",
+      "case": "AR-M2g note 2",
+      "m2a_7": false,
+      "m2a_8": false,
+      "m2b_10": false,
+      "m2c_12": false,
+      "read_list": null,
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.3 (FB-076 pair 2: one note changed in a 6-note theme is not flagged; every position)"
+    },
+    {
+      "a": "HOOK",
+      "b": "AR-M2g-3",
+      "case": "AR-M2g note 3",
+      "m2a_7": false,
+      "m2a_8": false,
+      "m2b_10": false,
+      "m2c_12": false,
+      "read_list": null,
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.3 (FB-076 pair 2: one note changed in a 6-note theme is not flagged; every position)"
+    },
+    {
+      "a": "HOOK",
+      "b": "AR-M2g-4",
+      "case": "AR-M2g note 4",
+      "m2a_7": false,
+      "m2a_8": false,
+      "m2b_10": false,
+      "m2c_12": false,
+      "read_list": null,
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.3 (FB-076 pair 2: one note changed in a 6-note theme is not flagged; every position)"
+    },
+    {
+      "a": "HOOK",
+      "b": "AR-M2g-5",
+      "case": "AR-M2g note 5",
+      "m2a_7": false,
+      "m2a_8": false,
+      "m2b_10": false,
+      "m2c_12": false,
+      "read_list": null,
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.3 (FB-076 pair 2: one note changed in a 6-note theme is not flagged; every position)"
+    },
+    {
+      "a": "HOOK",
+      "b": "AR-M2g-6",
+      "case": "AR-M2g note 6",
+      "m2a_7": false,
+      "m2a_8": false,
+      "m2b_10": false,
+      "m2c_12": false,
+      "read_list": null,
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.3 (FB-076 pair 2: one note changed in a 6-note theme is not flagged; every position)"
+    },
+    {
+      "a": "SCALE-a",
+      "b": "SCALE-b",
+      "case": "scale run",
+      "m2a_7": false,
+      "m2a_8": false,
+      "m2b_10": false,
+      "m2c_12": false,
+      "read_list": [
+        1,
+        1
+      ],
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.3 and section 3 E1 (FB-076 pair 3: a scale run is exempt)"
+    },
+    {
+      "a": "LONG",
+      "b": "LONG-T",
+      "case": "LONG transposed",
+      "m2a_7": true,
+      "m2a_8": true,
+      "m2b_10": true,
+      "m2c_12": true,
+      "read_list": [
+        0,
+        0
+      ],
+      "source": "engineering planted (LONG of RULES 2.3, even quarters, transposed -3)"
+    },
+    {
+      "a": "LONG",
+      "b": "LONG-L1",
+      "case": "AR-M2L1-shaped",
+      "m2a_7": false,
+      "m2a_8": false,
+      "m2b_10": true,
+      "m2c_12": true,
+      "read_list": [
+        0,
+        0
+      ],
+      "source": "engineering planted (LONG -3 with a new rhythm chosen here; M2b and M2c are rhythm-free)"
+    }
+  ],
+  "schema": "mg.audit.goldens/1"
+}
