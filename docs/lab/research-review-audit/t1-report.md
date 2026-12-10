@@ -25,8 +25,12 @@ Only process fields were read: arm, prompt, seed, status, error, repairs, reques
 | Total | 54 | 6 | 60 |
 
 - Tools accepted 54/60 (0.900); direct accepted 35/60 (0.583).
-- Paired difference, tools minus direct: **+0.317**, with a 90% paired Newcombe hybrid score interval (method 10) of **(0.208, 0.420)**.
+- Paired difference, tools minus direct: **+0.317**, with a 90% paired Newcombe hybrid score interval (method 10, continuity-corrected phi) of **(0.203, 0.423)**. Method 8 (plain phi), shown as a sensitivity row: (0.207, 0.420).
 - The interval was computed by research's own script, not by a product binary.
+- **Correction (2026-12-10, rulings §36):** the first version of this report gave "(0.208, 0.420)" as method 10.
+  That was method 8 (plain phi, 0.207473 to 0.419933; 0.208 came from rounding twice). Method 10 uses a
+  continuity-corrected phi (Newcombe 1998, Stat Med 17:2635-2650, p. 2639): phi 0.225374, interval 0.203371 to
+  0.422641. The verdicts do not change. This is a disclosure item.
 
 ## Secondary outcomes
 
@@ -41,7 +45,7 @@ Only process fields were read: arm, prompt, seed, status, error, repairs, reques
 ## Decision rules (as frozen)
 
 - **(a) Limit no longer binding** (at most 3 loop_limit cells of 60): 5. **Fails.**
-- **(b) Not worse** (point estimate >= 0 and 90% lower bound > -0.10): +0.317, lower bound 0.208. **Holds.**
+- **(b) Not worse** (point estimate >= 0 and 90% lower bound > -0.10): +0.317, lower bound 0.203 (method 10; 0.207 by method 8). **Holds.**
 - **(c) Cost** (tools USD per accepted <= 2 x direct): 0.393188 / 0.189915 = 2.07. **Fails, narrowly.**
 - **Frozen verdict:** (a) fails, so the result is **"limit 6 still binding"**.
 

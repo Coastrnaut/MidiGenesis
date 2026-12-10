@@ -47,3 +47,12 @@ version that ran (x8_run.py f35e7e9c5, x567_run.py 5a8cd45f0); research/paper fd
   this pass may not edit; noted in the rev13 correction note.
 - `docs/lab/paper/v2/reproduction-rules.md:75` (still says "blob" next to f3557d99, m11) is outside the eight files.
 - rev16 open item 1 ("diagnostic P019") and the other rev16 content not named by the red team are unchanged.
+
+## Correction (2026-12-10, rulings §36 and its update)
+
+- Finding 1 (line 29) says `pairedRiskDifference` computes `newcombe_paired_score` "with the phi correction". That is
+  wrong. At 74acb434b, src/analysis/experiment_stats_proportion.cpp line 234 sets
+  `phi = (a * d - b * c) / sqrt(den)`: a plain phi with no continuity correction. That is Newcombe's method 8. The
+  code calls it method 10, which uses the corrected numerator max(ad - bc - n/2, 0) when ad > bc (Newcombe 1998,
+  p. 2639). The rest of finding 1 stands: a paired Newcombe function is in the product, but it is method 8. The
+  method-10 function is MG-1129 (post-run sweep).

@@ -1,5 +1,6 @@
 # Steer 13 input S2: MIDI lane results so far (process facts only)
 n> Research note (2026-12-10): written before rulings §27; plan16k now runs at a 75.00 USD per-song bound as batches M6a/M6b (mw7 5af71ffb, mrun7 328b78ed).
+> Research note (2026-12-10, rulings §36): T1's interval in section 2, "(0.208, 0.420)", is Newcombe method 8 (plain phi). Method 10 gives (0.203, 0.423). The verdicts do not change.
 
 Status at 2026-12-10 10:14 EST. Exploratory MIDI lane, engineering share, **not evidence**. Sources:
 

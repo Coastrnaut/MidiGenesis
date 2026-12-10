@@ -3,6 +3,8 @@
 Research input for steer.md §13 "Steering round 3", 2026-12-10. Sources are on `research/paper` unless marked "main".
 Rulings below are `docs/lab/research-review-audit/rulings-2026-12-10.md` (here "rulings").
 
+> Research note (2026-12-10, rulings §36): the T1 interval quoted in section 1, "0.208-0.420", is Newcombe method 8 (plain phi). Method 10 gives 0.203-0.423. The verdicts do not change.
+
 ## 1. What happened this round
 
 **RR replication supplement.** `rr-replication-protocol.md` was frozen at 9fb36c46a with the owner's "Yes, cap 150".

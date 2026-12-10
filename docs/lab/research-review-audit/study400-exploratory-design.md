@@ -90,7 +90,7 @@ wrong refusal, lock cost, D vs S) are reported the same way, as estimates with i
 
 For H2 and H3, three numbers per contrast, in this order:
 1. **Headline: paired difference in the acceptable-export share** (E = 0), with Newcombe's hybrid score interval
-   for paired proportions (Newcombe 1998, method 10, no continuity correction). It behaves well at every n in
+   for paired proportions (Newcombe 1998, method 10: Wilson limits without continuity correction, combined through the continuity-corrected phi; method 8, with plain phi, shown beside it as a sensitivity row; rulings §36). It behaves well at every n in
    section 1.3, and it does not depend on how many E values are zero.
 2. **Mean paired difference in E**, with a 95% BCa bootstrap interval (10,000 resamples of briefs, index-based, as
    REV-14 section 5 and oracle rule R6). **Fallback, fixed now:** if fewer than 20 of the paired differences in that
@@ -682,7 +682,7 @@ Added in rev c (research rulings of 2026-12-09; each engineering part stays a pr
 R8A, the Round 8 plan and its files are not edited):
 4. **Stats oracle methods (NS-10-1; MG-1047 or a new id).** Name the methods of section 1.2 for `mg_oracle_stats`
    and the product side in `mg_evidence`: Newcombe hybrid score interval for paired proportions (Newcombe 1998,
-   method 10, no continuity correction); BCa bootstrap, index-based, with the fixed percentile fallback when fewer
+   method 10, continuity-corrected phi, with method 8 as a sensitivity row; rulings §36); BCa bootstrap, index-based, with the fixed percentile fallback when fewer
    than 20 paired differences are non-zero; Hodges-Lehmann shift with the Wilcoxon-inverted interval from
    normal-approximation ranks, zeros kept; Wilcoxon with zeros dropped and with Pratt's zero handling. Today
    `mg_oracle_stats` has exact Wilcoxon, rank-biserial r and Holm only, and MG-1047 adds McNemar. Effort about 4 h
@@ -979,3 +979,5 @@ the lock-refusal share T4; none is a contrast between arms). The paid block, if 
       ...".
   13. Section 12.1 table (W5). New instruction: drop "(H2, primary)" and "(H1, tested secondary)" from the CS-1
       question. Old: no instruction for the CS-1 question.
+- 2026-12-10 (research, rulings §36): sections 1.2 (item 1) and 8.1 (item 4) now say Newcombe method 10 uses the
+  continuity-corrected phi, with method 8 as a sensitivity row. Old: "method 10, no continuity correction" (twice).

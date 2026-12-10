@@ -334,7 +334,7 @@ Numbering continues the register's last item (item 6, R-3 P010). RC1 items are 7
     - **Ruling:** runner binary provenance addendum (2026-12-09).
     - **Status:** placeholders filled.
 
-### Addendum 2026-12-10, part B: post-RC1 exploratory studies (items 25-34)
+### Addendum 2026-12-10, part B: post-RC1 exploratory studies (items 25-35)
 
 None of these lines is an RC1 entry or evidence of record. Each is labelled exploratory and never pooled with RC1.
 
@@ -488,6 +488,26 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
     - **Effect on evidence:** none (before any O send).
     - **Ruling:** protocol O §5 amendment O6 (amends O5 item 1 only).
     - **Status:** open until research records the T0/T2 choice.
+
+35. **Paired Newcombe interval: method 8 computed, labelled method 10; T1 re-reported.**
+    - **What happened:** the package function `paired_risk_difference` (scripts/experiments/stats.py:558-578) and its
+      C++ port `pairedRiskDifference` (src/analysis/experiment_stats_proportion.cpp:220-242) at the frozen build
+      3190b5597 compute Newcombe's (1998, Stat Med 17:2635-2650) method 8, the hybrid score interval with a plain phi.
+      The code and its README call it method 10, which uses a continuity-corrected phi. No registered RC1 analysis
+      uses this function: the package marks it not validated and refuses any entry that names it, and the
+      paired-binary entries (E10, E29, E32, E50, E52) use exact McNemar. No RP-031 stage or R-1..R-6 block calls it.
+      The MIDI lane study T1 (exploratory, not evidence) registered method 10, but research's own script computed
+      it with the plain phi. T1's first report gave (0.208, 0.420); that was method 8 (0.207473 to 0.419933).
+    - **When:** T1 reported 2026-12-10 08:29 EST (2d3384181); mislabel found and settled 2026-12-10 (rulings §36,
+      agents-1210b/b11 and b18).
+    - **Effect on evidence:** none on RC1. T1 is re-reported with method 10 at 90%: (0.203, 0.423) (phi 0.225374,
+      0.203371 to 0.422641), method 8 beside it. T1's verdicts do not change: the lower limit stays above 0 and
+      above -0.10. Paper v1's post hoc Newcombe intervals (posthoc_genre.py) are true method 10 and are not affected.
+    - **Ruling:** rulings §36 rulings 1-4 and the §36 update. The frozen function and its pinned outputs are left
+      unchanged. After the runs it is relabelled method 8 and a separate method-10 function with the §36 goldens is
+      added (MG-1129). Every post-RC1 analysis (T1b, RR, O and the 400 USD study) uses method 10 with method 8 as a
+      sensitivity row. The Round 8 stats oracle had the same mislabel and is corrected before it is used as a check.
+    - **Status:** T1 re-report owed (b26 P1-P3); MG-1129 open.
 
 ---
 

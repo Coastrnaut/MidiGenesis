@@ -103,3 +103,18 @@ The conditions:
   - **Fix, by the study's amendment:** either use `hlExactInterval` at level 0.95 and add an exact HL interval to the oracle, or state the normal-approximation interval and the product function that computes it.
   - This goes on the study400 readiness list (`study400-readiness.md`) as a check before the funding decision.
 - **Still open:** S3 (published anchors; research supplies them before the study). The other items are closed.
+
+## 7. Correction (2026-12-10, rulings §36 and its update)
+
+- Line 15 calls the oracle's `newcombe_paired_score` "Newcombe 1998 method 10". Line 97 says the product's
+  `pairedRiskDifference` is "covered by `newcombe_paired_score`". Both readings are wrong for method 10.
+- At 90fe769c0 and at 6000b4aa0, tests/oracles/stats_methods/proportion.cpp (about lines 145-176) computes phi as
+  `(a d - b c) / sqrt(product)`, a plain phi. That is Newcombe's method 8. The product function uses the same plain
+  phi. So the oracle agrees with the product by repeating the same mislabel. It is not an independent check of
+  method 10, and its goldens (newcombe_paired_score.json) hold method-8 values.
+- This is the risk the S3 note in section 1 (item 2) named: a misremembered formula matched a golden worked by the
+  same author. S3 therefore stays open, and the oracle's goldens must be replaced with the §36 goldens:
+  (20,12,2,16), (35,14,0,1), (1,98,0,1), (27,0,0,27), margin-zero (54,0,0,0) and (0,30,0,0), negative phi (2,97,1,0).
+- S1's Newcombe part is reopened: "partly fixed" holds for method 8 only. S5's closure stands for the declaration
+  scan, but the Newcombe coverage row reads "covered for method 8; method 10 not in the oracle until MG-1129".
+- The 400 USD study's oracle row stays blocked until the oracle is fixed (§36 update).
