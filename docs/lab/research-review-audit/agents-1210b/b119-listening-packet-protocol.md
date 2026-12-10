@@ -14,16 +14,15 @@ Where the brief and the texts of record differ, the texts of record win:
    integrated loudness is measured and logged only; a pair over 1.0 LU apart is flagged, never re-gained.
 2. **Seeds.** Not picked at packet time: §34 O-h fixed `draw_seed` 20261210 (which songs) and `order_seed` 20261211
    (sides, order, codes; §44) before any song is known, the stronger guard against cherry-picking.
-3. **Key custody.** Before listening the key stays outside the listener folder and every git repo; only hashes are
-   committed. After unblinding, key, log and sheet go to the private MidiGenesis-out repo (b5 §10), never this repo.
+3. **Key custody.** Before listening the key stays outside the listener folder, under `C:/GIT/MidiGenesis-out/listening/LP1/`,
+   uncommitted (b5 §7; b64 §3, steps 6, 7, 13); only hashes are committed. After unblinding, key, log and sheet go to the private MidiGenesis-out repo (b5 §10), never this repo.
 
 ## 1. Purpose and status
 
 - One blind session by the owner, at most 60 minutes (O4). Part A: F vs O pairs of protocol O (preference). Part B: a
   garbage screen of 10 excerpts across the paid lanes.
 - **Descriptive only**: "one listener's preferences (owner), exploratory; garbage screen" (b5 §10). Never evidence for
-  a claim, never an outcome, never pooled with metrics, validates no metric, unless a later study registered before its
-  data exist says otherwise. **No human-participant study** (owner decision); no other listener. Until the sheet is
+  a claim, never an outcome, never pooled with metrics, validates no metric (O4 item 5; manuscript item 16). **No human-participant study** (owner decision); no other listener. Until the sheet is
   locked every text says the session has not run; no listening is described that did not happen.
 - Not run of record: MG-1140 on a hash-pinned round8 build (§67), labelled "exploratory listening; round8 build, not
   main". Songs come from the frozen and later lines; only packaging and render path are newer.
@@ -158,9 +157,9 @@ NZB3M3: brief-02 s4, O on B (A `1acde88904ec` F, B `8a421431562c` O); B01 HM5V8D
 M song-000, -001, -003, -002; B05 SXEKH9, B06 VUWNPH: T1b song-000, -001.
 
 Coverage: G1 one-row and dropped briefs, even n; G2 the 20-of-25 partial draw; G3 order seed changes mapping only; G4
-odd n, empty lanes, a cross-lane duplicate (kept in M), pool under 10, non-`.mid` rows; G5 n = 0. Code collision: no
-seed search is owed (about 2M order seeds per hit at 30 codes); S1 plants a stream that repeats a code and checks the
-whole code is redrawn (US1 scenario 4), as `new_code()` does. SC-001: tool equals oracle on G1-G5 by both digests.
+odd n, empty lanes, a cross-lane duplicate (kept in M), pool under 10, non-`.mid` rows; G5 n = 0. Code collision: open point for engineering (MG-1140 T004/SC-001 ask for a seed search and a
+pinned collision set; research's view: no seed search is owed (about 2M order seeds per hit at 30 codes); S1 plants a stream that repeats a code and checks the
+whole code is redrawn (US1 scenario 4), as `new_code()` does; engineering decides). SC-001: tool equals oracle on G1-G5 by both digests.
 
 ## 11. Open points (none blocks drafting)
 
@@ -168,3 +167,5 @@ whole code is redrawn (US1 scenario 4), as `new_code()` does. SC-001: tool equal
   `provenance.json`, which pins the listener manifest's sha256 and keeps the listener folder blind. Research view: this
   meets §67; to confirm in the next rulings pass. §67 names MG-1102's render path, the spec MG-294/MG-284: engineering
   to confirm they are one path. G7 (15 ms fade-in source) stays open and does not block.
+
+- 2026-12-10 ~16:10 EST: b125 non-writer review applied (F1 key path in MidiGenesis-out uncommitted, F2 collision test as an open engineering point, F3 unsourced exception removed); fixtures G1-G5 reproduced independently, unchanged. Minors F4-F10 open.
