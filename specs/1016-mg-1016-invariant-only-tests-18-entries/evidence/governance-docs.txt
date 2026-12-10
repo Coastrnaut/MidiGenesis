@@ -1,0 +1,18 @@
+MG-1015..1016 ctest --preset agent-ninja-release -R ^(governance|docs)\. -j 4 --timeout 900 via the test token, run 2026-12-09 20:25-21:00 EST at 038ac3b71 (before fixes cf8f04939, f4c022cd9)
+98% tests passed, 8 tests failed out of 355
+The following tests FAILED:
+	964 - governance.r6_stats_parity (Timeout)              governance
+	1017 - governance.r6_ledger_lint (Timeout)
+	1020 - governance.r6_spec_frozen_at_gate (Failed)
+	1051 - governance.temp_leak (Failed)                     governance
+	1215 - governance.r6_pin_manifest (Failed)               governance r6
+	1224 - governance.round6_migration (Failed)
+	1462 - governance.r6_test_honesty (Failed)               governance
+	1481 - governance.r6_ledger_cpp_record_diff (Failed)     governance ledger_cpp
+Errors while running CTest
+Dispositions:
+  known (brief): r6_ledger_lint, r6_spec_frozen_at_gate, round6_migration, temp_leak
+  r6_pin_manifest: caused by MG-1015 crosswalk hash literals; fixed cf8f04939/the rule commit before it (class input)
+  r6_test_honesty: caused by pass-pattern-only registration of 5 new tests; fixed f4c022cd9
+  r6_stats_parity: 300 s timeout under load during the gate (stats code untouched by this branch); rerun in t6
+  r6_ledger_cpp_record_diff case 17-extend-append: reads the repo ledger, which on this branch is identical to round8/integ c4b46f8aa (Round 8 allocation 13089fbe3); inherited, not caused here

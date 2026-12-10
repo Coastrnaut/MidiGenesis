@@ -24,7 +24,7 @@
 
 #include "checks/draw_targets.h"
 #include "checks/holdout_seal.h"
-#include "checks/r6_277_jobs.h"
+#include "checks/doc_jobs.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {
@@ -134,7 +134,7 @@ struct SealInfo {
 };
 
 SealInfo sealInfo(const fs::path& root) {
-    const string data = r277::readBytes(root / kSeal);
+    const string data = docjobs::readBytes(root / kSeal);
     const auto p = seal::parseHashFile(data);
     long long b = 0, s = 0, g = 0;
     for (const auto& e : p.entries)
@@ -154,7 +154,7 @@ SealInfo sealInfo(const fs::path& root) {
 Value buildManifest(const fs::path& root) {
     Value files = Value::array();
     for (const auto& p : listedPaths(root)) {
-        const string data = r277::readBytes(root / pathFromUtf8(p));
+        const string data = docjobs::readBytes(root / pathFromUtf8(p));
         Value f = Value::object();
         f.set("path", S(p));
         f.set("sha256", S(sha(data)));
@@ -385,7 +385,7 @@ vector<string> sentences(const string& proseUtf8) {
         }
         if (!w.empty()) words.push_back(w);
         if (words.size() >= 6) {
-            const string j = r277::join(words, " ");
+            const string j = docjobs::join(words, " ");
             if (seen.insert(j).second) out.push_back(j);
         }
     }
@@ -528,7 +528,7 @@ Result check(const fs::path& root, const fs::path& results) {
     auto& errors = R.errors;
     const fs::path mpath = root / kManifest;
     if (!isFile(mpath)) return {{string(kManifest) + " missing"}, 0};
-    const string mbytes = r277::readBytes(mpath);
+    const string mbytes = docjobs::readBytes(mpath);
     string jerr;
     const auto manifestOpt = py::loads(mbytes, &jerr);
     if (!manifestOpt) return {{string(kManifest) + " is not valid JSON: " + jerr}, 0};
@@ -545,7 +545,7 @@ Result check(const fs::path& root, const fs::path& results) {
             errors.push_back("missing listed file: " + p);
             continue;
         }
-        const string data = r277::readBytes(fp);
+        const string data = docjobs::readBytes(fp);
         if (!py::eq(S(sha(data)), f.get("sha256")) || !py::eq(I(static_cast<long long>(data.size())), f.get("bytes")))
             errors.push_back("hash mismatch: " + p);
         if (data.find('\r') != string::npos && p.rfind("main/", 0) == 0) errors.push_back("CR byte in " + p + " (fixtures are LF only)");
@@ -676,7 +676,7 @@ Result check(const fs::path& root, const fs::path& results) {
         const string wantMetre = doc["metre"]["value"].str();
         vector<std::pair<string, long long>> wantSections;
         for (const auto& s : doc["sections"]["value"].items())
-            wantSections.emplace_back(r277::replaceAll(upperAscii(s["name"].str()), " ", "_"), s["bars"].integer());
+            wantSections.emplace_back(docjobs::replaceAll(upperAscii(s["name"].str()), " ", "_"), s["bars"].integer());
         if (st.key != wantKey) errors.push_back("song " + bid + " key " + reprOpt(st.key) + " differs from its brief " + py::reprString(wantKey));
         if (st.tempo != wantTempo)
             errors.push_back("song " + bid + " tempo " + reprOpt(st.tempo) + " differs from its brief " + py::reprString(wantTempo));
@@ -686,7 +686,7 @@ Result check(const fs::path& root, const fs::path& results) {
             errors.push_back("song " + bid + " sections " + reprSections(st.sections) + " differs from its brief " + reprSections(wantSections));
     }
     for (const auto& [s, ids] : shared)
-        if (ids.size() > 1) errors.push_back("shared sentence in " + r277::join(ids, ", ") + ": " + py::reprString(s));
+        if (ids.size() > 1) errors.push_back("shared sentence in " + docjobs::join(ids, ", ") + ": " + py::reprString(s));
 
     // 5. seed list
     const fs::path sp = root / kSeeds;
@@ -706,7 +706,7 @@ Result check(const fs::path& root, const fs::path& results) {
     std::set<string> sealed;
     for (const auto& e : si.entries) sealed.insert(e.first);
     for (const auto& p : listedPaths(root))
-        if (p.rfind("main/", 0) == 0 && sealed.count(sha(r277::readBytes(root / pathFromUtf8(p)))))
+        if (p.rfind("main/", 0) == 0 && sealed.count(sha(docjobs::readBytes(root / pathFromUtf8(p)))))
             errors.push_back("holdout leak: " + p + " hashes to a sealed holdout file");
     std::set<string> allowed = {kSeal};
     if (isFile(root / kUnseal)) {
@@ -764,11 +764,11 @@ struct Planted {
     string expect;
 };
 
-void editText(const fs::path& p, const std::function<string(string)>& fn) { r277::writeBytes(p, fn(r277::readBytes(p))); }
+void editText(const fs::path& p, const std::function<string(string)>& fn) { docjobs::writeBytes(p, fn(docjobs::readBytes(p))); }
 void editJson(const fs::path& p, const std::function<void(Value&)>& fn) {
     Value d = *py::loads(*py::readText(p));
     fn(d);
-    r277::writeBytes(p, renderJson(d));
+    docjobs::writeBytes(p, renderJson(d));
 }
 
 // Returns the case lines (Python's "self-test FAIL ..." and summary) and whether all passed.
@@ -789,14 +789,14 @@ bool selfTestFixtures(const fs::path& repo, vector<string>& out, vector<std::pai
         std::error_code ec;
         fs::remove_all(root, ec);
         fs::remove_all(results, ec);
-        r277::copyTree(fixtures / "main", root / "main");
+        docjobs::copyTree(fixtures / "main", root / "main");
         fs::create_directories(root / "holdout", ec);
         fs::copy_file(fixtures / kSeal, root / kSeal, ec);
         fs::copy_file(fixtures / kSchema, root / kSchema, ec);
         fs::copy_file(fixtures / kManifest, root / kManifest, ec);
         fs::create_directories(results, ec);
     };
-    auto remanifest = [&](const fs::path& r) { r277::writeBytes(r / kManifest, renderJson(buildManifest(r))); };
+    auto remanifest = [&](const fs::path& r) { docjobs::writeBytes(r / kManifest, renderJson(buildManifest(r))); };
     auto sc = [](const fs::path& r, int n) { return r / "main" / "sidecars" / (numOf(n) + ".targets.json"); };
     auto br = [](const fs::path& r, int n) { return r / "main" / "briefs" / (numOf(n) + ".md"); };
     auto so = [](const fs::path& r, int n) { return r / "main" / "songs" / (numOf(n) + ".mgl"); };
@@ -805,10 +805,10 @@ bool selfTestFixtures(const fs::path& repo, vector<string>& out, vector<std::pai
     const string len1 = py::str(drawn[0]["length_bars"]["value"]);
     auto record = [&](const fs::path& r, const fs::path& x, bool deviation) {
         const fs::path d = x / "E-99";
-        r277::writeBytes(d / "manifest.json", "{\"fixture_set_sha256\": \"" + string(64, '0') + "\"}");
+        docjobs::writeBytes(d / "manifest.json", "{\"fixture_set_sha256\": \"" + string(64, '0') + "\"}");
         if (deviation) {
             const string cur = (*py::loads(*py::readText(r / kManifest)))["set_sha256"].str();
-            r277::writeBytes(d / "deviations.md", "- fixture set changed to " + cur + " (planted)\n");
+            docjobs::writeBytes(d / "deviations.md", "- fixture set changed to " + cur + " (planted)\n");
         }
     };
     auto rm = [](const fs::path& p) {
@@ -817,7 +817,7 @@ bool selfTestFixtures(const fs::path& repo, vector<string>& out, vector<std::pai
     };
     const vector<Planted> cases = {
         {"changed byte", [&](auto r, auto) { editText(br(r, 3), [](string t) { return t + " "; }); }, "hash mismatch: main/briefs/main-03.md"},
-        {"unlisted file", [&](auto r, auto) { r277::writeBytes(r / "main/songs/extra.mgl", "MGL 1\n"); }, "unlisted file: main/songs/extra.mgl"},
+        {"unlisted file", [&](auto r, auto) { docjobs::writeBytes(r / "main/songs/extra.mgl", "MGL 1\n"); }, "unlisted file: main/songs/extra.mgl"},
         {"missing file", [&](auto r, auto) { rm(r / "main/songs/main-05.mgl"); }, "missing listed file: main/songs/main-05.mgl"},
         {"wrong set hash", [&](auto r, auto) { editJson(r / kManifest, [](Value& d) { d.set("set_sha256", S(string(64, '0'))); }); },
          "set hash does not recompute"},
@@ -829,7 +829,7 @@ bool selfTestFixtures(const fs::path& repo, vector<string>& out, vector<std::pai
          [&](auto r, auto) { editJson(sc(r, 4), [](Value& d) { d["length_bars"].set("value", I(99)); }); remanifest(r); },
          "differs from the section sum"},
         {"stated tempo missing",
-         [&](auto r, auto) { editText(br(r, 1), [&](string t) { return r277::replaceAll(t, t1, "one hundred"); }); remanifest(r); },
+         [&](auto r, auto) { editText(br(r, 1), [&](string t) { return docjobs::replaceAll(t, t1, "one hundred"); }); remanifest(r); },
          "main-01.md: stated target tempo_bpm"},
         {"unstated length present",
          [&](auto r, auto) { editText(br(r, 1), [&](string t) { return t + "\nIt runs " + len1 + " bars.\n"; }); remanifest(r); },
@@ -914,11 +914,11 @@ bool selfTestFixtures(const fs::path& repo, vector<string>& out, vector<std::pai
         {"holdout leak",
          [&](auto r, auto) {
              auto entries = seal::parseHashFile(*py::readText(r / kSeal)).entries;
-             entries.emplace_back(sha(r277::readBytes(so(r, 14))), "songs/song-99.mgl");
-             r277::writeBytes(r / kSeal, seal::renderHashFile(entries));
+             entries.emplace_back(sha(docjobs::readBytes(so(r, 14))), "songs/song-99.mgl");
+             docjobs::writeBytes(r / kSeal, seal::renderHashFile(entries));
          },
          "holdout leak: main/songs/main-14.mgl"},
-        {"extra holdout path", [&](auto r, auto) { r277::writeBytes(r / "holdout/briefs/brief-01.md", "x"); },
+        {"extra holdout path", [&](auto r, auto) { docjobs::writeBytes(r / "holdout/briefs/brief-01.md", "x"); },
          "unexpected holdout path: holdout/briefs/brief-01.md"},
         {"run without deviation", [&](auto r, auto x) { record(r, x, false); }, "recorded run"},
     };
@@ -952,14 +952,14 @@ bool selfTestFixtures(const fs::path& repo, vector<string>& out, vector<std::pai
     fresh();
     {
         const string firstPath = seal::parseHashFile(*py::readText(root / kSeal)).entries.at(0).second;
-        r277::writeBytes(root / "holdout" / pathFromUtf8(firstPath), "x");
-        r277::writeBytes(root / kUnseal, "{}");
+        docjobs::writeBytes(root / "holdout" / pathFromUtf8(firstPath), "x");
+        docjobs::writeBytes(root / kUnseal, "{}");
         auto res = check(root, results);
         bool bad = false;
         for (const auto& e : res.errors) bad = bad || e.find("unexpected holdout path") != string::npos;
         if (bad) failures.push_back("unsealed listed path: expected acceptance, got " + firstErrs(res.errors));
         verdicts.push_back({"unsealed listed path accepted", !bad});
-        r277::writeBytes(root / "holdout/notes.txt", "x");
+        docjobs::writeBytes(root / "holdout/notes.txt", "x");
         res = check(root, results);
         bool hit = false;
         for (const auto& e : res.errors) hit = hit || e.find("unexpected holdout path: holdout/notes.txt") != string::npos;
@@ -1001,12 +1001,12 @@ int run(const Context& ctx) {
     bool all = false;
     for (const auto& a : ctx.args) {
         if (a == "--write-seeds") {
-            r277::writeBytes(fixtures / kSeeds, renderJson(expectedSeeds()));
+            docjobs::writeBytes(fixtures / kSeeds, renderJson(expectedSeeds()));
             std::cout << "wrote " << kSeeds << "\n";
             return kExitOk;
         }
         if (a == "--write-manifest") {
-            r277::writeBytes(fixtures / kManifest, renderJson(buildManifest(fixtures)));
+            docjobs::writeBytes(fixtures / kManifest, renderJson(buildManifest(fixtures)));
             std::cout << "wrote " << kManifest << "\n";
             return kExitOk;
         }

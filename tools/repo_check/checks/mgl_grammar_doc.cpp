@@ -7,7 +7,7 @@
 //      and the table lists every lexer keyword
 //   G3 with --midigenesis, every fenced `mgl` example validates with `midigenesis mgl validate` (exit 0)
 //   mg_repo_check mgl-grammar-doc [--root DIR] [--midigenesis EXE] [--self-test] [--work DIR --round N]
-// G3 runs the built CLI through the job driver tests/repo_check/drivers/r6-277-jobs.cmake (checks/r6_277_jobs.h);
+// G3 runs the built CLI through the job driver tests/repo_check/drivers/r6-277-jobs.cmake (checks/doc_jobs.h);
 // mg_repo_check itself starts no process. Output: 'ERROR G<n> ...' per defect, then
 // 'mgl grammar doc: OK keywords=N examples=M validated=V' or a failure summary. Exit 0 OK, 1 defects, 2 missing input.
 // --self-test injects one defect per rule into a scratch copy and expects each to be detected
@@ -21,7 +21,7 @@
 #include <string>
 #include <vector>
 
-#include "checks/r6_277_jobs.h"
+#include "checks/doc_jobs.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {
@@ -48,10 +48,10 @@ vector<string> lexerKeywords(const string& text) {
 std::optional<string> fenceInfo(const string& line) {
     if (line.rfind("```", 0) != 0) return std::nullopt;
     std::size_t i = 3;
-    while (i < line.size() && !r277::isSpace(line[i])) ++i;
+    while (i < line.size() && !docjobs::isSpace(line[i])) ++i;
     const string info = line.substr(3, i - 3);
     for (std::size_t k = i; k < line.size(); ++k)
-        if (!r277::isSpace(line[k])) return std::nullopt;
+        if (!docjobs::isSpace(line[k])) return std::nullopt;
     // `\S*` is greedy and may contain backticks; "```" alone gives "".
     return info;
 }
@@ -74,7 +74,7 @@ vector<Block> mglBlocks(const string& doc) {
                 start = n;
             }
         } else if (py::strip(line) == "```") {
-            blocks.push_back({start, r277::join(*cur, "\n") + "\n"});
+            blocks.push_back({start, docjobs::join(*cur, "\n") + "\n"});
             cur.reset();
         } else {
             cur->push_back(line);
@@ -105,11 +105,11 @@ struct Result {
 };
 
 // One evaluation of root; G3 results come from jobs (ids prefixed by ns, files under the job work folder).
-Result check(const fs::path& root, const std::optional<string>& midigenesis, r277::Jobs& jobs, const string& ns) {
+Result check(const fs::path& root, const std::optional<string>& midigenesis, docjobs::Jobs& jobs, const string& ns) {
     Result res;
     bool okLex = false, okDoc = false;
-    const string lex = r277::universal(r277::readBytes(root / kLexer, &okLex));
-    const string doc = r277::universal(r277::readBytes(root / kDoc, &okDoc));
+    const string lex = docjobs::universal(docjobs::readBytes(root / kLexer, &okLex));
+    const string doc = docjobs::universal(docjobs::readBytes(root / kDoc, &okDoc));
     std::error_code ec;
     if (!okLex || !okDoc || !fs::is_regular_file(root / kLexer, ec) || !fs::is_regular_file(root / kDoc, ec)) {
         std::cout << "mgl grammar doc: cannot read input: " << (okLex ? kDoc : kLexer) << "\n";
@@ -143,7 +143,7 @@ Result check(const fs::path& root, const std::optional<string>& midigenesis, r27
             bool fresh = false;
             const fs::path dir = jobs.enabled() ? jobs.scratch(ns + "mgl", &fresh) : fs::path();
             const fs::path plan = dir / ("example_" + std::to_string(i) + ".mgl");
-            if (jobs.enabled() && !jobs.has(id)) r277::writeBytes(plan, b.text);
+            if (jobs.enabled() && !jobs.has(id)) docjobs::writeBytes(plan, b.text);
             const auto r = jobs.get(id, dir, {*midigenesis, "mgl", "validate", utf8(plan)}, 120);
             if (!r) continue;
             if (r->timeout || r->startFailed) {
@@ -151,11 +151,11 @@ Result check(const fs::path& root, const std::optional<string>& midigenesis, r27
                 continue;
             }
             if (r->exit != 0) {
-                const string both = py::strip(r277::universal(r277::decodeReplace(r->out) + r277::decodeReplace(r->err)));
+                const string both = py::strip(docjobs::universal(docjobs::decodeReplace(r->out) + docjobs::decodeReplace(r->err)));
                 auto detail = splitLines(both);
                 if (detail.size() > 3) detail.resize(3);
                 res.errors.push_back(string("ERROR G3 ") + kDoc + ":" + std::to_string(b.line) + ": example does not validate (exit " +
-                                     std::to_string(r->exit) + "): " + r277::join(detail, " / "));
+                                     std::to_string(r->exit) + "): " + docjobs::join(detail, " / "));
             }
         }
     }
@@ -166,13 +166,13 @@ Result check(const fs::path& root, const std::optional<string>& midigenesis, r27
 
 struct Options {
     std::optional<string> midigenesis;
-    r277::Jobs jobs;
+    docjobs::Jobs jobs;
 };
 
 Options parse(const Context& ctx) {
     vector<string> args = ctx.args;
     Options o;
-    o.jobs = r277::Jobs::fromArgs(args);
+    o.jobs = docjobs::Jobs::fromArgs(args);
     for (std::size_t i = 0; i + 1 < args.size(); ++i)
         if (args[i] == "--midigenesis") o.midigenesis = args[++i];
     return o;
@@ -205,7 +205,7 @@ string lowerTicked(const string& doc, const string& victim) {
     string low = victim;
     for (auto& ch : low)
         if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
-    return r277::replaceAll(doc, "`" + victim + "`", low);
+    return docjobs::replaceAll(doc, "`" + victim + "`", low);
 }
 
 string replaceFirst(const string& s, const string& from, const string& to) {
@@ -217,8 +217,8 @@ string replaceFirst(const string& s, const string& from, const string& to) {
 // `mg_repo_check self-test` has no driver).
 void selfTest(Cases& c, const Context& ctx) {
     Options o = parse(ctx);
-    const string lex = r277::universal(r277::readBytes(ctx.root / kLexer));
-    const string doc = r277::universal(r277::readBytes(ctx.root / kDoc));
+    const string lex = docjobs::universal(docjobs::readBytes(ctx.root / kLexer));
+    const string doc = docjobs::universal(docjobs::readBytes(ctx.root / kDoc));
     const auto kws = lexerKeywords(lex);
     if (kws.empty()) {
         c.expect("lexer keywords", false, "no kKeywords list in the repository lexer");
@@ -243,8 +243,8 @@ void selfTest(Cases& c, const Context& ctx) {
     for (const auto& p : plants) {
         ++idx;
         const fs::path t = base / ("case" + std::to_string(idx));
-        r277::writeBytes(t / kLexer, p.lex);
-        r277::writeBytes(t / kDoc, p.doc);
+        docjobs::writeBytes(t / kLexer, p.lex);
+        docjobs::writeBytes(t / kDoc, p.doc);
         const Result res = check(t, withG3 ? o.midigenesis : std::nullopt, o.jobs, "case" + std::to_string(idx) + "-");
         bool hit = false;
         for (const auto& e : res.errors) hit = hit || e.rfind("ERROR " + p.rule + " ", 0) == 0;
