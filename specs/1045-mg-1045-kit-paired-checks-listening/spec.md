@@ -171,8 +171,10 @@ answer form.
   at 480 PPQ, velocity; channel excluded) read with the product SMF import.
 - **FR-002**: L and O MUST be multisets of tuples in the lock set (locked tracks, onset in a locked range [start,
   end), whole track when no range); `P` = |L ∩ O| / |L| as integers; `D_lock` = |L \ O|
-  + |O \ L|; `E_max` = `N_base` + `N_scope`; `E` and `acceptable` follow the REV-14 formulas as the S-2 table fixes
-  them; a corrupt or missing output gives `E` = `E_max`.
+  + |O \ L|; `E_max` = `N_base` + `N_scope`; `R_scope` = number of failing scope checks; with an output,
+  `E` = `D_lock` + (`N_scope` if `R_scope` > 0, else 0); a corrupt or missing output gives `E` = `E_max`;
+  `acceptable` = output present and `D_lock` = 0 and `R_scope` = 0. These reproduce every row of the S-2 table; the
+  REV-14 draft wording is checked against them at implement time and any difference goes to research (open question).
 - **FR-003**: The round-trip check MUST export the base through the product SMF writer, re-import it and compare tuples
   (`round_trip_ok` only when all are equal).
 - **FR-004**: The product code of this feature MUST NOT include or link oracle sources (`tests/oracles/**`); its
@@ -192,8 +194,9 @@ answer form.
   attempt id, arm, source sha256) only at `--key`.
 - **FR-009**: `kit packet` MUST refuse a key path inside or equal to the listener folder, unmatched pairs (different
   brief id or render settings), and pair counts outside 1-200; it MUST end with a leak scan of the listener folder
-  for every arm id, attempt id, seed, build id and version string in the key and fail (`evidence.kit.label_leak`)
-  on any hit.
+  for every arm id, attempt id, seed, build id and version string in the key that is at least 4 characters long and
+  fail (`evidence.kit.label_leak`) on any hit; shorter strings cannot be scanned without false hits and are listed in
+  the packet report as `not_scannable`.
 - **FR-010**: The packet MUST NOT contain or produce any listener response; rendering audio is optional and, when
   given, only copies operator-supplied renders under the same neutral names.
 - **FR-011**: All commands MUST be Qt-free, network-free, deterministic for the same inputs and seed, and read-only on
