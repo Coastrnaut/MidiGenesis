@@ -249,6 +249,15 @@ Engineering plans, round folders, release, security, research register and repor
   FZ-01..03), certificates A/B/C on one candidate, then one detached MG-769 freeze only on the PM's GO, then per-entry
   release. The gate result, candidate SHA, freeze record, MG-769 pass and first registered run are separate facts.
   Never use real_validation fullsong --dry-run as a no-send probe.
+- **Paid key switching (owner 2026-12-09 and 2026-12-10, lesson from the 12-10 key-2 stop)**: owner, PM session ~11:10
+  EST: "learn the lesson from this stop and commit it to memor and claude, next time we run into our spending limit for
+  key 3, automatically switch to key 4 and repeat the runs to not lose any work"; confirmed in the lead session 11:01 EST
+  ("Yes, add it (Recommended)"). Any provider spend refusal ('reached your specified API usage limits', 'Your credit
+  balance is too low' or another billing/credit refusal) switches to the next key automatically (2->3->4->5) with no
+  owner or PM ask. The driver stops at the first spend refusal, never continues later rows on a dead key, and reruns the
+  refused song as the same cell (row, brief, seed, settings, order) on the next key as attempt 2, keeping the attempt-1
+  log. Zero-token refusals are operational, not study failures; their worst-case bookings are corrected in the
+  reconciliation. Ledger caps are not account balances. The lane stops and reports only when every remaining key refuses.
 
 ## Round 3 Studio 2.0 rules
 - Single durable Song Workspace Service for manual edits, MGL, agents, workbench, CLI and MCP. Persistent revision and branches, atomic validated commits, lock checks and stale revision refusal. No competing mutable scores. Preserve old .mgproj import/export and support a project directory plus portable archive.
