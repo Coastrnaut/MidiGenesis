@@ -38,7 +38,26 @@ reference stays as the parity oracle (owner rule "Round 8 all C++"; it is remove
 
 ## Clarifications
 
-(Filled by /speckit-clarify.)
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended reversible default (lead decision under the owner's standing rule),
+for research's R7 review before implement.
+
+- Q: Where do the key profile values come from, given the 1982 and 1999 tables were never read? → A: From the frozen
+  definitions section 12.1 (the contract both sides implement), typed by hand, not from the Python file or product;
+  the shared transcription is recorded in the protocol file as a known shared derivation, and the worked examples
+  12a-12d (whose r values the definitions state) are goldens that catch a wrong value or rotation (FR-005, FR-006).
+- Q: In the metadata-trap case, which rules use the declared key? → A: Only the tonal rules (leading tone, seventh,
+  cadence) take the declared key as input, as the definitions say; `key.estimate` never reads it. The golden asserts
+  both: the estimate is E major and the tonal findings name the declared key D minor in their evidence (US1 #4).
+- Q: How are the expected scores of new key goldens (metadata trap, dorian) obtained without running either oracle?
+  → A: By hand arithmetic written in the golden's working (pitch-class counts, means, the Pearson sums) to 4 decimals,
+  compared at absolute 0.00005; the key and runner-up identity are compared exactly (FR-008).
+- Q: Does a golden compare the whole result JSON or selected fields? → A: Selected fields plus explicit "no finding
+  for rule X" assertions; whole-document byte equality is MG-1050's parity against the Python reference (FR-008).
+- Q: How are the mutation switches exposed? → A: As a test-only `--plant <name>` option (interval, rotation,
+  voice-order, cadence-order) that the contract check uses; it is not part of the consumer command contract and
+  consumers never pass it (FR-009).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -195,8 +214,10 @@ without a chord map, key or phrase end yields a not-applicable record, never a g
   exists, with the working or the definitions worked-example number.
 - **FR-008**: A golden compares the fields it lists (rule, tick, voices, subtype, severity, selected evidence values,
   not-applicable reasons, key, tied, scores) exactly, except key scores and margins that the definitions give to 4
-  decimals, compared at absolute 0.00005; it also asserts which rules have NO finding where the golden says so.
-- **FR-009**: The oracle MUST have planted mutation switches used only by the contract check: interval class off by
+  decimals or that the golden's hand working gives to 4 decimals, compared at absolute 0.00005; it also asserts which
+  rules have NO finding where the golden says so. Whole-document byte equality is MG-1050's parity check.
+- **FR-009**: The oracle MUST have planted mutation switches (a test-only `--plant <name>` option, outside the
+  consumer command contract) used only by the contract check: interval class off by
   one semitone, profile rotated the wrong way, ordinal voice order recomputed from pitch, and cadence rows checked out
   of order; with each switch on at least one golden MUST fail, with all off every golden passes.
 - **FR-010**: Planted wrong expectations (one field changed, at least one per acceptance area) MUST be rejected by
