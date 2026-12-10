@@ -59,6 +59,8 @@ private slots:
     void plantedSendIsCaught();
     void records();
     void options();
+    void consentAndPin();
+    void resultRecordsCarrySpy();
 
 private:
     QTemporaryDir dir_;
@@ -174,6 +176,29 @@ void TestRealValidationAuthz::options() {
     }
     QCOMPARE(run("fullsong", {"--out", path("opt-dup"), "--dry-run", "yes", "--dry-run", "no"}), 2);
     QVERIFY(!QFileInfo::exists(path("opt-dup")));
+}
+
+void TestRealValidationAuthz::consentAndPin() {
+    const QString out = path("consent-out");
+    QCOMPARE(run("fullsong", {"--provider", "claude", "--mock", "yes", "--consent", "denied", "--out", out, "--spend-file", path("c-spend.jsonl")}), 3);
+    QVERIFY(spyZero());
+    QCOMPARE(QString::fromStdString(readJson(QDir(out).filePath("authorization-refused.json"))["code"].asString()), QString("consent.denied"));
+    QCOMPARE(run("fullsong", {"--provider", "claude", "--consent", "maybe", "--out", out}), 2);
+    // A local run with consent denied is unaffected (dry run: nothing sent, no cloud chain).
+    QCOMPARE(run("fullsong", {"--provider", "local", "--consent", "denied", "--dry-run", "yes", "--out", path("consent-local")}), 0);
+    QVERIFY(spyZero());
+    // Provider pin of the wire guard.
+    QVERIFY(!mgrv::testing::providerPinRefuses("claude", "m1", true, "m1"));
+    QVERIFY(mgrv::testing::providerPinRefuses("claude", "m1", true, "m2"));
+    QVERIFY(mgrv::testing::providerPinRefuses("local", "q1", true, "q1"));  // a local run reaching Claude
+    QVERIFY(!mgrv::testing::providerPinRefuses("local", "q1", false, ""));
+}
+
+void TestRealValidationAuthz::resultRecordsCarrySpy() {
+    // Every dry-run record carries the spy (bench and production have their own dry-run paths).
+    const QString out = path("prod-dry");
+    QCOMPARE(mgrv::run({"real_validation", "production", "--dry-run", "yes", "--out", out, "--work", path("prod-work"), "--spend-file", path("p-spend.jsonl")}), 0);
+    QVERIFY(spyZero());
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_authz, TestRealValidationAuthz)

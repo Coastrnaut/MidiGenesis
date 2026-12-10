@@ -153,7 +153,7 @@ namespace {
 // MG-1078: transport spy. Reset at the start of every command; counts chain builds, wire-guard sends, scripted mock
 // adapter sends and the Qt transport counters' deltas. A dry run must end with every count at 0.
 struct TransportSpyState {
-    std::atomic<std::int64_t> chainBuilds{0}, wireSends{0}, adapterSends{0};
+    std::atomic<std::int64_t> chainBuilds{0}, wireSends{0}, adapterSends{0}, pinRefusals{0};
     qt::TransportCounters base;
     bool plantDryRunSend = false;  // mgrv::testing::plantDryRunSend (tests only)
 } g_spy;
@@ -164,6 +164,7 @@ void resetSpy() {
     g_spy.chainBuilds = 0;
     g_spy.wireSends = 0;
     g_spy.adapterSends = 0;
+    g_spy.pinRefusals = 0;
     g_spy.base = qt::transportCounters();
 }
 
@@ -403,6 +404,12 @@ bool ensureRing(std::string& error) {
     return true;
 }
 
+// MG-1078 provider pin: true when a request must be refused as auth.provider_swap.
+bool pinRefuses(const std::string& runProvider, const std::string& runModel, ai::ProviderKind kind, const std::string& reqModel) {
+    const bool kindOk = runProvider == "claude" ? (kind == ai::ProviderKind::Claude || kind == ai::ProviderKind::Mock) : kind != ai::ProviderKind::Claude;
+    return !kindOk || (!reqModel.empty() && !runModel.empty() && reqModel != runModel);
+}
+
 class WireGuard : public ai::ModelProvider {
 public:
     WireGuard(ai::ModelProvider& inner, std::shared_ptr<WireState> s) : inner_(inner), s_(std::move(s)) {}
@@ -422,6 +429,13 @@ public:
             if (s_->halted)
                 return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.halted",
                                                                  "an earlier failure stopped this run; nothing was sent"));
+            // MG-1078 provider pin: a request for another model, or reaching another provider kind, than the run's
+            // command line (and authorization record) is refused before the transport; never a silent switch.
+            if (pinRefuses(s_->provider, s_->model, inner_.capabilities().kind, req.model)) {
+                ++g_spy.pinRefusals;
+                return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::InvalidRequest, "auth.provider_swap",
+                                                                 "the request names another provider or model than the run; nothing was sent"));
+            }
             if (s_->provider == "claude") {
                 if (!s_->price)
                     return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.price_unknown",
@@ -4805,6 +4819,12 @@ int authorizationGate(Args& a, const QString& cmd) {
         }
         return 3;
     };
+    // US4: --consent denied (the person's answer for the cloud destination) stops a Claude run before any adapter;
+    // a local run is unaffected and never falls back to the cloud.
+    const QString consent = a.get("consent", "granted");
+    if (consent != "granted" && consent != "denied") return 2;
+    if (consent == "denied" && a.get("provider", "local") == "claude")
+        return refuse("consent.denied", "", "cloud consent was denied; no request is sent and no other provider is used");
     if (file.isEmpty()) return required ? refuse("auth.missing", "", "this run needs --authorization FILE (mg.auth/1)") : 0;
     QFile f(file);
     if (!f.open(QIODevice::ReadOnly)) return refuse("auth.malformed", "record", "the file could not be read");
@@ -4837,6 +4857,26 @@ int authorizationGate(Args& a, const QString& cmd) {
     g_auth["authorization_id"] = rec.value().authorizationId;
     g_auth["sha256"] = sha.toStdString();
     return 0;
+}
+
+// MG-1078: every command's result record (result.json, summary.json) written by this run also carries the transport
+// spy and the authorization verdict. Added after the command so each command's own fields stay as they were.
+void stampRecords(const QString& outDir, const QDateTime& started) {
+    if (outDir.isEmpty()) return;
+    for (const char* name : {"result.json", "summary.json"}) {
+        const QString path = QDir(outDir).filePath(name);
+        const QFileInfo fi(path);
+        if (!fi.exists() || fi.lastModified().toUTC() < started) continue;
+        QFile f(path);
+        if (!f.open(QIODevice::ReadOnly)) continue;
+        auto j = Json::parse(f.readAll().toStdString());
+        f.close();
+        if (!j.ok() || !j.value().isObject()) continue;
+        Json out = j.value();
+        out["transport_spy"] = spyJson();
+        if (g_auth.isObject()) out["authorization"] = g_auth;
+        writeFile(path, out.dump());
+    }
 }
 
 int resolveShare(const Args& a) {
@@ -5099,7 +5139,7 @@ int run(const QStringList& args) {
     }
     // MG-1078: one table of the option names the commands read; an unknown or repeated name is refused before anything
     // else (exit 2), so a misspelled safety flag can never be ignored silently. Per-command rows are a follow-up.
-    static const std::set<std::string> kOptions = {"a4", "ack", "acknowledge-duplicate-charge", "actor", "album", "arms", "authorization", "billable", "brief", "brief-id", "budget", "cap", "check-draft", "checkpoint", "choice", "claude", "claude-model", "critique", "critique-budget", "db", "dry-run", "duration", "effort", "experiment", "hints", "keep-copy", "key-file", "key-ring-ledger", "kill-ms", "kill-send", "kill-tool", "label", "local", "local-timeout", "local-url", "max-calls", "max-iterations", "max-tokens", "mock", "mock-claude-limit-usd", "mock-script", "model", "no-think", "now-utc", "out", "pin-model", "plan-max-tokens", "preflight", "prompts", "provider", "qwen-model", "repairs", "repo", "require-authorization", "resolve", "retry", "rich-tools", "seed", "seeds", "share", "songs-root", "spend-file", "stop-at", "target", "timeout", "tool-iterations", "variant", "vault-prefix", "windows", "work", "workers"};
+    static const std::set<std::string> kOptions = {"a4", "ack", "acknowledge-duplicate-charge", "actor", "album", "arms", "authorization", "billable", "brief", "brief-id", "budget", "cap", "check-draft", "checkpoint", "choice", "claude", "consent", "claude-model", "critique", "critique-budget", "db", "dry-run", "duration", "effort", "experiment", "hints", "keep-copy", "key-file", "key-ring-ledger", "kill-ms", "kill-send", "kill-tool", "label", "local", "local-timeout", "local-url", "max-calls", "max-iterations", "max-tokens", "mock", "mock-claude-limit-usd", "mock-script", "model", "no-think", "now-utc", "out", "pin-model", "plan-max-tokens", "preflight", "prompts", "provider", "qwen-model", "repairs", "repo", "require-authorization", "resolve", "retry", "rich-tools", "seed", "seeds", "share", "songs-root", "spend-file", "stop-at", "target", "timeout", "tool-iterations", "variant", "vault-prefix", "windows", "work", "workers"};
     Args a;
     if (args.size() % 2 != 0) {
         std::fprintf(stderr, "usage: options come as --name value pairs\n");
@@ -5130,14 +5170,18 @@ int run(const QStringList& args) {
     }
     if (a.get("preflight") == "yes") return cmdPreflightProbe(a);  // chore C27: stops before any dispatch
     g_songs.begin(a, cmd);
-    if (cmd == "resume") return cmdResume(a);
-    if (cmd == "resolve") return cmdResolve(a);
-    if (cmd == "fullsong") return cmdFullSong(a);
-    if (cmd == "bench") return cmdBench(a);
-    if (cmd == "connect") return cmdConnect(a);
-    if (cmd == "aisong") return cmdAiSong(a);
-    if (cmd == "production") return cmdProduction(a);
-    return 2;
+    const QDateTime started = QDateTime::currentDateTimeUtc().addSecs(-1);
+    int code = 2;
+    if (cmd == "resume") code = cmdResume(a);
+    else if (cmd == "resolve") code = cmdResolve(a);
+    else if (cmd == "fullsong") code = cmdFullSong(a);
+    else if (cmd == "bench") code = cmdBench(a);
+    else if (cmd == "connect") code = cmdConnect(a);
+    else if (cmd == "aisong") code = cmdAiSong(a);
+    else if (cmd == "production") code = cmdProduction(a);
+    else return 2;
+    stampRecords(a.get("out"), started);
+    return code;
 }
 TransportSpyCounts transportSpy() {
     const Json s = spyJson();
@@ -5153,5 +5197,8 @@ TransportSpyCounts transportSpy() {
 namespace testing {
 void plantDryRunSend(bool on) { g_spy.plantDryRunSend = on; }
 void setAuthorizationClock(std::optional<std::optional<std::int64_t>> utcMillis) { g_testClock = utcMillis; }
+bool providerPinRefuses(const std::string& runProvider, const std::string& runModel, bool requestReachesClaude, const std::string& requestModel) {
+    return pinRefuses(runProvider, runModel, requestReachesClaude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible, requestModel);
+}
 }  // namespace testing
 }  // namespace mgrv
