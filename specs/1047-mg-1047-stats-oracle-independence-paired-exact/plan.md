@@ -36,7 +36,7 @@ incremental Gray-code sums), only reached by the refusal boundary test, which st
 `stats.py` (FR-016); goldens and planted rows exist before the oracle code (constitution V, tasks order); exact
 values compared exactly, continuous values at relative 1e-12 or at the stated rounding of a published table, never
 widened (R6)
-**Scale/Scope**: 11 methods, about 35 goldens, about 10 planted expectations, about 8 refusal cases, 3 guard rules, 3
+**Scale/Scope**: 11 methods (Wilcoxon with two exact algorithms after the research protocol review, S2), about 37 goldens, about 10 planted expectations, about 8 refusal cases, 3 guard rules, 3
 planted guard targets
 
 ## Constitution Check

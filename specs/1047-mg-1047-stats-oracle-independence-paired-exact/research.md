@@ -16,7 +16,7 @@ plan R8F33 and the F33 acceptance references, MG-1037's oracle contract pattern.
 
 | Method | Oracle algorithm | Source cited in the file | R2 case |
 |---|---|---|---|
-| Wilcoxon signed-rank exact | mid-ranks doubled to integers; full enumeration of all 2^m sign vectors (Gray-code incremental sum) counting W+ <= w and >= w; p = count / 2^m; two-sided = 2 x smaller tail capped at 1 | Wilcoxon 1945; Pratt 1959 (zero rule); Hollander, Wolfe and Chicken 2014 §3.1 | separate method (product uses a recursion over rank sums, per its header comment) |
+| Wilcoxon signed-rank exact | m <= 25: mid-ranks doubled to integers; full enumeration of all 2^m sign vectors (Gray-code incremental sum) counting W+ <= w and >= w; p = count / 2^m. 26 <= m <= 500 (research protocol review S2): generating-function product over doubled ranks, coefficient vector of length sum(2r)+1 in double, each factor (1 + x^(2r)) / 2 applied by one shifted add; both: two-sided = 2 x smaller tail capped at 1 (HWC 2014 §3.1, S6) | Wilcoxon 1945; Pratt 1959 (zero rule); Hollander, Wolfe and Chicken 2014 §3.1 | separate method (product uses a recursion over rank sums, per its header comment); the two oracle methods cross-check each other for m <= 25 |
 | sign test | zeros dropped; binomial(n, 1/2) tails by integer binomial coefficients (exact, n <= 60 in 64-bit) | Hollander, Wolfe and Chicken 2014 §3.4 | only one practical method: written from the source |
 | Hodges-Lehmann one-sample | list all n(n+1)/2 Walsh averages, sort, take the median | Hodges and Lehmann 1963; HWC 2014 §3.2 | separate method (sorted Walsh list) |
 | Wilson | closed form with z = 1.959963984540054 | Wilson 1927; z = Phi^-1(0.975) to double precision | one method, from the source |
@@ -102,3 +102,20 @@ plan R8F33 and the F33 acceptance references, MG-1037's oracle contract pattern.
   files' argument names and one expected value (used for the two-sided convention). It will not open the bodies of
   `src/analysis/experiment_stats_*.cpp`, `paired_stats.cpp`, `portable_math.cpp`, `scripts/experiments/stats.py`,
   `tests/r6/stats/stats_reference.py` or MG-863's `tests/oracles/stats/stats.cpp`. Recorded in `PROTOCOL.md`.
+
+## R11 Research protocol review 2026-12-09 via PM (S2-S9)
+
+- S2 large n. Decision: polynomial method for 26..500 non-zero differences, enumeration up to 25 as cross-check
+  (contract runs both on every golden with m <= 25; agreement relative 1e-12). Rationale: vector length at m = 500 is
+  about 250,000 doubles and 500 passes (about 1.3e8 adds), well under the contract timeout; doubles keep p within
+  relative 1e-10 (declared class). Alternatives: big-integer counts (exact, more code, no gain at the declared
+  tolerance); normal approximation (rejected: not exact).
+- S3 anchors. Decision: one cited published value per method group, only from a source actually read; otherwise
+  `"published_anchor": "not reached"` and an open item for research. Candidate anchors: Fisher 1935 tea-tasting table
+  (Fisher exact); a Wilcoxon critical-value table entry and a worked HL example from Hollander, Wolfe and Chicken
+  2014; Newcombe 1998 worked examples (paired Newcombe, Wilson). Each is used only if read at implement time.
+- S4 divergence: Divergence section in PROTOCOL.md (spec FR-019).
+- S6/S7: two-sided convention cited to HWC 2014 §3.1; 1 + 1e-7 labelled "convention of R, secondary".
+- S8 and interim item 4: PROTOCOL.md names `tests/oracles/metric_family/json.cpp` as shared oracle test code; the
+  target is created by `mg_add_oracle_target` with no product compile definitions, forced includes or product
+  include directories, and the oracle reads only files given on its command line (FR-020).

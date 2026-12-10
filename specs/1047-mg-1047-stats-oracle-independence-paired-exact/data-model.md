@@ -7,7 +7,7 @@
 
 | Method id | args | result fields |
 |---|---|---|
-| wilcoxon_signed_rank_exact | diffs: number[], zero_method?: "wilcox"\|"pratt" | n, w_plus, p_greater, p_less, p_two_sided |
+| wilcoxon_signed_rank_exact | diffs: number[] (at most 500 non-zero), zero_method?: "wilcox"\|"pratt", algorithm?: "auto"\|"polynomial" (contract cross-check only) | n, w_plus, p_greater, p_less, p_two_sided, algorithm |
 | sign_test | diffs: number[] | n, positive, negative, zeros, p_greater, p_less, p_two_sided |
 | hodges_lehmann | diffs: number[] | estimate (null for an empty sample), walsh_count |
 | hodges_lehmann_ci | diffs: number[]; level?: 0.95 only | estimate, low, high, c, walsh_count (bounds null with reason when C < 1) |
@@ -43,7 +43,15 @@ Lines `<sha256>  <relative path>` for every file under goldens/, planted/ and in
 
 ## Authorship record (PROTOCOL.md)
 
-Lines `Author:`, `Date:`, `Sources read:`, `Not read:` (non-empty), then a table method -> R2 case -> citation.
+Lines `Author:`, `Date:`, `Sources read:`, `Not read:` (non-empty), then a table method -> R2 case -> citation, then
+sections `Shared code` (json.cpp), `Published anchors` (per group: source read, or "not reached"), `Divergence`
+(classes, who proposes, research rules, dated deviation, no silent edits, no widening) and `Conventions` (two-sided
+per HWC 2014 §3.1; 1 + 1e-7 R convention, secondary).
+
+## Golden case fields added
+
+`citation` (source, table or page) or `published_anchor: "not reached"`; tolerance class `rel:1e-10` allowed only for
+polynomial-method p values.
 
 ## Cited-constant allow-list (constants.txt)
 
