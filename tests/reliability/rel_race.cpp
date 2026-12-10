@@ -7,6 +7,7 @@
 #include <memory>
 #include <thread>
 
+#include "midigenesis/core/project.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/writer_queue.h"
 #include "rel_support.h"
@@ -48,7 +49,7 @@ int judge(int round, const std::array<mg::Result<CommitResult>, 2>& res, const s
     expect(stale, r + "the other accept is refused ws.service.stale (got " + res[lose].error().code + ")");
     if (stale) ++t.stale; else ++t.other;
     expect(after == before + 1, r + "history grew by exactly one version");
-    expect(head.envelope.score == req[win].proposed.score, r + "the head is the winner's content");
+    expect(mg::projectText(head.envelope.score) == mg::projectText(req[win].proposed.score), r + "the head is the winner's content");
     expect(head.token == res[win].value().token, r + "the head token is the winner's");
     ++t.roundsOk;
     return win;
@@ -104,7 +105,7 @@ void raceService() {
         if (!after.ok()) return;
         const ChangeRequest copy = req[0];
         judge(round, res, req, after.value(), before, historySize(observer.value()), t);
-        expect(copy.baseToken == req[0].baseToken && copy.proposed.score == req[0].proposed.score, "requests unchanged by the race");
+        expect(copy.baseToken == req[0].baseToken && mg::projectText(copy.proposed.score) == mg::projectText(req[0].proposed.score), "requests unchanged by the race");
     }
     report(t, "service");
 }
