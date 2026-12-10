@@ -49,6 +49,16 @@ Defaults taken (no interaction): depth standard, audience reviewer.
 - [x] CHK022 Are the research rulings still needed listed as open items for the R7 review? [Assumption, Spec §Assumptions, research R8]
 - [x] CHK023 Is the machine-load rule (token wrappers, no timing) stated? [Non-Functional, Spec §SC-005, §Assumptions]
 
+## Research protocol review (2026-12-09 via PM)
+
+- [ ] CHK024 Is the profile source cited by file and heading, with the differing section number of the second copy named? [Clarity, Spec §FR-005]
+- [ ] CHK025 Does the spec state the shared derivation openly (author saw the Python table, product holds it) and what the oracle does and does not verify? [Completeness, Spec §FR-005, §FR-006]
+- [ ] CHK026 Is the R2 exception for `key.estimate` stated with its mitigations? [Completeness, Spec §FR-006, §Clarifications]
+- [ ] CHK027 Is the `as` retirement reason consistent everywhere it appears (FR-005, Edge Cases, Clarifications)? [Consistency, Spec §FR-005, §Edge Cases]
+- [ ] CHK028 Is a "Not in the oracle" table required with named rows and reasons? [Coverage, Spec §FR-013]
+- [ ] CHK029 Are the divergence rule, the guard's blindness to profile tables and the shared fixture-generator input stated? [Completeness, Spec §FR-013, §FR-006]
+- [ ] CHK030 Are the forbidden build and data paths stated as a requirement? [Constraint, Spec §FR-014]
+
 ## Notes
 
 - Evaluated right after generation, before /speckit-tasks and /speckit-analyze: 23/23 after fixes (CHK001 acceptance-to-test map added; CHK005 spacing count 5 and SC-001 23; CHK013 research R7 aligned with the any-path header-name rule).
