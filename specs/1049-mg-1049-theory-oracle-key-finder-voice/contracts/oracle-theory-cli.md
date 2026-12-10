@@ -9,7 +9,7 @@ mg_oracle_theory check ... --plant interval|rotation|voice-order|cadence-order  
 - `check`: prints one `mg.theory.reference_result/1` object, Python `json.dumps(sort_keys=True,
   separators=(",", ":"))` layout plus newline; exit 0.
 - Exit codes and messages as the Python reference: 2 usage (`usage error: ...`; `--performed` without
-  `--definitions 2`; `--profile as` retired; unknown option), 3 io (`io error: ...`), 5 validation
+  `--definitions 2`; `--profile as` retired (message: "profile as is retired from the oracle scope; no primary claim uses it; port with the G21d values if one ever does"); unknown option), 3 io (`io error: ...`), 5 validation
   (`validation error: <field>: <reason>`, including "not JSON"), 1 internal (`internal error: ...`).
 - `compare`: prints `ok` or one `MISMATCH <path> expected <x> got <y>` line per difference, last line
   `oracle theory compare: <n> fields, <m> mismatches`; exit 0 when m = 0, else 1. Absent-rule assertions fail when a

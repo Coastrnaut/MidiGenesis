@@ -67,7 +67,7 @@ tests/oracles/theory/
 ├── tonal_rules.h/.cpp  # chord spans, leading tone and seventh (v1 and v2), cadences (defs 9-11, A1, A2)
 ├── key.h/.cpp          # pitch-class vector, profiles (defs 12.1), Pearson, ranking and ties (12.2, 12.3)
 ├── pyout.h/.cpp        # result writer: sorted compact JSON, Python float repr, round(x, 12), CPython 3.12 sum()
-├── PROTOCOL.md         # native protocol (authorship, read / not read, R2 case, shared derivations, as retired)
+├── PROTOCOL.md         # native protocol (authorship, read / not read, R2 case + key.estimate exception, disclosed shared derivations, as retired, not-in-oracle table, divergence)
 ├── constants.txt       # cited-constant allow-list (expected empty: no 8+ digit literals)
 ├── Register.cmake, TheoryContract.cmake
 └── contract/

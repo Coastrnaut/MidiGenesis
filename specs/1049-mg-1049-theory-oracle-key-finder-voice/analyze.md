@@ -37,3 +37,18 @@ Metrics: 12 FR, 5 SC, 25 tasks; coverage 100%; ambiguities 1 (fixed); duplicatio
 ## Next actions
 
 Implement after MG-1047 is done in this branch; guard tasks after MG-1047 and MG-1048 (S18) or on the lead's reorder.
+
+## Re-analysis after the research protocol review (2026-12-09 via PM)
+
+Run through the speckit-analyze Skill after clarify, plan, checklist (30/30) and tasks were updated.
+
+| ID | Category | Severity | Location | Summary | Disposition |
+|----|----------|----------|----------|---------|-------------|
+| I2 | Inconsistency | MEDIUM | contracts/oracle-theory-cli.md | `as` refusal message not stated; old reason could survive | fixed: contract quotes research's reason |
+| I3 | Inconsistency | LOW | plan.md structure | PROTOCOL.md comment lacked the R2 exception, not-in-oracle table and divergence | fixed |
+| A2 | Ambiguity | LOW | FR-005 | "product shares the table at key_estimate.cpp:17-21" is research's location; FR-004 forbids reading that file | accepted: PROTOCOL.md cites it as research's report (r8-key-profile-sources.md), body not opened |
+| D2 | Dependency | LOW | T025 | primary-table read and second PROTOCOL review are research's | accepted: open items in the hand-back |
+| C2 | Coverage | LOW | T5 | chord labeller and key parameters not implemented | accepted by design (research ruling): listed with reasons in PROTOCOL.md |
+
+Coverage: FR-005 -> T001, T013; FR-006 -> T001; FR-013 -> T001, T025; FR-014 -> T001, T024a. Metrics: 14 FR, 5 SC,
+26 tasks; coverage 100%; critical 0; high 0.
