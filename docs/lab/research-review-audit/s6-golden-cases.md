@@ -397,6 +397,6 @@ All four hold. They belong to MG-1047, not to G01-G21.
 - **G11c:** the base song with the Strings track renamed "Piano", giving a duplicate name. Expect the same flag and
   values as G11b. Planted wrong value: D_lock = 0.
 - **G22:** a song with no locked notes (|L| = 0) and the Bass scope unchanged from G01's edit. Expect P = 0/0 (not
-  defined, excluded from P and counted), D_lock = 0, and E = R_scope = 4, as in G01's scope term. Planted wrong value:
+  defined, excluded from P and counted), D_lock = 0, and E = R_scope, equal to the R_scope value computed for G01's edit (E = 4 is the clauses file's proposal; confirm against G01 before pinning). Planted wrong value:
   P = 1.
 All three belong to MG-1102.
