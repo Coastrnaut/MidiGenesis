@@ -12,6 +12,24 @@
 (layout). Predecessor MG-1075 (develop-idea path). Builds on MG-568 (keyboard journey), MG-402 (responsive layout),
 MG-535 (text size) and MG-528 (focus traversal), whose results stay unchanged.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended reversible default (no blocking questions).
+
+- Q: What is a page's "primary next control" for focus recovery? → A: The page's default button when it is visible and
+  enabled (the Compose page's named next action or Create song; the Develop idea panel's Add bass and drums, or Make a
+  new proposal after a stale refusal); otherwise the next visible enabled control in the page's Tab order.
+- Q: Which shell is in scope? → A: The Studio 2.0 shell only, where the two new paths live; the classic shell keeps its
+  MG-568 behaviour unchanged.
+- Q: How is the text size set in the layout checks? → A: Through the existing View > Text size preference (MG-535) at
+  100%, 150% and 200%, applied before the window is laid out; display scale stays covered by MG-402.
+- Q: Are windows smaller than 1280 x 720 in scope? → A: No; 1280 x 720 is the smallest guaranteed window (MG-402).
+  Smaller windows are recorded as out of scope in the report, not tested.
+- Q: Where is the report written? → A: As JSON (`midigenesis.access_report/1`) to the path in the environment variable
+  `MG_ACCESS_REPORT` when set; nothing is written otherwise.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are people who work with the keyboard only, people who use a small screen, and people who use large text.
@@ -112,8 +130,8 @@ review read "not evaluated".
   each step MUST be reachable from the previous one without a pointer.
 - **FR-002**: Every control used on those paths MUST have a non-empty accessible name equal to its visible text (access
   key removed), or the documented name for lists and text areas.
-- **FR-003**: When the focused control is hidden or disabled by a state change, focus MUST move to the page's primary
-  next control, else the next visible enabled control in Tab order of the same page; focus MUST never be null or on a
+- **FR-003**: In the Studio 2.0 shell, when the focused control is hidden or disabled by a state change, focus MUST
+  move to the page's primary next control (its visible, enabled default button), else the next visible enabled control in Tab order of the same page; focus MUST never be null or on a
   hidden widget while the window is active.
 - **FR-004**: A dialog MUST return focus to its opener on close; a workspace switch MUST focus the new page's first
   control; a finished job MUST not move focus; folding an area that holds focus MUST move focus to the page's centre
@@ -125,7 +143,8 @@ review read "not evaluated".
 - **FR-006**: The inspector's Lock track and Unlock track controls MUST be reachable by Tab from the track selection
   and carry accessible names.
 - **FR-007**: The runs MUST write one report (journey steps, focus cases, layout cells with font family and size) with
-  `assistive_technology` and `manual_review` "not evaluated"; no claim of screen-reader support is made.
+  `assistive_technology` and `manual_review` "not evaluated"; no claim of screen-reader support is made. The report is
+  JSON written to the path in `MG_ACCESS_REPORT` when set and lists windows below 1280 x 720 as out of scope.
 - **FR-008**: The existing MG-568, MG-402 and MG-535 test results MUST stay unchanged.
 
 ### Key Entities
