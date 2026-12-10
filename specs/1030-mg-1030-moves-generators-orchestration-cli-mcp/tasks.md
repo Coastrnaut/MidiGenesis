@@ -77,5 +77,5 @@ MVP is US1+US2 (they unblock S13/S14/S20 successors); US3 follows on the same br
 ## Research rulings 2026-12-10 section 21 (a7 item 4; branch round8/r8-rulings-a5a7)
 
 - [X] T025 Move the `orchestration/roles` (7 files) and `orchestration/tasks` (5 files) clusters and in the same commit update the ruled cells ai-composer.md:305, 307, 317, 318 path-only, ranking.md:89 (already stale: `src/mcp/tools/evolution_tools.cpp`), the `governance.r8_regex_census` reviewed-files argument, and the move-map, blockers and stay-list evidence
-- [ ] T026 Move the `cli/studio` cluster (every `src/cli/studio_*.cpp` and `.h` and `studio_sources.cmake`) with the path-only `docs/lab/reference/cli/parity-map.json` diff (no call token, seam classification or exemption change) and the regenerated `parity-report.md` in the same commit
+- [X] T026 Move the `cli/studio` cluster (every `src/cli/studio_*.cpp` and `.h` and `studio_sources.cmake`) with the path-only `docs/lab/reference/cli/parity-map.json` diff (no call token, seam classification or exemption change) and the regenerated `parity-report.md` in the same commit
 - [X] T027 Run the guide-facts, source-paths, regex-census and orchestration tests through the test token

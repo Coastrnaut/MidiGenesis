@@ -3,7 +3,7 @@
 // r6-attr-1), MGL diagnostic taxonomy and holdout seal verification of scripts/experiments/corpus.py, in Qt-free
 // mg_core. The single reader of the recorded LLM data: it reads only the sources the source list names and copies no
 // reply, prompt, plan or message text. Studio commands `corpus census|read|attributes|taxonomy|holdout-verify`
-// (src/cli/studio_corpus.cpp). Contract: specs/913-mg-913-studio-corpus-census-and-read/contracts/corpus-cli.md.
+// (src/cli/studio/studio_corpus.cpp). Contract: specs/913-mg-913-studio-corpus-census-and-read/contracts/corpus-cli.md.
 //
 // Error codes: corpus.source (unknown kind, duplicated id, missing path or file, wrong schema), corpus.conflict
 // (a differing duplicate), corpus.io (unreadable file), corpus.parse (a JSON file that does not parse),

@@ -185,7 +185,7 @@ int body(const std::string& exe, const fs::path& repo, const fs::path& work) {
                 hits += "corpus.py imports " + n + "; ";
             }
         }
-        for (const char* rel : {"src/cli/studio_corpus.cpp", "src/analysis/corpus.cpp", "src/analysis/corpus_attributes.cpp",
+        for (const char* rel : {"src/cli/studio/studio_corpus.cpp", "src/analysis/corpus.cpp", "src/analysis/corpus_attributes.cpp",
                                 "src/analysis/corpus_holdout.cpp", "src/analysis/corpus_taxonomy.cpp", "src/analysis/corpus_util.h",
                                 "include/midigenesis/analysis/corpus.h"}) {
             const std::string b = r6t::readFile(repo / rel);

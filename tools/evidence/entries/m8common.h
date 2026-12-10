@@ -28,7 +28,7 @@ mg::Json notEstimable(const std::string& reason, mg::Json coverage);
 
 // The catalog ids of a recorded `--help` call: the old `{c.get("id") for c in ((cat or {}).get("result") or {})
 // .get("commands", [])}`; `result.commands[].id` is required when the envelope has a result object (condition 10:
-// src/cli/studio_catalog.cpp:95 writes every catalog entry with its id). A refused or empty call gives the empty set.
+// src/cli/studio/studio_catalog.cpp:95 writes every catalog entry with its id). A refused or empty call gives the empty set.
 std::set<std::string> catalogIds(const m4::Reader& rd, const mg::Json& callNumber);
 
 // Path(p).write_text(text) of a run file, listed in `out.written` with its sha256.

@@ -55,3 +55,4 @@ src/orchestration/critique_check.cpp	experiment-input	scripts/experiments/critiq
 src/orchestration/critique_check_consistency.cpp	experiment-input	scripts/experiments/critique_templates.json:7 (names the src/orchestration/critique_check prefix; the critique/ cluster stays whole, Clarification Q5)
 src/orchestration/critique_check_guard.cpp	experiment-input	scripts/experiments/critique_templates.json:7 (names the src/orchestration/critique_check prefix; the critique/ cluster stays whole, Clarification Q5)
 src/orchestration/critique_check_match.cpp	experiment-input	scripts/experiments/critique_templates.json:7 (names the src/orchestration/critique_check prefix; the critique/ cluster stays whole, Clarification Q5)
+# resolved 2026-12-10 (research rulings section 21, a7 item 4): cli/studio moved to src/cli/studio with the path-only parity-map.json diff and regenerated parity-report.md in the same commit

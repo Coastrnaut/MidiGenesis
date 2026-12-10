@@ -133,8 +133,9 @@ path; each finding has a disposition.
   research-owned reference documents whose source paths a CTest verifies (blocker kind `checked-doc`, MG-1029 FR-006)
   and experiment inputs under `scripts/experiments/` (kind `experiment-input`). Follow-up applied 2026-12-10 (research
   rulings section 21, a7 item 4): with the ruled guide cells updated path-only in the same commit, the
-  `orchestration/roles` and `orchestration/tasks` clusters moved; `cli/studio` moves only with the path-only
-  `parity-map.json` diff in its own move commit.
+  `orchestration/roles` and `orchestration/tasks` clusters moved; `cli/studio` (59 files and `studio_sources.cmake`) moved to `src/cli/studio` with the path-only
+  `parity-map.json` diff and the regenerated `parity-report.md` in its own move commit; `src/cli` stays on the
+  `mg_studio_cli` include path for the legacy `option_table.h`.
 - **FR-006**: Public headers under `include/midigenesis/` MUST NOT move.
 - **FR-007**: Every active test, tool, CMake and CI reference to a moved path (literal path, glob or folder scan)
   MUST be updated in the same change.

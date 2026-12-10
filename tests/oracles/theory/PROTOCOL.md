@@ -3,7 +3,7 @@
 Author: G12 agent session (Round 8 group G11, independent oracles); did not write the product theory checkers (MG-728, MG-736, MG-885..887) or the Python reference
 Date: 2026-12-09
 Sources read: `scripts/experiments/theory_reference/theory_reference.py` (version 3, the independent research reference that this program ports, read in full); `docs/lab/engineering/rounds/round6/contracts/theory-definitions.md` (sections 2-16, worked examples 7a-7c, 11a-11g, 12a-12d); the version 2 definitions (`theory-definitions-v2.md`) and amendments 1 and 2 as the reference cites them (V5-V8, V11, V13, RD-V2-1..7, A2; the files themselves were not opened); the fixture contract (`theory-fixtures.md`) and the reference protocol (`theory-reference-protocol.md`) through the MG-1049 spec, plan and research summaries (not opened); `tests/oracles/metric_family/json.h` (shared oracle JSON reader); the CPython 3.12 documentation as remembered by the author for the emulated behaviour (json.dumps layout, float repr, round, compensated sum), checked by the port-fidelity run below
-Not read: `src/theory/**`, `src/analysis/key_estimate.cpp`, `include/midigenesis/theory/**`, `include/midigenesis/analysis/key_estimate.h`, `src/cli/studio_theory.cpp`; Krumhansl 1990, Krumhansl and Kessler 1982, Temperley 1999 and 2007, Albrecht and Shanahan 2013 (primary profile tables)
+Not read: `src/theory/**`, `src/analysis/key_estimate.cpp`, `include/midigenesis/theory/**`, `include/midigenesis/analysis/key_estimate.h`, `src/cli/studio/studio_theory.cpp`; Krumhansl 1990, Krumhansl and Kessler 1982, Temperley 1999 and 2007, Albrecht and Shanahan 2013 (primary profile tables)
 
 ## Rules (rule R2 case per rule)
 

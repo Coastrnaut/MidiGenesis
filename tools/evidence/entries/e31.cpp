@@ -244,7 +244,7 @@ struct Run {
         if (lg.refused.empty() && lg.code.isInt() && lg.code.asInt() == 0) {
             const Json& recs = needArray(needObject(*lg.env, "result", "", lg.path), "records", "result", lg.path);
             for (const auto& rc : recs.asArray()) {
-                const Json step = get(rc, "step");  // optional per record kind (src/cli/studio_auto.cpp:502)
+                const Json step = get(rc, "step");  // optional per record kind (src/cli/studio/studio_auto.cpp:502)
                 if (get(step, "kind").isString() && get(step, "kind").asString() == "album_check") {
                     const Json ev = get(step, "evaluation");
                     if (ev.isObject() && ev.contains("sequence_percentile")) pct = ev["sequence_percentile"];

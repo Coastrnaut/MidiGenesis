@@ -62,65 +62,65 @@ src/orchestration/role_tool_session.cpp	src/orchestration/roles/role_tool_sessio
 src/orchestration/role_tools.cpp	src/orchestration/roles/role_tools.cpp	orchestration/roles	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
 src/orchestration/variant_jobs.cpp	src/orchestration/variants/variant_jobs.cpp	orchestration/variants	-
 src/orchestration/variant_ranking.cpp	src/orchestration/variants/variant_ranking.cpp	orchestration/variants	-
-src/cli/studio_adherence.cpp	src/cli/studio_adherence.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_album_arc.cpp	src/cli/studio_album_arc.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_album_common.h	src/cli/studio_album_common.h	stays (cli/studio cluster)	cluster-blocked
-src/cli/studio_album_duplicates.cpp	src/cli/studio_album_duplicates.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_album_export.cpp	src/cli/studio_album_export.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_album_motifs.cpp	src/cli/studio_album_motifs.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_album_relations.cpp	src/cli/studio_album_relations.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_album_sequence.cpp	src/cli/studio_album_sequence.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_analyze_form_score.cpp	src/cli/studio_analyze_form_score.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_analyze_seams.cpp	src/cli/studio_analyze_seams.cpp	stays (cli/studio cluster)	cluster-blocked
-src/cli/studio_analyze_seeds.cpp	src/cli/studio_analyze_seeds.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_audit.cpp	src/cli/studio_audit.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_audit_file.h	src/cli/studio_audit_file.h	stays (cli/studio cluster)	cluster-blocked
-src/cli/studio_auto.cpp	src/cli/studio_auto.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_bench.cpp	src/cli/studio_bench.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_branch.cpp	src/cli/studio_branch.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_catalog.cpp	src/cli/studio_catalog.cpp	stays (cli/studio cluster)	cluster-blocked
-src/cli/studio_catalog.h	src/cli/studio_catalog.h	stays (cli/studio cluster)	cluster-blocked
-src/cli/studio_cli_reference.cpp	src/cli/studio_cli_reference.cpp	stays (cli/studio cluster)	cluster-blocked
-src/cli/studio_commands.cpp	src/cli/studio_commands.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_core.cpp	src/cli/studio_core.cpp	stays (cli/studio cluster)	cluster-blocked
-src/cli/studio_core.h	src/cli/studio_core.h	stays (cli/studio cluster)	cluster-blocked
-src/cli/studio_core_host_main.cpp	src/cli/studio_core_host_main.cpp	stays (cli/studio cluster)	cluster-blocked
-src/cli/studio_corpus.cpp	src/cli/studio_corpus.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_critique.cpp	src/cli/studio_critique.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_critique_check.cpp	src/cli/studio_critique_check.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_critique_consistency.cpp	src/cli/studio_critique_consistency.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_critique_counterfactual.cpp	src/cli/studio_critique_counterfactual.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_edit.cpp	src/cli/studio_edit.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_keys.cpp	src/cli/studio_keys.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_lab.cpp	src/cli/studio_lab.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_lab_attributes.cpp	src/cli/studio_lab_attributes.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_lab_lock_cases.cpp	src/cli/studio_lab_lock_cases.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_lab_seam_table.cpp	src/cli/studio_lab_seam_table.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_metric_cards.cpp	src/cli/studio_metric_cards.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_mgl.cpp	src/cli/studio_mgl.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_music_inputs.cpp	src/cli/studio_music_inputs.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_plan.cpp	src/cli/studio_plan.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_proposal_records.h	src/cli/studio_proposal_records.h	stays (cli/studio cluster)	cluster-blocked
-src/cli/studio_proposals.cpp	src/cli/studio_proposals.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_provider.cpp	src/cli/studio_provider.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_provider.h	src/cli/studio_provider.h	stays (cli/studio cluster)	cluster-blocked
-src/cli/studio_reproduce.cpp	src/cli/studio_reproduce.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_screen.cpp	src/cli/studio_screen.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_script.cpp	src/cli/studio_script.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_song.cpp	src/cli/studio_song.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_sources.cmake	src/cli/studio_sources.cmake	stays (cli/studio cluster)	cluster-blocked
-src/cli/studio_stats.cpp	src/cli/studio_stats.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_stats_multiverse.cpp	src/cli/studio_stats_multiverse.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_stats_power.cpp	src/cli/studio_stats_power.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_stats_shared.h	src/cli/studio_stats_shared.h	stays (cli/studio cluster)	cluster-blocked
-src/cli/studio_stats_validate.cpp	src/cli/studio_stats_validate.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_theory.cpp	src/cli/studio_theory.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_theory_fixtures.cpp	src/cli/studio_theory_fixtures.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_toolsafety.h	src/cli/studio_toolsafety.h	stays (cli/studio cluster)	cluster-blocked
-src/cli/studio_toolsafety_corpus.cpp	src/cli/studio_toolsafety_corpus.cpp	stays (cli/studio cluster)	cluster-blocked
-src/cli/studio_toolsafety_inject.cpp	src/cli/studio_toolsafety_inject.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_validity.cpp	src/cli/studio_validity.cpp	stays (cli/studio cluster)	checked-doc
-src/cli/studio_validity_sets.cpp	src/cli/studio_validity_sets.cpp	stays (cli/studio cluster)	checked-doc
+src/cli/studio_adherence.cpp	src/cli/studio/studio_adherence.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_album_arc.cpp	src/cli/studio/studio_album_arc.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_album_common.h	src/cli/studio/studio_album_common.h	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_album_duplicates.cpp	src/cli/studio/studio_album_duplicates.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_album_export.cpp	src/cli/studio/studio_album_export.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_album_motifs.cpp	src/cli/studio/studio_album_motifs.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_album_relations.cpp	src/cli/studio/studio_album_relations.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_album_sequence.cpp	src/cli/studio/studio_album_sequence.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_analyze_form_score.cpp	src/cli/studio/studio_analyze_form_score.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_analyze_seams.cpp	src/cli/studio/studio_analyze_seams.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_analyze_seeds.cpp	src/cli/studio/studio_analyze_seeds.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_audit.cpp	src/cli/studio/studio_audit.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_audit_file.h	src/cli/studio/studio_audit_file.h	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_auto.cpp	src/cli/studio/studio_auto.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_bench.cpp	src/cli/studio/studio_bench.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_branch.cpp	src/cli/studio/studio_branch.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_catalog.cpp	src/cli/studio/studio_catalog.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_catalog.h	src/cli/studio/studio_catalog.h	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_cli_reference.cpp	src/cli/studio/studio_cli_reference.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_commands.cpp	src/cli/studio/studio_commands.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_core.cpp	src/cli/studio/studio_core.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_core.h	src/cli/studio/studio_core.h	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_core_host_main.cpp	src/cli/studio/studio_core_host_main.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_corpus.cpp	src/cli/studio/studio_corpus.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_critique.cpp	src/cli/studio/studio_critique.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_critique_check.cpp	src/cli/studio/studio_critique_check.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_critique_consistency.cpp	src/cli/studio/studio_critique_consistency.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_critique_counterfactual.cpp	src/cli/studio/studio_critique_counterfactual.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_edit.cpp	src/cli/studio/studio_edit.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_keys.cpp	src/cli/studio/studio_keys.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_lab.cpp	src/cli/studio/studio_lab.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_lab_attributes.cpp	src/cli/studio/studio_lab_attributes.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_lab_lock_cases.cpp	src/cli/studio/studio_lab_lock_cases.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_lab_seam_table.cpp	src/cli/studio/studio_lab_seam_table.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_metric_cards.cpp	src/cli/studio/studio_metric_cards.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_mgl.cpp	src/cli/studio/studio_mgl.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_music_inputs.cpp	src/cli/studio/studio_music_inputs.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_plan.cpp	src/cli/studio/studio_plan.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_proposal_records.h	src/cli/studio/studio_proposal_records.h	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_proposals.cpp	src/cli/studio/studio_proposals.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_provider.cpp	src/cli/studio/studio_provider.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_provider.h	src/cli/studio/studio_provider.h	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_reproduce.cpp	src/cli/studio/studio_reproduce.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_screen.cpp	src/cli/studio/studio_screen.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_script.cpp	src/cli/studio/studio_script.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_song.cpp	src/cli/studio/studio_song.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_sources.cmake	src/cli/studio/studio_sources.cmake	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_stats.cpp	src/cli/studio/studio_stats.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_stats_multiverse.cpp	src/cli/studio/studio_stats_multiverse.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_stats_power.cpp	src/cli/studio/studio_stats_power.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_stats_shared.h	src/cli/studio/studio_stats_shared.h	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_stats_validate.cpp	src/cli/studio/studio_stats_validate.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_theory.cpp	src/cli/studio/studio_theory.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_theory_fixtures.cpp	src/cli/studio/studio_theory_fixtures.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_toolsafety.h	src/cli/studio/studio_toolsafety.h	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_toolsafety_corpus.cpp	src/cli/studio/studio_toolsafety_corpus.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_toolsafety_inject.cpp	src/cli/studio/studio_toolsafety_inject.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_validity.cpp	src/cli/studio/studio_validity.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_validity_sets.cpp	src/cli/studio/studio_validity_sets.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
 src/mcp/arrangement_tools.cpp	src/mcp/tools/arrangement_tools.cpp	mcp/tools	-
 src/mcp/authoring_tools.cpp	src/mcp/tools/authoring_tools.cpp	mcp/tools	-
 src/mcp/critique_check_tools.cpp	src/mcp/tools/critique_check_tools.cpp	mcp/tools	-

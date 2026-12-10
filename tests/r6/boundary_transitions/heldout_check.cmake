@@ -6,7 +6,7 @@
 # Tier A, the step's own sources (src/generators/transition_generation.cpp, its header): every pattern plus cadenceMet,
 # and no #include of a midigenesis/analysis/ header or a midigenesis/theory/checkers header (include isolation).
 # Tier B, the path that runs it (src/mgl/compiler.cpp, src/mgl/replay.cpp, src/cli/mgl_cli.cpp,
-# src/cli/studio_reproduce.cpp): every pattern except cadenceMet (the MG-673 cadence diagnostic only).
+# src/cli/studio/studio_reproduce.cpp): every pattern except cadenceMet (the MG-673 cadence diagnostic only).
 # US3-1 real sources; US3-2 one planted self-test per pattern (scratch files in the build tree) plus a clean file that
 # must pass; US3-3 every held-out function is still declared in include/** or src/analysis/*.h. Exit code decides.
 #   cmake -DROOT=<repo root> -DWORK=<scratch dir> -P heldout_check.cmake
@@ -49,7 +49,7 @@ endfunction()
 
 # US3-1: the real sources.
 set(_tier_a "${ROOT}/src/generators/transition_generation.cpp" "${ROOT}/include/midigenesis/generators/transition_generation.h")
-set(_tier_b "${ROOT}/src/mgl/compiler.cpp" "${ROOT}/src/mgl/replay.cpp" "${ROOT}/src/cli/mgl_cli.cpp" "${ROOT}/src/cli/studio_reproduce.cpp")
+set(_tier_b "${ROOT}/src/mgl/compiler.cpp" "${ROOT}/src/mgl/replay.cpp" "${ROOT}/src/cli/mgl_cli.cpp" "${ROOT}/src/cli/studio/studio_reproduce.cpp")
 list(LENGTH _tier_a _na)
 foreach(_f IN LISTS _tier_a _tier_b)
     if(NOT EXISTS "${_f}")

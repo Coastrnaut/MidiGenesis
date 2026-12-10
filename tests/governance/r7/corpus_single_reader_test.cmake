@@ -23,7 +23,7 @@ set(_allowed
     src/analysis/corpus_holdout.cpp
     src/analysis/corpus_taxonomy.cpp
     src/analysis/corpus_util.h
-    src/cli/studio_corpus.cpp
+    src/cli/studio/studio_corpus.cpp
     tests/cli/studio/corpus/corpus_check.cpp
     tests/cli/studio/corpus/corpus_cli.cmake
     tests/governance/r7/corpus_single_reader_test.cmake
