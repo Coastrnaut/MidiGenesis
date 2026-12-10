@@ -52,6 +52,10 @@ tests/governance/r8/mg965_reconciliation.tsv    # consumers equal the tree (if o
 specs/1083c1-.../evidence/                      # assertion map, old/new runs, mutation runner + log, root compare
 ```
 
+**Registration conditions** (unchanged): plan, transcript and replay only when Python, midigenesis_ws and
+midigenesis_studio_core exist (Qt hosts); new-experiment when Python exists. The program is defined once, outside
+those conditions' bodies, so both blocks can use it.
+
 **Structure Decision**: a new program instead of more cases in r6_runner_harness: the op tests are evidence tests
 with their own argument contract and oracle; the plant.py port needed is the default root only (about 30 lines,
 documented as the port of plant.py `Planted()` with no options).
