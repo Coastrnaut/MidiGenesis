@@ -13,6 +13,25 @@ harness is ported with its assertions compared; the native caller and the expect
 no deletion while imported). Dependencies MG-1014 (test tiers), MG-1082 (Python census). Sized by cycle-time rule 7:
 the whole conversion is far over 3 hours, so this feature is slice A and names the follow-up slices.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: Where do the map and the slice plan live and which check reads them? → A: `tests/governance/r8/family_d.tsv`
+  (map) and `tests/governance/r8/family_d_slices.tsv` (slices), read by the MG-1082 `python-census` check (the same
+  run, new defect kinds), so no new test name is needed beyond its existing two.
+- Q: How are the starting tests found without a build listing in the check? → A: Recorded once in the map from the
+  build's test listing (`ctest --show-only=json-v1`, the tests whose command names the file); the check verifies only
+  the committed files (FR-006); a later registration change is caught by the follow-up slice that touches it.
+- Q: How is a helper imported by both an active check and a historical parity test classed? → A: kind helper with the
+  active-check slice of its first active importer (Edge Cases).
+- Q: How large is a slice? → A: About 3 hours: one area folder (runner, r7, pipeline, stats, paper, evidence oracles,
+  workspace oracles, eNN active checks), split further where an area exceeds it.
+- Q: What is the route string of a historical parity row? → A: `extended-after-audit` (move to tier_extended once the
+  OD-R8-15 audit row exists, then retire with the old side under MG-1084).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead, who schedules the conversion slices, and QA and research reviewers, who must see
