@@ -1286,3 +1286,18 @@ add_test(NAME core.util_crc_fnv COMMAND mg_core_tests util_hash_check crc_fnv)
 set_tests_properties(core.util_hash_vectors core.util_hash_large_file core.util_hash_errors core.util_crc_fnv
                      PROPERTIES PASS_REGULAR_EXPRESSION "hash_check: OK")
 set_tests_properties(core.util_hash_large_file PROPERTIES RUN_SERIAL TRUE)
+
+# MG-1025 (Round 8 F08-4, AC02): shared atomic writer, bounded reader and path helpers. The kill case starts the
+# runner again (its own argv[0]) as a child through the test harness, which kills it before the replace.
+mg_test_program(mg_core_tests util_file_io_check "${CMAKE_CURRENT_LIST_DIR}/util/file_io_check.cpp")
+target_link_libraries(util_file_io_check PRIVATE mg_core mg_test_harness)
+mg_apply_flags(util_file_io_check)
+set(MG_UTIL_FILE_IO_WORK "${CMAKE_CURRENT_BINARY_DIR}/util_file_io")
+add_test(NAME core.util_save_atomic_faults COMMAND mg_core_tests util_file_io_check faults "${MG_UTIL_FILE_IO_WORK}/faults")
+add_test(NAME core.util_save_atomic_kill COMMAND mg_core_tests util_file_io_check kill "${MG_UTIL_FILE_IO_WORK}/kill")
+add_test(NAME core.util_save_atomic_race COMMAND mg_core_tests util_file_io_check race "${MG_UTIL_FILE_IO_WORK}/race")
+add_test(NAME core.util_read_limited COMMAND mg_core_tests util_file_io_check read "${MG_UTIL_FILE_IO_WORK}/read")
+add_test(NAME core.util_paths COMMAND mg_core_tests util_file_io_check paths "${MG_UTIL_FILE_IO_WORK}/paths")
+set_tests_properties(core.util_save_atomic_faults core.util_save_atomic_kill core.util_save_atomic_race
+                     core.util_read_limited core.util_paths PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
+set_tests_properties(core.util_save_atomic_kill PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
