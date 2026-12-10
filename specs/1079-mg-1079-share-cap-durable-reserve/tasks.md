@@ -98,3 +98,9 @@ Slice B (User Story 5, FR-009..FR-011, FR-013 cases 11-14, 16, 17; tasks T018-T0
 3 h limit of the lead decision, so it is split to a follow-up id the lead allocates on round8/integ. Until then the
 compiled constants (combined cap, shares, hard stop, album-bible limit 4096) apply unchanged. T018-T022 stay open here
 and move with the follow-up id.
+
+## Phase 10: Convergence
+
+- [ ] T026 Write the `limits` report into the production `preflight.json` (and print it in the preflight) when `--allowance-usd` is given, in tests/tools/real_validation.cpp, per FR-005 / US2-AC3 (partial: dry-run.json, result.json and summary.json carry it, the production preflight does not)
+- [ ] T027 Compare the dry-run caps in integer micro-USD (`dryCaps`: committed + run worst case against the cap and the combined cap) and name `budget.cap_below_spent` / `budget.over_share` / `budget.over_combined` in its refusal reasons, in tests/tools/real_validation.cpp, per FR-006 / US2-AC1 (partial: the wire guard uses micro-USD and the codes, the dry-run preflight still compares doubles)
+- [ ] T028 Add the two-process reservation trial (two mock processes of the tool over one temporary spend file, room for one worst case) to test_real_validation_budget or a CMake script test, per SC-001 (partial: 100 two-thread trials and the core two-handle trials pass; no two-process trial)

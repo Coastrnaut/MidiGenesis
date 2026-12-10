@@ -104,3 +104,8 @@ commands' call graphs; `mgrv::optionNamesFor`; a name of another command is `rea
 `--pin-model` on fullsong) and T027 (bench and aisong dry runs over a fake prompt file, Claude and local, 0 spy counts,
 no wire log) done; T021 covered by `options` + `optionRowsPerCommand` (direct reads of every command body checked against
 its row, the union check covers helpers).
+
+## Phase 9: Convergence
+
+- [ ] T029 Add the planted over-share record (cap_usd above the share's cap, paid mode, mock key-ring ledger) to the tool-level records test in tests/qt/test_real_validation_authz.cpp, expecting `auth.over_share`, exit 3 and 0 spy counts per SC-003 (partial: covered in core.auth_record_check, not yet through the tool)
+- [ ] T030 Add a mock fullsong run whose local provider fails (scripted local mock) and assert 0 Claude chain builds and 0 cloud adapter sends in tests/qt/test_real_validation_authz.cpp per SC-005 / FR-010 (partial: the consent-denied and pin paths are tested, the failing-local no-fallback path is not)
