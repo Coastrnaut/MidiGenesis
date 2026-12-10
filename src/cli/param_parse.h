@@ -10,6 +10,7 @@
 #include <variant>
 #include <vector>
 
+#include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/generators/math.h"
 
@@ -19,6 +20,9 @@ namespace mg::cli {
 constexpr int kExitUsage = 2;
 constexpr int kExitIo = 3;
 constexpr int kExitValidation = 5;
+// MG-1023: each constant agrees with the canonical table (number and meaning).
+static_assert(mg::exitcode::agrees(kExitUsage, "usage") && mg::exitcode::agrees(kExitIo, "io") &&
+              mg::exitcode::agrees(kExitValidation, "validation"));
 
 // A complete finite decimal number (optional sign, digits, fraction, exponent); nothing before or after it.
 std::optional<double> parseNumber(const std::string& text);

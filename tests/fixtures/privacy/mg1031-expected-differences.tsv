@@ -1,0 +1,45 @@
+# MG-1031 reviewed differences between the retired regex redaction (oracle) and the boundary secret scanner.
+# id<TAB>reason. Every listed case may differ; any other difference fails core.redaction_parity. In every listed case
+# the new output removes at least what the old output removed (checked by the planted values).
+# Long-run rule on every platform (FR-002): runs over 256 bytes become [long token] (the POSIX behaviour before).
+skant-long-300	long run: a 300-character key becomes [long token] instead of [secret] on Windows
+email-long-run	long run: a 300-character word before an address becomes [long token] on Windows
+generated:long_run	generated texts whose longest run exceeds 256 bytes
+# Research R9 leak 1: quoted api-key values (FR-003).
+apikey-quoted-double	quoted api-key value redacted (old: left in clear)
+apikey-quoted-single	quoted api-key value redacted (old: left in clear)
+apikey-quoted-open	unterminated quoted api-key value redacted to the end (old: left in clear)
+generated:quoted_api_key	generated texts with a quoted api-key value
+# Research R9 leak 2: a JSON credential value that starts with [secret] but is longer, and other case forms.
+json-placeholder-prefix	value "[secret]tail" redacted (old lookahead skipped it)
+json-placeholder-upper	value "[SECRET]" redacted (old case-insensitive lookahead skipped it); only the exact placeholder is skipped
+generated:placeholder_prefix	generated texts with a value that starts with [secret]
+# Research R9 leak 3: escaped JSON names (FR-008).
+json-escaped-name	"api_key" decoded and redacted (old: missed)
+json-escaped-name-2	"password" decoded and redacted (old: missed)
+generated:escaped_name	generated texts with an escaped credential name
+# Research R9 leak 4: unterminated JSON credential values and backslash before a line break (FR-008).
+json-unterminated	unterminated value redacted to the end (old: missed)
+json-backslash-newline	backslash + line break is one escape unit; the value is redacted (old: the match failed)
+# Research R9 leak 5 and FR-006/FR-007: invisible characters, invalid UTF-8 and Unicode spaces.
+skant-zw-200b	key split by U+200B redacted whole (old: missed)
+skant-zw-200c	key split by U+200C redacted whole (old: missed)
+skant-zw-200d	key split by U+200D redacted whole (old: missed)
+skant-zw-2060	key split by U+2060 redacted whole (old: missed)
+skant-zw-feff	key split by U+FEFF redacted whole (old: missed)
+skant-shy	key split by U+00AD redacted whole (old: missed)
+skant-invalid-utf8	key split by an invalid UTF-8 byte redacted whole (old: missed)
+tp-zw-split	third-party key split by U+200B redacted whole (old: missed)
+bearer-nbsp	Bearer + U+00A0 redacted (old: missed)
+bearer-2002	Bearer + U+2002 redacted (old: missed)
+bearer-2009	Bearer + U+2009 redacted (old: missed)
+bearer-202f	Bearer + U+202F redacted (old: missed)
+bearer-3000	Bearer + U+3000 redacted (old: missed)
+bearer-zw-token	bearer token continued through U+200B (old: the tail after it survived)
+apikey-ff1a	api-key with U+FF1A redacted (old: missed)
+apikey-ff1d	api-key with U+FF1D redacted (old: missed)
+apikey-nbsp	api-key with U+00A0 before the separator redacted (old: missed)
+generated:unicode	generated texts with invisible characters or Unicode spaces
+mask-connect-bearer-nbsp	redactKey: bearer + U+00A0 masked (old: missed)
+mask-cred-skant-zw	redactSecrets: key split by U+200B masked (old: missed)
+mask-cred-bearer-nbsp	redactSecrets: U+00A0 after bearer is part of the kept prefix (old: masked with the token); the token is masked in both

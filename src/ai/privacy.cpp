@@ -7,12 +7,10 @@
 #include <cstdio>
 #include <map>
 #include <mutex>
-#include <optional>
-#include <regex>
 #include <sstream>
 
 #include "midigenesis/ai/context_scope.h"
-#include "midigenesis/core/platform.h"
+#include "midigenesis/ai/secret_scan.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::ai {
@@ -30,27 +28,6 @@ RedactionReport& RedactionReport::operator+=(const RedactionReport& o) {
 }
 
 namespace {
-using std::regex;
-const auto kIcase = std::regex::ECMAScript | std::regex::icase;
-
-// Replaces every match of `re`, keeping capture group `keep` (a leading boundary character) when it is > 0.
-std::string replaceAll(const std::string& in, const regex& re, const char* placeholder, int* count, int keep = 0) {
-    std::string out;
-    out.reserve(in.size());
-    auto begin = std::sregex_iterator(in.begin(), in.end(), re);
-    std::size_t last = 0;
-    for (auto it = begin; it != std::sregex_iterator(); ++it) {
-        const auto& m = *it;
-        out.append(in, last, static_cast<std::size_t>(m.position(0)) - last);
-        if (keep > 0) out += m.str(keep);
-        out += placeholder;
-        last = static_cast<std::size_t>(m.position(0) + m.length(0));
-        ++*count;
-    }
-    out.append(in, last, std::string::npos);
-    return out;
-}
-
 bool wordChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_'; }
 
 std::string replaceTerm(const std::string& in, const std::string& term, int* count) {
@@ -121,151 +98,24 @@ void clearSessionSecrets() {
     secretStore().clear();
 }
 
-namespace {
-constexpr std::size_t kMaxRedactableRun = 256;  // MG-488: longer unbroken runs are replaced when a pattern fails
-// F6-1 (POSIX only, see redactText): the stack for one regex attempt. Measured on glibc 2.39 (GCC 13, Clang 18): a
-// match costs under 840 bytes of stack per character; 2 KiB per character plus a base leaves a wide margin. Text over
-// kMaxDeepRegexText characters (a 2 GiB stack reservation) is treated as a failed pass.
-constexpr std::size_t kDeepRegexBaseStack = std::size_t(16) << 20;
-constexpr std::size_t kDeepRegexStackPerChar = 2048;
-constexpr std::size_t kMaxDeepRegexText = std::size_t(1) << 20;
-
-// The characters that end a run (MG-488 shortening).
-bool runSeparator(unsigned char ch) {
-    return std::isspace(ch) || ch == '"' || ch == '\'' || ch == '<' || ch == '>' || ch == '|' || ch == ',' || ch == ';';
-}
-[[maybe_unused]] std::size_t longestRun(const std::string& t) {  // used only where kRegexBoundsItsComplexity is false
-    std::size_t best = 0, run = 0;
-    for (const char c : t) {
-        run = runSeparator(static_cast<unsigned char>(c)) ? 0 : run + 1;
-        if (run > best) best = run;
-    }
-    return best;
-}
-}  // namespace
-
 std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionReport* report) {
+    // MG-1031: the boundary secret scanner (secret_scan.h) replaces the regular-expression passes. Listed values and
+    // registered session secrets first, then the size limit (longer text is withheld as a whole), the long-run rule
+    // (runs over 256 bytes become [long token], on every platform), the key, auth, e-mail and path passes, then
+    // personal terms.
     RedactionReport r;
     r.charsBefore = text.size();
-    std::string s(text);
-    // 1. secrets: listed values and registered session secrets first, then key-like tokens and auth forms.
     std::vector<std::string> all = p.secrets;
     for (auto& k : sessionSecrets()) all.push_back(std::move(k));
-    for (const auto& secret : all) {
-        if (secret.size() < 4) continue;
-        std::size_t pos = 0;
-        while ((pos = s.find(secret, pos)) != std::string::npos) {
-            s.replace(pos, secret.size(), "[secret]");
-            ++r.secrets;
-            pos += 8;
-        }
-    }
-    // MG-488: std::regex can fail with error_complexity on long unbroken runs (about 500+ characters of one class).
-    // Redaction must never throw (ProviderChain::send never throws) and must never let unredacted text through: on
-    // failure, long runs are replaced by [long token] and the patterns run again; if they still fail, the whole text
-    // is withheld.
-    auto regexPasses = [&r](std::string t) {
-        static const regex skAnt(R"(sk-ant-[A-Za-z0-9_\-]{8,})");
-        static const regex bearer(R"(Bearer\s+[A-Za-z0-9._~+/=\-]{8,})", kIcase);
-        static const regex apiKey(R"((x-)?api[_\-]?key\s*[=:]\s*[^\s,;"']+)", kIcase);
-        // MG-660: JSON credential fields (the quote between name and colon defeats the api_key form below); the value
-        // becomes "[secret]" so the JSON stays valid. A plain "token" field is a product revision token and stays.
-        static const regex jsonCredential(
-            R"re(("(?:x-api-key|api[_\-]?key|access_token|refresh_token|auth_token|api_token|id_token|bearer_token|session_token|password|passwd|secret|client_secret|authorization)"\s*:\s*)(?!"\[secret\]")"(?:[^"\\]|\\.)*")re",
-            kIcase);
-        // MG-660: widely used third-party key formats (OpenAI-style sk-, GitHub, AWS access key id, Slack).
-        static const regex thirdPartyKey(
-            R"((^|[^A-Za-z0-9_\-])(sk-[A-Za-z0-9_\-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[abprs]-[A-Za-z0-9\-]{10,}))");
-        t = replaceAll(t, jsonCredential, "\"[secret]\"", &r.secrets, 1);
-        t = replaceAll(t, skAnt, "[secret]", &r.secrets);
-        t = replaceAll(t, thirdPartyKey, "[secret]", &r.secrets, 1);
-        t = replaceAll(t, bearer, "[secret]", &r.secrets);
-        t = replaceAll(t, apiKey, "[secret]", &r.secrets);
-        // 2. e-mail addresses.
-        static const regex email(R"([A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})");
-        t = replaceAll(t, email, "[email]", &r.emails);
-        // 3. paths: file URLs, UNC, drive letters, then home/system and other multi-segment absolute Unix paths.
-        static const regex fileUrl(R"(file:/{2,3}[^\s"'<>|]*)", kIcase);
-        static const regex unc(R"(\\\\[A-Za-z0-9._$\-]+\\[^\s"'<>|]*)");
-        static const regex drive(R"((^|[^A-Za-z0-9_])[A-Za-z]:[\\/][^\s"'<>|]*)");
-        static const regex home(R"((^|[\s(\[{"'=,:;])(~/[^\s"'<>|]*|/(home|Users|root|tmp|var|mnt|opt|etc|srv|media)(/[^\s"'<>|]*)?))");
-        static const regex absUnix(R"((^|[\s(\[{"'=,:;])/[A-Za-z0-9._\-]+/[A-Za-z0-9._\-]+[^\s"'<>|]*)");
-        t = replaceAll(t, fileUrl, "[path]", &r.paths);
-        t = replaceAll(t, unc, "[path]", &r.paths);
-        t = replaceAll(t, drive, "[path]", &r.paths, 1);
-        t = replaceAll(t, home, "[path]", &r.paths, 1);
-        t = replaceAll(t, absUnix, "[path]", &r.paths, 1);
-        return t;
-    };
-    // F6-1: one attempt of the passes; nullopt where the Windows library throws regex_error. libstdc++ and libc++ do
-    // not throw: they recurse once per matched character and overflow the stack on long input (a crash, found on
-    // Linux). There the long-run rule decides what an error_complexity decides on Windows, and the passes run on a
-    // thread whose stack is sized from the text (platform::runWithStack); text too long for that is a failed pass.
-    auto attempt = [&regexPasses](const std::string& t) -> std::optional<std::string> {
-        if constexpr (platform::kRegexBoundsItsComplexity) {
-            try {
-                return regexPasses(t);
-            } catch (const std::regex_error&) {
-                return std::nullopt;
-            }
-        } else {
-            if (longestRun(t) > kMaxRedactableRun || t.size() > kMaxDeepRegexText) return std::nullopt;
-            struct Call {
-                decltype(regexPasses)* passes;
-                const std::string* in;
-                std::optional<std::string> out;
-            } call{&regexPasses, &t, std::nullopt};
-            const bool ran = platform::runWithStack(
-                kDeepRegexBaseStack + t.size() * kDeepRegexStackPerChar,
-                [](void* c) {
-                    auto* x = static_cast<Call*>(c);
-                    try {
-                        x->out = (*x->passes)(*x->in);
-                    } catch (...) {  // regex_error, bad_alloc: a failed pass, never an escape
-                        x->out.reset();
-                    }
-                },
-                &call);
-            if (!ran) return std::nullopt;
-            return std::move(call.out);
-        }
-    };
-    const RedactionReport beforeRegex = r;
-    if (auto first = attempt(s)) {
-        s = std::move(*first);
+    std::string s = secretscan::replaceListed(text, all, 4, "[secret]", &r.secrets);
+    if (s.size() > secretscan::kMaxRedactBytes) {
+        s = "[text withheld: it could not be checked for private data]";
+        ++r.secrets;
     } else {
-        r = beforeRegex;  // counts from the failed pass are discarded
-        std::string shortened;
-        std::size_t run = 0, runStart = 0;
-        auto flush = [&] {
-            if (run > kMaxRedactableRun) {
-                shortened += "[long token]";
-                ++r.secrets;
-            } else {
-                shortened.append(s, runStart, run);
-            }
-        };
-        for (std::size_t i = 0; i < s.size(); ++i) {
-            const unsigned char ch = static_cast<unsigned char>(s[i]);
-            if (runSeparator(ch)) {
-                if (run) flush();
-                run = 0;
-                shortened += s[i];
-            } else {
-                if (!run) runStart = i;
-                ++run;
-            }
-        }
-        if (run) flush();
-        if (auto second = attempt(shortened)) {
-            s = std::move(*second);
-        } else {
-            r = beforeRegex;
-            s = "[text withheld: it could not be checked for private data]";
-            ++r.secrets;
-        }
+        s = secretscan::replaceLongRuns(s, &r.secrets);
+        s = secretscan::redactPatterns(s, r);
     }
-    // 4. personal terms (whole word, case-insensitive, length >= 3).
+    // Personal terms (whole word, case-insensitive, length >= 3).
     for (const auto& term : p.personalTerms) s = replaceTerm(s, term, &r.personal);
     r.charsAfter = s.size();
     if (report) *report += r;

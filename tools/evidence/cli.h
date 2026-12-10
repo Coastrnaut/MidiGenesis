@@ -7,6 +7,7 @@
 // envelope in the pretty form: {"schema": "mg.evidence.cli/1", "command", "ok", "result" | "error": {code, message}}.
 #pragma once
 
+#include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/json.h"
 
 #include <functional>
@@ -25,6 +26,10 @@ inline constexpr int kExitUsage = 2;
 inline constexpr int kExitIo = 3;
 inline constexpr int kExitValidation = 5;
 inline constexpr int kExitRefused = 7;
+// MG-1023: each constant agrees with the canonical table (number and meaning; values and wording unchanged).
+static_assert(mg::exitcode::agrees(kExitOk, "ok") && mg::exitcode::agrees(kExitInternal, "internal") &&
+              mg::exitcode::agrees(kExitUsage, "usage") && mg::exitcode::agrees(kExitIo, "io") &&
+              mg::exitcode::agrees(kExitValidation, "validation") && mg::exitcode::agrees(kExitRefused, "refused"));
 
 inline constexpr const char* kEnvelopeSchema = "mg.evidence.cli/1";
 inline constexpr const char* kToolVersion = "mg_evidence/1 (MG-906)";

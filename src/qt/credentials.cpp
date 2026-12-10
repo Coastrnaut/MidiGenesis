@@ -1,10 +1,14 @@
 // MG-169 secure API credentials: Windows Credential Manager store, dev-only environment override, redaction.
 #include "midigenesis/qt/credentials.h"
 
-#include <QRegularExpression>
+#include <QByteArray>
 #include <QtGlobal>
+#include <string>
+#include <string_view>
+#include <vector>
 
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/secret_scan.h"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -102,18 +106,17 @@ CredentialSource makeCredentialSource(std::shared_ptr<CredentialStore> store, Cr
 }
 
 QString redactSecrets(const QString& text, const QStringList& secrets) {
-    QString out = text;
+    // MG-1031: the Credential profile of the boundary secret scanner on the UTF-8 text. Listed values are trimmed and
+    // kept from 4 characters (as before); every key loaded in this process (key-file accounts, the credential store)
+    // is masked too; then sk-ant- tokens, "bearer <token>" and "x-api-key: <value>" (prefix kept).
+    static_assert(std::string_view(kRedactionMarker) == "[REDACTED]");
+    std::vector<std::string> listed;
     for (const auto& s : secrets)
-        if (s.trimmed().size() >= 4) out.replace(s.trimmed(), kRedactionMarker);
-    // Key-file amendment: every key loaded in this process (key-file accounts, the credential store) is masked too.
-    for (const auto& s : mg::ai::sessionSecrets()) out.replace(QString::fromStdString(s), kRedactionMarker);
-    static const QRegularExpression keyLike(QStringLiteral(R"(sk-ant-[A-Za-z0-9_\-]{4,})"));
-    static const QRegularExpression bearer(QStringLiteral(R"((?i)(bearer\s+)[^\s"',;]+)"));
-    static const QRegularExpression apiKeyHeader(QStringLiteral(R"((?i)(x-api-key\s*[:=]\s*)[^\s"',;]+)"));
-    out.replace(keyLike, kRedactionMarker);
-    out.replace(bearer, QStringLiteral("\\1") + kRedactionMarker);
-    out.replace(apiKeyHeader, QStringLiteral("\\1") + kRedactionMarker);
-    return out;
+        if (s.trimmed().size() >= 4) listed.push_back(s.trimmed().toStdString());
+    const QByteArray utf8 = text.toUtf8();
+    const std::string masked = mg::ai::secretscan::maskKeys(std::string_view(utf8.constData(), static_cast<std::size_t>(utf8.size())),
+                                                            mg::ai::secretscan::MaskProfile::Credential, listed);
+    return QString::fromStdString(masked);
 }
 
 }  // namespace mg::qt
