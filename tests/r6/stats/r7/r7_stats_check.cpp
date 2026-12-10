@@ -437,6 +437,24 @@ bool closeTo(const mg::Json& got, const mg::Json& want, double tol) {
 mg::Json referenceCall(const std::string& id, const mg::Json& a) { return mg::xstats::referenceCall(id, a); }
 
 // Python-integer conversions against values fixed by IEEE 754 and exact arithmetic (not by the code under test).
+// MG-1048 PD-01, PD-01b and PD-02 (research rulings 2026-12-10 section 21): planted boundary cases. The Wilson limits at
+// k = 0 and k = n are exact contract values (0 and 1, compared exactly; before the fix k = 0, n = 300 gave 2^-60 and
+// k = n = 10 gave 0.9999999999999999); exact_binomial at n = 0 is null with reason "no trials".
+void boundaryCases() {
+    using namespace mg::xstats;
+    for (const std::int64_t n : {10, 100, 300, 1000}) {
+        expect(wilson(0, n).first == 0.0, "wilson(0, " + std::to_string(n) + ") low is exactly 0");
+        expect(wilson(n, n).second == 1.0, "wilson(" + std::to_string(n) + ", " + std::to_string(n) + ") high is exactly 1");
+        expect(wilson(0, n).second > 0.0 && wilson(n, n).first < 1.0, "wilson boundary: the other limit is interior");
+    }
+    expect(std::isnan(wilson(0, 0).first) && std::isnan(wilson(0, 0).second), "wilson(0, 0) is undefined");
+    expect(wilsonHalfwidth(300, 0.0) == wilson(0, 300).second / 2, "wilson_halfwidth(300, 0) uses the exact 0 low");
+    const mg::Json b = binomialExact(0, 0);
+    for (const char* key : {"p_two_sided", "p_greater", "p_less"})
+        expect(b[key].isNull() || (b[key].isNumber() && std::isnan(b[key].asDouble())), std::string("binomial n = 0: ") + key + " is null");
+    expect(b["reason"].asString() == "no trials", "binomial n = 0: reason 'no trials'");
+}
+
 void pyIntCases() {
     using mg::xstats::PyInt;
     expect(PyInt::comb(100, 50).toString() == "100891344545564193334812497256", "comb(100, 50) = " + PyInt::comb(100, 50).toString());
@@ -1140,6 +1158,7 @@ MG_TEST_MAIN_ARGS(r7_stats_check, int argc, char** argv) {
             return referenceFiles(argv[2], {"wilcoxon_signed_rank_exact", "sign_test", "permutation_test", "hodges_lehmann", "tost"}, "r7_stats_paired");
         if (mode == "proportion") {  // MG-900
             pyIntCases();
+            boundaryCases();
             return referenceFiles(argv[2], {"exact_mcnemar", "exact_binomial", "fisher_exact", "rule_of_three", "wilson_ci"}, "r7_stats_proportion");
         }
         if (mode == "adjust")  // MG-902

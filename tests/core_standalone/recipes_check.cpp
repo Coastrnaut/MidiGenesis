@@ -158,6 +158,13 @@ int compose() {
     const std::vector<std::string> order = {"pop_first_sketch", "rock_first_sketch", "lofi_first_sketch", "rnb_first_sketch", "trap_first_sketch"};
     for (std::size_t i = 0; i < order.size(); ++i) CHECK(cat.recipes()[i].id == order[i] && cat.recipes()[i].version == 1);
     CHECK(cat.migrations().empty());
+    // Research rulings 2026-12-10 section 21 (a7 item 3): the three recipes that depart from their preset for one role
+    // say so; none claims the preset's engines, and the lo-fi bass text matches bass_root_fifth.
+    for (const char* id : {"rock_first_sketch", "lofi_first_sketch", "rnb_first_sketch"}) {
+        const std::string d = cat.resolve(id).value().recipe.description;
+        CHECK(d.find("preset's engines") == std::string::npos && d.find("to pass the role pairing check") != std::string::npos);
+    }
+    CHECK(cat.resolve("lofi_first_sketch").value().recipe.description.find("laid-back bass") == std::string::npos);
     int songs = 0;
     for (const auto& r : cat.recipes()) {
         const auto f = validateRecipe(r);

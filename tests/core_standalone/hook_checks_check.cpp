@@ -170,6 +170,12 @@ int caseChecks() {
     // Fewer than 2 cells: repetition share 0.
     const HookCandidate h3 = checkHook(notes({{0, 480, 60}, {480, 480, 62}, {960, 480, 64}}), r, {});
     CHECK(h3.valid && find(h3, "hook.repetition")->extra["cells"].asInt() == 1 && find(h3, "hook.repetition")->extra["share"].asDouble() == 0.0);
+    // FR-003b over research.md R4 (research rulings 2026-12-10 section 21, a7 D4): intervals [2, 2, 2] give the pairs
+    // (2,2), (2,2); every member of a repeated pair counts, so the share is 2/2 = 1.0. The superseded R4 reading ("cells
+    // equal to an earlier cell / all cells") would give 1/2 = 0.5, so a change toward it fails here.
+    const HookCandidate h4 = checkHook(notes({{0, 480, 60}, {480, 480, 62}, {960, 480, 64}, {1440, 480, 66}}), r, {});
+    const Finding* r4 = h4.valid ? find(h4, "hook.repetition") : nullptr;
+    CHECK(r4 && r4->extra["cells"].asInt() == 2 && r4->extra["repeated_cells"].asInt() == 2 && r4->extra["share"].asDouble() == 1.0);
     return 0;
 }
 

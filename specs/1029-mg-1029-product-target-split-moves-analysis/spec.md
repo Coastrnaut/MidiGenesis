@@ -155,7 +155,10 @@ unchanged; the timing row is recorded after the paid window.
 - **FR-006**: A source named by a frozen or pinned record MUST NOT move; the list of such sources and the record
   naming each MUST be in the evidence. A pinned record includes a checked reference guide whose source paths a
   guide-facts CTest verifies (research-owned, not edited by this feature); its follow-up (update the guide paths, then
-  move the files) is named in the evidence.
+  move the files) is named in the evidence. Follow-up applied 2026-12-10 (research rulings section 21, a7 item 4):
+  research permits engineering a path-only edit of exactly the ruled guide cells in the same commit as the move, so
+  `budget.cpp` joined `ai/keys`, `online_offer.cpp` and `response_isolation.cpp` `ai/provider`, `privacy.cpp`
+  `ai/consent`; no other guide text changed.
 - **FR-007**: Every active test, tool, CMake and CI reference to a moved source path (literal path, glob or folder
   scan; folder scans reviewed one by one and listed in the evidence) MUST be updated in the same change; historical documents and specs MUST NOT be edited.
 - **FR-008**: A stale-path check MUST fail when an active file (under `cmake/`, `tools/`, `tests/`, `scripts/`,

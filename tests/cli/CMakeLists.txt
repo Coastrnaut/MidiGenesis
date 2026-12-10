@@ -641,7 +641,7 @@ if(TARGET midigenesis_ws)
     foreach(_mg_v metamorphic outcomes batch)
         add_test(NAME cli.r6_validity_${_mg_v}
             COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl"
-                    "-DSOURCE=${PROJECT_SOURCE_DIR}/src/cli/studio_validity.cpp" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_validity_${_mg_v}"
+                    "-DSOURCE=${PROJECT_SOURCE_DIR}/src/cli/studio/studio_validity.cpp" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_validity_${_mg_v}"
                     -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/validity/r6_validity_${_mg_v}.cmake")
         set_tests_properties(cli.r6_validity_${_mg_v} PROPERTIES PASS_REGULAR_EXPRESSION "r6_validity_${_mg_v}: OK" TIMEOUT 600
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

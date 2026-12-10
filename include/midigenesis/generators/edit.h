@@ -58,10 +58,18 @@ const char* strategyOriginName(StrategyOrigin o);  // explicit | recorded | role
 struct ResolvedStrategy {
     std::string id;
     StrategyOrigin origin = StrategyOrigin::Explicit;
-    std::string text() const;  // "<id> (explicit)", "<id> (recorded engine)", "<id> (role default (no recorded engine))"
+    std::string trackOrigin;  // RoleDefault only: the engine sentinel the track recorded ("import" or "pipeline"), or empty
+    // "<id> (explicit)", "<id> (recorded engine)", "<id> (role default (no recorded engine))",
+    // "<id> (role default (track origin: import))"
+    std::string text() const;
 };
+// The engine sentinels that mark a track's origin, not an engine id (research rulings 2026-12-10 section 21, MG-1059
+// FR-009): "import" (src/midi/smf.cpp, an imported SMF track) and "pipeline" (src/generators/pipeline.cpp). A track
+// recording one of them counts as having no recorded engine.
+bool isEngineSentinel(const std::string& engine);
 // Explicit unknown -> regen.unknown_strategy; recorded but unknown engine -> regen.unknown_stored_strategy (names it);
-// no recorded engine -> the role default (drums_rock, bass_root_fifth, contour_arch). Never substitutes silently.
+// no recorded engine or an engine sentinel -> the role default (drums_rock, bass_root_fifth, contour_arch), with the
+// sentinel reported as the track origin. Never substitutes silently.
 Result<ResolvedStrategy> resolveStoredStrategy(const Track& t, const std::string& explicitStrategy,
                                                const gen::GeneratorRegistry& registry);
 

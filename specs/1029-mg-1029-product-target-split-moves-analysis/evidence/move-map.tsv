@@ -28,19 +28,19 @@ src/ai/failover_policy.cpp	src/ai/provider/failover_policy.cpp	ai/provider	-
 src/ai/fault_injection_provider.cpp	src/ai/provider/fault_injection_provider.cpp	ai/provider	-
 src/ai/local_server_log.cpp	src/ai/provider/local_server_log.cpp	ai/provider	-
 src/ai/model_parameters.cpp	src/ai/provider/model_parameters.cpp	ai/provider	-
-src/ai/online_offer.cpp	src/ai/online_offer.cpp	stays (ai/provider cluster)	checked-doc
+src/ai/online_offer.cpp	src/ai/provider/online_offer.cpp	ai/provider	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
 src/ai/provider.cpp	src/ai/provider/provider.cpp	ai/provider	-
 src/ai/provider_profile.cpp	src/ai/provider/provider_profile.cpp	ai/provider	-
 src/ai/resilience.cpp	src/ai/provider/resilience.cpp	ai/provider	-
-src/ai/response_isolation.cpp	src/ai/response_isolation.cpp	stays (ai/provider cluster)	checked-doc
+src/ai/response_isolation.cpp	src/ai/provider/response_isolation.cpp	ai/provider	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
 src/ai/stream.cpp	src/ai/provider/stream.cpp	ai/provider	-
 src/ai/structured.cpp	src/ai/provider/structured.cpp	ai/provider	-
 src/ai/toolloop.cpp	src/ai/provider/toolloop.cpp	ai/provider	-
 src/ai/audit.cpp	src/ai/consent/audit.cpp	ai/consent	-
 src/ai/consent_policy.cpp	src/ai/consent/consent_policy.cpp	ai/consent	-
 src/ai/context_scope.cpp	src/ai/consent/context_scope.cpp	ai/consent	-
-src/ai/privacy.cpp	src/ai/privacy.cpp	stays (ai/consent cluster)	checked-doc
+src/ai/privacy.cpp	src/ai/consent/privacy.cpp	ai/consent	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
 src/ai/privacy_summary.cpp	src/ai/consent/privacy_summary.cpp	ai/consent	-
-src/ai/budget.cpp	src/ai/budget.cpp	stays (ai/keys cluster)	checked-doc
+src/ai/budget.cpp	src/ai/keys/budget.cpp	ai/keys	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
 src/ai/key_ring.cpp	src/ai/keys/key_ring.cpp	ai/keys	-
 src/ai/keyfile.cpp	src/ai/keys/keyfile.cpp	ai/keys	-

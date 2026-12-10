@@ -154,10 +154,14 @@ std::string ResolvedStrategy::text() const {
     switch (origin) {
         case StrategyOrigin::Explicit: return id + " (explicit)";
         case StrategyOrigin::Recorded: return id + " (recorded engine)";
-        case StrategyOrigin::RoleDefault: return id + " (role default (no recorded engine))";
+        case StrategyOrigin::RoleDefault:
+            return trackOrigin.empty() ? id + " (role default (no recorded engine))"
+                                       : id + " (role default (track origin: " + trackOrigin + "))";
     }
     return id;
 }
+
+bool isEngineSentinel(const std::string& engine) { return engine == "import" || engine == "pipeline"; }
 
 Result<ResolvedStrategy> resolveStoredStrategy(const Track& t, const std::string& explicitStrategy,
                                                const gen::GeneratorRegistry& reg) {
@@ -166,14 +170,16 @@ Result<ResolvedStrategy> resolveStoredStrategy(const Track& t, const std::string
         if (!reg.contains(explicitStrategy)) return R::fail("regen.unknown_strategy", "unknown strategy '" + explicitStrategy + "'");
         return ResolvedStrategy{explicitStrategy, StrategyOrigin::Explicit};
     }
-    if (!t.engine.empty()) {
+    if (!t.engine.empty() && !isEngineSentinel(t.engine)) {
         if (!reg.contains(t.engine))
             return R::fail("regen.unknown_stored_strategy", "track '" + t.name + "' records engine '" + t.engine +
                                                                 "', which this build does not know; choose a strategy explicitly");
         return ResolvedStrategy{t.engine, StrategyOrigin::Recorded};
     }
     std::string role = t.role == TrackRole::Drums ? "drums_rock" : t.role == TrackRole::Bass ? "bass_root_fifth" : "contour_arch";
-    return ResolvedStrategy{role, StrategyOrigin::RoleDefault};
+    // MG-1059 FR-009a: the role-default table (Drums -> drums_rock, Bass -> bass_root_fifth, every other role ->
+    // contour_arch) is named in the spec; an engine sentinel is reported as the track origin.
+    return ResolvedStrategy{role, StrategyOrigin::RoleDefault, t.engine};
 }
 
 namespace {

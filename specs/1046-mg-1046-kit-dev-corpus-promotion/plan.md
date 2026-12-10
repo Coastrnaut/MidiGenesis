@@ -97,8 +97,9 @@ None.
   only by the test executable `mg_evidence_kit_planted` (`registerTestOperation` before `runCli`) instead of a compile
   flag, so the shipped `mg_evidence` binary and its catalog never contain it (checked in the regress mode).
 - **Two arms.** `definition/1` requires 2-16 arms, so the test definitions run two identical arms (`a`, `b`). The
-  determinism mode has 24 units (8 dev briefs x 3 seeds) and 48 attempts; regress counts are per attempt (144 per
-  diagnostic = 24 sections x 3 seeds x 2 arms); `kit report` counts planned units by pair_key (24 for v1, 30 for v2)
+  determinism mode has 24 units (8 dev briefs x 3 seeds) and 48 attempts; regress counts are per arm and per attempt (72 per
+  diagnostic and arm = 24 sections x 3 seeds, over 24 attempts per arm, all affected; arms never pooled, research
+  rulings 2026-12-10 section 21); `kit report` counts planned units by pair_key (24 for v1, 30 for v2)
   and also lists planned attempts.
 - **Extra refusals.** `corpus_split` (a brief in no split, two splits, or an unknown id in a split), `corpus_schema`,
   `corpus_other_id` (diff of two corpora) and `brief_params` (a sketch brief with missing or out-of-range params) are

@@ -16,3 +16,15 @@ carried from research (FR-015): the product's BCa falls back to the percentile i
 below 20 non-zero differences.
 
 Reported to the lead in the group report for research's ruling.
+
+## Research ruling 2026-12-10 (rulings section 21, a5 draft) and resolution
+
+| id | ruling | resolution (round8/r8-rulings-a5a7) |
+|---|---|---|
+| PD-01 | product defect (numerical, no decision effect): the Wilson low at k = 0 is exactly 0 | product `wilson`, `wilsonF` and `stats.py` `wilson` return 0 at k = 0; boundary fields compared `exact` |
+| PD-01b | the k = n analogue (k = n = 10: 0.9999999999999999, passing rel:1e-12 only) | both return 1 at k = n; the `binomial/k10_n10_p0.5` and `wilson/k20_n20` high fields compared `exact` |
+| PD-02 | spec ambiguity resolved for null with reason `no trials` | the oracle adopts the rule (golden `n_zero`); McNemar b + c = 0 stays p = 1, stated in PROTOCOL.md |
+
+`parity/divergences.json` lists no open divergence; the three entries are kept under `resolved`. No tolerance was
+widened. Research asked the lead to check RC1 outputs for raw Wilson bounds within 1e-15 of 0 or 1 (reported, not
+altered); that check is the lead's, not this branch's.

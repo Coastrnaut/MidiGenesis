@@ -19,7 +19,7 @@ mg_add_repo_check(NAME governance.r8_regex_census_selftest CHECK regex-census AR
     PASS_REGULAR_EXPRESSION "regex-census self-test: OK")
 mg_add_repo_check(NAME governance.r8_regex_census CHECK regex-census
     ARGS --purposes tests/governance/r8/regex-purposes.tsv --out "${CMAKE_BINARY_DIR}/r8_regex_census"
-         --reviewed-files src/orchestration/role.cpp,src/mcp/resources.cpp,src/analysis/corpus_holdout.cpp,src/mgl/schema.cpp)  # MG-1032
+         --reviewed-files src/orchestration/roles/role.cpp,src/mcp/resources.cpp,src/analysis/corpus_holdout.cpp,src/mgl/schema.cpp)  # MG-1032
 mg_add_repo_check(NAME governance.r8_dep_graph_selftest CHECK dep-graph ARGS --self-test
     PASS_REGULAR_EXPRESSION "dep-graph self-test: OK")
 mg_add_repo_check(NAME governance.r8_read_trace_selftest CHECK read-trace ARGS --self-test

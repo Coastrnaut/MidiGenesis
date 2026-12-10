@@ -31,7 +31,7 @@ macro(expect_json env expected what)
 endmacro()
 
 # ---- source check (no near-literal mechanism in the guard) ----
-foreach(_f include/midigenesis/analysis/album_duplicates.h src/analysis/album/album_duplicates.cpp src/cli/studio_album_duplicates.cpp)
+foreach(_f include/midigenesis/analysis/album_duplicates.h src/analysis/album/album_duplicates.cpp src/cli/studio/studio_album_duplicates.cpp)
     file(STRINGS "${ROOT}/${_f}" _lines)
     foreach(_l IN LISTS _lines)
         if(_l MATCHES "^[ \t]*//")

@@ -46,7 +46,8 @@ std::pair<double, double> wilsonF(double k, std::int64_t n, double z) {
     const double d = 1 + z * z / nf;
     const double c = (p + z * z / static_cast<double>(2 * n)) / d;
     const double h = z * pymath::sqrt(p * (1 - p) / nf + z * z / static_cast<double>(4 * n * n)) / d;
-    return {pyMax(0.0, c - h), pyMin(1.0, c + h)};
+    // MG-1048 PD-01/PD-01b: exact limits at the boundary, as wilson() and stats.py wilson() (Python's k == n compare).
+    return {k == 0.0 ? 0.0 : pyMax(0.0, c - h), k == static_cast<double>(n) ? 1.0 : pyMin(1.0, c + h)};
 }
 
 double pdf(double x) { return pymath::exp(-x * x / 2) / pymath::sqrt(2 * 3.141592653589793); }

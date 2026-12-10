@@ -33,9 +33,18 @@ std::vector<std::string> dataLines(const std::string& path) {
     std::ifstream in(path, std::ios::binary);
     if (!in) throw Refusal("indices", "cannot read " + path);
     std::vector<std::string> lines;
+    std::size_t number = 0;
     for (std::string line; std::getline(in, line);) {
+        ++number;
         const std::string t = trimmed(line);
         if (t.empty() || t[0] == '#') continue;
+        // Canonical bytes (research rulings 2026-12-10 section 21, a5 item 3.6): single spaces, no tab, no leading or
+        // trailing blank, so a matrix file hashes the same in any evidence manifest. A trailing CR is a checkout
+        // artifact (the manifest hashes LF-normalised text) and is accepted.
+        std::string body = line;
+        if (!body.empty() && body.back() == '\r') body.pop_back();
+        if (body != t || body.find('\t') != std::string::npos || body.find("  ") != std::string::npos)
+            throw Refusal("indices", "line " + std::to_string(number) + ": not canonical (single spaces, no tab, no leading or trailing blank)");
         lines.push_back(t);
     }
     if (lines.empty()) throw Refusal("indices", "malformed header: empty file");

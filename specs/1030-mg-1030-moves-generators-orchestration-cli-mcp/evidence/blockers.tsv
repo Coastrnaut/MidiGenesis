@@ -45,8 +45,8 @@ src/cli/studio_theory_fixtures.cpp	checked-doc	docs/lab/reference/cli/parity-map
 src/cli/studio_toolsafety_inject.cpp	checked-doc	docs/lab/reference/cli/parity-map.json (hop file, governance.r6_cli_parity static scan; research-owned)
 src/cli/studio_validity.cpp	checked-doc	docs/lab/reference/cli/parity-map.json (hop file, governance.r6_cli_parity static scan; research-owned)
 src/cli/studio_validity_sets.cpp	checked-doc	docs/lab/reference/cli/parity-map.json (hop file, governance.r6_cli_parity static scan; research-owned)
-src/orchestration/role.cpp	checked-doc	docs/lab/reference/guides/ai-composer.md:305,307 (guide-facts, docs.guide_ai_composer; research-owned)
-src/orchestration/task_dag.cpp	checked-doc	docs/lab/reference/guides/ai-composer.md:317-318 (guide-facts, docs.guide_ai_composer; research-owned)
+# resolved 2026-12-10, moved to src/orchestration/roles/role.cpp (research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit): src/orchestration/role.cpp | checked-doc | docs/lab/reference/guides/ai-composer.md:305,307 (guide-facts, docs.guide_ai_composer; research-owned)
+# resolved 2026-12-10, moved to src/orchestration/tasks/task_dag.cpp (research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit): src/orchestration/task_dag.cpp | checked-doc | docs/lab/reference/guides/ai-composer.md:317-318 (guide-facts, docs.guide_ai_composer; research-owned)
 # Clusters with a blocked file stay whole (clarification Q5): cli/studio (parity-map.json pins 44 of its files); orchestration/roles (src/orchestration/role.cpp pinned by ai-composer.md); orchestration/tasks (src/orchestration/task_dag.cpp pinned by ai-composer.md).
 # Not blockers (checked at implement): .autonomy/ledger.json features/notes and scope (history prose, no registration path);
 # tools/ledger/repath.cpp registration paths (none name a move-map file); scripts/experiments (critique_templates.json names
@@ -55,3 +55,4 @@ src/orchestration/critique_check.cpp	experiment-input	scripts/experiments/critiq
 src/orchestration/critique_check_consistency.cpp	experiment-input	scripts/experiments/critique_templates.json:7 (names the src/orchestration/critique_check prefix; the critique/ cluster stays whole, Clarification Q5)
 src/orchestration/critique_check_guard.cpp	experiment-input	scripts/experiments/critique_templates.json:7 (names the src/orchestration/critique_check prefix; the critique/ cluster stays whole, Clarification Q5)
 src/orchestration/critique_check_match.cpp	experiment-input	scripts/experiments/critique_templates.json:7 (names the src/orchestration/critique_check prefix; the critique/ cluster stays whole, Clarification Q5)
+# resolved 2026-12-10 (research rulings section 21, a7 item 4): cli/studio moved to src/cli/studio with the path-only parity-map.json diff and regenerated parity-report.md in the same commit

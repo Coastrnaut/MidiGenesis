@@ -8,8 +8,10 @@
 `id`, `old_version`, `new_version`, `added[{id, sha256}]`, `removed[...]`, `edited[{id, old_sha256, new_sha256}]`.
 
 ## Regression report `mg.kit.regress/1`
-`corpus {id, version}`, `seeds[]`, `diagnostics[{name, base {count, briefs[]}, candidate {count, briefs[]}}]`.
-No preference or quality field.
+`corpus {id, version}`, `seeds[]`, `diagnostics[{name, unit, base {arms[], artifacts_read}, candidate {arms[],
+artifacts_read}}]`; `unit` is `note` (boundary_crossing), `onset` (offgrid_at_boundary) or `artifact` (import_failed);
+each arm entry is `{arm, count, attempts, attempts_affected, briefs[{brief_id, count}]}` (arms never pooled; research
+rulings 2026-12-10 section 21, a5 item 6b). No preference or quality field.
 
 ## Promotion record `mg.kit.promotion/1`
 `subject {kind, id, version}`, `base {id, version}`, `use_case[]`, `corpus {id, version, sha256}`,

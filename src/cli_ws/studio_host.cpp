@@ -1,5 +1,5 @@
 // midigenesis_ws studio ... (MG-662, R6-061): the persistent host of the Qt-free studio command family. The command
-// table, envelope and exit codes live in mg_studio_cli (src/cli/studio_core.*); this file only injects the persistent
+// table, envelope and exit codes live in mg_studio_cli (src/cli/studio/studio_core.*); this file only injects the persistent
 // SQLite store:
 //   read commands   the database opened read-only, without the project lock (never migrates, never writes)
 //   write commands  the project lock (refused with ws.cli.in_use while another session holds it) and the health guard

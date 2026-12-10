@@ -11,7 +11,9 @@
 - `indices/<name>.txt` (MG-1048): hand index matrices in the `mg.stats.indices/1` format (specs/1048-.../research.md
   R10): header `mg.stats.indices/1 resamples=<B> units=<n>` (or `clusters=<k>`), then B rows of 0-based indices; a
   cluster row is k groups `<cluster>: <unit> ...` separated by ` | `; `#` lines are comments. Exact-mode goldens name
-  their matrix in `args.indices`, relative to the golden file. The `bad_*.txt` files feed the refusal cases.
+  their matrix in `args.indices`, relative to the golden file. The `bad_*.txt` files feed the refusal cases. Lines are
+  canonical (single spaces, no tab, no leading or trailing blank; dated amendment 2026-12-10, PROTOCOL.md), and
+  `bad_noncanonical.txt` feeds the refusal of a double space.
 - `pcg32_vector.txt` (MG-1048): seed, stream and the first output words of the PCG32 demo (O'Neill 2014); the contract
   runs `--pcg32` and compares.
 - Mutation rows (MG-1048, in the contract driver): `--plant holm-step` must break the Holm goldens and

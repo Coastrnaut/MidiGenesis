@@ -7,7 +7,7 @@ tests/r6/stats/r7/no_std_distributions.cmake	48	src/analysis/experiment_stats_pl
 tools/evidence/entries/e31.cpp	279	src/analysis/album_relations.cpp:416	consumer	updated
 tools/evidence/entries/e31.cpp	288	src/analysis/album_duplicates.cpp:401	consumer	updated
 tools/evidence/entries/attributes_common.h	123	src/analysis/brief_adherence.cpp:738	consumer	updated
-tests/core_standalone/online_offer_check.cpp	43	src/ai/online_offer.cpp	consumer	untouched (online_offer.cpp stays, blockers.tsv)
+tests/core_standalone/online_offer_check.cpp	43	src/ai/online_offer.cpp	consumer	updated (moved 2026-12-10)
 src/cli/studio_toolsafety_inject.cpp	229	src/ai/structured.cpp	consumer	untouched (comment in an MG-1030 cli file; MG-1030 updates it with its cli moves, T026 keeps MG-1030 files out of MG-1029)
 tests/r6/boundary_melody/heldout_check.cmake	124	src/analysis/*.h	folder-scan	untouched (GLOB_RECURSE, confirmed recursive)
 tests/r6/boundary_transitions/heldout_check.cmake	150	src/analysis/*.h	folder-scan	untouched (GLOB_RECURSE, confirmed recursive)
@@ -20,5 +20,5 @@ tests/fixtures/records/MG-649/holdout-authoring.json	45	src/analysis/	history	un
 tests/r6/metamorphic/briefs/README.md	10	src/ai/	history	untouched
 .autonomy/ledger.json	-	22 strings in scope, divergence and notes (R6 proposal files)	history	untouched (prose; no check reads them as paths)
 docs/** specs/**	-	historical records and plans	history	untouched
-docs/lab/reference/guides/ai-composer.md	321	src/ai/budget.cpp	checked-doc	blocker
-docs/lab/reference/guides/privacy-security.md	221-233	src/ai/online_offer.cpp, privacy.cpp, response_isolation.cpp	checked-doc	blocker
+docs/lab/reference/guides/ai-composer.md	321	src/ai/budget.cpp	checked-doc	updated in the move commit (research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+docs/lab/reference/guides/privacy-security.md	221-233	src/ai/online_offer.cpp, privacy.cpp, response_isolation.cpp	checked-doc	updated in the move commit (research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)

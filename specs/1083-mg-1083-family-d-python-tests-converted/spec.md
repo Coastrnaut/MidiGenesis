@@ -93,6 +93,10 @@ number of tests waiting for audit rows.
 
 1. **Given** the map, **When** a reviewer filters historical-parity rows, **Then** they see every research.r7_equiv_*
    test's file and the successor "extended tier after the OD-R8-15 audit row".
+2. **Given** research's OD-R8-15 ruling (rulings 2026-12-10 section 21, a7 item 5), **When** the census check runs,
+   **Then** each of the 34 historical-parity files has exactly one audit disposition row (24 migrate, 8
+   keep-then-migrate with their condition, 2 keep: E43 and E63), no row is retire, and a missing, stale, duplicate,
+   unknown-disposition or condition-less row fails the check.
 
 ### Edge Cases
 
@@ -121,6 +125,15 @@ number of tests waiting for audit rows.
   file), recorded once and verified against the source registrations by the reviewer; helpers name their importers in
   the reason.
 - **FR-006**: The check MUST run offline, without Python and without a build listing (it reads committed files only).
+- **FR-007** (added 2026-12-10, research rulings section 21, a7 item 5): an audit file
+  (`tests/governance/r8/family_d_audit.tsv`: path, disposition `migrate` | `keep-then-migrate` | `keep`, condition,
+  notes) MUST hold exactly one row per historical-parity map row, as research ruled them, with the MG-1084
+  preconditions in its header (hand-reviewed frozen P/S expectations; no oracle export deleted while a keep row depends
+  on it, the m4 oracle covering E49 and the E32 oracle also used by E39; E43/E63 parity rerun at their run-of-record
+  commit). The census check MUST fail on a missing row (audit-missing), a row for a file that is not historical parity
+  (audit-stale), a duplicate (audit-duplicate), a disposition outside the three (audit-disposition; no row is retire),
+  a migrate row with a condition or a keep row without one (audit-condition). It prints one `AUDIT <disposition> <n>`
+  line per disposition. Until a migrate split lands, membership and registrations stay unchanged (OD-R8-15).
 
 ### Key Entities
 
@@ -132,14 +145,17 @@ number of tests waiting for audit rows.
 ### Measurable Outcomes
 
 - **SC-001**: 138 of 138 family D files mapped; 0 unknown, 0 stale.
-- **SC-002**: Each planted map defect (7 kinds) is caught.
+- **SC-002**: Each planted map defect (7 kinds) and each planted audit defect (5 kinds) is caught.
+- **SC-005**: 34 of 34 historical-parity files have one audit row: 24 migrate, 8 keep-then-migrate, 2 keep, 0 retire.
 - **SC-003**: Every non-historical row names one of the planned slices; every slice is at most 4 hours (about 3 targeted).
 - **SC-004**: 0 bytes change in any family D file and any CTest registration in slice A.
 
 ## Assumptions
 
 - "Family D" is exactly the census rows with successor MG-1083 (MG-1082).
-- The OD-R8-15 audit (one row per registered test) is produced by its own Round 8 feature; slice A does not write audit
-  rows.
+- The OD-R8-15 audit was planned as its own Round 8 feature; research's 2026-12-10 ruling gives one disposition per
+  historical-parity file (covering every test that file starts), so slice A records those rows as data (FR-007); the
+  splits themselves (moving cases to the native gate and comparisons to tier_extended) are later slices, and no
+  registration or tier label changes here (FR-004).
 - The follow-up slices get their ids from the lead (split of MG-1083 under cycle-time rule 7); slice A names them
   MG-1083-B.. as placeholders.

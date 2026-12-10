@@ -158,32 +158,32 @@ private:
     std::vector<CommandRow> rows_;
 };
 
-// info, snapshot, do (src/cli/studio_commands.cpp).
+// info, snapshot, do (src/cli/studio/studio_commands.cpp).
 void addBuiltinCommands(Registry& r);
-// MG-667 (R6-005): analyze seeds (src/cli/studio_analyze_seeds.cpp).
+// MG-667 (R6-005): analyze seeds (src/cli/studio/studio_analyze_seeds.cpp).
 void addAnalyzeSeedsCommand(Registry& r);
-void addAuditCommands(Registry& r);  // MG-677 (R6-043): audit export (src/cli/studio_audit.cpp)
-void addProviderCommands(Registry& r);  // MG-685 (R6-063): provider, consent, budget (src/cli/studio_provider.cpp)
-void addAdherenceCommand(Registry& r);  // MG-668 (R6-007): adherence (src/cli/studio_adherence.cpp)
+void addAuditCommands(Registry& r);  // MG-677 (R6-043): audit export (src/cli/studio/studio_audit.cpp)
+void addProviderCommands(Registry& r);  // MG-685 (R6-063): provider, consent, budget (src/cli/studio/studio_provider.cpp)
+void addAdherenceCommand(Registry& r);  // MG-668 (R6-007): adherence (src/cli/studio/studio_adherence.cpp)
 void addToolSafetyCommands(Registry& r);  // MG-692 (R6-113): toolsafety group (src/mcp/studio/studio_toolsafety*.cpp)
 void addToolSafetyLimitsCommand(Registry& r);  // MG-704 (R6-117): toolsafety limits (src/mcp/studio/studio_toolsafety_limits.cpp)
 void addToolSafetyProposeOnlyCommand(Registry& r);  // MG-699 (R6-115): toolsafety propose-only (src/mcp/studio/studio_toolsafety_propose.cpp)
 void addToolSafetyFuzzCommand(Registry& r);  // MG-698 (R6-114): toolsafety fuzz (src/mcp/studio/studio_toolsafety_fuzz.cpp)
-void addToolSafetyInjectCommand(Registry& r);  // MG-700 (R6-116): toolsafety inject (src/cli/studio_toolsafety_inject.cpp)
-// MG-691 (R6-069): export, analyze, metrics, album create|add-track|order|check|export (src/cli/studio_album_export.cpp).
+void addToolSafetyInjectCommand(Registry& r);  // MG-700 (R6-116): toolsafety inject (src/cli/studio/studio_toolsafety_inject.cpp)
+// MG-691 (R6-069): export, analyze, metrics, album create|add-track|order|check|export (src/cli/studio/studio_album_export.cpp).
 void addAlbumExportCommands(Registry& r);
-void addAlbumRelationsCommand(Registry& r);  // MG-759 (R6-100): album relations (src/cli/studio_album_relations.cpp)
-void addBenchCommand(Registry& r);  // MG-719 (R6-151): bench run (src/cli/studio_bench.cpp)
-void addMetricCardCommand(Registry& r);  // MG-730 (R6-199): metrics card (src/cli/studio_metric_cards.cpp)
-void addScreenCommand(Registry& r);  // MG-669 (R6-008): screen (src/cli/studio_screen.cpp)
+void addAlbumRelationsCommand(Registry& r);  // MG-759 (R6-100): album relations (src/cli/studio/studio_album_relations.cpp)
+void addBenchCommand(Registry& r);  // MG-719 (R6-151): bench run (src/cli/studio/studio_bench.cpp)
+void addMetricCardCommand(Registry& r);  // MG-730 (R6-199): metrics card (src/cli/studio/studio_metric_cards.cpp)
+void addScreenCommand(Registry& r);  // MG-669 (R6-008): screen (src/cli/studio/studio_screen.cpp)
 // MG-690 (R6-068): branch list|create|switch|promote|merge|diff, revision restore|show, history list|search
-// (src/cli/studio_branch.cpp).
+// (src/cli/studio/studio_branch.cpp).
 void addBranchCommands(Registry& r);
-// MG-686 (R6-066): plan show|lint|diff|apply (src/cli/studio_plan.cpp).
+// MG-686 (R6-066): plan show|lint|diff|apply (src/cli/studio/studio_plan.cpp).
 void addPlanCommands(Registry& r);
 void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
 void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
-// MG-720 (R6-011): lab arm|plant|detect|rank|critic-ablation|critique-loop|qd|retry (src/cli/studio_lab.cpp).
+// MG-720 (R6-011): lab arm|plant|detect|rank|critic-ablation|critique-loop|qd|retry (src/cli/studio/studio_lab.cpp).
 void addLabCommand(Registry& r);
 void addTheoryCommands(Registry& r);  // MG-757: theory check|key|export-notes (studio_theory.cpp)
 void addTheoryFixturesCommands(Registry& r);  // MG-924..926: theory fixtures ... (studio_theory_fixtures.cpp)

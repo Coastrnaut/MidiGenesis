@@ -26,7 +26,7 @@
 ## Phase 4: US2 - Intentionally empty section (P1)
 
 - [X] T008 [US2] Write the `silent` cases: section declared `silent` without notes → no finding; a role required but absent in a non-silent section → hard `form.required_role_missing` (MG-1054 rule reused, no new code path)
-- [X] T009 [US2] Wire `inspectorFindings` to reuse MG-1054's form check results when a brief is supplied (no duplicate rule) in `src/shell/inspector.cpp`
+- [X] T009 [US2] Reuse MG-1054's form check results when a brief is supplied (no duplicate rule): the brief checks and `inspectorFindings` are combined at the CLI (`src/cli/adherence_cli.cpp`, `src/cli/studio_adherence.cpp`), not inside `src/shell/inspector.cpp` (wording aligned with the code, research rulings 2026-12-10 section 21, a7 D3)
 
 ## Phase 5: US3 - Register clash, advisory (P2)
 
@@ -35,7 +35,7 @@
 
 ## Phase 6: US4 - Findings on demand (P2)
 
-- [X] T012 [US4] Extend `tests/scripts/adherence_cli_check.cpp` (cli.adherence): `--findings` adds a `findings` member with schema `midigenesis.findings/1`; without the flag output byte-identical to before; exit 0 with hard findings; repeated flag accepted
+- [X] T012 [US4] Extend `tests/scripts/adherence_cli_check.cpp` (cli.adherence): `--findings` adds a `findings` member with schema `midigenesis.findings/1`; without the flag output byte-identical to before; exit 0 with hard findings; repeated flag refused (exit 2) (wording aligned with spec Edge Cases and the code, research rulings 2026-12-10 section 21, a7 D2)
 - [X] T013 [US4] Add `--findings` to `src/cli/adherence_cli.cpp` and the boolean param `findings` to `src/cli/studio_adherence.cpp` (params schema `{"type":"boolean"}`, output schema optional `findings`); without `--brief` only inspector checks
 - [X] T014 [US4] Extend `tests/cli/studio/adherence/r6_studio_adherence.cmake` with a `--findings` case; existing goldens in `tests/fixtures/r6_adherence` unchanged
 - [X] T015 [P] [US4] Add one line for `--findings` to `docs/cli/README.md`

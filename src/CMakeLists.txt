@@ -154,15 +154,17 @@ mg_apply_flags(midigenesis_mcp)
 # MG-662 (R6-061): the studio command family core (Qt-free; links mg_core and mg_mcp only) and its Qt-free host
 # midigenesis_studio_core, declared outside the Qt block so the core-only presets build and test it. midigenesis_ws
 # reaches the same command table through src/cli_ws/studio_host.cpp; `midigenesis` keeps only its legacy commands.
-include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_sources.cmake")
-add_library(mg_studio_cli STATIC ${MG_STUDIO_CLI_SOURCES} cli/studio_core.h)
-target_include_directories(mg_studio_cli PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/cli")
+# MG-1030: the studio sources live in src/cli/studio (moved 2026-12-10); src/cli stays on the include path for the
+# legacy CLI headers (option_table.h) that src/cli_ws reaches through this target.
+include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/studio_sources.cmake")
+add_library(mg_studio_cli STATIC ${MG_STUDIO_CLI_SOURCES} cli/studio/studio_core.h)
+target_include_directories(mg_studio_cli PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio" "${CMAKE_CURRENT_SOURCE_DIR}/cli")
 target_link_libraries(mg_studio_cli PUBLIC mg_core mg_mcp)
 mg_apply_flags(mg_studio_cli)
 # MG-719: `studio bench run` names the build tree (the preset's folder name, never a path) in its report.
 get_filename_component(_mg_build_preset "${CMAKE_BINARY_DIR}" NAME)
 target_compile_definitions(mg_studio_cli PRIVATE "MG_BUILD_PRESET=\"${_mg_build_preset}\"")
-add_executable(midigenesis_studio_core cli/studio_core_host_main.cpp)
+add_executable(midigenesis_studio_core cli/studio/studio_core_host_main.cpp)
 target_link_libraries(midigenesis_studio_core PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(midigenesis_studio_core)
 

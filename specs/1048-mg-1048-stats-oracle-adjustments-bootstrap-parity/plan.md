@@ -78,3 +78,10 @@ cmake/OracleIndependence.cmake   # comparison set for the new files (S18, after 
 ## Complexity Tracking
 
 None.
+
+## Research rulings 2026-12-10 section 21 (applied before the gate)
+
+PD-01/PD-01b are product defects fixed by two boundary branches in the product and `stats.py` together (FR-019; the
+FR-011 exception is limited to those branches); PD-02 is resolved for null with reason `no trials`, adopted by the
+oracle (FR-020); the R10 index format is accepted by dated amendment with its conditions (FR-021). Tasks T020-T024.
+No tolerance is widened; the wilson boundary fields move from rel:1e-12 to exact.

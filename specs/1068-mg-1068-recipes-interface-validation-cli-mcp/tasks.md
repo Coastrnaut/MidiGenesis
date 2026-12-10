@@ -60,3 +60,7 @@ MVP: Phases 1-4 (validation + compose + CLI). Then US3, US4, polish. Commit afte
 ## Phase 8: Convergence
 
 - [X] T021 Reword FR-003 in spec.md: the built-in table starts from each genre preset's roles and departs from it where the preset's strategy does not declare the role (rock guitar, lofi bass, rnb strings), as recorded in the data-model.md implement note, per FR-003 (contradicts)
+
+## Phase 9: Research rulings 2026-12-10 section 21 (a7 item 3; branch round8/r8-rulings-a5a7)
+
+- [X] T022 Product text matches FR-003: the `rock_first_sketch`, `lofi_first_sketch` and `rnb_first_sketch` descriptions in `src/generators/recipes.cpp` say "based on the <genre> preset; ... to pass the role pairing check" instead of "over the preset's engines", and the lo-fi text names a root-fifth bass, not a laid-back bass; `tests/core_standalone/recipes_check.cpp` asserts it. No RC1 disclosure is needed (recipes are new in Round 8 and the presets are unchanged). The rock, lofi_hiphop and rnb preset role-pairing gap is a follow-up under a new id (lead allocates), never a silent preset change.

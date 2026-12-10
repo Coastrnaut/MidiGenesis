@@ -1225,7 +1225,7 @@
      "fields": {
       "low": {
        "path": "wilson/0",
-       "tol": "rel:1e-12"
+       "tol": "exact"
       },
       "high": {
        "path": "wilson/1",
@@ -1315,7 +1315,7 @@
       },
       "high": {
        "path": "wilson/1",
-       "tol": "rel:1e-12"
+       "tol": "exact"
       }
      },
      "name": "binomial/k10_n10_p0.5/wilson_ci"
@@ -1521,7 +1521,7 @@
      "fields": {
       "low": {
        "path": "wilson/0",
-       "tol": "rel:1e-12"
+       "tol": "exact"
       },
       "high": {
        "path": "wilson/1",
@@ -1609,7 +1609,7 @@
       },
       "high": {
        "path": "wilson/1",
-       "tol": "rel:1e-12"
+       "tol": "exact"
       }
      },
      "name": "wilson/k20_n20/wilson_ci"
@@ -1745,7 +1745,7 @@
      "fields": {
       "low": {
        "path": "wilson/0",
-       "tol": "rel:1e-12"
+       "tol": "exact"
       },
       "high": {
        "path": "wilson/1",
@@ -1829,7 +1829,7 @@
      "fields": {
       "low": {
        "path": "wilson/0",
-       "tol": "rel:1e-12"
+       "tol": "exact"
       },
       "high": {
        "path": "wilson/1",
@@ -1913,7 +1913,7 @@
      "fields": {
       "low": {
        "path": "wilson/0",
-       "tol": "rel:1e-12"
+       "tol": "exact"
       },
       "high": {
        "path": "wilson/1",

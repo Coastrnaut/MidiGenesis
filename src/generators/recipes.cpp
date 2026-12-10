@@ -83,23 +83,23 @@ std::vector<Recipe> builtinRecipes() {
                         role(T::Piano, "comp_broken", "acoustic_piano", 48, 79, 0.0), role(T::Pad, "pad_voice_led", "synth_pad", 50, 72, 0.45),
                         role(T::Lead, "motif_repetition", "synth_lead", 67, 88, 0.0)}));
     v.push_back(recipe("rock_first_sketch", "Rock first sketch", "first audible rock sketch: verse, chorus and a short solo",
-                       "Short guitar-band sketch over the rock preset's engines: straight rock drums, octave bass, a repeated guitar "
-                       "figure and a call-and-response lead that enters after the intro. Technical combination only; no listening "
-                       "claim.",
+                       "Short guitar-band sketch based on the rock preset; the guitar differs (a voiced guitar part) to pass the role "
+                       "pairing check: straight rock drums, octave bass, guitar voicings and a call-and-response lead that enters "
+                       "after the intro. Technical combination only; no listening claim.",
                        "rock", 110, 120, 130, 4, "major", "intro:4,verse:8,chorus:8,solo:8",
                        {role(T::Drums, "drums_rock", "", -1, -1, 0.0), role(T::Bass, "bass_octave", "electric_bass", 31, 55, 0.0),
                         role(T::Guitar, "ii_guitar_voicing", "clean_guitar", 45, 76, 0.0), role(T::Lead, "call_response", "clean_guitar", 67, 86, 0.3)}));
     v.push_back(recipe("lofi_first_sketch", "Lo-fi first sketch", "first audible lo-fi hip-hop loop sketch",
-                       "Short loop-based sketch over the lo-fi hip-hop preset's engines: lightly swung breakbeat drums, a laid-back "
-                       "bass, a seventh-chord electric piano loop and a sparse falling melody in the loops. Technical combination "
-                       "only; no listening claim.",
+                       "Short loop-based sketch based on the lo-fi hip-hop preset; the bass differs (root-fifth) to pass the role "
+                       "pairing check: lightly swung breakbeat drums, a root-fifth bass, a seventh-chord electric piano loop and a "
+                       "sparse falling melody in the loops. Technical combination only; no listening claim.",
                        "lofi_hiphop", 70, 74, 84, 5, "major", "intro:4,loop1:8,break:4,loop2:8,outro:4",
                        {role(T::Drums, "drums_breakbeat", "", -1, -1, 0.3), role(T::Bass, "bass_root_fifth", "electric_bass", 31, 55, 0.0),
                         role(T::Piano, "comp_comping", "electric_piano", 48, 79, 0.0), role(T::Lead, "contour_descending", "clean_guitar", 67, 86, 0.5)}));
     v.push_back(recipe("rnb_first_sketch", "R&B first sketch", "first audible R&B sketch: verse and chorus groove",
-                       "Short slow-groove sketch over the R&B preset's engines: laid-back drums, an anticipating bass, ghost-note "
-                       "electric piano, strings in the louder sections and an ornamented lead. Technical combination only; no "
-                       "listening claim.",
+                       "Short slow-groove sketch based on the R&B preset; the strings play as a pad role to pass the role pairing "
+                       "check: laid-back drums, an anticipating bass, ghost-note electric piano, a string pad in the louder "
+                       "sections and an ornamented lead. Technical combination only; no listening claim.",
                        "rnb", 70, 80, 90, 3, "major", "intro:4,verse:8,chorus:8,outro:4",
                        {role(T::Drums, "drums_broken_beat", "", -1, -1, 0.0),
                         role(T::Bass, "bi_syncopated_anticipation", "electric_bass", 31, 55, 0.0),
