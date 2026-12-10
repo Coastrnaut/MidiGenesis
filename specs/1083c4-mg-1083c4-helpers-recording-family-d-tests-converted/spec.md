@@ -21,6 +21,30 @@ read, the call-log comparison and the shared statistics helpers) can only be cal
 tests that call them in-process stay Python until that module retires; everything reached through a subprocess or the
 files a run writes moves to a compiled program.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: What is a mutant, given that the subject is the live runner that must never be edited? → A: a local shared clone
+  of this branch's commit in the scratch folder (it carries the baseline revision in its history) with one planted
+  change in its own copy of scripts/experiments/run_experiment.py, left uncommitted; the old and the new test both run
+  with that clone as their repository root and must give the same verdict. The slot's own runner file is never touched.
+- Q: Where does the residual in-process part live? → A: in the same path, tests/r6/r7/test_recording_step.py, reduced
+  to the five refusals and the two call-log cases; it takes the planted run folder and run id from the compiled program
+  and prints its own counts line, which the compiled program checks and folds into the unchanged pass line.
+- Q: Which output lines are kept? → A: the pass line `r7_recording_step: OK (<r> refusals, <c> call-log cases, baseline
+  3b357b5b3 <verdict>)` stays byte for byte; failures print `FAIL <id>: <message>` and `r7_recording_step: FAILED (<k>
+  of <n> checks)` (the test has no fail regex, so only the pass line is matched).
+- Q: How are the baseline-comparison assertions proven when a runner mutant cannot change the pinned baseline? → A: the
+  runner mutants reach the new side of the comparison (a changed call line or recorded listing); paired expected-value
+  mutants (the same planted change of one hand-written expected value, such as the call order or the accepted verdict,
+  in the old and the new source) prove the rest; ids reached by neither are named in the map.
+- Q: Does the compiled program keep the old argument contract? → A: it is a case of the shared converted-test program
+  with the shared options (--mg-evidence --midigenesis --studio-core --python --source); the registration passes the
+  same binaries as before.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead, who merges and gates the slice, QA and research reviewers, who must see that no
@@ -109,13 +133,15 @@ helpers kept while imported, and slice MG-1083c4 replaced by a completion commen
   with equal verdicts; each reachable assertion id MUST be caught by at least one mutant, ids that only guard fixed
   inputs are named in the map; logs kept in evidence/.
 - **FR-005**: The parts that call run_experiment.py in-process (the five recorded-input refusals and the two call-log
-  cases) MUST stay as a short residual Python part run by the compiled program as a subprocess on the planted run
-  folder, classed pending MG-1084 in the census.
+  cases) MUST stay as a short residual Python part at the same path (tests/r6/r7/test_recording_step.py), run by the
+  compiled program as a subprocess on the planted run folder, classed pending MG-1084 in the census.
 - **FR-006**: The planted root MUST come from the existing shared compiled planting port, with no second copy.
 - **FR-007**: The census, family D map, slice plan, MG-965 reconciliation and honesty reasons MUST match the tree:
   test_helpers.py and the residual pending MG-1084, planted_e93.py and residual_template.py pending MG-1085 (fixture and
   kit data of the entry retirements), plant.py and oracle_runner.py kept while imported, slice MG-1083c4 replaced by a
   completion comment.
+- **FR-009**: Runner mutants MUST be planted only in a scratch clone of this branch's commit, never in the slot's
+  working tree; the pass line MUST stay byte for byte.
 - **FR-008**: No registration or deviation file, frozen record, evidence_registry/frozen.json, gated spec, pinned doc or
   live scripts/experiments Python is changed; no holdout path is read, listed or hashed; no provider is called.
 
