@@ -1,131 +1,116 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Metric relations: accent_alignment fix and declaration check
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/mg-1054-1058-findings` (group G13; spec folder
+`specs/1058-mg-1058-metric-relations-accent-alignment-fix`)
 
-**Created**: [DATE]
+**Created**: 2026-12-09
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1058 (Round 8, handle F13-d, group G13, wave 3, start WIN). Plan entry "MG-1058 — F13-d" in
+`docs/lab/engineering/rounds/round8/round8-plan.md`. Fold-register row 46: REV-12 item 4 (R12 =
+`docs/lab/research-review-audit/rev12-construct-checks.md` on `origin/research/paper`, §3.4 failure mode 4 and §3.5),
+"E41 accent_alignment cell (gap > 17.8) and progressive_trance zero-weight syncopation refused", approved. Port-rule
+fixtures A1/A3 also in P06 (`mg1106-port-rules-goldens.md` at 3c4062bd6). Predecessor MG-1054. **Timing rule**: the
+relation table is frozen by its sha256 in the E41 entry, so specify..analyze run now and implement waits until the E41
+run is done and its quiet window has closed (lead message); RC1 reports keep the old cell as run and disclose it.
+Successor MG-1104 (composite names) waits on this feature.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - The accent_alignment velocity relation states what the formula does (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A researcher reads the relation declarations to know what a metamorphic test should expect. Today the cell for
+`rhythm.accent_alignment` under velocity x0.82 says "invariant within 0.05", but the formula changes by
+0.18 x |d| / 64, which exceeds 0.05 whenever the on/off-beat mean velocity gap |d| exceeds 17.8. The declaration
+must match the formula.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: E41 reads relation verdicts against these declarations; a wrong prior makes a correct metric
+look broken (REV-12 item 4).
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: compute accent_alignment on fixtures A1, A1 x0.82 (round half up and truncated), A3 and A4 and
+compare with the hand values; check that the new declaration holds on each and the old one fails on A1.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** fixture A1 (Lead, 64 eighths C4, on-beat velocity 92, off-beat 68), **When** accent_alignment is
+   computed, **Then** it equals 0.875; after velocity x0.82 (75/56) it equals 0.796875 (change 0.078 > 0.05) and
+   (75/55) 0.8125.
+2. **Given** the new declaration for the pair (accent_alignment, velocity x0.82), **When** it is checked on A1, A1
+   x0.82 variants, A3 (clamped: 1.0 and 1.0) and A4 (6/8: 0.5 and 0.5), **Then** it holds on all of them; the old
+   declaration (invariant, tolerance 0.05) fails on A1, recorded as the counterexample.
+3. **Given** the metric card for accent_alignment, **When** it is generated, **Then** it states the new relation and
+   the known failure modes (gap > 17.8 changes the value under velocity scaling; clamp hides changes for |d| >= 32;
+   drums are included; in 6/8 an eighth grid has no off-beat and gives 0.5).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - A target on a metric with no weight is refused (Priority: P1)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+The progressive_trance weight profile declares a syncopation target 0.3 but gives syncopation no weight, so the
+target is never used (R12 §3.4 failure mode 4).
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the weight profiles, **When** the declaration check runs, **Then** every profile target names a metric
+   with a non-zero weight in the same profile; a planted profile with a zero-weight target is refused naming the
+   profile and metric.
+2. **Given** the fixed progressive_trance profile, **Then** composite values are unchanged on the existing composite
+   fixtures (the dead target never contributed).
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+### User Story 3 - Relation declarations are checked against the formula, not only for completeness (Priority: P2)
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** each declaration of kind invariant with a tolerance and a planted fixture listed for it, **When** the
+   check runs, **Then** the metric's change on that fixture is within the tolerance, or the check fails naming the
+   metric, relation and value (the A1 fixture is the first listed fixture).
+2. **Given** the declaration table changes, **Then** its sha256 changes and the generated relation document is
+   regenerated; the E41 deviation note names the old and new hash.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Clamped values (|d| >= 32): both sides 1.0 (or 0.0); the new declaration holds with change 0.
+- One side empty (no off-beat notes, 6/8 eighths): value 0.5 with confidence 0.2 both before and after.
+- Velocity rounding: both round-half-up and truncation of the scaled velocity are covered by the declaration.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The (rhythm.accent_alignment, MG-287 velocity x0.82) declaration MUST change from "invariant, tolerance
+  0.05" to known-change with direction "toward 0.5 (|value - 0.5| does not increase)", with a reason derived from the
+  formula (0.5 + d/64, d scales by 0.82 before rounding and clamping).
+- **FR-002**: The relation declaration check MUST include the A1, A1 x0.82 (both roundings), A3 and A4 fixtures with
+  hand values and assert the new declaration on each; it records the old declaration's failure on A1 as the
+  counterexample.
+- **FR-003**: The metric card text for rhythm.accent_alignment MUST state the corrected relation and the failure
+  modes listed in story 1, scenario 3; the generated card and relation documents are regenerated from the registry.
+- **FR-004**: The declaration check MUST refuse a weight profile whose target names a metric without a non-zero
+  weight in that profile; the progressive_trance syncopation target is removed (it never contributed), leaving every
+  composite value unchanged.
+- **FR-005**: The change lands only after the lead reports the E41 run done and its quiet window closed; the E41
+  deviation note records the old and new table sha256; RC1 reports keep the old cell as run.
+- **FR-006**: No other declaration, metric formula or weight changes.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Relation declaration**: (metric, relation) → kind, map or direction, tolerance, reason.
+- **Weight profile**: name, weights, targets.
+- **Planted relation fixture**: notes, hand value before and after the relation.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: accent_alignment equals the hand values on A1, A1 x0.82 (2 variants), A3 and A4 to 1e-9 (5 of 5).
+- **SC-002**: The new declaration holds on 5 of 5 fixtures; the old one fails on A1.
+- **SC-003**: 0 weight-profile targets without weight after the fix; the planted zero-weight profile is refused.
+- **SC-004**: Composite values on the existing composite fixtures are identical before and after.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Hand values come verbatim from R12 §3.5 and P06; research owns them.
+- The E41 deviation note is written by the lead in the E41 entry's deviation file; this feature supplies the hashes.
