@@ -110,11 +110,12 @@ number of tests waiting for audit rows.
 - **FR-001**: A family D map MUST hold one row per file the census classes pending MG-1083: path, kind (active-check,
   historical-parity, helper, oracle), starting tests (or `-` for a helper), slice or route, reason.
 - **FR-002**: The census check MUST fail on a family D file without a row (map-unknown), a row whose file is not family
-  D (map-stale), an unknown kind, a duplicate row, a missing slice, and a historical-parity row whose route is not the
-  extended-tier/retirement route.
+  D (map-stale), an unknown kind (map-kind), a duplicate row (map-duplicate), a row naming an unlisted slice (map-slice),
+  a historical-parity row whose route is not `extended-after-audit` or an active row that uses it (map-route), and a
+  slice with no row (slice-unused).
 - **FR-003**: A slice plan MUST list the follow-up conversion slices (id, files, tests, assertions kept, expected-value
-  source, estimate at most about 3 hours each); the check MUST fail when a row names an unlisted slice or a slice has
-  no row.
+  source, estimate in hours: a number of at most 4, about 3 targeted); the check MUST fail when a row names an unlisted
+  slice or a slice has no row.
 - **FR-004**: No family D file, registration or tier label changes in slice A; no Python is deleted.
 - **FR-005**: The map's starting-test column MUST come from the build's test listing (the tests whose command names the
   file), recorded once and verified against the source registrations by the reviewer; helpers name their importers in
@@ -131,8 +132,8 @@ number of tests waiting for audit rows.
 ### Measurable Outcomes
 
 - **SC-001**: 138 of 138 family D files mapped; 0 unknown, 0 stale.
-- **SC-002**: Each planted map defect (6 kinds) is caught.
-- **SC-003**: Every non-historical row names one of the planned slices; every slice is at most about 3 hours.
+- **SC-002**: Each planted map defect (7 kinds) is caught.
+- **SC-003**: Every non-historical row names one of the planned slices; every slice is at most 4 hours (about 3 targeted).
 - **SC-004**: 0 bytes change in any family D file and any CTest registration in slice A.
 
 ## Assumptions
