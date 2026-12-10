@@ -18,6 +18,28 @@ and location format). Draft predecessor MG-1068 (stable recipe ids, later id): t
 resolution seam and never renames or migrates strategy ids. Implementation starts only after the lead reports MG-1030
 and MG-1054 converged.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: Do locked sections protect notes during regeneration the same way region locks do? → A: Yes. A note sounding in a
+  locked section (the workspace's section-lock regions) is a protected note exactly like a region-locked note, so the
+  regeneration and the commit-path lock check agree on the same lock grain.
+- Q: Which fields does the canonical event hash cover, and are note ids part of it? → A: Per track in ascending track
+  id: track id, then each note as (start, duration, pitch, velocity) sorted by start, pitch, duration, velocity; note ids
+  are excluded because they depend on allocation order, not on the music.
+- Q: Does the regeneration library depend on the workspace library to build and accept proposals? → A: No. The
+  proposal is a core value holding the base token as text and the scope as tracks plus a tick range; one small
+  acceptance helper in the workspace layer turns it into a change request with that base token and declared scope.
+- Q: Does the studio's regenerate-selection action change how it commits? → A: No. It keeps the synchronous
+  copy-on-success path (its base is always the current head, so it cannot be stale); it gains the new refusal codes and
+  the function's own outside-scope and lock post-check (FR-003). Proposals that can go stale use the acceptance helper.
+- Q: Which notes may a fresh note collide with under the collision rule? → A: Only retained notes of the same pitch on
+  the same track; fresh notes of one regeneration that overlap each other at the same pitch are resolved the same way
+  (the later one is shortened or left out), so the result never holds two overlapping same-pitch notes on one track.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person who selects a few bars of one or more tracks and asks for new material there, the studio,
@@ -157,7 +179,7 @@ strategy.
   workspace's declared-scope check reads.
 - **FR-002 (protected notes)**: On a selected track, a note MUST be retained unchanged when any of these holds: its
   onset is outside the scope; it is note-locked; it is protected by a region lock that covers the track and has the
-  notes kind (sounding interval overlaps the lock range). Only the remaining in-scope notes are removed. Tracks not
+  notes kind, or by a locked section (sounding interval overlaps the lock or section range). Only the remaining in-scope notes are removed. Tracks not
   selected, chords, control events, section and region-lock metadata MUST stay byte-identical.
 - **FR-003 (locks fail closed)**: A selected track that is locked, or a region-lock value that cannot be read, MUST
   refuse the whole request with `regen.locked` before any change. After building the result, the function MUST verify
@@ -167,7 +189,8 @@ strategy.
 - **FR-004 (crossing and collision policy)**: Retained notes MUST never be shortened, moved or removed to resolve an
   overlap. A fresh note that would overlap a retained note of the same pitch on the same track MUST be shortened to end
   at that retained note's onset when the fresh note starts before it and at least 30 ticks remain; otherwise the fresh
-  note is left out. Fresh notes MUST end at or before the scope end (clipped). The report MUST give the counts removed,
+  note is left out. The same rule applies between two fresh notes of one regeneration (the later onset yields), so no
+  two same-pitch notes on one track overlap in the result. Fresh notes MUST end at or before the scope end (clipped). The report MUST give the counts removed,
   added, shortened for collision, left out for collision and clipped at the scope end.
 - **FR-005 (atomic direct function)**: The direct regeneration function MUST validate every selected track (existence,
   lock, strategy resolution) before modifying any track, and MUST leave its input unchanged on every error. Its
@@ -180,7 +203,8 @@ strategy.
   retries, rebases or merges by itself.
 - **FR-007 (determinism)**: Equal base song, scope, seed, resolved strategy and build MUST give a byte-identical result
   and report. The report MUST include a canonical event hash of the in-scope result (lowercase sha256 of the canonical
-  note list of the selected tracks), so two runs can be compared by hash.
+  note list of the selected tracks: per track in ascending id, the track id and each note's start, duration, pitch and
+  velocity sorted by those fields; note ids excluded), so two runs can be compared by hash.
 - **FR-008 (diversity diagnostic)**: Given two proposals on the same base and scope, a diagnostic MUST report the number
   of in-scope notes present in one and not the other (by start, duration, pitch, velocity), without ranking them.
 - **FR-009 (stored strategy resolution)**: Without an explicit strategy, the strategy for a track MUST be resolved as:
@@ -189,6 +213,9 @@ strategy.
   recorded but unknown. An explicit unknown strategy keeps `regen.unknown_strategy`. The resolution MUST be one named
   function shared by every caller (studio, CLI/MCP and the native variant generator), so no caller substitutes an
   engine silently.
+- **FR-013 (layering)**: The proposal MUST be a core value without workspace types; one acceptance helper in the
+  workspace layer builds the change request (base token, declared scope, reason) from it. The studio action keeps its
+  synchronous copy-on-success path and is not routed through proposals.
 - **FR-010 (callers)**: The studio's regenerate-selection action and the native variant generator MUST keep working
   through the copy-on-success contract and MUST surface the new refusal codes unchanged. Their behaviour on songs with
   no locks, no crossing notes and a known engine MUST stay byte-identical to before (parity with the MG-1010 baseline
