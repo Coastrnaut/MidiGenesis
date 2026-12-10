@@ -12,7 +12,7 @@ only copy of that moved text. The REV-16 split map (`docs/lab/research-review-au
 from the manuscript at commit 51932a979. It carries the fix-pass edits of commit 738e97a45. The split commit febaab8dd
 removed the moved text from `manuscript.md`.
 
-**Numbering.** Unprefixed section and table numbers refer to this report. Its tables carry a T prefix (Tables T1-T11).
+**Numbering.** Unprefixed section and table numbers refer to this report. Its tables carry a T prefix (Tables T1-T12).
 "Manuscript Section N", "manuscript Table N" and "manuscript limitation N" refer to `manuscript.md` as numbered after
 the split. Manuscript limitations are the numbered list in manuscript Section 8.2. Literature is cited author-year
 against the reference list of `manuscript.md`. This report has no reference list of its own.
@@ -829,6 +829,23 @@ tempo and key reach the structured arm as flags. So the structured arm meets the
 preregistered, from the project's declared key, not estimated from the notes (Section 9.1.1). In the structured arm
 the durations are the preset defaults (for example 77.8 s for a 180 s request). As preregistered, duration was not
 scored there.
+
+**Registration note (X2; 10A.4-4).** The X2 registration is not fully consistent, and the analysis followed one
+reading of it. This note states which. It is not a deviation item, and the registration is unchanged.
+- *Direction.* The question is directional: do structured attributes yield *higher* satisfaction than prose
+  (`preregistration.json:23`), with H1 "structured > prose" (`:28`). The family rule says Holm-Bonferroni at α = 0.05,
+  two-sided (`:10`). The analysis used the two-sided form. The exact Wilcoxon (`exp/stats.py:30-53`) and the exact
+  McNemar tests (`exp/stats.py:56-63`) are two-sided, and Holm was applied to the three seed-1 McNemar p values
+  (`exp/x12_analyze.py:68-69`). With no non-zero difference in any scored test, p = 1 under either form. The choice
+  changed no reported number.
+- *Metre.* The arm text says metre and duration are "scored in the prose arm only" (`preregistration.json:24`). The
+  constraint list defines metre with no arm limit (`:25`). The secondaries name both "each constraint separately ...
+  McNemar exact on seed 1" and "metre and duration satisfaction in the prose arm" (`:27`). Metre is not in the primary,
+  which is {tempo, key} only (`:26`). The analysis used both secondary readings. The run script scored metre for every
+  generation in both arms (`exp/x12_run.py:57`). The seed-1 McNemar loop covers tempo, key and metre in both arms
+  (`exp/x12_analyze.py:53-67`); this is Table T3 row 1. The all-seed metre and duration counts are prose-only
+  (`exp/x12_analyze.py:70-73`); these are rows 2 and 3. In the structured arm metre comes from the preset, so its
+  seed-1 metre score is met by construction (the ceiling above).
 
 **Post hoc, exploratory: genre** (`exp/posthoc_genre.py`; deviation 12). Genre could have separated the arms, but it
 was not a scored constraint. The project metadata shows what the offline parser did. It read tempo, key, metre and
@@ -1811,6 +1828,22 @@ reported as "not reproduced (platform patch needed)". Track B is retired, and th
 dropped. No step has run yet, so this report states no reproduction outcome. Plan:
 `docs/lab/research-review-audit/rev13-reproduction-plan.md` (REV-13). Commands:
 `docs/lab/research-review-audit/trackA-commands.md` (in preparation).
+
+**Hash scope (10A.4-6).** The record names four kinds of hash. Each covers a different object, so a match on one says
+nothing about another. Table T12 gives the scope of each. Paths are relative to `docs/lab/` unless they start with
+`docs/`. This repository uses SHA-1 object ids.
+
+**Table T12.** Which identity each hash covers.
+
+| Hash | Form | What it covers | What it does not cover | Where recorded |
+|---|---|---|---|---|
+| Git blob id | SHA-1 of a `blob <size>` header plus the committed bytes | One file's content as committed, after Git's line-ending normalisation. It is the same for an LF or a CRLF checkout. | The sha256 of the file. The bytes of a working copy (a CRLF checkout has other bytes; see the fixture note above). Example: the bin-root manifest has blob `874881e3`, but its committed bytes have sha256 `f3557d99...` | `git ls-tree cddd8b152` on the manifest path. Two notes put the word "blob" next to `f3557d99...` (`research-review-audit/rev13-reproduction-plan.md:90`; `paper/v2/reproduction-rules.md:75`): that value is the sha256 of the committed bytes, not the Git blob id. |
+| Source-register PDF sha256 (`cache_sha256`) | sha256 of the bytes of one cached file | One cached copy of a source, one edition, in `docs/lab/pdf` (or a working folder). `cache_status` "hash-verified" means that file was hashed and matched the recorded value. | The work as such, other editions, and other names: byte-identical copies under different names share one hash (`research-review-audit/rev01-archive-reconciliation.md:23`). | `paper/sources.json:88-94` (first work; same fields per work); `paper/sources.csv:1` (column `cache_sha256`); per link in `paper/evidence/literature/C01.json:31`, recomputed at `:37`. |
+| Archive index sha256 | sha256 recorded per row of `index.csv` in the private MG-doc archive | The bytes of one archived PDF as recorded when indexed. REV-01 hashed the actual bytes: all 868 files match their rows, with 807 distinct contents (`research-review-audit/rev01-archive-reconciliation.md:22-23`, MG-doc pin `:16`). | The sha256 of `index.csv` itself. A join of the register to the index compares two recorded hashes, not bytes (`:18`). | `research-review-audit/rev01-archive-reconciliation.md:16-24`; per link in `research-review-audit/rev01-link-ledger.csv:1` (column `recorded_sha256`, with `match`). |
+| Bin-root manifest `cddd8b152` | A Git commit id (SHA-1), not a sha256 | The commit that added `docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt`. Line 1 names the bin-root release folder; lines 2-47 give sha256, size and name for all 46 files in it (executables and DLLs). The build is not byte-reproducible, so these bytes are the only exact identity of what ran (`paper/v2/reproduction-rules.md:74-77`). | Source code, the run outputs, and the environment (`freeze-env.json` and `qt-listing.txt` have their own sha256, `paper/v2/reproduction-rules.md:78-79`). The file's own sha256 is of the committed LF bytes; a CRLF working copy hashes differently. | `docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt:1-47`; `paper/experiments.md:453`; this section, "RC1 evidence build". |
+
+Before two of these are joined, the bytes behind them are hashed again (as REV-01 did for the archive). A match
+between two recorded values is not a payload check.
 
 ---
 
