@@ -482,10 +482,15 @@ std::string dawImportChecklist(const Json& m) {
     for (const auto& t : m["tempos"].asArray())
         o << "- [ ] Tempo " << fmtBpm(t["bpm"].asDouble()) << " BPM at tick " << t["tick"].asInt() << " (bar " << t["bar"].asInt() << ")\n";
     for (const auto& t : m["meters"].asArray())
-        o << "- [ ] Time signature " << t["numerator"].asInt() << "/" << t["denominator"].asInt() << " at tick " << t["tick"].asInt() << "\n";
+        o << "- [ ] Time signature " << t["numerator"].asInt() << "/" << t["denominator"].asInt() << " at tick " << t["tick"].asInt()
+          << (t["bar"].isInt() ? " (bar " + std::to_string(t["bar"].asInt()) + ")" : std::string()) << "\n";
     o << "- [ ] Song file `" << m["song"]["file"].asString() << "` imports as " << (m["song"]["tracks"].asInt() - 1)
       << " MIDI tracks (plus the tempo/marker track) in the order below\n"
-      << "- [ ] Every stem file starts at bar 1 and ends at the same time as the song\n\n"
+      << "- [ ] Every stem file starts at bar 1 and ends at the same time as the song\n"
+      // MG-1039 (R8F12-AC03): host behavior with stems that carry tempo changes is documented, never claimed.
+      << "- Tempo and time-signature changes are written to the song file and to the conductor track of every stem. Whether a DAW "
+         "applies them when only a stem is imported depends on the DAW; import the song file first to set the project tempo map "
+         "(pending human validation).\n\n"
       << "## Tracks\n\n| # | File | Name | Channel | Program | Notes | Pitch range | Keyswitches | Lanes |\n|---|---|---|---|---|---|---|---|---|\n";
     for (const auto& s : m["stems"].asArray()) {
         std::string range = s["pitch_min"].isNull() ? std::string("-") : keyName(static_cast<int>(s["pitch_min"].asInt()), 4) + ".." + keyName(static_cast<int>(s["pitch_max"].asInt()), 4);
@@ -579,6 +584,7 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
         e["tick"] = static_cast<std::int64_t>(c.timeMap.barToTick(mc.bar));
         e["numerator"] = mc.numerator;
         e["denominator"] = mc.denominator;
+        e["bar"] = mc.bar + 1;  // MG-1039 (R8F12-AC03): 1-based bar of the change, beside its tick
         meters.push(e);
     }
     meta["meters"] = meters;

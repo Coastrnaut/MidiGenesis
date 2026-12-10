@@ -6,6 +6,7 @@
 //   mg_core_tests smf_contract_tool import FILE.mid         sorted note lines at 480 PPQ, then warning lines
 //   mg_core_tests smf_contract_tool roundtrip <case>        export then import in memory, per track name
 //   mg_core_tests smf_contract_tool read FILE.mid           "ok" or "refused: <code>: <message>"
+//   mg_core_tests smf_contract_tool pack <case> DIR         MG-1039: production MIDI folder DIR/<case>/
 // Exit 0 success, 1 refused file or failure, 2 usage.
 #include <algorithm>
 #include <cstdio>
@@ -14,6 +15,7 @@
 #include <vector>
 
 #include "midigenesis/core/score.h"
+#include "midigenesis/export/production_midi.h"
 #include "midigenesis/midi/smf.h"
 #include "mg_test_main.h"
 
@@ -81,6 +83,41 @@ bool buildCase(const std::string& name, Composition& c) {
         c.tracks.push_back(d);
         c.tracks.push_back(b);
         c.tracks.push_back(k);
+    } else if (name == "timebase_ac04" || name == "timebase_ac03") {
+        // MG-1039 (R8F11-AC04, R8F12-AC01): 7/8 bars 1-2 then 4/4 from bar 3; 120 BPM then 90 BPM at bar 3 (tick 3360).
+        const bool ac03 = name == "timebase_ac03";
+        c.timeMap = TimeMap(480);
+        c.timeMap.setMeter(0, 7, 8);
+        c.timeMap.setMeter(2, 4, 4);
+        c.timeMap.setTempoMicros(0, 500000);
+        c.timeMap.setTempoMicros(3360, 666667);
+        if (ac03) {  // three tempos and three meters over six bars (spec Clarifications answer 5)
+            c.timeMap.setMeter(4, 5, 4);
+            c.timeMap.setTempoMicros(7200, 428571);
+            Track l = track(10, "Lead", TrackRole::Lead, 0, 80);
+            l.notes = {note(1, 0, 12000, 72, 90)};
+            c.tracks.push_back(l);
+        } else {
+            c.keyChanges.push_back(KeyChange{2, KeySignature{}});  // conductor key event at bar 3
+            Section verse;
+            verse.label = "verse";
+            verse.type = "verse";
+            verse.startBar = 2;
+            verse.bars = 3;
+            c.sections.push_back(verse);  // conductor marker at bar 3
+            Track d = track(10, "Drums", TrackRole::Drums, kPercussionChannel, 0);
+            d.notes = {note(1, 3360, 480, 36, 100), note(2, 5280, 480, 36, 100), note(3, 7200, 480, 36, 100)};
+            Track b = track(11, "Bass", TrackRole::Bass, 1, 33);
+            b.notes = {note(4, 0, 1680, 40, 90), note(5, 1680, 1680, 40, 90), note(6, 3360, 1920, 43, 90)};
+            Track k = track(12, "Keys", TrackRole::Piano, 2, 0);
+            k.notes = {note(7, 0, 480, 60, 80), note(8, 2400, 240, 64, 80), note(9, 3360, 1920, 67, 80), note(10, 5280, 1920, 67, 80)};
+            Track l = track(13, "Lead", TrackRole::Lead, 3, 80);
+            l.notes = {note(11, 0, 1680, 72, 90), note(12, 1680, 1680, 74, 90), note(13, 3360, 3840, 76, 90), note(14, 7200, 1920, 76, 90)};
+            c.tracks.push_back(d);
+            c.tracks.push_back(b);
+            c.tracks.push_back(k);
+            c.tracks.push_back(l);
+        }
     } else {
         return false;
     }
@@ -180,6 +217,18 @@ int modeRoundtrip(const std::string& name) {
     return 0;
 }
 
+// MG-1039: the production MIDI folder of a case (song, stems, stems.json, checklist) under DIR/<case>.
+int modePack(const std::string& name, const std::string& dir) {
+    Composition c;
+    if (!buildCase(name, c)) { std::cerr << "unknown case " << name << "\n"; return 2; }
+    exporter::ProductionOptions opt;
+    opt.name = name;
+    auto r = exporter::exportProductionMidi(c, dir, opt);
+    if (!r) { std::cout << "refused: " << r.error().code << ": " << r.error().message << "\n"; return 1; }
+    std::cout << "pack " << r.value().directory << "\n";
+    return 0;
+}
+
 int modeRead(const std::string& path) {
     auto bytes = midi::readFileBytes(path);
     if (!bytes) { std::cout << "refused: " << bytes.error().code << ": " << bytes.error().message << "\n"; return 1; }
@@ -196,6 +245,7 @@ MG_TEST_MAIN_ARGS(smf_contract_tool, int argc, char** argv) {
     if (a.size() == 2 && a[0] == "import") return modeImport(a[1]);
     if (a.size() == 2 && a[0] == "roundtrip") return modeRoundtrip(a[1]);
     if (a.size() == 2 && a[0] == "read") return modeRead(a[1]);
+    if (a.size() == 3 && a[0] == "pack") return modePack(a[1], a[2]);
     std::fprintf(stderr, "usage: smf_contract_tool export CASE OUT.mid | import FILE | roundtrip CASE | read FILE\n");
     return 2;
 }

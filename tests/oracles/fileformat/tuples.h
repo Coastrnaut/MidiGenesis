@@ -65,6 +65,11 @@ TupleReport readTuples(const SmfFile& f);
 // Region membership by onset only, half-open [start, end).
 bool inRegion(std::int64_t onset, std::int64_t start, std::int64_t end);
 
+// MG-1039: bar starts of a file from its own track-0 tempo and meter maps, at the file's division. One line per bar
+// "bar N tick T us U" (bars 1-based, while T is before the file end), then "end tick E us U"; U = microseconds from
+// tick 0 rounded to nearest (sum of ticks x us per quarter / division); the file end is the latest end-of-track tick.
+std::string barsText(const SmfFile& f);
+
 // Canonical JSON (contracts/oracle-smf-cli.md of MG-1037): fixed key order, one tuple or flag per line.
 std::string tuplesJson(const TupleReport& r);
 

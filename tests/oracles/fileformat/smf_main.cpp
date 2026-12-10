@@ -239,6 +239,17 @@ int tuplesMode(const std::string& path) {
     }
 }
 
+// MG-1039: bar starts and microseconds from the file's own tempo and meter events.
+int barsMode(const std::string& path) {
+    try {
+        std::cout << barsText(parseSmf(readFileBytes(path)));
+        return 0;
+    } catch (const SmfError& e) {
+        std::cout << refusedLine(e) << "\n";
+        return 1;
+    }
+}
+
 int spansMode(const std::string& path) {
     try {
         SmfFile f = parseSmf(readFileBytes(path));
@@ -374,6 +385,7 @@ int main(int argc, char** argv) {
         if (args.size() == 2 && args[0] == "--check") return checkMode(args[1]);
         if (args.size() == 2 && args[0] == "--tuples") return tuplesMode(args[1]);
         if (args.size() == 2 && args[0] == "--spans") return spansMode(args[1]);
+        if (args.size() == 2 && args[0] == "--bars") return barsMode(args[1]);
         if (args.size() == 4 && args[0] == "--region") return regionMode(args[1], args[2], args[3]);
         if (args.size() == 3 && args[0] == "--hex2mid") return hex2mid(args[1], args[2]);
         if (args.size() == 4 && args[0] == "--mutate") return mutateMode(args[1], args[2], args[3]);

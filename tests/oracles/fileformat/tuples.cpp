@@ -160,6 +160,44 @@ TupleReport readTuples(const SmfFile& f) {
 
 bool inRegion(std::int64_t onset, std::int64_t start, std::int64_t end) { return onset >= start && onset < end; }
 
+std::string barsText(const SmfFile& f) {
+    const std::int64_t div = f.division;
+    std::vector<std::pair<std::int64_t, std::int64_t>> tempo;
+    std::vector<std::tuple<std::int64_t, int, int>> meter;
+    if (!f.tracks.empty()) {
+        for (const auto& t : tempoList(f.tracks[0])) tempo.push_back(t);
+        for (const auto& m : meterList(f.tracks[0])) meter.push_back(m);
+    }
+    std::int64_t end = 0;
+    for (const auto& tr : f.tracks)
+        for (const Event& e : tr)
+            if (e.kind == EvKind::Meta && e.type == 0x2F) end = std::max(end, e.tick);
+    auto micros = [&](std::int64_t tick) {
+        std::int64_t num = 0, at = 0, us = 500000;
+        for (const auto& [t, u] : tempo) {
+            if (t >= tick) break;
+            num += (t - at) * us;
+            at = t;
+            us = u;
+        }
+        num += (tick - at) * us;
+        return (num + div / 2) / div;
+    };
+    std::string o;
+    int num = 4, den = 4;
+    std::int64_t t = 0;
+    for (int bar = 1; t < end; ++bar) {
+        for (const auto& [mt, n, d] : meter)
+            if (mt <= t) { num = n; den = d; }
+        o += "bar " + std::to_string(bar) + " tick " + std::to_string(t) + " us " + std::to_string(micros(t)) + "\n";
+        const std::int64_t len = num * 4 * div / den;
+        if (len <= 0) break;
+        t += len;
+    }
+    o += "end tick " + std::to_string(end) + " us " + std::to_string(micros(end)) + "\n";
+    return o;
+}
+
 std::string tuplesJson(const TupleReport& r) {
     std::string o = "{\n \"ppq\": 480,\n \"tempo\": [";
     for (std::size_t k = 0; k < r.tempo.size(); ++k)
