@@ -24,7 +24,7 @@ The guard edits (T020-T022) wait until MG-1047's and MG-1048's guard commits are
 - [ ] T002 [P] [US1] Write key notes and expected files in `tests/oracles/theory/contract/{notes,expected}/`: `key_12a`, `key_12c` (temperley), `key_12d`, `key_empty`, `key_flat`, `key_metadata_trap` (E major scale notes, declared key D minor, a chord map; expected key E major and tonal evidence key D minor), `key_dorian` (hand Pearson working to 4 decimals, tol abs:0.00005)
 - [ ] T003 [P] [US2] Write voice notes and expected files: `vl_parallel_fifths` (C4/F3 -> D4/G3), `vl_parallel_octaves`, `vl_oblique` (absent parallel rules), `vl_contrary` (absent), `vl_hidden_outer`, `vl_crossing`; each with interval working
 - [ ] T004 [P] [US3] Write spacing notes and expected files: `sp_7a`, `sp_7b` (absent), `sp_7c` (absent), `sp_two_voice` (not_applicable no_upper_pair), `sp_pop_v2` (definitions 2, severity info) and its chorale twin `sp_chorale_v2` (warning)
-- [ ] T005 [P] [US4] Write cadence notes and expected files under definitions 1 and 2: `cad_pac`, `cad_iac_soprano` (iac_reason soprano_not_tonic), `cad_dc`, `cad_pc` or `cad_hc`, `cad_unknown_chord` (not_applicable unknown_chord, absent cad.type finding), `cad_missing_inputs` (no_chord_map / no_key / no_phrase_end variants)
+- [ ] T005 [P] [US4] Write cadence notes and expected files under definitions 1 and 2: `cad_pac`, `cad_iac_soprano` (iac_reason soprano_not_tonic), `cad_dc`, `cad_pc`, `cad_hc`, `cad_unknown_chord` (not_applicable unknown_chord, absent cad.type finding), `cad_missing_inputs` (no_chord_map / no_key / no_phrase_end variants)
 - [ ] T006 [P] Write `contract/planted/*.json`: one wrong expectation per acceptance area (key tonic, parallel tick, spacing severity, cadence subtype), each with `planted_field`
 - [ ] T007 Write `contract/cases.txt` (case | notes | definitions | profile | expected | plant) including the four mutation rows (`interval` -> vl_parallel_fifths must fail, `rotation` -> key_12d, `voice-order` -> vl_crossing, `cadence-order` -> cad_pac) and the usage/io/validation rows (`--profile as` exit 2, `--performed` with definitions 1 exit 2, missing file exit 3, not-JSON exit 5, overlapping notes in v1 exit 5)
 - [ ] T008 Write `tests/oracles/theory/contract/README.md` and `contract/manifest.sha256` (cmake -E sha256sum over notes/, expected/, planted/, cases.txt; sorted)
@@ -53,7 +53,7 @@ The guard edits (T020-T022) wait until MG-1047's and MG-1048's guard commits are
 
 ## Phase 7: Independence guard (S18, after MG-1047 and MG-1048)
 
-- [ ] T019 Confirm MG-1047's and MG-1048's guard commits are in the branch (git log on `cmake/OracleIndependence.cmake`)
+- [ ] T019 Confirm MG-1047's and MG-1048's guard commits are in the branch (git log on `cmake/OracleIndependence.cmake`); if MG-1048 is still waiting on MG-1042 when T018 is done, park T020-T022, report it to the lead and ask whether to reorder S18 (default: wait; everything else proceeds)
 - [ ] T020 Extend `cmake/OracleIndependence.cmake`: theory header names in rule (a); `tests/oracles/theory` comparison set `src/theory/*.cpp`, `src/analysis/key_estimate.cpp` for rule (b)
 - [ ] T021 Register the planted target `mg_oracle_planted_theory_header` (LIST planted, EXCLUDE_FROM_ALL) and `include(.../oracles/theory/Register.cmake)` in `tests/oracles/CMakeLists.txt`; update the pass regex count
 - [ ] T022 Extend `tests/oracles/OracleIndependenceTest.cmake`: require `target=mg_oracle_theory`; count the theory header-name planted case
