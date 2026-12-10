@@ -19,6 +19,9 @@ frozen file; Q7 `help.json`'s default is repointed away from `p1/RESULTS.md` and
 counting rule were already settled. Planned total: 34 documents under the 39 cap. Nothing moves before the RC1 runs
 end and X06 closes. The question blocks below are kept as the record of what was asked.
 
+Checklist ids changed on 2026-12-09: XR-04 is now XC-26, and XR-14/XR-15 are XC-11/XC-12 (see the closeout
+checklist's "Old id to new id" table).
+
 ## What changed since the first version
 
 1. **The owner set the counting rule.** Relayed by the PM, verbatim: "Also count tool READMEs". This is option 2 of

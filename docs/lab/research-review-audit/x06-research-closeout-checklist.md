@@ -1,165 +1,177 @@
-# X06: research's checklist for the RC1 closeout (draft, research, 2026-12-09)
+# X06: research's closeout checklist for RC1 (research, 2026-12-09)
 
-States refreshed on 2026-12-09 at about 19:40 EST, on `research/paper` at a60297e8e. See "State of each item" below.
+Refreshed on 2026-12-09 at about 20:30 EST, on `research/paper` at 6154a8f17. This is the single list research works
+through from the end of the RC1 runs (Sat 2026-12-12 23:59 EST) to the X06 closeout. Items 1-3 start inside the run
+window, because later items need them.
 
-This list covers what research must deliver or verify after the RC1 exploratory runs end and before Round 8 can merge.
-Round 8's first merge into main waits for X06 (owner, Q-R8-1, 2026-12-09 16:47 EST: "After X06 (Recommended)").
+Round 8's first merge into main waits for X06 (owner, Q-R8-1, 2026-12-09 16:47 EST: "After X06 (Recommended)"). The
+documentation cut comes after X06 (doc-cut-decision-packet.md, answer sheet).
 
-It is a plan. It changes no ledger, registration, deviation row, spec or MG/RP id. No run output was read to write it.
-out/, the holdout, its backup and MidiGenesis-out were not opened or searched.
+It is a plan. It changes no ledger, registration, deviation row, spec, protocol or MG/RP id. No run output was read to
+write it, and it states or predicts no RC1 outcome. out/, the holdout, its backup and the private results repository
+were not opened or searched.
 
 ## Sources
 
-| Short name | File |
+| Key | File |
 |---|---|
-| R8 | Round 8 master plan, section 2.1, gates X01-X06 (`origin/round8/refactor`, `docs/lab/engineering/rounds/round8/round8-master-plan.md`) |
-| REV18 | [rev18-reconciliation.md](rev18-reconciliation.md), sections 13-14 (closeout blockers REV-11, REV-06, REV-14) |
-| REV11 | [rev11-limitations-register.md](rev11-limitations-register.md) (42 entries, X1-X15, "To fill at closeout") |
-| REV13 | [rev13-reproduction-plan.md](rev13-reproduction-plan.md) (Tracks A, B, C; section 1 rule edits; section 6) |
-| MAP | [lab-consolidation-map.md](lab-consolidation-map.md), section 4 (owner decisions 1-7) |
-| BRN | [../round7/baseline-readiness-note.md](../round7/baseline-readiness-note.md) (C1-C3, T017, release-folder manifest) |
-| MAT | [../round7/run-readiness-matrix-2026-12-08.md](../round7/run-readiness-matrix-2026-12-08.md) (order item 6, window note) |
-| CMD | [../paper/v2/rp031-stage1-commands.md](../paper/v2/rp031-stage1-commands.md) (paid-run rulings) |
+| DISC | [rc1-disclosure-register.md](rc1-disclosure-register.md): last three sections (start condition, superseded start condition, spending outside the evidence lines) |
+| SPEND | [rc1-supplement-spend-plan.md](rc1-supplement-spend-plan.md) at 943095e2f (the frozen supplement protocol; blob sha256 0802454d...) |
+| BLK | [rc1-supplement-block-checks.md](rc1-supplement-block-checks.md) (F1-F6, K01-K15, E1, E2, S1-S4, D1; status lines; messages) |
+| CMD | [../paper/v2/rp031-stage1-commands.md](../paper/v2/rp031-stage1-commands.md): stage 2 guards, rulings, supplement record, hand-over order |
+| TR | [../paper/technical-report.md](../paper/technical-report.md): section 7.2 fill rules; TR SLOT 7, 7.1, 7.2 |
+| MS | [../paper/manuscript.md](../paper/manuscript.md): RC1 SLOT A-J and Table 11 (section 6.3) |
+| EXP | [../paper/experiments.md](../paper/experiments.md): sections 5 (42 entries) and 6 (paid work, supplement, MIDI lane) |
+| CUT | [doc-cut-decision-packet.md](doc-cut-decision-packet.md) (6 open owner questions; cut after X06) |
+| README | [../paper/README.md](../paper/README.md) (11 files, read-only records, closeout record placeholder) |
+| DEVm | `MSYS_NO_PATHCONV=1 git show main:docs/lab/paper/deviations.md`, items 32-37 (main at 6deba9dcf; research/paper has items 1-31 only) |
 | RPT | [../paper/v2/rp031-report.md](../paper/v2/rp031-report.md) (skeleton, steps 1-17, tables T1-T8) |
-| RULES | [../paper/v2/reproduction-rules.md](../paper/v2/reproduction-rules.md) (units, tolerances, causes, labels, record pins) |
-| PLAN | [rev06-16-internal-paper-plan.md](rev06-16-internal-paper-plan.md), section 2.8 (RC1 SLOT A-J) |
+| FS | [rev11-fill-sheets.md](rev11-fill-sheets.md) and [rc1-fill-crosswalk.md](rc1-fill-crosswalk.md) (44 sheets to slots) |
+| REV11 | [rev11-limitations-register.md](rev11-limitations-register.md) |
+| REV13 | [rev13-reproduction-plan.md](rev13-reproduction-plan.md) and [../paper/v2/reproduction-rules.md](../paper/v2/reproduction-rules.md) |
+| R8 | Round 8 master plan, section 2.1, gates X01-X06 (`origin/round8/refactor`) |
 
 ## How to read the items
 
-- **Waits on** names the run, entry or decision that must exist first. "None" means it can start now.
-- **Prep now** is "yes" when the item can be prepared before the runs end without reading any run output. "Partial"
-  means a template or draft can be made now and the values are filled later.
-- **Owner** is the party that does the work. Research verifies every item it does not own.
-- The closeout record is the closeout section of `docs/lab/paper/README.md` (MAP and PLAN: it replaces the old ledger
-  files). Until the documentation cut, it can sit in this folder and move later.
-- Items XR-01 to XR-26 are in dependency order. An item never depends on a later one in that range. XR-27 to XR-32
-  were added on 2026-12-09 evening and are appended to keep the numbering. They are in dependency order among
-  themselves. XR-22 to XR-26 also wait on some of them, as stated in each new row.
-- **State** is one of: done (with the commit), in progress (what exists, what is left), or open.
+- Each item has: the step, its input (a file, or the lead's report), its pass condition, who acts, and what is
+  blocked until it passes.
+- Items are in dependency order. No item needs a later one.
+- "Lead" is the engineering lead session that runs every paid and offline line. "PM" is the coordinating session.
+  Owner answers come through the PM, verbatim, with the EST time.
+- State is one of: done (commit), partial (what exists, what is left), or open.
+- Values come only from verified result files, wire logs, manifests, `spend-total` and the operator log.
 
-## State of each item (2026-12-09, about 19:40 EST)
+## Done tonight (before the runs end)
 
-Counts: 5 done, 12 in progress, 15 open (32 items).
+These were items of the earlier version. They need no further work except where a later item says so.
 
-| ID | State | Evidence (commit) | What is left |
-|---|---|---|---|
-| XR-01 | done | c0727899d: RPT section 2 pins filled. Protocol and supplement sha256 match the registered prefixes. RV, midigenesis_ws and midigenesis hashes from manifest cddd8b152. | Nothing. |
-| XR-02 | done | Rulings in CMD with commits: R4 and R7 15883d90a, R6 1386e257b, R8 variance block c0727899d, R9 undefined realised key dd710290c (from REV-12), R10 truncated role answers fcb838c67. MG-923 `met` fields named in RPT step 9. All copied into RPT sections 5 and 8 (b73c8de7f). No TODO left in RPT. | No deviation row was needed: no ruling reads beyond the registered text. |
-| XR-03 | open | Draft wording in REV13 section 1, edit 2. | No deviation-log row and no owner answer yet. Must land before any A1 output. |
-| XR-04 | in progress | Decision packet 73b2cdc54 (7 decisions, recommendations, 25 registration paths in repath.cpp, answer sheet). | The "Owner answer" column is empty for all 7. Send through the PM; record the answers in MAP section 4. |
-| XR-05 | done | a5ea7a526: `rev11-fill-sheets.md`, 44 sheets (42 entries, RP-031, supplement). Each names its evidence files, fill fields and shrink counts. All values blank. | Nothing until XR-17. The sheets sit beside REV11, not inside it. |
-| XR-06 | in progress | PLAN 2.8 SLOT A-J exist. cd15d9e4d corrected SLOT G to items 32-35. The split map a20ebd4bc places the slots and the new Table 11. | The feed column (slot to XR item and file) is not written. |
-| XR-07 | done | bc2552cc3 (REV-06 reframe). Checked by the REV-17 delta check 8b0f62aa0: 170 sentences, 159 correct, 11 fixes queued (see XR-29). | REV18 rows REV-06, 1.2-1 and 5.1-a/b can be marked done. |
-| XR-08 | done | c094637f9 (record check) and 32c168faf (`v2/reproduction-C.md`: pass; MG-963 gate 200610Z log hashes; 66/66 r7_equiv; runner_slim first-attempt pass). | One gap: the ledger cites run 185826Z, not 200610Z. Carry it to XR-25. |
-| XR-09 | open | None. | The custody summary table is not drafted. |
-| XR-10 | in progress | RPT section 3 shell (paid lines). The paid-line table in `experiments-inventory-draft.md` has a C2 column (a20ebd4bc, 99621d858). | The offline per-entry C2 rows. All values wait on the run files. |
-| XR-11 | open | RPT T1 and section 7 shells exist. | Waits on the last paid line and the window close. |
-| XR-12 | in progress | `experiments-inventory-draft.md`: 42 RC1 rows and the paid-line table, outcomes blank (a20ebd4bc); X1-X8 sources settled in `experiments-discrepancies.md` (99621d858). RPT section 4 shell. | Every status and count waits on the operator log and verified result files. |
-| XR-13 | open | None. | Waits on XR-12 and the MidiGenesis-out pushes. |
-| XR-14 | in progress | RPT section 8 (b73c8de7f) lists D32-D35 with append commits and rulings R0-R10 with commits. Item 35 exists: 412db032c (19:01 EST), on local main only. Ruling times checked so far: R1 17:34:08 before the first A+B call at about 17:34:35; R2 18:03:01 (R3 2e1657a0d). | Byte check of rows 32-35 after XR-28. Commit times against the first affected call for every other ruling, from the operator log. |
-| XR-15 | open | None. | Waits on all offline entries. |
-| XR-16 | in progress | RPT skeleton extended at b73c8de7f: rulings with commits, empty T3b (key recount) and truncation column, limitations 11-12. | Every table is empty. Waits on XR-10 to XR-14. |
-| XR-17 | in progress | The fill sheets (XR-05) are ready. | All 42 values wait on verified result files. |
-| XR-18 | open | None. | Waits on XR-03, XR-13 and XR-15. |
-| XR-19 | open | None. | Waits on a Linux build of 3190b5597 and XR-18. |
-| XR-20 | open | None. | Waits on XR-18 and XR-19. |
-| XR-21 | in progress | `paper/candidate-studies.md` draft 254e1ea0c (CS-1..CS-10, oracle prerequisites, rejected designs, 11 owner questions). Readiness tracker 33805182e (48 prerequisites). | RC1 cost per cell from XR-16 T7. |
-| XR-22 | open | None. | Waits on the results and on XR-27, XR-29 and XR-30. |
-| XR-23 | open | The delta check 8b0f62aa0 is a pre-step only. The lit sweep integration c7f5935b6 and the C05/C20 nodes 9a074da35 changed claim wording that the rerun must check. | Waits on XR-22. |
-| XR-24 | in progress | Package manifest c758d0b28; README draft with locator tables 7af25ed9d; REV-15 fixture scan c2ad026f7. | Locator SHAs must be re-taken (XR-32). Path check waits on XR-22. |
-| XR-25 | in progress | Inputs drafted: `findings-backlog.md` (c26ed7ecb; placements 51932a979, a8e1f4222, 7d09de9ae: MG-1043/1044, 1054, 1058, 1104-1108), `reviews.md` (2ad7f4e00, 20 open items). | The packet itself. Add the XR-08 ledger gap and any parked XR-04 decision. |
-| XR-26 | open | None. | Waits on XR-25 and XR-27 to XR-32. |
-| XR-27 | in progress | `rev16-split-map.md` a20ebd4bc (107 headings). `paper/technical-report.md` draft committed at a60297e8e (12 sections, 1,747 lines, 167 cross-reference changes), assembled from manuscript sha256 bc702df7.... `manuscript.md` is unchanged. | The split commit itself: cut `manuscript.md` to its new outline. |
-| XR-28 | open | Item 35 is on local main (412db032c), not on research/paper. | Merge main between gates. |
-| XR-29 | open | Queued: 11 REV-17 delta fixes (8b0f62aa0); C05/C20 list, 8 text edits and 4 reference entries (9a074da35). | Waits on XR-27 (and XR-28 for fixes 4-6). |
-| XR-30 | in progress | Disclosure table rows 26-34 in the manuscript, checked in substance by 8b0f62aa0 (E11). Split map: new Table 11 in manuscript section 6.3. | Row 35 is missing (delta fix 6). Rows for any item after 35. |
-| XR-31 | open | `mg1106-port-rules-goldens.md` 3c4062bd6 (19 items, 73 cases); `s6-golden-cases.md` (G01-G22); G21d computed case 06a54d5ad. | No second hand pass yet on either file. |
-| XR-32 | open | README draft locator table uses SHAs at 51932a979. | Waits on the deletion commits. |
-
-Tonight's work not tied to one item: the songwriter guide brought current with the frozen build (2eaf3e6a8 review,
-344a6282a edits, 24 fixes) and the S-9/S-11 protocol clauses (1daa3f7c2). Both feed the 400 USD study, not X06.
-
-## Phase 1: prepare now (no run output needed)
-
-| ID | Deliverable or check | Waits on | Lands in | Acceptance | Owner | Prep now |
-|---|---|---|---|---|---|---|
-| XR-01 | Fill the pin TODOs of the RP-031 report: full sha256 of rp031-protocol.md (f84834c5...), paid-supplement-draft.md (cbab5b65...), RV mg_qt_tests (379ee276...), and the names and sha256 of the frozen midigenesis_ws and midigenesis binaries. | None. The values come from committed records (freeze record 3b30d4a9b, release-folder manifest cddd8b152, the registration rows). | RPT section 2 | Every TODO in section 2 replaced with a full value and its source commit. Each value equals the committed record. | Research | yes |
-| XR-02 | Fix the open analysis rules of the RP-031 report before any adherence value exists. Done at 15883d90a (CMD "Pre-analysis rulings", 19:08 EST): arm B as registered (ruling R4), direction C greater, engine seeds 1-5, arm C cell = committed plan at the 5 seeds (route's final song as sensitivity only), hash re-check with `cmake -E sha256sum`. Later rulings: variance block c0727899d, undefined realised key dd710290c, truncated role answers fcb838c67; all copied into RPT sections 5 and 8 (b73c8de7f). | None. Must land before RPT step 9. | CMD (rulings). RPT sections 5 and 8. A dated row in `docs/lab/paper/v2/deviation-log.md` only if a rule reads beyond the registered text. | Every TODO in RPT section 5 points to a committed ruling. Each ruling's commit time is before the first adherence computation. Any deviation row has the owner's approval relayed by the PM. | Research (draft); owner via PM (any deviation row) | yes (two points left) |
-| XR-03 | Track A label decision. Same-host recomputation on the frozen bytes is labelled "same host, frozen binaries, recomputation". It is never called an independent-host reproduction. The A3 rebuilt-binary leg is optional. The independent second host (A-ind) is listed as not done. | None to decide. Must be decided before any reproduction output (RULES, last paragraph). | One dated, owner-approved row in `docs/lab/paper/v2/deviation-log.md` (REV13 section 1, edit 2). Edit 1, the record pins, is already in RULES. | The row is committed before the first A1 output. It quotes the owner's words and time. If the owner declines, Track A is reported as "not run" and A1 does not start. | Owner via PM; research drafts | yes |
-| XR-04 | Owner decisions for the documentation cut (MAP section 4), sent as one packet through the PM. See the sub-table below. | None to prepare. Decisions 1 and 2 take effect only after the runs and after X06. | MAP section 4 (decision record: owner's words verbatim, with time) | All seven decisions recorded, or each one parked with a stated default. No file moves or deletes before its decision. | Owner via PM; research drafts | yes |
-| XR-05 | Fill procedure for the limitations register: for each entry, name the result.json field or count that fills "Actual outcome" and "Actual effective n", and each shrink count (zero pairs, k, refusals, undefined boundaries, distinct realisations, fuzzed cells). | None. Uses only the registry and the entry contracts. | REV11 "To fill at closeout" (a per-entry field map) | All 42 entries have a named source field for every empty column. No value is entered. | Research | yes |
-| XR-06 | Slot map for the internal paper: SLOT A-J (PLAN 2.8) each tied to the item below that feeds it. | None | PLAN section 2.8 (a feed column), or the manuscript's slot comments | Every slot names its source item and file. SLOT I is marked "after C-H". | Research | yes |
-| XR-07 | REV-06 reframe (closeout blocker): the manuscript as an internal exploratory report. Shorter title, abstract that leads with the problem, answered and deferred questions apart, negatives beside positives. Results stay as empty slots. | None. Slots are filled in XR-22. | `docs/lab/paper/manuscript.md` | Title and abstract no longer present a paper for review. Answered and deferred questions are in separate sections. Every RC1 number is still a slot. REV18 rows REV-06, 1.2-1 and 5.1-a/b can be marked done. | Research | yes |
-| XR-08 | Track C1: recompute the sha256 of the equivalence report, the gate manifest (fc1c9791...) and its logs. Confirm every r7_equiv_* test and research.r7_runner_slim passed in gate MG-963/20261209T200610Z on 3190b5597. List deviation item 26's open D items. | None. Reads gate records only, not run outputs. The PM schedules it. | `docs/lab/paper/v2/reproduction-C.md` | Every hash equals the recorded value. The passed set equals the one the record names. Label: "equivalence of the simplified experiment code on development inputs, before the freeze". A hash that differs is a custody finding sent to the PM. | Research | yes |
-
-### XR-04 sub-table: the seven documentation-cut decisions (MAP section 4)
-
-| # | Decision | Earliest it can take effect |
+| Old id | What | Commit |
 |---|---|---|
-| 1 | E17 transition variants (27 files) move unchanged to `tests/fixtures/`, `manifest.sha256` checked, docs copy deleted | After the RC1 runs (E17 reads the folder) |
-| 2 | `round6/experiments-r6.md`: stays for good, or moves after X06 with a `repath.cpp` change | After X06 |
-| 3 | Paper-side registered files: merge `v2/deviation-log.md` into `deviations.md`; fate of `v2/decision-rules.md`, `v2/rp031-protocol.md`, `v2/paid-supplement-draft.md` | After XR-15 and XR-14 cite them |
-| 4 | The 11 research files count on their own, or become chapters of volumes 10 and 11 (39-file cap) | Round 8 documentation phase |
-| 5 | Stale paths inside frozen records resolve by commit SHA through a locator table in `paper/README.md` | Before any file those records name is deleted |
-| 6 | The 400 USD study protocol: its own frozen file, or a frozen section of `candidate-studies.md` | At that study's registration |
-| 7 | `tests/evidence/entries/m9/real/help.json`: re-record in Round 8, or keep the old default as a dead string | Round 8 |
+| XR-01 | RPT section 2 pins filled | c0727899d |
+| XR-02 | RP-031 pre-analysis rulings | 15883d90a; c0727899d (variance block); dd710290c (undefined key); fcb838c67 (truncated answers); copied into RPT b73c8de7f |
+| XR-05 | REV-11 fill sheets (44) | a5ea7a526; disclosures and guards carried in d0ab9a35c |
+| XR-06 | Slot feed map: 44 sheets to 26 slot units, with sources for the 9 unfilled slots | 455aed9b3 |
+| XR-07 | REV-06 reframe | bc2552cc3 |
+| XR-08 | Track C1 | c094637f9, 32c168faf (ledger cites run 185826Z, not 200610Z: carried to item 28) |
+| XR-27 | REV-16 split | febaab8dd, 354e86c4b, b2b39e3dc |
+| XR-29 | REV-17 delta fixes 1-11 and C05/C20 edits | 738e97a45 |
+| XR-31 | Goldens second pass (66/66 agree) | 2150399d7 |
+| - | Disclosure register (42 entries) | 8aee0a64e |
+| - | Offline start condition and its supersession | e1dd752f3, 613836556 |
+| - | MIDI-lane and unfrozen-build disclosure lines | 12cb97f8d |
+| - | Supplement protocol frozen; sha256 recorded; hand-over order recorded | 943095e2f; fe52db931; 791c068f9 |
+| - | Supplement per-block check list | 312d14308 |
+| - | TR 7.2 fill rules (17 contrasts) | 741f97b05 |
+| - | RC1 fill fixes (neutral wording, Holm m = 17 step, Table 11 rows 22, 23, 25) | 80cbdef5a |
+| - | experiments.md sections 5-6 merged; start line fixed | 88ef63c85; d0266fbfe |
+| - | Paper README | 2fe6e2583 |
+| - | reviews.md merge; findings backlog FB-070..078 | e945fd0a0; cb8aa9804 |
+| - | Doc-cut packet refreshed | 6154a8f17 |
 
-## Phase 2: during the window (until Sat 2026-12-12 23:59 EST)
+## A. Inside the run window (until Sat 2026-12-12 23:59 EST)
 
-| ID | Deliverable or check | Waits on | Lands in | Acceptance | Owner | Prep now |
+| ID | Step | Input | Pass condition | Who | Blocked until done | State |
 |---|---|---|---|---|---|---|
-| XR-09 | Before-window custody: before each run window, the operator compares `<bin-root>/release` with the 46-file manifest (cddd8b152, blob f3557d99...), recomputes the Qt listing (C3, before each paid window) and reruns freeze-env. Research checks that each window has its comparison line. Quiet windows for E46, E41 and E49; every other entry logs the active agent count. | Each run window | Operator log and run notes (MidiGenesis-out). Research's summary in the closeout record, custody section. | One comparison per window: 46 of 46 equal, 0 extra, 0 missing; Qt listing equal; freeze-env equal. Any difference makes the runs after it not_run / provenance_mismatch or environment_mismatch. Quiet-window entries show no Round 8 agent, gate or MIDI lane activity. | Engineering (operator); research verifies | partial (summary table now) |
-| XR-10 | C2 provenance, line by line. Paid lines: requested and served model ids equal claude-opus-5-5; `--effort medium` and `--timeout 600` in result.json or the run record. Offline entries (FZ-06): every recorded call names the frozen release configuration and program; argv, order and count match the frozen plan listing. | Each paid line's result.json and wire log; each offline entry's run manifest | RPT section 3 (paid). The closeout record (offline, one row per entry). | Every line and every entry has a row with pass or provenance_mismatch. A mismatch marks that run not_run / provenance_mismatch and its cells failed under ITT. No row is left blank. | Research | partial (table shells now) |
+| XC-01 | Send "research quiet" before the quiet window for E06, E29, E41, E46 and E49. Research stops every command it runs on the machine (no hashing, no `find`, no ctest, no build token) and has no research agent running. It sends "research quiet" with the EST time to the lead and PM. It stays quiet until the lead reports the window closed. | The lead's report that a hand-over gap is coming (the last side's "lock free" line, no paid line in flight). DISC "Superseded start condition"; CMD hand-over order; EXP 5.4. | The message exists with its time. The lead's window opens after it. Research ran nothing between the message and the lead's "window closed" report. | Research sends; lead opens and closes the window | The quiet window and its five entries. BLK K14 for every block. The quiet-window disclosure line (XC-23). | open |
+| XC-02a | Stage 2 close check, under the CMD stage 2 guards. | The lead's stage 2 evidence: every line with rc and time; result.json `checkpoint` summaries; C2 per line; room lines before each C and C2 brief; `spend-total` after. | A+B replayed 23, D replayed 60, refused 0. C2 ok on every line. rc 0, or rc 3 only under the 1386e257b rule. Room rule logged before every C and C2 brief. Cap 499.00 on every line. Nothing resent. Reserved 0 after the last line. | Research checks; lead runs | F1 (S0) and so every supplement block. | open |
+| XC-02b | Fit log before R-1: F1-F6 of BLK section 1. | XC-02a's `spend-total`; SPEND §3 and §4; the lead's R-1 to R-6 lines. | S0, R0 = min(370.00, 499.00 - S0), CAPS = S0 + R0 (at most 499.00), the included ranks and the allocations are logged before the first R-1 call. Protocol cited at 943095e2f, blob 0802454d.... "Lines checked" sent to the lead and PM. | Research checks; lead logs | R-1. | open (check list ready, 312d14308) |
+| XC-02c | Per-block checks, R-1 to R-6: K01-K15 for every block, plus E1, E2 (R-2, R-4), S1-S3 (R-3, R-4, R-6), S4 (R-4) and D1 (R-5). One status line per block (BLK section 6). | The lead's per-block evidence (BLK section 4). Research's own hashes from BLK section 5 commands, run only inside `rc1-supp/<block>` and `rc1-supp/songs` (ruling 3), never in a quiet window. | Each included block has a PASS line with n of n checks (15, 17, 18, 21, 16, 18), or a STOP message. A block cut by the fit log or a stop is listed as not run with its reason. Research read no music outcome (K15). | Research checks; lead runs | The next research block. On a K07 or K08 failure, the next M-k too. XC-03. | open |
+| XC-03 | Released-room report. After research's last evidence line ends, research reports the room it releases on the research share and says that its last evidence line has ended. | The lead's `spend-total` after the last research block (spent and reserved per share); the last XC-02c status line. | The message names the end time of the last evidence line, research spent and reserved, and the room = 499.00 - spent - reserved. The figures equal `spend-total`. Reserved is 0. Every included block has a status line. Sent to the lead and PM with the time. | Research | MIDI-lane batches on the leftover research share (DEVm item 37, part 1). The unfrozen build's reserve spend (item 37, part 2), unless the lead has first shown on a mock or dry run that it leaves the frozen guard's totals and replay checks unchanged. | open |
 
-## Phase 3: after the window closes
+## B. Right after the window
 
-| ID | Deliverable or check | Waits on | Lands in | Acceptance | Owner | Prep now |
+| ID | Step | Input | Pass condition | Who | Blocked until done | State |
 |---|---|---|---|---|---|---|
-| XR-11 | Close the spend record: `RV spend-total` once after the last paid line. Sum the wire logs per arm and per share. | Last paid line; window close | RPT T1 and section 7. The closeout record (spend). | Wire-log totals equal the recorded totals exactly, as decimal strings. Research share at most 500; RP-031 inside its 40 USD; stage 2 inside `--cap 499.00`. No spend after the hard stop. | Research; PM confirms | no |
-| XR-12 | Run inventory (R8 X01, closeout blocker REV-11): planned, attempted, valid, invalid, failed, refused, skipped, not_run and not_estimable, per entry and per paid cell. Includes the step 1 connect line (skipped, not retried, 0 sent), the P001 rc 2 usage refusal (not a failed brief), the P011 plan refusal (failed brief under ITT), E43 and E63 (not_run / holdout_sealed), the MG-776 verification (not run), E32 part 2 (not run). | XR-10, XR-11, the operator log, all entries ended | RPT section 4 (paid). The closeout record (all entries). Feeds SLOT A and SLOT C. | Every planned unit has exactly one status. Attempt counts equal the operator log. Every refusal names its reason code. No hidden retry. | Research; PM checks against the operator log | partial (status list now) |
-| XR-13 | Custody at the end: the bin-root custody copy in MidiGenesis-out compared with manifest cddd8b152; every run folder's MANIFEST.sha256 and songs index.csv checked in the custody copy; the MidiGenesis-out commit that holds them recorded. The record, freeze-env.json and qt-listing.txt are in the custody copy (BRN, T017). | XR-12; all outputs pushed to MidiGenesis-out (R8 X02) | The closeout record, custody section (paths and sha256 only) | 46 of 46 equal. Every folder's files equal its manifest and index. The repository holds hashes and paths only, no prompt or answer text. Any mismatch stops the analysis and goes to the PM at once; the custody copy is the reference. | Research (verifies); engineering (pushes) | no |
-| XR-14 | Deviation log review. Both logs append-only from cac9854ca. Rows 32-34 match the owner-approved texts byte for byte. RPT names items "32-35": confirm whether a row 35 exists and where. Each CMD ruling (step 1 line 1, arm C `--work`, P011 refusal) was committed before the calls it governs (commit times against the first affected call). RPT ruling R4 has its text and commit. E64's format-loss list was fixed before cell 1. Deviation item 26's open D items are carried beside their entries. | XR-12 (attempt times); all rows written | RPT section 8. REV11 column "Deviation items". The closeout record. | Every ruling is either a dated deviation row or a disclosed procedure note, with its commit. No row was edited. Each ruling's commit time is before its first affected call. Every open D item is cited beside its entry. | Research | partial (row list and commit times now) |
-| XR-15 | Closeout pipeline (MAT order item 6): MG-820 claim table (Holm once per family, m = 17 with not-run members counted), MG-821 tables, MG-823 reproduce, MG-824 drift, MG-826 pack, MG-827 reconciliation. E39 after its primaries, E26 last. | All offline entries ended; XR-09 | Run outputs in MidiGenesis-out; their hashes in the closeout record | Each step has a run folder, a manifest and a pass or a recorded failure. Research recomputes the hashes. Holm members that did not run count in m. | Engineering (operator); research verifies | no |
-| XR-16 | RP-031 and supplement report: RPT steps 1-17 and tables T1-T8. Arm D ranking, arm R and realisation at 5 engine seeds run offline on the frozen build first. Holm m = 3 reported as exploratory. ITT primary, per-protocol as sensitivity. Cost per cell for Round 7 (T7 / section 7). | XR-02, XR-10, XR-11, XR-12, XR-13, XR-14 | `docs/lab/paper/v2/rp031-report.md`. Feeds SLOT G. | Every table is filled or marked not run with the reason. No prompt or answer text. The "SKELETON" status line is replaced. The report's sha256 is recorded in the run notes. | Research | partial (skeleton exists) |
-| XR-17 | Per-entry outcome fill of the limitations register (closeout blocker REV-11). For all 42 entries: outcome (support, null, contrary, not_estimable or not_run, with reason), actual effective n, each shrink count, MDE at the achieved n for contrasts, deviation items cited. Fill the "Actual" column of X1-X15. | XR-05, XR-10, XR-12, XR-14, XR-15 (verified result files and claim table) | REV11 master register and cross-cutting table. Feeds SLOT C, D, E, F and H. | 42 of 42 rows filled from verified result files only. E43 and E63: not_run / holdout_sealed. E31 primary: not_estimable. E32 part 2: not run. Each value cites its result file hash. No new limitation is added without a source. | Research | partial (XR-05) |
-| XR-18 | Reproduction Track A1, same host, frozen bin-root bytes, recomputation from stored outputs. Re-derive per-entry statistics, Holm families, tables, the E39 curve and the E26 census with the frozen mg_evidence. Paid outputs recompute-only (REV13 section 6): cost totals exact, provenance set-equal, plans re-realised with equal note hashes and SMF bytes, item 34 admission decisions identical. Zero paid. | XR-03 approved, XR-13, XR-15, window closed | `docs/lab/paper/v2/reproduction-A.md` | Per entry: reproduced / reproduced within tolerance / failed (with one cause from the closed list) / not reproduced (with reason), under REV13 section 3, column A1. E43 and E63: "not run in the record; nothing to reproduce". spend-total unchanged and no new wire-log line before and after. | Engineering (runs); research (compares, writes) | partial (report shell now) |
-| XR-19 | Reproduction Track B2, Linux, same commit 3190b5597, no patches: recompute every A1 number from the stored Windows outputs. B1 (dev fixtures) runs first and its result is reported before B2; B2 still runs. | A Linux build of 3190b5597 with no patch; XR-13; XR-18 numbers to compare | `docs/lab/paper/v2/reproduction-B.md` | Tolerances of RULES section 2 and 2a. Any needed patch makes Track B "not reproduced (platform patch needed)". Label "same commit, alternate OS and toolchain"; WSL is "not an independent host". Never pooled with the record or Track A. | Engineering (Linux session); research compares | partial (report shell now) |
-| XR-20 | Custody after reproduction: hash every record folder again after each track. Confirm zero paid (spend-total unchanged, no new wire-log line, no key in the environment). | XR-18, XR-19 | The closeout record, custody section | Every folder equals its manifest, as in XR-13. Any change is a custody failure reported to the PM at once. | Research | no |
-| XR-21 | REV-14 candidate-study register (closeout blocker): add the RC1 cost per cell distributions (XR-16 T7), the candidate gap and recipe list, rejected options, future priorities and eligible listening material (R8 X05). RC1 curated loops and songs kept apart from all-attempt evidence. | XR-16, XR-17 | [rev14-candidate-studies.md](rev14-candidate-studies.md) (later `paper/candidate-studies.md`) | Every candidate has a cost-per-unit figure from measured RC1 cost or is marked "no RC1 measure". No RC1 outcome is pooled as confirmatory. Protocols are not required for closeout. | Research | partial (draft register 7feede747) |
-| XR-22 | Paper results slots: fill SLOT A-H and J in the reframed manuscript (XR-07), then SLOT I. Reproducibility text uses only the per-track labels of XR-08, XR-18 and XR-19. | XR-07, XR-12, XR-16, XR-17, XR-18, XR-19, XR-08 | `docs/lab/paper/manuscript.md`, Section 6 and the slot sentences in front matter and method | No slot left. Every number traces to a result file hash or a closeout-record row. Denominators and null or negative findings stated (R8 X03). No "reproduced" without a track label. | Research | no |
-| XR-23 | REV-17 rerun after the rewrite: rerun the final-audit checks on the filled manuscript. Covers the last open REV-17 point (Okuda and Jo Zenodo id), regenerating the older audit counts (REV18 2.1-e), and confirming that the C08 and C17 fixes of [rev17-leftovers.md](rev17-leftovers.md) and the SCoRe, Tan and Angermeir fixes of rev17-remaining-checks.md (6ebfbb92d) survived the rewrite. | XR-22 | [rev17-findings.csv](rev17-findings.csv) and [rev17-edits.json](rev17-edits.json) (dated rerun rows) | Every finding has a disposition (fixed, deferred with an owner, or rejected with a reason). No open blocker or major finding. | Research | no |
-| XR-24 | Artifact and rights check (R8 X04, research part): every historical reference in the paper resolves (by path or by commit SHA through the decision 5 locator); REV-15 rules hold (no source PDF or extract shared, no prompt or answer text committed, paid outputs private). | XR-22, XR-04 decision 5 | The closeout record (artifact section) | Every cited path resolves at a named commit. No rule of [rev15-artifact-manifest.md](rev15-artifact-manifest.md) is broken. | Research; PM checks | partial |
-| XR-25 | Owner disposition packet (R8 X06): unresolved attempts, costs and eligibility; holdout skips (E43, E63, MG-776 verification); the narrowed literature-audit scope (REV18 item 5); any XR-04 decision still parked; the XR-03 result if Track A was declined. | XR-12 to XR-24 | The closeout record (owner dispositions, owner's words verbatim with time) | Each open item has an owner disposition, relayed by the PM with the time. | Owner via PM; research drafts | partial (list now) |
-| XR-26 | Research's independent closeout verdict and X06 sign-off. Research states, with pins, that REV-11, REV-06 and REV-14 are done and that XR-01 to XR-25 and XR-27 to XR-32 are met or disposed. The PM gives its own independent closeout. The owner signs X06. | XR-25 | The closeout record (research verdict, PM verdict, owner sign-off) | Research and PM verdicts are separate texts on named commits. The owner's sign-off is quoted with its time. Only then may Round 8 merge (Q-R8-1). | Research, PM, owner | no |
+| XC-04 | Merge main into `research/paper` (old XR-28). Then re-read `deviations.md` and `v2/deviation-log.md` on the branch. | Main between gates (the lead confirms no gate runs). DEVm. | One merge commit, no conflict left. Items 32-37 are byte-equal to main. Any item after 37 is listed for XC-11, XC-20 and XC-22. | Research | XC-05, XC-11, XC-20, XC-22. | open (main is 27 commits ahead; items 32-37 are on main only) |
+| XC-05 | Governance and docs tests on the merged branch, through the build token, at below-normal priority, only after the runs: `cmake -P cmake/msvc_env.cmake -- cmake -DPOOL=test -DMODE=try -P cmake/build_token.cmake -- cmd //c "start /belownormal /wait /b ctest --preset windows-msvc-release -R "^(governance\|docs)\." -j 8"`. | The XC-04 merge commit. The Release build tree of this worktree. | rc 0 and every selected test passes. The log is newer than the merge commit. A token refusal (rc 2) means "not run", never a pass. | Research | Asking the lead to merge `research/paper` into main. Any later edit to a governed or generated file. | open |
 
-## Phase 4: items added on 2026-12-09 evening
+## C. Verification and records (after the window; values from verified files only)
 
-| ID | Deliverable or check | Waits on | Lands in | Acceptance | Owner | Prep now |
+| ID | Step | Input | Pass condition | Who | Blocked until done | State |
 |---|---|---|---|---|---|---|
-| XR-27 | REV-16 split: cut `manuscript.md` to its new outline, with `paper/technical-report.md` (draft a60297e8e) as its companion. | None. Must land before XR-29. | `docs/lab/paper/technical-report.md`, `docs/lab/paper/manuscript.md`; split map `rev16-split-map.md` | Every one of the 107 headings is placed as the map says. The drift-test constraints of the map hold. The manuscript sha256 named in the technical report header is the pre-split one. | Research | yes |
-| XR-28 | Merge main into `research/paper` for deviation items 32-35 and any item after 35. Re-read `deviations.md` and `v2/deviation-log.md` on the branch. | Main between gates (no merge while a gate runs) | `research/paper` (merge commit) | Items 32-35 present on the branch and byte-equal to main. Any item after 35 is listed for XR-14, XR-29 and XR-30. | Research | yes |
-| XR-29 | Apply the queued manuscript edits after the split: the 11 REV-17 delta fixes (`rev17-delta-check.md`, 8b0f62aa0) and the C05/C20 list (`c05-c20-manuscript-edits.md`, 9a074da35: 8 text edits, 4 reference entries). Find each place by its anchor phrase, not its line number. | XR-27; XR-28 for delta fixes 4-6 (item 35) | `manuscript.md` and `technical-report.md`, in one change | Every queued edit applied or marked not needed with a reason. Wording matches `argument-nodes/C05.md` and `C20.md`. Counted totals unchanged (392 links, 317 works). | Research | partial (lists ready) |
-| XR-30 | RC1 disclosure register: the disclosure table (new manuscript Table 11, section 6.3) lists every deviation item from 26 on, with item number and append commit. Add row 35 and every item after 35. | XR-28, XR-29 | `manuscript.md` Table 11; summary in manuscript section 4.5 (plan section 7) | One row per item 26 to the last item on main. Each row matches its item in substance. No row cites an unnumbered log row. | Research | partial (rows 26-34 exist) |
-| XR-31 | Second hand pass on the golden cases: at least 5 cases of `s6-golden-cases.md` (S-6, R01 of the readiness tracker) and a sample of `mg1106-port-rules-goldens.md` (its R7). Confirm G22's E against G01's R_scope. Pin each file by sha256 at hand-off. | None | The two golden-case files (a dated second-pass note in each) | Every sampled value agrees, or the case is corrected with a mutation-log row. Each file is pinned by sha256 before engineering's implement step. | Research | yes |
-| XR-32 | Re-take the locator SHAs of the README history table at each deletion commit: the SHA is the parent of the deletion commit. Check every row before the first named file is deleted. | XR-04 decision 5; each deletion commit | `docs/lab/paper/README.md` locator table (draft in `paper-readme-draft.md`) | Every row resolves with `git show <sha>:<path>`. No row still points at 51932a979 unless that is the true parent. | Research | no |
+| XC-06 | Before-window custody, per window (old XR-09). | The operator log: the bin-root compare against manifest cddd8b152 (46 files), the Qt listing (C3) before each paid window, freeze-env. | One compare per window: 46 of 46 equal, 0 extra, 0 missing; Qt listing and freeze-env equal. Quiet-window entries show no Round 8 agent, gate, build or paid line. Any difference makes later runs not_run / provenance_mismatch or environment_mismatch. | Lead (operator) records; research verifies | XC-09, XC-12. | open |
+| XC-07 | C2 provenance, line by line (old XR-10). Paid lines: requested and served ids equal `claude-opus-5-5`; `--effort` and `--timeout 600` as registered. Offline entries: every call names the frozen release program; argv, order and count match the plan listing. | Each paid line's result.json and wire log (RP-031, stage 2, R-1 to R-6); each offline entry's run manifest. | Every line and entry has a row with pass or provenance_mismatch. A mismatch marks that run not_run / provenance_mismatch, failed under ITT. No blank row. | Research | XC-09, XC-13. | partial (RPT section 3 shell) |
+| XC-08 | Close the spend record (old XR-11). `RV spend-total` once after the last paid line. Sum the wire logs per evidence line (RP-031, stage 2, each R-k) and per share. MIDI-lane spend is kept apart. | The last paid line's end; the wire logs. | Wire-log totals equal the recorded totals as decimal strings. Research share at most 499.00 for evidence lines; RP-031 inside its 40 USD; supplement inside CAPS. No spend after the hard stop. RC1 spend is given per evidence line, with no MIDI-lane cost in it (DISC line 1). | Research; PM confirms | XC-09, XC-13. | open |
+| XC-09 | Run inventory (old XR-12, R8 X01, REV-11 blocker). Planned, attempted, valid, failed, refused, skipped, not_run and not_estimable per entry, per paid cell and per supplement block. Includes E43 and E63 (registered not_run), E32 part 2, E31's declared not-estimable primary, the step 1 connect line, the P011 plan refusal, and S0, R0 and the included ranks. | XC-06, XC-07, XC-08; the operator log; all entries ended. | Every planned unit has exactly one status. Attempt counts equal the operator log. Every refusal names its reason code. No hidden retry. EXP 5.3, 6.3 and the 6.5 outcome table are filled; their totals rows add up. | Research; PM checks against the operator log | XC-10, XC-13, XC-14, XC-20 (SLOT A, C, H). | partial (EXP shells 88ef63c85) |
+| XC-10 | Custody at the end (old XR-13). The custody copy of the bin-root against cddd8b152; every run folder's MANIFEST.sha256 and index.csv; the MidiGenesis-out commit that holds them. Also the unfrozen-build check: every RC1 operator line's binary sha256 matches cddd8b152, and the unfrozen binary sits outside the frozen bin-root (DISC provenance conditions). | XC-09; all outputs pushed by the lead (R8 X02). | 46 of 46 equal. Every folder equals its manifest and index. No RC1 line ran the unfrozen build. Only paths and hashes are in this repository. Any mismatch stops the analysis and goes to the PM at once. | Research verifies; lead pushes | XC-12, XC-13, XC-14, XC-17. | open |
+| XC-11 | Deviation and ruling review (old XR-14). Items 32-37 and any later item; RP-031 rulings R0-R10 and the supplement rulings (BLK rulings 1-5, CMD correction note). Each ruling's commit time is before its first affected call. Deviation item 26's open D items sit beside their entries. | XC-04; XC-09 (attempt times). | Every ruling is a dated deviation item or a disclosed procedure note, with its commit. No row was edited. Each ruling predates its first affected call. | Research | XC-13, XC-14, XC-22. | partial (RPT section 8; R1 and R2 times checked) |
+| XC-12 | Closeout pipeline (old XR-15; MAT order item 6): MG-820 claim table (Holm once per family, m = 17, not-run members counted with p = 1), MG-821 tables, MG-823, MG-824, MG-826, MG-827. E39 after its primaries, E26 last. | All offline entries ended; XC-06; XC-10. | Each step has a run folder, a manifest, and a pass or a recorded failure. Research recomputes the hashes. | Lead (operator) runs; research verifies | XC-14, XC-15, XC-17. | open |
+| XC-13 | RP-031, stage 2 and supplement report (old XR-16). First the 0 USD offline steps on the frozen build: arm D ranking, R-5 rank (D1), arm R, realisation at engine seeds 1-5. Then RPT steps 1-17 and T1-T8. Supplement blocks are reported apart, descriptive only (SPEND 2.2 and 2.3). | XC-07 to XC-11; CMD rulings. | Every table filled or marked not run with its reason. Registered Holm m = 3 reported as exploratory; nothing from the supplement joins it. No prompt or answer text. The "SKELETON" line replaced. The report's sha256 recorded. | Lead runs the offline steps; research writes | XC-20 (SLOT G), XC-24. | partial (skeleton b73c8de7f) |
+| XC-14 | Limitations register and fill sheets (old XR-17, REV-11 blocker). All 42 entries: status, effective n, shrink counts, MDE for contrasts, deviation items, the pre-run disclosure sentence, and for E10, E15 and E59 the guard fields (computed yes/no; agrees yes/no). | FS; XC-09 to XC-12. | 42 of 42 filled from verified result files. E43, E63: registered not_run, confirmed from the run list. E31 primary: as the result file says. E32 part 2: not run. Each value cites its result file hash. | Research | XC-15, XC-20 (SLOT C-F, H, J). | partial (sheets ready) |
+| XC-15 | TR section 7.2: historical grades of the 17 contrasts, under the TR 7.2 fill rules. Holm order E02 ... E63; p = 1 for not-run, not-estimable and fallback members; E08 in two parts; row fields as listed. | XC-12 (R6-242 family table); XC-14; E39 and E26 results. | 17 rows. Each Holm value recomputed by the FS step 1.7 and equal to the family table. Only the verb forms of TR 7.2. No grade in the manuscript main text. | Research | XC-20 (SLOT E points here). | partial (rules 741f97b05) |
+| XC-16 | Track A label decision (old XR-03): "same host, frozen binaries, recomputation"; A-ind listed as not done. | REV13 section 1, edit 2 (draft wording). | One dated, owner-approved row in `v2/deviation-log.md`, committed before any A1 output. If the owner declines, Track A is "not run". | Owner via PM; research drafts | XC-17. | open (no row on main) |
+| XC-17 | Reproduction Track A1, same host, frozen bytes, recompute only (old XR-18). Zero paid. | XC-16; XC-10; XC-12; window closed. | Per entry: reproduced, within tolerance, failed (one cause) or not reproduced (reason). `spend-total` unchanged and no new wire-log line. | Lead runs; research compares and writes `v2/reproduction-A.md` | XC-18, XC-19, XC-20. | open |
+| XC-18 | Reproduction Track B2, Linux, same commit 3190b5597, no patches (old XR-19). B1 first. | A Linux build of 3190b5597 with no patch; XC-10; XC-17 numbers. | RULES tolerances. A needed patch makes Track B "not reproduced (platform patch needed)". Labelled "same commit, alternate OS and toolchain". Never pooled. | Linux session (engineering) runs; research compares | XC-19, XC-20. | open |
+| XC-19 | Custody after reproduction (old XR-20). | XC-17, XC-18. | Every record folder equals its manifest again. Zero paid confirmed. Any change goes to the PM at once. | Research | XC-20. | open |
 
-## What can be prepared now
+## D. Slot fills
 
-- Fully now: XR-01 (report pins), XR-02 (two analysis rules left, before step 9), XR-03 (Track A label, before any
-  reproduction output), XR-04 (doc-cut decision packet), XR-05 (register fill map), XR-06 (slot map), XR-07 (REV-06
-  reframe) and XR-08 (Track C1, gate records only, when the PM schedules it).
-- Templates now, values later: XR-09 and XR-10 (custody and C2 table shells), XR-12 (status list), XR-14 (row list
-  and commit times), XR-16 (skeleton exists), XR-17 (via XR-05), XR-18 and XR-19 (report shells), XR-21 (draft
-  register exists), XR-24 (path list) and XR-25 (packet list).
-- Only after outputs: XR-11, XR-13, XR-15, XR-20, XR-22, XR-23 and XR-26.
-- Added items: XR-27, XR-28 and XR-31 now; XR-29 and XR-30 after the split and the main merge; XR-32 only at the
-  deletion commits.
-- Done on 2026-12-09: XR-01, XR-02, XR-05, XR-07 and XR-08. XR-03 is still open and must land before any Track A
-  output.
+| ID | Step | Input | Pass condition | Who | Blocked until done | State |
+|---|---|---|---|---|---|---|
+| XC-20 | Fill MS SLOT A-H and J, and TR SLOT 7 and 7.1 (old XR-22). SLOT A from XC-09 counts; B from the freeze record, operator log and XC-06; C from XC-09; D, E, F, H from XC-14 (E with MDE and both p forms; grades stay in TR 7.2); G from XC-13, citing items 32-37; J from new deviation items and status reasons. Reproducibility text uses only the track labels of Track C1, XC-17 and XC-18. | FS cross-walk; XC-04; XC-09 to XC-19. | No slot left empty. Every number traces to a result file hash or a closeout-record row. Denominators and null or negative findings stated. Labels and verb rules of MS section 1 hold. No "reproduced" without a track label. | Research | XC-21, XC-22, XC-25. | open |
+| XC-21 | Fill MS SLOT I (one sentence per pipeline step), only after C-H. | XC-20; cross-walk 4.5 grouping. | Six sentences, each pointing to a filled slot. No claim beyond those slots. | Research | XC-25. | open |
+
+## E. Disclosure lines
+
+| ID | Step | Input | Pass condition | Who | Blocked until done | State |
+|---|---|---|---|---|---|---|
+| XC-22 | MS Table 11 (old XR-30): add rows 36 and 37, and a row for each item after 37, each with its slot. Replace the "new" placeholder. Update the MS 4.5 summary. | XC-04; XC-11; XC-20 (the slot each row sits beside). | One row per item 22, 23 and 25 to the last item on main. Each row matches its item in substance. No row cites an unnumbered log row. | Research | XC-25, XC-27. | partial (rows 22-35 in 80cbdef5a and 738e97a45) |
+| XC-23 | Run-condition disclosure lines into the operator record, the K-QW sheets, EXP 5.4 and 6.5-6.6, and RPT: the quiet-window line (DISC, with the "beside the paid MIDI lane" last sentence; a broken window disclosed, never rerun); MIDI-lane lines 1 and 2 (DISC "Spending outside"); the supplement disclosure sentences (SPEND 2.2, 2.3); the K-QW cut counts. | XC-01; XC-03; XC-09; XC-10; the lead's window log. | Each line appears once, worded as committed, beside the entries or blocks it covers. A line that does not apply is marked "not applicable" with a reason, never dropped silently. | Research | XC-25, XC-28. | partial (texts committed: 613836556, 12cb97f8d, 943095e2f) |
+
+## F. Closeout (X06)
+
+| ID | Step | Input | Pass condition | Who | Blocked until done | State |
+|---|---|---|---|---|---|---|
+| XC-24 | Candidate-study register (old XR-21, REV-14 blocker): RC1 cost per cell from RPT T7; supplement block costs as context only. | XC-13; XC-14. | Every candidate has a measured RC1 cost per unit or "no RC1 measure". No RC1 outcome pooled as confirmatory. | Research | XC-28. | partial (254e1ea0c, cabef1cf8) |
+| XC-25 | REV-17 rerun on the filled text (old XR-23), including the Okuda and Jo Zenodo id and REV18 2.1-e. | XC-20 to XC-23. | Every finding has a disposition. No open blocker or major. | Research | XC-27, XC-28. | open (pre-step 8b0f62aa0) |
+| XC-26 | Record the doc-cut owner decisions (old XR-04): CUT questions Q1-Q3 and Q5-Q7 (decision 4 settled by the facts; counting rule settled). | CUT answer sheet, sent through the PM. | Each answer recorded in MAP section 4 verbatim with its time, or parked with the stated default. No move or delete before its decision. | Owner via PM; research drafts and records | XC-27 (decision 5), XC-30, XC-31. | partial (packet 6154a8f17; 6 answers open) |
+| XC-27 | Artifact and rights check (old XR-24, R8 X04). Every cited path resolves by path or by locator SHA; REV-15 rules hold. | XC-22; XC-25; XC-26 decision 5. | Every cited path resolves at a named commit. No REV-15 rule broken. | Research; PM checks | XC-28. | partial (manifest c758d0b28; README 2fe6e2583) |
+| XC-28 | Owner disposition packet (old XR-25, R8 X06): unresolved attempts, costs and eligibility; holdout skips (E43, E63, MG-776); the Track C1 ledger gap (run 185826Z vs 200610Z); any parked CUT decision; XC-16 if declined; reviews.md open items. | XC-06 to XC-27. | Each open item has an owner disposition relayed by the PM with the time. | Owner via PM; research drafts | XC-29. | partial (inputs e945fd0a0, cb8aa9804) |
+| XC-29 | Closeout record and sign-off (old XR-26). Fill the README "RC1 closeout record": custody, spend, inventory, dispositions. Research verdict that REV-11, REV-06 and REV-14 are done and XC-01 to XC-28 are met or disposed. PM verdict separately. Owner signs X06. | XC-28. | Research and PM verdicts are separate texts on named commits. The owner's sign-off is quoted with its time. | Research, PM, owner | Round 8's first merge into main (Q-R8-1). XC-30, XC-31. | open |
+
+## G. Documentation cut (after X06)
+
+| ID | Step | Input | Pass condition | Who | Blocked until done | State |
+|---|---|---|---|---|---|---|
+| XC-30 | Re-take the README locator SHAs (old XR-32): each row's SHA is the parent of its deletion commit. | XC-26 decision 5; each deletion commit. | Every row resolves with `git show <sha>:<path>`. No row still points at 51932a979 unless that is the true parent. | Research | Each deletion in XC-31. | open |
+| XC-31 | Do the cut. Research: finalise package files 8-10, merge or delete the `research-review-audit/` files per the addendum, and fold this checklist and CUT into the README closeout section. Engineering: E17 move to `tests/fixtures/` (decision 1), any `repath.cpp` change, README folding into the testing volume. | XC-26; XC-29; XC-30. | Count by the owner's rule is at most 39. The 25 registration paths and the owner-list files are untouched. Every locator row resolves. | Research (research files); lead in Round 8 (engineering files) | Nothing in X06; it closes the RC1 record. | open |
+
+## Old id to new id
+
+XR-03 XC-16; XR-04 XC-26; XR-09 XC-06; XR-10 XC-07; XR-11 XC-08; XR-12 XC-09; XR-13 XC-10; XR-14 XC-11; XR-15 XC-12;
+XR-16 XC-13; XR-17 XC-14; XR-18 XC-17; XR-19 XC-18; XR-20 XC-19; XR-21 XC-24; XR-22 XC-20 and XC-21; XR-23 XC-25;
+XR-24 XC-27; XR-25 XC-28; XR-26 XC-29; XR-28 XC-04; XR-30 XC-22; XR-32 XC-30. XR-01, 02, 05, 06, 07, 08, 27, 29 and
+31 are done (table above). New: XC-01, XC-02a-c, XC-03, XC-05, XC-15, XC-23, XC-31. CUT's references to XR-04 and
+XR-14/15 mean XC-26 and XC-11/XC-12.
+
+## Counts
+
+31 items (XC-01 to XC-31; XC-02 has three parts, 33 rows). 0 done, 12 partial, 19 open. 9 earlier items done tonight.
+
+## Gaps (no clear owner or input)
+
+- XC-01: no committed signal names who picks the hand-over gap, or how the lead reports the window closed.
+- XC-03: no committed template for the released-room message; this list defines its fields.
+- XC-05: needs a current Release build tree in this worktree; the list does not name who refreshes it.
+- XC-13: engine seeds 6-10 (SPEND 2.6, "maybe", 0 USD) have no one named to decide whether they run.
+- XC-18: no session is named or scheduled for the Linux build of 3190b5597.
 
 ## Rules for every item
 
-- Values come only from verified result files, wire logs, manifests and the operator log. Nothing is predicted.
+- Values come only from verified result files, wire logs, manifests, `spend-total` and the operator log. Nothing is
+  predicted.
 - The run of record is never overwritten or re-graded. Reproduction failures are findings beside the entry.
-- No search under out/, and nothing in out/r6-holdout or its backup is ever opened.
+- Research reads no music outcome during the window (BLK K15). It hashes and lists files only.
+- No search under out/. Nothing in out/r6-holdout or its backup is ever opened.
 - No new MG or RP id from this list. Owner approvals are relayed by the PM, verbatim, with the time.
+
+## Owners for the steps without one (research ruling, 2026-12-09)
+
+- XC-01: research picks the hand-over gap for the quiet window and sends "research quiet" with its sha to the lead and
+  PM; the lead replies "window closed" with the time once E06, E29, E41, E46 and E49 have ended.
+- XC-03: research sends the released-room report in the fields this list defines.
+- XC-05: research re-configures its own worktree build tree (`cmake --preset windows-msvc`) after the merge, then runs
+  the gov/docs ctest through the test token in try mode. It uses no gate, slot or bin-root binary.
+- XC-13: research decides on the optional 0 USD engine seeds 6-10 after R-6 has ended. The lead runs them if adopted.
+- XC-18: the Linux build of 3190b5597 for Track B is asked of the PM, who names the session. Research does not build.
+- XC-16: still open with the owner via the PM. It is needed before any Track A1 output.
