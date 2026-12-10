@@ -199,6 +199,7 @@ The analyst needs G21's key label checked without a third key method in this ora
   never as 0.
 - A lock entry naming a track the base does not have: a case error (exit 5), not a score.
 - A lock/scope file with an unknown field or a negative tick: a case error (exit 5).
+- A scope range that is not a whole number of bars at the base metre: a case error (exit 5).
 - The base itself invalid (`ppq_not_integral`, `track_id_ambiguous` or a parse error): a case error (exit 5,
   `validation error: base <flag>`); only the output may be invalid.
 
@@ -209,8 +210,10 @@ The analyst needs G21's key label checked without a third key method in this ora
 - **FR-001**: A separate oracle program (`mg_oracle_lock`) MUST exist under `tests/oracles/lock/`, registered as an
   oracle target, using only the C++ standard library and the independent oracle sources MG-1037 provides (the SMF
   reader and the note-tuple layer in `tests/oracles/fileformat/`); it MUST NOT link, include or copy product code (R1).
-- **FR-002**: The command MUST be `mg_oracle_lock score --base BASE.mid [--output OUT.mid] --case CASE.json` printing
-  one canonical JSON result; a missing `--output` means "no output" (G20). Exit codes: 0 scored (whatever the score),
+- **FR-002**: The command MUST be `mg_oracle_lock score --base BASE.mid [--output OUT.mid] --case CASES.json --id ID
+  [--theory-notes FILE]` printing one canonical JSON result; a missing `--output` means "no output" (G20). A second
+  command `mg_oracle_lock compare RESULT.json CASES.json ID [--planted]` compares a result with the case's expected
+  values (or with its planted value) field by field and names each mismatching field (contracts/oracle-lock-cli.md). Exit codes: 0 scored (whatever the score),
   2 usage, 3 I/O on the base or case file, 5 case validation, 1 internal.
 - **FR-003**: Tuples MUST follow S-6 R-T1, R-P1, R-P2 and R-R1 through MG-1037's tuple layer: (track id, program,
   pitch, onset, duration, velocity) at 480 PPQ, channel excluded, first-in first-out pairing, no rounding.
@@ -236,6 +239,11 @@ The analyst needs G21's key label checked without a third key method in this ora
   by bars in range, compared exactly as rationals against decimal bounds), `bar_count` (bars spanned by the range at
   the base metre). A scope track missing from the output fails every check. Chord-at-bar and chord symbols are not
   checked.
+- **FR-017**: The result MUST report the base and output tempo-map entry counts and whether the tempo maps differ
+  (G13: 1 against 2, changed); the tempo map never enters P, D_lock or E.
+- **FR-018**: For an output that fails to parse (G17), the result MUST carry the parse reason, and the test MUST compare
+  it with the reason MG-1037's SMF oracle gives for the same file (`mg_oracle_smf --check`), so "its current reason"
+  (S-6 G17) is a compared value.
 - **FR-009**: For a `key` scope check the oracle MUST report the scope's pitch-class counts and write the scope notes
   in the theory oracle's input format (`--theory-notes FILE`); the key label comes from `mg_oracle_theory` (MG-1049)
   run by the test, never from a key method in this program.
