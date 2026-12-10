@@ -8,7 +8,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the Round 6 f
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 133 | none 93, planned 15, studio 25 |
+| ia | 135 | none 95, planned 15, studio 25 |
 | legacy | 52 | legacy 27, planned 13, studio 12 |
 | mcp | 83 | mcp 67, planned 6, studio 10 |
 | experiments | 18 | planned 1, studio 17 |
@@ -46,6 +46,7 @@ None.
 | action:actionGenerateExtension | action | Generate with extension | none | extensions run inside the studio host only |
 | action:actionGuidedTour | action | Guided tour | none | help or about content; the same text is in docs/ |
 | action:actionImportArchive | action | Import portable archive | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
+| action:actionImportMidi | action | Import MIDI | none | studio commands open a song with --project DIR or --input FILE |
 | action:actionKeyboardReference | action | Keyboard reference | none | help or about content; the same text is in docs/ |
 | action:actionKeyboardShortcuts | action | Keyboard shortcuts | none | studio setting; headless commands take their options per call |
 | action:actionMakeVariations | action | Make variations | studio | role run |
@@ -118,6 +119,7 @@ None.
 | dialog:QFileDialog:FluidSynth library | dialog | FluidSynth library | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | dialog:QFileDialog:Folder for the new song | dialog | Folder for the new song | none | studio commands open a song with --project DIR or --input FILE |
 | dialog:QFileDialog:Folder for the recovery copy | dialog | Folder for the recovery copy | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
+| dialog:QFileDialog:Import MIDI | dialog | Import MIDI file | none | studio commands open a song with --project DIR or --input FILE |
 | dialog:QFileDialog:Load key file | dialog | Load key file | planned | R6-063 |
 | dialog:QFileDialog:New song workspace folder | dialog | New song workspace folder | none | studio commands open a song with --project DIR or --input FILE |
 | dialog:QFileDialog:Open project | dialog | Open project | none | studio commands open a song with --project DIR or --input FILE |
