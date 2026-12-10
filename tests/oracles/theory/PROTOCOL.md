@@ -28,7 +28,11 @@ Not read: `src/theory/**`, `src/analysis/key_estimate.cpp`, `include/midigenesis
   p. 30 and Temperley 2007 Table 6.1 p. 86 not read) sits as a comment beside the table in `rules.cpp`. The oracle
   therefore checks rotation, correlation, ties and argmax, not the profile values. Upgrade when a primary table is read.
 - The shared-constant guard (rule b) cannot see the profile tables: their values have fewer than 8 digits.
-- Development passages that come from the product fixture generator are a known shared input (MG-1050 parity log).
+- Development passages that come from the product fixture generator are a known shared input (MG-1050 parity log
+  header `shared-input`).
+- MG-1050's parity (`oracle.theory_parity`) shows port fidelity to the frozen Python reference, not correctness: it
+  checks the reference files against the frozen list of `docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md`
+  ("Frozen hashes") first; the hand goldens of `contract/` are the independent anchor.
 - Retired profile `as`: not ported. `--profile as` exits 2 with "profile as is retired from the oracle scope; no
   primary claim uses it; port with the G21d values if one ever does" (research interim ruling).
 
