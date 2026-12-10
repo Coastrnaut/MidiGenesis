@@ -16,6 +16,17 @@
 - Readers today: `tests/harness/entry_root.h` (`kRules`), `tools/evidence/{claims.cpp, entries.h, freeze.h, reproduce.cpp}` and `scripts/experiments/freeze.py` (rules hash), `tests/evidence/freeze/freeze.cmake` (synthetic fixture copy), `tests/r6/album_arc/order_profiles_frozen.cmake` (order profiles hash check), `tests/core/CMakeLists.txt` (seam frozen json), `tools/repo_check/checks/migration_audit.cpp`; `src/analysis/metric_seam.cpp` and `src/cli/studio_album_arc.cpp` name the contracts in comments and one diagnostic message.
 - MG-1123 supplies `mg_repo_check locator-rows` (`governance.r8_locator_rows`) and the fold-readers check.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, a reversible agent decision reported in the hand-back.
+
+- Q: How do readers get the frozen bytes after the fold? → A: Tools that already run git (the ledger, `mg_evidence freeze|claims|reproduce`, `freeze.py`) resolve an absent registration path through its locator row and read `git cat-file` at the row's commit. Tests that run without git use a byte-identical fixture copy under `tests/fixtures/registration/` named with a `.frozen` suffix (for example `claim-table-rules.md.frozen`). A `.md` or `.txt` copy would count as a document under counting rule v1. Each copy is pinned by sha256 and listed with `-text` in .gitattributes.
+- Q: Does `kRegistrationFixed` in `repath.cpp` change its paths? → A: No. The historical paths stay the registration identity, so frozen records and the ledger keep matching them. Only the comparison changes: absent at the head plus a resolving locator row counts as unchanged.
+- Q: Do the source comments and the seam diagnostic message that name the contract path change? → A: No. They name the historical contract, which still resolves through its locator row. Changing the message would break Windows byte-identity. Each one is listed in the fold-readers allow file with that reason.
+- Q: Where does `registration-unchanged` find the locator rows? → A: In the same tables `mg_repo_check locator-rows` reads (MG-1100's engineering manual history section). Both use one parser shared through `tools/repo_check`'s locator code, which the ledger links as a small source file, with no new library.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The registration stays provable after the fold (Priority: P1)
@@ -59,7 +70,7 @@
 - **FR-001**: The fold MUST start only after X06 closeout and MG-1123's locator verifier is green on main.
 - **FR-002**: `tools/ledger/repath.cpp` MUST treat a registration path that is absent at the head as unchanged only when a locator row for it resolves from git objects to the base blob; every other change still fails.
 - **FR-003**: Each of the 5 files MUST have a locator row (path, commit, blob, sha256, new home) in MG-1100's engineering manual history section, checked by `governance.r8_locator_rows`.
-- **FR-004**: Every reader MUST be repointed before the fold, to the bytes from git objects at the row's commit or to a byte-identical fixture copy under `tests/fixtures/registration/` pinned by sha256; outputs stay byte-identical.
+- **FR-004**: Every reader MUST be repointed before the fold, to the bytes from git objects at the row's commit or to a byte-identical fixture copy under `tests/fixtures/registration/` (`.frozen` suffix so it is out of the document count, `-text`, pinned by sha256); outputs stay byte-identical.
 - **FR-005**: `scripts/experiments/frozen.json`, `multiplicity_registry.json` and the deviation logs MUST stay byte-unchanged.
 - **FR-006**: The 5 files MUST fold in one wave with the owner's approval per path recorded verbatim with time; a new count record follows on the wave commit.
 - **FR-007**: The repath and registration tests MUST gain cases for a folded path with a resolving row (pass), without a row (fail) and with a wrong sha256 (fail).
