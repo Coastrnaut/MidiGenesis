@@ -277,6 +277,13 @@ Engineering plans, round folders, release, security, research register and repor
   the highest-value ready work (paid-run and T6 path first, then the ready backlog: paused agents, queued ids, open
   research asks); match the work to the budget rather than idling, and keep research's requests answered so its lane
   never stalls on engineering.
+  Owner, PM session 12:58 EST (confirmed in the lead session, "Yes, add it"): "if we are at 40% usage with 4 hours left,
+  why did research just add new agents, that will make us hit the session usage limit early. learn the lesson, remember it
+  and commit it claude". Pacing decisions use the required pace = (100 - used%) / hours left, from `get_usage`, against
+  the slope of the last 30 minutes or more; never a window of 15 minutes or less, and never the whole-window average.
+  Add agents only when that slope is clearly under the required pace (at least 3 points per hour), one agent at a time,
+  waiting a heartbeat to see the effect. Cut at once when over. Count the PM's own heavy drafting as load: while it
+  runs, no session adds agents. When unsure, hold.
 
 ## Round 3 Studio 2.0 rules
 - Single durable Song Workspace Service for manual edits, MGL, agents, workbench, CLI and MCP. Persistent revision and branches, atomic validated commits, lock checks and stale revision refusal. No competing mutable scores. Preserve old .mgproj import/export and support a project directory plus portable archive.
