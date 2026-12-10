@@ -247,3 +247,4 @@ foreach(_t IN LISTS _mg_legacy_dry)
 endforeach()
 
 include("${CMAKE_CURRENT_LIST_DIR}/crosswalk/CMakeLists.txt")  # Round 8 MG-1015 (F31-A): 42-entry crosswalk
+include("${CMAKE_CURRENT_LIST_DIR}/minv/CMakeLists.txt")  # Round 8 MG-1016 (F31-B): invariant-only tests and the retained-invariant map
