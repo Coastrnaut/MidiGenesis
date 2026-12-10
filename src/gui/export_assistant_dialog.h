@@ -41,15 +41,24 @@ public:
     // Test hook. The default is a QMessageBox titled "Replace existing files?" with "Replace files" and Cancel,
     // where Cancel is the default.
     void setConfirmReplace(exporter::ConfirmReplace confirm) { confirm_ = std::move(confirm); }
+    // MG-1077: called once at every run (the window counts export attempts) and asked for the next injected failing
+    // file (test hook; empty = off).
+    void setRunHooks(std::function<void()> counted, std::function<std::string()> failAfterFile) {
+        counted_ = std::move(counted);
+        failAfterFile_ = std::move(failAfterFile);
+    }
     Result<exporter::AssistantResult> run();
 
 private:
     void refreshPlan();
+    QString recoveryStatus(const std::string& code, const std::string& message, const QString& folder);
     bool askReplace(const std::vector<std::string>& existing);
     StudioDocument* doc_;
     BackendFn backend_;
     SettingsPathFn settingsPath_;
     exporter::ConfirmReplace confirm_;
+    std::function<void()> counted_;
+    std::function<std::string()> failAfterFile_;
     QCheckBox *songMidi_, *trackMidi_, *stemMetadata_, *audioPreviews_;
     QLineEdit *folder_, *name_;
     QPushButton *browse_, *run_;

@@ -73,7 +73,7 @@ RecoveryMessage recoveryMessage(std::string_view code, const RecoveryFacts& f) {
         set("The tempo " + (f.value ? *f.value + " " : std::string()) + "is outside the range " + f.range.value_or("40-200") + " beats per minute.",
             "Choose a tempo in that range.");
     else if (code == "shell.simple.length")
-        set("The length " + (f.value ? *f.value + " " : std::string()) + "is outside the range " + f.range.value_or("1-20") + " minutes.",
+        set("The length " + (f.value ? *f.value + " " : std::string()) + "is outside the range " + f.range.value_or("60-1200") + " seconds.",
             "Choose a length in that range.");
     else if (code == "shell.simple.key")
         set("The chosen key is not one the studio knows.", "Choose a key from the list.");

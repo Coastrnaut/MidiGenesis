@@ -1,6 +1,9 @@
 #include "simple_compose_page.h"
 
+#include "midigenesis/shell/recovery.h"
+
 #include <QAccessible>
+#include <QDebug>
 #include <QAction>
 #include <QFileInfo>
 #include <QKeyEvent>
@@ -206,6 +209,7 @@ void SimpleComposePage::briefChanged() {
     const auto s = settings();
     flow_.setBrief(!prompt_->toPlainText().trimmed().isEmpty(), s.genre || s.tempo || s.seconds || s.key);
     refusal_.clear();
+    refusalDetail_.clear();
     refresh();
 }
 
@@ -214,18 +218,25 @@ bool SimpleComposePage::create() {
     mg::gen::PresetResolution resolution;
     auto req = mg::shell::simpleRequest(prompt_->toPlainText().toStdString(), s, &resolution);
     if (!req) {
-        refusal_ = QString::fromStdString(req.error().message);
-        refresh();
+        // MG-1077: the catalogue's cause and action; the typed brief stays and the description gets focus.
+        mg::shell::RecoveryFacts facts;
+        const std::string& code = req.error().code;
+        if (code == "shell.simple.tempo" && s.tempo) facts = {std::to_string(*s.tempo), std::to_string(mg::shell::kMinTempo) + "-" + std::to_string(mg::shell::kMaxTempo), {}};
+        if (code == "shell.simple.length" && s.seconds)
+            facts = {std::to_string(*s.seconds), std::to_string(mg::shell::kMinSeconds) + "-" + std::to_string(mg::shell::kMaxSeconds), {}};
+        if (code == "shell.simple.genre" && s.genre) facts.name = *s.genre;
+        showRefusal(mg::shell::recoveryMessage(code, facts), QString::fromStdString(req.error().message));
+        prompt_->setFocus(Qt::OtherFocusReason);
         return false;
     }
     const int id = w_->composeAsync(req.value());
     if (auto st = flow_.start(id); !st) {
-        refusal_ = QString::fromStdString(st.error().message);
-        refresh();
+        showRefusal(mg::shell::recoveryMessage(st.error().code), QString::fromStdString(st.error().message));
         return false;
     }
     ++seed_;  // Try again gives a different song for the same brief
     refusal_.clear();
+    refusalDetail_.clear();
     exportState_->clear();
     presetNote_ = tr("Style: %1.").arg(QString::fromStdString(resolution.announcement));  // a fallback is announced, never silent
     poll_->start();
@@ -294,6 +305,13 @@ void SimpleComposePage::refreshGuide() {
     guide_->setText(QString::fromStdString(mg::shell::guideText(steps)));
 }
 
+void SimpleComposePage::showRefusal(const mg::shell::RecoveryMessage& m, const QString& message) {
+    refusal_ = QString::fromStdString(mg::shell::recoveryText(m));
+    refusalDetail_ = QStringLiteral("%1 (%2: %3)").arg(refusal_, QString::fromStdString(m.code), message);
+    qInfo().noquote() << "Compose page refusal:" << refusalDetail_;
+    refresh();
+}
+
 bool SimpleComposePage::exportMidi() {
     if (flow_.state() == mg::shell::FlowState::Creating) {
         exportState_->setText(tr("Not exported: a song is being created; export once it is done."));
@@ -311,7 +329,17 @@ bool SimpleComposePage::exportMidi() {
     const std::string title = w_->document()->comp().title;
     const Status st = w_->exportProductionMidiTo(folder, QString::fromStdString(title));
     if (!st) {
-        exportState_->setText(tr("Not exported: %1. Nothing was written and the song is unchanged.").arg(QString::fromStdString(st.error().message)));
+        // MG-1077: the catalogue's cause and action (names only); the code and full message go to the tooltip and log.
+        mg::shell::RecoveryFacts facts;
+        if (st.error().code == "production.no_parent") facts.name = folder.toStdString();
+        if (st.error().code == "production.exists") facts.name = exporter::safeFileName(title);
+        const auto m = mg::shell::recoveryMessage(st.error().code, facts);
+        const QString text = QString::fromStdString(mg::shell::recoveryText(m));
+        const QString detail = QStringLiteral("%1 (%2: %3)").arg(text, QString::fromStdString(st.error().code), QString::fromStdString(st.error().message));
+        exportState_->setText(text);
+        exportState_->setToolTip(detail);
+        exportState_->setAccessibleDescription(detail);
+        qInfo().noquote() << "Compose Export MIDI:" << detail;
         return false;
     }
     exportState_->setText(tr("Exported %1 to the folder you chose.").arg(QString::fromStdString(exporter::safeFileName(title) + ".mid")));
@@ -344,7 +372,8 @@ void SimpleComposePage::refresh() {
     using mg::shell::FlowState;
     const FlowState st = flow_.state();
     state_->setText(refusal_.isEmpty() ? QString::fromStdString(flow_.statusText()) + (presetNote_.isEmpty() ? QString() : " " + presetNote_)
-                                       : tr("Not started: %1.").arg(refusal_));
+                                       : refusal_);
+    state_->setToolTip(refusalDetail_);
     const bool creating = st == FlowState::Creating;
     create_->setEnabled(!creating && st != FlowState::Empty);
     cancel_->setVisible(creating);
@@ -387,7 +416,7 @@ void SimpleComposePage::refresh() {
     // MG-539: a changed journey state is announced politely without moving focus (no sound needed).
     if (state_->text() != lastState_) {
         lastState_ = state_->text();
-        state_->setAccessibleDescription(lastState_);
+        state_->setAccessibleDescription(refusalDetail_.isEmpty() ? lastState_ : refusalDetail_);
         if (QAccessible::isActive()) {
             QAccessibleAnnouncementEvent ev(state_, lastState_);
             ev.setPoliteness(QAccessible::AnnouncementPoliteness::Polite);

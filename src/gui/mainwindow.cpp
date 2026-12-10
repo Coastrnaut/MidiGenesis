@@ -1,4 +1,9 @@
 #include "mainwindow.h"
+
+#include <QDebug>
+#include <utility>
+
+#include "midigenesis/shell/recovery.h"
 #include "level_presenter.h"
 #include "settings_window.h"
 #include "command_palette.h"
@@ -327,8 +332,11 @@ void MainWindow::toggleRecording() {  // MG-522
 
 ExportAssistantDialog* MainWindow::exportAssistant() {  // MG-524
     if (!exportAssistant_)
+    {
         exportAssistant_ = new ExportAssistantDialog(doc_, [this] { return instrumentPreview_ ? instrumentPreview_->backend().get() : nullptr; },
                                                      [this] { return settingsPath(); }, this);
+        exportAssistant_->setRunHooks([this] { ++exportAttempts_; }, [this] { return std::exchange(nextExportFail_, std::string()); });  // MG-1077
+    }
     return exportAssistant_;
 }
 
@@ -1568,9 +1576,23 @@ Status MainWindow::saveProjectAs(const QString& path) {
     return st;
 }
 
+void MainWindow::showExportFailure(const Error& e, const QString& parentDir, const QString& name) {
+    mg::shell::RecoveryFacts facts;
+    if (e.code == "production.no_parent" || e.code == "bundle.no_parent") facts.name = parentDir.toStdString();
+    if (e.code == "production.exists" || e.code == "bundle.exists" || e.code == "bundle.cancelled") facts.name = exporter::safeFileName(name.toStdString());
+    const QString text = QString::fromStdString(mg::shell::recoveryText(mg::shell::recoveryMessage(e.code, facts)));
+    const QString detail = QStringLiteral("%1 (%2: %3)").arg(text, QString::fromStdString(e.code), QString::fromStdString(e.message));
+    statusBar()->showMessage(text);
+    statusBar()->setToolTip(detail);
+    statusBar()->setAccessibleDescription(detail);
+    qInfo().noquote() << "Export:" << detail;
+}
+
 Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name, const exporter::BundleOptions& bo) {
+    ++exportAttempts_;  // MG-1077: one attempt per command
     auto req = doc_->composeRequest();  // recorded so `midigenesis reproduce` can verify studio exports
     exporter::BundleOptions opt = bo;
+    if (opt.failAfterFile.empty()) opt.failAfterFile = std::exchange(nextExportFail_, std::string());
     // MG-1041 (FR-004): an existing bundle is replaced only after the person agrees (default Cancel); Cancel writes
     // nothing. A caller that already passes replace (bo.replace) has made that choice.
     if (!opt.replace) {
@@ -1585,8 +1607,9 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
             box.setDefaultButton(cancelButton);
             box.exec();
             if (box.clickedButton() != replaceButton) {
-                statusBar()->showMessage(tr("Export cancelled: the existing bundle %1 was not changed").arg(safe));
-                return Status::fail("bundle.cancelled", "export cancelled; the existing bundle was not changed");
+                const Error cancelled{"bundle.cancelled", "export cancelled; the existing bundle was not changed"};
+                showExportFailure(cancelled, parentDir, name);
+                return cancelled;
             }
             opt.replace = true;
         }
@@ -1595,7 +1618,8 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     auto backend = instrumentPreview_->backend();  // MG-294: keeps the loaded library alive during the export
     if (!opt.audioBackend && instrumentPreview_->resolution().usingFluidSynth) opt.audioBackend = backend.get();
     auto r = exporter::exportBundle(doc_->comp(), req ? &*req : nullptr, parentDir.toStdString(), name.toStdString(), opt);
-    if (!r) { statusBar()->showMessage(QString::fromStdString(r.error().message)); return r.error(); }
+    if (!r) { showExportFailure(r.error(), parentDir, name); return r.error(); }
+    statusBar()->setToolTip(QString());
     QString dir = QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)));
     indexInLibrary(doc_->path().isEmpty() ? dir + "/composition.json" : QDir::cleanPath(doc_->path()), "exported");
     // MusicXML fidelity report (research mismatch item 10): say how much score.musicxml leaves out; the list is in
@@ -1665,10 +1689,13 @@ QString MainWindow::chooseExportFolder(const QString& caption) {
 }
 
 Status MainWindow::exportProductionMidiTo(const QString& parentDir, const QString& name) {
+    ++exportAttempts_;  // MG-1077: one attempt per command (File > Export production MIDI and the Compose page)
     exporter::ProductionOptions opt;  // defaults: no articulation events, no lanes, every non-empty track
     opt.name = name.toStdString();
+    opt.failAfterFile = std::exchange(nextExportFail_, std::string());
     auto r = exporter::exportProductionMidi(doc_->comp(), parentDir.toStdString(), opt);
-    if (!r) { statusBar()->showMessage(QString::fromStdString(r.error().message)); return r.error(); }
+    if (!r) { showExportFailure(r.error(), parentDir, name); return r.error(); }
+    statusBar()->setToolTip(QString());
     statusBar()->showMessage(tr("Exported production MIDI to %1 (%2 stems)").arg(QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)))).arg(r.value().stems));
     return okStatus();
 }

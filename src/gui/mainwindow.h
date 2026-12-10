@@ -250,6 +250,11 @@ public:
     Status saveProjectAs(const QString& path);  // saves and adds/updates the library entry
     Status exportBundleTo(const QString& parentDir, const QString& name, const exporter::BundleOptions& bo = {});
     Status exportProductionMidiTo(const QString& parentDir, const QString& name);  // MG-295
+    // MG-1077: export attempts made by this window (bundle, production MIDI incl. the Compose page, guided export);
+    // each command counts once and a failure is never retried. The test hook makes the next export fail after writing
+    // the named relative file (empty = off).
+    int exportAttempts() const { return exportAttempts_; }
+    void setNextExportFailAfterFile(const QString& relative) { nextExportFail_ = relative.toStdString(); }
     Status openLibraryEntry(const QString& path);  // .mgproj project or an exported bundle's composition.json
 
     // Generation actions (job-backed)
@@ -341,6 +346,9 @@ private:
     MidiRecorder* recorder_ = nullptr;                 // MG-522
     qt::MidiOutputService* midiOutput_ = nullptr;      // MG-523
     ExportAssistantDialog* exportAssistant_ = nullptr;  // MG-524
+    int exportAttempts_ = 0;                              // MG-1077
+    std::string nextExportFail_;                          // MG-1077 test hook
+    void showExportFailure(const Error& e, const QString& parentDir, const QString& name);  // MG-1077
     TransportStatusLabel* transportStatus_ = nullptr;   // MG-525
     Status loadSongPaused();                            // MG-525
     TakeReviewDialog* takeReview_ = nullptr;           // MG-522

@@ -496,9 +496,8 @@ void TestFirstSongTaskPath::exportRefusals() {
     // missing folder: the writer's refusal, nothing written
     answer = out.filePath("no-such-folder");
     QVERIFY(!p->exportMidi());
-    QVERIFY2(p->exportStateLabel()->text().startsWith(QStringLiteral("Not exported: ")) &&
-                 p->exportStateLabel()->text().endsWith(QStringLiteral("Nothing was written and the song is unchanged.")),
-             qPrintable(p->exportStateLabel()->text()));
+    // MG-1077: the recovery catalogue's cause and action (folder name only)
+    QCOMPARE(p->exportStateLabel()->text(), QStringLiteral("The folder no-such-folder does not exist. Choose an existing folder."));
     QVERIFY(!QDir(answer).exists());
     // first export, then a repeat into the same folder: refused, files byte-identical
     answer = out.path();
@@ -506,7 +505,8 @@ void TestFirstSongTaskPath::exportRefusals() {
     const QStringList first = listing(out.path());
     QVERIFY(!first.isEmpty());
     QVERIFY(!p->exportMidi());
-    QVERIFY2(p->exportStateLabel()->text().startsWith(QStringLiteral("Not exported: ")), qPrintable(p->exportStateLabel()->text()));
+    QVERIFY2(p->exportStateLabel()->text().endsWith(QStringLiteral("is already there, so nothing was replaced. Choose another folder or name.")),
+             qPrintable(p->exportStateLabel()->text()));
     QCOMPARE(listing(out.path()), first);
     QCOMPARE(asks, 4);
     QCOMPARE(w.document()->revisionToken(), revision);
