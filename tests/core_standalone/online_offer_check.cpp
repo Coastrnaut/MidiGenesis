@@ -40,7 +40,7 @@ bool clean(const FallbackAnnouncement& a) {
     return !has(a.message, "@") && !has(a.retryHint, "@");
 }
 
-// ---- reference model (from the spec and data-model.md, written independently of src/ai/provider/online_offer.cpp) ----
+// ---- reference model (from the spec and data-model.md, written independently of src/ai/online_offer.cpp) ----
 struct Model {
     OfferMode mode = OfferMode::Offered;
     std::optional<ProviderTarget> target;

@@ -27,3 +27,9 @@ fields are a hash of the image and change with any byte. Programs without RTTI o
 (midigenesis, midigenesis_mcp, midigenesis_visualhost, midigenesis_ws_mcp) are byte-equal.
 
 MG-1009 repeatable baseline with the after binaries: 5 cases, song file and event hashes equal to baseline-before (repeatable compare: OK cases=5).
+
+## After T025: four files back at their old paths
+src/ai/budget.cpp, online_offer.cpp, privacy.cpp and response_isolation.cpp went back to src/ai/ (blockers.tsv,
+checked-doc). The comparison above was taken with all 43 files moved and before the brief_adherence cohesion split; the
+four files are now at their base paths, so their objects are compiled exactly as at base. A new byte comparison is not
+possible after the cohesion split (FR-003 compares up to it).
