@@ -5,7 +5,8 @@
 //   1. empty positive group: RT-C18-1 AUC null, upheld null, status not_estimable with a reason; the result writes.
 //   2. empty intended-reuse group: the same with its own reason.
 //   3. n = 1 (and n = 0): the t interval is null and the MDE from its NaN SD writes as null.
-//   4. k = inf (no finite threshold keeps the reuse false-flag rate): k null, k_status not_estimable, k_reason.
+//   4. k = +inf or -inf (no finite threshold keeps the reuse false-flag rate): k null, k_status infinite, k_reason;
+//      a NaN k: k null, k_status not_a_number, k_reason.
 //   5. a NaN or inf reaching the canonical writer names its path ("/a/b/1"; "/" for a bare number).
 //   6. finite inputs: the guards write the plain numbers and add no status keys.
 // Prints "r8_e32_nonfinite: OK" when every check passes; exit 1 otherwise.
@@ -87,10 +88,19 @@ void infiniteThreshold() {
     Json o = Json::object();
     o["fold"] = Json("A");
     g::writeThreshold(o, std::numeric_limits<double>::infinity(), "A", 0.05);
-    expect(o["k"].isNull() && o["k_status"].asString() == "not_estimable" &&
+    expect(o["k"].isNull() && o["k_status"].asString() == "infinite" &&
                o["k_reason"].asString().find("fold A") != std::string::npos &&
                o["k_reason"].asString().find("0.05") != std::string::npos,
-           "4: k = inf writes k null, k_status not_estimable and a reason naming the fold and the rate");
+           "4: k = inf writes k null, k_status infinite and a reason naming the fold and the rate");
+    Json m = Json::object();
+    g::writeThreshold(m, -std::numeric_limits<double>::infinity(), "B", 0.05);
+    expect(m["k"].isNull() && m["k_status"].asString() == "infinite" &&
+               m["k_reason"].asString().find("fold B") != std::string::npos,
+           "4: k = -inf writes k null, k_status infinite and a reason");
+    Json nn = Json::object();
+    g::writeThreshold(nn, std::nan(""), "A", 0.05);
+    expect(nn["k"].isNull() && nn["k_status"].asString() == "not_a_number" && nn["k_reason"].isString() && writes(nn),
+           "4: a NaN k writes k null, k_status not_a_number and a reason");
     Json doc = Json::object();
     doc["thresholds"] = Json::object();
     doc["thresholds"]["A"] = o;

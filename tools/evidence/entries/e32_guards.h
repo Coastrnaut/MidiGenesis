@@ -2,8 +2,9 @@
 // RuntimeError" because the cross-fit threshold of fold A was k = +inf (no finite candidate kept the intended-reuse
 // false-flag rate of the fold at or below REUSE_RATE; the analysis declares k = inf a valid candidate that flags nothing)
 // and that inf reached the canonical JSON writer, which refuses a non-finite number. These helpers write every
-// non-finite value of the E32 result as JSON null with status not_estimable and a reason; the analysis keeps computing
-// with the value itself (k = inf still flags nothing), so finite results are unchanged byte for byte.
+// non-finite value of the E32 result as JSON null with a status (k_status infinite for an infinite threshold,
+// not_estimable elsewhere) and a reason; the analysis keeps computing with the value itself (k = inf still flags
+// nothing), so finite results are unchanged byte for byte.
 #pragma once
 
 #include "midigenesis/core/json.h"
@@ -18,7 +19,8 @@ namespace mgevidence::entries::e32guards {
 mg::Json finiteOrNull(double x);
 
 // The calibrated threshold `k` of `fold` as written under thresholds.<fold>.k (and primary.thresholds.<fold>): the
-// number when finite; for k = inf (or NaN) the object `o` gets k null, k_status "not_estimable" and k_reason.
+// number when finite; for k = +inf or -inf the object `o` gets k null, k_status "infinite" and k_reason (research ruling
+// 2026-12-10 section 25); for a NaN k it gets k null, k_status "not_a_number" and k_reason.
 void writeThreshold(mg::Json& o, double k, const std::string& fold, double reuseRate);
 
 // RT-C18-1 (secondary.rt_c18_1): the Mann-Whitney AUC of the positive over the intended-reuse pair scores against

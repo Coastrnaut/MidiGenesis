@@ -25,3 +25,12 @@
 **Unmapped Tasks:** none.
 **Metrics:** 8 FR + 3 SC; 7 tasks; coverage 100%; ambiguities 0; duplications 0; critical 0.
 **Next actions:** proceed to /speckit-implement.
+
+## Re-analysis 2026-12-10 (research positions a6)
+
+| ID | Severity | Finding | Disposition |
+|----|----------|---------|-------------|
+| F1 | MEDIUM | US2 said the fault oracle "stays Python", against a6 (a native judge under a new id, no Python exception) | Fixed: US2 calls it a time-limited holdover |
+| U1 | LOW | the three retirement conditions are not tasks here | Accepted: they are research's (condition 2) and a later step's; the retirement is not done in MG-1083h until all hold (open-items.md) |
+
+T008 maps to US2; no constitution conflict (no Python added); 0 critical.
