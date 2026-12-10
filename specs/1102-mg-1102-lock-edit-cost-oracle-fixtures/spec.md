@@ -72,6 +72,14 @@ recorded for research's R7 review before implement.
   `cmake/OracleIndependence.cmake`, which MG-1048 and MG-1049 T020-T022 change after MG-1042 (shared file order S18).
   The planted-case count therefore stays unchanged. The lock folder still carries a PROTOCOL.md with the rule (c)
   fields so the folder can be made strict later without new text (FR-014).
+- Q: Which tracks can make an output `track_id_ambiguous`: only locked and scope tracks, or any track? → A: Any track
+  that holds notes, file-wide, as ruling 1 says ("the file is scored as invalid output") and as MG-1037's tuple layer
+  flags it; a track with no notes (for example an unnamed conductor track) has no tuples and is never flagged (FR-004).
+- Q: Do the `unclosed_note` and `unmatched_off` flags make an output invalid? → A: No. Only `ppq_not_integral`,
+  `track_id_ambiguous` and a parse error do (ruling 3); an unclosed note is ended at end of track and scored (R-P1), an
+  unmatched note-off is ignored; both flags are reported (FR-006).
+- Q: What if the base file itself carries an invalid-output flag? → A: The case is refused with exit 5 (`validation
+  error: base <flag>`); the base is the reference and is never scored as invalid (Edge Cases).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -191,7 +199,8 @@ The analyst needs G21's key label checked without a third key method in this ora
   never as 0.
 - A lock entry naming a track the base does not have: a case error (exit 5), not a score.
 - A lock/scope file with an unknown field or a negative tick: a case error (exit 5).
-- The base itself invalid (defect flag or parse error): a case error (exit 5); only the output may be invalid.
+- The base itself invalid (`ppq_not_integral`, `track_id_ambiguous` or a parse error): a case error (exit 5,
+  `validation error: base <flag>`); only the output may be invalid.
 
 ## Requirements *(mandatory)*
 
@@ -205,8 +214,9 @@ The analyst needs G21's key label checked without a third key method in this ora
   2 usage, 3 I/O on the base or case file, 5 case validation, 1 internal.
 - **FR-003**: Tuples MUST follow S-6 R-T1, R-P1, R-P2 and R-R1 through MG-1037's tuple layer: (track id, program,
   pitch, onset, duration, velocity) at 480 PPQ, channel excluded, first-in first-out pairing, no rounding.
-- **FR-004**: Track identity MUST follow S-6 ruling 1: the track id is the track-name text; an output with a locked or
-  scope track unnamed or a duplicated name is flagged `track_id_ambiguous` and scored as invalid output. A locked
+- **FR-004**: Track identity MUST follow S-6 ruling 1: the track id is the track-name text; an output in which any
+  track holding notes is unnamed, or two such tracks share a name, is flagged `track_id_ambiguous` and scored as
+  invalid output. A locked
   track found by name whose program differs from the base is flagged `locked_program_changed` and its notes are left
   out of O (second pass A1).
 - **FR-005**: O2 MUST compute L (base tuples in any lock entry: a named track, a tick range [start, end) by onset, or
@@ -216,7 +226,7 @@ The analyst needs G21's key label checked without a third key method in this ora
   L \ O. With |L| = 0, P is reported as undefined `0/0`, never 1 (ruling 4).
 - **FR-006**: An invalid output (parse error, `ppq_not_integral`, `track_id_ambiguous`) or a missing output MUST score
   O = empty: P = 0/|L|, D_lock = |L|, round_trip_ok = false, E = E_max (ruling 3); the flag or parse reason is
-  reported.
+  reported. The flags `unclosed_note` and `unmatched_off` are reported but do not make an output invalid.
 - **FR-007**: O3 MUST compute N_base (all base notes), N_scope (base notes of the scope track with onset in the scope
   range), E_max = N_base + N_scope, R_scope = 0 when every scope check passes and N_scope otherwise, E = D_lock +
   R_scope, and acceptable = round_trip_ok and D_lock = 0 and every check passes. Without a scope these fields are
