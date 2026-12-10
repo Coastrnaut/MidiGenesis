@@ -175,7 +175,7 @@ block-level halts end the running block.
   P(G1 and G2(a) both GO): p 0.05: 0.111 / 0.012 / 0.896; p 0.10: 0.339 / 0.075 / 0.366; p 0.15: 0.568 / 0.199 /
   0.056; p 0.25: 0.865 / 0.540 / 0.000 (joint assumes G1's synthetic rate equals the pilot rate). G1 does most of the
   screening: at p = 0.10 it alone ends the design about 60% of the time (P(G1 pass) 0.396). Why 3+: at p = 0.10 the 2+
-  rule ended the design 34% of the time; 3+ cuts that to 7.5% and keeps 54% power at p = 0.25 (both arms; one arm at
+  rule ended the design 34% of the time; 3+ cuts that to 7.5% and still ends 54% of pilots in no-go at p = 0.25 [v6.2a: b120] (both arms; one arm at
   0.25, the other 0.05: 0.325). Band (c): P(in band) about 0.47-0.50 at mean rate 0.10 or 0.90 (splits included),
   >= 0.994 at 0.50 (V, b103 §1.3, b113 §3); the §16 saturation flag is the second guard.
 - **[v6.2: N9]** G2(a) tolerates 2 of 8 (25%) per arm while G3 fires above 0.10, so such a pilot funds a study whose
@@ -292,7 +292,7 @@ block-level halts end the running block.
   the workflow caveat is stated and no categorical claim is made. If not: "the realized |d\* - d| <= 0.10 < 0.15, under
   prefix equivalence and D1-D2 (§1)". The realized bound max(t_GEN, t_P+) is always printed by the interval, with
   per-class counts and, as information only, each t_a's exact one-sided 95% Clopper-Pearson upper limit (realized 0.10
-  at 100 pairs allows up to 0.176). G3 stays a point rule on realized shares.
+  at 100 pairs allows up to 0.164; 0.157 for 12 of 120) [v6.2a: b120]. G3 stays a point rule on realized shares.
 - **[v6.1: RT-18]** **Saturation flag**: both arms' analysed qualified rates < 0.10, or both > 0.90, gives counts and
   interval only ("floor (ceiling) of the endpoint; no comparison possible"). A one-arm floor or ceiling is reported as
   such with the usual interval sentence. No outcome-dependent change of G1-G3 or the flag.
