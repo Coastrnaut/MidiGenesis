@@ -1324,3 +1324,9 @@ add_test(NAME core.util_paths COMMAND mg_core_tests util_file_io_check paths "${
 set_tests_properties(core.util_save_atomic_faults core.util_save_atomic_kill core.util_save_atomic_race
                      core.util_read_limited core.util_paths PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
 set_tests_properties(core.util_save_atomic_kill PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
+# MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
+mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
+target_link_libraries(final_turn_check PRIVATE mg_core)
+mg_apply_flags(final_turn_check)
+add_test(NAME core.final_turn COMMAND mg_core_tests final_turn_check all)
+set_tests_properties(core.final_turn PROPERTIES PASS_REGULAR_EXPRESSION "final_turn_check: OK")
