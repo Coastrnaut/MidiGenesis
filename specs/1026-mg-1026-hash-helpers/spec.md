@@ -51,7 +51,7 @@ for the hash of an unreadable path and expects an error.
 2. **Given** a 300 MiB file of zero bytes, **When** its file hash is computed, **Then** the digest equals the committed
    golden and the reported size is 314572800 bytes, without reading the whole file into memory at once.
 3. **Given** a missing path, a folder, or a file the process cannot open, **When** the file hash is asked for,
-   **Then** an error with code `io.not_found` or `io.read` is returned and no digest is produced.
+   **Then** an error with code `io.read` is returned and no digest is produced.
 4. **Given** text with CRLF line ends, **When** the line-end-normalised hash is computed, **Then** it equals the hash of
    the same text with LF line ends and equals today's corpus value for the same file.
 
@@ -141,8 +141,9 @@ the published values for "" and "a"; each moved caller's output on recorded inpu
 
 - **FR-001**: The product MUST keep one SHA-256 implementation with in-memory and chunked (streaming) forms and a file
   form that streams in fixed blocks and returns either `(hex digest, byte count)` or a typed error.
-- **FR-002**: The file form MUST return `io.not_found` for a missing path or a folder and `io.read` for an open or read
-  failure; it MUST NOT return a digest in those cases.
+- **FR-002**: The file form MUST return its existing code `io.read` for a missing path, a folder (not a regular file)
+  and an open or read failure; it MUST NOT return a digest in those cases. The code stays `io.read` because 27 callers
+  and their outputs already depend on it (plan research R2).
 - **FR-003**: There MUST be a line-end-normalised hash (`sha256HexLf`) that hashes text after dropping each CR that is
   directly followed by LF (a lone CR is kept),
   giving exactly today's corpus values; the corpus helper becomes a forward to it.

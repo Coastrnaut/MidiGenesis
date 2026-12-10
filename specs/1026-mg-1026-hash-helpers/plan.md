@@ -1,113 +1,108 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: One set of hash helpers and an oracle-contamination guard
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1023-1027-errors-helpers` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1026-mg-1026-hash-helpers/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+- New header-only `include/midigenesis/core/hash.h` (Qt-free, no new source file, so no S6 edit):
+  `kMgFnvBasis = 1469598103934665603`, `kStdFnvBasis = 14695981039346656037`, `kFnvPrime = 1099511628211`,
+  `fnv1a64Update(h, bytes)`, `fnv1a64(bytes, basis)`; `crc32Update(crc, data, size)` (constexpr table, IEEE reflected)
+  and `crc32(bytes)`; `sha256HexLf(text)` (drops CR before LF, then `sha256Hex`). SHA-256 itself stays in
+  src/core/project.cpp (declared in core/project.h); hash.h re-exports those declarations by including project.h.
+- `sha256File` (project.cpp:86): add a regular-file check before opening (folder/missing -> `io.read`, "the file cannot
+  be opened" kept for open failure; "not a regular file" for a folder). On Windows a folder already fails to open; on
+  POSIX `ifstream` can open a folder, so this closes the empty-digest path.
+- Moves (outputs unchanged):
+  - `mg::fnv1a64(text)` in src/core/random.cpp forwards to `fnv1a64(text, kMgFnvBasis)`.
+  - src/pianoroll/proposal.cpp:16 `Fnv` struct, src/orchestration/pairwise_judge.cpp:39 (keeps its seeded basis
+    argument), src/mcp/studio/studio_toolsafety_fuzz.cpp:55, include/midigenesis/workspace/ids.h:152 (project basis),
+    src/mgl/motif.cpp:38 (standard basis) -> `fnv1a64Update`/`fnv1a64`.
+  - src/workspace/archive_container.cpp:75 `crc32Update` becomes a forward to the core one (declaration in
+    workspace/archive_container.h kept for its callers); tools/repo_check/checks/shot_util.cpp:75 `crc32` forwards.
+  - src/analysis/corpus.cpp:99 `sha256LfOf` uses `sha256HexLf`.
+  - tools/repo_check: shot_util.cpp:31 `sha256Hex` and ux_inventory.cpp:53 `sha256Hex` forward to `mg::sha256Hex`;
+    release_util.h:298 `rel::sha256Hex` and r6_283_util.h:248 call `mg::sha256Hex`; includes of
+    tests/oracles/fileformat/sha256.h removed; tools/repo_check/CMakeLists.txt:46 drops the oracle sha256.cpp (smf.cpp
+    stays, MG-862 exception).
+- Kept with reason: src/analysis/analysis.cpp:596 and src/pianoroll/render_cache.cpp:21 (hash whole values, not bytes);
+  tools/ledger/sha256.cpp (no mg_core link, S2); tools/evidence/zipstore.cpp:33 (RC1 binary, S9); tests/oracles sha256
+  (independence); checker SHA-1 (out of scope).
+- Guard: `tests/governance/r8/oracle_contamination.cmake` (cmake -P), exception list
+  `tests/governance/r8/oracle_contamination_allow.txt` (`tools/repo_check/CMakeLists.txt tests/oracles/fileformat/smf.cpp
+  MG-862 independent DAW-report MIDI reader`), plantings under `tests/governance/r8/planted/oracle_contamination/`
+  (`build/CMakeLists.txt` naming an oracle source, `include/bad.cpp` including an oracle header). CTest
+  `governance.r8_oracle_contamination` appended to tests/governance/CMakeLists.txt (S11 after MG-1004 and MG-1021).
+- Tests: `tests/core/util/hash_check.cpp` with `core.util_hash_vectors`, `core.util_hash_large_file` (RUN_SERIAL),
+  `core.util_hash_errors`, `core.util_crc_fnv`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20; CMake 3.25 script mode for the guard
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: none new
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: N/A (test writes one 300 MiB temp file in its build folder)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest; existing tests of moved callers (pianoroll, pairwise judge, mgl motif, workspace ids/archive,
+corpus, repo_check shot/ux/release) are the zero-change regression
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux, macOS
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: core library + tools
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: none measured (paid window)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: outputs and fixture hashes unchanged; Qt-free; no new source file in src/; RC1/S2 files untouched
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 1 header, ~11 forward edits, 1 CMake line removed, 1 guard script + 2 plantings, 1 test file
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- I Native toolchains: portable C++ and CMake only. PASS
+- II Deterministic: every value unchanged; published vectors typed by hand. PASS
+- III Modular / Qt-free core: header-only in core, no Qt. PASS
+- V Test-first: vectors and caller regressions before moves. PASS
+- VI Honest quality: oracle independence strengthened (product stops compiling oracle code). PASS
+- Scope: S1/S11 append only; S2, S6, S9 untouched. PASS
+
+Post-design re-check: unchanged, all PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1026-mg-1026-hash-helpers/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/hash-helpers.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/core/hash.h                 NEW (header-only)
+src/core/project.cpp                            sha256File regular-file check
+src/core/random.cpp                             fnv1a64 forward
+src/pianoroll/proposal.cpp, src/orchestration/pairwise_judge.cpp, src/mcp/studio/studio_toolsafety_fuzz.cpp,
+src/mgl/motif.cpp, include/midigenesis/workspace/ids.h      FNV moves
+src/workspace/archive_container.cpp             crc32Update forward
+src/analysis/corpus.cpp                         sha256HexLf
+tools/repo_check/checks/{shot_util.cpp,ux_inventory.cpp,release_util.h,r6_283_util.h}
+tools/repo_check/CMakeLists.txt                 drop oracle sha256.cpp (S1)
+tests/core/util/hash_check.cpp                  NEW
+tests/core/CMakeLists.txt                       append
+tests/governance/r8/oracle_contamination.cmake, _allow.txt, planted/oracle_contamination/   NEW
+tests/governance/CMakeLists.txt                 append (S11)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: header-only core helpers; guard as a CMake script beside the other governance checks.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violations.
