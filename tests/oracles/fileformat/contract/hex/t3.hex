@@ -1,0 +1,12 @@
+# MG-1037 H10 T3: 384 PPQ, note on at tick 1 (1*480/384 not whole), off at 384 (whole).
+4D 54 68 64 00 00 00 06 00 01 00 02 01 80                   # MThd, 2 tracks, division 384
+4D 54 72 6B 00 00 00 18                                     # MTrk 0, length 24
+00 FF 03 09 43 6F 6E 64 75 63 74 6F 72                   # t0 name "Conductor"
+00 FF 51 03 07 A1 20                                        # t0 tempo 500000
+00 FF 2F 00                                                 # t0 end of track
+4D 54 72 6B 00 00 00 19                                     # MTrk 1, length 25
+00 FF 03 05 50 69 61 6E 6F                                  # t0 name "Piano"
+00 C0 00                                                    # t0 program 0
+01 90 3C 64                                                 # t1 note-on 60 vel 100
+82 7F 80 3C 40                                              # t384 note-off 60 (383 = 2*128+127)
+00 FF 2F 00                                                 # t384 end of track

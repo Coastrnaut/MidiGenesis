@@ -1,0 +1,6 @@
+start0 refused production.clip_range: clip 'a': start bar 0 is below 1 | absent | clean
+bars0 refused production.clip_range: clip 'b': bar count 0 is below 1 | absent | clean
+barsneg refused production.clip_range: clip 'c': bar count -1 is below 1 | absent | clean
+end refused production.clip_range: clip 'd': bars 10-17 end after the song's last bar 16 | absent | clean
+section refused production.clip_range: clip 'e': unknown section 'bridge' | absent | clean
+duplicate refused production.clip_range: clip 'dup': duplicate name | absent | clean

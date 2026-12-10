@@ -59,7 +59,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"validate", {{}, {}}},
         {"analyze", {{"weights"}, {"all"}}},
         {"render", {{"out"}, {}}},
-        {"export", {{"dir", "name"}, {"no-audio"}}},
+        {"export", {{"dir", "name"}, {"no-audio", "replace"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
         {"midi-export", {{"dir", "name", "articulations", "lanes"}, {"exclude-muted"}}},
         {"batch", {{"dir"}, {}}},
@@ -90,7 +90,7 @@ int usage() {
                  "  midigenesis validate FILE.mid\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all]   (--all: every catalogue metric, not only the 39 baseline ones)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
-                 "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio]\n"
+                 "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace]\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]\n"
                  "  midigenesis batch CONFIG.json --dir DIR\n"
@@ -350,13 +350,18 @@ int cmdRender(const Args& a) {
     return 0;
 }
 
-int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::string& dir, const std::string& name, bool audio) {
+// MG-1041 (FR-004): an existing bundle is replaced only with --replace (replace = true); otherwise bundle.exists.
+int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::string& dir, const std::string& name, bool audio, bool replace = false) {
     std::error_code ec;
     std::filesystem::create_directories(pathFromUtf8(dir), ec);
     exporter::BundleOptions bo;
     bo.renderAudio = audio;
+    bo.replace = replace;
     auto b = exporter::exportBundle(c, req, dir, name, bo);
-    if (!b) return fail(6, b.error().message);
+    if (!b) {
+        if (b.error().code == "bundle.exists") return fail(6, "[bundle.exists] " + b.error().message + "; pass --replace to replace it");
+        return fail(6, "[" + b.error().code + "] " + b.error().message);
+    }
     std::cout << "bundle " << b.value().directory << " files=" << b.value().files.size() << "\n";
     // MusicXML fidelity report (research mismatch item 10): what score.musicxml does not carry, also in quality_report.json.
     for (const auto& u : b.value().musicXmlUnsupported) std::cout << "musicxml_not_exported: " << u << "\n";
@@ -379,10 +384,10 @@ int cmdExport(const Args& a) {
         auto j = Json::parse(it->second);
         if (j) {
             auto req = exporter::requestFromJson(j.value());
-            return exportOne(c.value(), &req, a.get("dir"), a.get("name", c.value().title), !a.has("no-audio"));
+            return exportOne(c.value(), &req, a.get("dir"), a.get("name", c.value().title), !a.has("no-audio"), a.has("replace"));
         }
     }
-    return exportOne(c.value(), nullptr, a.get("dir"), a.get("name", c.value().title), !a.has("no-audio"));
+    return exportOne(c.value(), nullptr, a.get("dir"), a.get("name", c.value().title), !a.has("no-audio"), a.has("replace"));
 }
 
 // MG-296: MG-131 audiovisual package plus the versioned visual feed (visual_feed.json) for an external visualiser.

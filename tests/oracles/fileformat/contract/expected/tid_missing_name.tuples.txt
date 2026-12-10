@@ -1,0 +1,12 @@
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": "none", "pitch": 60, "onset": 0, "duration": 480, "velocity": 100},
+  {"track": "", "index": 2, "program": "none", "pitch": 36, "onset": 0, "duration": 480, "velocity": 90}
+ ],
+ "flags": [
+  {"flag": "track_id_ambiguous", "reason": "missing", "tracks": [2]}
+ ]
+}

@@ -1,0 +1,7 @@
+stem Lead first 0 end 12000
+meter tick 0 bar 1 7/8
+meter tick 3360 bar 3 4/4
+meter tick 7200 bar 5 5/4
+tempo tick 0 bar 1 us 500000
+tempo tick 3360 bar 3 us 666667
+tempo tick 7200 bar 5 us 428571

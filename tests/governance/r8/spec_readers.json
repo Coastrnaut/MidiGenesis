@@ -190,6 +190,11 @@
       "reason": "reads the MG-625 A/B protocol contract under specs/625-... from the active tree"
     },
     {
+      "path": "tools/repo_check/checks/read_trace.cpp",
+      "class": "operational",
+      "reason": "MG-1006 read-trace check classifies recorded file reads under docs/ and specs/ by prefix and plants a specs/ path in its self-test tree"
+    },
+    {
       "path": "tools/repo_check/checks/retired_checks.cpp",
       "class": "operational",
       "reason": "treats specs/ as a historical prefix excluded from retired-check scans"
