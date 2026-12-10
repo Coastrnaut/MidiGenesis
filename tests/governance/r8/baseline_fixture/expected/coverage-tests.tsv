@@ -1,0 +1,9 @@
+# schema mg.coverage_tests/1
+name	capability	critical	outcome
+gen.bass	generation	no	skipped
+gen.disabled	generation	no	skipped
+gen.drums	generation	no	not run
+gen.melody	generation	yes	passed
+gov.docs	governance	no	passed
+midi.read	midi-io	yes	passed
+midi.write	midi-io	no	failed

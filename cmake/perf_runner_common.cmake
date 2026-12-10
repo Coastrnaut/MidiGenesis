@@ -163,3 +163,78 @@ function(pr_logical_processors out)
     cmake_host_system_information(RESULT n QUERY NUMBER_OF_LOGICAL_CORES)
     set(${out} "${n}" PARENT_SCOPE)
 endfunction()
+
+# ---- Round 8 timing samples (MG-1008, R8F28-AC01..AC03) ----
+
+# pr_host_id(<out>): first 16 hex digits of the SHA-256 of the host name and the logical processor count. The host
+# name itself is never returned or written.
+function(pr_host_id out)
+    cmake_host_system_information(RESULT h QUERY HOSTNAME)
+    pr_logical_processors(n)
+    string(SHA256 d "${h}/${n}")
+    string(SUBSTRING "${d}" 0 16 d)
+    set(${out} "${d}" PARENT_SCOPE)
+endfunction()
+
+# pr_token_dir(<out> <requested>): the machine-wide build-token folder: <requested> when given (NONE passes through),
+# else MG_BUILD_TOKEN_DIR, else <main checkout>/.claude/worktrees/build-tokens of this script's repository; "" when
+# none exists.
+function(pr_token_dir out requested)
+    set(d "${requested}")
+    if(d STREQUAL "")
+        set(d "$ENV{MG_BUILD_TOKEN_DIR}")
+    endif()
+    if(d STREQUAL "")
+        pr_git(common "${PR_REPO_ROOT}" rev-parse --path-format=absolute --git-common-dir)
+        if(NOT common STREQUAL "")
+            get_filename_component(main "${common}/.." ABSOLUTE)
+            set(d "${main}/.claude/worktrees/build-tokens")
+        endif()
+    endif()
+    if(NOT d STREQUAL "NONE" AND NOT IS_DIRECTORY "${d}")
+        set(d "")
+    endif()
+    set(${out} "${d}" PARENT_SCOPE)
+endfunction()
+
+# pr_token_probe(<dir> <gate_out> <build_out> <test_out>): tries every existing gate.lock, token-N.lock and
+# test-N.lock of <dir> with a zero timeout and releases a lock it got at once (never waits, creates no file). A lock it
+# cannot take is held by another process: <gate_out> TRUE/FALSE, <build_out> and <test_out> counts.
+function(pr_token_probe dir gate_out build_out test_out)
+    set(gate FALSE)
+    set(nb 0)
+    set(nt 0)
+    file(GLOB locks LIST_DIRECTORIES false "${dir}/gate.lock" "${dir}/token-*.lock" "${dir}/test-*.lock")
+    foreach(l IN LISTS locks)
+        file(LOCK "${l}" GUARD FUNCTION RESULT_VARIABLE r TIMEOUT 0)
+        if(r STREQUAL "0")
+            file(LOCK "${l}" RELEASE)
+            continue()
+        endif()
+        get_filename_component(n "${l}" NAME)
+        if(n STREQUAL "gate.lock")
+            set(gate TRUE)
+        elseif(n MATCHES "^token-")
+            math(EXPR nb "${nb} + 1")
+        else()
+            math(EXPR nt "${nt} + 1")
+        endif()
+    endforeach()
+    set(${gate_out} ${gate} PARENT_SCOPE)
+    set(${build_out} ${nb} PARENT_SCOPE)
+    set(${test_out} ${nt} PARENT_SCOPE)
+endfunction()
+
+# pr_mtime_us(<out> <file>): modification time in microseconds since the epoch, or "" for a missing file.
+function(pr_mtime_us out f)
+    if(NOT EXISTS "${f}")
+        set(${out} "" PARENT_SCOPE)
+        return()
+    endif()
+    file(TIMESTAMP "${f}" t "%s.%f" UTC)
+    string(REGEX MATCH "^([0-9]+)\\.([0-9]+)$" _ "${t}")
+    set(sec "${CMAKE_MATCH_1}")
+    string(REGEX REPLACE "^0+([0-9])" "\\1" us "${CMAKE_MATCH_2}")
+    math(EXPR v "${sec} * 1000000 + ${us}")
+    set(${out} "${v}" PARENT_SCOPE)
+endfunction()

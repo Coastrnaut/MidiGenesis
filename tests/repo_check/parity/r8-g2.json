@@ -1,0 +1,81 @@
+{
+  "batch": "R8-G2",
+  "mg": "MG-1005, MG-1006, MG-1007, MG-1009, MG-1010",
+  "note": "Round 8 group G2: new checks only (no Python or script replaced), so no old/new parity cases",
+  "checks": [
+    {
+      "check": "test-census",
+      "tests": [
+        "governance.r8_test_census_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "loc-census",
+      "tests": [
+        "governance.r8_loc_census_selftest",
+        "governance.r8_loc_census"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "regex-census",
+      "tests": [
+        "governance.r8_regex_census_selftest",
+        "governance.r8_regex_census"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "dep-graph",
+      "tests": [
+        "governance.r8_dep_graph_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "read-trace",
+      "tests": [
+        "governance.r8_read_trace_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "capability-catalog",
+      "tests": [
+        "governance.r8_capability_catalog_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "timing-summary",
+      "tests": [
+        "governance.r8_timing_summary_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "coverage-denominator",
+      "tests": [
+        "governance.r8_coverage_denominator_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "musical-baseline",
+      "tests": [
+        "governance.r8_musical_baseline_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}
