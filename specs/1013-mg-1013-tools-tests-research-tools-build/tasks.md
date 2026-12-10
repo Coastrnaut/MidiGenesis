@@ -44,7 +44,7 @@ planted defect or on the missing option before the change it guards.
 
 - [ ] T014 Run each new script directly (configure-level parts) and record results; run core_only FULL=ON once through the build token for evidence
 - [ ] T015 Reconfigure and build the slot through the build token; run `^build\.`, `^(governance|docs)\.` and `governance\.(oracle_independence|r7_fp_flags|r8_dep_graph.*)` through the test token (-j 4, --timeout 900); only the 4 known round8/integ failures may fail
-- [ ] T016 Confirm FR-003: with the CMake file API, compare a default configure of the branch base (git worktree-free: a source copy of the base commit via `git archive` into TEMP) and of the branch head: same target names, and for every non-oracle target the same compile command fragments, defines and link fragments; record the comparison and the evidence list (FR-012)
+- [X] T016 Confirm FR-003: with the CMake file API, compare a default configure of the branch base (git worktree-free: a source copy of the base commit via `git archive` into TEMP) and of the branch head: same target names, and for every non-oracle target the same compile command fragments, defines and link fragments; record the comparison and the evidence list (FR-012)
 
 ## Dependencies & Execution Order
 
@@ -60,3 +60,12 @@ T009 oracle_warnings_test.cmake | T012 incremental_graph_test.cmake | T013 optio
 ## Implementation Strategy
 
 MVP = US1 + US2 (tools usable without tests, core-only build checked). US3-US5 add the warning, graph and FP guards.
+
+## Evidence notes (implement)
+
+- T016 (FR-003): default configures (`windows-msvc-ninja`, sccache off) of the base c5350d94b and of the branch head
+  (git archive copies under TEMP), CMake file API codemodel: 2178 targets each, same names; after removing backtrace
+  index numbers, 2170 targets identical (compile fragments, defines, link and archive fragments) and the 8 oracle
+  targets (mg_oracle_*) differ only by the added `/W4 /WX` compile fragments.
+- Test-first logs: core_only 15 failures before the options; oracle_warnings failed (unused-variable oracle built)
+  before mg_apply_warning_flags; option_split_fp found the MG-1012 regex token (fixed in MG-1012).
