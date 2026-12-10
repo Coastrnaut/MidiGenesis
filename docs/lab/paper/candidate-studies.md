@@ -24,7 +24,8 @@ their pins (research/paper):
   final-n rule, cap-stop rule, exact McNemar power);
 - [design-gap-routes.md](../research-review-audit/design-gap-routes.md) f0037281d (scoped paid request builder, arm-D
   planner path, S-nolock route). A section 6 "Route C: W whole-song" is being added in the working tree; it was not
-  committed when this update was written and is not merged here;
+  committed when this update was written and is not merged here (superseded 2026-12-09: section 6 is now committed
+  in design-gap-routes.md; it is still not merged here; see design-gap-routes.md section 6);
 - [continuity-oracle-proposal.md](../research-review-audit/continuity-oracle-proposal.md) 0815eefd1 (summary and
   pointer only; its goldens go to the study kit);
 - [r08-novelty-prep.md](../research-review-audit/r08-novelty-prep.md) 584b7a542 and
@@ -34,7 +35,9 @@ their pins (research/paper):
 - [s9-s11-protocol-clauses.md](../research-review-audit/s9-s11-protocol-clauses.md) 297361a3a (mechanism map summary).
 
 Pending: `discordance-yield.md` and `option3-400-redteam.md` were not committed when this update was written. Their
-content is not in this file (section 11).
+content is not in this file (section 11). (superseded 2026-12-09: both are now committed, discordance-yield.md at
+4af3bc467 and option3-400-redteam.md at 315f27e97; the decisions taken from them are in the entries at the end of this
+file; see section 11.)
 
 The source files stay in place until the cut.
 
@@ -55,7 +58,8 @@ as confirmatory evidence, and never used to pick a question by its p value or by
   cost 0 USD.
 - **Power.** Paired, two-sided alpha 0.025 (Holm first step of 2), power 0.80, Wilcoxon efficiency 0.955. d_z 0.5
   needs about 40 briefs, d_z 0.4 about 63, d_z 0.3 about 111, d_z 0.2 about 249. No confirmatory design runs below
-  60 briefs.
+  60 briefs. (superseded 2026-12-09 for the paid family F2: F2 is funded only at n of at least 100, set by the
+  sealed T1 rule; see study400-funding-triggers.md.)
 - **Human listening.** Volunteers and the owner only, unpaid, exploratory. Never a confirmatory primary.
 
 **Planning prices** (recorded price x 2, USD per cell):
@@ -89,7 +93,7 @@ cell with no RC1 analogue says "no RC1 measure" (XR-21).
 
 | Study cell | Planning USD | RC1 analogue | Note |
 |---|---|---|---|
-| S, S-nolock (scoped plan) | 0.30 | no RC1 measure | Scoped requests carry the base song; token size unknown |
+| S, S-nolock (scoped plan) | 0.30 (superseded 2026-12-09: 0.60 per cell, as W; see study400-funding-triggers-amendment-002.md) | no RC1 measure | Scoped requests carry the base song; token size unknown |
 | W (whole-song plan) | 0.60 | RC1 arm A, 2x max 0.33 | Planning price is about 3.6x the RC1 maximum |
 | D (contextual scoped plan) | 0.40 | no RC1 measure; arm A 2x 0.33 as sensitivity | Set by the paid pilot before n is fixed |
 | B, C, native A, R0, E0, controls | 0 | none needed | Time and compute recorded |
@@ -243,7 +247,9 @@ reading of which layers each design reuses. They need confirmation when a candid
 
 ### CS-1. Scoped vs whole-song regeneration
 
-**Status: PRIMARY in the REV-14 draft** (recorded there as the owner's primary; no owner quote for that choice is in
+**Status: PRIMARY in the REV-14 draft** (superseded 2026-12-09: Family F2 (paid). Primary H2 on E, with H3 (CS-2)
+in the same Holm family; H1 a tested secondary; protocol drafted, not registered; runs only if triggers T1, T2 and T5
+hold after the paid pilot; see manuscript-study400-consistency.md finding 9) (recorded there as the owner's primary; no owner quote for that choice is in
 the research files). Protocol drafted, not registered. Owner question O13 then compared it with master 7.3 (CS-11).
 Under the staged plan (section 10) CS-1 is the paid family F2, added only if the outcome-blind trigger is met.
 
@@ -273,23 +279,32 @@ Under the staged plan (section 10) CS-1 is the paid family F2, added only if the
   H1 on P and H2 on E, Holm m = 2, exact Wilcoxon on paired W - S, Hodges-Lehmann shifts with exact CIs.
   (Note 2026-12-09: superseded by O01. Primary family H2 and H3 on E, Holm m = 2; H1 a tested secondary.)
 - **n.** Target 100 briefs (MDE d_z about 0.32); range 60-150 by the final-n rule fixed before the pilot. 130 briefs
-  written to allow for exclusions.
+  written to allow for exclusions. (superseded 2026-12-09: n is set by the sealed T1 rule, 100-150 when F2 is
+  funded, else Release; briefs are written in two tranches, slots 1-140 and 141-210, at 1.4 written per included
+  brief; see study400-funding-triggers.md and rev14-new-study-protocol-draft.md section 9.1)
 - **Cost.** Without S-nolock: 0.90 USD per brief; about 126 USD planned (main 90, pilot 9, replicates 27). With CS-2:
-  159 planned, 239 committed with the 80 USD reserve, 161 USD headroom under the cap.
+  159 planned, 239 committed with the 80 USD reserve, 161 USD headroom under the cap. (superseded 2026-12-09: no
+  money is committed beyond a paid pilot of up to 28 USD (amendments 001 and 002); S, W and S-nolock are priced at
+  0.60 per cell; under T1 the outcome is Release at 0.60 USD per cell, and n = 120 without D at 0.40 per cell; see
+  option3-400-proposal.md, "T1 grid")
 - **Oracle and fidelity prerequisites.** O1-O6 (all). S-1, S-2, S-3, S-4, S-6, S-7, S-8, S-10, S-12 before the paid
   pilot; S-9 and S-11 in the registered protocol; S-5 before P06.
 - **What RC1 contributes (design rationale only).** Whether lock refusal and repair mechanics work as designed; how
   much whole-song plans can vary between samples, as a sensitivity row; cost per cell. RC1 had no matched W arm, so it
   says nothing about the direction or size of S - W.
 - **Risks.** Ceiling: P under S is near 1 by construction, so H1 mostly measures W's loss; H2 carries the substantive
-  question. E is zero-inflated and ties cut power. E is a crude repair price, not editor effort. Scope checks may be
+  question. (superseded 2026-12-09: H1 is a tested secondary; H2 and H3 are the primary family; under central
+  assumptions both paid primaries are underpowered at n 100-150; see h2-h3-power-check.md) E is zero-inflated and ties cut power. E is a crude repair price, not editor effort. Scope checks may be
   too easy or too hard; inclusion rule 4 guards only one side.
 
 ### CS-2. Lock enforcement vs scope instruction only
 
 **Status: CANDIDATE, nested in CS-1 as its secondary H3.** (Note 2026-12-09: H3 is now an F2 primary by O01,
 see "O01 decided" at the end of this file.) First arm dropped under the REV-14 final-n rule. Option 3
-proposes moving H3 into F2's primary family and dropping D first instead. R08 found the lock-on vs lock-off ablation at
+proposes moving H3 into F2's primary family and dropping D first instead. (superseded 2026-12-09: Family F2, primary
+H3 (S vs S-nolock on E); runs only if triggers T3 and T4 also hold, else "not run" and H2 is tested alone at
+two-sided alpha 0.025; no drop order applies, since a T1 failure is Release; see manuscript-study400-consistency.md
+finding 10 and study400-funding-triggers.md) R08 found the lock-on vs lock-off ablation at
 an identical request template to be the new part of F2 (section 9). The S-nolock route is specified in
 design-gap-routes.md section 4 (same stored request bytes as S, lock-free copy never promoted, scored against the
 manifest's L).
@@ -298,7 +313,9 @@ manifest's L).
 - **Why.** Separates an engineering guarantee from a prompting effect (C07).
 - **Arms.** S vs S-nolock: the same scoped request bytes, locks not applied. Paired difference in E.
 - **n.** Shares CS-1's briefs; at least 60.
-- **Cost.** Marginal 0.30 USD per brief: 18-45 USD at n 60-150 (30 at n = 100), plus 3 in the pilot.
+- **Cost.** Marginal 0.30 USD per brief: 18-45 USD at n 60-150 (30 at n = 100), plus 3 in the pilot. (superseded
+  2026-12-09: S-nolock is priced at 0.60 per cell, as S and W; n is F2's, 100-150 by T1; see
+  study400-funding-triggers-amendment-002.md and study400-funding-triggers.md)
 - **Oracle and fidelity prerequisites.** As CS-1. S-8 is the key check: the request-template hash must equal S's and
   the lock table must be empty, so only lock application differs.
 - **What RC1 contributes.** Refusal rates and repair use under locks, as feasibility. Not how often an unlocked
@@ -307,7 +324,10 @@ manifest's L).
 
 ### CS-3. Plan-first (MGL + engines) vs direct notes
 
-**Status: CANDIDATE.** Can use the CS-1 headroom at n about 60, instead of raising CS-1's n.
+**Status: CANDIDATE.** Can use the CS-1 headroom at n about 60, instead of raising CS-1's n. (superseded 2026-12-09:
+not in the 400 USD study; a second paid study beside the chosen design is rejected (not affordable, needs its own
+engineering and brief set); needs a direct-notes arm and its validator; see section 5 and
+manuscript-study400-consistency.md finding 12)
 
 - **Question.** Do briefs meet more independent explicit constraints when the LLM writes an MGL plan that the engines
   realise than when it writes notes directly?
@@ -348,7 +368,9 @@ manifest's L).
 
 ### CS-5. Located repair vs equal-budget resampling
 
-**Status: CANDIDATE.** Can use the CS-1 headroom at n about 60.
+**Status: CANDIDATE.** Can use the CS-1 headroom at n about 60. (superseded 2026-12-09: not in the 400 USD study; a
+second paid study beside the chosen design is rejected (not affordable, needs its own engineering and brief set); see
+section 5 and manuscript-study400-consistency.md finding 12)
 
 - **Question.** After a failed plan, does one located repair fix more hidden-oracle constraints than a generic repair
   or a fresh sample at equal cost?
@@ -370,7 +392,9 @@ manifest's L).
 
 ### CS-6. Tool grounding: no tools vs supplied facts vs interactive tools
 
-**Status: CANDIDATE.** Can use the CS-1 headroom at n about 60; worst-case reservation forces blocks.
+**Status: CANDIDATE.** Can use the CS-1 headroom at n about 60; worst-case reservation forces blocks. (superseded
+2026-12-09: not in the 400 USD study; a second paid study beside the chosen design is rejected (not affordable, needs
+its own engineering and brief set); see section 5 and manuscript-study400-consistency.md finding 12)
 
 - **Question.** Do read-only tools help the model locate planted musical faults better than no tools, or than the
   same facts pasted into the prompt?
@@ -466,7 +490,9 @@ outcomes.
 ### CS-11. Native basic vs contextual regeneration (master 7.3), with optional paid arm D
 
 **Status: CANDIDATE, the R05 memo's recommended frame.** Added 2026-12-09 from the R05 memo and option 3. Under the
-staged plan (section 10) it is family F1 and the working target. Not registered.
+staged plan (section 10) it is family F1 and the working target. Not registered. (superseded 2026-12-09: Family F1
+(0 USD primary, exact McNemar, endpoint chosen after A5); paid arm D held until A5 and added only if T6 and D's own
+pilot conditions hold (amendments 003 and 004); see manuscript-study400-consistency.md finding 11)
 
 - **Question.** With identical locks and the same generator, does contextual regeneration (declared adjacent notes,
   motif, other roles' onsets) do the requested edit better than basic lock-and-replace?
@@ -485,15 +511,19 @@ staged plan (section 10) it is family F1 and the working target. Not registered.
   (7 at 0.025). Master's own guide: under about 10% discordance a binary endpoint is likely uninformative, and the
   study narrows to exploratory.
 - **n.** At least 60 (the REV-14 floor), up to 150 under option 3. Master's "around 30 briefs" example is below the
-  floor. n costs authoring time, not USD.
+  floor. n costs authoring time, not USD. (superseded 2026-12-09: F1 keeps its full included brief count in every
+  funding outcome; F2's n is set by the sealed T1 rule, 100-150 when F2 is funded; see study400-funding-triggers.md)
 - **Power (option 3 section 2.2, exact enumeration, 80/20 split of discordant briefs, alpha 0.05).** Discordance
   d = 0.20: 0.46 at n = 60, 0.74 at 100, 0.90 at 150. d = 0.10: 0.58 even at 150. More n does not rescue d = 0.10.
 - **Cost.** B, C, A, controls and A5: 0 USD. D: about 20-59 USD at n = 60 (1 or 3 seeds, 0.33 per cell, R05
-  sensitivity); 60 USD at n = 150 at 0.40 per brief, plus 4 in the pilot (option 3).
+  sensitivity); 60 USD at n = 150 at 0.40 per brief, plus 4 in the pilot (option 3). (superseded 2026-12-09: D is
+  held until A5; under Full F2, D is kept at n >= 100 only if 578m + 160d <= 278.8, where m and d are the largest
+  charged USD per main and per D cell; see option3-400-proposal.md, "T1 grid", and amendments 003 and 004)
 - **Oracle and fidelity prerequisites.** The REV-14 measurement stack: MG-1037, MG-1102, MG-1045, MG-1049, MG-1050,
   MG-1054, MG-1103 (N1, N3, P1 for A5), MG-1043 and MG-1044, MG-1047. Adds MG-1060, MG-1061, MG-1062 (wave 3, G14),
   the M7/M8 fidelity fields, and, only if candidate (2) is chosen, a continuity oracle (proposed MG-1111). D adds the
-  arm-D planner path (proposed MG-1110) and the paid safety chain MG-1078, MG-1079.
+  arm-D planner path (proposed MG-1110; superseded 2026-12-09: MG-1110 is the brief overlap-audit tool, and no id
+  for the arm-D planner path is recorded here; see rev14-new-study-protocol-draft.md section 9.3) and the paid safety chain MG-1078, MG-1079.
 - **What RC1 contributes.** Arm A cost per cell as a sensitivity row for D. RC1 ran no native B or C arm.
 - **Risks.** B and C may agree on nearly every brief. Candidate (2) has only proxy validity. Candidate (3) with the
   owner alone is the owner's paired judgment, not audience preference. Nine A5 briefs give an interval and a pattern,
@@ -508,15 +538,15 @@ Paid USD is planning cost with pilot, without reserve.
 |---|---|---|---|---|---|
 | 1 | CS-8 metric validity | candidate, prerequisite | per metric | 0 | S-1, S-4, S-6, S-7, S-12 |
 | 2 | CS-4 plan vs seed vs engine | candidate | 40 | 0-40 | S-1, S-6, S-7, S-10 |
-| 3 | CS-1 scoped vs whole-song | **primary** | 100 (60-150) | about 126 (159 with CS-2) | all S-1..S-12 |
+| 3 | CS-1 scoped vs whole-song | **primary** (superseded 2026-12-09: Family F2 (paid), primary H2 on E with H3, H1 a tested secondary; runs only if T1, T2 and T5 hold; see manuscript-study400-consistency.md finding 9) | 100 (60-150) (superseded 2026-12-09: set by T1, 100-150 when funded; see study400-funding-triggers.md) | about 126 (159 with CS-2) (superseded 2026-12-09: nothing committed beyond the 28 USD pilot; see option3-400-proposal.md, "T1 grid") | all S-1..S-12 |
 | 4 | CS-10 workspace integrity | candidate | 30 per cell | 0 | S-1, S-2, S-8, S-10 |
-| 5 | CS-2 lock ablation | candidate, inside CS-1 | CS-1's | +18-45 | as CS-1; S-8 key |
+| 5 | CS-2 lock ablation | candidate, inside CS-1 (superseded 2026-12-09: Family F2, primary H3 on E; runs only if T3 and T4 also hold, else H2 alone; see manuscript-study400-consistency.md finding 10) | CS-1's | +18-45 (superseded 2026-12-09: S-nolock priced at 0.60 per cell; see study400-funding-triggers-amendment-002.md) | as CS-1; S-8 key |
 | 6 | CS-9 MIDI interoperability | candidate | 100 songs | 0 | S-1, S-7, S-12 |
-| 7 | CS-3 plan-first vs direct notes | candidate | 60-100 | 85-200 | S-1, S-4, S-5, S-8 |
-| 8 | CS-5 located repair vs resampling | candidate | 60 eligible | 95-125 | S-1, S-4, S-5, S-8 |
-| 9 | CS-6 tool grounding | candidate | 60 | 85-150 | S-1, S-8, S-10 |
+| 7 | CS-3 plan-first vs direct notes | candidate (superseded 2026-12-09: not in the 400 USD study; second paid study rejected; needs a direct-notes arm and its validator; see manuscript-study400-consistency.md finding 12) | 60-100 | 85-200 | S-1, S-4, S-5, S-8 |
+| 8 | CS-5 located repair vs resampling | candidate (superseded 2026-12-09: not in the 400 USD study; second paid study rejected; see manuscript-study400-consistency.md finding 12) | 60 eligible | 95-125 | S-1, S-4, S-5, S-8 |
+| 9 | CS-6 tool grounding | candidate (superseded 2026-12-09: not in the 400 USD study; second paid study rejected; see manuscript-study400-consistency.md finding 12) | 60 | 85-150 | S-1, S-8, S-10 |
 | 10 | CS-7 roles vs single agent | precision only | 15-20 | 110-160 | S-1, S-4, S-8 |
-| not ranked | CS-11 native B vs C (+ optional D) | candidate; R05 recommended frame; staged-plan working target | 60-150 (A5 first) | 0 (D: 20-64) | S-1..S-4, S-6..S-8, S-10, M7/M8 fields |
+| not ranked | CS-11 native B vs C (+ optional D) | candidate; R05 recommended frame; staged-plan working target (superseded 2026-12-09: Family F1, 0 USD primary, exact McNemar, endpoint chosen after A5; D held until A5, added only if T6 and D's pilot conditions hold; see manuscript-study400-consistency.md finding 11) | 60-150 (A5 first) (superseded 2026-12-09: F1 keeps its full included brief count; see study400-funding-triggers.md) | 0 (D: 20-64) (superseded 2026-12-09: D kept only if 578m + 160d <= 278.8; see option3-400-proposal.md, "T1 grid") | S-1..S-4, S-6..S-8, S-10, M7/M8 fields |
 
 CS-11 was added after the ranking. Its place against CS-1 is the O13 question (sections 8 and 10), not a rank.
 
@@ -524,11 +554,14 @@ CS-11 was added after the ranking. Its place against CS-1 is the O13 question (s
 things: raise CS-1's n under its final-n rule, or fund one second paid study at n about 60 (CS-3, CS-5 or CS-6). It
 cannot do both, and it cannot fund two second studies. This is an owner choice before registration. A second study
 gets its own Holm family and its own pilot stop. CS-8, CS-4 (grammar plans), CS-9 and CS-10 cost 0 USD and fit beside
-any choice.
+any choice. (superseded 2026-12-09: there is no headroom choice; no money is committed beyond the 28 USD pilot, n is
+set by T1, and a second paid study is rejected; see study400-funding-triggers.md and section 5.)
 
 Option 3 (section 8.2) replaces this headroom view for the CS-1 + CS-11 pairing: one shared brief set, planned 283,
 committed 363, margin 37, run cap 390. A second paid study (CS-3, CS-5, CS-6) is then not affordable and would need a
-third brief set.
+third brief set. (superseded 2026-12-09: the n = 150 split is not the plan; n is set by the sealed T1 rule, 100-150
+when F2 is funded; Release at 0.60 USD per cell, n = 120 without D at 0.40 per cell, D kept at n >= 100 only if
+578m + 160d <= 278.8; see option3-400-proposal.md, "T1 grid".)
 
 **Engineering before activation.** The direct-notes arm and validator (CS-3); a fault-planting harness outside the
 agent's reach (CS-6, CS-8); matched per-role accounting (CS-7); best-of-N at equal budget (CS-5).
@@ -587,7 +620,9 @@ agent's reach (CS-6, CS-8); matched per-role accounting (CS-7); best-of-N at equ
     the gap stated?
 11. Scope kinds: are track, section and region the right three, or should chord-only edits be a stratum?
 
-These 11 questions are readiness rows O01-O11. None is answered in the research files. Under the R05 frame O02 (W
+These 11 questions are readiness rows O01-O11. None is answered in the research files. (superseded 2026-12-09: O01
+is decided, F2 primary H2 and H3, H1 a tested secondary; the n in question 4 is replaced by the sealed T1 rule,
+100-150 when F2 is funded; O13 and O14 are decided; see the entries at the end of this file.) Under the R05 frame O02 (W
 route) and O05 (S-nolock) would fall away for the native family; they still apply to F2. The readiness tracker adds
 O12-O17: O12 primary on oracle or product values (research recommends oracle); O13 study design; O14 headroom use;
 O15 protocol as its own frozen file or a frozen section of this file; O16 "measurement not agreed" also for the
@@ -605,12 +640,18 @@ secondary Holm family (research recommends yes); O17 the owner's separate budget
 | Planned / committed USD | 159 / 239 | about 20-59 for D, else 0 |
 | Extra rows | S, W and S-nolock routes; MG-1078, MG-1079 | MG-1060..MG-1062; M7/M8 fields; D planner path; continuity oracle if candidate (2) |
 
+(superseded 2026-12-09: the owner chose neither option alone but a staged two-family design. F2 primary is H2 and H3
+on E, H1 a tested secondary; n is set by T1, 100-150 when F2 is funded; no money is committed beyond the 28 USD pilot;
+D is held until A5. See section 10, the entries at the end of this file and study400-funding-triggers.md.)
+
 Both share the brief as unit, fresh sealed briefs, no RC1 pooling, oracle-scored endpoints, the 400 USD cap with
 worst-case reservation, and gates P01-P12. A5 (0 USD) comes first in every option. The paid pilot (10 research-written
 dev briefs) runs only if a paid arm is kept, after P06-P08, and reads only cost, validity and refusal mechanics.
 
 R05 recommendation: master 7.3 frame with the REV-14 oracle stack, A5 first; one optional paid D arm; W only as a
 technical control; S-nolock dropped; fallback to S vs W with E as single primary if A5 finds no informative endpoint.
+(superseded 2026-12-09: S-nolock stays in F2 as primary H3; F2 is added only by the outcome-blind triggers; see
+section 10 and study400-funding-triggers.md.)
 
 The O13 question as sent (R05 section 8), verbatim: "For the 400 USD study, which design do you choose? The free A5
 native pilot runs first in every option, before registration; a paid pilot runs only if a paid arm is kept, after
@@ -624,7 +665,9 @@ secondary (D vs S and D vs C, Holm m = 2). **F2** (scope and lock question): pai
 has its own Holm family and pilot stop. No correction across families; the protocol states that and that the shared
 briefs make the results correlated.
 
-Recommended split at n = 150:
+Recommended split at n = 150 (superseded 2026-12-09: no split is committed; n is set by the sealed T1 rule, 100-150
+when F2 is funded; Release at 0.60 USD per cell, n = 120 without D at 0.40 per cell, D kept at n >= 100 only if
+578m + 160d <= 278.8; see option3-400-proposal.md, "T1 grid"):
 
 | Line | Cells | Planned USD | Committed USD |
 |---|---|---|---|
@@ -638,11 +681,15 @@ Recommended split at n = 150:
 | Run cap / key-ring hard cap | | | 390 / 400 (never reached) |
 
 Expected actual spend is about half of planned, near 140-150 USD (planning prices are twice the recorded ones).
+(superseded 2026-12-09: "about half of planned" was removed after the red team (RT-02); S and S-nolock are priced
+at 0.60 per cell; see option3-400-proposal.md, change log, and option3-400-redteam.md.)
 
 Final-n rule (fixed before the withheld set is opened): budget = 390 - 80 - actual pilot spend; n is the largest
 multiple of 10 in [60, 150] that fits. At 1.0x planning prices n = 150; at 1.5x n = 100; at 2.0x n = 70. If fewer than
 60 fit: drop D, then S-nolock, then narrow and re-approve. F2 never runs below 60 as confirmatory. F1's native primary
-keeps the full brief count.
+keeps the full brief count. (superseded 2026-12-09: the sealed T1 rule replaces this final-n rule. T1 includes the
+in-flight reservation K, needs n of at least 100, and a T1 failure is Release, not a smaller n or a narrower arm set;
+see study400-funding-triggers.md and option3-400-proposal.md, "T1 grid".)
 
 Cap-stop rule: every paid line runs with `--cap 390`; a block of 10 briefs starts only if spent + reserved + the
 block's worst case is at most 390, else the rest are "not run (cap)". The reserve never raises n after an outcome.
@@ -653,18 +700,21 @@ then dropped before P06. F2 stops if more than half the cells of S, W or S-noloc
 that way, D is dropped.
 
 Costs beyond money: about 195 written briefs for n = 150 (130 for n = 100); research estimate 49-65 authoring hours
-and about 10 custodian hours. The declared context is computed by MG-1061 from the base song, not authored.
+and about 10 custodian hours. (superseded 2026-12-09: briefs are written in two tranches, slots 1-140 and 141-210, at
+1.4 written per included brief; see rev14-new-study-protocol-draft.md section 9.1.) The declared context is computed by MG-1061 from the base song, not authored.
 
 Exact McNemar power at alpha 0.025 (Holm step 1), d = 0.20: 0.36 at n = 60, 0.63 at 100, 0.85 at 150. Wilcoxon on E,
 alpha 0.025: d_z 0.3 gives 0.76 at n = 100 and 0.91 at 150. The main paid reason for n = 150 is H3 (S vs S-nolock),
-likely a small, tie-heavy effect.
+likely a small, tie-heavy effect. (superseded 2026-12-09: under central assumptions, with ties and no-output cells,
+both paid primaries are underpowered at n 100-150; see h2-h3-power-check.md.)
 
 The option 3 owner question as written, verbatim: "For the 400 USD study under option 3 (native B vs C plus paid S vs
 W, separate Holm families, one shared brief set), which split do you choose? In every option the hard cap stays 400
 and is never reached, the run cap is 390, the free A5 pilot runs first, and actual spend is likely about half of the
 committed figure." Splits: 1 n = 150, D kept, S-nolock in F2's primary family (recommended; planned 283, committed
 363); 2 n = 100, D kept, REV-14 primaries (planned 203, committed 283); 3 n = 150 without D (planned 219, committed
-299).
+299). (superseded 2026-12-09: no split was chosen; the owner approved the staged plan, the triggers T1-T6 decide the
+outcome and T1 sets n; see section 10, "O14 decided" and study400-funding-triggers.md.)
 
 ### 8.3 Routes and new Round 8 rows (design-gap-routes.md, option 3 section 4)
 
@@ -683,7 +733,8 @@ scope payload built once from the locked base, a fixed reply rule; template hash
 - The W template is not in the committed spec (section 11).
 
 Proposed new ids (the lead allocates; research allocates none): MG-1109 paid edit routes S, W, S-nolock; MG-1110
-arm-D planner path; MG-1111 continuity oracle, only if A5 picks candidate (2). Amendment notes for MG-1043, MG-1044 and
+arm-D planner path (superseded 2026-12-09: MG-1110 is the brief overlap-audit tool; see
+rev14-new-study-protocol-draft.md section 9.3); MG-1111 continuity oracle, only if A5 picks candidate (2). Amendment notes for MG-1043, MG-1044 and
 MG-1062. Under the staged plan (section 10), the builder with the S, W and S-nolock templates becomes a Round 8 feature
 now; the D path and the continuity oracle are held.
 
@@ -740,18 +791,22 @@ Times are EST.
   do both and spend the full 400?" This is a question, not a choice. Research then sized option 3 at 400 USD (section
   8.2).
 - **PM recommendation: staged commitment.** The PM recommended staging, with option 1 first and the rest of the money
-  held uncommitted (PM tracker note: "staged option 1 + hold ~340").
+  held uncommitted (PM tracker note: "staged option 1 + hold ~340"). (superseded 2026-12-09: the option 1 shape is
+  no longer the target; nothing is committed beyond a 28 USD pilot, and T1 sets n; see study400-funding-triggers.md
+  and its amendments 001 and 002.)
 - **Owner decision on the staged plan.** The owner approved the PM's staged plan, relayed verbatim by the PM (PM
   session, about 20:30): "i agree, as you recommneded". As relayed, it means:
   1. No budget commitment now. The split (D kept or not; n = 100 or 150; whether the paid family runs) is decided
      after the free A5 pilot and the stage-2 results.
   2. The working target for brief writing and engineering is the option 1 shape at n = 150 with D, on one shared
-     sealed brief set. About 130 briefs are needed in any case, and about 195 for the full design. (Superseded 2026-12-09b: n is set by the sealed T1 rule, 100-150 when F2 is funded; planning view n = 110 with D; briefs written in two tranches of 140 and 210 at 1.4 per included brief. See rev14-new-study-protocol-draft.md sections 9.1 and 13.)
+     sealed brief set. About 130 briefs are needed in any case, and about 195 for the full design. (Superseded 2026-12-09b: n is set by the sealed T1 rule, 100-150 when F2 is funded; planning view n = 110 with D; briefs written in two tranches of 140 and 210 at 1.4 per included brief. See rev14-new-study-protocol-draft.md sections 9.1 and 13.) (superseded 2026-12-09: "n = 110 with D" is not reached at planning prices under T1; the T1 grid gives Release at 0.60 USD per cell, n = 120 without D at 0.40 per cell, and D kept at n >= 100 only if 578m + 160d <= 278.8; see option3-400-proposal.md, "T1 grid".)
   3. The outcome-blind trigger for adding the paid family is written down now (below).
   4. Engineering: the scoped paid request builder (S, W and S-nolock templates) becomes a Round 8 feature now. The
      arm-D planner path and the continuity oracle are held until A5 shows they are needed.
 - **Still open.** The split itself (option 3 question, section 8.2), O01-O12 and O14-O17. Nothing is registered or
-  funded. O17 (budget activation at P08) is still needed before any paid call.
+  funded. O17 (budget activation at P08) is still needed before any paid call. (superseded 2026-12-09: O01 and O14
+  are decided; the split is decided by the triggers T1-T6, not chosen; the pilot cap is 28 USD; see the entries at
+  the end of this file.)
 
 **Research's outcome-blind trigger for adding the paid family (F2).** Fixed before any 400 USD study outcome exists.
 - Allowed inputs only: (a) A5 informativeness as the protocol defines it (on the nine dev briefs, before
@@ -761,13 +816,17 @@ Times are EST.
   p value.
 - The decision to add F2 is recorded with its inputs before the withheld brief set is opened.
 - **Concrete criteria: pending.** They come in `discordance-yield.md`, which was not committed when this was written.
+  (superseded 2026-12-09: T1-T6 are adopted and sealed, with amendments 001-004; see study400-funding-triggers.md and
+  "O14 decided" below.)
 
 ## 11. Pending inputs
 
 - `discordance-yield.md`: not committed. Pending: the concrete trigger criteria (section 10) and any discordance and
-  yield estimates.
+  yield estimates. (superseded 2026-12-09: committed at 4af3bc467; its T1-T6 are adopted, see "O14 decided" below.)
 - `option3-400-redteam.md`: not committed. Pending: red-team findings on option 3 and their dispositions.
+  (superseded 2026-12-09: committed at 315f27e97; dispositions are in option3-400-proposal.md, change log.)
 - `design-gap-routes.md` section 6 (Route C, W whole-song template): in the working tree, not committed. Pending.
+  (superseded 2026-12-09: section 6 is committed; see design-gap-routes.md section 6.)
 
 ### O14 decided: funding triggers and pilot cap (2026-12-09 evening, owner via the PM session, verbatim)
 
@@ -775,7 +834,8 @@ Owner: "Approve both (Recommended)". The trigger criteria T1-T6 in
 `docs/lab/research-review-audit/discordance-yield.md` (commit 4af3bc467) are adopted as written: the paid family F2 is
 funded only if T1-T5 all hold, T6 governs arm D, and an unknown trigger counts as not met. A cap of up to 20 USD from
 the 400 USD study is approved for the paid pilot (16 USD) and the test-retest sample (3 USD) on dev briefs, before
-the funding decision. It runs after X06, because it needs the scoped request builder. Correction: research's
+the funding decision. (superseded 2026-12-09: the cap is 28 USD by amendment 001, and the pilot design is option (f)
+by amendment 002; see study400-funding-triggers-amendment-001.md and -002.md.) It runs after X06, because it needs the scoped request builder. Correction: research's
 condition 1 in the PM message said "about 60 USD is released now"; the approved amount is 20 USD, and nothing else
 is released before the funding decision. The precise dated rule (study400-funding-triggers.md) is sealed by its
 commit before A5.
@@ -801,3 +861,70 @@ Owner answer relayed verbatim by the PM: "Keep as is (Recommended)". The 8 pilot
 sealed, with no guard; no amendment. The residual risk is a retest cell above about 0.91 USD at m = 0.49
 (t1-grid-redteam.md finding 7). Amendments 003 (d85fcbb1f) and 004 (1bda1bbfc) are the only additions to the sealed
 rule since amendment 002.
+
+## Consistency notes 2026-12-09
+
+Research, 2026-12-09 (EST). Inline "(superseded 2026-12-09: ...)" notes were added where this register still showed
+an earlier n, budget, pilot cap, primary family, option 1 shape, price, MG id or pending input. No earlier text was
+removed or reworded. No run output was read.
+
+Yardstick: F2 primary H2 + H3, H1 a tested secondary (O01); pilot cap 28 USD (amendments 001 and 002); n set by the
+sealed T1 rule, 100-150 when F2 is funded; T1 grid in option3-400-proposal.md (Release at 0.60 USD per cell, n = 120
+without D at 0.40, D kept at n >= 100 only if 578m + 160d <= 278.8); amendments 003 and 004 add the D pilot-step
+guard; repeat-run guard declined; arm D held until A5; MG-1110 is the overlap-audit tool; both paid primaries
+underpowered under central assumptions (h2-h3-power-check.md); briefs in two tranches, slots 1-140 and 141-210, at
+1.4 written per included brief.
+
+Status words. The CS table and section 3 status lines were checked against manuscript-study400-consistency.md. Its
+finding 3 is about manuscript Section 1, not the table. The table statuses are in its part C (findings 9-12). Notes
+5, 9, 11-14, 18, 21 and 23-26 below carry those status words: CS-1 "Family F2 (paid)", CS-2 "Family F2, primary H3", CS-3,
+CS-5 and CS-6 "not in the 400 USD study", CS-11 "Family F1". The rows are kept; only notes were added.
+
+Notes added (48):
+
+| # | Section | Stale statement | Current fact |
+|---|---|---|---|
+| 1 | Header, inputs | Route C (design-gap-routes.md section 6) not committed | Committed; still not merged here |
+| 2 | Header, pending | discordance-yield.md and option3-400-redteam.md not committed | Both committed (4af3bc467, 315f27e97) |
+| 3 | 1, Power | No confirmatory design below 60 briefs | F2 funded only at n >= 100 (T1) |
+| 4 | 1.1, study cell table | S, S-nolock 0.30 per cell | 0.60 per cell (amendment 002) |
+| 5 | CS-1 status | PRIMARY in the REV-14 draft | Family F2 (paid), H2 with H3 primary, H1 secondary |
+| 6 | CS-1 n | Target 100, range 60-150, 130 written | T1 sets n, 100-150; two tranches at 1.4 |
+| 7 | CS-1 cost | 126 / 159 planned, 239 committed, 161 headroom | Only the 28 USD pilot; T1 grid outcomes |
+| 8 | CS-1 risks | H1 primary, H2 carries the question | H1 secondary; both primaries underpowered |
+| 9 | CS-2 status | Dropped first under the final-n rule | Family F2, primary H3; T3/T4 else H2 alone |
+| 10 | CS-2 cost | 0.30 per brief, n 60-150 | 0.60 per cell; F2's n by T1 |
+| 11 | CS-3 status | Can use CS-1 headroom | Not in the 400 USD study |
+| 12 | CS-5 status | Can use CS-1 headroom | Not in the 400 USD study |
+| 13 | CS-6 status | Can use CS-1 headroom | Not in the 400 USD study |
+| 14 | CS-11 status | Candidate, working target | Family F1; D held until A5 (T6, amendments 003, 004) |
+| 15 | CS-11 n | At least 60, up to 150 | F1 full brief count; F2 n by T1 |
+| 16 | CS-11 cost | D 20-59 at n 60, 60 at n 150 | D held; kept only if 578m + 160d <= 278.8 |
+| 17 | CS-11 prerequisites | Arm-D planner path = proposed MG-1110 | MG-1110 is the overlap-audit tool |
+| 18-20 | 4, CS-1 row | primary; 100 (60-150); 126 (159) | F2 status; T1 n; 28 USD pilot only |
+| 21-22 | 4, CS-2 row | candidate inside CS-1; +18-45 | F2 primary H3; 0.60 per cell |
+| 23-25 | 4, CS-3, CS-5, CS-6 rows | candidate | Not in the 400 USD study |
+| 26-28 | 4, CS-11 row | candidate, working target; 60-150; D 20-64 | Family F1; full brief count; D rule |
+| 29 | 4, Budget fit | 239 committed, 161 headroom choice | No headroom choice; T1; no second study |
+| 30 | 4, option 3 paragraph | Planned 283, committed 363 | T1 grid outcomes |
+| 31 | 7, closing paragraph | None of O01-O11 answered; question 4 n | O01, O13, O14 decided; T1 n |
+| 32 | 8.1, after the table | Option R and M figures | Staged two-family design; T1; 28 USD pilot; D held |
+| 33 | 8.1, R05 recommendation | S-nolock dropped | S-nolock in F2 as H3; F2 by triggers |
+| 34 | 8.2, split heading | Recommended split at n = 150 | No split committed; T1 grid outcomes |
+| 35 | 8.2, spend | Actual spend about half of planned | Removed after RT-02; 0.60 prices |
+| 36 | 8.2, final-n rule | Drop D, then S-nolock, n 60-150 | Sealed T1 with K; failure is Release |
+| 37 | 8.2, briefs | About 195 written (130 at n 100) | Two tranches, slots 1-140 and 141-210, at 1.4 |
+| 38 | 8.2, power | 0.76 / 0.91 on Wilcoxon | Both primaries underpowered (h2-h3-power-check.md) |
+| 39 | 8.2, owner question | Splits 1-3 with 283/363 etc. | No split chosen; triggers decide; T1 sets n |
+| 40 | 8.3, new ids | MG-1110 arm-D planner path | MG-1110 is the overlap-audit tool |
+| 41 | 10, PM recommendation | Staged option 1 + hold about 340 | Option 1 shape not the target; 28 USD pilot; T1 |
+| 42 | 10, item 2 | Earlier note: planning view n = 110 with D | Not reached under T1; T1 grid outcomes |
+| 43 | 10, still open | Split, O01 and O14 open | O01, O14 decided; triggers decide the split; 28 USD |
+| 44 | 10, trigger | Concrete criteria pending | T1-T6 sealed, amendments 001-004 |
+| 45 | 11 | discordance-yield.md not committed | Committed 4af3bc467; T1-T6 adopted |
+| 46 | 11 | option3-400-redteam.md not committed | Committed 315f27e97; dispositions in the change log |
+| 47 | 11 | design-gap-routes.md section 6 not committed | Committed |
+| 48 | O14 decided | 20 USD pilot cap, 16 + 3 USD | 28 USD (amendment 001); option (f) (amendment 002) |
+
+Not annotated: the verbatim owner and PM quotes (sections 7, 8.1, 8.2, 10), rejected designs (section 5, still
+valid), and the earlier "Note 2026-12-09" lines in CS-1 and CS-2, which are already current.
