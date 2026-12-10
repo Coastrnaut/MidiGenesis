@@ -148,18 +148,26 @@ events: every shared bass accent onset equals a final kick onset.
 - **FR-001**: The system MUST provide an immutable rhythm guide: role name, half-open absolute tick span
   [start, end), and a sorted list of onsets (tick, velocity, accent flag) taken from the GM kick pitches 35 and 36 of
   given notes; an onset is an accent when it falls exactly on a beat of the time map or its velocity is at least 100.
-- **FR-002**: Building a guide MUST refuse an empty span, an end before the start, a negative tick and a source with no
-  kick note inside the span, with the named errors of User Story 1.
+- **FR-002**: Building a guide MUST refuse an empty span or an end before the start (`rhythm_guide.bad_span`), a
+  negative tick (`rhythm_guide.bad_tick`) and a source with no kick note starting inside the span
+  (`rhythm_guide.empty`). The guided bass MUST refuse a guide whose span differs from the strategy input's span
+  (`rhythm_guide.span_mismatch`), controls outside 0..1 (`rhythm_guide.bad_control`), and fewer than two bars or a
+  register under 15 semitones (`bass_interaction.infeasible`, the existing bass-interaction rule).
 - **FR-003**: The system MUST provide a guided bass operation, `bi_kick_guided` version 1, reading only the guide and
   the strategy input (chords, key, register, span); it places a chord-root bass onset on every accented kick onset,
   keeps non-accented kick onsets as shared onsets with probability (1 - space), and adds complementary bass onsets on
   off-beat eighth positions without a kick, round(energy x free positions) per bar, at least one per bar when
-  energy > 0 and a free position exists.
+  energy > 0 and a free position exists. A free position is a tick half a beat after a beat start, inside the span,
+  with no guide onset at exactly that tick; the chosen ones are drawn by a seeded shuffle. Shared notes take the
+  chord-root rule and velocity 100 on a bar downbeat, else 92; complementary notes take the chord-tone rule
+  (Clarifications) and velocity 70 + round(20 x energy). Each note lasts until the next bass onset or the span end,
+  capped at one beat for shared and half a beat for complementary notes, at least 1 tick.
 - **FR-004**: The guided bass MUST be deterministic for the same guide, input, controls and seed (in the song route it
   draws from the role's own `<track name>#<section index>` substream); it MUST NOT read or
   modify any other track, the tempo map or the meter.
 - **FR-005**: Energy (0..1, default 0.5) and space (0..1, default 0.25) MUST be explicit controls; values outside 0..1
-  are refused (`rhythm_guide.bad_control`). Higher energy raises complementary density and velocity.
+  are refused (`rhythm_guide.bad_control`). Higher energy raises complementary density (FR-003 count) and
+  complementary velocity (FR-003 formula); higher space removes more non-accented shared onsets.
 - **FR-006**: The relationship diagnostic MUST report, for a kick and a bass note list over a span: shared onsets,
   complementary bass onsets, `rhythm.accent_displaced` findings (an accented kick with a bass onset 1..(half beat - 1)
   ticks away and none exactly on it) and `rhythm.identical_rhythm` (advisory) when the two onset sets are equal; each
@@ -188,13 +196,17 @@ events: every shared bass accent onset equals a final kick onset.
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of hand-table swing cases match tick for tick, and the planted wrong conversion is caught.
+- **SC-001**: 100% of hand-table swing cases match tick for tick, and the planted wrong conversion is caught
+  (evidence: `core.rhythm_guide` ctest log, swing section).
 - **SC-002**: On the hand kick fixture, 100% of accented kick onsets have a bass onset at the same tick, and the bass
-  onset set differs from the kick onset set; the planted displaced accent produces exactly one displaced finding.
+  onset set differs from the kick onset set; the planted displaced accent produces exactly one displaced finding
+  (evidence: `core.rhythm_guide`, relationship section; the paired kick/bass SMF hashes are printed in the log).
 - **SC-003**: The driving control yields strictly more bass onsets and a higher mean velocity than the restrained
-  control on the same guide and seed, with 0 changes outside the bass.
-- **SC-004**: 10 of 10 pinned default compositions (5 presets x 2 seeds) are byte-identical to the pre-change hashes.
-- **SC-005**: In the coordinated synthwave song, 100% of shared bass onsets coincide with a final kick onset.
+  control on the same guide and seed, with 0 changes outside the bass (evidence: `core.rhythm_guide`).
+- **SC-004**: 10 of 10 pinned default compositions (5 presets x 2 seeds) are byte-identical to the pre-change hashes
+  (evidence: `core.rhythm_guide`, parity section).
+- **SC-005**: In the coordinated synthwave song, 100% of shared bass onsets coincide with a final kick onset
+  (evidence: `core.rhythm_guide`, coordinated section).
 
 ## Assumptions
 
