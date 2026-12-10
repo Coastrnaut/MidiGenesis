@@ -15,7 +15,7 @@ cmake -DSELF_TEST=ON -DWORK=<folder> -P tests/governance/r8/test_paths.cmake
   `test paths: PRESENT <old>` when an old folder still exists.
 - Pass: `test paths: OK <m> moves, <f> files scanned`.
 - Self-test: planted tree with a clean move (pass), a stale reference (fail), a relative stale reference (fail), a
-  fixture folder with the same tail (pass), a missing new folder (fail); prints `test paths self-test: OK (5 cases)`.
+  fixture folder with the same tail (pass), a missing new folder (fail), an old folder still present (fail); prints `test paths self-test: OK (6 cases)`.
 
 Both: LABELS governance, TIMEOUT 300, registered in `tests/repo_check/batches/r8-g8.cmake`, judged by pass pattern.
 
