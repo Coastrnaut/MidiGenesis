@@ -135,3 +135,15 @@ Nothing else changes: arms, cells, order, estimand, interval, decision rules and
   - (a) the research share: it is held for the evidence lane until the sentinel and for MIDI leftover after;
   - (c) fewer tool iterations: that changes the question the study asks;
   - (d) waiting: the room only shrinks.
+
+**A3 (2026-12-10, research, before any T2 send): T2 briefs and order recorded.**
+
+- **Briefs.** The lead's M-batch list is `midi/briefs/m-batch-briefs-v1.txt` in MidiGenesis-out c40b9a6, 20 original briefs, sha256 76e4d18c3718e9c89ccb1770d57863eee99ee2923746566af2a92dd8a1d86994.
+  - Its first 12 lines are byte-identical to `midi/briefs/t2-briefs-12.txt` (sha256 ac89bd404e830e014d9e8d339d0849ea5bc759946cede63f79865125f34c1466): lofi-1, pop-1, house-1, ambient-1, funk-1, jazz-1, cinematic-1, synthwave-1, rock-1, dnb-1, reggae-1, folk-1.
+  - Research read the 12 brief texts. They are genre, key, tempo, instrumentation and form descriptions, with no artist or song names.
+- **Order.** `docs/lab/research-review-audit/t2-order.txt` at research/paper 9a1b3a0d5, committed LF bytes sha256 7438a6cc8cdb2e293355d937fff78be914dda3b68165ba90aa46314733d46fe7.
+  - 96 rows (position, block, brief, seed, role tokens, role turns).
+  - Brief-major in list order, seed 1 then seed 2; the 4 cells per block shuffled in turn by Python 3.12.10 `random.Random(20261209)`.
+- **Still to record before the first T2 send:**
+  - the optimised build's sha256, with its test record showing both defaults byte-identical;
+  - the lead's deviation entry.
