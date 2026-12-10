@@ -21,10 +21,11 @@
    - `core_only_test.cmake` -> `build.core_only` (FR-005, FR-005a, FR-005c; full build with `-DFULL=ON`, FR-005b).
    - `oracle_warnings_test.cmake` -> `build.oracle_warnings` (FR-007), planted project in WORK using
      cmake/MidiGenesisOracles.cmake.
-   - `incremental_graph_test.cmake` -> `build.incremental_graph` (FR-008, FR-009): planted Ninja project, `ninja -n`
-     plans; `cmake --graphviz` of a planted configure is not needed: the link check reads the build's own
-     `--graphviz` output written by the check from a fresh configure of the real tree (configure only) and the
-     `mg_repo_check dep-graph --changed tools/evidence/<header>` query on the build's compile_commands.json.
+   - `incremental_graph_test.cmake` -> `build.incremental_graph` (FR-008, FR-009): (a) planted Ninja project and
+     `ninja -n` plans (contract I1-I4); (b) link level: a configure-only run of the real tree (tests OFF, tools ON) in
+     WORK with `--graphviz`, requiring that no product target (defined under src/) depends on mg_evidence_lib or
+     mg_ledger_lib (G1); (c) header level: `mg_repo_check dep-graph --changed tools/evidence/canonjson.h` on the build's
+     compile_commands.json, requiring only tools/ targets (G2).
    - `option_split_fp_test.cmake` -> `build.option_split_fp` (FR-010): planted trees run through
      tests/governance/r7/fp_flags_test.cmake's scan (its script is invoked, not edited).
 5. cmake/MidiGenesisCompilerCache.cmake: no change needed (the cache launcher applies per target already); listed in
@@ -39,20 +40,25 @@
 **Target Platform**: Windows x64 primary; the scripts are portable (Linux/macOS CI run them in their presets)
 **Project Type**: build system
 **Performance Goals**: configure-level checks; no timing taken (R8F28 is MG-1008)
+**Unknowns**: none (NEEDS CLARIFICATION resolved in research.md R1-R6)
 **Constraints**: default target set and product flags unchanged (FR-003); never read out/r6-evidence, out/r6-holdout,
 the freeze worktree or the bin-root; no Python needed by the new checks
 **Scale/Scope**: about 4 build options, 4 new check scripts, 7 planted negatives
 
 ## Constitution Check
 
-- I (Windows primary, platform seams leave Windows outputs byte-identical): default ON keeps the target set; product
-  flags untouched; only oracle test programs gain warning options. PASS.
-- II (offline): no network. PASS.
-- III (Qt-free core): the core-only check strengthens it; no Qt link added. PASS.
-- V (tests first, planted negatives): each check fails first on a planted defect. PASS.
-- VI (honest evidence): skip on no Ninja/compiler is reported as SKIPPED, never pass; the pending docs list is printed.
-  PASS.
-- VII (determinism): the FP check covers the new blocks. PASS.
+- I Native toolchains, Windows of record: default options keep the target set; product flags untouched (the warning
+  helper is a separate function); only oracle test programs, which are not release-folder files, gain warning options.
+  PASS
+- II Local-first, deterministic core: no network; the core-only check proves the Qt-free core builds without Qt,
+  Python or (after MG-1018) docs. PASS
+- III Modular engines: research tools become a separable option; no product target links a tool (checked, G1). PASS
+- IV MIDI correctness: not affected (no MIDI code). PASS
+- V Test-first: each check is written first and fails on its planted defect before the change it guards. PASS
+- VI Honest quality: SKIPPED (no Ninja or compiler) is never a pass; the pending docs reads are printed; the full
+  core-only build is reported only when run. PASS
+- VII Provenance: no generated path or time enters product binaries; planted projects stay in WORK. PASS
+- Re-check after design: no violation; no complexity justification needed.
 
 ## Project Structure
 
