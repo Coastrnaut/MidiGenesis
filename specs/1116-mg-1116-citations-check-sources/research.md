@@ -15,5 +15,5 @@
   leave the index inconsistent.
 
 ## R4 Proof of no early writes
-- Decision: hash the 8 output paths before and after the parity test.
+- Decision: hash the 10 written paths before and after the parity test.
 - Rationale: acceptance "integrate.py writes nothing before its 8 outputs merge".

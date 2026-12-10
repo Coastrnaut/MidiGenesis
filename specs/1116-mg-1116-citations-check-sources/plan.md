@@ -12,7 +12,7 @@
    otherwise the old paths from git objects at a pinned commit (`git show <commit>:<path>`, sha256 checked).
 4. Tests: `tests/r6/paper/citations/citations.cmake`: `governance.r6_citations_recount` calls the C++ recount and
    compares it with the baseline; new `governance.r8_citations_rule_parity` (C++ rule vs baseline and the planted
-   fixtures; hashes the 8 `integrate.py` outputs before and after) and `governance.r8_citations_readers` (reader
+   fixtures; hashes the 10 paths `integrate.py` writes before and after) and `governance.r8_citations_readers` (reader
    search).
 5. Rename: `git mv docs/lab/paper/SOURCES.md docs/lab/paper/sources.tmp.md` then `git mv ... sources.md`, with the
    readers (`scripts/experiments/citations.py`, the recount, any check naming it) in the same change.

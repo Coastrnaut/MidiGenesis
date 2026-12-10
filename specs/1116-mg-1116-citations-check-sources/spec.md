@@ -12,7 +12,7 @@
 
 - The citations check (`scripts/experiments/citations.py`, its tests `tests/r6/paper/citations/test_citations.py`, CTest `governance.r6_citations_recount`, `governance.r6_citations_keys`, `governance.r6_citations_cache_hashes`, `governance.r6_citations_source_pins`) loads the paper's counting rule from `docs/lab/paper/tools/integrate.py` by path (its `main()` is guarded, so nothing is written) and reads `SOURCES.md`, `sources.json`, `bibliography.bib`, `evidence-register.json`, `evidence/literature/C##.json` and `review-*.json` under `docs/lab/paper/`.
 - Research's merge map (research/paper e34ec8af3, MG-1121) merges these paper files into topic files: `sources.md` (from `SOURCES.md` and the source lists) and `assertionoutline.md` (claims, reasons, evidence). The paper merge (MG-1121) cannot remove the files this check reads until the check reads something else.
-- `integrate.py`'s `main()` writes 8 outputs (`evidence-register.json`, `claim-evidence-matrix.csv`, `bibliography.bib`, `search-log.jsonl`, `screening.csv`, `redteam-register.md`, `redteam-register.json` and the integration summary); these are research-owned paper files.
+- The plan entry speaks of `integrate.py`'s "8 outputs". Read at the design base, its `main()` opens 10 paths for writing (relative to the paper folder): `redteam-register.md`, `redteam-register.json`, `evidence-register.json`, `claim-evidence-matrix.csv`, `bibliography.bib`, `search-log.jsonl`, `screening.csv`, `counterarguments.md`, `assertionoutline.md`, `validation-report.md`. The guard of FR-005 covers all 10 (the larger set), because running it would overwrite `assertionoutline.md`, which the owner said must not be lost. All are research-owned paper files.
 - The Round 8 C++ citations work (MG-1017, native offline `mg_evidence sources check`) is the counting rule's new home; this feature starts after it.
 - Owner answer 2 (2026-12-10 09:26 EST, verbatim): "researches merge plan, but dont lose the assertion outline".
 
@@ -73,13 +73,13 @@ Research's map renames `SOURCES.md` to `sources.md`; on Windows a case-only rena
 
 ### User Story 4 - integrate.py writes nothing early (Priority: P2)
 
-Research needs its paper files untouched until it merges the 8 outputs itself: no part of this change may run `integrate.py`'s writer.
+Research needs its paper files untouched until it merges the files `integrate.py` writes itself: no part of this change may run `integrate.py`'s writer.
 
-**Independent Test**: during the change and its tests, no file of the 8 outputs is created or modified.
+**Independent Test**: during the change and its tests, none of the 10 paths `integrate.py` writes is created or modified.
 
 **Acceptance Scenarios**:
 
-1. **Given** the check and its tests run, **When** the 8 output paths' hashes are compared before and after, **Then** they are unchanged.
+1. **Given** the check and its tests run, **When** the 10 written paths' hashes are compared before and after, **Then** they are unchanged.
 
 ### Edge Cases
 
@@ -97,7 +97,8 @@ Research needs its paper files untouched until it merges the 8 outputs itself: n
 - **FR-002**: The citations check MUST read the merged topic files (`sources.md`, `assertionoutline.md`) when they exist, or else the old sources by pinned commit and sha256 from git objects; it MUST NOT read `docs/lab/paper/tools/integrate.py`.
 - **FR-003**: `governance.r6_citations_recount` MUST give the same counted links (total and per reason), the same provenance-gated count and the same summary agreement before and after the change on the same content.
 - **FR-004**: `SOURCES.md` -> `sources.md` MUST be done as two `git mv` steps with every reader changed in the same change.
-- **FR-005**: No step of this change or its tests MAY run `integrate.py`'s `main()` or write any of its 8 outputs; their bytes stay unchanged until research merges them.
+- **FR-005**: No step of this change or its tests MAY run `integrate.py`'s `main()` or write any of the 10 paths it writes (Context), `assertionoutline.md` included; their bytes stay unchanged until research merges them.
+- **FR-010**: The check, the rule and their tests MUST run offline (no network connection) and read the paper only (never `out/` or the sealed holdout).
 - **FR-006**: After the change, no reader (tests, tools, scripts, cmake, CI) of a deleted or renamed path MAY remain.
 - **FR-007**: The other citations checks (`governance.r6_citations_keys`, `_cache_hashes`, `_source_pins`) MUST pass unchanged on the change's commit.
 - **FR-008**: The feature MUST NOT edit research-owned paper text beyond the rename; research performs merges (MG-1121).
@@ -109,7 +110,7 @@ Research needs its paper files untouched until it merges the 8 outputs itself: n
 |---|---|
 | Same counted links before and after (SC-001) | `governance.r6_citations_recount` on the change's commit, compared with the baseline recorded from the base commit |
 | C++ rule equals the Python rule (SC-002) | new CTest `governance.r8_citations_rule_parity` (C++ rule vs recorded Python results on the base commit's literature JSON and on the planted fixtures under `tests/r6/paper/citations/fixtures/`) |
-| `integrate.py` writes nothing (SC-003) | `governance.r8_citations_rule_parity` hashes the 8 output paths before and after the run |
+| `integrate.py` writes nothing (SC-003) | `governance.r8_citations_rule_parity` hashes the 10 written paths before and after the run |
 | No reader of a deleted path (SC-004) | new CTest `governance.r8_citations_readers` (no hit of `tools/integrate.py` or `SOURCES.md` paths in tests, tools, scripts, cmake, .github) |
 | Other citation checks unchanged (SC-005) | `governance.r6_citations_keys`, `governance.r6_citations_cache_hashes`, `governance.r6_citations_source_pins` |
 
@@ -125,7 +126,7 @@ Research needs its paper files untouched until it merges the 8 outputs itself: n
 
 - **SC-001**: Counted links: 0 difference (total and per reason) before and after.
 - **SC-002**: C++ rule vs Python rule: 0 differences on the base literature JSON and on every planted fixture.
-- **SC-003**: The 8 `integrate.py` outputs: 0 bytes changed by this feature.
+- **SC-003**: The 10 paths `integrate.py` writes: 0 bytes changed by this feature.
 - **SC-004**: 0 readers of `tools/integrate.py` or `SOURCES.md` remain.
 - **SC-005**: The other three citation checks pass.
 
