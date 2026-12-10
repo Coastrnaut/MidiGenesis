@@ -11,6 +11,25 @@
 Predecessor MG-1039 (shared-file order S16: MG-1039, then this feature, then MG-1091 and MG-1077). Planning note
 F11 open question 4 (default: cut at the clip end and report).
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended reversible default.
+
+- Q: Are pickups (notes starting before the clip and sounding into it) ever written into the clip? → A: No; they are
+  only listed in the clip's `pickups`, because writing them at local 0 would fabricate an attack the song does not have.
+- Q: How are clip names turned into folder names? → A: With the same safe-name rule the stem files use; the name must
+  be non-empty after cleaning and unique after cleaning (a clash is `production.clip_range` duplicate name).
+- Q: Which controllers are made explicit at the clip edges? → A: Only sustain (CC64): the value in force at the start is
+  written at local 0 when it is down (non-zero), and a pedal still down at the end gets value 0 at local `length - 1`;
+  other controllers keep only their events inside the region (their state at the start is listed in the report as
+  `controller_state`, not written).
+- Q: Which stems.json versions does the independent production oracle accept after this feature? → A: 1, 2 and 3; it
+  checks `clips` only for version 3, and its existing failure texts for versions 1 and 2 stay unchanged.
+- Q: Which events at exactly the clip end belong to the clip? → A: None except the end-of-track and cut note-offs;
+  the region is half-open [start, end), as the oracle's region rule (MG-1037).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Export an 8-bar section as loopable clips (Priority: P1)
@@ -81,9 +100,7 @@ conductor has the tempo in force at local 0 and the meter change at its local ti
 - A note starting inside and ending exactly at the clip end is not cut and not reported.
 - A track with no notes in the clip still gets a clip file only if it has notes or controls in the region; otherwise
   it is listed with `empty` and no file.
-- Controller events inside the region are kept at local ticks; the controller value in force at the clip start (last
-  value before it) is written at local 0 for sustain (CC64) so a pedal held across the start is not lost; a sustain
-  pedal still down at the clip end gets a release (value 0) at the last tick before the end, and both are reported.
+- Controller events inside the region are kept at local ticks; sustain at the edges follows FR-005.
 - Exporting without clips gives exactly today's files and `stems.json` content except the version number and an
   empty `clips` array.
 
@@ -101,8 +118,9 @@ conductor has the tempo in force at local 0 and the meter change at its local ti
   pickup; no note may be created, moved or lengthened.
 - **FR-004**: Every clip file MUST end at the clip length (end-of-track at local `end - start`) and MUST have no
   note-on without a note-off and no event after the clip length.
-- **FR-005**: A sustain pedal held across the clip start or end MUST be made explicit (value at local 0, release
-  before the end) and reported.
+- **FR-005**: A sustain pedal (CC64) held across the clip start or end MUST be made explicit (value at local 0 when
+  down, value 0 at local `length - 1` when still down) and reported; other controllers keep only their in-region events
+  and their state at the start is reported (Clarifications).
 - **FR-006**: `stems.json` MUST become version 3 with a `clips` array: per clip name, start bar, bars, start tick,
   end tick, length ticks, files (track index, file), pickups and tails (track, pitch, start, end, cut end).
 - **FR-007**: An invalid range (start bar below 1, bar count below 1, end after the song's last bar, unknown section
