@@ -1,0 +1,486 @@
+== b0.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 960, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 1920, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 2880, "duration": 960, "velocity": 100},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 48, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 55, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 53, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 57, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 36, "onset": 0, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 960, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 41, "onset": 1920, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 2880, "duration": 960, "velocity": 90}
+ ],
+ "flags": []
+}
+== g02.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 65, "onset": 960, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 1920, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 2880, "duration": 960, "velocity": 100},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 48, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 55, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 53, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 57, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 36, "onset": 0, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 960, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 41, "onset": 1920, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 2880, "duration": 960, "velocity": 90}
+ ],
+ "flags": []
+}
+== g03.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 960, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 1920, "duration": 960, "velocity": 101},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 2880, "duration": 960, "velocity": 100},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 48, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 55, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 53, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 57, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 36, "onset": 0, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 960, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 41, "onset": 1920, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 2880, "duration": 960, "velocity": 90}
+ ],
+ "flags": []
+}
+== g04.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 1, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 960, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 1920, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 2880, "duration": 960, "velocity": 100},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 48, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 55, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 53, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 57, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 36, "onset": 0, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 960, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 41, "onset": 1920, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 2880, "duration": 960, "velocity": 90}
+ ],
+ "flags": []
+}
+== g05.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 960, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 1920, "duration": 959, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 2880, "duration": 960, "velocity": 100},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 48, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 55, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 53, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 57, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 36, "onset": 0, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 960, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 41, "onset": 1920, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 2880, "duration": 960, "velocity": 90}
+ ],
+ "flags": []
+}
+== g06.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 960, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 1920, "duration": 960, "velocity": 100},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 48, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 55, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 53, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 57, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 36, "onset": 0, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 960, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 41, "onset": 1920, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 2880, "duration": 960, "velocity": 90}
+ ],
+ "flags": []
+}
+== g07.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 960, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 76, "onset": 960, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 1920, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 2880, "duration": 960, "velocity": 100},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 48, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 55, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 53, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 57, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 36, "onset": 0, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 960, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 41, "onset": 1920, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 2880, "duration": 960, "velocity": 90}
+ ],
+ "flags": []
+}
+== g08_base.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 480, "velocity": 100}
+ ],
+ "flags": []
+}
+== g08_out.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 480, "velocity": 100}
+ ],
+ "flags": []
+}
+== g11.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Bass", "index": 1, "program": 33, "pitch": 36, "onset": 0, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 1, "program": 33, "pitch": 43, "onset": 960, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 1, "program": 33, "pitch": 41, "onset": 1920, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 1, "program": 33, "pitch": 43, "onset": 2880, "duration": 960, "velocity": 90},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 48, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 55, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 53, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 57, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Piano", "index": 3, "program": 0, "pitch": 60, "onset": 0, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 3, "program": 0, "pitch": 64, "onset": 960, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 3, "program": 0, "pitch": 67, "onset": 1920, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 3, "program": 0, "pitch": 72, "onset": 2880, "duration": 960, "velocity": 100}
+ ],
+ "flags": []
+}
+== g11b.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 960, "velocity": 100},
+  {"track": "", "index": 1, "program": 0, "pitch": 64, "onset": 960, "duration": 960, "velocity": 100},
+  {"track": "", "index": 1, "program": 0, "pitch": 67, "onset": 1920, "duration": 960, "velocity": 100},
+  {"track": "", "index": 1, "program": 0, "pitch": 72, "onset": 2880, "duration": 960, "velocity": 100},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 48, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 55, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 53, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 57, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 36, "onset": 0, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 960, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 41, "onset": 1920, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 2880, "duration": 960, "velocity": 90}
+ ],
+ "flags": [
+  {"flag": "track_id_ambiguous", "reason": "missing", "tracks": [1]}
+ ]
+}
+== g11c.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 960, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 1920, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 2880, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 2, "program": 48, "pitch": 48, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Piano", "index": 2, "program": 48, "pitch": 55, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Piano", "index": 2, "program": 48, "pitch": 53, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Piano", "index": 2, "program": 48, "pitch": 57, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 36, "onset": 0, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 960, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 41, "onset": 1920, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 2880, "duration": 960, "velocity": 90}
+ ],
+ "flags": [
+  {"flag": "track_id_ambiguous", "reason": "duplicate", "tracks": [1, 2]}
+ ]
+}
+== g12a.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 960, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 1920, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 2880, "duration": 960, "velocity": 100},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 48, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 55, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 53, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 57, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 36, "onset": 0, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 960, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 41, "onset": 1920, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 2880, "duration": 960, "velocity": 90}
+ ],
+ "flags": []
+}
+== g12b.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 1, "pitch": 60, "onset": 0, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 1, "pitch": 64, "onset": 960, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 1, "pitch": 67, "onset": 1920, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 1, "pitch": 72, "onset": 2880, "duration": 960, "velocity": 100},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 48, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 55, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 53, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 57, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 36, "onset": 0, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 960, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 41, "onset": 1920, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 2880, "duration": 960, "velocity": 90}
+ ],
+ "flags": []
+}
+== g13.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 600000], [1920, 400000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 960, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 1920, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 2880, "duration": 960, "velocity": 100},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 48, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 55, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 53, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 57, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 36, "onset": 0, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 960, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 41, "onset": 1920, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 2880, "duration": 960, "velocity": 90}
+ ],
+ "flags": []
+}
+== g15.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 960, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 1920, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 2880, "duration": 960, "velocity": 100},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 50, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 55, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 53, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 57, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 36, "onset": 0, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 960, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 41, "onset": 1920, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 2880, "duration": 960, "velocity": 90}
+ ],
+ "flags": []
+}
+== g16.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 960, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 1920, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 2880, "duration": 960, "velocity": 100},
+  {"track": "Bass", "index": 2, "program": 33, "pitch": 36, "onset": 0, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 2, "program": 33, "pitch": 43, "onset": 960, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 2, "program": 33, "pitch": 41, "onset": 1920, "duration": 960, "velocity": 90},
+  {"track": "Bass", "index": 2, "program": 33, "pitch": 43, "onset": 2880, "duration": 960, "velocity": 90}
+ ],
+ "flags": []
+}
+== g18.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 960, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 1920, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 2880, "duration": 960, "velocity": 100},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 48, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 55, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 53, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 57, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Bass", "index": 3, "program": 34, "pitch": 40, "onset": 0, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 34, "pitch": 43, "onset": 480, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 34, "pitch": 45, "onset": 960, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 34, "pitch": 47, "onset": 1440, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 34, "pitch": 48, "onset": 1920, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 34, "pitch": 47, "onset": 2400, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 34, "pitch": 45, "onset": 2880, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 34, "pitch": 43, "onset": 3360, "duration": 480, "velocity": 90}
+ ],
+ "flags": []
+}
+== g18b.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 65, "onset": 960, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 1920, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 2880, "duration": 960, "velocity": 100},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 48, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 55, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 53, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 57, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Bass", "index": 3, "program": 34, "pitch": 40, "onset": 0, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 34, "pitch": 43, "onset": 480, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 34, "pitch": 45, "onset": 960, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 34, "pitch": 47, "onset": 1440, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 34, "pitch": 48, "onset": 1920, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 34, "pitch": 47, "onset": 2400, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 34, "pitch": 45, "onset": 2880, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 34, "pitch": 43, "onset": 3360, "duration": 480, "velocity": 90}
+ ],
+ "flags": []
+}
+== g19.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 960, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 1920, "duration": 960, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 2880, "duration": 960, "velocity": 100},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 48, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 55, "onset": 0, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 53, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Strings", "index": 2, "program": 48, "pitch": 57, "onset": 1920, "duration": 1920, "velocity": 80},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 40, "onset": 0, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 480, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 45, "onset": 960, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 47, "onset": 1440, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 48, "onset": 1920, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 47, "onset": 2400, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 45, "onset": 2880, "duration": 480, "velocity": 90},
+  {"track": "Bass", "index": 3, "program": 33, "pitch": 43, "onset": 3360, "duration": 480, "velocity": 90}
+ ],
+ "flags": []
+}
+== g21a.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 480, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 960, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 1440, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 65, "onset": 1920, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 69, "onset": 2400, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 2880, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 69, "onset": 3360, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 3840, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 71, "onset": 4320, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 74, "onset": 4800, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 71, "onset": 5280, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 5760, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 6240, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 6720, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 7200, "duration": 480, "velocity": 100}
+ ],
+ "flags": []
+}
+== g21b.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 57, "onset": 0, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 480, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 960, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 69, "onset": 1440, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 62, "onset": 1920, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 65, "onset": 2400, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 69, "onset": 2880, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 65, "onset": 3360, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 3840, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 68, "onset": 4320, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 71, "onset": 4800, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 68, "onset": 5280, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 57, "onset": 5760, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 6240, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 6720, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 69, "onset": 7200, "duration": 480, "velocity": 100}
+ ],
+ "flags": []
+}
+== g21c.mid
+{
+ "ppq": 480,
+ "tempo": [[0, 500000]],
+ "meter": [[0, 4, 4]],
+ "tuples": [
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 0, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 480, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 960, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 1440, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 65, "onset": 1920, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 69, "onset": 2400, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 2880, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 69, "onset": 3360, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 3840, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 71, "onset": 4320, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 74, "onset": 4800, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 71, "onset": 5280, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 60, "onset": 5760, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 64, "onset": 6240, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 67, "onset": 6720, "duration": 480, "velocity": 100},
+  {"track": "Piano", "index": 1, "program": 0, "pitch": 72, "onset": 7200, "duration": 480, "velocity": 100}
+ ],
+ "flags": []
+}

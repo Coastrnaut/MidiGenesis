@@ -1,0 +1,13 @@
+{
+ "method": "sign_test",
+ "expect_exit": 5,
+ "expect_field": "diffs[1]",
+ "cases": [
+  {
+   "name": "inf_literal",
+   "args": {
+    "diffs": [1, 1e999]
+   }
+  }
+ ]
+}

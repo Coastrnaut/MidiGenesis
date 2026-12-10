@@ -1,0 +1,26 @@
+{
+ "working": "definitions 12 worked example 12c: only C sounds; temperley C major and C minor both 0.4575; D7 reports C major, tied, tied keys [C major, C minor]",
+ "key": {
+  "key": {
+   "tonic_pc": 0,
+   "mode": "major"
+  },
+  "tied": true,
+  "tied_keys": [
+   {
+    "tonic_pc": 0,
+    "mode": "major"
+   },
+   {
+    "tonic_pc": 0,
+    "mode": "minor"
+   }
+  ],
+  "score": 0.4575
+ },
+ "tol": {
+  "score": "abs:0.00005",
+  "runner_up.score": "abs:0.00005",
+  "margin": "abs:0.00005"
+ }
+}

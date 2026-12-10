@@ -35,6 +35,16 @@ target_link_libraries(mg_oracle_planted_link PRIVATE mg_core)
 mg_add_oracle_target(mg_oracle_planted_include LIST planted EXCLUDE_FROM_ALL SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/include_case/planted_include.cpp")
 target_include_directories(mg_oracle_planted_include PRIVATE "${PROJECT_SOURCE_DIR}/include")
+# MG-1047 (R8F33): planted cases of the strict-folder rules (forbidden header name, shared constant, no PROTOCOL.md).
+mg_add_oracle_target(mg_oracle_planted_header_name LIST planted EXCLUDE_FROM_ALL SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/strict_header/planted_header.cpp")
+mg_add_oracle_target(mg_oracle_planted_constant LIST planted EXCLUDE_FROM_ALL SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/strict_constant/planted_constant.cpp")
+mg_add_oracle_target(mg_oracle_planted_no_protocol LIST planted EXCLUDE_FROM_ALL SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/strict_noprotocol/planted_noprotocol.cpp")
+# MG-1049 (R8F34): planted case of the theory header-name rule (a strict folder includes a key_estimate.h stub).
+mg_add_oracle_target(mg_oracle_planted_theory_header LIST planted EXCLUDE_FROM_ALL SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/strict_theory_header/planted_theory_header.cpp")
 
 add_test(NAME governance.oracle_independence COMMAND ${CMAKE_COMMAND}
     "-DCHECK=${PROJECT_SOURCE_DIR}/cmake/OracleIndependence.cmake"
@@ -44,7 +54,7 @@ add_test(NAME governance.oracle_independence COMMAND ${CMAKE_COMMAND}
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/oracle_independence"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/oracles/OracleIndependenceTest.cmake")
 set_tests_properties(governance.oracle_independence PROPERTIES TIMEOUT 300
-    PASS_REGULAR_EXPRESSION "oracle independence test: real list clean, 3/3 planted cases detected")
+    PASS_REGULAR_EXPRESSION "oracle independence test: real list clean, 7/7 planted cases detected")
 
 add_test(NAME governance.r6_oracle_metric_family_parity COMMAND ${CMAKE_COMMAND}
     "-DORACLE=$<TARGET_FILE:mg_oracle_metric_family>" "-DTOOL=$<TARGET_FILE:mg_core_tests>" -DPROGRAM=metric_tool
@@ -88,3 +98,9 @@ set_tests_properties(oracle.smf_contract PROPERTIES TIMEOUT 300)
 
 # MG-863 (R6-287): statistics, ranking and small oracles in C++ (target mg_oracle_stats and its tests).
 include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/stats/Register.cmake")
+# MG-1047 (R8F33): independent statistics methods oracle (mg_oracle_stats_methods) and oracle.stats_methods_contract.
+include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/stats_methods/Register.cmake")
+# MG-1049 (R8F34): independent theory oracle (mg_oracle_theory) and oracle.theory_contract.
+include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/theory/Register.cmake")
+# MG-1102: independent locked-material and edit-cost oracle (O2/O3, S-6 cases G01-G22) and its contract test.
+include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/lock/Register.cmake")

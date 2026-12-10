@@ -1,0 +1,15 @@
+{
+ "method": "exact_binomial",
+ "expect_exit": 5,
+ "expect_field": "k",
+ "cases": [
+  {
+   "name": "half_k",
+   "args": {
+    "k": 1.5,
+    "n": 4,
+    "p0": 0.5
+   }
+  }
+ ]
+}
