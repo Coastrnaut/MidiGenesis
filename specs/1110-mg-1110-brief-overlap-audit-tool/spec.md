@@ -209,7 +209,12 @@ FB-076: the report names the rules sha256.
   command line.
 - **FR-015**: The goldens MUST be pinned fixtures copied from the sources: OA-1, OA-2, OA-5 and OA-7 (texts given or
   fixed by the published base text and the described edit), the RULES 2.1 mask example, the planted motif pairs of US2,
-  and OA-3, OA-4 and OA-6 once research supplies their texts (see Clarifications).
+  and OA-3, OA-4 and OA-6 as `text_pending_research` rows until research supplies their texts (see Clarifications).
+- **FR-016**: The rules file MUST also carry `corpus_run_notes` and `corpus_rest_bridge_ticks`; a second dev rules
+  fixture with the 88ef63c85 mask steps (key names, digit runs; no word floor) MUST reproduce KIT 3.2's OA-7 masked
+  values 10/10 / 68/68.
+- **FR-017**: Text input MUST be valid UTF-8 (else `evidence.validation.briefs`); NFKC is applied through the fixed
+  compatibility table of the Clarifications.
 
 ### Key Entities
 
@@ -241,7 +246,33 @@ FB-076: the report names the rules sha256.
 
 ### Session 2026-12-09
 
-(Filled by /speckit-clarify.)
+Autonomous run (lead rule: no blocking questions); each answer is the recommended option, recorded as a reversible
+default and reported to the lead.
+
+- Q: Three goldens (OA-3 one word changed, OA-4 four words changed, OA-6 the brass-band text) publish values but not
+  their texts (research kept the scratch script out of the repository); how are they pinned? → A: OA-1, OA-2, OA-5
+  and OA-7 are pinned now (texts given, or fixed by the published base text and the described edit: upper case with
+  ";" for ","; the two sentences swapped). OA-3, OA-4 and OA-6 stay in the goldens file as rows marked
+  `text_pending_research` with their written values; the test lists them as pending and runs them as soon as research
+  adds the texts. Recording MG-1110 pass needs those three texts (parked, not blocked); the values are never derived.
+- Q: OA-7's masked values differ between KIT at 88ef63c85 (T3 10/10 / 68/68, flag) and RULES rev 2026-12-09b (9/9 /
+  63/63, review: the number collapse step and the 20-word floor are new); which does the tool give? → A: The tool
+  follows the rules file it is given. The dev rules fixture encodes rev 2026-12-09b and gives 9/9 / 63/63 (review). A
+  second rules fixture with only the 88ef63c85 mask (key names and digit runs, no floor) reproduces 10/10 / 68/68 and
+  a flag, so both published pins are tested; the rev b values are the operative ones (RULES 8).
+- Q: The corpus procedure fingerprints 6-note windows with plain sha256 and bridges rests up to 1/2, while RULES 7
+  matches live runs of at least L_c = 16 notes and the fold register requires keyed hashes; which wins? → A: The rules
+  file carries `corpus_run_notes` (16 in the rev b fixture) and `corpus_rest_bridge_ticks` (960 = 1/2); fingerprints
+  are HMAC-SHA256 (fold register); the manifest records both values, so a rules change needs no code change.
+- Q: NFKC needs Unicode tables the Qt-free core does not carry; how is it applied? → A: A fixed compatibility table:
+  fullwidth ASCII forms map to ASCII, the Latin compatibility ligatures (ff, fi, fl, ffi, ffl, st) expand, every Unicode
+  space maps to a space, and a combining mark after a letter makes that letter a non-a-z character (as NFKC
+  composition would). Every other non-ASCII code point is outside a-z and 0-9 after NFKC and becomes a space. Planted
+  cases cover fullwidth text and a decomposed accent. Invalid UTF-8 is refused (`evidence.validation.briefs`).
+- Q: Do M1 plan text, M3 harmony, M4 structure and M5 names belong in this feature? → A: No. FB-076's acceptance names
+  only the text goldens and the motif pairs, and the plan measures need the MGL plan reader (about 6-8 h more, over the
+  3-4 h estimate). They are proposed to the lead as one successor id (cycle-time rule 7); the report layout reserves
+  their codes.
 
 ## Assumptions
 
