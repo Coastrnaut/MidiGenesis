@@ -391,16 +391,15 @@ void TestAccessTaskPaths::focusCases() {
         QVERIFY(waitFor([&] { return p->flow().state() == FlowState::Created; }));
         settle();
         QVERIFY(tabTo(p->exportButton()) >= 0);
-        p->promptEdit()->setPlainText(QStringLiteral("bright pop in g major"));
+        // a new compose job started outside the button hides Export MIDI while it runs (a brief edit keeps Created)
+        QVERIFY(p->create());
         settle();
-        if (!p->exportButton()->isVisible()) {
-            QWidget* expected = w.studioShell()->focusRecovery()->targetAfterLoss(p->exportButton());
-            QVERIFY(qobject_cast<QPushButton*>(expected) && static_cast<QPushButton*>(expected)->isDefault());
-            QTRY_VERIFY(focus() == expected);
-            QVERIFY(record(w, QStringLiteral("hidden_by_state_export"), expected));
-        } else {
-            qInfo("Export MIDI stays offered after a new brief; the export variant is not a loss case");
-        }
+        QVERIFY(!p->exportButton()->isVisible());
+        QWidget* expected = w.studioShell()->focusRecovery()->targetAfterLoss(p->exportButton());
+        QVERIFY(expected && expected != p->exportButton());
+        QTRY_VERIFY(focus() == expected);
+        QVERIFY(record(w, QStringLiteral("hidden_by_state_export"), expected));
+        QVERIFY(waitFor([&] { return p->flow().state() != FlowState::Creating; }));
     }
     {  // dialog_closed: unsaved changes, Import MIDI idea, Escape on the question -> focus back on the opener
         QTemporaryDir d;
