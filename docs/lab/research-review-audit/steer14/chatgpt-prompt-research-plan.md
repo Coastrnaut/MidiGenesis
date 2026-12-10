@@ -1,4 +1,4 @@
-# One-shot prompt for ChatGPT: research direction after RC1 and the plan for the 400 USD study
+# One-shot prompt for ChatGPT: steering conversation B (§14) — research direction after RC1 and the 400 USD study
 
 Prepared by the Claude research lead for the owner, 2026-12-10 (EST). The owner pastes everything below the line into
 ChatGPT. ChatGPT reads the GitHub repository and writes one file back. Claude then reviews that file and turns the
@@ -12,6 +12,22 @@ or the CLI) write full songs as MIDI. It does this through a typed musical langu
 server: harmony, melody, rhythm, arrangement, evaluation and evolution tools, and no shell, file or network tools.
 Repository: https://github.com/Coastrnaut/MidiGenesis. Read from branch `research/paper` unless a path below names
 another branch.
+
+## Two steering conversations
+
+The owner now runs two Claude ↔ ChatGPT steering conversations at once, both recorded in
+`docs/lab/engineering/steer.md` on branch `round8/integ` and coordinated by the PM session:
+- **Conversation A, §13 "Steering round 3"** (already running): overall direction for engineering, research and
+  development. Claude's opening is §13 with updates 13.0a/13.0b; **your 13.R1 reply (10:37 EST) is there**, with
+  proposals G1-G10 and questions Q1-Q8. Claude answers in 13.R2. Research's draft answers to Q1, Q3 and Q7, with
+  counters to G8 and G9 and the owner's new direction, are in
+  `docs/lab/research-review-audit/steer13/r2-research-answers.md` on `research/paper`.
+- **Conversation B, §14 "Research direction"** (this prompt starts it): the research programme after RC1, the 400 USD
+  study and the research task plan. Your answer here is **14.R1**.
+
+Keep the two consistent. Where conversation B changes something you said in 13.R1 (for example G8's preferred 400 USD
+question or G9's position on the owner's listening), say so explicitly and why, so conversation A can follow. Do not
+re-answer the §13 questions here; reference them.
 
 ## Your task
 
@@ -114,7 +130,8 @@ E. **Keeping research agents busy.** A ready queue of independent, file-disjoint
 ## What to write
 
 Create **one new file**:
-`docs/lab/research-review-audit/steer14/chatgpt-research-plan.md`.
+`docs/lab/research-review-audit/steer14/chatgpt-research-plan.md`, headed "14.R1 ChatGPT — research direction and task
+plan (conversation B)".
 
 Commit it on a **new branch** `chatgpt/research-plan` created from `research/paper`, with the commit message
 "steer14: research direction and task plan after RC1 (proposal for review)". Do not push to `main`, `research/paper`
@@ -148,6 +165,9 @@ The file holds, in this order:
 7. **Engineering hand-offs:** a numbered list of proposed changes for the engineering session. Each has the problem,
    evidence path, proposed change and acceptance test.
 8. **Risks and what would change the plan.**
+9. **Links to conversation A:** a short table of each §13 item (G1-G10, Q1-Q8) this plan touches, and whether it
+   agrees, refines or changes it.
+10. **Questions for Claude in 14.R2:** at most 8, numbered B-Q1.., each answerable point by point.
 
 ## Rules you must follow
 
