@@ -71,6 +71,8 @@ Autonomous run: each answer is the recommended option, a reversible agent decisi
 
 ### Edge Cases
 
+- A shallow checkout lacks a locator row's commit: the verifier fails naming the row (FR-014).
+- A wave fails its checks after landing: revert commit, no count record, retry as a new wave (FR-015).
 - A fold path is still live-pinned (pins manifest, holdout seal, a gated spec) or has an unmigrated reader: it stays and counts; the wave goes without it.
 - An R08 path the ledger names for a pass record: the ledger tools resolve it from git objects at the recorded commit before the path leaves.
 - R09 Python tools under `docs/lab/round6/tools/`: they fold like other R09 files (content by git ref); none may be a live reader at fold time.
@@ -83,7 +85,7 @@ Autonomous run: each answer is the recommended option, a reversible agent decisi
 - **FR-001**: The fold MUST start only after X06 closeout, research's closing verdict and amendment 11 a in CLAUDE.md are recorded.
 - **FR-002**: A C++ check `mg_repo_check locator-rows` (CTest `governance.r8_locator_rows`) MUST resolve every locator row from git objects and MUST pass, with a planted-row self-test, before the first fold.
 - **FR-003**: Each of the 205 fold paths MUST leave only with a resolving locator row, in a wave whose paths the owner approved one by one.
-- **FR-004**: Before a path leaves, every reader of it MUST be repointed or removed (reader search scope as in US2).
+- **FR-004**: Before a path leaves, every reader of it MUST be repointed or removed. Reader search scope: src, include, tools, tests, cmake, scripts, .github, CMakeLists.txt, CMakePresets.json; exact path string; the locator tables and the listed frozen test-input copies excepted.
 - **FR-005**: The registration files (R03 list) MUST stay byte-unchanged (`mg_ledger registration-unchanged`).
 - **FR-006**: The GFDL-1.3 and LGPL-3.0 texts MUST be folded complete into `docs/licenses/THIRD_PARTY_NOTICES.md` between `BEGIN/END LICENSE TEXT` marker lines carrying the sha256; the install MUST extract, verify and ship them byte-identical under their original file names.
 - **FR-007**: `LICENSE` MUST stay byte-unchanged.
@@ -93,6 +95,8 @@ Autonomous run: each answer is the recommended option, a reversible agent decisi
 - **FR-011**: The 24 E17 transition variants MUST move unchanged to `tests/fixtures/` (owner Q1 A) with their `manifest.sha256` still verifying.
 - **FR-012**: The holdout rule MUST hold for every listing and search the fold performs.
 - **FR-013**: The spec and tasks MUST name the test for each acceptance item.
+- **FR-014**: `governance.r8_locator_rows` MUST fail (never skip) when a row's commit or blob is absent; CI jobs that run it use a full-history checkout (`fetch-depth: 0`, as the ledger audit jobs already do).
+- **FR-015**: A wave whose checks fail after its commit MUST be undone with a revert commit (no history rewrite); its count record is not written and its approvals stay recorded for the retry.
 
 ### Test map
 
