@@ -73,6 +73,21 @@ lead) will review your file, then implement the accepted tasks as Spec Kit featu
    `docs/lab/songwriter-guide.md`.
 9. Round 8 context: `docs/lab/engineering/rounds/round8/round8-master-plan.md` on `round8/integ`.
 
+Owner decisions since 13.R1, already settled (build on them, don't reopen; 13.R2 on round8/integ lists them):
+- **Owner listening:** the owner's blind listening counts as limited evidence ("Yes, limited evidence", 11:01 EST).
+  It is one session of at most 60 minutes: 20 F vs O pairs of 45 s excerpts, then a 10-excerpt garbage screen. It is
+  reported as counts only. See protocol O amendment O4 in `midi-frozen-vs-optimised-draft.md` and
+  `listening-plan-owner-60min-draft.md`.
+- **Tool-use pilot:** folded into protocol O within its 300 USD cap (O5, O6). An O-min arm runs with tools off if that
+  option is ready and reviewed before O starts, and otherwise with 2 tool turns. It uses the same 20 M3 briefs and
+  seeds 4 and 5, is labelled exploratory, and serves only as design input for the 400 USD study. See
+  `tool-use-pilot-feasibility.md`.
+- **Code facts:** the `fullsong` route (`--variant plan_only|tool_use`) is the real tools-vs-no-tools route, but it is
+  not on the key ring or spend safeguards. Wiring it in is a Round 8 hand-off, which makes it the natural primary for
+  the 400 USD study. RC1 arm B's tool.loop_limit failure was the `bench` route (fix MG-1101), not aisong.
+- **Keys:** O runs on key 5 only and yields to the registered lines.
+- **G10:** reopened. 13.R2 shows both positions, and the owner decides after this round.
+
 Known facts to build on (check them in the files, don't just repeat them):
 - **T1 bench:** tools beat direct by +0.317 in paired acceptance. RR repeats this on new seeds and is running now.
 - **Frozen MIDI batches M0-M4:** 136 attempts, 99 complete songs. 32 failures were plans cut off at the 8192-token
