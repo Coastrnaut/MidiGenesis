@@ -149,10 +149,10 @@ attempt summaries only)`.
   distribution, uncertain charges, assumptions.
 - **FR-011**: The measurement MUST have planted self-test cases (known tempo, known off-scale notes, drums, no tempo
   event, no pitched notes, unsupported mode, unreadable file, duplicate case) and a CTest driver over the five cases.
+- **FR-012**: Outputs MUST be deterministic TSV with a schema line and no absolute checkout path.
 - **FR-013**: The scale reference MUST be the requested key for the whole file; key-signature and text events in the
   file are not read. A measured case exits 0 whatever its deviation; only failed cases (exit 1) and input errors
   (exit 2) fail the run.
-- **FR-012**: Outputs MUST be deterministic TSV with a schema line and no absolute checkout path.
 
 ### Key Entities
 
