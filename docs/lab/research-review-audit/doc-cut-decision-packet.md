@@ -8,6 +8,17 @@ packet moves, merges and deletes nothing. It covers the seven decisions in secti
 Checked on `research/paper` at b2b39e3dc (first version at 687eda93a). All counts come from `git ls-files` or
 `git ls-tree`. Readers were found with `git grep -F` over tracked files. Nothing under `out/` was searched.
 
+## Owner decision (recorded 2026-12-09)
+
+The owner answered all six open questions in the PM session on 2026-12-09, relayed verbatim by the PM: "Accept all
+recommended". Adopted: Q1 the E17 variants move unchanged to `tests/fixtures/` after the RC1 runs and X06, their
+README folded into the testing volume; Q2 `experiments-r6.md` stays in place for good; Q3 option A, keep 6 read-only
+`v2/` files (the owner's 4 plus `v2/paid-supplement-row-draft.md` and `v2/rp031-stage1-commands.md`) and merge the
+other 14; Q5 a locator table in the paper README's closeout section; Q6 the 400 USD study protocol gets its own
+frozen file; Q7 `help.json`'s default is repointed away from `p1/RESULTS.md` and re-recorded in Round 8. Q4 and the
+counting rule were already settled. Planned total: 34 documents under the 39 cap. Nothing moves before the RC1 runs
+end and X06 closes. The question blocks below are kept as the record of what was asked.
+
 ## What changed since the first version
 
 1. **The owner set the counting rule.** Relayed by the PM, verbatim: "Also count tool READMEs". This is option 2 of
