@@ -547,6 +547,13 @@ add_test(NAME governance.r6_gate_workflow_resume
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/gate_workflow/resume_test.cmake")
 set_tests_properties(governance.r6_gate_workflow_resume PROPERTIES TIMEOUT 600
                      PASS_REGULAR_EXPRESSION "r6_gate_workflow_resume: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
+# Chore CR-01 (EBR-007 one-gate waiver): cmake/gate.cmake excludes exactly the one test of a committed waiver file and
+# `mg_ledger record` re-checks it; planted refusals on a private repository and a compiler-free CTest project.
+add_test(NAME governance.gate_waiver
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/gate_waiver"
+                 "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" -P "${CMAKE_CURRENT_LIST_DIR}/gate_waiver_test.cmake")
+set_tests_properties(governance.gate_waiver PROPERTIES TIMEOUT 600
+                     PASS_REGULAR_EXPRESSION "gate_waiver: OK [(]20 checks[)]" FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL ")
 # Gate step logs are committed evidence: cmake/gate.cmake redacts the home folder to %USERPROFILE% (lead chore 2026-12-05,
 # after gate AQ's configure logs carried it).
 add_test(NAME governance.r6_gate_redact_home

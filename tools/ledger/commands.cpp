@@ -17,6 +17,7 @@
 #include "validate.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -202,6 +203,80 @@ std::optional<Value> readJson(const fs::path& p, const std::string& shown, std::
     }
 }
 
+// Chore CR-01 (gate waiver, EBR-007): the one exclusion a gate may carry. A manifest step command with `-E` must match
+// the manifest's "waiver" block; the block must match its committed waiver file (sha256, exactly one plain test name, the
+// gate's feature) and the run's test-release inventory, and --tests must not name the waived test. Returns the refusal
+// text, or "" when the manifest is acceptable. Manifests without a waiver and without `-E` (all older ones) are unchanged.
+std::string waiverProblem(const Paths& P, const Value& m, const fs::path& manifestDir,
+                          const std::optional<std::string>& tests) {
+    auto str = [](const Value* v) { return v && v->isString() ? v->text : std::string(); };
+    auto plainName = [](const std::string& n) {
+        if (n.empty()) return false;
+        for (char c : n)
+            if (!(std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '.')) return false;
+        return true;
+    };
+    auto escaped = [](const std::string& n) {
+        std::string r;
+        for (char c : n) {
+            if (c == '.') r += '\\';
+            r += c;
+        }
+        return r;
+    };
+    const Value* w = pyGet(m, "waiver");
+    const std::string test = w && w->isObject() ? str(pyGet(*w, "test")) : std::string();
+    if (const Value* steps = pyGet(m, "steps"); steps && steps->isArray()) {
+        for (const Value& st : steps->arr) {
+            const std::string cmd = str(pyGet(st, "command"));
+            const std::string name = str(pyGet(st, "name"));
+            size_t at = cmd.find(" -E ");
+            if (at == std::string::npos) continue;
+            if (!w) return "step " + name + " excludes tests (-E) but the manifest has no waiver";
+            size_t b = at + 4, e = cmd.find(' ', b);
+            std::string arg = cmd.substr(b, e == std::string::npos ? std::string::npos : e - b);
+            if (arg != "^" + escaped(test) + "$")
+                return "step " + name + " excludes '" + arg + "', not exactly the waived test " + test;
+            if (cmd.find(" -E ", b) != std::string::npos) return "step " + name + " has more than one exclusion";
+        }
+    }
+    if (!w) return {};
+    if (!w->isObject()) return "the manifest waiver is not an object";
+    if (!plainName(test)) return "the waived test '" + test + "' is not one plain test name (no wildcard or regex)";
+    const std::string rel = str(pyGet(*w, "file"));
+    if (rel.empty() || rel.find("..") != std::string::npos)
+        return "the waiver file path '" + rel + "' is not a repository path";
+    const fs::path wf = P.root / pathFromUtf8(rel);
+    std::optional<std::string> sha = sha256File(wf);
+    if (!sha) return "the waiver file " + rel + " is missing";
+    if (*sha != str(pyGet(*w, "file_sha256")))
+        return "the waiver file " + rel + " does not match the manifest's file_sha256";
+    std::string err;
+    std::optional<Value> wv = readJson(wf, rel, err, true);
+    if (!wv || !wv->isObject()) return "the waiver file " + rel + " is not a JSON object";
+    const Value* names = pyGet(*wv, "tests");
+    if (!names || !names->isArray() || names->arr.size() != 1)
+        return "the waiver file " + rel + " must name exactly one test";
+    const std::string named = names->arr[0].isString() ? names->arr[0].text : std::string();
+    if (!plainName(named)) return "the waiver file names '" + named + "', not one plain test name";
+    if (named != test) return "the manifest excludes " + test + " but the waiver file names " + named;
+    if (str(pyGet(*wv, "gate_feature")) != str(pyGet(m, "feature")))
+        return "the waiver file is for gate " + str(pyGet(*wv, "gate_feature")) + ", not this gate's " +
+               str(pyGet(m, "feature"));
+    if (str(pyGet(*wv, "owner_words")).empty()) return "the waiver file has no owner_words";
+    const fs::path inv = manifestDir / "test-release-inventory.txt";
+    std::optional<std::string> invSha = sha256File(inv);
+    if (!invSha || *invSha != str(pyGet(*w, "inventory_sha256")))
+        return "the run's test-release inventory is missing or does not match the manifest's inventory_sha256";
+    auto bytes = readFileBytes(inv);
+    std::string lines = "\n" + universalNewlines(bytes ? *bytes : std::string());
+    if (lines.find("\n" + test + "\n") == std::string::npos)
+        return "the waived test " + test + " is not in the run's ctest inventory";
+    if (tests && (tests->find(test) != std::string::npos || tests->find(escaped(test)) != std::string::npos))
+        return "--tests names the waived test " + test + "; a waived test is never evidence";
+    return {};
+}
+
 }  // namespace
 
 // ---------------------------------------------------------------------------------------------------------- record
@@ -213,6 +288,15 @@ int cmdRecord(const Paths& P, const RecordArgs& a) {
     std::optional<Value> mo = readJson(pathFromUtf8(a.manifest), a.manifest, err, true);
     if (!mo) throw PythonError("cannot read the manifest: " + err);
     const Value& m = *mo;
+    {
+        std::error_code wec;
+        fs::path dir = fs::absolute(pathFromUtf8(a.manifest), wec).parent_path();
+        std::string why = waiverProblem(P, m, dir, a.tests);
+        if (!why.empty()) {
+            printLine("REFUSED " + a.id + ": " + why);
+            return 1;
+        }
+    }
     if (a.replace) {
         f.set("checks", emptyArray());
         f.set("evidence", emptyArray());
