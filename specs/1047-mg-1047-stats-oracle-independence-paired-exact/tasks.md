@@ -1,0 +1,85 @@
+---
+description: "Task list for MG-1047 independent statistics oracle, part a"
+---
+
+# Tasks: Independent statistics oracle, part a (MG-1047, F33-a)
+
+**Input**: `specs/1047-mg-1047-stats-oracle-independence-paired-exact/` (spec.md, plan.md, research.md, data-model.md,
+contracts/, quickstart.md)
+
+**Tests**: required (constitution V; spec FR-009..FR-014). Goldens, planted rows, refusal cases and planted guard
+targets are written BEFORE any oracle code (T003-T013 before T014).
+
+**Implement gate**: Phase 2 onwards starts only after the lead reports MG-1026 done and names the commit to merge;
+merge that commit first (T001). Builds and tests only through the token wrappers (quickstart.md), -j 8, below normal.
+
+**Author rule (FR-016)**: while doing any task below, do not open the bodies of `src/analysis/experiment_stats_*.cpp`,
+`src/analysis/paired_stats.cpp`, `src/core/portable_math.cpp`, `scripts/experiments/stats.py`,
+`tests/r6/stats/stats_reference.py` or `tests/oracles/stats/stats.cpp`.
+
+## Format: `[ID] [P?] [Story] Description`
+
+## Phase 1: Setup
+
+- [ ] T001 Merge the commit the lead names for MG-1026 into `round8/mg-1047-1050-oracles` in one go and commit the merge; confirm `tests/governance/r8/oracle_contamination.cmake` exists and is untouched afterwards
+- [ ] T002 Create `tests/oracles/stats_methods/` with `contract/{goldens,planted,invalid}/` and write `tests/oracles/stats_methods/PROTOCOL.md` (Author, Date, Sources read: the citations of research.md R2, Not read: the FR-016 list, plus the method -> R2 case -> citation table from research.md R2) and `tests/oracles/stats_methods/constants.txt` (`1.959963984540054 | Phi^-1(0.975), double precision | Wilson z`, `1e-7`-style factors need no entry: under 8 digits)
+
+## Phase 2: Foundational (test material before code)
+
+- [ ] T003 [P] [US2] Write `tests/oracles/stats_methods/contract/goldens/wilcoxon_signed_rank_exact.json`: at least 6 hand-worked cases (no ties no zeros; two with tied |d| whose W+ or p changes under ordinal ranks, working shows both; two with zeros under `wilcox` and under `pratt`; empty; all-zero), every field with `tol` "exact", fields n, w_plus, p_greater, p_less, p_two_sided
+- [ ] T004 [P] [US2] Write `contract/goldens/sign_test.json` (at least 4 cases incl. zeros dropped and all-zero; fields n, positive, negative, zeros, p_greater, p_less, p_two_sided; exact) and `contract/goldens/hodges_lehmann.json` (at least 4 cases incl. odd and even Walsh counts, zeros included, empty -> estimate null; fields estimate, walsh_count; exact)
+- [ ] T005 [P] [US3] Write `contract/goldens/wilson_ci.json` and `contract/goldens/rule_of_three.json`: 0/n, n/n, an interior k/n, n = 0 (null bounds, reason "n is 0"); Wilson tol "rel:1e-12" with the closed-form working, rule of three exact
+- [ ] T006 [P] [US3] Write `contract/goldens/clopper_pearson_ci.json`: 0/n and n/n closed forms (rel:1e-12 with working (alpha/2)^(1/n)), at least one interior case from a cited published table (tol "published:<d>"), n = 0 null
+- [ ] T007 [P] [US3] Write `contract/goldens/exact_binomial.json` and `contract/goldens/exact_mcnemar.json`: k = 0, k = n, an asymmetric p0 case whose two-sided small-p sum differs from doubling, n = 0 (p = 1), b = c = 0 (p = 1), one- and two-sided McNemar; all exact rationals with working
+- [ ] T008 [P] [US3] Write `contract/goldens/fisher_exact.json`: at least two small tables (one textbook table with citation, e.g. the tea-tasting 4/4 table, and one asymmetric table), an all-zero table (p = 1); fields p_greater, p_less, p_two_sided; exact rationals with the hypergeometric working
+- [ ] T009 [P] [US2] [US3] Write `contract/planted/*.json`: one wrong expectation per method group (Wilcoxon p, sign-test count, HL estimate, Wilson low, Clopper-Pearson high, binomial two-sided, McNemar p, Fisher two-sided), each a copy of one golden with exactly one field changed and `"planted_field": "<case>.<field>"`
+- [ ] T010 [P] [US3] Write `contract/invalid/*.json` with `expect_exit: 5` and `expect_field`: negative n, k > n, non-integer count, NaN in diffs (as a string token the reader refuses), level 1.5, 26 non-zero diffs, negative Fisher cell, missing argument
+- [ ] T011 [US1] Write the planted guard folders: `tests/oracles/planted/strict_header/planted_header.cpp` + a local stub `portable_math.h` (empty, comment only) + `PROTOCOL.md`; `tests/oracles/planted/strict_constant/planted_constant.cpp` holding one 8+ digit literal that also occurs in `include/midigenesis/core/python_math.h` (found with a literal-only grep, bodies not read) + `PROTOCOL.md` + empty `constants.txt`; `tests/oracles/planted/strict_noprotocol/planted_noprotocol.cpp` with no PROTOCOL.md
+- [ ] T012 Write `tests/oracles/stats_methods/contract/README.md` (provenance, tolerance classes, how to add a case) and `contract/manifest.sha256` over goldens/, planted/, invalid/ (computed with `cmake -E sha256sum`, sorted by path)
+- [ ] T013 Write the driver `tests/oracles/stats_methods/StatsMethodsContract.cmake` (manifest check with file(SHA256); `--check` on every golden expecting exit 0; every planted file expecting exit 1 and the planted case/field in the output; `--plant ties-ordinal` on the Wilcoxon goldens expecting exit 1; every invalid case expecting exit 5 and its field text; `--list` = 9 ids; FATAL_ERROR on any failure; last line `oracle stats methods contract: <g> goldens, <p>/<p> planted rejected, tie defect caught, <r>/<r> refusals`) and `tests/oracles/stats_methods/Register.cmake` (target + `oracle.stats_methods_contract`, TIMEOUT 300, no PASS_REGULAR_EXPRESSION: judged by exit code)
+
+## Phase 3: User Story 2 - paired exact methods (P1)
+
+**Goal**: AC02. **Independent test**: `oracle.stats_methods_contract` paired goldens pass, tie defect caught.
+
+- [ ] T014 [US2] Write `tests/oracles/stats_methods/out.h/.cpp`: canonical JSON writer (sorted keys, `std::to_chars` shortest round-trip, null + reason)
+- [ ] T015 [US2] Write `tests/oracles/stats_methods/paired.h/.cpp`: doubled mid-ranks (ordinal under the plant switch), Wilcoxon full Gray-code enumeration (n <= 25 non-zero, `wilcox`/`pratt`), sign test by integer binomial coefficients, HL by sorted Walsh list; each formula with its citation comment
+- [ ] T016 [US2] Write `tests/oracles/stats_methods/main.cpp`: method dispatch, `--in`, `--check` (tol classes exact / rel:1e-12 / published:<d>; missing tol = error), `--plant ties-ordinal`, `--list`, exit codes 0/1/2/3/5 and the refusal line `oracle stats methods: <case>: <field>: <reason>`
+- [ ] T017 [US2] Configure and build `mg_oracle_stats_methods` through the build token; run the paired goldens and the tie-defect run by hand; fix the code (never the goldens unless the working is shown wrong, recorded in the commit)
+
+## Phase 4: User Story 3 - proportions (P1)
+
+**Goal**: AC03. **Independent test**: proportion goldens pass; refusals exit 5 naming the field.
+
+- [ ] T018 [US3] Write `tests/oracles/stats_methods/exact.h/.cpp` (binomial pmf/tails by recurrence, integer coefficients where they fit, hypergeometric support enumeration, small-p two-sided sum with factor 1 + 1e-7) and `tests/oracles/stats_methods/proportion.h/.cpp` (Wilson, Clopper-Pearson bisection to 1e-15 relative or 200 halvings, rule of three, binomial, McNemar, Fisher; empty inputs per FR-008)
+- [ ] T019 [US3] Build and run the proportion goldens, the planted rows and the invalid cases by hand; fix the code
+
+## Phase 5: User Story 1 - independence guard (P1)
+
+**Goal**: AC01. **Independent test**: `governance.oracle_independence` real list clean, 6/6 planted.
+
+- [ ] T020 [US1] Extend `cmake/OracleIndependence.cmake`: rule (a) forbidden header names for every oracle; strict-folder detection; rule (b) 8+ digit literals (comments stripped, normalised) vs the FR-013 product file list minus `constants.txt`; rule (c) PROTOCOL.md fields; defect texts per contracts/independence-rules.md
+- [ ] T021 [US1] Register in `tests/oracles/CMakeLists.txt`: `include(.../oracles/stats_methods/Register.cmake)`; planted targets `mg_oracle_planted_header_name`, `mg_oracle_planted_constant`, `mg_oracle_planted_no_protocol` (LIST planted, EXCLUDE_FROM_ALL); pass regex of `governance.oracle_independence` 3/3 -> 6/6
+- [ ] T022 [US1] Extend `tests/oracles/OracleIndependenceTest.cmake`: require `target=mg_oracle_stats_methods` in the real list; count the three new planted defects by their texts; final line `6/6 planted cases detected`
+- [ ] T023 [US1] Reconfigure; run `governance.oracle_independence` and `oracle.stats_methods_contract` through the test token; save logs to `specs/1047-mg-1047-stats-oracle-independence-paired-exact/evidence/`
+
+## Phase 6: Polish
+
+- [ ] T024 Targeted tests (cycle-time rule 2): `^(governance|docs)\.`, `^oracle\.`, `governance.r8_oracle_contamination`, `governance.r6_test_honesty`, through the test token, -j 4 --timeout 900; record results in `evidence/targeted-tests.txt` (ignore only the 4 known round8/integ failures)
+- [ ] T025 Diff check for FR-015/SC-005: `git diff --stat <base>..HEAD -- src include scripts/experiments tests/governance/r8` is empty; record in `evidence/scope.txt`
+- [ ] T026 Mark PROTOCOL.md "ready for research R7 review" and note in the commit that research's review of the goldens sample is pending
+
+## Dependencies
+
+- T001 (MG-1026 merge, lead's word) -> everything. T002-T013 before T014. US2 (T014-T017) before US3 (T018-T019: shares main.cpp/out). US1 T020-T022 can run in parallel with US2/US3 code (different files) but T023 needs all. Polish last.
+- S18 order: this feature writes `cmake/OracleIndependence.cmake` and `OracleIndependenceTest.cmake` first; MG-1048 then MG-1049 append.
+
+## Parallel examples
+
+- T003-T010 are disjoint golden files: write in parallel.
+- T020-T022 (guard) in parallel with T015/T018 (oracle code).
+
+## Implementation strategy
+
+MVP = US2 + the contract driver (paired goldens and tie defect); then US3; then US1 guard extension; one targeted
+test run at the end.
