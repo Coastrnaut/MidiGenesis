@@ -13,7 +13,7 @@
 - [x] CHK003 Are P, D_lock, R_scope, E, E_max and acceptable each defined by a formula? [Gap fixed, Spec FR-002]
 - [x] CHK004 Do the formulas reproduce every row of the S-2 table? [Consistency, Spec FR-002, research R3]
 - [x] CHK005 Are zero-size lock set, missing locked track and import failure defined? [Edge Case, Spec Edge Cases]
-- [x] CHK006 Is the round-trip pass rule quantified? [Measurability, Spec FR-003, SC-001]
+- [x] CHK006 Is the round-trip pass rule quantified (a6 2026-12-10: `round_trip_ok` = S-6 validity, `reimport_equal` = all tuples equal after write and re-import)? [Measurability, Spec FR-003, SC-001]
 
 ## Independence and compare
 

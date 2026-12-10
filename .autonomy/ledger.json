@@ -98445,13 +98445,15 @@
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
+      "started_utc": "2026-12-10T03:20:24+00:00",
+      "updated_utc": "2026-12-10T16:43:56+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "Dependency wording (lead 2026-12-10, a6; recorded as a note because MG-1050 has no gated revision yet, so mg_ledger wording refuses): in MG-1103 the dependency on MG-1050 is replaced by \"MG-1102 FR-008 plus MG-1049\" (MG-1103 spec, a7db82406)."
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -99475,13 +99477,15 @@
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
+      "started_utc": "2026-12-10T05:31:53+00:00",
+      "updated_utc": "2026-12-10T16:43:35+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "Amendment docs/lab/engineering/rounds/round8/amendments/001-no-manual-daw.md (2026-12-10): no manual DAW steps; the host steps of this id's acceptance are REAPER 7.86 Lua automated steps (or recorded unavailable), restated there; round8-master-plan.md unchanged"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -99502,13 +99506,15 @@
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
+      "started_utc": "2026-12-10T05:54:02+00:00",
+      "updated_utc": "2026-12-10T16:43:38+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "Amendment docs/lab/engineering/rounds/round8/amendments/001-no-manual-daw.md (2026-12-10): no manual DAW steps; the host steps of this id's acceptance are REAPER 7.86 Lua automated steps (or recorded unavailable), restated there; round8-master-plan.md unchanged"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -99528,13 +99534,15 @@
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
+      "started_utc": "2026-12-10T06:23:22+00:00",
+      "updated_utc": "2026-12-10T16:43:40+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "Amendment docs/lab/engineering/rounds/round8/amendments/001-no-manual-daw.md (2026-12-10): no manual DAW steps; the host steps of this id's acceptance are REAPER 7.86 Lua automated steps (or recorded unavailable), restated there; round8-master-plan.md unchanged"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -99556,12 +99564,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": null,
+      "updated_utc": "2026-12-10T16:43:43+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "Amendment docs/lab/engineering/rounds/round8/amendments/001-no-manual-daw.md (2026-12-10): no manual DAW steps; the host steps of this id's acceptance are REAPER 7.86 Lua automated steps (or recorded unavailable), restated there; round8-master-plan.md unchanged"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -99722,12 +99732,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": null,
+      "updated_utc": "2026-12-10T16:43:45+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "Amendment docs/lab/engineering/rounds/round8/amendments/001-no-manual-daw.md (2026-12-10): no manual DAW steps; the host steps of this id's acceptance are REAPER 7.86 Lua automated steps (or recorded unavailable), restated there; round8-master-plan.md unchanged"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -100517,9 +100529,376 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1127",
+      "name": "FS-A fullsong safe spend path (MG-375 variants on the key ring)",
+      "phase": "Round 8 wave 4, G18 paid safety (X06)",
+      "predecessors": [
+        "MG-1101"
+      ],
+      "slug": "mg-1127-fullsong-safe-spend-path",
+      "spec_path": "specs/1127-mg-1127-fullsong-safe-spend-path",
+      "scope": "FS-A (research hand-off b9-fullsong-route-handoff.md on research/paper): a real mock adapter for `real_validation fullsong --mock` (today it builds the real Claude adapter and sends); a no-send dry run with W pricing; `--song-cap-usd`; the key ring, the shares, the cap reservation and the 800 credit gate; strict options (unknown or conflicting options refused); `--variant plan_only|tool_use` (MG-375) on the same path; checkpoint and no-resend semantics as in aisong; a defaults-identity proof; mock tests. No paid fullsong send happens before this passes. Source: steering 13.R2 G8; owner 2026-12-10 11:04 EST, verbatim: \"Fold into O, ~$30-100 (Recommended)\" (the USD 400 study hand-off); PM accepted the id 11:10 EST; widened to FS-A on the b9 hand-off. Size M. Group G18 (Wave 4). Start: after the experiments end; never on the frozen build. Files: src/cli/real_validation fullsong paths, the mock adapter, their tests. Shared files: none",
+      "acceptance": "with the mock adapter only (a transport spy counts 0 provider sends): `--mock` never builds the real adapter; the dry run sends nothing and prices with W; `--song-cap-usd`, the key ring, the shares, the cap reservation and the 800 credit gate refuse before any send when exceeded; strict options refuse unknown or conflicting options; both variants checkpoint and never resend an uncertain request; with defaults the requests and outputs are byte-identical to today (defaults-identity proof); the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1128",
+      "name": "Plan stage output limit, bounded continuation and single stop code",
+      "phase": "Round 8 wave 4, G18 paid safety (X06)",
+      "predecessors": [],
+      "slug": "mg-1128-plan-output-limit-continuation",
+      "spec_path": "specs/1128-mg-1128-plan-output-limit-continuation",
+      "scope": "the aisong plan call gets its own output-token limit, separate from the role limits; one bounded continuation turn when the plan stops at the limit, with its worst-case cost reserved before the send and no resend of an uncertain request; one failure code per stop reason (today one max-token stop is logged as both provider.max_tokens and response.truncated); tests: mock A1-A4, live L1-L2 under a cap. Source: research b6 (research/paper 7c01540bd): 32 of 136 M-batch stops were single plan calls at exactly 8192 output tokens with no repair; steering 13.R2 G3. Observability (research request, rulings section 35, research/paper 336942f6a): from Round 8 aisong's result.json records the turns used and the outcome of every role loop (success included), the role on each `wire.results[]` send, a budget.tokens refusal counter, the granted max_tokens of every call, and `--plan-max-tokens`. Size M+; the observability part may be split into its own id at the specify step if the feature grows past about 3 h (cycle-time rule 7). Group G18 (Wave 4). Start: after the experiments end; never on the frozen build. Files: the aisong plan stage, its provider stop mapping and result writer, their tests. Shared files: none",
+      "acceptance": "mock A1-A4: the plan limit is applied apart from the role limits; a plan stopped at the limit gets exactly one continuation turn whose worst-case cost is reserved before the send, a reserve shortfall refuses it before any send, and an uncertain continuation is never resent; each stop reason gives exactly one failure code; result.json carries the per-role-loop turns and outcome, the role of each wire.results[] send, the budget.tokens refusal count, each call's granted max_tokens and --plan-max-tokens; live L1-L2 run only under an owner-approved cap; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1129",
+      "name": "Newcombe paired interval: method-8 label and a true method-10 function",
+      "phase": "Round 8 wave 4, G19 Python closure and retirement (X06)",
+      "predecessors": [],
+      "slug": "mg-1129-newcombe-paired-method-10",
+      "spec_path": "specs/1129-mg-1129-newcombe-paired-method-10",
+      "scope": "(1) `paired_risk_difference` (scripts/experiments/stats.py:558-578) and its C++ port (src/analysis/experiment_stats_proportion.cpp:220-242) stay numerically unchanged and are relabelled method 8 (plain phi) in the docstring, the name or alias and the outputs that name the method; (2) a separate method 10 function in Python and C++ with the continuity-corrected phi numerator max(eh - fg - n/2, 0) when eh > fg (and the symmetric case); (3) golden tests in both languages: (20,12,2,16) at 95% gives 0.0562 to 0.3292, goldens for (35,14,0,1), (1,98,0,1) and (27,0,0,27), margin zero for (54,0,0,0) and (0,30,0,0), negative phi for (2,97,1,0); (4) tests/r6/stats/test_effects.py:122-133, which encodes the same plain formula, is fixed so it catches a method 8/10 mix-up; (5) Python/C++ parity of the new function in governance.r6_stats_parity. (6) the Round 8 stats oracle: tests/oracles/stats_methods/proportion.cpp:145-176 `newcombePairedScore` computes plain phi under the method-10 label and its goldens (contract/goldens/newcombe_paired_score.json) are plain-phi values; it computes the continuity-corrected phi for method 10 and its goldens are replaced by research's section 36 set, so the oracle is independent of the product formula; (7) callers that inherit the label, `tost_paired_proportions` (scripts/experiments/stats.py:784-790) and the paired form of `studio stats proportion` (studio_stats.cpp:344), are labelled method 8 or routed to the new method-10 function behind a defaults-identity proof; (8) scripts/experiments/README.md:153 wording fixed. Constraints: no frozen binary, registered script or RC1 result changes; a post-run sweep item. Research's USD 400 study oracle row is blocked until item 6 lands, so this id is in the first batch after research's T6 verdict. Source: research rulings section 36 (research/paper ae0957488 and its update), checked against Newcombe 1998 p. 2639 and Table III. Size M. Group G19 (Wave 4). Start: after the experiments end. Files: scripts/experiments/stats.py, src/analysis/experiment_stats_proportion.cpp and its header, tests/r6/stats/test_effects.py, tests/oracles/stats_methods/proportion.cpp and its goldens, studio_stats.cpp, scripts/experiments/README.md, the parity registration. Shared files: none",
+      "acceptance": "method 8 outputs are unchanged apart from the method label; method 10 matches the goldens above in Python and C++ (0.0562 to 0.3292 for (20,12,2,16) at 95%); the margin-zero and negative-phi cases pass; the fixed test_effects.py fails on a planted method 8/10 swap; the stats oracle's newcombePairedScore reproduces research's section 36 goldens with continuity-corrected phi; tost_paired_proportions and the paired studio stats proportion carry the right method label or route, with defaults identity; README.md:153 corrected; governance.r6_stats_parity covers the new function; no frozen binary, registered script or RC1 result changes; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1130",
+      "name": "MG-1045 amendment: product-side scope checks (S11-8)",
+      "phase": "Round 8 wave 2, G10 native experiment kit (F46, absorbs F29, F30, F32, F37)",
+      "predecessors": [
+        "MG-1045",
+        "MG-1049"
+      ],
+      "slug": "mg-1130-product-side-scope-checks",
+      "spec_path": "specs/1130-mg-1130-product-side-scope-checks",
+      "scope": "the product computes `N_base`, `N_scope` and every scope-check verdict (the closed list after the owner's S-12 decision: GM program, key via the independent theory method of MG-1049, and the others of MG-1102 FR-008) on the output's scope-track tuples found by track name; `kit check` stops taking them as inputs (S11-8, left out of MG-1045 by its spec). It must land before any study claim rests on S11-8. research positions a6 (research/paper c2b002b01, rulings-2026-12-10.md section 23; round8/r8-positions-a6 e43339a32), allotted by the lead 2026-12-10 under cycle-time rule 8 (no reopen). Group G10 (Wave 2). Start: PRE. Files: tools/evidence/kit/verify/check.cpp, the kit check inputs, their tests. Shared files: none",
+      "acceptance": "the product-side `N_base`, `N_scope`, `E_max` and scope-check verdicts equal MG-1102's oracle on every product-leg case (0 divergences), with planted failing scope checks detected; MG-1102's \"Not compared\" list loses those fields; no study claim cites S11-8 before this passes; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1131",
+      "name": "Native judge for the workspace fault oracle",
+      "phase": "Round 8 wave 4, G19 Python closure and retirement (X06)",
+      "predecessors": [
+        "MG-1083"
+      ],
+      "slug": "mg-1131-native-workspace-fault-judge",
+      "spec_path": "specs/1131-mg-1131-native-workspace-fault-judge",
+      "scope": "replace tests/scripts/test_workspace_fault_oracle.py with a native, product-free judge: faults are injected by the product's own test-only statement hook at each SQL statement of one commit (research's dated amendment of D2 condition c: allowed when the property is transactional atomicity), and the judge checks the workspace state after each fault with planted partial-state cases; then the Python file, its registration and its census and map rows (pending MG-1083, map MG-1083h) are removed. Not a permanent Python exception (CLAUDE.md names two). research positions a6 (research/paper c2b002b01, rulings-2026-12-10.md section 23; round8/r8-positions-a6 e43339a32), allotted by the lead 2026-12-10 under cycle-time rule 8 (no reopen). Group G19 (Wave 4). Start: PRE. Files: the new native judge, tests/scripts/test_workspace_fault_oracle.py (removed), the census and map rows. Shared files: none",
+      "acceptance": "the native judge gives the same verdict as the Python oracle on every statement fault of the reference commit before the Python is removed; planted partial-state cases are rejected; the judge links no product code; the census and map rows are gone; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1132",
+      "name": "MG-1102 follow-up: R14 section 2 alignment of the scope-check layer",
+      "phase": "Round 8 wave 2, G11 independent oracles",
+      "predecessors": [
+        "MG-1102"
+      ],
+      "slug": "mg-1132-r14-scope-check-alignment",
+      "spec_path": "specs/1132-mg-1132-r14-scope-check-alignment",
+      "scope": "align MG-1102's O5 scope-check layer with R14 section 2 (the open item in MG-1102's PROTOCOL.md), with research's goldens committed first and verbatim before any oracle change; the layer is not used for the USD 400 study until this passes. research positions a6 (research/paper c2b002b01, rulings-2026-12-10.md section 23; round8/r8-positions-a6 e43339a32), allotted by the lead 2026-12-10 under cycle-time rule 8 (no reopen). Group G11 (Wave 2). Start: after research's R14 goldens. Files: tests/oracles/lock/ (scope-check layer, PROTOCOL.md), the goldens. Shared files: none",
+      "acceptance": "research's R14 goldens are committed before the change and the oracle reproduces them exactly; planted misalignments fail; PROTOCOL.md's R14 open item is closed; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1133",
+      "name": "FS-B fullsong study inputs",
+      "phase": "Round 8 wave 4, G18 paid safety (X06)",
+      "predecessors": [
+        "MG-1127",
+        "MG-1078",
+        "MG-1079"
+      ],
+      "slug": "mg-1133-fullsong-study-inputs",
+      "spec_path": "specs/1133-mg-1133-fullsong-study-inputs",
+      "scope": "FS-B (research hand-off b9-fullsong-route-handoff.md): fullsong takes a brief and seed input, a form, a tool-turn bound and matched prompts, so the study's fullsong arms are comparable with aisong. Size M-L (cycle-time rule 7 applies at specify). Group G18 (Wave 4). Start: after MG-1127 passes. Files: the fullsong input path, its tests. Shared files: none",
+      "acceptance": "on the mock adapter: brief, seed, form, tool-turn bound and prompt template are read from the inputs and recorded; the tool-turn bound stops the loop at the bound; matched prompts are byte-identical to the aisong arm's for the same brief; no provider call; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1134",
+      "name": "FS-C fullsong records and resume",
+      "phase": "Round 8 wave 4, G18 paid safety (X06)",
+      "predecessors": [
+        "MG-1127"
+      ],
+      "slug": "mg-1134-fullsong-records-resume",
+      "spec_path": "specs/1134-mg-1134-fullsong-records-resume",
+      "scope": "FS-C (research hand-off b9-fullsong-route-handoff.md): a checkpoint settings line, result.json aligned with aisong's fields, the kept .mid of every song, and qualification on the mock adapter and on local Qwen. Size M. Group G18 (Wave 4). Start: after MG-1127 passes. Files: the fullsong checkpoint and result writers, their tests. Shared files: none",
+      "acceptance": "the checkpoint holds the settings line, and a resume after a planted stop continues the same cell without resending an uncertain request; result.json carries the aisong fields; every song is kept as .mid with its sha256; qualification passes on the mock adapter and on local Qwen (loopback, no paid send); the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1135",
+      "name": "Reserved: steer H2 in-app adapter vs stdio MCP parity (proposed, not allocated)",
+      "phase": "Round 8 reserved ids",
+      "predecessors": [],
+      "slug": "mg-1135-reserved-steer-h2",
+      "spec_path": "specs/1135-mg-1135-reserved-steer-h2",
+      "scope": "reserved, not allocated: steer.md on round8/integ names MG-1135 as the proposed H2 (in-app adapter vs stdio MCP parity), which waits for owner or PM acceptance. No work, bind or spec folder under this id until then; on acceptance this entry gets its scope by a plan correction. (The long-path archive export first drafted here is MG-1139.)",
+      "acceptance": "none until the owner or PM accepts H2",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-10T17:13:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "e057 long-path archive export (archive_container.cpp:291, ws.archive.io at a working folder over ~155 chars; probe in MidiGenesis-out reserve-build/v2-evidence/e057-pathlength/probe.txt); lead allocation on the coordinator's brief 2026-12-10; after T6",
+        "Correction 2026-12-10 (lead, coordinator's brief): MG-1135 is reserved for steer.md's proposed H2 (in-app adapter vs stdio MCP parity), not allocated until the owner or PM accepts it. The e057 long-path archive export first drafted here, and the note above about it, moved to MG-1139"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1136",
+      "name": "E31 summary writes null for an empty arm",
+      "phase": "Round 8 wave 2, G10 native experiment kit (F46, absorbs F29, F30, F32, F37)",
+      "predecessors": [],
+      "slug": "mg-1136-e31-summary-null-empty-arm",
+      "spec_path": "specs/1136-mg-1136-e31-summary-null-empty-arm",
+      "scope": "tools/evidence/entries/e31.cpp writes 0 through `meanOr0` for an arm with no values (arm A's order percentile and relations_pass; 3190b5597 lines 326-329, 461, 488-490); it writes null (\"no source\") instead. Research rulings section 46. Group G10 (Wave 2). Start: after research's T6 verdict; no product change before then. Files: tools/evidence/entries/e31.cpp, its tests. Shared files: none",
+      "acceptance": "an empty arm's summary fields are null (no source), never 0, asserted by an empty-arm test; arms with values are byte-identical to today; frozen records untouched; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-10T17:11:35+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "b63 P3: null instead of 0, with n and no_source; a missing evaluations field is skipped; ships with P2 (MG-1138); tests C1-C6; the frozen v1 output is never rewritten. source: research proposal docs/lab/research-review-audit/agents-1210b/b63-e31-round8-proposals.md on origin/research/paper (cites 3190b5597); research rulings section 46 and section 49; allocation only, implementation after T6"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1137",
+      "name": "studio auto log addresses an album run",
+      "phase": "Round 8 wave 3, G17 studio tasks",
+      "predecessors": [],
+      "slug": "mg-1137-auto-log-album-run",
+      "spec_path": "specs/1137-mg-1137-auto-log-album-run",
+      "scope": "At 3190b5597 `studio auto log --run N` looks up only `auto/run-N` (src/cli/studio_auto.cpp:47, :122-131; schema :714/:717), while `auto album` creates `auto-album/run-N` (src/composer/autonomous_album.h:46, autonomous_album.cpp:300) and its `log_run` is a decision-log index (:332). Add an album selector (for example `--album-run N`) or have `auto album` return an id that `auto log` accepts. Research rulings section 49. Group G17 (Wave 3). Start: after research's T6 verdict; no product change before then. Files: src/cli/studio_auto.cpp, src/composer/autonomous_album.*, their tests. Shared files: none (MG-1111 also touches autonomous_album.cpp and studio_auto.cpp; schedule after or with it)",
+      "acceptance": "a test runs `studio auto album` then `studio auto log` on its run and succeeds; `auto log --run N` on `auto/run-N` behaves exactly as today; the schema documents the selector; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-10T17:11:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "b63 P1 (product): --album-run N on auto log and auto status, refused together with --run; auto album returns run; log_run documented as a log index; tests A1-A8. source: research proposal docs/lab/research-review-audit/agents-1210b/b63-e31-round8-proposals.md on origin/research/paper (cites 3190b5597); research rulings section 46 and section 49; allocation only, implementation after T6"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1138",
+      "name": "E31 new entry version using the album-aware log",
+      "phase": "Round 8 wave 2, G10 native experiment kit (F46, absorbs F29, F30, F32, F37)",
+      "predecessors": [
+        "MG-1137"
+      ],
+      "slug": "mg-1138-e31-album-aware-log-entry",
+      "spec_path": "specs/1138-mg-1138-e31-album-aware-log-entry",
+      "scope": "scripts/experiments/e31/analysis.py:75 passes the album's `log_run` to `auto log --run`; a new E31 entry version calls the album-aware log of MG-1137. Frozen records and the registered E31 version are untouched. Research rulings section 49. Group G10 (Wave 2). Start: after research's T6 verdict; no product change before then. Files: the new E31 entry version (tools/evidence/entries, scripts/experiments/e31), its tests. Shared files: none",
+      "acceptance": "the new E31 version reads the album run's decision log through the album-aware selector on dev fixtures; the registered E31 version and its frozen records are byte-unchanged; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-10T17:11:33+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "b63 P2 (entry, after P1 = MG-1137): E31 v2 registration; tests B1-B5; the studio.py:821-823 album_run argument and scripts/experiments README:87. Ships together with P3 (MG-1136). source: research proposal docs/lab/research-review-audit/agents-1210b/b63-e31-round8-proposals.md on origin/research/paper (cites 3190b5597); research rulings section 46 and section 49; allocation only, implementation after T6"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1139",
+      "name": "Long-path archive export",
+      "phase": "Round 8 wave 4, G21 reliability (F40)",
+      "predecessors": [],
+      "slug": "mg-1139-long-path-archive-export",
+      "spec_path": "specs/1139-mg-1139-long-path-archive-export",
+      "scope": "`studio export --format archive` fails its verify step (ws.archive.io, src/workspace/archive_container.cpp:291) when the working folder is longer than about 155 characters on Windows; the parity test e057 fails in long worktree paths for this reason (already on 8555d5e46; probe C:/GIT/MidiGenesis-out/reserve-build/v2-evidence/e057-pathlength/probe.txt). Fix the archive write and verify paths for long working folders. Lead allocation 2026-12-10 on the coordinator's brief; first drafted as MG-1135 and moved here because steer.md (round8/integ) reserves MG-1135 for the proposed H2 in-app adapter vs stdio MCP parity. Group G21 (Wave 4). Start: after research's T6 verdict; no product change before then. Files: src/workspace/archive_container.cpp, its tests. Shared files: none",
+      "acceptance": "`studio export --format archive` and its verify step succeed with a working folder of 200 or more characters on Windows, proven by a test that creates such a folder; e057 passes in a long worktree path; short-path archives are byte-identical to today; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-10T17:13:18+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "e057 long-path archive export (archive_container.cpp:291, ws.archive.io at a working folder over ~155 chars; probe in MidiGenesis-out reserve-build/v2-evidence/e057-pathlength/probe.txt); lead allocation 2026-12-10, moved from MG-1135 (reserved for steer H2); after T6"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1140",
+      "name": "Listening packet per b5 Rev 3",
+      "phase": "Round 8 wave 2, G10 native experiment kit (F46, absorbs F29, F30, F32, F37)",
+      "predecessors": [
+        "MG-1045",
+        "MG-1102"
+      ],
+      "slug": "mg-1140-listening-packet-b5-rev3",
+      "spec_path": "specs/1140-mg-1140-listening-packet-b5-rev3",
+      "scope": "`studio listen packet` and `studio listen unblind`; `mg_evidence listening-check`; ITU-R BS.1770-5 integrated loudness through libebur128 (MIT); the O8 details: 15 ms fade-in, LUFS per excerpt, the section at the 30% start, a time stamp per trial, a pause between A and B; the draw details: the partial Fisher-Yates variant, the list and call order, and a redraw on a code collision, with `mapping_sha256` printed; built on MG-1045's packet and MG-1102's single render path, with no second renderer. Source: research rulings sections 66 and 67, agents-1210b/b64 runbook section 6, b5 Rev 3 (research/paper). Research accepts a hash-pinned round8 build labelled \"exploratory listening; round8 build, not main\". Group G10 (Wave 2). Start: after research's T6 verdict. Files: the studio listen commands, mg_evidence listening-check, the loudness wrapper, their tests. Shared files: none",
+      "acceptance": "draw_codes.py reproduces the key and `mapping_sha256` on planted pairs; BS.1770 integrated loudness is within 0.1 LU of the reference values; the packet uses the single render path (no second renderer); the O8 details are checked by `mg_evidence listening-check`; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-10T14:45:26+00:00",
+  "updated_utc": "2026-12-10T17:14:01+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -100705,13 +101084,13 @@
   "round8": {
     "baseline_revision": "ceb5804e46eb5aff1e2a21d32af81c0daaaf23b0",
     "baseline_count": 993,
-    "new_count": 127,
+    "new_count": 141,
     "baseline_records_sha256": "2326fe64d55ce8f862c2b0c7209749c4a9219c7f43cad62dc9bdeaffdc4041a9",
     "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
     "historical_plan": "docs/lab/engineering/autocreator.md",
     "append_manifest": "docs/lab/engineering/rounds/round8/ledger-append.json",
     "owner_plan": "docs/lab/engineering/rounds/round8/round8-master-plan.md",
-    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 127 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
+    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 141 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
     "first_id": "MG-1000",
     "reserved_ids": "MG-994..MG-999"
   }

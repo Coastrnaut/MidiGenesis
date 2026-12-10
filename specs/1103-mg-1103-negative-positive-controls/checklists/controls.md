@@ -17,7 +17,7 @@
 ## Expectation independence
 
 - [x] CHK006 Is the rule that expected values come only from research files stated? [Completeness, Spec FR-005]
-- [x] CHK007 Is the proof that expectations predate the run defined (sha256 and commit recorded, change refused)? [Measurability, Clarifications, SC-004]
+- [x] CHK007 Is the proof that expectations predate the run defined (sha256 and commit recorded, change refused; research's files committed in ed662c690 before the first run)? [Measurability, Clarifications, SC-004]
 
 ## Product/oracle parity
 

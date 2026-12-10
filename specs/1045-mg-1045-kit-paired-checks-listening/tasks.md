@@ -51,6 +51,15 @@ the spec; expected values come from the rev10 hand tables (sections 2-3) and are
 - [X] T022 Run the targeted tests through the test token: `^evidence\.r8_kit_`, `^governance\.`, `^docs\.`; record results here
   Results 2026-12-10 (slot-1, test token, Release Ninja, head after da5adfc94): r8_kit_ plus evolution.scoped_request 39/39 passed; docs 49/49 passed; governance 350 run: the 16 wrong_build stale-binary failures (r6_runner_*, r6_pipeline_reuse, r6_selfcheck_*, r6_reproduce_*, r6_release_*, r6_evidence_build_configurations) pass on a fresh full build (rerun 16/17), r6_model_ref_single_source fixed and passing, quality_gate and quality_gate_negative pass after the T11 fake-key fix (da5adfc94); remaining failures are the known integ ones not to fix: EBR-007 (r6_evidence_build_record), r8_dispositions, r8_spec_readers, r8_loc_census.
 
+## Phase 9: Research positions a6 (2026-12-10)
+
+- [X] T023 Spec, plan and tasks updated to research's a6 positions (PL-01..PL-05, `reimport_equal`): Clarifications Session 2026-12-10, FR-001/002/003/007, SC-004, SC-006, plan "Research positions a6"
+- [X] T024 Add `ReadLimits::refuseDataAfterEot` (default false) to `include/midigenesis/midi/smf.h` and the `midi.data_after_eot` refusal in `src/midi/smf.cpp`
+- [X] T025 In `tools/evidence/kit/verify/check.cpp`: R_scope 0 or N_scope plus `scope_checks_failed`; invalid output (import failure, `ppq_not_integral`, `track_id_ambiguous`) scored O empty and E_max; track id by name only with `track_id_ambiguous`; program in the tuple; `locked_program_changed` leaves the track out of O; strict scoring-path import; `round_trip_ok` = S-6 validity and `reimport_equal` = O4
+- [X] T026 Update `tests/evidence/kit/verify.cmake` and `verify/faults/expected.json`: the program fault gives `locked_program_changed` with P 0/8, D_lock 8; the round trip checks `reimport_equal` and `round_trip_ok`
+- [X] T027 Run `evidence.r8_kit_ver_*`, `oracle.lock_contract` (product leg: no listed divergence), the touched midi tests and `^(governance|docs)\.` through the test token; record results here
+  Results 2026-12-10 (slot-3, round8/r8-positions-a6, Release Ninja, test token): oracle.lock_contract passed (21/21 S-6 groups, G22 1/1, 30/30 planted, 5/5 mutations; product 35/35 cases, 0 divergences); evidence.r8_kit_ 49/49 (ver 7/7, ctl 6/6: n1n3, n2n4, p1p2, expect OK, 67 fields 0 mismatches); ^(governance|docs|oracle)\. 471/472, the one failure governance.r6_evidence_build_record EBR-007 (known integ item: build inputs changed after the freeze by Round 8 integ commits, none of this branch's files); midi|smf|evidence.r8_kit_ area run 102/102.
+
 ## Dependencies
 
 Setup and Foundational first. US1 before US2 (compare uses check output fixtures) and US3 (paired uses check
@@ -63,3 +72,7 @@ T004, T005, T011, T016 (fixtures) together; US5 alongside US1.
 ## Implementation strategy
 
 MVP: US1 + US2 (product side and compare, the S-3 acceptance). Then US3, US5, US4.
+
+## Phase 10: Convergence
+
+- [ ] T028 Add MG-1045-owned verify cases (hand hex listings pinned in verify/midi.sha256) for an output with bytes after End Of Track (`import_failed`, `midi.data_after_eot`, E = E_max), with `ppq_not_integral` and with an unnamed note track (`track_id_ambiguous`), each scored O empty and `round_trip_ok` false, per FR-002/SC-006 (partial; today covered only by MG-1102's product leg)

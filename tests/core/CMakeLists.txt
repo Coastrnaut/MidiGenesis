@@ -200,10 +200,20 @@ endforeach()
 mg_test_program(mg_core_tests r6_theory_v2_checkers_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/v2/v2_checkers_check.cpp)
 target_link_libraries(r6_theory_v2_checkers_check PRIVATE mg_core)
 mg_apply_flags(r6_theory_v2_checkers_check)
-add_test(NAME core.r6_theory_v2_checkers COMMAND mg_core_tests r6_theory_v2_checkers_check
-         "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures-v2" "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev" "${PROJECT_SOURCE_DIR}"
-         "${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence" ${_mg742_oracle_args})
-set_tests_properties(core.r6_theory_v2_checkers PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_v2_checkers_check: OK .* oracle=ran" TIMEOUT 600)
+# MG-1050 follow-up: _mg742_oracle_args no longer exists (MG-1050 replaced it with the deferred voice-checker
+# registration above). The v2 checker reads only --python/--reference, so it keeps the Python reference as its black box,
+# registered the same deferred way.
+function(_mg1050_register_v2_checkers)
+    set(_args)
+    if(Python3_EXECUTABLE)
+        set(_args --python "${Python3_EXECUTABLE}" --reference "${PROJECT_SOURCE_DIR}/scripts/experiments/theory_reference/theory_reference.py")
+    endif()
+    add_test(NAME core.r6_theory_v2_checkers COMMAND mg_core_tests r6_theory_v2_checkers_check
+             "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures-v2" "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev" "${PROJECT_SOURCE_DIR}"
+             "${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence" ${_args})
+    set_tests_properties(core.r6_theory_v2_checkers PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_v2_checkers_check: OK .* oracle=ran" TIMEOUT 600)
+endfunction()
+cmake_language(DEFER CALL _mg1050_register_v2_checkers)
 # MG-756 (R6-014): seam metrics of the frozen contract (worked example, unknown cases, the 24 R6-004 songs, registry).
 mg_test_program(mg_core_tests r6_seam_metrics_check ${PROJECT_SOURCE_DIR}/tests/r6/seams/seam_metrics_check.cpp)
 target_link_libraries(r6_seam_metrics_check PRIVATE mg_core)
