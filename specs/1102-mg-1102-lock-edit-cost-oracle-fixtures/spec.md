@@ -46,6 +46,9 @@ c2b002b01, adopted as research's positions in `rulings-2026-12-10.md` section 23
   alignment under a new MG-1102 follow-up id; product-side scope checks under a MG-1045 amendment id).
 - **Product leg PL-01..PL-05**: product-side defects (PL-01 a product spec defect), fixed in MG-1045 `kit check`
   (2026-12-10); `round_trip_ok` split from `reimport_equal`. `product-divergences.json` keeps them under `resolved`.
+- **Scope (FR-015)**: the same branch edits `include/midigenesis/midi/smf.h`, `src/midi/smf.cpp` and
+  `tools/evidence/kit/verify/check.cpp`; those changes belong to MG-1045 (its tasks T024-T025), not to this feature,
+  whose files stay under `tests/oracles/lock/`, `tests/fixtures/pins-manifest.json` and its spec folder.
 - **MG-1049/MG-1050**: no amendment; the counting checks of S-4 item 2 live in this feature's FR-008 (wording note
   for MG-1050).
 
