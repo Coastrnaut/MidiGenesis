@@ -75,3 +75,10 @@ only through the build/test token wrappers from the slot root (`-DMODE=try`, `-j
 
 MVP = US1 + US2 (the vocabulary and the agreed exit table MG-1024..1027 rely on). Then US3, then US4 and the caller
 moves. One WIP commit after each phase.
+
+## Implement notes
+
+- Process slip (recorded on the lead's instruction, 2026-12-09): the implementation code commits (2ecdcb6c4, the
+  caller-move commit and 302bbbba9) were made before `/speckit-implement` was invoked through the Skill tool. The Skill
+  run then checked each task against that code and ticked only the tasks that were met. From this point on, the Skill is
+  invoked before any implementation code is written.
