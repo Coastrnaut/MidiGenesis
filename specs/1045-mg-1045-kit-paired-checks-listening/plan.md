@@ -50,7 +50,7 @@ Post-design re-check: pass.
 ## Project Structure
 
 ```text
-tools/evidence/kit/verify/check.cpp      kit check (tuples, lock set, P, D_lock, E, faults, round trip)
+tools/evidence/kit/verify/check.cpp      kit check (tuples, lock set, P, D_lock, E, faults, validity and re-import)
 tools/evidence/kit/verify/compare.cpp    kit compare
 tools/evidence/kit/verify/paired.cpp     kit paired
 tools/evidence/kit/packet/packet.cpp     kit packet (copy, strip, order, index, answers, key, leak scan)

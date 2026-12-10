@@ -132,7 +132,8 @@ units with a failed attempt; compare counts and the exact p-value with the hand 
 ### User Story 4 - Metadata and scope fault checks (Priority: P2)
 
 The check flags faults the arm should not have caused: a changed tempo map, metre map, track count or GM program
-on a locked track, and output notes outside the declared scope region (onset rule half-open [start, end)).
+on a locked track, and output notes outside the declared scope region (onset rule half-open [start, end)). A changed
+program on a locked track is also a lock violation: that track's notes leave O (S-6 ruling 2, research a6).
 
 **Why this priority**: KIT-04 "negative metadata/scope faults".
 
@@ -182,6 +183,8 @@ answer form.
   recorded.
 - An output with `ppq_not_integral` or `track_id_ambiguous`: invalid, scored as a missing output (O empty).
 - A locked track whose program changed: `locked_program_changed`, its notes left out of O.
+- A base with an unnamed or duplicate-named note track: the base is the reference and is never scored as invalid;
+  its `track_id_ambiguous` flag is recorded in `faults[]`.
 - A lock set with zero notes: `P` reported as 0/0 with `p_defined: false`, never as 1.
 - A locked track missing in the output: all its notes count in `L \ O` (G16: P = 4/8, `D_lock` = 4).
 - A unit present in the plan but with no attempt record at all counts in the denominator as `missing`.

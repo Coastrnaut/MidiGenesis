@@ -15,3 +15,15 @@ T011, T016). SC-001..SC-005 map to T008, T010, T013, T015, T019. Coverage 100%. 
 duplication 0, critical 0. Constitution: no conflict.
 
 Next: implement after MG-1044 (pipelined; not in this run).
+
+## Re-analysis 2026-12-10 (research positions a6)
+
+| ID | Severity | Finding | Disposition |
+|----|----------|---------|-------------|
+| F1 | MEDIUM | data-model listed `program_changed`, lacked `reimport_equal`, `scope_checks_failed`, `track_id_ambiguous`, `locked_program_changed` | Fixed in data-model.md |
+| F2 | MEDIUM | US4 named a locked program change only as a values-unchanged fault | Fixed: US4 states the track leaves O |
+| F3 | LOW | plan "round trip" wording for the re-import check | Fixed in the structure line; the T021 history notes stay as written |
+| C1 | LOW | T023 done but unticked | Ticked at implement |
+| U1 | LOW | ambiguous base not stated | Edge case added: the base is the reference, never invalid; flag recorded |
+
+Coverage 100% (FR-001/002/003/007 -> T024-T026; SC-004/SC-006 -> T026/T027); no constitution conflict; 0 critical.
