@@ -164,9 +164,18 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
 - A sample larger than the exact enumeration limit (n > 25 non-zero differences for Wilcoxon): refused with exit
   code 5 naming `diffs` and the limit, never silently switched to a normal approximation.
 - Non-finite input values (NaN, infinity, strings): refused with exit code 5 naming the field.
-- A golden or expected file that is missing or not valid JSON: the contract check fails and names the file.
+- A golden or expected file that is missing or not valid JSON, or whose sha256 differs from the manifest: the
+  contract check fails and names the file.
 - A planted wrong expectation that the check accepts: the check fails (the planted row must be rejected).
 - A method name the oracle does not know: exit code 2 (usage) naming the method.
+
+### Acceptance-to-test map
+
+| Acceptance | Test (CTest) | Evidence |
+|---|---|---|
+| R8F33-AC01 independence | `governance.oracle_independence` (6/6 planted) | check output naming each planted defect |
+| R8F33-AC02 paired exact | `oracle.stats_methods_contract` (paired goldens, tie defect run, planted rows) | golden table + check log |
+| R8F33-AC03 proportions | `oracle.stats_methods_contract` (proportion goldens, refusal cases, planted rows) | golden table + check log |
 
 ## Requirements *(mandatory)*
 
@@ -181,13 +190,14 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
   argument names of `tests/r6/stats/reference/*.json`) so MG-1048 can run it on those files unchanged.
 - **FR-003**: Method ids in this feature: `wilcoxon_signed_rank_exact`, `sign_test`, `hodges_lehmann`, `wilson_ci`,
   `clopper_pearson_ci`, `rule_of_three`, `exact_binomial`, `exact_mcnemar`, `fisher_exact`. Ids equal to MG-721
-  validated method ids where one exists.
+  validated method ids where one exists. Arguments and result fields per method are listed in data-model.md; result
+  names equal the MG-721 names (`w_plus`, `p_greater`, `p_less`, `p_two_sided`, `estimate`, `low`, `high`, `upper`,
+  `p`) where they exist.
 - **FR-004**: The exact Wilcoxon signed-rank p values MUST be computed by full enumeration of all 2^n sign
   assignments over the (mid-)ranks (rule R2: a different algorithm from the product's recursion), for n up to 25
-  non-zero differences, with exact rational results reported as decimal numbers; mid-ranks for tied absolute values; two-sided p = twice the
-  smaller one-sided tail, capped at 1;
-  two zero rules: `wilcox` (zeros dropped before ranking, the default) and `pratt` (zeros ranked, then excluded from
-  the signed sum).
+  non-zero differences, with exact rational results reported as decimal numbers; mid-ranks for tied absolute values;
+  two-sided p = twice the smaller one-sided tail, capped at 1; two zero rules: `wilcox` (zeros dropped before
+  ranking, the default) and `pratt` (zeros ranked, then excluded from the signed sum).
 - **FR-005**: The sign test MUST drop zeros and compute exact binomial(n, 1/2) tail probabilities by integer
   enumeration; the two-sided p is twice the smaller tail, capped at 1.
 - **FR-006**: The Hodges-Lehmann one-sample estimate MUST be the median of all n(n+1)/2 Walsh averages
@@ -195,35 +205,44 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
   for an even count it is the mean of the two middle values.
 - **FR-007**: Wilson score interval at z = 1.959963984540054 (the 97.5% normal quantile, cited), Clopper-Pearson
   exact interval at a given level (default 0.95) by bisection on the exact binomial tail sums until the bracket is at
-  most 1e-15 relative wide (at most 200 halvings), rule of three
-  (upper = 3/n), exact binomial test (two-sided by the method of small p-values: the sum of the probabilities no
-  larger than the observed one, with a relative tolerance of 1e-7 on that comparison, cited), exact McNemar (the
-  binomial test on b of b + c at 1/2), Fisher's exact test on a two-by-two table by hypergeometric enumeration
-  (two-sided by the method of small p-values). Every formula MUST cite its source in the source file.
+  most 1e-15 relative wide (at most 200 halvings), rule of three (upper = 3/n), exact binomial test (two-sided by
+  the method of small p-values: the sum of the probabilities no larger than the observed one times 1 + 1e-7, cited),
+  exact McNemar (the binomial test on b of b + c at 1/2; two-sided by the same small-p-value rule, which at 1/2
+  equals twice the smaller tail capped at 1), Fisher's exact test on a two-by-two table by hypergeometric
+  enumeration (two-sided by the method of small p-values). Every formula MUST cite its source in the source file.
 - **FR-008**: Invalid inputs (negative counts, k > n, non-integer counts, non-finite numbers, a level outside (0, 1))
-  MUST be refused with exit code 5 naming the field; n = 0 for Wilson and rule of three MUST give null bounds with a
-  `reason`.
-- **FR-009**: A golden table (`tests/oracles/stats_methods/goldens/*.json`) MUST hold at least 6 paired cases
-  (including at least two with ties, two with zeros, one empty, one all-zero) and at least 12 proportion cases
+  MUST be refused with exit code 5 and one standard-error line `oracle stats methods: <case>: <field>: <reason>`.
+  Empty but valid inputs are undefined, not refused: n = 0 for Wilson, Clopper-Pearson and rule of three gives null
+  bounds with `reason: "n is 0"`; exact binomial with n = 0, McNemar with b = c = 0 and Fisher with an all-zero
+  table give p = 1 for every alternative.
+- **FR-009**: A golden table (`tests/oracles/stats_methods/contract/goldens/*.json`) MUST hold at least 6 paired
+  cases (including at least two with ties, two with zeros, one empty, one all-zero) and at least 12 proportion cases
   (including 0/n, n/n, b = c = 0 and at least two Fisher tables), each with its expected values worked out by hand or
   taken from a cited published table, the working or citation written in the case, before the oracle code exists
   (rule R3). The goldens MUST be pinned by a sha256 manifest checked by the contract test.
-- **FR-010**: Each golden field declares its tolerance in the golden file before the first run (rule R6), in one of
+- **FR-010**: Every expected field of a golden MUST carry a declared tolerance (a field without one is a check error,
+  so a comparison can never pass vacuously), declared in the golden file before the first run (rule R6), in one of
   three classes: exact (counts, rank sums, enumeration p values, decisions, rational p values), relative 1e-12
   (interval bounds from closed forms, square roots or bisection), or the rounding of a cited published table (absolute
   half a unit of its last digit). Tolerances are never widened after a failure.
 - **FR-011**: The oracle MUST have a planted-defect switch for tie handling (ordinal ranks) used only by the contract
-  check; the check MUST show that with the switch on at least one tie golden fails, and with it off all pass.
+  check; at least two tie goldens MUST be built so that ordinal ranks change their W+ or p (stated in their
+  `working`); the check MUST show that with the switch on at least one tie golden fails, and with it off all pass.
 - **FR-012**: The contract check MUST also hold planted wrong expectations (one field changed per row, at least one
   per method group) and fail unless every one is rejected.
-- **FR-013**: The independence guard MUST be extended with (a) a forbidden product header name rule: an include
-  whose file name is one of the product statistics or portable-math headers (`portable_math.h`, `python_math.h`,
-  `experiment_stats.h`, `paired_stats.h`, `py_random.h`, `py_sum.h`) is a defect wherever the file lives; (b) a shared
-  constant rule: a floating literal with 8 or more significant digits in a statistics methods oracle source that
-  also appears in the product statistics sources is a defect unless listed, with its citation, on the oracle's
-  cited-constant allow-list; (c) an authorship record rule: the oracle folder MUST hold a protocol file naming the
-  author, date, the sources read, and the product and Python files not read, and the guard fails if it is missing
-  or a field is empty.
+- **FR-013**: The independence guard MUST be extended with (a) a forbidden product header name rule, applied to every
+  oracle: an include whose file name is one of the product statistics or portable-math headers (`portable_math.h`,
+  `python_math.h`, `experiment_stats.h`, `paired_stats.h`, `py_random.h`, `py_sum.h`) is a defect wherever the
+  included file lives; and, for strict oracle folders only (a folder ending in `tests/oracles/stats_methods` or
+  `tests/oracles/theory`, or under `tests/oracles/planted/strict_`; older oracles keep only the existing rules),
+  (b) a shared constant rule: a decimal floating literal with 8 or more significant digits (normalised: suffix,
+  sign, leading zeros, decimal point and trailing zeros removed) in a strict-folder source that also appears in a
+  product statistics file (`src/analysis/experiment_stats*.cpp`, `src/analysis/paired_stats.cpp`,
+  `src/core/portable_math.cpp`, `include/midigenesis/core/portable_math.h`, `include/midigenesis/core/python_math.h`,
+  `include/midigenesis/analysis/experiment_stats.h`, `include/midigenesis/analysis/paired_stats.h`) is a defect
+  unless listed, with its citation, on the folder's cited-constant allow-list; (c) an authorship record rule: the
+  folder MUST hold a protocol file with non-empty author, date, sources read and files not read, and a table of the
+  rule R2 case per method; the guard fails if it is missing or a field is empty.
 - **FR-014**: Each new guard rule MUST have a planted case that the independence test reports; the test's pass line
   MUST state the number of planted cases detected out of the number planted, and the existing three planted cases
   MUST still be detected.
