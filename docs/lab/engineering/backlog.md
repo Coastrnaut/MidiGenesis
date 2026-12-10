@@ -111,6 +111,97 @@ Not yet items with ids. Each needs an owner decision quote and an `mg_ledger ext
 | Run-level exception handling: classify, recover safely, never lose a run (owner 2026-12-09 23:18 EST, PM session, verbatim: "also consider adding exception handling to the backlog, along with the automatic key switching that doeesnt interfere with runs"). (1) One provider error taxonomy, one action each: definite refusals (usage limit, credit, auth, invalid request) take the key-switch path; 429 and 529/503 before sending get a bounded backoff and retry of the SAME unsent request within a time budget; timeouts and drops after sending are uncertain and never resent (as today); malformed or truncated responses keep the existing failure kinds; no silent fallback to another provider. (2) Exception safety in the runners (real_validation bench/aisong/fullsong, studio and mg_evidence entry points): a top-level catch writes a final result record (rc, failure_kind, last request); no exception escapes past a pending dispatch without its spend line settled; checkpoint and spend written atomically. (3) Per-cell and per-song isolation: an exception in compile, export or a role is recorded as a failed cell/song with its cause and the line continues; only safety stops (caps, lock, all keys refused, uncertain-state invariants) end a line. (4) Resume after any crash or kill reaches an exactly accounted state (no double charge, no lost record). Acceptance (mock provider and fault injection): each error class to its action; 429/529 retried within budget then a clean stop; exceptions mid-cell, mid-song and mid-export write the record, the next cell runs, totals agree to the cent; a kill during dispatch is uncertain, never resent, resume exact; disk-full on checkpoint write is a clean refusal, not corruption; byte-identical when nothing fails. Fold check before allocation: MG-1078..1081 (no-send/argument safety), MG-1027 (process scope), the OPP-20 save path; also the 0xc0000142 child-start popup seen 2026-12-09 23:2x in r6_journal_kill_points (child launchers must set SetErrorMode / CREATE_DEFAULT_ERROR_MODE, fixed in code per the owner's rule). Never touches the frozen or running binaries | owner via PM 2026-12-09 23:18 | Round 8 feature after the RC1 runs, companion to uninterrupted key switching; likely split into 3-4 gated features (taxonomy+retry, runner exception safety, isolation, resume/atomic writes) |
 | DV-01..DV-12 documentation system (proposed handles) | steer.md 11.8.4 re-scope; owner answers in 11.10 (2026-12-09, supersede 11.9) | Wave P planning only; not authorized for allocation (steer 11.10); Wave 0 needs owner activation after the evidence lane |
 
+## Steering round 2 crosswalk (steer.md 12.5.3 → backlog)
+
+**Sources:**
+- 12.5.3 at round8/integ b232f7c2f;
+- the owner's answers in 12.4 (b5af6d19b, "All recommended (A x10)", 2026-12-09 23:15 EST);
+- the PM final assessment in 12.6 (3294afcef), with the lead's input (MidiGenesis-tmp/steer12-6-lead-input.md) and research's input (research/paper 1eec1c84f + e079b4b8c).
+
+**How to read it:**
+- Every handle has one disposition.
+- **No MG ids are allocated here.** "NEW" items get ids only through the ledger procedure, on round8/integ, at their group's turn.
+- Folds into features that have converged or reached analyze go through amendments/NNN.md or a new id, never a gated spec edit.
+- **Rank is value. Order is 12.6.3** (the sandbox first among host items, receipts before N2', MG-1054 before rows 2/7/10/44, MG-1031 before G18, row 1 merges only after X06).
+
+**Dispositions:** FOLD (into a feature's existing scope) · AC (extends a feature's acceptance; amendment if past specify) · NEW (new feature) · RP (research proposal) · DONE-BY (already specified or in flight: retired as new work) · MERGE (into another row) · HOLD (with its prerequisite) · RETIRE (with evidence).
+
+| Row | Handles | Disposition | Target / note | Wave/group | Lead |
+|---:|---|---|---|---|---|
+| 1 | OPP-01, NEW-1, NEW-2 | FOLD + NEW | MG-1078 (real_validation dry-run/unknown keys) + MG-1081; NEW strict per-command allowlist for the studio CLIs and mg_evidence (NEW-2). Specified and mock-tested before X06; merged after X06 | 4/G18 | eng |
+| 2 | OPP-02 | AC + NEW | MG-1059 amendment (all-or-nothing, allocator rollback, per-role strategy, recorded seed, exact scope); NEW SMF export V4 lock-protected; NEW GUI seed and scope display (mainwindow.cpp:840, :1674-1682) | 3/G14 + 2/G9 | eng |
+| 3 | IDEA-07, DAW honesty | NEW + AC | NEW small item: missing DAW evidence reported as not_run (daw_reports.cpp:531-536); IDEA-07 run nonce and receipt as an AC on MG-1088/1089 | tools/repo_check; 4/G20 | eng |
+| 4 | OPP-04 | DONE-BY | MG-1037..1041 (G9 in flight); the Ableton documented-rules profile goes on MG-1088 | 2/G9 | eng |
+| 5 | OPP-05, NEW-3 | AC + NEW | Measurement on MG-1009; the OD-R8-15 per-test census of the 159 RUN_SERIAL tests; NEW RESOURCE_LOCK/fixture conversion in batches of about 20, measured (12.6.3) | 1/G2 → 2/G8 | eng |
+| 6 | OPP-03, NEW-4 | NEW | Typed readiness conditions + record-commit preflight (tools/ledger); MG-1012 AC07 is a wording note | 1/G1,G3 | eng |
+| 7 | OPP-13 | AC | MG-1063..1068 (guide-absent byte identity, post-humanize onset) before MG-1063 specify; after MG-1054 | 3/G15 | eng |
+| 8 | N2' | AC + NEW | MG-1088..1091, re-scoped to Q3-A (no owner step); NEW export_not_host writer from the host report (Qt-free C++ tool); after IDEA-12 and IDEA-07; host halves wait for Q1 install and Q4 words | 4/G20 | eng |
+| 9 | OPP-20 | AC | MG-1092 (bounded responsive save) + MG-1076/1077 (keyboard, recovery) | 4/G21 + 3/G17 | eng |
+| 10 | OPP-08, OPP-27, R-8 | RP (narrowed) + FOLD | The residue of E04/E41/E64 and per-strategy relations of the Round 8 engines; MG-1102..1108 where oracles apply; after T6 | 2/G11 → 3 | research |
+| 11 | OPP-07 | FOLD | MG-1056/1066/1068/1074/1096 (pop first-song slice, master §3.3) | 3 → 5 | eng |
+| 12 | N1 | RP | MIDI-lane defect loop, stratified by build sha and T2 cell; never pooled with RC1 | 3/G13 + 2/G9 | research |
+| 13 | OPP-17 | DONE-BY | MG-1031 FR-002/FR-009 (linear scan, 8 MiB on every platform) | 2/G7 | eng |
+| 14 | N3, N5 | RP | N3 failure replay (with T1/T2 failures as fixtures); N5 merged with T1's analysis (`--repairs 1`), RC1 bench records separate | 2/G10 → 4 | research |
+| 15 | OPP-09 | AC | MG-1060/1072/1073; reuse MG-508 selective acceptance | 3/G16,G17 | eng |
+| 16 | NEW-5 | NEW | Undoable section duplicate/move/delete; audit existing arrange operations first; after MG-1061 | 3/G15/G16 | eng |
+| 17 | OPP-15 | FOLD | MG-1066/1067/1070/1071 | 3/G15,G16 | eng |
+| 18 | OPP-11 | RP | R-B context comparison after MG-1061/1062; not the USD 400 study's briefs | 3/G14 | research |
+| 19 | OPP-12 | AC | MG-1043/1044/1051 prospective registration contract; never a retroactive RC1 repair | 2/G10,G12 | eng |
+| 20 | R-7 | AC + NEW | Refusal half: AC on MG-1057; native minimal hard-constraint repair: NEW | 3/G13 → 4 | eng |
+| 21 | R-6 | RP (narrowed) | Local-Qwen critique role only, reusing E47's planted-pair design with new fixtures | 2/G10 → 3 | research |
+| 22 | R-9 | MERGE → 22+25 | One "declared vs realised structure" RP | 3/G13,G15 | research |
+| 23 | R-11a | MERGE → E32 follow-up | Cross-seed and cross-track hook slice of the same guard | 3/G16 | research |
+| 24 | R-11b | NEW | Instrument playability profile (too large for an AC on MG-1055) | 3/G13 | eng |
+| 25 | R-11c | MERGE → 22+25 | — | 3/G15 | research |
+| 26 | R-11d | NEW | REAPER take-lane alternatives, after MG-1090 | 4/G20 | eng |
+| 27 | OPP-16 | DONE-BY (T1) | T1 is the tools-vs-direct feasibility study (0568fe356, inside the 800); the remainder is offline analysis only; the USD 20 tool-use ceiling is withdrawn | — | research |
+| 28 | OPP-19 | FOLD | Existing reproduction ladder R-C: W, then WSL, then A-ind (deviation items 38-40) | after evidence | research |
+| 29 | OPP-21 | AC | MG-1090 ReaSynth render check reusing metric_audio.cpp:93-107; needs REAPER installed | 4/G20 | eng |
+| 30 | OPP-23 | AC | MG-1096/1073 cache identity audit (render_cache.h:24-52 exists) | 3/G17 → 5 | eng |
+| 31 | OPP-18, OPP-26 | AC + NEW + HOLD | AC on MG-1079; NEW "role answer limit derived from the budget + honest dry-run pricing + IDEA-17" after T2 (bl role-limit and pricing rows); NEW versioned compact album stage after the research ruling | 4/G18 | eng |
+| 32 | OPP-22 | DONE-BY | MG-1028/1035/1042..1048/1082..1087 in flight | 2 → 4/G19 | eng |
+| 33 | OPP-06, OPP-25 | HOLD + AC | FluidSynth rights feasibility (doc-only, after X06, Q7-A); package qualification on MG-1051/1052 | 4/G21 → 5 | eng |
+| 34 | OPP-10 | NEW (deferred) | Incremental role-tool review audit (note-level diff, stale, cap visibility) after rows 1/2 | 3/G17+ | eng |
+| 35 | N4 | RP | Local Qwen matched DEV arm | 2/G10 → 3 | research |
+| 36 | R-10 | NEW (2 items, HOLD) | Prompt cache; batch accounting. After X06 and the USD 400 study design; NOT in MG-1109 | 4/G18 | eng |
+| 37 | OPP-24 | FOLD | Existing rev-c USD 400 study (readiness, execution and report as separate RP features); O19/O20 settled with research before it; a dated owner cap is needed | 4 | research |
+| 38 | R-12 | RP (HOLD) | After N4 and T1; offline half $0; no cap now (Q9-A) | 4 | research |
+| 39 | IDEA-01 | DONE-BY + NEW | Mostly MG-1040 (FR-005/006); the residue (writing program/bank/bend at clip start) is NEW, before any host qualification run | 2/G9 | eng |
+| 40 | IDEA-02 | DONE-BY | MG-1040 FR-004/006; the empty-last-bar fixture becomes an MG-1040 test task | 2/G9 | eng |
+| 41 | IDEA-03 | NEW | DAW instrument routing dictionary | 3/G17 | eng |
+| 42 | IDEA-04 | AC | MG-1055 advisory boundary finding, after the MG-1040 report fields | 3/G13 | eng |
+| 43 | IDEA-05 | NEW | Album transition audition and cue sheet | 3/G16 | eng |
+| 44 | IDEA-06 | AC | MG-1062 constraint-conflict provenance | 3/G14 | eng |
+| 45 | IDEA-08 | AC | MG-1088 native tempo integral; host half needs REAPER | 4/G20 | eng |
+| 46 | IDEA-09 | AC | MG-1089/1090 all-take offsets | 4/G20 | eng |
+| 47 | IDEA-10 | NEW (A+B) | REAPER stems + linear mix reconstruction | 4/G20 | eng |
+| 48 | IDEA-11 | AC + RP | MG-1088 host-specific cases reusing E07's event classes | 4/G20 | eng + research |
+| 49 | IDEA-12 | NEW (first host item) | DAW sandbox and owned-process lifecycle; before ANY host launch, including the Q2 key discovery | 4/G20 pre-host | eng |
+| 50 | IDEA-13 | NEW | Provider capability fingerprint, after MG-1031 | 4/G18 | eng |
+| 51 | IDEA-14 | NEW (later) | Revision-bound incremental AI context | 3/G17 → 4 | eng |
+| 52 | IDEA-15 | NEW | Untrusted musical text and tool-output boundary (not MG-1080) | 4/G18 | eng |
+| 53 | IDEA-16 | NEW | Parallel-role proposal conflict matrix | 3/G17 | eng |
+| 54 | IDEA-17 | MERGE → row 31 NEW item | Role limit + honest dry-run pricing + request envelope | 4/G18 | eng |
+| 55 | IDEA-18 | AC | MG-1041 precision-loss report (MG-1037 has ppq_not_integral) | 2/G9 | eng |
+| 56 | IDEA-19 | AC | MG-1034 immutable fixture with isolated copies | 2/G8 | eng |
+| 57 | IDEA-20 | AC | Measurement on MG-1008; refactor slice on MG-1029 | 1/G2 → 2/G7 | eng |
+| 58 | IDEA-21 | AC + RP | MG-1093 locale/path; research same-commit diagnostics (the Windows record stays the record) | 4/G21 | eng + research |
+| 59 | IDEA-22 | DONE-BY | MG-1027 (whole child tree stopped); the macOS/Linux record goes in MG-1094 | 1b/G6 | eng |
+| 60 | IDEA-23 | MERGE → 60+62 | One local-Qwen RP with two pre-declared contrasts | 3/G16 | research |
+| 61 | IDEA-24 | RP | Album identity and transition oracle (declared constraints only) | 3/G16 | research |
+| 62 | format comparison | MERGE → 60+62 | — | 3/G16 | research |
+| 63 | paraphrase | RP (narrowed) | LLM arm on newly written paraphrases; never E63's held-out phrasings | 3/G13 | research |
+| 64 | personal profile | HOLD | Only after separate owner approval, after POP-06 | 3/G16 | eng |
+
+**Also added tonight** (owner 2026-12-09, separate rows above):
+- "Uninterrupted key switching" (23:09);
+- "Run-level exception handling" (23:18, split into 3-4 features).
+
+**Gating dependencies on the owner:**
+- the REAPER install and licence (Q1);
+- the Lua words in the lead session (Q4);
+- a dated cap for any paid item (rows 37, 38, any feasibility pilot).
+
 ## Waves at a glance
 
 | Wave | Group | Items | Branch | Slot (roster) |
