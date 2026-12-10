@@ -15,6 +15,7 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/result.h"
@@ -145,6 +146,48 @@ struct CommandResult {
 // Starts `program args...`, waits for it and returns its exit code and output. Never throws, never falls back.
 CommandResult runCommand(const std::string& program, const std::vector<std::string>& args,
                          const CommandOptions& options = {});
+
+// ---- bounded child run (MG-1027, Round 8 F08-5, R8F08-AC04) -------------------------------------------------------
+// One run of `program args...` that always ends in one named outcome and never grows without bound. The child runs in
+// its own process tree (Windows: a kill-on-close job object, created suspended and resumed after assignment; POSIX:
+// its own process group). When the run ends, every process left in that tree is stopped (on timeout before the
+// result is read; after a normal exit as well, so a leftover descendant never keeps the pipes open). Both output
+// streams are read to the end in fixed 64 KiB blocks; at most maxOut / maxErr bytes are kept and the rest is
+// discarded, so the child never blocks on a full pipe and the caller keeps at most the limits. Standard input is
+// `stdinText` (written, then closed), or the file `stdinFile`, or empty and closed; giving both is StartFailed before
+// anything starts. `env` entries are added to the inherited environment (Windows: names compared case-insensitively)
+// and replace an inherited entry of the same name. A bare program name is searched as the system does (Windows
+// CreateProcess search; POSIX posix_spawnp on PATH). Never throws, never retries.
+//
+// Outcome precedence: Timeout > OutputCap > Exited. exitCode: the child's code for Exited and OutputCap (POSIX: the
+// signal number negated when a signal ended it, as Python's returncode); empty for Timeout and for a StartFailed that
+// never ran. A Windows loader failure (0xC0000142 or 0xC000012D with no output, seen under machine load) is
+// StartFailed with exitCode kept (the system's code, as a 32-bit value cast to int) and a message naming it, so a
+// caller that recorded the raw code can still do so.
+enum class RunKind { Exited, Timeout, StartFailed, OutputCap };
+const char* runKindName(RunKind kind);  // "exited", "timeout", "start_failed", "output_cap"
+
+struct BoundedOptions {
+    double timeoutSeconds = 120.0;
+    std::size_t maxOut = std::size_t{16} << 20;
+    std::size_t maxErr = std::size_t{16} << 20;
+    std::optional<std::filesystem::path> cwd;
+    std::optional<std::string> stdinText;
+    std::optional<std::filesystem::path> stdinFile;
+    std::vector<std::pair<std::string, std::string>> env;
+};
+
+struct BoundedResult {
+    RunKind kind = RunKind::StartFailed;
+    std::optional<int> exitCode;
+    std::string out;
+    std::string err;
+    bool truncated = false;  // some output was discarded (either stream)
+    std::string message;     // empty for Exited; otherwise what happened, naming the program
+};
+
+BoundedResult runBounded(const std::string& program, const std::vector<std::string>& args,
+                         const BoundedOptions& options = {});
 
 // Runs the command given after this program's name (argv[1..]) so that stopping it also ends every process it started,
 // and returns the command's exit code (MG-987; the body of mg_job_run, chores C6 and C23). Windows: suppresses error

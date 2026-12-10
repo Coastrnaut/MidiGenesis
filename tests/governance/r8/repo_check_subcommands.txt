@@ -2,6 +2,7 @@
 # Captured with `mg_repo_check list` at base 237f2df88 (G6 merge) plus the merge fix 1b4d9d1ca; list and self-test built-ins excluded.
 # Updated at the G2 merge b7b298880 (MG-1009/1010): coverage-denominator, musical-baseline, timing-summary added. A new subcommand is added here in the same change.
 # Updated on round8/integ-next (pre-integration merge of the Round 8 groups): candidate-checks, docs-count, python-census, release-checklist, retirement, stats-oracle-coverage, test-select added (registered by the merged groups).
+# MG-1022 (round8/mg-1022-1027): docs-reads added.
 accessibility-claims
 accessibility-review
 active-scope
@@ -24,6 +25,7 @@ dispositions
 distribution
 docs-check
 docs-count
+docs-reads
 draw-targets
 edit-paths
 evaluation-protocol

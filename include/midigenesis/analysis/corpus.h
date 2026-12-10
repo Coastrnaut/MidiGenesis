@@ -10,6 +10,10 @@
 // corpus.unredacted (a canary in a read field), corpus.holdout_record (malformed seal or unseal record),
 // corpus.holdout_path (a root or path naming the sealed holdout folder or its backup: refused before any read).
 // Messages are corpus.py's (without its "corpus: refused: " / "taxonomy: refused: " prefixes).
+//
+// MG-1022 (Round 8 F07-4): the research inputs that used to default to files under docs/ (the prompt sets, the
+// preregistration record, the evidence-build record, the P1 results file) are parameters the caller gives; nothing
+// here names a docs path. Input paths are UTF-8, absolute or relative to the working folder, as --sources is.
 #include <filesystem>
 #include <map>
 #include <set>
@@ -24,7 +28,6 @@ namespace mg::analysis::corpus {
 
 inline constexpr const char* kSourcesFile = "scripts/experiments/corpus_sources.json";
 inline constexpr const char* kRegistryFile = "resources/mgl/diagnostics.json";
-inline constexpr const char* kP1File = "docs/lab/p1/RESULTS.md";
 inline constexpr const char* kHoldoutDir = "tests/fixtures/r6/holdout";
 
 // The loaded corpus (corpus.py class Corpus after read()).
@@ -65,13 +68,23 @@ struct AttributesCheck {
     Json sidecars = Json::array();     // [{file, sha256_lf, pin, rows}]
     std::map<std::string, std::string> texts;  // sidecar relpath -> regenerated text
 };
-// The two sidecars regenerated under `root` and compared with the files and the pins of the source list.
-Result<AttributesCheck> checkAttributes(const std::string& root, const std::string& sourcesPath = {});
+// The research inputs of the sidecars (MG-1022: given, never defaulted).
+struct AttributeInputs {
+    std::string tuningPrompts;    // the tuning prompt set (JSON with a prompts array)
+    std::string holdoutPrompts;   // the holdout prompt set
+    std::string preregistration;  // the preregistration record holding holdout_sha256
+};
+// The two sidecars regenerated under `root` from the given inputs and compared with the files and the pins of the
+// source list. Each sidecar's source_file is the input's path relative to root in POSIX form (its absolute POSIX form
+// when it lies outside root). An empty input is corpus.source.
+Result<AttributesCheck> checkAttributes(const std::string& root, const AttributeInputs& inputs,
+                                        const std::string& sourcesPath = {});
 // prompt_attributes(p) of one prompt object {id, text, hints}.
 Json promptAttributes(const Json& prompt);
 
 // ---- MGL diagnostic taxonomy (MG-739) ----
-// registryPath / p1Path empty = their defaults under root; p1Path "none" = no P1 rows.
+// registryPath empty = its default under root; p1Path is the P1 results file or "none" (no P1 rows); an empty p1Path
+// is corpus.source (MG-1022: no default).
 Result<Json> taxonomy(const std::string& root, const std::string& sourcesPath, const std::string& registryPath,
                       const std::string& p1Path);
 std::string taxonomyMarkdown(const Json& doc);
@@ -89,7 +102,9 @@ public:
     virtual Result<bool> isAncestor(const std::string& a, const std::string& b) = 0;
 };
 // corpus.py holdout_verify(root): schema midigenesis.r6.holdout_check.v1 with one of the seven outcomes. Errors:
-// corpus.io (unreadable sealed.sha256), corpus.holdout_record (malformed sealed.sha256 or unseal.json).
-Result<Json> holdoutVerify(const std::string& root, GitQuery& git);
+// corpus.io (unreadable sealed.sha256), corpus.holdout_record (malformed sealed.sha256 or unseal.json), corpus.source
+// (an empty evidenceBuildPath). evidenceBuildPath is the evidence-build record (MG-1022: given, never defaulted); it
+// is read only once an unseal record exists.
+Result<Json> holdoutVerify(const std::string& root, const std::string& evidenceBuildPath, GitQuery& git);
 
 }  // namespace mg::analysis::corpus

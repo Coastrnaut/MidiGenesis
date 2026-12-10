@@ -111,7 +111,7 @@ void runCensus(const fs::path& fix) {
         EXPECT(!g.ok() && g.error().code == "corpus.holdout_path", "C4 guard refuses a path naming the holdout");
         auto l = co::load(p);
         EXPECT(!l.ok() && l.error().code == "corpus.holdout_path", "C4 load refuses a root naming the holdout before any read");
-        auto a = co::checkAttributes(p);
+        auto a = co::checkAttributes(p, co::AttributeInputs{p + "/t.json", p + "/h.json", p + "/r.json"});
         EXPECT(!a.ok() && a.error().code == "corpus.holdout_path", "C4 attributes refuse it");
         auto t = co::taxonomy(p, "", "", "none");
         EXPECT(!t.ok() && t.error().code == "corpus.holdout_path", "C4 taxonomy refuses it");
@@ -145,7 +145,7 @@ void runHoldout(const fs::path& fix, const fs::path& work) {
     const std::string src(40, 'a'), unsealCommit(40, 'b');
     FakeGit git;
     auto verify = [&](const char* state) {
-        auto r = co::holdoutVerify(u8(root), git);
+        auto r = co::holdoutVerify(u8(root), u8(eb), git);
         const Json& w = want[state];
         if (w["rc"].asInt() != 0) {
             const std::string code = w["rc"].asInt() == 3 ? "corpus.io" : "corpus.holdout_record";
@@ -174,20 +174,20 @@ void runHoldout(const fs::path& fix, const fs::path& work) {
     git.status = "";
     verify("verified");
     {
-        auto r = co::holdoutVerify(u8(root), git);
+        auto r = co::holdoutVerify(u8(root), u8(eb), git);
         EXPECT(r.ok() && r.value()["unseal_commit"].asString() == unsealCommit && r.value()["evidence_source_commit"].asString() == src &&
                    r.value()["excluded"].isArray(),
                "H verified carries unseal_commit, evidence_source_commit and excluded");
     }
     git.status = " M tests/fixtures/r6/holdout/unseal.json\n";
     {
-        auto r = co::holdoutVerify(u8(root), git);
+        auto r = co::holdoutVerify(u8(root), u8(eb), git);
         EXPECT(r.ok() && r.value()["outcome"].asString() == "unseal_not_committed", "H a modified unseal record is not committed");
     }
     git.status = "";
     git.ancestor = false;
     {
-        auto r = co::holdoutVerify(u8(root), git);
+        auto r = co::holdoutVerify(u8(root), u8(eb), git);
         EXPECT(r.ok() && r.value()["outcome"].asString() == "unseal_not_after_freeze" && r.value()["problems"].size() == 1 &&
                    r.value()["problems"].asArray()[0].asString() == "unseal commit bbbbbbbbbb does not descend from aaaaaaaaaa",
                "H an unseal commit that does not descend from the freeze gives corpus.py's problem text");
@@ -221,8 +221,14 @@ void runHoldout(const fs::path& fix, const fs::path& work) {
 }
 
 // ---------------------------------------------------------------- attribute sidecars
+// MG-1022: the research inputs are given; this test names them at their historical locations under a root.
+co::AttributeInputs inputsUnder(const fs::path& root) {
+    return {u8(root / "docs/lab/engineering/protocol/prompts/tuning.json"), u8(root / "docs/lab/engineering/protocol/prompts/holdout.json"),
+            u8(root / "docs/lab/engineering/protocol/preregistration-v1.json")};
+}
+
 void runAttributes(const fs::path& repo, const fs::path& work) {
-    auto a = co::checkAttributes(u8(repo));
+    auto a = co::checkAttributes(u8(repo), inputsUnder(repo));
     EXPECT(a.ok(), "A1 the repository sidecars regenerate: " + (a.ok() ? std::string() : a.error().message));
     if (a.ok()) {
         EXPECT(a->equal && a->reasons.empty(), "A1 the repository sidecars equal their regeneration and pins");
@@ -236,10 +242,10 @@ void runAttributes(const fs::path& repo, const fs::path& work) {
                             "docs/lab/engineering/protocol/preregistration-v1.json", "scripts/experiments/prompt_attributes.json",
                             "scripts/experiments/holdout_attributes.json", "scripts/experiments/corpus_sources.json"})
         put(root / rel, slurp(repo / rel));
-    auto same0 = co::checkAttributes(u8(root));
+    auto same0 = co::checkAttributes(u8(root), inputsUnder(root));
     EXPECT(same0.ok() && same0->equal, "A2 a copy of the repository files checks equal");
     put(root / "scripts/experiments/prompt_attributes.json", slurp(root / "scripts/experiments/prompt_attributes.json") + " ");
-    auto edited = co::checkAttributes(u8(root));
+    auto edited = co::checkAttributes(u8(root), inputsUnder(root));
     EXPECT(edited.ok() && !edited->equal && edited->reasons.size() == 2 &&
                edited->reasons[0] == "scripts/experiments/prompt_attributes.json differs from its regeneration by rule r6-attr-1" &&
                edited->reasons[1] == "scripts/experiments/prompt_attributes.json sha256 differs from its pin in corpus_sources.json",

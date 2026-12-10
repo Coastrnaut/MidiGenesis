@@ -15,7 +15,7 @@
 | Exited | child code | full | false |
 | OutputCap | child code | up to the limits | true |
 | Timeout | none | up to the limits | as happened |
-| StartFailed | none | empty | false |
+| StartFailed | none (Windows loader failure 0xC0000142 / 0xC000012D with no output: the system's code, kept for callers that recorded it) | empty | false |
 
 Precedence: Timeout over OutputCap over Exited.
 

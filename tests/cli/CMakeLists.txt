@@ -1002,6 +1002,15 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
         set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "r7_corpus_cli: OK" TIMEOUT 900
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}${_mg_r7_git_dir}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
+    # MG-1022 (Round 8 F07-4, R8F07-AC04 part): the six research readers work in a root without docs/ from explicit
+    # inputs (reference-equal to the old docs locations), refuse a missing input by name and ignore the old docs files.
+    add_test(NAME cli.r8_explicit_inputs
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_explicit_inputs"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/r8_explicit_inputs.cmake")
+    set_tests_properties(cli.r8_explicit_inputs PROPERTIES PASS_REGULAR_EXPRESSION
+        "r8_explicit_inputs: OK \\(6/6 equal, 9/9 refused by name, 1/1 docs default ignored\\)" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     # MG-1020 (Round 8 F07-5, R8F07-AC05 and AC04 product subset): install into a path with spaces and a non-ASCII
     # character, then the installed CLI generates (byte-identical to the build tree) and exports from an unrelated
     # folder with an OS-only search path; no docs read; a planted docs input is caught. Scratch folder only.

@@ -26,6 +26,22 @@ Autonomous run: each answer is a documented reversible default (no blocking ques
 - Q: Which outcome is reported when the child exits normally but one stream passed its limit? → A: `output_cap`, with
   the exit code reported and `truncated` true; `exited` is reported only when nothing was discarded.
 
+### Session 2026-12-10 (implement findings, lead's go 2026-12-10 for branch-only work; reversible lead decisions)
+
+- Q: The WIN tag held implementation until after Sat Dec 12 23:59 EST. → A: the lead assigned the feature on
+  2026-12-10; the work lives only on a round8/* branch (no merge into main, no gate), so the RC1 runs keep their
+  frozen binaries and sources untouched; the WIN reason (RC1 sources) is met by the branch boundary.
+- Q: What does the runner do with descendants left after a normal exit? → A: they are stopped too when the run ends
+  (Windows: the job is ended, which KILL_ON_JOB_CLOSE would do at the handle close anyway; POSIX: the group is killed
+  while the exited child is still unreaped, so its group id cannot be reused), so a leftover never holds the pipes
+  open past the deadline. A caller that needs a lasting background process starts it another way.
+- Q: The poller records a Windows loader failure (0xC0000142 / 0xC000012D with no output) as the raw unsigned exit
+  code today. → A: runBounded reports it as `start_failed` (spec edge case) and keeps `exitCode` set to the system's
+  code, so the poller records the same number as before (records unchanged, FR-007).
+- Q: How does the timeout test prove the tree is gone without OS calls in the test? → A: the child and the grandchild
+  each append one byte every 100 ms to their own heartbeat file; after the run returns, neither file grows over the
+  next 1.5 s, and both had grown before (so both ran). The time limit is 5 s (generous; the spec's 2 s was an example).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A child process can never hang the caller or exhaust its memory (Priority: P1)

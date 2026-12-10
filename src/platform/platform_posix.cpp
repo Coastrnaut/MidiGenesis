@@ -2,6 +2,17 @@
 // second platform (owner amendment 2026-12-06); it runs on dev fixtures only, the run of record stays on Windows.
 #include "midigenesis/core/platform.h"
 
+#include <algorithm>
+#include <chrono>
+#include <cstring>
+#include <thread>
+#include <vector>
+
+#include <poll.h>
+#include <pthread.h>
+#include <signal.h>
+#include <spawn.h>
+
 #include <cerrno>
 #include <climits>
 #include <cstdio>
@@ -23,6 +34,8 @@
 #include <sys/time.h>
 #include <sys/wait.h>
 #include <unistd.h>
+
+extern char** environ;
 
 namespace mg::platform {
 
@@ -270,5 +283,267 @@ int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path
 }
 
 }  // namespace detail
+
+// ---- bounded child run (MG-1027) -----------------------------------------------------------------------------------
+namespace {
+
+constexpr std::size_t kRunBlock = 64 * 1024;
+
+struct BoundedSink {
+    int fd = -1;
+    std::size_t limit = 0;
+    std::string kept;
+    bool discarded = false;
+
+    // Reads what is available (the fd is non-blocking); false at end of stream or on an error.
+    bool drain(std::string& block) {
+        for (;;) {
+            const ssize_t got = ::read(fd, block.data(), block.size());
+            if (got > 0) {
+                const std::size_t n = static_cast<std::size_t>(got);
+                const std::size_t room = limit > kept.size() ? limit - kept.size() : 0;
+                const std::size_t take = n < room ? n : room;
+                kept.append(block.data(), take);
+                if (take < n) discarded = true;
+                continue;
+            }
+            if (got < 0 && errno == EINTR) continue;
+            if (got < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) return true;
+            return false;
+        }
+    }
+};
+
+void closeFd(int& fd) {
+    if (fd >= 0) {
+        ::close(fd);
+        fd = -1;
+    }
+}
+
+bool cloexecPipe(int fds[2]) {
+    if (::pipe(fds) != 0) return false;
+    ::fcntl(fds[0], F_SETFD, FD_CLOEXEC);
+    ::fcntl(fds[1], F_SETFD, FD_CLOEXEC);
+    return true;
+}
+
+std::string secondsText(double s) {
+    char buf[32];
+    std::snprintf(buf, sizeof buf, "%g", s);
+    return buf;
+}
+
+// Writes `text` to `fd` and closes it. SIGPIPE is blocked on this thread only, so a child that stops reading gives
+// EPIPE here instead of ending the caller; the pending signal is then taken back.
+void writeStdin(int fd, std::string text) {
+    sigset_t pipeSet, old;
+    sigemptyset(&pipeSet);
+    sigaddset(&pipeSet, SIGPIPE);
+    pthread_sigmask(SIG_BLOCK, &pipeSet, &old);
+    std::size_t done = 0;
+    bool broken = false;
+    while (done < text.size()) {
+        const ssize_t n = ::write(fd, text.data() + done, std::min(text.size() - done, kRunBlock));
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) {
+            broken = errno == EPIPE;
+            break;
+        }
+        done += static_cast<std::size_t>(n);
+    }
+    ::close(fd);
+    if (broken) {  // sigwait returns at once when SIGPIPE is pending (sigtimedwait is missing on macOS)
+        sigset_t pending;
+        sigemptyset(&pending);
+        if (sigpending(&pending) == 0 && sigismember(&pending, SIGPIPE) == 1) {
+            int sig = 0;
+            sigwait(&pipeSet, &sig);
+        }
+    }
+    pthread_sigmask(SIG_SETMASK, &old, nullptr);
+}
+
+}  // namespace
+
+BoundedResult runBounded(const std::string& program, const std::vector<std::string>& args,
+                         const BoundedOptions& options) {
+    BoundedResult r;
+    if (options.stdinText && options.stdinFile) {
+        r.message = "cannot start " + program + ": both a standard input text and a standard input file were given";
+        return r;
+    }
+    int out[2] = {-1, -1}, err[2] = {-1, -1}, in[2] = {-1, -1};
+    auto closeAll = [&] {
+        for (int* p : {out, err, in}) {
+            closeFd(p[0]);
+            closeFd(p[1]);
+        }
+    };
+    if (!cloexecPipe(out) || !cloexecPipe(err)) {
+        r.message = "cannot start " + program + ": cannot create pipes (" + std::strerror(errno) + ")";
+        closeAll();
+        return r;
+    }
+    if (options.stdinFile) {
+        in[0] = ::open(options.stdinFile->c_str(), O_RDONLY | O_CLOEXEC);
+        if (in[0] < 0) {
+            r.message = "cannot open the stdin file";
+            closeAll();
+            return r;
+        }
+    } else if (!cloexecPipe(in)) {
+        r.message = "cannot start " + program + ": cannot create pipes (" + std::strerror(errno) + ")";
+        closeAll();
+        return r;
+    }
+
+    // Environment: inherited, with `env` entries added or replacing a same-name entry.
+    std::vector<std::string> envStore;
+    for (char** e = environ; e && *e; ++e) {
+        const std::string entry(*e);
+        bool replaced = false;
+        for (const auto& [k, v] : options.env)
+            if (entry.compare(0, k.size() + 1, k + "=") == 0) replaced = true;
+        if (!replaced) envStore.push_back(entry);
+    }
+    for (const auto& [k, v] : options.env) envStore.push_back(k + "=" + v);
+    std::vector<char*> envp;
+    for (auto& e : envStore) envp.push_back(e.data());
+    envp.push_back(nullptr);
+    std::vector<std::string> argStore;
+    argStore.push_back(program);
+    argStore.insert(argStore.end(), args.begin(), args.end());
+    std::vector<char*> argv;
+    for (auto& a : argStore) argv.push_back(a.data());
+    argv.push_back(nullptr);
+
+    posix_spawn_file_actions_t fa;
+    posix_spawn_file_actions_init(&fa);
+    posix_spawn_file_actions_adddup2(&fa, in[0], 0);
+    posix_spawn_file_actions_adddup2(&fa, out[1], 1);
+    posix_spawn_file_actions_adddup2(&fa, err[1], 2);
+    std::string cwd;
+    if (options.cwd) {
+        cwd = options.cwd->string();
+#if defined(__APPLE__)
+        posix_spawn_file_actions_addchdir(&fa, cwd.c_str());
+#else
+        posix_spawn_file_actions_addchdir_np(&fa, cwd.c_str());
+#endif
+    }
+    posix_spawnattr_t attr;
+    posix_spawnattr_init(&attr);
+    posix_spawnattr_setflags(&attr, POSIX_SPAWN_SETPGROUP);
+    posix_spawnattr_setpgroup(&attr, 0);
+    pid_t pid = -1;
+    const int rc = posix_spawnp(&pid, program.c_str(), &fa, &attr, argv.data(), envp.data());
+    posix_spawn_file_actions_destroy(&fa);
+    posix_spawnattr_destroy(&attr);
+    closeFd(in[0]);
+    closeFd(out[1]);
+    closeFd(err[1]);
+    if (rc != 0) {
+        r.message = "cannot start " + program + " (error " + std::to_string(rc) + ": " + std::strerror(rc) + ")";
+        closeAll();
+        return r;
+    }
+
+    std::thread writer;
+    if (in[1] >= 0) {
+        const int w = in[1];
+        in[1] = -1;
+        try {
+            writer = std::thread(writeStdin, w, options.stdinText.value_or(std::string()));
+        } catch (...) {
+            ::close(w);  // the child sees end of input
+        }
+    }
+    BoundedSink sinks[2];
+    sinks[0].fd = out[0];
+    sinks[0].limit = options.maxOut;
+    sinks[1].fd = err[0];
+    sinks[1].limit = options.maxErr;
+    for (auto& s : sinks) ::fcntl(s.fd, F_SETFL, ::fcntl(s.fd, F_GETFL) | O_NONBLOCK);
+    bool live[2] = {true, true};
+    std::string block(kRunBlock, '\0');
+
+    const double limitS = options.timeoutSeconds < 0 ? 0.0 : options.timeoutSeconds;
+    const auto deadline = std::chrono::steady_clock::now() +
+                          std::chrono::milliseconds(static_cast<long long>(limitS * 1000.0));
+    bool exited = false, timedOut = false;
+    // Polls both streams until the child has exited (seen without reaping it, so its group id stays reserved) and
+    // both streams have ended, or the deadline passes.
+    while (true) {
+        if (!exited) {
+            siginfo_t info{};
+            info.si_pid = 0;
+            if (waitid(P_PID, static_cast<id_t>(pid), &info, WEXITED | WNOHANG | WNOWAIT) == 0 && info.si_pid == pid)
+                exited = true;
+        }
+        if (exited && !live[0] && !live[1]) break;
+        const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now());
+        if (left.count() <= 0) {
+            timedOut = !exited;
+            break;
+        }
+        pollfd fds[2];
+        nfds_t n = 0;
+        int which[2];
+        for (int i = 0; i < 2; ++i)
+            if (live[i]) {
+                fds[n] = pollfd{sinks[i].fd, POLLIN, 0};
+                which[n++] = i;
+            }
+        const int wait = static_cast<int>(std::min<long long>(left.count(), 50));
+        if (n == 0) {
+            ::poll(nullptr, 0, wait);
+            continue;
+        }
+        if (::poll(fds, n, wait) <= 0) continue;
+        for (nfds_t k = 0; k < n; ++k)
+            if (fds[k].revents != 0 && !sinks[which[k]].drain(block)) live[which[k]] = false;
+    }
+    // Every process left in the group is stopped now: on timeout the child itself, after an exit the leftovers.
+    ::kill(-pid, SIGKILL);
+    int status = 0;
+    while (::waitpid(pid, &status, 0) < 0 && errno == EINTR) {
+    }
+    // Leftovers were in the group and are gone; read what they wrote before the stop (bounded by a grace period).
+    const auto grace = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    while ((live[0] || live[1]) && std::chrono::steady_clock::now() < grace) {
+        pollfd fds[2];
+        nfds_t n = 0;
+        int which[2];
+        for (int i = 0; i < 2; ++i)
+            if (live[i]) {
+                fds[n] = pollfd{sinks[i].fd, POLLIN, 0};
+                which[n++] = i;
+            }
+        if (::poll(fds, n, 50) <= 0) continue;
+        for (nfds_t k = 0; k < n; ++k)
+            if (fds[k].revents != 0 && !sinks[which[k]].drain(block)) live[which[k]] = false;
+    }
+    if (writer.joinable()) writer.join();
+    closeAll();
+
+    r.out = std::move(sinks[0].kept);
+    r.err = std::move(sinks[1].kept);
+    r.truncated = sinks[0].discarded || sinks[1].discarded;
+    if (timedOut) {
+        r.kind = RunKind::Timeout;
+        r.message = program + " did not finish within " + secondsText(limitS) + " seconds; its process group was stopped";
+        return r;
+    }
+    if (WIFEXITED(status)) r.exitCode = WEXITSTATUS(status);
+    else if (WIFSIGNALED(status)) r.exitCode = -WTERMSIG(status);
+    if (r.truncated) {
+        r.kind = RunKind::OutputCap;
+        r.message = program + " wrote more than the output limit; the excess was discarded";
+        return r;
+    }
+    r.kind = RunKind::Exited;
+    return r;
+}
 
 }  // namespace mg::platform

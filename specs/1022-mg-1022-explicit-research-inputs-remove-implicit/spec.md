@@ -35,6 +35,18 @@ default.
   3 for corpus attributes, 1 each for holdout-verify, taxonomy and stats power `--entry`, and `--definitions` for theory
   fixtures check and write-manifest.
 
+### Session 2026-12-10 (implement findings, lead's go; reversible lead decisions)
+
+- Q: `theory fixtures check-definitions` read the same docs definitions file (one shared reader with check and
+  write-manifest); keeping it would leave the docs constant in the product (FR-003). → A: check-definitions takes the
+  same required `--definitions FILE`; SC-002 counts 9 cases (contract row added). `generate` keeps its optional
+  `--definitions` (it only changes the digest the labels carry).
+- Q: Fields that record the given input path cannot be byte-equal between a root with `inputs/` and the reference root
+  with docs locations. → A: `corpus taxonomy` records `inputs.p1.path` (root-relative, in stdout, the JSON file and the
+  markdown) by design; SC-001 compares that field as the given path and everything else byte for byte. `corpus
+  attributes` stdout names no input path (each sidecar's `source_file` is the given path relative to root, unchanged
+  bytes when the old path is given); with synthetic sidecars both roots report `differs` with equal output.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A research command reads only the inputs it is given (Priority: P1)
@@ -111,8 +123,8 @@ the real tree passes.
 
 - **FR-001**: The six reader paths MUST take their research inputs only from explicit options: `corpus attributes`
   (`--tuning-prompts`, `--holdout-prompts`, `--preregistration`), `corpus holdout-verify` (`--evidence-build`),
-  `corpus taxonomy` (`--p1 FILE|none`), `stats power --entry` (`--experiments`), `theory fixtures check` and
-  `write-manifest` (`--definitions`).
+  `corpus taxonomy` (`--p1 FILE|none`), `stats power --entry` (`--experiments`), `theory fixtures check`,
+  `check-definitions` and `write-manifest` (`--definitions`; check-definitions added 2026-12-10).
 - **FR-002**: A missing explicit input MUST be refused before any input or holdout file is opened, with `studio.usage.input_missing`, the message
   `missing input --<option> (<what>)` (all missing inputs listed in option order), exit 2, and no output files.
 - **FR-003**: The reader paths in FR-001 MUST NOT open any file under `<root>/docs/` unless the caller names it; the
@@ -136,8 +148,10 @@ the real tree passes.
 
 - **SC-001**: 6 of 6 commands give reference-equal output in a root without `docs/` with explicit inputs (reference-
   equal: the same exit code, stdout and written files byte for byte as a run of the same build on a synthetic root that
-  holds the same input files at their old docs locations and names them with the same options).
-- **SC-002**: 8 of 8 missing-input cases (one per explicit input) are refused by name with exit 2 and no files written.
+  holds the same input files at their old docs locations and names them with the same options; a field that records
+  the given input path, taxonomy `inputs.p1.path`, is compared as that path).
+- **SC-002**: 9 of 9 missing-input cases (one per explicit input and command: the 8 of the contract table plus
+  check-definitions) are refused by name with exit 2 and no files written.
 - **SC-003**: 0 docs path literals in the scanned reader files; 1 of 1 planted literal caught.
 - **SC-004**: every in-repository caller found by a search for the six command names passes its inputs explicitly
   (count recorded in tasks notes); their existing tests stay green.

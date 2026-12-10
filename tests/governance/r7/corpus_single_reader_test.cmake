@@ -62,7 +62,10 @@ set(_allowed
     tests/r6/e44/test_e44_dry_run.cpp
     tests/r6/e56/test_e56_dry_run.cpp
     tests/r6/e57/test_e57_dry_run.cpp
-    tests/r6/e58/test_e58_dry_run.cpp)
+    tests/r6/e58/test_e58_dry_run.cpp
+    # MG-1022 (Round 8 F07-4) explicit-input test: copies the planted fixture's source list into two synthetic roots;
+    # it never reads the recorded sources.
+    tests/cli/r8_explicit_inputs.cmake)
 
 # scan(<root> <out var>): the repository-relative files that break the rule.
 function(scan root out)
