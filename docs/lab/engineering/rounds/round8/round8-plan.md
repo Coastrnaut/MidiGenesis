@@ -629,3 +629,51 @@ Dependency lines name only earlier ids: the ledger validator refuses a predecess
 #### MG-1134 — FS-C fullsong records and resume
 
 **Dependency:** MG-1127. **Spec slug:** mg-1134-fullsong-records-resume. **Scope:** FS-C (research hand-off b9-fullsong-route-handoff.md): a checkpoint settings line, result.json aligned with aisong's fields, the kept .mid of every song, and qualification on the mock adapter and on local Qwen. Size M. Group G18 (Wave 4). Start: after MG-1127 passes. Files: the fullsong checkpoint and result writers, their tests. Shared files: none. **Acceptance:** the checkpoint holds the settings line, and a resume after a planted stop continues the same cell without resending an uncertain request; result.json carries the aisong fields; every song is kept as .mid with its sha256; qualification passes on the mock adapter and on local Qwen (loopback, no paid send); the feature's spec names the tests for each.
+
+### Phase — Round 8 reserved ids
+
+#### MG-1135 — Reserved: steer H2 in-app adapter vs stdio MCP parity (proposed, not allocated)
+
+**Dependency:** none. **Spec slug:** mg-1135-reserved-steer-h2. **Scope:** reserved, not allocated: steer.md on round8/integ names MG-1135 as the proposed H2 (in-app adapter vs stdio MCP parity), which waits for owner or PM acceptance. No work, bind or spec folder under this id until then; on acceptance this entry gets its scope by a plan correction. (The long-path archive export first drafted here is MG-1139.) **Acceptance:** none until the owner or PM accepts H2.
+
+### Phase — Round 8 wave 2, G10 native experiment kit (F46, absorbs F29, F30, F32, F37)
+
+#### MG-1136 — E31 summary writes null for an empty arm
+
+**Dependency:** none. **Spec slug:** mg-1136-e31-summary-null-empty-arm. **Scope:** tools/evidence/entries/e31.cpp writes 0 through `meanOr0` for an arm with no values (arm A's order percentile and relations_pass; 3190b5597 lines 326-329, 461, 488-490); it writes null ("no source") instead. Research rulings section 46. Group G10 (Wave 2). Start: after research's T6 verdict; no product change before then. Files: tools/evidence/entries/e31.cpp, its tests. Shared files: none. **Acceptance:** an empty arm's summary fields are null (no source), never 0, asserted by an empty-arm test; arms with values are byte-identical to today; frozen records untouched; the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 3, G17 studio tasks
+
+#### MG-1137 — studio auto log addresses an album run
+
+**Dependency:** none. **Spec slug:** mg-1137-auto-log-album-run. **Scope:** At 3190b5597 `studio auto log --run N` looks up only `auto/run-N` (src/cli/studio_auto.cpp:47, :122-131; schema :714/:717), while `auto album` creates `auto-album/run-N` (src/composer/autonomous_album.h:46, autonomous_album.cpp:300) and its `log_run` is a decision-log index (:332). Add an album selector (for example `--album-run N`) or have `auto album` return an id that `auto log` accepts. Research rulings section 49. Group G17 (Wave 3). Start: after research's T6 verdict; no product change before then. Files: src/cli/studio_auto.cpp, src/composer/autonomous_album.*, their tests. Shared files: none (MG-1111 also touches autonomous_album.cpp and studio_auto.cpp; schedule after or with it). **Acceptance:** a test runs `studio auto album` then `studio auto log` on its run and succeeds; `auto log --run N` on `auto/run-N` behaves exactly as today; the schema documents the selector; the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 2, G10 native experiment kit (F46, absorbs F29, F30, F32, F37)
+
+#### MG-1138 — E31 new entry version using the album-aware log
+
+**Dependency:** MG-1137. **Spec slug:** mg-1138-e31-album-aware-log-entry. **Scope:** scripts/experiments/e31/analysis.py:75 passes the album's `log_run` to `auto log --run`; a new E31 entry version calls the album-aware log of MG-1137. Frozen records and the registered E31 version are untouched. Research rulings section 49. Group G10 (Wave 2). Start: after research's T6 verdict; no product change before then. Files: the new E31 entry version (tools/evidence/entries, scripts/experiments/e31), its tests. Shared files: none. **Acceptance:** the new E31 version reads the album run's decision log through the album-aware selector on dev fixtures; the registered E31 version and its frozen records are byte-unchanged; the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 4, G21 reliability (F40)
+
+#### MG-1139 — Long-path archive export
+
+**Dependency:** none. **Spec slug:** mg-1139-long-path-archive-export. **Scope:** `studio export --format archive` fails its verify step (ws.archive.io, src/workspace/archive_container.cpp:291) when the working folder is longer than about 155 characters on Windows; the parity test e057 fails in long worktree paths for this reason (already on 8555d5e46; probe C:/GIT/MidiGenesis-out/reserve-build/v2-evidence/e057-pathlength/probe.txt). Fix the archive write and verify paths for long working folders. Lead allocation 2026-12-10 on the coordinator's brief; first drafted as MG-1135 and moved here because steer.md (round8/integ) reserves MG-1135 for the proposed H2 in-app adapter vs stdio MCP parity. Group G21 (Wave 4). Start: after research's T6 verdict; no product change before then. Files: src/workspace/archive_container.cpp, its tests. Shared files: none. **Acceptance:** `studio export --format archive` and its verify step succeed with a working folder of 200 or more characters on Windows, proven by a test that creates such a folder; e057 passes in a long worktree path; short-path archives are byte-identical to today; the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 2, G10 native experiment kit (F46, absorbs F29, F30, F32, F37)
+
+#### MG-1140 — Listening packet per b5 Rev 3
+
+**Dependency:** MG-1045, MG-294, MG-284. **Spec slug:** mg-1140-listening-packet-b5-rev3. **Scope:** `studio listen packet` and `studio listen unblind`; `mg_evidence listening-check`; ITU-R BS.1770-5 integrated loudness through libebur128 (MIT); the O8 details: 15 ms fade-in, LUFS per excerpt, the section at the 30% start, a time stamp per trial, a pause between A and B; the draw details: the partial Fisher-Yates variant, the list and call order, and a redraw on a code collision, with `mapping_sha256` printed; built on MG-1045's packet and the existing render path (MG-294 FluidSynth, MG-284 oscillator), with no second renderer; MG-1102 is the lock and edit-cost oracle, not the renderer (research ruling section 67 correction). Source: research rulings sections 66 and 67, agents-1210b/b64 runbook section 6, b5 Rev 3 (research/paper). Research accepts a hash-pinned round8 build labelled "exploratory listening; round8 build, not main". Group G10 (Wave 2). Start: after research's T6 verdict. Files: the studio listen commands, mg_evidence listening-check, the loudness wrapper, their tests. Shared files: none. **Acceptance:** draw_codes.py reproduces the key and `mapping_sha256` on planted pairs; BS.1770 integrated loudness is within 0.1 LU of the reference values; the packet uses the single render path (no second renderer); the O8 details are checked by `mg_evidence listening-check`; the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 4, G18 paid safety (X06)
+
+#### MG-1141 — Truncated role answers: no silent offline fallback
+
+**Dependency:** none. **Spec slug:** mg-1141-truncated-role-no-silent-fallback. **Scope:** today src/ai/role.cpp:422 refuses a max_tokens reply and specialist_util.cpp:161-163 falls back to offline silently, so the song still ends rc 0. Scope: a per-role truncated-fallback count and reason in result.json and in the song record; a song-level `all_roles_model_written` flag; the fallback is announced, never silent (CLAUDE.md offline rules); the USD 400 study's qualification refuses songs with a fallback part. Not MG-1128 (plan stage only). Placed before the fullsong study ids (MG-1133, MG-1134). Source: research rulings section 70, crosswalk T02; acceptance file docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md (research/paper). Group G18 (Wave 4). Start: after research's T6 verdict. Files: src/ai/role.cpp, the specialist fallback path, the result and song-record writers, their tests. Shared files: none. **Acceptance:** planted max_tokens role replies give the right per-role count, reason and `all_roles_model_written` = false, and the fallback is announced; the study qualification refuses a song with a fallback part; a clean run is byte-identical apart from the new fields; the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 4, G20 DAW qualification (F22)
+
+#### MG-1142 — governance.daw_reaper_reports and daw_ableton_reports report not_run without evidence
+
+**Dependency:** none. **Spec slug:** mg-1142-daw-reaper-reports-not-run. **Scope:** today tools/repo_check/checks/daw_reports.cpp:529-535 prints OK and returns 0 when the evidence folder is missing, and the registration (tests/repo_check/batches/r6-280.cmake:24-26) passes on that text. governance.daw_ableton_reports has the same defect (OK while every Live run is pending). Both print NOT RUN and exit 77; cmake/RepoCheckDriver.cmake passes 77 through (today RepoCheckDriver.cmake:32 turns any non-zero exit into FATAL_ERROR, so exit 77 cannot reach CTest until that line is changed); mg_add_repo_check registers SKIP_RETURN_CODE 77; planted tests. Source: crosswalk T24, agreed by research; acceptance file docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md (research/paper). Group G20 (Wave 4). Start: after research's T6 verdict. Files: tools/repo_check/checks/daw_reports.cpp, tests/repo_check/batches/r6-280.cmake, cmake/RepoCheckDriver.cmake, the mg_add_repo_check function, their tests. Shared files: none. **Acceptance:** for both tests, with the evidence absent (or every Live run pending) the check prints NOT RUN, exits 77 and CTest shows it skipped (never passed); with evidence present it passes or fails as today; planted cases for both; the feature's spec names the tests for each.

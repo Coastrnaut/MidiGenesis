@@ -1910,6 +1910,10 @@
       "kind": "exempt",
       "class": "storage"
     },
+    "action:actionImportMidi": {
+      "kind": "exempt",
+      "class": "storage"
+    },
     "action:actionKeyboardReference": {
       "kind": "exempt",
       "class": "help"
@@ -2318,6 +2322,10 @@
       "class": "storage"
     },
     "dialog:QFileDialog:Folder for the recovery copy": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QFileDialog:Import MIDI": {
       "kind": "exempt",
       "class": "storage"
     },
