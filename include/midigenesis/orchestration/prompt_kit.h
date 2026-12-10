@@ -33,6 +33,11 @@ struct PromptEntry {
 const std::vector<PromptEntry>& promptCatalogue();
 // version 0 = the newest version of the id; nullptr when absent.
 const PromptEntry* findPrompt(std::string_view id, int version = 0);
+// MG-1018 (R8F07-AC03): strict lookup. An unknown id or version is the error orch.prompt.unknown ("unknown prompt <id>
+// v<version>", "newest" for 0); no fallback text is ever produced. The product's own prompt renders use it.
+Result<const PromptEntry*> requirePrompt(std::string_view id, int version = 0);
+// requirePrompt, then renderPrompt.
+Result<std::string> renderPromptById(std::string_view id, int version, const std::map<std::string, std::string>& values);
 // [{id, version, purpose, labSource, hash, bytes, placeholders}]
 Json promptCatalogueJson();
 // Placeholders of a text ({{NAME}}, NAME = A-Z 0-9 _), sorted and unique.

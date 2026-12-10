@@ -56,7 +56,7 @@ const Guide* findGuide(const std::string& f) {
     return nullptr;
 }
 
-const char* kCatalogue = "docs/lab/engineering/rounds/round4/ux/ia-catalogue.json";
+const char* kCatalogue = "resources/ux/ia-catalogue.json";
 const std::vector<std::string> kFlowSteps = {"open", "compose with ai", "accept", "connect", "brief", "plan",
                                              "generate", "approve", "edit", "review", "export"};
 const std::vector<std::pair<std::string, std::string>> kObsoletePaths = {
@@ -73,7 +73,7 @@ const std::vector<std::string> kFileSuffixes = {".sqlite", ".lock", ".json", ".m
                                                 ".txt",    ".log",  ".exe",  ".mgj"};
 const std::vector<std::string> kInputs = {"src/workspace/schema", "docs/lab/engineering/rounds/round3/ux/keyboard.md",
                                           "docs/lab/engineering/rounds/round3/ux/inventory.json",
-                                          "docs/lab/engineering/rounds/round4/ux/ia-catalogue.json"};
+                                          "resources/ux/ia-catalogue.json"};
 
 const std::regex& fenceRe() {
     static const std::regex re(R"(^\s*(`{3,}|~{3,})(.*)$)");
