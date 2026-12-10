@@ -12,7 +12,7 @@ only copy of that moved text. The REV-16 split map (`docs/lab/research-review-au
 from the manuscript at commit 51932a979. It carries the fix-pass edits of commit 738e97a45. The split commit febaab8dd
 removed the moved text from `manuscript.md`.
 
-**Numbering.** Unprefixed section and table numbers refer to this report. Its tables carry a T prefix (Tables T1-T12).
+**Numbering.** Unprefixed section and table numbers refer to this report. Its tables carry a T prefix (Tables T1-T15).
 "Manuscript Section N", "manuscript Table N" and "manuscript limitation N" refer to `manuscript.md` as numbered after
 the split. Manuscript limitations are the numbered list in manuscript Section 8.2. Literature is cited author-year
 against the reference list of `manuscript.md`. This report has no reference list of its own.
@@ -329,6 +329,29 @@ The AI song flow has these steps:
 4. Seeded engines compile the plan to a multitrack project.
 5. Role tasks may propose changes, which are staged as proposals.
 6. Accepted changes are committed to the workspace as new revisions.
+
+Table T13 gives the unit that crosses each boundary of this flow, from brief to evidence record. Manuscript Figure 2
+draws the same chain. The rows are condensed from `docs/lab/research-review-audit/rev16-pipeline-diagram.md`,
+section 3, rows 1-9 (REV-16, 2026-12-09). That file also has the diagram (its section 2) and the evidence file per
+row. Code locations are at the pin `f30c9b8d`; many of these files changed later on main. Status: *construction*
+holds by the code's design, *measured* means an experiment counted it, *hypothesis* means it was not tested.
+
+**Table T13.** Units at each pipeline boundary at the pinned build (`f30c9b8d`).
+
+| Stage | Input unit | Output unit | Failure classes | Counting unit | Status |
+|---|---|---|---|---|---|
+| 1. Brief | Prose prompt; optional genre, mood, key (text, at most 64 bytes), tempo in integer BPM, metre, target seconds (`plan_editing.h:35, 45-54`) | Studio: one request text (`planBriefText`, `plan_editing.cpp:427`). Offline: a `ConstraintSet` (`ai.h:84-97`) | Unrecognised genre: default preset `progressive_trance`, no notice (`ai.cpp:361`). Tempo conflicts kept as flags, not refused (`ai.cpp:347-354`) | Brief (X2: 24 briefs x seeds 1-3) | measured for the offline parser (X2); prose fidelity of the studio path is a hypothesis |
+| 2. Provider | `StructuredRequest`: model id, system text, user turns, max tokens (default 4,096; `provider.h:58-65`, `llm_song_plan.h:50`) | `StructuredResponse`: text, stop reason, token usage with a `reported` flag, failure (`provider.h:72-81, 104-117`) | 21 failure kinds (`provider.h:83-88`). Refusal and truncation end as `provider_failed`; none is repaired or resent (`llm_song_plan.cpp:344-356`) | Request (sha256 of the canonical request, `llm_song_plan.cpp:170-184`) | construction (tested-repo); no X1-X8 experiment calls a model |
+| 3. Plan text | Reply text, at most 64 KiB (`llm_song_plan.h:46`; `llm_song_plan.cpp:217-220`) | MGL text: the first fenced block that starts with `MGL`, else from the first `MGL ` line (`llm_song_plan.cpp:186-213`) | `plan.llm.too_large`, `plan.llm.empty`, `plan.llm.no_mgl` (`llm_song_plan.cpp:217-229`) | Plan (one per X8 cell; 229 cells, 183 with a plan; Table T14) | construction |
+| 4. Validation | MGL text | Accepted: `mgl::Document` (`ast.h:238-254`) and a `PlanDraft`. Rejected: up to 20 reasons, each a code, a `line:col` or field, and a message of at most 300 bytes (`llm_song_plan.h:47-48, 63-68`) | Parse class, exit 4; validation class, exit 5 (`exit_codes.cpp:8-16`). One repair turn (`kMaxLlmPlanRepairTurns = 1`, `llm_song_plan.h:49`), then `refused` (`llm_song_plan.cpp:376-380`). The repair request carries codes and locations, not the rejected plan (`llm_song_plan.cpp:161-165`) | X8 cell (arm x prompt x seed) | construction for the checks; the X8 acceptance counts come from an earlier harness that allowed two repair turns (Table T15) |
+| 5. Engines | `mgl::Document` plus a 64-bit seed (`compiler.h:30-35`) | `CompileResult`: composition, diagnostics, a source map from note ids to plan paths (`compiler.h:40-61`) | Exit 6: `mgl.compile.engine_failed`, `mgl.compile.invalid_score`, `mgl.compile.too_large` (more than 1,000,000 notes, `compiler.h:26-28`; `exit_codes.cpp:13-14`) | Compile run (X1: 72 generation and 60 MGL repeat pairs, Section 6.1; X8: 183 plans, two runs each) | measured (X1, X8 byte identity on one build) |
+| 6. Score | `Composition`: notes with start and duration in ticks (int64, `time.h:13`), pitch 0..127, velocity 1..127 (`score.h:18-29`), 480 PPQ by default (`score.h:115`). Commit input: `ChangeRequest` (`service.h:75-87`) | `CommitResult`: revision id, sequence, token, event (`service.h:98-104`). Command-line path: a `.mgproj` file (`mgl_cli.cpp:294-299`) | `ws.service.stale`, `ws.service.locked`, `ws.service.not_permitted`, `ws.service.read_only`, `ws.service.noop` and others (`service.h:217-220`); exit 7 (`ws_cli.cpp:34, 976`) | X4 edit case (320 cases in 8 workspaces, Table T4); the X1-X8 compile path writes files and does not commit | construction (tested-repo); X4 measured one command-line principal |
+| 7. MIDI export | `Composition` | SMF bytes, format 1, division 480 PPQ (`smf.h:27-31`); export version 2 by default at the pin, version 1 kept for historical files (`smf.h:52-61`) | No class for musical loss. Same-pitch overlaps are rewritten in version 2 (`smf.h:54-57`); on re-import the decompiler drops them with `mgl.decompile.overlap` (`decompiler.cpp:44, 382`). I/O failure: exit 3 (`mgl_cli.cpp:290-293`) | File (X5: 24 projects, 57,529 note events, Section 6.5; X8: 183 files) | measured (X5, X8; the X8 hashes were recorded at version 1 on an earlier build) |
+| 8. Metrics | `Composition` loaded from a project or MIDI file (`main.cpp:187`) | Per metric: value 0..1, confidence 0..1, `unknown` flag, explanation (`analysis.h:29-36`) | Unknown values are flagged and never scored as zero (`analysis.h:34`). Load failure: exit 3 or 4 (`main.cpp:188`). The command line reports the baseline catalogue only (`main.cpp:189`) | Metric x perturbation (X6); candidate set (X7) | construction for the arithmetic; validity per metric is a hypothesis (X6, X7 measured behaviour only) |
+| 9. Evidence record | Command records: argv, exit code, stdout, stderr (`exp/x8_run.py:39-54`), and the files above | JSON lines per cell or case; a manifest with sha256 of binaries, scripts and inputs (`exp/x8_run.py:181-185`); `artifact-manifest.json` | Binary or plan hash mismatch (`exp/x8_run.py:66, 99`); timeout after 600 s, recorded and not retried (`exp/x8_run.py:45-47`); lost raw record (deviation 23) | Row per cell or case | measured; a same-team record, not an independent reproduction |
+
+The offline path skips stages 2-4: a rule parser turns the prompt into a `ConstraintSet`, and the plan is built from
+it (`ai.cpp:299-361`). Seeds, repair turns, notes and tracks are not independent samples (manuscript Section 4.4).
 
 ### 2.2 The MGL plan language (implemented, tested-repo, tested-X1, tested-X5, tested-X8)
 
@@ -652,12 +675,12 @@ paired tests. X3 uses the strategy as its unit, a deviation from the brief unit 
 - **Missing data:** a failed generation, refused input or unknown metric value counts as a failure in the primary
   analysis and is excluded in a sensitivity analysis. All counts are reported.
 
-### 5.2 Deviations (entries 1-22 of 31, as of this branch)
+### 5.2 Deviations (entries 1-22 of 42)
 
-This section copies the first 22 entries of the deviations file (`docs/lab/paper/deviations.md`). As of this branch the
-file has 31 entries. Entries 23-31 were added on 2026-12-07 and 2026-12-08. They concern the regenerated X38 corpus and
-RC1 entries, not X1-X7. They are not copied here; Section 6.8 cites deviation 23. Entries 32-35 exist on the main
-branch, not on this branch yet. Entries 1-7 were written during the runs. Entries 8-16 were added after the
+This section copies the first 22 entries of the deviations file (`docs/lab/paper/deviations.md`). As of 2026-12-09 the
+file has 42 entries. Entries 23-42 were added from 2026-12-07 to 2026-12-09. They concern the regenerated X38 corpus,
+the RC1 runs and their reproduction, not X1-X7. They are not copied here; Section 6.8 cites deviation 23. Entry 42 is
+on the main branch and reaches this branch at its next merge of main. Entries 1-7 were written during the runs. Entries 8-16 were added after the
 adversarial review; they disclose departures the first draft had missed. Entries 17-21 were added later the same day
 (19 and 20 updated on 2026-12-04, UTC). Entry 22, for X8, was added after its run. Entries 19-21 record the literature
 process and a wording correction; the other 19 concern experiments. None changes a preregistered result. In
@@ -1068,11 +1091,12 @@ al. (2022), where the share of non-dominated solutions grows quickly with the nu
 
 ### 6.8 X8 detail
 
-All values are from `exp/x8-results.json` and `exp/x8-results.md` (generated by `x8_analyze.py`), with two
+All values are from `exp/x8-results.json` and `exp/x8-results.md` (generated by `x8_analyze.py`), with three
 exceptions. The repair-turn and code-distance paragraphs come from the MG-286 `cells.jsonl`, `real-run-meta.json` and
 git (post hoc, pass 3). The repair-turn paragraph, the tool-call counts and the generation timestamps cannot be
 re-verified, because their source files were lost (deviation 23). The code-distance paragraph comes from git and can
-still be checked. The plan is `exp/x8-plan.md`. Binaries: `midigenesis.exe` d5590d71...f67b7 and `midigenesis_ws.exe`
+still be checked. Table T14 and the failure classes below it also use the committed corpus census and MGL error
+taxonomy (added 2026-12-09 from REV-04). The plan is `exp/x8-plan.md`. Binaries: `midigenesis.exe` d5590d71...f67b7 and `midigenesis_ws.exe`
 69333a75...e83371, both hash-verified and not rebuilt. Only `midigenesis.exe` was run. Plan commit 0f939fec
 (2026-12-03T18:53:39-05:00). First command 23:54:48Z, last 23:55:14Z. 1,036 commands, 0 with a non-zero exit. 0 USD and
 0 provider calls; the run and analysis scripts contain no provider or network path. 187 inputs hashed (183 plans, two
@@ -1081,6 +1105,45 @@ still be checked. The plan is `exp/x8-plan.md`. Binaries: `midigenesis.exe` d559
 **Inputs per arm.** Recorded cells / accepted / plan files / plan sha256 equal to the record: Claude direct 56 / 54 / 54
 / 54; Claude with tools 55 / 55 / 55 / 55; Qwen direct 59 / 46 / 46 / 46; Qwen with tools 59 / 28 / 28 / 28 (229 cells,
 all keys unique). Qwen direct and Qwen with tools include 4 seed-99 cells each from a first pass (4 and 3 accepted).
+
+**Denominator flow and failure classes** (added 2026-12-09 from REV-04; post hoc). Table T14 follows the 229 recorded
+cells to the plans each measure uses. It is the source-cited form of manuscript Table 7. Rows come from
+`docs/lab/research-review-audit/rev04-x8-disclosure.md`, sections 3 and 3a. File abbreviations: x8 =
+`exp/x8-results.json`; census = `docs/lab/engineering/rounds/round6/results/corpus-census.json`; taxonomy =
+`docs/lab/engineering/rounds/round6/results/mgl-error-taxonomy.json`. "Lost" marks counts read from the raw MG-286
+record before its loss (deviation 23); they cannot be re-verified.
+
+**Table T14.** X8 denominators per arm (Claude direct / Claude tools / Qwen direct / Qwen tools).
+
+| Step | All | By arm | Source |
+|---|---|---|---|
+| Recorded cells (one model answer each) | 229 | 56 / 55 / 59 / 59 | x8:6, 12, 18, 24; x8:2947 (229 unique keys) |
+| Failed, no plan | 46 | 2 / 0 / 13 / 31 | recorded minus accepted (x8:6-25); census:25 (`status_failed` 46) |
+| - with no compiler diagnostic | 37 | 0 / 0 / 37 across the two Qwen arms | taxonomy:375-379; both Claude failures carry a diagnostic (taxonomy:404-408) |
+| - ended on a compiler diagnostic | 9 | 2 / 0 / 7 across the two Qwen arms | taxonomy:375-379; taxonomy:404-413 |
+| -- syntax (`mgl.parse.*`) | 4 | 0 / 0 / 4 Qwen | taxonomy:91-131 |
+| -- unknown name (engine, parameter, instrument) | 3 | 0 / 0 / 3 Qwen | taxonomy:49-66, 177-215 |
+| -- other checks (`mgl.compile.engine_failed`, `mgl.patch.overlap`) | 2 | 2 / 0 / 0 / 0 | taxonomy:68-87, 135-152 |
+| Accepted by the earlier harness, after up to two repair turns | 183 | 54 / 55 / 46 / 28 | x8:7, 13, 19, 25 (`recorded_ok`); census:7-15 |
+| - with no repair turn | 48 | 0 / 14 / 6 / 28 | lost; `archive/review-wave2/fact-audit-D.json:877` |
+| - after one repair turn | 77 | 12 / 41 / 24 / 0 | lost; as above |
+| - after two repair turns (beyond the product's limit) | 58 | 42 / 0 / 16 / 0 | lost; as above |
+| Scored in measure 5 (seeds 2026 and 7) | 176 | 54 / 55 / 42 / 25 | x8 measure 5 `realised`: 28+26, 30+25, 23+19, 13+12 (x8:1776, 1798, 1820, 1842, 1864, 1886, 1908, 1930) |
+| Seed 99, measures 1-4 and 6 only | 7 | 0 / 0 / 4 / 3 | 183 - 176 by arm |
+
+The committed files do not split the 37, or the 7 coded Qwen failures, between Qwen direct and Qwen tools: the
+taxonomy splits by source (`mg286-qwen` covers both Qwen arms), not by arm (rev04 section 3). The codes of the 9 coded
+failures follow by elimination (rev04 section 3a). The local provider has 9 records with a diagnostic
+(taxonomy:387-391). Two belong to pilot P1, not X8: `mgl.sem.duplicate_name` (Q1) and `mgl.arr.too_many_tracks` (Q3)
+(`docs/lab/p1/RESULTS.md:14, 16`). The other 7 are X8's Qwen failures: `mgl.parse.expected` 1 and
+`mgl.parse.unexpected_token` 3 (taxonomy:91-131), and `mgl.sem.unknown_engine` 1, `mgl.sem.unknown_param` 1 and
+`mgl.arr.unknown_instrument` 1 (taxonomy:49-66, 177-215). The two Claude failures are both in Claude direct
+(x8:12-13 shows none in Claude tools). Their codes are `mgl.compile.engine_failed` 1 (taxonomy:68-87) and
+`mgl.patch.overlap` 1 (taxonomy:135-152). All 9 coded failures came at a repair turn, none on the first turn, and none
+had a next turn: each code has an empty `first` field and a `repair` count (taxonomy:72-215). The derivation assumes
+one record per code attempt; the totals agree at 13 attempts and 13 records with a diagnostic (taxonomy:381-396). The
+committed codes name an engine, a parameter and an instrument, not a theme. Why the 37 failed, and that the 4 syntax
+failures followed truncated earlier turns, rests only on the lost error strings.
 
 **Repair turns** (added in pass 3; post hoc). In the MG-286 `cells.jsonl`, `repairs` counts the further attempts after
 a plan the compiler rejected. The benchmark's real-arm loop (`bench::generateRealArm` in
@@ -1094,7 +1157,22 @@ with 0 / 1 / 2 repair turns: Claude direct 0 / 12 / 42; Claude with tools 14 / 4
 Qwen direct 6 / 24 / 16; Qwen with tools 28 / 0 / 0 (all 28 with tool calls); in all 48 / 77 / 58. Within the
 product's limit of one repair turn, 125 of the 183 were accepted. The harness's repair message carried full
 diagnostics with hints. The product's carries only codes and locations, without the rejected plan. So this figure does
-not estimate how often the product would accept these plans.
+not estimate how often the product would accept these plans. Table T15 sets the two side by side
+(`docs/lab/research-review-audit/rev04-x8-disclosure.md`, section 3b).
+
+**Table T15.** Repair turns in the X8 harness and in the product.
+
+| | X8 harness (MG-286 `real_validation bench`) | Product at the pin |
+|---|---|---|
+| Repair turns allowed | 2 (`maxRepairs = 2` at d1a4b24a; run meta `"repairs": 2`, lost) | 1 (`kMaxLlmPlanRepairTurns = 1`, `llm_song_plan.h:49` at f30c9b8d) |
+| Repair content | full diagnostics with hints | diagnostic codes and locations only, without the rejected plan (`llm_song_plan.cpp:161-165` at f30c9b8d) |
+| Accepted with 0 / 1 / 2 turns | 48 / 77 / 58 (lost; `archive/review-wave2/fact-audit-D.json:877`) | not measured |
+
+Three consequences follow (rev04 section 3b). The 58 accepted after two turns would have been refused by the
+product's turn limit. The 77 accepted after one turn were within the product's turn limit but not under its repair
+content, so neither the 77 nor the 125 (48 + 77) estimates what the product would accept. X8 is conditioned on the
+harness's acceptance: it measures what the pinned build does with accepted plans, not an acceptance rate of the
+product or the models.
 
 **Generation build and code distance to the pin.** The Claude cells' first request (2026-12-01 21:43:34 UTC) came one
 minute after commit d1a4b24a; the Qwen cells ran 2026-12-02 11:37-18:08 UTC on the same branch, whose head moved from
@@ -1738,6 +1816,38 @@ was 4, 11, 5 and 0. One claim fell from A to B (the spend bound).
 was looked up in a scholarly index for retraction, type, date and a version of record. None was retracted. None of the
 works we label as preprints has a version of record we could match by first author and title. For the 302 works
 behind counted links, the newest citing works seeded the second wave.
+
+**Counting rule, link count and unreviewed links** (added 2026-12-09 from
+`docs/lab/research-review-audit/rev09-evidence-separation.md`, sections 8-10). Counts are those of the literature
+register, not of the works cited in this report.
+- *Rule as applied.* A link counts when it was read in full text, an independent link review under that reason
+  records identity ok, locator checked, finding accurate and verdict `supports`, the work is not already counted under
+  the reason, and, for links merged at revision 3 or later, a source URL and cache sha256 are recorded
+  (`paper/tools/integrate.py:278-284, 346-349`). Directness is not a condition. A reason passes with at least two
+  counted links, direct or not (`integrate.py:364`). Indirect links are reported as a separate count
+  (`integrate.py:482`; `paper/validation-report.md:9`). The search design's line "Abstract-only and indirect links are
+  reported separately" (`paper/search-design.md:46`) can be read as excluding indirect links. The tool reading is the
+  one applied, from the first integration on: commit 643eb104d already counted 126 indirect links of 201 (rev09
+  section 8).
+- *What it costs.* The link count does not measure support. If only direct links counted, 21 of 80 reasons would fail
+  the two-work minimum: 13 with one direct work and 8 with none (rev09 sections 5 and 8).
+- *392 against the 120-300 bounds.* The bounds come from the research brief: 80 reasons x 3 works = 240 links, bounds
+  120-300 (`docs/lab/engineering/research/research.md:21`). Only the floor of two counted links per reason is enforced
+  (`integrate.py:364`); no tool fails on a total above 300 or on a reason with more than 3 works. The upper bound was a
+  planning figure, never applied, and is not a recorded deviation in `paper/deviations.md` (rev09 section 9). The
+  count passed 300 with the revision-3 merges (commit 3b955a8bb, 351 links) and reached 392 at commit 53d7ed127
+  (rev09 section 9 table). Capped at 3 works per reason, the 392 would be 239. The other 153 are works beyond the
+  third, added to answer review and red-team findings. So 392 counts verified links, not independent support. The
+  figures that matter are 196 direct links, 317 distinct works and 59 of 80 reasons with two direct works (rev09
+  Summary and section 9).
+- *Unreviewed links.* The "Links without any review: 2" of the validation report (commits 3dc20cd66 to a6f090f39) are
+  RoCo (doi:10.1109/icra57147.2024.10610855) under C04-R3 and AGDebugger (doi:10.1145/3706598.3713581) under
+  C05-R4. Both are outside the 392 and uncounted (`paper/claim-evidence-matrix.csv:96, 122`). Neither got a link
+  review under its current reason. Neither would count as read: RoCo was rated partial under C04-R4, and
+  AGDebugger's finding was accurate only in part. Neither is cited as evidence in this report or the manuscript
+  (rev09 section 10). The register now lists 10 links without any
+  review (`paper/validation-report.md:8`), all uncounted. The counted totals are unchanged: 392 links, 317 works, 196
+  indirect (`paper/validation-report.md:6-9`).
 
 **Fact audit.** Five agents checked 586 statements of the manuscript: every number, every finding attributed to a
 cited work and every statement about the code. They checked them against the committed result files, the code at the
