@@ -26,7 +26,7 @@ What was not done:
 - Where this draft and a source differ, the source wins. REG wins over MAT.
 
 Evidence labels follow the plan (section 2.1). Every X number below is **Observed** unless it is marked post hoc.
-No X1-X8 number is confirmatory. "Preregistered" means only "fixed in the internal plan before the run".
+Every X1-X8 number is exploratory and descriptive. "Preregistered" means only "fixed in the internal plan before the run".
 
 ---
 
@@ -109,8 +109,12 @@ disk, because `out/` was not opened.
 | Unlogged commands | 360 second `analyze` runs in X5-X7, return code unchecked; all X6/X7 values come from them (item 9) | T |
 | X4 requests | 2,387 logged workspace requests, 132 s | H |
 
-Note: the committed `exp/briefs.json` hashes to 6e44663c... in this worktree. With carriage returns removed it hashes
-to the manifest value 3b1a61af.... The difference is line endings only. A re-check should hash the LF form.
+Note on line endings (checked 2026-12-09, see [experiments-discrepancies.md](experiments-discrepancies.md) item 3): the
+committed blob of `exp/briefs.json` hashes to the manifest value 3b1a61af... (`git show HEAD:docs/lab/paper/exp/briefs.json
+| sha256sum`). `.gitattributes` line "docs/lab/paper/exp/briefs.json text eol=lf" (commit f6e5d9cb1, 2026-12-05) makes
+every fresh checkout LF. Only a working copy written before that rule and never re-checked-out is CRLF; it hashes to
+6e44663c.... `exp/x12_analyze.py` is in the same state (blob 909c6c01..., the manifest value). A re-check hashes the
+committed blob or a fresh checkout.
 
 ### 3.2 Registration chronology
 
@@ -142,8 +146,11 @@ to the manifest value 3b1a61af.... The difference is line endings only. A re-che
 **X2 Prose vs structured**
 - Tempo, key, metre at seed 1: 24 of 24 per arm. Duration (prose, all seeds): 72 of 72. H.
 - Paired difference 0 for every brief (ceiling, item 6). H.
-- Post hoc: requested genre preset in 6 of 24 (prose) vs 24 of 24 (structured); 5 of 23 non-default names; McNemar
-  b = 18, c = 0, p = 7.6e-6; Newcombe paired 95% 0.51-0.88 (item 12). S.
+- Post hoc: requested genre preset in 6 of 24 (prose) vs 24 of 24 (structured); McNemar b = 18, c = 0, p = 7.6e-6;
+  Newcombe paired 95% 0.51-0.88 (item 12). S.
+- Post hoc: 5 of the 23 non-default genre names recognised. One of the 6 hits is B12, which asked for the default
+  `progressive_trance` (`exp/briefs.json` line 118, the only brief with that preset), so 6 - 1 = 5 of 24 - 1 = 23. S
+  (arithmetic on item 12 and the committed briefs).
 - Post hoc Newcombe intervals for tempo, key, metre: difference 0, 95% -0.138 to 0.138 (item 11). S.
 
 **X3 Parameter control**
@@ -156,12 +163,21 @@ to the manifest value 3b1a61af.... The difference is line endings only. A re-che
 - Stale 80 of 80, locked 80 of 80, invalid 80 of 80 refused with state unchanged; control 80 of 80 accepted. H.
 - Invalid refusals: 56 exit 4 (range checks), 24 exit 5 (id checks). H.
 - Workspace level: 8 of 8 with every case refused (Wilson 0.68-1.00, item 15). H.
+- Edit operation: control, stale and locked cases change one note's velocity by a delta drawn per case from the
+  non-zero integers in -20..+20 that keep the velocity in 1-127 (`exp/x4_run.py` lines 123-129, `velocity_edit`;
+  called at lines 204, 218, 256). Invalid cases make no velocity change; each injects one of the 10 field or id faults
+  (lines 132-165, `apply_invalid`, called at line 233). The harness docstring (lines 10-11) says "the same operation"
+  for all classes; the code shows that holds for three classes only. G.
 - `x4_results.json` 30bc39ee...1a27cb; `attempts_x4.jsonl` f92e4a08...aa91d; `x4_cases.jsonl` 3e2406e5...7fdc (manifest).
 
 **X5 Roundtrip**
 - Fixtures 19 of 20 identical; generated 2 of 24; overall 21 of 44 (Wilson 0.34-0.62). H.
 - Post hoc: 2,521 events lost, 0 added, all same-pitch overlaps; warnings sum to 2,521 (item 14). S.
-- Generated projects with overlaps: 22 of 24; 2,505 of 57,529 events (manuscript 5.5). S.
+- Generated projects with overlaps: 22 of 24; 2,505 of 57,529 canonical note events (4.4%), 24 to 302 per affected
+  piece. 57,529 is the total of all 24 generated projects (the 22 affected hold 56,403). Source: the fact audit's
+  recomputation from `x567_results.json` X5 rows (hashed in the manifest), recorded in
+  `paper/archive/review-wave2/fact-audit-C.json` line 489 and `fact-audit-D.json` lines 461-464. Check: 2,521 total
+  lost minus 16 in the fixture `02_long_watch` (`experiments.md` line 94) = 2,505. H.
 
 **X6 Metric behaviour**
 - 5 of 5 testable pitch metrics passed known groups; 2 misassigned (interval entropy, accent alignment); 1 missing. H.
@@ -476,8 +492,12 @@ E29, E44 and E59. It is a new sample, not the record (REV-04 section 5). Its cou
 
 The current file covers X1-X7 only, from 2026-12-03. Proposed changes when this draft is merged:
 
-1. **Framing.** The evidence-class table calls X1-X7 "Confirmatory (this paper, preregistered, offline)". The plan
-   bans "confirmatory". New wording: "exploratory and descriptive; fixed in an internal plan before the run".
+1. **Framing.** The evidence-class table (`experiments.md` line 15) calls X1-X7 "Confirmatory (this paper,
+   preregistered, offline)". The plan bans the word in the whole internal paper
+   ([rev06-16-internal-paper-plan.md](rev06-16-internal-paper-plan.md) line 73, section 2.1). The word also appears at
+   lines 17 and 185, in negated form ("never confirmatory", "not confirmatory"). New wording: "exploratory and
+   descriptive; fixed in an internal plan before the run". Exact replacements in
+   [experiments-discrepancies.md](experiments-discrepancies.md) item 4.
 2. **X8 added.** X8 is absent from the current file (it lives in `exp/x8-results.md` and manuscript 5.8). This draft
    adds it with the REV-04 classes, the denominator flow and the lost-record marks.
 3. **Verification class on every number.** New. X1-X7 numbers get the H, S or T class of section 2.2.
@@ -492,12 +512,16 @@ The current file covers X1-X7 only, from 2026-12-03. Proposed changes when this 
    exists; RC1 E31 and E32 test it).
 9. **Details to carry over from the manuscript.** Three facts are in the manuscript but not in the current file: X2
    "5 of 23 non-default genre names"; X5 "22 of 24 generated projects, 2,505 of 57,529 events"; X4 "velocity changed
-   by a random non-zero amount from -20 to +20 per case". The current file says "the same velocity change", which
-   reads as one fixed value. The harness (`exp/x4_run.py` lines 10-11 and 123-127) draws the delta per case. The
-   wording should follow the harness.
+   by a random non-zero amount from -20 to +20 per case" (manuscript line 500). The current file (line 157) says
+   "Every edit in every class is the same velocity change", which is wrong twice. The delta is drawn per case
+   (`exp/x4_run.py` lines 123-129), and the invalid class makes no velocity change at all (lines 132-165, 233). The
+   wording follows the code. Manuscript line 1985 repeats the wrong wording; that is for the manuscript owner. Exact fix
+   text in [experiments-discrepancies.md](experiments-discrepancies.md) items 1 and 2.
 10. **Deviation items.** The current file cites items 1-16. The new file also cites 18 and 22-35 where they touch a
     row. Item 35 (model pinned without a live `connect`) is newer than the plan's list of 26-34.
-11. **Line endings.** `exp/briefs.json` matches its manifest hash only in LF form. A note says so, so a re-check does
-    not report a false mismatch.
+11. **Line endings.** The committed `exp/briefs.json` matches its manifest hash. A `.gitattributes` rule
+    (`text eol=lf`, commit f6e5d9cb1) gives every fresh checkout LF. Only a stale working copy from before that rule is
+    CRLF. A note (section 3.1) tells a reader to hash the committed blob or a fresh checkout, so a re-check does not
+    report a false mismatch.
 
 Not changed: every X1-X7 number, interval and p value stays as recorded. No number was recomputed for this draft.
