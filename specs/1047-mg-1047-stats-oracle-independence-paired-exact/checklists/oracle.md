@@ -64,14 +64,15 @@ Defaults taken (no interaction): depth standard, audience reviewer, focus as nam
 
 ## Research protocol review (2026-12-09 via PM)
 
-- [ ] CHK034 Is the large-n Wilcoxon method defined with its range (26 to 500), algorithm, cross-check against enumeration and refusal above the range? [Completeness, Spec §FR-004, §Clarifications S2]
-- [ ] CHK035 Is the tolerance for the large-n p values declared as its own class with a stated reason, so no existing class is widened? [Clarity, Spec §FR-010]
-- [ ] CHK036 Is the published-anchor requirement stated per method group, including what happens when no source was read? [Coverage, Spec §FR-009, §Clarifications S3]
-- [ ] CHK037 Are the divergence classes, who proposes, who rules and the no-silent-edit rule specified? [Completeness, Spec §FR-019]
-- [ ] CHK038 Are the two-sided convention source and the secondary-source label for 1 + 1e-7 stated without contradicting the earlier clarification? [Consistency, Spec §Clarifications, §FR-019]
-- [ ] CHK039 Are the forbidden build and data paths (compile definitions, forced includes, include directories, data files) and the shared json.cpp named as requirements? [Constraint, Spec §FR-020]
+- [x] CHK034 Is the large-n Wilcoxon method defined with its range (26 to 500), algorithm, cross-check against enumeration and refusal above the range? [Completeness, Spec §FR-004, §Clarifications S2]
+- [x] CHK035 Is the tolerance for the large-n p values declared as its own class with a stated reason, so no existing class is widened? [Clarity, Spec §FR-010]
+- [x] CHK036 Is the published-anchor requirement stated per method group, including what happens when no source was read? [Coverage, Spec §FR-009, §Clarifications S3]
+- [x] CHK037 Are the divergence classes, who proposes, who rules and the no-silent-edit rule specified? [Completeness, Spec §FR-019]
+- [x] CHK038 Are the two-sided convention source and the secondary-source label for 1 + 1e-7 stated without contradicting the earlier clarification? [Consistency, Spec §Clarifications, §FR-019]
+- [x] CHK039 Are the forbidden build and data paths (compile definitions, forced includes, include directories, data files) and the shared json.cpp named as requirements? [Constraint, Spec §FR-020]
 
 ## Notes
 
 - Evaluated right after generation, before /speckit-tasks and /speckit-analyze (CLAUDE.md lesson 2026-12-03): 27/27 after spec fixes (CHK001 acceptance-to-test map; CHK003 refusal line form; CHK004 R2 table in the record; CHK005/011/012 strict-folder scope, digit rule and product file list in FR-013; CHK009 McNemar two-sided; CHK018 tie goldens built to change; CHK019 missing tol is an error; CHK022 empty inputs per method; CHK023 manifest mismatch).
 - Re-evaluated after the research objection (2026-12-09 via PM): 33/33 (CHK033 fixed: FR-016 names the product lines research pointed at as not opened).
+- Re-evaluated after the research protocol review (2026-12-09 via PM): 39/39 (CHK034 fixed: SC-002 now measures the enumeration-versus-polynomial cross-check and counts the large-n goldens).

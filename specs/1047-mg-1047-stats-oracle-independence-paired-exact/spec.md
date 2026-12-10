@@ -354,7 +354,8 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
 
 - **SC-001**: The independence test reports 0 defects on the real oracle list and detects 6 of 6 planted cases (the
   existing 3 plus product header name, shared constant and missing authorship record).
-- **SC-002**: The contract test passes with 100% of paired and proportion goldens matching (at least 25 cases) and
+- **SC-002**: The contract test passes with 100% of paired and proportion goldens matching (at least 27 cases), every enumeration-versus-polynomial Wilcoxon cross-check agreeing within relative
+  1e-12, and
   100% of planted wrong expectations rejected.
 - **SC-003**: With the tie-handling defect switched on, at least one golden fails and the contract test reports it
   caught.
