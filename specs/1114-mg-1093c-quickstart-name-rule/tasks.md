@@ -29,7 +29,7 @@ Goal: `checkLocation` reports `composer.location.reserved` for the new forms. In
 
 ## Phase 5: Polish
 
-- [ ] T006 Build Release through the build token and run `core.composer_quickstart`, the `core.r8_reliability_paths_*` cases (regex `^core\.r8_reliability_paths`) and `^(governance|docs)\.` through the test token; record results in specs/1114-mg-1093c-quickstart-name-rule/evidence/targeted-tests.md
+- [X] T006 Build Release through the build token and run `core.composer_quickstart`, the `core.r8_reliability_paths_*` cases (regex `^core\.r8_reliability_paths`) and `^(governance|docs)\.` through the test token; record results in specs/1114-mg-1093c-quickstart-name-rule/evidence/targeted-tests.md
 - [X] T007 Confirm `git grep -n reservedDeviceName -- src include` has no hit in src/composer/ (SC-004)
 
 ## Dependencies
