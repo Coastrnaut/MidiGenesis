@@ -291,10 +291,14 @@ void TestRealValidationStreams::twoProcessesLoseNoUpdate() {
     const auto codes = runProcesses({stress(ledger, "engineering", path("gate-control/A"), kSends, "A"), stress(ledger, "engineering", path("gate-control/B"), kSends, "B")},
                                     env);
     auto l = ai::loadKeyRingLedger(ledger.toStdString());
-    qInfo("PARALLEL GATE control without disk sync: exit %d/%d, ledger %s, spent %lld micros of %lld charged (lost %lld)", codes[0], codes[1],
-          l.ok() ? "parses" : "DAMAGED", l.ok() ? static_cast<long long>(l.value().combinedSpentMicros()) : -1LL,
-          static_cast<long long>(2 * kSends * kChargeMicros),
-          l.ok() ? static_cast<long long>(2 * kSends * kChargeMicros - l.value().combinedSpentMicros()) : -1LL);
+    const Json ca = readJson(path("gate-control/A/result.json")), cbr = readJson(path("gate-control/B/result.json"));
+    const std::int64_t okc = ca["sends_ok"].asInt() + cbr["sends_ok"].asInt();
+    qInfo("PARALLEL GATE control without disk sync: exit %d/%d, A %lld ok (stop '%s'), B %lld ok (stop '%s'), ledger %s, spent %lld micros of %lld "
+          "charged by the answered sends (lost %lld)",
+          codes[0], codes[1], static_cast<long long>(ca["sends_ok"].asInt()), ca["refused_code"].asString().c_str(),
+          static_cast<long long>(cbr["sends_ok"].asInt()), cbr["refused_code"].asString().c_str(), l.ok() ? "parses" : "DAMAGED",
+          l.ok() ? static_cast<long long>(l.value().combinedSpentMicros()) : -1LL, static_cast<long long>(okc * kChargeMicros),
+          l.ok() ? static_cast<long long>(okc * kChargeMicros - l.value().combinedSpentMicros()) : -1LL);
 }
 
 // Two streams against a combined cap with 0.1 USD of room: both stop with keyring.combined_cap and the ring never goes
