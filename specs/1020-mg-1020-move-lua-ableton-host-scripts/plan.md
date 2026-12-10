@@ -1,113 +1,50 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: DAW host scripts to tools/daw; installed tree without a checkout (MG-1020)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1018-1022-resources` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1020-mg-1020-move-lua-ableton-host-scripts/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`git mv` the two host scripts to `tools/daw/`. Repoint cmake/owner/reaper_import.cmake (lines 7, 47, 58) and
+cmake/owner/ableton_import.cmake (lines 12, 180), the no-Python-tooling allow-list entry and its self-test path
+(tools/repo_check/checks/no_python_tooling.cpp), the DAW report check comment (tools/repo_check/checks/daw_reports.cpp)
+and scripts/README.md. A new CMake script test `cli.r8_install_tree_offline` (tests/r8/install/install_tree.cmake):
+checks the two moved scripts' digests (LF-folded, hand-entered blob digests), runs `cmake --install` of the build folder
+into `<WORK>/mg install é`, writes the installed-tree manifest, runs the build-tree `midigenesis generate --preset techno
+--seed 7` for the reference, then from `<WORK>/elsewhere` with PATH = operating-system folders only runs the installed
+generate and `midi-export`, applies the docs-absence rule to each run, and a planted run (`midigenesis validate
+docs/planted.mid`) must be flagged by the same rule.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: CMake 3.25 script test; C++20 for the allow-list edit.
+**Primary Dependencies**: the existing install rules (cmake/MidiGenesisInstall.cmake, Qt deploy), the `midigenesis` CLI.
+**Storage**: scratch folder `${CMAKE_CURRENT_BINARY_DIR}/r8_install_tree` only.
+**Testing**: `cli.r8_install_tree_offline` (new), `repo_check.r6_289*` owner-tools driver (paths), `governance.no_python_tooling`
+(or the repo_check test that runs it; allow-list and self-test).
+**Target Platform**: Windows x64 primary; the script picks the OS search path per platform.
+**Project Type**: file move + test.
+**Performance Goals**: test under 900 s (install with Qt deploy plus two short CLI runs).
+**Constraints**: no product code change; Windows outputs byte-identical; no docs, out/ or holdout access.
+**Scale/Scope**: 2 files moved, about 6 edits, 1 new test.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+Principle I (Windows primary, portable seams), II (offline), V (planted negative), VII (history preserved: lab
+inventory, closed specs and old records keep the old path): PASS. Post-design: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tools/daw/reaper_import_check.lua                    # git mv
+tools/daw/ableton/MidiGenesisCheck/__init__.py       # git mv
+cmake/owner/reaper_import.cmake, cmake/owner/ableton_import.cmake
+tools/repo_check/checks/no_python_tooling.cpp, tools/repo_check/checks/daw_reports.cpp
+scripts/README.md
+tests/r8/install/install_tree.cmake (new); registration in tests/cli/CMakeLists.txt
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
