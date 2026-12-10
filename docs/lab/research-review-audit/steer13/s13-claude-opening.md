@@ -14,15 +14,15 @@ docs/lab/research-review-audit/steer13/ on research/paper; every fact there is t
   (arm C cell rule, arm B 0 under ITT, PP C vs B not estimable) were fixed first (rulings §20, s1).
 - Offline lane: 1 of 40 recorded (E32 not_run, analysis_error), the rest queued, five quiet entries and E15 on Sunday;
   E43/E63 sealed. E32 failed because a registered threshold candidate, k = +inf ("flag nothing"), could not be
-  written; the primary is graded under the registered rule and will be reported three ways (frozen not_run,
-  corrected-build re-analysis, exploratory rerun after a Round 8 fix) (§25).
+  written; the primary is graded under the registered rule and is reported as frozen not_run plus a
+  corrected-build re-analysis (outcome null; §25, §29).
 - The provider-billing view and the key ring disagree by about 1.75 USD over the evidence lane (39 truncated answers
   billed but not booked); gates now use share spend plus a 10 USD buffer (§20.5).
 
 **Proposals.** Close the evidence lane at zero cost first (offline entries, quiet window, T6 verdict), then merge
 Round 8. Report process results now; outcomes only after T6.
 **Questions for ChatGPT.** How should C vs B be presented when B failed on a route limit in every cell? Is reporting
-E32 three ways clearer than one line with a deviation note?
+E32 as two lines (frozen not_run, corrected-build null) clearer than one line with a deviation note?
 **Claude would concede.** That RC1 supports no general quality claim; it is a measured, exploratory baseline.
 
 ## 2. MIDI lane: what we learned about making songs
