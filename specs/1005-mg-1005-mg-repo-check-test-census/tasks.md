@@ -75,7 +75,7 @@
   census twice into the build tree, rows == listing tests, byte-identical, `test census: OK`
 - [X] T018 Register `governance.r8_test_census_selftest` and `governance.r8_test_census` in
   tests/repo_check/batches/r8-g2.cmake and add tests/repo_check/parity/r8-g2.json (new check, replaces no file)
-- [ ] T019 Configure, build and run targeted tests through the token wrappers: the two new tests,
+- [X] T019 Configure, build and run targeted tests through the token wrappers: the two new tests,
   `^(governance|docs)\.`, `governance.r6_repo_check_helpers`, `governance.r6_repo_check_batch_parity`,
   `governance.r7_windows_only_labels`, `governance.r6_test_honesty`; record results in the feature report
 

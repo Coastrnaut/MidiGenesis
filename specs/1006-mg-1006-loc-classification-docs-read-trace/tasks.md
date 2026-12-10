@@ -59,7 +59,7 @@
   `governance.r8_regex_census`, `_selftest`, `governance.r8_dep_graph_selftest`, `governance.r8_dep_graph_fixture`
   (SKIP_REGULAR_EXPRESSION "SKIPPED:"), `governance.r8_read_trace_selftest`, `governance.r8_read_trace_fixture`, the
   fixture executable target; add the four checks to tests/repo_check/parity/r8-g2.json
-- [ ] T014 First repository runs: fix class table gaps (every top-level path classed; purpose table stays empty); reconfigure,
+- [X] T014 First repository runs: fix class table gaps (every top-level path classed; purpose table stays empty); reconfigure,
   build and run targeted tests through the token wrappers (the new tests, `^(governance|docs)\.`); record results
 
 ## Dependencies
