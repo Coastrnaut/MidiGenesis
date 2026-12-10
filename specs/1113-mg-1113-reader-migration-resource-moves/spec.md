@@ -15,6 +15,18 @@
 - The largest area is the engineering research register (`docs/lab/engineering/research/**`, about 1,134 rows); others are engineering rounds data (about 138), lab reference guides and architecture, song MIDI sets, cycles bands, tool data, and the public `docs/cli`, `docs/mgl`, `docs/mcp` references.
 - Predecessors: MG-1099 (rows), MG-1018 (read trace), MG-1053 (documentation count check), MG-1086 (feature lifecycle, specs folder rules), MG-1087 (obsolete checks retired). Start: after the experiments end.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (CLAUDE.md "never stop a run to ask"): each question was answered with the recommended option as a reversible agent decision, reported to the lead in the hand-back.
+
+- Q: What happens to a row classed "machine-read" in count record 1 whose reader no longer exists on the implementation base (for example retired by MG-1087)? → A: It is not moved; it is listed with reason `no-reader` and handed to MG-1125 (retire and merge waves) for a per-path owner decision.
+- Q: In what order do the area waves run? → A: Largest first (cycle-time rule 7): the engineering research register (split into sub-waves of at most 3 h each), then engineering rounds data, then lab reference and catalogs, then songs, cycles and tool data, then the public `docs/cli`, `docs/mgl`, `docs/mcp` references.
+- Q: How is a move recorded so history follows the file? → A: One `git mv` per file with its readers repointed in the same commit; no copy-then-delete, no content change in the move commit.
+- Q: Are public reference pages under `docs/cli`, `docs/mgl`, `docs/mcp` that a test reads moved out of `docs/` as resources? → A: The machine-read part moves to a resource (treatment (b) of FR-003 when the page is also for people), and the page's full text is queued for the MG-1100 reference volume; a public page is never just deleted here.
+- Q: Who is told when a research-owned script (`scripts/experiments/`) is repointed? → A: The change notes it in its hand-back to the lead, who relays it to research; the repoint is path-only and needs no research approval.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Machine resources leave docs/ (Priority: P1)
@@ -75,6 +87,7 @@ The lead needs the work cut into area waves (public references; lab reference an
 ### Functional Requirements
 
 - **FR-001**: Every row of count record 1's 1,350 non-prose machine resources that is not protected MUST move to a resource path outside `docs/` next to (or named by) its reader, byte-unchanged, with the old path removed in the same commit.
+- **FR-001a**: A machine-read row with no reader left on the implementation base MUST NOT be moved; it is listed with reason `no-reader` for MG-1125.
 - **FR-002**: Every reader of a moved path (source, include, test, tool, CMake, script, CI, and dynamic reads found by the MG-1018 read trace) MUST be repointed in the same commit as the move.
 - **FR-003**: Each of the 170 code-read prose files MUST get one recorded treatment: (a) whole-file resource move, or (b) reader switched to a byte-identical extract resource plus the full text queued for the manual (MG-1100) with path and commit. No prose text is deleted by this feature.
 - **FR-004**: The work MUST be cut into area waves, each with its own move table and batch gate; any wave estimated over 3 h MUST be split before work starts.
