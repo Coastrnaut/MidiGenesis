@@ -118,3 +118,7 @@ qt.real_song_resume_commits_once, core.budget_*, core.provider_budget_*, core.ke
 `^(governance|docs)\.` run passed except the known failures (quality_gate, quality_gate_negative,
 r6_evidence_build_record, r8_dispositions, r8_spec_readers, r8_loc_census). T018-T022 stay open: split to a follow-up id
 (lead 2026-12-10).
+
+## Phase 11: Convergence
+
+- [ ] T029 Compare the production preflight limits (committed + song worst case, + album bible, against the stop line and the cap) in integer micro-USD in tests/tools/real_validation.cpp `preflight()` per FR-006 (partial)
