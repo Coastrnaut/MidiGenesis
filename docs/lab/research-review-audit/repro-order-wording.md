@@ -5,8 +5,7 @@ order into the paper docs other than `manuscript.md`. Plan of record: `rev13-rep
 
 Wording used everywhere:
 - Step W: "same-host recomputation (Windows, same frozen binaries)". Frozen bin-root binaries (manifest `cddd8b152`),
-  stored outputs, zero paid calls, exact equality. A repeatability check, never called independent. Deviation item 40
-  (pending): the owner approved at 20:34 EST; the row waits for the lead's append.
+  stored outputs, zero paid calls, exact equality. A repeatability check, never called independent. Deviation item 40, `eaaf3d76d`: the owner approved at 20:34 EST; the row is on main at eaaf3d76d.
 - Linux Track A: "same host, same commit, alternate OS and toolchain (Linux under WSL2)". Legs A-L1, A-L2, A-L3. REV-13
   section 4 tolerances. Not independent. Deviation item 38, `8d24fd057`.
 - macOS: "A-ind (macOS arm64): independent host, cross-platform, same project team". First independent-host leg, not

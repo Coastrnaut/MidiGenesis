@@ -645,11 +645,11 @@ sections (research rulings of 2026-12-09 evening), and the hand-over record in
 - **Planned reproduction (after the runs; no outcome yet).** Order set by the owner on 2026-12-09: Windows, then
   Linux, then macOS. Each step is reviewed by research before the next one starts. Step W, "same-host recomputation
   (Windows, same frozen binaries)", recomputes every reported RC1 number from the stored outputs with the frozen
-  bin-root binaries (manifest `cddd8b152`). It makes no paid calls and requires exact equality (deviation item 40
-  (pending)). It is a repeatability check, not an independent reproduction. Linux Track A is "same host, same commit,
-  alternate OS and toolchain (Linux under WSL2)" (deviation item 38, `8d24fd057`). Its legs are A-L1 (dev fixtures),
-  A-L2 (recompute from stored outputs) and A-L3 (offline re-execution of the RC1 offline entries), under the REV-13
-  section 4 tolerances. It is not independent. The macOS step is "A-ind (macOS arm64): independent host,
+  bin-root binaries (manifest `cddd8b152`). It makes no paid calls and requires exact equality (deviation item 40,
+  `eaaf3d76d`). It is a repeatability check, not an independent reproduction. Linux Track A is "same host, same
+  commit, alternate OS and toolchain (Linux under WSL2)" (deviation item 38, `8d24fd057`). Its legs are A-L1 (dev
+  fixtures), A-L2 (recompute from stored outputs) and A-L3 (offline re-execution of the RC1 offline entries), under
+  the REV-13 section 4 tolerances. It is not independent. The macOS step is "A-ind (macOS arm64): independent host,
   cross-platform, same project team" (deviation item 39, `cb74b0013`). It is the first independent-host leg, not an
   independent group. It uses an unpatched `macos-appleclang-release` build and cross-architecture tolerances. If a
   platform patch is needed, its legs are reported as "not reproduced (platform patch needed)". Track B is retired, and
