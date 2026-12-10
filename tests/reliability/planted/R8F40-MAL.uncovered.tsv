@@ -1,0 +1,3 @@
+id	fault	component	acceptance	tests	status	reason	review
+P02	crash rows only, so MAL has no covered row	planted	R8F40-AC01	core.r8_reliability_crash_loop	covered		pending
+P03	a MAL row that is only a gap	planted	R8F40-MAL		gap	planted gap	pending
