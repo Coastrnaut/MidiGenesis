@@ -22,10 +22,10 @@ feature touches only `tests/` and its own check registration.
 Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
 
 - Q: Which folders form the first tranche? → A: The Round 7 studio command folders `tests/r7/{analysis_outputs,
-  corpus,lab,plan,smf}` into `tests/cli/studio/<capability>`, `tests/r7/theory_fixtures` into `tests/theory/fixtures`,
+  corpus,lab,plan,smf}` into `tests/cli/studio/<capability>` (lab and plan into a `check` subfolder because those folders already hold files), `tests/r7/theory_fixtures` into `tests/theory/fixtures`,
   and the Round 6 non-entry folders `tests/r6/{album_checks,audit,budget,multikey,recheck,revision,semantic_merge}`
-  into `tests/album/checks`, `tests/ai/{audit,budget,multikey}`, `tests/orchestration/recheck` and
-  `tests/workspace/{revision,semantic_merge}`; every other round-named folder is in the census with its reason.
+  into `tests/album/checks`, `tests/ai/{audit,budget,multikey}`, `tests/orchestration/{recheck,revision}` and
+  `tests/workspace/semantic_merge`; every other round-named folder is in the census with its reason.
 - Q: Does the pins manifest count as a pinned record? → A: Yes. `tests/fixtures/pins-manifest.json` names files with
   their hashes and is regenerated only with a recorded reason, so a folder holding a file it names (for example
   `tests/r7/validity_sets`, `tests/r7/linux_qt`) does not move; the same holds for the disposition table
