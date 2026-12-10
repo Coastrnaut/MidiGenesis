@@ -1,13 +1,14 @@
 // MG-1046 `kit report --runs DIR [--runs DIR ...] --out FILE` (mg.kit.report/1): kit run folders grouped by the corpus
-// id and version of their plans. Each group's denominator is the planned units of its runs (every planned attempt,
-// whatever its status: S9-14); a group lists one row per run (definition id, plan sha256, split, planned units and the
-// count of each final status, `not_recorded` for a planned attempt with no line). Versions are never combined: there
+// id and version of their plans. Each group's denominator is the planned units of its runs (a unit is one brief and
+// seed, the plan's pair_key, whatever its attempts' statuses: S9-14); a group lists one row per run (definition id,
+// plan sha256, split, planned units, planned attempts and the count of each final attempt status, `not_recorded` for a planned attempt with no line). Versions are never combined: there
 // is no total row across groups. Runs planned without a corpus form the group with corpus null.
 #include "promote.h"
 
 #include "canonjson.h"
 
 #include <map>
+#include <set>
 
 namespace mgevidence::kit::prom {
 
@@ -45,9 +46,11 @@ Command reportCommand() {
                 g["rows"] = mg::Json::array();
             }
             std::map<std::string, std::int64_t> statuses;
-            std::int64_t planned = 0;
+            std::int64_t attempts = 0;
+            std::set<std::string> units;
             for (const auto& at : plan["attempts"].asArray()) {
-                ++planned;
+                ++attempts;
+                units.insert(at["pair_key"].asString());
                 const rec::Attempt* x = L.find(at["attempt_id"].asString());
                 ++statuses[x ? x->status : "not_recorded"];
             }
@@ -56,7 +59,9 @@ Command reportCommand() {
             row["definition_id"] = plan["definition_id"];
             row["plan_sha256"] = plan["plan_sha256"];
             row["split"] = corpus["split"];
+            const auto planned = static_cast<std::int64_t>(units.size());
             row["planned_units"] = planned;
+            row["planned_attempts"] = attempts;
             mg::Json st = mg::Json::object();
             for (const auto& [k, n] : statuses) st[k] = n;
             row["statuses"] = st;
