@@ -8,6 +8,24 @@ planning note F08-shared-utilities.md §2.2 AC04, §3.3 Process, §6 AC04. Depen
 WIN-tagged: implementation starts only after Sat Dec 12 23:59 EST, because it edits the evidence poller used by the
 RC1 runs; specify..analyze now. Shared-file order S9 (tools/evidence/**): MG-1023, then MG-1027 (poll), then MG-1022.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: What limits apply when a caller does not set them? → A: Time limit 120 s, output limit 16 MiB, error limit
+  16 MiB. There is no "no limit" value; a caller that needs more sets a larger number explicitly.
+- Q: Does the child get the caller's environment? → A: Yes, the caller's environment is inherited and the given entries
+  are added or replace existing ones (same as the poller and the test harness do today).
+- Q: How is standard input given? → A: Either as text or as a file path (the poller passes a file today); with
+  neither, the child's standard input is empty and closed.
+- Q: Is stopping the whole child tree on timeout a change for the poller? → A: Yes, an intended one: today only the
+  direct child is stopped on a timed-out one-shot run; afterwards its descendants are stopped too. Recorded fields do
+  not change (timeout still records a null exit code).
+- Q: Which outcome is reported when the child exits normally but one stream passed its limit? → A: `output_cap`, with
+  the exit code reported and `truncated` true; `exited` is reported only when nothing was discarded.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A child process can never hang the caller or exhaust its memory (Priority: P1)
@@ -68,7 +86,8 @@ runs (WIN tag).
 - A child that closes its streams but keeps running: the limit still applies to the process, not to stream end.
 - Text to the child's standard input is written and the input is closed, so a child reading to the end does not hang.
 - Arguments with spaces, quotes or non-ASCII characters reach the child unchanged.
-- A limit of zero bytes keeps no output but still reports `output_cap` only if the child wrote something.
+- A limit of zero bytes keeps no output and reports `output_cap` only if the child wrote something; a run that
+  passed no limit and was not stopped reports `exited`.
 - The existing command runner keeps its behaviour for its callers (no limits) unless a caller is moved explicitly.
 - A Windows start failure that printed nothing under machine load (0xC0000142) is reported as `start_failed` with that
   code; the shared runner does not retry by itself (retry is a caller decision).
@@ -78,7 +97,8 @@ runs (WIN tag).
 ### Functional Requirements
 
 - **FR-001**: The platform seam MUST offer one bounded runner taking a program, its arguments and options (time limit,
-  output limit and error limit in bytes, working folder, text for standard input, added environment entries) and
+  output limit and error limit in bytes, defaults 120 s, 16 MiB and 16 MiB; working folder; standard input as text
+  or as a file path, empty and closed when neither is given; environment entries added to the inherited environment) and
   returning an outcome (`exited`, `timeout`, `start_failed`, `output_cap`), the exit code when the child exited,
   the kept output and error text, a `truncated` flag and a message.
 - **FR-002**: On `timeout` the runner MUST stop the child and every process it started (Windows: the whole job; POSIX:
@@ -92,7 +112,8 @@ runs (WIN tag).
   separate product implementation and neither is edited by this feature, except that the evidence poller's one-shot
   runs (port query, non-Windows exec, plain exec) move to the shared runner after the paid window.
 - **FR-007**: The evidence poller's recorded outputs MUST be unchanged by the move (same JSON records, files and exit
-  codes, timeout recorded as a null exit code).
+  codes, timeout recorded as a null exit code). The one intended behaviour difference is that a timed-out one-shot run
+  now stops the child's descendants too.
 - **FR-008**: The existing command runner MUST keep its signature and behaviour; its callers are not moved by this
   feature.
 - **FR-009**: The tests MUST use a separate small test child program (not a shell builtin) so the four modes are the
@@ -100,8 +121,8 @@ runs (WIN tag).
 
 ### Key Entities
 
-- **Run options**: time limit (seconds), output limit, error limit (bytes), working folder, standard input text,
-  environment additions.
+- **Run options**: time limit (seconds, default 120), output limit and error limit (bytes, default 16 MiB each), working
+  folder, standard input text or file, environment additions.
 - **Run result**: outcome, exit code (only for `exited` and `output_cap`), output, error, truncated, message.
 
 ## Success Criteria *(mandatory)*
