@@ -41,7 +41,7 @@ build/test tokens from the slot root.
 
 ## Phase 6: Polish
 
-- [ ] T014 If pin/manifest counts changed, regenerate the pins manifest through goldens_update CLASS=pins and run its test
+- [X] T014 If pin/manifest counts changed, regenerate the pins manifest through goldens_update CLASS=pins and run its test. Result: stats_methods contract count 99 -> 120 regenerated with CLASS=pins; CHECK_PINS OK (1372 files)
 - [ ] T015 Merge origin/round8/mg-1083j-stats-parity state check (branch base), then targeted tests through the test token: oracle.stats_methods_contract, governance.r6_stats_parity_native, governance.r8_stats_oracle_coverage*, oracle.stats_bootstrap_mc, ^(governance|docs)\.; record results here
 
 ## Dependencies
