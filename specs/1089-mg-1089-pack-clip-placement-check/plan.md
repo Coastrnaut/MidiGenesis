@@ -1,113 +1,74 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Pack and clip placement check
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `round8/mg-1088-1090-daw` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A new independent program `mg_oracle_daw_pack PACKDIR REPORT` (oracle family: oracle SMF reader + oracle JSON reader,
+no product code) checks a host pack-import report against a producer pack (stems.json v3): `one_origin`,
+`clip_intervals`, `clip_trim`, `single_conductor`, `roles`. CTest `daw.pack_placement` runs it on a committed pack
+fixture (song, two stems, one clip with nonzero start) and an agreeing report, then on five planted negatives and a
+trimmed-clip case made at test time.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (standard library only), CMake script driver
+**Primary Dependencies**: `tests/oracles/fileformat/smf.{h,cpp}` (`parseSmf`, events), `tests/oracles/metric_family/json.{h,cpp}`
+(`readJsonFile`, `JValue`); `mg_add_oracle_target` (cmake/MidiGenesisOracles.cmake) so the independence check lists it
+**Storage**: pack directory and report file on disk (read only)
+**Testing**: CTest `daw.pack_placement`; targeted: `^daw\.`, `^governance\.oracle_independence$`,
+`^governance\.r8_oracle_contamination$`, `^(governance|docs)\.`
+**Target Platform**: Windows x64 of record; portable C++
+**Project Type**: native test tool
+**Performance Goals**: < 60 s (SC-004)
+**Constraints**: files under `tests/daw/` plus the include line in `tests/CMakeLists.txt` (already added by MG-1088);
+no product headers (oracle independence); no DAW, network or evidence access
+**Scale/Scope**: fixture of 2 stems, 1 clip (2 clip files), ~20 notes; 6 planted cases
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|-----------|--------|
+| I Native toolchains | Pass: C++/CMake only. |
+| II Offline, deterministic | Pass: no network; sorted multiset compare. |
+| IV Verified MIDI correctness | Pass: independent SMF reader; every stem and clip note compared. |
+| V Test-first | Pass: fixture, agreeing report and planted rows with expected lines before the program. |
+| VI No unsupported claims | Pass: host pack run stays "not run"; trim is reported, never agreement. |
 
-[Gates determined based on constitution file]
+Post-design re-check: Pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tests/daw/
+├── CMakeLists.txt                 # + mg_oracle_daw_pack target and daw.pack_placement
+├── pack_check.cpp                 # the program (oracle family)
+├── PackPlacement.cmake            # driver: agree, planted rows, trim case
+├── pack_planted.txt               # name|check|count|old|new|fragment (state DIFFER or info)
+└── fixtures/pack/
+    ├── stems.json                 # v3 subset (ppq, tempos, meters, song, stems, clips)
+    ├── pack_song.mid, stems/01-Keys.mid, stems/02-Bass.mid, clips/outro/01-Keys.mid, clips/outro/02-Bass.mid
+    └── report.json                # agreeing pack report (schema 2, pack true, item source)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+1. Read stems.json (ppq, tempos, meters, song.file, stems, clips) and the report; refuse a report without
+   `schema_version` 2 and `pack` true ("not a schema 2 pack report", exit 1); usage errors exit 2.
+2. Host positions to ticks with the MG-1088 rule (llround(qn*ppq), off grid beyond 1e-6 QN). Note tuples (channel,
+   pitch, velocity, start, end) compared as sorted multisets, lines in the MG-1088 forms with the item's source as tag.
+3. `roles`: map source → items; each non-excluded stem file and each clip file exactly once; song file or unknown
+   source is a difference; stem item track name == stem name.
+4. `one_origin`: stem item start tick == 0; notes == song track `index` notes (independent reader, FIFO pairing).
+5. `clip_intervals`: clip item start tick == start_tick; end tick <= start_tick + length_ticks; notes == clip file
+   notes + start_tick. `clip_trim`: end tick < declared end → info line "clip <name> <file>: item ends at Q, declared
+   end Q (trimmed by N ticks)".
+6. `single_conductor`: for each stems.json tempo change: markers at its QN with matching BPM (1e-3) exactly once;
+   for each meter change: markers at its QN with timesig_num > 0 and matching n/d exactly once; any marker whose QN
+   is not a declared change position is "extra marker".
+7. Output: `<check> agree|DIFFER|info[ - lines joined by "; "]` per check in the order roles, one_origin,
+   clip_intervals, clip_trim, single_conductor; then `pack placement: checks=5 differ=D info=I`.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.

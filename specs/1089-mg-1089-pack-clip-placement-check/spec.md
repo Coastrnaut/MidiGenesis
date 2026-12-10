@@ -20,9 +20,10 @@ both in this branch; the pack format is stems.json version 3 with the `clips` ar
 
 Autonomous run: each answer is the recommended reversible default.
 
-- Q: Where does the pack check run, as a repository check or as a test program? → A: As a test program in
-  `tests/daw/` (`daw_pack_check`, run through the test runner), because the plan entry assigns only `tests/daw/` to
-  this feature; it can move into a tool later without changing its output contract.
+- Q: Where does the pack check run, as a repository check or as a test program? → A: As a standalone test program
+  built from `tests/daw/` (`mg_oracle_daw_pack`, an independent oracle-family program that uses only the oracle SMF
+  reader and the oracle JSON reader), because the plan entry assigns only `tests/daw/` to this feature; it can move
+  into a tool later without changing its output contract.
 - Q: Is the song file itself expected in a pack import? → A: No. A pack import holds the stems and the clips; an item
   whose source is the song file is a `roles` DIFFER ("song file imported with the stems"), because it doubles every
   note.
