@@ -13,6 +13,7 @@ file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 file(READ "${_tsv}" _base)
 string(REPLACE "\r" "" _base "${_base}")
+string(REGEX REPLACE "\n+$" "" _base "${_base}")  # rows are appended below as "\n<row>"
 set(_failures 0)
 
 # Column index of a crosswalk field (header order of data-model.md).
