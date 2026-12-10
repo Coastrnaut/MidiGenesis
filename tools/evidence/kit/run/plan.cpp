@@ -3,6 +3,8 @@
 // seed by seed, then the brief's arm order. brief_seed is a decimal string (64-bit unsigned, beyond JSON's int64).
 #include "run.h"
 
+#include "../promote/promote.h"
+
 #include "canonjson.h"
 #include "files.h"
 
@@ -64,28 +66,67 @@ Command planCommand() {
     c.name = "kit plan";
     c.summary = "MG-1043: plan a kit definition: attempt ids, pairing and the seeded per-brief arm order (mg.kit.order/1)";
     c.schema = kPlanSchema;
-    c.usage = "--definition FILE --operations FILE --brief-sets FILE --briefs FILE --master-seed N --out FILE";
-    c.valueOptions = {"definition", "operations", "brief-sets", "briefs", "master-seed", "out"};
+    c.usage = "--definition FILE --operations FILE --brief-sets FILE (--briefs FILE | --corpus FILE [--split dev|withheld] "
+              "[--purpose development|tuning|evaluation] [--exclusions FILE]) --master-seed N --out FILE";
+    c.valueOptions = {"definition", "operations", "brief-sets", "briefs", "master-seed", "out", "corpus", "split", "purpose", "exclusions"};
     c.run = [](const Args& a) {
-        const std::string defFile = need(a, "definition"), ops = need(a, "operations"), bsets = need(a, "brief-sets"),
-                          briefsFile = need(a, "briefs"), out = need(a, "out");
+        const std::string defFile = need(a, "definition"), ops = need(a, "operations"), bsets = need(a, "brief-sets"), out = need(a, "out");
+        const auto briefsOpt = a.value("briefs"), corpusOpt = a.value("corpus");
+        if (briefsOpt.has_value() == corpusOpt.has_value()) usage("give exactly one of --briefs FILE and --corpus FILE");
+        if (!corpusOpt && (a.value("split") || a.value("purpose") || a.value("exclusions")))
+            usage("--split, --purpose and --exclusions go with --corpus");
         const std::uint64_t master = masterSeed(need(a, "master-seed"));
         refuseExisting(out);
         const Input din = readInput(defFile);
+        // MG-1046: a corpus is the brief set the definition names (same id and version); its own sha256 is the hash the
+        // brief-set catalog lists. Only the chosen split is planned; withheld briefs only for purpose evaluation.
+        std::optional<prom::Corpus> corpus;
+        std::string split = "dev", purpose = "development";
+        if (corpusOpt) {
+            std::optional<fs::path> ex;
+            if (const auto e = a.value("exclusions")) ex = pathFromUtf8(*e);
+            corpus = prom::loadCorpus(pathFromUtf8(*corpusOpt), ex);
+            split = a.value("split").value_or("dev");
+            purpose = a.value("purpose").value_or("development");
+            if (split != "dev" && split != "withheld") usage("--split is dev or withheld");
+            if (purpose != "development" && purpose != "tuning" && purpose != "evaluation") usage("--purpose is development, tuning or evaluation");
+            const mg::Json& wantSet = din.doc["brief_set"];
+            if (!wantSet.isObject() || wantSet["id"].asString() != corpus->id || !wantSet["version"].isInt() || wantSet["version"].asInt() != corpus->version)
+                rec::refuse7("corpus_unknown", "the definition names corpus " + wantSet["id"].asString() + " version " +
+                                                   (wantSet["version"].isInt() ? std::to_string(wantSet["version"].asInt()) : std::string("?")) +
+                                                   "; the kit has " + corpus->id + " version " + std::to_string(corpus->version));
+            if (split == "withheld" && purpose != "evaluation")
+                rec::refuse7("withheld_tuning", "the withheld split of " + corpus->id + " is used only with purpose evaluation (purpose " + purpose +
+                                                    "); no tuning step may read it");
+        }
         const Catalogs cat = loadCatalogs(ops, bsets);
         const Definition def = validateDefinition(din, cat);
-        const Input bin = readInput(briefsFile, 16 * kMaxInputBytes);
         const mg::Json& d = def.doc;
         const std::string bsId = d["brief_set"]["id"].asString();
         const std::int64_t bsVer = d["brief_set"]["version"].asInt();
-        const std::string want = cat.briefSetHash(bsId, bsVer), got = lfSha256(bin.bytes);
+        const std::string briefsFile = corpusOpt ? *corpusOpt : *briefsOpt;
+        mg::Json briefDoc = mg::Json::object();
+        std::string got;
+        if (corpus) {
+            got = corpus->sha256;
+            mg::Json list = mg::Json::array();
+            for (const auto& b : prom::splitBriefs(*corpus, split)) list.push(b);
+            briefDoc["schema"] = kBriefsSchema;
+            briefDoc["briefs"] = list;
+        } else {
+            const Input bin = readInput(briefsFile, 16 * kMaxInputBytes);
+            got = lfSha256(bin.bytes);
+            briefDoc = bin.doc;
+        }
+        const std::string want = cat.briefSetHash(bsId, bsVer);
         if (got != want)
             refuse("brief_set_hash", "brief_set", "the briefs file " + briefsFile + " has sha256 " + got + ", the catalog lists " + want +
                                                      " for " + bsId + " version " + std::to_string(bsVer));
-        if (!bin.doc.isObject() || bin.doc["schema"].asString() != kBriefsSchema)
+        const mg::Json& bdoc = briefDoc;
+        if (!bdoc.isObject() || bdoc["schema"].asString() != kBriefsSchema)
             refuse("version_unknown", "schema", "a briefs file is " + std::string(kBriefsSchema) + " (" + briefsFile + ")");
-        if (!bin.doc["briefs"].isArray()) refuse("type", "briefs", "must be a list (" + briefsFile + ")");
-        const auto& briefs = bin.doc["briefs"].asArray();
+        if (!bdoc["briefs"].isArray()) refuse("type", "briefs", "must be a list (" + briefsFile + ")");
+        const auto& briefs = bdoc["briefs"].asArray();
         if (briefs.empty() || briefs.size() > 10000) refuse("range", "briefs", "a plan holds 1-10000 briefs");
         for (std::size_t i = 0; i < briefs.size(); ++i) {
             if (!briefs[i].isObject()) refuse("type", "briefs[" + std::to_string(i) + "]", "a brief is an object");
@@ -132,7 +173,16 @@ Command planCommand() {
         bs["version"] = bsVer;
         bs["sha256"] = got;
         plan["brief_set"] = bs;
-        plan["briefs"] = bin.doc["briefs"];
+        plan["briefs"] = bdoc["briefs"];
+        if (corpus) {
+            mg::Json cj = mg::Json::object();
+            cj["id"] = corpus->id;
+            cj["version"] = corpus->version;
+            cj["sha256"] = corpus->sha256;
+            cj["split"] = split;
+            cj["purpose"] = purpose;
+            plan["corpus"] = cj;
+        }
         plan["master_seed"] = static_cast<std::int64_t>(master);
         plan["generator"] = kOrderGenerator;
         plan["mode"] = d["requested_mode"];

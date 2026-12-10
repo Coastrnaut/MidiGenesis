@@ -149,7 +149,12 @@ add_library(mg_evidence_lib STATIC
     kit/verify/check.cpp
     kit/verify/compare.cpp
     kit/verify/paired.cpp
-    kit/packet/packet.cpp)
+    kit/packet/packet.cpp
+    # Round 8 MG-1046: kit dev corpus, regress, promotion record and grouped report
+    kit/promote/corpus.cpp
+    kit/promote/regress.cpp
+    kit/promote/promote.cpp
+    kit/promote/report.cpp)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(mg_evidence_lib PUBLIC cxx_std_20)
 target_link_libraries(mg_evidence_lib PUBLIC mg_core mg_ledger_lib)
