@@ -15,6 +15,18 @@
 - CLAUDE.md's header paragraph names the two ledger views' paths under `docs/`; moving them needs amendment (b) of count-record.md section 11 in the owner's own words. That amendment is not given by this feature.
 - Start condition: after the experiments end (paid evidence lane closed, research's verdict that its last evidence line has ended). Until then only the Spec Kit design steps run.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (CLAUDE.md "never stop a run to ask"): each question was answered with the recommended option as a reversible agent decision, reported to the lead in the hand-back.
+
+- Q: What makes a file under `docs/` "generated" for the recount? → A: The same rule count record 1 used for R15: the file's header (first 10 lines) carries the generator's marker naming the tool that wrote it. A file with no marker that a generator writes byte for byte is also generated and is listed; the recount reports both kinds.
+- Q: Where does an output go when no test or tool reads it? → A: Untracked, into the build tree (written on demand by the generator target); only files a test, tool or CI step reads are tracked, under `tests/` (goldens) or the reading tool's own data folder.
+- Q: Are the 124 Round 6 metric cards tracked at a new path or produced on demand? → A: Produced on demand into the build tree unless a check reads them; if a check reads them, they move under that check's `tests/` folder unchanged.
+- Q: Does the feature wait for amendment (b) before landing? → A: No. It lands without the 2 ledger views if amendment (b) is not recorded; they stay byte-unchanged at their paths and are reported as the named residual (FR-005).
+- Q: Are ledger records or frozen records that name an old path rewritten? → A: No. Records stay byte-unchanged; an old path cited by a record resolves through git objects at the record's commit. Only live readers (code, tests, CMake, scripts, CI) are repointed (FR-006, FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Generated files leave docs/ (Priority: P1)
@@ -118,6 +130,6 @@ The owner needs a negative proof that the cut is real: a generated prose file mu
 
 - The R15 list of count record 1 (164 rows) is the scope; generated files added after 597bcf918 are found by the same generated-marker rule on the change's commit and moved too.
 - MG-1018 (reader tracing) and MG-1099 (count record) land first; MG-1018's read trace is used to find readers.
-- New locations default to the build tree for outputs nobody reads in the repository and `tests/` resources for files a test reads; a different path is a plan decision, not a scope change.
+- New locations follow the Clarifications (build tree for unread outputs, `tests/` or the reading tool's data folder for read ones); the exact folder names are a plan decision, not a scope change.
 - Ledger binding and status for Round 8 ids live on `round8/integ` (branch-local pending ledger); this spec edits no ledger.
 - Implementation starts only after the experiments end; until then the design steps run under the pipelined Spec Kit rule.
