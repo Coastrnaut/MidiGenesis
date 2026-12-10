@@ -56,3 +56,7 @@ T001 -> T002 -> T003 -> T004; T005 || T006 -> T007; T006 -> T008 -> T009 -> T010
 ## Implementation strategy
 
 MVP: Phases 1-4 (validation + compose + CLI). Then US3, US4, polish. Commit after each phase.
+
+## Phase 8: Convergence
+
+- [ ] T021 Reword FR-003 in spec.md: the built-in table starts from each genre preset's roles and departs from it where the preset's strategy does not declare the role (rock guitar, lofi bass, rnb strings), as recorded in the data-model.md implement note, per FR-003 (contradicts)
