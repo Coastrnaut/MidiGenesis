@@ -60,7 +60,6 @@ inline constexpr std::size_t kMaxLlmPlanReplyBytes = 65536;
 inline constexpr std::size_t kMaxLlmPlanReasons = 20;
 inline constexpr std::size_t kMaxLlmPlanReasonBytes = 300;
 inline constexpr int kMaxLlmPlanRepairTurns = 1;
-inline constexpr int kMaxExtraPlanRepairTurns = 5;  // reserve lane v2: SongSessionPlanner::setExtraRepairTurns
 inline constexpr int kDefaultLlmPlanMaxTokens = 4096;
 inline constexpr const char* kPlanSourceModel = "model";
 inline constexpr const char* kPlanSourceOffline = "offline_fallback";
@@ -307,11 +306,6 @@ public:
     // MG-625: prompt version, kit enforcement and local reasoning of the requests this planner builds.
     void setPromptOptions(PlanPromptOptions options) { options_ = std::move(options); }
     const PlanPromptOptions& promptOptions() const { return options_; }
-    // Reserve lane v2 (aisong --aisong-repairs N, owner 2026-12-10; unfrozen build only): repair turns allowed after the
-    // built-in kMaxLlmPlanRepairTurns, each sending the validator's reasons and lint report back (0..kMaxExtraPlanRepairTurns;
-    // default 0 = exactly the MG-593 attempt). Values outside the range are clamped.
-    void setExtraRepairTurns(int n) { extraRepairTurns_ = n < 0 ? 0 : n > kMaxExtraPlanRepairTurns ? kMaxExtraPlanRepairTurns : n; }
-    int extraRepairTurns() const { return extraRepairTurns_; }
 
 private:
     ws::UtcTime now() const;
@@ -320,7 +314,6 @@ private:
     ws::IdGenerator* ids_;
     Clock clock_;
     PlanPromptOptions options_;
-    int extraRepairTurns_ = 0;
     std::optional<std::vector<PlanValueDecision>> pendingDecisions_;  // MG-674: recorded by the next adoption
 };
 

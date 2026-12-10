@@ -28,7 +28,7 @@ namespace mg::orch {
 
 inline constexpr int kDefaultRoleToolTurns = 4;
 inline constexpr int kMinRoleToolTurns = 2;
-inline constexpr int kMaxRoleToolTurns = 32;  // reserve lane v2 (owner 2026-12-10 "Go bigger"): was 8
+inline constexpr int kMaxRoleToolTurns = 8;
 inline constexpr std::size_t kMaxToolProposalsPerRole = 4;
 
 // Runs one tool loop (role id for labelling and durable records). Must honour opts and never resend on its own.
@@ -40,7 +40,7 @@ using RegistryToolResolver = std::function<std::optional<ai::ClientTool>(const R
 struct RoleToolPolicy {
     bool enabled = true;
     std::set<std::string> disabledRoles;
-    int maxTurnsPerRole = kDefaultRoleToolTurns;  // clamped to 2..32 (2..8 before reserve lane v2)
+    int maxTurnsPerRole = kDefaultRoleToolTurns;  // clamped to 2..8
     RegistryToolResolver registryTool;            // null: registry entries are not offered
     ToolLoopRunner runner;                        // null: ai::runToolLoop in memory
     std::string loopLabel = "in memory (not durable)";  // run-log wording of where turns are recorded
