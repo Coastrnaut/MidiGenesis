@@ -91,3 +91,20 @@ function(mg_apply_flags target)
     endif()
     # END MG-1012 repro block
 endfunction()
+
+# MG-1013 (Round 8 F27-C, R8F27-AC02): the project warning level, and warnings as errors when
+# MIDIGENESIS_WARNINGS_AS_ERRORS is ON, for targets that must not take the product's other flags or definitions: the
+# independent oracle programs (cmake/MidiGenesisOracles.cmake). Warning options only; mg_apply_flags is unchanged.
+function(mg_apply_warning_flags target)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4)
+        if(MIDIGENESIS_WARNINGS_AS_ERRORS)
+            target_compile_options(${target} PRIVATE /WX)
+        endif()
+    else()
+        target_compile_options(${target} PRIVATE -Wall -Wextra)
+        if(MIDIGENESIS_WARNINGS_AS_ERRORS)
+            target_compile_options(${target} PRIVATE -Werror)
+        endif()
+    endif()
+endfunction()
