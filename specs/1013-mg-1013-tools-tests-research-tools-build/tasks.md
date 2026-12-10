@@ -44,7 +44,7 @@ planted defect or on the missing option before the change it guards.
 
 - [ ] T014 Run each new script directly (configure-level parts) and record results; run core_only FULL=ON once through the build token for evidence
 - [ ] T015 Reconfigure and build the slot through the build token; run `^build\.`, `^(governance|docs)\.` and `governance\.(oracle_independence|r7_fp_flags|r8_dep_graph.*)` through the test token (-j 4, --timeout 900); only the 4 known round8/integ failures may fail
-- [ ] T016 Confirm default target set unchanged (FR-003): compare the codemodel target list of a default configure before (main tree at the branch base) and after; record the evidence list (FR-012)
+- [ ] T016 Confirm FR-003: with the CMake file API, compare a default configure of the branch base (git worktree-free: a source copy of the base commit via `git archive` into TEMP) and of the branch head: same target names, and for every non-oracle target the same compile command fragments, defines and link fragments; record the comparison and the evidence list (FR-012)
 
 ## Dependencies & Execution Order
 
