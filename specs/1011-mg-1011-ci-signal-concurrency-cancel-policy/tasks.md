@@ -52,8 +52,8 @@ the current workflow files.
 
 ## Phase 7: Polish & verification
 
-- [ ] T015 Run `build.ci_signal_policy` through the test-token wrapper (`ctest --preset agent-ninja-release -R "^build\.ci_signal_policy$"`) and require `ci_signal_policy: OK` with 5 planted refusals; reconfigure first through the build token because tests/build.cmake changed
-- [ ] T016 Run targeted tests through the test token: `^(governance|docs)\.` and `^build\.` (-j 4 --timeout 900); only the 4 known round8/integ failures may fail
+- [X] T015 Run `build.ci_signal_policy` through the test-token wrapper (`ctest --preset agent-ninja-release -R "^build\.ci_signal_policy$"`) and require `ci_signal_policy: OK` with 5 planted refusals; reconfigure first through the build token because tests/build.cmake changed
+- [X] T016 Run targeted tests through the test token: `^(governance|docs)\.` and `^build\.` (-j 4 --timeout 900); only the 4 known round8/integ failures may fail
 - [X] T017 Note for the lead in the feature report: SC-004 and quickstart step 4 (manual run survives a push; summaries show slowest tests and queue facts) are confirmed only after the paid window on the first real runs
 - [X] T018 Confirm no file outside the plan's list changed (`git diff --stat <base>..HEAD`): no CMake product file, preset or source; record the evidence (FR-012) in the feature report
 
@@ -74,3 +74,13 @@ T007 windows-ci.yml | T008 linux-ci.yml | T009 macos-ci.yml
 
 MVP = Phase 2 + US1 + US2 (the two P1 stories: finished record runs and no red-by-cache runs). US3 and US4 add the
 visibility and the AC05 report. Nothing is pushed; the first real CI run is the lead's after the paid window.
+
+## Targeted test run (2026-12-09 ~21:18 EST, test token 2/3, log C:/GIT/MidiGenesis-tmp/mg-1011-1014-buildci/ctest-t2.log)
+
+`ctest --preset agent-ninja-release -R "^(build|governance|docs)\." -j 4 --timeout 900`: 371/378 passed. build.ci_signal_policy,
+build.repro_manifest, build.core_only, build.oracle_warnings, build.incremental_graph, build.option_split_fp,
+governance.r7_fp_flags, governance.oracle_independence and governance.r8_dep_graph_* passed. Failures: the 4 known
+round8/integ ones (r6_ledger_lint, r6_spec_frozen_at_gate, round6_migration, temp_leak); governance.r6_test_honesty and
+governance.r6_tooling_portable (fixed in 91e809f31 and c32c68502, both re-run and passing); governance.r6_evidence_build_record
+(EBR-007 "build input after freeze": every Round 8 branch that changes a build input fails it, including MG-1005/1008
+commits from the census group; not fixable on a round8 branch without changing the freeze rule, reported to the lead).

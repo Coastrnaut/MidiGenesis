@@ -38,8 +38,8 @@ contracts/repro-manifest.md, quickstart.md)
 ## Phase 7: Polish & verification
 
 - [X] T013 Run the test script directly (no build needed) until `repro_manifest_test: OK`; then rerun MG-1011's ci_signal_policy script (the new job must keep it green)
-- [ ] T014 Reconfigure the slot tree through the build token (CMakeLists.txt and tests/build.cmake changed) and run `^build\.(repro_manifest|ci_signal_policy)$`, `^(governance|docs)\.` and `^build\.` through the test token (-j 4, --timeout 900); only the 4 known round8/integ failures may fail
-- [ ] T015 Record in the feature report: evidence (FR-011), the FB-014 record-wiring follow-up for the tools/evidence owner after X06, and the WIN localisation step (SC-004)
+- [X] T014 Reconfigure the slot tree through the build token (CMakeLists.txt and tests/build.cmake changed) and run `^build\.(repro_manifest|ci_signal_policy)$`, `^(governance|docs)\.` and `^build\.` through the test token (-j 4, --timeout 900); only the 4 known round8/integ failures may fail
+- [X] T015 Record in the feature report: evidence (FR-011), the FB-014 record-wiring follow-up for the tools/evidence owner after X06, and the WIN localisation step (SC-004)
 
 ## Dependencies & Execution Order
 
@@ -56,3 +56,13 @@ T010 CMakeLists.txt | T012 windows-ci.yml   (while T005-T009 work in cmake/repro
 
 MVP = US1 + US2 (manifest write/compare/check with the Qt version): it serves FB-013 and FB-014 at once. US3 (scan)
 and US4 (option) prepare the WIN localisation; the CI job is used after the paid window.
+
+## Targeted test run (2026-12-09 ~21:18 EST, test token 2/3, log C:/GIT/MidiGenesis-tmp/mg-1011-1014-buildci/ctest-t2.log)
+
+`ctest --preset agent-ninja-release -R "^(build|governance|docs)\." -j 4 --timeout 900`: 371/378 passed. build.ci_signal_policy,
+build.repro_manifest, build.core_only, build.oracle_warnings, build.incremental_graph, build.option_split_fp,
+governance.r7_fp_flags, governance.oracle_independence and governance.r8_dep_graph_* passed. Failures: the 4 known
+round8/integ ones (r6_ledger_lint, r6_spec_frozen_at_gate, round6_migration, temp_leak); governance.r6_test_honesty and
+governance.r6_tooling_portable (fixed in 91e809f31 and c32c68502, both re-run and passing); governance.r6_evidence_build_record
+(EBR-007 "build input after freeze": every Round 8 branch that changes a build input fails it, including MG-1005/1008
+commits from the census group; not fixable on a round8 branch without changing the freeze rule, reported to the lead).

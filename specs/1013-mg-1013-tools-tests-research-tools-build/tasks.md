@@ -43,7 +43,7 @@ planted defect or on the missing option before the change it guards.
 ## Phase 8: Polish & verification
 
 - [X] T014 Run each new script directly (configure-level parts) and record results; run core_only FULL=ON once through the build token for evidence
-- [ ] T015 Reconfigure and build the slot through the build token; run `^build\.`, `^(governance|docs)\.` and `governance\.(oracle_independence|r7_fp_flags|r8_dep_graph.*)` through the test token (-j 4, --timeout 900); only the 4 known round8/integ failures may fail
+- [X] T015 Reconfigure and build the slot through the build token; run `^build\.`, `^(governance|docs)\.` and `governance\.(oracle_independence|r7_fp_flags|r8_dep_graph.*)` through the test token (-j 4, --timeout 900); only the 4 known round8/integ failures may fail
 - [X] T016 Confirm FR-003: with the CMake file API, compare a default configure of the branch base (git worktree-free: a source copy of the base commit via `git archive` into TEMP) and of the branch head: same target names, and for every non-oracle target the same compile command fragments, defines and link fragments; record the comparison and the evidence list (FR-012)
 
 ## Dependencies & Execution Order
@@ -73,3 +73,13 @@ MVP = US1 + US2 (tools usable without tests, core-only build checked). US3-US5 a
   (a, bb-second) with Qt, tests and Python off; usage lines mg_ledger exit 2, mg_evidence exit 0 in both; `core_only: OK`.
   Direct script runs: oracle_warnings OK, incremental_graph OK (G1 33 product / 8 tool targets, planted link found,
   G2 162 objects all under tools/ or tests/), option_split_fp OK, r7_fp_flags OK.
+
+## Targeted test run (2026-12-09 ~21:18 EST, test token 2/3, log C:/GIT/MidiGenesis-tmp/mg-1011-1014-buildci/ctest-t2.log)
+
+`ctest --preset agent-ninja-release -R "^(build|governance|docs)\." -j 4 --timeout 900`: 371/378 passed. build.ci_signal_policy,
+build.repro_manifest, build.core_only, build.oracle_warnings, build.incremental_graph, build.option_split_fp,
+governance.r7_fp_flags, governance.oracle_independence and governance.r8_dep_graph_* passed. Failures: the 4 known
+round8/integ ones (r6_ledger_lint, r6_spec_frozen_at_gate, round6_migration, temp_leak); governance.r6_test_honesty and
+governance.r6_tooling_portable (fixed in 91e809f31 and c32c68502, both re-run and passing); governance.r6_evidence_build_record
+(EBR-007 "build input after freeze": every Round 8 branch that changes a build input fails it, including MG-1005/1008
+commits from the census group; not fixable on a round8 branch without changing the freeze rule, reported to the lead).
