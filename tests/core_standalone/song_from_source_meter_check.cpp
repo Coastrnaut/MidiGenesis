@@ -137,6 +137,26 @@ int caseMeter78() {
         CHECK((snares == std::set<Tick>{960}));
     }
     CHECK(diagnoseArrangement(song, req).empty());
+    // MG-1067 T013: default groupings 5/8 = 2+3 (kicks 0/480, snare 480) and 9/8 = 2+2+2+3 (kicks 0/480/960/1440, snare 1440).
+    struct Odd { int num; Tick bar; std::set<Tick> kicks; Tick snare; };
+    const Odd odds[] = {{5, 1200, {0, 480}, 480}, {9, 2160, {0, 480, 960, 1440}, 1440}};
+    for (const auto& o : odds) {
+        auto oreq = brief(source(o.num, 8, o.bar), {8}, true);
+        auto os = songFromSource(oreq);
+        CHECK(os);
+        const int oi = drumsIndex(os.value());
+        CHECK(oi >= 0);
+        for (int b = 0; b < 8; ++b) {
+            std::set<Tick> k, sn;
+            for (const auto& n : os.value().tracks[static_cast<std::size_t>(oi)].notes) {
+                if (n.start < b * o.bar || n.start >= (b + 1) * o.bar) continue;
+                if (n.pitch == 36) k.insert(n.start - b * o.bar);
+                if (n.pitch == 38) sn.insert(n.start - b * o.bar);
+            }
+            CHECK(k == o.kicks);
+            CHECK((sn == std::set<Tick>{o.snare}));
+        }
+    }
     // 11/8 without groups: the role engine and a report note.
     auto odd = brief(source(11, 8, 2640), {8}, true);
     SongFromSourceReport orep;
@@ -205,6 +225,15 @@ int casePickup() {
     auto f = diagnoseArrangement(nx.value(), req);
     for (const auto& x : f) std::fprintf(stderr, "finding %s: %s\n", x.code.c_str(), x.message.c_str());
     CHECK(f.empty());
+    // MG-1067 T013: the first section does not carry the source: the only pickup precedes bar 8, none before bar 0.
+    auto first = brief(src, {8, 8}, false);
+    first.sections[0].carriesSource = false;
+    first.pickupTicks = 480;
+    first.pickupPolicy = "into_next";
+    auto fr = songFromSource(first);
+    CHECK(fr);
+    CHECK((pickTicks(fr.value()) == std::vector<Tick>{8 * bar - 480}));
+    CHECK(diagnoseArrangement(fr.value(), first).empty());
     auto bad = req;
     bad.pickupTicks = bar + 1;
     CHECK(code(songFromSource(bad)) == "song_from_source.bad_pickup");

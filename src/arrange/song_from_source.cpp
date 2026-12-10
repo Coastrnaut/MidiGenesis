@@ -306,7 +306,9 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
     std::set<TrackRole> sourceRoles;
     // Source tracks: copied where the section carries the source and lists the role; locked ones stay locked.
     for (const auto& t : src.tracks) {
-        if (auto e = stop()) return *e;
+        for (const auto& sec : req.sections)  // MG-1067 check points: one per carried section of this track
+            if (sec.carriesSource && lists(sec, t.role))
+                if (auto e = stop()) return *e;
         Track o = emptyLike(t);
         o.notes = sourceCopy(t, req, c.timeMap);
         sourceRoles.insert(t.role);
