@@ -14,14 +14,14 @@
 #include <iterator>
 #include <set>
 
-#include "checks/r6_284_util.h"
+#include "checks/golden_util.h"
 
 namespace mg::repo_check {
 namespace {
 
-using r284::Plan;
-using r284::startsWith;
-using r284::endsWith;
+using goldenutil::Plan;
+using goldenutil::startsWith;
+using goldenutil::endsWith;
 
 const std::vector<std::string> kClasses = {"mcp", "regression", "journeys", "catalogs", "pins"};
 const std::string kDefaultClasses = "mcp,regression,journeys,catalogs,pins";
@@ -104,7 +104,7 @@ std::map<std::string, std::vector<std::string>> scanLiterals(const fs::path& roo
         bool under = false;
         for (const auto& p : prefixes) under = under || startsWith(rel, p);
         if (!under) continue;
-        const auto text = r284::readBytes(root / pathFromUtf8(rel));
+        const auto text = goldenutil::readBytes(root / pathFromUtf8(rel));
         if (!text || !validUtf8(*text)) continue;
         auto hits = hex64(*text);
         if (!hits.empty()) out[rel] = std::move(hits);
@@ -122,7 +122,7 @@ std::string registeredTests(const fs::path& root, const std::vector<std::string>
             names.insert(" " + base.substr(0, base.size() - 4) + " ");
         }
     }
-    return r284::join({names.begin(), names.end()}, "\n");
+    return goldenutil::join({names.begin(), names.end()}, "\n");
 }
 
 std::optional<py::Value> loadManifest(const fs::path& root) {
@@ -255,7 +255,7 @@ void regenPins(const fs::path& root, const std::vector<std::string>& files) {
             const py::Value* rule = nullptr;
             if (const auto* rules = m->find("rules"))
                 for (const auto& r : rules->items())
-                    if (r284::fnmatch(rel, r["glob"].str())) {
+                    if (goldenutil::fnmatch(rel, r["glob"].str())) {
                         rule = &r;
                         break;
                     }
@@ -281,7 +281,7 @@ void regenPins(const fs::path& root, const std::vector<std::string>& files) {
                         errors.push_back(rel + ": determinism value " + py::str(v) + " changed in place");
                         break;
                     }
-            e.set("values", r284::strList({have.begin(), have.end()}));
+            e.set("values", goldenutil::strList({have.begin(), have.end()}));
         }
         e.set("count", py::Value::integer(static_cast<long long>(found.size())));
         py::Value kept = py::Value::object();
@@ -289,7 +289,7 @@ void regenPins(const fs::path& root, const std::vector<std::string>& files) {
             if (const auto* v = e.find(k)) kept.set(k, *v);
         out.push(kept);
     }
-    if (!errors.empty()) throw Failure{r284::join(errors, "\n")};
+    if (!errors.empty()) throw Failure{goldenutil::join(errors, "\n")};
     m->set("files", out);
     if (!writeText(root / pathFromUtf8(kManifest), py::dumps(*m, 2, true) + "\n"))
         throw Failure{"cannot write " + kManifest};
@@ -310,7 +310,7 @@ std::vector<std::string> globNames(const fs::path& dir, std::string_view prefix,
 
 std::vector<std::string> parseClasses(const std::string& raw) {
     std::vector<std::string> out;
-    for (const auto& c : r284::splitOn(raw, ',')) {
+    for (const auto& c : goldenutil::splitOn(raw, ',')) {
         const std::string t = py::strip(c);
         if (!t.empty()) out.push_back(t);
     }
@@ -382,7 +382,7 @@ std::vector<std::string> inputSet(const std::vector<std::string>& tracked, bool 
 void checkFresh(const fs::path& root, const fs::path& exe, const std::vector<std::string>& tracked, bool withTests) {
     std::error_code ec;
     if (!fs::is_regular_file(exe, ec))
-        throw Refused{"binary " + utf8(exe.filename()) + " not found at " + r284::nativePath(exe) + "; build first"};
+        throw Refused{"binary " + utf8(exe.filename()) + " not found at " + goldenutil::nativePath(exe) + "; build first"};
     auto t = fs::last_write_time(exe, ec);
     const std::string name = utf8(exe.stem());
     const fs::path buildDir = exe.parent_path().parent_path();
@@ -408,7 +408,7 @@ void checkFresh(const fs::path& root, const fs::path& exe, const std::vector<std
         if (fs::is_regular_file(f, ec2) && fs::last_write_time(f, ec2) > t) newer.push_back(p);
     }
     if (!newer.empty())
-        throw Refused{"stale build: " + utf8(exe.filename()) + " (" + r284::nativePath(exe) + ") is older than " +
+        throw Refused{"stale build: " + utf8(exe.filename()) + " (" + goldenutil::nativePath(exe) + ") is older than " +
                       std::to_string(newer.size()) + " tracked input(s), e.g. " + newer[0] + "; rebuild first"};
 }
 
@@ -426,8 +426,8 @@ std::optional<std::string> cmakeVersion(const fs::path& build) {
 int stepPreflight(const Context& ctx) {
     const auto& a = ctx.args;
     const fs::path& root = ctx.root;
-    const auto reason = r284::opt(a, "--reason");
-    const std::string rawClasses = r284::opt(a, "--class").value_or(kDefaultClasses);
+    const auto reason = goldenutil::opt(a, "--reason");
+    const std::string rawClasses = goldenutil::opt(a, "--class").value_or(kDefaultClasses);
     try {
         if (!reason || py::strip(*reason).empty())
             throw Refused{"--reason is required and must not be empty (it is recorded in the diff report)"};
@@ -436,38 +436,38 @@ int stepPreflight(const Context& ctx) {
         for (const auto& c : classes)
             if (std::find(kClasses.begin(), kClasses.end(), c) == kClasses.end()) unknown.push_back(c);
         if (!unknown.empty() || classes.empty())
-            throw Refused{"unknown class " + (unknown.empty() ? py::reprString(rawClasses) : r284::reprList(unknown)) +
-                          "; known classes: " + r284::join(kClasses, ", ")};
+            throw Refused{"unknown class " + (unknown.empty() ? py::reprString(rawClasses) : goldenutil::reprList(unknown)) +
+                          "; known classes: " + goldenutil::join(kClasses, ", ")};
         // git status --porcelain --untracked-files=all, run by the front end
-        const std::string statusRc = r284::opt(a, "--status-rc").value_or("0");
+        const std::string statusRc = goldenutil::opt(a, "--status-rc").value_or("0");
         if (statusRc != "0") {
-            const std::string err = readText(pathFromUtf8(r284::opt(a, "--status-err").value_or(""))).value_or("");
-            throw Refused{"not a git work tree: " + r284::nativePath(root) + " (" + py::strip(err) + ")"};
+            const std::string err = readText(pathFromUtf8(goldenutil::opt(a, "--status-err").value_or(""))).value_or("");
+            throw Refused{"not a git work tree: " + goldenutil::nativePath(root) + " (" + py::strip(err) + ")"};
         }
         std::vector<std::string> dirty;
-        const auto statusPath = r284::opt(a, "--status");
+        const auto statusPath = goldenutil::opt(a, "--status");
         const std::string status = statusPath ? readText(pathFromUtf8(*statusPath)).value_or("") : std::string();
         for (const auto& line : splitLines(status))
             if (!py::strip(line).empty()) dirty.push_back(line.size() > 3 ? line.substr(3) : std::string());
         if (!dirty.empty()) {
             std::vector<std::string> first(dirty.begin(), dirty.begin() + std::min<std::size_t>(10, dirty.size()));
-            throw Refused{"dirty tree (" + std::to_string(dirty.size()) + " path(s)): " + r284::join(first, ", ") +
+            throw Refused{"dirty tree (" + std::to_string(dirty.size()) + " path(s)): " + goldenutil::join(first, ", ") +
                           "; commit or remove them first"};
         }
         std::error_code ec;
-        const auto bd = r284::opt(a, "--build-dir");
+        const auto bd = goldenutil::opt(a, "--build-dir");
         const fs::path build = bd ? fs::absolute(pathFromUtf8(*bd), ec).lexically_normal() : root / "build" / "windows-msvc";
-        const std::string config = r284::opt(a, "--config").value_or("Release");
+        const std::string config = goldenutil::opt(a, "--config").value_or("Release");
         const fs::path mcpExe = binary(build, config, "midigenesis_mcp");
         const fs::path testsExe = binary(build, config, "mg_core_tests");
-        const auto tracked = readList(r284::opt(a, "--tracked"));
+        const auto tracked = readList(goldenutil::opt(a, "--tracked"));
         const auto has = [&](const char* c) { return std::find(classes.begin(), classes.end(), c) != classes.end(); };
-        std::string version = r284::opt(a, "--version").value_or("");
+        std::string version = goldenutil::opt(a, "--version").value_or("");
         if (has("mcp")) {
             checkFresh(root, mcpExe, tracked, false);
             if (version.empty()) version = cmakeVersion(build).value_or("");
             if (version.empty())
-                throw Refused{"server version unknown: no CMakeCache.txt in " + r284::nativePath(build) + "; pass --version"};
+                throw Refused{"server version unknown: no CMakeCache.txt in " + goldenutil::nativePath(build) + "; pass --version"};
         }
         if (has("regression") || has("journeys") || has("catalogs")) checkFresh(root, testsExe, tracked, true);
         const fs::path wsExe = binary(build, config, "midigenesis_ws");
@@ -478,8 +478,8 @@ int stepPreflight(const Context& ctx) {
         }
 
         // Snapshot of every existing target file before any class runs.
-        const auto snap = r284::opt(a, "--snapshot");
-        const auto planPath = r284::opt(a, "--plan");
+        const auto snap = goldenutil::opt(a, "--snapshot");
+        const auto planPath = goldenutil::opt(a, "--plan");
         if (!snap || !planPath) {
             std::cout << "goldens update --step preflight: --snapshot DIR and --plan FILE are required\n";
             return kExitError;
@@ -490,7 +490,7 @@ int stepPreflight(const Context& ctx) {
             for (const auto& t : targetsOf(root, c)) targets.insert(t);
         std::string index;
         for (const auto& rel : targets) {
-            const auto data = r284::readBytes(root / pathFromUtf8(rel));
+            const auto data = goldenutil::readBytes(root / pathFromUtf8(rel));
             if (!data) continue;
             writeText(snapDir / "files" / pathFromUtf8(rel), *data);
             index += rel + "\n";
@@ -498,8 +498,8 @@ int stepPreflight(const Context& ctx) {
         writeText(snapDir / "index.txt", index);
         writeText(snapDir / "written.txt", "");
         std::vector<std::string> server;
-        if (const auto s = r284::opt(a, "--mcp-server"))
-            server = r284::splitOn(*s, '|');
+        if (const auto s = goldenutil::opt(a, "--mcp-server"))
+            server = goldenutil::splitOn(*s, '|');
         else
             server = {utf8(mcpExe), "--verbose"};
         std::vector<std::string> serverArgs(server.begin() + 1, server.end());
@@ -507,15 +507,15 @@ int stepPreflight(const Context& ctx) {
         std::vector<std::string> oversized;
         for (const auto& s : sessions)
             if (kOversized.count(s)) oversized.push_back(s);
-        r284::writePlan(pathFromUtf8(*planPath), {{"classes", r284::join(classes, ",")},
+        goldenutil::writePlan(pathFromUtf8(*planPath), {{"classes", goldenutil::join(classes, ",")},
                                                   {"version", version},
                                                   {"server_exe", server[0]},
-                                                  {"server_args", r284::join(serverArgs, "|")},
+                                                  {"server_args", goldenutil::join(serverArgs, "|")},
                                                   {"tests_exe", utf8(testsExe)},
                                                   {"ws_exe", utf8(wsExe)},
                                                   {"mg_exe", utf8(mgExe)},
-                                                  {"sessions", r284::join(sessions, ";")},
-                                                  {"oversized", r284::join(oversized, ";")}});
+                                                  {"sessions", goldenutil::join(sessions, ";")},
+                                                  {"oversized", goldenutil::join(oversized, ";")}});
     } catch (const Refused& r) {
         std::cout << "update_goldens: REFUSED " << r.text << "\n";
         return kExitError;
@@ -524,7 +524,7 @@ int stepPreflight(const Context& ctx) {
 }
 
 int stepMcp(const Context& ctx) {
-    const auto stage = r284::opt(ctx.args, "--stage");
+    const auto stage = goldenutil::opt(ctx.args, "--stage");
     if (!stage) {
         std::cout << "goldens update --step mcp: --stage DIR is required\n";
         return kExitError;
@@ -533,35 +533,35 @@ int stepMcp(const Context& ctx) {
     const fs::path interop = ctx.root / pathFromUtf8(kInterop);
     try {
         const auto sessions = sessionsOf(ctx.root);
-        if (sessions.empty()) throw Failure{"no session inputs in " + r284::nativePath(interop)};
+        if (sessions.empty()) throw Failure{"no session inputs in " + goldenutil::nativePath(interop)};
         std::vector<std::pair<std::string, std::string>> catalogs;
         std::set<std::string> distinct;
         for (const auto& n : sessions)
-            if (auto c = r284::readBytes(td / (n + ".tools"))) {
+            if (auto c = goldenutil::readBytes(td / (n + ".tools"))) {
                 catalogs.emplace_back(n, *c);
                 distinct.insert(*c);
             }
         if (distinct.size() > 1) {
             std::vector<std::string> names;
             for (const auto& [n, c] : catalogs) names.push_back(n);
-            throw Failure{"sessions list different tools: " + r284::reprList(r284::sortedUnique(names))};
+            throw Failure{"sessions list different tools: " + goldenutil::reprList(goldenutil::sortedUnique(names))};
         }
         std::vector<std::pair<std::string, std::string>> outputs;
         for (const auto& n : sessions) {
-            const auto data = r284::readBytes(td / (n + ".expected.jsonl"));
+            const auto data = goldenutil::readBytes(td / (n + ".expected.jsonl"));
             if (!data)
-                throw Failure{"[Errno 2] No such file or directory: '" + r284::nativePath(td / (n + ".expected.jsonl")) + "'"};
+                throw Failure{"[Errno 2] No such file or directory: '" + goldenutil::nativePath(td / (n + ".expected.jsonl")) + "'"};
             outputs.emplace_back(kInterop + "/" + n + ".expected.jsonl", *data);
         }
         if (!catalogs.empty()) outputs.emplace_back(kCatalog, catalogs.front().second);
         std::vector<std::string> rels;
         for (const auto& [rel, data] : outputs) {
             const fs::path p = ctx.root / pathFromUtf8(rel);
-            const auto cur = r284::readBytes(p);
-            if (!cur || r284::norm(*cur) != r284::norm(data)) writeText(p, r284::norm(data));
+            const auto cur = goldenutil::readBytes(p);
+            if (!cur || goldenutil::norm(*cur) != goldenutil::norm(data)) writeText(p, goldenutil::norm(data));
             rels.push_back(rel);
         }
-        appendList(r284::opt(ctx.args, "--written"), rels);
+        appendList(goldenutil::opt(ctx.args, "--written"), rels);
     } catch (const Failure& f) {
         std::cout << "update_goldens: FAIL " << f.text << "\n";
         return kExitDefects;
@@ -576,13 +576,13 @@ int stepPins(const Context& ctx) {
         std::cout << "update_goldens: FAIL " << f.text << "\n";
         return kExitDefects;
     }
-    appendList(r284::opt(ctx.args, "--written"), {kManifest});
+    appendList(goldenutil::opt(ctx.args, "--written"), {kManifest});
     return kExitOk;
 }
 
 std::map<std::string, std::string> catalogNames(const std::string& data) {
     std::map<std::string, std::string> out;
-    for (const auto& line : r284::lines(data)) {
+    for (const auto& line : goldenutil::lines(data)) {
         if (py::strip(line).empty()) continue;
         const auto sp = line.find(' ');
         out[line.substr(0, sp)] = sp == std::string::npos ? std::string() : line.substr(sp + 1);
@@ -593,10 +593,10 @@ std::map<std::string, std::string> catalogNames(const std::string& data) {
 py::Value fileEntry(const std::string& rel, const std::optional<std::string>& old, const std::string& now) {
     py::Value e = py::Value::object();
     e.set("path", py::Value::string(rel));
-    e.set("old_sha256", old ? py::Value::string(r284::sha(*old)) : py::Value::null());
-    e.set("new_sha256", py::Value::string(r284::sha(now)));
-    e.set("changed_lines", py::Value::integer(r284::changedLines(old ? r284::lines(*old) : std::vector<std::string>{},
-                                                                 r284::lines(now))));
+    e.set("old_sha256", old ? py::Value::string(goldenutil::sha(*old)) : py::Value::null());
+    e.set("new_sha256", py::Value::string(goldenutil::sha(now)));
+    e.set("changed_lines", py::Value::integer(goldenutil::changedLines(old ? goldenutil::lines(*old) : std::vector<std::string>{},
+                                                                 goldenutil::lines(now))));
     std::vector<std::string> added, removed, changed;
     if (endsWith(rel, "tools.catalog.txt")) {
         const auto a = old ? catalogNames(*old) : std::map<std::string, std::string>{};
@@ -607,15 +607,15 @@ py::Value fileEntry(const std::string& rel, const std::optional<std::string>& ol
         for (const auto& [n, d] : a)
             if (!b.count(n)) removed.push_back(n);
     }
-    e.set("tools_added", r284::strList(added));
-    e.set("tools_removed", r284::strList(removed));
-    e.set("tools_changed", r284::strList(changed));
+    e.set("tools_added", goldenutil::strList(added));
+    e.set("tools_removed", goldenutil::strList(removed));
+    e.set("tools_changed", goldenutil::strList(changed));
     return e;
 }
 
 int stepReport(const Context& ctx) {
     const auto& a = ctx.args;
-    const auto snap = r284::opt(a, "--snapshot");
+    const auto snap = goldenutil::opt(a, "--snapshot");
     if (!snap) {
         std::cout << "goldens update --step report: --snapshot DIR is required\n";
         return kExitError;
@@ -623,34 +623,34 @@ int stepReport(const Context& ctx) {
     const fs::path snapDir = pathFromUtf8(*snap);
     std::map<std::string, std::string> before;
     for (const auto& rel : readList(utf8(snapDir / "index.txt")))
-        if (auto d = r284::readBytes(snapDir / "files" / pathFromUtf8(rel))) before[rel] = *d;
+        if (auto d = goldenutil::readBytes(snapDir / "files" / pathFromUtf8(rel))) before[rel] = *d;
     std::set<std::string> rels;
-    for (const auto& rel : readList(r284::opt(a, "--written"))) rels.insert(rel);
+    for (const auto& rel : readList(goldenutil::opt(a, "--written"))) rels.insert(rel);
     for (const auto& [rel, d] : before) rels.insert(rel);
     py::Value files = py::Value::array();
     std::vector<py::Value> entries;
     for (const auto& rel : rels) {
-        const auto now = r284::readBytes(ctx.root / pathFromUtf8(rel));
+        const auto now = goldenutil::readBytes(ctx.root / pathFromUtf8(rel));
         if (!now) continue;
         const auto it = before.find(rel);
-        if (it != before.end() && r284::norm(it->second) == r284::norm(*now)) continue;
+        if (it != before.end() && goldenutil::norm(it->second) == goldenutil::norm(*now)) continue;
         auto e = fileEntry(rel, it == before.end() ? std::nullopt : std::optional<std::string>(it->second), *now);
         files.push(e);
         entries.push_back(e);
     }
-    const std::string revision = r284::opt(a, "--revision").value_or("");
+    const std::string revision = goldenutil::opt(a, "--revision").value_or("");
     py::Value report = py::Value::object();
     report.set("schema", py::Value::string("mg.goldens.report/1"));
-    report.set("reason", py::Value::string(r284::opt(a, "--reason").value_or("")));
+    report.set("reason", py::Value::string(goldenutil::opt(a, "--reason").value_or("")));
     report.set("revision", revision.empty() ? py::Value::null() : py::Value::string(py::strip(revision)));
     report.set("dirty", py::Value::boolean(false));
-    report.set("classes", r284::strList(parseClasses(r284::opt(a, "--class").value_or(kDefaultClasses))));
+    report.set("classes", goldenutil::strList(parseClasses(goldenutil::opt(a, "--class").value_or(kDefaultClasses))));
     report.set("files", files);
     report.set("changed_files", py::Value::integer(static_cast<long long>(entries.size())));
-    const auto rp = r284::opt(a, "--report");
+    const auto rp = goldenutil::opt(a, "--report");
     const fs::path out = rp && !rp->empty() ? pathFromUtf8(*rp) : ctx.root / "out" / "goldens-report.json";
     if (!writeText(out, py::dumps(report, 2, true) + "\n")) {
-        std::cout << "update_goldens: FAIL cannot write " << r284::nativePath(out) << "\n";
+        std::cout << "update_goldens: FAIL cannot write " << goldenutil::nativePath(out) << "\n";
         return kExitDefects;
     }
     for (const auto& e : entries) {
@@ -658,17 +658,17 @@ int stepReport(const Context& ctx) {
         for (const char* k : {"tools_added", "tools_removed", "tools_changed"}) {
             std::vector<std::string> names;
             for (const auto& n : e[k].items()) names.push_back(n.str());
-            if (!names.empty()) extra += std::string(" ") + k + "=" + r284::join(names, ",");
+            if (!names.empty()) extra += std::string(" ") + k + "=" + goldenutil::join(names, ",");
         }
         std::cout << "update_goldens: " << e["path"].str() << " " << e["changed_lines"].integer() << " line(s)" << extra << "\n";
     }
-    std::cout << "update_goldens: OK " << entries.size() << " changed (report " << r284::nativePath(out) << ")\n";
+    std::cout << "update_goldens: OK " << entries.size() << " changed (report " << goldenutil::nativePath(out) << ")\n";
     return kExitOk;
 }
 
 // ------------------------------------------------------------------------------------------------ test helpers
 std::vector<std::string> readLinesNoCr(const fs::path& p) {
-    const auto t = r284::readBytes(p);
+    const auto t = goldenutil::readBytes(p);
     if (!t) return {};
     std::string s;
     for (char c : *t)
@@ -682,22 +682,22 @@ int changedLinesDirs(const fs::path& a, const fs::path& b) {
     for (const auto& d : {a, b})
         for (fs::directory_iterator it(d, ec), end; !ec && it != end; it.increment(ec)) names.insert(utf8(it->path().filename()));
     int total = 0;
-    for (const auto& n : names) total += r284::changedLines(readLinesNoCr(a / pathFromUtf8(n)), readLinesNoCr(b / pathFromUtf8(n)));
+    for (const auto& n : names) total += goldenutil::changedLines(readLinesNoCr(a / pathFromUtf8(n)), readLinesNoCr(b / pathFromUtf8(n)));
     return total;
 }
 
 int servePlanted(const Context& ctx) {
     const auto& a = ctx.args;
-    const auto reg = r284::opt(a, "--registry");
+    const auto reg = goldenutil::opt(a, "--registry");
     if (!reg) {
         std::cerr << "serve-planted: --registry is required\n";
         return kExitError;
     }
-    const std::string version = r284::opt(a, "--version").value_or("0.0.0");
-    const std::string modelRef = r284::opt(a, "--model-ref-sha").value_or(std::string(64, '0'));
-    const std::string schemaSha = r284::opt(a, "--schema-sha").value_or(std::string(64, '1'));
-    const std::string drop = r284::opt(a, "--drop").value_or("");
-    const std::string brk = r284::opt(a, "--break").value_or("");
+    const std::string version = goldenutil::opt(a, "--version").value_or("0.0.0");
+    const std::string modelRef = goldenutil::opt(a, "--model-ref-sha").value_or(std::string(64, '0'));
+    const std::string schemaSha = goldenutil::opt(a, "--schema-sha").value_or(std::string(64, '1'));
+    const std::string drop = goldenutil::opt(a, "--drop").value_or("");
+    const std::string brk = goldenutil::opt(a, "--break").value_or("");
     const auto regText = py::readText(pathFromUtf8(*reg));
     const auto regDoc = regText ? py::loads(*regText) : std::nullopt;
     if (!regDoc) {
@@ -716,7 +716,7 @@ int servePlanted(const Context& ctx) {
     std::string input((std::istreambuf_iterator<char>(std::cin)), std::istreambuf_iterator<char>());
     std::cerr << "planted server: start\n";
     bool first = true;
-    const auto emit = [](const py::Value& v) { std::cout << r284::compact(r284::sortedKeys(v)) << "\n"; };
+    const auto emit = [](const py::Value& v) { std::cout << goldenutil::compact(goldenutil::sortedKeys(v)) << "\n"; };
     for (const auto& raw : splitLines(input)) {
         if (py::strip(raw).empty()) continue;
         const auto req = py::loads(raw);
@@ -800,7 +800,7 @@ int run(const Context& ctx) {
         return kExitOk;
     }
     if (action == "update") {
-        const std::string step = r284::opt(ctx.args, "--step").value_or("");
+        const std::string step = goldenutil::opt(ctx.args, "--step").value_or("");
         if (step == "preflight") return stepPreflight(ctx);
         if (step == "mcp") return stepMcp(ctx);
         if (step == "pins") return stepPins(ctx);
@@ -814,14 +814,14 @@ int run(const Context& ctx) {
 }
 
 void selfTest(Cases& cs, const Context&) {
-    cs.expect("changed_lines_insert", r284::changedLines({"a", "b"}, {"a", "x", "b"}) == 1);
-    cs.expect("changed_lines_replace", r284::changedLines({"a", "b", "c"}, {"a", "B", "c"}) == 1);
-    cs.expect("changed_lines_uneven", r284::changedLines({"a", "b", "c", "d"}, {"x"}) == 4);
-    cs.expect("changed_lines_empty", r284::changedLines({}, {"a", "b"}) == 2);
+    cs.expect("changed_lines_insert", goldenutil::changedLines({"a", "b"}, {"a", "x", "b"}) == 1);
+    cs.expect("changed_lines_replace", goldenutil::changedLines({"a", "b", "c"}, {"a", "B", "c"}) == 1);
+    cs.expect("changed_lines_uneven", goldenutil::changedLines({"a", "b", "c", "d"}, {"x"}) == 4);
+    cs.expect("changed_lines_empty", goldenutil::changedLines({}, {"a", "b"}) == 2);
     cs.expect("hex64_maximal_run", hex64(std::string(64, 'a')).size() == 1 && hex64(std::string(65, 'a')).empty() &&
                                        hex64(std::string(63, 'a') + "A").empty());
-    cs.expect("fnmatch", r284::fnmatch("tests/fixtures/regression/library_v2.txt", "tests/fixtures/regression/library_v*.txt") &&
-                             !r284::fnmatch("tests/fixtures/x.json", "tests/fixtures/regression/*"));
+    cs.expect("fnmatch", goldenutil::fnmatch("tests/fixtures/regression/library_v2.txt", "tests/fixtures/regression/library_v*.txt") &&
+                             !goldenutil::fnmatch("tests/fixtures/x.json", "tests/fixtures/regression/*"));
     const std::string h1(64, '1'), h2(64, '2');
     TempTree t("goldens_pins");
     t.write("tests/CMakeLists.txt", "add_test(NAME core.p COMMAND x)\n");

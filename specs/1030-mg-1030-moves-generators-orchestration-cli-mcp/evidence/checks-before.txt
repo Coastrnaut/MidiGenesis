@@ -1,0 +1,6 @@
+# MG-1030 T003: the extended checks pass before any move (source paths: OK 159 references, 38 allowed; self-test 6 cases)
+1/4 Test #1295: governance.r8_module_edges_selftest ...   Passed    0.05 sec
+2/4 Test #1297: governance.r8_source_paths_selftest ...   Passed    0.11 sec
+3/4 Test #1294: governance.r8_module_edges ............   Passed    0.93 sec
+4/4 Test #1296: governance.r8_source_paths ............   Passed    9.83 sec
+100% tests passed out of 4

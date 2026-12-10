@@ -288,3 +288,7 @@ if(Python3_EXECUTABLE)
                          PASS_REGULAR_EXPRESSION "r7_op_new_experiment: OK"
                          FAIL_REGULAR_EXPRESSION "FAIL |r7_op_new_experiment: FAILED")
 endif()
+
+# MG-1017 (Round 8 F36): mg_evidence sources check (keys, recount, cache, claims, privacy, equivalence with
+# citations.py, caller dispositions, no network library).
+include("${CMAKE_CURRENT_LIST_DIR}/sources/CMakeLists.txt")

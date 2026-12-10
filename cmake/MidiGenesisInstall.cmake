@@ -160,7 +160,7 @@ if(MIDIGENESIS_BUILD_QT AND DEFINED QT6_INSTALL_PREFIX)
             set(MG_QT_ROOT \"${PROJECT_SOURCE_DIR}\")
             include(\"${PROJECT_SOURCE_DIR}/cmake/qt_attribution.cmake\")")
     else()
-        message(WARNING "Qt third-party attributions not generated: mg_repo_check (MIDIGENESIS_BUILD_TESTS) or ${_mg_qt_docs} missing; the package check will fail")
+        message(WARNING "Qt third-party attributions not generated: mg_repo_check (MIDIGENESIS_BUILD_TOOLS) or ${_mg_qt_docs} missing; the package check will fail")
     endif()
 endif()
 

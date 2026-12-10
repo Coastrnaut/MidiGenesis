@@ -1,0 +1,169 @@
+# MG-1029 (R8F09-AC04): include edges between product subsystems (src/<s> and include/midigenesis/<s>), measured at base b7b298880
+# a new edge is a reviewed change to this table (module_edges.cmake)
+# note cycle marks both rows of a cycle
+# from	to	files	note
+ai	core	24	
+ai	generators	1	
+ai	theory	2	
+analysis	ai	3	
+analysis	composer	2	cycle
+analysis	core	76	
+analysis	evolution	1	cycle
+analysis	export	2	cycle
+analysis	generators	3	cycle
+analysis	mgl	5	
+analysis	midi	5	
+analysis	theory	9	cycle
+arrange	analysis	1	
+arrange	core	14	
+arrange	generators	2	
+arrange	orchestration	1	
+arrange	pianoroll	1	
+arrange	theory	3	
+arrange	timeline	9	
+arrange	workspace	5	
+cli	ai	11	
+cli	analysis	32	
+cli	arrange	1	
+cli	composer	9	
+cli	core	44	
+cli	evolution	2	
+cli	export	4	
+cli	generators	7	
+cli	mgl	13	
+cli	midi	10	
+cli	orchestration	11	
+cli	pianoroll	1	
+cli	shell	1	
+cli	theory	2	
+cli	workspace	26	
+cli_ws	ai	1	
+cli_ws	composer	1	
+cli_ws	core	5	
+cli_ws	export	1	
+cli_ws	generators	1	
+cli_ws	mcp	1	
+cli_ws	midi	1	
+cli_ws	orchestration	1	
+cli_ws	theory	1	
+cli_ws	workspace	3	
+cli_ws	workspace_qt	3	
+composer	ai	1	
+composer	analysis	2	cycle
+composer	core	15	
+composer	generators	2	
+composer	mgl	10	
+composer	midi	2	
+composer	orchestration	7	
+composer	theory	1	
+composer	workspace	9	cycle
+evolution	ai	3	
+evolution	analysis	12	cycle
+evolution	core	18	
+evolution	export	2	
+evolution	generators	4	
+evolution	mgl	2	
+evolution	midi	4	
+evolution	orchestration	1	cycle
+evolution	theory	2	
+evolution	workspace	1	
+export	analysis	1	cycle
+export	core	19	
+export	generators	1	
+export	midi	7	
+generators	analysis	1	cycle
+generators	core	11	
+generators	midi	1	cycle
+generators	theory	5	
+gui	ai	23	
+gui	analysis	5	
+gui	arrange	13	
+gui	composer	8	
+gui	core	11	
+gui	evolution	1	
+gui	export	12	
+gui	generators	7	
+gui	mcp	3	
+gui	mgl	5	
+gui	midi	3	
+gui	orchestration	66	
+gui	pianoroll	23	
+gui	qt	28	
+gui	shell	29	
+gui	theory	1	
+gui	timeline	9	
+gui	workspace	28	
+gui	workspace_qt	3	
+mcp	ai	7	
+mcp	analysis	3	
+mcp	core	24	
+mcp	evolution	1	
+mcp	export	2	
+mcp	generators	9	
+mcp	mgl	14	
+mcp	midi	2	
+mcp	orchestration	12	
+mcp	theory	6	
+mcp	workspace	5	
+mgl	arrange	1	
+mgl	core	45	
+mgl	generators	12	
+mgl	midi	4	
+mgl	theory	12	
+midi	core	5	
+midi	generators	1	cycle
+midi	orchestration	1	cycle
+midi	theory	1	
+orchestration	ai	27	
+orchestration	analysis	30	
+orchestration	core	134	
+orchestration	evolution	2	cycle
+orchestration	export	2	
+orchestration	generators	13	
+orchestration	mgl	43	
+orchestration	midi	1	cycle
+orchestration	pianoroll	3	
+orchestration	theory	9	
+orchestration	timeline	1	cycle
+orchestration	workspace	90	cycle
+pianoroll	core	18	
+pianoroll	export	1	
+pianoroll	theory	1	
+pianoroll	workspace	1	
+platform	core	10	
+qt	ai	25	
+qt	core	26	
+qt	export	6	
+qt	midi	3	
+qt	orchestration	1	
+qt	workspace	2	
+shell	ai	3	
+shell	arrange	1	
+shell	core	13	
+shell	export	1	
+shell	generators	1	
+shell	orchestration	1	
+shell	pianoroll	4	
+shell	theory	2	
+shell	timeline	1	
+shell	workspace	1	
+theory	analysis	1	cycle
+theory	core	6	
+timeline	core	6	
+timeline	orchestration	1	cycle
+timeline	pianoroll	8	
+visualhost	core	1	
+visualhost	export	1	
+visualhost	midi	1	
+visualhost	qt	1	
+workspace	ai	10	
+workspace	analysis	1	
+workspace	composer	1	cycle
+workspace	core	83	
+workspace	generators	1	
+workspace	mgl	7	
+workspace	midi	2	
+workspace	orchestration	11	cycle
+workspace	theory	1	
+workspace_qt	core	4	
+workspace_qt	workspace	4	

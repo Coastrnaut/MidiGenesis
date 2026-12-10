@@ -76,7 +76,7 @@ MG_TEST_MAIN_ARGS(r6_auto_never_promotes_check, int argc, char** argv) {
     }
     {  // static scan: no promotion entry point in the loop's sources
         int scanned = 0;
-        for (const char* f : {"src/orchestration/autonomy_loop.cpp", "src/orchestration/autonomy_stop.cpp", "src/orchestration/autonomy_log.cpp"}) {
+        for (const char* f : {"src/orchestration/autonomy/autonomy_loop.cpp", "src/orchestration/autonomy/autonomy_stop.cpp", "src/orchestration/autonomy/autonomy_log.cpp"}) {
             const std::string text = readFile(root / f);
             CHECK(!text.empty());
             for (const char* banned : {"->promote(", ".promote(", "promoteDraft", "promoteCandidate", "DocumentBridge::attach(*song_)"})

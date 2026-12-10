@@ -22,7 +22,7 @@
 #include "checks/gov_text.h"
 #include "helpers/py_json.h"
 #include "repo_check.h"
-#include "../../tests/oracles/fileformat/sha256.h"
+#include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
 
 namespace mg::repo_check::rel {
 
@@ -295,7 +295,7 @@ inline void sortPathOrder(std::vector<std::string>& v) {
 }
 
 // ---------------------------------------------------------------------------------------------- hashes
-inline std::string sha256Hex(std::string_view bytes) { return oracle::sha256Hex(bytes); }
+inline std::string sha256Hex(std::string_view bytes) { return mg::sha256Hex(std::string(bytes)); }
 
 inline std::optional<std::string> sha256File(const fs::path& p) {
     const auto b = readBytes(p);

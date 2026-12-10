@@ -14,9 +14,14 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/analysis/findings.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/timeline/range.h"
+
+namespace mg::midi {
+struct ImportReport;
+}
 
 namespace mg::shell {
 
@@ -77,5 +82,24 @@ Status applyInspectorEdit(Composition& song, const InspectorEdit& edit);
 // "Set velocity of 3 notes to 96", "Transpose 3 notes by +2", "Lock 3 notes", "Unlock 1 note",
 // "Rename track to 'Bass 2'", "Set instrument to 33", "Lock track", "Unlock track".
 std::string inspectorEditLabel(const InspectorEdit& edit);
+
+// ---------------- MG-1055 (Round 8 F13-b): inspector findings ----------------
+// Findings of one published song, computed once (inspect() is unchanged and never computes them):
+//  - note.hanging (hard): one per import.dangling_note_on warning of the SMF import report, located at the closed note
+//    when exactly one note starts at the warning's tick and ends at its track's last note end, else song-wide at the
+//    tick (extra smf_track); repair preview extra "repair" {kind "set_end", note_id, from_end, end_tick, text} with the
+//    end at the next onset of the same pitch in the track, else start + one beat; never applied. Without a report
+//    (a .mgproj or workspace song) one not_estimable finding, song-wide, no ticks.
+//  - register.clash (advisory): per pair of pitched tracks (not Drums/Percussion, not channel 10) and declared section
+//    (or [0, last note end) without sections) whose sounding pitch ranges over the co-sounding time overlap by at least
+//    kClashMinOverlap semitones while both sound for at least kClashMinShare of the section. Measured, never "wrong".
+// Order: hanging notes, then clashes (section, track pair). Deterministic, read-only.
+inline constexpr int kClashMinOverlap = 7;
+inline constexpr double kClashMinShare = 0.25;
+std::vector<analysis::Finding> inspectorFindings(const Composition& song, const midi::ImportReport* report);
+// The findings that overlap the selection (the inspect() precedence: notes by id, else the range by tick span, else
+// the selected/active tracks plus song-wide findings; nothing selected = all), hard first, otherwise in input order.
+std::vector<analysis::Finding> findingsForSelection(const Composition& song, const std::vector<analysis::Finding>& findings,
+                                                    const InspectorSelection& selection);
 
 }  // namespace mg::shell

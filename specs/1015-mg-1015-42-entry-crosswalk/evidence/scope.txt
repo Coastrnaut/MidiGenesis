@@ -1,0 +1,2 @@
+git diff --stat c4b46f8aa HEAD -- tools/evidence/entries scripts/experiments .autonomy/ledger.json (MG-1015 T014, run 2026-12-10T01:12:06Z at dc32c5e47)
+(empty above = no change)

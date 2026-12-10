@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <cwctype>
+#include <system_error>
 #include <thread>
 
 #ifndef WIN32_LEAN_AND_MEAN
@@ -337,5 +338,55 @@ bool NamedProcessLock::acquire(bool wait) {
 bool NamedProcessLock::held() const {
     return impl_->mutex != nullptr;
 }
+
+// ---- atomic save (MG-1025) ---------------------------------------------------------------------------------------
+namespace detail {
+
+unsigned long currentProcessId() { return static_cast<unsigned long>(GetCurrentProcessId()); }
+
+int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes, SaveStep failAt, std::string& sys) {
+    const auto lastError = [&sys]() { sys = std::system_category().message(static_cast<int>(GetLastError())); };
+    if (failAt == SaveStep::Create) return 1;
+    HANDLE h = CreateFileW(tmp.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) {
+        lastError();
+        return 1;
+    }
+    std::size_t done = 0;
+    while (done < bytes.size()) {
+        const DWORD chunk = static_cast<DWORD>(std::min<std::size_t>(bytes.size() - done, std::size_t(1) << 30));
+        DWORD written = 0;
+        if (failAt == SaveStep::Write || !WriteFile(h, bytes.data() + done, chunk, &written, nullptr) || written == 0) {
+            if (failAt != SaveStep::Write) lastError();
+            CloseHandle(h);
+            return 2;
+        }
+        done += written;
+    }
+    if (failAt == SaveStep::Write) {  // zero-byte content: the fault still fires
+        CloseHandle(h);
+        return 2;
+    }
+    if (failAt == SaveStep::Flush || !FlushFileBuffers(h)) {
+        if (failAt != SaveStep::Flush) lastError();
+        CloseHandle(h);
+        return 3;
+    }
+    if (!CloseHandle(h)) {
+        lastError();
+        return 3;
+    }
+    return 0;
+}
+
+int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
+    if (!MoveFileExW(tmp.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+        sys = std::system_category().message(static_cast<int>(GetLastError()));
+        return 1;
+    }
+    return 0;
+}
+
+}  // namespace detail
 
 }  // namespace mg::platform

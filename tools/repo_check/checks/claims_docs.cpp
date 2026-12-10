@@ -23,7 +23,7 @@
 #include <set>
 #include <sstream>
 
-#include "../../../tests/oracles/fileformat/sha256.h"
+#include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
 #include "helpers/py_json.h"
 #include "repo_check.h"
 
@@ -371,7 +371,8 @@ Result checkEngines(const fs::path& guide, const fs::path& generators) {
     static const std::regex rxLibm(
         R"(std::(sin|cos|tan|asin|acos|atan2?|exp2?|expm1|pow|log|log2|log10|log1p|sqrt|cbrt|hypot)\s*\()");
     std::vector<std::string> libm;
-    for (const auto& entry : fs::directory_iterator(generators, ec)) {
+    // MG-1030: recursive, so the engines in src/generators/engines and textures stay covered.
+    for (const auto& entry : fs::recursive_directory_iterator(generators, ec)) {
         if (entry.path().extension() != ".cpp") continue;
         if (std::regex_search(readFile(entry.path()), rxLibm)) libm.push_back(utf8(entry.path().filename()));
     }
@@ -855,7 +856,7 @@ int runEvidence(const fs::path& root, const std::string& outArg) {
         c.set("exit_code", py::Value::integer(exit));
         c.set("duration_s", py::Value::real(dur));
         c.set("log", py::Value::string(rel.rfind("..", 0) == 0 ? utf8(lp) : rel));
-        c.set("log_sha256", py::Value::string(oracle::sha256Hex(log)));
+        c.set("log_sha256", py::Value::string(mg::sha256Hex(std::string(log))));
         c.set("result_line", py::Value::string(result));
         checks.items().push_back(c);
         allPassed = allPassed && exit == 0;

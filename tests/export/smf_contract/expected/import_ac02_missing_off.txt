@@ -1,0 +1,2 @@
+note Piano 60 0 1920 100
+warning import.dangling_note_on tick 0

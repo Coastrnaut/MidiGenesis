@@ -9,6 +9,7 @@
 #include <cctype>
 #include <set>
 
+#include "midigenesis/core/text.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/mcp/permissions.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -19,11 +20,7 @@ namespace {
 
 constexpr std::size_t kMaxPath = 1024;
 
-std::string lower(std::string_view s) {
-    std::string out(s);
-    for (auto& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return out;
-}
+std::string lower(std::string_view s) { return mg::text::asciiLower(s); }  // MG-1023: shared helper
 
 bool validName(std::string_view n) {
     if (n.empty() || n.size() > 64) return false;

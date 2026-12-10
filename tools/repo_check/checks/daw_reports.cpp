@@ -6,8 +6,8 @@
 //   mg_repo_check daw-ableton-reports RUN_ROOT|RUN_DIR [--write]
 //
 // Each report is the JSON that a DAW wrote after importing one MIDI file (REAPER:
-// docs/lab/engineering/owner-tools/daw/reaper_import_check.lua; Ableton Live: the MIDI Remote Script
-// docs/lab/engineering/owner-tools/daw/ableton/MidiGenesisCheck, per mode "session" / "arrangement").
+// tools/daw/reaper_import_check.lua; Ableton Live: the MIDI Remote Script
+// tools/daw/ableton/MidiGenesisCheck, per mode "session" / "arrangement").
 // The comparer re-reads the same MIDI file with the independent SMF reader of the file-format oracles
 // (tests/oracles/fileformat/smf.cpp, MG-861; written from the SMF 1.0 structure, never the product reader) and
 // compares, per file:
@@ -27,15 +27,15 @@
 #include <iostream>
 #include <set>
 
-#include "../../../tests/oracles/fileformat/sha256.h"
+#include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
 #include "../../../tests/oracles/fileformat/smf.h"
-#include "r6_280_py.h"
+#include "py_values.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {
 namespace {
 
-using namespace r6_280;
+using namespace pyvalues;
 using oracle::EvKind;
 
 constexpr double kQnTol = 1e-4;   // quarter notes (well under one tick at 960 PPQ)
@@ -455,7 +455,7 @@ int reaperRun(const fs::path& runDir, bool write) {
     for (const auto& [name, sha] : entries) {
         const fs::path mid = runDir / "inputs" / pathFromUtf8(name);
         const auto bytes = readText(mid);
-        if (!bytes || oracle::sha256Hex(*bytes) != toStr(sha)) {
+        if (!bytes || mg::sha256Hex(std::string(*bytes)) != toStr(sha)) {
             std::cout << name << ": input sha256 differs from manifest\n";
             ++bad;
             continue;
@@ -697,7 +697,7 @@ int liveRun(const fs::path& runDir, bool write) {
     for (const auto& [name, sha] : entries) {
         if (name.size() < 4 || name.compare(name.size() - 4, 4, ".mid") != 0) continue;
         const auto bytes = readText(inputs / pathFromUtf8(name));
-        if (!bytes || oracle::sha256Hex(*bytes) != toStr(sha)) {
+        if (!bytes || mg::sha256Hex(std::string(*bytes)) != toStr(sha)) {
             std::cout << name << ": input sha256 differs from manifest\n";
             ++bad;
             continue;
@@ -855,7 +855,7 @@ std::string replaced(std::string s, std::string_view from, std::string_view to) 
 void writeReaperRun(const TempTree& t, const std::string& dir, int version, const std::string& report,
                     const std::string& midi = plantedSmf(), const std::string& sha = "") {
     t.write(dir + "/inputs/song.mid", midi);
-    t.write(dir + "/inputs/manifest.json", R"({"files": {"song.mid": ")" + (sha.empty() ? oracle::sha256Hex(midi) : sha) +
+    t.write(dir + "/inputs/manifest.json", R"({"files": {"song.mid": ")" + (sha.empty() ? mg::sha256Hex(std::string(midi)) : sha) +
                                                R"("}, "smf_export_version": )" + std::to_string(version) + "}");
     if (!report.empty()) t.write(dir + "/reports/song.json", report);
 }

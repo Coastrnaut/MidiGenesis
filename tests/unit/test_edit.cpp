@@ -125,6 +125,17 @@ private slots:
         QVERIFY(regenerateRegion(c1, s2).ok());
         QVERIFY(regenerateRegion(c2, s2).ok());
         QCOMPARE(midi::writeSmf(midi::compositionToSmf(c1)), midi::writeSmf(midi::compositionToSmf(c2)));
+        // MG-1059 FR-009: an unknown recorded engine is refused and named, never replaced silently; nothing changes.
+        auto c3 = song();
+        for (auto& t : c3.tracks) if (t.role == TrackRole::Lead) t.engine = "retired_engine";
+        const auto before3 = midi::writeSmf(midi::compositionToSmf(c3));
+        RegenSpec s3 = spec;
+        s3.tracks = {byRole(c3, TrackRole::Lead)->id};
+        auto r3 = regenerateRegion(c3, s3);
+        QVERIFY(!r3.ok());
+        QCOMPARE(QString::fromStdString(r3.error().code), QStringLiteral("regen.unknown_stored_strategy"));
+        QVERIFY(r3.error().message.find("retired_engine") != std::string::npos);
+        QCOMPARE(midi::writeSmf(midi::compositionToSmf(c3)), before3);
     }
 };
 

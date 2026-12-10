@@ -1,0 +1,8 @@
+clip tb folder tb start_bar 5 bars 2 start 7680 end 11040 length 3360
+file 1 clips/tb/01-Lead.mid
+end Lead 3360
+tempo Lead 0 666667
+meter Lead 0 4 4
+meter Lead 1920 3 4
+note Lead 62 0 1920 90
+note Lead 64 1920 1440 90

@@ -62,6 +62,12 @@
         "auto_trace_cli.cmake",
         "autogen_guard_test.cmake",
         "av_package_test.cmake",
+        "ci_signal_policy_test.cmake",
+        "repro_manifest_test.cmake",
+        "core_only_test.cmake",
+        "oracle_warnings_test.cmake",
+        "incremental_graph_test.cmake",
+        "option_split_fp_test.cmake",
         "baseline_negative.cmake",
         "bind_diff.cmake",
         "bind_start_failure.cmake",
@@ -141,6 +147,7 @@
         "r6_energy_velocity_export.cmake",
         "r6_export_report_every_path.cmake",
         "r6_lab_arm_key_report.cmake",
+        "r6_lab_arm_minor_mode.cmake",
         "r6_metric_cards_results.cmake",
         "r6_param_integrity.cmake",
         "r6_studio_adherence.cmake",
@@ -225,7 +232,10 @@
         "evidence_slim.cmake",
         "no_duplicate_checks_test.cmake",
         "experiment_scripts_test.cmake",
-        "cli_reference_check.cmake"
+        "cli_reference_check.cmake",
+        "regenscopeoracle.cmake",
+        "regenimportoracle.cmake",
+        "motifimportoracle.cmake"
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },
@@ -419,6 +429,36 @@
         "mg_evidence_poll.exe"
       ],
       "reason": "MG-915 endpoint poller self-test: it opens a loopback listener and a loopback connection, polls for each, and sets the top-level outcome to failed when any expected endpoint was not seen; passed needs every case seen and not_supported is reported only when the host has no TCP tables, so the pass pattern names exactly the two honest outcomes and a failed run prints \"outcome\": \"failed\"."
+    },
+    {
+      "id": "r8-g1-drivers",
+      "programs": [
+        "citation.cmake",
+        "dispositions_list.cmake",
+        "integration_allowed_paths.cmake",
+        "integration_cherry_picks.cmake",
+        "integration_ref_drift.cmake",
+        "later_id.cmake",
+        "missing.cmake",
+        "oracle_isolation.cmake",
+        "roundtrip_old.cmake",
+        "run_honesty.cmake",
+        "shallow.cmake",
+        "squash.cmake",
+        "stale.cmake",
+        "status_accounting.cmake"
+      ],
+      "reason": "Round 8 group G1 drivers (MG-1001 ledger roundtrip, stale writes, status accounting and later-id ordering; MG-1002 integration review; MG-1003 spec history; MG-1004 dispositions, oracle isolation and run honesty). Each counts its cases or checks and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any failed; only a run where every case passed prints its summary as the last line (`<driver>.cmake: all N cases ok`, `dispositions: OK (...)` from mg_repo_check after a successful json-v1 listing, `oracle isolation: OK (...)`), which is the pass pattern."
+    },
+    {
+      "id": "r8-g5-drivers",
+      "programs": [
+        "install_tree.cmake",
+        "registry_refusal.cmake",
+        "resources_digests.cmake",
+        "resources_manifest.cmake"
+      ],
+      "reason": "Round 8 group G5 drivers (MG-1018 resources digests and manifest refusals; MG-1019 corpus registry refusal; MG-1020 installed-tree run). Each counts its cases or checks, collects every problem and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any failed; only a run where every case passed prints its summary as the last line (`<driver>: OK (...)` with the counts), which is the pass pattern."
     }
   ]
 }

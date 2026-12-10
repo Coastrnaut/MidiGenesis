@@ -5,7 +5,7 @@
 
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/theory/theory.h"
-#include "tool_support.h"
+#include "tools/tool_support.h"
 
 namespace mg::mcp::music {
 

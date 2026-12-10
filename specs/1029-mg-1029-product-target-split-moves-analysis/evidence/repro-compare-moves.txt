@@ -1,0 +1,35 @@
+# MG-1029 US2 (T018, T020): after the moves of 43 sources into capability folders
+# build: agent-ninja-release, provenance header held at base (byte-method.md)
+ninja -t commands: normalised (unit object folders, moved source paths mapped back by move-map.tsv, /Fd path) and sorted: lines 3291 3291 differing 0
+mg_core.lib members (unit prefix and capability folder stripped): 484 484 EQUAL-ORDER
+programs (repro_manifest compare before.manifest moves.manifest):
+repro_manifest: DIFF midigenesis_studio.exe a=000e3766b8036ed7cfb7fb237f9ce27ac0cc8b7884e719b155473b20f9d413ea 19034624 b=d475110f3fcf155f60ab28f321b1863706749ec9712629b8afdfb3fae22e58a7 19034624
+repro_manifest: DIFF midigenesis_studio_core.exe a=900d8db0100238fdd9a75173a1c06be3c5cc8d0683fcd814c2119f8a9a61a573 16146944 b=90b6f8cd35b7d4ef39f9bf3f956c44385183e81e046b95774f335d61633a0a74 16146944
+repro_manifest: DIFF midigenesis_ws.exe a=90501a674ff4bbb1f0f36c5efc0a8d6e962dee95fcd30e1d234d2a4a8682ae20 16916992 b=0e48d0e71dd7037698b5be2b6e653de7c57483213b15b594330d0e14b91cc118 16916992
+repro_manifest: manifests differ
+
+## Cause of every differing byte (FR-003: listed with cause, none from compiled code)
+Classifier (C:/GIT/MidiGenesis-tmp/mg-1028-1030-split/m29/classify.py, a measurement aid kept outside the repo): each
+differing byte must lie in an MSVC anonymous-namespace token ?A0x<8 hex>@ (anon) or in a field /Brepro fills with a
+hash of the image (COFF TimeDateStamp, debug directory TimeDateStamps, REPRO debug entry data) (brepro); else other.
+midigenesis.exe {'counts': {'brepro': 0, 'anon': 0, 'other': 0}, 'others': [], 'changed_tokens': 0}
+midigenesis_mcp.exe {'counts': {'brepro': 0, 'anon': 0, 'other': 0}, 'others': [], 'changed_tokens': 0}
+midigenesis_studio.exe {'counts': {'brepro': 44, 'anon': 6, 'other': 0}, 'others': [], 'changed_tokens': 1}
+midigenesis_studio_core.exe {'counts': {'brepro': 44, 'anon': 42, 'other': 0}, 'others': [], 'changed_tokens': 1}
+midigenesis_visualhost.exe {'counts': {'brepro': 0, 'anon': 0, 'other': 0}, 'others': [], 'changed_tokens': 0}
+midigenesis_ws.exe {'counts': {'brepro': 44, 'anon': 42, 'other': 0}, 'others': [], 'changed_tokens': 1}
+midigenesis_ws_mcp.exe {'counts': {'brepro': 0, 'anon': 0, 'other': 0}, 'others': [], 'changed_tokens': 0}
+The one changed token: ?A0x7d5add23@ -> ?A0x574a41d5@, the anonymous namespace of
+src/analysis/stats/experiment_stats_multiverse.cpp (decorated RTTI names of the three lambdas in
+mg::xstats::<anon>::analyseSpecification). MSVC derives the token from the source file path, so it changes when the
+file moves; it appears only in type-name strings (data), and the code bytes are equal (0 'other' bytes). The /Brepro
+fields are a hash of the image and change with any byte. Programs without RTTI of a moved anonymous-namespace type
+(midigenesis, midigenesis_mcp, midigenesis_visualhost, midigenesis_ws_mcp) are byte-equal.
+
+MG-1009 repeatable baseline with the after binaries: 5 cases, song file and event hashes equal to baseline-before (repeatable compare: OK cases=5).
+
+## After T025: four files back at their old paths
+src/ai/budget.cpp, online_offer.cpp, privacy.cpp and response_isolation.cpp went back to src/ai/ (blockers.tsv,
+checked-doc). The comparison above was taken with all 43 files moved and before the brief_adherence cohesion split; the
+four files are now at their base paths, so their objects are compiled exactly as at base. A new byte comparison is not
+possible after the cohesion split (FR-003 compares up to it).

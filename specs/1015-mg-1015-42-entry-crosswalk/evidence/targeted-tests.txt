@@ -1,0 +1,37 @@
+Targeted tests via the test token at 7bf8e0a0b (build at 038ac3b71 + spec-only commits), 2026-12-10 UTC:
+ctest --preset agent-ninja-release -R "^evidence\.(r8_|r7_entries_unit$)|^governance\.r7_test_oracle_allowlist$" -j 4 --timeout 900
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja
+      Start    6: governance.r7_test_oracle_allowlist
+      Start 1609: evidence.r7_entries_unit
+      Start 1626: evidence.r8_crosswalk
+      Start 1627: evidence.r8_crosswalk_selftest
+ 1/13 Test #1609: evidence.r7_entries_unit .................   Passed    0.03 sec
+      Start 1628: evidence.r8_call_provenance
+ 2/13 Test #1628: evidence.r8_call_provenance ..............   Passed    0.02 sec
+      Start 1629: evidence.r8_inv_step_loops
+ 3/13 Test #1626: evidence.r8_crosswalk ....................   Passed    0.27 sec
+      Start 1630: evidence.r8_inv_step_loops_mutant
+ 4/13 Test #1627: evidence.r8_crosswalk_selftest ...........   Passed    7.03 sec
+      Start 1631: evidence.r8_inv_pair_fields
+ 5/13 Test #1631: evidence.r8_inv_pair_fields ..............   Passed    9.57 sec
+      Start 1632: evidence.r8_inv_pair_fields_mutant
+ 6/13 Test    #6: governance.r7_test_oracle_allowlist ......   Passed   21.10 sec
+      Start 1633: evidence.r8_inv_by_construction
+ 7/13 Test #1629: evidence.r8_inv_step_loops ...............   Passed   22.40 sec
+      Start 1634: evidence.r8_inv_by_construction_mutant
+ 8/13 Test #1630: evidence.r8_inv_step_loops_mutant ........   Passed   22.43 sec
+      Start 1635: evidence.r8_invariant_map
+ 9/13 Test #1635: evidence.r8_invariant_map ................   Passed    2.02 sec
+      Start 1636: evidence.r8_invariant_map_selftest
+10/13 Test #1636: evidence.r8_invariant_map_selftest .......   Passed    0.50 sec
+11/13 Test #1632: evidence.r8_inv_pair_fields_mutant .......   Passed   12.30 sec
+12/13 Test #1634: evidence.r8_inv_by_construction_mutant ...   Passed   19.63 sec
+13/13 Test #1633: evidence.r8_inv_by_construction ..........   Passed   37.33 sec
+
+100% tests passed out of 13
+
+Label Time Summary:
+evidence      = 133.53 sec*proc (12 tests)
+governance    =  21.10 sec*proc (1 test)
+
+Total Test time (real) =  58.74 sec

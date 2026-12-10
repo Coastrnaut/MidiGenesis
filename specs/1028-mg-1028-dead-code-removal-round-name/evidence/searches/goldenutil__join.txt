@@ -1,0 +1,9 @@
+tools/repo_check/checks/goldens.cpp:125:    return goldenutil::join({names.begin(), names.end()}, "\n");
+tools/repo_check/checks/goldens.cpp:292:    if (!errors.empty()) throw Failure{goldenutil::join(errors, "\n")};
+tools/repo_check/checks/goldens.cpp:440:                          "; known classes: " + goldenutil::join(kClasses, ", ")};
+tools/repo_check/checks/goldens.cpp:454:            throw Refused{"dirty tree (" + std::to_string(dirty.size()) + " path(s)): " + goldenutil::join(first, ", ") +
+tools/repo_check/checks/goldens.cpp:510:        goldenutil::writePlan(pathFromUtf8(*planPath), {{"classes", goldenutil::join(classes, ",")},
+tools/repo_check/checks/goldens.cpp:513:                                                  {"server_args", goldenutil::join(serverArgs, "|")},
+tools/repo_check/checks/goldens.cpp:517:                                                  {"sessions", goldenutil::join(sessions, ";")},
+tools/repo_check/checks/goldens.cpp:518:                                                  {"oversized", goldenutil::join(oversized, ";")}});
+tools/repo_check/checks/goldens.cpp:661:            if (!names.empty()) extra += std::string(" ") + k + "=" + goldenutil::join(names, ",");
