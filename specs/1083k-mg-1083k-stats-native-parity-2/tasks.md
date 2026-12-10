@@ -13,7 +13,7 @@ build/test tokens from the slot root.
 
 ## Phase 2: Foundational
 
-- [ ] T002 Declare the tolerances of every new field (data-model.md) in the golden files before the first run: write contract/goldens/permutation_test_exact.json, power_mcnemar.json, known_groups_estimate.json, wilson_halfwidth.json, newcombe_halfwidth.json, spearman_halfwidth.json with hand-worked cases (ordinary and edge per method, working shown: exact counts for permutation and McNemar power, closed forms at 30+ digits for the half-widths)
+- [X] T002 Declare the tolerances of every new field (data-model.md) in the golden files before the first run: write contract/goldens/permutation_test_exact.json, power_mcnemar.json, known_groups_estimate.json, wilson_halfwidth.json, newcombe_halfwidth.json, spearman_halfwidth.json with hand-worked cases (ordinary and edge per method, working shown: exact counts for permutation and McNemar power, closed forms at 30+ digits for the half-widths)
 
 ## Phase 3: User Story 1 - Independent oracle methods (P1)
 

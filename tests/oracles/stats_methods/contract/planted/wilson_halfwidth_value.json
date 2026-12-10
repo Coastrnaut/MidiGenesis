@@ -1,0 +1,20 @@
+{
+ "method": "wilson_halfwidth",
+ "planted_field": "n40_p03.value",
+ "cases": [
+  {
+   "name": "n40_p03",
+   "args": {
+    "n": 40,
+    "p": 0.3
+   },
+   "expect": {
+    "value": 0.1367
+   },
+   "tol": {
+    "value": "rel:1e-12"
+   },
+   "working": "z sqrt(0.21 x 40 + z^2/4) / (40 + z^2), 50 digits; equals (u - l)/2 of the Wilson limits"
+  }
+ ]
+}
