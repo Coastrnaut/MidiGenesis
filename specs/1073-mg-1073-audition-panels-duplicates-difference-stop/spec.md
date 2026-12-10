@@ -91,6 +91,9 @@ audio device): play from bar 5, switch twice, stop; then cancel; inspect the rec
    unloaded, Play is disabled with the reason "nothing loaded", and the panel says the preview was cleared.
 5. **Given** a start bar beyond the end of either side, **When** chosen, **Then** the panel refuses it with the reason in
    words and keeps the previous start bar.
+6. **Given** the compare dock with a candidate opened, **When** the person chooses another candidate of the same task
+   as side A, **Then** the pair is loaded with that candidate as A, both side labels say which candidate each side is,
+   and choosing "base version" again restores the default.
 
 ---
 
@@ -141,15 +144,18 @@ consent denied; press Generate; read the UI state and the generator call count; 
 ### Functional Requirements
 
 - **FR-001**: The variant generation panel MUST show, per stored variant row, the duplicate mark in text ("duplicate of
-  variant N") or "distinct", or "distinctness unknown", from the MG-1072 results.
+  variant N") or "distinct", or "distinctness unknown", from the MG-1072 results, in a column headed "Duplicate"
+  whose accessible description explains the mark.
 - **FR-002**: The variant generation panel MUST show a summary "D distinct of S stored" (and the unknown count when
   non-zero) for the selected job.
 - **FR-003**: The variant generation panel MUST show, per stored variant, a factual difference in words: added,
   removed and changed note counts against the task's base and the bar range covered, from stored candidate data only
   (no rating, no quality word); "changed" is the stored evaluation's modified count and the bars are the first to last
-  bar touched by the stored patch.
-- **FR-004**: The candidate decisions panel and the compare dock's candidate list MUST state, in the row text, when a
-  candidate is a duplicate of another candidate of the same job and name it.
+  bar touched by the stored patch. The column is headed "Difference" and its cells carry an accessible description
+  spelling out "A notes added, R removed, M changed, bars F to T".
+- **FR-004**: The candidate decisions panel rows and the compare dock's status for the opened candidate MUST state,
+  in text, when a candidate has the same notes as another candidate of the same task with the same base version (equal
+  MG-1072 key) and name the earliest such candidate by its short hash.
 - **FR-004a**: The compare dock MUST let the person choose side A as the base version (default) or another stored
   candidate of the same task, and state the choice in words on both side labels.
 - **FR-005**: The A/B audition controller MUST support a start bar for the loaded pair: both sides start at that bar's
@@ -168,7 +174,9 @@ consent denied; press Generate; read the UI state and the generator call count; 
 - **FR-010**: The variant generation panel MUST accept a provider state set by the host (available, unavailable with a
   reason, consent denied) for a provider engine, never querying a provider itself (the state is ignored for the native
   engine); when not available, Generate and Continue are disabled, the reason is
-  shown in words, and the generator is never called.
+  shown in words, and the generator is never called. If the host sets a not-available state while a provider-backed
+  job is running, the panel stops the job before its next variant (remaining rows not run, reason cancelled) and shows
+  the reason; nothing is resent.
 - **FR-011**: The panel MUST never retry a provider request by itself and never switch engines by itself; the only way
   to the offline engine is the person's explicit "Use the offline engine instead" action, which is announced in the
   status text.
