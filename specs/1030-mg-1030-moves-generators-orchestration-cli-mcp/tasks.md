@@ -46,7 +46,7 @@ programs equal.
 findings dispositioned.
 
 - [ ] T015 [US3] Write `evidence/walkthrough-prompt.md`: trace a scoped regeneration request that touches a locked track (refusal at the lock check) and its success path through validation, lock check, candidate and commit, starting only from the user-visible studio/MCP regeneration commands; name file and function per stage, the error returned, and anything hard to find (hidden state, indirection, misleading names); no file or function names in the prompt
-- [ ] T016 [US3] Start a fresh agent (no conversation context, read-only, repository at the post-move commit) with only the prompt; save its answer verbatim to `evidence/walkthrough-notes.md`
+- [ ] T016 [US3] Start a fresh agent (no conversation context, read-only, repository at the post-move commit) with only the prompt; save its answer verbatim to `evidence/walkthrough-notes.md`; if the implementing agent cannot start one, it hands the prompt and commit to the lead, who starts it, and the feature waits at this task
 - [ ] T017 [US3] Write `evidence/walkthrough-dispositions.tsv` (`finding	kind	disposition	owner`, kind hidden-state|indirection|naming|other, disposition fixed-comment|fixed-doc|follow-up); follow-ups for `edit.cpp` behaviour name MG-1059
 - [ ] T018 [US3] Apply the comment/documentation fixes in one commit; rebuild and re-run the program comparison (`EQUAL`)
 
