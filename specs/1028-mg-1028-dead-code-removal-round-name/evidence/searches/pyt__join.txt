@@ -1,0 +1,24 @@
+tools/repo_check/checks/keyboard_journey.cpp:83:    for (const auto& [k, v] : out) joined.emplace_back(k, pyt::join(v, "\n"));
+tools/repo_check/checks/keyboard_journey.cpp:198:    if (ids != steps) err("step catalogue must list exactly KJ-01..KJ-21 in order (found " + (ids.empty() ? std::string("none") : pyt::join(ids, ", ")) + ")");
+tools/repo_check/checks/keyboard_journey.cpp:220:            err("failure register row needs six non-empty fields: " + pyt::join(r, " | "));
+tools/repo_check/checks/keyboard_journey.cpp:274:            scan = pyt::join(parts, "\n");
+tools/repo_check/checks/keyboard_journey.cpp:311:    return pyt::join(lines, "\n");
+tools/repo_check/checks/keyboard_journey.cpp:349:             return pyt::join(lines, "\n");
+tools/repo_check/checks/panel_reference.cpp:62:std::string esc(const Value& v) { return pyt::replaceAll(pyt::join(py::split(py::str(v)), " "), "|", "\\|"); }
+tools/repo_check/checks/panel_reference.cpp:259:                       pyt::join(users, ", ");
+tools/repo_check/checks/panel_reference.cpp:299:                      (links.empty() ? std::string("None") : pyt::join(links, ", ")) + " |");
+tools/repo_check/checks/panel_reference.cpp:316:    return pyt::join(out, "\n") + "\n";
+tools/repo_check/checks/prompt_kit_ab.cpp:181:        std::cout << "self-test: the real protocol has defects: " << pyt::join(base, "; ") << "\n";
+tools/repo_check/checks/scripted_journeys.cpp:111:        lines.push_back("Steps: " + pyt::join(steps, ", ") + ".");
+tools/repo_check/checks/scripted_journeys.cpp:119:                            pyt::join(std::vector<std::string>(statuses.begin(), statuses.end()), "/") + " in " +
+tools/repo_check/checks/scripted_journeys.cpp:130:                        " passed: " + pyt::join(names, "; ") + ".");
+tools/repo_check/checks/scripted_journeys.cpp:145:    return pyt::join(lines, "\n");
+tools/repo_check/checks/songwriter_guide_ab.cpp:214:        std::cout << "self-test: the protocol itself has defects: " << pyt::join(base, "; ") << "\n";
+tools/repo_check/checks/task_analysis.cpp:188:            const std::string textBody = pyt::join(body, "\n");
+tools/repo_check/checks/task_analysis.cpp:433:            ln = "|" + pyt::join(c, "|") + "|";
+tools/repo_check/checks/task_analysis.cpp:436:    return pyt::join(lines, "\n");
+tools/repo_check/checks/task_analysis.cpp:504:    return pyt::join(lines, "\n");
+tools/repo_check/checks/ux_glossary.cpp:63:        cur.body = pyt::join(body, "\n");
+tools/repo_check/checks/ux_glossary.cpp:408:            clean = pyt::join(parts, "|");
+tools/repo_check/checks/ux_trust.cpp:226:        out.push_back("- Actions: " + pyt::join(acts, "; "));
+tools/repo_check/checks/ux_trust.cpp:231:    return pyt::join(out, "\n");

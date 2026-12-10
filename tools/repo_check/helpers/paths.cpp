@@ -76,19 +76,4 @@ std::vector<std::string> splitLines(std::string_view t) {
     return out;
 }
 
-std::string asciiLower(std::string_view s) {
-    std::string out(s);
-    for (auto& ch : out)
-        if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
-    return out;
-}
-
-std::string trim(std::string_view s) {
-    const char* ws = " \t\r\n\v\f";
-    const auto b = s.find_first_not_of(ws);
-    if (b == std::string_view::npos) return {};
-    const auto e = s.find_last_not_of(ws);
-    return std::string(s.substr(b, e - b + 1));
-}
-
 }  // namespace mg::repo_check

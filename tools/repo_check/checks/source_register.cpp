@@ -19,12 +19,12 @@
 #include <set>
 #include <sstream>
 
-#include "checks/r6_278_util.h"
+#include "checks/register_util.h"
 
 namespace mg::repo_check {
 namespace {
 
-using r274::startsWith;
+using notetext::startsWith;
 
 const char* kRegisterRel = "docs/lab/engineering/research/register";
 const char* kMarkdownRel = "docs/lab/engineering/research/source-register.md";
@@ -58,7 +58,7 @@ std::string normDoi(const py::Value* v) {
     std::string s = py::lowerAscii(py::strip(v->str()));
     for (const char* p : {"https://doi.org/", "http://doi.org/", "https://dx.doi.org/", "http://dx.doi.org/", "doi:"})
         if (startsWith(s, p)) s = s.substr(std::string_view(p).size());
-    s = r274::rstripChars(py::strip(s), ".");
+    s = notetext::rstripChars(py::strip(s), ".");
     static const std::set<std::string> noDoi = {"", "none", "n/a", "na", "-", "null"};
     if (noDoi.count(s) || !startsWith(s, "10.")) return {};
     return s;
@@ -130,7 +130,7 @@ std::string normTitle(const py::Value* t) {
     std::vector<std::string> words;
     std::string cur;
     for (char32_t c : folded) {
-        if (r278::wordChar(c)) {
+        if (regutil::wordChar(c)) {
             py::appendUtf8(cur, c);
         } else if (!cur.empty()) {
             words.push_back(cur);
@@ -138,7 +138,7 @@ std::string normTitle(const py::Value* t) {
         }
     }
     if (!cur.empty()) words.push_back(cur);
-    return r274::join(words, " ");
+    return notetext::join(words, " ");
 }
 
 // ---------------------------------------------------------------- records
@@ -203,7 +203,7 @@ std::vector<Record> recordsFromJsonl(const std::string& text, Report& rep, const
     long long n = 0;
     for (const auto& raw : splitLines(text)) {
         ++n;
-        const std::string line = r274::rstripChars(raw, "\r");
+        const std::string line = notetext::rstripChars(raw, "\r");
         if (py::strip(line).empty()) {
             rep.add("ERROR", "sources.blank_line", name + " line " + std::to_string(n));
             continue;
@@ -429,11 +429,11 @@ std::string lstripBom(const std::string& s) {
 
 void validateRegisterText(const std::string& text, Report& rep, const std::string* name) {
     const std::string stripped = lstripBom(text);
-    const std::string lead = r274::lstrip(stripped);
+    const std::string lead = notetext::lstrip(stripped);
     bool legacy = false;
     if (startsWith(lead, "{") && stripped.find('\n') != std::string::npos) {
         const auto ls = splitLines(stripped);
-        const std::string first = ls.empty() ? std::string() : r274::rstripChars(ls[0], " \t\n\r\x0b\x0c");
+        const std::string first = ls.empty() ? std::string() : notetext::rstripChars(ls[0], " \t\n\r\x0b\x0c");
         legacy = !(!first.empty() && first.back() == '}');
     }
     if (legacy) checkRecords(recordsFromLegacy(stripped, rep, name ? *name : "sources.json"), rep);
@@ -452,7 +452,7 @@ void validateMarkdownText(const std::string& text, Report& rep) {
     long long tableStart = 0, n = 0;
     for (const auto& raw : splitLines(lstripBom(text))) {
         ++n;
-        const std::string line = r274::rstripChars(raw, "\r");
+        const std::string line = notetext::rstripChars(raw, "\r");
         if (startsWith(line, "```")) {
             inCode = !inCode;
             continue;
@@ -493,8 +493,8 @@ void validateMarkdownText(const std::string& text, Report& rep) {
             else
                 entryFields[lab] = n;
         }
-        if (startsWith(r274::lstrip(line), "|")) {
-            const auto c = r274::cells(line);
+        if (startsWith(notetext::lstrip(line), "|")) {
+            const auto c = notetext::cells(line);
             if (!inTable) {
                 inTable = true;
                 tableCols = c.size();
@@ -512,7 +512,7 @@ void validateMarkdownText(const std::string& text, Report& rep) {
                 if (c.size() != tableCols) rep.add("ERROR", "register.broken_row", broken);
                 continue;
             }
-            const std::string rs = r274::rstripChars(line, " \t\n\r\x0b\x0c");
+            const std::string rs = notetext::rstripChars(line, " \t\n\r\x0b\x0c");
             if (rs.empty() || rs.back() != '|' || c.size() != tableCols) {
                 rep.add("ERROR", "register.broken_row", broken);
                 continue;
@@ -839,24 +839,24 @@ Run runArgs(const fs::path& root, std::vector<std::string> args) {
     std::ostringstream o, e;
     Run r;
     r.exit = validate(c, o, e);
-    r.out = r278::outputLines(o.str());
-    r.err = r278::outputLines(e.str());
+    r.out = regutil::outputLines(o.str());
+    r.err = regutil::outputLines(e.str());
     return r;
 }
 
 void writeFiles(const fs::path& dir, const Files& files) {
-    for (const auto& [rel, b] : files) r274::writeFile(dir, rel, b);
+    for (const auto& [rel, b] : files) notetext::writeFile(dir, rel, b);
 }
 
 int plant(const Context& ctx, const fs::path& out) {
     int n = 0;
     auto args = [&](const fs::path& dir, const std::string& json) {
-        r274::writeFile(dir, "args.json", json + "\n");
+        notetext::writeFile(dir, "args.json", json + "\n");
         ++n;
     };
     for (const auto& f : fixtures()) {
         const fs::path dir = out / f.name;
-        r274::writeFile(dir, f.markdown ? "source-register.md" : "sources.jsonl", f.text);
+        notetext::writeFile(dir, f.markdown ? "source-register.md" : "sources.jsonl", f.text);
         args(dir, f.markdown ? R"(["--markdown", "{case}/source-register.md"])" : R"(["--register", "{case}/sources.jsonl"])");
     }
     for (const auto& d : dirFixtures()) {
@@ -868,13 +868,13 @@ int plant(const Context& ctx, const fs::path& out) {
     writeFiles(out / "dir_warn_title_strict" / "register", dirFixtures()[4].files);
     args(out / "dir_warn_title_strict", R"(["--register", "{case}/register", "--strict"])");
     writeFiles(out / "dir_legacy_beside" / "register", clean);
-    r274::writeFile(out / "dir_legacy_beside", "sources.json", "{}\n");
+    notetext::writeFile(out / "dir_legacy_beside", "sources.json", "{}\n");
     args(out / "dir_legacy_beside", R"(["--register", "{case}/register"])");
     writeFiles(out / "dir_json_format" / "register", dirFixtures()[2].files);
     args(out / "dir_json_format", R"(["--register", "{case}/register", "--format", "json"])");
     for (const auto& f : fixtures())
         if (f.name == "pos_md") {
-            r274::writeFile(out / "md_crlf", "source-register.md", r274::replaceAll(f.text, "\n", "\r\n"));
+            notetext::writeFile(out / "md_crlf", "source-register.md", notetext::replaceAll(f.text, "\n", "\r\n"));
             args(out / "md_crlf", R"(["--markdown", "{case}/source-register.md"])");
         }
     args(out / "missing_path", R"(["--register", "{case}/nope", "--markdown", "{case}/nope.md"])");
@@ -882,12 +882,12 @@ int plant(const Context& ctx, const fs::path& out) {
     // a legacy single-file register written from the live register (pretty-printed, id lines numbered)
     std::string err;
     if (auto reg = sreg::loadRegister(ctx.root / pathFromUtf8(kResearchRel), &err)) {
-        r274::writeFile(out / "legacy_live", "sources.json", py::dumps(*reg, 2, false));
+        notetext::writeFile(out / "legacy_live", "sources.json", py::dumps(*reg, 2, false));
         args(out / "legacy_live", R"(["--register", "{case}/sources.json"])");
         py::Value dup = *reg;
         auto& items = dup["sources"].items();
         items.push_back(items[3]);
-        r274::writeFile(out / "legacy_dup", "sources.json", py::dumps(dup, 2, false));
+        notetext::writeFile(out / "legacy_dup", "sources.json", py::dumps(dup, 2, false));
         args(out / "legacy_dup", R"(["--register", "{case}/sources.json"])");
     }
     std::cout << "source register plant: " << n << " cases written\n";
@@ -895,7 +895,7 @@ int plant(const Context& ctx, const fs::path& out) {
 }
 
 int run(const Context& ctx) {
-    if (auto out = r274::option(ctx.args, "--plant")) return plant(ctx, pathFromUtf8(*out));
+    if (auto out = notetext::option(ctx.args, "--plant")) return plant(ctx, pathFromUtf8(*out));
     return validate(ctx, std::cout, std::cerr);
 }
 
@@ -906,7 +906,7 @@ void selfTest(Cases& cs, const Context& ctx) {
         passed += ok ? 1 : 0;
         cs.expect(name, ok, why);
     };
-    auto show = [](const std::vector<std::string>& v) { return r274::join(v, " | "); };
+    auto show = [](const std::vector<std::string>& v) { return notetext::join(v, " | "); };
     // the 23 built-in fixtures
     for (const auto& f : fixtures()) {
         Report rep;
@@ -948,7 +948,7 @@ void selfTest(Cases& cs, const Context& ctx) {
         }
         if (d.name == "dir_neg_dup_doi") {
             const Run j = runArgs(ctx.root, {"--register", utf8(t.root() / "register"), "--format", "json"});
-            std::string joined = r274::join(j.out, "\n"), err;
+            std::string joined = notetext::join(j.out, "\n"), err;
             auto doc = py::loads(joined, &err);
             const bool ok = j.exit == kExitDefects && doc && doc->isObj() && py::eq((*doc)["errors"], py::Value::integer(1)) &&
                             py::eq((*doc)["warnings"], py::Value::integer(0)) &&
@@ -974,7 +974,7 @@ void selfTest(Cases& cs, const Context& ctx) {
         record("cli markdown " + f.name, r.findings() == f.want && r.exit == (f.want.empty() ? kExitOk : kExitDefects),
                "got " + show(r.findings()));
         if (f.name == "pos_md") {
-            t.write("crlf.md", r274::replaceAll(f.text, "\n", "\r\n"));
+            t.write("crlf.md", notetext::replaceAll(f.text, "\n", "\r\n"));
             const Run c = runArgs(ctx.root, {"--markdown", utf8(t.root() / "crlf.md")});
             record("cli crlf is ignored", c.exit == kExitOk && c.findings().empty(), "got " + show(c.findings()));
         }
@@ -1046,7 +1046,7 @@ void selfTest(Cases& cs, const Context& ctx) {
             Files onDisk;
             for (const auto& [rel, p] : sreg::jsonFiles(research / "register")) {
                 std::ifstream in(p, std::ios::binary);
-                onDisk[rel] = r274::replaceAll(std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>()),
+                onDisk[rel] = notetext::replaceAll(std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>()),
                                                "\r\n", "\n");
             }
             std::vector<std::string> bad;

@@ -1,0 +1,14 @@
+candidate	kind	static_callers	dynamic_registration	external_use	successor	decision	reason
+repo_check::asciiLower (helpers/paths.cpp)	duplicate	78 call sites, all unqualified in mg::repo_check	none	none	mg::text::asciiLower	deleted	identical (A-Z to a-z only, MG-1023 text.h:9); callers reach the successor through `using mg::text::asciiLower` in repo_check.h; 0 definitions left
+repo_check::trim (helpers/paths.cpp)	duplicate	1 call site	none	none	mg::text::trim	deleted	identical whitespace set " tnrfv" (MG-1023 text.h:17); `using mg::text::trim` in repo_check.h
+notetext::join, notetext::replaceAll (note_text.h)	duplicate	29 / 24 lines (searches/notetext__*.txt)	none	none	mg::text::join / replaceAll	deleted	identical bodies (text.h join; replaceAll keeps input on empty `from`, non-overlapping left to right); using-declarations keep the qualified names
+docjobs::join, docjobs::replaceAll (doc_jobs.h)	duplicate	see searches/docjobs__*.txt	none	none	mg::text::join / replaceAll	deleted	identical results (out-building loop equals in-place replace); using-declarations
+goldenutil::join (golden_util.h)	duplicate	9 lines	none	none	mg::text::join	deleted	identical body; using-declaration
+pyvalues::join (py_values.h)	duplicate	unqualified callers through `using namespace pyvalues`	none	none	mg::text::join	deleted	identical body; using-declaration
+pyt::split, pyt::join, pyt::replaceAll (pystyle.h)	duplicate	18 / 24 / 22 lines	none	none	mg::text::split / join / replaceAll	deleted	identical (split keeps empty fields, count+1 parts; MG-1023 text.h:26); using-declarations
+py::replaceAll (helpers/py_json.h)	duplicate	23 lines	none	none	mg::text::replaceAll	deleted	identical results; using-declaration
+shot_util crc32 (shot_util.cpp/.h)	forward	1 call site (shot_util.cpp PNG chunk)	none	none	mg::crc32	deleted	same signature (string_view), MG-1026 hash.h:54; caller now calls mg::crc32; 0 repo_check hits left (searches/repo_check_crc32.txt lists only tools/evidence, out of scope)
+ux_inventory sha256Hex (ux_inventory.cpp)	forward	3 call sites	none	none	mg::sha256Hex	deleted	same signature (const std::string&); callers call mg::sha256Hex; self-test case sha256("abc") unchanged
+goldenutil::sha, shot_util sha256Hex/sha256File, holdout_seal.h sha256Hex, fixture_manifest sha, rel::sha256Hex	forward	several per check	none	none	mg::sha256Hex	kept	adapters taking string_view (or a file path) where the successor takes const std::string&; deleting them means a std::string copy expression at every call site for no behaviour gain
+py::floatRepr, ux_json floatRepr, pyt::floatRepr, pyvalues::floatRepr	forward	many	none	none	mg::analysis::pyjson::repr	kept	not identical: each spells NaN and infinity differently ("nan"/"inf" vs "NaN"/"Infinity") as their checked formats require
+findRoot (helpers/paths.cpp)	forward	several	none	none	mg::findRepoRoot	kept	adapter: returns optional<path> for a Result<path> and fixes the marker file CMakePresets.json

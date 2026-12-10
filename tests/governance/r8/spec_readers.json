@@ -170,6 +170,16 @@
       "reason": "accepts specs/ as a repository path prefix when checking guide links"
     },
     {
+      "path": "tools/repo_check/checks/handoff_record.cpp",
+      "class": "operational",
+      "reason": "requires a specs/NNN-mg-NNN folder for Round 5 features claiming a state"
+    },
+    {
+      "path": "tools/repo_check/checks/migration_audit.cpp",
+      "class": "operational",
+      "reason": "builds the expected spec_path specs/NNN-slug of migrated Round 6 records"
+    },
+    {
       "path": "tools/repo_check/checks/no_python_tooling.cpp",
       "class": "operational",
       "reason": "allows Python under specs/rp-*/ research folders of the active tree"
@@ -193,16 +203,6 @@
       "path": "tools/repo_check/checks/role_toolsets_doc.cpp",
       "class": "operational",
       "reason": "expects the role tool-set doc to cite the MG-611 contract under specs/611-..."
-    },
-    {
-      "path": "tools/repo_check/checks/round5_handoff.cpp",
-      "class": "operational",
-      "reason": "requires a specs/NNN-mg-NNN folder for Round 5 features claiming a state"
-    },
-    {
-      "path": "tools/repo_check/checks/round6_migration.cpp",
-      "class": "operational",
-      "reason": "builds the expected spec_path specs/NNN-slug of migrated Round 6 records"
     },
     {
       "path": "tools/repo_check/checks/songwriter_guide_ab.cpp",

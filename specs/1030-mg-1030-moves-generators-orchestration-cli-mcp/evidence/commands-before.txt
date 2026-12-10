@@ -1,0 +1,4 @@
+# ninja -C build/windows-msvc-ninja -t commands at the MG-1029 head 0414b5a60fa27012b0645d7f0ac3e372c10d9778 (provenance header pinned to b7b298880 as in MG-1029 byte-method.md; full file kept at C:/GIT/MidiGenesis-tmp/mg-1028-1030-split/m30/commands-before-raw.txt)
+lines: 3293
+sha256: 3fc294ad0c88470829cc974894847c55022c7b6d2f673911f71667f76edf867e
+# baseline-before/record.tsv = MG-1029 evidence/baseline-split/record.tsv (latest MG-1029 baseline; the four ai files later moved back unchanged)

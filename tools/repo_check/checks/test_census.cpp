@@ -20,7 +20,7 @@
 #include <set>
 #include <sstream>
 
-#include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
+#include "midigenesis/core/project.h"  // mg::sha256Hex (MG-1026: the checker no longer compiles the oracle SHA-256)
 #include "repo_check.h"
 
 namespace mg::repo_check {
@@ -324,7 +324,7 @@ std::string fingerprintOf(const Row& r) {
     const auto& c = columns();
     for (std::size_t i = 0; i < c.size(); ++i)
         if (inFingerprint(c[i])) joined += c[i] + "=" + r[i] + "\t";
-    return mg::sha256Hex(std::string(joined)).substr(0, 16);
+    return mg::sha256Hex(joined).substr(0, 16);
 }
 
 std::string commandNameFree(const std::string& command, const std::string& name) {
@@ -741,7 +741,7 @@ int run(const Context& ctx) {
                    " families=" + std::to_string(nf) + " largest-family=" + largestKey + ":" + std::to_string(largest) +
                    " cases=unknown assertions=unknown cases-reviewed=" + std::to_string(reviewed) +
                    " command-unresolved=" + std::to_string(unresolved) + " uncertain=" + std::to_string(uncertain) +
-                   " digest=" + mg::sha256Hex(std::string(keys)) + "\n";
+                   " digest=" + mg::sha256Hex(keys) + "\n";
     }
     auto list = [&summary](const std::string& label, std::vector<std::string> v) {
         std::sort(v.begin(), v.end());
