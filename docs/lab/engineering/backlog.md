@@ -42,6 +42,19 @@ shift thinking from rounds to backlog."
 - **Spec Kit.** Each item runs all eight Spec Kit skills (bind, specify, clarify, plan, checklist, tasks, analyze,
   implement, converge) in its own `specs/NNNN-mg-NNNN-<slug>/` folder. A gated item's specs folder is never edited;
   later changes go to `amendments/NNN.md` or a new item.
+- **Documentation is never part of the build (DOC-V2, owner "all recommended", PM session 2026-12-09; steer.md 11.9).**
+  - The documentation system (the `manual/` tree, Sphinx + MyST + Sphinx-Needs, Wave 0) is never a CMake target. It
+    is never a build, test-preset or gate step, and it has no `mg_docs` C++ tool.
+  - Its checks run only in a separate docs CI job and a local docs command, in a locked docs environment.
+  - It reads the ledger and existing CTest JUnit artifacts as data only. It never builds the product, runs CTest or
+    writes status.
+  - No product build, test or runtime reads `manual/`.
+  - An item that would add a docs check to CMake, CTest or the gate is a conflict: it goes to the lead (Part D,
+    "Conflicts for the lead"), not into the build.
+  - Checks that run built product tools to verify examples are product contracts, not docs checks, and they stay
+    where they are until F03 disposes of them.
+- **Document count.** The cap is 39 counted documents (Part C, "Documentation count scope"). The `manual/` tree
+  counts as one documentation system (DOC-V8). Adding to this backlog file changes the count by zero.
 
 ## Spec Kit plan and status pointers
 
