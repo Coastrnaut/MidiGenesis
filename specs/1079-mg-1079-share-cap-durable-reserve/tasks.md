@@ -55,7 +55,7 @@ with `--mock yes`, injected clock, fake values.
 
 - [x] T023 Update the tool header comment for `--allowance-usd`, `--budget-profile`, cumulative `--cap`
 - [x] T024 Performance case: reservation check under 5 ms on a 10,000-line spend file (SC-007) in `test_real_validation_budget`
-- [ ] T025 Build (token) and targeted tests: `core.budget_*`, `core.provider_budget_*`, `test_real_validation_budget`, `test_real_song_production`, `core.key_ring*`, `docs.audit_fields`, `^(governance|docs)\.`
+- [x] T025 Build (token) and targeted tests: `core.budget_*`, `core.provider_budget_*`, `test_real_validation_budget`, `test_real_song_production`, `core.key_ring*`, `docs.audit_fields`, `^(governance|docs)\.`
 
 ## Dependencies
 
@@ -101,6 +101,20 @@ and move with the follow-up id.
 
 ## Phase 10: Convergence
 
-- [ ] T026 Write the `limits` report into the production `preflight.json` (and print it in the preflight) when `--allowance-usd` is given, in tests/tools/real_validation.cpp, per FR-005 / US2-AC3 (partial: dry-run.json, result.json and summary.json carry it, the production preflight does not)
-- [ ] T027 Compare the dry-run caps in integer micro-USD (`dryCaps`: committed + run worst case against the cap and the combined cap) and name `budget.cap_below_spent` / `budget.over_share` / `budget.over_combined` in its refusal reasons, in tests/tools/real_validation.cpp, per FR-006 / US2-AC1 (partial: the wire guard uses micro-USD and the codes, the dry-run preflight still compares doubles)
-- [ ] T028 Add the two-process reservation trial (two mock processes of the tool over one temporary spend file, room for one worst case) to test_real_validation_budget or a CMake script test, per SC-001 (partial: 100 two-thread trials and the core two-handle trials pass; no two-process trial)
+- [x] T026 Write the `limits` report into the production `preflight.json` (and print it in the preflight) when `--allowance-usd` is given, in tests/tools/real_validation.cpp, per FR-005 / US2-AC3 (partial: dry-run.json, result.json and summary.json carry it, the production preflight does not)
+- [x] T027 Compare the dry-run caps in integer micro-USD (`dryCaps`: committed + run worst case against the cap and the combined cap) and name `budget.cap_below_spent` / `budget.over_share` / `budget.over_combined` in its refusal reasons, in tests/tools/real_validation.cpp, per FR-006 / US2-AC1 (partial: the wire guard uses micro-USD and the codes, the dry-run preflight still compares doubles)
+- [x] T028 Add the two-process reservation trial (two mock processes of the tool over one temporary spend file, room for one worst case) to test_real_validation_budget or a CMake script test, per SC-001 (partial: 100 two-thread trials and the core two-handle trials pass; no two-process trial)
+
+Implement pass (2026-12-10, speckit-implement): slice A verified against the code (checkDeadline, cap_below_spent,
+over_share/over_combined/over_allowance, TruncationGuard ab./stage.truncated, limitReport, spendTotalMicros, the core
+registrations and test_real_validation_budget cases all present). T026 `limits` in the production `preflight.json` and
+its printout with `--allowance-usd` (test: `limitReportOnlyWithAllowance`, production dry runs with and without).
+T027 `dryCaps` decides in integer micro-USD (run worst case rounded up) and names `budget.cap_below_spent` /
+`budget.over_share` / `budget.over_combined` in its reasons. T028 `twoProcessReservationsNeverPassTheCap`: two child
+processes of the test program (child mode `twoProcessChild`, mock wire probe only) race over one temporary spend file
+with room for one worst case, 5 trials: exactly one `ok`, one `budget.over_share`, total <= W. T025: targeted tests
+passed (test_real_validation_budget, test_real_validation_authz, test_real_song_production,
+qt.real_song_resume_commits_once, core.budget_*, core.provider_budget_*, core.key_ring*, docs.audit_fields); the
+`^(governance|docs)\.` run passed except the known failures (quality_gate, quality_gate_negative,
+r6_evidence_build_record, r8_dispositions, r8_spec_readers, r8_loc_census). T018-T022 stay open: split to a follow-up id
+(lead 2026-12-10).

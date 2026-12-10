@@ -161,7 +161,17 @@ void TestRealValidationBudget::limitReportOnlyWithAllowance() {
     const QString small = fresh("lim-small");
     QCOMPARE(mgrv::run({"real_validation", "fullsong", "--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--out", small, "--spend-file",
                         fresh("lim3.jsonl"), "--windows", "first-window-per-track", "--allowance-usd", "0.000001"}),
-             3);
+             3);    // T026: the production preflight carries the same report with --allowance-usd and none without it (dry runs).
+    const QString pw = fresh("prod-lim"), pn = fresh("prod-nolim");
+    mgrv::run({"real_validation", "production", "--mock", "yes", "--dry-run", "yes", "--out", pw, "--work", fresh("prod-lim-work"), "--spend-file",
+               fresh("prod-lim.jsonl"), "--allowance-usd", "1000"});
+    const Json pf = readJson(QDir(pw).filePath("preflight.json"));
+    QCOMPARE(QString::fromStdString(pf["limits"]["allowance_usd"].asString()), QString("1000.000000"));
+    for (const char* k : {"cap_cumulative_usd", "share_spent_usd", "run_spent_usd", "run_reserved_usd"}) QVERIFY2(pf["limits"][k].isString(), k);
+    mgrv::run({"real_validation", "production", "--mock", "yes", "--dry-run", "yes", "--out", pn, "--work", fresh("prod-nolim-work"), "--spend-file",
+               fresh("prod-nolim.jsonl")});
+    QVERIFY(QFileInfo::exists(QDir(pn).filePath("preflight.json")));
+    QVERIFY(!readJson(QDir(pn).filePath("preflight.json")).contains("limits"));
 }
 
 void TestRealValidationBudget::malformedAmountsAreUsageErrors() {
@@ -284,14 +294,17 @@ void TestRealValidationBudget::twoProcessReservationsNeverPassTheCap() {
             env.insert("MG1079_CHILD_RESULT", results[i]);
             p[i].setProcessEnvironment(env);
             p[i].setProgram(QCoreApplication::applicationFilePath());
-            p[i].setArguments({"twoProcessChild"});
+            // The tests run inside the multi-program runner (mg_qt_tests <program> ...) unless built standalone.
+            const bool runner = QFileInfo(QCoreApplication::applicationFilePath()).baseName() != "test_real_validation_budget";
+            p[i].setArguments(runner ? QStringList{"test_real_validation_budget", "twoProcessChild"} : QStringList{"twoProcessChild"});
         }
         p[0].start();
         p[1].start();
+        const bool done0 = p[0].waitForFinished(120000), done1 = p[1].waitForFinished(120000);
+        QVERIFY2(done0 && done1, "a child did not finish in 120 s");
         QStringList codes;
         for (int i = 0; i < 2; ++i) {
-            QVERIFY2(p[i].waitForFinished(120000), "child did not finish in 120 s");
-            QCOMPARE(p[i].exitCode(), 0);
+            QVERIFY2(p[i].exitCode() == 0, p[i].readAllStandardOutput().right(800).constData());
             QFile f(results[i]);
             QVERIFY(f.open(QIODevice::ReadOnly));
             codes << QString::fromUtf8(f.readAll()).trimmed();
