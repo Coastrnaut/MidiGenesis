@@ -1,17 +1,32 @@
 # Documentation cut: owner decision packet (X06 item XR-04)
 
-Research, 2026-12-09 (EST). Draft for the owner, sent through the PM. Plan only: this packet moves, merges and deletes
-nothing. It covers the seven decisions in section 4 of
+Research, 2026-12-09 (EST), refreshed the same evening. Draft for the owner, sent through the PM. Plan only: this
+packet moves, merges and deletes nothing. It covers the seven decisions in section 4 of
 [lab-consolidation-map.md](lab-consolidation-map.md) (the MAP) and the XR-04 sub-table of
 [x06-research-closeout-checklist.md](x06-research-closeout-checklist.md).
 
-Owner target: under 40 documents in total, research at about 8-12 files, delete rather than archive. History stays in
-git.
+Checked on `research/paper` at b2b39e3dc (first version at 687eda93a). All counts come from `git ls-files` or
+`git ls-tree`. Readers were found with `git grep -F` over tracked files. Nothing under `out/` was searched.
 
-Checked on `research/paper` at 687eda93a. Readers were found with `git grep -l -F <path>` over tracked files in
-`tests/`, `tools/`, `scripts/` (and `src/`, `cmake/` where they matter). Nothing under `out/` was searched.
+## What changed since the first version
+
+1. **The owner set the counting rule.** Relayed by the PM, verbatim: "Also count tool READMEs". This is option 2 of
+   [doc-count-40.md](doc-count-40.md) (last section). Test, script and example READMEs count toward the target. Their
+   text is folded into one engineering testing volume. `specs/`, test fixtures and tool config (`.claude`, `.specify`)
+   are excluded. The hard cap is **39**. It replaces the Round 8 plan's "12-14 total". The landing is about 32.
+2. **Every `research-review-audit/` file has a destination.** [consolidation-map-addendum.md](consolidation-map-addendum.md)
+   maps the files the MAP did not name. None of them is named by a frozen or registered record. After the cut, none
+   stays in that folder. Since the addendum, 21 more files were added to the folder (108 tracked now). They follow
+   the same folder rule (merge or delete) and do not change the final count.
+3. **The paper package is final.** [../paper/README.md](../paper/README.md) lists 11 files and a read-only table of
+   **8** records. The table holds the 6 owner-list and registered files plus two more `v2/` files:
+   `v2/paid-supplement-row-draft.md` and `v2/rp031-stage1-commands.md`. It says none of the 8 is deleted. Its RC1
+   closeout section already reserves room for this packet's decisions and the history locator table.
 
 ## 0. Files that must never be edited or deleted
+
+Rechecked at b2b39e3dc. `tools/ledger/repath.cpp` is unchanged since 687eda93a. The same 9 `*frozen.json` files are
+tracked. The registration list still resolves to **25 paths**.
 
 **Owner rule list.** `docs/lab/round6/experiments-r6.md`, `scripts/experiments/frozen.json`,
 `scripts/experiments/multiplicity_registry.json`, `docs/lab/engineering/rounds/round6/claim-table-rules.md`,
@@ -19,9 +34,8 @@ Checked on `research/paper` at 687eda93a. Readers were found with `git grep -l -
 `docs/lab/paper/v2/deviation-log.md`, `docs/lab/paper/v2/rp031-protocol.md`,
 `docs/lab/paper/v2/paid-supplement-draft.md`.
 
-**The `tools/ledger/repath.cpp` registration list.** It is built per revision: 6 fixed paths
-(`kRegistrationFixed`), every tracked `*frozen.json`, and every tracked path those files name. At 687eda93a it
-resolves to **25 paths**, not 23 (2026-12-07) or 16 (the MAP at 026197f34). New frozen pins added paths.
+**The `repath.cpp` registration list.** 6 fixed paths (`kRegistrationFixed`), every tracked `*frozen.json`, and every
+tracked path those files name.
 
 | Group | Paths |
 |---|---|
@@ -30,272 +44,345 @@ resolves to **25 paths**, not 23 (2026-12-07) or 16 (the MAP at 026197f34). New 
 | Named by a frozen file (11) | `docs/lab/engineering/rounds/round6/contracts/order-profiles.md`, `.../seam-metrics.md`, `include/midigenesis/analysis/key_estimate.h`, `include/midigenesis/analysis/seam_metrics.h`, `include/midigenesis/theory/checkers_harmony.h`, `src/analysis/key_estimate.cpp`, `src/analysis/metric_families.h`, `src/analysis/metric_interval.cpp`, `src/analysis/metric_pitch.cpp`, `src/analysis/metric_seam.cpp`, `src/theory/checkers_harmony.cpp` |
 
 `repath.cpp` also refuses any path whose name contains `frozen.json`, `deviation-log`, `deviations.md`,
-`experiments-r6.md`, `multiplicity_registry` or `claim-table-rules` (`kRegistrationWords`). So no ledger repin can
-ever move these files. A move needs a code change to `repath.cpp` itself and the owner's words.
+`experiments-r6.md`, `multiplicity_registry` or `claim-table-rules` (`kRegistrationWords`). No ledger repin can move
+these files. A move needs a code change to `repath.cpp` and the owner's words.
 
-Three files on the owner list are **not** in the `repath.cpp` list: `v2/decision-rules.md`, `v2/rp031-protocol.md`
-and `v2/paid-supplement-draft.md`. They are protected by the owner rule and by sha256 citations (an RP-184 status
-record for decision-rules; deviation items 32-34 for the protocol hashes). No code reads them.
+Three owner-list files are not in the `repath.cpp` list: `v2/decision-rules.md`, `v2/rp031-protocol.md` and
+`v2/paid-supplement-draft.md`. The owner rule and sha256 citations protect them. No code reads them.
 
-Of the 25 paths, only four are in the research documentation set: `experiments-r6.md`, `deviations.md`,
-`v2/deviation-log.md` (and, through the owner list, the other three `v2/` files). The rest are engineering contracts,
-code and test fixtures. This packet asks to edit or delete none of them.
+The two extra read-only files in the paper README are on neither list. No code reads them. They are cited inside the
+research set only (`v2/deviation-log.md` names the row draft; `v2/rp031-report.md` and `findings-backlog.md` name the
+commands file). The addendum treats `rp031-stage1-commands.md` as an RC1 run record that resolves by commit SHA after
+a delete; the final README keeps it. Decision 3 settles which one holds.
 
 ---
 
-## Decision 1. E17 transition variants
+## 1. Status of the seven decisions
 
-**Question.** Should the 27 E17 variant files leave `docs/lab/round6/e17-transition-variants/` for `tests/fixtures/`
-after the RC1 runs?
+| # | Decision | Status | Source |
+|---|---|---|---|
+| — | How documents are counted | **Settled by the owner** | PM relay, verbatim: "Also count tool READMEs" (option 2, [doc-count-40.md](doc-count-40.md) last section) |
+| 1 | E17 variants leave `docs/` | Open. Option B no longer fits the cap. | cap 39; union counts every file under `docs/` |
+| 2 | `experiments-r6.md` stays | Open (a confirmation) | — |
+| 3 | Registered and read-only `v2/` files | Open. New sub-question: 4 or 6 kept. | final paper README |
+| 4 | Research files under the cap | **Settled by the facts, not by an owner answer** | owner counting rule; final paper README |
+| 5 | Stale paths in frozen records | Open. Option B no longer fits the cap in the README case. | cap 39; final paper README |
+| 6 | 400 USD study protocol | Open | — |
+| 7 | Recorded help text for `p1/RESULTS.md` | Open | — |
+
+## 2. Recount under the cap-39 rule
+
+**Counting rule (owner).** Count every tracked file under `docs/` of any type, root governance and legal files, the
+constitution, and test, script and example READMEs. Exclude `specs/`, test fixtures and tool config. Hard cap 39.
+
+**Today, by the same rule** (`git ls-files`):
+
+| Area | Tracked files now |
+|---|---:|
+| `docs/lab` research-owned (all but `engineering/`) | 1,013 |
+| `docs/lab/engineering/` | 1,833 |
+| `docs/` other (guides, cli, mcp, mgl, licenses, samples, ...) | 76 |
+| Root: `README.md`, `CONTRIBUTING.md`, `CLAUDE.md`, `LICENSE` | 4 |
+| Constitution (`.specify/memory/constitution.md`) | 1 |
+| READMEs: `tests/` 40, `scripts/README.md`, `scripts/experiments/README.md`, `examples/README.md` | 43 |
+| **Total now** | **2,970** |
+
+**After the cut, by area:**
+
+| Area | Kept as separate files | Arithmetic |
+|---|---:|---|
+| Research final files (recommended answers, README case) | **19** | 11 package files (README list; `deviations.md` and `../songwriter-guide.md` are among them) + `experiments-r6.md` 1 + 4 owner-list `v2/` files + 2 README-listed `v2/` records + 1 study protocol (decision 6 A) |
+| Engineering volumes | **9** | the planning case of this packet (range 8-11). Round 8 F43 sets the real number. It includes the one testing volume. |
+| Public docs (root governance and legal) | **6** | `README.md`, `CONTRIBUTING.md`, `CLAUDE.md`, `LICENSE`, constitution, `THIRD_PARTY_NOTICES.md` |
+| READMEs folded | **0** | 43 READMEs → their text goes into the testing volume, already counted in the 9. The files go. |
+| `specs/`, fixtures, tool config | 0 | excluded by the owner's rule |
+| **Total** | **34** | 19 + 9 + 6 + 0. Under the cap by 5. |
+
+**The owner's landing of about 32** is the same sum with 17 research files: 17 + 9 + 6 + 0 = **32**. The 17 assumes
+the two README-listed `v2/` records are merged into `experiments.md` and deleted (decision 3, option A2).
+
+**Cases:**
+
+| Case | Research | Engineering | Public | READMEs | Total | Fits 39? |
+|---|---:|---:|---:|---:|---:|---|
+| Low (overrides on decisions 2 C and 3 C) | 12 | 8 | 6 | 0 | **26** | yes |
+| Owner landing (3 A2) | 17 | 9 | 6 | 0 | **32** | yes |
+| README case (3 A, recommended) | 19 | 9 | 6 | 0 | **34** | yes |
+| High (README case, 11 volumes, licence texts and `dependencies.json` stay under `docs/`) | 19 | 11 | 9 | 0 | **39** | at the cap |
+| High + 2 generated ledger views under `docs/` | 19 | 11 | 9 | 0 | **41** | **no** |
+
+**What each other option adds** (from the README case, 34):
+
+| Option | Change | New total | Fits 39? |
+|---|---:|---:|---|
+| 1 B (E17 folder stays in `docs/`, 27 files) | +27 | 61 | no |
+| 5 B (keep the 6 named files) | +6 | 40 | no (38 in the owner-landing case) |
+| 7 C (keep `p1/RESULTS.md`) | +1 | 35 | yes |
+| 6 B (protocol as a section, no own file) | -1 | 33 | yes |
+| 3 A2 (merge the two README-listed records) | -2 | 32 | yes |
+
+Notes:
+- The two generated ledger views (`reports/feature-evidence.md`, `rounds/round2/owner-review.md`) are required by
+  CLAUDE.md and CTest `governance.owner_review`. If they stay under `docs/` they count (+2). Engineering owns that
+  choice. It matters only in the high case.
+- `songwriter-guide.md` and the Round 8 composer guide may overlap. Merging them would save 1. That is a Round 8 F43
+  choice, not a decision here.
+- During Round 8, active specs on a feature branch count until the cleanup commit removes them (OD-R8-5).
+
+---
+
+## 3. The decisions
+
+### Decision 1. E17 transition variants
+
+**In plain words.** 27 files of E17 test input sit in `docs/lab/round6/e17-transition-variants/`. Should they move to
+`tests/fixtures/` after the paid runs?
+
+**Status.** Open. The cap makes option B unworkable: the union counts all 27 files, and 34 + 27 = 61.
 
 **Options.**
 
 | Option | Deletes | Keeps | Moves or merges |
 |---|---|---|---|
-| **A. Move unchanged to `tests/fixtures/` after the RC1 runs and X06, check `manifest.sha256`, then delete the docs copy (Recommended)** | 27 docs files (README, `.gitattributes`, `main-01..24.mgl`, `manifest.sha256`) | the bytes, unchanged, under `tests/fixtures/` | engineering repoints 2 readers |
-| B. Keep them in docs for good | nothing | 27 files under `docs/` | nothing |
-| C. Delete with no move | 27 files | nothing on disk; git history only | nothing |
+| **A. After the RC1 runs and X06, move the 24 `.mgl` files, `manifest.sha256` and `.gitattributes` unchanged to `tests/fixtures/`; check the manifest; fold the folder's README text into the testing volume; delete the docs copy (Recommended)** | 27 docs files | the bytes under `tests/fixtures/` (fixtures, not counted) | engineering repoints 2 readers |
+| B. Keep them in `docs/` for good | nothing | 27 counted files | nothing. Breaks the cap. |
+| C. Delete with no move | 27 files | git history only | nothing. E17 can no longer be replayed. |
 
-**Risks.** The folder is not in the `repath.cpp` list. It is named by the 2026-12-06 E17 rows of
-`v2/deviation-log.md`, which must not be edited. That row stays true by commit SHA (see decision 5). Under A the bytes
-must match `manifest.sha256` before the docs copy goes. Under B the 27 files take most of the 39-file cap. Under C a
-later E17 replay cannot find its input plans.
+**New facts.** `manifest.sha256` hashes the 24 `.mgl` files only, not the README. Folding the README text does not
+break the manifest. Under the owner's rule a README moved into `tests/` still counts, so it is folded, not moved.
 
-**What breaks.**
-- `tools/evidence/entries/e17.cpp` line 48: `kVariantDir = "docs/lab/round6/e17-transition-variants"`. E17 reads the
-  folder at run time. Any move before the last E17 run of the window breaks the run.
-- `tests/r6/e17/test_e17.py` lines 126 and 195: it builds a planted copy at that relative path and matches the folder
-  name in `--input`.
-- Under A both are repointed in Round 8. Under C both fail and E17 can no longer be replayed.
+**What breaks.** `tools/evidence/entries/e17.cpp` line 48 (`kVariantDir`) reads the folder at run time; a move before
+the last E17 run breaks the run. `tests/r6/e17/test_e17.py` lines 126 and 195 build a planted copy at that path. Under
+A both are repointed in Round 8. The 2026-12-06 E17 rows of `v2/deviation-log.md` stay true by commit SHA (decision 5).
 
 **Earliest.** After the RC1 runs (Sat 2026-12-12 23:59 EST) and after X06.
 
----
+### Decision 2. `docs/lab/round6/experiments-r6.md`
 
-## Decision 2. `docs/lab/round6/experiments-r6.md`
+**In plain words.** The Round 6 registration file is frozen and read by about 50 files. Does it stay where it is for
+good?
 
-**Question.** Does the Round 6 registration stay at its current path for good, or move after X06?
-
-**Options.**
-
-| Option | Deletes | Keeps | Moves or merges |
-|---|---|---|---|
-| **A. Stay in place for good, unchanged (Recommended)** | nothing | 1 file, counted as a registration record | nothing |
-| B. Move after X06 (for example under `tests/fixtures/` or an engineering volume) | the old path | the bytes, unchanged | `repath.cpp` change plus about 50 readers repointed |
-| C. Merge into `paper/experiments.md` and delete | 1 file | nothing at the old path | text quoted into experiments.md |
-
-**Risks.** It is a fixed entry of `kRegistrationFixed` and a `kRegistrationWords` name. `scripts/experiments/frozen.json`
-hashes its 42 entries; `freeze.py` and `tools/evidence/freeze.h` name its path. Option C rewrites a frozen file's
-content into another file and breaks every entry hash check. Option B needs the owner's words, a code change to
-`repath.cpp`, and a new MG id in Round 8. Round 8 retires live RC1 hash rules only after X06.
-
-**What breaks.** About 50 tracked files name the path. Main ones:
-- tools: `tools/evidence/experiments.h`, `freeze.h`, `registry.cpp`, `reproduce.cpp`; `tools/ledger/repath.cpp`,
-  `round.cpp`; `tools/repo_check/checks/holdout_seal.h`, `holdout_sealed.cpp`, `round6_migration.cpp`,
-  `studio_action_audit.cpp`.
-- scripts: `scripts/experiments/freeze.py`, `evidence_registry.json`, `multiplicity_registry.json` (registered; its
-  copy of the path cannot be edited), `README.md`.
-- tests: `tests/evidence/freeze/freeze.cmake`, `tests/evidence/registry/*`, `tests/evidence/runner/runner.cmake`,
-  `tests/harness/entry_root.h`, `tests/r6/runner/*`, `tests/r6/hb/*`, `tests/r6/he/*`, `tests/r6/r7/entry_cases.*`,
-  `tests/ledger_cpp/round_diff.cmake`, `tests/fixtures/pins-manifest.json`, `tests/fixtures/records/MG-649/holdout-authoring.json`
-  (a frozen record), `tests/repo_check/parity/mg-866-seal.json`, `tests/evidence/entries/m9/real/help.json`.
-- src: `src/cli/studio_stats_power.cpp`.
-- Option A breaks nothing.
-
-**Earliest.** A: now (no change). B or C: after X06, in Round 8.
-
-**Blocked by a registered path:** options B and C.
-
----
-
-## Decision 3. Paper-side registered files in `docs/lab/paper/v2/`
-
-**Question.** What happens to `v2/deviation-log.md`, `v2/decision-rules.md`, `v2/rp031-protocol.md` and
-`v2/paid-supplement-draft.md` when the other 15 `v2/` files are merged and deleted?
+**Status.** Open, as a confirmation. The cap gives no reason to move it: it costs 1 file and the total is 34.
 
 **Options.**
 
 | Option | Deletes | Keeps | Moves or merges |
 |---|---|---|---|
-| **A. Keep all four in place, unchanged, for good; merge and delete the other 15 `v2/` files as REV-06/16 section 6.2 says (Recommended)** | 15 `v2/` files (after their readers move) | 4 registered files in `paper/v2/` | technical-report.md and experiments.md cite the four by path and sha256 |
-| B. As A, but merge `v2/deviation-log.md` into `deviations.md` after X06 and delete it | 16 `v2/` files | 3 registered files | the log rows go into `deviations.md` (append-only; the rows already appear in both logs) |
-| C. Quote all four with their sha256 in `experiments.md` / `technical-report.md` after X06 and delete all four | 19 `v2/` files | none of the four | registered text quoted with hash checks |
+| **A. Stay in place for good, unchanged (Recommended)** | nothing | 1 counted file | nothing |
+| B. Move after X06 | the old path | the bytes | `repath.cpp` change, about 50 readers repointed, new MG id |
+| C. Merge into `paper/experiments.md` and delete | 1 file | nothing | breaks every entry hash check |
 
-**Risks.** `v2/deviation-log.md` and `deviations.md` are fixed `repath.cpp` entries and `kRegistrationWords` names.
-`v2/decision-rules.md` is frozen by sha256 in an RP-184 status record; the owner kept it untouched on 2026-12-07.
-The protocol hashes of `rp031-protocol.md` and `paid-supplement-draft.md` are cited by deviation items 32-34.
-Options B and C delete files on the never-delete list. They need the owner's explicit words that override that rule,
-and B also needs a `repath.cpp` change. A deleted registered file can still be checked by SHA, but a reader can no
-longer open it at the path the records cite.
+**Risks.** It is in `kRegistrationFixed` and `kRegistrationWords`. `scripts/experiments/frozen.json` hashes its 42
+entries. B and C need the owner's words against the never-delete rule. The final paper README lists it as read-only.
 
-**What breaks.**
-- `v2/deviation-log.md`: provenance strings in `tools/evidence/entries/e04.cpp` (line 37), `e31.cpp` (line 82) and
-  `e59.cpp` (line 103) cite it as `research/paper 2f4ad7b85, docs/lab/paper/v2/deviation-log.md`. They name a commit,
-  so they still resolve after a delete, but the entry output text would point at a missing file.
-  `tests/r6/process/repath.cmake` (lines 82, 141-143, 219-222) plants its own copy in a synthetic repo and tests that
-  repath refuses it. Under B the `kRegistrationFixed` entry must change, and these tests change with it.
-- `deviations.md`: `src/analysis/metric_registry.cpp` lines 223, 251, 253 cite items 5 and 10 (comments and status
-  text). Appending to it under B breaks nothing.
-- `v2/decision-rules.md`, `v2/rp031-protocol.md`, `v2/paid-supplement-draft.md`: no code readers.
-- Of the 15 other `v2/` files, `equivalence-checklist.md`, `reproduction-plan.md` and `reproduction-rules.md` have test
-  readers (REV-06/16 section 6.2). They wait for Round 8 under every option.
+**What breaks.** Under A, nothing. Under B or C: `tools/evidence/` (experiments, freeze, registry, reproduce),
+`tools/ledger/repath.cpp` and `round.cpp`, four `tools/repo_check/checks/` files, `scripts/experiments/freeze.py`,
+the registry JSONs, many `tests/evidence/` and `tests/r6/` files, a frozen MG-649 record and `src/cli/studio_stats_power.cpp`.
+
+**Earliest.** A: now. B or C: Round 8, after X06.
+
+### Decision 3. Registered and read-only files in `docs/lab/paper/v2/`
+
+**In plain words.** `v2/` has 20 tracked files. Four are on the owner's never-delete list. The final paper README
+also marks two more as read-only. Which `v2/` files stay, and the rest merge and go?
+
+**Status.** Open. New sub-question: keep 6 (as the final README says) or 4 (as the first packet assumed).
+
+**Options.**
+
+| Option | Deletes | Keeps | Count effect |
+|---|---|---|---|
+| **A. Keep 6 unchanged: the 4 owner-list files plus `paid-supplement-row-draft.md` and `rp031-stage1-commands.md`; merge and delete the other 14 (Recommended)** | 14 `v2/` files, after their readers move | 6 files | research 19, total 34 |
+| A2. Keep the 4 owner-list files; quote the two README-listed records with their sha256 in `experiments.md`, then delete them and the other 14 | 16 | 4 | research 17, total 32 |
+| B. As A2, and merge `v2/deviation-log.md` into `deviations.md` after X06 | 17 | 3 | total 31 |
+| C. Quote all owner-list files with sha256 and delete them | 20 | none | total 28 |
+
+**Why A.** The final README already lists the 6 as read-only and says none is deleted. The row draft holds text the
+owner approved. The commands file was fixed before any paid call and is cited by `v2/rp031-report.md`. Keeping both
+costs 2 files and leaves 5 to spare. A2 is safe too: neither file is registered and no code reads them.
+
+**Risks.** B and C delete files on the never-delete list. They need the owner's words against that rule. B also needs
+a `repath.cpp` change and changes `tests/r6/process/repath.cmake`. Under A2 the README's read-only table must drop two
+rows, and the addendum's note on the commands file then holds.
+
+**What breaks.** Under A or A2, nothing in code. `v2/deviation-log.md` is cited as provenance in
+`tools/evidence/entries/e04.cpp`, `e31.cpp`, `e59.cpp` by commit; `deviations.md` is cited in
+`src/analysis/metric_registry.cpp`. Of the 14 others, `equivalence-checklist.md`, `reproduction-plan.md` and
+`reproduction-rules.md` have test readers and wait for Round 8 under every option.
 
 **Earliest.** After XR-14 and XR-15 cite them, and after X06.
 
-**Blocked by a registered path:** options B and C.
+### Decision 4. How the research set fits the cap
 
----
+**In plain words.** Do the research files count as their own files under the cap, or fold into engineering volumes?
 
-## Decision 4. How the research set fits the 39-file cap
+**Status.** **Settled by the facts, not by an owner answer.** The reason to fold them was the Round 8 line "12-14
+total". The owner's counting rule replaced it with a hard cap of 39 (PM relay, verbatim: "Also count tool READMEs").
+The owner's landing of about 32 is this packet's option A case (17 + 9 + 6). The final paper README keeps the 11
+files as their own files. Folding (old option B) would save at most 7 files and is no longer needed. `deviations.md`
+could never be folded: it is registered. If the owner wants fewer files, this can be reopened in Round 8 F43.
 
-**Question.** Do the research files count as separate files under the cap, or become chapters of Round 8 volumes 10
-and 11?
+No owner question.
 
-Round 8 master plan (`round8/refactor`, section 7 and F43/F44): plain Markdown, about 12-14 topic files, at most 39 in
-total; it budgets 2 research files beside 11 volumes. REV-06/16 and the MAP assume 11 research topic files.
+### Decision 5. Stale paths inside frozen records
 
-**Options.**
+**In plain words.** Some frozen records name files the cut deletes. Can those names resolve by commit SHA through a
+table in the paper README, with the records left unchanged?
 
-| Option | Deletes | Keeps | Moves or merges |
-|---|---|---|---|
-| **A. The 11 research topic files count on their own; the registered files are listed beside them as a separate, never-edited class (Recommended)** | Round 8 drops volumes 10 and 11 as separate files | 11 topic files + registered files (5 under the recommended answers to 2, 3 and 6, plus `deviations.md` already among the 11) | nothing beyond the MAP |
-| B. Fold the 9 unregistered research topic files into volumes 10 and 11; `deviations.md` stays its own file | 9 topic files | volumes 10 and 11, `deviations.md`, registered files | 9 files merged into 2 |
-| C. Hybrid: `manuscript.md` and `technical-report.md` become volume 10; the other 9 stay | 1 file | 10 topic files | 2 merged into 1 |
+**Status.** Open. The final paper README already reserves a history locator table in its RC1 closeout section. Option
+B no longer fits the cap in the README case (34 + 6 = 40).
 
-**Projected count (A, with the recommended answers to 1, 2, 3 and 6):** 11 topic files + `experiments-r6.md` + 4
-`v2/` registered files + 1 study protocol = **17 research files**. The 11 topic files sit inside the owner's 8-12.
-The 6 registered or frozen files cannot be cut without overriding the never-delete rule. With about 9 engineering
-volumes and 4-6 root governance and legal files, the total is about 30-32, under 40.
+Paths named inside frozen records, rechecked at b2b39e3dc (each file is still tracked):
 
-**Risks.** `deviations.md` is registered (`kRegistrationFixed`, `kRegistrationWords`). It cannot become a chapter
-under any option. Under B the frozen and registered files still count, so B saves 7 files, not 9.
-
-**What breaks** (readers of the topic paths; under B and C each must be repointed):
-- `paper/manuscript.md`: `scripts/experiments/evidence.py`, `tests/r6/experiments.cmake`, `tests/r6/paper/drift/drift.cpp`,
-  `tests/r6/release/release.cpp`, `tests/r6/release/test_release.py`, `tools/evidence/tables.h`.
-- `paper/experiments.md`: `tools/repo_check/checks/metric_validity_table.cpp`, `tests/cmake/x1_census.cmake`,
-  `tests/r6_metric_validity.cmake`, `tests/core_standalone/r6_metric_validity_check.cpp`,
-  `tests/evidence/entries/{e02,e59,m3}/real/metrics_card.json` (recorded output), `src/analysis/metric_registry.cpp`.
-- `paper/assertionoutline.md`: `src/analysis/metric_registry.cpp`.
-- `songwriter-guide.md`: `tests/core_standalone/songwriter_guide_check.cpp`, `src/orchestration/prompt_kit.cpp`.
-- `paper/README.md`, `technical-report.md`, `sources.md`, `reviews.md`, `candidate-studies.md`, `findings-backlog.md`:
-  no code readers.
-- Option A breaks nothing new.
-
-**Earliest.** Round 8 documentation phase (F43).
-
----
-
-## Decision 5. Stale paths inside frozen records
-
-**Question.** When the cut deletes a file that a frozen record names, may that path resolve by commit SHA through a
-locator table in `paper/README.md`, with the record left unchanged?
-
-Paths named inside frozen records (counts of mentions at 687eda93a):
-
-| Deleted path | Named in |
+| Path to be deleted | Named in |
 |---|---|
-| `round7/equivalence-review-2026-12-08.md` | `paper/deviations.md` (1), `v2/deviation-log.md` (1) |
-| `round6/prompts.md` | `v2/decision-rules.md` (1), `tests/fixtures/records/MG-649/holdout-authoring.json` (1) |
-| `round6/experiments-path-map.md` | `v2/deviation-log.md` (1), `experiments-r6.md` (1) |
-| `round6/tools/r6_experiments.py` | `experiments-r6.md` (1) |
-| `round6/inventory.md` | `tests/fixtures/records/MG-649/holdout-authoring.json` (1) |
-| `eng-support/redteam-verification.md` | `v2/deviation-log.md` (5) |
+| `round7/equivalence-review-2026-12-08.md` | `paper/deviations.md`, `v2/deviation-log.md` |
+| `round6/prompts.md` | `v2/decision-rules.md`, `tests/fixtures/records/MG-649/holdout-authoring.json` |
+| `round6/experiments-path-map.md` | `v2/deviation-log.md`, `experiments-r6.md` |
+| `round6/tools/r6_experiments.py` | `experiments-r6.md` |
+| `round6/inventory.md` | `tests/fixtures/records/MG-649/holdout-authoring.json` |
+| `eng-support/redteam-verification.md` | `v2/deviation-log.md` |
 
 **Options.**
 
-| Option | Deletes | Keeps | Moves or merges |
+| Option | Deletes | Keeps | Count effect |
 |---|---|---|---|
-| **A. Locator table in `paper/README.md`: each deleted path, its last commit SHA, and where its content now lives; records unchanged (Recommended)** | the 6 named files, when the MAP says | all records unchanged | one table, about 6-10 rows |
-| B. Keep the 6 named files in place for good | nothing | 6 more files under `docs/` | nothing |
-| C. Edit the records to point at the new homes | the 6 files | nothing | records rewritten |
+| **A. Locator table in the README's RC1 closeout section: each deleted path, its last commit SHA, and where its content now lives; records unchanged (Recommended)** | the 6 files, when the MAP says | records unchanged | 0 |
+| B. Keep the 6 files for good | nothing | 6 more files | +6: total 40, over the cap (38 in the owner-landing case) |
+| C. Edit the records to point at the new homes | the 6 files | nothing | 0, but not allowed |
 
-**Risks.** Option C edits frozen and registered files (`deviations.md`, `v2/deviation-log.md`, `experiments-r6.md`,
-`v2/decision-rules.md`) and a pinned record. It is not allowed. Option B adds 6 files to the cap. Under A the table
-must be written and checked before the first named file is deleted.
+**New facts.** The addendum's deletes also leave pointers in the same table. The table will hold more than the 6 rows
+above. That costs no extra file.
 
-**What breaks.**
-- `tests/fixtures/records/MG-649/holdout-authoring.json` is read by `tools/repo_check/checks/holdout_seal.h`
-  (`kRecordFile`) and pinned in `tests/fixtures/pins-manifest.json` (line 4403). Option C breaks the pin and the
-  holdout-seal check.
-- `experiments-r6.md` and `v2/deviation-log.md` edits under C fail the `repath` registration checks
-  (`tests/r6/process/repath.cmake`, `REGISTRATION-CHANGED`) and the frozen entry hashes.
-- Option A breaks nothing: no code reads these paths out of the records.
+**Risks.** C edits frozen and registered files and a pinned record. It breaks the `repath` registration checks
+(`tests/r6/process/repath.cmake`), the frozen entry hashes, the MG-649 pin in `tests/fixtures/pins-manifest.json` and
+the holdout-seal check. Under A the table must be written and checked before the first named file is deleted.
 
 **Earliest.** Before any file those records name is deleted.
 
-**Blocked by a registered path:** option C.
+### Decision 6. The 400 USD study protocol
 
----
-
-## Decision 6. The 400 USD study protocol
-
-**Question.** Once registered, does the new study protocol get its own frozen file, or a frozen section of
+**In plain words.** When the new study protocol is registered, is it its own frozen file, or a frozen section of
 `paper/candidate-studies.md`?
+
+**Status.** Open. The final README lists 11 files; the protocol would be a 12th, read-only file beside the records.
 
 **Options.**
 
-| Option | Deletes | Keeps | Moves or merges |
+| Option | Deletes | Keeps | Count effect |
 |---|---|---|---|
-| **A. Its own file (for example `paper/study-protocol.md`), frozen by sha256 at registration (Recommended)** | `rev14-new-study-protocol-draft.md` once merged | +1 research file | draft text moves into the new file |
-| B. A frozen section of `candidate-studies.md` | the draft | no new file | draft merged into a section, hashed by section |
+| **A. Its own file (for example `paper/study-protocol.md`), frozen by sha256 at registration (Recommended)** | `rev14-new-study-protocol-draft.md` and `s9-s11-protocol-clauses.md` once merged | +1 file | included in the 34 |
+| B. A frozen section of `candidate-studies.md` | the drafts | no new file | -1: total 33 |
 
-**Risks.** Under B, every later edit to `candidate-studies.md` risks the section hash, and a section hash needs a new
-checker. Under A a whole-file hash works with the existing tools. If the pin file is named `*frozen.json`,
-`repath.cpp` adds the pin and the protocol path to the registration list on its own; that is the intended protection.
-No current file is touched.
+**Risks.** Under B every later edit to `candidate-studies.md` risks the section hash, and a section hash needs a new
+checker. Under A a whole-file hash works with existing tools. If the pin file is named `*frozen.json`, `repath.cpp`
+adds the pin and the protocol to the registration list by itself.
 
-**What breaks.** Nothing: no code reads `candidate-studies.md` or the REV-14 draft.
+**What breaks.** Nothing. No code reads the drafts or `candidate-studies.md`.
 
 **Earliest.** At that study's registration.
 
----
+### Decision 7. Recorded help text that names `docs/lab/p1/RESULTS.md`
 
-## Decision 7. Recorded help text that names `docs/lab/p1/RESULTS.md`
+**In plain words.** When `p1/RESULTS.md` is merged and deleted, is the `studio corpus` default and its recorded help
+text updated, or left pointing at a missing file?
 
-**Question.** When `p1/RESULTS.md` is merged and deleted, is the recorded `studio corpus` help text re-recorded, or
-does it keep the old default as a dead string?
+**Status.** Open. Readers rechecked at b2b39e3dc; unchanged.
 
 **Options.**
 
-| Option | Deletes | Keeps | Moves or merges |
+| Option | Deletes | Keeps | Count effect |
 |---|---|---|---|
-| **A. Repoint the default and re-record `help.json` in Round 8, in the same change (Recommended)** | `p1/RESULTS.md` after the move | nothing extra | P1a record merged into `paper/experiments.md`; the default input moves with the bytes (for example to `tests/fixtures/`) |
-| B. Keep the old default as a dead string | `p1/RESULTS.md` | the old help text | default points at a missing file |
-| C. Keep `p1/RESULTS.md` in place | nothing | +1 file | nothing |
+| **A. Repoint the default and re-record `help.json` in Round 8, in one change (Recommended)** | `p1/RESULTS.md` after the move | nothing extra | 0 |
+| B. Keep the old default as a dead string | `p1/RESULTS.md` | old help text | 0 |
+| C. Keep `p1/RESULTS.md` in place | nothing | +1 file | +1: total 35 |
 
-**Risks.** None of these paths is registered. Under B, `studio corpus` run without `--p1` would look for a missing
-file; it must then fail clearly or treat it as `none`. Under C one extra file counts under the cap.
-
-**What breaks.**
-- `src/cli/studio_corpus.cpp` line 307: the default input and its help text.
-- `scripts/experiments/corpus.py` line 757: `P1_FILE = "docs/lab/p1/RESULTS.md"`, used at line 935.
-- `tests/evidence/entries/m9/real/help.json` line 23947: the recorded help text. It is a real capture read by
-  `research.r7_equiv_e06` (condition 9, `tests/r6/r7/equiv_e06.py`, line 461). That test compares selected fields
-  (`result.commands[0].id` for `help`), so a changed description may not fail it; engineering should confirm.
-- `tests/fixtures/mgl/lint/README.md`: a citation only.
+**What breaks.** `src/cli/studio_corpus.cpp` line 307 (default and help text); `scripts/experiments/corpus.py` line
+757 (`P1_FILE`); `tests/evidence/entries/m9/real/help.json` line 23947 (recorded help, read by
+`research.r7_equiv_e06`, which compares selected fields; engineering should confirm). `tests/fixtures/mgl/lint/README.md`
+cites the file; under the owner's rule that README folds into the testing volume, so the citation moves with it.
 
 **Earliest.** Round 8.
 
 ---
 
-## Summary: one-pass answer sheet
+## 4. Owner questions (one block per open decision)
 
-Answer each row with A, B, C, or "park" (park keeps the stated default until X06).
+Each block stands alone. The recommended option is first.
 
-| # | Question | Recommended | Other options | Files affected | Registered path involved | Blocked options | Earliest | Default if parked | Owner answer |
+> **Q1. E17 test inputs (decision 1).** E17's 27 input files sit under `docs/lab/round6/e17-transition-variants/`.
+> Under your counting rule all 27 count, so keeping them there would put the total at about 61, over the cap of 39.
+> E17 reads the folder at run time, so nothing moves before the paid runs end (Sat Dec 12 23:59 EST) and X06.
+> - **A (recommended):** after X06, move the 24 plans, `manifest.sha256` and `.gitattributes` unchanged to
+>   `tests/fixtures/`, check the manifest, fold the folder's README into the testing volume, delete the docs copy.
+>   Engineering repoints 2 readers in Round 8.
+> - C: delete with no move. E17 can no longer be replayed.
+> - B: keep them in `docs/`. Breaks the cap.
+>
+> Answer: A, C, B or park (park keeps them in `docs/` until X06).
+
+> **Q2. Round 6 registration file (decision 2).** `docs/lab/round6/experiments-r6.md` is frozen, registered and read
+> by about 50 files. It costs 1 file under the cap; the planned total is 34.
+> - **A (recommended):** it stays at its path, unchanged, for good.
+> - B: move it after X06. Needs a `repath.cpp` change, about 50 readers repointed and your words against the
+>   never-delete rule.
+> - C: merge it into `paper/experiments.md` and delete it. Breaks every entry hash check; needs the same words.
+>
+> Answer: A, B, C or park (park keeps it in place).
+
+> **Q3. Read-only files in `paper/v2/` (decision 3).** `paper/v2/` has 20 files. Four are on your never-delete list
+> (`deviation-log.md`, `decision-rules.md`, `rp031-protocol.md`, `paid-supplement-draft.md`). The final paper README
+> also keeps two more read-only: `paid-supplement-row-draft.md` (registration row text you approved) and
+> `rp031-stage1-commands.md` (fixed before any paid call). Neither is registered and no code reads them.
+> - **A (recommended):** keep all six unchanged; merge and delete the other 14. Planned total 34.
+> - A2: keep the four; quote the two others with their sha256 in `paper/experiments.md`, then delete them. Total 32.
+> - B: as A2, and merge `deviation-log.md` into `deviations.md` after X06. Needs your words against the never-delete
+>   rule and a `repath.cpp` change. Total 31.
+> - C: quote all four with sha256 and delete them. Needs the same words. Total 28.
+>
+> Answer: A, A2, B, C or park (park keeps all six).
+
+> **Q5. Old paths named in frozen records (decision 5).** Six files the cut deletes are named inside frozen records
+> (the two deviation logs, `experiments-r6.md`, `v2/decision-rules.md`, a pinned MG-649 record). Those records cannot
+> be edited.
+> - **A (recommended):** a locator table in the paper README's RC1 closeout section gives each deleted path, its last
+>   commit SHA and where its content now lives. Records stay unchanged. No extra file.
+> - B: keep the six files for good. Total 40, over the cap.
+> - C: edit the records. Not allowed: it breaks registration checks, entry hashes and a pinned record.
+>
+> Answer: A, B or park (park keeps the six files until you answer).
+
+> **Q6. The 400 USD study protocol (decision 6).** When the new study is registered, its protocol must be frozen.
+> - **A (recommended):** its own file (for example `paper/study-protocol.md`), frozen by sha256. +1 file; it is in the
+>   planned 34.
+> - B: a frozen section of `paper/candidate-studies.md`. Saves 1 file, but later edits risk the hash and a new
+>   section-hash checker is needed.
+>
+> Answer: A, B or park (park means A at registration).
+
+> **Q7. Help text that names `docs/lab/p1/RESULTS.md` (decision 7).** `studio corpus` uses that file as a default
+> input, and a recorded help capture names it. The file is merged and deleted in the cut.
+> - **A (recommended):** in Round 8, repoint the default and re-record `help.json` in the same change. No extra file.
+> - B: delete the file and leave the default as a dead string. The command must then fail clearly without `--p1`.
+> - C: keep `p1/RESULTS.md`. +1 file, total 35.
+>
+> Answer: A, B, C or park (park keeps the file).
+
+## 5. Answer sheet
+
+| # | Question | Recommended | Other options | Count effect vs 34 | Registered path involved | Blocked options | Earliest | Default if parked | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | E17 variants leave docs? | A: move unchanged to `tests/fixtures/`, check `manifest.sha256`, delete docs copy | B keep; C delete | 27 files; 2 readers | no (cited by `v2/deviation-log.md`, not edited) | none | after RC1 runs and X06 | stay in docs | |
-| 2 | `experiments-r6.md` stays? | A: stays in place for good | B move after X06; C merge | 1 file; about 50 readers | yes (`kRegistrationFixed`, `frozen.json`) | B, C | A now | stays | |
-| 3 | Four `v2/` registered files? | A: keep all four unchanged; cut the other 15 `v2/` files | B merge deviation-log into deviations.md; C quote and delete all four | 4 kept, 15 cut | yes (deviation-log, deviations.md; the other three by owner rule and sha256) | B, C | after XR-14/XR-15 and X06 | keep all four | |
-| 4 | Research files under the 39 cap? | A: 11 topic files count on their own; registered files listed as a separate class | B fold 9 into volumes 10-11; C hybrid | 11 topic + 6 registered = 17 research; total about 30-32 | yes (`deviations.md` cannot be folded) | none (B partly) | Round 8 F43 | A | |
-| 5 | Stale paths in frozen records? | A: locator table by commit SHA in `paper/README.md`, records unchanged | B keep the 6 files; C edit records | 6 named files; 5 records | yes (records are frozen or registered) | C | before the first named file is deleted | keep the 6 files | |
-| 6 | 400 USD study protocol? | A: own frozen file (+1) | B frozen section of `candidate-studies.md` | +1 or +0 | becomes registered if pinned in a `*frozen.json` | none | at registration | A | |
-| 7 | `help.json` default text? | A: repoint the default and re-record in Round 8 | B dead string; C keep `p1/RESULTS.md` | 1 doc; 4 readers | no | none | Round 8 | keep `p1/RESULTS.md` | |
+| — | Counting rule | — | — | — | — | — | — | — | Settled: owner, "Also count tool READMEs" (PM relay) |
+| 1 | E17 variants leave docs? | A: move to `tests/fixtures/`, fold README | C delete; B keep | B +27 | no | B (cap) | after RC1 runs and X06 | stay in docs | open |
+| 2 | `experiments-r6.md` stays? | A: stays for good | B move; C merge | 0 | yes | B, C (owner words) | A now | stays | open |
+| 3 | Read-only `v2/` files? | A: keep 6 | A2 keep 4; B; C | A2 -2; B -3; C -6 | yes (deviation-log, deviations.md) | B, C (owner words) | after XR-14/15 and X06 | keep 6 | open |
+| 4 | Research files under the cap? | A: own files | — | — | yes (`deviations.md`) | — | — | — | Settled by the facts |
+| 5 | Stale paths in frozen records? | A: locator table | B keep 6; C edit | B +6 | yes | B (cap), C | before the first named delete | keep the 6 | open |
+| 6 | Study protocol? | A: own frozen file | B section | B -1 | becomes registered if pinned | none | at registration | A | open |
+| 7 | `help.json` default? | A: repoint and re-record | B dead string; C keep | C +1 | no | none | Round 8 | keep `p1/RESULTS.md` | open |
 
-Count if every row takes A: research keeps 17 files (11 topic files inside the 8-12 target, plus 6 registered or
-frozen files that the never-delete rule keeps). Reaching 12 research files in total needs the owner to override that
-rule for decision 3 (option C) and decision 2 (option C), which this packet does not recommend.
+With every recommended answer: research 19 + engineering volumes 9 + public docs 6 + folded READMEs 0 = **34**, under
+the cap of 39 by 5.
 
 Decision record: the owner's words verbatim, with the EST time, relayed by the PM, go into MAP section 4 (XR-04
 acceptance). No file moves or is deleted before its decision.
