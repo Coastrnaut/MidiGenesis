@@ -1,0 +1,8 @@
+# schema mg.musical_cases/1
+# MG-1010 R8F06-AC04 development cases (offline, seed 2026); no holdout or registered input.
+case	preset	tempo	key
+lofi_hiphop	lofi_hiphop	82	A:minor
+pop	pop	104	C:major
+rnb	rnb	92	D:dorian
+rock	rock	128	E:minor
+trap	trap	140	F#:minor
