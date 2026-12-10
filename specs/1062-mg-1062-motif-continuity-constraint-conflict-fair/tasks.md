@@ -46,7 +46,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T013 Build through the build token; run `core.motif_continuity`, `core.region_context`, `core.variant_jobs`,
+- [X] T013 Build through the build token; run `core.motif_continuity`, `core.region_context`, `core.variant_jobs`,
   `evidence.r8_kit_` and `^(governance|docs)\.` through the test token; record in
   `specs/1062-mg-1062-motif-continuity-constraint-conflict-fair/evidence/targeted-tests.md`
 - [X] T014 SC-004: MG-1061's context fixtures give the same event hashes (the region context check passes unchanged)
