@@ -52,24 +52,29 @@ repository, never to the slot's `out/` or any other repository path. No task lis
 
 **Checkpoint**: User Story 2 verified; the list remains a proposal.
 
-## Phase 5: User Story 3 - Path to the cap (Priority: P2)
+## Phase 5: User Story 3 - Path to the cap under the owner's answers (Priority: P2)
 
-**Goal**: the projection and the owner decisions are stated with numbers.
+**Goal**: the projection under the owner's answers of 2026-12-10, the residual, the post-X06 protected steps, the
+amendment text and the id split are stated with numbers and handed to the lead and PM.
 
-**Independent Test**: P0 and P1 recompute from the list.
+**Independent Test**: the count-record.md section 9 lines take 2,898 to 39 with 0 difference and each group's size
+recomputes from disposition-list.tsv.
 
-- [ ] T012 [US3] Recompute projection P0 = 2,898 - 349 retire - 39 merged + 4 new MG-1100 documents = about 2,514, and P1 = P0 - 1,350 non-prose "keep" rows = about 1,164, against count-record.md section 5 (FR-009, SC-005)
-- [ ] T013 [US3] Hand count-record.md section 5 (five owner decisions: protected files in the count, the paper conflict, generated files, kept prose with readers, test READMEs) to the PM as a decision request for the owner; no decision is taken by this feature
+- [ ] T012 [US3] Recompute each group of specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md section 9 from disposition-list.tsv (`in_count` 1 rows): R15 = 164; R16 non-prose 1,320 + R17b non-prose 24 + R18 data 5 + R17a 1 = 1,350; R16 prose = 171 (170 moved plus `docs/lab/songwriter-guide.md`); R12 45 + R14 3 = 48; retire 349 + merge 39 = 388; R11 1 + R17b prose 1 = 2; R05 553 + research R03 3 + songwriter 1 = 557; R04 25 + R08 122 + R09 58 = 205; legal moves 3; and check 2,898 - 164 - 1,350 - 170 - 48 - 388 - 2 - 557 + 19 - 205 - 3 + 9 = 39 (FR-009, SC-005)
+- [ ] T013 [P] [US3] Re-read research's figures with `git show origin/research/paper:docs/lab/research-review-audit/doc-cut-decision-packet.md` (final set 19, engineering volumes 9, public 6) and note the branch head; if research changed them, record a new projection version beside section 9, never an edit of record 1 (FR-014, FR-017)
+- [ ] T014 [P] [US3] Check that the 5 engineering registration rows (`claim-table-rules.md`, `order-profiles.md`, `order-profiles.frozen.json`, `seam-metrics.md`, `seam-metrics.frozen.json`) and the 3 research registration rows are R03 "keep untouched (protected)" in disposition-list.tsv and appear as kept in count-record.md section 9 and as excluded from the fold in section 10 (FR-016)
+- [ ] T015 [US3] Hand count-record.md sections 9-12 to the lead and PM: the residual conditions (MG-1100 at most 9 manual files, the two ledger views out of `docs/`, the legal moves, no unresolved protected path), the post-X06 steps, the amendment texts 11 a and 11 b for the owner's words (text only; CLAUDE.md is edited by the lead, never by this feature), and the split into MG-1099 plus ids A-G (D split into D0-D7); no id is allocated and no ledger is edited here (FR-016, FR-019, SC-007)
+- [ ] T016 [US3] Hand the AssertionOutline census condition of count-record.md section 12 id D0 (assertionoutline.md kept whole) to research through the PM, and hand the reader steps D1-D6 and the D7 placeholder for research's second map to the lead (FR-017, FR-019)
 
 ## Phase 6: Polish and cross-cutting
 
-- [ ] T014 Run the `^(governance|docs)\.` CTest subset through the test token from the slot root (only if a build tree exists) and record the result, with known unrelated failures named, in the hand-back
-- [ ] T015 Confirm `grep -c "\- \[ \]" specs/1099-mg-1099-documentation-consolidation-below-40-docs/checklists/*.md` is 0 for every checklist
-- [ ] T016 Remove the temporary working folder of T002 (it is outside the repository)
+- [ ] T017 Run the `^(governance|docs)\.` CTest subset through the test token from the slot root (only if a build tree exists) and record the result, with known unrelated failures named, in the hand-back
+- [ ] T018 Confirm `grep -c "\- \[ \]" specs/1099-mg-1099-documentation-consolidation-below-40-docs/checklists/*.md` is 0 for every checklist
+- [ ] T019 Remove the temporary working folder of T002 (it is outside the repository)
 
 ## Dependencies and execution order
 
-- T001 -> T002 -> T003 -> US1 (T004, then T005/T006 in parallel) -> US2 (T007, T008/T009 in parallel, T010, T011) -> US3 (T012, T013) -> T014-T016.
+- T001 -> T002 -> T003 -> US1 (T004, then T005/T006 in parallel) -> US2 (T007, T008/T009 in parallel, T010, T011) -> US3 (T012, then T013/T014 in parallel, T015, T016) -> T017-T019.
 - US2 and US3 read the same TSVs as US1 but do not need US1's result; they may run after T003 in any order.
 - MVP: Phase 1-3 (the reproduced count).
 
@@ -77,8 +82,11 @@ repository, never to the slot's `out/` or any other repository path. No task lis
 
 - After T004: T005 and T006 (different figures, same files, read-only).
 - After T007: T008 and T009.
+- After T012: T013 and T014.
 
 ## Deferred (not tasks of this feature; each needs X06, reader migration and the owner's per-path approval)
+
+These map to the recommended ids A-G (D split into D0-D7) of count-record.md section 12.
 
 - Reader migration for the 1,491 R16 and 25 R17b rows (MG-1018/F02, MG-1053, MG-1086, MG-1087).
 - Retirement waves for "retire" rows and folding of "merge" rows into the MG-1100 documents (MG-1100 writes the targets).

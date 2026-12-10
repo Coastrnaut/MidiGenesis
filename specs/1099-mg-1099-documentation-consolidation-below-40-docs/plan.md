@@ -16,10 +16,15 @@ the figures in [count-record.md](count-record.md), the rows in [disposition-list
 [spec-folders.tsv](spec-folders.tsv).
 
 **Headline**: 2,898 documents count under the owner rule (spec-inclusive union 13,536; 545 tracked in-scope files
-are out of count). Applying every proposed disposition would leave about 2,514; relocating non-prose machine
-resources out of `docs/` after reader migration would leave about 1,164, of which 771 are protected and stay. The cap
-of 39 is not reachable from this pilot's dispositions; [count-record.md](count-record.md) section 5 names the owner
-decisions that would close the gap.
+are out of count). The owner answered the five open decisions on 2026-12-10 at 09:26 EST (PM session): protected
+files "Count them"; the paper by "researches merge plan, but dont lose the assertion outline"; generated files,
+code-read prose and test READMEs "Count after fixing (Recommended)". Under those answers the projection
+([count-record.md](count-record.md) section 9) goes 2,898 -> 30 standalone files (research 19, governance 4, legal 2,
+engineering registration 5) + 9 manual volumes = **39**: the cap is reachable exactly, with 0 headroom, and only if
+MG-1100 writes at most 9 manual files, the two generated ledger views leave `docs/` (owner amendment), the licence
+texts and `dependencies.json` leave `docs/licenses/`, and no protected or cited path is left unresolved. Section 10
+gives the post-X06 steps for the protected set, section 11 the amendment text needing the owner's words, section 12
+the recommended split into ids. Record 1's figures and TSVs are unchanged (research.md R10).
 
 **Nothing is applied.** No document is deleted, moved, renamed, retired or edited by MG-1099's pilot. Any later
 deletion, move or retirement happens only after X06, after reader migration, in small waves, and only with the
@@ -71,6 +76,7 @@ prose-like files (root, `.specify`, `.claude`, `.github`, `tests`, `scripts`, `e
 | CLAUDE.md registration rule | Registration paths (repath.cpp list, `*frozen.json`, names they carry) are keep untouched; none is edited. | Pass |
 | CLAUDE.md holdout rule | Only `git ls-tree`/`git grep` on the commit; `out/` is untracked and never walked. | Pass |
 | CLAUDE.md docs Python exception | Not used; no Python added. | Pass |
+| Owner answers 2026-12-10 | Recorded verbatim with time; amendment text given only, CLAUDE.md not edited; registration and frozen files untouched; AssertionOutline condition in the paper-merge acceptance. | Pass |
 | steer 11.10 Q6/Q8/Q10 | Zero deletions; spec folders only proposed for Q6 waves; deletion only after X06 with per-path approval. | Pass |
 
 Post-design re-check (after Phase 1): unchanged, all pass. No complexity tracking entry is needed.
@@ -103,8 +109,13 @@ None. The pilot changes no file outside its feature folder.
 
 ## Phases after this pilot (for the record; not authorized by MG-1099's pilot)
 
+The owner's answers of 2026-12-10 turn these phases into the recommended ids A-G (D split into D0-D7) of count-record.md section 12
+(generated moves, reader and resource moves, README fold, paper merge engineering side, protected fold after X06,
+retire and merge waves, final count check). Execution waits until the experiments end and Round 8 merges into main;
+deletions and folds wait for X06. The lead allocates ids and edits the ledger.
+
 1. Review: research reconciles the research-owned rows with its MAP and decision packet (`research/paper`); the PM
-   and owner review the protected set and the cap question (count-record.md section 5).
+   and owner review the protected set and the cap question (count-record.md sections 9-12; section 5 is superseded).
 2. Reader migration (MG-1018 F02 resources, MG-1053, MG-1086, MG-1087): readers of `docs/` paths move to resource
    paths before any affected file can retire.
 3. Retirement waves after X06: small batches tied to feature delivery, each path approved by the owner, each wave

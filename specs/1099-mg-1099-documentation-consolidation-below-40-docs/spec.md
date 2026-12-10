@@ -30,6 +30,16 @@ Autonomous run (CLAUDE.md "never stop a run to ask"): each question was answered
 - Q: Does the headline count include non-prose tracked files under `docs/` (JSON, CSV, images, scripts)? → A: Yes, under the master-plan union rule (every tracked file under `docs/`); the Q7 measure reports prose files separately so both readings are visible.
 - Plan-phase correction (2026-12-10, found while researching the plan): the owner already settled the counting rule on 2026-12-09 ("Also count tool READMEs", recorded in `docs/lab/research-review-audit/doc-count-40.md` and `doc-cut-decision-packet.md` on `research/paper` at 886e186f3): spec records, test fixtures and tool configuration are excluded, test/script/example READMEs count, cap 39. FR-001/FR-002 now use that owner rule for the headline and report the spec-inclusive union beside it; the first clarification (file as unit, spec folders as rows) stands.
 
+### Session 2026-12-10 (owner answers, PM session, 09:26 EST, relayed verbatim by the lead)
+
+The owner answered the five open decisions of count record 1 section 5. These are owner decisions, not agent defaults.
+
+- Q: Do the 771 protected files (553 paper, 122 ledger-cited, 58 pinned run inputs, 25 frozen records, 8 registration, 5 legal) count toward the cap of 39? → A: "Count them". They stay in the owner-rule count. They leave the count only by being folded under CLAUDE.md's historical-record rule: after X06, an explicit owner amendment, each file's exact commit, path and bytes kept verifiable, and an archive tag authorized separately. Registration files are not folded by that rule (FR-016).
+- Q: How are the 553 paper files reduced? → A: "researches merge plan, but dont lose the assertion outline". Research's merge plan (`doc-cut-decision-packet.md`, `lab-consolidation-map.md`, `consolidation-map-addendum.md` on `research/paper`, recommended answers accepted by the owner on 2026-12-09) governs; the AssertionOutline (every claim, its reasons, each reason's verified evidence, and the per-claim reasons-and-evidence structure) must survive the merge complete (FR-017).
+- Q: Do the 164 generated files count? → A: "Count after fixing (Recommended)": they are moved out of `docs/` (generators write elsewhere), then the count is taken (FR-018).
+- Q: Do the 171 prose files read by code or tests count? → A: "Count after fixing (Recommended)": their readers move first, then the files move out of `docs/` (machine-read text becomes a resource; human prose merges into the manual), then the count is taken (FR-018).
+- Q: Do the 45 test READMEs count? → A: "Count after fixing (Recommended)": they are folded into the manual (one testing volume), then the count is taken (FR-018).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Honest documentation count (Priority: P1)
@@ -71,12 +81,14 @@ The owner needs to see whether the proposed dispositions, if later approved, wou
 
 **Why this priority**: useful for the decision, but the pilot itself changes nothing.
 
-**Independent Test**: sum the "keep" and "merge target" rows that would remain in count after the proposed dispositions; the projected total and the gap to 39 are stated and reproducible.
+**Independent Test**: starting from the recorded 2,898, apply the owner's answers of 2026-12-10 group by group (protected, paper per research, generated moved out, code-read prose moved out, test READMEs folded, retire and merge rows); the projected total, its arithmetic per group and the gap to 39 are stated and reproducible from the lists.
 
 **Acceptance Scenarios**:
 
-1. **Given** the disposition list, **When** the projection is computed, **Then** the projected in-count total after the proposed (unapplied) dispositions and the gap to the hard maximum of 39 are stated.
-2. **Given** protected paths that stay in count, **When** the projection exceeds 39, **Then** the report says so plainly and names the owner decision needed (cap redefinition under 11.10 Q7 or a later amendment), instead of hiding the excess by reclassification.
+1. **Given** the disposition list and the owner's answers, **When** the projection is computed, **Then** the projected total is stated with one arithmetic line per group, the earliest stage at which each group can be applied (Round 8 on main, or after X06), and the gap to the hard maximum of 39.
+2. **Given** protected paths that stay in count ("Count them"), **When** the projection reaches or exceeds 39, **Then** the report says so plainly, gives the exact residual, and names what decides it (which owner words, which feature's volume count), instead of hiding the excess by reclassification.
+3. **Given** the protected set, **When** the report is read, **Then** it lists step by step what is needed after X06 to fold it, and gives the amendment wording that needs the owner's words (text only; CLAUDE.md is not edited by this feature).
+4. **Given** the deletion scope of the Round 8 row, **When** the report is read, **Then** it recommends a split into ids (this zero-deletion count and plan, plus later ids for the moves, folds and merges), each with scope, predecessors and acceptance; ids are allocated by the lead, not by this feature.
 
 ### Edge Cases
 
@@ -101,7 +113,11 @@ The owner needs to see whether the proposed dispositions, if later approved, wou
 - **FR-006**: The feature MUST NOT delete, move, rename, retire or edit any document or any other file outside its own spec folder; every disposition is a proposal applied to nothing.
 - **FR-007**: The spec, plan and disposition list MUST state that any later deletion, move or retirement happens only after X06 and only with the owner's per-path approval, through small waves after reader migration (steer 11.10 Q8/Q10), and that spec folder retirement additionally needs the Q6 amendment and signed waves.
 - **FR-008**: Any in-scope path the rule cannot classify MUST be reported as "unknown"; a non-zero unknown count makes the count incomplete and MUST be stated, never resolved silently.
-- **FR-009**: The feature MUST state the projected in-count total if every proposed disposition were later applied, and the gap to the hard maximum of 39; if the projection stays above 39 it MUST say which owner decision is needed.
+- **FR-009**: The feature MUST state the projected owner-rule total under the owner's answers of 2026-12-10, with one arithmetic line per group (protected, paper after research's merge, generated moved out, code-read prose moved out after readers move, test READMEs folded, retire and merge rows, the documents that replace them), and the gap to the hard maximum of 39; if 39 is not reached with headroom it MUST give the exact residual and what decides it.
+- **FR-016**: Protected files count ("Count them"). The feature MUST list the steps needed after X06 to fold the protected set (readers migrated first, a locator of exact commit, path and bytes with a check that resolves each row from git objects, an archive tag authorized separately, owner approval per path, signed waves, unresolved or live-pinned files stay) and MUST state that registration files (the `tools/ledger/repath.cpp` list including `paper/deviations.md`, every tracked `*frozen.json` and the paths they name) are not folded by that rule: they stay byte-unchanged at their paths and count. It MUST give the amendment wording that needs the owner's words, as text only.
+- **FR-017**: The paper is reduced by research's merge plan (the paper-side merge map at `research/paper` e34ec8af3: 562 -> 19, `assertionoutline.md` kept whole). The feature MUST take research's planned research file count (with its arithmetic and commit) rather than its own paper rows, and MUST state as an acceptance condition of the later paper-merge id that the AssertionOutline survives complete: every claim, every reason of every claim and every verified evidence link present before the merge is present after it, with the claim-reason-evidence structure unchanged.
+- **FR-018**: Generated files, code- or test-read prose and test READMEs count after fixing: the projection removes them from `docs/` only by the fix the owner chose (generators write outside `docs/`; readers move first, then machine-read text becomes a resource outside `docs/` and human prose merges into the manual; test READMEs fold into one manual testing volume). Prose moved into a data folder without a machine reader still counts (no disguised-prose loophole).
+- **FR-019**: The feature MUST recommend a split of the Round 8 row's deletion scope into ids (MG-1099 as the zero-deletion count and plan, later ids for each kind of move, fold and merge), each with scope, predecessors and acceptance. It allocates no id and edits no ledger.
 - **FR-010**: The counting procedure MUST be reproducible: it reads only the tracked file list of the recorded commit (no working-tree walk), never reads `out/` or the sealed holdout, makes no network connection, needs no product build, writes its working files only to a folder outside the repository, and is recorded so a reviewer can re-run it.
 - **FR-012**: The count MUST be recorded on the branch base commit 597bcf91886d61584134c2e1132257e5e3b81704 (`origin/round8/integ` when the pilot started), with the tracked file as the counting unit.
 - **FR-013**: Outside `docs/` and `specs/`, a file MUST be classed by a written path rule: under `tests/`, `README*`, `SOURCE*` and `NOTES*` files are prose and count, and every other in-scope file is a test input (out of count); `.github/` and `tools/*/data/` files are CI or tool data (out of count); `.claude/` and `.specify/` files other than the constitution are the tool-config exception (out of count); root, `scripts/` and `examples/` prose counts; anything else is "unknown".
@@ -115,6 +131,7 @@ The owner needs to see whether the proposed dispositions, if later approved, wou
 - **Count record**: commit, rule version, headline total, per-class subtotals, out-of-count total by reason, protected total, unknown total, Q7 measures.
 - **Disposition row**: path (or spec folder), class, proposed disposition, merge target if any, reason, owner, protection source if protected.
 - **Protection source**: the record that makes a path untouchable (registration path list, deviation log, freeze record, pin, gated spec, paper ownership, private PDF store).
+- **Projection group**: a set of in-count rows that one owner answer or one later id removes or replaces, with its file count, the arithmetic line, the earliest stage (Round 8 on main, or after X06) and the proposed id.
 - **Duplicate group**: a set of paths carrying overlapping instructions or navigation, with the proposed canonical target and the history references kept.
 
 ## Success Criteria *(mandatory)*
@@ -125,7 +142,8 @@ The owner needs to see whether the proposed dispositions, if later approved, wou
 - **SC-002**: 100% of in-scope paths appear exactly once in the disposition list; 0 rows lack a disposition, reason or owner; 0 unknown rows, or the count is explicitly marked incomplete.
 - **SC-003**: 100% of protected paths (registration and deviation files, frozen records, pinned documents, gated spec records, paper files, `docs/lab/pdf`) carry "keep untouched (protected)" with a named protection source.
 - **SC-004**: The branch diff against its base touches 0 files outside `specs/1099-mg-1099-documentation-consolidation-below-40-docs/`.
-- **SC-005**: The projected in-count total after the proposed dispositions and its gap to 39 are stated as numbers.
+- **SC-005**: The projected owner-rule total under the owner's answers, each group's arithmetic line, the gap to 39 and the residual with its deciders are stated as numbers; the group lines sum from 2,898 to the projected total with 0 difference.
+- **SC-007**: The report contains the post-X06 protected-set steps, the amendment text and the id split with scope, predecessors and acceptance for every proposed id; the AssertionOutline condition is in the paper-merge id's acceptance.
 - **SC-006**: Every duplicate group of navigation or steering instructions names exactly one proposed canonical target.
 
 ## Assumptions
@@ -136,4 +154,6 @@ The owner needs to see whether the proposed dispositions, if later approved, wou
 - Owners: engineering for `docs/lab/engineering/**`, public `docs/` and engineering-side root files; research for the rest of `docs/lab/**` and the paper; PM for `steer.md` and coordination records; the owner for licence, constitution and CLAUDE.md-level instructions, and for every retirement approval.
 - MG-1100 (F43-b, the 14 final documents) is the natural merge target family; its exact file names are not fixed yet, so merge targets name the MG-1100 topic (first song, composer, reference, engineering, research) where the file is not yet chosen.
 - Ledger binding and status changes for this feature are done by the lead on `round8/integ` (ledger writes are serialized); this pilot does not edit any ledger.
+- Manual pages count (conservative reading): each file of the manual tree, including the testing volume that receives the test READMEs, counts as one document under the owner rule; the steer 11.10 Q7 reading (standalone prose outside the manual, manual pages reported separately) is given beside it. Research's planning case of 9 engineering volumes (range 8-11) is used for the manual; the Round 8 row MG-1100 says "14 final files", and the two must be reconciled by MG-1100 (it decides whether 39 holds).
+- The owner's answers of 2026-12-10 change no counting rule and no disposition row: count record 1 (commit 597bcf918, rule version 1, the two TSVs) stays as recorded; the answers change only the projection and the hand-off sections. Where research's map differs from a row of this pilot (for example `docs/lab/songwriter-guide.md`, which research keeps as paper file 11), research's map wins (FR-014) and the record notes it.
 - The predecessors MG-1018, MG-1053, MG-1086 and MG-1087 are not required for the zero-deletion pilot because it changes no reader and no path; they remain predecessors of any later retirement wave.
