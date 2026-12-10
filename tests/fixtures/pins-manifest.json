@@ -6098,6 +6098,12 @@
       "why": "owner 2026-12-05: byte copies of recorded gate manifests (log SHA-256 per step), input of the mg_ledger record and validate cases"
     },
     {
+      "path": "tests/ledger_cpp/spec_history/citation.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1003 spec history citation driver: the all-zero sha256 is a planted wrong record digest written into a copied citation file (the verify negative case), test input only"
+    },
+    {
       "path": "tests/r6/album_arc/r6_studio_album_arc.cmake",
       "class": "input",
       "count": 1,
