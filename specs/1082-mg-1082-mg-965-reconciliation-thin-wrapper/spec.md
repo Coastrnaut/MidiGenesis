@@ -191,7 +191,7 @@ status; each active one has a comparison outcome; historical files are byte-unch
 ### Measurable Outcomes
 
 - **SC-001**: 100% of tracked Python files have exactly one census row; 0 unknown and 0 stale on the real tree.
-- **SC-002**: Each of the 6 planted census defects and the planted reconciliation and retention defects is caught
+- **SC-002**: Each of the 7 planted census defects and the planted reconciliation and retention defects is caught
   (100%).
 - **SC-003**: All 5 MG-965 tasks have a reconciliation row whose recomputed consumers and hashes match.
 - **SC-004**: Every statistics function of the Paper v1 script has a status, and each active one a comparison outcome;

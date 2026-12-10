@@ -31,7 +31,7 @@
 ## Phase 5: User Story 3 - Retention list follows the census (P2)
 
 - [ ] T010 [US3] Append `[census: pending MG-NNNN]` to each whole-file residual reason in tests/governance/r7/thin_wrappers_retained.txt (glob rows included); keep `governance.r7_thin_wrappers` passing
-- [ ] T011 [US3] Retention cross-check in tools/repo_check/checks/python_census.cpp (`retention-untagged`, `retained-but-not-pending`, `retention-mismatch`) with planted cases
+- [ ] T011 [US3] Retention cross-check of whole-file rows only (empty region; region rows such as the evidence.py kept region are out of scope) in tools/repo_check/checks/python_census.cpp (`retention-untagged`, `retained-but-not-pending`, `retention-mismatch`) with planted cases
 
 ## Phase 6: User Story 4 - Paper v1 statistics path (P2)
 
@@ -39,7 +39,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T013 Build through the token; targeted tests `^(governance\.r8_python_census|governance\.r7_thin_wrappers)` and `^(governance|docs)\.`; record results and the census class counts in quickstart.md notes; confirm 0 bytes changed in specs/965-*, registration/deviation files and docs/lab/paper (SC-005)
+- [ ] T013 Build through the token; record the measured run time of `governance.r8_python_census` (SC-006, under 5 s); targeted tests `^(governance\.r8_python_census|governance\.r7_thin_wrappers)` and `^(governance|docs)\.`; record results and the census class counts in quickstart.md notes; confirm 0 bytes changed in specs/965-*, registration/deviation files and docs/lab/paper (SC-005)
 
 ## Dependencies
 
