@@ -50,4 +50,39 @@ Result<std::vector<Note>> guidedBass(const RhythmGuide& guide, const StrategyInp
 // Refusals: rhythm.swing_ratio, rhythm.bad_tick (negative start).
 Result<std::vector<Note>> swingNotes(const std::vector<Note>& notes, const TimeMap& tm, double ratio);
 
+// ---------------- MG-1064 (F18-b): dynamics curve and articulation ----------------
+// Copy-on-success: each returns a new composition; a refusal leaves the caller's composition untouched.
+// Contract: specs/1064-mg-1064-dynamics-curve-articulation/contracts/expression.md.
+struct VelocityCurvePoint {
+    Tick tick = 0;
+    double factor = 1.0;  // 0.25..2.0
+};
+struct VelocityCurve {
+    std::vector<VelocityCurvePoint> points;  // strictly increasing ticks; linear between, held before/after
+    Tick spanEnd = 0;                        // notes starting in [points.front().tick, spanEnd) are edited
+    std::vector<int> tracks;                 // indices of the target tracks (must be unlocked)
+};
+struct ExpressionReport {
+    int edited = 0;
+    int clamped = 0;
+    int lockedSkipped = 0;
+};
+// New velocity = clamp(round(old x factor(start)), 1, 127) for every unlocked note of the targets in the span.
+// Refusals: dynamics.bad_curve, dynamics.bad_track, dynamics.locked_track, dynamics.zero_velocity.
+Result<Composition> applyVelocityCurve(const Composition& c, const VelocityCurve& curve, ExpressionReport* report = nullptr);
+// The factor the curve gives at tick t.
+double velocityCurveFactor(const VelocityCurve& curve, Tick t);
+
+enum class ArticulationKind { Staccato, Legato };
+struct ArticulationRequest {
+    int track = -1;
+    Tick spanStart = 0, spanEnd = 0;  // notes starting in [spanStart, spanEnd) are edited
+    ArticulationKind kind = ArticulationKind::Staccato;
+    double ratio = 0.5;  // staccato: duration x ratio, (0, 1]
+    Tick overlap = 0;    // legato: ticks past the next onset, 0..60; never into the next same-pitch onset or past spanEnd
+};
+// Starts and pitches never change. Refusals: articulation.bad_track, articulation.locked_track, articulation.bad_span,
+// articulation.bad_ratio, articulation.bad_overlap.
+Result<Composition> applyArticulation(const Composition& c, const ArticulationRequest& r, ExpressionReport* report = nullptr);
+
 }  // namespace mg::gen

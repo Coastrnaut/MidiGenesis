@@ -80,4 +80,43 @@ KickBassRelationship kickBassRelationship(const Composition& c, int kickTrack, i
     return r;
 }
 
+std::vector<ArticulationViolation> articulationOracle(const std::vector<Note>& before, const std::vector<Note>& after, Tick spanStart,
+                                                      Tick spanEnd) {
+    std::vector<ArticulationViolation> v;
+    std::map<StableId, const Note*> prior;
+    for (const auto& n : before) prior[n.id] = &n;
+    std::set<StableId> seen;
+    for (const auto& n : after) {
+        seen.insert(n.id);
+        if (n.duration <= 0) v.push_back({"articulation.nonpositive_duration", n.id, n.start});
+        auto it = prior.find(n.id);
+        if (it == prior.end()) {
+            v.push_back({"articulation.boundary_drift", n.id, n.start});
+            continue;
+        }
+        const Note& b = *it->second;
+        const bool inSpan = b.start >= spanStart && b.start < spanEnd;
+        if (n.start != b.start || n.pitch != b.pitch)
+            v.push_back({"articulation.boundary_drift", n.id, n.start});
+        else if (!inSpan && (n.duration != b.duration || n.velocity != b.velocity))
+            v.push_back({"articulation.boundary_drift", n.id, n.start});
+        else if (inSpan && n.start + n.duration > spanEnd && b.start + b.duration <= spanEnd)
+            v.push_back({"articulation.boundary_drift", n.id, n.start});
+    }
+    for (const auto& b : before)
+        if (!seen.count(b.id)) v.push_back({"articulation.boundary_drift", b.id, b.start});
+    // Same-pitch overlap sweep over the after state.
+    std::map<int, std::vector<const Note*>> byPitch;
+    for (const auto& n : after) byPitch[n.pitch].push_back(&n);
+    for (auto& [pitch, list] : byPitch) {
+        std::sort(list.begin(), list.end(), [](const Note* a, const Note* b) { return a->start != b->start ? a->start < b->start : a->id < b->id; });
+        Tick reach = -1;
+        for (const Note* n : list) {
+            if (reach > n->start) v.push_back({"articulation.hanging_note", n->id, n->start});
+            reach = std::max(reach, n->start + n->duration);
+        }
+    }
+    return v;
+}
+
 }  // namespace mg::analysis

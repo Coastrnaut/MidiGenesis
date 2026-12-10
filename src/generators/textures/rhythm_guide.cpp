@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <string>
 
 #include "midigenesis/generators/bass_interaction.h"
 
@@ -110,6 +111,112 @@ Result<std::vector<Note>> swingNotes(const std::vector<Note>& notes, const TimeM
         n.start = moved;
         if (end > moved) n.duration = end - moved;
     }
+    return out;
+}
+
+// ---------------- MG-1064 (F18-b) ----------------
+double velocityCurveFactor(const VelocityCurve& curve, Tick t) {
+    const auto& p = curve.points;
+    if (p.empty()) return 1.0;
+    if (t <= p.front().tick) return p.front().factor;
+    if (t >= p.back().tick) return p.back().factor;
+    for (std::size_t i = 1; i < p.size(); ++i)
+        if (t < p[i].tick) {
+            const double x = double(t - p[i - 1].tick) / double(p[i].tick - p[i - 1].tick);
+            return p[i - 1].factor + (p[i].factor - p[i - 1].factor) * x;
+        }
+    return p.back().factor;
+}
+
+Result<Composition> applyVelocityCurve(const Composition& c, const VelocityCurve& curve, ExpressionReport* report) {
+    using R = Result<Composition>;
+    const auto& p = curve.points;
+    if (p.empty()) return R::fail("dynamics.bad_curve", "the curve has no breakpoint");
+    for (std::size_t i = 0; i < p.size(); ++i) {
+        if (p[i].tick < 0) return R::fail("dynamics.bad_curve", "a breakpoint tick is negative");
+        if (!(p[i].factor >= 0.25 && p[i].factor <= 2.0)) return R::fail("dynamics.bad_curve", "a breakpoint factor is outside 0.25..2.0");
+        if (i && p[i].tick <= p[i - 1].tick) return R::fail("dynamics.bad_curve", "breakpoint ticks must strictly increase");
+    }
+    if (curve.spanEnd <= p.front().tick) return R::fail("dynamics.bad_curve", "the span end must be after the first breakpoint");
+    if (curve.tracks.empty()) return R::fail("dynamics.bad_track", "no target track");
+    for (int ti : curve.tracks) {
+        if (ti < 0 || ti >= static_cast<int>(c.tracks.size())) return R::fail("dynamics.bad_track", "target track " + std::to_string(ti) + " does not exist");
+        const auto& t = c.tracks[static_cast<std::size_t>(ti)];
+        if (t.locked) return R::fail("dynamics.locked_track", "target track '" + t.name + "' is locked");
+        int zeros = 0;
+        const Note* first = nullptr;
+        for (const auto& n : t.notes)
+            if (n.velocity <= 0) {
+                if (!first) first = &n;
+                ++zeros;
+            }
+        if (first)
+            return R::fail("dynamics.zero_velocity", "track '" + t.name + "' note " + std::to_string(first->id) + " at tick " + std::to_string(first->start) +
+                                                         " has velocity 0 (" + std::to_string(zeros) + " such notes)");
+    }
+    Composition out = c;
+    ExpressionReport rep;
+    std::vector<bool> done(out.tracks.size(), false);
+    for (int ti : curve.tracks) {
+        if (done[static_cast<std::size_t>(ti)]) continue;
+        done[static_cast<std::size_t>(ti)] = true;
+        for (auto& n : out.tracks[static_cast<std::size_t>(ti)].notes) {
+            if (n.start < p.front().tick || n.start >= curve.spanEnd) continue;
+            if (n.locked) {
+                ++rep.lockedSkipped;
+                continue;
+            }
+            const long v = std::lround(n.velocity * velocityCurveFactor(curve, n.start));
+            const int cv = static_cast<int>(std::clamp<long>(v, 1, 127));
+            if (cv != v) ++rep.clamped;
+            n.velocity = cv;
+            ++rep.edited;
+        }
+    }
+    if (report) *report = rep;
+    return out;
+}
+
+Result<Composition> applyArticulation(const Composition& c, const ArticulationRequest& r, ExpressionReport* report) {
+    using R = Result<Composition>;
+    if (r.track < 0 || r.track >= static_cast<int>(c.tracks.size())) return R::fail("articulation.bad_track", "target track " + std::to_string(r.track) + " does not exist");
+    const auto& src = c.tracks[static_cast<std::size_t>(r.track)];
+    if (src.locked) return R::fail("articulation.locked_track", "target track '" + src.name + "' is locked");
+    if (r.spanStart < 0 || r.spanEnd <= r.spanStart) return R::fail("articulation.bad_span", "the span must satisfy 0 <= start < end");
+    if (r.kind == ArticulationKind::Staccato && !(r.ratio > 0.0 && r.ratio <= 1.0)) return R::fail("articulation.bad_ratio", "the staccato ratio must be in (0, 1]");
+    if (r.kind == ArticulationKind::Legato && (r.overlap < 0 || r.overlap > 60)) return R::fail("articulation.bad_overlap", "the legato overlap must be 0..60 ticks");
+    Composition out = c;
+    auto& notes = out.tracks[static_cast<std::size_t>(r.track)].notes;
+    std::vector<Tick> onsets;
+    for (const auto& n : src.notes) onsets.push_back(n.start);
+    std::sort(onsets.begin(), onsets.end());
+    onsets.erase(std::unique(onsets.begin(), onsets.end()), onsets.end());
+    std::map<int, std::vector<Tick>> byPitch;
+    for (const auto& n : src.notes) byPitch[n.pitch].push_back(n.start);
+    for (auto& [pitch, v] : byPitch) std::sort(v.begin(), v.end());
+    ExpressionReport rep;
+    for (auto& n : notes) {
+        if (n.start < r.spanStart || n.start >= r.spanEnd) continue;
+        if (n.locked) {
+            ++rep.lockedSkipped;
+            continue;
+        }
+        if (r.kind == ArticulationKind::Staccato) {
+            n.duration = std::max<Tick>(1, static_cast<Tick>(std::lround(double(n.duration) * r.ratio)));
+            n.articulation = Articulation::Staccato;
+        } else {
+            auto it = std::upper_bound(onsets.begin(), onsets.end(), n.start);
+            Tick end = it != onsets.end() ? *it + r.overlap : r.spanEnd;
+            const auto& same = byPitch[n.pitch];
+            auto js = std::upper_bound(same.begin(), same.end(), n.start);
+            if (js != same.end()) end = std::min(end, *js);
+            end = std::min(end, r.spanEnd);
+            n.duration = std::max<Tick>(1, end - n.start);
+            n.articulation = Articulation::Legato;
+        }
+        ++rep.edited;
+    }
+    if (report) *report = rep;
     return out;
 }
 
