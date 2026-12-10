@@ -16,6 +16,7 @@
 // Output: DEFECT lines, CLASS lines, then "python census: OK (...)" (exit 0) or "python census: FAIL (<d> defects)"
 // (exit 1); exit 2 when an input cannot be read. Read-only, offline, no process start, no Python.
 #include <algorithm>
+#include <cstdlib>
 #include <functional>
 #include <optional>
 #include <iostream>
@@ -34,6 +35,10 @@ namespace {
 const char* const kCensus = "tests/governance/r8/python_census.tsv";
 const char* const kRecon = "tests/governance/r8/mg965_reconciliation.tsv";
 const char* const kRetained = "tests/governance/r7/thin_wrappers_retained.txt";
+const char* const kFamilyD = "tests/governance/r8/family_d.tsv";          // MG-1083 slice A
+const char* const kSlices = "tests/governance/r8/family_d_slices.tsv";
+const std::vector<std::string> kKinds = {"active-check", "historical-parity", "helper", "oracle"};
+const char* const kRoute = "extended-after-audit";
 const std::vector<std::string> kClasses = {"native", "exception", "pending", "historical"};
 const std::set<std::string> kApproved = {"speckit", "daw-host", "stats-oracle", "theory-reference", "citations"};
 const std::vector<std::string> kTasks = {"T007", "T008", "T009", "T013", "T018"};
@@ -111,6 +116,7 @@ struct Inputs {
     std::vector<std::string> files;  // every tracked file
     std::function<std::optional<std::string>(const std::string&)> read;
     std::string census, recon, retained;  // repository-relative paths of the data files
+    std::string familyD, slices;          // MG-1083 slice A
 };
 
 struct Scan {
@@ -129,7 +135,7 @@ std::vector<std::string> consumers(const Inputs& in, const std::vector<std::stri
     std::set<std::string> out;
     for (const auto& f : in.files) {
         if (self.count(f) || f.rfind("specs/", 0) == 0 || f.rfind(".autonomy/", 0) == 0 || f.rfind("docs/lab/", 0) == 0 ||
-            f == in.census || f == in.recon || f == in.retained)
+            f == in.census || f == in.recon || f == in.retained || f == in.familyD || f == in.slices)
             continue;
         auto it = cache.find(f);
         if (it == cache.end()) {
@@ -161,8 +167,10 @@ Scan scan(const Inputs& in) {
     const auto censusText = in.read(in.census);
     const auto reconText = in.read(in.recon);
     const auto retainedText = in.read(in.retained);
+    const auto familyText = in.read(in.familyD);
+    const auto slicesText = in.read(in.slices);
     const std::vector<std::pair<std::string, const std::optional<std::string>*>> inputs = {
-        {in.census, &censusText}, {in.recon, &reconText}, {in.retained, &retainedText}};
+        {in.census, &censusText}, {in.recon, &reconText}, {in.retained, &retainedText}, {in.familyD, &familyText}, {in.slices, &slicesText}};
     for (const auto& [path, t] : inputs) {
         if (!*t) {
             r.lines.push_back("ERROR cannot read " + path);
@@ -285,7 +293,56 @@ Scan scan(const Inputs& in) {
         if (!matched) r.defect("retention-mismatch", glob, "no census row matches the retained path");
     }
 
+    // ---- MG-1083 slice A: family D map and slice plan ----
+    std::map<std::string, std::string> sliceHours;
+    for (const auto& [line, cells] : tsvRows(*slicesText)) {
+        const std::string id = cells.empty() ? std::string() : trim(cells[0]);
+        if (cells.size() < 6 || id.empty()) {
+            r.defect("map-slice", in.slices + ":" + std::to_string(line), "expected slice, area, tests, assertions, expected, hours");
+            continue;
+        }
+        if (sliceHours.count(id)) r.defect("map-duplicate", id, "slice listed twice");
+        const std::string h = trim(cells[5]);
+        char* end = nullptr;
+        const double hours = std::strtod(h.c_str(), &end);
+        if (h.empty() || end == nullptr || *end != '\0' || hours <= 0 || hours > 4) r.defect("map-slice", id, "hours '" + h + "' is not a number in (0, 4]");
+        sliceHours[id] = h;
+    }
+    std::set<std::string> familySet;
+    for (const auto& [path, row] : census)
+        if (row.cls == "pending" && row.successor == "MG-1083") familySet.insert(path);
+    std::set<std::string> mapped, usedSlices;
+    std::map<std::string, int> kindCounts;
+    for (const auto& [line, cells] : tsvRows(*familyText)) {
+        if (cells.size() < 5) {
+            r.defect("map-kind", in.familyD + ":" + std::to_string(line), "expected path, kind, tests, slice, reason");
+            continue;
+        }
+        const std::string path = trim(cells[0]), kind = trim(cells[1]), slice = trim(cells[3]);
+        if (!mapped.insert(path).second) {
+            r.defect("map-duplicate", path, "more than one family D map row");
+            continue;
+        }
+        if (!familySet.count(path)) r.defect("map-stale", path, "map row for a file the census does not class pending MG-1083");
+        if (std::find(kKinds.begin(), kKinds.end(), kind) == kKinds.end()) {
+            r.defect("map-kind", path, "kind '" + kind + "' is not active-check, historical-parity, helper or oracle");
+            continue;
+        }
+        ++kindCounts[kind];
+        if (kind == "historical-parity" && slice != kRoute) r.defect("map-route", path, "historical parity takes the extended-after-audit route");
+        if ((kind == "active-check" || kind == "oracle") && slice == kRoute) r.defect("map-route", path, "an active check or oracle is converted in a slice");
+        if (slice != kRoute) {
+            if (!sliceHours.count(slice)) r.defect("map-slice", path, "slice '" + slice + "' is not in the slice plan");
+            usedSlices.insert(slice);
+        }
+    }
+    for (const auto& f : familySet)
+        if (!mapped.count(f)) r.defect("map-unknown", f, "family D file with no map row");
+    for (const auto& [id, h] : sliceHours)
+        if (!usedSlices.count(id)) r.defect("slice-unused", id, "a planned slice with no map row");
+
     for (const auto& c : kClasses) r.lines.push_back("CLASS " + c + " " + std::to_string(counts[c]));
+    for (const auto& k : kKinds) r.lines.push_back("FAMILY_D " + k + " " + std::to_string(kindCounts[k]));
     if (r.defects) {
         r.lines.push_back("python census: FAIL (" + std::to_string(r.defects) + " defects)");
         r.exit = kExitDefects;
@@ -313,6 +370,8 @@ int run(const Context& ctx) {
     in.census = orDefault(ctx, "--census", kCensus);
     in.recon = orDefault(ctx, "--reconciliation", kRecon);
     in.retained = orDefault(ctx, "--retained", kRetained);
+    in.familyD = orDefault(ctx, "--family-d", kFamilyD);
+    in.slices = orDefault(ctx, "--slices", kSlices);
     const Scan r = scan(in);
     for (const auto& l : r.lines) std::cout << l << "\n";
     return r.exit;
@@ -326,6 +385,8 @@ const char* const kHead = "path\tclass\tsuccessor\treason\n";
 struct Planted {
     std::map<std::string, std::string> files;
     std::string census, recon, retained;
+    std::string familyD = std::string("path\tkind\ttests\tslice\treason\n") + "tests/t.py\tactive-check\tx.t\tMG-1083-B\tactive\n";
+    std::string slices = "slice\tarea\ttests\tassertions\texpected\thours\nMG-1083-B\ttests\tx.t\tall\thand\t3\n";
 };
 
 // A clean planted tree: two modules (a.py imported by tests/t.py), one exception, one historical file.
@@ -359,6 +420,8 @@ Outcome runPlanted(const Planted& p) {
     t.write(kCensus, p.census);
     t.write(kRecon, p.recon);
     t.write(kRetained, p.retained);
+    t.write(kFamilyD, p.familyD);
+    t.write(kSlices, p.slices);
     Context k;
     k.root = t.root();
     return runCaptured(&run, k);
@@ -372,7 +435,8 @@ void replaceFirst(std::string& s, const std::string& a, const std::string& b) {
 void selfTest(Cases& c, const Context&) {
     {
         const auto o = runPlanted(clean());
-        c.expect("clean-pass", o.exit == kExitOk && o.contains("python census: OK (4 files: 0 native, 1 exception, 2 pending, 1 historical)"),
+        c.expect("clean-pass", o.exit == kExitOk && o.contains("python census: OK (4 files: 0 native, 1 exception, 2 pending, 1 historical)") &&
+                                   o.contains("FAMILY_D active-check 1"),
                  "a consistent planted tree passes");
     }
     auto expectDefect = [&](const char* name, const Planted& p, const std::string& needle) {
@@ -445,6 +509,48 @@ void selfTest(Cases& c, const Context&) {
         Planted p = clean();
         replaceFirst(p.retained, "[census: pending MG-1084]", "[census: pending MG-1085]");
         expectDefect("retention-mismatch", p, "DEFECT retention-mismatch scripts/experiments/a.py");
+    }
+    // MG-1083 slice A: family D map and slice plan.
+    {
+        Planted p = clean();
+        p.files["tests/u.py"] = "";
+        p.census += "tests/u.py\tpending\tMG-1083\tfamily D\n";
+        expectDefect("map-unknown", p, "DEFECT map-unknown tests/u.py");
+    }
+    {
+        Planted p = clean();
+        p.familyD += "tests/zz.py\thelper\t-\tMG-1083-B\tgone\n";
+        expectDefect("map-stale", p, "DEFECT map-stale tests/zz.py");
+    }
+    {
+        Planted p = clean();
+        replaceFirst(p.familyD, "\tactive-check\t", "\tmaybe\t");
+        expectDefect("map-kind", p, "DEFECT map-kind tests/t.py");
+    }
+    {
+        Planted p = clean();
+        p.familyD += "tests/t.py\thelper\t-\tMG-1083-B\tagain\n";
+        expectDefect("map-duplicate", p, "DEFECT map-duplicate tests/t.py");
+    }
+    {
+        Planted p = clean();
+        replaceFirst(p.familyD, "\tMG-1083-B\tactive", "\tMG-1083-Z\tactive");
+        expectDefect("map-slice", p, "DEFECT map-slice tests/t.py");
+    }
+    {
+        Planted p = clean();
+        replaceFirst(p.familyD, "\tMG-1083-B\tactive", "\textended-after-audit\tactive");
+        expectDefect("map-route", p, "DEFECT map-route tests/t.py");
+    }
+    {
+        Planted p = clean();
+        p.slices += "MG-1083-C\tr7\t-\t-\t-\t2\n";
+        expectDefect("slice-unused", p, "DEFECT slice-unused MG-1083-C");
+    }
+    {
+        Planted p = clean();
+        replaceFirst(p.slices, "\thand\t3", "\thand\t9");
+        expectDefect("slice-hours", p, "DEFECT map-slice MG-1083-B: hours");
     }
     {  // unreadable input is an error, not a verdict
         TempTree t("python_census_err");
