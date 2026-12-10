@@ -16,6 +16,17 @@
 - The driver's header comment cites `docs/lab/paper/exp/x12_run.py` (the historical X1 runner).
 - Research's merge (MG-1121) removes `docs/lab/paper/exp/` from the working tree after X06.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, a reversible agent decision reported in the hand-back.
+
+- Q: Should the input be copied into tests/fixtures or read from a pinned commit at run time? → A: Copied byte-unchanged to `tests/fixtures/x1_census/briefs.json` (the plan's first option): no git process in a CMake script, works in shallow CI clones, and the driver's sha256 guard proves equality with the paper pin.
+- Q: Is the original `docs/lab/paper/exp/briefs.json` moved (git mv) or left for research? → A: Left in place: `docs/lab/paper/` is research-owned and research's merge (MG-1121) retires it with a locator row; this feature only copies it.
+- Q: Where does the driver get the expected sha256 from? → A: A constant in `tests/cmake/x1_census.cmake` (`BRIEFS_SHA256`), equal to the manifest value at the base commit; the driver does not read `artifact-manifest.json`, which would itself be a paper reader.
+- Q: How is the "no working-tree read" item tested? → A: `regression.x1_census_negative` gains a case that runs the driver against a root whose `docs/lab/paper/exp/` is absent (the fixture lives under tests/) and a case with a one-byte-changed briefs copy that must be refused.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Same census after the paper experiment folder goes (Priority: P1)
