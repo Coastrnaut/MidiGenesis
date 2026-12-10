@@ -151,3 +151,20 @@ was listed or read.
 - **Rationale**: analyze found (HIGH) that the Round 8 row's scope includes deletions, which a zero-deletion pilot
   cannot pass; splitting lets MG-1099 pass on its own evidence while every deletion keeps X06, reader migration and
   per-path approval. Ids and ledger edits are the lead's.
+
+## R15. Research's paper-side merge map (e34ec8af3, relayed by the lead 2026-12-10)
+
+- **Decision**: the paper group uses research's map (`agents-1210/a9-paper-merge-map.md`, rulings section 26):
+  562 -> 19 on research's branch (527 into topics, 7 records, 28 deleted with history in git; 11 topic files plus 8
+  records, the 8th now `preregistration.json`, later the 400 USD protocol). This supersedes the composition given in
+  R11; the total 19 and the projection (39) are unchanged.
+- **Decision**: `assertionoutline.md` is kept whole as it stands (rulings 26.8); id D0's census checks that, and any
+  reshaping needs a separate owner decision.
+- **Decision**: each code reader the map names gets its own Round 8 step (count-record.md section 12, D1-D6:
+  reproduce rules source, citations check, style-band sources, X1 census, corpus census, manuscript readers); D7 is a
+  placeholder for research's second map (research files outside `docs/lab/paper`).
+- **Finding**: record 1 has 555 paths under `docs/lab/paper`; the map counts 562 at 549c5d1ad (7 added later). They
+  enter and leave with the merge, so the end total is unchanged.
+- **Tool note** (research, Git 2.55): `git ls-files -- docs/lab/paper ':(exclude,icase)*holdout*'` returns 0 files;
+  use `':(icase)docs/lab/paper/' ':(exclude,icase)*holdout*'`. Record 1's procedure uses `git ls-tree` on a commit and
+  no exclude pathspec, so it is not affected.

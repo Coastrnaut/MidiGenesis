@@ -109,7 +109,7 @@ None. The pilot changes no file outside its feature folder.
 
 ## Phases after this pilot (for the record; not authorized by MG-1099's pilot)
 
-The owner's answers of 2026-12-10 turn these phases into the recommended ids A-G of count-record.md section 12
+The owner's answers of 2026-12-10 turn these phases into the recommended ids A-G (D split into D0-D7) of count-record.md section 12
 (generated moves, reader and resource moves, README fold, paper merge engineering side, protected fold after X06,
 retire and merge waves, final count check). Execution waits until the experiments end and Round 8 merges into main;
 deletions and folds wait for X06. The lead allocates ids and edits the ledger.

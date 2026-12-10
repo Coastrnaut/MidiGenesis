@@ -63,8 +63,8 @@ recomputes from disposition-list.tsv.
 - [ ] T012 [US3] Recompute each group of specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md section 9 from disposition-list.tsv (`in_count` 1 rows): R15 = 164; R16 non-prose 1,320 + R17b non-prose 24 + R18 data 5 + R17a 1 = 1,350; R16 prose = 171 (170 moved plus `docs/lab/songwriter-guide.md`); R12 45 + R14 3 = 48; retire 349 + merge 39 = 388; R11 1 + R17b prose 1 = 2; R05 553 + research R03 3 + songwriter 1 = 557; R04 25 + R08 122 + R09 58 = 205; legal moves 3; and check 2,898 - 164 - 1,350 - 170 - 48 - 388 - 2 - 557 + 19 - 205 - 3 + 9 = 39 (FR-009, SC-005)
 - [ ] T013 [P] [US3] Re-read research's figures with `git show origin/research/paper:docs/lab/research-review-audit/doc-cut-decision-packet.md` (final set 19, engineering volumes 9, public 6) and note the branch head; if research changed them, record a new projection version beside section 9, never an edit of record 1 (FR-014, FR-017)
 - [ ] T014 [P] [US3] Check that the 5 engineering registration rows (`claim-table-rules.md`, `order-profiles.md`, `order-profiles.frozen.json`, `seam-metrics.md`, `seam-metrics.frozen.json`) and the 3 research registration rows are R03 "keep untouched (protected)" in disposition-list.tsv and appear as kept in count-record.md section 9 and as excluded from the fold in section 10 (FR-016)
-- [ ] T015 [US3] Hand count-record.md sections 9-12 to the lead and PM: the residual conditions (MG-1100 at most 9 manual files, the two ledger views out of `docs/`, the legal moves, no unresolved protected path), the post-X06 steps, the amendment texts 11 a and 11 b for the owner's words (text only; CLAUDE.md is edited by the lead, never by this feature), and the split into MG-1099 plus ids A-G; no id is allocated and no ledger is edited here (FR-016, FR-019, SC-007)
-- [ ] T016 [US3] Hand the AssertionOutline census condition of count-record.md section 12 id D to research through the PM, so research's merge keeps every claim, reason and verified evidence link (FR-017)
+- [ ] T015 [US3] Hand count-record.md sections 9-12 to the lead and PM: the residual conditions (MG-1100 at most 9 manual files, the two ledger views out of `docs/`, the legal moves, no unresolved protected path), the post-X06 steps, the amendment texts 11 a and 11 b for the owner's words (text only; CLAUDE.md is edited by the lead, never by this feature), and the split into MG-1099 plus ids A-G (D split into D0-D7); no id is allocated and no ledger is edited here (FR-016, FR-019, SC-007)
+- [ ] T016 [US3] Hand the AssertionOutline census condition of count-record.md section 12 id D0 (assertionoutline.md kept whole) to research through the PM, and hand the reader steps D1-D6 and the D7 placeholder for research's second map to the lead (FR-017, FR-019)
 
 ## Phase 6: Polish and cross-cutting
 
@@ -86,7 +86,7 @@ recomputes from disposition-list.tsv.
 
 ## Deferred (not tasks of this feature; each needs X06, reader migration and the owner's per-path approval)
 
-These map to the recommended ids A-G of count-record.md section 12.
+These map to the recommended ids A-G (D split into D0-D7) of count-record.md section 12.
 
 - Reader migration for the 1,491 R16 and 25 R17b rows (MG-1018/F02, MG-1053, MG-1086, MG-1087).
 - Retirement waves for "retire" rows and folding of "merge" rows into the MG-1100 documents (MG-1100 writes the targets).
