@@ -51,3 +51,7 @@ Parallel: T004 beside T002/T003 (different files).
 ## Implementation strategy
 
 MVP: US1 (history proof) plus US2 (native run and mutant); then faults, cost, polish.
+
+## Phase 8: Convergence
+
+- [ ] T014 Align SC-007 with FR-009 (allowed: appended pins-manifest rules and rows and one spec_readers.json reader for the feature's own new files) and regenerate evidence/changed-files-final.txt with a per-file diff proof that no existing rule, row or reader changed per SC-007 (partial)
