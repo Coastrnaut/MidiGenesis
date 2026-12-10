@@ -75,8 +75,9 @@ compare the lists.
    tree is configured, **Then** configuration stops with an error that names the test and the missing disposition.
 4. **Given** a planted tier entry naming a test that is not registered, **When** the tree is configured, **Then**
    configuration stops with an error naming the stale entry.
-5. **Given** a planted test whose command starts a paid run, **When** the tree is configured, **Then** configuration
-   stops with an error stating that paid runs are never tests.
+5. **Given** a planted test labelled `paid`, **When** the tree is configured, **Then** configuration stops with an error
+   stating that paid runs are never tests; a planted test whose command names `real_validation` fails the membership
+   reconciliation the same way.
 
 ---
 
@@ -160,8 +161,9 @@ each by preset name instead of a hand-written pattern.
 - **FR-004**: A tier entry naming an unregistered test, a duplicate entry, or a test placed in two primary tiers MUST
   stop configuration with an error naming the entry (an entry marked conditional for a configuration-specific test is
   skipped where that test is not registered).
-- **FR-005**: A registered test with a command argument `real_validation` or the label `paid` MUST stop configuration
-  with an error naming the test; paid runs are never tests.
+- **FR-005**: A registered test with the label `paid` MUST stop configuration, and a registered test with a command
+  argument `real_validation` MUST fail the membership reconciliation (FR-009); both errors name the test; paid runs are
+  never tests.
 - **FR-006**: At delivery the extended and release tiers MUST have no members, and the gate tier MUST equal the default
   full run in every configuration the reconciliation covers (no membership change before X06 and the audit).
 - **FR-007**: Test presets MUST exist for each tier (fast, gate, extended, release) on the agent Ninja Release build and

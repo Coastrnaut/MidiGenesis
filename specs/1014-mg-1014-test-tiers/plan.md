@@ -1,113 +1,75 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Test tiers T0-T3 with full gate and extended presets (MG-1014)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1011-1014-buildci` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1014-mg-1014-test-tiers/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add a tier label map that gives every registered test one primary tier (gate by default), presets that select tiers
+by label, a manifest and reconciliation script, and two planted checks (tier refusals; full gate versus fast run with
+the gate's own known-flaky reporting). Membership is unchanged: gate equals today's full run, extended and release are
+empty. No compile, link or workflow change. Implementation starts only after the lead reports MG-1007 done.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: CMake 3.25+ script and project code (CMake 4.x on the build host); JSON CMake presets v6+
+**Primary Dependencies**: CTest (labels, `--show-only=json-v1`, `--repeat until-pass:2`), Ninja for planted projects
+**Storage**: generated files under the build tree (`<build>/tiers/`), check work dirs under the test WORK folder
+**Testing**: CTest script checks `build.tiers` and `build.tier_gate` (tests/build.cmake), `governance.r7_linux_presets`
+and the other `^(governance|docs)\.` tests as regression
+**Target Platform**: Windows x64 (record); scripts portable to Linux/macOS
+**Project Type**: build and test infrastructure
+**Performance Goals**: no timing goal (no timing samples in this feature)
+**Constraints**: no membership change before X06 and the OD-R8-15 audit; no compile/link change; no workflow change;
+no custody paths; token wrappers for every build and test
+**Scale/Scope**: about 2,000 registered tests in the agent configuration; 12 new test presets
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native toolchains, Windows of record: no compile or link option changes; presets only add test filters. PASS
+- II Local-first, offline: no network; paid runs are refused as tests. PASS
+- III Modular engines: not affected. PASS
+- IV MIDI correctness: not affected. PASS
+- V Test-first: both checks are written first and fail before tests/tiers.cmake and the presets exist. PASS
+- VI Honest quality: unavailable checks are disabled tests reported as not run, never passed; rerun-only passes go to
+  known-flaky; SKIPPED is never a pass. PASS
+- VII Provenance and privacy: manifests contain test names only; no custody path is read. PASS
 
-[Gates determined based on constitution file]
+Post-design re-check (after Phase 1): unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1014-mg-1014-test-tiers/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/tiers.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tests/tiers.cmake                 # new: tier entries, unavailable declarations, deferred labelling and refusals
+tests/CMakeLists.txt              # one include line, after windows_only.cmake
+cmake/tier_manifest.cmake         # new: per-tier manifests and reconciliation (ctest --show-only=json-v1)
+CMakePresets.json                 # tier test presets (agent-ninja, windows-msvc, windows-msvc-ninja)
+tests/build.cmake                 # registers build.tiers and build.tier_gate
+tests/cmake/tiers_test.cmake      # new: planted refusals + real-tree reconciliation
+tests/cmake/tier_gate_test.cmake  # new: AC05 planted full gate vs fast, rerun-only pass via gate.cmake's parser; AC06
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+tests/cmake/MidiGenesisTestRunners.cmake stays untouched: runner tests are registered through add_test and are
+labelled by the deferred tier pass like every other test (research R2).
+
+**Structure Decision**: one include file for the map, one script for manifests, two check scripts; shared files follow
+S4 (CMakePresets.json after MG-1008) and S7 (tests/CMakeLists.txt first in the order).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violations.
