@@ -83,7 +83,7 @@ full map.
 
 ### Functional Requirements
 
-- **FR-001**: A disposition record MUST list each assertion site of test_citations.py (`self.assert*` call or
+- **FR-001**: A disposition record MUST list each assertion site of test_citations.py (`self.assert*` or `self.fail(` call or
   `check(`-style call or assert statement, per line) and of residual_family_holm_once.py (each FAIL exit) with line,
   subject and route (kept-T4, retires-with-MG-1084, converted).
 - **FR-002**: A site whose subject is citations.py (exception citations), evidence.py or oracle_evidence.py (pending
