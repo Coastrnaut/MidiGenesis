@@ -62,3 +62,8 @@ Fixtures T005, T008, T018 together; b2 and s in parallel after b1.
 ## Implementation strategy
 
 MVP: slices a + c1 (the registered templates for P06). Then b1, b2, s, c2.
+
+## Phase 9: Convergence
+
+- [ ] T023 Complete slices b1, b2, s and c2 (the kit part of T001 and T002, T010-T020: stored-once requests, lock-free copy, S apply with `refusal_code`, W operation, planted records, dry-run and safety tests) once MG-1078..MG-1081 and MG-1102 are on this branch (now on round8/mg-1078-1101-paidroute) per FR-006, FR-007, FR-008, FR-010, FR-012, FR-013 (missing)
+- [ ] T024 Have research confirm in P06 that FR-005's "T_W = T_S minus `"scope":""`" is checked on the template request line (the S-only lock-refusal line follows it, as the Clarifications require) and that the system turn enters the template by its sha256 per FR-005 (partial)
