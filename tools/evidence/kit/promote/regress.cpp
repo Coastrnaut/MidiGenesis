@@ -9,8 +9,10 @@
 //                        multiple of PPQ/4 (a sixteenth, 120 at 480 PPQ)
 // plus the MG-1045 check that needs no lock set:
 //   import_failed        an ok attempt's artifact that the product SMF reader refuses (or that is missing)
-// For each diagnostic and each run: the count and the briefs with their counts. The report carries no quality, score
-// or preference field. Runs of different corpus versions or seeds are refused (exit 7 evidence.kit.not_comparable);
+// For each diagnostic and each run, per arm (arms are never pooled; research rulings 2026-12-10 section 21, a5 item
+// 6b): the raw event count in the diagnostic's named unit (note, onset, artifact), the attempts scanned, the attempts
+// with at least one finding and the briefs with their counts. Counts are detectors, not rates; a rate may only use
+// attempts_affected over planned attempts. The report carries no quality, score or preference field. Runs of different corpus versions or seeds are refused (exit 7 evidence.kit.not_comparable);
 // the output is written first, then exit 5 evidence.kit.regress when the candidate has findings.
 #include "promote.h"
 
@@ -79,10 +81,20 @@ Run readRun(const fs::path& dir, const std::string& what) {
     return r;
 }
 
-struct Counts {
-    std::int64_t total = 0;
+struct ArmCounts {
+    std::int64_t count = 0, attempts = 0, affected = 0;
     std::map<std::string, std::int64_t> byBrief;
+};
+
+struct Counts {
+    std::string unit;                         // note | onset | artifact
+    std::map<std::string, ArmCounts> arms;    // by arm id, never pooled
     std::vector<std::string> unreadable;
+    std::int64_t total() const {
+        std::int64_t t = 0;
+        for (const auto& [arm, c] : arms) t += c.count;
+        return t;
+    }
 };
 
 void diagnose(const Run& run, Counts& crossing, Counts& offgrid, Counts& imported, std::int64_t& artifacts) {
@@ -97,21 +109,28 @@ void diagnose(const Run& run, Counts& crossing, Counts& offgrid, Counts& importe
         const auto bi = static_cast<std::size_t>(at["brief_index"].asInt());
         const mg::Json& brief = run.plan["briefs"].asArray().at(bi);
         const std::string bid = brief["id"].asString();
+        const std::string arm = at["arm"].asString();
+        ++imported.arms[arm].attempts;
         std::string err;
         std::map<std::string, std::vector<Note>> tracks;
         if (bytes) tracks = spans(*bytes, err);
         if (!bytes || !err.empty()) {
             crossing.unreadable.push_back(id);
-            ++imported.total;
-            ++imported.byBrief[bid];
+            ArmCounts& ic = imported.arms[arm];
+            ++ic.count;
+            ++ic.affected;
+            ++ic.byBrief[bid];
             continue;
         }
         ++artifacts;
         std::int64_t bar = 0;
         const auto sections = sectionBounds(brief["params"], bar);
+        std::int64_t before[2] = {crossing.arms[arm].count, offgrid.arms[arm].count};
+        ++crossing.arms[arm].attempts;
+        ++offgrid.arms[arm].attempts;
         auto inc = [&](Counts& c) {
-            ++c.total;
-            ++c.byBrief[bid];
+            ++c.arms[arm].count;
+            ++c.arms[arm].byBrief[bid];
         };
         if (const auto m = tracks.find("melody"); m != tracks.end())
             for (const auto& n : m->second)
@@ -121,20 +140,31 @@ void diagnose(const Run& run, Counts& crossing, Counts& offgrid, Counts& importe
             for (const auto& n : d->second)
                 for (const auto& [s, e] : sections)
                     if (n.onset >= s && n.onset < s + bar && n.onset % 120 != 0) inc(offgrid);
+        if (crossing.arms[arm].count > before[0]) ++crossing.arms[arm].affected;
+        if (offgrid.arms[arm].count > before[1]) ++offgrid.arms[arm].affected;
     }
 }
 
 mg::Json side(const Counts& c, std::int64_t artifacts) {
     mg::Json j = mg::Json::object();
-    j["count"] = c.total;
-    mg::Json b = mg::Json::array();
-    for (const auto& [id, n] : c.byBrief) {
+    mg::Json arms = mg::Json::array();
+    for (const auto& [arm, a] : c.arms) {
         mg::Json e = mg::Json::object();
-        e["brief_id"] = id;
-        e["count"] = n;
-        b.push(e);
+        e["arm"] = arm;
+        e["count"] = a.count;
+        e["attempts"] = a.attempts;
+        e["attempts_affected"] = a.affected;
+        mg::Json b = mg::Json::array();
+        for (const auto& [id, n] : a.byBrief) {
+            mg::Json x = mg::Json::object();
+            x["brief_id"] = id;
+            x["count"] = n;
+            b.push(x);
+        }
+        e["briefs"] = b;
+        arms.push(e);
     }
-    j["briefs"] = b;
+    j["arms"] = arms;
     j["artifacts_read"] = artifacts;
     return j;
 }
@@ -156,6 +186,9 @@ Command regressCommand() {
             refuse7("not_comparable", "the runs used different corpora (" + base.corpusKey + " and " + cand.corpusKey + ")");
         if (base.seeds != cand.seeds) refuse7("not_comparable", "the runs used different seeds (" + base.seeds + " and " + cand.seeds + ")");
         Counts bc, bo, bi, cc, co, ci;
+        bc.unit = cc.unit = "note";
+        bo.unit = co.unit = "onset";
+        bi.unit = ci.unit = "artifact";
         std::int64_t ba = 0, ca = 0;
         diagnose(base, bc, bo, bi, ba);
         diagnose(cand, cc, co, ci, ca);
@@ -165,6 +198,7 @@ Command regressCommand() {
                                          std::tuple<std::string, Counts*, Counts*>{"import_failed", &bi, &ci}}) {
             mg::Json d = mg::Json::object();
             d["name"] = name;
+            d["unit"] = b->unit;
             d["base"] = side(*b, ba);
             d["candidate"] = side(*k, ca);
             diags.push(d);
@@ -186,9 +220,10 @@ Command regressCommand() {
         for (const auto& id : cc.unreadable) un.push(id);
         r["unreadable_artifacts"] = un;
         writeNew(out, dumps(r, Form::PrettyUnicode) + "\n");
-        if (cc.total + co.total + ci.total > 0)
-            fail5("regress", "the candidate has " + std::to_string(cc.total) + " boundary_crossing, " + std::to_string(co.total) +
-                                 " offgrid_at_boundary and " + std::to_string(ci.total) + " import_failed findings (base " + std::to_string(bc.total) + " and " + std::to_string(bo.total) + ")");
+        if (cc.total() + co.total() + ci.total() > 0)
+            fail5("regress", "the candidate has " + std::to_string(cc.total()) + " boundary_crossing notes, " + std::to_string(co.total()) +
+                                 " offgrid_at_boundary onsets and " + std::to_string(ci.total()) + " import_failed artifacts over all arms (detectors, not rates; base " +
+                                 std::to_string(bc.total()) + " and " + std::to_string(bo.total()) + ")");
         return Outcome::ok(r);
     };
     return c;
