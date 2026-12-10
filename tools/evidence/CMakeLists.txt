@@ -157,7 +157,11 @@ add_library(mg_evidence_lib STATIC
     kit/promote/promote.cpp
     kit/promote/report.cpp
     # Round 8 MG-1069: recipe lifecycle decisions and caller maps
-    kit/recipes/recipe_decide.cpp)
+    kit/recipes/recipe_decide.cpp
+    # Round 8 MG-1103: the 0 USD negative and positive controls (kit controls generate | compare)
+    kit/controls/generate.cpp
+    kit/controls/derange.cpp
+    kit/controls/compare.cpp)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 # MG-1017: the counting rule data (sources/rule-v1.json) embedded as a raw string, LF only, so the command needs no
 # source tree; --rule FILE replaces it for one run.
