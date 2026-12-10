@@ -70,6 +70,8 @@ struct RoundCfg {
 std::pair<std::vector<Value>, std::vector<std::string>> extendRoundRecords(const std::vector<PlanFeature>& plan,
                                                                            const std::vector<Value>& priorIds,
                                                                            const RoundCfg& cfg, const Paths& P);
+// CR-19: roundCfg(round) (nullopt for an unsupported round)
+std::optional<RoundCfg> extendRoundCfg(long long round, const Paths& P);
 // build_manifest(records, cfg)
 Value extendBuildManifest(const std::vector<Value>& records, const RoundCfg& cfg);
 // plan_extend(d, plan, manifest, baseline_rev, cfg)

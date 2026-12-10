@@ -1131,6 +1131,9 @@ std::pair<std::vector<Value>, std::vector<std::string>> extendRoundRecords(const
     return roundRecords(plan, priorIds, cfg, P);
 }
 
+// CR-19 (living backlog, `mg_ledger allocate`): the four-digit append configuration (thin wrapper, behaviour unchanged)
+std::optional<RoundCfg> extendRoundCfg(long long round, const Paths& P) { return roundCfg(round, P); }
+
 Value extendBuildManifest(const std::vector<Value>& records, const RoundCfg& cfg) {
     return buildManifest(records, cfg);
 }

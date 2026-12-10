@@ -19,6 +19,9 @@
 //   mg_ledger [--root DIR] current ID        set the active feature
 //   mg_ledger [--root DIR] real ID STATE [--note T] [--evidence FILE] [--kind K]   real-validation sub-gate state
 //   mg_ledger [--root DIR] summary           state counts and planned, not appended ids
+//   mg_ledger [--root DIR] backlog [--state S]   the open features with predecessors and labels (CR-19, backlog.h)
+//   mg_ledger [--root DIR] allocate [--count N] | --apply --name T --slug S --deps L --scope T --acceptance T --note T
+//                                 the next free MG id; dry run by default (CR-19, backlog.h)
 //   mg_ledger [--root DIR] spec-history map|show|verify|audit ...   reachable spec history (MG-1003, spec_history.h)
 //   mg_ledger [--root DIR] spec-lifecycle status|plan|dry-run|apply ...   feature lifecycle, staged spec deletion
 //                                                                   (MG-1086, spec_lifecycle.h; apply needs an owner
@@ -30,6 +33,7 @@
 // HEAD (tests only).
 // Option parsing follows argparse for the documented spellings (`--opt VALUE`, `--opt=VALUE`, options between
 // positionals); argparse's prefix abbreviations are not reproduced (plan A3).
+#include "backlog.h"
 #include "commands.h"
 #include "ledger.h"
 #include "output.h"
@@ -64,7 +68,10 @@ int usage(const std::string& why) {
                          "       mg_ledger [--root DIR] registration-unchanged --base REV [--head REV]\n"
                          "       mg_ledger [--root DIR] lint [--before FILE | --base REV] [--from N] [--no-frozen]\n"
                          "       mg_ledger [--root DIR] extend --round N [--dry-run] [--baseline-rev REV] [--manifest P]"
-                         " [--write-manifest | --check-manifest]\n", why.c_str());
+                         " [--write-manifest | --check-manifest]\n"
+                         "       mg_ledger [--root DIR] backlog [--state S]\n"
+                         "       mg_ledger [--root DIR] allocate [--count N] [--apply --name T --slug S --deps LIST"
+                         " --scope T --acceptance T --note T [--phase T] [--manifest P]]\n", why.c_str());
     return 2;
 }
 
@@ -274,6 +281,8 @@ int runCommand(const std::string& cmd, const std::vector<std::string>& rest, con
     }
     if (cmd == "spec-history") return cmdSpecHistory(paths, rest);  // MG-1003
     if (cmd == "spec-lifecycle") return cmdSpecLifecycle(paths, rest);  // MG-1086
+    if (cmd == "backlog") return cmdBacklog(paths, rest);    // CR-19
+    if (cmd == "allocate") return cmdAllocate(paths, rest);  // CR-19
     if (cmd == "summary") {  // MG-870
         auto p = parseSub(rest, {}, {}, 0, why);
         if (!p) return usage("summary: " + why);
@@ -311,7 +320,7 @@ int main(int argc, char** argv) {
         if (rest.size() != 2) return usage("roundtrip needs IN and OUT");
         return cmdRoundtrip(rest[0], rest[1]);
     }
-    static const std::set<std::string> kCommands = {"record", "set", "wording", "repath", "registration-unchanged", "lint", "extend", "current", "real", "summary", "spec-history", "spec-lifecycle"};
+    static const std::set<std::string> kCommands = {"record", "set", "wording", "repath", "registration-unchanged", "lint", "extend", "current", "real", "summary", "spec-history", "spec-lifecycle", "backlog", "allocate"};
     if (!kCommands.count(cmd)) return usage("unknown command " + cmd);
     auto paths = mgledger::resolvePaths(root);
     if (!paths) return internalError("no repository root (no .git above the working directory); use --root");
