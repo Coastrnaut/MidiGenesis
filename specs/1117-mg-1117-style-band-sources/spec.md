@@ -74,7 +74,7 @@ The band file's human-reference values must stay tied to their verified literatu
 - **FR-003**: After the change, the check MUST NOT open `docs/lab/paper/evidence/literature/C*.json` from the working tree.
 - **FR-004**: A sha256 mismatch or a missing fixture copy MUST exit 2 with a message naming the file and pin commit.
 - **FR-005**: The self-test's mutation cases MUST all still be detected.
-- **FR-006**: The band file, registry and `metric_style.cpp` MUST NOT change in this feature.
+- **FR-006**: The band file, registry and `metric_style.cpp` MUST NOT change in this feature. If another Round 8 feature (MG-1112/MG-1113) relocates the band file or the registry, the check follows that feature's new path in that feature's change; this feature changes only the literature input.
 - **FR-007**: The check MUST run offline and never read `out/` or the sealed holdout.
 - **FR-008**: The spec and tasks MUST name the test for each acceptance item.
 
@@ -101,5 +101,5 @@ The band file's human-reference values must stay tied to their verified literatu
 ## Assumptions
 
 - MG-1116's pinned-source pattern is recorded first.
-- The three JSON files are unchanged between the base commit and the pin commit.
+- The pin commit is the base commit of this feature (the commit whose output is recorded as the base); the three copies are its bytes, so the base output and the pinned run compare the same content.
 - Ledger binding and status for Round 8 ids live on `round8/integ`; this spec edits no ledger.
