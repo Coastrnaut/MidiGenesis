@@ -1,8 +1,8 @@
 {
   "format": "midigenesis.round8.ledger_append_provenance",
   "historical_count": 993,
-  "new_count": 109,
-  "cumulative_count": 1102,
+  "new_count": 110,
+  "cumulative_count": 1103,
   "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
   "owner_plan": "docs/lab/engineering/rounds/round8/round8-master-plan.md",
   "warning": "Applied once by the lead with `mg_ledger extend --round 8`; never re-append. Historical entries are authoritative in .autonomy/ledger.json.",
@@ -2905,6 +2905,32 @@
       "spec_path": "specs/1108-mg-1108-plan-to-mgl-keeps-declared-mode",
       "scope": "the plan-to-MGL realisation (`viaMgl`, src/evolution/comparative_benchmark.cpp:108, through ai::planToJson, mgl::migrateJson and mgl::compile) keeps the declared mode; the raised degree appears only where the plan asks for it (E57, P001, seed 2026: arms A1 and A2 declare D minor but sound F# above F; traced by MG-889) (owner \"Add both (Recommended)\", relayed by the PM). No Round 8 row owns this code path (no entry names comparative_benchmark.cpp, the plan JSON or the MGL compile path), so the Dependency is none; if the fix lands in src/mgl/directives.cpp it follows MG-1071 there. Handle FB-028; group G16 (Wave 3). Start: X06 (after the paid window and X06). Files: the realisation path the spec locates (src/evolution/comparative_benchmark.cpp, the src/ai plan JSON, the src/mgl compile path), tests/cli (cli.r6_lab_arm_minor_mode). Shared files: none. Draft predecessors: none; MG-889 trace. Effort about 3 h",
       "acceptance": "`docs/lab/paper/findings-backlog.md` (research/paper at c26ed7ecb) FB-028: `cli.r6_lab_arm_minor_mode`, arms A1 and A2 for P001 seed 2026 have F# below 1% of duration, and the stored and notes-only keys read D minor; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1109",
+      "name": "Scoped paid request builder: S, W and S-nolock templates on a new paid route",
+      "phase": "Round 8 wave 2, G10 native experiment kit (F46, absorbs F29, F30, F32, F37)",
+      "predecessors": [
+        "MG-1044"
+      ],
+      "slug": "mg-1109-scoped-paid-request-builder",
+      "spec_path": "specs/1109-mg-1109-scoped-paid-request-builder",
+      "scope": "a scoped paid request builder (owner \"i agree, as you recommneded\", relayed by the PM): the S, W and S-nolock request templates on a new paid route. Today the only paid route is the whole-song bench (src/evolution/comparative_benchmark.cpp:425 `realArmSystemPrompt()`, :441 `realArmUserText()`), so arm S needs new route code too. One shared scoped request (system turn, user turn, at most one repair turn) with the bench route's model, effort and transport unchanged; the templates and route rules are taken from the cited research files, never copied into the plan. Paid calls are never tests: every test runs on a mock provider or zero transport (transport spy count 0). Held with no ids until the A5 pilot shows the need: the arm-D planner path and the independent continuity oracle. Handle 400 USD study staging; group G10 (with MG-1043/MG-1044). Start: X06. Files: a new scoped request route beside src/evolution/comparative_benchmark.cpp (the bench route stays byte-unchanged), its templates and mock-transport tests. Shared files: S9. Draft predecessors: MG-1044 (first-request hash and lineage fields), MG-1043 (eight-arm seeded order). Effort about 4-6 h",
+      "acceptance": "the scoped request shape, the S, W and S-nolock templates and their mock/zero-transport tests of `docs/lab/research-review-audit/design-gap-routes.md` sections 1-2 and 4 (research/paper at d00a009aa) and `docs/lab/research-review-audit/option3-400-proposal.md` (research/paper at f0037281d); no test makes a paid call; the feature's spec names the tests for each",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
