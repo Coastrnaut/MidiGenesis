@@ -10,3 +10,12 @@ tests/core/CMakeLists.txt: PASS_REGULAR_EXPRESSION "album_@CASE@_check: OK" -> "
 50% tests passed, 1 tests failed out of 2
 	 90 - core.r6_album_palette (Failed)
 reverted with git checkout and reconfigured (no PLANTED-WRONG left; file equals the committed version)
+
+## 3. SC-003: planted failure in one case only (T011, 2026-12-10T08:17:07Z)
+tests/core/CMakeLists.txt: after the album_checks family call, set_tests_properties(core.r6_album_palette PROPERTIES PASS_REGULAR_EXPRESSION "PLANTED-WRONG"); reconfigured; ran the three album cases (plus the reset fixture):
+1/4 Test  #1: governance.r8_test_temp_reset ....   Passed    0.04 sec
+2/4 Test #90: core.r6_album_palette ............***Failed  Required regular expression not found. Regex=[PLANTED-WRONG
+3/4 Test #92: core.r6_album_dup_screen .........   Passed    0.03 sec
+4/4 Test #91: core.r6_album_arc_shuffle ........   Passed    0.10 sec
+75% tests passed, 1 tests failed out of 4
+exactly 1 failing case, the other 2 passing; reverted with git checkout and reconfigured

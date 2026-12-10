@@ -33,4 +33,4 @@ T001 -> T002 -> T003 -> T004 -> T005, T006 -> T007 -> T008 -> T009 -> T010.
 
 ## Phase 6: Convergence
 
-- [ ] T011 Plant a failure in one album case only (override core.r6_album_palette pass pattern after the family call), run the three album cases and record exactly 1 failing and 2 passing in evidence/negatives.txt, then revert per SC-003 (partial)
+- [x] T011 Plant a failure in one album case only (override core.r6_album_palette pass pattern after the family call), run the three album cases and record exactly 1 failing and 2 passing in evidence/negatives.txt, then revert per SC-003 (partial)
