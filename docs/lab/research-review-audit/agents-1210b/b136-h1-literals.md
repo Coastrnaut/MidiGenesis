@@ -56,3 +56,9 @@ L6 = "Newest Opus, effort medium": exact model id pinned at the freeze; effort m
 ```
 
 - 2026-12-10 18:23 EST: the owner confirmed L6 ("Keep medium") after b149 explained that medium keeps n_G 100 but raises the G1 and dev no-go risk (alternatives: effort low, or margin options a'/b'/c'). Option (d) stands.
+
+## Added 2026-12-10 18:40 EST (owner, PM session, verbatim label)
+
+```
+OS-1..OS-4 = "Accept all four (Rec.)": (1) "The freeze" means the moment the design is locked (H1). (2) Both fingerprints (H1 and H2) are published before the first paid pilot send; publishing itself still needs your separate approval. (3) The independent statistics reviewer must not be any session that wrote earlier statistics notes. (4) If custody of the seal ever falls back to you, that's logged as a deviation entry.; recorded 2026-12-10 18:40 EST
+```
