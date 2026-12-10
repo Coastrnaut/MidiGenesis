@@ -6616,7 +6616,7 @@
     {
       "path": "tests/oracles/stats_methods/contract/manifest.sha256",
       "class": "input",
-      "count": 120,
+      "count": 122,
       "why": "MG-1047 (Round 8 F34) and MG-1048 independent statistics oracle contract: manifest.sha256 pins the hand-written goldens, planted, invalid and index-matrix case files and the PCG32 vector; provenance of test input checked by oracle.stats_methods_contract, not an output pin"
     },
     {
