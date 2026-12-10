@@ -181,7 +181,7 @@ Result evaluateHonesty(const Context& ctx) {
     std::string line, lastLine;
     int cases = 0;
     const std::regex attempt(R"(\battempt ([0-9]+)\b)");
-    const std::regex ctestResult(R"(Test +#[0-9]+: +(\S+) +\.*.*\b(Passed|\*\*\*Failed))");
+    const std::regex ctestResult(R"(Test +#[0-9]+: +(\S+) .*?(Passed|\*\*\*Failed))");
     std::set<std::string> failedTests;
     while (std::getline(in, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
