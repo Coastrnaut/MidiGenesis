@@ -11,7 +11,7 @@
 #include <vector>
 
 #include "midigenesis/analysis/findings.h"
-#include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/shell/inspector.h"
 
