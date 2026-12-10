@@ -14,6 +14,23 @@ MG-1079 (configurable cap, shares and end date per study; the Qt-free budget pro
 `src/workspace/provider_budget.cpp`, `src/workspace/provider_pause.cpp`, `src/workspace/provider_audit.cpp`, and the
 paid-route parts of `tests/tools/real_validation.*`.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: What limit applies when `--allowance-usd` is not given? → A: No run allowance; only the cumulative cap, the share and
+  the combined cap apply, and the report shows `allowance_usd` as `none`.
+- Q: Through which step does a person approve a retry of an uncertain request in the developer tool? → A: The existing
+  `resolve` command with its duplicate-charge acknowledgement; no new retry path is added.
+- Q: Is a truncated stage output repaired automatically? → A: No. A truncated reply is refused; a repair is only the
+  stage's existing bounded repair request, which needs its own reservation and is counted (album bible: 0 repairs, as today).
+- Q: How is the concurrency claim of SC-001 exercised? → A: 100 trials of two threads, each with its own ledger handle
+  (file lock or store transaction), plus one trial with two mock processes of the tool.
+- Q: Are the five limit-report fields written when no profile and no allowance are given? → A: No; they are added only
+  when a profile or `--allowance-usd` is given, so runs without them stay byte-identical (US5-1, SC-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the operators of paid runs and the owner who sets the money limits. Today the limits are compiled in
@@ -63,7 +80,7 @@ names the cap as cumulative; `--allowance-usd 2.40` lets the run spend 2.40 USD 
    USD".
 2. **Given** `--allowance-usd 2.40` and enough share room, **When** requests run, **Then** the run's own reserved plus
    spent amount never exceeds 2.40 USD and the request that would pass it is refused with `budget.over_allowance`.
-3. **Given** any run, **When** preflight and the result are written, **Then** both show `cap_cumulative_usd`,
+3. **Given** a run with `--allowance-usd` or a profile, **When** preflight and the result are written, **Then** both show `cap_cumulative_usd`,
    `allowance_usd`, `share_spent_usd`, `run_spent_usd` and `run_reserved_usd` as six-decimal strings.
 
 ---
@@ -177,12 +194,13 @@ object.
 - **FR-004**: `--cap` MUST be documented, named and reported as cumulative (the share's whole spend); a cap below the
   share's spend MUST refuse with `budget.cap_below_spent`. A new `--allowance-usd` MUST limit this run's own spend
   (reserved + spent).
-- **FR-005**: Preflight, `dry-run.json` and `result.json` MUST report `cap_cumulative_usd`, `allowance_usd`,
-  `share_spent_usd`, `run_spent_usd` and `run_reserved_usd` as six-decimal USD strings.
+- **FR-005**: When a budget profile or `--allowance-usd` is given, preflight, `dry-run.json` and `result.json` MUST report `cap_cumulative_usd`, `allowance_usd`,
+  `share_spent_usd`, `run_spent_usd` and `run_reserved_usd` as six-decimal USD strings (`allowance_usd` is `none`
+  without an allowance); without either, the records are unchanged.
 - **FR-006**: All limit comparisons MUST use integer micro-USD; `--cap` and `--allowance-usd` MUST be parsed as decimal
   strings with at most six fraction digits (`usage` exit 2 otherwise).
 - **FR-007**: An uncertain request MUST never be resent automatically; a retry MUST need the explicit decision with the
-  duplicate-charge acknowledgement and a new reservation.
+  duplicate-charge acknowledgement (the existing `resolve` command) and a new reservation.
 - **FR-008**: Each request MUST have a request deadline (its timeout) and each run a campaign end time; a request whose
   deadline ends after the campaign end MUST be refused (`budget.deadline_after_end`), and at or after the end every
   dispatch MUST be refused (`budget.campaign_ended`).
@@ -196,7 +214,8 @@ object.
   `docs/guides/privacy-security.md`); without one the dispatch line is unchanged.
 - **FR-012**: A reply with stop reason `max_tokens` (or context window exceeded) MUST be recorded as truncated, charged,
   and never accepted as a stage output (`ab.truncated`, `stage.truncated`); the album-bible output limit MUST come from
-  the profile when set (default 4096).
+  the profile when set (default 4096); no automatic repair (a repair is only the stage's existing bounded repair request
+  with its own reservation).
 - **FR-013**: Tests MUST be mock and offline: (1) room W-1 refused; (2) concurrent reservations; (3) crash after reserve;
   (4) cap below spend; (5) allowance exhausted; (6) uncertain timeout, no resend; (7) resume with uncertain; (8) retry
   needs acknowledgement; (9) deadline after end; (10) campaign ended; (11) no profile byte-identical; (12) profile cap
@@ -215,7 +234,7 @@ object.
 ### Measurable Outcomes
 
 - **SC-001** (R8F39-AC02): 0 sends for every request whose worst case exceeds the room by at least one micro-USD; in 100
-  repeated concurrent trials the durable total never exceeds the cap.
+  repeated two-thread trials (separate ledger handles) and one two-process trial the durable total never exceeds the cap.
 - **SC-002** (R8F39-AC03): 0 automatic resends in every uncertain scenario; the spy counts exactly the original sends.
 - **SC-003** (R8F39-AC05): 2 of 2 truncated album-bible replies (plain and parsable cut) refused with `ab.truncated` and
   charged.
