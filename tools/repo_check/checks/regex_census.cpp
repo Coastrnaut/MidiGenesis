@@ -1,7 +1,9 @@
 // regex-census (CTest governance.r8_regex_census, MG-1006, Round 8 R8F05-AC04): every regular expression pattern in
 // tracked C/C++ and CMake files, with file, line, engine, pattern (or <dynamic>), pattern digest, worst-case risk class
 // and a purpose from the reviewed purpose table.
-//   mg_repo_check regex-census [--files LIST] --purposes TSV --out DIR
+//   mg_repo_check regex-census [--files LIST] --purposes TSV --out DIR [--reviewed-files A,B,...]
+// MG-1032: with --reviewed-files every pattern in a named file must have a purpose row (defect `regex-census:
+// unreviewed pattern in <file>:<line> digest <digest>`); a named file that does not exist is a defect too.
 // One row per pattern construction: a std::regex/std::wregex object or temporary (also through `using std::regex`), a
 // CMake MATCHES, string(REGEX MATCH|MATCHALL|REPLACE) or list(FILTER ... REGEX). regex_match/regex_search/
 // regex_replace calls are counted per file in the summary. Risk: back-reference, an unbounded quantifier on a group
@@ -17,7 +19,7 @@
 #include <set>
 #include <sstream>
 
-#include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
+#include "midigenesis/core/hash.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {
@@ -554,6 +556,19 @@ int run(const Context& ctx) {
         return a.digest < b.digest;
     });
     Reporter rep;
+    std::stringstream reviewedList(optionValue(ctx, "--reviewed-files"));
+    for (std::string reviewed; std::getline(reviewedList, reviewed, ',');) {
+        const std::string file = trim(reviewed);
+        if (file.empty()) continue;
+        std::error_code fec;
+        if (!fs::is_regular_file(ctx.root / pathFromUtf8(file), fec)) {
+            rep.defect(file, 0, "regex-census: reviewed file " + file + " does not exist");
+            continue;
+        }
+        for (const auto& r : rows)
+            if (r.p.file == file && r.purpose == "unclassified")
+                rep.defect(file, r.p.line, "regex-census: unreviewed pattern in " + file + ":" + std::to_string(r.p.line) + " digest " + r.digest);
+    }
     for (const auto& [key, pur] : purposes)
         if (!pur.used)
             rep.defect(utf8(purposesPath.filename()), pur.line,
@@ -710,6 +725,26 @@ void selfTest(Cases& c, const Context&) {
     t.write("bad.tsv", "src/a.cpp\tabc\n");
     const Outcome r4 = runWith("bad.tsv"), r5 = runWith("missing.tsv");
     c.expect("table-errors-exit-2", r4.exit == kExitError && r5.exit == kExitError);
+    // MG-1032: --reviewed-files. src/a.cpp holds unreviewed patterns (lines 4, 5 and 8); src/b.cpp's one pattern gets a row.
+    auto runReviewed = [&](const std::string& purposesFile, const std::string& files) {
+        Context k;
+        k.root = t.root();
+        k.args = {"--purposes", purposesFile, "--out", utf8(out), "--reviewed-files", files};
+        return runCaptured(&run, k);
+    };
+    const Outcome r6 = runReviewed("purposes.tsv", "src/a.cpp");
+    c.expect("unreviewed-pattern-defect",
+             r6.exit == kExitDefects && r6.contains("regex-census: unreviewed pattern in src/a.cpp:4 digest ") &&
+                 r6.contains("regex-census: unreviewed pattern in src/a.cpp:8 digest ") && !r6.contains("src/a.cpp:3 "));
+    const std::string backDigest = mg::sha256Hex(std::string("(a)\\1")).substr(0, 12);
+    t.write("reviewed.tsv", "file\tdigest\tpurpose\treviewer\nsrc/a.cpp\t" + boundedDigest + "\tname check\teng\nsrc/b.cpp\t" +
+                                backDigest + "\tback reference\teng\n");
+    const Outcome r7 = runReviewed("reviewed.tsv", "src/b.cpp");
+    std::string r7text;
+    for (const auto& l : r7.lines) r7text += l + "\n";
+    c.expect("reviewed-files-pass", r7.exit == kExitOk, r7text);
+    const Outcome r8 = runReviewed("purposes.tsv", "src/none.cpp");
+    c.expect("reviewed-file-missing", r8.exit == kExitDefects && r8.contains("reviewed file src/none.cpp does not exist"));
 }
 
 }  // namespace

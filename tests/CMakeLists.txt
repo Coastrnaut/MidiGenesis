@@ -34,6 +34,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/playback/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/orchestration/CMakeLists.txt")
 
+# Round 8 MG-1109: the scoped paid request builder.
+include("${CMAKE_CURRENT_SOURCE_DIR}/evolution/CMakeLists.txt")
+
 include("${CMAKE_CURRENT_SOURCE_DIR}/qt/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/policy/CMakeLists.txt")

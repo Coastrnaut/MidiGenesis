@@ -19,7 +19,7 @@
 #include <sstream>
 #include <tuple>
 
-#include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
+#include "midigenesis/core/hash.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {

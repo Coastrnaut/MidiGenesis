@@ -114,6 +114,8 @@ const Row kRows[] = {
     {"mgl.jsonschema.min_items", 'e', 'n', "", ""},
     {"mgl.jsonschema.one_of", 'e', 'n', "", ""},
     {"mgl.jsonschema.pattern", 'e', 'n', "", ""},
+    {"mgl.jsonschema.pattern_bound", 'e', 'n', "value is longer than {n} bytes for a pattern check",
+     "MG-1032 bound: raised only for a string over 4,096 bytes checked against a schema pattern; not seeded, so the quality census sample is unchanged"},
     {"mgl.jsonschema.range", 'e', 'n', "", ""},
     {"mgl.jsonschema.ref", 'e', 'n', "unresolvable reference '{x}'", kSchemaAuthor},
     {"mgl.jsonschema.required", 'e', 'n', "", ""},

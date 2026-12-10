@@ -121,7 +121,40 @@ add_library(mg_evidence_lib STATIC
     entries/e41.cpp
     entries/e65.cpp
     entries/e46.cpp
-    entries/e06.cpp)  # Round 7 M9 (MG-931)
+    entries/e06.cpp  # Round 7 M9 (MG-931)
+    # Round 8 MG-1110: the brief overlap audit (mg_evidence audit measure | overlap | fingerprint)
+    audit/audit_rules.cpp
+    audit/audit_text.cpp
+    audit/audit_melody.cpp
+    audit/audit_readers.cpp
+    audit/audit_commands.cpp
+    # Round 8 MG-1042: typed kit definitions (mg_evidence kit validate | migrate | map | scaffold)
+    kit/definition.cpp
+    kit/migrate.cpp
+    kit/kit_commands.cpp
+    # Round 8 MG-1043: kit operation registry, plan, run, parity, overhead
+    kit/ops/registry.cpp
+    kit/ops/operations.cpp
+    kit/run/plan.cpp
+    kit/run/run.cpp
+    kit/run/report.cpp
+    # Round 8 MG-1044: kit attempt records (lineage, verify, sanitize, recover, curate, replay, fidelity)
+    kit/records/record.cpp
+    kit/records/lineage.cpp
+    kit/records/integrity.cpp
+    kit/records/sanitize.cpp
+    kit/records/replay.cpp
+    kit/records/fidelity.cpp
+    # Round 8 MG-1045: kit paired checks (check, compare, paired) and the blind listening packet
+    kit/verify/check.cpp
+    kit/verify/compare.cpp
+    kit/verify/paired.cpp
+    kit/packet/packet.cpp
+    # Round 8 MG-1046: kit dev corpus, regress, promotion record and grouped report
+    kit/promote/corpus.cpp
+    kit/promote/regress.cpp
+    kit/promote/promote.cpp
+    kit/promote/report.cpp)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(mg_evidence_lib PUBLIC cxx_std_20)
 target_link_libraries(mg_evidence_lib PUBLIC mg_core mg_ledger_lib)

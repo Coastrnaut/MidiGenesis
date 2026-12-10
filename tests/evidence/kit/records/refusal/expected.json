@@ -1,0 +1,79 @@
+{
+  "schema": "mg.kit.fidelity_expected/1",
+  "note": "Hand-written from the research tables; codes are code:field.",
+  "verdicts": [
+    {
+      "attempt_id": "refusal-01-s",
+      "arm": "s",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "refusal-02-s",
+      "arm": "s",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "field_missing:refusal_code"
+      ]
+    },
+    {
+      "attempt_id": "refusal-03-s",
+      "arm": "s",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "refusal_code_missing:refusal_code"
+      ]
+    },
+    {
+      "attempt_id": "refusal-04-s",
+      "arm": "s",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "refusal_code_unexpected:refusal_code"
+      ]
+    },
+    {
+      "attempt_id": "refusal-05-s",
+      "arm": "s",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "refusal_code_unexpected:refusal_code"
+      ]
+    },
+    {
+      "attempt_id": "refusal-06-s",
+      "arm": "s",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "refusal-07-s",
+      "arm": "s",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "refusal_code_missing:refusal_code"
+      ]
+    },
+    {
+      "attempt_id": "refusal-08-s",
+      "arm": "s",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "refusal-07r-s",
+      "arm": "s",
+      "first": false,
+      "pass": true,
+      "codes": []
+    }
+  ]
+}
