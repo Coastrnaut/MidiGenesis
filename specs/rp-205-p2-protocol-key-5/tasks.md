@@ -23,7 +23,7 @@ no edit to lead-owned or frozen files; no commit.
 - [X] T005 [US1] Record driver, chain-wait, test script and `k5-p2-test.out` by path, sha256, mtime and summary line in §A4 of `docs/lab/research-review-audit/lanes/p2-check-key5-release.md`
 - [X] T006 [US1] Write the P2 GO table (protocol sha before first send; standing GO basis; passing no-send test; label) with verdicts in §A5 of `docs/lab/research-review-audit/lanes/p2-check-key5-release.md`
 - [X] T007 [US1] Write lead asks in `specs/rp-205-p2-protocol-key-5/handoff.md`
-- [ ] T008 [US1] Record that the protocol commit precedes P2's first send, from the lead's report, in §A5 of `docs/lab/research-review-audit/lanes/p2-check-key5-release.md` (blocked: lead's first-send report; P2 waits on P5 ENDED)
+- [x] T008 [US1] Record that the protocol commit precedes P2's first send, from the lead's report, in §A5 of `docs/lab/research-review-audit/lanes/p2-check-key5-release.md` (blocked: lead's first-send report; P2 waits on P5 ENDED)
 
 ## Phase 4: User Story 2 - Research records the four key-5 release facts (P1)
 

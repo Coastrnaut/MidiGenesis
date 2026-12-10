@@ -35,3 +35,9 @@ key report format asked in handoff H5).
 - 18:49:05 EST S0 52.479228 (P5 final S); first C 101.127048 = S + min(W 48.647820, room 90.000000), as in section 114.
 - 18:49:05 EST row 1 pair 1 arm O p2-001 s1 attempt 1, key-5, send start.
 - Key-5 account room: the spend-plan estimate is about 148.8 (152.61 - 3.80). The exact ledger figure is owed in P2-lead.log (T008 stays open until then).
+
+## Key-5 room at the P2 start (lead, P2-lead.log 18:49:31, read-only ledger read)
+
+- Optimised stream ledger: cap 200.000000, spent 51.189000, reserved 0.184092, room 148.626908. This covers the 90.00 line. T008 is done.
+- Main ledger: key-5 is fenced (exhausted since 12:37) until the section 84 release after P2 ENDED. Key-3 main room is 101.512092.
+- Reconciliation note: the driver's S0 is 52.479228, but the ledger spent is 51.189000 (gap 1.290228). These are different measures (driver sum vs ledger booking). The gap is labelled "unreconciled, under review" and carried to the reconciliation. It does not change any gate.
