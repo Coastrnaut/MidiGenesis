@@ -188,6 +188,24 @@ jobs:
         run: |
           cat build/linux-gcc/windows_only/registry.tsv
           ctest --preset linux-gcc-release -N -L windows_only
+      # MG-1011 (R8F27-AC05): the runner's C runtime and whether a committed runtime pin set covers it. Information only:
+      # a new glibc on the runner image is reported, never a failure and never an RC1 veto (the run of record is Windows).
+      - name: Runner C runtime (glibc) vs the Linux pin sets (information only)
+        if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
+        continue-on-error: true
+        run: |
+          echo "glibc: $(ldd --version | head -1)"
+          rt=$(build/linux-gcc/tests/Release/mg_core_tests r7_stats_check math_runtime 2>/dev/null || echo unknown)
+          echo "math runtime: $rt"
+          set=$(grep -l "\"$rt\"" tests/fixtures/runtime-pins/*/runtime.json 2>/dev/null | head -1 || true)
+          if [ -n "$set" ]; then
+            msg="pin set present: $(basename "$(dirname "$set")")"
+          else
+            msg="no pin set for this runtime (information only; reported, never a failure)"
+          fi
+          echo "$msg"
+          { echo "### Linux runtime (information only)"; echo; echo "- glibc: $(ldd --version | head -1)"; echo "- math runtime: $rt"; echo "- $msg"; } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
       - name: Upload the identity-check log
         if: always() && steps.build.outcome != 'skipped'
         uses: actions/upload-artifact@v4
