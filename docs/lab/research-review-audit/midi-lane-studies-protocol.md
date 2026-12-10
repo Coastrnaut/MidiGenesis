@@ -189,3 +189,15 @@ Nothing else changes: arms, cells, order, estimand, interval, decision rules and
   - the new build's sha256 and its byte-identical record for an absent flag against explicit 8192, replacing A4's build line;
   - the test-log path and sha256 in the out repo;
   - the lead's deviation entry with the owner's words.
+
+**A6 (2026-12-10, research, before any T2 send): one stream; A5's two-stream part lapses.**
+
+- **Why.** Every real_validation key-ring run takes the machine-wide lock `Local\MidiGenesisRealKeyRingRun` without waiting (real_validation.cpp:4718, :4935). A second run exits 3 and sends nothing. The reserve build has the same lock, and research refused a lock change on 2026-12-09.
+- **Owner's words** (relayed verbatim by the PM, PM session, Thu Dec 10 ~09:00 EST): "Stay one at a time (Recommended)". "Two at once" is withdrawn.
+- **Unchanged from A5:** A4-b, with `--session-output-tokens 32768` on every T2 song.
+- **One stream.** T2 runs row by row through t2-order.txt, one song at a time, in whole 4-cell blocks. Once a block starts, its four rows run back to back with no other paid song between them.
+- **Interleave.** T2 blocks may alternate with frozen-build MIDI batches, but only at block boundaries, never inside a block. Each T2 song logs its start and end times, and each block logs which MIDI batch came before it.
+- **Spending limit.** C = S + W, where S is the reserve share's spent amount read at launch (pending is 0 with one stream) and W is that configuration's dry-run worst case. The binary's 100 USD reserve limit is the hard stop.
+- **Key refusals.** A key refusal ends the song in flight, which is logged and not rerun. The key switches under the owner's automatic rule, and T2 resumes at the next row.
+- **At the cut.** At most one incomplete block, listed and excluded from the paired analysis.
+- **Wrapper v6.** Single stream, the row order of t2-order.txt, whole-block interleave only, 32768 on every song, and the A4 value set. It refuses any line that does not match its row.
