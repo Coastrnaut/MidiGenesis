@@ -135,6 +135,18 @@
       "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
     },
     {
+      "field": "environment.actual.operation_versions.regen_basic",
+      "old": "absent",
+      "new": "integer",
+      "reason": "MG-1062 adds the shipped operation regen_basic/1 to the registry; the kit result lists every registry version and the old runner had no such field"
+    },
+    {
+      "field": "environment.actual.operation_versions.regen_context",
+      "old": "absent",
+      "new": "integer",
+      "reason": "MG-1062 adds the shipped operation regen_context/1 to the registry; the kit result lists every registry version and the old runner had no such field"
+    },
+    {
       "field": "environment.actual.operation_versions.section_sketch",
       "old": "absent",
       "new": "integer",

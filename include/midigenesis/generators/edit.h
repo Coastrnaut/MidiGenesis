@@ -37,6 +37,10 @@ struct RegenSpec {
     std::uint64_t seed = 1;
     std::string strategy;           // empty = the track's recorded engine (or a role default when none is recorded)
     bool contextAware = false;      // MG-1061 context arm (off: byte-identical to the basic arm)
+    // MG-1062 (context arm only; regen.context_required otherwise): echo the hook of the bar before the region, and a
+    // hard register 0 <= low <= high <= 127 (regen.bad_register) that is never relaxed (regen.context_conflict).
+    bool motif = false;
+    std::optional<int> registerLow, registerHigh;
 };
 
 // MG-1059 FR-001: the regeneration scope, in the form the workspace's declared-scope check reads.
@@ -72,6 +76,12 @@ struct RegenReport {
     int delayed = 0, dropped = 0, targetSkipped = 0;
     bool contextApplied = false;    // contextAware and at least one side available for some track
     bool contextUnavailable = false;  // contextAware and both sides unavailable for some track (declared fallback)
+    // MG-1062 motif and register (zero and empty unless requested).
+    int motifPlaced = 0;
+    std::string motifUnavailable;   // "" | no_hook | no_fresh_notes | song_start | empty_window
+    int motifOctaveShift = 0;
+    int registerFolded = 0;
+    int leftOutRegister = 0;        // fresh notes left out by the motif span or the register
     std::vector<std::pair<StableId, ResolvedStrategy>> strategies;  // per selected track
     std::string eventHash;          // canonicalEventHash of the result over the selected tracks
     RegenScope scope;
@@ -90,6 +100,9 @@ inline constexpr Tick kMinCollisionRemainder = 30;
 // metadata and every protected note stay byte-identical. MG-1059 FR-005: validates everything first, builds the result
 // on a copy, verifies it (checkScopedResult) and mutates `c` only on success; it never commits a version.
 Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec);
+// MG-1062b: the same rules with strategies resolved and run from `registry` (internal seam; tests use a local registry).
+// The two-argument form above is this call with gen::GeneratorRegistry::builtin().
+Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, const gen::GeneratorRegistry& registry);
 
 // MG-1059 FR-003/FR-011: verifies `after` against `before` for a regeneration of `scope`: note-locked notes, notes
 // protected by a covering notes-kind region lock or a locked section, notes whose ids are in `extraProtected`, and

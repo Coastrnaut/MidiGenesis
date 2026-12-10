@@ -257,6 +257,10 @@ const std::map<std::string, Fn>& builders() {
 }
 }  // namespace
 
+int nearestPitchOfClass(int target, int pcl, int lo, int hi) { return nearestPc(target, pcl, lo, hi); }
+int chordRootClass(const StrategyInput& in, Tick t) { return rootPc(in, t); }
+int seededChordToneNear(const StrategyInput& in, Tick t, int ref, int maxDist, RandomStream& rng) { return chordToneNear(in, t, ref, maxDist, rng); }
+
 std::vector<Note> guideLead(const StrategyInput& in) {
     V v;
     Tick beat = in.ctx.timeMap.ticksPerBeat(in.startBar);

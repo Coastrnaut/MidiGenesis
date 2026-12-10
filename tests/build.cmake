@@ -65,3 +65,18 @@ set_tests_properties(build.core_only PROPERTIES PASS_REGULAR_EXPRESSION "core_on
 set_tests_properties(build.oracle_warnings PROPERTIES PASS_REGULAR_EXPRESSION "oracle_warnings: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
 set_tests_properties(build.incremental_graph PROPERTIES PASS_REGULAR_EXPRESSION "incremental_graph: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
 set_tests_properties(build.option_split_fp PROPERTIES PASS_REGULAR_EXPRESSION "option_split_fp: OK" TIMEOUT 600)
+
+# MG-1014 (Round 8 F27-D / F26): tier labels, refusals and reconciliation; full gate vs fast run and unavailable checks.
+# MG-1081: the paid-run client mg_real_run is its own executable, never a test program (configure-time facts only).
+add_test(NAME build.real_run_split
+         COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/real_run_split_test.cmake")
+add_test(NAME build.tiers
+         COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_tiers"
+                 "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tiers_test.cmake")
+add_test(NAME build.tier_gate
+         COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_tier_gate"
+                 "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tier_gate_test.cmake")
+set_tests_properties(build.tiers PROPERTIES PASS_REGULAR_EXPRESSION "tiers_test: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
+set_tests_properties(build.tier_gate PROPERTIES PASS_REGULAR_EXPRESSION "tier_gate: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)

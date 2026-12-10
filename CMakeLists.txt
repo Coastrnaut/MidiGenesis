@@ -73,6 +73,9 @@ option(MIDIGENESIS_REPRODUCIBLE_PATHS "Trim source and binary root paths from co
 # ON, so a default configure has the same targets as before. The tests use both, so they refuse a configure without them.
 option(MIDIGENESIS_BUILD_TOOLS "Build the development tools (mg_repo_check, mg_ledger, mg_job_run, mg_musicxml_xsd)" ON)
 option(MIDIGENESIS_BUILD_RESEARCH_TOOLS "Build the research tools (mg_evidence, mg_evidence_poll); needs MIDIGENESIS_BUILD_TOOLS" ON)
+# MG-1081 (Round 8): the paid-run client mg_real_run (the real_validation commands) is its own executable beside the test
+# runners, never a test program; OFF leaves it out. Effective only with MIDIGENESIS_BUILD_TESTS and MIDIGENESIS_BUILD_QT.
+option(MIDIGENESIS_BUILD_REAL_RUN "Build the paid-run client mg_real_run (never a test)" ON)
 if(MIDIGENESIS_BUILD_TESTS AND NOT MIDIGENESIS_BUILD_TOOLS)
     message(FATAL_ERROR "MIDIGENESIS_BUILD_TESTS needs MIDIGENESIS_BUILD_TOOLS: the tests register mg_repo_check checks and "
                         "run mg_ledger. Turn MIDIGENESIS_BUILD_TESTS OFF or MIDIGENESIS_BUILD_TOOLS ON.")

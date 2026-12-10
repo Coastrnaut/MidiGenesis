@@ -1,0 +1,23 @@
+# MG-1034 changed files (2026-12-10T08:00:10Z): union of the files of every MG-1034 commit on round8/mg-1033-1035-testlayout since 597bcf918, plus this evidence
+specs/1034-mg-1034-test-parameterization-per-test-temp/analyze.md
+specs/1034-mg-1034-test-parameterization-per-test-temp/checklists/isolation.md
+specs/1034-mg-1034-test-parameterization-per-test-temp/checklists/requirements.md
+specs/1034-mg-1034-test-parameterization-per-test-temp/contracts/checks.md
+specs/1034-mg-1034-test-parameterization-per-test-temp/data-model.md
+specs/1034-mg-1034-test-parameterization-per-test-temp/evidence/cases.txt
+specs/1034-mg-1034-test-parameterization-per-test-temp/evidence/properties-compare.txt
+specs/1034-mg-1034-test-parameterization-per-test-temp/plan.md
+specs/1034-mg-1034-test-parameterization-per-test-temp/quickstart.md
+specs/1034-mg-1034-test-parameterization-per-test-temp/research.md
+specs/1034-mg-1034-test-parameterization-per-test-temp/spec.md
+specs/1034-mg-1034-test-parameterization-per-test-temp/started.json
+specs/1034-mg-1034-test-parameterization-per-test-temp/tasks.md
+tests/CMakeLists.txt
+tests/ai/multikey/multikey.cmake
+tests/cmake/MidiGenesisParamTests.cmake
+tests/core/CMakeLists.txt
+tests/governance/r8/test_families.cmake
+tests/repo_check/batches/r8-g8.cmake
+
+## forbidden-path check (product src/, out/, .autonomy/, docs/lab/reference/, tests/r6/e*/recorded*, tests/r6/recorded-archives.json, tests/fixtures/pins-manifest.json, gated specs other than this feature)
+none

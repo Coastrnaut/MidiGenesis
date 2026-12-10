@@ -104,7 +104,6 @@ Result<std::vector<RoleRange>> roleRangesFrom(const Json& j) {
     return out;
 }
 
-
 Json regionJson(const AdherenceRegion& r) {
     JsonArray ids;
     for (auto id : r.noteIds) ids.emplace_back(static_cast<std::int64_t>(id));

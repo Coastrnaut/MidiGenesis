@@ -1,0 +1,14 @@
+MG-1048 scope evidence (T016a, T017), 2026-12-10, branch round8/mg-1047-1050-oracles, slot-8
+
+T017 (FR-011): `git diff --stat bd3d8f835 HEAD -- src include scripts/experiments tests/r6/stats/reference` is empty:
+no change under src/, include/, scripts/experiments/ (stats.py kept) or the MG-721 reference files.
+
+T016a (FR-017): the target mg_oracle_stats_methods (build/windows-msvc-ninja/oracles/oracles.targets) has
+links= (none) and includes= (none); its sources are the 11 files of tests/oracles/stats_methods plus the oracle family's
+JSON reader tests/oracles/metric_family/json.cpp. Compile line of every source (CMakeFiles/impl-Release.ninja):
+DEFINES = -DCMAKE_INTDIR="Release" (the generator's own), FLAGS = /DWIN32 /D_WINDOWS /EHsc /O2 /Ob2 /DNDEBUG
+-std:c++20 -MD /W4 /WX: no product compile definition, no forced include (/FI), no product include directory.
+The oracle opens only the files named on its command line (case files, index matrices named by them, --indices,
+--export-indices, --mc-reference, --parity rows). Only the parity driver (parity/ThreeWayParity.cmake) reads committed
+case files of other features (tests/r6/stats/r7/pins/crt.json, PROTOCOL.md, the product header declarations for the
+coverage report) and runs the product and stats.py through their command surfaces.

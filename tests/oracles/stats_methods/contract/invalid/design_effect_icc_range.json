@@ -1,0 +1,14 @@
+{
+ "method": "design_effect",
+ "expect_exit": 5,
+ "expect_field": "icc",
+ "cases": [
+  {
+   "name": "icc_above_one",
+   "args": {
+    "cluster_size": 5,
+    "icc": 1.5
+   }
+  }
+ ]
+}

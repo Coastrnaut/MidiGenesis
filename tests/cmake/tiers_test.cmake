@@ -1,0 +1,225 @@
+# MG-1014 (Round 8 F27-D / F26): test tier labels, refusals and the membership reconciliation
+# (specs/1014-mg-1014-test-tiers/contracts/tiers.md, build.tiers).
+#   cmake -DSOURCE=<repo> -DWORK=<dir> [-DMAKE_PROGRAM=<ninja>] [-DBUILD_DIR=<build under test> -DCONFIG=<cfg>]
+#         -P tiers_test.cmake
+# Planted projects (LANGUAGES NONE, so no compiler is needed) include ${SOURCE}/tests/tiers.cmake:
+#   clean  unlisted test -> tier_gate; governance./docs./build. names -> tier_gate + tier_fast; an existing label is
+#          kept; a CONDITIONAL entry for an absent test is skipped; the reconciliation passes (gate == all).
+#   T1..T6 configure refusals: extended entry without DISPOSITION, unregistered entry, duplicate entry, test in two
+#          primary tiers, label `paid`, mg_tier_unavailable without FOLLOWUP. Each must stop configure with `tiers:`
+#          and the test name.
+#   T7     a test whose command names real_validation fails cmake/tier_manifest.cmake.
+#   T8, T9 a test whose executable is mg_real_run(.exe) fails cmake/tier_manifest.cmake (MG-1081, paid program).
+# With BUILD_DIR: the reconciliation on the real build must print `tiers: OK` with extended=0, release=0.
+# Everything is written under WORK. Prints `tiers_test: OK` last.
+cmake_minimum_required(VERSION 3.25)
+foreach(v SOURCE WORK)
+    if(NOT ${v})
+        message(FATAL_ERROR "tiers_test: ${v} is required")
+    endif()
+endforeach()
+file(TO_CMAKE_PATH "${SOURCE}" SOURCE)
+file(TO_CMAKE_PATH "${WORK}" WORK)
+set(gen_args "")
+if(MAKE_PROGRAM AND EXISTS "${MAKE_PROGRAM}")
+    set(gen_args -G Ninja "-DCMAKE_MAKE_PROGRAM=${MAKE_PROGRAM}")
+endif()
+file(REMOVE_RECURSE "${WORK}")
+set(fails 0)
+# No compiler is needed (planted projects are LANGUAGES NONE, so -DCXX/-DGENERATOR are not used); a host where no
+# generator can configure one is SKIPPED, never a pass.
+file(MAKE_DIRECTORY "${WORK}/probe")
+file(WRITE "${WORK}/probe/CMakeLists.txt" "cmake_minimum_required(VERSION 3.25)
+project(probe LANGUAGES NONE)
+")
+execute_process(COMMAND "${CMAKE_COMMAND}" -S "${WORK}/probe" -B "${WORK}/probe/build" ${gen_args}
+                RESULT_VARIABLE _probe_rc OUTPUT_QUIET ERROR_QUIET)
+if(NOT _probe_rc EQUAL 0)
+    message("SKIPPED: no CMake generator can configure a planted project on this host")
+    return()
+endif()
+
+# _tt_project(<label> <body>): writes and configures a planted project; sets tt_rc and tt_out in the caller.
+# A function, not a macro: a macro would expand ${CMAKE_COMMAND} in the body a second time.
+function(_tt_project label body)
+    set(_d "${WORK}/${label}")
+    file(MAKE_DIRECTORY "${_d}/src")
+    file(WRITE "${_d}/src/CMakeLists.txt" "cmake_minimum_required(VERSION 3.25)
+project(planted_tiers_${label} LANGUAGES NONE)
+enable_testing()
+include(\"${SOURCE}/tests/tiers.cmake\")
+${body}
+")
+    execute_process(COMMAND "${CMAKE_COMMAND}" -S "${_d}/src" -B "${_d}/build" ${gen_args}
+                    RESULT_VARIABLE rc OUTPUT_VARIABLE _o ERROR_VARIABLE _e)
+    set(tt_rc "${rc}" PARENT_SCOPE)
+    set(tt_out "${_o}${_e}" PARENT_SCOPE)
+endfunction()
+
+macro(_tt_fail text)
+    message("tiers_test: FAIL ${text}")
+    math(EXPR fails "${fails} + 1")
+endmacro()
+
+# _tt_labels(<build dir> <out var>): "name=label1,label2;..." from ctest --show-only=json-v1
+function(_tt_labels bdir out_var)
+    execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" --show-only=json-v1 WORKING_DIRECTORY "${bdir}"
+                    OUTPUT_VARIABLE j RESULT_VARIABLE rc)
+    set(res "")
+    string(JSON n LENGTH "${j}" tests)
+    if(n GREATER 0)
+        math(EXPR last "${n} - 1")
+        foreach(i RANGE ${last})
+            string(JSON name GET "${j}" tests ${i} name)
+            set(labels "")
+            string(JSON np ERROR_VARIABLE e LENGTH "${j}" tests ${i} properties)
+            if(NOT e AND np GREATER 0)
+                math(EXPR plast "${np} - 1")
+                foreach(p RANGE ${plast})
+                    string(JSON pn GET "${j}" tests ${i} properties ${p} name)
+                    if(pn STREQUAL "LABELS")
+                        string(JSON nl LENGTH "${j}" tests ${i} properties ${p} value)
+                        math(EXPR llast "${nl} - 1")
+                        foreach(l RANGE ${llast})
+                            string(JSON lv GET "${j}" tests ${i} properties ${p} value ${l})
+                            list(APPEND labels "${lv}")
+                        endforeach()
+                    endif()
+                endforeach()
+            endif()
+            list(SORT labels)
+            string(REPLACE ";" "," labels "${labels}")
+            list(APPEND res "${name}=${labels}")
+        endforeach()
+    endif()
+    set(${out_var} "${res}" PARENT_SCOPE)
+endfunction()
+
+# clean planted project
+_tt_project(clean "add_test(NAME core.plain COMMAND \${CMAKE_COMMAND} -E true)
+add_test(NAME governance.smoke COMMAND \${CMAKE_COMMAND} -E true)
+add_test(NAME docs.links COMMAND \${CMAKE_COMMAND} -E true)
+add_test(NAME build.check COMMAND \${CMAKE_COMMAND} -E true)
+add_test(NAME evidence.labelled COMMAND \${CMAKE_COMMAND} -E true)
+set_tests_properties(evidence.labelled PROPERTIES LABELS evidence)
+add_subdirectory(sub)
+mg_tier_entry(qt.only_here TIER fast CONDITIONAL)")
+file(MAKE_DIRECTORY "${WORK}/clean/src/sub")
+file(WRITE "${WORK}/clean/src/sub/CMakeLists.txt" "add_test(NAME sub.late COMMAND \${CMAKE_COMMAND} -E true)\n")
+execute_process(COMMAND "${CMAKE_COMMAND}" -S "${WORK}/clean/src" -B "${WORK}/clean/build" ${gen_args}
+                RESULT_VARIABLE tt_rc OUTPUT_VARIABLE _o ERROR_VARIABLE _e)
+if(NOT tt_rc EQUAL 0)
+    _tt_fail("clean planted project did not configure (${tt_rc}): ${_o}${_e}")
+else()
+    _tt_labels("${WORK}/clean/build" got)
+    set(want "build.check=tier_fast,tier_gate" "core.plain=tier_gate" "docs.links=tier_fast,tier_gate"
+             "evidence.labelled=evidence,tier_gate" "governance.smoke=tier_fast,tier_gate" "sub.late=tier_gate")
+    list(SORT got)
+    if(NOT "${got}" STREQUAL "${want}")
+        _tt_fail("clean labels [${got}], expected [${want}]")
+    else()
+        message("tiers_test: clean labels ok (6 tests, unlisted and late tests in tier_gate, fast subset, existing label kept)")
+    endif()
+    execute_process(COMMAND "${CMAKE_COMMAND}" "-DBUILD_DIR=${WORK}/clean/build" "-DOUT=${WORK}/clean/manifests"
+                            -P "${SOURCE}/cmake/tier_manifest.cmake"
+                    RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
+    if(NOT rc EQUAL 0 OR NOT "${o}${e}" MATCHES "tiers: OK gate=6 fast=3 extended=0 release=0 all=6")
+        _tt_fail("clean reconciliation (${rc}): ${o}${e}")
+    else()
+        message("tiers_test: clean reconciliation ok")
+    endif()
+endif()
+
+# configure refusals: label @@ body @@ text that must appear
+set(cases
+    "T1@@add_test(NAME hist.parity COMMAND \${CMAKE_COMMAND} -E true)\nmg_tier_entry(hist.parity TIER extended)@@tiers:.*hist[.]parity.*DISPOSITION"
+    "T2@@mg_tier_entry(gone.test TIER fast)@@tiers:.*gone[.]test.*not registered"
+    "T3@@add_test(NAME dup.test COMMAND \${CMAKE_COMMAND} -E true)\nmg_tier_entry(dup.test TIER fast)\nmg_tier_entry(dup.test TIER fast)@@tiers:.*dup[.]test.*duplicate"
+    "T4@@add_test(NAME two.tiers COMMAND \${CMAKE_COMMAND} -E true)\nmg_tier_entry(two.tiers TIER extended DISPOSITION R8-AUDIT-1)\nmg_tier_entry(two.tiers TIER release DISPOSITION R8-AUDIT-2)@@tiers:.*two[.]tiers.*(duplicate|two primary)"
+    "T5@@add_test(NAME spend.run COMMAND \${CMAKE_COMMAND} -E true)\nset_tests_properties(spend.run PROPERTIES LABELS paid)@@tiers:.*spend[.]run.*paid"
+    "T6@@mg_tier_unavailable(sanitizer.asan REASON \"no runtime\")@@tiers:.*sanitizer[.]asan.*FOLLOWUP")
+foreach(c IN LISTS cases)
+    string(FIND "${c}" "@@" p1)
+    string(SUBSTRING "${c}" 0 ${p1} label)
+    math(EXPR s1 "${p1} + 2")
+    string(SUBSTRING "${c}" ${s1} -1 rest)
+    string(FIND "${rest}" "@@" p2)
+    string(SUBSTRING "${rest}" 0 ${p2} body)
+    math(EXPR s2 "${p2} + 2")
+    string(SUBSTRING "${rest}" ${s2} -1 want)
+    string(REPLACE "\\n" "\n" body "${body}")
+    _tt_project(${label} "${body}")
+    if(tt_rc EQUAL 0)
+        _tt_fail("${label}: configure accepted the planted entry")
+    elseif(NOT tt_out MATCHES "${want}")
+        _tt_fail("${label}: refused without the expected message (${want}): ${tt_out}")
+    else()
+        message("tiers_test: ${label} refused")
+    endif()
+endforeach()
+
+# T7 paid command refused by the reconciliation
+_tt_project(T7 "add_test(NAME cli.spend COMMAND \${CMAKE_COMMAND} -E echo real_validation)")
+if(NOT tt_rc EQUAL 0)
+    _tt_fail("T7: planted project did not configure: ${tt_out}")
+else()
+    execute_process(COMMAND "${CMAKE_COMMAND}" "-DBUILD_DIR=${WORK}/T7/build" "-DOUT=${WORK}/T7/manifests"
+                            -P "${SOURCE}/cmake/tier_manifest.cmake"
+                    RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
+    if(rc EQUAL 0 OR NOT "${o}${e}" MATCHES "tiers: FAIL.*cli[.]spend.*real_validation")
+        _tt_fail("T7: the paid command was not refused (${rc}): ${o}${e}")
+    else()
+        message("tiers_test: T7 refused")
+    endif()
+endif()
+
+# T8/T9 (MG-1081) the paid-run client as a test's executable is refused by the reconciliation (paid program), with
+# and without the .exe suffix; the executable is never started (the planted projects only configure and list).
+foreach(_t8 "T8;mg_real_run.exe" "T9;mg_real_run")
+    list(GET _t8 0 label)
+    list(GET _t8 1 exe)
+    # ctest lists a command only when its executable exists: a stand-in file (a copy of cmake, never started).
+    file(MAKE_DIRECTORY "${WORK}/${label}-bin")
+    file(COPY_FILE "${CMAKE_COMMAND}" "${WORK}/${label}-bin/${exe}")
+    _tt_project(${label} "add_test(NAME cli.paid COMMAND \"${WORK}/${label}-bin/${exe}\" spend-total)")
+    if(NOT tt_rc EQUAL 0)
+        _tt_fail("${label}: planted project did not configure: ${tt_out}")
+    else()
+        execute_process(COMMAND "${CMAKE_COMMAND}" "-DBUILD_DIR=${WORK}/${label}/build" "-DOUT=${WORK}/${label}/manifests"
+                                -P "${SOURCE}/cmake/tier_manifest.cmake"
+                        RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
+        if(rc EQUAL 0 OR NOT "${o}${e}" MATCHES "tiers: FAIL.*cli[.]paid.*paid program")
+            _tt_fail("${label}: the paid program was not refused (${rc}): ${o}${e}")
+        else()
+            message("tiers_test: ${label} refused")
+        endif()
+    endif()
+endforeach()
+
+# the real build
+if(BUILD_DIR AND NOT EXISTS "${BUILD_DIR}/CTestTestfile.cmake")
+    _tt_fail("BUILD_DIR ${BUILD_DIR} has no CTestTestfile.cmake")
+elseif(BUILD_DIR)
+    set(cfg_arg "")
+    if(CONFIG)
+        set(cfg_arg "-DCONFIG=${CONFIG}")
+    endif()
+    execute_process(COMMAND "${CMAKE_COMMAND}" "-DBUILD_DIR=${BUILD_DIR}" ${cfg_arg} "-DOUT=${WORK}/real"
+                            -P "${SOURCE}/cmake/tier_manifest.cmake"
+                    RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
+    if(NOT rc EQUAL 0 OR NOT "${o}${e}" MATCHES "tiers: OK gate=([0-9]+) fast=([0-9]+) extended=0 release=0 all=([0-9]+)")
+        _tt_fail("real build reconciliation (${rc}): ${o}${e}")
+    elseif(NOT CMAKE_MATCH_1 EQUAL CMAKE_MATCH_3)
+        _tt_fail("real build: gate ${CMAKE_MATCH_1} != all ${CMAKE_MATCH_3}")
+    else()
+        message("tiers_test: real build ok (gate=${CMAKE_MATCH_1} == all, fast=${CMAKE_MATCH_2}, extended=0, release=0)")
+    endif()
+else()
+    message("tiers_test: real build reconciliation not run (no BUILD_DIR)")
+endif()
+
+if(fails GREATER 0)
+    message(FATAL_ERROR "tiers_test: ${fails} failure(s)")
+endif()
+file(REMOVE_RECURSE "${WORK}")
+message("tiers_test: OK")

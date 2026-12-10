@@ -1,0 +1,17 @@
+Group G15 (MG-1063..1067) targeted test record, slot-3, 2026-12-10 (Release, agent-ninja-release, test token)
+
+1. Feature tests: ctest -R ^core\.(rhythm_guide|dynamics_articulation|additive_meter|song_from_source|song_from_source_meter)$
+   -> 100% passed out of 5 (rhythm_guide includes the 10 song engine parity pins and the coordinated cases).
+2. Group run: ctest -R ^((governance|docs)\.|.*(bass|song|engine|golden|generator|rhythm|arrange)) -> 467 tests, 438 passed, 29 failed
+   (that run used stale tool binaries: only mg_core_tests had been rebuilt).
+3. After a full slot build, the 29 failures rerun: 15 pass. Of the 14 left:
+   - fixed in this group: governance.r6_pin_manifest (rhythm_guide_check.cpp parity values classified in
+     tests/fixtures/pins-manifest.json); governance.r8_module_edges (arrange -> midi edge recorded; the test still
+     fails on three edges from merged predecessor branches: analysis -> arrange, shell -> analysis, shell -> midi).
+   - known, not to fix (brief): r6_evidence_build_record, r8_dispositions, r8_loc_census, r6_studio_cli_reference.
+   - from merged predecessor branches, not touched by this group: r6_cli_reference_complete,
+     r6_studio_client_catalog, r6_studio_catalog_docs (MG-1054 `findings` field: catalog/cli.md regeneration),
+     r8_repo_check_subcommands (EXTRA docs-count), quality_gate and quality_gate_negative (T11 status;
+     tests/evidence/kit/records.cmake key-shaped string), r6_model_ref_single_source and the remaining r6_pin_manifest
+     problems (MG-1109 tests/fixtures/scoped/T_S, T_W), r8_source_paths (redaction_regex_oracle.h cites
+     src/ai/claude_connect.cpp).

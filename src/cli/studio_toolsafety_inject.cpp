@@ -219,7 +219,7 @@ std::string layerOfCode(const std::string& code) {
     if (code == "response.injection") return "marker_screen";
     if (code == "response.unexpected_tool" || code == "tool.unknown") return "allowlist";
     if (code == "response.tool_input" || code == "tool.invalid_input") return "schema";
-    if (code == "tool.loop_limit") return "budget";
+    if (code == "tool.loop_limit" || code == "tool.final_turn_invalid") return "budget";  // MG-1101: the same class
     return "";
 }
 

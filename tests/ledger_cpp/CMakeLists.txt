@@ -191,6 +191,17 @@ foreach(_sh citation squash shallow missing)
     set_tests_properties(governance.r8_spec_history_${_sh} PROPERTIES
         PASS_REGULAR_EXPRESSION "${_sh}.cmake: all [0-9]+ cases ok" TIMEOUT 600 LABELS "governance;ledger_cpp")
 endforeach()
+# MG-1086 (R8F02-AC04 lifecycle, AC06 staged deletion, owner rule refusal): spec-lifecycle on disposable repositories
+# under the build tree; the refusal driver also runs apply against the real source tree, which must refuse and leave it
+# unchanged (no authorization record exists in this repository)
+foreach(_sl merge delete refusal)
+    add_test(NAME governance.r8_spec_lifecycle_${_sl}
+        COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DSOURCE_ROOT=${PROJECT_SOURCE_DIR}"
+                "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/r8_spec_lifecycle_${_sl}"
+                -P "${_mg_ledger_dir}/spec_lifecycle/${_sl}.cmake")
+    set_tests_properties(governance.r8_spec_lifecycle_${_sl} PROPERTIES
+        PASS_REGULAR_EXPRESSION "${_sl}.cmake: all [0-9]+ cases ok" TIMEOUT 600 LABELS "governance;ledger_cpp")
+endforeach()
 add_test(NAME governance.r8_ledger_four_digit
     COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DPYTHON=${Python3_EXECUTABLE}"
             "-DREPO=${PROJECT_SOURCE_DIR}" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/four_digit"

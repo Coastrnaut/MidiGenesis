@@ -378,8 +378,10 @@ std::string variantLimitsText(const VariantJobView& v) {
     return t;
 }
 
-VariantGenerator nativeVariantGenerator() {
-    return [](const VariantWork& w) -> Result<VariantProduct> {
+VariantGenerator nativeVariantGenerator() { return nativeVariantGenerator(NativeVariantOptions{}); }
+
+VariantGenerator nativeVariantGenerator(const NativeVariantOptions& options) {
+    return [options](const VariantWork& w) -> Result<VariantProduct> {
         Composition copy = w.base.envelope.score;
         edit::RegenSpec spec;
         for (const auto& name : w.tracks) {
@@ -395,11 +397,16 @@ VariantGenerator nativeVariantGenerator() {
             spec.endBar = w.scope.toBar;
         }
         spec.seed = w.seed;
+        spec.contextAware = options.contextAware;  // MG-1062 context mode (default: the basic arm)
+        spec.motif = options.motif;
+        spec.registerLow = options.registerLow;
+        spec.registerHigh = options.registerHigh;
         auto rep = edit::regenerateRegion(copy, spec);
         if (!rep.ok()) return rep.error();
         const NotePatch patch = patchBetween(w.base.envelope.score, copy);
         VariantProduct p;
-        p.roleResult = roleResultDocument("Offline variant with seed " + std::to_string(w.seed) + " (native selective regeneration).", {}, patch);
+        const std::string arm = options.contextAware ? " (native selective regeneration, context arm)." : " (native selective regeneration).";
+        p.roleResult = roleResultDocument("Offline variant with seed " + std::to_string(w.seed) + arm, {}, patch);
         p.requests = 0;
         p.tokens = 0;
         return p;

@@ -352,7 +352,9 @@ Status saveKeyRingLedger(const std::string& pathUtf8, const KeyRingLedger& l) {
 }
 
 // ---------------- hard stop (chore C32) ----------------
-bool keyRingHardStopReached(std::string_view t) {
+bool keyRingHardStopReached(std::string_view t) { return keyRingHardStopReached(t, kKeyRingHardStopUtc); }
+
+bool keyRingHardStopReached(std::string_view t, std::string_view stopUtc) {
     // "YYYY-MM-DDTHH:MM:SS" then optional ".fff..." and a final 'Z'.
     static constexpr std::string_view shape = "dddd-dd-ddTdd:dd:dd";
     if (t.size() < shape.size() + 1 || t.back() != 'Z') return true;
@@ -366,7 +368,7 @@ bool keyRingHardStopReached(std::string_view t) {
         for (std::size_t i = 1; i < rest.size(); ++i)
             if (rest[i] < '0' || rest[i] > '9') return true;
     }
-    return t.substr(0, shape.size()) >= std::string_view(kKeyRingHardStopUtc).substr(0, shape.size());
+    return t.substr(0, shape.size()) >= stopUtc.substr(0, shape.size());
 }
 
 // ---------------- decision ----------------
@@ -513,11 +515,17 @@ Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault) {
 
 Status KeyRingSession::checkHardStop() {
     std::lock_guard<std::mutex> g(m_);
-    if (!keyRingHardStopReached(clock_())) return okStatus();
-    noticeLocked(KeyRingNotice{"stop", std::string("Paid Claude work stopped: the key-ring hard stop of ") + kKeyRingHardStopText +
+    if (!keyRingHardStopReached(clock_(), hardStopUtc_)) return okStatus();
+    noticeLocked(KeyRingNotice{"stop", std::string("Paid Claude work stopped: the key-ring hard stop of ") + hardStopText_ +
                                            " has passed. Nothing was sent; the studio continues offline."});
-    return bad("keyring.hard_stop", std::string("the key-ring hard stop of ") + kKeyRingHardStopText +
+    return bad("keyring.hard_stop", std::string("the key-ring hard stop of ") + hardStopText_ +
                                         " has passed; nothing was sent and the studio continues offline");
+}
+
+void KeyRingSession::setHardStop(std::string utc, std::string personText) {
+    std::lock_guard<std::mutex> g(m_);
+    hardStopUtc_ = std::move(utc);
+    hardStopText_ = std::move(personText);
 }
 
 Result<std::string> KeyRingSession::preflight(std::int64_t worst) {

@@ -1,0 +1,8 @@
+# MG-1035 R8F25-AC02/AC03 native run (2026-12-10T08:00:03Z, HEAD 9915425ee)
+-- r8_e07_fixture: OK 26 files base
+
+-- e07 native: 25 listed files byte-identical to tests/r6/e07/recorded/manifest.json, manifest equal
+-- retired old sites (fake studio removed): 4
+r6_e07: OK checks=175
+
+-- e07 native: OK (E07 passes on natively written inputs)

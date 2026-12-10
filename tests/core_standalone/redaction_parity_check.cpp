@@ -9,6 +9,7 @@
 #include "mg_test_main.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdint>
 #include <cstdio>
 #include <filesystem>
@@ -18,6 +19,7 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "midigenesis/ai/privacy.h"
@@ -250,6 +252,34 @@ std::string escape(const std::string& s) {
     return o;
 }
 
+// MG-1031b: true when the text holds a third-party key glued to a key-character prefix (the forms the second-stage
+// glued pass redacts and the retired regex missed): GitHub, AWS or Slack after [A-Za-z0-9_-], generic sk- after - or _.
+bool hasGluedKey(const std::string& t) {
+    auto key = [](unsigned char c) { return std::isalnum(c) || c == '_' || c == '-'; };
+    auto runOf = [&](std::size_t i, auto cls) {
+        std::size_t n = 0;
+        while (i + n < t.size() && cls(static_cast<unsigned char>(t[i + n]))) ++n;
+        return n;
+    };
+    auto alnum = [](unsigned char c) { return std::isalnum(c) != 0; };
+    auto slack = [](unsigned char c) { return std::isalnum(c) || c == '-'; };
+    auto akia = [](unsigned char c) { return std::isdigit(c) || (c >= 'A' && c <= 'Z'); };
+    for (std::size_t p = 1; p < t.size(); ++p) {
+        const unsigned char prev = static_cast<unsigned char>(t[p - 1]);
+        if (!key(prev)) continue;
+        const std::string_view r(t.data() + p, t.size() - p);
+        if (r.size() > 4 && r.substr(0, 2) == "gh" && std::string_view("pousr").find(r[2]) != std::string_view::npos && r[3] == '_' &&
+            runOf(p + 4, alnum) >= 20)
+            return true;
+        if (r.substr(0, 4) == "AKIA" && runOf(p + 4, akia) >= 16) return true;
+        if (r.size() > 5 && r.substr(0, 3) == "xox" && std::string_view("abprs").find(r[3]) != std::string_view::npos && r[4] == '-' &&
+            runOf(p + 5, slack) >= 10)
+            return true;
+        if ((prev == '-' || prev == '_') && r.substr(0, 3) == "sk-" && runOf(p + 3, key) >= 20) return true;
+    }
+    return false;
+}
+
 std::size_t longestRun(const std::string& t) {
     std::size_t best = 0, run = 0;
     for (const char ch : t) {
@@ -436,6 +466,7 @@ MG_TEST_MAIN_ARGS(redaction_parity_check, int argc, char** argv) {
             if (!f.tag.empty()) tags.insert(f.tag);
         }
         if (longestRun(text) > mg::ai::secretscan::kMaxRun) tags.insert("long_run");
+        if (hasGluedKey(text)) tags.insert("glued_key");  // MG-1031b
         ++generated;
         ++cases;
         const std::string id = "gen-" + std::to_string(n);

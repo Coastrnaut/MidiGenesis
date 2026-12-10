@@ -1,7 +1,8 @@
 // MG-507..MG-510 candidate decisions panel (offscreen): spoken names without naming defects; rows read as text (branch,
 // role, source, status, content) without relying on colour; MG-507 Alt+K keeps the selected candidate as an alternative
 // under the suggested name, main's token is unchanged, the origin is shown and a second panel over the same store reads
-// the candidate as kept.
+// the candidate as kept. MG-1073: a candidate with the same notes as an earlier candidate of the same task and base
+// version names it in its row ("same notes as candidate <content hash>"); a different candidate does not.
 #include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
@@ -45,6 +46,18 @@ orch::StoredCandidate storeOne(ws::WorkspaceService& s, int pitch) {
     p.add = {orch::NoteAdd{"Bass", pitch, 2 * kBar + 960, 240, 90}};
     const auto r = orch::checkNotePatch(base.envelope.score, orch::IngestScope::bars("bass_specialist", 3, 6, {"Bass"}), p);
     const auto task = ws::processIdGenerator().next<ws::IdKind::Task>().take();
+    return orch::storeIngestedCandidate(s, ws::processIdGenerator(), task,
+                                        orch::CandidateProvenance{"bass_specialist", "pp_fake0123456789", "qwen-label", true}, base, r,
+                                        ws::UtcTime{1700000000000})
+        .take();
+}
+// MG-1073: a candidate of `task` adding `adds` (input order kept, so the same notes in another order are another
+// patch and another record).
+orch::StoredCandidate storeFor(ws::WorkspaceService& s, const ws::TaskId& task, std::vector<orch::NoteAdd> adds) {
+    const auto base = s.snapshot("main").value();
+    orch::NotePatch p;
+    p.add = std::move(adds);
+    const auto r = orch::checkNotePatch(base.envelope.score, orch::IngestScope::bars("bass_specialist", 3, 6, {"Bass"}), p);
     return orch::storeIngestedCandidate(s, ws::processIdGenerator(), task,
                                         orch::CandidateProvenance{"bass_specialist", "pp_fake0123456789", "qwen-label", true}, base, r,
                                         ws::UtcTime{1700000000000})
@@ -156,6 +169,36 @@ private slots:
         QVERIFY2(panel.statusText().contains("withdrawn"), qPrintable(panel.statusText()));
         QVERIFY(panel.rowTexts().front().contains("open"));
         QVERIFY(!orch::candidateDisposition(s, c.record.candidateRevision)->rejected);
+    }
+
+    // MG-1073: duplicates are named in the row text (same task, same base, equal MG-1072 key).
+    void sameNotesPhrase() {
+        ws::MemoryWorkspaceStore store;
+        auto s = ws::WorkspaceService::create(store, "dups").take();
+        auto person = ws::DocumentBridge::attach(s).take();
+        QVERIFY(person.edit(song(), "seed").ok());
+        const auto task = ws::processIdGenerator().next<ws::IdKind::Task>().take();
+        const orch::NoteAdd x{"Bass", 43, 2 * kBar + 960, 240, 90}, y{"Bass", 47, 2 * kBar + 960, 240, 90}, z{"Bass", 50, 3 * kBar, 240, 90};
+        const auto c1 = storeFor(s, task, {x, y});
+        const auto c2 = storeFor(s, task, {y, x});
+        const auto c3 = storeFor(s, task, {z});
+        QVERIFY(c1.record.candidateHash != c2.record.candidateHash);
+        CandidateDecisionsPanel panel(s);
+        QCOMPARE(panel.candidateCount(), 3);
+        const QString phrase1 = "same notes as candidate " + QString::fromStdString(c1.record.candidateHash.substr(0, 12));
+        int withPhrase = 0;
+        for (int i = 0; i < panel.candidateCount(); ++i) {
+            const auto& c = panel.candidates()[static_cast<std::size_t>(i)];
+            const QString row = panel.rowTexts()[i];
+            if (c.revision == c2.record.candidateRevision) {
+                QVERIFY2(row.contains(phrase1), qPrintable(row));
+                ++withPhrase;
+            } else {
+                QVERIFY2(!row.contains("same notes"), qPrintable(row));
+            }
+        }
+        QCOMPARE(withPhrase, 1);
+        qInfo().noquote() << "MG-1073 [LOGICAL] decisions rows:" << panel.rowTexts().join(" | ");
     }
 
     // MG-510: Alt+X exports MIDI and a WAV preview with a manifest into a temporary folder; the song is unchanged; a second

@@ -584,6 +584,198 @@
       }
     },
     {
+      "name": "agent-ninja-tier-fast",
+      "inherits": "agent-ninja-release",
+      "displayName": "Ninja Release (agents, 8 jobs): tier fast",
+      "description": "MG-1014 fast tier: governance./docs./build. checks and fast entries, a subset of the gate tier",
+      "filter": {
+        "include": {
+          "label": "^tier_fast$"
+        }
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 8,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "agent-ninja-tier-gate",
+      "inherits": "agent-ninja-release",
+      "displayName": "Ninja Release (agents, 8 jobs): tier gate",
+      "description": "MG-1014 gate tier: every test (the full gate run; equals the unfiltered run while extended and release are empty)",
+      "filter": {
+        "include": {
+          "label": "^tier_gate$"
+        }
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 8,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "agent-ninja-tier-extended",
+      "inherits": "agent-ninja-release",
+      "displayName": "Ninja Release (agents, 8 jobs): tier extended",
+      "description": "MG-1014 extended tier: audited opt-in checks and unavailable checks (reported Not Run); may be empty",
+      "filter": {
+        "include": {
+          "label": "^tier_extended$"
+        }
+      },
+      "execution": {
+        "noTestsAction": "ignore",
+        "jobs": 8,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "agent-ninja-tier-release",
+      "inherits": "agent-ninja-release",
+      "displayName": "Ninja Release (agents, 8 jobs): tier release",
+      "description": "MG-1014 release tier: audited release-only checks; may be empty",
+      "filter": {
+        "include": {
+          "label": "^tier_release$"
+        }
+      },
+      "execution": {
+        "noTestsAction": "ignore",
+        "jobs": 8,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "windows-msvc-tier-fast",
+      "inherits": "windows-msvc-release",
+      "displayName": "VS Release: tier fast",
+      "description": "MG-1014 fast tier: governance./docs./build. checks and fast entries, a subset of the gate tier",
+      "filter": {
+        "include": {
+          "label": "^tier_fast$"
+        }
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "windows-msvc-tier-gate",
+      "inherits": "windows-msvc-release",
+      "displayName": "VS Release: tier gate",
+      "description": "MG-1014 gate tier: every test (the full gate run; equals the unfiltered run while extended and release are empty)",
+      "filter": {
+        "include": {
+          "label": "^tier_gate$"
+        }
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "windows-msvc-tier-extended",
+      "inherits": "windows-msvc-release",
+      "displayName": "VS Release: tier extended",
+      "description": "MG-1014 extended tier: audited opt-in checks and unavailable checks (reported Not Run); may be empty",
+      "filter": {
+        "include": {
+          "label": "^tier_extended$"
+        }
+      },
+      "execution": {
+        "noTestsAction": "ignore",
+        "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "windows-msvc-tier-release",
+      "inherits": "windows-msvc-release",
+      "displayName": "VS Release: tier release",
+      "description": "MG-1014 release tier: audited release-only checks; may be empty",
+      "filter": {
+        "include": {
+          "label": "^tier_release$"
+        }
+      },
+      "execution": {
+        "noTestsAction": "ignore",
+        "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "windows-msvc-ninja-tier-fast",
+      "inherits": "windows-msvc-ninja-release",
+      "displayName": "Ninja Release: tier fast",
+      "description": "MG-1014 fast tier: governance./docs./build. checks and fast entries, a subset of the gate tier",
+      "filter": {
+        "include": {
+          "label": "^tier_fast$"
+        }
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "windows-msvc-ninja-tier-gate",
+      "inherits": "windows-msvc-ninja-release",
+      "displayName": "Ninja Release: tier gate",
+      "description": "MG-1014 gate tier: every test (the full gate run; equals the unfiltered run while extended and release are empty)",
+      "filter": {
+        "include": {
+          "label": "^tier_gate$"
+        }
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "windows-msvc-ninja-tier-extended",
+      "inherits": "windows-msvc-ninja-release",
+      "displayName": "Ninja Release: tier extended",
+      "description": "MG-1014 extended tier: audited opt-in checks and unavailable checks (reported Not Run); may be empty",
+      "filter": {
+        "include": {
+          "label": "^tier_extended$"
+        }
+      },
+      "execution": {
+        "noTestsAction": "ignore",
+        "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "windows-msvc-ninja-tier-release",
+      "inherits": "windows-msvc-ninja-release",
+      "displayName": "Ninja Release: tier release",
+      "description": "MG-1014 release tier: audited release-only checks; may be empty",
+      "filter": {
+        "include": {
+          "label": "^tier_release$"
+        }
+      },
+      "execution": {
+        "noTestsAction": "ignore",
+        "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
       "name": "gate",
       "configurePreset": "gate",
       "configuration": "Release",

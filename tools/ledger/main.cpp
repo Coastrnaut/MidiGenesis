@@ -20,6 +20,9 @@
 //   mg_ledger [--root DIR] real ID STATE [--note T] [--evidence FILE] [--kind K]   real-validation sub-gate state
 //   mg_ledger [--root DIR] summary           state counts and planned, not appended ids
 //   mg_ledger [--root DIR] spec-history map|show|verify|audit ...   reachable spec history (MG-1003, spec_history.h)
+//   mg_ledger [--root DIR] spec-lifecycle status|plan|dry-run|apply ...   feature lifecycle, staged spec deletion
+//                                                                   (MG-1086, spec_lifecycle.h; apply needs an owner
+//                                                                   authorization record, refused otherwise)
 //
 // Exit codes: 0 ok / valid, 1 violations or an internal error (nothing on stdout, reason on stderr), 2 usage error
 // (and the exit codes 2 of lint and extend). Environment: MG_LEDGER_PATH, MG_PLAN_PATH, MG_ID_MAP_PATH;
@@ -35,6 +38,7 @@
 #include "part4_cli.h"
 #include "reports_cli.h"
 #include "spec_history.h"
+#include "spec_lifecycle.h"
 #include "text.h"
 #include "validate.h"
 
@@ -269,6 +273,7 @@ int runCommand(const std::string& cmd, const std::vector<std::string>& rest, con
         return cmdReal(paths, a);
     }
     if (cmd == "spec-history") return cmdSpecHistory(paths, rest);  // MG-1003
+    if (cmd == "spec-lifecycle") return cmdSpecLifecycle(paths, rest);  // MG-1086
     if (cmd == "summary") {  // MG-870
         auto p = parseSub(rest, {}, {}, 0, why);
         if (!p) return usage("summary: " + why);
@@ -306,7 +311,7 @@ int main(int argc, char** argv) {
         if (rest.size() != 2) return usage("roundtrip needs IN and OUT");
         return cmdRoundtrip(rest[0], rest[1]);
     }
-    static const std::set<std::string> kCommands = {"record", "set", "wording", "repath", "registration-unchanged", "lint", "extend", "current", "real", "summary", "spec-history"};
+    static const std::set<std::string> kCommands = {"record", "set", "wording", "repath", "registration-unchanged", "lint", "extend", "current", "real", "summary", "spec-history", "spec-lifecycle"};
     if (!kCommands.count(cmd)) return usage("unknown command " + cmd);
     auto paths = mgledger::resolvePaths(root);
     if (!paths) return internalError("no repository root (no .git above the working directory); use --root");

@@ -1,0 +1,9 @@
+{
+ "working": "definitions 12.3: every pitch class 1 beat: zero variance, key null, reason flat_distribution",
+ "key": {
+  "key": null,
+  "reason": "flat_distribution",
+  "tied": false
+ },
+ "tol": {}
+}

@@ -1,0 +1,13 @@
+{
+ "working": "section 2 chord map: bVII is outside the major vocabulary, so the penultimate span is unknown: cad.type not applicable (unknown_chord), no cad.type finding",
+ "absent": [
+  "cad.type"
+ ],
+ "not_applicable": [
+  {
+   "rule_id": "cad.type",
+   "reason": "unknown_chord"
+  }
+ ],
+ "tol": {}
+}

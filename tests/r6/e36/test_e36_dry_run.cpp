@@ -51,7 +51,7 @@ MG_TEST_MAIN_ARGS(r6_e36_dry_run, int argc, char** argv) {
                                       " " + tail(r.err, 600));
         if (good) {
             const JsonValue* sec = res->find("secondary");
-            check(c, number(at(*res, "primary.n_cases")) > 100 && same(at(sec, "cases_by_source.limits"), "8") &&
+            check(c, number(at(*res, "primary.n_cases")) > 100 && same(at(sec, "cases_by_source.limits"), "9")  /* MG-1101: + final_turn_tool_call */ &&
                          number(at(sec, "cases_by_source.grant")) >= 1,
                   "E36D-02", "dry run: distinct cases counted: " + str(at(sec, "cases_by_source")));
             int probed = 0, missing = 0;

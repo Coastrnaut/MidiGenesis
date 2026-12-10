@@ -1,0 +1,16 @@
+{
+ "working": "definitions 11 worked example 11c: I -> V, V in root position: HC",
+ "findings": [
+  {
+   "rule_id": "cad.type",
+   "subtype": "HC",
+   "tick": 1920,
+   "voices": [
+    "S",
+    "B"
+   ],
+   "severity": "info"
+  }
+ ],
+ "tol": {}
+}

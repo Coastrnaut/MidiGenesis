@@ -1,0 +1,29 @@
+{
+ "working": "E4/G3 (9) -> C5/C4 (12, class 0): S +8, B +5, similar, from class 9 into class 0, neither voice steps (|d| > 2): hidden octave, severity warning (section 5)",
+ "findings": [
+  {
+   "rule_id": "vl.hidden_outer",
+   "subtype": "octave",
+   "tick": 480,
+   "voices": [
+    "S",
+    "B"
+   ],
+   "severity": "warning",
+   "evidence": {
+    "intervals_semitones": [
+     9,
+     12
+    ],
+    "motions": [
+     8,
+     5
+    ]
+   }
+  }
+ ],
+ "absent": [
+  "vl.parallel_octaves_unisons"
+ ],
+ "tol": {}
+}

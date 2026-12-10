@@ -224,6 +224,16 @@ if(Python3_FOUND)
     # Chore C48-2: on a CPython other than the pins' (crt.json "python") the oracle parity is Not Run (skipped), never passed.
     set_tests_properties(governance.r6_stats_parity PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_parity: OK" TIMEOUT 300
         SKIP_REGULAR_EXPRESSION "r6_stats_parity: Not Run")
+    # MG-1048 (R8F33-AC06): three-way parity product / stats.py / native oracle mg_oracle_stats_methods on every case of
+    # tests/oracles/stats_methods/parity/cases.json; the Python leg is Not Run on an unpinned CPython and the test still
+    # fails on any product-versus-native difference. Judged by exit code; group logs in the build tree.
+    add_test(NAME governance.r6_stats_parity_native COMMAND ${CMAKE_COMMAND}
+             "-DSTUDIO=$<TARGET_FILE:midigenesis_studio_core>" "-DORACLE=$<TARGET_FILE:mg_oracle_stats_methods>"
+             "-DROOT=${PROJECT_SOURCE_DIR}" "-DPYTHON=${Python3_EXECUTABLE}"
+             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_stats_parity_native"
+             "-DEVIDENCE=${CMAKE_CURRENT_BINARY_DIR}/r6_stats_parity_native_logs"
+             -P "${PROJECT_SOURCE_DIR}/tests/oracles/stats_methods/parity/ThreeWayParity.cmake")
+    set_tests_properties(governance.r6_stats_parity_native PROPERTIES LABELS governance TIMEOUT 900)
     # MG-898 (Round 7): the stats.py C++ port uses no standard-library distribution or engine (planted case included)
     add_test(NAME governance.r7_stats_no_std_distributions COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
              "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_no_std_distributions" -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/no_std_distributions.cmake")
@@ -507,7 +517,7 @@ if(Python3_FOUND)
         SCRIPT tests/r6/process/test_lists_per_area.cmake
         SUBJECT_HEADERS
         SUBJECT_LIBS
-        ALLOW_INCLUDES
+        ALLOW_INCLUDES tests/r6/process/retired_names.cmake
         ALLOW_LINKS
         OLD_HARNESS tests/r6/process/test_test_lists_per_area.py)
     add_test(NAME governance.r6_test_lists_per_area COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
@@ -585,7 +595,7 @@ add_test(NAME governance.generated_staleness_labels
          COMMAND "${CMAKE_COMMAND}" -DACTION=check-labels "-DBUILD_DIR=${PROJECT_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
                  -P "${PROJECT_SOURCE_DIR}/cmake/regen_generated.cmake")
 set_tests_properties(governance.generated_staleness_labels PROPERTIES TIMEOUT 120
-                     PASS_REGULAR_EXPRESSION "generated-staleness labels: OK [(]5 tests[)]")
+                     PASS_REGULAR_EXPRESSION "generated-staleness labels: OK [(]6 tests[)]")
 add_test(NAME governance.build_token
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token"
                  ${_mg_token_runner} -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")

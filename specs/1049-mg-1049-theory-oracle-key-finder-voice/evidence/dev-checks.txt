@@ -1,0 +1,6 @@
+# MG-1049 development checks, 2026-12-09 (standalone cl /W4 build of the oracle sources through the build token; the CTest run is in tests.txt)
+## contract (TheoryContract.cmake by hand)
+oracle theory contract: 33 goldens, 4/4 planted rejected, 4/4 mutations caught, 5/5 exit-code cases
+## port fidelity against theory_reference.py (573 committed notes fixtures x {v1, v2, v2 --performed} x {kk, temperley}; stdout, stderr, exit code byte for byte)
+same=3438 diff=12
+(the 12 differences are the 2 non-JSON files the fixture grep matched, tests/r6/theory/cadence/cadence_support.h and tests/r6/theory/v2/v2_checkers_check.cpp (passed as paths only, not opened by the author), where only the parser detail in 'not JSON (...)' differs: PROTOCOL.md Divergence)

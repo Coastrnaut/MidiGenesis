@@ -1,0 +1,52 @@
+{
+ "schema": "mg.theory.notes/1",
+ "passage_id": null,
+ "ppq": 480,
+ "meter": [
+  4,
+  4
+ ],
+ "voices": [
+  {
+   "name": "S",
+   "range": [
+    0,
+    127
+   ],
+   "notes": [
+    {
+     "tick": 0,
+     "dur": 480,
+     "pitch": 60
+    },
+    {
+     "tick": 480,
+     "dur": 480,
+     "pitch": 60
+    }
+   ]
+  },
+  {
+   "name": "B",
+   "range": [
+    0,
+    127
+   ],
+   "notes": [
+    {
+     "tick": 0,
+     "dur": 480,
+     "pitch": 64
+    },
+    {
+     "tick": 480,
+     "dur": 480,
+     "pitch": 64
+    }
+   ]
+  }
+ ],
+ "key": null,
+ "chords": [],
+ "phrase_ends": []
+}

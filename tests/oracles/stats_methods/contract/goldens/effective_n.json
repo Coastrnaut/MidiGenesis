@@ -1,0 +1,48 @@
+{
+ "method": "effective_n",
+ "cases": [
+  {
+   "name": "units50_m17",
+   "args": {
+    "units": 50,
+    "cluster_size": 17,
+    "icc": 0.3
+   },
+   "expect": {
+    "value": 8.620689655172415
+   },
+   "tol": {
+    "value": "rel:1e-12"
+   },
+   "working": "50 / 5.8 = 250/29"
+  },
+  {
+   "name": "units40_defaults",
+   "args": {
+    "units": 40
+   },
+   "expect": {
+    "value": 40.0
+   },
+   "tol": {
+    "value": "rel:1e-12"
+   },
+   "working": "m default 1: design effect 1"
+  },
+  {
+   "name": "units30_m10_icc005",
+   "args": {
+    "units": 30,
+    "cluster_size": 10,
+    "icc": 0.05
+   },
+   "expect": {
+    "value": 20.689655172413794
+   },
+   "tol": {
+    "value": "rel:1e-12"
+   },
+   "working": "30 / 1.45 = 600/29"
+  }
+ ]
+}

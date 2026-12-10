@@ -122,7 +122,6 @@ add_library(mg_evidence_lib STATIC
     entries/e65.cpp
     entries/e46.cpp
     entries/e06.cpp  # Round 7 M9 (MG-931)
-    sources.cpp  # Round 8 F36 (MG-1017): sources check
     # Round 8 MG-1110: the brief overlap audit (mg_evidence audit measure | overlap | fingerprint)
     audit/audit_rules.cpp
     audit/audit_text.cpp
@@ -136,6 +135,7 @@ add_library(mg_evidence_lib STATIC
     # Round 8 MG-1043: kit operation registry, plan, run, parity, overhead
     kit/ops/registry.cpp
     kit/ops/operations.cpp
+    kit/ops/regen_arms.cpp
     kit/run/plan.cpp
     kit/run/run.cpp
     kit/run/report.cpp
@@ -156,8 +156,13 @@ add_library(mg_evidence_lib STATIC
     kit/promote/regress.cpp
     kit/promote/promote.cpp
     kit/promote/report.cpp
+    sources.cpp  # Round 8 F36 (MG-1017): sources check
     # Round 8 MG-1069: recipe lifecycle decisions and caller maps
-    kit/recipes/recipe_decide.cpp)
+    kit/recipes/recipe_decide.cpp
+    # Round 8 MG-1103: the 0 USD negative and positive controls (kit controls generate | compare)
+    kit/controls/generate.cpp
+    kit/controls/derange.cpp
+    kit/controls/compare.cpp)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 # MG-1017: the counting rule data (sources/rule-v1.json) embedded as a raw string, LF only, so the command needs no
 # source tree; --rule FILE replaces it for one run.

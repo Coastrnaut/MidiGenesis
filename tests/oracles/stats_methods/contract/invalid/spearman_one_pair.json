@@ -1,0 +1,18 @@
+{
+ "method": "spearman",
+ "expect_exit": 5,
+ "expect_field": "x",
+ "cases": [
+  {
+   "name": "one_pair",
+   "args": {
+    "x": [
+     1
+    ],
+    "y": [
+     2
+    ]
+   }
+  }
+ ]
+}

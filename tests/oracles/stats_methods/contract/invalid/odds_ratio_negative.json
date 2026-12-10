@@ -1,0 +1,14 @@
+{
+ "method": "mcnemar_odds_ratio",
+ "expect_exit": 5,
+ "expect_field": "c",
+ "cases": [
+  {
+   "name": "negative_c",
+   "args": {
+    "b": 3,
+    "c": -1
+   }
+  }
+ ]
+}

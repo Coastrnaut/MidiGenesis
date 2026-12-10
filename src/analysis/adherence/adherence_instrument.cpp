@@ -651,4 +651,5 @@ KeyVerdict keyVerdictNotesOnly(const KeySignature& target, const Composition& c)
     v.status = matches(*r.key) ? "met" : "violated";
     return v;
 }
+
 }  // namespace mg::analysis

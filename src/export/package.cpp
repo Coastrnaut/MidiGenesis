@@ -16,6 +16,7 @@
 #include <tuple>
 
 #include "midigenesis/core/build_provenance.h"
+#include "midigenesis/core/file_names.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
@@ -127,26 +128,46 @@ Result<Composition> makeVariation(const Composition& base, const Variation& v, s
 }
 
 std::string safeFileName(const std::string& raw) {
+    // MG-1093b: one shared rule with the archive import (mg::isReservedDeviceName); every result imports again.
     std::string s;
-    for (char ch : raw) {
-        unsigned char u = static_cast<unsigned char>(ch);
-        if (u < 32 || ch == '<' || ch == '>' || ch == ':' || ch == '"' || ch == '/' || ch == '\\' || ch == '|' || ch == '?' || ch == '*') s += '_';
+    for (std::size_t i = 0; i < raw.size();) {
+        const auto u = static_cast<unsigned char>(raw[i]);
+        std::size_t n = 0;  // continuation bytes of a valid UTF-8 sequence starting here
+        if (u >= 0xc2 && u <= 0xdf) n = 1;
+        else if (u >= 0xe0 && u <= 0xef) n = 2;
+        else if (u >= 0xf0 && u <= 0xf4) n = 3;
+        bool valid = u < 0x80 || n > 0;
+        for (std::size_t k = 1; valid && k <= n; ++k)
+            valid = i + k < raw.size() && (static_cast<unsigned char>(raw[i + k]) & 0xC0u) == 0x80u;
+        if (!valid) {  // a byte that is not part of a valid UTF-8 character (MG-1093b FR-005)
+            s += '_';
+            ++i;
+            continue;
+        }
+        if (n > 0) {
+            s.append(raw, i, n + 1);
+            i += n + 1;
+            continue;
+        }
+        const char ch = raw[i++];
+        if (u < 32 || u == 0x7f || ch == '<' || ch == '>' || ch == ':' || ch == '"' || ch == '/' || ch == '\\' || ch == '|' || ch == '?' || ch == '*') s += '_';
         else s += ch;
     }
     for (std::size_t p; (p = s.find("..")) != std::string::npos;) s.erase(p, 2);
     std::string collapsed;
     for (char ch : s) if (!(ch == '_' && !collapsed.empty() && collapsed.back() == '_')) collapsed += ch;
     s = collapsed;
+    auto trimEnd = [](std::string& t) {
+        while (!t.empty() && (t.back() == '_' || t.back() == '.' || t.back() == ' ')) t.pop_back();
+    };
     while (!s.empty() && (s.front() == '_' || s.front() == '.' || s.front() == ' ')) s.erase(s.begin());
-    while (!s.empty() && (s.back() == '_' || s.back() == '.' || s.back() == ' ')) s.pop_back();
-    if (s.size() > 100) s.resize(100);
+    trimEnd(s);
+    if (s.size() > 100) {  // MG-1093b FR-004: cut at a whole character, then trim again
+        s = mg::cutUtf8(s, 100);
+        trimEnd(s);
+    }
     if (s.empty()) return "untitled";
-    std::string base = s.substr(0, s.find('.'));
-    std::string upper;
-    for (char ch : base) upper += static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
-    static const std::set<std::string> reserved = {"CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
-                                                   "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"};
-    if (reserved.count(upper)) s = "_" + s;
+    if (mg::isReservedDeviceName(s)) s = "_" + s;
     return s;
 }
 

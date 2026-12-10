@@ -10,6 +10,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/time.h"
+#include "midigenesis/generators/motif_context.h"
 #include "midigenesis/generators/region_context.h"
 
 namespace mg::edit {
@@ -329,10 +330,19 @@ Status checkScopedResult(const Composition& before, const Composition& after, co
 }
 
 Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec) {
+    return regenerateRegion(c, spec, gen::GeneratorRegistry::builtin());
+}
+
+Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, const gen::GeneratorRegistry& reg) {
     using R = Result<RegenReport>;
     if (spec.startBar < 0 || spec.endBar <= spec.startBar) return R::fail("regen.bad_region", "region must satisfy 0 <= start < end");
     if (spec.tracks.empty()) return R::fail("regen.no_tracks", "select at least one track");
-    const auto& reg = gen::GeneratorRegistry::builtin();
+    const bool hasRegister = spec.registerLow.has_value() || spec.registerHigh.has_value();
+    if ((spec.motif || hasRegister) && !spec.contextAware)  // MG-1062: context-only options
+        return R::fail("regen.context_required", "the motif option and a hard register need the context arm");
+    if (hasRegister && (!spec.registerLow || !spec.registerHigh || *spec.registerLow < 0 || *spec.registerHigh > 127 ||
+                        *spec.registerLow > *spec.registerHigh))
+        return R::fail("regen.bad_register", "a hard register needs 0 <= low <= high <= 127");
     RegenReport rep;
     for (StableId id : spec.tracks) {
         const Track* t = findTrackC(c, id);
@@ -389,12 +399,27 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec) {
         }
         if (spec.contextAware) {  // MG-1061: the context step on the basic fresh notes, then the same protection
             const RegionContext region = buildRegionContext(c, rep.scope, id);
-            const ContextApplication app = applyContext(candidates, region, in.low, in.high, kept);
+            const int ctxLow = hasRegister ? std::max(in.low, *spec.registerLow) : in.low;
+            const int ctxHigh = hasRegister ? std::min(in.high, *spec.registerHigh) : in.high;
+            const ContextApplication app = applyContext(candidates, region, ctxLow, ctxHigh, kept);
             rep.delayed += app.delayed;
             rep.dropped += app.dropped;
             rep.targetSkipped += app.targetSkipped;
             if (app.unavailable) rep.contextUnavailable = true;
             else rep.contextApplied = true;
+            if (spec.motif || hasRegister) {  // MG-1062: motif step and hard register (refusal leaves `c` unchanged)
+                MotifRequest mreq;
+                mreq.motif = spec.motif;
+                mreq.registerLow = spec.registerLow;
+                mreq.registerHigh = spec.registerHigh;
+                auto mo = applyMotifAndRegister(candidates, motifHook(c, region), region, mreq, c.timeMap);
+                if (!mo) return mo.error();
+                rep.motifPlaced += mo.value().placed;
+                if (!mo.value().unavailable.empty()) rep.motifUnavailable = mo.value().unavailable;
+                if (mo.value().octaveShift != 0) rep.motifOctaveShift = mo.value().octaveShift;
+                rep.registerFolded += mo.value().folded;
+                rep.leftOutRegister += mo.value().leftOut;
+            }
             std::erase_if(candidates, [&](const Note& n) {
                 Note probe = n;
                 probe.duration = std::min(n.duration, b - n.start);

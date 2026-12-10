@@ -7,6 +7,7 @@
 #include <map>
 #include <optional>
 
+#include "midigenesis/ai/record_text.h"
 #include "midigenesis/core/project.h"
 
 namespace mg::ai {
@@ -43,8 +44,6 @@ std::string redactedRequestText(const StructuredRequest& r, const PrivacyPolicy&
     for (const auto& t : r.turns) s += t.role + ": " + redactText(t.text, p) + "\n";
     return s;
 }
-// Secret-only redaction for identifiers (no personal-term or path policy needed, but key-like strings must go).
-std::string scrubId(const std::string& s) { return redactText(s, PrivacyPolicy{}); }
 
 // MG-677: the three telemetry values of a record of class `cls` under declaration `d`.
 void stampTelemetry(AuditRecord& rec, const LocalModelDeclaration& d) {
@@ -291,10 +290,10 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.requestHash = requestHash(req);
     for (const auto& t : req.tools) rec.tools.push_back(t.name);
     rec.stopReason = stopReasonName(r.stopReason);
-    rec.stopReasonRaw = r.stopReasonRaw;
+    rec.stopReasonRaw = boundedRedacted(r.stopReasonRaw, kRecordIdBytes);  // MG-1080 T010: provider text, bounded
     rec.latencyMs = static_cast<std::int64_t>(latency);
     rec.usage = r.usage;
-    rec.requestId = scrubId(r.requestId);
+    rec.requestId = boundedRedacted(r.requestId, kRecordIdBytes);  // MG-1080 T010 (same value under 128 bytes)
     if (r.ok) {
         rec.responseHash = responseHash(r);
     } else {
