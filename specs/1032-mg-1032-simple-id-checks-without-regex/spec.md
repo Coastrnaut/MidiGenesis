@@ -140,7 +140,8 @@ fail.
   and malformed input MUST stay as today (same error codes and messages).
 - **FR-005**: The corpus holdout record parser MUST parse each line with explicit field checks (64 lower-case hex, two
   spaces, an allowed folder, one file name of `[A-Za-z0-9._-]`), keep every existing refusal and message, and refuse the
-  whole record on any malformed line (no partial registry).
+  whole record on any malformed line (no partial registry). It MUST additionally refuse the file names `.` and `..`
+  (today's pattern accepts them; this is the only stricter outcome, and no shipped record uses them).
 - **FR-006**: The prompt-minimization check MUST return the same result as today for every input, using explicit scans.
 - **FR-007**: MGL JSON-schema patterns MUST be bounded: pattern length at most 256, no back-reference, no quantified group
   containing a quantifier (refused as `mgl.jsonschema.unsupported`), checked values at most 4,096 bytes
