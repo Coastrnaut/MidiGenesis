@@ -659,7 +659,7 @@ amendment window.
 - **Acceptance.** The mock and zero-transport tests of design-gap-routes.md 4.4 and 6.6 (transport spy count 0); the
   bench route byte-unchanged in behaviour.
 - **Status.** H-MG: MG-1109 (r8plan e8f:509-511), relayed 2026-12-09 (owner "i agree, as you recommneded", fold
-  e8f:88). Arm D (proposed MG-1110) is held with no id until A5. The dependency error is FB-073.
+  e8f:88). Arm D (no id yet; MG-1110 went to the overlap-audit tool, owner 2026-12-09 "Add MG-1110 (Recommended)") is held with no id until A5. The dependency error is FB-073.
 - **Placement.** MG-1109, group G10, start X06; split at specify under cycle-time rule 7 (fold e8f:110).
 - **Blocks 400 USD study.** Yes (T5 needs MG-1109 recorded pass).
 
@@ -743,7 +743,7 @@ amendment window.
   theme is not; a scale run is exempt).
 - **Acceptance.** OA-1..OA-7 give the written values; the three planted motif pairs give the stated verdicts; the
   report names the rules-file sha256 and the tool version; the output holds no brief text.
-- **Status.** NH. Relayed 2026-12-09.
+- **Status.** H-MG: MG-1110, owner 2026-12-09 via the PM ("Add MG-1110 (Recommended)").
 - **Placement.** New Round 8 id for the lead to allocate (G10 or G11); research supplies the rules file and goldens.
 - **Blocks 400 USD study.** Yes (no brief is sealed without it; T5 needs at least 130 sealed briefs).
 

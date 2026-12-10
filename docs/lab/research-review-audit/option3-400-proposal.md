@@ -422,7 +422,7 @@ replicates included) to 540 at n = 110 with D; calls are at most 2 per cell.
 | Paid safety: real dry-run, `mg.auth/1`, transport spy | MG-1078 | None (start at X06) |
 | **Study cap**: configurable ring cap (400, every key and process, no opening balance outside), share and sub-cap, study end date, dry-run proof that `--cap 390` refuses | MG-1079 | **New acceptance items** (section 1.4); was "None" |
 | **Paid edit routes S, W and S-nolock**: templates T_S and T_W; lock application set only by the registered arm; S-nolock sends the S bytes with no lock | none | **New id** (proposed MG-1109; the lead allocates on round8/integ). **Deps MG-1043, MG-1044, MG-1078, MG-1079, MG-1080, MG-1081.** MG-1059 removed: S, W and S-nolock do not use scoped regeneration (design-gap-routes.md 4.6, 6.8). MG-1080 scans `base_plan`; MG-1081 (`mg_real_run`) is the only place the routes run |
-| **Arm-D planner path** (only if T6): T_D, `transaction` reply through MG-159 and MG-1059, locks as S | none | **New id** (proposed MG-1110). Deps MG-1059, MG-1061, MG-1109 |
+| **Arm-D planner path** (only if T6): T_D, `transaction` reply through MG-159 and MG-1059, locks as S | none | **New id** (not yet allocated; MG-1110 is the overlap-audit tool). Deps MG-1059, MG-1061, MG-1109 |
 | **Continuity or boundary oracle** (only if A5 picks primary candidate 2) | none | **New id** (proposed MG-1111). Deps MG-1037, MG-1102. Check MuseCPEval (arXiv:2512.14629) and SMEBENCH (arXiv:2610.36715) first |
 | Plan entries MG-1102..MG-1108 and the amendment notes | E15 in the readiness tracker | Still open; the three new ids join it |
 
