@@ -1,131 +1,148 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Moves of generators, orchestration, cli and mcp, and the beginner walkthrough (MG-1030)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/mg-1028-1030-split` (group G7; spec folder
+`specs/1030-mg-1030-moves-generators-orchestration-cli-mcp`)
 
-**Created**: [DATE]
+**Created**: 2026-12-09
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1030 (Round 8 F09-c, group G7). Round 8 plan entry in `docs/lab/engineering/rounds/round8/round8-plan.md`;
+acceptance R8F09-AC05 (beginner walkthrough) in round8-master-plan.md section 6, with AC01 (mechanical move) and AC06
+(external compatibility) applied as in MG-1029. Files: `src/{generators,orchestration,cli,mcp}`, `src/CMakeLists.txt`
+targets, `src/cli/studio_sources.cmake`, `src/mcp` target lists. Shared files: S6 (`src/CMakeLists.txt` targets:
+MG-1013, then MG-1029/MG-1030, then MG-1081), S13 (`src/generators/edit.cpp`: MG-1030 move first, then MG-1059..1061),
+S14 (`src/orchestration/variant_jobs.cpp`: MG-1030 move first), S20 (`src/cli/main.cpp` option table: MG-1030 first).
+Predecessor MG-1029, whose contracts (`specs/1029-*/contracts/checks.md`, data-model.md) are fixed for this feature.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Generators and orchestration as named units, product unchanged (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A maintainer sees generators and orchestration as named build units inside the core library, the same way MG-1029
+made analysis, midi, export and ai units, and the programs built from the tree stay byte-equal.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: F14/F15 edit `edit.cpp` and `variant_jobs.cpp` next; the units and moves must land first so
+those edits apply to the final paths.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: build before and after; compare the compiled programs, the core member list and the compile
+commands as in MG-1029.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the tree after MG-1029, **When** generators and orchestration become units, **Then** the program
+   comparison reports every program equal and the core member list is unchanged.
+2. **Given** the recorded edge table, **When** the new units build, **Then** the dependency check reports no new edge.
 
----
+### User Story 2 - Capability folders for the four subsystems (Priority: P1)
 
-### User Story 2 - [Brief Title] (Priority: P2)
+A newcomer finds a capability by folder: generator engines, textures and regeneration; orchestration specialists,
+autonomy, candidates, critique, tasks, roles and variants; studio commands in one folder of the cli; MCP tools and
+protocol pieces in their own folders.
 
-[Describe this user journey in plain language]
+**Why this priority**: the four folders hold about 250 files flat today (generators 46, orchestration 105, cli 67,
+mcp 32 plus `mcp/studio`), the main obstacle named in R8F09.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the stale-path check (extended to the four subsystems) passes; every frozen-record check passes
+unchanged; the CLI, MCP and studio suites pass; the programs are byte-equal.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the move map, **When** the moves land, **Then** every moved file is in its capability folder, files
+   named by a blocker stay in place, and no public header moves.
+2. **Given** a test or tool that names a moved path, **When** the stale-path check runs, **Then** it passes only
+   because the reference was updated in the same change.
+3. **Given** the cli targets (midigenesis, mg_studio_cli, midigenesis_studio_core) and the mcp targets (mg_mcp,
+   midigenesis_mcp), **When** the studio and tool sources move, **Then** each target builds the same source set as
+   before and the existing link and architecture rules still pass.
 
----
+### User Story 3 - Beginner walkthrough of a scoped regeneration error (Priority: P2)
 
-[Add more user stories as needed, each with an assigned priority]
+A reviewer who did not write the change traces a scoped regeneration error (for example a regeneration request on a
+locked track) through validation, lock check, candidate and commit using only the repository, and explains the units
+and the failure.
+
+**Why this priority**: AC05 is the human-readable test of the new layout.
+
+**Independent Test**: the walkthrough notes name the file and function for each of the four stages and the error
+path; each finding has a disposition.
+
+**Acceptance Scenarios**:
+
+1. **Given** the written walkthrough prompt, **When** the reviewer follows it, **Then** the notes locate validation,
+   lock check, candidate creation and commit, and the error returned for the scoped failure.
+2. **Given** hidden state or over-abstracted code found by the reviewer, **When** the notes are reviewed, **Then**
+   each finding is fixed within mechanical scope (comment, name, folder) or recorded as a follow-up with an owner
+   feature; behaviour changes to `edit.cpp` are recorded for MG-1059, not made here.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A file in a planned cluster turns out to be named by a frozen record, a ledger registration path or product text:
+  it stays in place and the blocker is recorded.
+- A file owned by a concurrently running group that is not sequenced after MG-1030 (for example S13b `song.cpp`,
+  `rhythm_arrangement.cpp`): it stays in place.
+- `src/mcp/studio` already is a subfolder outside the mg_mcp glob: it stays where it is, and the mg_mcp source list
+  must not start including it when its glob becomes recursive.
+- The studio source glob collects `studio_*.cpp`; after the move it must collect the same files and still exclude
+  the host main.
+- Another branch edits a moved file before merge: the move commit is a pure rename, so git follows the rename.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: generators and orchestration MUST each become a named build unit inside the core library, with the same
+  rules as MG-1029 (same flags, includes and definitions; core member order unchanged).
+- **FR-002**: The programs built from `src/` MUST be byte-equal before and after the unit split and the moves, with
+  the comparison method of MG-1029 (programs, member list, normalised compile commands).
+- **FR-003**: The cli targets (midigenesis, mg_studio_cli, midigenesis_studio_core) and mcp targets (mg_mcp,
+  midigenesis_mcp) MUST keep their names, link libraries and source sets; only source paths change.
+- **FR-004**: The source clusters named in the move map MUST move into capability folders: generators `engines/`,
+  `textures/`, `regeneration/`; orchestration `specialists/`, `autonomy/`, `candidates/`, `critique/`, `tasks/`,
+  `roles/`, `variants/`; cli `studio/` (all `studio_*` sources and headers and `studio_sources.cmake`); mcp `tools/`
+  and `protocol/`. Legacy CLI sources (`main.cpp`, `mgl_cli.cpp`, `judge_cli.cpp`, `listen_cli.cpp`,
+  `adherence_cli.cpp`, `version_cli.cpp`, `param_parse.*`, `option_table.h`) and `src/mcp/studio` stay where they are.
+- **FR-005**: A file MUST stay in place when it is named by a frozen or pinned record, a ledger registration path,
+  product text (for example `src/evolution/lab.cpp` names `src/generators/catalog.cpp`), or is owned by a
+  concurrently running group not sequenced after MG-1030; each such file is listed with its blocker.
+- **FR-006**: Public headers under `include/midigenesis/` MUST NOT move.
+- **FR-007**: Every active test, tool, CMake and CI reference to a moved path (literal path, glob or folder scan)
+  MUST be updated in the same change.
+- **FR-008**: The MG-1029 stale-path check MUST cover `src/generators`, `src/orchestration`, `src/cli` and `src/mcp`,
+  and the MG-1029 edge table MUST still pass (no new edge).
+- **FR-009**: `edit.cpp` (S13), `variant_jobs.cpp` (S14) and the `src/cli/main.cpp` option table (S20) MUST be moved
+  or left in place without content change in this feature, so the later features edit them at their final paths.
+- **FR-010**: A beginner walkthrough MUST be performed by a reviewer with no part in the change, from a written prompt
+  kept in the feature evidence, tracing a scoped regeneration error through validation, lock check, candidate and
+  commit; the notes MUST name the file and function for each stage.
+- **FR-011**: Each walkthrough finding MUST get a disposition: fixed within mechanical scope (comment, name, folder),
+  or recorded as a follow-up naming the owning feature (MG-1059 for `edit.cpp` behaviour).
+- **FR-012**: Compatibility tests of legacy projects, MGL, CLI and MCP public identifiers MUST pass unchanged; no CLI
+  command, MCP tool name or exit code changes.
+- **FR-013**: The musical outputs of the MG-1009 baseline MUST be identical before and after.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Move map**: old path, new path, folder, blocker (as MG-1029 data-model).
+- **Walkthrough prompt and notes**: the written prompt; the reviewer's notes with stage, file, function, finding,
+  disposition.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of programs built from `src/` compare equal before and after the moves.
+- **SC-002**: 0 stale references and 0 new dependency edges reported by the MG-1029 checks over the eight subsystems.
+- **SC-003**: Every source of the four subsystems is either in a capability folder or listed with a reason to stay
+  (cluster not moved, legacy CLI, blocker).
+- **SC-004**: The walkthrough notes locate all 4 stages plus the error path, and 100% of findings carry a disposition.
+- **SC-005**: The baseline's musical outputs are identical (0 differing song hashes).
+- **SC-006**: The CLI, MCP, studio and compatibility test suites pass with no new failure.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-1029 is implemented first on this branch; its checks and move-map format are reused, not redefined.
+- The reviewer for the walkthrough is a fresh agent started for that purpose (no access to this feature's
+  conversation), given only the written prompt and the repository; a person may replace it.
+- The move map is re-verified at implement time against the tree then, since other Round 8 groups may add files.
+- Timing measurements follow MG-1029: none before the paid window closes (Sat Dec 12 23:59 EST).
