@@ -1,0 +1,14 @@
+# MG-1045 planted SMF T3: 384 PPQ, a note on at tick 1 (1*480/384 is not an integer; the off at 388 scales exactly)
+# hex bytes; '#' starts a comment; built by mg_kit_hex2bin at test time (never by product code)
+4d 54 68 64 00 00 00 06 00 01 00 02 01 80   # MThd format 1, 2 tracks, division 384
+# track 0
+4d 54 72 6b 00 00 00 14   # MTrk, 20 bytes
+00 ff 51 03 07 a1 20                     # @0 tempo 500000 us/qn
+00 ff 58 04 04 02 18 08                  # @0 time signature 4/4
+86 00 ff 2f 00                           # @768 end of track
+# track 1
+4d 54 72 6b 00 00 00 11   # MTrk, 17 bytes
+00 c0 00                                 # @0 program ch0 0
+01 90 3c 5a                              # @1 note on ch0 key 60 vel 90
+83 03 80 3c 40                           # @388 note off ch0 key 60
+82 7c ff 2f 00                           # @768 end of track

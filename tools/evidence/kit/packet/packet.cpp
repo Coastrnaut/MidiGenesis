@@ -1,4 +1,4 @@
-// MG-1045 `kit packet --pairs FILE --seed N --out DIR --key FILE` (KIT-05, R8F37-AC03): the blind listening packet.
+// MG-1045 `kit packet --pairs FILE --seed N --out DIR --key-file FILE` (KIT-05, R8F37-AC03): the blind listening packet.
 //
 // Pairs file (mg.kit.pairs/1): {pairs: [{a: SIDE, b: SIDE, render_a?, render_b?}], build?, version?}, SIDE =
 // {attempt_id, arm, file, sha256?, brief_id, render, seed?, build?, version?}; paths relative to the pairs file.
@@ -12,7 +12,8 @@
 // sequencer-specific 0x7F and SysEx; notes, programs, controllers, tempo and metre stay. Operator renders, when given,
 // are copied unchanged as pair-NN-X.<ext> / pair-NN-Y.<ext>; nothing is rendered. The listener folder holds the copies,
 // index.csv (pair,file,bytes,sha256) and answers.csv (pair,choice,allowed; every choice blank). The key
-// (mg.kit.packet_key/1) is written only at --key. The packet never holds or invents a listener response.
+// (mg.kit.packet_key/1) is written only at --key-file (not `--key`: the general secret-like argument check refuses
+// any option named key). The packet never holds or invents a listener response.
 //
 // Leak scan (research R6): every arm id, attempt id, seed, build and version string of the key that is at least 4
 // characters long is searched, case-sensitive and case-insensitive, in every file name and every byte of every file of
@@ -86,10 +87,10 @@ Command packetCommand() {
     c.name = "kit packet";
     c.summary = "MG-1045: blind listening packet (neutral X/Y copies, blank answer form, key outside, leak scan)";
     c.schema = "mg.kit.packet/1";
-    c.usage = "--pairs FILE --seed N --out DIR --key FILE";
-    c.valueOptions = {"pairs", "seed", "out", "key"};
+    c.usage = "--pairs FILE --seed N --out DIR --key-file FILE";
+    c.valueOptions = {"pairs", "seed", "out", "key-file"};
     c.run = [](const Args& a) {
-        const fs::path pairsFile = pathFromUtf8(need(a, "pairs")), outDir = pathFromUtf8(need(a, "out")), keyFile = pathFromUtf8(need(a, "key"));
+        const fs::path pairsFile = pathFromUtf8(need(a, "pairs")), outDir = pathFromUtf8(need(a, "out")), keyFile = pathFromUtf8(need(a, "key-file"));
         const std::string seedText = need(a, "seed");
         if (seedText.empty() || seedText.size() > 19 || !std::all_of(seedText.begin(), seedText.end(), [](unsigned char ch) { return std::isdigit(ch); }))
             throw EvidenceError(kExitUsage, "evidence.usage", "--seed is a non-negative decimal integer");

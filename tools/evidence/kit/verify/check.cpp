@@ -12,7 +12,7 @@
 // (`p_defined` false when |L| = 0), D_lock = |L \ O| + |O \ L|, E_max = N_base + N_scope, R_scope = failing scope
 // checks, E = D_lock + (N_scope if R_scope > 0) with an output, E_max when the output is missing or fails the import;
 // acceptable = output present and D_lock = 0 and R_scope = 0. The round trip writes each imported file with the product
-// SMF writer, reads it again and compares tuples.
+// SMF writer, reads it again and compares tuples; round_trip_ok is false without an output.
 //
 // Fault flags (FR-007), values unchanged: tempo_changed, metre_changed, track_count_changed, program_changed (first
 // program of a locked track), out_of_scope_edit (an added or removed tuple whose onset is outside the scope region),
@@ -362,6 +362,8 @@ Command checkCommand() {
             } else {
                 rtOk = false;
             }
+        } else {
+            rtOk = false;  // no export to round-trip (REV-14 4.1: a cell with no output has round_trip_ok false)
         }
 
         mg::Json r = mg::Json::object();
