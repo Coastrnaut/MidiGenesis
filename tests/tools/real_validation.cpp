@@ -1325,14 +1325,19 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
         c["note"] = "local model, no price: nothing is charged";
         return c;
     }
-    const double committed = spendTotal(g_share.spendFile);
+    // MG-1079 T027: every limit decision in integer micro-USD with the wire guard's codes (the run worst case rounded up).
+    const std::int64_t committedMicros = spendTotalMicros(g_share.spendFile), capMicros = usdMicros(g_share.cap), runMicros = worstMicrosOf(runWorst);
+    const double committed = static_cast<double>(committedMicros) / 1e6;
     c["share"] = g_share.ring ? g_share.share : std::string();
     c["cap_usd"] = g_share.cap;
     c["committed_usd"] = committed;
     c["room_usd"] = std::max(0.0, g_share.cap - committed);
     if (!g_share.ring && !mock) reasons.push(Json("a real Claude run charges a Round 6 share: give --share research|engineering (chore C15)"));
-    if (committed + runWorst > g_share.cap + 1e-9)
-        reasons.push(Json("committed " + usd6(committed) + " USD plus the run's worst case " + usd6(runWorst) + " USD exceeds the cap " + usd6(g_share.cap) + " USD"));
+    if (committedMicros > capMicros)
+        reasons.push(Json("budget.cap_below_spent: cumulative cap " + usd6(g_share.cap) + " USD is below the share's spend " + usd6(committed) + " USD"));
+    else if (committedMicros + runMicros > capMicros)
+        reasons.push(Json("budget.over_share: committed " + usd6(committed) + " USD plus the run's worst case " + usd6(runWorst) +
+                          " USD exceeds the cumulative cap " + usd6(g_share.cap) + " USD"));
     if (g_share.ring) {
         const double combinedCap = static_cast<double>(ai::kCombinedCapMicros) / 1e6;
         c["combined_cap_usd"] = combinedCap;
@@ -1341,11 +1346,12 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
             c["key_ring_error"] = l.error().code;
             reasons.push(Json("key ring: " + l.error().code));
         } else {
-            const double used = static_cast<double>(l.value().combinedSpentMicros() + l.value().combinedReservedMicros()) / 1e6;
+            const std::int64_t usedMicros = l.value().combinedSpentMicros() + l.value().combinedReservedMicros();
+            const double used = static_cast<double>(usedMicros) / 1e6;
             c["combined_used_usd"] = used;
             c["combined_room_usd"] = std::max(0.0, combinedCap - used);
-            if (used + runWorst > combinedCap + 1e-9)
-                reasons.push(Json("the key ring's " + usd6(used) + " USD plus the run's worst case " + usd6(runWorst) + " USD exceeds the combined cap " +
+            if (usedMicros + runMicros > ai::kCombinedCapMicros)
+                reasons.push(Json("budget.over_combined: the key ring's " + usd6(used) + " USD plus the run's worst case " + usd6(runWorst) + " USD exceeds the combined cap " +
                                   usd6(combinedCap) + " USD"));
         }
         const bool stopped = ai::keyRingHardStopReached(nowUtc());
@@ -4467,6 +4473,7 @@ Preflight preflight(State& s, double cap, double committed, double budget, bool 
     j["prompt_version"] = kPromptVersion;
     j["verdict"] = pf.accepted ? "accepted" : "refused";
     j["reasons"] = reasons;
+    if (g_share.allowanceMicros) j["limits"] = limitReport();  // MG-1079 T026 (FR-005): only with --allowance-usd
     j["utc"] = nowUtc();
     return pf;
 }
@@ -4484,6 +4491,12 @@ void printPreflight(const Preflight& pf) {
                     r["worst_usd_per_turn"].asDouble(), r["worst_usd"].asDouble(), r["title"].asString().c_str());
     std::printf("  Claude worst case: song %.6f USD, album bible %.6f USD (%s: %s)\n", j["claude_song_worst_usd"].asDouble(),
                 j["album"]["worst_usd"].asDouble(), j["album"]["included"].asBool() ? "included" : "left out", j["album"]["reason"].asString().c_str());
+    if (j.contains("limits")) {
+        const Json& l = j["limits"];
+        std::printf("  limits: cumulative cap %s USD, allowance %s, share spent %s USD, run spent %s USD, run reserved %s USD\n",
+                    l["cap_cumulative_usd"].asString().c_str(), l["allowance_usd"].asString().c_str(), l["share_spent_usd"].asString().c_str(),
+                    l["run_spent_usd"].asString().c_str(), l["run_reserved_usd"].asString().c_str());
+    }
     std::printf("  verdict: %s\n", j["verdict"].asString().c_str());
     for (const auto& r : j["reasons"].asArray()) std::printf("    - %s\n", r.asString().c_str());
     std::fflush(stdout);
