@@ -28,3 +28,51 @@ add_test(NAME build.qt_free_core_guard
                  "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_qt_free_guard"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/qt_free_guard_test.cmake")
 set_tests_properties(build.qt_free_core_guard PROPERTIES PASS_REGULAR_EXPRESSION "qt_free_guard: OK" TIMEOUT 300)
+# MG-1011 (Round 8 F27-A): CI concurrency/cancel policy of the three workflow files, with five planted cases
+# (specs/1011-mg-1011-ci-signal-concurrency-cancel-policy/contracts/ci-policy-check.md). Script only, every preset.
+add_test(NAME build.ci_signal_policy
+         COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_ci_signal_policy"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ci_signal_policy_test.cmake")
+set_tests_properties(build.ci_signal_policy PROPERTIES PASS_REGULAR_EXPRESSION "ci_signal_policy: OK" TIMEOUT 120)
+# MG-1012 (Round 8 F27-B): release-folder manifest tool (cmake/repro_manifest.cmake) on planted folders, the committed
+# bin-root manifest and the reproducible-paths option's source declaration
+# (specs/1012-mg-1012-byte-equal-release-folder-manifest/contracts/repro-manifest.md). Never reads out/r6-evidence.
+add_test(NAME build.repro_manifest
+         COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_repro_manifest"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/repro_manifest_test.cmake")
+set_tests_properties(build.repro_manifest PROPERTIES PASS_REGULAR_EXPRESSION "repro_manifest_test: OK" TIMEOUT 300)
+# MG-1013 (Round 8 F27-C): tools/research-tools option split, core-only build (R8F27-AC01), oracle warnings (AC02),
+# incremental graph (AC03) and FP flags on the new blocks (AC06)
+# (specs/1013-mg-1013-tools-tests-research-tools-build/contracts/build-options.md). Each prints `SKIPPED:` (never a
+# pass) where the host has no Ninja or cannot use the build's compiler. All files stay under WORK.
+add_test(NAME build.core_only
+         COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_core_only"
+                 "-DCXX=${CMAKE_CXX_COMPILER}" "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" "-DGENERATOR=${CMAKE_GENERATOR}"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/core_only_test.cmake")
+add_test(NAME build.oracle_warnings
+         COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_oracle_warnings"
+                 "-DCXX=${CMAKE_CXX_COMPILER}" "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" "-DGENERATOR=${CMAKE_GENERATOR}"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/oracle_warnings_test.cmake")
+add_test(NAME build.incremental_graph
+         COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_incremental_graph"
+                 "-DCXX=${CMAKE_CXX_COMPILER}" "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" "-DGENERATOR=${CMAKE_GENERATOR}"
+                 "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DBUILD_DIR=${CMAKE_BINARY_DIR}"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/incremental_graph_test.cmake")
+add_test(NAME build.option_split_fp
+         COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_option_split_fp"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/option_split_fp_test.cmake")
+set_tests_properties(build.core_only PROPERTIES PASS_REGULAR_EXPRESSION "core_only: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
+set_tests_properties(build.oracle_warnings PROPERTIES PASS_REGULAR_EXPRESSION "oracle_warnings: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
+set_tests_properties(build.incremental_graph PROPERTIES PASS_REGULAR_EXPRESSION "incremental_graph: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
+set_tests_properties(build.option_split_fp PROPERTIES PASS_REGULAR_EXPRESSION "option_split_fp: OK" TIMEOUT 600)
+
+# MG-1014 (Round 8 F27-D / F26): tier labels, refusals and reconciliation; full gate vs fast run and unavailable checks.
+add_test(NAME build.tiers
+         COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_tiers"
+                 "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tiers_test.cmake")
+add_test(NAME build.tier_gate
+         COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_tier_gate"
+                 "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tier_gate_test.cmake")
+set_tests_properties(build.tiers PROPERTIES PASS_REGULAR_EXPRESSION "tiers_test: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
+set_tests_properties(build.tier_gate PROPERTIES PASS_REGULAR_EXPRESSION "tier_gate: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)

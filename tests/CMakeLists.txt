@@ -220,3 +220,5 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/CMakeLists.txt")
 
 # MG-992 (Round 7 L4): Windows-only registry; keep last (it marks tests registered above).
 include("${CMAKE_CURRENT_SOURCE_DIR}/windows_only.cmake")
+# MG-1014: test tiers (labels every test; keep this the last line so all tests are registered first).
+include("${CMAKE_CURRENT_SOURCE_DIR}/tiers.cmake")
