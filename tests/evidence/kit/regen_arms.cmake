@@ -1,7 +1,7 @@
 # MG-1062 evidence.r8_kit_regen_arms: the basic and context arms of selective regeneration as kit operations
 # (regen_basic/1, regen_context/1) in a paired development run. `cmake -P` with -DEXE=<mg_evidence>
 # -DSRC=<tests/evidence/kit> -DWORK=<scratch dir>. Exit status only.
-#   pairing   three dev briefs x one seed x two arms: each brief has one basic and one context attempt with the same
+#   pairing   three dev briefs x one seed x two arms (run status ok): one basic and one context attempt with the same
 #             brief seed; all six recorded ok; the result lists both operation versions; the checks and analysis come
 #             from the definition (fixed before the run).
 #   conflict  the context arm with a planted register [60,62] (too narrow for the hook): 3 context attempts failed with
@@ -86,7 +86,7 @@ check_eq("${rn_RC}" "0" "pairing: run exits 0")
 string(JSON st GET "${rn_OUT}" result status)
 string(JSON vb GET "${rn_OUT}" result environment actual operation_versions regen_basic)
 string(JSON vc GET "${rn_OUT}" result environment actual operation_versions regen_context)
-check_eq("${st}|${vb}|${vc}" "completed|1|1" "pairing: completed, both operation versions listed")
+check_eq("${st}|${vb}|${vc}" "ok|1|1" "pairing: ok, both operation versions listed")
 statuses("${WORK}/run" sts)
 message("pairing: ${sts}")
 check_eq("${sts}" "dev-regen-0-5-basic=ok;dev-regen-0-5-context=ok;dev-regen-1-5-basic=ok;dev-regen-1-5-context=ok;dev-regen-2-5-basic=ok;dev-regen-2-5-context=ok"
