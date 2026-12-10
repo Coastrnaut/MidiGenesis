@@ -37,7 +37,7 @@ Goal: hand fixtures read to the hand expectations. Independent test: `oracle.smf
 - [X] T015 [US1] Generate `C/mid/*.mid` from `C/hex/*.hex` with `--hex2mid` once and write `C/manifest.sha256` (mid files plus the nine `planted/corrupt_*.mid` with the S6 sha256 values; refuse if any S6 value differs)
 - [X] T016 [US1] Implement `pairNotes` reporting mode (FIFO per channel and key, vel-0 note-on is an off, `unmatched_off`, `unclosed_note` ends at EOT) in new `tests/oracles/fileformat/tuples.h` and `tuples.cpp`; `noteSpans` unchanged
 - [X] T017 [US1] Write the CTest driver `tests/oracles/fileformat/SmfContract.cmake` (per case: hex2mid sha equals manifest and committed mid; run mode; exact compare with CR stripped; planted files must differ, print first differing line; final summary line)
-- [X] T018 [US1] Register `oracle.smf_contract` and add `tuples.cpp` to `mg_oracle_smf` in `tests/oracles/CMakeLists.txt` (PASS_REGULAR_EXPRESSION on the summary line, TIMEOUT 300)
+- [X] T018 [US1] Register `oracle.smf_contract` and add `tuples.cpp` to `mg_oracle_smf` in `tests/oracles/CMakeLists.txt` (TIMEOUT 300; judged by exit code, no pass pattern, per governance.r6_test_honesty)
 
 ## Phase 5: User Story 3 - Note tuples (P1)
 
