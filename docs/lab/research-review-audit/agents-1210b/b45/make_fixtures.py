@@ -24,11 +24,11 @@ PLANTED = {
     # (missing_s0); P004 ok at 21 and 22, rank picks 22; P005 ok at 21 but no rank.json (pending_rank); others ok at 21.
     "D": {"units": 30, "plans_usable": 26, "itt_0": 1, "missing_s0": 1, "not_run": 1},
     "D pending_rank": 1, "D P004 seed": 22,
-    # RR-3 = C4: P001 plan refused after tokens (failed); P002 0-token refusal then -a2 ok; P003 route failed after the
+    # RR-3 = C4: P001 plan refused after tokens (failed); P002 0-token refusal copied to -seg1-copy, final folder ok; P003 route failed after the
     # plan; P004 cap stop after the plan; P005 0-token refusal (missing_s0); P006 absent; P007 billed 7.50 (tail alarm).
     "RR-3": {"units": 30, "plans_usable": 27, "itt_0": 1, "missing_s0": 1, "not_run": 1, "route_failures": 2},
     "RR-3 route": {"completed": 25, "route_failed": 1, "cap_after_plan": 1},
-    "RR-3 billed": 21.0, "RR-3 billing_reruns": 1, "RR-3 tail": ["P007"],
+    "RR-3 billed": 21.0, "RR-3 billing_reruns": 1, "RR-3 segments": 1, "RR-1 segments": 1, "RR-3 tail": ["P007"],
     "RR-5": {"units": 30, "plans_usable": 30}, "RR-5 billed": 12.0,
     "billed given": {"RR-1": 30.0, "RR-2": 8.0, "RR-4": 20.0}, "total billed": 91.0,
 }
@@ -104,7 +104,8 @@ def rr4(d, rank_dir):
             elif s in ok:
                 recs.append(cell(DIRECT, b, s))
                 os.makedirs(os.path.join(d, "mgl"), exist_ok=True)
-                open(os.path.join(d, "mgl", f"{DIRECT}_{b}_{s}.mgl"), "w").write("song x\n")
+                with open(os.path.join(d, "mgl", f"{DIRECT}_{b}_{s}.mgl"), "w", encoding="utf-8") as fh:
+                    fh.write("song x\n")
             else:
                 recs.append(cell(DIRECT, b, s, "failed", bad))
         if b in ("P001", "P003"):
@@ -132,8 +133,9 @@ def aisong_result(tokens=3000, usd=0.5, plan="ok", status="proposed", committed=
 def rr3(d):
     special = {
         "P001": [("P001", aisong_result(plan="failed", status="refused"))],
-        "P002": [("P002", aisong_result(0, 0.0, "failed", "error", plan_error="provider.http_400")),
-                 ("P002-a2", aisong_result())],
+        # section 62: attempt 1 copied to RR-3-P002-seg1-copy, then resumed in RR-3-P002 (the final folder)
+        "P002": [("P002-seg1-copy", aisong_result(0, 0.0, "failed", "error", plan_error="provider.http_400")),
+                 ("P002", aisong_result())],
         "P003": [("P003", aisong_result(committed=False, error="generation: session failed"))],
         "P004": [("P004", aisong_result(committed=False, error="real.cap: line cap reached"))],
         "P005": [("P005", aisong_result(0, 0.0, "failed", "error", plan_error="provider.http_400"))],
@@ -142,7 +144,13 @@ def rr3(d):
     }
     for b in BRIEFS:
         for folder, res in special.get(b, [(b, aisong_result())]):
-            write_json(os.path.join(d, folder, "result.json"), res)
+            write_json(os.path.join(d, "RR-3-" + folder, "result.json"), res)
+
+
+def stray(d):
+    """A -aN folder under RR (section 62: RR writes none) beside one ordinary brief."""
+    write_json(os.path.join(d, "RR-3-P001", "result.json"), aisong_result())
+    write_json(os.path.join(d, "RR-3-P001-a2", "result.json"), aisong_result())
 
 
 def rr5(d):
@@ -197,9 +205,12 @@ def make(root):
     rr1(os.path.join(lines, "RR-1"))
     rr1_split(os.path.join(lines, "RR-1"), os.path.join(lines, "RR-1a"), os.path.join(lines, "RR-1b"))
     rr2(os.path.join(lines, "RR-2"))
-    rr3(os.path.join(lines, "RR-3"))
+    rr3(os.path.join(lines, "RR"))  # rr.sh layout: RR/RR-3-P0nn and RR/RR-5-P0nn under one parent
     rr4(os.path.join(lines, "RR-4"), os.path.join(lines, "RR-4-rank"))
-    rr5(os.path.join(lines, "RR-5"))
+    rr5(os.path.join(lines, "RR"))
+    stray(os.path.join(lines, "stray", "RR"))
+    # a bench segment copy beside RR-1b (evidence only)
+    write_jsonl(os.path.join(lines, "RR-1b-seg1-copy", "cells.jsonl"), [cell(DIRECT, "P001", 32)])
     arms_csv(os.path.join(root, "arms.csv"))
     return root
 

@@ -31,7 +31,7 @@ class Base(unittest.TestCase):
     def lines(self, *extra, billed=("RR-1=30", "RR-2=8", "RR-4=20")):
         args = ["lines", "--bench", f"RR-1={self.L}/RR-1", "--bench", f"RR-2={self.L}/RR-2",
                 "--bench", f"RR-4={self.L}/RR-4", "--rank", f"RR-4={self.L}/RR-4-rank",
-                "--aisong", f"RR-3={self.L}/RR-3", "--aisong", f"RR-5={self.L}/RR-5",
+                "--aisong", f"RR-3={self.L}/RR", "--aisong", f"RR-5={self.L}/RR",
                 "--cells-out", self.out("rr-cells.csv"), "--md", self.out("l.md"), "--json", self.out("l.json")]
         for b in billed:
             args += ["--billed", b]
@@ -60,8 +60,24 @@ class Lines(Base):
         self.assertAlmostEqual(res["lines"]["RR-1"]["billed_usd"], 30.0)
         self.assertEqual(res["lines"]["RR-1"]["records_ran"], 119)  # P004 s32 direct never written
         self.assertEqual(res["errors"], [])
+        self.assertEqual(len(res["lines"]["RR-1"]["segments"]), fx.PLANTED["RR-1 segments"])
         stopped = rr.main(["lines"] + args + ["--cut", "RR-1a", "--md", self.out("s.md"), "--json", self.out("s.json")])
         self.assertTrue(any("RR-1b given" in e for e in stopped["errors"]))
+
+    def test_rr5_shares_parent_with_rr3(self):
+        res = self.lines()
+        self.assertEqual(res["lines"]["RR-5"]["records_ran"], 30)
+        self.assertEqual(res["lines"]["RR-5"]["segments"], [])
+
+    def test_stray_attempt_folder_is_error(self):
+        res = rr.main(["lines", "--aisong", f"RR-3={self.L}/stray/RR", "--md", self.out("x.md"), "--json", self.out("x.json")])
+        self.assertTrue(any("stray -aN folder" in e and "RR-3-P001-a2" in e for e in res["errors"]))
+        self.assertEqual(self.sample(res, "RR-3")["plans_usable"], 1)  # the -a2 folder is neither attempt nor sample
+
+    def test_segment_copy_given_as_line_is_error(self):
+        res = rr.main(["lines", "--bench", f"RR-1a={self.L}/RR-1a", "--bench", f"RR-1b={self.L}/RR-1b-seg1-copy",
+                       "--md", self.out("y.md"), "--json", self.out("y.json")])
+        self.assertTrue(any("segment evidence, not a line" in e for e in res["errors"]))
 
     def test_arm_b_rr2(self):
         res = self.lines()
@@ -89,7 +105,9 @@ class Lines(Base):
         self.assertEqual(info["billing_reruns"], fx.PLANTED["RR-3 billing_reruns"])
         self.assertEqual([t["brief"] for t in info["tail_alarm"]], fx.PLANTED["RR-3 tail"])
         p2 = next(r for r in res["rows"] if r["sample"] == "RR-3" and r["brief"] == "P002")
-        self.assertTrue(p2["plan"].endswith("P002-a2"))  # G2: the attempt that reached the model
+        self.assertTrue(p2["plan"].endswith("RR-3-P002"))  # section 62: the final folder is the cell
+        self.assertEqual(len(info["segments"]), fx.PLANTED["RR-3 segments"])
+        self.assertAlmostEqual(info["segment_copies_billed_usd"], 0.0)
 
     def test_arm_c_rr5(self):
         res = self.lines()
@@ -208,9 +226,11 @@ class Helpers(unittest.TestCase):
         self.assertEqual(rr.aisong_class(base | {"tokens": 0}), "refused")
         self.assertEqual(rr.aisong_class(base | {"tokens": 0, "refused_by_cap": 1}), "cap")
 
-    def test_attempt_no(self):
-        self.assertEqual(rr.attempt_no("x/RR-3/P002-a2/result.json"), 2)
-        self.assertEqual(rr.attempt_no("x/RR-3/P002/result.json"), 1)
+    def test_g2_over_resumed_record(self):
+        final = {"tokens": 0, "reached_tokens": 900, "plan_real_path": "failed", "codes": ["provider.http_400"],
+                 "refused_by_cap": 0}
+        self.assertEqual(rr.aisong_class(final), "failed")  # a segment reached the model: an outcome, not G3
+        self.assertEqual(rr.aisong_class(final | {"reached_tokens": 0}), "refused")
 
 
 if __name__ == "__main__":

@@ -14,9 +14,9 @@ G2 dedupe and G3/G4 classifier (`../b31/paired_analysis.py`), so both scripts sh
 
 | File | sha256 | What |
 |---|---|---|
-| rr_samples.py | 8fb95ca386a1d8b579a6a630105a1578c77ea95d317b22d6a3e306cfe18d133f | three steps: `lines`, `pools`, `arms` |
-| make_fixtures.py | 379cbbbc6e5585915370fe8b89764ef6a732d94666d72fd90da54f3ab2ddbd9a | synthetic RR-1..RR-5 trees, RR-1a/RR-1b split, rank files, scored arms CSV; planted answers |
-| test_rr_samples.py | 3e4fe91c8b5c24a4b91587c597daff48679ca92a8a8359efd2bfa89447030dec | 23 tests, all pass (`python -I -B test_rr_samples.py`); b31's own tests still pass |
+| rr_samples.py | 0bd4e3cb4d54886d04ca1bf2aa43518004a96baa49148ec08ab2309c1684a836 | three steps: `lines`, `pools`, `arms` |
+| make_fixtures.py | 67dc5df3ccd8925ee5b73264d2474ba4486f48e1cc3e23ec5d73356c68913965 | synthetic RR-1..RR-5 trees in the rr.sh layout, RR-1a/RR-1b split, segment copies, a stray -a2 folder, rank files, scored arms CSV; planted answers |
+| test_rr_samples.py | a8267d24ce5052fb5656aac6faba3b50597093c15c44a8576233a2f429b5a0ac | 26 tests, all pass (`python -I -B test_rr_samples.py`); b31's own tests still pass |
 
 Python standard library only. Run with `python -I -B`.
 
@@ -34,9 +34,18 @@ Python standard library only. Run with `python -I -B`.
 - **Rulings §52 split:** RR-1 may be given as `--bench RR-1a=DIR --bench RR-1b=DIR`. Both folders are read in that
   order as one RR-1 sample. `--billed RR-1a=..`/`RR-1b=..` are summed. `--cut RR-1a` with RR-1b present is an error.
   The A sample is RR-1's claude-direct-mgl cells at seeds 31 and 32.
-- Aisong lines (RR-3, RR-5): every `result.json` under the folder whose path names exactly one brief.
-  - The attempt number comes from a `-aN` folder suffix (default 1).
-  - G2 uses the tokens in `wire_log_totals`.
+- **RR folders (rulings §62).** On a key refusal rr.sh copies the folder to `<folder>-seg<N>-copy` and resumes in
+  `<folder>` from its checkpoint, so nothing is resent and the final folder holds the whole resumed record.
+  - One cell or brief is the final folder. `-segN-copy` folders are segment evidence only: they are counted and
+    listed per line, never read as a separate attempt or sample, and their USD is shown but not added.
+  - Bench: the final folder's cells.jsonl is deduped by G2 over the whole resumed record; sibling segment copies are
+    listed. A segment copy given as a line folder is an error.
+  - A `-aN` folder at or under a given RR folder (or beside it) is an error, and it is never read.
+- Aisong lines (RR-3, RR-5): `--aisong RR-3=<RR dir>` reads `<RR dir>/RR-3-P0nn` (final) and
+  `<RR dir>/RR-3-P0nn-segN-copy` (segments). RR-3 and RR-5 may share one parent folder; each line skips the other's
+  folders. Two final folders for one brief, or segment copies without a final folder, are errors.
+  - G2 over the whole resumed record: the brief reached the model if the final folder or any segment copy has
+    `wire_log_totals` tokens. The outcome fields are the final folder's.
   - A usable plan is `plan.real_path == "ok"`. Otherwise the result is a failed outcome (ITT 0; includes the
     1386e257b plan refusal), unless a cap code makes it G4.
   - The route after a usable plan is completed (`final.committed`), route_failed, or cap_after_plan (§20.6: the plan
@@ -47,7 +56,7 @@ Python standard library only. Run with `python -I -B`.
   - A brief with no compiled plan is failed when all 10 cells are model outcomes (see Q9).
 - Cost (G5, §45):
   - Bench lines take billed USD only from `--billed`. cells.jsonl `usd` is not used.
-  - Aisong lines use the sum of `wire_log_totals.charged_usd` over all attempts (the wire-log sum, §35) unless
+  - Aisong lines use the sum of the final folders' `wire_log_totals.charged_usd` (the wire-log sum, §35) unless
     `--billed` is given.
   - `--booked` is shown beside as booked-not-billed.
   - The total is checked against the 150.00 cap. A missing billed figure makes the total not estimable.
@@ -88,7 +97,7 @@ missing_s0 | not_run), v1..v5` (e63 `share` at engine seeds 1-5).
 ```
 python -I -B rr_samples.py pools --line RR-4=<OS>/RR-4 --out <OS>/RR-4-rank
 python -I -B rr_samples.py lines --bench RR-1a=<OS>/RR-1a --bench RR-1b=<OS>/RR-1b --bench RR-2=<OS>/RR-2 \
-    --aisong RR-3=<OS>/RR-3 --bench RR-4=<OS>/RR-4 --rank RR-4=<OS>/RR-4-rank --aisong RR-5=<OS>/RR-5 \
+    --aisong RR-3=<OS>/RR --bench RR-4=<OS>/RR-4 --rank RR-4=<OS>/RR-4-rank --aisong RR-5=<OS>/RR \
     --billed RR-1a=<USD> --billed RR-1b=<USD> --billed RR-2=<USD> --billed RR-4=<USD> [--booked ..] [--cut RR-n] \
     --cells-out rr-cells.csv --md rr-lines.md --json rr-lines.json
 python -I -B rr_samples.py arms --cells all-arm-samples.csv [--brief-agg mean|median] --md rr-arms.md --json rr-arms.json
@@ -126,11 +135,9 @@ python -I -B rr_samples.py arms --cells all-arm-samples.csv [--brief-agg mean|me
 - **Q10. RR pool membership.** As R-5 D1, a pool lists every existing .mgl, not only status-ok cells. The bench writes
   an .mgl whenever the answer held one (real_validation.cpp:2390), so a plan that failed bench validation could enter
   the pool.
-- **Q11. RR-3/RR-5 attempts on disk.** rr.sh resumes on the same `--out` (§32 update 3), so an attempt-1 result.json
-  may be overwritten.
-  - Script: reads every result.json per brief and orders the attempts by `-aN` suffix. Two files with one attempt
-    number are an error.
-  - The lead should confirm the folder layout before `lines` runs.
+- **Q11. Settled by rulings §62** (lead's answer): see "RR folders" above. One assumption remains for the lead to
+  confirm: the resumed process appends to the final folder's wire log, so its `wire_log_totals.charged_usd` covers
+  segment 1 too. The script bills the final folder only and shows the segment copies' USD beside it, never added.
 - **Q12. Tail alarm on bench lines.** The 6.00 USD per-cell alarm cannot be checked from G5 sources, because
   cells.jsonl `usd` is not billed USD. The script checks the per-brief alarm on aisong lines only. The driver's own
   alarm log is the record for bench lines.

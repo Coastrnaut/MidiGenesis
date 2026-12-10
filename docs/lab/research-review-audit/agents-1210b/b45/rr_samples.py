@@ -72,11 +72,37 @@ def money(specs):
     return {k: sum(float(x) for x in v) for k, v in kv(specs).items()}
 
 
-# ---------- aisong (RR-3, RR-5): one process per brief, attempts by folder suffix ----------
+# ---------- RR folders (rulings section 62): the final folder is the cell; -segN-copy folders are evidence ----------
+# On a key refusal rr.sh copies the folder to <folder>-seg<N>-copy and resumes in <folder> from its checkpoint, so the
+# final folder holds the whole resumed record. RR never writes -aN folders; one found under RR is an error.
+# Aisong briefs: RRDIR/<line>-P0nn (final) and RRDIR/<line>-P0nn-segN-copy (evidence); RR-3 and RR-5 may share RRDIR.
 
-def attempt_no(path):
-    m = re.findall(r"-a(\d+)(?=[\\/]|$)", os.path.dirname(path))
-    return int(m[-1]) if m else 1
+SEG = re.compile(r"-seg(\d+)-copy$")
+STRAY = re.compile(r"-a\d+$")
+
+
+def parts(path):
+    return [x for x in re.split(r"[\\/]", path) if x]
+
+
+def seg_copies(folder):
+    """Sibling <folder>-segN-copy folders of one final folder (segment evidence only)."""
+    folder = os.path.normpath(folder)
+    parent, base = os.path.split(folder)
+    if not os.path.isdir(parent or "."):
+        return []
+    pat = re.compile(re.escape(base) + r"-seg\d+-copy$")
+    return sorted(os.path.join(parent, d) for d in os.listdir(parent or ".") if pat.match(d))
+
+
+def stray_folders(root):
+    """Any -aN folder at or under root (and -aN siblings of root): an error under section 62."""
+    root = os.path.normpath(root)
+    out = [d for d, _, _ in os.walk(root) if STRAY.search(os.path.basename(d))]
+    parent, base = os.path.split(root)
+    if os.path.isdir(parent or "."):
+        out += [os.path.join(parent, d) for d in os.listdir(parent or ".") if re.match(re.escape(base) + r"-a\d+$", d)]
+    return sorted(out)
 
 
 def aisong_record(path):
@@ -85,7 +111,7 @@ def aisong_record(path):
         out = json.load(fh)
     wlt, plan, final = out.get("wire_log_totals") or {}, out.get("plan") or {}, out.get("final") or {}
     codes = [c for c in (plan.get("error"), plan.get("failure_code"), out.get("error")) if c]
-    return {"file": path, "attempt": attempt_no(path),
+    return {"file": path,
             "tokens": (wlt.get("input_tokens") or 0) + (wlt.get("output_tokens") or 0),
             "billed": wlt.get("charged_usd") or 0.0, "refused_by_cap": wlt.get("refused_by_cap") or 0,
             "plan_real_path": plan.get("real_path"), "plan_status": plan.get("status"),
@@ -93,9 +119,11 @@ def aisong_record(path):
 
 
 def aisong_class(r):
-    """G3/G4 for aisong: no token -> refused or cap; plan ok -> usable; otherwise a model outcome unless a cap code."""
+    """G3/G4 for aisong: no token -> refused or cap; plan ok -> usable; otherwise a model outcome unless a cap code.
+    G2 over the whole resumed record: the cell reached the model if the final folder or any segment copy has tokens
+    (r["reached_tokens"]); the outcome fields are the final folder's."""
     cap = any(c.startswith(CAP_CODES) for c in r["codes"])
-    if r["tokens"] == 0:
+    if max(r["tokens"], r.get("reached_tokens", 0)) == 0:
         return "cap" if cap or r["refused_by_cap"] else "refused"
     if r["plan_real_path"] == "ok":
         return "accepted"
@@ -110,21 +138,40 @@ def route_outcome(r):
     return "cap_after_plan" if any(c.startswith(CAP_CODES) for c in r["codes"]) else "route_failed"
 
 
-def load_aisong(folder):
-    """{brief: (final record or None, all attempts)}. G2: the last attempt that reached the model, else the last."""
-    found = {}
+def load_aisong(folder, line):
+    """{brief: (final record or None, segment copies)} for one aisong line. Brief folders are <line>-P0nn (as written
+    by rr.sh, e.g. RR/RR-3-P005) or P0nn inside a folder of that line only; <..>-segN-copy folders are segments."""
+    finals, segs, errors = {}, {}, []
+    other = [n for n in LINES if n != line]
     for p in sorted(glob.glob(os.path.join(folder, "**", "result.json"), recursive=True)):
-        ids = set(re.findall(r"P0[0-3]\d", os.path.relpath(p, folder)))
-        if len(ids) == 1:
-            found.setdefault(ids.pop(), []).append(aisong_record(p))
-    out, errors = {}, []
+        comp = parts(os.path.relpath(os.path.dirname(p), folder))
+        if any(c.startswith(o + "-") or c == o for c in comp for o in other):
+            continue  # another RR line under the same parent folder
+        if any(STRAY.search(c) for c in comp):
+            continue  # reported by stray_folders
+        ids = set(re.findall(r"P0\d\d", "/".join(comp)))
+        if len(ids) != 1:
+            continue
+        b = ids.pop()
+        if b not in PROMPTS:
+            errors.append(f"brief {b} outside P001-P030")
+            continue
+        rec = aisong_record(p)
+        if any(SEG.search(c) for c in comp):
+            segs.setdefault(b, []).append(rec)
+        elif b in finals:
+            errors.append(f"{b}: two final folders ({finals[b]['file']}, {p})")
+        else:
+            finals[b] = rec
+    errors += [f"stray -aN folder (RR writes none, section 62): {d}" for d in stray_folders(folder)]
+    out = {}
     for b in BRIEFS:
-        recs = sorted(found.get(b, []), key=lambda r: r["attempt"])
-        if len({r["attempt"] for r in recs}) != len(recs):
-            errors.append(f"{b}: two result.json files share one attempt number")
-        reached = [r for r in recs if r["tokens"] > 0]
-        out[b] = ((reached or recs or [None])[-1], recs)
-    errors += [f"brief {b} outside P001-P030" for b in found if b not in PROMPTS]
+        r, ss = finals.get(b), segs.get(b, [])
+        if r is None and ss:
+            errors.append(f"{b}: segment copies but no final folder")
+        if r is not None:
+            r = r | {"reached_tokens": max([r["tokens"]] + [x["tokens"] for x in ss])}
+        out[b] = (r, ss)
     return out, errors
 
 
@@ -168,7 +215,11 @@ def d_cell(cell_classes, rank_status):
 def bench_cells(name, paths):
     """paths: the line's folders or cells.jsonl files in run order (RR-1a then RR-1b for RR-1)."""
     kind, arms, seeds, arm, sample_arm, _ = LINES[name]
-    finals, superseded = dedupe(name, [r for p in paths for r in read_cells(p)])
+    finals, superseded = dedupe(name, [r for p in paths for r in read_cells(p)])  # G2 over the whole resumed record
+    folders = [p if os.path.isdir(p) else os.path.dirname(p) for p in paths]
+    segments = [s for f in folders for s in seg_copies(f)]
+    errors = [f"{p}: a -segN-copy folder is segment evidence, not a line (section 62)" for p in folders if SEG.search(os.path.basename(os.path.normpath(p)))]
+    errors += [f"stray -aN folder (RR writes none, section 62): {d}" for f in folders for d in stray_folders(f)]
     bad = [list(k) for k, r in finals.items() if r["arm"] not in arms or r["seed"] not in seeds or r["prompt"] not in PROMPTS]
     cells = {}
     for b in BRIEFS:
@@ -178,7 +229,8 @@ def bench_cells(name, paths):
     expected_cells = len(arms) * len(seeds) * 30
     ran = sum(1 for k, r in finals.items() if list(k) not in bad)
     return cells, {"records_ran": ran, "expected": expected_cells, "out_of_protocol": bad,
-                   "billing_reruns": len(superseded), "superseded": superseded}
+                   "billing_reruns": len(superseded), "superseded": superseded,
+                   "segments": segments, "errors": errors}
 
 
 def analyse_lines(a):
@@ -205,6 +257,7 @@ def analyse_lines(a):
         if kind == "bench":
             cells, facts = bench_cells(n, bench[n])
             facts["files"] = bench[n]
+            res["errors"] += [f"{n} {e}" for e in facts.pop("errors")]
             info.update(facts)
             if n == "RR-4":
                 cells, info["d"] = rr4_cells(cells, ranks.get(n, [None])[-1])
@@ -217,7 +270,7 @@ def analyse_lines(a):
                                         "cls": c, "plan": f"mgl/{sample_arm}_{b}_{s}.mgl" if c == "ok" else "", "seed": s})
             counts = [c for c, _ in cells.values()]
         else:
-            briefs, errors = load_aisong(ais[n][-1])
+            briefs, errors = load_aisong(ais[n][-1], n)
             res["errors"] += [f"{n} {e}" for e in errors]
             counts, routes, tail = [], {}, []
             for b, (r, recs) in briefs.items():
@@ -226,15 +279,17 @@ def analyse_lines(a):
                 ro = route_outcome(r) if c == "ok" else None
                 if ro:
                     routes[ro] = routes.get(ro, 0) + 1
-                usd = sum(x["billed"] for x in recs)
+                usd = r["billed"] if r else 0.0  # the final folder's wire log covers the resumed record (Q11)
                 if usd > TAIL_USD:
                     tail.append({"brief": b, "billed_usd": usd})
                 res["rows"].append({"arm": "C", "brief": b, "sample": n, "set": "rr", "primary": 0, "cls": c,
                                     "plan": os.path.dirname(r["file"]) if c == "ok" else "", "seed": 1})
             info.update({"records_ran": sum(1 for r, _ in briefs.values() if r), "expected": 30,
-                         "billing_reruns": sum(max(len(recs) - 1, 0) for _, recs in briefs.values()),
+                         "billing_reruns": sum(1 for _, recs in briefs.values() if recs),
+                         "segments": [x["file"] for _, recs in briefs.values() for x in recs],
                          "route": routes, "tail_alarm": tail,
-                         "result_json_billed_usd": sum(x["billed"] for _, recs in briefs.values() for x in recs)})
+                         "result_json_billed_usd": sum(r["billed"] for r, _ in briefs.values() if r),
+                         "segment_copies_billed_usd": sum(x["billed"] for _, recs in briefs.values() for x in recs)})
             if n not in billed:  # aisong: result.json wire_log_totals.charged_usd is itself the wire-log sum (section 35)
                 info["billed_usd"] = info["result_json_billed_usd"]
         info["cells"] = {c: counts.count(c) for c in CLASSES + ("pending_rank",) if counts.count(c)}
@@ -423,6 +478,9 @@ def md_lines(r):
             out.append(f"\n{n} briefs over the {TAIL_USD:.2f} USD tail alarm: {json.dumps(i['tail_alarm'])}.")
         if i.get("d"):
             out.append(f"\n{n} rank statuses: {json.dumps(i['d']['statuses'])}.")
+        if i.get("segments"):
+            out.append(f"\n{n} segment copies (evidence only, not attempts or samples): {len(i['segments'])}: "
+                       f"{[os.path.basename(os.path.dirname(x)) if x.endswith('result.json') else os.path.basename(x) for x in i['segments']]}.")
         if i.get("out_of_protocol"):
             out.append(f"\n{n} out-of-protocol records (dropped): {i['out_of_protocol']}.")
     out.append("\n\nErrors: " + ("; ".join(r["errors"]) if r["errors"] else "none") + "\n")
