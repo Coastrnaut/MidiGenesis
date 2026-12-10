@@ -6,6 +6,7 @@
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
+#include <initializer_list>
 #include <string>
 
 #include "midigenesis/core/project.h"
@@ -63,7 +64,7 @@ MG_TEST_MAIN(mgl_fold_core_check) {
           d->message == "theme T statement 2: DEVELOPMENT sequential folded 2 pitch(es) by octaves into 0..127");
     CHECK(d->path == "/themes/0/development" && d->location.line == doc.document->themes[0].loc.line);
     CHECK(projectText(*r1.composition) == projectText(*r0.composition));  // notes unchanged by the option
-    for (const auto* p : {"NONE", nullptr}) {
+    for (const char* p : std::initializer_list<const char*>{"NONE", nullptr}) {
         auto other = mgl::parseText(p ? plan("G9 G9", p) : plan("C5 E5", "SEQUENTIAL"));
         CHECK(other.ok());
         const auto r = mgl::compile(*other.document, on);

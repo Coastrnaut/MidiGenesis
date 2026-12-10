@@ -208,7 +208,7 @@ int us2() {
         for (const auto& t : h1.envelope.score.tracks) notes1 += t.notes.size();
         CHECK(h1.revision.envelopeHash == h0.revision.envelopeHash);
         CHECK(notes1 == notes0);
-        CHECK(h1.revision.lockHash == h0.revision.lockHash && orch::lockSummaryOf(h1.envelope.score) == orch::lockSummaryOf(h0.envelope.score));
+        CHECK(h1.revision.lockHash == h0.revision.lockHash && h1.envelope.score.metadata == h0.envelope.score.metadata);
     }
     std::printf("us2: conflict refused with chord and tick, soft and unlocked allowed, hard register refused, cancel 3 of 3\n");
     return 0;
