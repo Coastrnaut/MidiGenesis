@@ -15,6 +15,29 @@ evidence.r7_run_entry), `tests/r6/r7/run_rendering_check.py` (229 lines, evidenc
 assertion map, the old Python tests and the new compiled tests run side by side on the same planted inputs and mutants,
 all agreeing, before the Python harness files are removed. Acceptance R8F35-AC02.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: What is a mutant for the side-by-side proof, given that the subject is a built binary? → A: a copy of the
+  evidence.r7_oracle_runner export with one planted change in its scripts/experiments/run_experiment.py (an outcome
+  word, an exit code, a written byte of result.md or manifest.json, a context attribute name, a wording rule, a reason
+  text); both the old and the new test run against each copy (MG_R7_ORACLE_RUNNER pointed at it) and must give the same
+  verdict per test.
+- Q: How is the volatile setup line normalized before comparing attempts.jsonl? → A: as before: the setup line's
+  envelope_sha256 and the MCP song.read line's answer_sha256 become "volatile" and the line is re-serialized with sorted
+  keys; the same transform is applied to both runners' files, so any deterministic sorted-key serialization keeps the
+  comparison's strength.
+- Q: How does the compiled test run the old wording check (row O5)? → A: one Python subprocess over all committed
+  result.md files (git ls-files, out/ skipped) that imports the repository's run_experiment.py and prints the findings
+  as JSON; the evidence tool's `result wording` runs per file as before.
+- Q: Is the old argument contract kept (`--mg-evidence`, `--dev-bin`, `--standin`)? → A: yes, plus `--case`,
+  `--repo`, `--python` and `--git` for the program; MG_R7_ORACLE_RUNNER is still read from the environment.
+- Q: Does the shared planted-root port change the existing runner harness's behaviour? → A: no: the class moves
+  unchanged into a shared test header; governance.r6_runner and the r6_runner_harness cases must still pass.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead, who merges and gates the slice, QA and research reviewers, who must see that no
