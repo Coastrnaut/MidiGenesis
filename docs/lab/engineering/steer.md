@@ -661,3 +661,51 @@ The owner answered each question in 11.8.5 in the PM session, after the PM put t
 - tags;
 - retirement;
 - main code changes.
+
+## 12. Steering round 2: repo state and high-value opportunities (owner request 2026-12-09, about 22:00 EST)
+
+**Owner request (paraphrased by the PM):**
+- another round of independent steering;
+- deep research on the state of the repository;
+- high-value opportunities to implement and to experiment, generating more work for the living backlog.
+
+**Process:**
+1. The independent reviewer writes 12.2 on `round8/integ`.
+2. The PM reviews it in 12.3.
+3. The owner decides in 12.4.
+4. Only then does the reviewer update `docs/lab/engineering/backlog.md` on `chore/r8-living-backlog`, through a second prompt.
+
+### 12.1 PM brief: state at the request
+
+**Branches:**
+- `main` carries the freeze records, deviation items 36-41 and sections 8-11 of this file.
+- `round8/integ` (after main is merged into it) carries the Round 8 work in progress: 61 commits of tooling, layout, governance and the pending branch-local ledger.
+- `chore/r8-living-backlog` (18124b2bf) holds the living backlog. It folds the Round 8 master plan, the fold register and the Wave P documentation plan, and merges into `round8/integ` at the next amendment window.
+
+**RC1 (exploratory, owner 2026-12-09 12:05 EST):**
+- MG-769 freeze 3190b5597, record 3b30d4a9b. The paid lane runs until Sat Dec 12 23:59 EST under a combined 1000 USD cap: Evidence 500, MIDI 400, buffer 100.
+- **Evidence lane, in order:**
+  1. RP-031 stage 2 (running);
+  2. supplement blocks R-1..R-6;
+  3. offline entries, from a detached worktree at 3b30d4a9b (deviation disclosures pending): 24 ordinary entries, plus 11 corpus entries run as frozen without the regenerated corpus (owner 21:44 EST);
+  4. one quiet window for E06/E29/E41/E46/E49;
+  5. the MIDI lane (high-effort songs for Ableton) after that.
+- Round 8 merges into main through batch gates once the experiments are done, while MIDI runs (deviation item 41, CLAUDE.md 55b1cfa0d).
+
+**Decided directions:**
+- Reproduction in the order Windows (same host), then Linux (WSL), then macOS (A-ind).
+- The 400 USD study is exploratory, on research-written development briefs; it makes no confirmatory claim.
+- The documentation system per 11.10: Sphinx/MyST/Sphinx-Needs, a reverse-V with three authored layers, a mapping file for tests, Spec Kit unchanged with a shadow projection, a zero-deletion pilot, then signed retirement waves after X06.
+- Repository Python is cut to the experiment pipeline and, from Wave 0, the docs environment.
+
+**Known gaps the reviewer may weigh:**
+- the frozen runner has no route to the X38 regenerated corpus;
+- evidence-build.json is untracked at the freeze SHA (a registration gap);
+- MG-1086 spec deletion is re-scoped to 11.10;
+- product items deferred in the post-experiments sweep: the fullsong dry-run probe, runner_slim flake, oracle flags, MG-962 D16/D18, pin_manifest, MG-965 follow-up, MG-642 AB 4096, MG-896.
+
+### 12.2 Independent review (reserved for the reviewer)
+
+### 12.3 PM review of 12.2 (reserved)
+
+### 12.4 Owner decisions (reserved)
