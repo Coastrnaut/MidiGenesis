@@ -9,7 +9,7 @@
 - `std::optional<std::string> staleMessage(std::string_view baseToken, std::string_view currentToken)` - nullopt when equal.
 
 ## Window
-- Action `actionImportMidi` "Import &MIDI..." in File; `Status MainWindow::importMidiFile(const QString& path)`;
+- Action `actionImportMidi` "Im&port MIDI..." (access key P; &M is taken by Export production &MIDI) in File; `Status MainWindow::importMidiFile(const QString& path)`;
   `setImportPathProvider(std::function<QString()>)` for automated runs. Refusals: `import.not_midi`, `import.empty`,
   `import.cancelled` (unsaved-changes question cancelled); status text in words, file name only.
 

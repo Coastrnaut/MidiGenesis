@@ -28,6 +28,9 @@ Autonomous run: each answer is the recommended reversible default (no blocking q
   workspace attached, through the workspace's compare-and-commit acceptance. Both refuse a moved base the same way.
 - Q: Which control performs Undo? → A: The window's existing Undo command (Edit > Undo, Ctrl+Z); the panel's Undo
   button runs that same command and is shown only while the accepted proposal's revision is the current one.
+- Implementation note (2026-12-10, wording only, no FR/SC change): the File menu entry reads "Im&port MIDI..." (access
+  key P) because &M already belongs to Export production &MIDI and &I to Import Portable Archive; the action id
+  `actionImportMidi` and every requirement are unchanged.
 - Q: Where is the task log written? → A: As JSON (`midigenesis.develop_idea_task/1`) to the path in the environment
   variable `MG_DEVELOP_IDEA_REPORT` when set; nothing is written otherwise.
 
