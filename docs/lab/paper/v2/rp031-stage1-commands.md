@@ -287,3 +287,26 @@ bottom.
 
 Correction note (2026-12-09, appended): in the hand-over record above, "the protocol's section 5 table" means the
 section 3 table of rc1-supplement-spend-plan.md at 943095e2f (section 5 is the owner question).
+
+Order change note (2026-12-09, appended before R-1): owner direction, relayed verbatim by the PM at about 20:45 EST:
+"round8 can merge into main after the experiments are done, while the midi run is happening. so focus on finishing
+the epxeriments plan and completing those runs first, so we can merge ronud8 into main and start gating again".
+The alternating hand-over above (R-1, M0, R-2, M1, ...) is replaced by this order:
+1. Stage 2 closes; the lead re-hashes the bin-root against cddd8b152 and runs the X38 check.
+2. R-1, R-2, R-3, R-4, R-5, R-6 back to back, with no MIDI line between them. The 35 non-quiet offline entries run
+   beside them, each operator line naming the running line.
+3. The quiet window right after R-6: the five quiet entries (E06, E29, E41, E46, E49) in one gap with no paid line,
+   no MIDI, no build, no ctest, no gate and no build token, after research sends "research quiet" with a sha.
+4. Then M0 and the MIDI lane (M0-M5, leftover, reserve).
+Unchanged: S0 is read from spend-total right after stage 2 closes (research spent plus the whole ring's printed
+reserved amount), R0 = min(370, 499.00 - S0), CAPS = S0 + R0, the ranks that fit are logged before R-1; the exact
+lines, the stage 2 guards, the effort-block split, research's per-block checks, the stop times (no new research
+bench line after Sat Dec 12 22:00 EST, no new aisong brief after 22:30 EST) and the cut-from-the-bottom rule. The
+"lock free" hand-over line is still written at the end of each block; with no MIDI between blocks the next block
+starts only after spend-total shows no reserved amount for the finished one.
+"Experiments done" (research definition): stage 2, R-1 to R-6 and all 40 offline entries recorded; every evidence
+block-end commit and offline record saved to MidiGenesis-out with its sha256 index and a holdout path check of 0;
+an evidence spend snapshot; a custody snapshot (bin-root against cddd8b152, each evidence run folder against its
+MANIFEST); and research's written verdict with a sha. Round 8 may merge into main only after that, and never inside
+the quiet window. This note changes the run order only, not the protocol's arms, caps, analysis or stop rules; the
+order change is proposed to the owner as a deviation row (the lead appends it with the owner's words).
