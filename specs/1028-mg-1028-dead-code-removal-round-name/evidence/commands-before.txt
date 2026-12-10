@@ -1,0 +1,3 @@
+ninja -t commands of build/windows-msvc-ninja at 1b4d9d1ca (full file kept outside the repo: C:/GIT/MidiGenesis-tmp/mg-1028-1030-split/commands-before.txt)
+lines 3289
+sha256 087c52b29f4faa18897b5eee7d6c06ccc967722f27f7ec953003e08770d2a68b

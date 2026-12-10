@@ -406,6 +406,133 @@ midi::SmfFile stemSmf(const ProductionSmf& p, std::size_t trackIndex) {
     return f;
 }
 
+// MG-1040 (R8F12-AC02): clip file of one track over the half-open region [rec.startTick, rec.endTick).
+bool clipSmf(const ProductionSmf& p, std::size_t trackIndex, ClipRecord& rec, midi::SmfFile& out) {
+    const Tick s = rec.startTick, e = rec.endTick, len = e - s;
+    auto isOn = [](const midi::RawEvent& x) { return !x.isMeta() && !x.isSysEx() && x.kind() == 0x90 && x.data.size() > 1 && x.data[1] > 0; };
+    auto isOff = [](const midi::RawEvent& x) {
+        return !x.isMeta() && !x.isSysEx() && (x.kind() == 0x80 || (x.kind() == 0x90 && x.data.size() > 1 && x.data[1] == 0));
+    };
+    auto byTick = [&](std::vector<midi::RawEvent> v) {  // note-offs before note-ons at one tick, as the writer orders them
+        std::stable_sort(v.begin(), v.end(), [&](const midi::RawEvent& a, const midi::RawEvent& b) {
+            if (a.tick != b.tick) return a.tick < b.tick;
+            return isOff(a) && isOn(b);
+        });
+        return v;
+    };
+    auto at = [](midi::RawEvent x, Tick t) { x.tick = t; return x; };
+    auto eot = [&] { midi::RawEvent x; x.tick = len; x.status = 0xFF; x.metaType = 0x2F; return x; };
+
+    // Conductor: track name, the tempo, meter and key in force at the start (at local 0), changes inside the region.
+    midi::RawTrack cond;
+    {
+        const auto ev = byTick(p.song.tracks[0].events);
+        const midi::RawEvent* state[3] = {nullptr, nullptr, nullptr};  // tempo, meter, key
+        auto slot = [](const midi::RawEvent& x) { return x.metaType == 0x51 ? 0 : x.metaType == 0x58 ? 1 : x.metaType == 0x59 ? 2 : -1; };
+        bool named = false;
+        for (const auto& x : ev) {
+            if (x.isMeta() && x.metaType == 0x03 && x.tick == 0 && !named) { cond.events.push_back(x); named = true; }
+            if (x.isMeta() && slot(x) >= 0 && x.tick <= s) state[slot(x)] = &x;
+        }
+        for (const auto* x : state)
+            if (x) cond.events.push_back(at(*x, 0));
+        for (const auto& x : ev) {
+            if (x.isMeta() && (x.metaType == 0x2F || (x.metaType == 0x03 && x.tick == 0))) continue;
+            if (x.isMeta() && slot(x) >= 0 && x.tick <= s) continue;
+            if (x.tick >= s && x.tick < e) cond.events.push_back(at(x, x.tick - s));
+        }
+        cond.events.push_back(eot());
+    }
+
+    // Track: pair notes first in, first out per (channel, key).
+    const auto ev = byTick(p.song.tracks[trackIndex + 1].events);
+    std::vector<std::ptrdiff_t> offOf(ev.size(), -1);
+    {
+        std::map<std::pair<int, int>, std::vector<std::size_t>> open;
+        for (std::size_t i = 0; i < ev.size(); ++i) {
+            if (isOn(ev[i])) open[{ev[i].channel(), ev[i].data[0]}].push_back(i);
+            else if (isOff(ev[i])) {
+                auto& q = open[{ev[i].channel(), ev[i].data[0]}];
+                if (!q.empty()) { offOf[q.front()] = static_cast<std::ptrdiff_t>(i); q.erase(q.begin()); }
+            }
+        }
+    }
+    const std::size_t tr = trackIndex + 1;
+    midi::RawTrack track;
+    std::vector<midi::RawEvent> body;
+    std::vector<bool> used(ev.size(), false);
+    bool content = false, named = false;
+    const midi::RawEvent* program = nullptr;
+    std::map<int, int> ccState;  // controller -> value in force before the start
+    int sustainAtEnd = 0;
+    for (std::size_t i = 0; i < ev.size(); ++i) {
+        const auto& x = ev[i];
+        if (isOn(x)) {
+            const Tick off = offOf[i] >= 0 ? ev[static_cast<std::size_t>(offOf[i])].tick : x.tick;
+            if (x.tick >= s && x.tick < e) {
+                content = true;
+                body.push_back(at(x, x.tick - s));
+                if (offOf[i] >= 0) {
+                    used[static_cast<std::size_t>(offOf[i])] = true;
+                    body.push_back(at(ev[static_cast<std::size_t>(offOf[i])], std::min(off, e) - s));
+                }
+                if (off > e) rec.tails.push_back({tr, x.data[0], x.tick, off, e});
+            } else if (x.tick < s && off > s) {
+                if (offOf[i] >= 0) used[static_cast<std::size_t>(offOf[i])] = true;
+                rec.pickups.push_back({tr, x.data[0], x.tick, off, 0});
+            } else if (offOf[i] >= 0) {
+                used[static_cast<std::size_t>(offOf[i])] = true;
+            }
+            continue;
+        }
+        if (isOff(x) || used[i]) continue;
+        if (x.isMeta()) {
+            if (x.metaType == 0x2F) continue;
+            if (x.metaType == 0x03 && !named && x.tick <= s) { track.events.push_back(at(x, 0)); named = true; continue; }
+            if (x.tick >= s && x.tick < e) body.push_back(at(x, x.tick - s));
+            continue;
+        }
+        if (x.tick < s) {
+            if (x.kind() == 0xC0) program = &x;
+            if (x.kind() == 0xB0 && x.data.size() > 1) ccState[x.data[0]] = x.data[1];
+            continue;
+        }
+        if (x.tick >= e) continue;
+        content = true;
+        body.push_back(at(x, x.tick - s));
+    }
+    if (!content) return false;
+    const int ch = [&] {
+        for (const auto& x : ev)
+            if (!x.isMeta() && !x.isSysEx()) return x.channel();
+        return 0;
+    }();
+    if (program) track.events.push_back(at(*program, 0));
+    if (auto it = ccState.find(64); it != ccState.end() && it->second > 0) {
+        track.events.push_back(chanEvent(0, 0xB0, ch, {64, static_cast<std::uint8_t>(it->second)}));
+        rec.sustain.push_back({tr, "start", 0});
+    }
+    for (const auto& [ctl, v] : ccState)
+        if (ctl != 64) rec.controllerState.push_back({tr, ctl, v});
+    sustainAtEnd = ccState.count(64) ? ccState[64] : 0;
+    for (const auto& x : body) {
+        if (!x.isMeta() && !x.isSysEx() && x.kind() == 0xB0 && x.data.size() > 1 && x.data[0] == 64) sustainAtEnd = x.data[1];
+        track.events.push_back(x);
+    }
+    if (sustainAtEnd > 0) {
+        track.events.push_back(chanEvent(len - 1, 0xB0, ch, {64, 0}));
+        rec.sustain.push_back({tr, "end", len - 1});
+    }
+    track.events.push_back(eot());
+    out = midi::SmfFile{};
+    out.format = 1;
+    out.division = p.song.division;
+    out.bankSelectFirst = p.song.bankSelectFirst;
+    out.tracks = {cond, track};
+    midi::namePartFile(out);
+    return true;
+}
+
 // ---------------- names ----------------
 std::string gmProgramName(int program) {
     static const char* const kNames[128] = {
@@ -482,10 +609,15 @@ std::string dawImportChecklist(const Json& m) {
     for (const auto& t : m["tempos"].asArray())
         o << "- [ ] Tempo " << fmtBpm(t["bpm"].asDouble()) << " BPM at tick " << t["tick"].asInt() << " (bar " << t["bar"].asInt() << ")\n";
     for (const auto& t : m["meters"].asArray())
-        o << "- [ ] Time signature " << t["numerator"].asInt() << "/" << t["denominator"].asInt() << " at tick " << t["tick"].asInt() << "\n";
+        o << "- [ ] Time signature " << t["numerator"].asInt() << "/" << t["denominator"].asInt() << " at tick " << t["tick"].asInt()
+          << (t["bar"].isInt() ? " (bar " + std::to_string(t["bar"].asInt()) + ")" : std::string()) << "\n";
     o << "- [ ] Song file `" << m["song"]["file"].asString() << "` imports as " << (m["song"]["tracks"].asInt() - 1)
       << " MIDI tracks (plus the tempo/marker track) in the order below\n"
-      << "- [ ] Every stem file starts at bar 1 and ends at the same time as the song\n\n"
+      << "- [ ] Every stem file starts at bar 1 and ends at the same time as the song\n"
+      // MG-1039 (R8F12-AC03): host behavior with stems that carry tempo changes is documented, never claimed.
+      << "- Tempo and time-signature changes are written to the song file and to the conductor track of every stem. Whether a DAW "
+         "applies them when only a stem is imported depends on the DAW; import the song file first to set the project tempo map "
+         "(pending human validation).\n\n"
       << "## Tracks\n\n| # | File | Name | Channel | Program | Notes | Pitch range | Keyswitches | Lanes |\n|---|---|---|---|---|---|---|---|---|\n";
     for (const auto& s : m["stems"].asArray()) {
         std::string range = s["pitch_min"].isNull() ? std::string("-") : keyName(static_cast<int>(s["pitch_min"].asInt()), 4) + ".." + keyName(static_cast<int>(s["pitch_max"].asInt()), 4);
@@ -494,6 +626,21 @@ std::string dawImportChecklist(const Json& m) {
         o << "| " << s["index"].asInt() << " | " << (s["file"].isNull() ? "excluded: " + s["excluded"].asString() : "`" + s["file"].asString() + "`") << " | "
           << s["name"].asString() << " | " << s["channel"].asInt() << " | " << s["program"].asInt() << " " << s["gm_name"].asString() << " | "
           << s["note_count"].asInt() << " | " << range << " | " << s["keyswitch_count"].asInt() << " | " << (lanes.empty() ? "-" : lanes) << " |\n";
+    }
+    // MG-1040 (FR-010): each clip with its bars and length, and the crossing-note policy; only when clips were asked for.
+    if (m["clips"].isArray() && !m["clips"].asArray().empty()) {
+        o << "\n## Clips\n\n"
+          << "Crossing-note policy: a note that starts inside a clip and ends after it is cut at the clip end (listed as a tail); "
+             "a note that starts before a clip and sounds into it is left out (listed as a pickup); no note is created, moved or "
+             "lengthened. A sustain pedal held across a clip edge is written down at the clip start and released one tick "
+             "before the clip end.\n\n";
+        for (const auto& k : m["clips"].asArray()) {
+            const auto first = k["start_bar"].asInt(), n = k["bars"].asInt();
+            o << "- [ ] Clip `" << k["name"].asString() << "` (`clips/" << k["folder"].asString() << "/`): bars " << first << "-"
+              << (first + n - 1) << " (" << n << " bars, " << k["length_ticks"].asInt() << " ticks from tick " << k["start_tick"].asInt()
+              << "), " << k["files"].asArray().size() << " files, " << k["pickups"].asArray().size() << " pickups, "
+              << k["tails"].asArray().size() << " tails; loops at the clip length\n";
+        }
     }
     const Json& am = m["options"]["articulation_map"];
     o << "\n## Articulation map `" << am["id"].asString() << "`\n\n";
@@ -528,6 +675,39 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     for (const auto& t : c.tracks) anyEvents = anyEvents || !t.notes.empty() || !t.controls.empty();
     if (!anyEvents) return R::fail("production.empty", "the composition has no notes or controller events");
     const std::string name = safeFileName(opt.name.empty() ? c.title : opt.name);
+    // MG-1040 (FR-007): every clip is resolved and checked before anything is written.
+    std::vector<ClipRecord> clips;
+    {
+        std::set<std::string> folders;
+        const int lastBar = c.totalBars();
+        for (const auto& q : opt.clips) {
+            auto refuse = [&](const std::string& why) { return R::fail("production.clip_range", "clip '" + q.name + "': " + why); };
+            if (q.name.empty()) return refuse("empty name");
+            ClipRecord r;
+            r.name = q.name;
+            r.startBar = q.startBar;
+            r.bars = q.bars;
+            if (!q.section.empty()) {
+                auto sec = std::find_if(c.sections.begin(), c.sections.end(), [&](const Section& x) { return x.label == q.section; });
+                if (sec == c.sections.end()) return refuse("unknown section '" + q.section + "'");
+                r.startBar = sec->startBar + 1;
+                r.bars = sec->bars;
+            }
+            if (r.startBar < 1) return refuse("start bar " + std::to_string(r.startBar) + " is below 1");
+            if (r.bars < 1) return refuse("bar count " + std::to_string(r.bars) + " is below 1");
+            const int last = r.startBar + r.bars - 1;
+            if (last > lastBar)
+                return refuse("bars " + std::to_string(r.startBar) + "-" + std::to_string(last) + " end after the song's last bar " + std::to_string(lastBar));
+            r.folder = safeFileName(q.name);
+            std::string key = r.folder;
+            std::transform(key.begin(), key.end(), key.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+            if (!folders.insert(key).second) return refuse("duplicate name");
+            r.startTick = c.timeMap.barToTick(r.startBar - 1);
+            r.endTick = c.timeMap.barToTick(r.startBar - 1 + r.bars);
+            r.lengthTicks = r.endTick - r.startTick;
+            clips.push_back(std::move(r));
+        }
+    }
     fs::path finalDir = parent / pathFromUtf8(name);
     if (fs::exists(finalDir, ec)) return R::fail("production.exists", "destination already exists (never overwritten): " + pathToUtf8(finalDir));
     auto built = buildProductionSmf(c, opt);
@@ -555,7 +735,7 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
 
     Json meta = Json::object();
     meta["format"] = "mg.stems";
-    meta["version"] = 2;  // 2: SMF export version 2 (same-key overlaps resolved, stems named after their part)
+    meta["version"] = 3;  // 2: SMF export version 2 (same-key overlaps resolved, stems named after their part); 3: MG-1040 clips array
     meta["smf_export_version"] = midi::kSmfExportVersion;
     meta["title"] = c.title;
     meta["ppq"] = c.timeMap.ppq();
@@ -579,6 +759,7 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
         e["tick"] = static_cast<std::int64_t>(c.timeMap.barToTick(mc.bar));
         e["numerator"] = mc.numerator;
         e["denominator"] = mc.denominator;
+        e["bar"] = mc.bar + 1;  // MG-1039 (R8F12-AC03): 1-based bar of the change, beside its tick
         meters.push(e);
     }
     meta["meters"] = meters;
@@ -651,6 +832,59 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
         stems.push(e);
     }
     meta["stems"] = stems;
+    // MG-1040 (FR-002, FR-006): clips/<folder>/NN-<track>.mid per exported track with something in the region.
+    Json clipsJson = Json::array();
+    for (auto& r : clips) {
+        fs::create_directories(staging / "clips" / pathFromUtf8(r.folder), ec);
+        if (ec) { cleanup(); return R::fail("production.io", "cannot create the clip folder: " + ec.message()); }
+        for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+            if (!p.stems[ti].excluded.empty()) continue;
+            midi::SmfFile f;
+            if (!clipSmf(p, ti, r, f)) { r.empty.push_back(ti + 1); continue; }
+            char idx[16];
+            std::snprintf(idx, sizeof idx, "%02zu", ti + 1);
+            const std::string rel = "clips/" + r.folder + "/" + std::string(idx) + "-" + safeFileName(displayName(c.tracks[ti])) + ".mid";
+            if (auto st = write(rel, midi::writeSmf(f)); !st) { cleanup(); return st.error(); }
+            r.files.emplace_back(ti + 1, rel);
+        }
+        Json j = Json::object();
+        j["name"] = r.name;
+        j["folder"] = r.folder;
+        j["start_bar"] = r.startBar;
+        j["bars"] = r.bars;
+        j["start_tick"] = static_cast<std::int64_t>(r.startTick);
+        j["end_tick"] = static_cast<std::int64_t>(r.endTick);
+        j["length_ticks"] = static_cast<std::int64_t>(r.lengthTicks);
+        Json files = Json::array();
+        for (const auto& [t, f] : r.files) { Json x = Json::object(); x["track"] = static_cast<std::int64_t>(t); x["file"] = f; files.push(x); }
+        j["files"] = files;
+        Json empty = Json::array();
+        for (auto t : r.empty) empty.push(Json(static_cast<std::int64_t>(t)));
+        j["empty"] = empty;
+        auto notes = [](const std::vector<ClipNote>& v, bool cut) {
+            Json a = Json::array();
+            for (const auto& n : v) {
+                Json x = Json::object();
+                x["track"] = static_cast<std::int64_t>(n.track);
+                x["pitch"] = n.pitch;
+                x["start"] = static_cast<std::int64_t>(n.start);
+                x["end"] = static_cast<std::int64_t>(n.end);
+                if (cut) x["cut_end"] = static_cast<std::int64_t>(n.cutEnd);
+                a.push(x);
+            }
+            return a;
+        };
+        j["pickups"] = notes(r.pickups, false);
+        j["tails"] = notes(r.tails, true);
+        Json sus = Json::array();
+        for (const auto& x : r.sustain) { Json o = Json::object(); o["track"] = static_cast<std::int64_t>(x.track); o["edge"] = x.edge; o["tick"] = static_cast<std::int64_t>(x.tick); sus.push(o); }
+        j["sustain"] = sus;
+        Json cs = Json::array();
+        for (const auto& x : r.controllerState) { Json o = Json::object(); o["track"] = static_cast<std::int64_t>(x.track); o["controller"] = x.controller; o["value"] = x.value; cs.push(o); }
+        j["controller_state"] = cs;
+        clipsJson.push(j);
+    }
+    meta["clips"] = clipsJson;
     const std::string metaText = meta.dump(1) + "\n";
     if (auto st = write("stems.json", std::vector<std::uint8_t>(metaText.begin(), metaText.end())); !st) { cleanup(); return st.error(); }
     const std::string checklist = dawImportChecklist(meta);
@@ -662,6 +896,7 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     res.keyswitches = p.keyswitches;
     res.laneEvents = p.laneEvents;
     res.metadata = meta;
+    res.clips = clips;
     return res;
 }
 

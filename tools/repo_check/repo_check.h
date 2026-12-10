@@ -19,6 +19,7 @@
 #include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/core/text.h"
 
 namespace mg::repo_check {
 
@@ -104,8 +105,8 @@ std::optional<fs::path> findRoot(const fs::path& start);
 std::string pySuffix(std::string_view path);
 // Python str.splitlines() on UTF-8 text (LF, CR, CRLF, VT, FF, FS, GS, RS, NEL, LS, PS).
 std::vector<std::string> splitLines(std::string_view text);
-std::string asciiLower(std::string_view s);
-std::string trim(std::string_view s);  // ASCII whitespace
+using mg::text::asciiLower;  // MG-1028: the shared helpers (identical behaviour, MG-1023 contract)
+using mg::text::trim;        // ASCII whitespace
 
 // ---- files (helpers/files.cpp) ----
 // Sorted unique repository-relative posix paths of existing regular files: from the list file (NUL or newline

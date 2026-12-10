@@ -122,6 +122,7 @@ add_library(mg_evidence_lib STATIC
     entries/e65.cpp
     entries/e46.cpp
     entries/e06.cpp  # Round 7 M9 (MG-931)
+    sources.cpp  # Round 8 F36 (MG-1017): sources check
     # Round 8 MG-1110: the brief overlap audit (mg_evidence audit measure | overlap | fingerprint)
     audit/audit_rules.cpp
     audit/audit_text.cpp
@@ -135,6 +136,7 @@ add_library(mg_evidence_lib STATIC
     # Round 8 MG-1043: kit operation registry, plan, run, parity, overhead
     kit/ops/registry.cpp
     kit/ops/operations.cpp
+    kit/ops/regen_arms.cpp
     kit/run/plan.cpp
     kit/run/run.cpp
     kit/run/report.cpp
@@ -149,8 +151,22 @@ add_library(mg_evidence_lib STATIC
     kit/verify/check.cpp
     kit/verify/compare.cpp
     kit/verify/paired.cpp
-    kit/packet/packet.cpp)
+    kit/packet/packet.cpp
+    # Round 8 MG-1046: kit dev corpus, regress, promotion record and grouped report
+    kit/promote/corpus.cpp
+    kit/promote/regress.cpp
+    kit/promote/promote.cpp
+    kit/promote/report.cpp)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+# MG-1017: the counting rule data (sources/rule-v1.json) embedded as a raw string, LF only, so the command needs no
+# source tree; --rule FILE replaces it for one run.
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/sources/rule-v1.json" MG_SOURCES_RULE_V1)
+string(REPLACE "
+" "
+" MG_SOURCES_RULE_V1 "${MG_SOURCES_RULE_V1}")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/sources/rule-v1.json")
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/sources/rule_v1.h.in" "${CMAKE_CURRENT_BINARY_DIR}/generated/sources_rule_v1.h" @ONLY)
+target_include_directories(mg_evidence_lib PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(mg_evidence_lib PUBLIC cxx_std_20)
 target_link_libraries(mg_evidence_lib PUBLIC mg_core mg_ledger_lib)
 mg_apply_flags(mg_evidence_lib)

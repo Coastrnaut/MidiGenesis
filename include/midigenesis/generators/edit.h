@@ -1,6 +1,10 @@
 #pragma once
 // Editing operations shared by the studio and CLI (MG-110..MG-113). Every operation honours locks.
+#include <cstddef>
+#include <cstdint>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/generators/song.h"
@@ -26,16 +30,134 @@ std::vector<StableId> audibleTracks(const Composition& c);  // mute/solo semanti
 Status setTrackProgram(Composition& c, StableId track, int program);
 Status setTrackChannel(Composition& c, StableId track, int channel);  // drums stay on 9
 
-// ---------------- MG-113 selective regeneration ----------------
+// ---------------- MG-113 selective regeneration (MG-1059 scoped, lock-safe, atomic) ----------------
 struct RegenSpec {
     std::vector<StableId> tracks;   // tracks to regenerate (locked tracks are refused)
     int startBar = 0, endBar = 4;   // [startBar, endBar)
     std::uint64_t seed = 1;
-    std::string strategy;           // empty = the track's recorded engine (or a role default)
+    std::string strategy;           // empty = the track's recorded engine (or a role default when none is recorded)
+    bool contextAware = false;      // MG-1061 context arm (off: byte-identical to the basic arm)
+    // MG-1062 (context arm only; regen.context_required otherwise): echo the hook of the bar before the region, and a
+    // hard register 0 <= low <= high <= 127 (regen.bad_register) that is never relaxed (regen.context_conflict).
+    bool motif = false;
+    std::optional<int> registerLow, registerHigh;
 };
-struct RegenReport { int notesRemoved = 0; int notesAdded = 0; std::vector<std::string> log; };
-// Only unlocked notes whose onset lies inside the region are replaced; new notes are clipped to the region end.
-// Every event with an onset outside the region, every other track and every locked note stays byte-identical.
+
+// MG-1059 FR-001: the regeneration scope, in the form the workspace's declared-scope check reads.
+struct RegenScope {
+    std::vector<StableId> tracks;   // selected tracks, ascending
+    Tick begin = 0, end = 0;        // [begin, end): the start of the start bar to the start of the end bar
+    bool operator==(const RegenScope&) const = default;
+};
+// "regen T<id,...> [begin,end)"
+std::string regenScopeText(const RegenScope& s);
+
+// MG-1059 FR-009: the one strategy resolution shared by every caller.
+enum class StrategyOrigin { Explicit, Recorded, RoleDefault };
+const char* strategyOriginName(StrategyOrigin o);  // explicit | recorded | role_default
+struct ResolvedStrategy {
+    std::string id;
+    StrategyOrigin origin = StrategyOrigin::Explicit;
+    std::string text() const;  // "<id> (explicit)", "<id> (recorded engine)", "<id> (role default (no recorded engine))"
+};
+// Explicit unknown -> regen.unknown_strategy; recorded but unknown engine -> regen.unknown_stored_strategy (names it);
+// no recorded engine -> the role default (drums_rock, bass_root_fifth, contour_arch). Never substitutes silently.
+Result<ResolvedStrategy> resolveStoredStrategy(const Track& t, const std::string& explicitStrategy,
+                                               const gen::GeneratorRegistry& registry);
+
+struct RegenReport {
+    int notesRemoved = 0;
+    int notesAdded = 0;
+    int shortenedForCollision = 0;  // FR-004: fresh note ended at a same-pitch onset (>= 30 ticks kept)
+    int leftOutForCollision = 0;    // FR-004: fresh note left out (would overlap, < 30 ticks would remain)
+    int leftOutProtected = 0;       // fresh note that would sound inside a locked region or section
+    int clippedAtEnd = 0;           // fresh note shortened to the scope end
+    // MG-1061 context arm (zero and false in the basic arm).
+    int delayed = 0, dropped = 0, targetSkipped = 0;
+    bool contextApplied = false;    // contextAware and at least one side available for some track
+    bool contextUnavailable = false;  // contextAware and both sides unavailable for some track (declared fallback)
+    // MG-1062 motif and register (zero and empty unless requested).
+    int motifPlaced = 0;
+    std::string motifUnavailable;   // "" | no_hook | no_fresh_notes | song_start | empty_window
+    int motifOctaveShift = 0;
+    int registerFolded = 0;
+    int leftOutRegister = 0;        // fresh notes left out by the motif span or the register
+    std::vector<std::pair<StableId, ResolvedStrategy>> strategies;  // per selected track
+    std::string eventHash;          // canonicalEventHash of the result over the selected tracks
+    RegenScope scope;
+    std::vector<std::string> log;
+};
+
+// MG-1059 FR-004: the collision and clip rule as a pure function. `retained` are the notes kept on the track (never
+// changed), `fresh` the generator output in onset order. Returns the fresh notes kept (ids untouched) and counts into
+// `rep` (shortened, leftOutForCollision, clippedAtEnd). Fresh notes with an onset outside [a, b) are dropped uncounted.
+std::vector<Note> resolveFreshNotes(const std::vector<Note>& retained, std::vector<Note> fresh, Tick a, Tick b,
+                                    RegenReport& rep);
+inline constexpr Tick kMinCollisionRemainder = 30;
+
+// Only unlocked, unprotected notes whose onset lies inside the region are replaced; new notes are clipped to the region
+// end and follow the collision rule. Every event with an onset outside the region, every other track, chords, controls,
+// metadata and every protected note stay byte-identical. MG-1059 FR-005: validates everything first, builds the result
+// on a copy, verifies it (checkScopedResult) and mutates `c` only on success; it never commits a version.
 Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec);
+
+// MG-1059 FR-003/FR-011: verifies `after` against `before` for a regeneration of `scope`: note-locked notes, notes
+// protected by a covering notes-kind region lock or a locked section, notes whose ids are in `extraProtected`, and
+// everything outside the scope (other tracks, notes with an onset outside [begin, end), song fields) are unchanged, and
+// no new note sounds inside a protected range. regen.lock_violation / regen.outside_scope with the location of the first
+// offending note ("T<track>:<bar.beat.tick> [<start>,<end>)").
+Status checkScopedResult(const Composition& before, const Composition& after, const RegenScope& scope,
+                         const std::vector<StableId>& extraProtected = {});
+
+// MG-1059 FR-007: lowercase SHA-256 of the canonical note list: per track in ascending id, "track <id>" then
+// "<start> <duration> <pitch> <velocity>" per note sorted by those fields; note ids excluded. Empty = every track.
+std::string canonicalEventHash(const Composition& c, const std::vector<StableId>& tracks = {});
+
+// MG-1059 FR-006/FR-013: a proposal is a core value (no workspace types).
+struct ScopedProposal {
+    std::string baseToken;          // workspace revision token of `base`
+    Composition base;
+    Composition result;
+    RegenScope scope;
+    RegenReport report;
+    std::vector<StableId> extraProtected;
+};
+Result<ScopedProposal> proposeRegeneration(const Composition& base, std::string baseToken, const RegenSpec& spec);
+// Any result (MG-1070/1071 developments) checked with checkScopedResult; refusals as there.
+Result<ScopedProposal> makeScopedProposal(const Composition& base, std::string baseToken, Composition result,
+                                          RegenScope scope, std::vector<StableId> extraProtected = {});
+// FR-008: in-scope notes (start, duration, pitch, velocity per track) present in one proposal and not the other
+// (symmetric multiset difference). 0 when the bases or scopes differ. No ranking.
+std::size_t inScopeDifference(const ScopedProposal& a, const ScopedProposal& b);
+
+// ---------------- MG-1060 proposal set (reject, accept, stale) ----------------
+// A pure value: proposals are read for audition, rejected, or marked accepted after the workspace commit
+// (ws::acceptFromSet). Nothing here writes to a workspace. Contract: specs/1060-.../contracts/proposal-set.md.
+using ProposalId = std::uint32_t;  // 1-based, in order of add
+enum class ProposalState { Pending, Rejected, Accepted, Stale };
+const char* proposalStateName(ProposalState s);  // pending | rejected | accepted | stale
+
+class ProposalSet {
+public:
+    ProposalId add(ScopedProposal proposal, std::uint64_t seed);
+    const ScopedProposal* get(ProposalId id) const;            // nullptr when unknown
+    std::optional<ProposalState> state(ProposalId id) const;   // nullopt when unknown
+    std::optional<std::uint64_t> seed(ProposalId id) const;    // the seed given to add (FR-001)
+    // Pending -> rejected. regen.proposal_unknown, regen.proposal_state (not pending).
+    Status reject(ProposalId id);
+    // Every pending member -> rejected; returns how many changed.
+    std::size_t rejectAll();
+    // Pending -> accepted, every other pending member -> stale. regen.proposal_unknown, regen.proposal_state.
+    Status markAccepted(ProposalId id);
+    std::size_t size() const { return members_.size(); }
+
+private:
+    struct Member {
+        ScopedProposal proposal;
+        std::uint64_t seed = 0;
+        ProposalState state = ProposalState::Pending;
+    };
+    std::vector<Member> members_;
+};
 
 }  // namespace mg::edit

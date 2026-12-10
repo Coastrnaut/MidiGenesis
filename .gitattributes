@@ -184,3 +184,5 @@ tests/r6/*/fixtures/MANIFEST.json -text
 # `mg_evidence fixtures e32 --check` (research.r6_e32_fixtures) compares them byte for byte with their regeneration
 tests/fixtures/r6/album-reuse/** -text
 tests/fixtures/r6/album-briefs/** -text
+# MG-1109 scoped request goldens: T_S/T_W template bytes and their sha256 are compared exactly (LF)
+tests/fixtures/scoped/** -text

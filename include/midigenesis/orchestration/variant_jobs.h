@@ -148,6 +148,14 @@ using VariantGenerator = std::function<Result<VariantProduct>(const VariantWork&
 // Offline engine: MG-113 selective regeneration of the work's tracks over the task bars with the variant seed on a copy
 // of the base score; the exact difference as a role result. 0 requests, 0 tokens (known).
 VariantGenerator nativeVariantGenerator();
+// MG-1062: the same engine with the context arm (MG-1061) and its motif and hard register options (MG-1062). Default
+// options give the basic arm, identical to nativeVariantGenerator().
+struct NativeVariantOptions {
+    bool contextAware = false;
+    bool motif = false;
+    std::optional<int> registerLow, registerHigh;
+};
+VariantGenerator nativeVariantGenerator(const NativeVariantOptions& options);
 
 struct VariantRunOptions {
     bool acknowledgeCharged = false;  // provider-backed: rerun interrupted variants although they may have been charged

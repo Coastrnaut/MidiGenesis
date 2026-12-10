@@ -18,13 +18,13 @@
 #include <iostream>
 #include <regex>
 
-#include "checks/r6_284_util.h"
+#include "checks/golden_util.h"
 
 namespace mg::repo_check {
 namespace {
 
-using r284::startsWith;
-using r284::endsWith;
+using goldenutil::startsWith;
+using goldenutil::endsWith;
 
 const std::regex kCauseValue("^(MG-\\d+|RP-\\d+|[0-9a-f]{7,40})$");
 const std::regex kHex16("[0-9A-Fa-f]{16,}");
@@ -100,7 +100,7 @@ std::vector<Event> eventsOf(const std::string& sha, const std::string& status, c
         if (tab != std::string::npos) changes.emplace_back(line.substr(0, tab), line.substr(tab + 1));
     }
     std::vector<std::string> trailers;
-    for (const auto& line : r284::splitOn(message, '\n')) {
+    for (const auto& line : goldenutil::splitOn(message, '\n')) {
         if (!startsWith(line, "Re-pin-cause:")) continue;
         std::string v = line.substr(std::string_view("Re-pin-cause:").size());
         while (!v.empty() && (v.front() == ' ' || v.front() == '\t')) v.erase(0, 1);
@@ -140,33 +140,33 @@ std::vector<Event> eventsOf(const std::string& sha, const std::string& status, c
 }
 
 int run(const Context& ctx) {
-    const auto dump = r284::opt(ctx.args, "--dump");
+    const auto dump = goldenutil::opt(ctx.args, "--dump");
     if (!dump) {
         std::cout << "repin: usage error: --dump DIR is required (run cmake -DRANGE=A..B -P cmake/repin_cause.cmake)\n";
         return kExitError;
     }
     const fs::path dir = pathFromUtf8(*dump);
-    if (const auto err = r284::readBytes(dir / "error.txt")) {
+    if (const auto err = goldenutil::readBytes(dir / "error.txt")) {
         std::cout << "repin: usage error: " << py::strip(*err) << "\n";
         return kExitError;
     }
-    const auto shasText = r284::readBytes(dir / "shas.txt");
+    const auto shasText = goldenutil::readBytes(dir / "shas.txt");
     if (!shasText) {
-        std::cout << "repin: usage error: no shas.txt in " << r284::nativePath(dir) << "\n";
+        std::cout << "repin: usage error: no shas.txt in " << goldenutil::nativePath(dir) << "\n";
         return kExitError;
     }
     std::vector<Event> evs;
     int i = 0;
     for (const auto& sha : py::split(*shasText)) {
         const std::string n = std::to_string(i++);
-        auto e = eventsOf(sha, r284::readBytes(dir / (n + ".status")).value_or(""),
-                          r284::readBytes(dir / (n + ".msg")).value_or(""), r284::readBytes(dir / (n + ".patch")).value_or(""));
+        auto e = eventsOf(sha, goldenutil::readBytes(dir / (n + ".status")).value_or(""),
+                          goldenutil::readBytes(dir / (n + ".msg")).value_or(""), goldenutil::readBytes(dir / (n + ".patch")).value_or(""));
         evs.insert(evs.end(), e.begin(), e.end());
     }
     std::vector<const Event*> bad;
     for (const auto& e : evs)
         if (!e.cause) bad.push_back(&e);
-    if (r284::flag(ctx.args, "--json")) {
+    if (goldenutil::flag(ctx.args, "--json")) {
         py::Value arr = py::Value::array();
         for (const auto& e : evs) {
             py::Value o = py::Value::object();

@@ -1,0 +1,21 @@
+# MG-1030 T017: one row per walkthrough finding (walkthrough-notes.md). Fixes here are comments or documentation only (no program
+# byte change, clarification Q3); renames, extractions and behaviour changes are follow-ups. Owner "lead" = the lead assigns a Round 8 id.
+finding	kind	disposition	owner
+1 no studio command for scoped regeneration; coverage map points Regenerate at role run	other	follow-up (coverage-map reason and a studio scoped-regenerate command are product/test changes)	lead
+2 lock refusal of generator.apply names adjust_track	naming	fixed-comment (src/mcp/tools/generator_tools.cpp apply: op 0 is the first lock gate)	MG-1030
+3 locked notes kept silently while track/section locks refuse	other	follow-up (behaviour and tool description text are product changes)	lead
+4 region locks not visibly enforced in the MGL transaction path	hidden-state	follow-up (needs a decision on intended enforcement; src/mgl is outside this feature)	lead
+5 region locks stored in metadata key locks.regions	hidden-state	follow-up (comment in include/midigenesis/core, outside this feature's subsystems)	lead
+6 eight lock refusal codes	other	follow-up (code table spans mgl, mcp, workspace, ai, analysis)	lead
+7 MCP refusal drops the hint and op path	other	follow-up (behaviour change in src/mcp/workspace.cpp)	lead
+8 candidate_id means base on input, new on output	naming	fixed-comment (generator_tools.cpp apply); renaming the input is a public identifier change, follow-up	MG-1030 / lead
+9 regenerate_phrase recompiles the whole plan	naming	follow-up (comment in src/mgl/transaction.cpp, outside this feature)	lead
+10 three bar-numbering conventions	other	follow-up (schemas are public text)	lead
+11 local registry() helper hides the generator singleton	hidden-state	fixed-comment (generator_tools.cpp); rename is a follow-up	MG-1030 / lead
+12 generator.apply needs --grant candidate.write, invisible in the tool	hidden-state	follow-up (tool description is product text)	lead
+13 three command/tool tables plus role tool sets	indirection	fixed-comment (map comment at the top of src/cli/studio_commands.cpp)	MG-1030
+14 studio handlers under src/mcp/studio	naming	fixed-comment (same map comment names src/mcp/studio and rule cli-core-only)	MG-1030
+15 duplicated isWriteCommand and fail(Error)	naming	follow-up (extraction)	lead
+16 three meanings of candidate	naming	follow-up (glossary comments across mcp, workspace, orchestration headers)	lead
+17 GUI regenerate bars path vs regenerate_phrase	other	follow-up (edit.cpp behaviour and cross-reference)	MG-1059
+18 mgl patch lock refusals exit 5 by default, studio exit 7	other	follow-up (exit-code mapping is product behaviour)	lead

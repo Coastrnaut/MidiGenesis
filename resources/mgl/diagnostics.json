@@ -229,6 +229,15 @@
       "template": "track {x} in section A: DENSITY 0.5 leaves no note on a strong beat"
     },
     {
+      "code": "mgl.compile.development_fold",
+      "hint": "never",
+      "rule": "compile checks",
+      "severity": "warning",
+      "stage": "compile",
+      "template": "theme {x} statement {n}: DEVELOPMENT {x} folded {n} pitch(es) by octaves into 0..127",
+      "unreachable": "only with CompileOptions::developmentFoldDiagnostics (MG-1071); the census compiles with the default options"
+    },
+    {
       "code": "mgl.compile.empty_track",
       "example": "MGL 1\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION A 4 BARS { HARMONY h }\\x0aHARMONY h { C | Am | F | G }\\x0aTHEME T { MOTIF C5 E5 G5 E5; RHYTHM 1/4 1/4 1/4 1/4 }\\x0aTRACK EMPTY { ROLE pad }",
       "example_kind": "plan",
@@ -449,7 +458,7 @@
       "rule": "decompile checks",
       "severity": "error",
       "stage": "decompile",
-      "template": "the MIDI data cannot be imported: [midi.truncated] file shorter than MThd header"
+      "template": "the MIDI data cannot be imported: [midi.truncated] file shorter than MThd header at offset 0"
     },
     {
       "code": "mgl.decompile.motif",
@@ -2124,6 +2133,6 @@
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 220,
+  "count": 221,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }

@@ -149,6 +149,7 @@
         "r6_energy_velocity_export.cmake",
         "r6_export_report_every_path.cmake",
         "r6_lab_arm_key_report.cmake",
+        "r6_lab_arm_minor_mode.cmake",
         "r6_metric_cards_results.cmake",
         "r6_param_integrity.cmake",
         "r6_studio_adherence.cmake",
@@ -233,7 +234,10 @@
         "evidence_slim.cmake",
         "no_duplicate_checks_test.cmake",
         "experiment_scripts_test.cmake",
-        "cli_reference_check.cmake"
+        "cli_reference_check.cmake",
+        "regenscopeoracle.cmake",
+        "regenimportoracle.cmake",
+        "motifimportoracle.cmake"
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },
@@ -369,7 +373,7 @@
         "plan_cli.cmake",
         "lab_cli.cmake"
       ],
-      "reason": "MG-917..919 CLI equivalence scripts (tests/r7/smf, plan, lab): every case counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_<name>_cli: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
+      "reason": "MG-917..919 CLI equivalence scripts (tests/cli/studio/smf, plan/check, lab/check): every case counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_<name>_cli: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
     },
     {
       "id": "evidence-r7-equiv-wave4",
@@ -396,7 +400,7 @@
         "corpus_cli.cmake",
         "corpus_single_reader_test.cmake"
       ],
-      "reason": "MG-913 corpus scripts (tests/r7/corpus/corpus_cli.cmake and tests/governance/r7/corpus_single_reader_test.cmake): every case or planted self-test counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_corpus_cli: OK` or `r7_corpus_single_reader: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
+      "reason": "MG-913 corpus scripts (tests/cli/studio/corpus/corpus_cli.cmake and tests/governance/r7/corpus_single_reader_test.cmake): every case or planted self-test counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_corpus_cli: OK` or `r7_corpus_single_reader: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
     },
     {
       "id": "evidence-r7-runner-build",

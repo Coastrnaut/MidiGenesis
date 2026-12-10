@@ -1,0 +1,1 @@
+refused: header declares 3 tracks, found 1 at offset 26 (track -1, status none)

@@ -60,6 +60,9 @@ struct Operation {
 const std::vector<Operation>& operations();
 const Operation* findOperation(const std::string& id, std::int64_t version);
 mg::Json operationRow(const Operation& op);  // the descriptor as JSON (kit operations --describe form)
+// MG-1046: adds a row for a test executable only (tests/evidence/kit/promote/planted_main.cpp registers
+// planted_boundary/1 before it runs the CLI). The shipped mg_evidence never calls it, so its catalog is unchanged.
+void registerTestOperation(const Operation& op);
 
 // The transport seam. send() counts the call; the spy returns the canned mock response in mode `mock` and refuses in
 // every other mode. realSends stays 0: no implementation here sends anything.

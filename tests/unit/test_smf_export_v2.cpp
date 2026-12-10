@@ -205,7 +205,7 @@ private slots:
         QCOMPARE(firstTrackName(readAll(root / "stems_v2.mid")), c.title);  // full song keeps the title
         const auto metaBytes = readAll(root / "stems.json");
         auto meta = Json::parse(std::string(metaBytes.begin(), metaBytes.end())).value();
-        QCOMPARE(meta["version"].asInt(), std::int64_t(2));
+        QCOMPARE(meta["version"].asInt(), std::int64_t(3));  // stems.json 3: MG-1040 clips array
         QCOMPARE(meta["smf_export_version"].asInt(), std::int64_t(3));  // version note: 2 -> 3 (chore RP-178)
         int checked = 0;
         for (const auto& e : fs::directory_iterator(root / "stems")) {

@@ -3,11 +3,39 @@
 #   midigenesis  : CLI executable, links mg_core only
 #   mg_qtsupport : Qt Core/Network/Sql/Multimedia services (AI client, library DB, playback)
 #   midigenesis_studio : Qt Widgets GUI, links mg_qtsupport + mg_core
+#   Inside mg_core, MG-1029 (R8F09-AC03) builds midi, ai, analysis and export as named OBJECT units (mg_midi, mg_ai,
+#   mg_analysis, mg_export) whose sources may sit in capability subfolders; MG-1030 (R8F10) adds generators and
+#   orchestration (mg_generators, mg_orchestration) at their old places. Every other module is an internal OBJECT
+#   unit mg_core_<module>: an archive lists objects of OBJECT units before a target's own sources, so only with every
+#   module a unit does mg_core keep its member order (modules in MG_CORE_MODULES order, then the generated sources).
+#   Each unit compiles with mg_core's exact settings, so mg_core, its link closure and the programs stay as before.
 set(MG_CORE_MODULES core midi theory generators ai analysis evolution export mgl orchestration workspace pianoroll timeline arrange shell composer)
+set(MG_CORE_UNITS midi generators ai analysis export orchestration)
 set(MG_CORE_SOURCES "")
+set(MG_CORE_UNIT_TARGETS "")
 foreach(mod IN LISTS MG_CORE_MODULES)
-    file(GLOB _src CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${mod}/*.cpp")
-    list(APPEND MG_CORE_SOURCES ${_src})
+    if(mod IN_LIST MG_CORE_UNITS)
+        set(_unit mg_${mod})
+        file(GLOB_RECURSE _src CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${mod}/*.cpp")
+    else()
+        set(_unit mg_core_${mod})
+        file(GLOB _src CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${mod}/*.cpp")
+    endif()
+    # Sorted by file name (the order of the former flat glob), so a source moving into a subfolder keeps its place.
+    set(_byname "")
+    foreach(_f IN LISTS _src)
+        get_filename_component(_n "${_f}" NAME)
+        list(APPEND _byname "${_n}|${_f}")
+    endforeach()
+    list(SORT _byname)
+    set(_src "")
+    foreach(_e IN LISTS _byname)
+        string(REGEX REPLACE "^[^|]*\\|" "" _f "${_e}")
+        list(APPEND _src "${_f}")
+    endforeach()
+    add_library(${_unit} OBJECT ${_src})
+    list(APPEND MG_CORE_UNIT_TARGETS ${_unit})
+    list(APPEND MG_CORE_SOURCES "$<TARGET_OBJECTS:${_unit}>")
 endforeach()
 file(GLOB_RECURSE MG_CORE_HEADERS CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/include/midigenesis/*.h")
 list(FILTER MG_CORE_HEADERS EXCLUDE REGEX "/(qt|gui|workspace_qt)/")
@@ -83,14 +111,38 @@ target_include_directories(mg_core PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generate
 set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/core/build_provenance.cpp" PROPERTIES
     COMPILE_DEFINITIONS "MG_BUILD_TYPE=\"$<CONFIG>\"")
 
+# MG-1029: the OBJECT units compile with mg_core's own include folders, definitions and options (read from mg_core at
+# generate time, so later additions to mg_core reach them too) and the same language level and platform seam.
+foreach(_unit IN LISTS MG_CORE_UNIT_TARGETS)
+    target_include_directories(${_unit} PRIVATE $<TARGET_PROPERTY:mg_core,INCLUDE_DIRECTORIES>)
+    target_compile_definitions(${_unit} PRIVATE $<TARGET_PROPERTY:mg_core,COMPILE_DEFINITIONS>)
+    target_compile_options(${_unit} PRIVATE $<TARGET_PROPERTY:mg_core,COMPILE_OPTIONS>)
+    target_compile_features(${_unit} PRIVATE cxx_std_20)
+    target_link_libraries(${_unit} PRIVATE mg_platform)
+endforeach()
+
 add_executable(midigenesis cli/main.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/listen_cli.cpp cli/adherence_cli.cpp cli/version_cli.cpp cli/param_parse.cpp)
 target_link_libraries(midigenesis PRIVATE mg_core)
 mg_apply_flags(midigenesis)
 
 # MG-182+: MCP tool service (toolservice layer, ADR 0005). Links the core only: no Qt, no sockets, no process launches
 # (`mg_repo_check threat-model` surface policy). The stdio executable midigenesis_mcp is src/mcp/main.cpp.
-file(GLOB MG_MCP_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/mcp/*.cpp")
-list(FILTER MG_MCP_SOURCES EXCLUDE REGEX "/main\\.cpp$")
+# MG-1030: the tool modules sit in mcp/tools and the protocol in mcp/protocol; mcp/studio belongs to mg_studio_cli and is
+# never listed here. Sorted by file name (the order of the former flat glob), so mg_mcp keeps its member order.
+file(GLOB _mg_mcp_globbed CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/mcp/*.cpp"
+     "${CMAKE_CURRENT_SOURCE_DIR}/mcp/tools/*.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/mcp/protocol/*.cpp")
+list(FILTER _mg_mcp_globbed EXCLUDE REGEX "/mcp/main\\.cpp$")
+set(_mg_mcp_byname "")
+foreach(_f IN LISTS _mg_mcp_globbed)
+    get_filename_component(_n "${_f}" NAME)
+    list(APPEND _mg_mcp_byname "${_n}|${_f}")
+endforeach()
+list(SORT _mg_mcp_byname)
+set(MG_MCP_SOURCES "")
+foreach(_e IN LISTS _mg_mcp_byname)
+    string(REGEX REPLACE "^[^|]*\\|" "" _f "${_e}")
+    list(APPEND MG_MCP_SOURCES "${_f}")
+endforeach()
 file(GLOB MG_MCP_HEADERS CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/include/midigenesis/mcp/*.h")
 add_library(mg_mcp STATIC ${MG_MCP_SOURCES} ${MG_MCP_HEADERS})
 target_link_libraries(mg_mcp PUBLIC mg_core)
