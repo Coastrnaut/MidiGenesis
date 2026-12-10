@@ -956,7 +956,7 @@
      "bearing": "partial: its deterministic verifiers show that explicit musical targets can be checked automatically, but the constraints are already explicit in the prompt, so it does not measure the prose-to-targets translation, and checking is C06's concern.",
      "context": "Symbolic music (ABC); RL with verifiable rewards.",
      "limitations": "Preprint; monophonic ABC; constraints are already explicit in the prompt, so it does not measure the prose-to-targets step; no plan layer; reranking needs 8-64 samples per item; training beats reranking (0.797 vs 0.393). Its own key verifier agrees with annotations at only 0.890 (0.750 content-only, PDF p.19), so 'checkable' means checkable with 11-25% disagreement.",
-     "directness": "direct",
+     "directness": "indirect",
      "counterevidence": "Same paper: verifier training reaches 0.797 without a plan (contrary entry); reranking needs 32-64 samples to match training (Fig. 5).",
      "cache_sha256": "85a7f5a5fd581037587c035f57b61ce1a77aad8b97bb2cb1cb53d555725c170d",
      "cache_file": "2609.23665.pdf",
@@ -1107,7 +1107,7 @@
      "bearing": "Checking with repair is one component of a harness whose gain over raw writing is not attributed to checking.",
      "context": "Symbolic music; generate-verify-repair harness with an LLM proposer.",
      "limitations": "Preprint; one rule system (serialism); checks are applied to notes, not to an intermediate plan; abstention counts as non-delivery; legal output can still be degenerate.",
-     "directness": "direct",
+     "directness": "indirect",
      "counterevidence": "51.9% abstention; superficially legal but degenerate scores (Abstract).",
      "cache_sha256": "55b8cfd140588f6313442a079733605ff20c327b92e1f912f21d7f263aa7d762",
      "cache_file": "2607.11334.pdf",
@@ -2623,7 +2623,9 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; parse rates 99.6/94.6/65.4 are in Sec 5.2.2 and Table 5; Table 6 is MMLU, Sec 5.2.3 is compression ratio (acl-2024.findings-acl.373.pdf PDF pp.8-9)): reasons[id=C01-R2].contrary[work_key=acl:2024.findings-acl.373].locator was: 'Sec 5.2.3, Table 6 (PDF p.9)'; now: 'Sec 5.2.2 Format Correctness Evaluation (PDF p.8), Table 5 (PDF p.9)'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; Table 4 text layout shifts dataset labels by one block (a trailing unlabelled OpenAI row; Gemini rows match Table 12 only with the shift): OpenAI GitHub Hard declared coverage is 0.09; 0.13 is Washington Post (arxiv-2501.10868.pdf PDF pp.9,19)): reasons[id=C01-R2].contrary[work_key=arxiv:2501.10868].finding was: '0.13 for OpenAI'; now: '0.09 for OpenAI'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; Table 4 is on PDF p.9; Sec 5.3.1 and Table 5 on PDF p.10 of arXiv v3): reasons[id=C01-R2].contrary[work_key=arxiv:2501.10868].locator was: 'Table 4 pp.8-9; Sec 5.3.1 and Table 5 p.9'; now: 'Table 4 p.9; Sec 5.3.1 and Table 5 p.10'",
-  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: Sec 1 covers rejection sampling vs constrained decoding only; nothing on repair or feedback (2405.21047.pdf PDF pp.1-2)): reasons[id=C01-R3].contrary[work_key=doi:10.52202/079017-0774].finding was: 'Only blind reject-and-resample keeps the model distribution; repair or feedback shifts it.'; now: 'Grammar-constrained decoding, and structured decoding in general, distorts the LLM's distribution; rejection sampling keeps it but is often intractable; repair or feedback loops are not studied.'"
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: Sec 1 covers rejection sampling vs constrained decoding only; nothing on repair or feedback (2405.21047.pdf PDF pp.1-2)): reasons[id=C01-R3].contrary[work_key=doi:10.52202/079017-0774].finding was: 'Only blind reject-and-resample keeps the model distribution; repair or feedback shifts it.'; now: 'Grammar-constrained decoding, and structured decoding in general, distorts the LLM's distribution; rejection sampling keeps it but is often intractable; repair or feedback loops are not studied.'",
+  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C01-R3] doi:10.48550/arxiv.2609.23665 directness was: 'direct'; now: 'indirect'",
+  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C01-R3] doi:10.48550/arxiv.2607.11334 directness was: 'direct'; now: 'indirect'"
  ],
  "displaced_reasons": [
   {

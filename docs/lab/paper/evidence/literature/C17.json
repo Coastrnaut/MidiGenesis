@@ -490,7 +490,7 @@
     },
     {
      "finding": "cherry_picking: drift evidence is pre-2022 or small models",
-     "response": "Conceded; the reason is scoped to the 2018-2021 models tested, and newer unplanned systems (Museformer, NotaGen, ChatMusician) are named as alternatives.",
+     "response": "Conceded; the reason is scoped to the models tested in studies published 2018-2023, and newer unplanned systems (Museformer, NotaGen, ChatMusician) are named as alternatives.",
      "action": "revised_text narrowed",
      "answer_type": "b"
     },
@@ -1944,7 +1944,8 @@
   "2026-12-09 REV-17 leftover (research-review-audit/rev17-leftovers.md; claim text and R1 disagreed on years (2018-2021 vs 2018-2022); R1's counted pre-2024 links are StructureNet 2018, Jazz Transformer 2020, Dai et al. 2022 and Theme Transformer 2023 (TMM; arXiv 2021)): revised_claim was: 'The local generators of 2018-2021 did not reliably produce'; now: 'The local generators in studies published 2018-2023 did not reliably produce'",
   "2026-12-09 REV-17 leftover (research-review-audit/rev17-leftovers.md; claim text and R1 disagreed on years (2018-2021 vs 2018-2022); R1's counted pre-2024 links are StructureNet 2018, Jazz Transformer 2020, Dai et al. 2022 and Theme Transformer 2023 (TMM; arXiv 2021)): reasons[C17-R1] revised_text was: '(the 2018-2022 models tested, mostly on short outputs)'; now: '(the models tested in studies published 2018-2023, mostly on short outputs)'",
   "2026-12-09 REV-17 leftover (research-review-audit/rev17-leftovers.md; claim text and R1 disagreed on years (2018-2021 vs 2018-2022); R1's counted pre-2024 links are StructureNet 2018, Jazz Transformer 2020, Dai et al. 2022 and Theme Transformer 2023 (TMM; arXiv 2021)): reasons[id=C17-R1].links[work_key=arxiv:2612.00553].entailment was: 'it extends R1's gap beyond the 2018-2022 models.'; now: 'it extends R1's gap beyond the models of the 2018-2023 studies.'",
-  "2026-12-09 REV-17 leftover (research-review-audit/rev17-leftovers.md; claim text and R1 disagreed on years (2018-2021 vs 2018-2022); R1's counted pre-2024 links are StructureNet 2018, Jazz Transformer 2020, Dai et al. 2022 and Theme Transformer 2023 (TMM; arXiv 2021)): reasons[C17-R1] argument_note was: 'measure missing long-range repetition in 2018-2021 learned generators'; now: 'measure missing long-range repetition in learned generators (studies of 2020 and 2022)'"
+  "2026-12-09 REV-17 leftover (research-review-audit/rev17-leftovers.md; claim text and R1 disagreed on years (2018-2021 vs 2018-2022); R1's counted pre-2024 links are StructureNet 2018, Jazz Transformer 2020, Dai et al. 2022 and Theme Transformer 2023 (TMM; arXiv 2021)): reasons[C17-R1] argument_note was: 'measure missing long-range repetition in 2018-2021 learned generators'; now: 'measure missing long-range repetition in learned generators (studies of 2020 and 2022)'",
+  "2026-12-09 REV-17 leftover (research-review-audit/rev17-leftover-fixes.md, fix 5; response kept the pre-REV-02 span): reasons[C17-R1] must_answer response was: 'scoped to the 2018-2021 models tested'; now: 'scoped to the models tested in studies published 2018-2023'"
  ],
  "redteam_response": [
   {

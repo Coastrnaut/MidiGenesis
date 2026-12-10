@@ -245,7 +245,7 @@
      "entailment": "A construct metric can agree with raters on its own construct and still not track overall preference, so construct capture is checked per metric and is not quality.",
      "context": "Symbolic piano continuation with the Aria model after a theme interruption; 8 pieces x 3 takes; 3 musically trained raters; pairwise kappa 0.41 over 60 comparisons.",
      "limitations": "Preprint; 7 variants of one model, 3 raters, 24 judgements per method; system-level agreement on a narrow construct (return). The stats verifier rated the stats referee's wording partial (it named the specificity gap instead of the return rate and gave 0.46 instead of 0.50); the finding here uses the corrected values.",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "Return agreed with raters on its construct (rho 0.84), which supports per-construct checking rather than contradicting R1.",
      "music_domain": true,
      "review": "review-round15-mir (supports, indirect); review-round15-stats (partial, referee wording errors corrected here)",
@@ -2386,7 +2386,8 @@
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Link 305 (Aria-Structure) is counted=false (its review found the finding partly inaccurate); the dissociation rests on one counted study (304). Same treatment as the lead's C14-R4 follow-up marking uncounted works.): reasons[C13-R1] revised_text was: '(SFS; Aria-Structure)'; now: '(SFS; Aria-Structure, not a counted link)'",
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; The warrant (corpus-dependent distributions) carries reference-relative readings only; the reviewer (research-review.md C13-R2) notes 'only interpretable' is too categorical for absolute constraints. Not fixed by REV-02.): reasons[C13-R2] revised_text was: 'so a value is only interpretable against a matched genre/corpus reference'; now: 'so reading a value as typical or atypical needs a matched genre/corpus reference (a check against an absolute target, such as an allowed pitch range, does not)'",
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; The 1-2% comes from image FID (link 327); the reason reads as a magnitude for any metric. REV-02 fixed the number, not its scope. Optional if the lead prefers the settled wording.): reasons[C13-R4] revised_text was: 'so gaps of about 1-2% can be seed artefacts,'; now: 'so FID gaps of about 1-2% can be seed artefacts (shown for image generators; the size for music metrics is not established),'",
-  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; the finding cites Table 57, which the locator omitted (2609.23665.pdf PDF p.35)): reasons[id=C13-R3].contrary[work_key=arxiv:2609.23665].locator was: 'Appendix D.21 (variety and degeneration)'; now: 'Appendix D.21 (variety and degeneration); Table 57 (single-run diagnostic, PDF p.35)'"
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; the finding cites Table 57, which the locator omitted (2609.23665.pdf PDF p.35)): reasons[id=C13-R3].contrary[work_key=arxiv:2609.23665].locator was: 'Appendix D.21 (variety and degeneration)'; now: 'Appendix D.21 (variety and degeneration); Table 57 (single-run diagnostic, PDF p.35)'",
+  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C13-R1] arxiv:2612.00553 directness was: 'indirect'; now: 'direct'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C13.json (RP-150)",
