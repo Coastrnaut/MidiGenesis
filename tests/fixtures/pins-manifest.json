@@ -5237,6 +5237,42 @@
       "why": "chore C48-2 runtime pin sets: `studio stats` captures that differ on that C runtime from tests/r6/stats/r7/captures (floating point only), recorded by record.cmake; curve and SVG hashes are outputs"
     },
     {
+      "path": "tests/fixtures/scoped/T_S.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "a7c4e79a0ea216bcfe75a43bd13af31bbd55acefc1c195b6ac1c1cfdd7cf4f36"
+      ],
+      "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_S.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "a2b9e35ca7139e4d6cddeefa09a7c60281f247c324297817c400b324c72ea223"
+      ],
+      "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "a7c4e79a0ea216bcfe75a43bd13af31bbd55acefc1c195b6ac1c1cfdd7cf4f36"
+      ],
+      "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "04bbfecd501cf6b0aa5407114f63e8e6cd7fa5fcecfdc69fec78f60e5d8f192b"
+      ],
+      "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
+    },
+    {
       "path": "tests/fixtures/workspace/schema/v1_negative.sql",
       "class": "input",
       "count": 20,
