@@ -15,6 +15,29 @@ reliability test family, and MG-1092's fault map row F40-17 turned from `gap` to
 product change: a defect found is recorded as a finding for F08 (the owner of file I/O and names), together with the
 request for one shared name rule.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: How does CTest show a case whose link rows could not run for lack of privilege? → A: As skipped ("Not Run"), never
+  passed and never failed: the case exits with a dedicated skip code that the test registers as its skip return code,
+  after printing `SKIPPED: <reason>`; the evidence file lists skipped cases separately.
+- Q: Where exactly do the allowed-root files live? → A: Under the case's temporary folder: `<tmp>/root/` is the allowed
+  root, `<tmp>/above.mgl` is the parent-folder project, `<tmp>/outside/` holds the link targets; nothing is created
+  outside `<tmp>`.
+- Q: Which product writer, reader and listing does the Unicode round trip use? → A: The shared atomic writer and bounded
+  reader for every name, the project save and load for two of them, and the MCP project listing for the `.mgl` names
+  (the product listing a connected assistant sees); a plain folder listing is used only to report what the file system
+  stored.
+- Q: Which device-name rows are "documented" for each rule? → A: CON, PRN, AUX, NUL, COM1-9, LPT1-9 in any letter case,
+  bare or with an extension, for both rules; for the import rule also any component ending in a dot or a space (its
+  documented rule). Every other row (CONIN$, CONOUT$, superscript digits, `COM0`, `LPT0`, names with a trailing space
+  and extension for the export rule) is undocumented and reported as a finding.
+- Q: Are the mixed-separator containment rows run on Linux and macOS? → A: No: backslash is an ordinary name character
+  there, so those rows are Windows-only and marked as such; every other row runs on every platform.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person who imports and exports songs with any file name their system allows, and the reviewer who has
@@ -123,13 +146,13 @@ outcome of each long name; a split sequence is a finding, not a silent pass).
 ### Functional Requirements
 
 - **FR-001**: A containment case MUST check a hand-written table of at least 20 (path, folder, rule, expected) rows
-  through the shared containment rule, including `..` forms, mixed separators (Windows), trailing separators and
+  through the shared containment rule, including `..` forms, mixed separators (Windows-only rows), trailing separators and
   letter-case differences under both rules; every row MUST match.
 - **FR-002**: A link case MUST create, inside its temporary folder only, a link to a folder outside the checked folder,
   a link to a folder inside it, a chain of two links and a dangling link, and MUST check containment of paths through
   each (outside, inside, outside, no crash and outside or not-found).
-- **FR-003**: When a link cannot be created, the affected rows MUST be reported `SKIPPED: <reason>` and the case MUST not
-  print OK; no privilege, registry or machine-wide setting is changed to make it possible.
+- **FR-003**: When a link cannot be created, the affected rows MUST be reported `SKIPPED: <reason>`, the case MUST not
+  print OK and MUST end with the skip code registered as the test's skip return code (CTest shows it not run); no privilege, registry or machine-wide setting is changed to make it possible.
 - **FR-004**: An allowed-root case MUST list projects through the MCP workspace listing over a root holding one ordinary
   project, a folder link and a file link to projects outside the root, with a project in the root's parent folder; the
   listed set MUST be exactly the ordinary project. Without link privilege the link entries are skipped as in FR-003 and
@@ -138,8 +161,9 @@ outcome of each long name; a split sequence is a finding, not a silent pass).
   rule; documented names (CON, PRN, AUX, NUL, COM1-9, LPT1-9, with and without extension, any letter case) MUST come
   out safe from the export rule and refused by the import rule; every other table row MUST be printed as
   `FINDING <rule> <name> <outcome>` and counted.
-- **FR-006**: A Unicode case MUST save a song under each name of a table of at least 8 Unicode names through the product
-  writer, find each in a folder listing and read it back byte for byte.
+- **FR-006**: A Unicode case MUST save a song under each name of a table of at least 8 Unicode names through the shared
+  atomic writer (two of them also through the project save and load), find each `.mgl` name in the MCP project listing
+  and every name in a folder listing, and read each back byte for byte.
 - **FR-007**: A Unicode-cut case MUST pass long names of 2-, 3- and 4-byte characters through the export name rule and
   check that each result is valid UTF-8 and at most 100 bytes; a split sequence MUST be printed as a finding naming the
   input and recorded in the feature's evidence for F08; the case fails only on an over-long result or a crash.
