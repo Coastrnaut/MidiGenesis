@@ -4,12 +4,14 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include <optional>
 #include <set>
 
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/arrangement_templates.h"
 #include "midigenesis/generators/genre_profiles.h"
+#include "midigenesis/generators/rhythm_guide.h"
 #include "midigenesis/generators/tension.h"
 
 namespace mg::gen {
@@ -228,7 +230,17 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
             if (roles[i].role != TrackRole::Drums && roles[i].role != TrackRole::Bass) { themeTrack = static_cast<int>(i); break; }
 
     auto lanes = defaultLanes();
-    for (std::size_t ri = 0; ri < roles.size(); ++ri) {
+    // MG-1063: generation order. The default is the role order; the opt-in coordinated route generates the Drums
+    // role(s) first so each section's bass can read that section's actual kick. Tracks keep the role order.
+    std::vector<std::size_t> genOrder;
+    for (std::size_t ri = 0; ri < roles.size(); ++ri)
+        if (req.coordinatedKickBass && roles[ri].role == TrackRole::Drums) genOrder.push_back(ri);
+    for (std::size_t ri = 0; ri < roles.size(); ++ri)
+        if (!(req.coordinatedKickBass && roles[ri].role == TrackRole::Drums)) genOrder.push_back(ri);
+    if (req.coordinatedKickBass) rep.notes.push_back("coordinated kick-bass route");
+    std::map<std::size_t, std::vector<Note>> drumsBySection;  // coordinated route only: section index -> drum notes
+    std::vector<std::optional<Track>> built(roles.size());
+    for (std::size_t ri : genOrder) {
         const RoleSpec& rs = roles[ri];
         auto inst = rs.instrument.empty() ? theory::defaultInstrumentFor(rs.role) : theory::findInstrument(rs.instrument).value();
         int low = inst.low, high = inst.high;
@@ -264,7 +276,30 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                     for (const auto& p : info.params)
                         if (p.name == name) in.params[name] = std::clamp(value, p.min, p.max);
             // MG-636: a failing engine is replaced for this section only by the role's fallback engine, always reported.
-            auto run = runWithFallback(reg, rs.strategy, in, root.substream(t.name + "#" + std::to_string(si)));
+            // MG-1063: on the coordinated route the bass of a section with drums is bi_kick_guided/1 over that
+            // section's actual kick, from the same substream; a refused guide falls back to the role engine (reported).
+            std::optional<SectionRun> guided;
+            if (req.coordinatedKickBass && rs.role == TrackRole::Bass) {
+                const Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
+                std::string why = "rhythm_guide.empty";
+                if (auto d = drumsBySection.find(si); d != drumsBySection.end()) {
+                    auto g = makeRhythmGuide(d->second, c.timeMap, a, b);
+                    if (g) {
+                        auto gs = root.substream(t.name + "#" + std::to_string(si));
+                        auto gb = guidedBass(g.value(), in, GuidedBassControls{std::clamp(s.energy, 0.0, 1.0), 0.25}, gs);
+                        if (gb) {
+                            guided = SectionRun{};
+                            guided->notes = gb.value();
+                        } else {
+                            why = gb.error().code;
+                        }
+                    } else {
+                        why = g.error().code;
+                    }
+                }
+                if (!guided) rep.notes.push_back("section " + s.label + ": coordinated bass fell back to " + rs.strategy + " (" + why + ")");
+            }
+            auto run = guided ? *guided : runWithFallback(reg, rs.strategy, in, root.substream(t.name + "#" + std::to_string(si)));
             if (run.fallback) {
                 rep.notes.push_back(describeFallback(*run.fallback, t.name, s.label));
                 rep.fallbacks.push_back({t.name, s.label, *run.fallback});
@@ -279,6 +314,8 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
             // stable-tone share of this section's engine notes; bass notes on chord changes keep their pitch.
             if (si < sectionTension.size() && sectionTension[si])
                 applyTension(sectionNotes, *sectionTension[si], rs.role, c.chords, key, low, high, root.substream(t.name + "#" + std::to_string(si) + "/tension"));
+            if (req.coordinatedKickBass && rs.role == TrackRole::Drums)
+                drumsBySection[si].insert(drumsBySection[si].end(), sectionNotes.begin(), sectionNotes.end());
             t.notes.insert(t.notes.end(), sectionNotes.begin(), sectionNotes.end());
         }
         if (static_cast<int>(ri) == themeTrack) {
@@ -300,8 +337,9 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
             rep.notes.push_back("theme " + theme.id + " recurs in " + std::to_string(rec.value().instances.size()) + " sections");
         }
         rep.engines[t.name] = rs.strategy;
-        c.tracks.push_back(std::move(t));
+        built[ri] = std::move(t);
     }
+    for (auto& bt : built) c.tracks.push_back(std::move(*bt));
     orchestrate(c.tracks, lanes, c.timeMap);
     if (arrangement) {
         // MG-251: a track only sounds in sections whose role list includes its role (also removes theme
@@ -328,7 +366,9 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
         if (groove && preset.grooveAmount > 0) t.notes = applyGroove(t.notes, groove.value(), preset.grooveAmount, ctx);
         if (req.humanize && t.role != TrackRole::Drums) {
             auto hr = root.substream("humanize:" + t.name);
-            t.notes = humanize(t.notes, preset.humanize, c.timeMap, hr);
+            HumanizeOptions ho = preset.humanize;
+            if (req.coordinatedKickBass && t.role == TrackRole::Bass) ho.timing = 0.0;  // MG-1063: keep the kick lock
+            t.notes = humanize(t.notes, ho, c.timeMap, hr);
         }
         for (auto& n : t.notes) {
             n.start = std::clamp<Tick>(n.start, 0, songEnd - 1);

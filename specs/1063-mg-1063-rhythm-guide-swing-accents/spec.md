@@ -159,7 +159,7 @@ events: every shared bass accent onset equals a final kick onset.
   off-beat eighth positions without a kick, round(energy x free positions) per bar, at least one per bar when
   energy > 0 and a free position exists. A free position is a tick half a beat after a beat start, inside the span,
   with no guide onset at exactly that tick; the chosen ones are drawn by a seeded shuffle. Shared notes take the
-  chord-root rule and velocity 100 on a bar downbeat, else 92; complementary notes take the chord-tone rule
+  chord-root rule and velocity 100 on a bar downbeat, else 92, plus round(10 x (energy - 0.5)); complementary notes take the chord-tone rule
   (Clarifications) and velocity 70 + round(20 x energy). Each note lasts until the next bass onset or the span end,
   capped at one beat for shared and half a beat for complementary notes, at least 1 tick.
 - **FR-004**: The guided bass MUST be deterministic for the same guide, input, controls and seed (in the song route it
