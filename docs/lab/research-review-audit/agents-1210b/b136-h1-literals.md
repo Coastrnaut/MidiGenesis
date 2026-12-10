@@ -54,3 +54,5 @@ L2 = "Accept as proposed (Rec.)": label Exploratory; statistics reviewer = a fre
 L3 = "Accept as proposed (Rec.)": custodian = a fresh PM-started session, owner fallback; PM holds the salt; recorded 2026-12-10 18:19 EST
 L6 = "Newest Opus, effort medium": exact model id pinned at the freeze; effort medium; recorded 2026-12-10 18:19 EST
 ```
+
+- 2026-12-10 18:23 EST: the owner confirmed L6 ("Keep medium") after b149 explained that medium keeps n_G 100 but raises the G1 and dev no-go risk (alternatives: effort low, or margin options a'/b'/c'). Option (d) stands.
