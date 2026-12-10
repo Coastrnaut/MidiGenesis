@@ -130,10 +130,10 @@ completion comment in the slice plan.
   copy with only its repository and import-path lines re-pointed; the subject MUST stay the evidence tool's `op` verbs.
 - **FR-006**: The census MUST drop the op_check.py row; the family D map MUST drop its row; the slice plan MUST drop
   MG-1083c1 with a completion comment; the MG-965 reconciliation consumers MUST equal the tree.
-- **FR-008**: The compiled planted runner root MUST equal the root `plant.py --write-root` writes (every file and its
-  sha256), shown once in the side-by-side log.
 - **FR-007**: No registration or deviation file, frozen record, evidence_registry/frozen.json, gated spec, pinned doc or
   live scripts/experiments Python is changed; no holdout path is read, listed or hashed.
+- **FR-008**: The compiled planted runner root MUST equal the root `plant.py --write-root` writes (every file and its
+  sha256), shown once in the side-by-side log.
 
 ### Key Entities
 
