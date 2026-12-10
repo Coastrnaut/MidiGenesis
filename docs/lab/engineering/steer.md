@@ -1346,3 +1346,156 @@ Recommended option first. Already settled: no manual Live, automated REAPER, cur
 10. **Throughput and native packages.** A. Measure and optimize all justified serial/shared setup cases with preserved assertion/fixture/negative coverage, no promised percentage; qualify existing Windows/Linux/macOS packages after creative/safety prerequisites, fixed reproduction order unchanged. B. Full gate without selection, optimize build/setup only; package qualification later. C. Keep existing throughput scope, address safety defects and cross-platform regressions only.
 
 **Handoff.** PM may take the consolidated table into the living backlog after owner review, not before. Re-read exact branch refs and eligibility; retain aliases for every folded handle, no duplicate MG or RP allocation. Verify all acceptance wording against current plan and Spec Kit artifacts, preserve eight skills, do not edit gated specs, registrations, deviations, manifests or pinned bytes. No claims of actual REAPER V3, Live behavior, model preference, measured improvement, complete source census or full research source reproduction. Exact preference keys, dialog-free write-back, lawful licence status, current real package behavior, actual gate time and complete source overlap remain unresolved. All external capability claims are cited above or in research's pinned input; full source-paper validation is limited. No work here interferes with RC1.
+
+### 12.6 PM final assessment of 12.5 (2026-12-10, about 00:00 EST)
+
+**Pins:**
+- the review at round8/integ b232f7c2f; the owner's answers at b5af6d19b (12.4);
+- the backlog at chore/r8-living-backlog 174ae724b;
+- research input at research/paper 1eec1c84f, with the all-A addendum at e079b4b8c;
+- the lead's input C:/GIT/MidiGenesis-tmp/steer12-6-lead-input.md (complete 23:48 EST; its key findings are carried here).
+
+**Verdict:**
+- 12.5 answers every 12.3 correction, and no owner decision is reopened.
+- The 64-row table accounts for every retained handle: 26 OPPs (OPP-14 dropped), NEW-1..5, N1-N5 with N2', R-6..12 with R-11 split, IDEA-01..24, and three research extras.
+- It is the right starting queue, with the corrections, merges and safe-order rules below. Rank is value per hour; **execution order follows prerequisites.**
+
+#### 12.6.1 Corrections to 12.5
+
+1. **OPP-16 "tools cheaper" is an artifact.**
+   - In RC1, arm B ran `--tool-iterations 2`. In 69 of 89 cells the limit ended the loop before the checker's answer was used (toolloop.cpp:190), and cells that stop early are cheap.
+   - MG-375 is an underpowered null (one run per variant), with a robust 2.3x cost.
+   - role_tools.cpp:3-4 overstates a benefit.
+   - No tool-use benefit or harm is established.
+2. **Metric counts.** "150 metrics documented in the REV-12 register; 8 of the 124 registry metrics have construct evidence; none listener-validated" (manuscript :1180).
+3. **"No listening study" means no participant study.** The rev-c study's owner-held blind listening set is open decision O20, settled with research before that study (12.4 Q8).
+4. **The product's own tool truncation is missing from 12.5.**
+   - aisong role answers are capped at 400 output tokens in mg_core (specialist_util.cpp:144, theorist.cpp:443).
+   - In stage 2, 70 of 491 role requests were tool calls cut mid-write, 105 of 135 role loops failed, and the 4-turn role limit was hit 32 times.
+   - Tonight's T2 study measures exactly this (see 12.6.4).
+5. **The MIDI lane now has two builds:** frozen 3190b5597 and the optimised reserve build. Never pool frozen-build songs, optimised-build songs and T2 cells with each other or with RC1.
+6. **Row 10's prerequisites** must include E04, E41 and E64, not only E07/E09/E44/E59. E43 is sealed and not_run, and nothing stands in for it.
+7. **The backlog status column is stale.** G7-G11 are well along on their branches, and G1 has converged (bl:117-142 at 544610939). So "fold as an AC" into a converged or analyzed feature means a NEW id or an amendments/NNN.md before implement, never a silent edit of a gated spec:
+   - **row 2:** MG-1038, converged; it needs a new lock-protected SMF export version;
+   - **row 3:** MG-1004, converged; daw_reports.cpp belongs to MG-1088;
+   - **row 39:** the MG-1040 clarification.
+8. **Rows already specified, so retire them as new work:**
+   - row 13 (OPP-17): MG-1031 FR-002/FR-009, 8 MiB on every platform, Windows included;
+   - row 40 (IDEA-02): MG-1040 FR-004/006;
+   - row 59 (IDEA-22): MG-1027.
+   Row 39 (IDEA-01) is mostly MG-1040. Only writing program, bank and bend at clip start is left.
+9. **Wrong fold targets:**
+   - row 33: MG-1011, MG-1093 and MG-1094 do not own packaging; it goes to MG-1051/1052 instead;
+   - row 36: MG-1109 pins the USD 400 study's paid route, so caching and batching are NEW after that study;
+   - row 44: goes to MG-1062, not MG-1054;
+   - row 52 (IDEA-15): MG-1080 is payload minimisation, so it is NEW.
+10. **Row citations.**
+    - IDEA-01's cite is wrong: production_midi.cpp:139-215 is the articulation and controller-lane parser.
+    - IDEA-17's cite is wrong: real_validation.cpp:2004-2010 is key and cap init; the relevant code is dry-run pricing at :2830-2836.
+    - The smf.cpp rewrite is reported (`report->rewrites`), not silent.
+11. **Rows 3 and 8 depend on each other.** Resolved as IDEA-07 receipts first (synthetic replay), then N2'.
+12. **Q1 fact.** REAPER 7.86 portable was installed on 12-01 under evaluation. Its path is not recorded, and it is not at the standard install paths. So: install state unknown, no licence on record.
+
+#### 12.6.2 Merges, narrowings and duplicates
+
+| Rows | Change | Why |
+|---|---|---|
+| 10 | Narrow to the E04/E41/E64 residue and the per-strategy relations of Round 8 engines; starts after T6 | Mostly covered by registered entries |
+| 14 (N5) | Merge N5 with T1's analysis (T1 runs `--repairs 1`, the product limit); RC1 bench records kept separate | Same denominator |
+| 21 (R-6) | Narrow to a local-Qwen critique role, reusing E47's planted-pair design with new fixtures | E47/E48 cover the rest |
+| 22 + 25 | One "declared vs realised structure" RP | One event model, one fixture set |
+| 23 (R-11a) | Fold into E32's follow-up (cross-seed and cross-track hooks) | Same guard |
+| 27 (OPP-16) | Answered at feasibility level by T1 (frozen bench, 120 paired cells, pre-registered 0568fe356); the USD 20 tool-use ceiling is withdrawn | T1 is funded inside the owner's 800 |
+| 31 | Add the 400-token role cap; the compact stage waits for T2 | Product truncation |
+| 38 (R-12) | After N4 and T1; the offline half is $0; no separate cap now | Order |
+| 60 + 62 | One local-Qwen RP with two pre-declared contrasts | Same setup |
+| 63 | Narrow to an LLM arm on newly written paraphrases; never E63 or held-out phrasings | E42 overlap; holdout |
+
+**Engineering splits** (one specs/ folder each):
+- **Row 1:** MG-1078 (real_validation); NEW-2 strict allowlist for the studio CLIs and mg_evidence; MG-1081.
+- **Row 2:** MG-1059 amendment (all-or-nothing, allocator rollback, per-role strategy, recorded seed and exact scope); NEW SMF export V4 with lock protection; GUI seed and scope display.
+- **Row 3:** missing DAW evidence reported as not_run (S); IDEA-07 receipts on MG-1088/1089.
+- **Row 5:** measurement on MG-1009; the per-test census of the 159 RUN_SERIAL tests (OD-R8-15); RESOURCE_LOCK batches of about 20; IDEA-19 as an AC on MG-1034.
+- **Row 6:** typed readiness conditions; record-commit preflight (NEW, tools/ledger).
+- **Row 8:** IDEA-12 sandbox; isolated profile (Q2); MG-1089 import; MG-1090 scripted edit and write-back; NEW export_not_host writer (Q3); MG-1091 claims.
+- **Row 31:** an AC on MG-1079; NEW "role limit derived from the budget + honest dry-run pricing + IDEA-17" (after T2); NEW versioned compact album stage.
+- **Row 33:** FluidSynth feasibility (doc-only, after X06); package qualification on MG-1051/1052.
+
+#### 12.6.3 Safe execution order (prerequisites before value rank)
+
+**Hard rules that override rank:**
+- **IDEA-12 sandbox before ANY REAPER host launch,** including preference-key discovery. The Lua `clear_project` deletes every track in the open project (reaper_import_check.lua:68-75), and the runner starts with no instance check (reaper_import.cmake:84-85).
+- **IDEA-07 receipts before N2'.**
+- **The SMF clip-byte changes before host qualification runs:** the IDEA-01 residue and IDEA-18.
+- **MG-1054 before rows 2, 7, 10 and 44.** It is the hidden wave-3 prerequisite.
+- **MG-1031 (merge after X06) before G18.**
+- **Row 1 (MG-1078/1079/1081)** is specified and mock-tested on a branch before X06. Implementation and merge come after X06.
+- **REAPER host halves** wait for the owner's install (Q1) and the Lua words in the lead session (Q4).
+
+**First tranche, in dependency order** (from the lead):
+
+| # | Item | Wave/group |
+|---:|---|---|
+| 1 | Finish G9 MG-1039..1041 (row 4) | 2/G9 |
+| 2 | Finish G7 MG-1031/1032 (row 13) | 2/G7 |
+| 3 | DAW missing evidence = not_run (row 3a) | tools/repo_check |
+| 4 | Readiness and record-commit preflight (row 6) | tools/ledger |
+| 5 | MG-1054, then MG-1055 (+ IDEA-04 AC) | 3/G13 |
+| 6 | MG-1009 baseline, then the RUN_SERIAL per-test census (row 5) | 1/G2 → 2/G8 |
+| 7 | MG-1078 + NEW-2 specify..tasks, mock spy tests (row 1, before X06) | 4/G18 |
+| 8 | IDEA-12 sandbox + IDEA-07 receipts, synthetic only | 4/G20 |
+| 9 | MG-1088 schema 2, exact comparator, Ableton documented-rules profile | 4/G20 |
+| 10 | MG-1059 with the OPP-02 amendment (row 2) | 3/G14 |
+
+**Next:**
+- G11 MG-1102/1106 (row 10);
+- G15 MG-1063 (row 7);
+- the REAPER host halves once the owner has installed REAPER.
+
+The lead owns the exact implementation order across slots.
+
+**Q10 measurement plan:**
+- same host, a quiet machine and a clean candidate;
+- the median of 3 runs of `ctest -j 24`;
+- per-test resources and the critical path recorded;
+- conversion batches of about 20, slowest first;
+- each batch shows the same pass set, the same assertions, a planted-conflict negative and a 3-run median;
+- keep a batch only if it beats run-to-run noise; report "no gain" honestly;
+- never measure during a quiet window.
+
+#### 12.6.4 Owner decisions given during the paid window (recorded here for the backlog)
+
+- **22:46:** "there is now exactly 800 left accross the keys 2 to 5, try to spend it all before the deadline". Evidence first, then the MIDI lane between R-blocks, under a per-song credit gate.
+- **22:47:** "Move it after Sat (Recommended)". The quiet window runs after the paid lane.
+- **22:55:** "Allow $47 worst case (Recommended)" and "make the recommended updates for the midi spending, the extra spending of tokens". mw4: S+47 per song; strict effort, duration, tokens and calls; 180 s songs; seeds 1-3; a 6 USD tail alarm.
+- **23:00:** automatic key switching overnight (standing rule, research 8e6d52316).
+- **23:09:** "Both T1 and T2 (Recommended)". The same minute, in the research session, the owner added half the MIDI on the optimised build "if thats possible". Both protocols frozen at 0568fe356; the T2 build GO deadline is Thu 20:00 EST.
+- **23:09:** backlog item "Uninterrupted key switching" (174ae724b area).
+- **23:18:** backlog item "Run-level exception handling" (7f950398a, time corrected at 174ae724b).
+
+#### 12.6.5 Research consolidation order
+
+The order runs inside Windows → WSL → macOS, and reproduction W can run beside step 1.
+- **First:** T1 and T2 report.
+- **Then:**
+  1. E04/E41/E64 residue;
+  2. local-Qwen critique calibration;
+  3. metamorphic residue;
+  4. seed sensitivity;
+  5. declared vs realised structure;
+  6. R-B;
+  7. N1 (stratified by build and T2 cell);
+  8. N3;
+  9. N5;
+  10. REAPER comparisons;
+  11. N4, then 60+62, then 63, then the R-12 offline half;
+  12. album continuity;
+  13. symbolic renderer-independent checks.
+- **No paid work** in this order. The USD 400 rev-c study stays separate (O19/O20).
+
+#### 12.6.6 Handoff
+
+- The PM moves the table into the living backlog with a crosswalk, one disposition per handle.
+- The lead derives implementation order and allocates MG ids only through the ledger procedure after the RC1 closeout.
+- Nothing here changes RC1, X06, frozen records or the quiet window.
+- steer.md is then rewritten as one brief document (owner, 2026-12-09). This history stays in git.
