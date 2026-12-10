@@ -120,7 +120,7 @@ inline const Json& resultOf(const Call& c, const std::string& what) {
 }
 
 // e57 `realised` on an exit-0 adherence call: {key, tempo (float or null), metre}. Required keys (emitter
-// src/analysis/adherence/brief_adherence.cpp:738 realised_key, :705-716 score_vs_plan.tempo/metre via fieldJson/notGiven, both
+// src/analysis/adherence/adherence_instrument.cpp:423 realised_key, :390-401 score_vs_plan.tempo/metre via fieldJson/notGiven, both
 // always carrying `actual`): result.realised_key.key, result.score_vs_plan.tempo.actual, result.score_vs_plan.metre.actual.
 inline Json realisedOf(const Call& c) {
     const Json& res = resultOf(c, "adherence");

@@ -80,7 +80,7 @@ std::string cardsResult() {
 
 std::string adherenceResult(const std::string& key, bool withSections) {
     std::vector<std::pair<std::string, std::string>> svp = {{"tempo", obj({{"pass", "true"}})}, {"metre", obj({{"pass", "true"}})}};
-    // sections is a required key whose value may be null (brief_adherence.cpp); the swap check reads its pass
+    // sections is a required key whose value may be null (src/analysis/adherence/adherence_instrument.cpp); the swap check reads its pass
     svp.push_back({"sections", obj({{"pass", withSections ? "true" : "null"}})});
     return obj({{"realised_key", obj({{"key", q(key)}})}, {"score_vs_plan", obj(svp)}});
 }

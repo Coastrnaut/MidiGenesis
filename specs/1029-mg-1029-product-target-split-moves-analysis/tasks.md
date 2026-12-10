@@ -51,10 +51,10 @@ and module_edges pass; frozen checks unchanged; compatibility tests pass.
 
 **Goal**: three units, header unchanged. **Independent test**: adherence tests pass; no new include cycle.
 
-- [ ] T021 [US3] Split `src/analysis/adherence/brief_adherence.cpp` into `brief_parse.cpp` (lines 1-340), `adherence_instrument.cpp` (341-913), `attribute_verdicts.cpp` (914-1238); shared private helpers into `src/analysis/adherence/adherence_util.h` only where used by two units; public header `include/midigenesis/analysis/brief_adherence.h` unchanged; each file gets a one-paragraph intent comment
-- [ ] T022 [US3] Build; save include graph after (evidence/include-graph-after/) and compare: no new cycle, each unit includes the public header plus what it uses
-- [ ] T023 [US3] Run the adherence tests and evidence entries that call these functions (names from `ctest -N -R adherence|attribute|brief` recorded in evidence) and the baseline again (song hashes equal)
-- [ ] T024 [US3] Write evidence/timing-pending.md (no timing before Sat Dec 12 23:59 EST; planned MG-1008 samples and `timing-summary` comparison in a quiet window)
+- [x] T021 [US3] Split `src/analysis/adherence/brief_adherence.cpp` into `brief_parse.cpp` (lines 1-340), `adherence_instrument.cpp` (341-913), `attribute_verdicts.cpp` (914-1238); shared private helpers into `src/analysis/adherence/adherence_util.h` only where used by two units; public header `include/midigenesis/analysis/brief_adherence.h` unchanged; each file gets a one-paragraph intent comment
+- [x] T022 [US3] Build; save include graph after (evidence/include-graph-after/) and compare: no new cycle, each unit includes the public header plus what it uses
+- [x] T023 [US3] Run the adherence tests and evidence entries that call these functions (names from `ctest -N -R adherence|attribute|brief` recorded in evidence) and the baseline again (song hashes equal)
+- [x] T024 [US3] Write evidence/timing-pending.md (no timing before Sat Dec 12 23:59 EST; planned MG-1008 samples and `timing-summary` comparison in a quiet window)
 
 ## Phase 6: Polish and validation
 
