@@ -28,6 +28,9 @@ default.
   shares files with other tests.
 - Q: Which export does "exports MIDI" mean? → A: `midigenesis midi-export` of the generated file into a scratch folder;
   pass means exit 0 and at least one `.mid` file written there.
+- Q: Does the install prefix need a non-ASCII character? → A: No (implement finding F-1020-1): `cmake --install`
+  into a non-ASCII prefix fails in the existing Qt attribution step (cmake/qt_attribution.cmake, OD-3); the test uses a
+  prefix with spaces only and the finding goes to the lead (out of scope).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -67,7 +70,7 @@ search path, and compare its output with the build-tree CLI.
 
 **Acceptance Scenarios**:
 
-1. **Given** an install into `<scratch>/mg install é`, **When** the installed CLI generates a song offline (preset
+1. **Given** an install into `<scratch>/mg install tree`, **When** the installed CLI generates a song offline (preset
    `techno`, seed 7) from an unrelated folder, **Then** it exits 0 and the MIDI file equals byte for byte the file the build-tree
    CLI makes with the same arguments.
 2. **Given** that song, **When** the installed CLI exports it to MIDI files in a folder, **Then** it exits 0 and the

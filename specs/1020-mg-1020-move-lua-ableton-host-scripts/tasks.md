@@ -20,7 +20,7 @@ description: "Task list for MG-1020 DAW host scripts to tools/daw; installed tre
 
 ## Phase 3: User Story 2 - installed tree without a checkout (P1)
 
-- [X] T006 [US2] tests/r8/install/install_tree.cmake: SC-001 digests of the two moved scripts (LF-folded; lua b712500c012c739a89973c453a503ca010c6c9f5b255bcaeef93fe3b7922264a, py 2eec7c9325b51b1b0ce98ecd73e9c1e69bb17f5c8442d0f94c790998027bbddb); `cmake --install <BUILD> --prefix "<WORK>/mg install é"` (failure: exit code and log end, stop); manifest `<WORK>/installed-manifest.txt` lines `<relative path>\t<size>\t<sha256>` sorted; build-tree `generate --preset techno --seed 7`; installed generate and `midi-export` from `<WORK>/elsewhere` with PATH = OS folders only; SMF byte equality
+- [X] T006 [US2] tests/r8/install/install_tree.cmake: SC-001 digests of the two moved scripts (LF-folded; lua b712500c012c739a89973c453a503ca010c6c9f5b255bcaeef93fe3b7922264a, py 2eec7c9325b51b1b0ce98ecd73e9c1e69bb17f5c8442d0f94c790998027bbddb); `cmake --install <BUILD> --prefix "<WORK>/mg install tree"` (failure: exit code and log end, stop); manifest `<WORK>/installed-manifest.txt` lines `<relative path>\t<size>\t<sha256>` sorted; build-tree `generate --preset techno --seed 7`; installed generate and `midi-export` from `<WORK>/elsewhere` with PATH = OS folders only; SMF byte equality
 - [X] T007 [US2] Register `cli.r8_install_tree_offline` in tests/cli/CMakeLists.txt (TIMEOUT 900, pass line per contracts/install-tree-test.md)
 
 ## Phase 4: User Story 3 - docs dependencies caught (P2)

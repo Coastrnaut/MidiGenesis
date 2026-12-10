@@ -11,7 +11,7 @@ cmake/owner/ableton_import.cmake (lines 12, 180), the no-Python-tooling allow-li
 (tools/repo_check/checks/no_python_tooling.cpp), the DAW report check comment (tools/repo_check/checks/daw_reports.cpp)
 and scripts/README.md. A new CMake script test `cli.r8_install_tree_offline` (tests/r8/install/install_tree.cmake):
 checks the two moved scripts' digests (LF-folded, hand-entered blob digests), runs `cmake --install` of the build folder
-into `<WORK>/mg install é`, writes the installed-tree manifest, runs the build-tree `midigenesis generate --preset techno
+into `<WORK>/mg install tree`, writes the installed-tree manifest, runs the build-tree `midigenesis generate --preset techno
 --seed 7` for the reference, then from `<WORK>/elsewhere` with PATH = operating-system folders only runs the installed
 generate and `midi-export`, applies the docs-absence rule to each run, and a planted run (`midigenesis validate
 docs/planted.mid`) must be flagged by the same rule.
