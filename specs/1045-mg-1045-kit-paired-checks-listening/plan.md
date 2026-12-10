@@ -13,7 +13,8 @@ folder, key outside, leak scan). Pipelined: implement after MG-1044.
 **Language/Version**: C++20, standard library only.
 
 **Primary Dependencies**: mg_core `readSmf`/`writeSmf` (include/midigenesis/midi/smf.h) for the product import and
-round trip; `mcnemarExact` and `signTest` (include/midigenesis/analysis/experiment_stats.h, the C++ port of the
+re-import, with `ReadLimits::refuseDataAfterEot` (added 2026-12-10, default off so the app import and every other
+reader keep their behaviour and bytes) in the scoring path; `mcnemarExact` and `signTest` (include/midigenesis/analysis/experiment_stats.h, the C++ port of the
 stats methods; MG-1047 extends these); MG-1043 `mg.kit.order/1`; MG-1044 record reader.
 
 **Storage**: outputs where named; packet folder and key file.
@@ -108,3 +109,24 @@ and every S-2 row holds under the implemented rules):
 3. Agreements: P as unreduced integers, P = 0/|L| and D_lock = |L| for no output, P = 0/0 undefined for |L| = 0,
    E_max = N_base + N_scope, acceptable exactly when E = 0 (with the spec's rule, E = 0 iff acceptable for parsing
    outputs).
+
+## Research positions a6 (2026-12-10)
+
+Research's rulings on MG-1102's product leg (`docs/lab/research-review-audit/agents-1210/a6-r8-1102-1103-1083h-draft.md`
+section 1 at research/paper c2b002b01, adopted in `rulings-2026-12-10.md` section 23) close the divergence notes
+above. Changes in `tools/evidence/kit/verify/check.cpp` (spec Clarifications, Session 2026-12-10):
+
+1. `R_scope` = 0 or `N_scope` (S-6 R-E1, REV-14), `N_scope` for an invalid or missing output; new
+   `scope_checks_failed` (PL-01; FR-002 divergence 1 above resolved for the draft wording).
+2. Invalid output (S-6 R-P3, rulings 1 and 3): missing, import failure, `ppq_not_integral`, `track_id_ambiguous`;
+   scored O empty, `E` = `E_max` (PL-02, PL-03). Divergence 2 above: "acceptable" now requires `round_trip_ok`, the
+   S-6 validity verdict.
+3. Track id = first track-name text only; unnamed or duplicate-named tracks with notes are ambiguous; an unnamed
+   track's tuples still show its index as text for reporting (S-1 T1-T8), never as a scoring fallback (PL-03).
+4. Tuple carries the track's first program (R-T1); `locked_program_changed` leaves the track out of O (PL-04).
+5. Scoring-path import with `refuseDataAfterEot` (`midi.data_after_eot`, PL-05); `mg::midi::readSmf` default stays
+   tolerant.
+6. `round_trip_ok` = S-6 validity; the write and re-import check is `reimport_equal` (O4).
+
+Not done here (lead allots a new id): the product computing `N_base`, `N_scope` and the scope-check verdicts, which
+S11-8 requires; `kit check` keeps taking them as inputs.

@@ -51,6 +51,14 @@ the spec; expected values come from the rev10 hand tables (sections 2-3) and are
 - [X] T022 Run the targeted tests through the test token: `^evidence\.r8_kit_`, `^governance\.`, `^docs\.`; record results here
   Results 2026-12-10 (slot-1, test token, Release Ninja, head after da5adfc94): r8_kit_ plus evolution.scoped_request 39/39 passed; docs 49/49 passed; governance 350 run: the 16 wrong_build stale-binary failures (r6_runner_*, r6_pipeline_reuse, r6_selfcheck_*, r6_reproduce_*, r6_release_*, r6_evidence_build_configurations) pass on a fresh full build (rerun 16/17), r6_model_ref_single_source fixed and passing, quality_gate and quality_gate_negative pass after the T11 fake-key fix (da5adfc94); remaining failures are the known integ ones not to fix: EBR-007 (r6_evidence_build_record), r8_dispositions, r8_spec_readers, r8_loc_census.
 
+## Phase 9: Research positions a6 (2026-12-10)
+
+- [ ] T023 Spec, plan and tasks updated to research's a6 positions (PL-01..PL-05, `reimport_equal`): Clarifications Session 2026-12-10, FR-001/002/003/007, SC-004, SC-006, plan "Research positions a6"
+- [ ] T024 Add `ReadLimits::refuseDataAfterEot` (default false) to `include/midigenesis/midi/smf.h` and the `midi.data_after_eot` refusal in `src/midi/smf.cpp`
+- [ ] T025 In `tools/evidence/kit/verify/check.cpp`: R_scope 0 or N_scope plus `scope_checks_failed`; invalid output (import failure, `ppq_not_integral`, `track_id_ambiguous`) scored O empty and E_max; track id by name only with `track_id_ambiguous`; program in the tuple; `locked_program_changed` leaves the track out of O; strict scoring-path import; `round_trip_ok` = S-6 validity and `reimport_equal` = O4
+- [ ] T026 Update `tests/evidence/kit/verify.cmake` and `verify/faults/expected.json`: the program fault gives `locked_program_changed` with P 0/8, D_lock 8; the round trip checks `reimport_equal` and `round_trip_ok`
+- [ ] T027 Run `evidence.r8_kit_ver_*`, `oracle.lock_contract` (product leg: no listed divergence), the touched midi tests and `^(governance|docs)\.` through the test token; record results here
+
 ## Dependencies
 
 Setup and Foundational first. US1 before US2 (compare uses check output fixtures) and US3 (paired uses check
