@@ -132,7 +132,8 @@ attempt summaries only)`.
 - **FR-004**: For each case the record MUST list: case, preset, requested tempo, requested key, measured first tempo
   (BPM, three decimals, or `default (no tempo event)`), tempo change count, tempo deviation in percent (three
   decimals), pitched note count, drum note count, in-scale fraction (three decimals or `n/a`), out-of-scale pitch
-  classes with counts, and status `measured` or `failed (<why>)`.
+  classes with counts (`NAME:count` joined by `;` in pitch-class order, sharp names, `-` when none), and status
+  `measured` or `failed (<why>)`.
 - **FR-005**: Supported modes MUST be major, minor, dorian, phrygian, lydian, mixolydian, locrian and harmonic_minor;
   other modes are an input error.
 - **FR-006**: The record MUST NOT contain an overall quality score, rank or grade, and MUST state the listener scope
@@ -153,13 +154,15 @@ attempt summaries only)`.
 - **FR-013**: The scale reference MUST be the requested key for the whole file; key-signature and text events in the
   file are not read. A measured case exits 0 whatever its deviation; only failed cases (exit 1) and input errors
   (exit 2) fail the run.
+- **FR-014**: Every status record row MUST carry `needs_review yes`: sign-off comes later under Q-R8-2 and this
+  feature never certifies its own baseline.
 
 ### Key Entities
 
 - **Case table** (`mg.musical_cases/1`): case, preset, tempo, key.
 - **Musical baseline record** (`mg.musical_baseline/1`): build identity, listener scope line and one row per case
   with the FR-004 columns.
-- **Status record** (`mg.f06b_status/1`): acceptance id, status, reason or record name.
+- **Status record** (`mg.f06b_status/1`): acceptance id, status, reason or record name, needs_review.
 
 ## Success Criteria *(mandatory)*
 
