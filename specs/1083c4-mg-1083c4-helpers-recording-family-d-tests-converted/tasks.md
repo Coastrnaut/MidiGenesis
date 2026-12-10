@@ -28,7 +28,7 @@
 - [ ] T006 [US1] Register r7_recording_harness with mg_r7_converted_test in tests/r6/experiments.cmake (beside the
   research.r7_recording_step block) and point the add_test command at `mg_core_tests r7_recording_harness` with the old
   options plus --python --git --repo; name, label, 1800 s timeout, environment and pass regex unchanged
-- [ ] T007 [US1] Reconfigure and build through the build token; run old and new side by side on the real tree, log to
+- [X] T007 [US1] Reconfigure and build through the build token; run old and new side by side on the real tree, log to
   specs/1083c4-mg-1083c4-helpers-recording-family-d-tests-converted/evidence/new-run.txt
 - [ ] T008 [US1] Write the mutation runner (scratch clones, one committed literal change of run_experiment.py per tree)
   specs/1083c4-mg-1083c4-helpers-recording-family-d-tests-converted/evidence/mutation-run.cmake, run it through the test
