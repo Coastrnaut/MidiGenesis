@@ -41,7 +41,8 @@ default unless it restates an owner rule.
   is no longer registered, the new one is, and the snapshot rule TL-009 accepts the old name as moved, not lost.
 - Q: Which files may not keep naming a retired or renamed test? → A: CMakePresets.json, cmake/*.cmake, .github/workflows
   files and the test registration files under tests/ (CMakeLists.txt and *.cmake) — the gate/preset regexes and
-  acceptance strings of the plan scope. A whole-word match is a `STALE-REFERENCE` defect. The retirement and
+  acceptance strings of the plan scope. A whole-word match (the name not preceded or followed by a letter, digit,
+  `_`, `.` or `-`, so `governance.a` never matches inside `governance.a_b`) is a `STALE-REFERENCE` defect. The retirement and
   disposition tables themselves are exempt.
 - Q: Does the stale-reference scan cover documentation (docs/, specs/, README)? → A: No; only the registration, gate,
   preset and workflow files listed above. Documentation is research-owned or pinned and may name historical tests;
@@ -156,7 +157,8 @@ and passes; TL-009 keeps its behaviour for the real snapshot.
   malformed table refused).
 - **SC-003**: `governance.r8_retirement` passes on the real repository with 0 retired and 0 relabelled.
 - **SC-004**: the group diff changes no gated spec folder, ledger record, registration or deviation file, pinned doc,
-  preset filter or real test registration other than adding the new tests.
+  preset filter or real test registration other than adding the new tests: `git diff --stat <base>..HEAD` lists only
+  the files in plan.md's Source Code list, the group's own spec folders and MG-1086's files.
 
 ## Assumptions
 
