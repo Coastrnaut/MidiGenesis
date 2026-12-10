@@ -1,0 +1,52 @@
+# Research input to steer.md 12.3 (steering round 2)
+
+2026-12-09, research lead. Reviewed: steer.md section 12.2 at round8/integ ee41ad5c1. This is advice to the PM for
+12.3. It authorizes nothing and allocates no IDs.
+
+## 1. Experiment items
+
+| Item | Verdict | Reason and corrections |
+|---|---|---|
+| OPP-08 metric falsification | Agree, amend | Highest research value at $0. Build on what exists rather than starting fresh: the REV-12 per-metric register (rev12-metric-validity.md section 8: 150 named metrics on six fields, only 8 with construct evidence, none with listener evidence), the RC1 E41 metamorphic relations and the MG-1102..1107 handoffs. Planted contrasts run against the independent oracle (MG-1047 methods), never the metric's own code. No holdout input (E43 and E63 stay sealed). |
+| OPP-11 context vs context-free regeneration | Agree, amend | Primary outcomes must be actual-note join metrics plus lock integrity (D_lock). State the seam metrics' known blind spots up front (REV-12 8.2, `seam.cadence_at_boundary`). The DEV briefs must not overlap the 400 USD study's brief list (overlap audit, MG-1110). |
+| OPP-12 evidence-route reconstruction | Amend (narrow to M) | The disclosure half is done: deviation item 42 (corpus entries run as frozen) and the rc1-disclosure-register addenda (offline root at 3b30d4a9b, CRLF record, registration gap). What is left is a prospective registration contract for the next study: record tracked at the freeze SHA, the corpus route present, the root clean. A retrospective rerun must never be presented as RC1 evidence. |
+| OPP-14 Ableton round trip | Agree, owner-run | Needs the owner's licensed Live and manual steps, so it is human-performed product QA. Research writes the protocol and parses the files; it is not a listening or participant study. Pair it with new idea N1. |
+| OPP-16 tool-use vs plan-only | Amend | Analyse the existing evidence first. MG-375 measured plan-only vs tool-use, and tonight's RC1 supplement R-1 runs a claude-tools arm. Then decide. At RC1 prices (R-1 is about 21.55 USD for 90 cells, about 0.24 USD a cell), 20 USD buys about 40 cells per arm: a feasibility check only, not an estimate. |
+| OPP-19 reproduction ladder | Agree (already planned) | It is already designed: protocol rev g section 15 (step W, then Linux, then macOS A-ind). The owner fixed the order (deviation item 40). Track B is same-commit with no patches, and there is no audio-equality claim. |
+| OPP-21 renderer acoustic checks | Amend: engineering QA, not an experiment | Non-silence, clipping and latency are product tests. They add little to symbolic claims. Hold until the FluidSynth rights decision (Q4). |
+| OPP-24 400 USD study | Agree, keep as is | Current state: design rev c (blind analysis with coded arms, within-arm null, B' determinism control, template-hash pre-send check), development briefs written by the research session (owner: "Exploratory, dev briefs"), money only by route (i) or (ii). Open owner items O19 and O20 go after the RC1 runs. |
+| OPP-26 album compression | Agree | Start offline from recorded outputs (MG-642 AB 4096). A paid arm only under a separate dated cap. Count every truncation seen in the RC1 MIDI lane as input. |
+| OPP-27 seed and control sensitivity | Agree, merge into R-A with OPP-08 | Run after RC1 entries E07, E09, E44 and E59 report, so the work does not repeat them. Predeclared single-factor contrasts. |
+
+## 2. Principles and sequence (12.2.4)
+
+- **Agree with the principles, with five additions:**
+  - coded arm labels until the analysis script is frozen;
+  - no holdout use and no peeking;
+  - metrics are guards, never quality judgements;
+  - every experiment song is kept as .mid with a sha256 index (owner rule);
+  - every experiment runs as a Spec Kit RP feature.
+- **R-A first: agree.** R-C's step W can run beside R-A, because it uses the RC1 record and the owner already fixed its order.
+- **The 20 USD pilot: agree only as a feasibility cap.** It cannot support a paired estimate. It needs its own dated owner cap, and its briefs must not overlap the 400 USD list. It is not authorized.
+
+## 3. 12.2.1 "Scientific state": corrections
+
+1. **The X8 repair counts.** The 48 / 77 / 58 split of accepted plans by repair turn comes from the lost raw record and cannot be verified (manuscript Table 7 note; REV-04 section 3b). Which 9 error codes belong to X8 was derived by elimination from the committed taxonomy and the P1 results (REV-04 section 3a). The 58 accepted after two turns would be refused by the product's one-repair limit. That is right as stated.
+2. **The manuscript has changed since that snapshot.** RC1 is now exploratory, not a confirmatory record. Literature: 392 counted links, of which 196 are direct, 118 analogous and 78 background; it is not a systematic review (limitation 15 and the new literature-scope limitation). Metrics: 150 documented, none validated against listeners.
+3. **v2/reproduction-rules.md:75** labels the manifest's file sha256 f3557d99 as a "blob". The Git blob is 874881e3. This is minor; technical report Table T12 records it.
+4. **The 400 USD study arms** (S, W, S-nolock) are described correctly. Since rev c it also has a free B' control.
+
+## 4. Owner questions
+
+- **Q7 (offline experiment order): A.** Metric falsification and control sensitivity first. The reproduction order is already fixed by the owner (item 40), so B's "reproduction first" is mostly in place already.
+- **Q8 (future paid research): A.** No spend now. A feasibility-only 20 USD pilot may return later as a separate dated decision. The 400 USD proposal stays distinct.
+
+## 5. New ideas (ranked)
+
+| Rank | Idea | Why and how | Cost |
+|---|---|---|---|
+| N1 | **MIDI-lane defect loop.** | Run the existing offline analysis (diagnostics, REV-12 guard metrics, MGL round trip, export-loss check) over every RC1 MIDI-lane song, which are the high-effort songs for Ableton. Classify each defect by the stage that made it (plan, compile, arrange, export). Each class becomes an engineering ticket with a fixture. This is descriptive: no quality claim and no new run. | $0, after the MIDI lane ends |
+| N2 | **What the owner changed in Ableton.** | Where the owner edits a lane song in Live and saves the result, compare the edited MIDI with the generated MIDI: notes kept, moved or deleted per track and section. The edits show defects a musician actually fixed. The same data is a first weak criterion check for the metrics: do the guard metrics flag the regions the owner edited? The owner is one user of the product, not a study participant; the owner chooses what to share, and only counts are committed. | $0; owner's choice |
+| N3 | **Failure replay corpus.** | Turn every failed, refused or truncated cell of stage 2 and R-1..R-6 into regression fixtures for MG-1078..1081 and the repair loop. Measure offline, from recorded responses, how many Round 8 converts. | $0 |
+| N4 | **Local Qwen arm on the same development briefs.** | Matched briefs, settings and seed schedule, recording the exact model build. Compare plan validity, repair and failure rates with the Claude cells. This is the only provider comparison with no API spend. | $0 (local) |
+| N5 | **Acceptance under the product's repair limit.** | From the RC1 bench records, give the acceptance share at one repair turn (the product's limit) separately from the harness figures. This fixes the X8 caveat for the new data and informs OPP-01 and the plan loop. Descriptive only. | $0 |

@@ -88,7 +88,7 @@ design; they are not evidence that it works.
   cost per arm, from Section 6, SLOT G.]**
 
 Literature motivates each design choice, often by analogy from other fields; it is not evidence about this system.
-Half of the 392 counted literature links (196) bear on their reason only by analogy (limitation 15).
+Half of the 392 counted literature links (196) are indirect: 118 by analogy, 78 as background (limitation 15).
 
 **Status of results.** This is an internal exploratory report, not for submission. Results from runs are
 exploratory and descriptive. Registered entries keep their registered names ("primary", "family") as facts about
@@ -465,8 +465,11 @@ cover. Technical report Section 5.1 gives the full rules.
 and what happens on failure. The bracket gives the counting unit our statistics use.
 
 ```text
- Brief: prose, plus optional genre, key, tempo (integer BPM), metre      [brief; seeds nested]
-   |  one request: system text and one user turn, at most 4,096 output tokens
+ Brief: prose, plus optional genre, mood, key, target seconds,           [brief; seeds nested]
+   instruments, constraints; tempo (integer BPM, default 120) and
+   metre (default 4/4) are always sent
+   |  one request: system text and one user turn, with the provider's
+   |  output token limit (4,096 if none is set)
    v
  Provider (Claude API or local Qwen)
    |  reply text, stop reason, token usage (or "not reported")
@@ -696,8 +699,8 @@ with tools); the 2 Claude and 44 Qwen cells that failed have no plan. Of these 4
 protocol; those strings were in the lost raw record). The other 9 ended on a compiler diagnostic at a repair turn,
 none on the first turn: 4 Qwen on syntax (all after truncated earlier turns, also by the lost error strings), 3 Qwen
 on unknown names (an engine, a parameter and an instrument) and 2 Claude direct in other checks (an engine
-precondition after validation and a patch overlap). The 37 / 9 split and the 9 codes are in the committed error
-taxonomy. Failed cells keep an error string with code and position, not the rejected text, and repair-turn
+precondition after validation and a patch overlap). The 37 / 9 split is in the committed error taxonomy; the 9 codes are
+derived from the committed error taxonomy and the P1 results (REV-04 section 3a). Failed cells keep an error string with code and position, not the rejected text, and repair-turn
 diagnostics were not recorded. Grammar-constrained decoding could have prevented at most the 4 syntax failures, or
 7 with the engine, parameter and instrument names enumerated in the grammar. Of the 183, 48 were accepted without a repair
 turn (0, 14, 6 and 28 by arm; all 28 Qwen-tools plans and 6 of the 14 Claude-tools plans had made tool calls (`mgl_check` or `mgl_engines`) inside the loop), 77 after one and 58 after two (42 Claude direct, 16 Qwen direct). These repair-turn counts and the tool-call counts
@@ -717,9 +720,9 @@ extra Qwen plans at seed 99 enter the other measures only.
 | Recorded cells (one model answer per cell) | 229 | 56 | 55 | 59 | 59 | committed results |
 | Failed, no plan | 46 | 2 | 0 | 13 | 31 | committed results |
 | Failed with no compiler diagnostic | 37 | 0 | 0 | (a) | (a) | committed error taxonomy; the reasons only in the lost error strings |
-| Failed on a syntax diagnostic | 4 | 0 | 0 | (b) | (b) | committed error taxonomy |
-| Failed on an unknown name (engine, parameter, instrument) | 3 | 0 | 0 | (b) | (b) | committed error taxonomy |
-| Failed in other checks (engine precondition, patch overlap) | 2 | 2 | 0 | 0 | 0 | committed error taxonomy |
+| Failed on a syntax diagnostic | 4 | 0 | 0 | (b) | (b) | derived from the committed error taxonomy and the P1 results |
+| Failed on an unknown name (engine, parameter, instrument) | 3 | 0 | 0 | (b) | (b) | derived from the committed error taxonomy and the P1 results |
+| Failed in other checks (engine precondition, patch overlap) | 2 | 2 | 0 | 0 | 0 | derived from the committed error taxonomy and the P1 results |
 | Accepted with no repair turn | 48 | 0 | 14 | 6 | 28 | lost raw record only; cannot be re-checked |
 | Accepted after one repair turn (within the product's turn limit, not under its repair content) | 77 | 12 | 41 | 24 | 0 | lost raw record only; cannot be re-checked |
 | Accepted after two repair turns (beyond the product's limit) | 58 | 42 | 0 | 16 | 0 | lost raw record only; cannot be re-checked |
