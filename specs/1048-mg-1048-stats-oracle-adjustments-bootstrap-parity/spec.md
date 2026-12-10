@@ -50,6 +50,11 @@ the oracle checks the product's quantile arithmetic on the product's own draws w
   product is reported to fall back only below 2 units; that is a product finding recorded in the parity report with
   the cases it affects, never a parity tolerance change; three-way BCa parity covers only cases with at least 20
   non-zero differences, and the 2..19 band is listed as "differs by design, product finding".
+- Q: How is BCa's Monte Carlo mode checked, given that no exact BCa distribution can be enumerated at 20 or more
+  non-zero differences? → A: (process-correction clarify scan, research objection 2026-12-09 via PM) FR-004's
+  exact-distribution tolerance does not apply to `bca_ci`; its Monte Carlo mode is checked by consistency: the oracle
+  writes its own PCG32 draws as an index matrix in the MG-1042 format and exact mode on that matrix must give the same
+  bounds exactly; BCa accuracy itself rests on the exact-mode hand goldens and three-way parity.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -188,7 +193,7 @@ oracle's methods before research can rule on retiring `stats.py`.
   jackknife leave-one-out means theta_(i) with m their mean, a = 0 when the denominator is 0; alpha_k = Phi(z0 + (z0 +
   z_k) / (1 - a (z0 + z_k))) for z_k = Phi^-1(alpha/2) and Phi^-1(1 - alpha/2); bounds are the FR-014 quantiles at
   alpha_1 and alpha_2. Result fields `estimate`, `low`, `high`, `z0`, `acceleration`, `nonzero`, `method`. Tolerance:
-  exact mode relative 1e-12 (Phi and Phi^-1 involved), Monte Carlo as FR-004.
+  exact mode relative 1e-12 (Phi and Phi^-1 involved); Monte Carlo mode equal to exact mode on its own exported draws.
 - **FR-013**: The product's values come only from its existing command surfaces (`midigenesis_studio_core stats`,
   `mg_core_tests r6_stats_parity`); planted wrong product values are made in the driver's working copy of the product
   results, never in the product.
