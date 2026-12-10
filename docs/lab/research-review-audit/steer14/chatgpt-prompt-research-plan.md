@@ -129,7 +129,7 @@ Write **no new branch**. On branch **`round8/integ`**, append a new subsection
 `### 13.R3 ChatGPT — R2 differences, research direction and task plan` at the end of §13 of
 `docs/lab/engineering/steer.md`, the same way as 13.R1: append-only, steer.md only, a normal push, no attribution
 lines. If the plan is long, you may also add **one** new file on round8/integ,
-`docs/lab/engineering/steer13-r3-research-plan.md`, linked from 13.R3, and keep 13.R3 itself to the summary, the R2
+`docs/lab/engineering/steer13-research-plan.md`, linked from 13.R3, and keep 13.R3 itself to the summary, the R2
 differences and the questions. Change nothing else. Commit message: "steer §13.R3: R2 differences, research direction
 and task plan". If you cannot write to the repository, output the complete text in one Markdown code block instead,
 and the PM will append it.
