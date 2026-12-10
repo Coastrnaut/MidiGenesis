@@ -163,7 +163,9 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
   for every alternative and the HL estimate undefined (null), never a division by zero.
 - A sample larger than the exact enumeration limit (n > 25 non-zero differences for Wilcoxon): refused with exit
   code 5 naming `diffs` and the limit, never silently switched to a normal approximation.
-- Non-finite input values (NaN, infinity, strings): refused with exit code 5 naming the field.
+- Non-finite or non-numeric input values (JSON has no NaN token, so a string such as "NaN" or a non-number in a
+  numeric field, and a literal that overflows to infinity such as 1e999): refused with exit code 5 naming the field
+  (for example `diffs[3]`); a file that is not JSON at all is exit code 3.
 - A golden or expected file that is missing or not valid JSON, or whose sha256 differs from the manifest: the
   contract check fails and names the file.
 - A planted wrong expectation that the check accepts: the check fails (the planted row must be rejected).
@@ -277,7 +279,8 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
   oversize Wilcoxon sample) exits with code 5 and names the field.
 - **SC-005**: No product source, product header, `stats.py` or MG-1026 guard file changes (checked by the diff of the
   feature branch).
-- **SC-006**: The contract test finishes in under 60 seconds on the development machine.
+- **SC-006**: The contract test finishes within its 300-second test timeout (expected well under 60 seconds); no
+  timing measurement is taken or reported (machine-load rule during the run window).
 
 ## Assumptions
 

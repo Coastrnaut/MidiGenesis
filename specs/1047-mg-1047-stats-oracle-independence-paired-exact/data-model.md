@@ -10,12 +10,12 @@
 | wilcoxon_signed_rank_exact | diffs: number[], zero_method?: "wilcox"\|"pratt" | n, w_plus, p_greater, p_less, p_two_sided |
 | sign_test | diffs: number[] | n, positive, negative, zeros, p_greater, p_less, p_two_sided |
 | hodges_lehmann | diffs: number[] | estimate (null for an empty sample), walsh_count |
-| wilson_ci | k, n: integers; z?: number | low, high (null with reason for n = 0) |
-| clopper_pearson_ci | k, n: integers; level?: number | low, high |
+| wilson_ci | k, n: integers; z?: number | low, high (null with reason "n is 0" for n = 0) |
+| clopper_pearson_ci | k, n: integers; level?: number | low, high (null with reason "n is 0" for n = 0) |
 | rule_of_three | events, n: integers | upper (null with reason for n = 0) |
-| exact_binomial | k, n: integers; p0: number | p_greater, p_less, p_two_sided |
-| exact_mcnemar | b, c: integers; alternative?: "two-sided"\|"greater"\|"less" | p |
-| fisher_exact | a, b, c, d: integers | p_greater, p_less, p_two_sided |
+| exact_binomial | k, n: integers; p0: number | p_greater, p_less, p_two_sided (all 1 for n = 0) |
+| exact_mcnemar | b, c: integers; alternative?: "two-sided"\|"greater"\|"less" | p (1 for b = c = 0) |
+| fisher_exact | a, b, c, d: integers | p_greater, p_less, p_two_sided (all 1 for an all-zero table) |
 
 Field names equal the MG-721 reference result names where they exist (`w_plus`, `p_*`, `estimate`, `low`, `high`,
 `upper`, `p`).
