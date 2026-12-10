@@ -336,6 +336,8 @@ if(MIDIGENESIS_BUILD_QT)
     # menu routes and checks the Professional surface against the recorded before-list.
     set_tests_properties(test_first_song_task_path PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
     target_compile_definitions(test_first_song_task_path PRIVATE MG_MG1074_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/r8/mg1074")
+    # MG-1075: imports an owned synthetic hook, locks it, adds bass and drums, accepts, undoes; stale accept refused.
+    set_tests_properties(test_develop_idea_task_path PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 
     # MG-492: transcript controls dialog over a real SQLite workspace (tests/gui glob adds the target).
     target_link_libraries(test_transcript_controls PRIVATE mg_workspace_qt Qt6::Sql)

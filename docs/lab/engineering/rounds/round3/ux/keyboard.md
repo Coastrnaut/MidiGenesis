@@ -35,6 +35,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionBackupNamed` | File > Create Named Backup... | window | none | Alt+F, C |
 | `actionRestoreBackup` | File > Restore Backup as New Workspace... | window | none | Alt+F, R |
 | `actionExportArchive` | File > Export Portable Archive... | window | none | Alt+F, A |
+| `actionImportMidi` | File > Import MIDI... (MG-1075) | window | none | Alt+F, P |
 | `actionImportArchive` | File > Import Portable Archive as New Workspace... | window | none | Alt+F, I |
 | `actionBackupStatus` | File > Backup Status... | window | none | Alt+F, T |
 | `actionQuit` | File > Quit | window | Ctrl+Q | Ctrl+Q or Alt+F, Q |

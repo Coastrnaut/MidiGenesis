@@ -209,6 +209,12 @@ public:
     // for automated runs; an empty answer is a cancelled choice.
     void setExportFolderProvider(std::function<QString()> f) { exportFolderProvider_ = std::move(f); }
     QString chooseExportFolder(const QString& caption);
+    // MG-1075: File > Import MIDI. Reads a standard MIDI file into the song as one undoable change (title from the file
+    // name). Asks first when an unsaved legacy song would be replaced (Save / Discard / Cancel). Refusals, in words with
+    // the file name only: import.cancelled (no file chosen or the question cancelled), import.not_midi, import.empty.
+    Status importMidiFile(const QString& path);
+    Status importMidiFileCommand();  // chooses the file (the provider or the dialog), then importMidiFile
+    void setImportPathProvider(std::function<QString()> f) { importPathProvider_ = std::move(f); }
     // File > Save: attached song workspace = store pending edits now and report the committed version; unattached =
     // the document's file, or the path chosen in the save dialog. False when nothing was saved.
     bool saveCommand();
@@ -369,6 +375,7 @@ private:
     void newSongCommand();                             // RP-178 F7-03
     std::function<QString()> savePathProvider_;  // MG-539
     std::function<QString()> exportFolderProvider_;  // MG-1074
+    std::function<QString()> importPathProvider_;  // MG-1075
     QString askSavePath();
     qt::ExtensionHost extHost_;
     ExtensionsDialog* extDialog_ = nullptr;

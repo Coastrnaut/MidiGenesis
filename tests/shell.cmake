@@ -174,3 +174,10 @@ if(MIDIGENESIS_BUILD_QT AND TARGET test_panel_help)
     target_compile_definitions(test_panel_help PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
     set_tests_properties(test_panel_help PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 endif()
+
+# MG-1075: develop-idea helper (hook bars, accompaniment tracks, scope words, stale refusal).
+mg_test_program(mg_core_tests develop_idea_check core_standalone/develop_idea_check.cpp)
+target_link_libraries(develop_idea_check PRIVATE mg_core)
+mg_apply_flags(develop_idea_check)
+add_test(NAME core.develop_idea COMMAND mg_core_tests develop_idea_check)
+set_tests_properties(core.develop_idea PROPERTIES PASS_REGULAR_EXPRESSION "develop_idea_check: OK" TIMEOUT 300)
