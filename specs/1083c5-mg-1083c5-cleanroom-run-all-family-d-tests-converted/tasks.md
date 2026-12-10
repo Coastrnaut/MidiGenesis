@@ -35,14 +35,14 @@
 - [X] T008 [US1] [US2] Mutation runner evidence/mutation-run.cmake (oracle export copies, one literal of evidence.py per
   copy, plus a control), run through the test token, log evidence/mutation-log.txt; all agree
 - [X] T009 [US1] [US2] Fill the Reach sections of both maps
-- [ ] T010 [US1] [US2] Delete tests/r6/r7/cleanroom_check.py, tests/r6/r7/run_all_check.py,
+- [X] T010 [US1] [US2] Delete tests/r6/r7/cleanroom_check.py, tests/r6/r7/run_all_check.py,
   tests/r6/pipeline/cleanroom/cleanroom_common.py and tests/r6/pipeline/cleanroom/test_cleanroom_planted_diff.py
 
 ## Phase 5: User Story 3 - Census and family D map (P1)
 
-- [ ] T011 [US3] tests/governance/r8/python_census.tsv rows of the deleted files removed; tests/governance/r8/family_d.tsv
+- [X] T011 [US3] tests/governance/r8/python_census.tsv rows of the deleted files removed; tests/governance/r8/family_d.tsv
   rows removed, pipeline_plant.py and oracle_evidence.py moved to extended-after-audit with their remaining importers
-- [ ] T012 [US3] tests/governance/r8/family_d_slices.tsv MG-1083c5 row removed with a completion comment (MG-1083c
+- [X] T012 [US3] tests/governance/r8/family_d_slices.tsv MG-1083c5 row removed with a completion comment (MG-1083c
   complete); tests/governance/r8/mg965_reconciliation.tsv consumers equal the tree; honesty-reasons.json entries of the
   deleted files removed
 - [ ] T013 [US3] governance.r8_python_census, governance.r6_no_python_tooling, governance.r6_test_honesty and
