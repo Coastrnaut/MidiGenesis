@@ -18,6 +18,27 @@ composed with several seeds is the diversity input), MG-1010 (musical baseline o
 pair), MG-1060 (reject and undo of one proposal; it names this feature as the owner of stored reject-all and
 distinctness in the candidate store).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: How are tracks matched when two versions are compared for the key? → A: Candidates of one song are compared by
+  the stable track id (the same id in base and candidate); free compositions without shared ids (recipe compositions)
+  by track order in the composition. Track names never enter the key.
+- Q: What does one reject-all cover? → A: The undecided candidates of one variant job when a job is named, otherwise
+  every undecided candidate of the task; "undecided" means no current rejection and no approval.
+- Q: What form does the key take in records and reports? → A: The text `ev1:` followed by the lowercase hex SHA-256 of
+  the canonical event lines (one line per event, sorted); the version prefix changes if the canonical form ever
+  changes.
+- Q: How are the key and the duplicate mark stored on a variant result? → A: As two new optional members of the
+  existing variant result record (the key, and the earliest index with the same key), written only for new results;
+  records stored before keep their exact bytes.
+- Q: How is a crash in the middle of reject-all simulated? → A: The in-memory store's existing "fail the next commit"
+  test switch makes the single reject-all transaction fail; then the service is dropped and reopened over the same
+  store. A crash during preview is simulated by dropping the service while the A/B copies and the aligned plan exist.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person who asks the studio for a few alternatives of one passage and auditions them before deciding,
@@ -78,7 +99,7 @@ reject-all.
    undecided ones are rejected, the others are listed as skipped with their reason, and nothing fails.
 3. **Given** a simulated crash during preview (the service is dropped while A/B copies exist) **When** the workspace is
    reopened, **Then** the head is A, the accepted song is exact and every candidate is still listed and loadable.
-4. **Given** a simulated crash in the middle of the reject-all (the store refuses a write), **When** the workspace is
+4. **Given** a simulated crash in the middle of the reject-all (the store fails the single reject-all commit), **When** the workspace is
    reopened, **Then** either all or none of the rejections are present (one transaction), and the accepted song is
    exact.
 5. **Given** a read-only workspace or a caller without permission, **When** reject-all is asked, **Then** it is refused
@@ -136,15 +157,18 @@ and that every note-on has a note-off by the stop.
 ### Functional Requirements
 
 - **FR-001**: The system MUST compute a distinctness key for a song or a candidate version from its canonical musical
-  events only: for every note, the track's stable identity within the comparison (track position by role order of the
-  base), channel, onset tick, duration in ticks, pitch and velocity, plus the tempo map and meter events; note ids,
+  events only: for every note, the track's stable identity within the comparison (see the track rule at the end of this
+  requirement), channel, onset tick, duration in ticks, pitch and velocity, plus the tempo map and meter events; note ids,
   names, colours, provenance, model labels, timestamps and the order of events within one tick MUST NOT change the key.
+  Tracks are identified by stable track id for candidates of one song and by track order for free compositions; the
+  key is the text `ev1:` plus the lowercase hex SHA-256 of the sorted canonical event lines.
 - **FR-002**: The key MUST be restricted to the compared scope when a scope is given (the task's tracks and bars), so
   that equal material inside the scope is equal regardless of untouched material outside it, and MUST cover the whole
   song when no scope is given.
 - **FR-003**: Each stored variant result MUST carry its distinctness key; a stored result whose key equals the key of an
   earlier stored result of the same job MUST be marked as a duplicate of the earliest such index; the existing
-  record-hash `sameAs` mark is kept unchanged.
+  record-hash `sameAs` mark is kept unchanged. Key and duplicate index are two new optional members of the variant
+  result record, written only for new results.
 - **FR-004**: The job view MUST report the number of distinct stored results and, for each distinct group, its
   member indices; duplicates MUST NOT be counted as distinct.
 - **FR-005**: Results stored before this feature MUST keep their exact record bytes; their key is derived on load from
@@ -152,7 +176,8 @@ and that every note-on has a note-off by the stop.
 - **FR-006**: The diversity check MUST compose one dev recipe brief (MG-1068 recipe interface) with at least five
   seeds and one dev variant job, and write an event report listing per item: seed or index, key, group, note count and
   the first differing event against the group's first member; the report contains no audio and no rating.
-- **FR-007**: The system MUST offer reject-all for the undecided candidates of one task (and of one variant job): each
+- **FR-007**: The system MUST offer reject-all for the undecided candidates (no current rejection, no approval) of one
+  variant job when a job is named, otherwise of one task: each
   receives the existing rejection record, all written in one transaction; rejected or approved candidates are skipped
   with a reason; the rationale and actor are recorded.
 - **FR-008**: Reject-all MUST NOT create, change or delete any version, branch, name, lock or head; candidate material
