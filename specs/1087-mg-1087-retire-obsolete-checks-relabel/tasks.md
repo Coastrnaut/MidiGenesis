@@ -68,4 +68,12 @@ MVP: US1 (the AC01 policy). Then US2 and US3.
 
 ## Phase 7: Convergence
 
-- [ ] T013 Add planted self-test cases for a relabel whose old name is still registered (STILL-REGISTERED) and still has a disposition row (STALE-DISPOSITION) in tools/repo_check/checks/retirement.cpp per FR-006 (partial)
+- [X] T013 Add planted self-test cases for a relabel whose old name is still registered (STILL-REGISTERED) and still has a disposition row (STALE-DISPOSITION) in tools/repo_check/checks/retirement.cpp per FR-006 (partial)
+
+## Convergence results (2026-12-10)
+
+- T013 done: retirement self-test 32 cases OK. `governance.r7_test_oracle_allowlist` needed the TL-009 include declared
+  (ALLOW_INCLUDES tests/r6/process/retired_names.cmake in tests/governance/CMakeLists.txt); passes after the change.
+- Final `^(governance|docs)\.` run: 408/413 passed; the 5 failures (r7_test_oracle_allowlist, fixed and re-run green
+  since; r6_evidence_build_record, r8_dispositions, r8_spec_readers, r8_loc_census) are the known integ failures.
+- Re-converge: no remaining gap.

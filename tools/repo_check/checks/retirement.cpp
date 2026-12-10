@@ -349,6 +349,16 @@ void selfTestRetirement(Cases& c, const Context&) {
     t.write(kDefaultTable, table({}, {relabelRow("governance.old_name", inv)}));
     const auto rel = runOn();
     c.expect("relabel accepted", rel.exit == kExitOk && rel.contains("retirement: OK (0 retired, 1 relabelled, 0 historical paths absent)"));
+    t.write("list.json", ctestList({inv, "governance.undecided_one", "governance.old_name"}));
+    const auto relStill = runOn();
+    c.expect("relabel old name still registered refused",
+             relStill.exit == kExitDefects && relStill.contains("STILL-REGISTERED governance.old_name"));
+    t.write("list.json", ctestList({inv, "governance.undecided_one"}));
+    t.write(kDefaultDispositions, dispTable({{inv, "keep"}, {"governance.old_name", "keep"}, {"governance.undecided_one", "undecided"}}));
+    const auto relDisp = runOn();
+    c.expect("relabel old name keeping a disposition row refused",
+             relDisp.exit == kExitDefects && relDisp.contains("STALE-DISPOSITION governance.old_name"));
+    t.write(kDefaultDispositions, dispTable({{inv, "keep"}, {"governance.undecided_one", "undecided"}}));
     t.write(kDefaultTable, table({}, {relabelRow("governance.old_name", "governance.new_missing")}));
     const auto target = runOn();
     c.expect("relabel target not registered refused",

@@ -48,8 +48,8 @@ read-only real-tree refusal case.
 ## Phase 6: Polish & Cross-Cutting
 
 - [X] T016 Declare tools/ledger/spec_lifecycle.cpp (historical) and tests/ledger_cpp/spec_lifecycle/*.cmake (fixture) in tests/governance/r8/spec_readers.json (FR-009)
-- [ ] T017 Build mg_ledger through the build token; run `^governance\.r8_spec_(lifecycle|history)_` and `^(governance|docs)\.` through the test token; record results in tasks.md notes
-- [ ] T018 SC-004 check: `git diff --stat <base>..HEAD -- specs` lists only this group's own new spec folders; no authorization record in the repository
+- [X] T017 Build mg_ledger through the build token; run `^governance\.r8_spec_(lifecycle|history)_` and `^(governance|docs)\.` through the test token; record results in tasks.md notes
+- [X] T018 SC-004 check: `git diff --stat <base>..HEAD -- specs` lists only this group's own new spec folders; no authorization record in the repository
 
 ## Dependencies
 
@@ -63,3 +63,17 @@ T005 with T003/T004 (different files); T007, T012, T014 drivers can be written i
 ## Implementation strategy
 
 MVP: US1 (status + lifecycle proof). Then US2 and US3 together (apply is only safe with its refusal tests).
+
+## Results (2026-12-10, slot-2 Ninja Release, build/test tokens)
+
+- `governance.r8_spec_lifecycle_merge` (43 cases), `_delete` (72 cases), `_refusal` (60 cases incl. the real-tree
+  refusal) pass; `governance.r8_spec_history_*` pass; `governance.r6_pin_manifest` passes with the refusal driver's
+  planted all-zero digest classed as input; `governance.r6_test_honesty` passes with entry r8-g19-drivers.
+- `^(governance|docs)\.`: only the known integ failures remain (r6_evidence_build_record, r8_dispositions,
+  r8_spec_readers with the pre-existing read_trace.cpp/SKILL.md problems, r8_loc_census).
+  `governance.ledger_extend_negative` failed once under load (record/17 ledger diff hash) and passed on rerun without
+  any change: reported as a possible flake, not caused by this feature (no ledger write path changed).
+- SC-004 / T018: the group diff after the predecessor merges touches only the two new spec folders, tools/ledger
+  (spec_lifecycle sources, dispatch), tools/repo_check/checks/retirement.cpp and tests; no real specs/ folder, no
+  .autonomy file, no authorization record.
+- Converge: no remaining gap.
