@@ -138,5 +138,7 @@ case's files untouched and the crashed case's leftovers removed by the reset.
 
 - The converted families are those listed in FR-007 (17 cases); other families follow in later changes using the same
   declaration.
-- The two new checks and the reset are new test names under the governance label; they are additions, not renames.
+- The family check and the isolation check run as one test `governance.r8_test_families` with its self-test
+  `governance.r8_test_families_selftest`; the reset is `governance.r8_test_temp_reset`; all three are new names under
+  the governance label (additions, not renames).
 - Timing is not compared (no timing claim).

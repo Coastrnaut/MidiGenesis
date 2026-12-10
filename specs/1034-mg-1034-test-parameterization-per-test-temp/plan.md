@@ -21,7 +21,9 @@
    (`mg_test_program`) stay as they are.
 4. Proof: before/after `--show-only=json-v1` of the 17 cases: names, commands and pass patterns equal; property diff
    only ENVIRONMENT (TEMP/TMP/TMPDIR) and FIXTURES_REQUIRED; run the 17 cases, the reset and both checks; planted
-   failing case (wrong pass pattern on one album case in a scratch configure) fails alone; evidence files.
+   failing case (wrong pass pattern on one album case in a scratch configure) fails alone. Evidence:
+   `evidence/properties-compare.txt` (before/after properties), `evidence/run.txt` (per-case output of the 17 cases and
+   the checks), `evidence/negatives.txt` (planted failing case and the self-test fault log).
 
 ## Technical Context
 
