@@ -11,6 +11,8 @@ MG-1043/MG-1078 compare with a separate authorization record.
 ## kit validate
 
 `--definition FILE` (repeatable), `--operations FILE`, `--brief-sets FILE`.
+`--describe` (alone) prints the reader's field table (`mg.kit.describe/1`: per object, field, type, required,
+bounds and enumerations) and reads no input.
 Result `mg.kit.validate/1`: `definitions` = list of `{id, definition_sha256, canonical}`, `operations_sha256`,
 `brief_sets_sha256`, `tool_version`.
 

@@ -245,7 +245,7 @@ the command has no network or process side effect.
   seeds, 64 checks and 32 parameters per arm; strict UTF-8 with no BOM; duplicate object keys refused.
 - **FR-016a**: The schema document `resources/kit/definition-1.schema.json` MUST list exactly the fields, types and
   enumerations the validator accepts; a test compares the two and fails on any difference, so the document cannot
-  drift from the reader.
+  drift from the reader; the reader's table is printed by `kit validate --describe` for that comparison.
 - **FR-017**: The kit code MUST stay Qt-free and network-free (mg_evidence link guard) and use the shared error,
   JSON precision and simple-id helpers of MG-1023, MG-1024 and MG-1032 instead of local copies.
 - **FR-018**: Tests MUST use planted dev fixtures only (definitions, catalogs, a planted copy of two legacy registry
