@@ -158,6 +158,7 @@ approved estimand should instead be not_estimable is a research decision recorde
 - **FR-010**: No entry code (`tools/evidence/entries/**`), `scripts/experiments/**`, registration file, old harness
   (`tests/r6/**`) or the MG-1015 crosswalk changes in this feature.
 - **FR-011**: The tests are offline, Qt-free and written in C++ and CMake only.
+- **FR-012**: A `retained` row MUST NOT name a test registered from `tests/r6/` or a `research.r7_equiv_*` harness.
 
 ### Key Entities
 
@@ -188,4 +189,21 @@ approved estimand should instead be not_estimable is a research decision recorde
 
 ## Clarifications
 
-(filled by /speckit-clarify)
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended reversible default (lead decision, recorded here).
+
+- Q: Where do the map and the new tests live? → A: one new folder `tests/evidence/entries/minv/` (matches the plan's
+  `tests/evidence/entries/m*`): `invariants.tsv`, the map check script and its self-test, one C++ test program with
+  three test modes, and its `CMakeLists.txt`.
+- Q: How does the map check know which tests are registered? → A: it reads the configured test list of the same
+  build tree (`ctest --show-only=json-v1`), so it is registered only in builds that have the evidence library and the
+  recorded-case harness (the full build); the core-only build skips it.
+- Q: How is FR-009's mutation shown continuously rather than once? → A: each new test mode takes `--mutate`, which
+  changes one planted input so the invariant no longer holds; each is also registered as a `WILL_FAIL` CTest
+  (`evidence.r8_inv_<name>_mutant`), and one run log per mutant is kept as feature evidence.
+- Q: Which tests may a `retained` row name? → A: only a CTest name that exists in the configured list and is not
+  under `tests/r6/` (the harnesses MG-1085 retires) nor a `research.r7_equiv_*` harness; when no such test is found
+  for an invariant, the row is `pending` with the owner named. Nothing is guessed.
+- Q: What does the E42 planted step record refusal look like? → A: exit 5 (validation) with error code
+  `entry.validation.steps` and a message naming the brief, as merged; the test asserts the code and the brief id.
