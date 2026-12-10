@@ -118,3 +118,33 @@ S0 + 300.00), with S0 the named share's spent at O's first send; the comparison 
 any production song. If the 40 comparison songs cannot all fit under the cap, the stream stops at the cap and the
 primary is reported over complete pairs with the stop disclosed; no production follows. Protocol sha256 after O2 is
 the one the deviation entry cites.
+
+**O3 (2026-12-10, research, before any O send): exploratory learning added (owner, research session: "this is a
+good opportunity for more exploratory research to improve the design, we can compare the optimised midi outputs to
+the frozen midi and see which are better and how to make the best midi files").** The comparison of §5 and its
+primary are unchanged. Added, all labelled exploratory and descriptive:
+
+1. **Which are better: owner's blind listening.** Research builds a listening folder of the complete F/O pairs (same
+   brief and seed), each pair as A/B in random order from a recorded seed, with the answer key kept outside the
+   folder. The owner states a preference (A, B or no preference) and an optional one-line reason per pair. Research
+   records only those words, then unblinds. Reported as the owner's preferences (count O preferred, F preferred, no
+   preference, sign test as description); never as listening by research and never as general listener evidence.
+2. **Which are better: metric profile.** For complete pairs, the studio's existing metrics are computed offline on
+   both songs, after O ends, and reported as paired differences with the metric catalogue's definitions. Metrics are
+   guards and descriptions, not quality: no metric is called "better", no single score is built, and the table says
+   how many metrics were looked at. Whether a metric agrees with the owner's preferences is reported as a
+   description for the next design, not a validation.
+3. **How the optimised build changes the process.** Per O song: repairs used and what each repaired (diagnostic
+   code), tool turns used, plan length in tokens against the old 8192 limit, cost and time. Per F failure that O
+   completed: which setting the record shows was used (longer plan, repair, more turns). This says which setting
+   earns its cost.
+4. **Production as a learning loop.** After the 40 comparison songs, production under the 300.00 cap runs in batches
+   of 10 new-brief songs. The first batch uses O's preset. Before each next batch, research may change one setting
+   (for example, fewer repairs if repairs are rarely used, or more plan tokens if plans still hit the limit), based on
+   the process fields of item 3 and the owner's listening of earlier batches, and records the change, its reason and
+   the batch's preset in a dated note before the batch's first send. Every production batch is exploratory; no
+   comparative claim is made between batches, because briefs differ and settings were chosen after seeing results.
+5. **Output for the songwriter guide.** A short "how to make the best MIDI files" section, with each recommendation
+   tied to the record that supports it and marked exploratory, goes into songwriter-guide.md after the lane ends.
+
+Every song is kept as .mid under MidiGenesis-out/midi with an index of paths and sha256; nothing is overwritten.
