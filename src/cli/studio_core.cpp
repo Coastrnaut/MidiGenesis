@@ -342,7 +342,8 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                        "batch",           // MG-928: theory key --batch
                                        "composite",       // MG-895: studio analyze --composite
                                        "no-regenerate", "self-test",  // MG-926: theory fixtures check
-                                       "trace"};                // MG-922: auto log --trace
+                                       "trace",                 // MG-922: auto log --trace
+                                       "findings"};             // MG-1055: adherence --findings
 
 struct Parsed {
     std::vector<std::string> words;
@@ -615,6 +616,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"plan", "brief"})  // MG-668: adherence
                 if (p.has(k)) params[k] = p.get(k);
+            if (p.has("findings")) params["findings"] = true;  // MG-1055: adherence --findings
             for (const char* k : {"seeds", "mgl", "file", "title", "keys", "id", "slot", "reason"})  // MG-691
                 if (p.has(k)) params[k] = p.get(k);
             for (const auto& [opt, key] : {std::pair<const char*, const char*>{"album-base", "album_base"}, {"album-revision", "album_revision"}})

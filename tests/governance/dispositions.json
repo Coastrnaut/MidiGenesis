@@ -3192,6 +3192,28 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.r8_docs_count_selftest",
+      "invariant": "MG-1053 (R8F44): documentation count against the limit, no folder exemption, offline links, spec absence and no product reads, on planted roots",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in tools/repo_check/checks/docs_count.cpp (self-test)",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_docs_spec_absence_fixture",
+      "invariant": "MG-1053 (R8F44-AC05): a retired spec stays reachable at its cited commit and docs-count refuses a present spec",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted present spec and made-up commit in tests/governance/r8/docs_spec_absence.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r8_freeze_pass",
       "invariant": "MG-1000: MG-769 passes only on its original T015-T023 and committed freeze records; distinct successor",
       "consumers": [
