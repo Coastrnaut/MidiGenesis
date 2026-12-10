@@ -110,8 +110,7 @@ Result<ws::CommitResult> approveCandidate(ws::DocumentBridge& person, const Cand
                                           const ws::TransactionHook& alsoInTransaction = {});
 
 // MG-1072 distinctness key. Contract: specs/1072-mg-1072-variant-distinctness-reject-all-aligned/contracts/
-// distinctness-and-reject-all.md. Canonical event lines, sorted bytewise and '
-'-joined (no trailing newline):
+// distinctness-and-reject-all.md. Canonical event lines, sorted bytewise and LF-joined (no trailing newline):
 //   n|<track>|<channel>|<start>|<duration>|<pitch>|<velocity>   one per note
 //   t|<tick>|<micros per quarter>                              one per tempo change
 //   m|<bar>|<numerator>/<denominator>                          one per meter change

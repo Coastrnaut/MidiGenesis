@@ -74,6 +74,40 @@ Result<CandidateDisposition> rejectCandidate(ws::WorkspaceService& service, ws::
     return record(service, ids, sel->revision, sel->hash, sel->recordHash, true, rationale, caller, at);
 }
 
+// MG-1072: one write transaction, one candidate.rejected event per target, one commit (all or none).
+Status rejectCandidatesAtomically(ws::WorkspaceService& service, ws::IdGenerator& ids, const std::vector<RejectionTarget>& targets,
+                                  const std::string& rationale, const ws::Actor& caller, ws::UtcTime at) {
+    if (auto s = checkCaller(service, caller, rationale); !s.ok()) return s;
+    if (targets.empty()) return okStatus();
+    std::vector<ws::EventId> eids;
+    for (std::size_t i = 0; i < targets.size(); ++i) {
+        auto eid = ids.next<ws::IdKind::Event>();
+        if (!eid.ok()) return eid.error();
+        eids.push_back(eid.value());
+    }
+    auto tx = service.store().write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return Status::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    for (std::size_t i = 0; i < targets.size(); ++i) {
+        const auto& t = targets[i];
+        auto now = foldFor(*tx.value(), t.candidate);
+        if (!now.ok()) return now.error();
+        if (now->rejected) return Status::fail("cand.reject.already", "candidate " + t.candidate.str() + " is already rejected");
+        Json p = Json::object();
+        p["schema"] = Json(kRejectionSchema);
+        p["candidate"] = Json(t.candidate.str());
+        p["candidate_hash"] = Json(t.candidateHash);
+        if (!t.recordHash.empty()) p["record"] = Json(t.recordHash);
+        p["actor"] = Json(caller.label());
+        p["rationale"] = Json(rationale);
+        if (auto s = tx.value()->appendEvent(ws::EventRecord{eids[i], ws::kCandidateRejectedEvent, t.candidate.str(), p.dump(), at}); !s.ok())
+            return s;
+    }
+    return tx.value()->commit();
+}
+
 Result<CandidateDisposition> reinstateCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const ws::RevisionId& candidate,
                                                 std::string rationale, const ws::Actor& caller, ws::UtcTime at) {
     if (auto s = checkCaller(service, caller, rationale); !s.ok()) return s.error();

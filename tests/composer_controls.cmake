@@ -8,6 +8,14 @@ mg_apply_flags(variant_jobs_check)
 add_test(NAME core.variant_jobs COMMAND mg_core_tests variant_jobs_check)
 set_tests_properties(core.variant_jobs PROPERTIES PASS_REGULAR_EXPRESSION "variant_jobs_check: OK" TIMEOUT 300)
 
+# MG-1072 (R8F20-AC02): distinctness key, duplicate marks, distinct groups, variant difference, recipe diversity and the
+# event report (written to the work folder below; no audio, no rating).
+mg_test_program(mg_core_tests variant_distinct_check core_standalone/variant_distinct_check.cpp)
+target_link_libraries(variant_distinct_check PRIVATE mg_core)
+mg_apply_flags(variant_distinct_check)
+add_test(NAME core.variant_distinct COMMAND mg_core_tests variant_distinct_check "${CMAKE_BINARY_DIR}/evidence/variant_distinct")
+set_tests_properties(core.variant_distinct PROPERTIES PASS_REGULAR_EXPRESSION "variant_distinct_check: OK" TIMEOUT 300)
+
 # MG-458: run policy (permission statements, main refusal, milestones before the run, future-only changes, staging).
 mg_test_program(mg_core_tests run_policy_check core_standalone/run_policy_check.cpp)
 target_link_libraries(run_policy_check PRIVATE mg_core)

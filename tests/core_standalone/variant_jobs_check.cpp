@@ -8,9 +8,13 @@
 #include "mg_test_main.h"
 #include <cstdio>
 #include <functional>
+#include <set>
 #include <string>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/export/ab_audition.h"
+#include "midigenesis/orchestration/candidate_rejection.h"
+#include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/orchestration/proposal_detail.h"
@@ -510,6 +514,146 @@ std::string providerTrace() {
     return {};
 }
 
+// ---------------- MG-1072 reject-all (R8F20-AC04 core cases) ----------------
+
+std::size_t rejectionEvents(World& w) {
+    auto evs = w.store.read().take()->events(200000).value();
+    std::size_t n = 0;
+    for (const auto& e : evs)
+        if (e.kind == kCandidateRejectedEvent) ++n;
+    return n;
+}
+
+struct Stored5 {
+    World w;
+    TaskId t;
+    EventId job;
+    std::vector<std::string> hashes;  // by variant index
+    std::string headBefore;
+    std::size_t branchesBefore = 0;
+    std::string error;
+    Stored5() {
+        if (!w.error.empty()) { error = w.error; return; }
+        t = w.task("bass@s02");
+        int calls = 0;
+        auto j = w.jobs->request(bassSpec(t, 5, 11), TaskActor::user());
+        if (!j.ok()) { error = j.error().code; return; }
+        job = j->id;
+        auto done = w.jobs->run(job, scripted(calls, 0), TaskActor::user());
+        if (!done.ok()) { error = done.error().code; return; }
+        for (const auto& row : done->rows) {
+            if (row.state != VariantRowState::Stored) { error = "variant not stored"; return; }
+            hashes.push_back(row.result->candidate);
+        }
+        headBefore = w.mainHead();
+        branchesBefore = w.song->branches().value().size();
+    }
+    Status decide(int index, DecisionChoice choice) {
+        ModeDecision d;
+        d.subject = DecisionSubject::Patch;
+        d.choice = choice;
+        d.actor = "user";
+        d.rationale = "planted";
+        d.task = t;
+        d.candidate = hashes[static_cast<std::size_t>(index)];
+        d.baseRevision = loadCandidate(*w.song, d.candidate).value().record.baseRevision;
+        auto r = recordModeDecision(w.store, w.ids, w.sid, d, utcNow());
+        if (!r.ok()) return r.error();
+        return okStatus();
+    }
+    RevisionId revisionOf(int index) { return loadCandidate(*w.song, hashes[static_cast<std::size_t>(index)]).value().record.candidateRevision; }
+};
+
+std::string rejectAllSkips() {
+    Stored5 s;
+    VJ_CHECK(s.error.empty());
+    VJ_CHECK(s.hashes.size() == 5);
+    std::set<std::string> distinct(s.hashes.begin(), s.hashes.end());
+    VJ_CHECK(distinct.size() == 5);
+    VJ_CHECK(s.decide(0, DecisionChoice::Approve).ok());
+    VJ_CHECK(s.decide(1, DecisionChoice::Revise).ok());
+    VJ_CHECK(s.decide(2, DecisionChoice::Reject).ok());
+    auto loaded3 = loadCandidate(*s.w.song, s.hashes[3]).take();
+    VJ_CHECK(rejectCandidate(*s.w.song, s.w.ids, CandidateSelection{s.hashes[3], loaded3.record.candidateHash}, "earlier", Actor::user(), utcNow()).ok());
+    const auto before = rejectionEvents(s.w);
+    auto r = s.w.jobs->rejectAll(s.t, std::nullopt, "none of these", Actor::user());
+    VJ_CHECK(r.ok());
+    VJ_CHECK(r->rejected == std::vector<std::string>({s.hashes[4]}));
+    VJ_CHECK(r->skipped.size() == 4);
+    VJ_CHECK(r->skipped[0].candidate == s.hashes[0] && r->skipped[0].reason == "approved");
+    VJ_CHECK(r->skipped[1].reason == "revise" && r->skipped[2].reason == "rejected" && r->skipped[3].reason == "already_rejected");
+    VJ_CHECK(rejectionEvents(s.w) == before + 1);
+    VJ_CHECK(candidateDisposition(*s.w.song, s.revisionOf(4)).value().rejected);
+    VJ_CHECK(!candidateDisposition(*s.w.song, s.revisionOf(0)).value().rejected);
+    // Nothing else changed: the accepted song, the branches, the candidates stay loadable (retained).
+    VJ_CHECK(s.w.mainHead() == s.headBefore && s.w.song->branches().value().size() == s.branchesBefore);
+    for (const auto& h : s.hashes) VJ_CHECK(loadCandidate(*s.w.song, h).ok());
+    // Again: nothing left to reject, nothing written.
+    auto again = s.w.jobs->rejectAll(s.t, std::nullopt, "again", Actor::user());
+    VJ_CHECK(again.ok() && again->nothingToReject() && again->skipped.size() == 5 && again->skipped[4].reason == "already_rejected");
+    VJ_CHECK(rejectionEvents(s.w) == before + 1);
+    std::printf("variant_jobs_check: R8F20-AC04 reject_all, reject_all_skips: 1 rejected, approved/revise/rejected/already_rejected skipped\n");
+    return {};
+}
+
+std::string rejectAllJob() {
+    Stored5 s;
+    VJ_CHECK(s.error.empty());
+    int calls = 0;
+    auto j2 = s.w.jobs->request(bassSpec(s.t, 2, 40), TaskActor::user());
+    VJ_CHECK(j2.ok());
+    auto done2 = s.w.jobs->run(j2->id, scripted(calls, 0), TaskActor::user());
+    VJ_CHECK(done2.ok());
+    auto r = s.w.jobs->rejectAll(s.t, j2->id, "not this batch", Actor::user());
+    VJ_CHECK(r.ok());
+    std::set<std::string> job2;
+    for (const auto& row : done2->rows)
+        if (row.state == VariantRowState::Stored) job2.insert(row.result->candidate);
+    VJ_CHECK(!r->rejected.empty() && std::set<std::string>(r->rejected.begin(), r->rejected.end()) == job2);
+    for (int i = 0; i < 5; ++i)
+        if (!job2.count(s.hashes[static_cast<std::size_t>(i)])) VJ_CHECK(!candidateDisposition(*s.w.song, s.revisionOf(i)).value().rejected);
+    auto other = s.w.jobs->rejectAll(s.w.task("bass@s03"), j2->id, "x", Actor::user());
+    VJ_CHECK(!other.ok() && other.error().code == "orch.variant.unknown_job");
+    // A task without candidates: nothing to reject.
+    auto empty = s.w.jobs->rejectAll(s.w.task("bass@s03"), std::nullopt, "x", Actor::user());
+    VJ_CHECK(empty.ok() && empty->nothingToReject() && empty->skipped.empty());
+    std::printf("variant_jobs_check: R8F20-AC04 reject_all_job, reject_all_empty\n");
+    return {};
+}
+
+std::string rejectAllFailures() {
+    Stored5 s;
+    VJ_CHECK(s.error.empty());
+    const auto before = rejectionEvents(s.w);
+    // The commit fails: all or none, nothing rejected.
+    s.w.store.failNextCommitForTest();
+    auto failed = s.w.jobs->rejectAll(s.t, std::nullopt, "none", Actor::user());
+    VJ_CHECK(!failed.ok() && failed.error().code == "ws.store.io");
+    VJ_CHECK(rejectionEvents(s.w) == before);
+    for (int i = 0; i < 5; ++i) VJ_CHECK(!candidateDisposition(*s.w.song, s.revisionOf(i)).value().rejected);
+    // A preview that crashes after its pair was prepared changes nothing in the store; the candidates stay undecided.
+    {
+        auto base = s.w.song->snapshot("main").value().envelope.score;
+        auto cand = loadCandidate(*s.w.song, s.hashes[0]).value().envelope.score;
+        auto pair = exporter::prepareAbPair(base, cand, exporter::PreviewMix{}, "base", s.hashes[0]);
+        VJ_CHECK(!pair.keyB.empty());
+    }  // the preview dies here
+    VJ_CHECK(rejectionEvents(s.w) == before);
+    // Read-only and not permitted: refused before anything is read or written.
+    s.w.store.setReadOnly(true);
+    auto ro = s.w.jobs->rejectAll(s.t, std::nullopt, "none", Actor::user());
+    VJ_CHECK(!ro.ok() && ro.error().code == "ws.service.read_only");
+    s.w.store.setReadOnly(false);
+    auto agent = s.w.jobs->rejectAll(s.t, std::nullopt, "none", Actor::agent("bass"));
+    VJ_CHECK(!agent.ok() && agent.error().code == "ws.service.not_permitted");
+    VJ_CHECK(rejectionEvents(s.w) == before);
+    // After the failures the person's reject-all works.
+    auto ok = s.w.jobs->rejectAll(s.t, std::nullopt, "none", Actor::user());
+    VJ_CHECK(ok.ok() && ok->rejected.size() == 5 && rejectionEvents(s.w) == before + 5);
+    std::printf("variant_jobs_check: R8F20-AC04 reject_all_commit_fails, preview_crash, reject_all_read_only, reject_all_not_permitted\n");
+    return {};
+}
+
 MG_TEST_MAIN(variant_jobs_check) {
     struct Case {
         const char* name;
@@ -523,6 +667,9 @@ MG_TEST_MAIN(variant_jobs_check) {
         {"interrupted jobs and reload", interruptedAndReload},
         {"storage failure, time limit and assigned base", convergence},
         {"provider result rationale and audit links", providerTrace},
+        {"reject-all skips", rejectAllSkips},
+        {"reject-all by job and empty", rejectAllJob},
+        {"reject-all failures", rejectAllFailures},
     };
     for (const auto& c : cases) {
         std::string err;
