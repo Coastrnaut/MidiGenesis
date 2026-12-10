@@ -295,3 +295,19 @@ Research lead acceptance (2026-12-09, about 20:00 EST, before any RC1 outcome wa
 guards for E10, E15 and E59 are accepted as written. They are reading rules for the internal paper, not registered
 analyses. If a guard's check is not computed, the entry's primary gets no direction reading. They change no
 registered text.
+
+## Offline RC1 start condition and execution order (research ruling, 2026-12-09 evening)
+
+Owner direction, verbatim via the PM session: "have the offline runs wait until after the paid runs". The 40 offline
+RC1 entries start only after every paid line has finished. The operator record names the end time of the last paid
+line, and no offline entry starts while any paid request is in flight. The bin-root re-hash against cddd8b152 and the
+X38 MANIFEST.sha256 check run first; a mismatch stops the run.
+
+Rule B (E13, E26) still holds: each operator line records the concurrent paid line ("none") and the active agent
+count, and E26 runs last among the non-quiet entries. Rule D is satisfied by the grouping ruling: the 35 non-quiet
+entries run in frozen.json matrix order, then E06, E29, E41, E46 and E49 run in matrix order in one quiet window,
+each in its own fresh process and output folder, after the lead confirms no input list names an rc1/offline path.
+A broken window is disclosed, never rerun. Disclosure line for the operator record and the K-QW sheets:
+"The five quiet-window entries (E06, E29, E41, E46, E49) ran consecutively in one quiet window after the other 35
+entries, not in frozen.json matrix order. Order changed execution timing only; inputs, binaries and parameters were
+unchanged. All offline entries started after the last paid line ended."
