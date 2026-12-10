@@ -15,3 +15,11 @@ RE-001..005). New: tests/r6/r7/run_harness.cpp. Reach as in run_entry_check.asse
 
 The DECLARED_EXTRA set of the planted analysis text is written as `{'state_file', 'tool'}` (the old %r of a set, whose
 order varied with the string hash seed; the analysis only tests membership).
+
+Mutation proof (evidence/mutation-log.txt, mutation-log-2.txt; 15 oracle copies x 3 cases = 45 cases): old and new
+agree on every case, with equal failed-check counts on both sides. Caught ids: RE-001 (m_exit_refused, m_cluster_gate),
+RE-003 (most mutants), RE-004 (m_outcome_line, m_analysis_error, m_analysis_reason), RE-005 (m_exit_refused,
+m_analysis_error), RE-010 (m_hash_mismatch, m_indent, m_note), RE-012 (m_cluster_gate), RE-013 (m_analysis_reason),
+RE-016 (m_traceback), RR-010 (m_home), RC-001 (m_note), RC-002/RC-003 (m_context_attr, m_note), RC-005 (m_context_attr,
+m_note: the extra name on the old side changes the planted difference). m_cluster and m_analysis_error left RE-012 and
+RE-013 passing (the oracle still refused; "analysis_errorX" holds "analysis_error"), hence the second run.
