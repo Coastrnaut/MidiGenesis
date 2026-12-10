@@ -76,4 +76,4 @@ MVP = US1 (loc-census). Then US2, US3, US4; registration and repository runs las
 
 ## Phase 7: Convergence
 
-- [ ] T015 Align the US4 acceptance scenario 2 option name in specs/1006-mg-1006-loc-classification-docs-read-trace/spec.md (`--readers`) with FR-012 and the built command (`--reader <name>=<src>`) per US4/AC2 (contradicts, LOW: wording only, code matches FR-012)
+- [X] T015 Align the US4 acceptance scenario 2 option name in specs/1006-mg-1006-loc-classification-docs-read-trace/spec.md (`--readers`) with FR-012 and the built command (`--reader <name>=<src>`) per US4/AC2 (contradicts, LOW: wording only, code matches FR-012)

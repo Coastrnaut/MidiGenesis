@@ -138,7 +138,7 @@ records the read under `MG_TRACE_READS`, plus planted strace and record-format t
 1. **Given** the fixture program run with `MG_TRACE_READS` set, **When** the read-trace check runs on its trace with
    the fixture source as the reader's source, **Then** the docs read is listed and marked `dynamic-only` (the path
    string is absent from the source).
-2. **Given** a reader listed in `--readers` with no line in the trace, **When** the check runs, **Then** it is
+2. **Given** a reader listed with `--reader <name>=<src>` with no line in the trace, **When** the check runs, **Then** it is
    reported `not traced` and the summary does not count it as having zero reads.
 3. **Given** a strace log with `openat(AT_FDCWD, "<root>/docs/x.md", O_RDONLY) = 3` and a failed open `= -1 ENOENT`,
    **When** the check runs, **Then** the successful read is listed and the failed one is listed as `attempted`.
