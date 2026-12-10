@@ -900,13 +900,18 @@ An offline result is used only after a per-run check that every recorded call na
 and program. This check stands in for a missing mutation test; it is not one. A p value or interval end that falls at a decision threshold is reported as such, with a higher-precision value
 beside it.
 
+Every results row of a paid line carries a suffix fixed before any count was read (rulings §70.3): "includes offline fallback parts where roles were truncated (U = __, L = __)". U is the number of truncated role answers on the line, an upper bound (not every one ended in a fallback); L, given only where the route names the roles, is a lower bound on roles affected. Both are process counts, filled only after the runs end; until then they stay blank. No row gives a count of affected songs (Section 8.2, item 19).
+
 ### 6.2 Slots C-H
 
 - **[RC1 SLOT C, empty: run and coverage inventory.]** Planned, attempted, completed, valid, failed, skipped and
   not-run counts per entry and per arm; unique MIDI files; duplicates; seeds; models and versions; cost where known.
 - **[RC1 SLOT D, empty: product tests and censuses.]** E01, E07, E26, E34, E35, E36, E41, E46, E49 and the other
   check, census and by-construction entries. Labelled product test or observed, except E44 (summary of a correlation
-  matrix, with interval) and E46 (slope of wall time on note count), which are labelled exploratory association. E15
+  matrix, with interval) and E46 (slope of wall time on note count), which are labelled exploratory association.
+  E44's registered row did not run on record: it is reported as not run (class D, final; rulings §72), not as an
+  association. E44-r2-analysis, an analysis-only line beside it, is reported apart as exploratory, enters no Holm
+  computation and is classed only when it ends. E15
   carries a pre-run interpretation guard: its row gives "guard check computed: yes/no; agrees: yes/no", and with no
   computed, agreeing check it gives no direction reading. These move no claim.
 - **[RC1 SLOT E, empty: registered contrasts.]** The 17 entries registered as primaries. For each: estimate, interval,
@@ -1201,7 +1206,8 @@ Beyond the threats above (full list of the earlier limitations in technical repo
 18. **Literature audit scope.** The audit read every counted link and every contrary entry at its cited source.
    It did not read all 547 files of the paper folder or all 807 cached PDFs in full. The owner has not yet
    accepted this narrower scope.
-19. **[RC1 SLOT J, empty: limitations that appear only in the RC1 run outputs.]**
+19. **Silent offline fallback in the RC1 build.** In the evidence build (3190b5597), a role answer that stopped at the output token limit was refused, and the product filled that role's part with its offline generator without recording it. The song still completed normally. Songs counted in the model arms may therefore contain offline-generated parts. The build kept no per-role record, so the number of affected songs is not known. For each paid line we report the number of truncated role answers as an upper bound and, where the route names roles, a lower bound on roles affected. Results that compare or describe model-written music hold only for "the product as shipped, including any offline fallback". They are not estimates for fully model-written songs. The defect has been reported for repair (MG-1141). Any later study will count fallback parts per role and treat a song with one as not model-written. This role path is separate from the plan validator, which refuses an invalid plan with no silent fallback (Section 3.1).
+20. **[RC1 SLOT J, empty: limitations that appear only in the RC1 run outputs.]**
 
 ---
 

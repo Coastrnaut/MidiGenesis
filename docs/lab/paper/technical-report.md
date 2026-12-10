@@ -1644,6 +1644,8 @@ First-revision text (X1-X7); manuscript Sections 8-9 summarise it and add X8.
     comparisons were not run.
 13. **No systems measurements** beyond command wall time (about 25 ms per logged command for X1-X3 and X5-X7; 132 s
     for 2,387 X4 requests). Project sizes, memory and build time were not measured.
+14. **Silent offline fallback in the RC1 build** (added with manuscript Section 8.2, item 19; it does not touch
+    X1-X7). In the evidence build (3190b5597), a role answer that stopped at the output token limit was refused, and the product filled that role's part with its offline generator without recording it. The song still completed normally. Songs counted in the model arms may therefore contain offline-generated parts. The build kept no per-role record, so the number of affected songs is not known. For each paid line we report the number of truncated role answers as an upper bound and, where the route names roles, a lower bound on roles affected. Results that compare or describe model-written music hold only for "the product as shipped, including any offline fallback". They are not estimates for fully model-written songs. The defect has been reported for repair (MG-1141). Any later study will count fallback parts per role and treat a song with one as not model-written. This role path is separate from the plan validator, which refuses an invalid plan with no silent fallback (Section 2.1, step 3 of the AI song flow).
 
 ### 9.3 Claims not made: first-revision list and evidence notes
 
