@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-1062b: follow-up to MG-1062 (T016 open item in specs/1062-mg-1062-motif-continuity-constraint-conflict-fair/evidence/targeted-tests.md). The final-beat chord-conflict refusal (regen.context_conflict, MG-1062 FR-005) is proven only at step level because no built-in strategy ends a fresh note in the final beat with a pitch class the narrow register keeps (0 of 160 strategy/seed runs). Add a deterministic full-path fixture through selective regeneration with a test-only strategy in a test-local strategy registry; the built-in catalog and every existing caller are unchanged. Prove the refusal, the unchanged song on refusal, and that a wider register lets the same request succeed."
 
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: How does the test reach a strategy that the built-in catalog does not hold: a registry passed to the regeneration call, or a global test switch inside the product? → A: A registry passed to the call (an overload); no global or mutable product state, nothing a product caller can switch on (lead default, the conservative option).
+- Q: Is the motif option on or off in the full-path requests? → A: Off: the request uses the context arm with only the hard register, so the fixed strategy notes reach the final-beat check unchanged by motif placement.
+- Q: Does the fixture become a new CTest entry or extend the existing MG-1062 check? → A: It extends the existing check `core.motif_continuity` (same fixture and oracle; no new test name to register).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The chord-conflict refusal is proven end to end (Priority: P1)
@@ -53,13 +61,14 @@ project text are unchanged, and the wider-register control succeeds with the fin
 - **FR-002**: The motif continuity check MUST define a test-only strategy, in a registry local to the test program,
   whose fresh notes are fixed (independent of seed): pitch 64 at the region start and pitch 64 starting on the last
   beat of the region (one beat long).
-- **FR-003**: With that strategy, the context arm and register [63,66] on the MG-1062 fixture, regeneration MUST fail
+- **FR-003**: With that strategy, the context arm (motif off) and register [63,66] on the MG-1062 fixture, regeneration MUST fail
   with `regen.context_conflict` whose message contains `chord G` and `[63,66]`.
 - **FR-004**: On that refusal the song's event hash and project text MUST equal their values before the request.
 - **FR-005**: With register [60,67] the same request MUST succeed and the note on the region's last beat MUST have
   pitch 62.
 - **FR-006**: No product entry point (studio, CLI, MCP, MGL, built-in catalog listing) MUST change or expose the test
   strategy; MG-1062's existing checks (step-level conflict, 160-run hash sweep) stay as they are.
+- **FR-008**: The full-path cases MUST live in the existing check `core.motif_continuity`.
 - **FR-007**: The build and targeted test runs MUST be recorded in this feature's `evidence/targeted-tests.md`.
 
 ### Key Entities
