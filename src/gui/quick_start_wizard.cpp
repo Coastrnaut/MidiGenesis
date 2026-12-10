@@ -2,6 +2,8 @@
 // one checkpoint before planning is requested, and cancelling keeps the typed draft in the per-user settings.
 #include "quick_start_wizard.h"
 
+#include <algorithm>
+
 #include <QCheckBox>
 #include <QDebug>
 #include <QCloseEvent>
@@ -215,7 +217,13 @@ bool QuickStartWizard::next() {
     keepDraft();
     if (!st.ok()) {
         const std::string& code = st.error().code;
-        if (code.rfind("composer.brief.", 0) == 0 || code.rfind("composer.quickstart.", 0) == 0) {
+        const auto& known = mg::shell::knownRecoveryCodes();
+        const auto cut = code.find_last_of('.');
+        const std::string tail = cut == std::string::npos ? code : code.substr(cut + 1);
+        const bool internal = (code.rfind("composer.brief.", 0) == 0 || code.rfind("composer.quickstart.", 0) == 0) &&
+                              (tail == "json" || tail == "schema" || tail == "stored" || tail == "save" || tail == "state" || tail == "unknown" ||
+                               tail == "verify");
+        if (internal || std::find(known.begin(), known.end(), code) != known.end()) {
             // MG-1077: brief and title refusals read from the recovery catalogue; the typed draft stays, the field to
             // fix gets focus, and the code with the full message goes to the tooltip, description and log.
             const auto m = mg::shell::recoveryMessage(code);
@@ -229,8 +237,8 @@ bool QuickStartWizard::next() {
             if (!field && brief_) field = brief_->findChild<QPlainTextEdit*>();
             if (field && field->isVisible()) field->setFocus(Qt::OtherFocusReason);
         } else {
-            status_->setText(qs(st.error().message));  // location and provider notes keep their own words
-            status_->setToolTip(QString());
+            status_->setText(qs(st.error().message));  // field issues, location and provider notes keep their own words
+            status_->setToolTip(QStringLiteral("%1 (%2)").arg(qs(st.error().message), qs(code)));
         }
         return false;
     }
