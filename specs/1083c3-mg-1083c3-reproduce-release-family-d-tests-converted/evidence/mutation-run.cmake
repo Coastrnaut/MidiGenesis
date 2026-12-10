@@ -18,7 +18,8 @@ file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 
 set(_trees base m_outcome_word m_exit_validation m_exit_io m_build_missing m_files_count m_claim_header
-    m_release_step m_check_outcome m_readme_record m_assembled m_run_name)
+    m_release_step m_check_outcome m_readme_record m_assembled m_run_name m_wrong_build m_timing_class
+    m_hash_mismatch m_claim_mismatch)
 if(ONLY)
     string(REPLACE "," ";" _trees "${ONLY}")
 endif()
@@ -60,6 +61,12 @@ mutant(m_check_outcome "\"outcome\": \"defects\" if defects else \"verified\", \
 mutant(m_readme_record "f\"- Of record: {'yes'" "f\"- Of recordX: {'yes'")
 mutant(m_assembled "m[\"outcome\"] = \"assembled_with_findings\" if findings else \"assembled\""
        "m[\"outcome\"] = \"assembled_with_findings\" if findings else \"assembledX\"")
+# second set (mutation-log-2.txt): the wrong-build report, the timing class and two release check defect codes
+mutant(m_wrong_build "outcome=\"wrong_build\", first_difference=None" "outcome=\"wrong_buildX\", first_difference=None")
+mutant(m_timing_class "\"class\": \"timing\" if timing else \"exact\"" "\"class\": \"timingX\" if timing else \"exact\"")
+mutant(m_hash_mismatch "bad(\"hash_mismatch\", f\"{name} changed or missing since assembly\")"
+       "bad(\"hash_mismatchX\", f\"{name} changed or missing since assembly\")")
+mutant(m_claim_mismatch "bad(\"claim_status_mismatch\", f\"{r['id']}:" "bad(\"claim_status_mismatchX\", f\"{r['id']}:")
 # control: the output folder name is blanked by both sides, so this mutant must pass both
 mutant(m_run_name "outcome=outcome, run=out.name," "outcome=outcome, run=out.name + \"-x\",")
 
