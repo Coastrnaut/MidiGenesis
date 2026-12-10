@@ -469,19 +469,24 @@ stop would, and it is reported the same way (count and list).
 ## Addendum 2026-12-09 (late): R-1 interruption and key switch (draft, final after R-1 ends)
 
 These lines are drafted now and finalised with the block's end record. They are run-notes disclosures, not deviation
-rows: no protocol term changed.
+rows: no protocol term changed. Corrected after the lead's wire.jsonl reading: the 400 came on key-1, not key-2.
 
-1. **R-1 in two segments.** 64 of 90 cells ran on key-1 until its credit ran out at 22:37 EST (rc=3, nothing resent).
-   The rest run after an announced key switch on the owner's words "Try keys 3-5 now". Model, frozen binary, flags,
-   checkpoint and output folder unchanged; the key affects billing only. If R-1 is never completed, the cells after
-   P022 s2 are reported as not run for a reason unrelated to outcomes (provider usage limit).
-2. **Key switch by local cap.** Key-2 was refused by an organisation-level console usage limit (HTTP 400, 0 tokens).
-   The frozen ring rolls over only on credit exhaustion, so the lead set key-2's local cap to 0.01 USD with the frozen
-   `studio keys caps` command (announced, reversible), and the ring's own pre-dispatch cap check moved the next dispatch
-   to the next key. Repeated for each later key that is capped.
-3. **P022 s2.** Refused by provider (usage limit) at 22:36, not resent by the frozen replay rule (marked
-   uncertain_not_resent); charged its worst case 0.188600 to the research share by the frozen accounting rule
-   (real_validation.cpp:483-484 at 3190b5597), 0 on the key. Main analysis: operational missingness, excluded from
-   ITT; sensitivity row: counted as 0.
+1. **R-1 in two segments.** 63 of 90 cells completed on key-1. The 64th dispatch, run#127 (P022 s2, 22:36:33 EST),
+   went out on key-1 and was refused with HTTP 400 invalid_request_error, "You have reached your specified API usage
+   limits" (an account-level console limit; provider request id recorded in wire.jsonl). The frozen binary classed it
+   as spend_limit, mapped it to credit_exhausted, rolled the ring to key-2 without resending, and the line stopped with
+   rc=3 at 22:37 EST. No request reached key-2. The rest run after the owner's words "Try keys 3-5 now", starting on
+   the next key in ring order. Model, frozen binary, flags, checkpoint and output folder unchanged; the key affects
+   billing only. If R-1 is never completed, the cells after P022 s2 are reported as not run for a reason unrelated to
+   outcomes (provider usage limit).
+2. **Key-2 local cap.** Before the wire record was read, the lead set key-2's local cap to 0.01 USD (frozen
+   `studio keys caps`, announced) on the mistaken reading that key-2 had been refused, then restored it to 200 as a
+   correction. No dispatch happened in between, so it had no effect on any cell. Any later key skipped by a local cap
+   is listed here with its time.
+3. **P022 s2.** Refused by provider (usage limit) on key-1, not resent by the frozen replay rule (marked
+   uncertain_not_resent). Its worst case 0.188600 is kept as its charge in the wire and the research share, because
+   the provider received the request (real_validation.cpp:483-484 at 3190b5597); the ring recorded 0. This is the
+   whole growth of the share-vs-ring gap during R-1 (0.402274 to 0.590874). Main analysis: operational missingness,
+   excluded from ITT; sensitivity row: counted as 0.
 4. **R-1 outcomes.** The 63 completed cells all ended with `tool.loop_limit` at the registered `--tool-iterations 2`
    (as stage 1's 6 of 6), failures and 0 under ITT (ruling 15883d90a). The plan was not changed after seeing them.
