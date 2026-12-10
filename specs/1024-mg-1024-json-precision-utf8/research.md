@@ -26,7 +26,9 @@
 ## R5. Float spelling
 - **Decision**: canonical `mg::pyjson::repr` (include/midigenesis/analysis/py_json.h:17, mg_core). The repo_check copies
   (helpers/py_json.h:154 returns `nan`/`inf`; checks/ux_json.cpp:174 returns `NaN`/`Infinity`) keep their non-finite
-  spellings and forward finite values only after the parity sweep passes.
+  spellings and forward finite values only after the parity sweep passes. Fact (src/analysis/py_json.cpp:12-14):
+  `pyjson::repr` itself spells NaN/infinity as `NaN`/`Infinity`, the same as ux_json.cpp, so ux_json may forward
+  every value; helpers/py_json.h keeps its `nan`/`inf` branch (Python `repr` of a float, not JSON).
 - Not touched: tools/evidence canonjson `pyFloatRepr` and run_render.cpp:33 (RC1), tools/ledger json.cpp:417 (no
   mg_core, S2), tests/oracles/stats/pyfmt.cpp:14 (independent by rule), r6_280_py.h and pystyle.h (renamed/reworked
   by MG-1028; moved there if identical).
