@@ -18,6 +18,25 @@ interleaved per-brief arm order" and "Eight-arm seeded order (extends FB-011)" (
 `option3-400-proposal.md` at f0037281d, sections 3 and 4); `design-gap-routes.md` at f7dbb4411 sections 2.3, 4.6,
 6.8 (the S, W and S-nolock operations are registered by their own feature, MG-1109, through this registry).
 
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: Where does `kit plan` get the briefs, and how is a brief identified? → A: From `--briefs FILE`, a brief-set
+  file whose sha256 must equal the brief-set catalog row of the definition's `brief_set` (`evidence.kit.brief_set_hash`
+  otherwise); the brief index is its position in that file.
+- Q: How is each attempt's `brief_seed` derived? → A: By the same registered generator `mg.kit.order/1` from (master
+  seed, brief index, definition seed), recorded in the plan, so S9-6 (c) can recompute both the seed and the order.
+- Q: Which file records attempt outcomes in this feature? → A: `attempts.jsonl` in the run folder, appended through
+  the existing durable journal append (one line per status change); MG-1044 adds lineage and integrity fields to the
+  same lines.
+- Q: What does a `dry_run` attempt record as its worst case before MG-1079 exists? → A: The planned call count and
+  the operation's declared maximum output size; `worst_usd` is recorded as `unpriced` until MG-1079 (X06) adds
+  prices. No figure is invented.
+- Q: What is the "old runner result" for parity and overhead? → A: A checked-in planted copy of an `mg_evidence run`
+  result and run folder listing for one offline dev entry fixture, captured once with a recorded command line; the
+  test never runs the old runner against real evidence.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Plan attempts with a seeded, interleaved arm order (Priority: P1)
@@ -195,6 +214,9 @@ attempt and artifact counts equal the old runner's.
   FILE` MUST write `mg.kit.plan/1`: definition sha256, master seed, generator id `mg.kit.order/1`, and one attempt per
   brief x seed x arm with `attempt_id` (`<definition id>-<brief index>-<seed>-<arm id>`), `unit`, `pair_key`,
   `arm_order_index`, and `brief_seed`; the plan carries its own sha256.
+- **FR-003a**: `--briefs FILE` MUST hash to the brief-set catalog row of the definition's `brief_set`
+  (`evidence.kit.brief_set_hash` otherwise); `brief_seed` is derived by `mg.kit.order/1` from (master seed, brief index,
+  definition seed) and recorded.
 - **FR-004**: The per-brief arm order MUST be the permutation produced by the registered generator `mg.kit.order/1`
   from (master seed, brief index); the generator is a documented deterministic shuffle so research can recompute it
   independently; up to 16 arms.
@@ -203,7 +225,8 @@ attempt and artifact counts equal the old runner's.
   (`evidence.kit.plan_tampered`) before any operation runs.
 - **FR-006**: Operations MUST reach providers only through the transport seam. In `offline_development`, `mock`,
   `replay` and `dry_run` the seam is a counting spy with real-send count 0; the run result reports the spy counts.
-  `mock` results are labelled `mock`; `dry_run` produces no output and records `not_sent` with worst-case figures.
+  `mock` results are labelled `mock`; `dry_run` produces no output and records `not_sent` with the planned call count,
+  the declared maximum output size and `worst_usd` = `unpriced` (prices arrive with MG-1079).
 - **FR-007**: `requested_mode` `paid` or `local_model` MUST be refused with `evidence.kit.authorization_missing`
   before any operation is entered, recording every attempt `not_run`; a live guard that accepts an authorization
   record lands at X06 with MG-1078 and is out of scope here.
@@ -218,6 +241,8 @@ attempt and artifact counts equal the old runner's.
   seed substream named by the attempt id; uses the existing strategy registry, no second registry), `null_base/1`
   (output = base song bytes; M4) and `cli_export/1` (real studio executable path given on the command line, child
   process with a per-operation timeout, default 300 s, at most 900 s).
+- **FR-010a**: Attempt outcomes MUST be appended to `attempts.jsonl` in the run folder through the existing durable
+  journal append, one line per status change.
 - **FR-011**: A failed attempt MUST NOT stop the run or change earlier attempts; the run status is `ok` only when
   every attempt is `ok`, else `completed_with_failures`; each failure records the operation's error code and message.
 - **FR-012**: Child processes MUST be started through the existing bounded process helper (real kill and restart);
@@ -274,8 +299,8 @@ attempt and artifact counts equal the old runner's.
 
 - MG-1042 supplies definitions, the catalog reader and `--trace-opens`; MG-1044 adds lineage, integrity, the
   sanitized view and replay on top of this run folder; MG-1078 supplies the authorization record (X06).
-- The old entry runner used for parity and overhead is the current `mg_evidence run` on one offline dev entry fixture
-  (planted copy); it is read-only here.
+- The old entry runner result used for parity and overhead is a checked-in planted copy of one `mg_evidence run`
+  result and run-folder listing for an offline dev entry fixture; the old runner is never run against real evidence.
 - The order generator is a Fisher-Yates shuffle driven by SplitMix64 seeded with (master seed, brief index); its
   exact definition is in the plan and contract so research can reproduce it.
 - No timing is measured (quiet-window rule); overhead is counts only.
