@@ -4456,11 +4456,14 @@ Preflight preflight(State& s, double cap, double committed, double budget, bool 
     const double allowance = std::min(budget, remaining);
     pf.stopLine = kStopShare * allowance;
     Json reasons = Json::array();
+    // MG-1079 T029 (FR-006): every limit decision in integer micro-USD (worst cases rounded up).
+    const std::int64_t songM = worstMicrosOf(song), albumM = worstMicrosOf(album), stopM = usdMicros(pf.stopLine), capM = usdMicros(cap),
+                       committedM = usdMicros(committed);
     if (!price) reasons.push(Json("no confirmed official price for " + s.st.claudeModel));
-    if (song > pf.stopLine)
+    if (songM > stopM)
         reasons.push(Json("the song's worst case " + std::to_string(song) + " USD exceeds the stop line " + std::to_string(pf.stopLine) +
                           " USD (80% of the run allowance " + std::to_string(allowance) + " USD)"));
-    if (committed + song > cap)
+    if (committedM + songM > capM)
         reasons.push(Json("committed " + std::to_string(committed) + " USD plus the song's worst case " + std::to_string(song) +
                           " USD exceeds the hard cap " + std::to_string(cap) + " USD"));
     pf.accepted = reasons.asArray().empty();
@@ -4473,9 +4476,9 @@ Preflight preflight(State& s, double cap, double committed, double budget, bool 
         albumReason = "decided when the campaign was created (resume)";
     } else if (!albumRequested) {
         albumReason = "switched off (--album no)";
-    } else if (song + album > pf.stopLine) {
+    } else if (songM + albumM > stopM) {
         albumReason = "the song and the album bible together would pass the stop line";
-    } else if (committed + song + album > cap) {
+    } else if (committedM + songM + albumM > capM) {
         albumReason = "the song and the album bible together would pass the hard cap";
     } else {
         pf.album = true;

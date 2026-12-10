@@ -121,4 +121,6 @@ r6_evidence_build_record, r8_dispositions, r8_spec_readers, r8_loc_census). T018
 
 ## Phase 11: Convergence
 
-- [ ] T029 Compare the production preflight limits (committed + song worst case, + album bible, against the stop line and the cap) in integer micro-USD in tests/tools/real_validation.cpp `preflight()` per FR-006 (partial)
+- [x] T029 Compare the production preflight limits (committed + song worst case, + album bible, against the stop line and the cap) in integer micro-USD in tests/tools/real_validation.cpp `preflight()` per FR-006 (partial)
+
+Implement pass (2026-12-10): T029 production preflight decides in micro-USD (song, album bible, stop line, cap, committed); test_real_validation_budget, test_real_song_production, qt.real_song_resume_commits_once, test_real_validation_authz passed.
