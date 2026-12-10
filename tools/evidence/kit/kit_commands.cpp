@@ -4,6 +4,7 @@
 // per line (off by default; never written on a refusal). No kit command grants, checks or records authorization.
 #include "kit.h"
 #include "records/record.h"
+#include "verify/verify.h"
 #include "run/run.h"
 
 #include "canonjson.h"
@@ -250,6 +251,7 @@ std::vector<Command> kitCommands() {
     std::vector<Command> all = {kit::validateCommand(), kit::migrateCommand(), kit::mapCommand(), kit::scaffoldCommand()};
     for (auto& c : kit::runCommands()) all.push_back(kit::traced(std::move(c)));  // MG-1043
     for (auto& c : kit::rec::recordCommands()) all.push_back(kit::traced(std::move(c)));  // MG-1044
+    for (auto& c : kit::ver::verifyCommands()) all.push_back(kit::traced(std::move(c)));  // MG-1045
     return all;
 }
 
