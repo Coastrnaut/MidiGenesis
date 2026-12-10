@@ -201,3 +201,36 @@ Nothing else changes: arms, cells, order, estimand, interval, decision rules and
 - **Key refusals.** A key refusal ends the song in flight, which is logged and not rerun. The key switches under the owner's automatic rule, and T2 resumes at the next row.
 - **At the cut.** At most one incomplete block, listed and excluded from the paired analysis.
 - **Wrapper v6.** Single stream, the row order of t2-order.txt, whole-block interleave only, 32768 on every song, and the A4 value set. It refuses any line that does not match its row.
+
+**A7 (2026-12-10, research, before any T2 send): build, defaults record, test logs and wrapper pinned.**
+
+- **Build.** chore/reserve-share-midi 8555d5e46 (from 854a9d5ec). It replaces A4's build line.
+  - Binaries: MidiGenesis-out `reserve-build/8555d5e46/release`, 35 files. Research checked all 35 against bin-manifest.sha256 (sha256 daf66d19b4bd8de5742e80f395f3361ef7403e1f1f26ffd4a854af20379fdbed).
+  - mg_qt_tests.exe sha256 44d35cd11ead4e056012c36d917cb5b61024876f9459899afb34dc9b90653ffb.
+  - Label: "unfrozen build 8555d5e46, MIDI lane exploratory study T2; not evidence".
+- **`--session-output-tokens`.** Range 1024..65536; absent means 8192.
+  - A bad value exits 2 before anything is written.
+  - The value is recorded in result, dry-run and checkpoint, and a resume with a different value is refused.
+  - Every other command refuses the option.
+- **Defaults record.** defaults-identity/report.txt (sha256 6543614a…2c91) compares absent against explicit 8192 on mocks. Verdict: IDENTICAL.
+  - Identical: requests, wire log, checkpoint answers, .mid/.mgproj/.mgl, index.csv and the final score_hash c18fde5b…3873e.
+  - Allowed to differ, as listed: paths, timestamps, UUIDv7 ids, wall_ms, the run-folder name and the new `session_output_tokens` field.
+  - Cross-build check: cross-build-854a9d5ec.txt (3427355…fc39) shows the same requests, wire log, .mid and score hash as 854a9d5ec with the option absent.
+- **Test logs** (defaults-identity/, listed in defaults-identity.sha256):
+  - qtest-slots.txt c773fc1c…59a6;
+  - ctest-test_real_validation_connect.log 1617a4f2…3488;
+  - ctest-targeted.log 8f32d062…7458 (360/360, 2 skipped as on the base).
+  - Research re-hashed each file.
+- **Wrapper v6.** C:/GIT/MidiGenesis-tmp/mwt2.sh, sha256 759b4d30f94523b74bea371624a10e15b50f13a59fa5454fda4b332edf939d3d. Research read it. It allows aisong only, on the 44d35cd1 binary. It checks:
+  - t2-order.txt (7438a6cc…) and t2-briefs-12.txt (ac89bd40…);
+  - an exact row match: brief id and text, seed, 400/1500, 4/8;
+  - `--session-output-tokens` exactly 32768;
+  - effort high, duration 180, timeout 600, share reserve;
+  - the option allowlist;
+  - one stream in file order through t2-state.txt;
+  - C <= min(S + W, 100.00).
+- **No-send tests.** mwt2-tests.txt (2e477d54…2cef): 14 refusal cases, all rc 97.
+- **Still before the first send:**
+  - the block driver's sha256, reviewed by research. It must run whole blocks, log per-song times and the preceding MIDI batch, apply key switching and the 6.00 per-song alarm, and stop at Sat 22:30;
+  - the lead's deviation item 43 on main with the owner's words;
+  - row 1's logged dry-run W.
