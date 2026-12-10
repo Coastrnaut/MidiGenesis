@@ -15,6 +15,18 @@
 - Cite-only readers (comments, rule text and JSON `rule`/`why` strings that name the path but never open it): `tests/core/CMakeLists.txt`, `tests/core_standalone/r7_note_identity_check.cpp`, `tests/fixtures/pins-manifest.json`, `tests/fixtures/runtime-pins/*/runtime.json` and `stats-pins/crt.json`, `tests/fixtures/runtime-pins/record.cmake`, `tests/r6/stats/r7/*`, `tests/support/runtime_pins.h`, `tools/evidence/equiv_*.h`, `tools/evidence/reproduce.h`, `tests/governance/CMakeLists.txt`, and `tools/repo_check/checks/track_b_runbook.cpp` (which checks that the Track B runbook links a file ending in `reproduction-rules.md` that resolves).
 - Research's merge map (MG-1121) merges `v2/reproduction-rules.md` into topic 3 only after this feature.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, a reversible agent decision reported in the hand-back.
+
+- Q: Where is the pin kept? → A: As constants beside `kReproductionRules` in `tools/evidence/reproduce_track.h` (`kReproductionRulesCommit`, `kReproductionRulesSha256`), the commit being the last commit that changed the file before research's merge; one place, reviewed with the code.
+- Q: How does reproduce read a git object? → A: By running `git -C <root> show <commit>:<path>` as a child process (offline, local repository only); when the root is not a repository (planted test roots), the caller passes `--rules-file FILE`, whose bytes must hash to the pinned sha256.
+- Q: Does adding `commit` to the `rules` object change the track document schema id? → A: Yes: `kReproduceTrackSchema` moves to its next version and `reproduce_check.py` expects it; old documents stay valid under their old id. Recorded track documents are not rewritten.
+- Q: Which test proves "byte-identical rules sha256 before and after"? → A: `evidence.r7_reproduce_tracks` gets the base value recorded once on the base commit as a constant in `reproduce_check.py` and compares the new output with it.
+- Q: Is the Track B runbook link changed here? → A: Only if research's merge removes the file; until then the link resolves unchanged; after the merge it points at the topic-3 locator, in research's merge change, and `docs.track_b_runbook` must pass in that change.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Same rules hash before and after (Priority: P1)
@@ -58,14 +70,14 @@ Comments and rule strings that name the old path must stay true after the merge.
 
 - Frozen records and pinned JSON (`pins-manifest.json`, runtime pins) whose `rule`/`why` strings name the path: their bytes are pinned elsewhere; they are not edited, and the reader check lists them as cite-only.
 - The rules file changes in research's merge (content edited, not only moved): the pin keeps the old bytes; any later rule change is a new pin by a new feature.
-- The planted test root in `reproduce_check.py` has no git history: the test supplies the pinned bytes through an explicit `--rules-pin` file input that carries commit, path and sha256.
+- The planted test root in `reproduce_check.py` has no git history: the test supplies the pinned bytes through `--rules-file FILE`, whose bytes must hash to the pinned sha256 (Clarifications).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: `mg_evidence reproduce` MUST read the rules from a pinned source `{commit, path, sha256}` (git object at the commit) instead of the working-tree path, and MUST verify the sha256 before use.
-- **FR-002**: The track document's `rules` object MUST keep `path` and `sha256` with byte-identical values before and after on the dev fixtures, and MUST add `commit`.
+- **FR-002**: The track document's `rules` object MUST keep `path` and `sha256` with byte-identical values before and after on the dev fixtures, and MUST add `commit`; the track schema id moves to its next version (Clarifications).
 - **FR-003**: A pin whose bytes do not hash to the recorded sha256 MUST fail with exit code `kExitValidation` and a message naming the pin.
 - **FR-004**: `tests/r6/r7/reproduce_check.py` MUST cover the pinned source (pass, mismatch fail, working-tree file absent).
 - **FR-005**: No engineering reader MAY open `docs/lab/paper/v2/reproduction-rules.md` from the working tree after the change; cite-only readers are listed in a reader table.
