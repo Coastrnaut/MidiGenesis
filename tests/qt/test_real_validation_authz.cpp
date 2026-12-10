@@ -58,6 +58,7 @@ private slots:
     void dryrunFullsongOffline();
     void plantedSendIsCaught();
     void records();
+    void options();
 
 private:
     QTemporaryDir dir_;
@@ -162,6 +163,17 @@ void TestRealValidationAuthz::records() {
     QCOMPARE(QString::fromStdString(d["authorization"]["authorization_id"].asString()), QString("auth-fake-local"));
     QCOMPARE(d["authorization"]["sha256"].asString().size(), std::size_t(64));
     mgrv::testing::setAuthorizationClock(std::nullopt);
+}
+
+void TestRealValidationAuthz::options() {
+    for (const char* cmd : {"resume", "resolve", "fullsong", "bench", "connect", "aisong", "production", "spend-total"}) {
+        const QString out = path(QString("opt-%1").arg(cmd));
+        QCOMPARE(run(cmd, {"--out", out, "--dry-rnu", "yes"}), 2);
+        QVERIFY(spyZero());
+        QVERIFY(!QFileInfo::exists(out));
+    }
+    QCOMPARE(run("fullsong", {"--out", path("opt-dup"), "--dry-run", "yes", "--dry-run", "no"}), 2);
+    QVERIFY(!QFileInfo::exists(path("opt-dup")));
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_authz, TestRealValidationAuthz)

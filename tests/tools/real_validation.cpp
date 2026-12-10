@@ -5094,10 +5094,26 @@ int run(const QStringList& args) {
         std::fprintf(stderr, "usage: real_validation resume|resolve|fullsong|bench|connect|aisong|production|spend-total --key value ...\n");
         return 2;
     }
+    // MG-1078: one table of the option names the commands read; an unknown or repeated name is refused before anything
+    // else (exit 2), so a misspelled safety flag can never be ignored silently. Per-command rows are a follow-up.
+    static const std::set<std::string> kOptions = {"a4", "ack", "acknowledge-duplicate-charge", "actor", "album", "arms", "authorization", "billable", "brief", "brief-id", "budget", "cap", "check-draft", "checkpoint", "choice", "claude", "claude-model", "critique", "critique-budget", "db", "dry-run", "duration", "effort", "experiment", "hints", "keep-copy", "key-file", "key-ring-ledger", "kill-ms", "kill-send", "kill-tool", "label", "local", "local-timeout", "local-url", "max-calls", "max-iterations", "max-tokens", "mock", "mock-claude-limit-usd", "mock-script", "model", "no-think", "now-utc", "out", "pin-model", "plan-max-tokens", "preflight", "prompts", "provider", "qwen-model", "repairs", "repo", "require-authorization", "resolve", "retry", "rich-tools", "seed", "seeds", "share", "songs-root", "spend-file", "stop-at", "target", "timeout", "tool-iterations", "variant", "vault-prefix", "windows", "work", "workers"};
     Args a;
+    if (args.size() % 2 != 0) {
+        std::fprintf(stderr, "usage: options come as --name value pairs\n");
+        return 2;
+    }
     for (int i = 2; i + 1 < args.size(); i += 2) {
         if (!args[i].startsWith("--")) return 2;
-        a.v[args[i].mid(2).toStdString()] = args[i + 1];
+        const std::string name = args[i].mid(2).toStdString();
+        if (!kOptions.count(name)) {
+            std::fprintf(stderr, "real.unknown_option: --%s is not an option of real_validation; nothing was done\n", name.c_str());
+            return 2;
+        }
+        if (a.v.count(name)) {
+            std::fprintf(stderr, "real.duplicate_option: --%s is given twice; nothing was done\n", name.c_str());
+            return 2;
+        }
+        a.v[name] = args[i + 1];
     }
     const QString cmd = args[1];
     resetSpy();
