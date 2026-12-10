@@ -47,18 +47,20 @@ to be confirmed by research's R7 review before implement.
 - Q: How is the two-sided exact p of the Wilcoxon signed-rank and sign tests formed? → A: Twice the smaller one-sided
   tail, capped at 1 (FR-004, FR-005); this is the convention the MG-721 case argument/expect layout shows
   (p_two_sided = 2 x p_greater in `wilcoxon_signed_rank_exact.json` case diffs_0), taken from the case files only.
+  (Amended, research protocol review 2026-12-09 via PM, S6: the convention is cited to Hollander, Wolfe and Chicken
+  2014 §3.1; the MG-721 case file is a consistency check only, since it belongs to the checked side.)
 - Q: Do zero differences enter the Hodges-Lehmann estimate? → A: Yes. The estimate uses every difference, zeros
   included, and for an even number of Walsh averages it is the mean of the two middle values (FR-006).
-- Q: What happens to Wilcoxon samples above the enumeration limit? → A: Refused (exit 5, field `diffs`, limit 25
-  non-zero differences); no approximation. The largest MG-721 paired case has 10 differences, so parity is not
-  limited (FR-004, Edge Cases).
+- Q: What happens to Wilcoxon samples above the enumeration limit? → A: (superseded by the research protocol review
+  answer below) Refused above 25 non-zero differences.
 - Q: How precisely must the bisection intervals (Clopper-Pearson) converge so the 1e-12 tolerance is meaningful? →
   A: Bisection runs until the bracket is no wider than 1e-15 relative (or 200 halvings), so the stated 1e-12
   tolerance leaves margin and is never widened (FR-007, FR-010).
 - Q: Which tolerance applies to the "same p" comparison inside the two-sided small-p-value method (binomial,
   Fisher)? → A: A probability counts as "no larger than the observed one" when it is at most the observed probability
   times (1 + 1e-7), the convention of the cited R `binom.test`/`fisher.test` documentation; the factor is a cited
-  constant on the allow-list (FR-007).
+  constant on the allow-list (FR-007). (Amended, research protocol review 2026-12-09 via PM, S7: the protocol labels
+  it "convention of R, secondary source", not a primary definition.)
 
 ### Session 2026-12-09 (research objection 2026-12-09 via PM, NS-10-1)
 
@@ -79,6 +81,33 @@ to be confirmed by research's R7 review before implement.
   other than 0.95 is refused (exit 5, field `level`) since both use the cited 97.5% quantile; `hodges_lehmann_ci`
   with C < 1 (n too small) gives null bounds with reason "n too small for the normal-approximation interval";
   `newcombe_paired_score` with n = 0 gives null bounds with reason "n is 0" (FR-017, FR-018).
+
+### Session 2026-12-09 (research protocol review 2026-12-09 via PM)
+
+- Q: Does this feature cover review item S1 (paired Newcombe, HL interval)? → A: Yes: `newcombe_paired_score`
+  (FR-017) and `hodges_lehmann_ci` (FR-018, the Wilcoxon-inverted interval, not only the estimate) are here; BCa with
+  the below-20 percentile fallback is in MG-1048 (its FR-015).
+- Q: How does the oracle handle Wilcoxon samples larger than 25 non-zero differences, since study contrasts have n of
+  60 or more? → A: (S2) A second exact method: the null distribution of W+ by direct polynomial multiplication over
+  the doubled ranks (each rank multiplies the generating function by (1 + x^(2r)) / 2), cited to Hollander, Wolfe and
+  Chicken 2014 §3.1 and Wilcoxon 1945, for 26 to 500 non-zero differences; full enumeration stays the method up to 25
+  and is the cross-check: for every golden with at most 25 non-zero differences the contract also runs the polynomial
+  method and requires agreement within relative 1e-12. Above 500 the sample is refused (exit 5, `diffs`). Result field
+  `algorithm` (`enumeration` or `polynomial`) (FR-004, FR-010).
+- Q: How are the goldens anchored outside the oracle author's own working? → A: (S3) At least one golden per method
+  group (paired, Hodges-Lehmann, proportions, paired Newcombe) carries a cited published value with source and table
+  or page in `citation`; a published value is cited only from a source the author actually read; where none was read
+  the golden says `"published_anchor": "not reached"` and the gap is listed in the protocol and reported to research.
+  Large-n Wilcoxon goldens also hold checkable invariants (the two tails add to 1 plus the point mass, symmetry about
+  n(n+1)/4) (FR-009).
+- Q: Who rules on a difference between the oracle and the product or a golden? → A: (S4) The protocol's Divergence
+  section: engineering classifies by the written definition (product defect, oracle defect, spec ambiguity) and
+  proposes; research rules; an oracle defect is fixed only under a dated deviation entry with all legs rerun; no
+  silent golden or oracle edit; no tolerance widening (FR-019).
+- Q: Which shared code and build paths does the protocol declare? → A: (S8 and research interim criteria note,
+  provisional) The protocol names `tests/oracles/metric_family/json.cpp` as shared oracle test code (allowed under
+  R1); the oracle's sources and target use no product compile definitions, forced includes or product include
+  directories and read no product data files (FR-020). The guard hardening for those gaps is a separate backlog row.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -185,8 +214,8 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
 
 - Empty paired sample, or a sample whose differences are all zero: Wilcoxon and sign test report n = 0 with p = 1
   for every alternative and the HL estimate undefined (null), never a division by zero.
-- A sample larger than the exact enumeration limit (n > 25 non-zero differences for Wilcoxon): refused with exit
-  code 5 naming `diffs` and the limit, never silently switched to a normal approximation.
+- A Wilcoxon sample with 26 to 500 non-zero differences: the polynomial exact method (FR-004); above 500 refused with
+  exit code 5 naming `diffs` and the limit, never silently switched to a normal approximation.
 - Non-finite or non-numeric input values (JSON has no NaN token, so a string such as "NaN" or a non-number in a
   numeric field, and a literal that overflows to infinity such as 1e999): refused with exit code 5 naming the field
   (for example `diffs[3]`); a file that is not JSON at all is exit code 3.
@@ -222,7 +251,9 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
   `p`) where they exist.
 - **FR-004**: The exact Wilcoxon signed-rank p values MUST be computed by full enumeration of all 2^n sign
   assignments over the (mid-)ranks (rule R2: a different algorithm from the product's recursion), for n up to 25
-  non-zero differences, with exact rational results reported as decimal numbers; mid-ranks for tied absolute values;
+  non-zero differences, with exact rational results reported as decimal numbers, and for 26 to 500 non-zero
+  differences by the polynomial method (the W+ generating function as the product over doubled ranks of
+  (1 + x^(2r)) / 2, coefficients in double; research protocol review S2), refused above 500; field `algorithm`; mid-ranks for tied absolute values;
   two-sided p = twice the smaller one-sided tail, capped at 1; two zero rules: `wilcox` (zeros dropped before
   ranking, the default) and `pratt` (zeros ranked, then excluded from the signed sum).
 - **FR-005**: The sign test MUST drop zeros and compute exact binomial(n, 1/2) tail probabilities by integer
@@ -244,14 +275,18 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
   table give p = 1 for every alternative.
 - **FR-009**: A golden table (`tests/oracles/stats_methods/contract/goldens/*.json`) MUST hold at least 6 paired
   cases (including at least two with ties, one all-ties, two with zeros under each zero rule, one empty, one all-zero),
-  at least 3 Hodges-Lehmann interval cases (including the [0, 0] case), at least 12 proportion cases (including 0/n,
-  n/n, b = c = 0 and at least two Fisher tables) and at least 4 paired Newcombe cases, each with its expected values worked out by hand or
+  at least 2 large-n Wilcoxon cases (26 to 500 non-zero, with invariants), at least 3 Hodges-Lehmann interval cases
+  (including the [0, 0] case), at least 12 proportion cases (including 0/n, n/n, b = c = 0 and at least two Fisher
+  tables) and at least 4 paired Newcombe cases, with at least one cited published value per method group or a
+  `published_anchor: "not reached"` note (research protocol review S3), each with its expected values worked out by hand or
   taken from a cited published table, the working or citation written in the case, before the oracle code exists
   (rule R3). The goldens MUST be pinned by a sha256 manifest checked by the contract test.
 - **FR-010**: Every expected field of a golden MUST carry a declared tolerance (a field without one is a check error,
   so a comparison can never pass vacuously), declared in the golden file before the first run (rule R6), in one of
-  three classes: exact (counts, rank sums, enumeration p values, decisions, rational p values), relative 1e-12
-  (interval bounds from closed forms, square roots or bisection), or the rounding of a cited published table (absolute
+  four classes: exact (counts, rank sums, enumeration p values, decisions, rational p values), relative 1e-12
+  (interval bounds from closed forms, square roots or bisection, and enumeration-versus-polynomial agreement),
+  relative 1e-10 (polynomial-method p values for 26 to 500 non-zero differences: rounding accumulates over up to 500
+  multiply-add passes), or the rounding of a cited published table (absolute
   half a unit of its last digit). Tolerances are never widened after a failure.
 - **FR-011**: The oracle MUST have a planted-defect switch for tie handling (ordinal ranks) used only by the contract
   check; at least two tie goldens MUST be built so that ordinal ranks change their W+ or p (stated in their
@@ -287,6 +322,14 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
   correction (Hollander and Wolfe, large-sample approximation); low = W_(C), high = W_(M + 1 - C) (1-based, M the Walsh
   count); result fields `estimate`, `low`, `high`, `c`, `walsh_count`; exact tolerance (order statistics of halves of
   input sums).
+- **FR-019**: The protocol file MUST carry a Divergence section (research protocol review S4): classes product defect,
+  oracle defect, spec ambiguity; engineering proposes with the written definition; research rules; an oracle defect
+  is fixed only under a dated deviation entry and every leg is rerun; no silent golden or oracle edit; no tolerance
+  widening. It also cites the two-sided convention to HWC 2014 §3.1 (S6) and labels the 1 + 1e-7 factor "convention
+  of R, secondary" (S7).
+- **FR-020**: The oracle's sources and CMake target MUST use no product compile definitions, forced includes or
+  product include directories and read no product data files; the protocol names `tests/oracles/metric_family/json.cpp`
+  as shared oracle test code (S8; research interim criteria note).
 - **FR-016**: The oracle author MUST NOT read the bodies of the product statistics sources
   (`src/analysis/experiment_stats_*.cpp`, `paired_stats.cpp`, `portable_math.cpp`) or of `stats.py` while writing
   the oracle; the protocol file records what was read (cited literature, the MG-721 case argument names, the product
@@ -316,7 +359,7 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
 - **SC-003**: With the tie-handling defect switched on, at least one golden fails and the contract test reports it
   caught.
 - **SC-004**: Every invalid-input case (at least 6: negative n, k > n, non-integer count, NaN, level outside (0,1),
-  oversize Wilcoxon sample) exits with code 5 and names the field.
+  Wilcoxon sample over 500 non-zero differences) exits with code 5 and names the field.
 - **SC-005**: No product source, product header, `stats.py` or MG-1026 guard file changes (checked by the diff of the
   feature branch).
 - **SC-006**: The contract test finishes within its 300-second test timeout (expected well under 60 seconds); no
