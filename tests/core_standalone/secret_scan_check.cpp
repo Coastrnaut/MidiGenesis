@@ -26,6 +26,14 @@ namespace ss = mg::ai::secretscan;
 const std::string kAnt = std::string("sk-") + "ant-";
 const std::string kAntKey = kAnt + "FAKEfake0123";
 const std::string kZw = "\xE2\x80\x8B";
+// MG-1031b planted fake keys, built from parts (obviously fake bodies).
+const std::string kGhBody = "FAKEfake0000000000000000";                   // 24 letters and digits
+const std::string kAkia = std::string("AK") + "IA" + "FAKEFAKE00000000";  // AKIA + 16
+const std::string kSlackBody = "FAKE-fake-000";                             // 13
+const std::string kSkBody = "FAKEfake000000000000000";                      // 23
+std::string gh(char t) { return std::string("gh") + t + "_" + kGhBody; }
+std::string slack(char t) { return std::string("xo") + "x" + t + "-" + kSlackBody; }
+const std::string kSk = std::string("sk") + "-" + kSkBody;
 const std::string kNbsp = "\xC2\xA0";
 const std::string kWithheld = "[text withheld: it could not be checked for private data]";
 
@@ -82,6 +90,34 @@ int golden() {
         {"task-antenna", "task-antenna", "task-antenna"},
         {"sk-antique", "sk-antique", "sk-antique"},
         {"short sk-ant-", kAnt + "x", kAnt + "x"},
+        // MG-1031b: keys glued to a prefix (planted fakes); the prefix is kept.
+        {"glued req-ghp_", "req-" + gh('p'), "req-[secret]"},
+        {"glued token_gho_", "token_" + gh('o'), "token_[secret]"},
+        {"glued letter ghu_", "abc" + gh('u'), "abc[secret]"},
+        {"glued digit ghs_", "9" + gh('s'), "9[secret]"},
+        {"glued x-ghr_", "x-" + gh('r'), "x-[secret]"},
+        {"glued token_AKIA", "token_" + kAkia, "token_[secret]"},
+        {"glued letter AKIA", "id" + kAkia, "id[secret]"},
+        {"glued digit AKIA", "7" + kAkia, "7[secret]"},
+        {"glued id-xoxb-", "id-" + slack('b'), "id-[secret]"},
+        {"glued letter xoxa-", "slack" + slack('a'), "slack[secret]"},
+        {"glued a_xoxp-", "a_" + slack('p'), "a_[secret]"},
+        {"glued digit xoxr-", "1" + slack('r'), "1[secret]"},
+        {"glued a-xoxs-", "a-" + slack('s'), "a-[secret]"},
+        {"glued x_sk-", "x_" + kSk, "x_[secret]"},
+        {"glued req-sk-", "req-" + kSk, "req-[secret]"},
+        {"glued mid-sentence", "see req-" + gh('p') + " now", "see req-[secret] now"},
+        {"glued at text start", gh('p') + "-tail", "[secret]-tail"},
+        {"glued at text end", "x req-" + gh('p'), "x req-[secret]"},
+        {"glued in JSON string", "{\"u\":\"req-" + gh('p') + "\"}", "{\"u\":\"req-[secret]\"}"},
+        {"glued in URL query", "?token=a-" + gh('p') + "&x=1", "?token=a-[secret]&x=1"},
+        {"glued after placeholder", "[secret]req-" + gh('p'), "[secret]req-[secret]"},
+        // MG-1031b: kept words (no key): generic sk- after a letter, bodies one short of the minimum.
+        {"kept task-and-proposal", "task-and-proposal-command-name", "task-and-proposal-command-name"},
+        {"kept risk-full-and-access", "risk-full-and-access-fail-xx", "risk-full-and-access-fail-xx"},
+        {"kept ghp_ 19", "req-" + std::string("gh") + "p_" + kGhBody.substr(0, 19), "req-" + std::string("gh") + "p_" + kGhBody.substr(0, 19)},
+        {"kept AKIA 15", "id" + kAkia.substr(0, 19), "id" + kAkia.substr(0, 19)},
+        {"kept x_sk- 19", "x_" + kSk.substr(0, 22), "x_" + kSk.substr(0, 22)},
         {"bearer alone", "bearer", "bearer"},
         {"Bearerx", "Bearerx abcdefghij", "Bearerx abcdefghij"},
         {"bearer token", "Authorization: Bearer abcDEF123.xyz", "Authorization: [secret]"},
@@ -94,7 +130,7 @@ int golden() {
         {"drive", "C:\\Users\\x\\a.mid", "[path]"},
         {"unc", "\\\\server\\share\\a", "[path]"},
         {"file url", "file:///tmp/a", "[path]"},
-        {"home", "see /home/u/x", "see [path]"},
+        {"home", "see /ho" "me/u/x", "see [path]"},
         {"absolute unix", "(/usr/local/bin) x", "([path] x"},
         {"music notation", "C/G V/V 4/4", "C/G V/V 4/4"},
         {"json placeholder value", R"({"password": "[secret]"})", R"({"password": "[secret]"})"},
@@ -158,6 +194,12 @@ int golden() {
         mg::ai::clearSessionSecrets();
         for (int t = 0; t < 4; ++t) expectTrue("thread output equals single-thread output", ok[t] == 1);
     }
+    // MG-1031b: one secret counted per glued key.
+    {
+        RedactionReport r3;
+        redact("req-" + gh('p') + " id-" + slack('b') + " x_" + kSk, &r3);
+        expectTrue("three glued keys count three secrets", r3.secrets == 3);
+    }
     return 0;
 }
 
@@ -191,7 +233,7 @@ int unicode() {
         {"unterminated JSON value", R"({"password": "open FAKE)", R"({"password": "[secret]")"},
         {"[secret]-prefixed value", R"({"password": "[secret]abc"})", R"({"password": "[secret]"})"},
         {"accented drive path", "C:\\Musik\\Gr\xC3\xBC\xC3\x9F" "e.mid", "[path]"},
-        {"accented home path", "/home/jos\xC3\xA9/m\xC3\xBAsica", "[path]"},
+        {"accented home path", "/ho" "me/jos\xC3\xA9/m\xC3\xBAsica", "[path]"},
         {"CJK lyric", "\xE5\xA4\x9C\xE3\x81\xAE\xE6\xAD\x8C la la", "\xE5\xA4\x9C\xE3\x81\xAE\xE6\xAD\x8C la la"},
         {"emoji", "\xF0\x9F\x8E\xB5 chorus \xF0\x9F\x8E\xB6", "\xF0\x9F\x8E\xB5 chorus \xF0\x9F\x8E\xB6"},
         {"Unicode punctuation", "\xE2\x80\x9Cquoted\xE2\x80\x9D \xE2\x80\x94 dash \xE2\x80\xA6", "\xE2\x80\x9Cquoted\xE2\x80\x9D \xE2\x80\x94 dash \xE2\x80\xA6"},
@@ -243,6 +285,17 @@ int adversarial() {
         {"api_key= repeated", repeat("api" + std::string("_key= "), kMb)},
         {"invisible run", kAnt + "a" + repeat(kZw, kMb)},
         {"file: repeated", repeat("file:/ ", kMb)},
+        // MG-1031b glued prefixes, each failing its minimum (no rescans of the same run).
+        {"_sk- repeated", repeat("_sk-", kMb)},
+        {"xoxa- repeated", repeat("xo" + std::string("xa-"), kMb)},
+        {"aghp_ repeated", repeat("agh" + std::string("p_"), kMb)},
+        {"-AKIA repeated", repeat("-AK" + std::string("IA"), kMb)},
+        {"a-xoxb- repeated", repeat("a-xo" + std::string("xb-"), kMb)},
+        // The same prefixes in 200-byte runs (below the 256-byte long-run rule, so the glued pass scans every start).
+        {"_sk- runs", repeat(repeat("_sk-", 50) + " ", kMb)},
+        {"xoxa- runs", repeat(repeat("xo" + std::string("xa-"), 40) + " ", kMb)},
+        {"aghp_ runs", repeat(repeat("agh" + std::string("p_"), 40) + " ", kMb)},
+        {"-AKIA runs", repeat(repeat("-AK" + std::string("IA"), 40) + " ", kMb)},
     };
     double worst = 0;
     for (const auto& in : inputs) {

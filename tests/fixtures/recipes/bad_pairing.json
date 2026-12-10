@@ -1,0 +1,20 @@
+{
+  "schema": "mg.recipe/1",
+  "id": "bad_pairing_sketch",
+  "version": 1,
+  "name": "My pop sketch",
+  "use_case": "planted defect: the bass role uses a drum strategy",
+  "description": "MG-1068 test fixture: a hand-written recipe with one planted defect (recipe.role_pairing on roles[1].strategy) over existing pop strategies (not a built-in).",
+  "preset": "pop",
+  "tempo": {"min": 96, "default": 108, "max": 116},
+  "key": {"tonic": 9, "scale": "minor"},
+  "meter": "4/4",
+  "form": "intro:4,verse:8,chorus:8,outro:4",
+  "roles": [
+    {"role": "drums", "strategy": "drums_rock", "min_energy": 0.3},
+    {"role": "bass", "strategy": "drums_rock", "instrument": "electric_bass", "range": {"low": 33, "high": 52}, "min_energy": 0},
+    {"role": "piano", "strategy": "comp_broken", "instrument": "acoustic_piano", "range": {"low": 50, "high": 76}, "min_energy": 0},
+    {"role": "pad", "strategy": "pad_voice_led", "instrument": "synth_pad", "range": {"low": 52, "high": 70}, "min_energy": 0.45},
+    {"role": "lead", "strategy": "motif_repetition", "instrument": "synth_lead", "range": {"low": 69, "high": 86}, "min_energy": 0}
+  ]
+}

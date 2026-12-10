@@ -78,6 +78,7 @@ __pycache__/
 *.sf2
 *.sf3
 *.wav
+!tests/evidence/kit/verify/packet/src/*.wav
 
 # Gate and run evidence is local only (owner 2026-12-05): the gate writes .autonomy/evidence/<feature>/<run id>/,
 # never committed. The ledger (.autonomy/ledger.json, tracked) keeps each check's command, exit code, log sha256, run id

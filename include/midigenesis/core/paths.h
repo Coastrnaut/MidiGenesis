@@ -28,12 +28,42 @@ inline bool samePathComponent(const std::filesystem::path& a, const std::filesys
 }
 }  // namespace detail
 
+namespace detail {
+// MG-1093b FR-007: true when a component of `target` (absolute, lexically normal) is a link whose chain ends at a
+// missing path, or is longer than 40 links. weakly_canonical would append the rest of such a path lexically and so
+// judge it by where the link sits rather than where it points.
+inline bool throughDanglingLink(const std::filesystem::path& target) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    fs::path prefix;
+    for (const auto& part : target) {
+        prefix /= part;
+        const auto st = fs::symlink_status(prefix, ec);
+        if (ec || !fs::exists(st)) return false;  // the rest does not exist yet: no link below to follow
+        if (!fs::is_symlink(st)) continue;
+        fs::path hop = prefix;
+        for (int n = 0;; ++n) {
+            if (n >= 40) return true;
+            const fs::path next = fs::read_symlink(hop, ec);
+            if (ec) return true;
+            hop = (next.is_absolute() ? next : hop.parent_path() / next).lexically_normal();
+            const auto hs = fs::symlink_status(hop, ec);
+            if (ec || !fs::exists(hs)) return true;  // the chain ends at a missing path
+            if (!fs::is_symlink(hs)) break;
+        }
+    }
+    return false;
+}
+}  // namespace detail
+
 // True when `target` is `dir` itself or lies under it. Both are made absolute (against the current folder) and
 // weakly canonical (existing links resolved, so a link inside `dir` that points outside is outside), then compared
-// component by component; empty components of `dir` (a trailing separator) are skipped. Never throws.
+// component by component; empty components of `dir` (a trailing separator) are skipped. Never throws. MG-1093b: a
+// path through a dangling link (or a chain over 40 links) is outside.
 inline bool isInsideDir(const std::filesystem::path& target, const std::filesystem::path& dir, CaseRule rule) {
     namespace fs = std::filesystem;
     std::error_code ec;
+    if (detail::throughDanglingLink(fs::absolute(target, ec).lexically_normal())) return false;
     const fs::path t = fs::weakly_canonical(fs::absolute(target, ec), ec);
     const fs::path d = fs::weakly_canonical(fs::absolute(dir, ec), ec);
     auto ti = t.begin();

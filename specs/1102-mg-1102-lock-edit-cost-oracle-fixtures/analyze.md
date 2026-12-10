@@ -46,3 +46,13 @@
 ## Constitution
 
 No conflict: native C++/CMake, offline, deterministic, test-first, provenance.
+
+## Re-analysis 2026-12-10 (research positions a6)
+
+| ID | Severity | Finding | Disposition |
+|----|----------|---------|-------------|
+| F1 | MEDIUM | FR-015 forbids src/ and include/ edits, and this branch edits the product SMF reader and kit check | Fixed: the research-positions section assigns those edits to MG-1045 (T024-T025) |
+| F2 | LOW | plan.md and research.md still describe the product leg as "not run until MG-1045" | Accepted: historical decision text; the product leg has run since T018 and FR-011 covers both states |
+| C1 | LOW | Phase 9 T024, T026, T027 open | Done at implement |
+
+Coverage: FR-013 -> T024, T027; FR-014 -> T025; SC-002 (30 planted) -> T024, T027; no constitution conflict; 0 critical.

@@ -13,6 +13,11 @@
       "why": "MG-1037 (Round 8 F11-1) SMF oracle contract: manifest.sha256 pins the hand-typed fixture bytes (contract/mid) and the nine G17 corrupt files with the S6 values, and README.md cites the S6 source digest; provenance of test input checked by oracle.smf_contract, not an output pin"
     },
     {
+      "glob": "tests/daw/fixtures/*/inputs/manifest.json",
+      "class": "input",
+      "why": "MG-1088 (Round 8 F22-1) DAW report fixtures: each run directory's inputs/manifest.json names the SHA-256 of its hand-made odd_meter.mid, which mg_repo_check daw-reaper-reports verifies before comparing; provenance of test input, not an output pin"
+    },
+    {
       "glob": "tests/oracles/stats_methods/contract/*",
       "class": "input",
       "why": "MG-1047 (Round 8 F34) independent statistics oracle contract: manifest.sha256 pins the hand-written goldens, planted and invalid case files; provenance of test input checked by oracle.stats_methods_contract, not an output pin"
@@ -77,6 +82,33 @@
       "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
     },
     {
+    },
+    {
+      "glob": "tests/evidence/sources/fixtures/*/evidence/literature/*.json",
+      "class": "input",
+      "why": "MG-1017 (Round 8 F36) sources check hand fixtures: cache_sha256 of a claim link is a planted recorded hash (repeated digits) that only decides the provenance gate (a hash is recorded or not), test input, not an output pin"
+    },
+    {
+      "glob": "tests/evidence/entries/crosswalk/entries.tsv",
+      "class": "input",
+      "why": "MG-1015 (Round 8 F31-A) 42-entry crosswalk: frozen_sha256 is the sha256 of each registered entry's frozen registration file, copied from the registration files as provenance and compared by evidence.r8_crosswalk against them; test input, not an output pin"
+    },
+    {
+      "glob": "tests/evidence/entries/crosswalk/crosswalk_selftest.cmake",
+      "class": "input",
+      "why": "MG-1015 (Round 8 F31-A) crosswalk self-test: the all-zero frozen_sha256 is a planted wrong registration hash written into a planted crosswalk so the check must refuse it; test input only"
+    },
+    {
+      "glob": "tests/fixtures/native/*_fixture_data.inc",
+      "class": "input",
+      "why": "MG-1035 (Round 8 F25) native fixture data: the exact bytes of the recorded entry files written by the native fixture writer, generated from the recorded archive; the sha256 literals are the recorded manifest and case-file hashes (provenance of the test input, checked by research.r8_e07_native against tests/r6/e07/recorded/manifest.json), not an output pin"
+    },
+    {
+      "glob": "tests/governance/r8/recorded_history.cmake",
+      "class": "input",
+      "why": "MG-1035 (Round 8 F25) recorded-history self-test: the all-zero and all-one sha256 values are planted wrong archive hashes in a planted registry, which the check must refuse (HASH, MISSING); test input only"
+    },
+    {
       "glob": "tests/evidence/kit/legacy/*.json",
       "class": "input",
       "why": "MG-1042 planted legacy registry copy (evidence_registry.json form): planted entry_sha256 and experiments_sha256 values (repeated a, b, c), test input only"
@@ -135,21 +167,6 @@
       "glob": "tests/evidence/audit/rules-*.json",
       "class": "input",
       "why": "MG-1110 audit rules files (mg.audit.rules/1): rules_doc_sha256 is the provenance hash of the research rules document the file was written from; test input, not an output pin"
-    },
-    {
-      "glob": "tests/evidence/sources/fixtures/*/evidence/literature/*.json",
-      "class": "input",
-      "why": "MG-1017 (Round 8 F36) sources check hand fixtures: cache_sha256 of a claim link is a planted recorded hash (repeated digits) that only decides the provenance gate (a hash is recorded or not), test input, not an output pin"
-    },
-    {
-      "glob": "tests/evidence/entries/crosswalk/entries.tsv",
-      "class": "input",
-      "why": "MG-1015 (Round 8 F31-A) 42-entry crosswalk: frozen_sha256 is the sha256 of each registered entry's frozen registration file, copied from the registration files as provenance and compared by evidence.r8_crosswalk against them; test input, not an output pin"
-    },
-    {
-      "glob": "tests/evidence/entries/crosswalk/crosswalk_selftest.cmake",
-      "class": "input",
-      "why": "MG-1015 (Round 8 F31-A) crosswalk self-test: the all-zero frozen_sha256 is a planted wrong registration hash written into a planted crosswalk so the check must refuse it; test input only"
     },
     {
       "glob": "tests/evidence/entries/e56/*.json",
@@ -401,6 +418,11 @@
       "why": "MusicXML output pins of scores without tempo/key changes: byte-exact output of fixed inputs"
     },
     {
+      "glob": "tests/core_standalone/rhythm_guide_check.cpp",
+      "class": "determinism",
+      "why": "MG-1063 (Round 8 F18-a) song engine parity pins: SMF sha256 of composeSong for 5 presets x seeds 1 and 7 taken before the coordinated kick-bass route and the MG-1066 shared role runner; the default output must stay byte-identical"
+    },
+    {
       "glob": "tests/core_standalone/stress_fixtures_check.cpp",
       "class": "determinism",
       "why": "seeded stress fixture generator output hashes: byte-exact generator determinism"
@@ -419,6 +441,11 @@
       "glob": "tests/scripts/test_workspace_schema.cpp",
       "class": "determinism",
       "why": "workspace schema migration digests (independent schema oracle, converted to C++ by MG-967): immutable migrations"
+    },
+    {
+      "glob": "tests/scripts/test_workspace_sqlite_oracle_native.cpp",
+      "class": "determinism",
+      "why": "MG-1083h native SQLite workspace oracle: hand-pinned digests of the ten shipped migrations and the planted all-zero digest; immutable migrations"
     },
     {
       "glob": "tests/unit/test_project.cpp",
@@ -613,6 +640,11 @@
       "glob": "tests/ledger_cpp/spec_history/citation.cmake",
       "class": "input",
       "why": "MG-1003 spec history citation driver: the all-zero sha256 is a planted wrong record digest written into a copied citation file (the verify negative case), test input only"
+    },
+    {
+      "glob": "tests/ledger_cpp/spec_lifecycle/refusal.cmake",
+      "class": "input",
+      "why": "MG-1086 spec lifecycle refusal driver: the all-zero sha256 is a planted wrong plan-file digest written into a plan that apply must refuse on the real tree (it never matches any file), test input only"
     },
     {
       "glob": "tests/ledger_cpp/fixtures/gate-manifest-*.json",
@@ -1310,6 +1342,24 @@
       "why": "MG-985: scored-notes and identity SHA-256 (metric seam rule) of the 5 genre dev fixtures (tests/fixtures/mgl/genres) x seeds 1 and 20261203 x engine arms default and boundary-aware, taken from the Windows x64 MSVC Release build after the MG-984 part 1 fixes and before any mg_core part 2 source edit; compared on every platform with no tolerance (reproduction-rules.md); a mismatch is fixed in its own feature (MG-994..MG-999), never by changing a pin"
     },
     {
+      "path": "tests/core_standalone/rhythm_guide_check.cpp",
+      "class": "determinism",
+      "count": 10,
+      "values": [
+        "105c8668d12efcb4b9b574634b75588765f13356da144724be38b67b33743878",
+        "6d46014568c3d1cce6faa6d96ef8b760304e42ff9663498cc5b59de1ce76c52f",
+        "73d9bb8b6b0c5f7897cd57212421145e4d3670bdafc95e532a1884b85697acb8",
+        "8490ad3d0eba573ca2173a72b89bd2bd23e40507aa7b77a9019fb408e491bc11",
+        "96a16abcb0ecafd2090f055b995f832b55ae61e8e3becf0569e4a6a3bdf716d2",
+        "c50e980fb64e0d0bf5098f5d52183d063d5f64c59eebc5d0f6ca64bf7bd764f0",
+        "d8ddcb2d7a0325bb11e9953506fb3d8e3a62f5db2a4b4c2f9a2fb712af347f39",
+        "e4359c2ef3f5d8da62424b65981c8939dadc65291eef2cd651f633c6eaf00869",
+        "ec6225cd8d59440a7178927db29d86609733a0c8e0c2513fa8d7904b3e8ec7ef",
+        "ed6db45b3db370c90c12ab55a144229c20cc36606c6ee775d7f9d087e6ec1452"
+      ],
+      "why": "MG-1063 song engine parity pins (5 presets x seeds 1 and 7), taken before the coordinated route; the default output must stay byte-identical"
+    },
+    {
       "path": "tests/core_standalone/songwriter_guide_check.cpp",
       "class": "behaviour",
       "count": 12,
@@ -1357,6 +1407,18 @@
         "e95805643ac5e1fa84f872ae57c22db08a7625cf0ec156a224db388a901f5d63"
       ],
       "why": "applied workspace schema migration hashes: a migration is immutable once shipped"
+    },
+    {
+      "path": "tests/daw/fixtures/odd_meter_schema1/inputs/manifest.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1088 (Round 8 F22-1) DAW report fixture: inputs/manifest.json names the SHA-256 of the hand-made odd_meter.mid, which mg_repo_check daw-reaper-reports verifies before comparing; provenance of test input, not an output pin"
+    },
+    {
+      "path": "tests/daw/fixtures/odd_meter_schema2/inputs/manifest.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1088 (Round 8 F22-1) DAW report fixture: inputs/manifest.json names the SHA-256 of the hand-made odd_meter.mid, which mg_repo_check daw-reaper-reports verifies before comparing; provenance of test input, not an output pin"
     },
     {
       "path": "tests/evidence/audit/audit.cmake",
@@ -2900,8 +2962,9 @@
     {
       "path": "tests/fixtures/catalog_baseline_118.json",
       "class": "determinism",
-      "count": 118,
+      "count": 119,
       "values": [
+        "021a6489e5086fe0d2b239dbf24a4ca55f35640174d170413e9d9c4102c09539",
         "02ff394b058f5d7f92baf1a601b1ac0b7c857858c73863620d907af56a0c5ef8",
         "07954042aef308a5fbf078218c5c8dbdeabe83599c69c18975a42b2c80f98963",
         "09790f9b4d6fb6dc24635707414d362f1509efb1c90b871a1ad86a3a8992be7b",
@@ -3110,6 +3173,12 @@
       "class": "input",
       "count": 3,
       "why": "provenance: published SHA-256 of the vendored MusicXML XSD files"
+    },
+    {
+      "path": "tests/fixtures/native/e07_fixture_data.inc",
+      "class": "input",
+      "count": 75,
+      "why": "MG-1035 (Round 8 F25) native fixture data: the exact bytes of the recorded entry files written by the native fixture writer, generated from the recorded archive; the sha256 literals are the recorded manifest and case-file hashes (provenance of the test input, checked by research.r8_e07_native against tests/r6/e07/recorded/manifest.json), not an output pin"
     },
     {
       "path": "tests/fixtures/perf/baseline_bad_stats.json",
@@ -5702,6 +5771,12 @@
       "why": "RP-180 #7 X1 census: input and SMF bytes of the paper's X1 compile/generate runs (regression.x1_census); a change is a new hashes_v(N+1).tsv with a reason (paper determinism pin)"
     },
     {
+      "path": "tests/governance/r8/recorded_history.cmake",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1035 (Round 8 F25) recorded-history self-test: the all-zero and all-one sha256 values are planted wrong archive hashes in a planted registry, which the check must refuse (HASH, MISSING); test input only"
+    },
+    {
       "path": "tests/governance/r8/mg965_reconciliation.tsv",
       "class": "input",
       "count": 5,
@@ -5719,7 +5794,7 @@
         "6c0a4248de316025df8084aff3812aff299e2b73b7c12d5c89f537818eb1a093",
         "7b5af6da60dcaff995c3f50dfc0f6017ede29f1d03be1f34c7e42d1ba6e77d30",
         "9d926eb0fbcc7fffcefd3fb61e0cb27635375df20736a052763b47dd1a8425c7",
-        "a480eeb6786a40cc1cd8d4e5666182789f893c9e81d57c265229f2900c7ea8e1",
+        "36b37f3f5d6bccea52753a4b85a8aa7f0d2e36564c2974a20dd590970a34df81",
         "a555b0ff447e6e167c4b65ef477ca982dd931e3acfc6042a07f3b5ee16e9d9b6",
         "b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb",
         "b60c3a8bd252a1f07ec9479aff903d11fb6a96910fee2cc5b4399bb826e4160d",
@@ -6515,6 +6590,12 @@
       "why": "MG-1037 (Round 8 F11-1) SMF oracle contract: manifest.sha256 pins the hand-typed fixture bytes (contract/mid) and the nine G17 corrupt files with the S6 values, and README.md cites the S6 source digest; provenance of test input checked by oracle.smf_contract, not an output pin"
     },
     {
+      "path": "tests/ledger_cpp/spec_lifecycle/refusal.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1086 spec lifecycle refusal driver: the all-zero sha256 is a planted wrong plan-file digest written into a plan that apply must refuse on the real tree (it never matches any file), test input only"
+    },
+    {
       "path": "tests/oracles/lock/LockContract.cmake",
       "class": "input",
       "count": 1,
@@ -6529,13 +6610,13 @@
     {
       "path": "tests/oracles/lock/contract/manifest.sha256",
       "class": "input",
-      "count": 47,
+      "count": 49,
       "why": "MG-1102 (Round 8) independent lock and edit-cost oracle contract: manifest.sha256 pins the hand-typed hex listings, the derived mid fixtures and expected.json; provenance of test input checked by oracle.lock_contract, not an output pin"
     },
     {
       "path": "tests/oracles/stats_methods/contract/manifest.sha256",
       "class": "input",
-      "count": 69,
+      "count": 120,
       "why": "MG-1047 (Round 8 F34) and MG-1048 independent statistics oracle contract: manifest.sha256 pins the hand-written goldens, planted, invalid and index-matrix case files and the PCG32 vector; provenance of test input checked by oracle.stats_methods_contract, not an output pin"
     },
     {
@@ -14880,12 +14961,13 @@
     {
       "path": "tests/r8/install/install_tree.cmake",
       "class": "determinism",
-      "count": 2,
+      "count": 3,
       "values": [
+        "2b7681c5fe9d525ab8c4fdaab2f6f8e3d197ae1042db650b11ac04a4d6799b88",
         "2eec7c9325b51b1b0ce98ecd73e9c1e69bb17f5c8442d0f94c790998027bbddb",
         "b712500c012c739a89973c453a503ca010c6c9f5b255bcaeef93fe3b7922264a"
       ],
-      "why": "MG-1020 DAW host scripts moved to tools/daw: SHA-256 (CRLF folded to LF) of the two scripts taken before the move; the moved and installed scripts must keep these bytes, a value never changes in place"
+      "why": "MG-1020 DAW host scripts moved to tools/daw: SHA-256 (CRLF folded to LF) of the two scripts taken before the move; the moved and installed scripts must keep these bytes, a value never changes in place. MG-1088 appends the digest of reaper_import_check.lua with report schema 2 (a deliberate content change on shared file S10); the move digest stays"
     },
     {
       "path": "tests/repo_check/r6-281/golden/Qt-third-party-attributions.html",
@@ -15011,6 +15093,25 @@
         "6f45545a3a5176c0101f5c9083a0e4a8046c6b16442ab16ef5e3b20514184bc9"
       ],
       "why": "workspace schema migration digests (independent schema oracle, converted to C++ by MG-967): immutable migrations"
+    },
+    {
+      "path": "tests/scripts/test_workspace_sqlite_oracle_native.cpp",
+      "class": "determinism",
+      "count": 11,
+      "values": [
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "5aa27547ec9131a28f991029f591281ea94aff7c0631701848e95282fcb34595",
+        "5df1bd8e8227b0c185b3211564ee37a9fdb8c5a2f97e30de14ccd6506b0a2dc4",
+        "6706ef98b7844d57cd31a75254febf5a2344b06051caeb210bef46cede570e89",
+        "6f45545a3a5176c0101f5c9083a0e4a8046c6b16442ab16ef5e3b20514184bc9",
+        "708b3f77a1447332efc87de8b4ddcafcc5cd2b22e678e7f8814144ccf152ab9d",
+        "8ab533a5f8755f7d0d6354a76bb65df83ea64bbb6218a963d8c1a6dd8be33d19",
+        "a5d761cec59011a211133ec6a5551a8154c3d87288be13fd7195b99c616a0286",
+        "bbfc3fd60f435947e5a91fa46324de402f25d598a40bff345186e0e711dcf31b",
+        "dad1545f9d839f65723d0edf1b155763f12f165e512f58c20f90c71b82d528fc",
+        "e95805643ac5e1fa84f872ae57c22db08a7625cf0ec156a224db388a901f5d63"
+      ],
+      "why": "MG-1083h native SQLite workspace oracle: hand-pinned digests of the ten shipped migrations and the planted all-zero digest; immutable migrations"
     },
     {
       "path": "tests/unit/test_mcp_role_tools.cpp",

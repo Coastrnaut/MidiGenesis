@@ -737,7 +737,8 @@ class api:
     """api.<command>(client, *words, <params>, **host options) -> Result; see Client.call."""
 
     @staticmethod
-    def adherence(client, *words, branch: str = None, brief: str = None, plan: str = None, **host) -> Result:
+    def adherence(client, *words, branch: str = None, brief: str = None, findings: bool = None, plan: str = None,
+                  **host) -> Result:
         return client.call("adherence", *words, **given(locals()))
 
     @staticmethod

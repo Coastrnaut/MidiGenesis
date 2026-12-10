@@ -6,6 +6,7 @@
 // (one committed version when a song workspace is attached). Nothing is sent to any provider from this page; model
 // planning stays in Generate > Compose (More options).
 #include <QWidget>
+#include <functional>
 
 #include "midigenesis/shell/simple.h"
 
@@ -35,6 +36,12 @@ public:
     QPushButton* cancelButton() const { return cancel_; }
     QPushButton* altNextButton() const { return alt_; }  // MG-539: the alternative next action (Open in Edit next to Listen)
     QPushButton* saveButton() const { return saveBtn_; }  // MG-539: runs File > Save
+    // MG-1074: Export MIDI writes the song through File > Export production MIDI's writer (shown once a song exists).
+    QPushButton* exportButton() const { return exportBtn_; }
+    QLabel* exportStateLabel() const { return exportState_; }
+    // MG-1074 (FR-003): replaces the folder dialog for automated runs; an empty answer is a cancelled choice. Unset:
+    // the window's export folder choice (its provider or the dialog).
+    void setExportFolderProvider(std::function<QString()> f) { exportFolder_ = std::move(f); }
     QLabel* keyboardGuideLabel() const { return guide_; }  // MG-539: keys from the live key map
     // MG-539 first run: the description gets keyboard focus the next time the page is shown (once).
     void focusDescriptionOnShow();
@@ -50,6 +57,7 @@ public slots:
     void cancelJob();
     void runAlternative();  // MG-539: performs the alternative next action
     void refreshGuide();    // MG-539: rebuilds the keyboard guide from the window's key map
+    bool exportMidi();      // MG-1074: false (with the reason shown, nothing written) when refused or cancelled
 
 protected:
     void showEvent(QShowEvent* e) override;
@@ -70,6 +78,9 @@ private:
     QPushButton* more_;
     QPushButton* alt_;
     QPushButton* saveBtn_;
+    QPushButton* exportBtn_;
+    QLabel* exportState_;
+    std::function<QString()> exportFolder_;
     QLabel* guide_;
     bool focusOnShow_ = false;
     QString lastState_;

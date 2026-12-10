@@ -137,6 +137,36 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(governance.workspace_sqlite_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_sqlite_oracle: OK"
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
+    # MG-1083h: native form of the oracle above (D2 conditions a, b, d), registered beside it until research reviews it;
+    # the Python oracle stays until then. The planted runs pass only on the oracle's FAILED line.
+    if(TARGET Qt6::Sql)
+        mg_r7_converted_test(
+            NAME governance.workspace_sqlite_oracle_native
+            PROGRAM workspace_sqlite_oracle_native RUNNER mg_qt_tests
+            SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_sqlite_oracle_native.cpp"
+            SUBJECT_HEADERS midigenesis/workspace_qt/sqlite_store.h
+            SUBJECT_LIBS mg_workspace_qt mg_core
+            ALLOW_INCLUDES QByteArray QCoreApplication QJsonDocument QJsonObject QJsonValue QProcess QSqlDatabase QSqlQuery
+                           QSqlRecord QString QStringList QVariant
+            ALLOW_LINKS Qt6::Core Qt6::Sql
+            OLD_HARNESS tests/scripts/test_workspace_sqlite_oracle.py)
+        foreach(_wso_case IN ITEMS "" schema corrupt)
+            set(_wso_name governance.workspace_sqlite_oracle_native)
+            set(_wso_args)
+            set(_wso_pass "workspace_sqlite_oracle_native: OK")
+            if(_wso_case)
+                set(_wso_name ${_wso_name}_planted_${_wso_case})
+                set(_wso_args --plant ${_wso_case})
+                set(_wso_pass "workspace_sqlite_oracle_native: FAILED")
+            endif()
+            add_test(NAME ${_wso_name} COMMAND mg_qt_tests workspace_sqlite_oracle_native $<TARGET_FILE:mg_qt_tests>
+                     "${CMAKE_CURRENT_BINARY_DIR}/${_wso_name}" --program workspace_sqlite_fixture ${_wso_args})
+            set_tests_properties(${_wso_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_wso_pass}" TIMEOUT 300
+                ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        endforeach()
+        set_tests_properties(governance.workspace_sqlite_oracle_native_planted_schema PROPERTIES
+            PASS_REGULAR_EXPRESSION "FAIL WSO-080")
+    endif()
 
     # MG-128: hybrid composition harness. hybrid_run needs a live local server and an owner-chosen model, so it is
     # never run by CTest; its evidence writer/parser is covered by test_hybrid_run against the 127.0.0.1 mock.
@@ -353,6 +383,12 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-568: drives the W7 keyboard-only journey in both shells and compares failures with the document's register.
     set_tests_properties(test_keyboard_journey PROPERTIES RUN_SERIAL TRUE TIMEOUT 400)
     target_compile_definitions(test_keyboard_journey PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+    # MG-1074: drives the first-song path (describe, create, Export MIDI) with key events only; compares the page and
+    # menu routes and checks the Professional surface against the recorded before-list.
+    set_tests_properties(test_first_song_task_path PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    target_compile_definitions(test_first_song_task_path PRIVATE MG_MG1074_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/r8/mg1074")
+    # MG-1075: imports an owned synthetic hook, locks it, adds bass and drums, accepts, undoes; stale accept refused.
+    set_tests_properties(test_develop_idea_task_path PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 
     # MG-492: transcript controls dialog over a real SQLite workspace (tests/gui glob adds the target).
     target_link_libraries(test_transcript_controls PRIVATE mg_workspace_qt Qt6::Sql)

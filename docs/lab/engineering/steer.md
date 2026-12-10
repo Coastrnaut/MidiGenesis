@@ -1,142 +1,325 @@
 # MidiGenesis steering
 
-**Status:** the one current steering document, rewritten brief on the owner's request (2026-12-09: "rewrite the steer.md document into one cohesive document that is brief"). It records decisions and order. It is not a freeze record, protocol or spec.
+**Status:** the one current steering document. It was rewritten as one cohesive, living document on the owner's direction of 2026-12-10 14:45 EST: "if this is the last round of steering, then rewrite the steering.md as one cohesive document, and implement all the deicions ... we need to move away from using the term rounds and move into using a traditional ever changin backlog of features". It records the agreed direction, the decisions and the order of work. It is not a freeze record, protocol, spec or ledger.
 
-**History:** the full text of every earlier section stays in git. It is at round8/integ **3294afcef**, sections 1-12, including:
-- the D08/D06 decision tables;
-- the freeze review FZ-01..15;
-- the PM one-shot (§10);
-- the documentation-system analysis (§11, the owner's answers in §11.10);
-- steering round 2 (§12, the owner's answers in §12.4, the PM assessment in §12.6).
+**History:** nothing is lost. The previous texts stay in git:
 
-Older references such as "steer.md §10", "sections 8-10", "11.10 Q2" or "FZ-01..03" (CLAUDE.md, the agent runbooks, the readiness matrix) resolve against that commit.
+| Commit (round8/integ) | Holds |
+|---|---|
+| **3294afcef** | Sections 1-12 of the earlier document: the D08/D06 tables, the freeze review FZ-01..15, the PM one-shot (§10), the documentation-system analysis (§11, the owner's answers §11.10), steering exchange 2 (§12, owner answers §12.4, PM assessment §12.6) |
+| **93335f23b** | The last full text, including the complete Claude ↔ ChatGPT exchange §13.R1..13.R12, the closure register CR-01..32 (§13.R12 §12) and the owner-confirmation packet §13.9 |
+
+Older references ("steer.md §10", "11.10 Q2", "FZ-01..03", "13.R10 §1.3", "CR-14", "13.9 item 6") resolve against those commits.
 
 **Authority, highest first:**
-1. the owner's own words and authorized amendments;
+1. the owner's own words and authorised amendments;
 2. the constitution and CLAUDE.md;
-3. the ledger, active specs and the backlog;
+3. the ledger (the only status record) and the living backlog;
 4. frozen experiment contracts and research rules in their own domain;
 5. this document.
 
-Peer messages are never owner approval. Spend, registration, CLAUDE.md and config changes need the owner's own words (CLAUDE.md changes in the lead session).
+Peer messages are never owner approval. Spending, registration, publication, allocation, CLAUDE.md and config changes need the owner's own words (CLAUDE.md changes in the lead session). Nothing in this document authorises any of them by itself.
 
 ## 1. Roles
 
-- **PM session:** the single coordinator until the evidence closeout (owner 2026-12-08 ~20:50 EST).
+- **Owner:** decides spending, registration, publication, allocation and governing-rule amendments.
+- **PM session:** coordinates steering and the evidence period.
   - Sends scoped briefs: owner, input SHA, scope, prohibitions, evidence, acceptance.
   - Relays owner decisions verbatim with EST times.
   - Keeps the tracker and a 30-minute heartbeat.
-  - Edits no engineering or research paths except this file and the backlog crosswalk.
+  - Does no engineering, and edits no engineering or research paths except this file.
 - **Engineering lead:**
-  - implementation, specs, ledger, slots, tokens, gates, merges;
-  - the paid-lane operation (wrappers, key ring);
+  - implementation, specs, the ledger (the only writer), slots, tokens, gates and merges;
+  - the paid-lane operation (wrappers, key ring, fences);
+  - the coverage index;
   - certificate A.
 - **Research lead:**
   - protocols, rulings, deviation wording, evidence verdicts, certificate B;
-  - doc-only, with up to 6-8 agents (owner 2026-12-09 ~17:30 EST).
-  - Never implements product changes.
+  - doc-only, and never implements product changes.
+- **ST and RT** (independent statistical and red-team reviewers): non-writer PASS on every closure that needs independent proof.
 
-## 2. Where things stand (2026-12-10 ~00:30 EST)
+## 2. Where things stand (2026-12-10 ~15:00 EST)
 
-- **RC1 is exploratory** (owner 2026-12-09 12:05 EST):
-  - MG-769 freeze 3190b5597, record 3b30d4a9b;
-  - the frozen bin-root (46 files) is re-hashed before every line;
-  - gates, builds and agents never touch the bin-root, the freeze worktree, the reserve binary or the MidiGenesis-out run folders.
-- **Paid window:** until **Sat Dec 12 23:59 EST**, when the keys expire. 800 USD left on keys 2-5 at 22:46 EST; the owner said to spend it all. Order:
-  1. evidence R-1..R-6 (R-1 done, R-2 running);
-  2. MIDI batches between them under the mw4 wrapper (S+47 USD bound per song);
-  3. **T1** tool-use study (frozen build);
-  4. **T2** role-length study (reserve/optimised build).
-  T1 and T2 are frozen at research 0568fe356. About half the MIDI runs on the optimised build if its GO comes by Thu 20:00 EST, otherwise all stays frozen.
-- **Spend guards:**
-  - a per-song credit gate keeps 2× the remaining evidence allocation + 50 USD in reserve;
-  - 6 USD per-song tail alarm (1 USD per T1 cell);
-  - no bench after Sat 22:00 and no aisong brief after Sat 22:30.
-- **Key switching** is automatic overnight (owner 23:00 EST): on a usage-limit refusal, cap that key at 0.01, re-hash and resume the same line; stop only if every key refuses.
-- **After the paid lane:**
-  - the 35 remaining offline entries;
-  - **one quiet window** (E06/E29/E41/E46/E49, nothing else on the machine), moved after Sat (owner 22:47 EST);
-  - reproduction: Windows same host, then Linux (WSL), then macOS.
-  - E43/E63 stay not_run, holdout_sealed. The holdout and its backup are never opened, listed, hashed or searched.
-- **Round 8** is on round8/* branches only, with a branch-local pending ledger on round8/integ. It merges into main through batch gates **once the experiments are done** (research's T6 verdict), while the MIDI lane runs. From then on, Round 8 passes are recorded from main gates (owner 2026-12-09 ~20:45 EST).
+- **RC1 is exploratory** (owner 2026-12-09 12:05 EST).
+  - The MG-769 freeze is 3190b5597 (record 3b30d4a9b), and the frozen bin-root is re-hashed before every line.
+  - Gates, builds and agents never touch the bin-root, the freeze worktree, the reserve binaries or the MidiGenesis-out run folders.
+- **Paid window:** until **Sat Dec 12 23:59 EST**, when the keys expire. The owner's aim is to use all available funds, within the approved caps only. Lanes:
 
-## 3. Standing rules for this period
+  | Lane | Key / build | Cap and size | Kind | State |
+  |---|---|---|---|---|
+  | Frozen ring: T1b lines, RR rounds, then P3 (RR-6+, seeds 33-36) | key 3, then key 5 after its release | T1b 120; RR supplement ≤150; P3 60 | Exploratory, never pooled | T1b line 2 complete (30 cells, 12.19 USD); RR-1a/1b ended clean |
+  | O, then P5, then P2 (O extension, ~50 new-brief pairs) | key 5, optimised build v2 65bcd68d7 | O 305 (incl. P5's +5); P5 5 (cost/API only); P2 60 | O and P2 exploratory; P5 cost and process only | O running; P5 and P2 protocols pending |
+  | P1 MIDI production | key 4, v2 + p1-stream patch 0a05f7f21 | 195 (owner console reading "0 of 200", 14:35) | **Product output, never evidence** | Running since 14:41:58; about 1.46 USD per song, so about 130-135 songs, not ~280 |
 
-- No new paid work beyond the 800 USD plan. Any later paid item needs a dated owner cap. The USD 400 rev-c study is separate, and O19/O20 are settled with research before it.
-- Never pool frozen-build songs, optimised-build songs, T2 cells and RC1 records.
+- **Lane rules:**
+  - Each lane uses only its own keys. Key 3 never rolls onto key 4.
+  - Key 5 is released to the frozen ring only after O, P5 **and** P2 have ended and been reconciled, with research's four facts (§84).
+  - A spend refusal on a lane's last key stops that lane, and its remaining items are recorded "not run (funds)".
+  - A 429 is operational: never a spend refusal and never a key switch.
+  - P4 is not approved. Leftover money stays unspent without the owner's words.
+- **Quiet window:** one window (E06/E29/E41/E46/E49) after the paid lane, with nothing else on the machine. Every driver must check the PAUSE marker at its boundaries (today only P1's does), and every lane must log "paused" before the window starts.
+- **Holdout:** E43/E63 stay not_run, holdout_sealed. The holdout and its backup are never opened, listed, hashed or searched.
+- **MidiGenesis-out** (private results repo), owner 14:53 EST:
+  - licence CC BY 4.0 for data, MIDI and docs, and MIT for code, applying only to the extent copyright exists in AI output;
+  - no history rewrite;
+  - README with a folder map, evidence labels, and holdout and backup rules, without "rounds" wording.
+  - Its 15-minute backup fails closed on any holdout path. It was restarted at 14:52 after a transient stop.
+
+## 3. Standing rules
+
+- **Never pool** frozen-build songs, optimised-build songs, P-line outputs and RC1 records. P-line cost and process fields may be used only as a labelled scale reference from a pre-fixed field list, never to tune a design.
 - **No-send probes:** never use `real_validation fullsong --dry-run`; use wrapper dry runs only.
-- **Platforms:** Windows x64 is the only platform for runs of record. Linux and macOS are development platforms, and all three CIs stay green on main.
+- **Platforms:** Windows x64 MSVC is the only platform for runs of record. Linux and macOS are development platforms, and all three CIs stay green on main. mg_core stays Qt-free and network-free.
+- **Product limits:**
+  - offline by default, with consented providers and no silent fallback;
+  - no human-participant study; owner-only listening within its limit;
+  - no copied songs, no artist imitation, no neural music training.
+  - **No manual DAW steps:** REAPER work is automated only.
 - **Repository hygiene:**
-  - no force pushes, rebases in the shared checkout, `git clean -x`, `worktree prune` or `gc` during the window;
-  - never delete `.autonomy/evidence` (backed up at each heartbeat) or key files.
-- **No manual DAW steps.** DAW work is scripted (REAPER, below).
+  - no force pushes, no rebase in the shared checkout, no `git clean -x`;
+  - never delete `.autonomy/evidence` (backed up at each heartbeat) or key files;
+  - never rewrite frozen records;
+  - nothing reaches main without a passing gate, and a failed required gate blocks its whole batch.
+- **Token pacing:** the total already used comes first. The only exception for extra agents is a steering exchange.
 
-## 4. Living backlog and what comes next
+## 4. From rounds to a living backlog (owner 2026-12-10 14:45 EST)
 
-The backlog (`docs/lab/engineering/backlog.md`, chore/r8-living-backlog) replaces round plans:
-- MG ids stay unchanged;
-- new ids come only through the ledger procedure;
-- a converged or analyzed feature is never silently reopened: later work gets a new id or `amendments/NNN.md`.
+There are no more rounds. Work is one living backlog of features.
+- **Status:** `.autonomy/ledger.json` is the only status record.
+- **View:** `docs/lab/engineering/backlog.md` is its generated view, with an "unallocated" section for proposals that have no id yet.
+- **Allocation:** new work gets the next MG id only through the ledger procedure, in the owner's allocation window.
+- **Branches:** named `feat/mg-NNNN-<slug>`.
+- **No silent reopening:** a converged feature is never reopened; later work gets a new id or `amendments/NNN.md`.
+- **History:** the ledger's round2..round8 blocks, the round plans under docs/lab/engineering/rounds/, frozen and dated records, and the registration paths of tools/ledger/repath.cpp keep their names.
 
-Its "Steering round 2 crosswalk" (f70277528) gives one disposition for each of the 64 handles reviewed on 2026-12-09.
+**Engineering execution** (lead; about 8-10 h after the first batch gate, split in three):
+1. a generated backlog view (`mg_ledger backlog --write`, with a governance check that fails when it is stale);
+2. `mg_ledger allocate`, plus id binding from the backlog (bind.cpp today globs round plans);
+3. the CLAUDE.md "Authoritative scope" wording and the governance re-pin (tests/governance/r8/authority.json:19). **The CLAUDE.md wording needs the owner's words in the lead session.**
 
-**Owner decisions of steering round 2** ("All recommended (A x10)", 23:15 EST):
+Research moves its six living docs and its CLAUDE.md section to backlog terms in terminology-only commits; no folder renames.
 
-| Q | Decision |
+**Consolidation into main** (owner 2026-12-10 13:20 and 14:45 EST): the round8/* branches merge into main through batch gates beside the paid runs, which keep priority. Gates pause in quiet windows.
+
+| Gate | ETA (EST, estimate) | Contents |
+|---|---|---|
+| First | about 23:00 tonight | After the waiver chore and anchor fix (§6) |
+| Second | Fri Dec 11 morning | Merge-only |
+| Third | Fri Dec 11 afternoon | Merge-only |
+
+- After each gate, a branch is deleted only after `git merge-base --is-ancestor <branch> main`, with `git branch -d`; the remote is deleted only after that check.
+- A branch whose work has not merged is renamed `feat/mg-NNNN-<slug>`.
+- The lane-binary sources (k4/p1-stream, run/*, chore/reserve-*) stay until their lanes end.
+
+## 5. Owner decisions confirmed 2026-12-10 14:58 EST (13.9: "all recommended")
+
+1. **Study floor: n_G ≥ 100 pairs, 120 preferred,** dated now, before any pricing.
+   - 100 pairs needs U ≤ 1,500,000 micro-USD; 120 needs ≤ 1,250,000.
+   - No waiver after pricing. If no GEN path fits, the study is a no-go: a new prospective design or the money is retained.
+2. **Documentation:**
+   - one manual (Sphinx, MyST, Sphinx-Needs in a separately locked docs environment, never a CMake target or gate step);
+   - fewer than 40 maintained documents in total (research 19), the nine-file manual, honest categories, protected readers kept;
+   - a zero-deletion pilot first. Spec Kit and `specs/` stay unchanged; the manual holds a read-only projection. Wave 0 is activated separately.
+3. **Ledgers:** separate MG and RP ledgers, with a shared read-only native validator after the consolidation merge and a reader audit. The eight Spec Kit skills are unchanged; no compact pilot.
+4. **MG-1135:** bounded offline parity of the selected handlers once GEN is fixed, needed only for "MCP" wording. Reserved until allocated.
+5. **RC1:** finish the internal first draft and review now. Registration, the dated 400 USD cap, keys and publication each need separate later authority, after F0, MG-1096 and design review.
+6. **First gate record set:**
+   - record **29 features plus MG-1017**:
+     - MG-1000..1009 and 1011;
+     - MG-1013..1021, with 1017 recorded with the claim "citations.py retained; deletion is a post-X06 step under MG-1084";
+     - MG-1023..1025, 1036..1038, 1051, 1052, 1102, 1110.
+   - Amendment-window changes:
+     - **MG-1010** narrows to AC04: AC05 becomes a DAW residual after MG-1090; AC06 becomes a post-X06 research receipt;
+     - **MG-1012's** master-plan acceptance is written, with its receipt the first post-X06 two-build compare;
+     - **MG-1053** narrows to AC01-04 and AC06: AC05's live run moves under MG-1099; the spec's wrong successor reference is fixed through `amendments/NNN.md`.
+   - MG-1086, 1087 and 1108 stay held until X06; their code may merge.
+7. **Key switching per lane:** the generic "2→3→4→5" rule gives way to the lane map in §2. The CLAUDE.md text is changed in the lead session with the owner's words.
+8. **Allocation plan,** in the next allocation window:
+   - allocate the GEN adapter, FS-D, NE5' and NE6', and the missing residuals of §7;
+   - fold MG-1079b into MG-1079;
+   - defer the rest with named triggers;
+   - apply the agreed acceptance criteria to unpassed specs.
+
+## 6. Engineering programme
+
+**Contracts** (specified; allocated in the window, decision 8):
+
+| Contract | Agreed shape |
 |---|---|
-| Q1 | REAPER: the owner installs it; a licence purchase comes back as a dated USD 60/225 decision |
-| Q2 | Isolated portable REAPER profile |
-| Q3 | Write-back first; otherwise a native C++ writer whose output is labelled `export_not_host` |
-| Q4 | Narrow Lua exception for tools/daw (the CLAUDE.md wording still needs the owner's words in the lead session) |
-| Q5 | Ableton control-surface Python retired per path, after X06 |
-| Q6 | Fold first; the first ten in dependency order; the pop slice first |
-| Q7 | FluidSynth: rights feasibility only, after X06; ReaSynth for QA |
-| Q8 | Research: R-A plus reproduction W, then N1/N3/N5, then the other RPs |
-| Q9 | $0 work first; at most one ≤USD 20 feasibility proposal later (T1 already covers tool use) |
-| Q10 | Measure the critical path, then optimize (159 RUN_SERIAL tests, 3-run medians, no claimed gain inside the noise) |
+| GEN adapter | Slices G1 census with projected-schema and handler digests; G2 serialized caps 16/20/24/16 and result/turn bounds; G3 read-only context consumer; G4 ReadOnly and transitive-metric refusal; G5 replay with no cross-cell cache; G6 complete mock F16 (15/16 windows is not complete); G7 receipts into the MG-1134 log |
+| FS-D | One identical validation call inside the existing fullsong window loop, after every draft, in both arms. Not a GEN tool or a second route |
+| NE5' | An independent endpoint that never links mg_core product code. Independent SMF multiset, five-origin lineage, wire receipts, instrument-error classes, frozen version |
+| NE6' | The pair driver, after MG-1079 FR-002: sealed order, fresh workspace, block reservation through the 1079 API, own PID with kill and restart keeping the hold, operator log without Q values |
 
-**Safe order overrides value rank:**
-- the REAPER sandbox (IDEA-12) before **any** host launch, because the import script clears every track of the open project;
-- run receipts before host qualification (N2');
-- SMF clip-byte changes before host qualification;
-- MG-1054 before rows 2, 7, 10 and 44;
-- MG-1031 before G18;
-- paid-safety items (MG-1078..1081) are specified and mock-tested now and merge after X06.
+**Acceptance criteria added to unpassed features:**
+- **MG-1079:** one durable journal (§9).
+- **MG-1127:**
+  - a conservative bound on the exact serialized request bytes;
+  - all priced classes and the whole-song total;
+  - refusal when no bound can be computed;
+  - a global strict-argument allowlist.
+- **MG-1134:** window-outcome records; a tool-result log with digests and safe retention; a five-origin lineage sidecar.
+- **MG-1133:** identical canonical facts and F16 requirements in both arms; a read-only snapshot; hidden-state, stale and literal-leak negatives.
+- **MG-1096:** predecessors 1056, 1066, 1073, 1060, 1041, 1077, 1092, 1045.
 
-**First tranche** (engineering, in dependency order):
-1. finish G9 MG-1039..1041;
-2. finish G7 MG-1031/1032;
-3. missing DAW evidence reported as not_run;
-4. readiness and record-commit preflight;
-5. MG-1054, then MG-1055;
-6. MG-1009 baseline, then the RUN_SERIAL census;
-7. MG-1078 + strict argument allowlist (spec only);
-8. REAPER sandbox + receipts, synthetic only;
-9. MG-1088 comparator;
-10. MG-1059 with protected regeneration.
+**Effective order** (graph plus start labels; no divergence notes):
+- **Soft edge:** the MG-1043→MG-1078 soft edge is suppressed (tools/ledger/commands.cpp:1423-1429). 1043 records as the mock registry only; live authorisation waits for 1078 (X06).
+- **MG-1096:** 58 effective pending ancestors (with 1047, 1078 and the 1088-1091 chain), so it sits behind X06 and Windows host work, and before any prospective study pilot (not before P5).
+- **Order:**
+  1. first gate;
+  2. PRE closers in dependency order: 1028→1029→1030; 1042→1043 (mock); 1039→1040→1041; 1044→1045→1047→1048; 1054→1055/1056/1057; 1059→1060→1061→1062/1063; 1068, 1072, 1074-1076;
+  3. WIN ids (1022, 1027, 1058, 1090, 1091, 1095) after the paid window;
+  4. the X06 chain: 1078→1079→1101→1127→1133/1134; 1081→1082→1083-1085; 1086, 1087, 1108, 1109;
+  5. 1077 after 1091, then 1073, then 1096;
+  6. T6 ids (1129, 1136-1142).
+- **Proposed:** mg_order reads start labels through the backlog view, so a graph-closed id with a blocked label is never offered as recordable.
 
-**Research order** (all $0, after T6):
-- T1/T2 reports first;
-- then, in order: metric-falsification residue (E04/E41/E64); local-Qwen critique calibration; metamorphic residue; seed sensitivity; declared vs realised structure; context-aware regeneration; N1 (stratified by build and T2 cell); N3; N5; REAPER comparisons; local Qwen and formats; album continuity; symbolic renderer-independent checks.
+**Second and third gates are merge-only for now.** Their records wait on the causes below (V at the branch tips):
 
-**New owner items** (2026-12-09):
-- uninterrupted key switching (23:09 EST);
-- run-level exception handling: classify, recover safely, never lose a run (23:18 EST).
+| Cause | Items |
+|---|---|
+| Unfinished | 1022 T014; 1027 T009 and T011-T013; 1109; 1046 T021; 1056 T015; 1059 T031; MG-1083 slices (X06) |
+| Stale ticks, code present | 1027 T010; 1076, 1077 (5 local commits to push); 1129 (records only after T6) |
+| Deferred by design | 1026 T016, after 1004/1021 record |
+| Done elsewhere | MG-1079's five boxes, done under 1079b |
+| Path drift | 1140's spec folder vs the ledger path; 1079b's folder prefix 1111 collides with MG-1111 (never rename after a gate) |
+| Conflicts | the famd branch on three governance TSVs |
 
-## 5. Documentation system (owner answers, 2026-12-09 ~21:35 EST)
+**Gate integrity:**
+- **The one-gate EBR-007 waiver** needs a mechanism that does not exist yet. It is one chore:
+  - one exact test name, no regex, valid only with a waiver file committed at the gated sha (the owner's words, time, gate feature, commit, test);
+  - an inventory check before the run (the name matches exactly once) and after it (executed = inventory − 1; zero tests refused);
+  - waiver and inventory fields in the manifest and state; resume refuses any changed selection;
+  - `mg_ledger` refuses any waived or skipped test as evidence, and refuses a reused waiver file;
+  - about 13 negative fixtures.
+- Later gates run EBR-007 until a fresh post-X06 record exists.
+- **The anchor fix:** evidence dispositions cite a quoted anchor instead of a CLAUDE.md line number.
+- **MG-1142, real skips:** the check driver turns rc 77 into the marker `MG_REPO_CHECK NOT RUN`, and CTest's `SKIP_REGULAR_EXPRESSION` makes it Skipped, never Passed (CMake 3.25 cannot pass rc 77 through FATAL_ERROR). Until 1142 passes, the baseline makes no host claims, and earlier unrun tests are not grandfathered.
 
-- One manual built with Sphinx, MyST and Sphinx-Needs in a separately locked docs environment. This is the narrow docs Python exception in CLAUDE.md, effective from Wave 0. It is never a CMake target or gate step.
-- **Layers:** three authored layers (stakeholder, system, component/interface), plus a versioned test-to-requirement mapping file. The ledger alone owns feature status.
-- **Spec Kit** and `specs/` stay unchanged. The manual holds a read-only shadow projection; any output change needs a pilot and an owner amendment.
-- **Historical spec folders** retire only after X06, in signed waves, with bytes preserved.
-- **Rollout:** zero-deletion pilot first. The goal is fewer than 40 maintained prose documents, with honest counts. Planning only now: no ids, CI or deletion before the evidence lane ends and Wave 0 is activated.
+## 7. Scope reconciliation
 
-## 6. Open owner decisions
+- **Entries:** the consolidated backlog has 281 primary entries (64 + 10 + 26 + 40 + 7 + 102 + 32) and 50 red-team lines (48 scored plus 2 notes).
+- **The coverage index:** one living index, `docs/lab/engineering/backlog/coverage-index.tsv`, written only by the lead.
+  - **Columns:** source id, requirement, split/alias, canonical id or contract, disposition, acceptance, role, evidence status, predecessors, start label, owner approval.
+  - **Check:** a governance check matches its counts. It does not exist yet.
+- **Residuals that need a feature** (allocation window):
 
-- the T2 GO for the optimised build (by Thu 20:00 EST; otherwise all MIDI stays frozen);
-- the REAPER install and any licence purchase (Q1);
-- the Lua CLAUDE.md wording (Q4, lead session);
-- O19/O20 and a dated cap for the USD 400 rev-c study;
-- Wave 0 activation for the docs system;
-- the archive tag and spec-folder retirement amendment after X06;
-- any publication, tag or release.
+  | Residual | Home |
+  |---|---|
+  | Undoable section operations | after MG-1066 |
+  | REAPER take-lane alignment | DAW stage after the sandbox and MG-1090 |
+  | REAPER stems and mix reconstruction | DAW stage after the sandbox and MG-1090 |
+  | Provider capability fingerprints | after MG-1031 |
+  | Untrusted musical-text and tool-output boundary | typed data, no side effects |
+  | Reproduction labels | beside R19-11 |
+  | Album stage contract | after MG-1111 |
+  | DAW sandbox and writer receipt | before any host claim |
+
+- **Partly covered, closed by acceptance criteria:**
+
+  | Residual | Feature |
+  |---|---|
+  | Incremental note diff | MG-1095 |
+  | Per-test resource locks | MG-1034, after the 1009 census |
+  | Strict arguments | MG-1127 |
+  | Export loss and checkpoints | MG-1041 |
+  | Playability | MG-1055 |
+  | Context | MG-1061 |
+
+- **Deferred with triggers:**
+  - routing and audition, the conflict matrix, cache and batch accounting;
+  - native repair (after the study);
+  - FluidSynth packaging (rights only, after X06);
+  - E44 profiling and the 11 corpus reruns (offline diagnostic; no effect on frozen records);
+  - the shared validator (decision 3).
+
+## 8. Research programme
+
+- **B1, study method: open.** It closes only with all of:
+  1. the lead's both-arm F0b-4 synthetic receipt at the same ceiling (G1: at most 4 of 40 paths stop on the ceiling **in each arm**, denominator and domain fixed before pricing, RT-reviewed);
+  2. ST's independent re-run of d* (research's new code shows d* − d bounded by the larger arm's cap-stop share, at most 0.046 where G1 holds);
+  3. the same-ceiling mock;
+  4. the decision-table hash;
+  5. the owner's floor record (decision 1).
+- **Pilot rules:**
+  - G2: no-go at ≥2 of 8 ceiling stops in either arm or any instrument failure; a pooled band of 2..14 of 16;
+  - a no-go ends the design, and there is no automatic second pilot;
+  - one identical 16-cell block at the main C, U and N, with 16U ≤ 40,000,000.
+- **G3:**
+  - estimand: the at-cap assigned workflow;
+  - above 20% cap-stops in either arm, or a gap over 10 points: a caveat and no categorical claim;
+  - a saturation flag below 0.10 or above 0.90.
+- **Red-team lines:** all 50 stay open until the v6 text and a non-writer PASS with citations, including the 16 inherited b82/b89 rows.
+  - Q9 needs independent reference provenance and a bounded domain, with a uniform descriptive fallback fixed before freeze.
+  - Q10 needs the lineage sidecar and the independent multiset.
+  - Q11 is uniform or fixed prospectively.
+  - The 12 F0 subchecks stand at 9 FAIL and 3 BLOCKED/UNKNOWN.
+- **Statistics:** method-8 bytes and results stay frozen, and RC1 text says method 8. Method 10 is independent and checked against Newcombe Table III (MG-1129, after T6).
+- **RC1 internal closeout** is separate from any prospective study, registration, publication or new spending. Receipts 1-4, M-28/M-29, the 20 placeholders and REV-17 wait for T6. E44-r2 is class D final in its own row, with no rerun.
+- **Research order after T6 ($0):**
+  1. T1/T2 reports;
+  2. metric-falsification residue;
+  3. local-Qwen critique calibration;
+  4. metamorphic residue;
+  5. seed sensitivity;
+  6. declared vs realised structure;
+  7. context-aware regeneration;
+  8. N1, N3, N5;
+  9. REAPER comparisons;
+  10. local Qwen and formats;
+  11. album continuity;
+  12. symbolic checks.
+
+## 9. Money safety (B2: open)
+
+**Quantities:**
+
+| Symbol | Meaning |
+|---|---|
+| S | Settled uncached-equivalent charge (not billed) |
+| H | Unresolved worst case |
+| R | Unspent reservation |
+| Billed | Kept separately |
+| κ | Proven ratio for every price class |
+| ρ | Cumulative rounding and fee allowance |
+| C | Allowance |
+| U | Funded capacity, U = ⌈κC⌉ + ρ |
+
+The invariant, per pot: κ(S + H) + R ≤ Cap, and the sum over pots ≤ 400,000,000 micro-USD.
+
+**The journal** (MG-1079 FR-002 and PB-36):
+
+| Area | Rule |
+|---|---|
+| Arithmetic | Integer micro-USD; rational prices; checked arithmetic, rounding up |
+| Containment | At the block |
+| Lock | One writer per canonical journal path (a lock held across check, append and flush) |
+| Durability | The reservation is flushed before dispatch. Any failed open, short write, flush failure or full disk halts the lane, fixing today's silent drop at tests/tools/real_validation.cpp:254 |
+| Crash recovery | At four points; an uncertain request is held and never resent or released |
+| Settlement | Exactly once; unknown usage held at its worst case |
+| Corruption | A partial line is quarantined until a person reconciles |
+| Prices | A dated price-table hash per reservation; a change stops before send |
+| 429 | Never a spend refusal |
+| Contingency | Inside the 400 |
+| Provider limits | Defence in depth only |
+
+- At N = 4 a song can make up to 192 dispatches (144 at N = 3), so ρ, W, U, n_G and the fixture domain are recomputed.
+- **B2 closes only with** the lead's exact-binary Windows fixtures with zero sends (competing processes, cap boundaries, crashes, partial writes, disk full, corrupt journal, killed child, price change, overflow, refusal vs 429) and an independent ST/RT proof.
+- **Until then** NE6', F0b-3, F0 exit, registration and any prospective pilot stay blocked.
+
+## 10. Open items (from closure register CR-01..32, at 93335f23b)
+
+| Area | Open now | Who |
+|---|---|---|
+| First gate | Waiver chore and fixtures; anchor fix; record set 29 + 1017; amendment-window ACs for 1010/1012/1053 | lead |
+| Second and third gates | The unfinished and stale items in §6; famd conflicts; pushes | lead |
+| Order and drift | Start labels in mg_order; 1140 path; 1079b fold; 1053 successor | lead |
+| Gate integrity | MG-1142 skip semantics (after T6); EBR after X06 | lead |
+| Scope | Coverage index; residual allocation (decision 8) | lead, research, owner window |
+| Research | B1 evidence; 50 red-team PASSes; Q9-Q11; 12 F0 receipts; RC1 receipts after T6 | research, ST, RT, lead |
+| Money | B2 journal and proofs; lane accounting fixes | lead, ST, RT |
+| Lanes | PAUSE marker in every driver; P5 + MG-1101 probe protocol (its funding stated); P2 protocol; key-5 release facts | lead, research |
+| Backlog move | Backlog view, `allocate`, CLAUDE.md wording (owner's words); merge and retire branches; research terminology commits | lead, research |
+| Owner, later | Registration, the dated 400 cap, keys, publication; REAPER install and any licence purchase; the Lua wording; Wave 0; the archive tag and spec-folder retirement after X06 | owner |
+
+**Status categories:** steering and planning are closed by this document. Engineering implementation, independent verification, recording eligibility, research readiness, operational readiness and publication readiness each close only on their own evidence, never on this text.

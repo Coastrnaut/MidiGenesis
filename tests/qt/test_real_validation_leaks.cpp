@@ -115,9 +115,38 @@ private slots:
 private:
     QTemporaryDir dir_;
     QString path(const QString& n) const { return dir_.filePath(n); }
-    // 0 findings and no planted value in `text`.
-    void expectClean(const std::string& text, const std::string& where) {
-        const auto f = ai::scanText(text, ai::sessionSecrets());
+    // MG-1080 T016 (FR-006, SC-002): the allow table. Only path findings can be accepted, each with a reason; an entry
+    // matches when the finding's line holds the entry's text.
+    struct Allowed {
+        std::string pathText;
+        std::string reason;
+    };
+    static std::string lineOf(const std::string& text, std::size_t line) {
+        std::size_t start = 0;
+        for (std::size_t n = 1; n < line && start != std::string::npos; ++n) {
+            start = text.find('\n', start);
+            if (start != std::string::npos) ++start;
+        }
+        if (start == std::string::npos) return {};
+        const std::size_t end = text.find('\n', start);
+        return text.substr(start, end == std::string::npos ? std::string::npos : end - start);
+    }
+    // Findings left after the allow table (a non-path finding is never accepted).
+    static std::vector<ai::LeakFinding> unaccepted(const std::string& text, const std::vector<Allowed>& allow) {
+        std::vector<ai::LeakFinding> left;
+        for (const auto& f : ai::scanText(text, ai::sessionSecrets())) {
+            bool ok = false;
+            if (f.kind == "path") {
+                const std::string l = lineOf(text, f.line);
+                for (const auto& a : allow) ok = ok || (!a.pathText.empty() && !a.reason.empty() && l.find(a.pathText) != std::string::npos);
+            }
+            if (!ok) left.push_back(f);
+        }
+        return left;
+    }
+    // 0 findings (after the allow table) and no planted value in `text`.
+    void expectClean(const std::string& text, const std::string& where, const std::vector<Allowed>& allow = {}) {
+        const auto f = unaccepted(text, allow);
         QVERIFY2(f.empty(), (where + ": " + std::to_string(f.size()) + " finding(s), first kind " + (f.empty() ? "" : f.front().kind)).c_str());
         const auto values = planted();
         for (std::size_t i = 0; i < values.size(); ++i)
@@ -133,7 +162,10 @@ void TestRealValidationLeaks::requests() {
     const QString ai = path("req-aisong");
     mgrv::run({"real_validation", "aisong", "--out", ai, "--work", ai + "-work", "--provider", "claude", "--share", "research", "--key-ring-ledger",
                path("req-ledger.json"), "--mock", "yes", "--brief", QString::fromStdString("A bright pop song. " + joined(values, " "))});
-    // Mock local fullsong over the scripted adapters (first window per track, no repairs).
+    // Mock local fullsong over the scripted adapters (first window per track, no repairs). It takes no free-text input
+    // (a fixed offline reference composition), so the planted values are registered as session secrets for its run and
+    // must not reach any of its requests (T015).
+    for (const auto& v : values) ai::registerSessionSecret(v);
     mgrv::run({"real_validation", "fullsong", "--provider", "local", "--model", "fake-local-model", "--mock", "yes", "--windows", "first-window-per-track",
                "--repairs", "0", "--critique", "0", "--out", path("req-fs"), "--work", path("req-fs-work"), "--spend-file", path("req-fs.jsonl")});
     // One wire request whose system text, user text and tool result hold the planted values.
@@ -144,6 +176,7 @@ void TestRealValidationLeaks::requests() {
              QString("ok"));
     const auto recorded = mgrv::testing::recordedRequests();
     mgrv::testing::recordRequests(false);
+    ai::clearSessionSecrets();
     QVERIFY2(recorded.size() >= 3, std::to_string(recorded.size()).c_str());
     const auto machine = machineValues(dir_.path());
     for (std::size_t i = 0; i < recorded.size(); ++i) {
@@ -179,7 +212,16 @@ void TestRealValidationLeaks::records() {
         }
     }
     QVERIFY(files >= 3);
-    expectClean(readAll(console), "console");
+    // The allow table of the console scan: the run's own output folder only (SC-002).
+    const std::vector<Allowed> allow = {{QDir::toNativeSeparators(dir_.path()).toStdString(), "the test run's own temporary output folder"},
+                                        {QDir::fromNativeSeparators(dir_.path()).toStdString(), "the same folder with forward slashes"}};
+    expectClean(readAll(console), "console", allow);
+    // The table accepts a path finding on an output-folder line and nothing else: a secret on that line, or another path,
+    // stays a finding.
+    const std::string folderLine = "wrote " + QDir::toNativeSeparators(dir_.path()).toStdString() + "\\result.json\n";
+    QVERIFY(unaccepted(folderLine, allow).empty());
+    QVERIFY(!unaccepted(folderLine + "key " + values[0] + "\n", allow).empty());
+    QVERIFY(!unaccepted("wrote " + values[10] + "\n", allow).empty());
 }
 
 void TestRealValidationLeaks::longText() {

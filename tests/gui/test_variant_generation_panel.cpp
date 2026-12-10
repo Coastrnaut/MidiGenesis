@@ -4,12 +4,19 @@
 // runs only variants without a result; read-only projects show jobs with generation disabled and the reason; every
 // control is keyboard reachable with an accessible name and description; states are stated in text. Generators are the
 // offline native engine and a scripted counter: nothing is sent to any provider. Automated offscreen checks only.
+// MG-1073: Duplicate and Difference columns and the distinct summary for a dev job with one planted duplicate
+// (R8F20-AC02 display); the refusal journey (R8F20-AC05 UI part): with the provider unavailable or consent denied the
+// counting mock generator is called 0 times and no job record is written; a provider error and a mid-job refusal stop
+// the job with no further call; the offline engine only by the person's explicit action. The X06 transport-spy
+// assertion (zero bytes on the network transport) is MG-1078's follow-up.
 #include "mg_test_main.h"
 #include <QCheckBox>
 #include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QHeaderView>
+#include <QSemaphore>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -51,6 +58,54 @@ struct Project {
         sessions.emplace(*store);
         jobs.emplace(*song, *sessions);
         return true;
+    }
+};
+
+// MG-1073: bars 5-12 task; index 0 adds A then B, index 1 adds A and a note in bar 6, index 2 adds B then A (the same
+// notes as index 0 in another order: another patch and candidate, an equal MG-1072 key).
+orch::VariantGenerator planted() {
+    return [](const orch::VariantWork& w) -> Result<orch::VariantProduct> {
+        const Tick bar5 = 4 * mgtest::kModeBar;
+        const orch::NoteAdd a{"Bass", 41, bar5 + 240, 240, 90}, b{"Bass", 45, bar5 + 240, 240, 90},
+            c{"Bass", 47, bar5 + mgtest::kModeBar + 480, 240, 90};
+        orch::NotePatch p;
+        if (w.index == 0) p.add = {a, b};
+        else if (w.index == 1) p.add = {a, c};
+        else p.add = {b, a};
+        orch::VariantProduct out;
+        out.roleResult = orch::roleResultDocument("planted", {}, p);
+        out.tokens = 0;
+        return out;
+    };
+}
+
+// A provider-like scripted result (one note, one request) for the bars 1-4 task.
+Result<orch::VariantProduct> scripted(const orch::VariantWork& w) {
+    orch::NotePatch patch;
+    patch.add = {orch::NoteAdd{"Bass", 40 + static_cast<int>(w.seed % 7), 240 + static_cast<Tick>(w.seed) * 10, 240, 90}};
+    orch::VariantProduct out;
+    out.roleResult = orch::roleResultDocument("scripted", {}, patch);
+    out.requests = 1;
+    return out;
+}
+
+struct MemoryWorld {
+    MemoryWorkspaceStore store;
+    std::optional<WorkspaceService> song;
+    std::optional<orch::SessionService> sessions;
+    std::optional<orch::VariantJobService> jobs;
+    SessionId sid;
+    bool ok = false;
+    MemoryWorld() {
+        song.emplace(WorkspaceService::create(store, "mg1073").take());
+        auto person = DocumentBridge::attach(*song).take();
+        if (!person.edit(mgtest::modeSong(), "seed").ok()) return;
+        sessions.emplace(store);
+        auto s = mgtest::createModeSession(*sessions, SessionMode::Guided, "main");
+        if (!s.ok()) return;
+        sid = s.value();
+        jobs.emplace(*song, *sessions);
+        ok = true;
     }
 };
 
@@ -200,8 +255,9 @@ private slots:
         VariantGenerationPanel panel(jobs);
         panel.show();
         QVERIFY(QTest::qWaitForWindowExposed(&panel));
-        const char* names[] = {"variantCount", "variantSeed", "variantTracks", "variantMaxRequests", "variantMaxTokens", "variantMaxSeconds",
-                               "variantAcknowledge", "variantGenerate", "variantContinue", "variantCancel", "variantJobs", "variantResults"};
+        const char* names[] = {"variantCount",       "variantSeed",     "variantTracks",   "variantMaxRequests", "variantMaxTokens",
+                               "variantMaxSeconds",  "variantAcknowledge", "variantGenerate", "variantContinue", "variantCancel",
+                               "variantUseOffline", "variantJobs",     "variantResults"};
         QWidget* previous = nullptr;
         for (const char* n : names) {
             auto* w = panel.findChild<QWidget*>(n);
@@ -217,6 +273,151 @@ private slots:
         QVERIFY(panel.statusText().contains("Choose a task"));
         auto* limits = panel.findChild<QLabel*>("variantLimits");
         QVERIFY(limits && !limits->accessibleName().isEmpty());
+    }
+
+    // MG-1073 US1 (R8F20-AC02 display): duplicate marks, difference words and the distinct summary.
+    void duplicatesAndDifference() {
+        MemoryWorld w;
+        QVERIFY(w.ok);
+        const TaskId task = mgtest::taskId(*w.sessions, w.sid, "bass@s02");
+        VariantGenerationPanel panel(*w.jobs);
+        panel.setEngine("native", "offline", "native", false, 0, planted());
+        panel.setTask(task, "bass, verse, bars 5-12", {"Bass"});
+        panel.findChild<QSpinBox*>("variantCount")->setValue(3);
+        QVERIFY2(panel.generate(), qPrintable(panel.statusText()));
+        QVERIFY(waitIdle(panel));
+        QCOMPARE(panel.rowCount(), 3);
+        auto* table = panel.findChild<QTableWidget*>("variantResults");
+        QCOMPARE(table->columnCount(), 6);
+        QCOMPARE(table->horizontalHeaderItem(4)->text(), QString("Duplicate"));
+        QCOMPARE(table->horizontalHeaderItem(5)->text(), QString("Difference"));
+        QVERIFY(!table->horizontalHeaderItem(4)->data(Qt::AccessibleDescriptionRole).toString().isEmpty());
+        QVERIFY(!table->horizontalHeaderItem(5)->data(Qt::AccessibleDescriptionRole).toString().isEmpty());
+        QCOMPARE(panel.rowText(0, 4), QString("distinct"));
+        QCOMPARE(panel.rowText(1, 4), QString("distinct"));
+        // The Variant column counts from 1, so index 0 reads "variant 1".
+        QCOMPARE(panel.rowText(0, 0), QString("1"));
+        QCOMPARE(panel.rowText(2, 4), QString("duplicate of variant 1"));
+        QCOMPARE(panel.summaryText(), QString("2 distinct of 3 stored"));
+        auto views = w.jobs->list(task);
+        QVERIFY(views.ok() && views->size() == 1);
+        QCOMPARE(views->front().distinctCount(), 2);
+        for (int r = 0; r < 3; ++r) {
+            auto d = w.jobs->difference(*views->front().rows[static_cast<std::size_t>(r)].result);
+            QVERIFY(d.ok());
+            const QString expected = QString("+%1 -%2 ~%3 notes, bars %4-%5").arg(d->added).arg(d->removed).arg(d->modified).arg(d->fromBar).arg(d->toBar);
+            QCOMPARE(panel.rowText(r, 5), expected);
+            QVERIFY(panel.rowDescription(r, 5).contains(QString("%1 notes added, %2 removed, %3 changed").arg(d->added).arg(d->removed).arg(d->modified)));
+        }
+        QCOMPARE(panel.rowText(1, 5), QString("+2 -0 ~0 notes, bars 5-6"));
+        // A failed (not stored) row has empty duplicate and difference cells and is not counted.
+        panel.setEngine("native", "offline", "native", false, 0,
+                        [](const orch::VariantWork&) -> Result<orch::VariantProduct> { return Error{"gen.failed", "planted failure"}; });
+        panel.findChild<QSpinBox*>("variantCount")->setValue(1);
+        QVERIFY(panel.generate());
+        QVERIFY(waitIdle(panel));
+        QVERIFY(panel.rowText(0, 2).contains("failed"));
+        QVERIFY(panel.rowText(0, 4).isEmpty() && panel.rowText(0, 5).isEmpty());
+        QCOMPARE(panel.summaryText(), QString("0 distinct of 0 stored"));
+        panel.selectJob(0);
+        QStringList rows;
+        for (int r = 0; r < panel.rowCount(); ++r) rows << QString("%1: %2; %3").arg(panel.rowText(r, 0), panel.rowText(r, 4), panel.rowText(r, 5));
+        qInfo().noquote() << "R8F20-AC02 [LOGICAL] panel rows:" << rows.join(" | ") << "; summary:" << panel.summaryText();
+        QCOMPARE(panel.summaryText(), QString("2 distinct of 3 stored"));
+    }
+
+    // MG-1073 US3 (R8F20-AC05, UI part; the X06 transport-spy assertion is MG-1078's follow-up).
+    void refusalJourney() {
+        MemoryWorld w;
+        QVERIFY(w.ok);
+        const TaskId task = mgtest::taskId(*w.sessions, w.sid, "bass@s01");
+        std::atomic<int> calls{0};
+        VariantGenerationPanel panel(*w.jobs);
+        panel.setEngine("mock:claude", "pp_0011223344556677", "mock-model", true, 100, [&calls](const orch::VariantWork& work) {
+            ++calls;
+            return scripted(work);
+        });
+        panel.setTask(task, "bass, intro, bars 1-4", {"Bass"});
+        panel.findChild<QSpinBox*>("variantCount")->setValue(3);
+        panel.findChild<QSpinBox*>("variantMaxRequests")->setValue(3);
+        auto* gen = panel.findChild<QPushButton*>("variantGenerate");
+        auto* offline = panel.findChild<QPushButton*>("variantUseOffline");
+        QVERIFY(gen && offline);
+        QCOMPARE(offline->text(), QString("&Use offline engine"));
+        // Unavailable: Generate disabled with the reason, nothing called, no job record.
+        panel.setProviderState(VariantGenerationPanel::ProviderState::Unavailable, "not configured");
+        QVERIFY(!panel.generationAllowed());
+        QVERIFY(!gen->isEnabled());
+        QVERIFY(offline->isEnabled());
+        QVERIFY2(panel.statusText().contains("not configured"), qPrintable(panel.statusText()));
+        QVERIFY(!panel.generate());
+        QCOMPARE(calls.load(), 0);
+        QCOMPARE(w.jobs->list(task)->size(), std::size_t(0));
+        // Consent denied: the same, with that reason.
+        panel.setProviderState(VariantGenerationPanel::ProviderState::ConsentDenied, QString());
+        QVERIFY(!gen->isEnabled());
+        QVERIFY(panel.statusText().contains("consent denied"));
+        QVERIFY(!panel.generate());
+        QCOMPARE(calls.load(), 0);
+        QCOMPARE(w.jobs->list(task)->size(), std::size_t(0));
+        // The read-only reason takes precedence over the provider reason.
+        panel.setReadOnly(true, "the project is read-only");
+        QVERIFY(panel.statusText().contains("read-only") && !panel.statusText().contains("consent"));
+        panel.setReadOnly(false, QString());
+        // Available again: nothing is sent until the person presses Generate.
+        panel.setProviderState(VariantGenerationPanel::ProviderState::Available, QString());
+        QVERIFY(gen->isEnabled());
+        QTest::qWait(20);
+        QCOMPARE(calls.load(), 0);
+
+        // A provider error stops the job: the code on the row, no further call, no resend.
+        panel.setEngine("mock:claude", "pp_0011223344556677", "mock-model", true, 100, [&calls](const orch::VariantWork&) -> Result<orch::VariantProduct> {
+            ++calls;
+            return Error{"provider.http_500", "mock provider error"};
+        });
+        QVERIFY(panel.generate());
+        QVERIFY(waitIdle(panel));
+        QCOMPARE(calls.load(), 1);
+        QVERIFY2(panel.rowText(0, 2).contains("provider.http_500"), qPrintable(panel.rowText(0, 2)));
+        QVERIFY(panel.rowText(1, 2).contains("cancelled") && panel.rowText(2, 2).contains("cancelled"));
+        QVERIFY2(panel.statusText().contains("provider returned an error"), qPrintable(panel.statusText()));
+        QVERIFY(offline->isEnabled());
+        QTest::qWait(20);
+        QCOMPARE(calls.load(), 1);
+
+        // The host sets the provider unavailable while a job runs: the job stops before its next variant.
+        QSemaphore started, release;
+        panel.setEngine("mock:claude", "pp_0011223344556677", "mock-model", true, 100, [&](const orch::VariantWork& work) {
+            ++calls;
+            started.release();
+            release.acquire();
+            return scripted(work);
+        });
+        QVERIFY(panel.generate());
+        QVERIFY(started.tryAcquire(1, 10000));
+        panel.setProviderState(VariantGenerationPanel::ProviderState::Unavailable, "connection lost");
+        release.release();
+        QVERIFY(waitIdle(panel));
+        QCOMPARE(calls.load(), 2);
+        QVERIFY(panel.rowText(0, 2).contains("stored"));
+        QVERIFY(panel.rowText(1, 2).contains("cancelled") && panel.rowText(2, 2).contains("cancelled"));
+        QVERIFY2(panel.statusText().contains("connection lost"), qPrintable(panel.statusText()));
+        QVERIFY(!gen->isEnabled());
+        QCOMPARE(w.jobs->list(task)->size(), std::size_t(2));
+
+        // The person's explicit offline choice: announced; the next Generate uses the native engine (no call).
+        QVERIFY(panel.useOfflineEngine());
+        QCOMPARE(panel.engineText(), QString("offline native engine (no provider request)"));
+        QVERIFY(panel.statusText().contains("by your choice"));
+        QVERIFY(!offline->isEnabled());
+        QVERIFY(gen->isEnabled());  // the provider state is ignored for the native engine
+        QVERIFY(panel.generate());
+        QVERIFY(waitIdle(panel));
+        QCOMPARE(calls.load(), 2);
+        QCOMPARE(w.jobs->list(task)->size(), std::size_t(3));
+        QVERIFY(panel.rowText(0, 2).contains("stored"));
+        qInfo().noquote() << QString("R8F20-AC05 [MOCK] refused states: 0 generator calls, 0 job records; provider error and mid-job refusal "
+                                     "stopped after 1 call each; offline by the person's action. X06 follow-up: MG-1078 transport spy.");
     }
 };
 

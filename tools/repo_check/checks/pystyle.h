@@ -12,6 +12,7 @@
 
 #include "midigenesis/core/json.h"
 #include "repo_check.h"
+#include "midigenesis/core/text.h"
 
 namespace mg::repo_check::pyt {
 
@@ -43,16 +44,7 @@ inline std::string stripChars(std::string_view s, std::string_view chars) {
     return std::string(s.substr(b, e - b));
 }
 // str.split(sep) with a one-character separator: always (count + 1) parts.
-inline std::vector<std::string> split(std::string_view s, char sep) {
-    std::vector<std::string> out;
-    std::size_t start = 0;
-    for (std::size_t i = 0; i <= s.size(); ++i)
-        if (i == s.size() || s[i] == sep) {
-            out.emplace_back(s.substr(start, i - start));
-            start = i + 1;
-        }
-    return out;
-}
+using mg::text::split;  // MG-1028: the shared helper (identical behaviour, MG-1023 contract)
 // str.split() without arguments.
 inline std::vector<std::string> splitWs(std::string_view s) {
     std::vector<std::string> out;
@@ -66,27 +58,12 @@ inline std::vector<std::string> splitWs(std::string_view s) {
     }
     return out;
 }
-inline std::string join(const std::vector<std::string>& parts, std::string_view sep) {
-    std::string out;
-    for (std::size_t i = 0; i < parts.size(); ++i) {
-        if (i) out += sep;
-        out += parts[i];
-    }
-    return out;
-}
+using mg::text::join;  // MG-1028: the shared helper (identical behaviour, MG-1023 contract)
 inline bool startsWith(std::string_view s, std::string_view p) { return s.substr(0, p.size()) == p; }
 inline bool endsWith(std::string_view s, std::string_view p) {
     return s.size() >= p.size() && s.substr(s.size() - p.size()) == p;
 }
-inline std::string replaceAll(std::string s, std::string_view from, std::string_view to) {
-    if (from.empty()) return s;
-    std::size_t pos = 0;
-    while ((pos = s.find(from, pos)) != std::string::npos) {
-        s.replace(pos, from.size(), to);
-        pos += to.size();
-    }
-    return s;
-}
+using mg::text::replaceAll;  // MG-1028: the shared helper (identical behaviour, MG-1023 contract)
 inline std::string replaceFirst(std::string s, std::string_view from, std::string_view to) {
     const auto pos = s.find(from);
     if (pos != std::string::npos) s.replace(pos, from.size(), to);

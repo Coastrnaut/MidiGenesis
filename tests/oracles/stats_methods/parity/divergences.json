@@ -15,6 +15,11 @@
   {"id": "PD-02", "row": "rule_of_three/no_units/exact_binomial", "field": "p_greater",
    "found": "2026-12-10", "observed": "as PD-02", "proposed_class": "as PD-02", "status": "pending research ruling"},
   {"id": "PD-02", "row": "rule_of_three/no_units/exact_binomial", "field": "p_less",
-   "found": "2026-12-10", "observed": "as PD-02", "proposed_class": "as PD-02", "status": "pending research ruling"}
+   "found": "2026-12-10", "observed": "as PD-02", "proposed_class": "as PD-02", "status": "pending research ruling"},
+  {"id": "PD-03", "row": "spearman_halfwidth/rho_minus_one", "field": "value",
+   "found": "2026-12-10, MG-1083k first native parity run",
+   "observed": "n = 25, rho = -1, level 0.9: product and stats.py give the half-width 9.686012978349368e-07, the oracle null (atanh(-1) is infinite, so the Fisher z interval of Bonett and Wright 2000 is undefined at |rho| = 1)",
+   "proposed_class": "spec ambiguity: MG-903 and MG-721 state no planning value at |rho| = 1; the product's finite width suggests rho is moved just inside (-1, 1) before the transform (a convention not in the cited sources); the degenerate interval width 0 or undefined are the alternatives; no sizing decision changes at this value",
+   "status": "pending research ruling"}
  ]
 }

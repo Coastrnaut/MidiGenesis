@@ -9,6 +9,7 @@
 #include "mg_test_main.h"
 #include <cstdio>
 #include <random>
+#include <algorithm>
 #include <set>
 #include <string>
 
@@ -191,6 +192,20 @@ MG_TEST_MAIN(shell_responsive_check) {
         CHECK(u.size() == c.size());
         CHECK(c.size() > headerCriticalControls().size());
         for (auto h : headerCriticalControls()) CHECK(u.count(h) == 1);
+    }
+    {  // MG-1076: Compose also lists the Develop idea entry controls, after the header controls
+        const auto c = criticalControls(Workspace::Compose);
+        const auto pos = [&](std::string_view n) { return std::find(c.begin(), c.end(), n) - c.begin(); };
+        const auto header = static_cast<std::ptrdiff_t>(headerCriticalControls().size());
+        CHECK(pos("developImport") < static_cast<std::ptrdiff_t>(c.size()) && pos("developImport") >= header);
+        CHECK(pos("developAccompany") < static_cast<std::ptrdiff_t>(c.size()) && pos("developAccompany") >= header);
+        const auto s = stateCriticalControls(Workspace::Compose);
+        CHECK(s.size() == 3);
+        CHECK(s[0].control == "simpleExportMidi" && s[0].state == "song_created");
+        CHECK(s[1].control == "developLockHook" && s[1].state == "idea_imported");
+        CHECK(s[2].control == "developAccept" && s[2].state == "proposal_pending");
+        for (Workspace w : kWorkspaces)
+            if (w != Workspace::Compose) CHECK(stateCriticalControls(w).empty());
     }
 
     // ---- fold commands ----

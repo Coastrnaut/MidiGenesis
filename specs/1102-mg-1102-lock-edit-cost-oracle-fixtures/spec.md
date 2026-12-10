@@ -26,6 +26,32 @@ Research inputs on `research/paper` (read with `git show`, never checked out):
   A2, and the research lead's rulings on them); cited as "second pass".
 - Independence rules R1-R7: `docs/lab/round8/oracle-independence.md`.
 
+## Research positions a6 (2026-12-10)
+
+Source: `docs/lab/research-review-audit/agents-1210/a6-r8-1102-1103-1083h-draft.md` sections 1-2 at research/paper
+c2b002b01, adopted as research's positions in `rulings-2026-12-10.md` section 23.
+
+- **G21d** is re-specified by research amendment as a computed KK case (no published example was found): G21
+  conventions, 8 quarter notes 62 69 67 64 62 69 67 69 on Piano, scope [0, 3840), pc counts
+  [0,0,2,0,1,0,0,2,0,3,0,0], key D major under `kk` (r 0.775059, runner-up G major 0.598471); planted D minor ("AS
+  profile used in place of KK"). The hex listing is typed by engineering in G21a-c's form.
+- **O5 profile source**: `kk` (Krumhansl-Kessler, Pearson), table `theory-definitions.md` 12.1, the disclosed shared
+  derivation; `as` stays retired; the key check runs under the accepted `key.estimate` R2 exception (condition 1:
+  product-oracle agreement on KEY shows implementation fidelity only; the KEY goldens carry the weight).
+- **Rulings 1-4, A1, A2**: proposed unchanged for P04/P06; "provisional" is dropped by wording note once the P06
+  protocol is committed with them.
+- **R7 review of PROTOCOL.md**: O1-O3 PASS with three minors (name SMF 1.0 as the one-route standard; state the
+  product's method or "not known to the oracle author"; the KEY exception row) and a major (a "Not compared" list
+  citing S11-8), all fixed in PROTOCOL.md. The O5 scope-check layer is NOT YET for the 400 USD study (R14 section 2
+  alignment under a new MG-1102 follow-up id; product-side scope checks under a MG-1045 amendment id).
+- **Product leg PL-01..PL-05**: product-side defects (PL-01 a product spec defect), fixed in MG-1045 `kit check`
+  (2026-12-10); `round_trip_ok` split from `reimport_equal`. `product-divergences.json` keeps them under `resolved`.
+- **Scope (FR-015)**: the same branch edits `include/midigenesis/midi/smf.h`, `src/midi/smf.cpp` and
+  `tools/evidence/kit/verify/check.cpp`; those changes belong to MG-1045 (its tasks T024-T025), not to this feature,
+  whose files stay under `tests/oracles/lock/`, `tests/fixtures/pins-manifest.json` and its spec folder.
+- **MG-1049/MG-1050**: no amendment; the counting checks of S-4 item 2 live in this feature's FR-008 (wording note
+  for MG-1050).
+
 ## Background
 
 Round 8 measures two things about a generated or edited song against its base song: how much locked material
@@ -47,9 +73,8 @@ recorded for research's R7 review before implement.
 - Q: The handoff says "21 of 21 cases"; S-6 has G01-G22 with sub-cases (G10a-c, G11b-c, G12a-b, G18b, G21a-d) and
   G17 over nine files. What is counted? → A: A case group is one G number G01-G21 (21 groups, the handoff count); a
   group passes when every sub-case and file in it passes. G22 (added by the rulings) is reported as a separate
-  group, so the report reads "21/21 S-6 groups, G22 1/1". G21d (a published example) is not reachable until research
-  names the O5 profile source; it is listed as "pending research" and does not count against G21, whose a-c
-  sub-cases carry it (FR-013).
+  group, so the report reads "21/21 S-6 groups, G22 1/1". G21d is research's computed KK case (research positions
+  a6, below) and counts inside G21 with a-c (FR-013).
 - Q: What is "the fixture manifest sha256 equal to the S-6 hand-off value"? → A: S-6 states no single manifest
   digest. The check is: (1) the expectations file names the S-6 source digest
   `9fad50fa…ff6c` and the test refuses any other; (2) the nine G17 corrupt files equal the sha256 values listed in
@@ -263,12 +288,14 @@ The analyst needs G21's key label checked without a third key method in this ora
   the test; consumers never pass them.
 - **FR-013**: The test's final line MUST be `oracle lock contract: <g>/21 S-6 groups, G22 <n>/1, <k>/<k> planted
   values rejected, <m>/<m> mutations caught; product: <status>` and pass only with 21/21, 1/1 and all planted values
-  and mutations caught. G21d is listed in the log as "pending research (O5 profile source)".
+  and mutations caught. G21d is research's computed KK case (research positions a6) and counts inside G21.
 - **FR-014**: `tests/oracles/lock/PROTOCOL.md` MUST record the author, date, sources read (S-6, second pass, the
   handoff, SMF 1.0, MG-1037's oracle sources), sources not read (the product SMF, lock, export and MG-1045 code), the
   R1-R7 table (R2: sorted merge on the oracle side, the product's method to be named by MG-1045; R4 not applicable,
-  "R3 and the mutation log carry the weight"; R5 no shared constants; R6 exact integers), the divergence rule and the
-  open items (G21d, P04/P06 confirmation of the provisional rulings).
+  "R3 and the mutation log carry the weight"; R5 no shared constants; R6 exact integers; the key check under the
+  accepted `key.estimate` R2 exception), the divergence rule, the product leg's "Not compared" list (N_base,
+  N_scope, E_max, every scope-check verdict, `reimport_equal`; S11-8) and the open items (R14 alignment of the
+  scope-check layer, P06 confirmation of the rulings, product-side scope checks).
 - **FR-015**: No file under `src/`, `include/`, `scripts/experiments/`, `tests/oracles/fileformat/` (MG-1037's files
   are read, not edited) or `cmake/OracleIndependence.cmake` changes in this feature.
 - **FR-016**: The oracle and its test MUST read only committed files named on their command lines (the case files,
@@ -290,8 +317,8 @@ The analyst needs G21's key label checked without a third key method in this ora
 
 - **SC-001**: 21 of 21 S-6 case groups (G01-G21, every sub-case and every G17 file) and G22 match their expected values
   exactly on the oracle side.
-- **SC-002**: 100% of planted wrong values (the 26 S-6 mutation-log rows plus G11b, G11c and G22) are rejected with the
-  field named; 5 of 5 defect switches make at least one case fail.
+- **SC-002**: 100% of planted wrong values (the 26 S-6 mutation-log rows plus G11b, G11c, G22 and G21d: 30) are
+  rejected with the field named; 5 of 5 defect switches make at least one case fail.
 - **SC-003**: Every fixture's sha256 matches the committed manifest, the expectations name the S-6 digest
   `9fad50fa…ff6c`, and the nine G17 files equal S-6's digests.
 - **SC-004**: The product leg is reported as not run until a product command exists; it is never counted as a pass.
@@ -301,8 +328,8 @@ The analyst needs G21's key label checked without a third key method in this ora
 
 - MG-1037's tuple layer (`readTuples`, `inRegion`, its flags) is final on this branch (merged from dcccaded1) and is
   reused as source, not edited.
-- S-6's rulings are provisional until P04/P06; a changed ruling changes the expectations file before it is re-pinned,
-  never silently.
+- S-6's rulings are provisional until P04/P06 (research proposes them unchanged, a6 2.2); a changed ruling changes the
+  expectations file before it is re-pinned, never silently.
 - The base song's metre for bar arithmetic is 4/4 at 480 PPQ (1,920 ticks a bar) in every S-6 case; the oracle reads
   the first time signature of the base and refuses a case whose scope range is not a whole number of bars (exit 5).
 - The product computation (S-3) arrives with MG-1045; its command shape is set there and passed to this test.

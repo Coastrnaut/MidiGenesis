@@ -30,15 +30,15 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
   ([professional guide](docs/guides/professional.md), [AI composer](docs/guides/ai-composer.md)).
 - **Language models (optional).** Claude over the official API or a local server such as LM Studio plan pieces that
   the built-in engines then compose, with consent, budgets and audit.
-- **MCP.** A stdio MCP server with <!--count:mcp-tools-->80 tools behind explicit grants ([MCP setup](docs/mcp/README.md)).
+- **MCP.** A stdio MCP server with <!--count:mcp-tools-->83 tools behind explicit grants ([MCP setup](docs/mcp/README.md)).
 - **Export.** MIDI, per-track MIDI, MusicXML, WAV preview and reproducible bundles.
 
 ## Status
 
 **Research preview**, version 0.1.0, native Windows x64. **No release has been published: distribution is on hold**;
 nothing is tagged or uploaded. Development is tracked in [`.autonomy/ledger.json`](.autonomy/ledger.json): the latest
-round is <!--status:round-->Round 8 and the ledger holds <!--status:records-->1104 records (136 Round 1, 165 Round 2,
-280 Round 3, 30 Round 4, 32 Round 5, 350 Round 6 with the Round 7 amendment and 111 Round 8). Package and readiness records:
+round is <!--status:round-->Round 8 and the ledger holds <!--status:records-->1136 records (136 Round 1, 165 Round 2,
+280 Round 3, 30 Round 4, 32 Round 5, 350 Round 6 with the Round 7 amendment and 143 Round 8). Package and readiness records:
 [release and packaging](docs/lab/engineering/release/packaging.md),
 [release readiness](docs/lab/engineering/release/release-readiness.md). Metrics are explained estimates, not
 judgements of quality; no listening study was run. What is not done or not verified is listed in the

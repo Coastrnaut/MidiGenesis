@@ -385,10 +385,18 @@ foreach(_mg_ver check roundtrip compare paired faults packet boundary)
                      -DMODE=${_mg_ver} -P "${CMAKE_CURRENT_LIST_DIR}/kit/verify.cmake")
     set_tests_properties(evidence.r8_kit_ver_${_mg_ver} PROPERTIES LABELS evidence TIMEOUT 600)
 endforeach()
-
-# MG-1017 (Round 8 F36): mg_evidence sources check (keys, recount, cache, claims, privacy, equivalence with
-# citations.py, caller dispositions, no network library).
-include("${CMAKE_CURRENT_LIST_DIR}/sources/CMakeLists.txt")
+# MG-1103: the 0 USD negative and positive controls (mg_evidence kit controls generate | compare). The product leg is
+# mg_evidence; the oracle leg is MG-1102's mg_oracle_lock, run as a separate process on the generated files (the
+# generator links no oracle code, evidence.r8_kit_ctl_boundary). n1n3, n2n4, p1p2 and expect need research's fixtures
+# (tests/evidence/kit/controls/briefs, briefs/p2, expect) and print "SKIPPED:" until they are committed: CTest then
+# lists them as not run, never as passed. Exit status otherwise.
+foreach(_mg_ctl n1n3 n2n4 p1p2 expect boundary dev)
+    add_test(NAME evidence.r8_kit_ctl_${_mg_ctl}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DORACLE=$<TARGET_FILE:mg_oracle_lock>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_ctl_${_mg_ctl}"
+                     -DMODE=${_mg_ctl} -P "${CMAKE_CURRENT_LIST_DIR}/kit/controls.cmake")
+    set_tests_properties(evidence.r8_kit_ctl_${_mg_ctl} PROPERTIES LABELS evidence TIMEOUT 600 SKIP_REGULAR_EXPRESSION "SKIPPED:")
+endforeach()
 # MG-1046: kit dev corpus, regress, promotion record and grouped report on the shipped dev corpus kit-dev v1, a planted
 # v2 and planted records; the test executable mg_evidence_kit_planted adds the test-only operation planted_boundary/1
 # (never in the shipped catalog). Exit status only.
@@ -403,3 +411,22 @@ foreach(_mg_prom corpus determinism regress record drift)
                      -P "${CMAKE_CURRENT_LIST_DIR}/kit/promote.cmake")
     set_tests_properties(evidence.r8_kit_prom_${_mg_prom} PROPERTIES LABELS evidence TIMEOUT 600)
 endforeach()
+
+# MG-1017 (Round 8 F36): mg_evidence sources check (keys, recount, cache, claims, privacy, equivalence with
+# citations.py, caller dispositions, no network library).
+include("${CMAKE_CURRENT_LIST_DIR}/sources/CMakeLists.txt")
+# MG-1069: recipe lifecycle decisions (mg_evidence kit recipe-decide | recipe-callers, midigenesis recipes status) on run
+# folders composed by the test from the built-in recipes; every composed file is also checked by mg_oracle_recipe;
+# exit status only.
+if(TARGET midigenesis)
+    foreach(_mg_rcp promote refusals status pair retire)
+        add_test(NAME evidence.r8_kit_recipe_${_mg_rcp}
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DMG=$<TARGET_FILE:midigenesis>"
+                         "-DORACLE=$<TARGET_FILE:mg_oracle_recipe>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit"
+                         "-DEXPECT=${PROJECT_SOURCE_DIR}/tests/fixtures/recipes/first-sketch-expect.json"
+                         "-DCUSTOM=${PROJECT_SOURCE_DIR}/tests/fixtures/recipes/custom_valid.json"
+                         "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_recipe_${_mg_rcp}" -DMODE=${_mg_rcp}
+                         -P "${CMAKE_CURRENT_LIST_DIR}/kit/recipes.cmake")
+        set_tests_properties(evidence.r8_kit_recipe_${_mg_rcp} PROPERTIES LABELS evidence TIMEOUT 600)
+    endforeach()
+endif()

@@ -1,0 +1,202 @@
+{
+  "import_seconds": 0.0,
+  "input": "odd_meter.mid",
+  "insert_media_return": 1,
+  "method": "reaper.InsertMedia(file, 1) into an empty project, edit cursor at 0",
+  "project_markers": [
+    {
+      "name": "Verse",
+      "qn": 3.5,
+      "region": false,
+      "sec": 1.75
+    }
+  ],
+  "reaper_version": "fixture (hand-made edited copy of odd_meter_schema2: Keys note 0 pitch 60 -> 61, no host run)",
+  "schema_version": 2,
+  "tempo_timesig_markers": [
+    {
+      "beat": 0.0,
+      "bpm": 120.0,
+      "index": 0,
+      "linear": false,
+      "measure": 0,
+      "qn": 0.0,
+      "sec": 0.0,
+      "timesig_den": 8,
+      "timesig_num": 7
+    },
+    {
+      "beat": 0.0,
+      "bpm": 100.0,
+      "index": 1,
+      "linear": false,
+      "measure": 1,
+      "qn": 3.5,
+      "sec": 1.75,
+      "timesig_den": 0,
+      "timesig_num": 0
+    },
+    {
+      "beat": 0.0,
+      "bpm": 100.0,
+      "index": 2,
+      "linear": false,
+      "measure": 2,
+      "qn": 7.0,
+      "sec": 3.85,
+      "timesig_den": 4,
+      "timesig_num": 4
+    }
+  ],
+  "track_count": 2,
+  "tracks": [
+    {
+      "index": 0,
+      "items": [
+        {
+          "end_qn": 11.0,
+          "is_midi": true,
+          "length_sec": 6.25,
+          "midi": {
+            "cc_lanes": [
+              {
+                "cc": 1,
+                "count": 3,
+                "first_qn": 0.0,
+                "first_value": 10,
+                "last_qn": 5.0,
+                "last_value": 100
+              }
+            ],
+            "event_list": [
+              {"channel": 0, "kind": "cc", "number": 1, "ppq": 0, "qn": 0.0, "value": 10},
+              {"channel": 0, "kind": "program", "ppq": 0, "qn": 0.0, "value": 0},
+              {"channel": 0, "kind": "pitch_bend", "ppq": 480, "qn": 1.0, "value": -4096},
+              {"channel": 0, "kind": "cc", "number": 1, "ppq": 960, "qn": 2.0, "value": 64},
+              {"channel": 0, "kind": "pitch_bend", "ppq": 1200, "qn": 2.5, "value": 4095},
+              {"channel": 0, "kind": "cc", "number": 1, "ppq": 2400, "qn": 5.0, "value": 100},
+              {"channel": 0, "kind": "pitch_bend", "ppq": 2880, "qn": 6.0, "value": 0}
+            ],
+            "first_note_qn": 0.0,
+            "first_note_sec": 0.0,
+            "last_note_end_qn": 10.0,
+            "last_note_end_sec": 5.65,
+            "note_channels": [
+              0
+            ],
+            "note_list": [
+              {"channel": 0, "end_ppq": 240, "end_qn": 0.5, "muted": false, "pitch": 61, "start_ppq": 0, "start_qn": 0.0, "velocity": 90},
+              {"channel": 0, "end_ppq": 480, "end_qn": 1.0, "muted": false, "pitch": 64, "start_ppq": 240, "start_qn": 0.5, "velocity": 80},
+              {"channel": 0, "end_ppq": 720, "end_qn": 1.5, "muted": false, "pitch": 67, "start_ppq": 480, "start_qn": 1.0, "velocity": 70},
+              {"channel": 0, "end_ppq": 960, "end_qn": 2.0, "muted": false, "pitch": 62, "start_ppq": 720, "start_qn": 1.5, "velocity": 85},
+              {"channel": 0, "end_ppq": 1200, "end_qn": 2.5, "muted": false, "pitch": 72, "start_ppq": 960, "start_qn": 2.0, "velocity": 100},
+              {"channel": 0, "end_ppq": 1440, "end_qn": 3.0, "muted": false, "pitch": 65, "start_ppq": 1200, "start_qn": 2.5, "velocity": 75},
+              {"channel": 0, "end_ppq": 2160, "end_qn": 4.5, "muted": false, "pitch": 60, "start_ppq": 1680, "start_qn": 3.5, "velocity": 90},
+              {"channel": 0, "end_ppq": 2160, "end_qn": 4.5, "muted": false, "pitch": 60, "start_ppq": 1680, "start_qn": 3.5, "velocity": 90},
+              {"channel": 0, "end_ppq": 2640, "end_qn": 5.5, "muted": false, "pitch": 64, "start_ppq": 2400, "start_qn": 5.0, "velocity": 95},
+              {"channel": 0, "end_ppq": 3840, "end_qn": 8.0, "muted": false, "pitch": 67, "start_ppq": 3360, "start_qn": 7.0, "velocity": 80},
+              {"channel": 0, "end_ppq": 4320, "end_qn": 9.0, "muted": false, "pitch": 69, "start_ppq": 3840, "start_qn": 8.0, "velocity": 70},
+              {"channel": 0, "end_ppq": 4800, "end_qn": 10.0, "muted": false, "pitch": 60, "start_ppq": 4320, "start_qn": 9.0, "velocity": 60}
+            ],
+            "notes": 12,
+            "other_channel_events": {
+              "pitch_bend": {
+                "count": 3,
+                "first_qn": 1.0,
+                "last_qn": 6.0
+              }
+            },
+            "pitch_max": 72,
+            "pitch_min": 60,
+            "program_changes": [
+              {
+                "channel": 0,
+                "program": 0,
+                "qn": 0.0
+              }
+            ],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0.0,
+          "position_sec": 0.0,
+          "take_name": "Keys",
+          "takes": 1
+        }
+      ],
+      "name": "Keys"
+    },
+    {
+      "index": 1,
+      "items": [
+        {
+          "end_qn": 11.0,
+          "is_midi": true,
+          "length_sec": 6.25,
+          "midi": {
+            "cc_lanes": [
+              {
+                "cc": 7,
+                "count": 1,
+                "first_qn": 0.0,
+                "first_value": 90,
+                "last_qn": 0.0,
+                "last_value": 90
+              }
+            ],
+            "event_list": [
+              {"channel": 1, "kind": "cc", "number": 7, "ppq": 0, "qn": 0.0, "value": 90},
+              {"channel": 1, "kind": "program", "ppq": 0, "qn": 0.0, "value": 33},
+              {"channel": 1, "kind": "channel_pressure", "ppq": 1680, "qn": 3.5, "value": 50},
+              {"channel": 1, "kind": "poly_aftertouch", "number": 40, "ppq": 3360, "qn": 7.0, "value": 30}
+            ],
+            "first_note_qn": 0.0,
+            "first_note_sec": 0.0,
+            "last_note_end_qn": 11.0,
+            "last_note_end_sec": 6.25,
+            "note_channels": [
+              1
+            ],
+            "note_list": [
+              {"channel": 1, "end_ppq": 1680, "end_qn": 3.5, "muted": false, "pitch": 36, "start_ppq": 0, "start_qn": 0.0, "velocity": 100},
+              {"channel": 1, "end_ppq": 3360, "end_qn": 7.0, "muted": false, "pitch": 43, "start_ppq": 1680, "start_qn": 3.5, "velocity": 90},
+              {"channel": 1, "end_ppq": 4800, "end_qn": 10.0, "muted": false, "pitch": 40, "start_ppq": 3360, "start_qn": 7.0, "velocity": 80},
+              {"channel": 1, "end_ppq": 5280, "end_qn": 11.0, "muted": false, "pitch": 36, "start_ppq": 4800, "start_qn": 10.0, "velocity": 85}
+            ],
+            "notes": 4,
+            "other_channel_events": {
+              "channel_pressure": {
+                "count": 1,
+                "first_qn": 3.5,
+                "last_qn": 3.5
+              },
+              "poly_aftertouch": {
+                "count": 1,
+                "first_qn": 7.0,
+                "last_qn": 7.0
+              }
+            },
+            "pitch_max": 43,
+            "pitch_min": 36,
+            "program_changes": [
+              {
+                "channel": 1,
+                "program": 33,
+                "qn": 0.0
+              }
+            ],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0.0,
+          "position_sec": 0.0,
+          "take_name": "Bass",
+          "takes": 1
+        }
+      ],
+      "name": "Bass"
+    }
+  ]
+}

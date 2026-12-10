@@ -338,6 +338,13 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/lab/r6_lab_arm_key_report.cmake")
     set_tests_properties(cli.r6_lab_arm_key_report PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_lab_arm_key_report: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    # MG-1108 (FB-028): P001 seed 2026, arms A1 and A2 realised through MGL keep D minor (F# below 1%, notes-only D minor).
+    add_test(NAME cli.r6_lab_arm_minor_mode
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_lab_arm_minor_mode"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/lab/r6_lab_arm_minor_mode.cmake")
+    set_tests_properties(cli.r6_lab_arm_minor_mode PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_lab_arm_minor_mode: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     set_tests_properties(cli.r6_studio_lab_plant_detect_rank PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_studio_lab_plant_detect_rank: OK"
         TIMEOUT 900 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # Chore C57: the three E32 (MG-792) routes in its registered argv forms: lab plant copy types, album add-track
@@ -434,7 +441,7 @@ if(TARGET midigenesis_ws)
     endforeach()
 endif()
 # Round 7 G5a (MG-924..MG-926): studio theory fixtures generate|check|write-manifest|check-definitions.
-include("${PROJECT_SOURCE_DIR}/tests/r7/theory_fixtures/cli_tests.cmake")
+include("${PROJECT_SOURCE_DIR}/tests/theory/fixtures/cli_tests.cmake")
 if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)
     add_test(NAME cli.r6_ws_starts_without_qt_path
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWS_MCP=$<TARGET_FILE:midigenesis_ws_mcp>"
@@ -563,12 +570,12 @@ endif()
 # process from mock calls (planted transcript content, fixed latencies): golden export, byte-identical reruns, no
 # content, exit codes 2/3/4/7 and the dry run. Offline, 0 USD.
 if(TARGET midigenesis_studio_core)
-    mg_test_program(mg_core_tests r6_audit_export_check ${PROJECT_SOURCE_DIR}/tests/r6/audit/r6_audit_export_check.cpp)
+    mg_test_program(mg_core_tests r6_audit_export_check ${PROJECT_SOURCE_DIR}/tests/ai/audit/r6_audit_export_check.cpp)
     target_link_libraries(r6_audit_export_check PRIVATE mg_core)
     mg_apply_flags(r6_audit_export_check)
     add_dependencies(r6_audit_export_check midigenesis_studio_core)
     add_test(NAME cli.r6_audit_export COMMAND mg_core_tests r6_audit_export_check $<TARGET_FILE:midigenesis_studio_core>
-             "${PROJECT_SOURCE_DIR}/tests/r6/audit/export.golden.jsonl" "${CMAKE_CURRENT_BINARY_DIR}/r6_audit_export")
+             "${PROJECT_SOURCE_DIR}/tests/ai/audit/export.golden.jsonl" "${CMAKE_CURRENT_BINARY_DIR}/r6_audit_export")
     set_tests_properties(cli.r6_audit_export PROPERTIES PASS_REGULAR_EXPRESSION "r6_audit_export_check: OK" TIMEOUT 300)
 endif()
 
@@ -968,7 +975,7 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
             COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
                     "-DRUNNER=$<TARGET_FILE:mg_core_tests>" "-DREPO=${PROJECT_SOURCE_DIR}" "-DMODE=${_mode}"
                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_smf_${_mode}"
-                    -P "${PROJECT_SOURCE_DIR}/tests/r7/smf/smf_cli.cmake")
+                    -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/smf/smf_cli.cmake")
         set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "r7_smf_cli: OK" TIMEOUT 900
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
@@ -991,7 +998,7 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
         add_test(NAME ${_name}
             COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
                     "-DREPO=${PROJECT_SOURCE_DIR}" "-DMODE=${_mode}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_corpus_${_mode}"
-                    "-DGIT=${GIT_EXECUTABLE}" -P "${PROJECT_SOURCE_DIR}/tests/r7/corpus/corpus_cli.cmake")
+                    "-DGIT=${GIT_EXECUTABLE}" -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/corpus/corpus_cli.cmake")
         set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "r7_corpus_cli: OK" TIMEOUT 900
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}${_mg_r7_git_dir}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
@@ -1012,7 +1019,7 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     # registry is refused (corpus.registry); planted corpus root copied to WORK, never the holdout.
     add_test(NAME cli.r8_corpus_registry_refusal
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
-                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_corpus_registry_refusal" -P "${PROJECT_SOURCE_DIR}/tests/r7/corpus/registry_refusal.cmake")
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_corpus_registry_refusal" -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/corpus/registry_refusal.cmake")
     set_tests_properties(cli.r8_corpus_registry_refusal PROPERTIES PASS_REGULAR_EXPRESSION "r8_corpus_registry_refusal: OK \\(3/3 malformed registries refused, 1/1 canonical registry accepted\\)" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
@@ -1028,7 +1035,7 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
         add_test(NAME ${_name}
             COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
                     "-DREPO=${PROJECT_SOURCE_DIR}" "-DMODE=${_mode}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_plan_${_mode}"
-                    -P "${PROJECT_SOURCE_DIR}/tests/r7/plan/plan_cli.cmake")
+                    -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/plan/check/plan_cli.cmake")
         set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "r7_plan_cli: OK" TIMEOUT 900
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
@@ -1039,7 +1046,7 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     add_test(NAME cli.r7_lab_control
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
                 "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_lab_control"
-                -P "${PROJECT_SOURCE_DIR}/tests/r7/lab/lab_cli.cmake")
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/lab/check/lab_cli.cmake")
     set_tests_properties(cli.r7_lab_control PROPERTIES PASS_REGULAR_EXPRESSION "r7_lab_cli: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

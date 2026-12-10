@@ -3,7 +3,9 @@
 // production command runs with its scripted mock stages. No key is read, no provider is contacted, every ledger and
 // spend file is a temporary file and every value is fake.
 #include "mg_test_main.h"
+#include <QCryptographicHash>
 #include <QDir>
+#include <QDirIterator>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
@@ -16,6 +18,8 @@
 #include <cmath>
 
 #include "../tools/real_validation.h"
+#include "midigenesis/ai/authorization.h"
+#include "midigenesis/ai/key_ring.h"
 #include "midigenesis/core/json.h"
 
 using namespace mg;
@@ -39,6 +43,22 @@ void plantSpend(const QString& path, double usd, int lines = 1) {
         f.write(("{\"event\":\"result\",\"id\":\"" + id + "\",\"charged_usd\":" + std::to_string(usd / lines) + "}\n").c_str());
     }
 }
+// MG-1079b: writes a budget profile (fake values) and returns its path.
+QString writeProfile(const QString& path, const QString& combined, const QString& shares, const QString& end = "2027-01-31T04:59:00Z",
+                     const QString& extra = QString()) {
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return QString();
+    f.write(QString(R"({"schema":"mg.budget_profile/1","profile_id":"study-fake","combined_cap_usd":"%1","shares":%2,"end_utc":"%3",)"
+                    R"("opening_balance_usd":"0","key_labels":["fake-a"],"ledger_name":"study-fake-ledger.jsonl"%4})")
+                .arg(combined, shares, end, extra)
+                .toUtf8());
+    return path;
+}
+QByteArray readAll(const QString& path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+QByteArray profileSha(const QString& path) { return QCryptographicHash::hash(readAll(path), QCryptographicHash::Sha256).toHex(); }
 }  // namespace
 
 class TestRealValidationBudget : public QObject {
@@ -57,6 +77,12 @@ private slots:
     void truncatedAlbumBibleIsRefused();
     void reservationCheckIsFast();
     void twoProcessReservationsNeverPassTheCap();
+    void profileAbsentChangesNothing();
+    void profileCapsAndEnd();
+    void profileOwnerOnlyShare();
+    void profileShaOnDispatchLines();
+    void profileAlbumBibleLimit();
+    void profileRefusals();
     void twoProcessChild();
 
 private:
@@ -65,6 +91,18 @@ private:
     QString path(const QString& n) const { return dir_.filePath(n); }
     QString fresh(const QString& stem) { return path(QString("%1-%2").arg(stem).arg(++n_)); }
     QStringList base(const QString& spend, const QString& out) const { return {"--mock", "yes", "--spend-file", spend, "--out", out}; }
+    // MG-1079b: a mock key-ring route with a budget profile; the ring ledger lives in its own temporary folder.
+    QString ringDir() {
+        const QString d = fresh("ring");
+        QDir().mkpath(d);
+        return d;
+    }
+    QStringList profiled(const QString& ring, const QString& profile, const QString& share, const QString& out) const {
+        return {"--mock", "yes", "--share", share, "--key-ring-ledger", QDir(ring).filePath("keyring-ledger.json"), "--budget-profile", profile, "--out", out};
+    }
+    double probeWorst() {
+        return mgrv::testing::wireProbe(base(fresh("pw.jsonl"), fresh("pw-out")), 1, mgrv::testing::WireProbeMode::Answer)[0].worstUsd;
+    }
 };
 
 void TestRealValidationBudget::roomOneMicroShortIsRefused() {
@@ -323,6 +361,181 @@ void TestRealValidationBudget::twoProcessChild() {
     QFile f(qEnvironmentVariable("MG1079_CHILD_RESULT"));
     QVERIFY(f.open(QIODevice::WriteOnly));
     f.write(r.empty() ? QByteArray("none") : QByteArray::fromStdString(r[0].code));
+}
+
+// MG-1079b (MG-1079 FR-013 case 11): without --budget-profile nothing changes: the dispatch line has exactly the
+// kWireDispatchFields, no budget-profile file or field appears, and the existing cases above run unchanged.
+void TestRealValidationBudget::profileAbsentChangesNothing() {
+    const QString out = fresh("noprof-out"), spend = fresh("noprof.jsonl");
+    const auto r = mgrv::testing::wireProbe(base(spend, out), 1, mgrv::testing::WireProbeMode::Answer);
+    QCOMPARE(QString::fromStdString(r[0].code), QString("ok"));
+    const QByteArray wire = readAll(QDir(out).filePath("wire-probe-0.jsonl"));
+    QVERIFY(!wire.isEmpty());
+    QVERIFY(!wire.contains("budget_profile_sha256"));
+    for (const QByteArray& line : wire.split('\n')) {
+        if (!line.contains("\"dispatch\"")) continue;
+        auto j = Json::parse(line.toStdString());
+        QVERIFY(j.ok());
+        QCOMPARE(j.value().asObject().size(), std::size(mgrv::kWireDispatchFields));
+    }
+    QVERIFY(!readAll(spend).contains("budget_profile_sha256"));
+    QDirIterator it(dir_.path(), QDirIterator::Subdirectories);
+    while (it.hasNext()) QVERIFY2(!it.next().contains("budget-study-fake-share-"), "no profile share file without a profile");
+}
+
+// (12) The profile's share cap, its combined cap over its own share files, and its end.
+void TestRealValidationBudget::profileCapsAndEnd() {
+    const double worst = probeWorst();
+    const std::int64_t W = worstMicros(worst);
+    const QString ring = ringDir();
+    // Share a: room for exactly one worst case; share b: half of one. Combined cap = the sum of the share caps.
+    const QString profile = writeProfile(fresh("caps.json"), micros(W + W / 2),
+                                         QString(R"({"a":{"cap_usd":"%1","owner_only":false},"b":{"cap_usd":"%2","owner_only":false}})")
+                                             .arg(micros(W), micros(W / 2)));
+    auto r = mgrv::testing::wireProbe(profiled(ring, profile, "a", fresh("caps-out")), 2, mgrv::testing::WireProbeMode::Answer);
+    QCOMPARE(QString::fromStdString(r[0].code), QString("ok"));
+    QCOMPARE(QString::fromStdString(r[1].code), QString("budget.over_share"));
+    QVERIFY(QFileInfo::exists(QDir(ring).filePath("budget-study-fake-share-a.jsonl")));
+    QVERIFY(!QFileInfo::exists(QDir(ring).filePath("r6-share-a.jsonl")));
+    // Combined: share b's file holds an over-spend (an uncertain charge) of half a worst case plus 1 micro-USD, so a
+    // fresh share a in a new ring folder still has share room but the profile's combined cap is passed.
+    const QString ring2 = ringDir();
+    plantSpend(QDir(ring2).filePath("budget-study-fake-share-b.jsonl"), static_cast<double>(W / 2 + 1) / 1e6);
+    r = mgrv::testing::wireProbe(profiled(ring2, profile, "a", fresh("comb-out")), 1, mgrv::testing::WireProbeMode::Answer);
+    QCOMPARE(QString::fromStdString(r[0].code), QString("budget.over_combined"));
+    QCOMPARE(r[0].adapterSends, std::int64_t(0));
+    // A 400 USD profile ending 2027-01-31T04:59:00Z: accepted before the end, refused at and after it.
+    const QString p400 = writeProfile(fresh("p400.json"), "400", R"({"study":{"cap_usd":"300","owner_only":false},"reserve":{"cap_usd":"100","owner_only":true}})");
+    const auto end = ai::parseUtcTimestamp("2027-01-31T04:59:00Z");
+    QVERIFY(end.has_value());
+    mgrv::testing::setAuthorizationClock(std::optional<std::int64_t>(*end - 3'600'000));
+    r = mgrv::testing::wireProbe(profiled(ringDir(), p400, "study", fresh("p400-out")), 1, mgrv::testing::WireProbeMode::Answer);
+    QCOMPARE(QString::fromStdString(r[0].code), QString("ok"));
+    mgrv::testing::setAuthorizationClock(std::optional<std::int64_t>(*end));
+    r = mgrv::testing::wireProbe(profiled(ringDir(), p400, "study", fresh("p400-end")), 1, mgrv::testing::WireProbeMode::Answer);
+    QCOMPARE(QString::fromStdString(r[0].code), QString("budget.campaign_ended"));
+    QCOMPARE(r[0].adapterSends, std::int64_t(0));
+    // The compiled hard stop (2026-12-12 23:59 EST) does not apply to a profile run that ends later.
+    mgrv::testing::setAuthorizationClock(std::optional<std::int64_t>(*ai::parseUtcTimestamp("2026-12-20T00:00:00Z")));
+    r = mgrv::testing::wireProbe(profiled(ringDir(), p400, "study", fresh("p400-after-rc1")), 1, mgrv::testing::WireProbeMode::Answer);
+    QCOMPARE(QString::fromStdString(r[0].code), QString("ok"));
+    mgrv::testing::setAuthorizationClock(std::nullopt);
+}
+
+// (13) An owner-only share is closed until the profile ledger has an opening for this share and this profile sha.
+void TestRealValidationBudget::profileOwnerOnlyShare() {
+    const QString profile = writeProfile(fresh("own.json"), "400", R"({"study":{"cap_usd":"300","owner_only":false},"reserve":{"cap_usd":"100","owner_only":true}})");
+    const QString ring = ringDir();
+    auto r = mgrv::testing::wireProbe(profiled(ring, profile, "reserve", fresh("own-closed")), 1, mgrv::testing::WireProbeMode::Answer);
+    QCOMPARE(QString::fromStdString(r[0].code), QString("budget.owner_only_share"));
+    QCOMPARE(r[0].adapterSends, std::int64_t(0));
+    const QByteArray quote = "FAKE-OWNER-QUOTE-7f3a for a test only";
+    auto opening = [&](const QByteArray& sha) {
+        return QByteArray(R"({"schema":"mg.share_opening/1","share":"reserve","profile_sha256":")") + sha + R"(","owner_quote":")" + quote +
+               R"(","quoted_utc":"2026-12-10T12:00:00Z","recorded_utc":"2026-12-10T12:01:00Z"})" + "\n";
+    };
+    // An opening for another profile version leaves it closed.
+    QFile led(QDir(ring).filePath("study-fake-ledger.jsonl"));
+    QVERIFY(led.open(QIODevice::WriteOnly));
+    led.write(opening(QByteArray(64, 'a')));
+    led.close();
+    r = mgrv::testing::wireProbe(profiled(ring, profile, "reserve", fresh("own-other")), 1, mgrv::testing::WireProbeMode::Answer);
+    QCOMPARE(QString::fromStdString(r[0].code), QString("budget.owner_only_share"));
+    // The owner's opening for this profile's sha opens it.
+    QVERIFY(led.open(QIODevice::Append));
+    led.write(opening(profileSha(profile)));
+    led.close();
+    r = mgrv::testing::wireProbe(profiled(ring, profile, "reserve", fresh("own-open")), 1, mgrv::testing::WireProbeMode::Answer);
+    QCOMPARE(QString::fromStdString(r[0].code), QString("ok"));
+    // The quote never leaves the profile ledger: no other file of this test folder contains it.
+    QDirIterator it(dir_.path(), QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString f = it.next();
+        if (QFileInfo(f).fileName() == "study-fake-ledger.jsonl") continue;
+        QVERIFY2(!readAll(f).contains("FAKE-OWNER-QUOTE-7f3a"), qPrintable(f));
+    }
+    // Editing the profile changes its sha: the share is closed again; no flag (here --cap) opens it.
+    const QString edited = writeProfile(fresh("own2.json"), "399", R"({"study":{"cap_usd":"299","owner_only":false},"reserve":{"cap_usd":"100","owner_only":true}})");
+    r = mgrv::testing::wireProbe(profiled(ring, edited, "reserve", fresh("own-edited")) + QStringList{"--cap", "100"}, 1,
+                                 mgrv::testing::WireProbeMode::Answer);
+    QCOMPARE(QString::fromStdString(r[0].code), QString("budget.owner_only_share"));
+}
+
+// (14) Every dispatch line of a profile run carries the profile's SHA-256.
+void TestRealValidationBudget::profileShaOnDispatchLines() {
+    const QString profile = writeProfile(fresh("sha.json"), "400", R"({"study":{"cap_usd":"300","owner_only":false}})");
+    const QString ring = ringDir(), out = fresh("sha-out");
+    const auto r = mgrv::testing::wireProbe(profiled(ring, profile, "study", out), 2, mgrv::testing::WireProbeMode::Answer);
+    QCOMPARE(QString::fromStdString(r[1].code), QString("ok"));
+    int dispatches = 0;
+    for (const QByteArray& line : readAll(QDir(out).filePath("wire-probe-0.jsonl")).split('\n')) {
+        if (!line.contains("\"dispatch\"")) continue;
+        ++dispatches;
+        auto j = Json::parse(line.toStdString());
+        QVERIFY(j.ok());
+        QCOMPARE(QByteArray::fromStdString(j.value()["budget_profile_sha256"].asString()), profileSha(profile));
+        QCOMPARE(j.value().asObject().size(), std::size(mgrv::kWireDispatchFields) + std::size(mgrv::kWireDispatchOptionalFields));
+    }
+    QCOMPARE(dispatches, 2);
+}
+
+// (16) The album-bible output limit comes from the profile and the preflight prices it.
+void TestRealValidationBudget::profileAlbumBibleLimit() {
+    auto abRow = [](const Json& pf) {
+        for (const Json& st : pf["stages"].asArray())
+            if (st["key"].asString() == "AB") return st;
+        return Json();
+    };
+    const QString plain = fresh("ab-plain");
+    mgrv::run({"real_validation", "production", "--mock", "yes", "--dry-run", "yes", "--out", plain, "--work", fresh("ab-plain-work"),
+               "--spend-file", fresh("ab-plain.jsonl")});
+    const Json p0 = readJson(QDir(plain).filePath("preflight.json"));
+    QCOMPARE(abRow(p0)["max_output_tokens"].asInt(), std::int64_t(4096));
+    const QString profile = writeProfile(fresh("ab.json"), "400", R"({"study":{"cap_usd":"300","owner_only":false}})", "2027-01-31T04:59:00Z",
+                                         R"(,"album_bible_max_tokens":8192)");
+    const QString prof = fresh("ab-prof"), ring = ringDir();
+    mgrv::run({"real_validation", "production", "--mock", "yes", "--dry-run", "yes", "--out", prof, "--work", fresh("ab-prof-work"), "--share",
+               "study", "--key-ring-ledger", QDir(ring).filePath("keyring-ledger.json"), "--budget-profile", profile});
+    const Json p1 = readJson(QDir(prof).filePath("preflight.json"));
+    QCOMPARE(abRow(p1)["max_output_tokens"].asInt(), std::int64_t(8192));
+    QVERIFY2(p1["album"]["worst_usd"].asDouble() > p0["album"]["worst_usd"].asDouble(), "8192 output tokens priced above 4096");
+}
+
+// (17, tool side) Malformed or missing profile, profile without --share, unlisted share, unlisted key label: refused,
+// nothing sent.
+void TestRealValidationBudget::profileRefusals() {
+    const QString ring = ringDir();
+    const QString bad = fresh("bad.json");
+    {
+        QFile f(bad);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(R"({"schema":"mg.budget_profile/1"})");
+    }
+    auto r = mgrv::testing::wireProbe(profiled(ring, bad, "study", fresh("bad-out")), 1, mgrv::testing::WireProbeMode::Answer);
+    QCOMPARE(QString::fromStdString(r[0].code), QString("budget.profile_invalid"));
+    r = mgrv::testing::wireProbe(profiled(ring, fresh("missing.json"), "study", fresh("missing-out")), 1, mgrv::testing::WireProbeMode::Answer);
+    QCOMPARE(QString::fromStdString(r[0].code), QString("budget.profile_invalid"));
+    const QString profile = writeProfile(fresh("ok.json"), "400", R"({"study":{"cap_usd":"300","owner_only":false}})");
+    r = mgrv::testing::wireProbe({"--mock", "yes", "--budget-profile", profile, "--out", fresh("noshare-out"), "--spend-file", fresh("ns.jsonl")}, 1,
+                                 mgrv::testing::WireProbeMode::Answer);
+    QCOMPARE(QString::fromStdString(r[0].code), QString("usage.share"));
+    r = mgrv::testing::wireProbe(profiled(ring, profile, "research", fresh("unlisted-out")), 1, mgrv::testing::WireProbeMode::Answer);
+    QCOMPARE(QString::fromStdString(r[0].code), QString("usage.share"));
+    // A usable key the profile does not list stops the run; a removed one does not.
+    const QString ring2 = ringDir();
+    ai::KeyRingLedger l;
+    ai::RingKey other;
+    other.label = "fake-other";
+    other.removed = true;
+    l.keys.push_back(other);
+    QVERIFY(ai::saveKeyRingLedger(QDir(ring2).filePath("keyring-ledger.json").toStdString(), l).ok());
+    r = mgrv::testing::wireProbe(profiled(ring2, profile, "study", fresh("removed-out")), 1, mgrv::testing::WireProbeMode::Answer);
+    QCOMPARE(QString::fromStdString(r[0].code), QString("ok"));
+    l.keys[0].removed = false;
+    QVERIFY(ai::saveKeyRingLedger(QDir(ring2).filePath("keyring-ledger.json").toStdString(), l).ok());
+    r = mgrv::testing::wireProbe(profiled(ring2, profile, "study", fresh("label-out")), 1, mgrv::testing::WireProbeMode::Answer);
+    QCOMPARE(QString::fromStdString(r[0].code), QString("budget.profile_key_label"));
+    QCOMPARE(r[0].adapterSends, std::int64_t(0));
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_budget, TestRealValidationBudget)

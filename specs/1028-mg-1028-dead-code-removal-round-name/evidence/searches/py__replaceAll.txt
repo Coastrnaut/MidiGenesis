@@ -1,0 +1,23 @@
+tools/repo_check/checks/architecture.cpp:313:    py::writeText(p, py::replaceAll(gov::readUniversal(p), from, to));
+tools/repo_check/checks/claims_docs.cpp:636:                     {{"guide", put("ed3a.md", py::replaceAll(guide, "E01", "E-x"))}, {"generators", gens}}});
+tools/repo_check/checks/claims_docs.cpp:660:                     {{"amendment", put("sa2.md", py::replaceAll(text, kCommit215, "0000000"))}, {"spec", spec}, {"constants", consts}}});
+tools/repo_check/checks/design_tokens.cpp:343:        const std::string tag = py::replaceAll(el.tag, kSvgNs, "");
+tools/repo_check/checks/design_tokens.cpp:502:            py::writeText(ps.doc, py::replaceAll(text, cur, gen));
+tools/repo_check/checks/handoff.cpp:508:        t = py::replaceAll(py::replaceAll(t, a, a2), b, b2);
+tools/repo_check/checks/handoff.cpp:632:                 py::writeText(p, py::replaceAll(readOrEmpty(p), "round4/handoff.md", "round4/other.md"));
+tools/repo_check/checks/holdout_seal.h:75:    std::string p = py::replaceAll(std::string(path), "\\", "/");
+tools/repo_check/checks/protocol.cpp:121:    return mg::sha256Hex(std::string(py::replaceAll(*raw, "\r\n", "\n")));
+tools/repo_check/checks/protocol.cpp:859:    for (const auto& a : args) out.push_back(py::replaceAll(a, "{case}", utf8(root)));
+tools/repo_check/checks/qt_attribution.cpp:374:    const std::string data = py::replaceAll(py::dumps(rel::sortKeys(record), 1), "</", "<\\/");
+tools/repo_check/checks/qt_attribution.cpp:524:    const auto rec = py::loads(py::replaceAll(*group, "<\\/", "</"), &err);
+tools/repo_check/checks/release_readiness.cpp:220:    t = py::replaceAll(t, "|", "/");
+tools/repo_check/checks/release_readiness.cpp:221:    return py::replaceAll(t, "\n", " ");
+tools/repo_check/checks/release_readiness.cpp:1364:              fx.put(PACKAGING, py::replaceAll(kPackaging, "completeness: stays open.",
+tools/repo_check/checks/style_band_sources.cpp:189:            const auto qn = py::parseFloat(py::replaceAll(q, ",", ""));
+tools/repo_check/checks/ux_baseline.cpp:120:    const std::string text = py::replaceAll(textIn, "\r\n", "\n");
+tools/repo_check/checks/ux_baseline.cpp:421:std::string cell(const Value& v) { return py::replaceAll(py::replaceAll(py::str(v), "|", "\\|"), "\n", " "); }
+tools/repo_check/checks/ux_baseline.cpp:626:    if (py::replaceAll(md, "Automated measurement", "automated measurement").find(kLabel) == std::string::npos)
+tools/repo_check/checks/ux_baseline.cpp:961:    auto journeys = parseJourneys(py::replaceAll(tasksText, "\r\n", "\n"));
+tools/repo_check/checks/ux_baseline.cpp:1103:           [&] { return verifyOf(base, py::replaceAll(md, "utomated measurement - not user research", "utomated run")); }, "DEFECT label");
+tools/repo_check/checks/ux_baseline.cpp:1105:           [&] { return verifyOf(base, py::replaceAll(md, "| J1 First song | novice |", "| J1 First song | novice  |")); },
+tools/repo_check/checks/ux_wireframes.cpp:864:                          cl.set(k, Value::string(py::replaceAll(cl[k].str(), "Ctrl+", "Control ")));

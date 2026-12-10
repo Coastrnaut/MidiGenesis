@@ -2515,6 +2515,17 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.r6_stats_parity_native",
+      "invariant": "MG-1048: three-way parity of product, stats.py and the native statistics oracle on every parity case",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "none",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
       "test": "governance.r6_stats_power",
       "invariant": "MG-705 (R6-121): power and MDE calculator in scripts/experiments/stats.py against tests/r6/stats/power_reference.json (separate enumeration script), one definition per package test, the stats.py E-NN command and the freeze power gate.",
       "consumers": [
@@ -3169,6 +3180,127 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.r8_baseline_fixture",
+      "invariant": "MG-1009: timing summary, coverage denominator and baseline tooling proven on planted inputs",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "none",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_baseline_repeatable",
+      "invariant": "MG-1009: the musical baseline is repeatable (same inputs, same recorded values)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "none",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_build_timing_fixture",
+      "invariant": "MG-1008: build timing runner additions proven on the planted fixture project",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "none",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_candidate_checks_data",
+      "invariant": "MG-1052: disposable candidate check data is valid",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_candidate_checks_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_candidate_checks_selftest",
+      "invariant": "MG-1052: disposable candidate checks (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_candidate_checks_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_capability_catalog",
+      "invariant": "MG-1007: capability catalog per preset and platform from the census listing",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_capability_catalog_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_capability_catalog_selftest",
+      "invariant": "MG-1007: capability catalog (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_capability_catalog_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_coverage_denominator_selftest",
+      "invariant": "MG-1009: coverage denominator (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_coverage_denominator_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_dep_graph_fixture",
+      "invariant": "MG-1006: dependency graph census on a planted fixture project",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_dep_graph_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_dep_graph_selftest",
+      "invariant": "MG-1006: dependency graph census (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_dep_graph_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_disposable_candidate",
+      "invariant": "MG-1052: a stripped disposable copy of a planted candidate builds and checks without docs",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_candidate_checks_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
       "test": "governance.r8_dispositions",
       "invariant": "MG-1004 (Round 8 F03-a, R8F03): the disposition table tests/governance/dispositions.json covers every registered governance.* test (the list comes from this build's CTest registry each run, MG-1005's planned json-v1 contract); R8F03-AC05 oracle isolation by a negative configure of a disposable project (tests/governa...",
       "consumers": [
@@ -3190,6 +3322,61 @@
       "mutation_group": "governance.r8_dispositions_selftest",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_docs_count_selftest",
+      "invariant": "MG-1053 (R8F44): documentation count against the limit, no folder exemption, offline links, spec absence and no product reads, on planted roots",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in tools/repo_check/checks/docs_count.cpp (self-test)",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_docs_spec_absence_fixture",
+      "invariant": "MG-1053 (R8F44-AC05): a retired spec stays reachable at its cited commit and docs-count refuses a present spec",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted present spec and made-up commit in tests/governance/r8/docs_spec_absence.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_e07_mutation_groups",
+      "invariant": "MG-1035: the E07 native fixture keeps the recorded mutation case groups",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "none",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_fault_map",
+      "invariant": "MG-1062/MG-1093: every mapped fault names a registered fault test in this build",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_fault_map_planted",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_fault_map_planted",
+      "invariant": "MG-1062/MG-1093: fault map check (planted cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_fault_map_planted",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
     },
     {
       "test": "governance.r8_freeze_pass",
@@ -3302,6 +3489,28 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.r8_loc_census",
+      "invariant": "MG-1006: every tracked file has a LOC class (no unclassified path)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_loc_census_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_loc_census_selftest",
+      "invariant": "MG-1006: LOC census (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_loc_census_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
       "test": "governance.r8_mgid_unit",
       "invariant": "passes only when the output matches `mgid_test: all [0-9]+ cases pass`",
       "consumers": [
@@ -3315,6 +3524,61 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.r8_module_edges",
+      "invariant": "MG-1029: include edges between product subsystems are recorded; a new edge fails",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_module_edges_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_module_edges_selftest",
+      "invariant": "MG-1029: module edges (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_module_edges_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_musical_baseline",
+      "invariant": "MG-1010: musical baseline on development input read by the independent SMF reader",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_musical_baseline_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_musical_baseline_selftest",
+      "invariant": "MG-1010: musical baseline (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_musical_baseline_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_native_fixture_faults",
+      "invariant": "MG-1035: native fixtures that replace recorded entry archives refuse planted faults",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_native_fixture_faults",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
       "test": "governance.r8_oracle_isolation",
       "invariant": "governance.r8_oracle_isolation (MG-1004, R8F03-AC05, shared execution with R8F33-AC01; distinct assertion kept): a negative configure. A disposable project (tests/governance/r8/oracle_project) is configured with the repository's oracle registration helper; cmake/OracleIndependence.cmake must refuse each contaminated...",
       "consumers": [
@@ -3325,6 +3589,171 @@
       "mutation_group": "planted cases in tests/governance/r8/oracle_isolation.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_python_census",
+      "invariant": "MG-1082: per-script Python census, MG-965 reconciliation record and thin-wrapper retention tags match the tree",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_python_census_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_python_census_selftest",
+      "invariant": "MG-1082: Python census (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_python_census_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_read_trace_fixture",
+      "invariant": "MG-1006: docs read trace records a path built at run time (fixture program)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_read_trace_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_read_trace_selftest",
+      "invariant": "MG-1006: docs read trace (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_read_trace_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_recorded_history",
+      "invariant": "MG-1035: the exact source of every recorded entry archive is reachable in history",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_recorded_history_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_recorded_history_selftest",
+      "invariant": "MG-1035: recorded history (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_recorded_history_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_regex_census",
+      "invariant": "MG-1006: every product regex has a recorded purpose and risk",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_regex_census_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_regex_census_selftest",
+      "invariant": "MG-1006: regex census (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_regex_census_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_release_candidate",
+      "invariant": "MG-1051: the release candidate driver binds a typed checklist to the exact candidate (planted repository)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_release_checklist_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_release_checklist_data",
+      "invariant": "MG-1051: the typed release checklist data is valid",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_release_checklist_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_release_checklist_selftest",
+      "invariant": "MG-1051: typed release checklist (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_release_checklist_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_repo_check_round_names",
+      "invariant": "MG-1028: no round label in checker file names, namespaces or registrations",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_repo_check_round_names_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_repo_check_round_names_selftest",
+      "invariant": "MG-1028: round names (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_repo_check_round_names_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_repo_check_subcommands",
+      "invariant": "MG-1028: the registered mg_repo_check subcommands equal the recorded list (renames keep every name)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_repo_check_subcommands_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_repo_check_subcommands_selftest",
+      "invariant": "MG-1028: subcommand list (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_repo_check_subcommands_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
     },
     {
       "test": "governance.r8_resources_digests",
@@ -3349,6 +3778,42 @@
       "reason": "protects a build invariant (no partial or silent resource registration); planted cases are its own mutants; new in Round 8 (MG-1018)"
     },
     {
+      "test": "governance.r8_retirement",
+      "invariant": "MG-1087 (R8F03): the retirement record tests/governance/retirement.json is consistent with the live CTest registry and the disposition table; retired/relabelled names are unregistered, keep their invariant guarded and are not named in gate/preset/registration files",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "planted cases of the same policy in governance.r8_retirement_selftest (tools/repo_check/checks/retirement.cpp)",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_retirement_selftest",
+      "invariant": "MG-1087 (R8F03-AC01): planted cases of mg_repo_check retirement (removed RC1 file with a kept replacement passes; unguarded, still-registered, stale-disposition, missing-target, stale-reference and malformed rows fail)",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "planted cases in tools/repo_check/checks/retirement.cpp",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_retirement_tl009",
+      "invariant": "MG-1087 (TL-009): the snapshot rule drops only names recorded as retired or relabelled; an unrecorded removal still fails and a malformed table stops the run",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "planted tables in tests/governance/r8/retirement_tl009.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r8_run_honesty",
       "invariant": "governance.r8_run_honesty (MG-1004, R8F03-AC06): planted runners (exit before any assertion, misleading OK, pass on a retry, honest) run with `cmake -P`; each captured log goes through `mg_repo_check run-honesty`; the three dishonest runners are refused with their finding and the honest one is accepted. Every refusa...",
       "consumers": [
@@ -3370,6 +3835,28 @@
       "mutation_group": "governance.r8_run_honesty_selftest",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_source_paths",
+      "invariant": "MG-1029: no build, test or tool file names a moved source path that no longer exists",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_source_paths_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_source_paths_selftest",
+      "invariant": "MG-1029: source paths (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_source_paths_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
     },
     {
       "test": "governance.r8_spec_history_citation",
@@ -3424,6 +3911,45 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.r8_spec_lifecycle_delete",
+      "invariant": "MG-1086 (R8F02-AC04 lifecycle, AC06 staged deletion, owner rule refusal): spec-lifecycle on disposable repositories under the build tree; the refusal driver also runs apply against the real source tree, which must refuse and leave it unchanged (no authorization record exists in this repository)",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance",
+        "label:ledger_cpp"
+      ],
+      "mutation_group": "planted cases in tests/ledger_cpp/spec_lifecycle/delete.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_spec_lifecycle_merge",
+      "invariant": "MG-1086 (R8F02-AC04 lifecycle, AC06 staged deletion, owner rule refusal): spec-lifecycle on disposable repositories under the build tree; the refusal driver also runs apply against the real source tree, which must refuse and leave it unchanged (no authorization record exists in this repository)",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance",
+        "label:ledger_cpp"
+      ],
+      "mutation_group": "planted cases in tests/ledger_cpp/spec_lifecycle/merge.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_spec_lifecycle_refusal",
+      "invariant": "MG-1086 (R8F02-AC04 lifecycle, AC06 staged deletion, owner rule refusal): spec-lifecycle on disposable repositories under the build tree; the refusal driver also runs apply against the real source tree, which must refuse and leave it unchanged (no authorization record exists in this repository)",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance",
+        "label:ledger_cpp"
+      ],
+      "mutation_group": "planted cases in tests/ledger_cpp/spec_lifecycle/refusal.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r8_spec_readers",
       "invariant": "MG-1003: every source that names specs/ is declared operational, historical, speckit or fixture",
       "consumers": [
@@ -3446,6 +3972,28 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.r8_stats_oracle_coverage",
+      "invariant": "MG-1083e: parity coverage record of the stats.py functions the statistics oracle tests call",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_stats_oracle_coverage_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_stats_oracle_coverage_selftest",
+      "invariant": "MG-1083e: stats oracle coverage (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_stats_oracle_coverage_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
       "test": "governance.r8_status_accounting",
       "invariant": "governance.r8_status_accounting (MG-1001, R8F01-AC06, research QA item 2): the evidence report of a ledger copy with a superseded passed feature, a retired feature and a blocked feature shows each feature's own state labelled original, the successor and its state, the retirement reason, the summary rows and the Roun...",
       "consumers": [
@@ -3457,6 +4005,116 @@
       "mutation_group": "planted cases in tests/ledger_cpp/r8/status_accounting.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_test_census",
+      "invariant": "MG-1005: test census of every registered test",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_test_census_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_test_census_selftest",
+      "invariant": "MG-1005: test census (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_test_census_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_test_families",
+      "invariant": "MG-1034: every declared test family registers exactly its declared cases, each with its own TEMP folder",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_test_families_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_test_families_selftest",
+      "invariant": "MG-1034: test families (planted self-test cases of the check, including a crashing child)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_test_families_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_test_paths",
+      "invariant": "MG-1033: no file names a moved test folder that no longer exists",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_test_paths_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_test_paths_selftest",
+      "invariant": "MG-1033: test paths (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_test_paths_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_test_select_fixture",
+      "invariant": "MG-1036: changed-file test selection on a planted repository and test project",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_test_select_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_test_select_selftest",
+      "invariant": "MG-1036: test selection (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_test_select_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_test_temp_reset",
+      "invariant": "MG-1034: every test family case folder is emptied before the cases run",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_test_families_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_timing_summary_selftest",
+      "invariant": "MG-1009: timing summary (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_timing_summary_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
     },
     {
       "test": "governance.reconcile_no_side_effects",
@@ -3816,6 +4474,39 @@
       "mutation_group": "none",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.workspace_sqlite_oracle_native",
+      "invariant": "MG-1083h: native form of the workspace SQLite oracle (D2 conditions a, b, d)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.workspace_sqlite_oracle_native_planted_corrupt",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.workspace_sqlite_oracle_native_planted_corrupt",
+      "invariant": "MG-1083h: native workspace SQLite oracle (planted corrupt database)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.workspace_sqlite_oracle_native_planted_corrupt",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.workspace_sqlite_oracle_native_planted_schema",
+      "invariant": "MG-1083h: native workspace SQLite oracle (planted wrong schema)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.workspace_sqlite_oracle_native_planted_schema",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
     }
   ]
 }

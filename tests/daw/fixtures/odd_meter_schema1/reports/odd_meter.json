@@ -1,0 +1,166 @@
+{
+  "import_seconds": 0.0,
+  "input": "odd_meter.mid",
+  "insert_media_return": 1,
+  "method": "reaper.InsertMedia(file, 1) into an empty project, edit cursor at 0",
+  "project_markers": [
+    {
+      "name": "Verse",
+      "qn": 3.5,
+      "region": false,
+      "sec": 1.75
+    }
+  ],
+  "reaper_version": "fixture (hand-written, no host run)",
+  "tempo_timesig_markers": [
+    {
+      "beat": 0.0,
+      "bpm": 120.0,
+      "index": 0,
+      "linear": false,
+      "measure": 0,
+      "qn": 0.0,
+      "sec": 0.0,
+      "timesig_den": 8,
+      "timesig_num": 7
+    },
+    {
+      "beat": 0.0,
+      "bpm": 100.0,
+      "index": 1,
+      "linear": false,
+      "measure": 1,
+      "qn": 3.5,
+      "sec": 1.75,
+      "timesig_den": 0,
+      "timesig_num": 0
+    },
+    {
+      "beat": 0.0,
+      "bpm": 100.0,
+      "index": 2,
+      "linear": false,
+      "measure": 2,
+      "qn": 7.0,
+      "sec": 3.85,
+      "timesig_den": 4,
+      "timesig_num": 4
+    }
+  ],
+  "track_count": 2,
+  "tracks": [
+    {
+      "index": 0,
+      "items": [
+        {
+          "end_qn": 11.0,
+          "is_midi": true,
+          "length_sec": 6.25,
+          "midi": {
+            "cc_lanes": [
+              {
+                "cc": 1,
+                "count": 3,
+                "first_qn": 0.0,
+                "first_value": 10,
+                "last_qn": 5.0,
+                "last_value": 100
+              }
+            ],
+            "first_note_qn": 0.0,
+            "first_note_sec": 0.0,
+            "last_note_end_qn": 10.0,
+            "last_note_end_sec": 5.65,
+            "note_channels": [
+              0
+            ],
+            "notes": 12,
+            "other_channel_events": {
+              "pitch_bend": {
+                "count": 3,
+                "first_qn": 1.0,
+                "last_qn": 6.0
+              }
+            },
+            "pitch_max": 72,
+            "pitch_min": 60,
+            "program_changes": [
+              {
+                "channel": 0,
+                "program": 0,
+                "qn": 0.0
+              }
+            ],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0.0,
+          "position_sec": 0.0,
+          "take_name": "Keys",
+          "takes": 1
+        }
+      ],
+      "name": "Keys"
+    },
+    {
+      "index": 1,
+      "items": [
+        {
+          "end_qn": 11.0,
+          "is_midi": true,
+          "length_sec": 6.25,
+          "midi": {
+            "cc_lanes": [
+              {
+                "cc": 7,
+                "count": 1,
+                "first_qn": 0.0,
+                "first_value": 90,
+                "last_qn": 0.0,
+                "last_value": 90
+              }
+            ],
+            "first_note_qn": 0.0,
+            "first_note_sec": 0.0,
+            "last_note_end_qn": 11.0,
+            "last_note_end_sec": 6.25,
+            "note_channels": [
+              1
+            ],
+            "notes": 4,
+            "other_channel_events": {
+              "channel_pressure": {
+                "count": 1,
+                "first_qn": 3.5,
+                "last_qn": 3.5
+              },
+              "poly_aftertouch": {
+                "count": 1,
+                "first_qn": 7.0,
+                "last_qn": 7.0
+              }
+            },
+            "pitch_max": 43,
+            "pitch_min": 36,
+            "program_changes": [
+              {
+                "channel": 1,
+                "program": 33,
+                "qn": 0.0
+              }
+            ],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0.0,
+          "position_sec": 0.0,
+          "take_name": "Bass",
+          "takes": 1
+        }
+      ],
+      "name": "Bass"
+    }
+  ]
+}

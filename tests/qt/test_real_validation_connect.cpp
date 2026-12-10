@@ -430,10 +430,13 @@ void TestRealValidationConnect::shareFlagsRefusedWithoutSending() {
              2);
     QCOMPARE(run(shareRun(ledger, path("share-spendfile")) + QStringList{"--spend-file", path("elsewhere.jsonl")}), 2);
     // A real (non-mock) Claude run without --share is refused before any chain exists: the Round 5 route is closed.
+    // MG-1078: the authorization gate runs first, so the refusal is auth.missing (no --authorization record), exit 3,
+    // written to authorization-refused.json; no wire log exists, nothing was sent.
     QCOMPARE(run({"aisong", "--out", path("share-none"), "--work", path("share-none-w"), "--provider", "claude", "--key-file", keyFile_}), 3);
-    const Json r = readJson(QDir(path("share-none")).filePath("result.json"));
-    QVERIFY2(QString::fromStdString(r["error"].asString()).contains("--share research|engineering"), r.dump().c_str());
-    QCOMPARE(r["wire_log_totals"]["dispatched"].asInt(), std::int64_t(0));
+    const Json r = readJson(QDir(path("share-none")).filePath("authorization-refused.json"));
+    QCOMPARE(QString::fromStdString(r["verdict"].asString()), QString("refused"));
+    QVERIFY2(QString::fromStdString(r["code"].asString()) == QString("auth.missing"), r.dump().c_str());
+    QVERIFY(!QFileInfo::exists(QDir(path("share-none")).filePath("wire.jsonl")));
 }
 
 void TestRealValidationConnect::shareCapRefusesBeforeSending() {

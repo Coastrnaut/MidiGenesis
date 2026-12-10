@@ -29,6 +29,19 @@ reg:tests/qt/	studio-ui
 reg:tests/qt_headless/	studio-ui
 reg:tests/r6/	r6-experiments
 reg:tests/r7/	r7-evidence
+reg:tests/cli/studio/analyze_outputs/	cli	r7
+reg:tests/theory/fixtures/	theory	r7
+reg:tests/ai/multikey/	ai-provider	r6
+reg:tests/cli/studio/corpus/	cli	r7
+reg:tests/cli/studio/lab/check/	cli	r7
+reg:tests/cli/studio/plan/check/	cli	r7
+reg:tests/cli/studio/smf/	cli	r7
+reg:tests/album/checks/	album	r6
+reg:tests/ai/audit/	ai-provider	r6
+reg:tests/ai/budget/	ai-provider	r6
+reg:tests/orchestration/recheck/	orchestration	r6
+reg:tests/orchestration/revision/	orchestration	r6
+reg:tests/workspace/semantic_merge/	song-workspace	r6
 reg:tests/regression/	regression
 reg:tests/repo_check/	governance-tooling
 reg:tests/scripts/	governance-tooling
@@ -57,4 +70,5 @@ reg:tests/windows_only.cmake	platform-windows
 reg:tests/revision_route.cmake	song-workspace
 reg:tests/brief_adherence.cmake	evaluation-metrics
 name:governance.	governance-tooling
+name:governance.r6_multikey_redaction	governance-tooling	r6
 name:docs.	docs-governance

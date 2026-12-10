@@ -4,3 +4,9 @@ Noted, not gaps:
 - FR-011 product leg: the oracle side is complete. With -DPRODUCT the test fails as "not wired" until MG-1045 provides the scoring command (S-3). This is an open item.
 - The result carries two extra informational fields, output_present and plant (LOW, kept: they name a missing output and a test-only run).
 - compare --theory-result is recorded in contracts/oracle-lock-cli.md.
+
+MG-1102 /speckit-converge, 2026-12-10 (after MG-1045 merged, da5adfc94): first pass appended Phase 8 (T018-T022) for the
+product leg (FR-011, US3/AC4, FR-013, FR-014, FR-016). /speckit-implement completed them. Second pass: converged,
+0 findings; FR-015 scope holds (no diff under src/, include/, scripts/experiments/, tests/oracles/fileformat/,
+cmake/OracleIndependence.cmake since the merge); oracle.lock_contract with the product leg 5.66 s (SC-005).
+Open for research: product divergences PL-01..PL-05 (tests/oracles/lock/product-divergences.json), G21d, P04/P06.

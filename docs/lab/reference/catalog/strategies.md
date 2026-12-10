@@ -234,7 +234,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | Two voices follow sin(3t) and sin(2t + pi/4) (a Lissajous figure) in quarter notes. |  |  |  |  |  |  |
 | 114 | `mandelbrot_escape_melody` | Mandelbrot escape melody | 1 | fractal | lead | imag [-1.0..1.00] | Mandelbrot set escape-time algorithm; original implementation | `b24f60cca29d` |
 |  |  | Escape-time counts along a line through the Mandelbrot set become scale degrees. |  |  |  |  |  |  |
-| 115 | `ambient_texture` | Ambient texture | 1 | ambient | pad | - | Generative ambient practice; original implementation | `ff424f03fe89` |
+| 115 | `ambient_texture` | Ambient texture | 2 | ambient | pad | - | Generative ambient practice; original implementation | `021a6489e508` |
 |  |  | Drones, slow stochastic swells and sparse high sparkles under a per-bar density cap. |  |  |  |  |  |  |
 | 116 | `drone_fifths` | Drone fifths | 1 | ambient | pad | - | Drone practice; original implementation | `c16131e1deb2` |
 |  |  | Tonic-fifth drone re-articulated every four bars with an octave doubling on alternate statements. |  |  |  |  |  |  |

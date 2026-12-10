@@ -30,7 +30,7 @@
 ## Requirement Consistency
 
 - [x] CHK014 Do the G12b values in the scenarios agree with the second-pass ruling A1 (notes left out of O, D_lock = 4)? [Consistency, Spec §US2 #5]
-- [x] CHK015 Do the planted-value counts agree between SC-002, FR-013 and the quickstart (26 S-6 rows plus 3 = 29)? [Consistency, Spec §SC-002]
+- [x] CHK015 Do the planted-value counts agree between SC-002, FR-013 and the quickstart (26 S-6 rows plus G11b, G11c, G22 and research's G21d = 30; a6 2026-12-10)? [Consistency, Spec §SC-002]
 - [x] CHK016 Is the key method consistently assigned to the theory oracle across FR-008, FR-009 and US4? [Consistency, Spec §FR-009]
 - [x] CHK017 Do the files the plan touches agree with the no-change list of FR-015 (fileformat read only, guard untouched)? [Consistency, Spec §FR-015, plan Project Structure]
 

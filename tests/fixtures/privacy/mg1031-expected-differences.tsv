@@ -43,3 +43,6 @@ generated:unicode	generated texts with invisible characters or Unicode spaces
 mask-connect-bearer-nbsp	redactKey: bearer + U+00A0 masked (old: missed)
 mask-cred-skant-zw	redactSecrets: key split by U+200B masked (old: missed)
 mask-cred-bearer-nbsp	redactSecrets: U+00A0 after bearer is part of the kept prefix (old: masked with the token); the token is masked in both
+# MG-1031b: third-party keys glued to a key-character prefix (spec specs/1112-mg-1031b-glued-key-boundary FR-001/FR-002).
+tp-sk-after-dash	generic sk- key after '-' redacted (old: missed; the boundary class excluded '-')
+generated:glued_key	generated texts with a GitHub, AWS or Slack key after a key character, or an sk- key after - or _

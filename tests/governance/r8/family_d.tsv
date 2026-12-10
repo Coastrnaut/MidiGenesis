@@ -75,9 +75,9 @@ tests/r6/e64/test_e64_entry.py	historical-parity	research.r7_equiv_e64	extended-
 tests/r6/e65/test_e65.py	helper	-	extended-after-audit	imported only by historical parity code (tests/r6/e65/test_e65_entry.py); retired with them
 tests/r6/e65/test_e65_entry.py	historical-parity	research.r7_equiv_e65;research.r7_equiv_e65_failing_verdict	extended-after-audit	Round 7 old-vs-native equivalence test (research.r7_equiv_*); tier_extended after its OD-R8-15 audit row, retired with the old side (MG-1084)
 tests/r6/holdout/standin.py	helper	-	extended-after-audit	imported only by historical parity code (tests/r6/e43/test_e43.py, tests/r6/e43/test_e43_entry.py, tests/r6/e63/test_e63.py); retired with them
-tests/r6/paper/citations/test_citations.py	active-check	governance.r6_citations_cache_hashes;governance.r6_citations_keys;governance.r6_citations_recount;governance.r6_citations_source_pins	MG-1083-F	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
+tests/r6/paper/citations/test_citations.py	active-check	governance.r6_citations_cache_hashes;governance.r6_citations_keys;governance.r6_citations_recount;governance.r6_citations_source_pins	MG-1083f	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
 tests/r6/paper/claims/claims_common.py	helper	-	extended-after-audit	imported only by historical parity code (tests/evidence/claims/oracle.py, tests/r6/paper/tables/test_tables.py); retired with them
-tests/r6/paper/claims/residual_family_holm_once.py	helper	-	MG-1083-F	no starting test and no family D importer found; reached from CMake scripts or kept data; review in its area slice
+tests/r6/paper/claims/residual_family_holm_once.py	helper	-	MG-1083f	no starting test and no family D importer found; reached from CMake scripts or kept data; review in its area slice
 tests/r6/paper/tables/test_tables.py	helper	-	extended-after-audit	imported only by historical parity code (tests/evidence/claims/oracle.py); retired with them
 tests/r6/pipeline/cleanroom/cleanroom_common.py	helper	-	MG-1083c5	imported by tests/r6/pipeline/cleanroom/test_cleanroom_planted_diff.py, tests/r6/r7/cleanroom_check.py; converted with its first active importer
 tests/r6/pipeline/cleanroom/test_cleanroom_planted_diff.py	helper	-	MG-1083c5	imported by tests/r6/r7/cleanroom_check.py; converted with its first active importer
@@ -103,16 +103,16 @@ tests/r6/runner/entry_sim.py	helper	-	extended-after-audit	imported only by hist
 tests/r6/runner/oracle_evidence.py	helper	-	MG-1083c5	imported by tests/evidence/bundle/oracle.py, tests/evidence/cards/oracle.py, tests/evidence/claims/oracle.py, tests/evidence/registry/oracle.py...; converted with its first active importer
 tests/r6/runner/oracle_runner.py	helper	-	MG-1083c4	imported by tests/r6/stats/test_null_wording.py and the eNN historical parity tests; kept while imported (R8F35-AC02); moved here from slice B (2026-12-10)
 tests/r6/runner/plant.py	helper	-	MG-1083c4	imported by tests/r6/pipeline/orchestrator/pipeline_plant.py, tests/r6/r7/test_recording_step.py...; converted with its first active importer
-tests/r6/runner/tmpclean.py	helper	-	MG-1083-F	imported by tests/evidence/entries/m4/equiv_m4.py, tests/r6/e04/test_e04_entry.py, tests/r6/e17/test_e17.py, tests/r6/e32/test_e32_entry.py...; converted with its first active importer
-tests/r6/stats/power_reference.py	helper	-	MG-1083-E	imported by tests/r6/stats/test_power.py; converted with its first active importer
-tests/r6/stats/stats_reference.py	helper	-	MG-1083-E	imported by tests/r6/stats/test_validation.py; converted with its first active importer
-tests/r6/stats/test_construct_stats.py	active-check	governance.r6_construct_stats;governance.r6_mtmm_stats	MG-1083-E	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
-tests/r6/stats/test_effects.py	active-check	governance.r6_stats_effects	MG-1083-E	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
-tests/r6/stats/test_multiplicity.py	active-check	governance.r6_multiplicity_claim_families;governance.r6_multiplicity_registry;governance.r6_multiplicity_unregistered_refused	MG-1083-E	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
-tests/r6/stats/test_multiverse.py	active-check	governance.r6_multiverse	MG-1083-E	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
-tests/r6/stats/test_null_wording.py	active-check	governance.r6_null_wording	MG-1083-E	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
-tests/r6/stats/test_power.py	active-check	governance.r6_stats_power	MG-1083-E	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
-tests/r6/stats/test_tost.py	active-check	governance.r6_stats_tost	MG-1083-E	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
-tests/r6/stats/test_validation.py	active-check	governance.r6_stats_cluster_bootstrap_sim;governance.r6_stats_reference_values	MG-1083-E	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
-tests/scripts/test_workspace_fault_oracle.py	oracle	governance.workspace_fault_oracle	MG-1083-H	independent workspace reference (sqlite/fault); a native successor keeps an independent expected-value source
-tests/scripts/test_workspace_sqlite_oracle.py	oracle	governance.workspace_sqlite_oracle	MG-1083-H	independent workspace reference (sqlite/fault); a native successor keeps an independent expected-value source
+tests/r6/runner/tmpclean.py	helper	-	MG-1083f	imported by tests/evidence/entries/m4/equiv_m4.py, tests/r6/e04/test_e04_entry.py, tests/r6/e17/test_e17.py, tests/r6/e32/test_e32_entry.py...; converted with its first active importer
+tests/r6/stats/power_reference.py	helper	-	MG-1083e	imported by tests/r6/stats/test_power.py; converted with its first active importer
+tests/r6/stats/stats_reference.py	helper	-	MG-1083e	imported by tests/r6/stats/test_validation.py; converted with its first active importer
+tests/r6/stats/test_construct_stats.py	active-check	governance.r6_construct_stats;governance.r6_mtmm_stats	MG-1083e	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
+tests/r6/stats/test_effects.py	active-check	governance.r6_stats_effects	MG-1083e	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
+tests/r6/stats/test_multiplicity.py	active-check	governance.r6_multiplicity_claim_families;governance.r6_multiplicity_registry;governance.r6_multiplicity_unregistered_refused	MG-1083e	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
+tests/r6/stats/test_multiverse.py	active-check	governance.r6_multiverse	MG-1083e	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
+tests/r6/stats/test_null_wording.py	active-check	governance.r6_null_wording	MG-1083e	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
+tests/r6/stats/test_power.py	active-check	governance.r6_stats_power	MG-1083e	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
+tests/r6/stats/test_tost.py	active-check	governance.r6_stats_tost	MG-1083e	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
+tests/r6/stats/test_validation.py	active-check	governance.r6_stats_cluster_bootstrap_sim;governance.r6_stats_reference_values	MG-1083e	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
+tests/scripts/test_workspace_fault_oracle.py	oracle	governance.workspace_fault_oracle	MG-1083h	independent workspace reference (sqlite/fault); a native successor keeps an independent expected-value source
+tests/scripts/test_workspace_sqlite_oracle.py	oracle	governance.workspace_sqlite_oracle	MG-1083h	independent workspace reference (sqlite/fault); a native successor keeps an independent expected-value source

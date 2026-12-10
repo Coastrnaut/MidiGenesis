@@ -2,6 +2,8 @@
 # declared with mg_test_program(<runner> <name> ...) and linked into one of three runners (mg_core_tests, mg_qt_tests,
 # mg_studio_tests); see tests/cmake/MidiGenesisTestRunners.cmake.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/MidiGenesisTestRunners.cmake")
+# MG-1034: test families declared once (mg_param_tests), each case with its own TEMP folder under <build>/test-temp.
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/MidiGenesisParamTests.cmake")
 set(MG_FIXTURE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
 # Chore C47c-1: separator after ${MG_QT_BIN_DIR} in test ENVIRONMENT "PATH=..." values. On Windows it is the escaped
 # list separator, so every generated string is the same as the former literal "\;"; elsewhere PATH joins with ':'.
@@ -56,7 +58,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/provider.cmake")
 # MG-692 (R6-113): tool contract audit.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/toolsafety/toolsafety.cmake")
 # MG-871: multi-key Claude key ring and announced key rollover.
-include("${CMAKE_CURRENT_SOURCE_DIR}/r6/multikey/multikey.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/ai/multikey/multikey.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/keys/keys.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/roles/roles.cmake")  # MG-688
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/critique/critique.cmake")  # MG-731
@@ -75,6 +77,12 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/ledger_cpp/CMakeLists.txt")
 include("${CMAKE_CURRENT_SOURCE_DIR}/export/smf_contract/CMakeLists.txt")
 # MG-1041 (Round 8 F11-5): bundle staging, replace consent, safe names, repeat identity (export.bundle_safety).
 include("${CMAKE_CURRENT_SOURCE_DIR}/export/bundle_safety/CMakeLists.txt")
+# MG-1088 (Round 8 F22-1): REAPER report schema 2, exact note/event comparator (daw.reaper_schema2_exact).
+include("${CMAKE_CURRENT_SOURCE_DIR}/daw/CMakeLists.txt")
+# MG-1059..1071 (Round 8 F14-F16): scoped regeneration, proposals and undo, region context, motif development.
+include("${CMAKE_CURRENT_SOURCE_DIR}/regen_scope.cmake")
+# MG-1092 (Round 8 F40-A): reliability cases (crash save, races, write failure, malformed input, process cleanup) and the fault map.
+include("${CMAKE_CURRENT_SOURCE_DIR}/reliability/CMakeLists.txt")
 # MG-906 (Round 7 G1): mg_evidence skeleton and guard (later G1/G2/G6/OA-OD commands add their tests there).
 include("${CMAKE_CURRENT_SOURCE_DIR}/evidence/CMakeLists.txt")
 
@@ -173,6 +181,20 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round5_handoff.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_register_planner.cmake")
 # Research mismatch items 11a and 12: brief adherence and the full-song revision loop as product routes.
 include("${CMAKE_CURRENT_SOURCE_DIR}/brief_adherence.cmake")
+# MG-1054: finding record and actual-event checks (Qt-free).
+include("${CMAKE_CURRENT_SOURCE_DIR}/findings.cmake")
+# MG-1056: hook candidates and their checks (Qt-free).
+include("${CMAKE_CURRENT_SOURCE_DIR}/hook_checks.cmake")
+# MG-1063: rhythm guide, guided bass, swing and the coordinated song route (Qt-free).
+include("${CMAKE_CURRENT_SOURCE_DIR}/rhythm_guide.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/dynamics_articulation.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/additive_meter.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/song_from_source.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/song_from_source_meter.cmake")
+# MG-1057: finding repair refused inside protected scope (Qt-free).
+include("${CMAKE_CURRENT_SOURCE_DIR}/findings_repair.cmake")
+# MG-1055: inspector findings (Qt-free).
+include("${CMAKE_CURRENT_SOURCE_DIR}/inspector_findings.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/revision_route.cmake")
 
 # Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.
@@ -199,7 +221,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r6_screen.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6_campaign_guards.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/qt_headless.cmake")
 # Round 7 G4 (MG-920..MG-923): analysis-output commands (form score, seam table, lock cases, auto trace, attributes).
-include("${CMAKE_CURRENT_SOURCE_DIR}/r7/analysis_outputs/analysis_outputs.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/analyze_outputs/analysis_outputs.cmake")
 # Round 7 group L3 (MG-989..MG-991): Linux Qt services and hosts on the platform seams.
 include("${CMAKE_CURRENT_SOURCE_DIR}/r7/linux_qt/linux_qt.cmake")
 
@@ -212,6 +234,9 @@ if(Python3_EXECUTABLE)
 endif()
 
 # Link every mg_test_program into its runner (mg_core_tests, mg_qt_tests, mg_studio_tests).
+# MG-1035 (R8F25): native fixtures replacing recorded entry archives (pilot E07); declares a core-runner program, so
+# it sits before mg_finalize_test_runners().
+include("${CMAKE_CURRENT_SOURCE_DIR}/fixtures/native/native_fixtures.cmake")
 mg_finalize_test_runners()
 
 # Host-independent studio tests (MG-535/MG-536 follow-up): without a stored choice the studio follows the Windows text

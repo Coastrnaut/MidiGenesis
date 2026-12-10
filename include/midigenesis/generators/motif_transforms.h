@@ -53,6 +53,10 @@ Result<Figure> interpolate(const Figure& f, int maxFill);          // maxFill in
 Result<Figure> displace(const Figure& f, Tick offset);             // 0 <= offset <= span, cyclic
 Result<Figure> augmentRational(const Figure& f, int p, int q);     // 1 <= q <= p <= 8q, q <= 8
 Result<Figure> diminishRational(const Figure& f, int p, int q);    // 1 <= p <= q <= 8
+// MG-1070: each pair of adjacent equal notes (the second starting where the first ends) becomes 3:1 of their sum; other
+// notes are kept. Not listed in transformCatalog(). motif.invalid when no pair qualifies or a note would be shorter
+// than kMinFigureNote; motif.locked when a locked note would change.
+Result<Figure> dottedPairs(const Figure& f);
 Result<Figure> progressiveRhythm(const Figure& f, double endFactor);  // [0.5, 2]
 // Dynamics transform (locked notes keep their velocity).
 Result<Figure> reinterpretMeter(const Figure& f, const std::vector<int>& groups, Tick unit);  // groups 1..8 units, unit >= 30

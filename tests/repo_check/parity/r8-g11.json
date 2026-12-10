@@ -1,0 +1,33 @@
+{
+  "batch": "R8-G11",
+  "mg": "MG-1036, MG-1051, MG-1052",
+  "note": "Round 8 group G11: new checks only (no Python or script replaced), so no old/new parity cases",
+  "checks": [
+    {
+      "check": "test-select",
+      "tests": [
+        "governance.r8_test_select_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "release-checklist",
+      "tests": [
+        "governance.r8_release_checklist_selftest",
+        "governance.r8_release_checklist_data"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "candidate-checks",
+      "tests": [
+        "governance.r8_candidate_checks_selftest",
+        "governance.r8_candidate_checks_data"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}

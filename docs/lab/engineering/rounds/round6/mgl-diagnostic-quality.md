@@ -195,6 +195,7 @@ Instances: 3575 hand-written seed variants, 30 MG-726 invalid-mode cases.
 |---|---|---|
 | `mgl.beat` | value | internal value-parse result; every caller wraps it in a stage code (bad_beat, bad_duration, bad_pitch, schema.*) |
 | `mgl.compile.clipped` | compile | defensive: the engine registry already confines engine output to the requested bars (MG-051), so no shipped engine reaches it |
+| `mgl.compile.development_fold` | compile | only with CompileOptions::developmentFoldDiagnostics (MG-1071); the census compiles with the default options |
 | `mgl.compile.engine_failed` | compile | needs an engine that fails at run time; no shipped engine fails on a validated plan |
 | `mgl.compile.invalid_score` | compile | internal consistency guard after compile; a validated plan does not reach it |
 | `mgl.compile.locked_chord` | compile | needs a base composition (locks or another time map); the census compiles without a base |
