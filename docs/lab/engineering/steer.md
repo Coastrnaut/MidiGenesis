@@ -278,3 +278,7 @@ in the lead session.
 ### 13.0a Opening update (research/paper f8d943868, 2026-12-10)
 
 §1 now reads: E32's primary is graded under the registered rule and is reported as frozen not_run plus a corrected-build re-analysis (deviation item 46; outcome null, mean recall 0.4958 against the 0.8 target; rulings §25, §29). The §1 question becomes: 'Is reporting E32 as two lines (frozen not_run, corrected-build null) clearer than one line with a deviation note?'
+
+### 13.0b Opening update (research/paper 079301836, 2026-12-10; supersedes 13.0a)
+
+§1 E32 is reported in three lines: (1) frozen not_run; (2) corrected-build re-analysis, done (deviation item 46): outcome null, mean recall 0.4958 against the 0.8 target (rulings §29); (3) still planned: the exploratory rerun after the Round 8 album-route fix (MG-1111), under rulings §25 (ii). The §1 question stays: 'Is reporting E32 three ways clearer than one line with a deviation note?'
