@@ -55,7 +55,7 @@ foreach(row IN LISTS rows)
     list(GET f 4 new)
     list(GET f 5 state)
     list(GET f 6 fragment)
-    string(REPLACE "\n" "\n" new "${new}")
+    string(REPLACE "<NL>" "\n" new "${new}")
     # Count occurrences of old in the agreeing report.
     string(REPLACE "${old}" "" stripped "${base}")
     string(LENGTH "${base}" lb)
