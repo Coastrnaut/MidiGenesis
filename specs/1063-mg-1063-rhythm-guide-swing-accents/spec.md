@@ -1,131 +1,181 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Rhythm guide, swing and kick/bass accents
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/mg-1063-1067-rhythm` (group G15; spec folder
+`specs/1063-mg-1063-rhythm-guide-swing-accents`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1063 (Round 8, handle F18-a slice 1, group G15, wave 3). Plan entry "MG-1063 — F18-a (slice 1)" in
+`docs/lab/engineering/rounds/round8/round8-plan.md`; master plan `round8-master-plan.md` §3.2 (code inspection of
+bass_interaction / rhythm_arrangement / song.cpp), §3.3 POP-02, §R8F18 and §6 "F18 acceptance references"
+(R8F18-AC01 swing, AC02 accent relationship, AC05 energy/space). Predecessors MG-1010 (musical baseline), MG-1037
+(independent SMF oracle), MG-1044 (kit attempt records, soft: paired DEV-X1 run), MG-1054 (finding record). Later id
+MG-1068 (recipes) will expose the coordinated flag defined here; it is not a predecessor.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are a person building a pop song who wants the bass to lock with the kick drum, the later loop-to-song
+composer (MG-1066) and recipes (MG-1068) that call the coordinated route, and independent music QA who checks the
+actual final MIDI events.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Bass follows the actual kick drum (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+A person generates drums and wants a bass line that hits with the real kick accents and fills the spaces between them,
+not a line built from an invented guide melody.
 
-[Describe this user journey in plain language]
+**Why this priority**: the master plan's code inspection found no real cross-role drum coupling; POP-02 needs it.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: build a kick pattern by hand (known onsets and accents over 2 bars at 480 PPQ), run the guided
+bass, and compare every bass onset with a hand table of shared and complementary positions.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a hand kick pattern with accents on beats 1 and 3 of each 4/4 bar and the default controls, **When** the
+   guided bass runs, **Then** a bass onset sits exactly on every accented kick onset (shared accents), at least one
+   bass onset sits on an off-beat eighth with no kick (complementary), and the bass onset set is not identical to the
+   kick onset set (R8F18-AC02).
+2. **Given** the same pattern with one kick moved 1 tick later than the planted bass accent, **When** the relationship
+   diagnostic runs over the two tracks, **Then** it reports one `rhythm.accent_displaced` finding naming the bar,
+   beat and tick distance (R8F18-AC02 negative).
+3. **Given** one changed kick onset in the guide (bar 2 beat 2 added), **When** the guided bass reruns with the same
+   seed, **Then** only bass events in that bar change and a shared bass onset appears at the added kick
+   (local response, not a global shift).
+4. **Given** an empty guide, a guide onset outside the span, a negative tick or a guide over a span shorter than two
+   bars, **When** the guided bass runs, **Then** it refuses with a named error (`rhythm_guide.empty`,
+   `rhythm_guide.bad_tick`, `bass_interaction.infeasible`) and returns no notes.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Deterministic swing of eighth-note pairs (Priority: P1)
 
-[Describe this user journey in plain language]
+A person asks for swung eighths and wants the off-beat eighth of each pair delayed by an exact, predictable amount
+with downbeats untouched.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: AC01 is a hand-tick check; swing is the simplest shared timing primitive for the later slices.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: a hand tick table at 480 PPQ (straight eighths, ratio 2/3 and 0.6) compared with the output.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** eighth notes at ticks 0, 240, 480, 720 (480 PPQ, 4/4) and swing ratio 2/3, **When** swing is applied,
+   **Then** the onsets are 0, 320, 480, 800, durations keep each note's end where that end is after the new start,
+   and no tick is negative (R8F18-AC01).
+2. **Given** a ratio outside 0.5..0.75 or a note with a negative start, **When** swing is applied, **Then** it
+   refuses (`rhythm.swing_ratio`, `rhythm.bad_tick`) and returns no notes.
+3. **Given** a conversion that uses the wrong beat length (ticks per eighth taken as the beat), **When** its output is
+   compared with the hand table, **Then** the comparison fails (the test plants this wrong conversion as a negative).
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Energy and space change the bass in observable ways (Priority: P2)
 
-[Describe this user journey in plain language]
+A person compares a restrained and a driving bass over the same region and seed.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: AC05; it gives the person two explicit, comparable alternatives.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: run the guided bass twice on the same guide and seed with (energy 0.2, space 0.6) and
+(energy 0.9, space 0.0); compare note counts and mean velocity; check tempo map and the kick notes are unchanged.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the same guide, region and seed, **When** the two controls run, **Then** the driving bass has strictly
+   more onsets and a higher mean velocity than the restrained bass (R8F18-AC05).
+2. **Given** either run, **When** the result is compared with the input composition, **Then** the tempo map, the
+   meter, the drum notes and every note outside the bass track are byte-identical (no silent tempo or protected edit).
 
 ---
 
-[Add more user stories as needed, each with an assigned priority]
+### User Story 4 - Opt-in coordinated song route; default unchanged (Priority: P1)
+
+A song engine caller sets an explicit coordinated flag; drums are generated before bass and the bass is guided by the
+actual kick. Callers that do not set the flag get exactly today's output.
+
+**Why this priority**: compatibility with every existing seed and golden is a hard rule.
+
+**Independent Test**: compose with fixed seeds and presets with the flag absent and compare SMF hashes with hashes
+pinned from the build before this feature; compose with the flag set and check the final (post groove/humanize)
+events: every shared bass accent onset equals a final kick onset.
+
+**Acceptance Scenarios**:
+
+1. **Given** five presets with drums and bass and seeds 1 and 7, **When** composeSong runs without the flag,
+   **Then** every output hashes to the value pinned before the change.
+2. **Given** the synthwave preset with the flag set, **When** composeSong runs, **Then** each section with drums and
+   bass has a bass track whose final onsets include every final accented kick onset of that section, the track order
+   and names are unchanged, and the report names the coordinated route.
+3. **Given** the flag set and a section in which the drums are absent (energy below the drum role's threshold),
+   **When** composeSong runs, **Then** that section's bass uses the role's normal engine and the report says so
+   (documented fallback, never silent).
+4. **Given** the flag set twice with the same seed, **When** composeSong runs, **Then** both outputs are
+   byte-identical.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Kick on the last tick of the span: the shared bass note is clipped to the span end, duration at least 1 tick.
+- Two kick onsets closer than a sixteenth: both are shared accents; bass duration ends at the next onset (no overlap).
+- Non-4/4 meters (3/4, 6/8): beats come from the time map; complementary offbeats are the half-beat positions.
+- A guide built from a track with no kick pitch (35 or 36): `rhythm_guide.empty`.
+- Swing on notes already off the eighth grid: unchanged (only exact off-beat eighth onsets move).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The system MUST provide an immutable rhythm guide: role name, half-open absolute tick span
+  [start, end), and a sorted list of onsets (tick, velocity, accent flag) taken from the GM kick pitches 35 and 36 of
+  given notes; an onset is an accent when it falls exactly on a beat of the time map or its velocity is at least 100.
+- **FR-002**: Building a guide MUST refuse an empty span, an end before the start, a negative tick and a source with no
+  kick note inside the span, with the named errors of User Story 1.
+- **FR-003**: The system MUST provide a guided bass operation, `bi_kick_guided` version 1, reading only the guide and
+  the strategy input (chords, key, register, span); it places a chord-root bass onset on every accented kick onset,
+  keeps non-accented kick onsets as shared onsets with probability (1 - space), and adds complementary bass onsets on
+  off-beat eighth positions without a kick, round(energy x free positions) per bar, at least one per bar when
+  energy > 0 and a free position exists.
+- **FR-004**: The guided bass MUST be deterministic for the same guide, input, controls and seed; it MUST NOT read or
+  modify any other track, the tempo map or the meter.
+- **FR-005**: Energy (0..1, default 0.5) and space (0..1, default 0.25) MUST be explicit controls; values outside 0..1
+  are refused (`rhythm_guide.bad_control`). Higher energy raises complementary density and velocity.
+- **FR-006**: The relationship diagnostic MUST report, for a kick and a bass note list over a span: shared onsets,
+  complementary bass onsets, `rhythm.accent_displaced` findings (an accented kick with a bass onset 1..(half beat - 1)
+  ticks away and none exactly on it) and `rhythm.identical_rhythm` (advisory) when the two onset sets are equal; each
+  finding uses the MG-1054 finding record (code, severity, location bar/beat/tick).
+- **FR-007**: The system MUST provide swing of eighth-note pairs: an onset exactly half a beat after a beat start moves
+  to beat start + round(beat x ratio), ratio in [0.5, 0.75]; other onsets are unchanged; a moved note keeps its end
+  when the end is after the new start, else keeps its duration; refusals as in User Story 2.
+- **FR-008**: The song engine request MUST gain an explicit coordinated flag (default off). With the flag off the
+  engine MUST take the exact existing route (role order, random substreams, errors and output bytes).
+- **FR-009**: With the flag on, the engine MUST generate the Drums role before the Bass role (track order in the
+  output unchanged), build a guide per section from the generated drum notes, run the guided bass for that section,
+  and fall back to the role's engine with a report note when the guide is refused.
+- **FR-010**: With the flag on, groove and humanization MUST NOT defeat the relationship: bass timing humanization is
+  off for the coordinated bass (velocity and gate humanization stay), and the final events MUST satisfy that every
+  shared bass onset equals a final kick onset; the report records `coordinated kick-bass route`.
+- **FR-011**: The existing six bass interaction strategies, their ids and outputs MUST stay unchanged; the guided
+  operation is not added to the general strategy registry in this slice (it needs a guide no registry caller has).
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Rhythm guide**: role, span, onsets (tick, velocity, accent); read-only for one synchronous operation.
+- **Guided bass controls**: energy, space, seed.
+- **Relationship report**: shared, complementary, displaced findings, identical flag.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of hand-table swing cases match tick for tick, and the planted wrong conversion is caught.
+- **SC-002**: On the hand kick fixture, 100% of accented kick onsets have a bass onset at the same tick, and the bass
+  onset set differs from the kick onset set; the planted displaced accent produces exactly one displaced finding.
+- **SC-003**: The driving control yields strictly more bass onsets and a higher mean velocity than the restrained
+  control on the same guide and seed, with 0 changes outside the bass.
+- **SC-004**: 10 of 10 pinned default compositions (5 presets x 2 seeds) are byte-identical to the pre-change hashes.
+- **SC-005**: In the coordinated synthwave song, 100% of shared bass onsets coincide with a final kick onset.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Accent rule (beat onset or velocity >= 100) is a documented default; later recipes may pass explicit accents.
+- The coordinated flag lives on the song request; MG-1068 recipes set it. Listening and paired owner feedback
+  (POP-06) are outside this slice; the paired MIDI here is technical evidence only, with no preference claim.
+- Tests use in-memory compositions and the product SMF writer plus SHA-256; no provider, network or holdout input.
