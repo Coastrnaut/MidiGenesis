@@ -1,7 +1,7 @@
 # Implementation Plan: MG-1129 Newcombe paired interval, method-8 label and a true method-10 function
 
 **Branch**: `round8/mg-1129-newcombe` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
-**Input**: Feature specification from `specs/1129-mg-1129-newcombe-method-10/spec.md`
+**Input**: Feature specification from `specs/1129-mg-1129-newcombe-paired-method-10/spec.md`
 
 ## Summary
 
@@ -50,7 +50,7 @@ Post-design re-check: unchanged, PASS.
 ### Documentation (this feature)
 
 ```text
-specs/1129-mg-1129-newcombe-method-10/
+specs/1129-mg-1129-newcombe-paired-method-10/
 ├── plan.md, research.md, data-model.md, quickstart.md
 ├── contracts/newcombe-paired.md
 ├── checklists/

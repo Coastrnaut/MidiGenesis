@@ -6,9 +6,10 @@
 
 **Status**: Draft
 
-**Ledger**: MG-1129 is being allocated in the Round 8 pending ledger (`round8/integ`) by another slot; `mg_ledger bind
-MG-1129` refused on 2026-12-10 ("unknown feature MG-1129"), so this folder was written without a bind. The lead binds
-and records it from the pending ledger.
+**Ledger**: MG-1129 (Round 8 pending ledger on round8/integ-next, spec_path
+`specs/1129-mg-1129-newcombe-paired-method-10`). The first bind attempt on 2026-12-10 (about 11:40 EST) refused because
+the id was not yet allocated, so the folder was written as `specs/1129-mg-1129-newcombe-method-10`. After the allocation
+was merged, `mg_ledger bind MG-1129` succeeded at 12:27 EST (started.json) and the folder was moved to the ledger's path.
 
 **Input**: research rulings §36 and its §38 update (research/paper ae0957488 and 1ce3c3877,
 `docs/lab/research-review-audit/rulings-2026-12-10.md`; check note `agents-1210b/b11-newcombe-method10-check.md`).

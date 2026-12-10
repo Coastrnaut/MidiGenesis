@@ -1,11 +1,11 @@
 # Tasks: MG-1129 Newcombe paired interval, method-8 label and a true method-10 function
 
-**Input**: specs/1129-mg-1129-newcombe-method-10/ (spec.md, plan.md, research.md, data-model.md, contracts/, quickstart.md)
+**Input**: specs/1129-mg-1129-newcombe-paired-method-10/ (spec.md, plan.md, research.md, data-model.md, contracts/, quickstart.md)
 **Tests**: requested (FR-003, FR-004, FR-005, FR-008); goldens come first.
 
 ## Phase 1: Setup
 
-- [ ] T001 Compute the exact goldens (methods 8 and 10, Table III rows and T1 at 90%) with a stand-alone 60-digit script in the session scratchpad (no repo import) and record the derivation in specs/1129-mg-1129-newcombe-method-10/research.md R4
+- [ ] T001 Compute the exact goldens (methods 8 and 10, Table III rows and T1 at 90%) with a stand-alone 60-digit script in the session scratchpad (no repo import) and record the derivation in specs/1129-mg-1129-newcombe-paired-method-10/research.md R4
 
 ## Phase 2: Foundational
 
@@ -51,7 +51,7 @@
 ## Phase 7: Polish
 
 - [ ] T020 Build Release (agent-ninja-release) through the build token and run the targeted tests through the test token: feature tests, `^(governance|docs)\.`, cli/core r7 stats proportion tests
-- [ ] T021 Planted swap check (local, not committed): plain phi in the method-10 bodies fails the effects test, the oracle contract and both parity tests; record in specs/1129-mg-1129-newcombe-method-10/evidence/planted-swap.md
+- [ ] T021 Planted swap check (local, not committed): plain phi in the method-10 bodies fails the effects test, the oracle contract and both parity tests; record in specs/1129-mg-1129-newcombe-paired-method-10/evidence/planted-swap.md
 - [ ] T022 Merge origin/round8/integ-next, rerun targeted tests, push the branch
 
 ## Dependencies
