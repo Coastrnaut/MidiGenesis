@@ -16,13 +16,13 @@ token wrappers (`-DMODE=try`, -j 8, below-normal, ctest -j 4 --timeout 900).
 
 ## Phase 2: Foundational
 
-- [ ] T003 Create header-only `include/midigenesis/core/hash.h`: `kMgFnvBasis = 1469598103934665603ull`, `kStdFnvBasis = 14695981039346656037ull`, `kFnvPrime = 1099511628211ull`, constexpr `fnv1a64Update(h, bytes)`, `fnv1a64(bytes, basis)`; constexpr CRC table (reflected 0xEDB88320), `crc32Update(crc, data, size)` "crc starts at 0" and returns the final value for all bytes so far, `crc32(bytes)`; `sha256HexLf(text)` dropping each CR directly before LF (lone CR kept), including `midigenesis/core/project.h` for `sha256Hex`. Check for name clashes with `crc32Update` in `include/midigenesis/workspace/archive_container.h` (different namespace or forward)
+- [ ] T003 Create header-only `include/midigenesis/core/hash.h`: `kMgFnvBasis = 1469598103934665603ull`, `kStdFnvBasis = 14695981039346656037ull`, `kFnvPrime = 1099511628211ull`, constexpr `fnv1a64Update(h, bytes)`, `fnv1a64(bytes, basis)`; constexpr CRC table (reflected 0xEDB88320), `crc32Update(crc, data, size)` "crc starts at 0" and returns the final value for all bytes so far, `crc32(bytes)`; `sha256HexLf(text)` dropping each CR directly before LF (lone CR kept), including `midigenesis/core/project.h` for `sha256Hex`. `mg::crc32Update` coexists with `mg::ws::crc32Update` (include/midigenesis/workspace/archive_container.h:18, namespace mg::ws); the ws one forwards with an explicit `mg::` qualifier
 
 ## Phase 3: User Story 1 - Published SHA-256 and read failures (P1)
 
 **Independent test**: `core.util_hash_vectors`, `core.util_hash_large_file`, `core.util_hash_errors`.
 
-- [ ] T004 [US1] Write `vectors`: "" , "abc", the 448-bit message, the 896-bit message, one million "a" with hand-typed FIPS 180-4 digests; each hashed in one piece and in 7-byte chunks (through `sha256File` over a temp file for the chunked/streamed path); `sha256HexLf("a\r\nb\rc")` equals `sha256Hex("a\nb\rc")`
+- [ ] T004 [US1] Write `vectors`: "" , "abc", the 448-bit message, the 896-bit message, one million "a" with hand-typed FIPS 180-4 digests; each hashed in memory and through `sha256File` over a temp file (the streamed path; block boundaries are crossed by the large-file case); `sha256HexLf("a\r\nb\rc")` equals `sha256Hex("a\nb\rc")`
 - [ ] T005 [US1] Compute the 300 MiB zero-byte golden once with the independent oracle (tests/oracles/fileformat/sha256 through its existing runner or a one-off build of it), record command and value in a comment, and write `large`: create the file (sparse where possible), `sha256File` equals golden and size 314572800, remove the file in every path
 - [ ] T006 [US1] Write `errors`: missing path, a folder, and (POSIX) a file with no read permission -> `io.read`, no digest
 - [ ] T007 [US1] Add the regular-file check to `sha256File` in `src/core/project.cpp` (folder/non-regular -> `io.read` "not a regular file"; open failure message unchanged)

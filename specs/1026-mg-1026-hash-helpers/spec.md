@@ -47,7 +47,7 @@ for the hash of an unreadable path and expects an error.
 **Acceptance Scenarios**:
 
 1. **Given** the empty string, "abc", the 448-bit message, the 896-bit message and one million "a", **When** each is
-   hashed in one piece and in uneven chunks, **Then** every digest equals the published value typed into the test.
+   hashed in memory and through the file form, **Then** every digest equals the published value typed into the test.
 2. **Given** a 300 MiB file of zero bytes, **When** its file hash is computed, **Then** the digest equals the committed
    golden and the reported size is 314572800 bytes, without reading the whole file into memory at once.
 3. **Given** a missing path, a folder, or a file the process cannot open, **When** the file hash is asked for,
@@ -139,8 +139,8 @@ the published values for "" and "a"; each moved caller's output on recorded inpu
 
 ### Functional Requirements
 
-- **FR-001**: The product MUST keep one SHA-256 implementation with in-memory and chunked (streaming) forms and a file
-  form that streams in fixed blocks and returns either `(hex digest, byte count)` or a typed error.
+- **FR-001**: The product MUST keep one SHA-256 implementation with an in-memory form and a file form that streams in
+  fixed blocks (the streaming form; no separate public chunk interface is added) and returns either `(hex digest, byte count)` or a typed error.
 - **FR-002**: The file form MUST return its existing code `io.read` for a missing path, a folder (not a regular file)
   and an open or read failure; it MUST NOT return a digest in those cases. The code stays `io.read` because 27 callers
   and their outputs already depend on it (plan research R2).
@@ -179,7 +179,7 @@ the published values for "" and "a"; each moved caller's output on recorded inpu
 
 ### Measurable Outcomes
 
-- **SC-001**: 5 of 5 published SHA-256 vectors match in one piece and in chunks; the 300 MiB file matches its golden;
+- **SC-001**: 5 of 5 published SHA-256 vectors match in memory and through the file form; the 300 MiB file matches its golden;
   3 of 3 failure paths give an error and no digest.
 - **SC-002**: The repository checker contains 0 private SHA-256 implementations and compiles 0 oracle SHA-256 sources.
 - **SC-003**: The contamination check reports 0 defects on the real repository and 2 of 2 planted cases.
