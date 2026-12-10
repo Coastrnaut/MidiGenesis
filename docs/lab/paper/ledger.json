@@ -3,7 +3,7 @@
  "scope": "computational-only; no participant research",
  "baseline": "f30c9b8df05c47f5569f60d12fd0d29c05294b0a",
  "current": null,
- "next_action": "RP-179 chores and RP-180 follow-ups; Table A1 rows as engineering sends commit ids; pause for the .autonomy history rewrite when engineering asks",
+ "next_action": "RP-031: close stage 2 (n = 30, cap 499.00, hard stop Sat 2026-12-12 23:59 EST), then the 0 USD offline steps, the registered analysis and the report fill; allocate the features proposed in docs/lab/research-review-audit/ledger-audit-2026-12-09.md (lead decision, not done by the audit). Earlier: RP-179 chores and RP-180 follow-ups; Table A1 rows as engineering sends commit ids",
  "features": [
   {
    "id": "RP-001",
@@ -286,7 +286,8 @@
    "status": "done",
    "evidence": [
     "docs/lab/paper/experiments.md",
-    "docs/lab/paper/baseline.md"
+    "docs/lab/paper/baseline.md",
+    "post-done 2026-12-09: experiments.md rebuilt from the inventory draft (42/42 registration hashes match; X2/X4/X5 facts corrected; RC1 order, supplement and MIDI lane added) 88ef63c85, merge log research-review-audit/experiments-merge-log.md; start-condition line matched to the disclosure register d0266fbfe; inventory draft a20ebd4bc, discrepancies 99621d858"
    ],
    "blockers": []
   },
@@ -320,12 +321,25 @@
    "id": "RP-031",
    "title": "Provider experiments",
    "acceptance": "Only with separate owner cap and availability; otherwise analyze existing logs and mark blocked.",
-   "status": "blocked",
-   "evidence": [],
-   "blockers": [
+   "status": "in_progress",
+   "evidence": [
+    "docs/lab/paper/v2/rp031-stage1-commands.md: step 0 result, n=6 k=10 recorded before any call (474afb218); arm C exact lines and room check (e6a53c632); exact lines with --timeout 600 (b42cdd2b0, a3c34cad1); RV/W paths on freeze 3190b5597, record 3b30d4a9b (b26c8bcbb)",
+    "stage 1 rulings: plain connect skipped, model pin via preflight (17a498cd8); arm C --work folder (150c29276); ruling times (2e1657a0d)",
+    "stage 2 set from measured stage 1 costs: n = 30, cap 499.00, block order with checkpoint replay (50ee0f937); rc 3 plan refusal is a failed brief under ITT, not a stop (1386e257b); truncated arm C role answers reported descriptively (fcb838c67)",
+    "pre-analysis rulings before any adherence value: arm B as registered, one-sided C greater, engine seeds 1-5, arm C cell (15883d90a); sensitivity row for undefined realised keys (dd710290c)",
+    "docs/lab/paper/v2/rp031-report.md: SKELETON, no results (22c03a4ec, c0727899d, 407ecb21c, 92b2a0b4e, b73c8de7f, 80cbdef5a)",
+    "linked supplement records (proposed for their own feature, see docs/lab/research-review-audit/ledger-audit-2026-12-09.md): spend plan 354312a48, frozen 943095e2f, sha256 recorded fe52db931; hand-over order 791c068f9; per-block checks R-1..R-6 312d14308; disclosure lines for MIDI-lane reallocation and the unfrozen reserve build 12cb97f8d"
+   ],
+   "progress": {
+    "done": "step 0 no-send checks; stage 1 paid lines (A+B, D, C on P001-P006); stage 2 n and cap set; pre-analysis rulings; report skeleton",
+    "open": "stage 2 paid lines to close (n = 30, cap 499.00, hard stop Sat 2026-12-12 23:59 EST); offline realisation and ranking at 0 USD; registered analysis; report filled; acceptance not yet met",
+    "audit": "2026-12-09 ledger audit: status moved from blocked to in_progress from the commits above; nothing marked done"
+   },
+   "blockers_history": [
     "waits for MG-769 (evidence build freeze); MG-871/872 passed. Owner 2026-12-06 chose 'Exploratory, evidence build' and 'Newest Opus, smaller n': plan-first vs one-shot on real Claude (newest Opus; local Qwen alongside at 0 USD) on the evidence build, protocol frozen in docs/lab/paper/v2/deviation-log.md before any call, exploratory (no p, outside the 17-primary Holm family), 40 USD hard stop with announced key rollover; step 0 of the frozen protocol (engineering lead caution 2026-12-06): dry-run the paid path on the frozen build with the mock provider before the first real call: cap stop at 40 USD, announced key rollover, no silent resend; mock results never count as model evidence; any runner defect found goes to engineering before money is spent",
     "2026-12-06 late: waiting on engineering chore C15 (accepted by the lead): real_validation charges Claude spend to the MG-871 key ring and ledger (combined cap 491.711733, research sub-cap 40 USD), announces rollover before the first call on the next key, keeps worst-case charging, wire log and no-resend, with mock tests for a refusal before sending and for a scripted rollover; lands before MG-769 (Round 7 now before the freeze). Protocol draft docs/lab/paper/v2/rp031-protocol.md (92484a4ab), frozen by a deviation-log row after MG-769."
-   ]
+   ],
+   "blockers": []
   },
   {
    "id": "RP-032",
@@ -360,7 +374,8 @@
    "status": "done",
    "evidence": [
     "manuscript.md first draft 18e2a4a3",
-    "manuscript.md"
+    "manuscript.md",
+    "post-done 2026-12-09 (REV-16): manuscript split into manuscript.md and technical-report.md febaab8dd (map a20ebd4bc, report draft a60297e8e); new text blocks a82e5b4a3 inserted 354e86c4b; remaining text placed b2b39e3dc; fact-check of the placed text e92fcb86d (148 claims: 143 supported, 3 unsupported, 2 contradicted; 3 major and 18 minor fixes, all applied in 1bda1bbfc (log rev16-factcheck-fixes.md)); X4/X5 wording aligned 441cc25de; technical report pass 4c1e5b487, 741f97b05. Tracked by a proposed new feature (ledger-audit-2026-12-09.md)"
    ]
   },
   {
@@ -4430,6 +4445,21 @@
    "date": "2026-12-05",
    "feature": "RP-186",
    "event": "research side done on research/doc-layout (f33a6f9b); engineering merges it with its two follow-up slots between gates; about 10 docs/governance checks fail on the branch alone until then"
+  },
+  {
+   "date": "2026-12-09",
+   "feature": "RP-031",
+   "event": "started (ledger audit from commits): blocked -> in_progress. Freeze 3190b5597 recorded at 3b30d4a9b (b26c8bcbb); step 0 and n=6 k=10 recorded before any call (474afb218); stage 1 paid lines ran; stage 2 n = 30, cap 499.00 (50ee0f937); report is a skeleton with no results (b73c8de7f). The 2026-12-06 blockers moved to blockers_history. Not done: stage 2, analysis and the filled report are open"
+  },
+  {
+   "date": "2026-12-09",
+   "feature": "RP-028",
+   "event": "post-done edit: experiments.md rebuilt from the inventory draft (88ef63c85, d0266fbfe); status stays done; evidence pointer added"
+  },
+  {
+   "date": "2026-12-09",
+   "feature": "RP-034",
+   "event": "post-done edit: REV-16 manuscript/technical-report split and placement (febaab8dd, 354e86c4b, b2b39e3dc), fact-check e92fcb86d with 3 major and 18 minor fixes, applied in 1bda1bbfc; status stays done; evidence pointer added; new work belongs to a proposed feature (docs/lab/research-review-audit/ledger-audit-2026-12-09.md)"
   }
  ]
 }
