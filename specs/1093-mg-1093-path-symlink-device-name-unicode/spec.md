@@ -82,9 +82,9 @@ with the expected set.
 **Acceptance Scenarios**:
 
 1. **Given** the tree above, **When** projects are listed, **Then** exactly the in-root project is listed.
-2. **Given** a root given as a relative path with `..` components, a network path or a whole drive, **When** the
-   listing is created, **Then** it is refused with `mcp.workspace.bad_root`, or (for the relative form) normalized to the
-   same absolute root.
+2. **Given** a root given as a relative path, a network (UNC) path, a whole drive or a missing folder, **When** the
+   listing is created, **Then** it is refused with `mcp.workspace.bad_root` (the network form before any access); an
+   absolute root spelled with `..` components lists the same projects as its plain spelling.
 
 ---
 

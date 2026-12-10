@@ -31,8 +31,9 @@
 **Independent test**: core.r8_reliability_paths_root.
 
 - [ ] T006 [US2] Implement `paths_root`: `<tmp>/root/song.mgl`, `<tmp>/above.mgl`, `<tmp>/outside/far.mgl`, links
-  `root/linkdir` and `root/linkfile.mgl`; listing == {"song.mgl"}; `<tmp>/root/../root` lists the same; a missing root
-  is refused `mcp.workspace.bad_root`; link rows skipped without privilege (exit 3 after the other checks) in
+  `root/linkdir` and `root/linkfile.mgl`; listing == {"song.mgl"}; `<tmp>/root/../root` lists the same; a relative
+  root, a UNC root `\\nohost.invalid\share` (Windows), the drive root of TEMP and a missing root are each refused
+  `mcp.workspace.bad_root`; link rows skipped without privilege (exit 3 after the other checks) in
   `tests/reliability/paths/rel_paths.cpp`
 
 ## Phase 5: US3 Device names (P2)

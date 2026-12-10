@@ -59,8 +59,9 @@ tests/reliability/rel_fault_map.cpp     # R8F40-AC04 required (edit)
 3. **paths_root**: `<tmp>/root/song.mgl` (valid MGL from `modelExamples()`), `<tmp>/above.mgl`,
    `<tmp>/outside/far.mgl`; links `root/linkdir -> outside` and `root/linkfile.mgl -> outside/far.mgl` (skipped rows
    when links fail; then exit 3 after the non-link checks pass); `WorkspaceSessions::create({root})`, `openSession`,
-   `listProjects`: names == {"song.mgl"}; also `create` with a root of `<tmp>/root/../root` lists the same; a root that
-   does not exist is refused `mcp.workspace.bad_root`.
+   `listProjects`: names == {"song.mgl"}; also `create` with a root of `<tmp>/root/../root` lists the same; a relative
+   root, a UNC root (Windows; refused before any access), the drive root of TEMP and a missing root are each refused
+   `mcp.workspace.bad_root`.
 4. **paths_device_names**: table rows {name, documentedExport, documentedImport}; export rule: the result's base (up to
    the first '.') upper-cased is not a reserved name and contains no `\/:*?"<>|`; import rule: `ws.archive.path` for
    documented rows; undocumented rows print `FINDING <rule> <name> <outcome>`; count findings; also print rows where
