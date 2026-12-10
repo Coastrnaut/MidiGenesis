@@ -1,0 +1,3 @@
+mg.stats.indices/1 resamples=2 units=3
+0 1 2
+0  1 2

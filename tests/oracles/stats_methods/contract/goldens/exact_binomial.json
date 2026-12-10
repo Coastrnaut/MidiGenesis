@@ -100,6 +100,26 @@
    },
    "working": "n = 0: every p is 1",
    "published_anchor": "not reached"
+  },
+  {
+   "name": "n_zero",
+   "args": {
+    "k": 0,
+    "n": 0,
+    "p0": 0.5
+   },
+   "expect": {
+    "p_greater": null,
+    "p_less": null,
+    "p_two_sided": null
+   },
+   "tol": {
+    "p_greater": "exact",
+    "p_less": "exact",
+    "p_two_sided": "exact"
+   },
+   "working": "n = 0: no trials, so no p value is defined; null with reason \"no trials\" (research rulings 2026-12-10 section 21, MG-1048 PD-02; the degenerate Binomial(0, p0) value 1 is not used, matching wilson_ci, clopper_pearson_ci and rule_of_three at n = 0)",
+   "published_anchor": "not reached"
   }
  ]
 }

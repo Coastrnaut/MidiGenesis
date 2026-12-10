@@ -115,6 +115,17 @@ Result ruleOfThree(std::int64_t n) {
 }
 
 Result exactBinomial(std::int64_t k, std::int64_t n, double p0) {
+    // MG-1048 PD-02 (research rulings 2026-12-10 section 21): no p value is defined without trials. Binomial(0, p0) is
+    // a point mass, but the contract treats n = 0 as "no units", as wilson_ci, clopper_pearson_ci and rule_of_three do,
+    // and a null p enters a multiplicity family only as a not-run member.
+    if (n == 0) {
+        Result r;
+        r["p_greater"] = null();
+        r["p_less"] = null();
+        r["p_two_sided"] = null();
+        r["reason"] = text("no trials");
+        return r;
+    }
     const Tails t = binomialTails(static_cast<int>(k), static_cast<int>(n), p0);
     Result r;
     r["p_greater"] = num(t.greater);

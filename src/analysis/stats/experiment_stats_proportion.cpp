@@ -69,7 +69,10 @@ std::pair<double, double> wilson(std::int64_t k, std::int64_t n, double z) {
     const double d = 1 + z * z / nf;
     const double c = (p + z * z / static_cast<double>(2 * n)) / d;
     const double h = z * pymath::sqrt(p * (1 - p) / nf + z * z / static_cast<double>(4 * n * n)) / d;
-    return {pyMax(0.0, c - h), pyMin(1.0, c + h)};
+    // MG-1048 PD-01/PD-01b (research rulings 2026-12-10 section 21): the score interval's limits at the boundary are
+    // exact contract values, 0 at k = 0 and 1 at k = n (Wilson 1927; c - h is analytically 0 there, but c and h round
+    // on different paths and leave a 1-ULP residue the clamp does not remove). Same rule as stats.py wilson().
+    return {k == 0 ? 0.0 : pyMax(0.0, c - h), k == n ? 1.0 : pyMin(1.0, c + h)};
 }
 
 std::pair<double, double> clopperPearson(std::int64_t k, std::int64_t n, double level) {

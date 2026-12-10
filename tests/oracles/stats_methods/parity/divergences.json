@@ -1,20 +1,25 @@
 {
  "schema": "mg.oracle.stats.parity_divergences/1",
  "rule": "PROTOCOL.md Divergence (FR-018): engineering proposes the class, research rules. A listed field is reported KNOWN instead of failing; a listed field that agrees again fails the run (stale entry). No tolerance is changed by this list.",
- "divergences": [
-  {"id": "PD-01", "row": "rule_of_three/zero_in_300/wilson_ci", "field": "low",
-   "found": "2026-12-10, first native parity run",
-   "observed": "k = 0, n = 300: product and stats.py give Wilson low 8.673617379884035e-19, the oracle 0.0",
-   "proposed_class": "product defect: rounding residue of (centre - half width) at the k = 0 boundary, where Wilson 1927 gives exactly 0; no decision changes",
-   "status": "pending research ruling"},
-  {"id": "PD-02", "row": "rule_of_three/no_units/exact_binomial", "field": "p_two_sided",
-   "found": "2026-12-10, first native parity run",
-   "observed": "k = 0, n = 0: product and stats.py report the binomial p values as null (no trials), the oracle 1.0",
-   "proposed_class": "spec ambiguity: neither MG-721 nor MG-1047 states the exact binomial p at n = 0 (undefined versus the empty-sum value 1)",
-   "status": "pending research ruling"},
-  {"id": "PD-02", "row": "rule_of_three/no_units/exact_binomial", "field": "p_greater",
-   "found": "2026-12-10", "observed": "as PD-02", "proposed_class": "as PD-02", "status": "pending research ruling"},
-  {"id": "PD-02", "row": "rule_of_three/no_units/exact_binomial", "field": "p_less",
-   "found": "2026-12-10", "observed": "as PD-02", "proposed_class": "as PD-02", "status": "pending research ruling"}
+ "divergences": [],
+ "resolved": [
+  {
+   "id": "PD-01",
+   "row": "rule_of_three/zero_in_300/wilson_ci",
+   "field": "low",
+   "ruling": "research rulings 2026-12-10 section 21 (a5 item 1): product defect (numerical, no decision effect); the Wilson limits at k = 0 and k = n are exact contract values (0 and 1), compared exactly; product and stats.py return them directly (round8/r8-rulings-a5a7); no tolerance widened"
+  },
+  {
+   "id": "PD-01b",
+   "row": "binomial/k10_n10_p0.5/wilson_ci",
+   "field": "high",
+   "ruling": "research rulings 2026-12-10 section 21: the k = n analogue of PD-01 (product and stats.py gave 0.9999999999999999, passing rel:1e-12 only); the field is now compared exactly and both return 1"
+  },
+  {
+   "id": "PD-02",
+   "row": "rule_of_three/no_units/exact_binomial",
+   "field": "p_two_sided, p_greater, p_less",
+   "ruling": "research rulings 2026-12-10 section 21 (a5 item 2): spec ambiguity resolved for null with reason \"no trials\"; the oracle adopts the rule"
+  }
  ]
 }
