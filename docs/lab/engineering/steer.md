@@ -674,3 +674,5 @@ The engineering lead adds that these cannot become refusals either: judging a re
   - If keys 3 and 4 run dry first, the registered frozen lines take key-5, and O yields at its next song boundary.
 - **New Round 8 id proposed:** MG-1127, the MG-375 fullsong variants (plan_only, tool_use) on the key ring, depending on
   MG-1101. It is the route for the 400 USD study's tools question.
+
+Note: 13.R2a was written at 11:10 EST (commit 91af73e51), not at 11:20 as its heading says.
