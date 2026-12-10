@@ -8,7 +8,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
 # The ordinary query `summary` needs the full ledger form and the plan; the live ledger and plan are copied (read only).
 set(R "${SCRATCH}/full")
 file(READ "${SOURCE_ROOT}/.autonomy/ledger.json" LIVE)
-_sh_init("${R}" LEDGER "${LIVE}")
+_sh_init("${R}" LEDGER_FILE "${SOURCE_ROOT}/.autonomy/ledger.json")
 string(JSON _n LENGTH "${LIVE}" features)
 set(F "")
 foreach(_k RANGE 0 50)
