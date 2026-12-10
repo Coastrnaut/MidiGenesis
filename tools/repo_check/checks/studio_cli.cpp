@@ -20,7 +20,7 @@
 #include <utility>
 #include <vector>
 
-#include "../../../tests/oracles/fileformat/sha256.h"
+#include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
 #include "checks/r6_277_jobs.h"
 #include "helpers/py_json.h"
 #include "repo_check.h"
@@ -107,7 +107,7 @@ public:
         }
         if (fs::is_directory(root, ec))
             for (const auto& e : fs::recursive_directory_iterator(root, ec))
-                if (e.is_regular_file(ec)) out[relPosix(root, e.path())] = oracle::sha256Hex(r277::readBytes(e.path()));
+                if (e.is_regular_file(ec)) out[relPosix(root, e.path())] = mg::sha256Hex(std::string(r277::readBytes(e.path())));
         string text;
         for (const auto& [k, v] : out) text += k + "\t" + v + "\n";
         r277::writeBytes(memo, text);
@@ -332,8 +332,8 @@ void modeDeterministic(const Args& a, const Value& schema, Runner& r) {
                host + ": timestamps are not taken from --clock");
         string joined;
         for (const auto& o : o1) joined += o;
-        lines.push_back(host + ": 2 runs x 5 commands, stdout sha256 " + oracle::sha256Hex(joined) + ", score.json sha256 " +
-                        oracle::sha256Hex(runs[0].score) + ", song.mid sha256 " + oracle::sha256Hex(runs[0].mid) + ": identical");
+        lines.push_back(host + ": 2 runs x 5 commands, stdout sha256 " + mg::sha256Hex(std::string(joined)) + ", score.json sha256 " +
+                        mg::sha256Hex(std::string(runs[0].score)) + ", song.mid sha256 " + mg::sha256Hex(std::string(runs[0].mid)) + ": identical");
     }
     // Two read runs on one persistent project are identical too.
     const string proj = native(work / "Song");

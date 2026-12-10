@@ -85,4 +85,21 @@ roundIdMapNotes(const RoundCfg& cfg, const std::vector<std::string>& ids, const 
 // read_text(encoding="utf-8") + json.loads; nullopt plus Python's error text (OSError/ValueError)
 std::optional<Value> readJsonFile(const fs::path& p, const std::string& shown, std::string& err);
 
+// MG-1001: the number of a canonical MG id (mgid.h), -1 for anything else (leading zero, five digits, no digits).
+long long ledgerIdNumber(const std::string& id);
+// MG-1001: the later-id ordering predecessors named in a plan entry's scope text, in order: the ids after
+// "Later-id ordering (kept out of the Dependency line):" (Round 8 plan entries whose draft predecessor has a later id).
+std::vector<std::string> laterIdOrdering(const std::string& scope);
+// MG-1001: true when the scope marks that predecessor soft ("MG-NNNN (soft: ...)" among the draft predecessors).
+bool laterIdSoft(const std::string& scope, const std::string& pred);
+// MG-1001: every later-id ordering edge of the ledger's features. A soft edge whose predecessor already waits on the
+// feature (through predecessors or hard ordering) is not enforced; every other edge is.
+struct LaterIdEdge {
+    std::string from, to;
+    bool soft = false, enforced = true;
+};
+std::vector<LaterIdEdge> laterIdEdges(const Value& features);
+// MG-1001: true when the enforced edge from -> to closes a cycle (to already waits on from).
+bool laterIdCycle(const Value& features, const std::string& from, const std::string& to);
+
 }  // namespace mgledger

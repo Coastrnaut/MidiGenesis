@@ -20,7 +20,7 @@ mg_add_oracle_target(mg_oracle_metric_family SOURCES
 set(MG_FF "${CMAKE_CURRENT_SOURCE_DIR}/oracles/fileformat")
 set(MG_FF_JSON "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family/json.cpp")
 mg_add_oracle_target(mg_oracle_smf SOURCES "${MG_FF}/smf_main.cpp" "${MG_FF}/production.cpp" "${MG_FF}/smf.cpp"
-    "${MG_FF}/sha256.cpp" "${MG_FF}/pyval.cpp" "${MG_FF_JSON}")
+    "${MG_FF}/tuples.cpp" "${MG_FF}/sha256.cpp" "${MG_FF}/pyval.cpp" "${MG_FF_JSON}")
 mg_add_oracle_target(mg_oracle_tempo_map SOURCES "${MG_FF}/tempo_map_main.cpp" "${MG_FF_JSON}")
 mg_add_oracle_target(mg_oracle_visual SOURCES "${MG_FF}/visual_main.cpp" "${MG_FF}/smf.cpp" "${MG_FF}/wav.cpp"
     "${MG_FF}/sha256.cpp" "${MG_FF}/pyval.cpp" "${MG_FF_JSON}")
@@ -74,6 +74,15 @@ add_test(NAME governance.r6_oracle_smf_parity COMMAND ${CMAKE_COMMAND}
 set_tests_properties(governance.r6_oracle_smf_parity PROPERTIES TIMEOUT 600
     FIXTURES_REQUIRED "production_midi_pkg;visual_feed_pkg;cli_bundle"
     PASS_REGULAR_EXPRESSION "oracle smf parity: 23/23 cases")
+
+# MG-1037 (Round 8 F11-1): SMF oracle contract. Hand-typed byte fixtures (contract/hex, pinned contract/mid and
+# manifest.sha256), hand-written expected outputs, planted wrong expectations and a fixed-seed mutation run; refusals
+# name offset, track and status; S-1 note tuples at 480 PPQ with flags. No product code involved.
+add_test(NAME oracle.smf_contract COMMAND ${CMAKE_COMMAND}
+    "-DSMF=$<TARGET_FILE:mg_oracle_smf>" "-DFF=${MG_FF}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/oracle_smf_contract"
+    -P "${MG_FF}/SmfContract.cmake")
+# Judged by its exit code (the driver stops with FATAL_ERROR on any failure), so no test-honesty reason is needed.
+set_tests_properties(oracle.smf_contract PROPERTIES TIMEOUT 300)
 
 # MG-863 (R6-287): statistics, ranking and small oracles in C++ (target mg_oracle_stats and its tests).
 include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/stats/Register.cmake")

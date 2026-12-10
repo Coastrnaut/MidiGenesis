@@ -1,11 +1,14 @@
-// Platform seam, portable part (MG-986): newline conversion and the program runner built on runShellPipe.
+// Platform seam, portable part (MG-986): newline conversion and the program runner built on runShellPipe; the
+// portable steps of the atomic writer and the bounded reader (MG-1025).
 #include "midigenesis/core/platform.h"
 
 #include <atomic>
+#include <chrono>
 #include <fstream>
 #include <iterator>
 #include <random>
 #include <system_error>
+#include <thread>
 
 namespace mg::platform {
 
@@ -109,6 +112,103 @@ CommandResult runCommand(const std::string& program, const std::vector<std::stri
     if (options.captureStderr) res.err = readBytes(err);
     cleanup();
     return res;
+}
+
+// ---- atomic save and bounded read (MG-1025) ----------------------------------------------------------------------
+namespace detail {
+// Defined once per platform (platform_windows.cpp / platform_posix.cpp).
+unsigned long currentProcessId();
+// Creates `tmp` (fails if it exists), writes all bytes and flushes them to the device. 0 ok, 1 create failed, 2 write
+// failed, 3 flush or close failed; `sys` gets the system message. The fault switch acts at the named step.
+int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes, SaveStep failAt, std::string& sys);
+// Replaces `target` with `tmp`. 0 ok, 1 replace failed (tmp still there), 2 replaced but the folder flush failed.
+int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys);
+}  // namespace detail
+
+namespace {
+
+std::atomic<unsigned long long> saveCounter{0};
+
+std::string nativeUtf8(const std::filesystem::path& p) {
+    const std::u8string s = p.u8string();
+    return std::string(s.begin(), s.end());
+}
+
+std::string withSystem(std::string message, const std::string& sys) {
+    if (!sys.empty()) message += ": " + sys;
+    return message;
+}
+
+}  // namespace
+
+mg::Status saveAtomic(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options) {
+    namespace fs = std::filesystem;
+    const std::string where = nativeUtf8(target);
+    const fs::path name = target.filename();
+    if (name.empty()) return mg::Status::fail("io.open", "cannot create a temporary file for '" + where + "'");
+    fs::path tmpName = ".";
+    tmpName += name;
+    tmpName += "." + std::to_string(detail::currentProcessId()) + "-" + std::to_string(++saveCounter) + ".tmp";
+    const fs::path tmp = target.parent_path() / tmpName;
+    const auto discard = [&tmp]() {
+        std::error_code ec;
+        fs::remove(tmp, ec);
+    };
+
+    std::string sys;
+    switch (detail::writeNewFileDurably(tmp, bytes, options.failAt, sys)) {
+        case 0: break;
+        case 1: return mg::Status::fail("io.open", withSystem("cannot create a temporary file for '" + where + "'", sys));
+        case 2: discard(); return mg::Status::fail("io.write", withSystem("cannot write '" + where + "'", sys));
+        default: discard(); return mg::Status::fail("io.write", withSystem("cannot flush '" + where + "'", sys));
+    }
+
+    std::error_code ec;
+    if (options.keepBackup && fs::exists(target, ec)) {
+        fs::path bak = target;
+        bak += ".bak";
+        if (options.failAt == SaveStep::Backup) {
+            discard();
+            return mg::Status::fail("io.backup", "cannot copy '" + where + "' to its backup");
+        }
+        fs::copy_file(target, bak, fs::copy_options::overwrite_existing, ec);
+        if (ec) {
+            discard();
+            return mg::Status::fail("io.backup", withSystem("cannot copy '" + where + "' to its backup", ec.message()));
+        }
+    }
+
+    if (options.pauseBeforeReplace)
+        for (;;) std::this_thread::sleep_for(std::chrono::seconds(1));  // test child: wait to be killed
+    if (options.failAt == SaveStep::Replace) {
+        discard();
+        return mg::Status::fail("io.rename", "cannot replace '" + where + "'");
+    }
+    switch (detail::replaceDurably(tmp, target, sys)) {
+        case 0: return mg::okStatus();
+        case 1: discard(); return mg::Status::fail("io.rename", withSystem("cannot replace '" + where + "'", sys));
+        default:
+            return mg::Status::fail("io.rename", withSystem("replaced, but the folder could not be flushed: " +
+                                                                nativeUtf8(target.parent_path()), sys));
+    }
+}
+
+mg::Result<std::string> readLimited(const std::filesystem::path& path, std::size_t maxBytes) {
+    namespace fs = std::filesystem;
+    using R = mg::Result<std::string>;
+    const std::string where = nativeUtf8(path);
+    std::error_code ec;
+    const auto size = fs::file_size(path, ec);
+    if (ec) return R::fail("io.not_found", withSystem("cannot read '" + where + "'", ec.message()));
+    if (fs::is_directory(path, ec)) return R::fail("io.not_found", "cannot read '" + where + "': not a regular file");
+    if (size > maxBytes)
+        return R::fail("io.too_large", "'" + where + "' is larger than " + std::to_string(maxBytes) + " bytes");
+    std::ifstream in(path, std::ios::binary);
+    if (!in) return R::fail("io.open", "cannot open '" + where + "'");
+    std::string s(static_cast<std::size_t>(size), '\0');
+    if (size) in.read(s.data(), static_cast<std::streamsize>(size));
+    if (!in && size) return R::fail("io.read", "short read on '" + where + "'");
+    return s;
 }
 
 // Compiler macros, not platform macros: the same answer on every operating system for the same compiler (chore C47a).

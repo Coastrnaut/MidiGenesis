@@ -1,0 +1,92 @@
+{
+ "format": 1,
+ "division": 480,
+ "tracks": [
+  [
+   {
+    "tick": 0,
+    "kind": "meta",
+    "type": 81,
+    "data": "07a120"
+   },
+   {
+    "tick": 0,
+    "kind": "meta",
+    "type": 88,
+    "data": "04021808"
+   },
+   {
+    "tick": 0,
+    "kind": "meta",
+    "type": 47,
+    "data": ""
+   }
+  ],
+  [
+   {
+    "tick": 0,
+    "kind": "meta",
+    "type": 3,
+    "data": "5069616e6f"
+   },
+   {
+    "tick": 0,
+    "kind": "program",
+    "ch": 0,
+    "value": 0
+   },
+   {
+    "tick": 0,
+    "kind": "note_on",
+    "ch": 0,
+    "key": 60,
+    "vel": 100
+   },
+   {
+    "tick": 480,
+    "kind": "note_off",
+    "ch": 0,
+    "key": 60
+   },
+   {
+    "tick": 480,
+    "kind": "meta",
+    "type": 47,
+    "data": ""
+   }
+  ],
+  [
+   {
+    "tick": 0,
+    "kind": "meta",
+    "type": 3,
+    "data": "42617373"
+   },
+   {
+    "tick": 0,
+    "kind": "program",
+    "ch": 1,
+    "value": 33
+   },
+   {
+    "tick": 0,
+    "kind": "note_on",
+    "ch": 1,
+    "key": 36,
+    "vel": 90
+   },
+   {
+    "tick": 960,
+    "kind": "note_off",
+    "ch": 1,
+    "key": 36
+   },
+   {
+    "tick": 960,
+    "kind": "meta",
+    "type": 47,
+    "data": ""
+   }
+  ]
+ ]
+}
