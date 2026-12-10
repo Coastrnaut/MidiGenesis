@@ -38,10 +38,18 @@ rule: PASS. Post-design: PASS.
 ```text
 tools/repo_check/checks/ia_catalogue.cpp          # feature rule from the ledger, --docs-view, planted cases
 tests/repo_check/batches/r6-268.cmake             # docs.ia_catalogue_view registration
-tests/repo_check/parity/r6-268.json               # if the batch parity check needs the new registration
+tests/repo_check/parity/r6-268.json               # docs.ia_catalogue_view added to the ia-catalogue tests list
 tests/governance/dispositions.json                # two rows updated
 ```
 
 ## Complexity Tracking
 
 None.
+
+## Plan skill record
+
+The plan artifacts were first written at the plan step (commit c8bd7ed0f) without invoking `/speckit-plan`; the skill
+was invoked afterwards over the same artifacts (setup_plan.py not re-run, so plan.md was not reset to the template).
+Re-check: no NEEDS CLARIFICATION; Technical Context, Constitution Check (pre and post design: PASS), research.md,
+data-model.md, contracts/assertion-map.md and quickstart.md present and consistent with the implemented change; the
+parity record line above made definite. No other change.
