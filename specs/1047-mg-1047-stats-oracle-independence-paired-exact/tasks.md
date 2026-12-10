@@ -47,17 +47,17 @@ merge that commit first (T001). Builds and tests only through the token wrappers
 
 **Goal**: AC02. **Independent test**: `oracle.stats_methods_contract` paired goldens pass, tie defect caught.
 
-- [ ] T014 [US2] Write `tests/oracles/stats_methods/out.h/.cpp`: canonical JSON writer (sorted keys, `std::to_chars` shortest round-trip, null + reason)
-- [ ] T015 [US2] Write `tests/oracles/stats_methods/paired.h/.cpp`: doubled mid-ranks (ordinal under the plant switch), Wilcoxon full Gray-code enumeration (n <= 25 non-zero, `wilcox`/`pratt`) and the polynomial method over doubled ranks (26..500, refused above; `algorithm` field; forced by `algorithm: polynomial` for the cross-check), sign test by integer binomial coefficients, HL by sorted Walsh list, `hodges_lehmann_ci` (FR-018, C rounding and 1-based order statistics, level 0.95 only); each formula with its citation comment
-- [ ] T016 [US2] Write `tests/oracles/stats_methods/main.cpp`: method dispatch, `--in`, `--check` (tol classes exact / rel:1e-12 / published:<d>; missing tol = error), `--plant ties-ordinal`, `--list`, exit codes 0/1/2/3/5 and the refusal line `oracle stats methods: <case>: <field>: <reason>`
-- [ ] T017 [US2] Configure and build `mg_oracle_stats_methods` through the build token; run the paired goldens and the tie-defect run by hand; fix the code (never the goldens unless the working is shown wrong, recorded in the commit)
+- [X] T014 [US2] Write `tests/oracles/stats_methods/out.h/.cpp`: canonical JSON writer (sorted keys, `std::to_chars` shortest round-trip, null + reason)
+- [X] T015 [US2] Write `tests/oracles/stats_methods/paired.h/.cpp`: doubled mid-ranks (ordinal under the plant switch), Wilcoxon full Gray-code enumeration (n <= 25 non-zero, `wilcox`/`pratt`) and the polynomial method over doubled ranks (26..500, refused above; `algorithm` field; forced by `algorithm: polynomial` for the cross-check), sign test by integer binomial coefficients, HL by sorted Walsh list, `hodges_lehmann_ci` (FR-018, C rounding and 1-based order statistics, level 0.95 only); each formula with its citation comment
+- [X] T016 [US2] Write `tests/oracles/stats_methods/main.cpp`: method dispatch, `--in`, `--check` (tol classes exact / rel:1e-12 / published:<d>; missing tol = error), `--plant ties-ordinal`, `--list`, exit codes 0/1/2/3/5 and the refusal line `oracle stats methods: <case>: <field>: <reason>`
+- [X] T017 [US2] Configure and build `mg_oracle_stats_methods` through the build token; run the paired goldens and the tie-defect run by hand; fix the code (never the goldens unless the working is shown wrong, recorded in the commit)
 
 ## Phase 4: User Story 3 - proportions (P1)
 
 **Goal**: AC03. **Independent test**: proportion goldens pass; refusals exit 5 naming the field.
 
-- [ ] T018 [US3] Write `tests/oracles/stats_methods/exact.h/.cpp` (binomial pmf/tails by recurrence, integer coefficients where they fit, hypergeometric support enumeration, small-p two-sided sum with factor 1 + 1e-7) and `tests/oracles/stats_methods/proportion.h/.cpp` (Wilson, Clopper-Pearson bisection to 1e-15 relative or 200 halvings, rule of three, binomial, McNemar, Fisher, `newcombe_paired_score` (FR-017, Wilson limits of both marginals, phi = 0 on a zero marginal product); empty inputs per FR-008)
-- [ ] T019 [US3] Build and run the proportion goldens, the planted rows and the invalid cases by hand; fix the code
+- [X] T018 [US3] Write `tests/oracles/stats_methods/exact.h/.cpp` (binomial pmf/tails by recurrence, integer coefficients where they fit, hypergeometric support enumeration, small-p two-sided sum with factor 1 + 1e-7) and `tests/oracles/stats_methods/proportion.h/.cpp` (Wilson, Clopper-Pearson bisection to 1e-15 relative or 200 halvings, rule of three, binomial, McNemar, Fisher, `newcombe_paired_score` (FR-017, Wilson limits of both marginals, phi = 0 on a zero marginal product); empty inputs per FR-008)
+- [X] T019 [US3] Build and run the proportion goldens, the planted rows and the invalid cases by hand; fix the code
 
 ## Phase 5: User Story 1 - independence guard (P1)
 

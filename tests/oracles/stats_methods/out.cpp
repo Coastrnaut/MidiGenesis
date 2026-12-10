@@ -25,9 +25,14 @@ std::string formatNumber(double v) {
 std::string quote(const std::string& s) {
     std::string o = "\"";
     for (char c : s) {
-        if (c == '"' || c == '\') { o += '\'; o += c; }
-        else if (c == '\n') o += "\n";
-        else o += c;
+        if (c == '"' || c == '\\') {
+            o += '\\';
+            o += c;
+        } else if (c == '\n') {
+            o += "\\n";
+        } else {
+            o += c;
+        }
     }
     return o + "\"";
 }
