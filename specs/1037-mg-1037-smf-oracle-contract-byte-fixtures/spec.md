@@ -178,7 +178,8 @@ the hand-written canonical JSON byte for byte.
 - **FR-006**: A new check mode MUST print one refusal line `<reason> at offset <N> (track <T>, status <S>)` or an
   `ok` line with format, division and track count.
 - **FR-007**: The oracle MUST refuse a chunk whose declared length exceeds the remaining bytes before making any
-  buffer of that length (truncated and oversize cases).
+  buffer of that length (truncated and oversize cases); the decision uses only the declared length and the count of
+  remaining bytes, so the oversize fixture (declared 0xFFFFFFF0, a few bytes present) is refused at once.
 - **FR-008**: A reporting pairing mode MUST return notes plus `unmatched_off` and `unclosed_note` lists instead of
   failing; the existing strict pairing stays unchanged.
 - **FR-009**: Pairing MUST treat a note-on with velocity 0 as a note-off and pair same-channel same-key notes first in,
@@ -198,9 +199,22 @@ the hand-written canonical JSON byte for byte.
 - **FR-015**: A fixed-seed mutation run (seed 1037, 64 single-byte mutations per fixture) MUST read or refuse every mutated input with an
   offset inside the file and no crash; the seed and the mutation count are fixed in the test.
 - **FR-016**: Each expectation MUST be hand-written before the code and stored in a committed expectations file; a
-  planted wrong value per case family MUST make the check fail and name the field.
+  planted wrong value per case family MUST make the check fail and name the field (the check prints the first
+  differing expected line, which holds the field name).
 - **FR-017**: The new CTest `oracle.smf_contract` MUST run the fixture, offset, tuple and mutation checks;
   `governance.oracle_independence` and `governance.r6_oracle_smf_parity` MUST keep passing.
+
+### Acceptance-to-test map
+
+| Acceptance | Scenarios | Test |
+|---|---|---|
+| R8F11-AC01 header/chunks | US1-1, US2-5 | `oracle.smf_contract` cases `ac01_*` (dump and check modes) |
+| R8F11-AC02 velocity zero, missing off | US1-2..4, US3 T4-T6 | `oracle.smf_contract` cases `ac02_*`, `t4`..`t6` |
+| R8F11-AC05 malformed VLQ, bounded refusal | US2-1..4, US2-6..7 | `oracle.smf_contract` cases `ac05_*`, `corrupt_*`, mutation run |
+| Fold S-1 (H10 T1-T8) | US3 1-8 | `oracle.smf_contract` cases `t1`..`t8` |
+| Fold S-6 (G09, G10a-c, G14, G17) | US3 9-12 | `oracle.smf_contract` cases `g09`, `g10a`..`g10c`, `g14_*`, `corrupt_*` |
+| Track identity ruling | US3 13 | `oracle.smf_contract` cases `tid_*` |
+| Parity and independence kept | US2-6 | `governance.r6_oracle_smf_parity` 23/23, `governance.oracle_independence` |
 
 ### Key Entities
 
