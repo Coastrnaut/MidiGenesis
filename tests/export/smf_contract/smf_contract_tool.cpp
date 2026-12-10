@@ -7,6 +7,7 @@
 //   mg_core_tests smf_contract_tool roundtrip <case>        export then import in memory, per track name
 //   mg_core_tests smf_contract_tool read FILE.mid           "ok" or "refused: <code>: <message>"
 //   mg_core_tests smf_contract_tool pack <case> DIR         MG-1039: production MIDI folder DIR/<case>/
+//   mg_core_tests smf_contract_tool pack-clips <case> DIR NAME:START:BARS|NAME:@section ...   MG-1040: with clips
 // Exit 0 success, 1 refused file or failure, 2 usage.
 #include <algorithm>
 #include <cstdio>
@@ -118,10 +119,66 @@ bool buildCase(const std::string& name, Composition& c) {
             c.tracks.push_back(k);
             c.tracks.push_back(l);
         }
+    } else if (name == "clips_basic") {
+        // MG-1040 (R8F12-AC02): 16 bars of 4/4 at 480 PPQ, sections intro (bars 1-8) and chorus (bars 9-16 = ticks
+        // 15360..30720). Keys: a note ending exactly at the clip start, a pickup from 14880, a note at the start, a note
+        // ending exactly at the end, a tail from 29760 to 31680, a note at the clip end; sustain down across both edges;
+        // CC11 100 before the clip and 80 inside. Bass: nothing in the clip. Drums: two hits inside.
+        c.timeMap = TimeMap(480);
+        Section intro;
+        intro.label = "intro";
+        intro.type = "intro";
+        intro.startBar = 0;
+        intro.bars = 8;
+        Section chorus;
+        chorus.label = "chorus";
+        chorus.type = "chorus";
+        chorus.startBar = 8;
+        chorus.bars = 8;
+        c.sections = {intro, chorus};
+        Track k = track(10, "Keys", TrackRole::Piano, 0, 0);
+        k.notes = {note(1, 14400, 960, 62, 80), note(2, 14880, 960, 60, 80), note(3, 15360, 480, 64, 80),
+                   note(4, 28800, 1920, 65, 80), note(5, 29760, 1920, 67, 80), note(6, 30720, 480, 72, 80)};
+        k.controls = {{0, ControlType::ControlChange, 11, 100},     {13440, ControlType::ControlChange, 64, 127},
+                      {17280, ControlType::ControlChange, 64, 0},   {20000, ControlType::ControlChange, 11, 80},
+                      {28800, ControlType::ControlChange, 64, 127}, {31200, ControlType::ControlChange, 64, 0}};
+        Track b = track(11, "Bass", TrackRole::Bass, 1, 33);
+        b.notes = {note(7, 0, 1920, 40, 90)};
+        Track d = track(12, "Drums", TrackRole::Drums, kPercussionChannel, 0);
+        d.notes = {note(8, 15360, 240, 36, 100), note(9, 23040, 240, 38, 100)};
+        c.tracks = {k, b, d};
+    } else if (name == "clips_timebase") {
+        // MG-1040 US3: 4/4 bars 1-5 then 3/4 from bar 6 (tick 9600); 120 BPM, 90 BPM from bar 3 (tick 3840); 7 bars.
+        c.timeMap = TimeMap(480);
+        c.timeMap.setMeter(0, 4, 4);
+        c.timeMap.setMeter(5, 3, 4);
+        c.timeMap.setTempoMicros(0, 500000);
+        c.timeMap.setTempoMicros(3840, 666667);
+        Track l = track(10, "Lead", TrackRole::Lead, 0, 80);
+        l.notes = {note(1, 0, 7680, 60, 90), note(2, 7680, 1920, 62, 90), note(3, 9600, 1440, 64, 90), note(4, 11040, 1440, 65, 90)};
+        c.tracks = {l};
     } else {
         return false;
     }
     c.nextId = 100;
+    return true;
+}
+
+// MG-1040: NAME:START:BARS or NAME:@section.
+bool parseClip(const std::string& spec, exporter::ClipRequest& q) {
+    const auto a = spec.find(':');
+    if (a == std::string::npos) return false;
+    q.name = spec.substr(0, a);
+    const std::string rest = spec.substr(a + 1);
+    if (!rest.empty() && rest[0] == '@') { q.section = rest.substr(1); return true; }
+    const auto b = rest.find(':');
+    if (b == std::string::npos) return false;
+    try {
+        q.startBar = std::stoi(rest.substr(0, b));
+        q.bars = std::stoi(rest.substr(b + 1));
+    } catch (...) {
+        return false;
+    }
     return true;
 }
 
@@ -218,11 +275,17 @@ int modeRoundtrip(const std::string& name) {
 }
 
 // MG-1039: the production MIDI folder of a case (song, stems, stems.json, checklist) under DIR/<case>.
-int modePack(const std::string& name, const std::string& dir) {
+// MG-1040: with clip requests (pack-clips); an empty list is the plain pack.
+int modePack(const std::string& name, const std::string& dir, const std::vector<std::string>& clipSpecs = {}) {
     Composition c;
     if (!buildCase(name, c)) { std::cerr << "unknown case " << name << "\n"; return 2; }
     exporter::ProductionOptions opt;
     opt.name = name;
+    for (const auto& s : clipSpecs) {
+        exporter::ClipRequest q;
+        if (!parseClip(s, q)) { std::cerr << "bad clip request " << s << "\n"; return 2; }
+        opt.clips.push_back(q);
+    }
     auto r = exporter::exportProductionMidi(c, dir, opt);
     if (!r) { std::cout << "refused: " << r.error().code << ": " << r.error().message << "\n"; return 1; }
     std::cout << "pack " << r.value().directory << "\n";
@@ -246,6 +309,7 @@ MG_TEST_MAIN_ARGS(smf_contract_tool, int argc, char** argv) {
     if (a.size() == 2 && a[0] == "roundtrip") return modeRoundtrip(a[1]);
     if (a.size() == 2 && a[0] == "read") return modeRead(a[1]);
     if (a.size() == 3 && a[0] == "pack") return modePack(a[1], a[2]);
+    if (a.size() >= 4 && a[0] == "pack-clips") return modePack(a[1], a[2], std::vector<std::string>(a.begin() + 3, a.end()));
     std::fprintf(stderr, "usage: smf_contract_tool export CASE OUT.mid | import FILE | roundtrip CASE | read FILE\n");
     return 2;
 }
