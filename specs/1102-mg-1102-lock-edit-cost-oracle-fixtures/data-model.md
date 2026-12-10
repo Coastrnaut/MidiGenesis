@@ -22,6 +22,8 @@
 
 ## Result (`mg.oracle.lock.result/1`)
 - `flags` (output flags: name, track, tick, division or reason), `output_valid`, `round_trip_ok`, `invalid_reason`.
+- `flag_count` (number of invalidating flags: `ppq_not_integral`, `track_id_ambiguous`), `O_list` (sorted output
+  tuples in the lock set, as [track, program, pitch, onset, duration, velocity]).
 - `L`, `O`, `both`, `lost`, `added`, `P_num`, `P_den`, `P_defined`, `D_lock`.
 - `N_base`, `N_scope`, `E_max`, `checks` (id → pass|fail), `R_scope`, `E`, `acceptable` (null when no scope).
 - `tempo`: `{ "base": n, "output": m, "changed": bool }`; `pc_counts` (12 integers, key checks only).
