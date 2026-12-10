@@ -29,3 +29,5 @@ Read-only cross-check of spec.md, plan.md and tasks.md (2026-12-10).
 **Metrics**: 9 FR, 3 SC, 8 tasks, coverage 100%, ambiguity 1, duplication 0, critical 0.
 
 **Next actions**: no critical issues; C1 is resolved at implement by reading the folder list from the driver.
+
+**Amendment 2026-12-10 (found while specifying MG-1119)**: the repository checks out with `core.autocrlf`, so a sha256-checked text fixture needs a `-text` line in the attributes file at the repository root; a new FR was added to the spec and the setup task now adds that line. Coverage stays 100%.
