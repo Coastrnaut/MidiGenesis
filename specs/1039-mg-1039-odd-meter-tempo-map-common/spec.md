@@ -11,6 +11,27 @@
 (round8-master-plan.md section 6). Predecessors MG-1010 (present on the branch) and MG-1038. Shared-file order S16:
 this feature is the first writer of the production export source in Round 8 (then MG-1040, MG-1091, MG-1077).
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended reversible default.
+
+- Q: Does "same conductor" include the conductor track's name, which each stem sets to its part name so a DAW shows
+  it? → A: No; the conductor compare ignores track-name events and compares tempo, meter, key, marker and text events
+  at their ticks (the existing oracle compare `conductor_events` with names stripped).
+- Q: How is "each stem ends at the song's end" measured? → A: As the file's last end-of-track tick (the latest
+  end-of-track of its tracks); the conductor carries the song end, so every stem file ends at the song end tick even
+  when its own track ends earlier.
+- Q: Which tool computes the expected bar starts and seconds? → A: None: they are typed by hand in the expectation
+  file from the rule (bar length = numerator x 4/denominator x 480 ticks; seconds = sum of ticks x us_per_quarter /
+  480 / 1e6), and the independent oracle computes the file's values for comparison.
+- Q: What does the host note say exactly? → A: "Tempo and time-signature changes are written to the song file and to
+  the conductor track of every stem. Whether a DAW applies them when only a stem is imported depends on the DAW;
+  import the song file first to set the project tempo map (pending human validation)."
+- Q: Which fixture holds the "multiple tempo and meter changes" of User Story 3? → A: A second fixture extending the
+  first: tempo 120 at bar 1, 90 at bar 3, 140 at bar 5; meter 7/8 at bar 1, 4/4 at bar 3, 5/4 at bar 5; six bars.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Odd-meter song lands on the right beats (Priority: P1)
@@ -96,10 +117,12 @@ checklist list each change with tick and bar; the checklist states the host note
 ### Functional Requirements
 
 - **FR-001**: The song file and every stem MUST share one conductor: the conductor track of each stem MUST hold the
-  same tempo, meter, key and marker events at the same ticks as the song file's.
+  same tempo, meter, key, marker and text events at the same ticks as the song file's (track-name events excepted,
+  Clarifications).
 - **FR-002**: Stems MUST keep absolute ticks from the song origin (tick 0); leading silence MUST NOT be removed and no
   stem may be shifted.
-- **FR-003**: Each stem MUST end at the song's end tick (common length), whatever the track's last note.
+- **FR-003**: Each stem file MUST end at the song's end tick (its latest end-of-track, Clarifications), whatever the
+  track's last note.
 - **FR-004**: `stems.json` meter entries MUST carry the bar number (1-based) of the change in addition to tick,
   numerator and denominator.
 - **FR-005**: The import checklist MUST list each meter change with tick and bar, and MUST state the host note of
