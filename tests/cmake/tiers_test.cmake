@@ -27,7 +27,8 @@ file(REMOVE_RECURSE "${WORK}")
 set(fails 0)
 
 # _tt_project(<label> <body>): writes and configures a planted project; sets tt_rc and tt_out in the caller.
-macro(_tt_project label body)
+# A function, not a macro: a macro would expand ${CMAKE_COMMAND} in the body a second time.
+function(_tt_project label body)
     set(_d "${WORK}/${label}")
     file(MAKE_DIRECTORY "${_d}/src")
     file(WRITE "${_d}/src/CMakeLists.txt" "cmake_minimum_required(VERSION 3.25)
@@ -37,9 +38,10 @@ include(\"${SOURCE}/tests/tiers.cmake\")
 ${body}
 ")
     execute_process(COMMAND "${CMAKE_COMMAND}" -S "${_d}/src" -B "${_d}/build" ${gen_args}
-                    RESULT_VARIABLE tt_rc OUTPUT_VARIABLE _o ERROR_VARIABLE _e)
-    set(tt_out "${_o}${_e}")
-endmacro()
+                    RESULT_VARIABLE rc OUTPUT_VARIABLE _o ERROR_VARIABLE _e)
+    set(tt_rc "${rc}" PARENT_SCOPE)
+    set(tt_out "${_o}${_e}" PARENT_SCOPE)
+endfunction()
 
 macro(_tt_fail text)
     message("tiers_test: FAIL ${text}")
@@ -159,7 +161,9 @@ else()
 endif()
 
 # the real build
-if(BUILD_DIR AND EXISTS "${BUILD_DIR}/CTestTestfile.cmake")
+if(BUILD_DIR AND NOT EXISTS "${BUILD_DIR}/CTestTestfile.cmake")
+    _tt_fail("BUILD_DIR ${BUILD_DIR} has no CTestTestfile.cmake")
+elseif(BUILD_DIR)
     set(cfg_arg "")
     if(CONFIG)
         set(cfg_arg "-DCONFIG=${CONFIG}")

@@ -25,19 +25,19 @@ token wrappers (`cmake -P cmake/msvc_env.cmake -- cmake [-DPOOL=test] -DMODE=try
 
 **Goal**: every test labelled; gate == all; refusals. **Independent test**: build.tiers.
 
-- [ ] T005 [US1] Create tests/tiers.cmake: `mg_tier_entry(<test> TIER <fast|extended|release> [DISPOSITION <id>] [CONDITIONAL])` ("DISPOSITION (string, required for extended and release)"), `mg_tier_unavailable(<name> REASON <text> FOLLOWUP <id>)` (disabled test `${CMAKE_COMMAND} -E false`, labels `tier_extended;tier_unavailable`, line `<name>\t<reason>\t<followup>` in `<build>/tiers/unavailable.txt`), and a deferred pass `cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL _mg_tiers_apply)` that walks SUBDIRECTORIES from the top, APPENDs labels (existing labels kept), applies the `^(governance|docs|build)\.` fast rule, and raises `tiers:` FATAL_ERRORs for the six refusals; empty map at delivery
-- [ ] T006 [US1] Add `include("${CMAKE_CURRENT_SOURCE_DIR}/tiers.cmake")` as the last line of tests/CMakeLists.txt (after windows_only.cmake)
-- [ ] T007 [US1] Create cmake/tier_manifest.cmake per contracts/tiers.md (`-DBUILD_DIR [-DCONFIG] -DOUT`): one `ctest --show-only=json-v1`, files `tier-all.txt` and `tier-<t>.txt` (header `tier <t> config <cfg> count <n>`), refusals (no/two primary tiers, fast without gate, argument `real_validation`, gate != all while extended and release are empty), verdict line `tiers: OK gate=.. fast=.. extended=.. release=.. all=..`
+- [X] T005 [US1] Create tests/tiers.cmake: `mg_tier_entry(<test> TIER <fast|extended|release> [DISPOSITION <id>] [CONDITIONAL])` ("DISPOSITION (string, required for extended and release)"), `mg_tier_unavailable(<name> REASON <text> FOLLOWUP <id>)` (disabled test `${CMAKE_COMMAND} -E false`, labels `tier_extended;tier_unavailable`, line `<name>\t<reason>\t<followup>` in `<build>/tiers/unavailable.txt`), and a deferred pass `cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL _mg_tiers_apply)` that walks SUBDIRECTORIES from the top, APPENDs labels (existing labels kept), applies the `^(governance|docs|build)\.` fast rule, and raises `tiers:` FATAL_ERRORs for the six refusals; empty map at delivery
+- [X] T006 [US1] Add `include("${CMAKE_CURRENT_SOURCE_DIR}/tiers.cmake")` as the last line of tests/CMakeLists.txt (after windows_only.cmake)
+- [X] T007 [US1] Create cmake/tier_manifest.cmake per contracts/tiers.md (`-DBUILD_DIR [-DCONFIG] -DOUT`): one `ctest --show-only=json-v1`, files `tier-all.txt` and `tier-<t>.txt` (header `tier <t> config <cfg> count <n>`), refusals (no/two primary tiers, fast without gate, argument `real_validation`, gate != all while extended and release are empty), verdict line `tiers: OK gate=.. fast=.. extended=.. release=.. all=..`
 
 ## Phase 4: User Story 2 - full gate catches what fast misses (P1, R8F26-AC05)
 
 **Independent test**: build.tier_gate (AC05 part).
 
-- [ ] T008 [US2] Make build.tier_gate's AC05 part pass with T005 in place (no gate.cmake change; fix only the check or tiers.cmake)
+- [X] T008 [US2] Make build.tier_gate's AC05 part pass with T005 in place (no gate.cmake change; fix only the check or tiers.cmake)
 
 ## Phase 5: User Story 3 - unavailable extended checks (P2, R8F26-AC06)
 
-- [ ] T009 [US3] Make build.tier_gate's AC06 part pass (Not Run (Disabled), unavailable.txt line, T6 refusal in build.tiers)
+- [X] T009 [US3] Make build.tier_gate's AC06 part pass (Not Run (Disabled), unavailable.txt line, T6 refusal in build.tiers)
 
 ## Phase 6: User Story 4 - tier presets (P2)
 

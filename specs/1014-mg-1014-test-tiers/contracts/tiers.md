@@ -10,7 +10,8 @@
 
 ## cmake/tier_manifest.cmake
 `cmake -DBUILD_DIR=<build> [-DCONFIG=Release] -DOUT=<dir> -P cmake/tier_manifest.cmake`
-- Runs `ctest --show-only=json-v1` once in BUILD_DIR; writes `tier-all.txt` and `tier-<t>.txt` for fast, gate,
+- Lists tests with `ctest -N` in BUILD_DIR (unfiltered and per tier `-L ^tier_<t>$ -FA .*`, research R9) and reads
+  `ctest --show-only=json-v1` once for the command check; writes `tier-all.txt` and `tier-<t>.txt` for fast, gate,
   extended, release.
 - Fails (exit 1, `tiers: FAIL ...`) when: a test has no primary tier or two; a fast test lacks gate; a test command has
   an argument `real_validation`; while extended and release are empty, gate differs from all.

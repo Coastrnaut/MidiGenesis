@@ -43,3 +43,13 @@
 
 ## R8 Workflows
 - Decision: none changed (spec FR-011); S3 slot for MG-1014 is left unused and noted for MG-1094.
+
+## R9 Membership listing (implementation finding, MG-1014 implement)
+- Finding: on the real tree `ctest --show-only=json-v1` is about 7.5 MB (2035 tests); each `string(JSON)` call re-parses
+  the whole document (about 50 ms), so per-test reads take minutes.
+- Decision: cmake/tier_manifest.cmake lists membership with `ctest -N` (once unfiltered, once per tier with
+  `-L ^tier_<t>$ -FA .*`; `-FA .*` keeps ctest from adding the fixture setup tests a tier requires, which would
+  otherwise appear in the tier list, 6 in the fast tier) and does the set checks with list(REMOVE_ITEM). The
+  real_validation check still reads `--show-only=json-v1` once: a text search for `"real_validation"`, with per-test
+  parsing only when it occurs. Same refusals and output as contracts/tiers.md; the contract wording is updated.
+
