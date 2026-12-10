@@ -105,8 +105,8 @@ missing side as unavailable and reading never goes outside the song.
 2. **Given** a scope ending at or after the last event, **When** the context is built, **Then** the "after" side is
    `unavailable` with reason `song_end`.
 3. **Given** no chord and no note within the context window on either side, **When** the context arm regenerates,
-   **Then** the result equals the basic arm's result byte for byte (declared fallback), the result is marked
-   `context_unavailable`, and the same lock rules hold.
+   **Then** the result equals the basic arm's result byte for byte (declared fallback), each side reports reason `empty_window`, the result is
+   marked `context_unavailable`, and the same lock rules hold.
 
 ### Edge Cases
 
@@ -119,6 +119,10 @@ missing side as unavailable and reading never goes outside the song.
 - Locked chords and unlocked chords are read the same way; the context never changes either.
 - A context-arm pitch target that would leave the track's range or collide with a retained note: the target is not
   applied for that note, the result keeps the basic note and the diagnostic reports `target_skipped`.
+- A meter or tempo change inside the window: bar and beat lengths are taken from the time map at each position (the
+  bar before the scope uses the meter at its own start); tempo does not affect tick rules.
+- A scope shorter than one beat: the final-beat retarget applies to the last in-scope note only if its onset is in the
+  scope; the pickup rule is unchanged.
 
 ## Requirements *(mandatory)*
 
@@ -171,6 +175,12 @@ missing side as unavailable and reading never goes outside the song.
 - **SC-003**: In 3 of 3 empty-context fixtures, the missing side is reported unavailable with the right reason, nothing
   outside the song is read, and the context arm equals the basic arm byte for byte.
 - **SC-004**: With context off, 100% of MG-1059's regeneration results are byte-identical to before.
+
+### Evidence
+
+- `core.region_context_standalone` output (`region_context_check: OK` and one line per fixture with the diagnostic
+  text of both arms), saved by the implement step as `evidence/region-context-ctest.log` in this feature folder.
+- The targeted MG-1059 parity run with the option off (SC-004) in the same log.
 
 ## Assumptions
 
