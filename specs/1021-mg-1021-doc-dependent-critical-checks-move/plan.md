@@ -22,7 +22,7 @@ r6-268.cmake) runs `ia-catalogue --docs-view`. Planted cases: the plant writes a
 **Language/Version**: C++20 (mg_repo_check), CMake registration.
 **Primary Dependencies**: repo_check `Io`, `ux_json` PJ parser.
 **Storage**: reads `.autonomy/ledger.json` (about 10 MB; parse once).
-**Testing**: governance.ia_catalogue, governance.ia_catalogue_negative (self-test, now 38 planted cases),
+**Testing**: governance.ia_catalogue, governance.ia_catalogue_negative (self-test, now 37 planted cases),
 docs.ia_catalogue_view (new), governance.r8_dispositions, governance.r6_repo_check_batch_parity (registration list).
 **Constraints**: no product change; the ledger is never written; the real catalogue verdict unchanged.
 **Scale/Scope**: one check file, one batch file, two dispositions rows, a parity record if the batch parity test lists

@@ -10,3 +10,5 @@
 - Decision: inventory.json stays an input (typed JSON, MG-302 enumeration); its location under docs/lab is a
   docs-restructure item (F43/F44), noted in the assertion map.
 - Lead decision (reversible): MG-1021 migrates this one check; the other 61 A.R rows stay with MG-1087.
+- T001 check (implement): ledger round4.baseline_count = 581 and round5.baseline_count = 611, so the typed range is
+  MG-582..MG-611, the same 30 ids as the plan headings.
