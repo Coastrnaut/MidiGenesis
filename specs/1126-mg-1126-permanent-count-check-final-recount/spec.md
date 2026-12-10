@@ -24,6 +24,17 @@
   - R8F44-AC02: an ordinary guide renamed into a data folder still counts or is UNKNOWN, and there is no hidden exemption.
 - The live count must agree with the count records MG-1123 and MG-1125 write per wave, and the final total must be at or under 39 (record 1 section 9: exactly 39 with 0 headroom unless a lever is taken).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run. Each answer below is the recommended option, recorded as a reversible agent decision and reported in the hand-back.
+
+- Q: How does the live test pass while the waves are still landing, when the total is still far above 39? → A: It uses a ratchet. `--max` comes from `tools/repo_check/data/docs-count-max.txt`, which holds the latest count record's total. Each wave lowers it in the same commit that writes its record, and the final recount sets it to 39. The value may only go down: the test also fails if the file holds a number above the previous record's total or above 2,898.
+- Q: Who produces the tracked file list, given that the tool starts no process? → A: The CTest driver script (`tests/repo_check/docs_count_live.cmake`). It lists the tracked paths with git, drops `specs/` (the owner rule counts rows outside `specs/`) and every path containing `holdout`, writes the list to the test's work folder, and passes it with `--files`. A second, non-gating run on the full list reports the spec-inclusive union.
+- Q: Which definition of a document wins where MG-1053's tool and counting rule v1 differ (`.html .htm .org .tex`, CHANGELOG, SECURITY, CODE_OF_CONDUCT)? → A: MG-1053's tool, because it is wider. Counting rule v2 adopts it, and the version 2 record lists every path whose class changed.
+- Q: Is removing `specs/` from the file list a loophole? → A: No. The owner rule is defined outside `specs/`, and the spec-inclusive union is reported on every run. Spec folders retire only under their own amendment (CLAUDE.md, Spec Kit section).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The live tree is counted on every gate (Priority: P1)
@@ -32,7 +43,7 @@
 
 **Acceptance Scenarios**:
 
-1. **Given** the tracked tree, **When** `governance.r8_docs_count_live` runs, **Then** it prints `docs-count: <n> of max 39` and the counted list, and passes only if n <= 39 and there is no UNKNOWN file.
+1. **Given** the tracked tree, **When** `governance.r8_docs_count_live` runs, **Then** it prints `docs-count: <n> of max <m>` (m from the ratchet file, 39 after the final recount) and the counted list, and passes only if n <= m and there is no UNKNOWN file.
 2. **Given** a planted 40th ordinary guide at the repository root or under `docs/`, **When** the count runs, **Then** it fails naming the file (AC01, no docs-tree versus root loophole).
 3. **Given** a guide renamed into `tests/fixtures/` or `tools/<t>/data/` with no machine reader, or renamed to a non-document extension, **When** the count runs, **Then** it counts or is UNKNOWN and the check fails (AC02).
 
@@ -65,7 +76,7 @@
 
 ### Functional Requirements
 
-- **FR-001**: The live count MUST run `mg_repo_check docs-count` on the tracked file list (`--files`, from the repository's tracked paths, with holdout paths removed) with `--max 39` and the live rules file. It is registered as CTest `governance.r8_docs_count_live` in the Release suite and runs in every gate and CI job.
+- **FR-001**: The live count MUST run `mg_repo_check docs-count` on the tracked file list (`--files`, from the repository's tracked paths, with holdout paths removed) with `--max` read from `tools/repo_check/data/docs-count-max.txt` (a ratchet: the latest count record's total, only ever lowered, 39 after the final recount) and the live rules file. It is registered as CTest `governance.r8_docs_count_live` (driver `tests/repo_check/docs_count_live.cmake`) in the Release suite and runs in every gate and CI job.
 - **FR-002**: The live rules file `tools/repo_check/data/docs-count-rules.tsv` MUST express counting rule v1's out-of-count classes as narrow patterns with reasons. R13 (`tests/**`) and R02 (`tools/*/data/**`) are narrowed: a prose-like file there is data only if a test or tool reads it (reads.tsv evidence). Otherwise it counts or is UNKNOWN.
 - **FR-003**: The rules-file change is recorded as counting rule version 2 in a new count record, with the rule-by-rule difference from v1 and the paths whose class changed.
 - **FR-004**: A planted-root test `governance.r8_docs_count_live_planted` MUST cover:
