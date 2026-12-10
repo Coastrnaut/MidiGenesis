@@ -1,131 +1,158 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Reject and undo restore the exact old revision
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/mg-1059-1071-regen` (group G14; spec folder
+`specs/1060-mg-1060-reject-undo-restore-exact-old`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1060 (Round 8, handle F14-b, group G14, wave 3). Plan entry "MG-1060 — F14-b" in
+`docs/lab/engineering/rounds/round8/round8-plan.md`; master plan §R8F14 and §6 R8F14-AC04 (shared execution with
+R8F21-AC05 "Undo" and R8F20-AC04 "Reject all", whose distinct assertions are kept) and R8F14-AC06 (imported idea).
+Scope text: "reject and undo restores the exact old revision; imported owned hook locked while bass/drums are generated
+in scope". Files: `src/generators/edit.cpp` (continuation of MG-1059) and its tests. Predecessor MG-1059 (scope,
+protected notes, proposal and its compare-and-commit acceptance), whose contracts are fixed for this feature.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are a person auditioning regeneration proposals and deciding to keep none, one, or to take one back; and a
+person who brings in their own short MIDI idea, locks its hook and asks for bass and drums around it.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Auditioning and rejecting proposals never touches the accepted song (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+The accepted song is at revision A with locked material. The person creates at least two proposals on A, auditions them
+(previews them one after the other) and rejects them all (R8F14-AC04 first half, R8F20-AC04 "Accepted song exact").
 
-[Describe this user journey in plain language]
+**Why this priority**: rejecting must be free of risk, or a person cannot explore safely.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a workspace in memory; record the head revision id, token and content hash and the canonical
+event hash of A; create, preview and reject two proposals; read the head again.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** revision A and two valid proposals based on A with different seeds, **When** each is previewed and then all
+   are rejected, **Then** the head revision id, its token, its content hash and its canonical event hash are all equal
+   to the values recorded before, and no version or undo step was added.
+2. **Given** a preview in progress, **When** it is cancelled, or the process stops before any commit (simulated by
+   discarding the in-memory service and reopening the store), **Then** the reopened head is A with the same hashes and
+   no partial edit is visible (R8F20-AC04 negative "Crash during preview recovers").
+3. **Given** a rejected proposal, **When** acceptance of it is attempted afterwards, **Then** it is refused
+   (`regen.proposal_rejected`) and A stays the head.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Accept, then undo, gives back exactly the old revision (Priority: P1)
 
-[Describe this user journey in plain language]
+The person accepts one proposal (revision B) and then undoes it (R8F14-AC04 second half, R8F21-AC05).
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: undo is the person's guarantee that an accepted change can be taken back without loss.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: accept a proposal, undo, then compare the new head's content with A: content hash, canonical event
+hash and every note, chord, control, section, region lock and metadata entry; check the lineage (B's base is A, the undo
+version's target is A).
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** A and an accepted proposal B, **When** the person undoes, **Then** the new head's content hash equals A's,
+   its canonical event hash equals A's, its recorded undo target is A, and the history shows A, B, undo-of-B in order.
+2. **Given** the undo, **When** redo is asked, **Then** the head content equals B exactly.
+3. **Given** a proposal prepared on A while the head has moved to B (negative), **When** it is accepted, **Then** it is
+   refused as stale and the head stays B (R8F21-AC05 negative "Stale proposal rejected").
+4. **Given** a proposal whose result changes a note outside its scope (planted, negative), **When** it is accepted,
+   **Then** it is refused as out of scope and nothing is stored.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - An imported idea with a locked hook gets bass and drums, the hook stays exact (Priority: P2)
 
-[Describe this user journey in plain language]
+The person imports a short owned synthetic MIDI file (a 4-bar lead hook), locks the hook, adds empty bass and drums
+tracks and regenerates them over the hook's bars (R8F14-AC06).
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: import the synthetic file, lock, regenerate bass and drums in bars 1-4, export and read the
+result with the independent SMF oracle.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the imported hook with a track lock, **When** bass and drums are regenerated over its bars, **Then** every
+   hook note is identical (start, duration, pitch, velocity, channel) to the imported file's notes as read by the
+   oracle.
+2. **Given** the result, **When** it is read by the oracle, **Then** the new tracks have notes only inside the hook's bar
+   range, every note pairs strictly, bass notes lie in the bass instrument range, drum notes are on the percussion
+   channel, and the new tracks use the hook's time map (same PPQ, tempo and metre events).
+3. **Given** the imported source (negative), **When** the song or any version derived from it is checked for study
+   eligibility, **Then** it is not eligible (provenance `smf-import` without a recorded owned-and-shareable statement),
+   so it is never included in a study or evidence export; the provenance marker survives accept, undo and redo.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Rejecting when no proposal exists: no-op, nothing stored.
+- Undo when the accepted proposal was already undone: the next undo goes to the version before A, as the service's
+  undo stack says; this feature adds nothing there.
+- A proposal accepted twice: the second acceptance is refused as stale (its base is no longer the head).
+- Two proposals with the same seed: both are kept as separate proposals with the same event hash; rejecting one
+  leaves the other pending.
+- Imported file with several tracks: only the tracks the person locks are protected by the lock; the rest follow the
+  ordinary rules.
+- Imported file whose hook does not start at bar 1: the regeneration scope is the person's chosen bars; nothing outside
+  them is written.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001 (proposal set)**: A person MUST be able to hold several pending proposals on the same base revision. Each
+  proposal is identified, keeps its base token, scope, seed and result, and has a state: pending, rejected or accepted.
+- **FR-002 (audition and reject)**: Previewing a proposal and rejecting one or all proposals MUST NOT write a version,
+  an undo step or a head change. "Reject all" marks every pending proposal of the base as rejected. A rejected proposal
+  cannot be accepted (`regen.proposal_rejected`).
+- **FR-003 (accept)**: Accepting a proposal MUST use MG-1059's compare-and-commit acceptance (base token and declared
+  scope), producing exactly one version whose base is the proposal's base revision; any other pending proposal on the
+  same base becomes stale (refused on acceptance with `ws.service.stale`).
+- **FR-004 (undo exactness)**: Undo of an accepted proposal MUST produce a head whose content hash and canonical event
+  hash equal those of the proposal's base revision, and whose recorded undo target is that revision. Redo MUST give the
+  accepted content exactly.
+- **FR-005 (no partial edit)**: Cancelling a preview or stopping before the commit MUST leave the stored head exactly as
+  before; reopening the store shows no partial or pending version from the cancelled work.
+- **FR-006 (canonical event hash)**: The canonical event hash used here MUST be MG-1059's hash taken over every track
+  of the song (not only the scope), so "exact prior canonical events" is a single comparison.
+- **FR-007 (imported idea)**: Regenerating new, empty, unlocked tracks in a scope over an imported, locked hook MUST
+  leave every hook note exact, write new notes only in the scope, and use the song's time map; drum tracks stay on the
+  percussion channel.
+- **FR-008 (provenance and study eligibility)**: A song imported from a MIDI file MUST keep its import provenance on
+  every derived version, and a study-eligibility check MUST report it ineligible unless an owned-and-shareable statement
+  is recorded for it. This feature only provides the check and its test; study and evidence exporters (MG-1045 kit)
+  consume it.
+- **FR-009 (offline)**: Everything runs in the Qt-free core on synthetic in-memory songs and files written under the
+  build tree; no provider, network or holdout access.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Proposal set**: the pending, rejected and accepted proposals of one base revision.
+- **Revision lineage**: base revision, accepted version, undo version and its target, as recorded by the workspace.
+- **Study eligibility**: ineligible with a reason, or eligible; derived from the song's provenance and an optional
+  owned-and-shareable statement.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: After auditioning and rejecting 2 of 2 proposals, the head id, token, content hash and canonical event
+  hash equal the recorded values (4 of 4 equal) and the version count is unchanged.
+- **SC-002**: After a cancelled preview and after a simulated stop before commit, the reopened head equals A in 2 of 2
+  cases.
+- **SC-003**: Accept-then-undo restores A's content hash and canonical event hash in 1 of 1 case, with the lineage A,
+  B, undo-of-B recorded; redo gives B exactly.
+- **SC-004**: The stale and out-of-scope proposals are refused in 2 of 2 cases with nothing stored.
+- **SC-005**: In the imported-idea case, 100% of hook notes are equal to the oracle's reading of the imported file, 0
+  new notes lie outside the scope, and 100% of notes pair strictly in the exported file.
+- **SC-006**: The imported song and its derived versions are reported study-ineligible in 3 of 3 checks (after import,
+  after accept, after undo).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Proposals live in memory for the session; MG-1072 later adds distinctness marking and stored reject-all in the
+  candidate store. Nothing in this feature changes the candidate store.
+- "Simulated crash" is modelled by dropping the service object without a commit and reopening the same in-memory or
+  temporary store, which is the workspace service's existing durability model.
+- The synthetic imported file is written by the test itself (owned by construction); no external MIDI is read.
