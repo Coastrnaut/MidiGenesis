@@ -48,8 +48,8 @@ pass), which in turn waits for MG-1068 to converge.
 ## Phase 6: Polish
 
 - [X] T016 Check that no new code path writes the workspace (review the diff of the five files for service writes; only the existing decision actions write)
-- [ ] T017 After the final `git merge`, run the targeted tests: the three GUI tests, `^(governance|docs)\.`, the studio suite tests touched by src/gui changes (`test_composer_journey` and the compare/decisions tests registered from tests/candidate_comparison.cmake and tests/candidate_decisions.cmake); record inherited failures against the brief's known list
-- [ ] T018 Save the evidence logs (build, targeted ctest) under the build tree and name them in the commit message
+- [X] T017 After the final `git merge`, run the targeted tests: the three GUI tests, `^(governance|docs)\.`, the studio suite tests touched by src/gui changes (`test_composer_journey` and the compare/decisions tests registered from tests/candidate_comparison.cmake and tests/candidate_decisions.cmake); record inherited failures against the brief's known list
+- [X] T018 Save the evidence logs (build, targeted ctest) under the build tree and name them in the commit message
 
 ## Dependencies
 
@@ -62,3 +62,19 @@ pass), which in turn waits for MG-1068 to converge.
 ## Implementation strategy
 
 MVP = US1 (duplicates and difference), then US2 (AC03 UI), then US3 (AC05 UI state; X06 spy by MG-1078).
+
+## Implement record (2026-12-10)
+
+- Targeted run (build/logs/r8-1073-ct-targeted.log, 433 tests: the three GUI tests, composer journey/accessibility,
+  focus, keyboard map, shortcut help, journey follow-ups, loop region, audio integration, task harness, the
+  comparison/decision core tests, core.variant_distinct/variant_jobs/audition_align, `^(governance|docs)\.`): all
+  pass except the brief's known list (r6_cli_reference_complete, r6_evidence_build_record, r6_studio_client_catalog,
+  r8_dispositions, r8_loc_census, r8_repo_check_subcommands, r8_module_edges, r6_studio_catalog_docs,
+  r6_studio_cli_reference) and two caused here and fixed: governance.r6_repo_check_helpers (ux-capability orphans for
+  the six new controls; capability-map rows added) and governance.temp_leak (failed only because of it). Rerun
+  build/logs/r8-1073-ct-rerun.log and r8-1073-ct-ux.log: pass, ux.inventory_drift after regenerating the inventory
+  (inherited MainWindow::exportBundleTo QMessageBox entry).
+- Evidence logs: build/logs/r8-1073-build6.log (build), r8-1073-ct4.log (three GUI tests with R8F20-AC02/AC03/AC05 lines).
+- Decisions (reversible lead-agent defaults): mnemonics Alt+U/Alt+S/Alt+Q instead of Alt+T/Alt+N (menu-bar keys);
+  duplicate numbering from 1; setStartBar stops playback and moves to the new origin; stateWord adds "paused" and
+  "not loaded"; Escape handled in the panel's keyPressEvent (no new QShortcut, so the keyboard action map is unchanged).
