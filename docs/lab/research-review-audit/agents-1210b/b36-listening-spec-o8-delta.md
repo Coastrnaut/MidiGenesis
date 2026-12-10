@@ -4,15 +4,31 @@ Draft by a research doc-only agent, 2026-12-10. Engineering hand-off delta only.
 no product code. This file changes `agents-1210b/b5-listening-packet-spec.md` (b5) section by section. b5 stays as
 written; where this file and b5 differ, this file wins for the LP1 packet.
 
+**Merged (2026-12-10).** This delta, with the §44 and §50 fixes, is now folded into b5 itself as b5 Revision 2
+(sections edited in place, change log at the top of b5). For engineering, b5 Revision 2 is the one spec of record;
+this file stays as the record of the delta and its sources.
+
+Change log:
+
+- 2026-12-10 (first draft): O8 delta to b5.
+- 2026-12-10 (rulings §50, b43): primary-source fixes. LKFS = LUFS now cited to EBU Tech 3341 / EBU R 128, not
+  BS.1770; the -0.691 offset cancels the K-weighting gain at 997 Hz (not 1000 Hz); pure-tone caveat added (tests 16-18
+  and 22 are mechanical checks); §10 items 1-5 marked verified with b43 as source, item 6 (fade length) still
+  unverified; test 20's 48 kHz pending note cleared (§44's hold lifted by §50); test 16 stated as a 44.1 kHz copy of
+  Tech 3341 Table 1 case 1.
+
 Governing text:
 
 - Protocol O amendment O8, end of `docs/lab/research-review-audit/midi-frozen-vs-optimised-draft.md`. O8 adds six
   listening details and changes no count, pair or draw. O4 stays as written.
 - The literature behind O8: `agents-1210b/b25-listening-literature.md` (S3 BS.1770-5, S18 ODAQ, recommendations 1-9).
-- Rulings `docs/lab/research-review-audit/rulings-2026-12-10.md` §34 (b5 defaults, O-h seeds).
+- Rulings `docs/lab/research-review-audit/rulings-2026-12-10.md` §34 (b5 defaults, O-h seeds), §44 (second seed's
+  scope; primary check before the build), §50 (primary check done).
+- Primary-source check: `agents-1210b/b43-bs1770-primary-check.md` (BS.1770-5 and -4 official PDFs, EBU Tech 3341 v4,
+  libebur128 source and licence).
 
 Marks: **[new]** new code, **[extend]** small change to code on main, **[unverified]** not checked against a
-primary source by research (see section 10).
+primary source by research (see section 10; after b43 only the fade length remains).
 
 ## 1. Map: O8 item to b5 section
 
@@ -61,8 +77,8 @@ Replace b5 section 4's "Fade" bullet with:
 ### 3.2 How integrated loudness is computed (ITU-R BS.1770-5, 11/2023, Annex 1)
 
 Source: ITU-R Recommendation BS.1770-5 (11/2023), "Algorithms to measure audio programme loudness and true-peak
-audio level", Annex 1, `itu.int/rec/R-REC-BS.1770`. The algorithm steps below are as research understands them.
-b25 S3 records that research has **not yet read the algorithm text** [unverified]; section 10 lists the check.
+audio level", Annex 1 (printed pp. 2-7), `itu.int/rec/R-REC-BS.1770`. **Verified** against the official PDF by b43
+(rows 1-13 and 15); Annex 1 is unchanged from BS.1770-4 apart from wording (b43 row 16).
 
 1. **Channels.** Stereo, left and right, weights G_L = G_R = 1.0. FluidSynth renders stereo; the oscillator fallback
    writes stereo too.
@@ -73,17 +89,26 @@ b25 S3 records that research has **not yet read the algorithm text** [unverified
    100 ms (4,410 frames). Only whole blocks are used. A 45 s excerpt has `floor((1,984,500 - 17,640) / 4,410) + 1 =
    447` blocks.
 4. **Block loudness.** `z_c` = mean square of the K-weighted channel c over the block.
-   `l_j = -0.691 + 10 log10(G_L z_L + G_R z_R)` LKFS.
-5. **Absolute gate.** Keep blocks with `l_j > -70` LKFS.
-6. **Relative gate.** Gamma_r = (loudness of the mean of the kept blocks' channel-summed energies) - 10 LU. Keep the
-   blocks from step 5 with `l_j > Gamma_r`.
+   `l_j = -0.691 + 10 log10(G_L z_L + G_R z_R)` LKFS. The -0.691 constant cancels the K-weighting gain at **997 Hz**
+   (BS.1770-5 p. 7, Notes 1-2): a 0 dBFS 997 Hz sine on one front channel reads -3.01 LKFS.
+5. **Absolute gate.** Keep blocks with `l_j > -70` LKFS (strict).
+6. **Relative gate.** Gamma_r = (loudness of the mean of the step-5 blocks' channel-summed energies) - 10 LU. Keep the
+   blocks with `l_j > Gamma_r` and `l_j > -70` (both strict).
 7. **Integrated loudness.** `L_K = -0.691 + 10 log10(mean over the step-6 blocks of (G_L z_L + G_R z_R))`. Energies
-   are averaged, not the dB values. LKFS and LUFS are the same unit.
+   are averaged, not the dB values. BS.1770 uses only the unit LKFS (1 LKFS step = 1 dB); EBU Tech 3341 (§2.9) and
+   EBU R 128 call the same scale LUFS. This spec writes LUFS, citing Tech 3341 / R 128 for the equivalence.
+
+Scope note (BS.1770-5 p. 7, last paragraph): the algorithm is in general not suitable for estimating the subjective
+loudness of pure tones. The tone tests of section 8 (16, 17, 18 and the 60 Hz / 2 kHz pair of 22) are therefore
+mechanical checks that the code implements the algorithm. They make no claim about what a listener hears; in
+particular test 22 shows only that the measure flags that pair, not that a listener hears a 1 LU difference.
 
 ### 3.3 Filter coefficients at 44.1 kHz
 
 BS.1770 Annex 1 publishes the two filters' coefficients **for 48 kHz only** (Tables 1 and 2). It does not publish
-44.1 kHz values. The 48 kHz digits below are research's recollection of those tables [unverified until read].
+44.1 kHz values. The 48 kHz digits below are **verified** against Tables 1 and 2 to all printed places (b43 rows 4-6).
+ITU's note to both tables: other rates need coefficients that give the same frequency response as the 48 kHz filter;
+it gives no method and no other-rate values (b43 row 17).
 
 | Filter | Rate | b0 | b1 | b2 | a1 | a2 |
 |---|---|---|---|---|---|---|
@@ -102,16 +127,19 @@ by the open-source libebur128 library (MIT licence; only the published constants
 - High-pass: f0 = 38.13547087602444 Hz, Q = 0.5003270373238773. `K = tan(pi f0 / fs)`, `a0 = 1 + K/Q + K^2`;
   `b = [1, -2, 1]`, `a = [1, 2(K^2 - 1)/a0, (1 - K/Q + K^2)/a0]`.
 
-The prototype parameters are libebur128's fit to the 48 kHz table, not text from BS.1770 [unverified as a primary
-source]. Research ran this derivation in a scratch calculation (not committed): at fs = 48000 it reproduces the
-48 kHz table digits above to all 14 printed places, and at fs = 44100 it gives the 44.1 kHz rows. That shows the
-derivation is consistent with the recalled table. It does not verify the table itself.
+The prototype parameters are libebur128's fit to the 48 kHz table, not text from BS.1770 and not an ITU-given method.
+**Verified** as libebur128's published constants against its `ebur128.c` source (licence MIT, `COPYING`, Copyright
+2011 Jan Kokemüller) by b43. Scratch re-runs (not committed; research and b43): at fs = 48000 the formula reproduces
+Tables 1 and 2 to all 14 printed places; at fs = 44100 it gives the 44.1 kHz rows above; the 44.1 kHz cascade's
+magnitude response differs from the ITU 48 kHz filter's by at most 0.0053 dB from 20 Hz to 16 kHz, so it meets ITU's
+"same frequency response" rule closely. This is not a conformance claim.
 
 Rule for the code [new]: the tool computes the coefficients from the formula at the render rate (44100) at start-up,
 logs them to `build.log` with 17 significant digits, and test 20 (section 8) pins them.
 
-K-weighted gain at 1000 Hz from these filters (scratch calculation): +0.6977 dB at 48 kHz, +0.7005 dB at 44.1 kHz.
-So a 1 kHz tone reads about 0.01 LU high at 44.1 kHz, well inside the ±0.1 LU test tolerance.
+K-weighted gain from these filters (scratch calculation, b43 agrees): at 997 Hz and 48 kHz +0.6910 dB, which is the
+-0.691 constant; at 1000 Hz +0.6977 dB (48 kHz) and +0.7005 dB (44.1 kHz). So the 1000 Hz test tone reads about
+0.01 LU high (the 1000 Hz vs 997 Hz slope plus the 44.1 kHz design), well inside the ±0.1 LU test tolerance.
 
 ### 3.4 Code and fields
 
@@ -211,17 +239,22 @@ uncommitted calculation and must also hold in the implementation.
 - **Test 5 (changed): fades.** As in b5, plus: frame 0 is exactly 0 in both channels; frames 1..661 equal the
   unfaded, gained sample times i/662 within 1 LSB; frames from 662 on equal the unfaded, gained samples within
   1 LSB. A song with a note sounding across S, and a bar-1 short song, both checked.
-- **Test 16, LUFS tone.** 44.1 kHz stereo 1000 Hz sine, -23.0 dBFS peak in each channel, 20 s: -23.0 ± 0.1 LUFS
-  (scratch: -22.99). This mirrors EBU Tech 3341's first minimum-requirement signal [unverified recollection of
-  Tech 3341]. Run on float input and again after the 16-bit encode.
-- **Test 17, absolute gate.** The same tone 20 s, then 20 s of digital silence: -23.0 ± 0.1 (scratch: -23.02;
-  397 blocks, 200 kept).
-- **Test 18, relative gate.** The tone 20 s at -23 dBFS, then 20 s at -40 dBFS: -23.0 ± 0.1 (scratch: -23.02,
-  200 of 397 kept). Without the relative gate the value would be about -25.9, so the test catches a missing gate.
+Tests 16, 17, 18 and the tone pair of test 22 are mechanical checks of the code only (section 3.2 scope note).
+
+- **Test 16, LUFS tone.** 44.1 kHz stereo 1000 Hz sine, -23.0 dBFS peak in each channel, in phase, 20 s:
+  -23.0 ± 0.1 LUFS (scratch: -22.99; b43: -22.991). This is a 44.1 kHz copy of EBU Tech 3341 v4 Table 1 case 1
+  (§2.9: same signal, same expected value and tolerance), verified by b43. EBU supplies its signals at 48 kHz, so
+  test 16 synthesises an analogue, not the EBU file; its expected value rests on the arithmetic (sine mean square,
+  two channels, -0.691 offset). Run on float input and again after the 16-bit encode.
+- **Test 17, absolute gate.** The same tone 20 s, then 20 s of digital silence: -23.0 ± 0.1 (scratch and b43:
+  -23.02; 397 blocks, 200 kept). Same idea as Tech 3341 case 4; different signal.
+- **Test 18, relative gate.** The tone 20 s at -23 dBFS, then 20 s at -40 dBFS: -23.0 ± 0.1 (scratch and b43:
+  -23.02, 200 of 397 kept). Without the relative gate the value would be about -25.9, so the test catches a missing
+  gate. Same idea as Tech 3341 case 3; different signal.
 - **Test 19, block count.** A 45 s excerpt gives 447 blocks total.
 - **Test 20, coefficients.** At 44100 the computed coefficients equal section 3.3 to 1e-12. At 48000 they equal
-  BS.1770-5 Tables 1 and 2 to the printed digits. The 48 kHz part is marked pending until research has read the
-  tables in the primary text (section 10).
+  BS.1770-5 Tables 1 and 2 to the printed digits (verified by b43; the earlier pending mark is cleared by rulings
+  §50).
 - **Test 21, undefined loudness.** A silent excerpt gives `lufs_integrated = null`, `lufs_undefined`, and its pair
   gets `lufs_pair_flag = true`.
 - **Test 22, pair flag.** On planted key values: a pair 1.01 LU apart is flagged, 1.00 and 0.99 are not. A planted
@@ -261,17 +294,24 @@ uncommitted calculation and must also hold in the implementation.
   1 minute or more. Fewer than 20 pairs frees buffer; part A is never extended.
 - Research's machine time rises only by the LUFS pass (a few seconds for 50 excerpts).
 
-## 10. Not verified from a primary source
+## 10. Primary-source status (updated 2026-12-10 from b43, rulings §50)
 
-1. The BS.1770-5 algorithm text (steps of section 3.2): b25 S3 is "record only". Research should read Annex 1 of
-   BS.1770-5 (free from itu.int) before the build and record the step text and table digits in the source register.
-2. The 48 kHz coefficient digits in section 3.3 (recollection; consistent with the derivation, not checked against
-   the tables).
-3. The analog prototype parameters and the derivation formula (libebur128's fit, not ITU text).
-4. Whether BS.1770-5 changed anything in the gating relative to earlier editions (believed unchanged; not read).
-5. The EBU Tech 3341 test-signal analogy in test 16 (recollection). The test's expected value rests on the
-   arithmetic (sine mean square, two channels, -0.691 offset), not on Tech 3341.
-6. The 15 ms length comes from O8 and b25's "about 10-20 ms" practice note, not from a tested source.
+Source for items 1-5: `agents-1210b/b43-bs1770-primary-check.md`.
+
+1. The BS.1770-5 algorithm text (steps of section 3.2): **verified** against Annex 1 (b43 rows 1-13, 15). Fixes
+   applied: LKFS = LUFS cited to EBU Tech 3341 / R 128; offset at 997 Hz; pure-tone scope note.
+2. The 48 kHz coefficient digits in section 3.3: **verified** to all printed places (b43 rows 4-6).
+3. The analog prototype parameters and the derivation formula: **verified** as libebur128's published constants and
+   method (MIT); not ITU text or an ITU method; consistent with ITU's other-rate rule to 0.0053 dB (20 Hz-16 kHz).
+4. Whether BS.1770-5 changed the gating vs earlier editions: **verified unchanged** vs BS.1770-4 (b43 row 16).
+5. The EBU Tech 3341 analogy in test 16: **verified** for signal and tolerance (Table 1 case 1); EBU's files are
+   48 kHz, so test 16 is a 44.1 kHz copy.
+6. The 15 ms fade length comes from O8 and b25's "about 10-20 ms" practice note, not from a tested source.
+   **Still unverified** (outside b43's scope).
+
+Source register (b43 drafts; engineering adds them when the listening tool gets its MG id, research takes no S-id):
+S883 (BS.1770-5) upgraded to full text; one new entry for libebur128; optionally one claim line added to S540
+(Tech 3341 v4).
 
 ## 11. b5 open defaults, now confirmed by rulings §34
 
