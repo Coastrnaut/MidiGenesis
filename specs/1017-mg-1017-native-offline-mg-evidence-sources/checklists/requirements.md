@@ -31,7 +31,7 @@
 
 ## Notes
 
-- Product-facing names (CTest names the command `mg_evidence sources check` and its options, CTest names `evidence.r8_sources_*`,
+- Product-facing names (the command `mg_evidence sources check` and its options, CTest names `evidence.r8_sources_*`,
   exit codes, statuses and the redaction mark) are named on purpose
   (CLAUDE.md: test names and constitution constraints are not implementation details). FR-013 names "C++ and CMake"
   as the constitution-mandated tooling constraint.
