@@ -417,3 +417,6 @@ Disclosure lines (filled from the lead's evidence):
    records each outcome from summary.json."
 
 Status: disclosure, not a deviation (the registered items 1-3 are followed).
+4. "evidence-build.json, which is not tracked at 3190b5597, was written into rc1-exec from the committed record
+   3b30d4a9b as raw blob bytes (sha256 43dd397e4e4069cd4b5878128c0f9cee116407d3b1832aba50e1d581d041b869, equal to
+   freeze-env's evidence_build_sha256; LF, 0 CR). It lies outside the class paths scripts/ and tests/fixtures/."
