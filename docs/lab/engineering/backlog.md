@@ -202,6 +202,112 @@ Not yet items with ids. Each needs an owner decision quote and an `mg_ledger ext
 - the Lua words in the lead session (Q4);
 - a dated cap for any paid item (rows 37, 38, any feasibility pilot).
 
+## Backlog reassessment (lead, 2026-12-10)
+
+**Sources:** this file at 52fc58341 (crosswalk f70277528; tonight's rows); the lead's 12.6 input (first ten); steer.md 12.6 at round8/integ 3294afcef; round8-plan.md on round8/integ (MG-1000..1110 scopes).
+**Rules:**
+- Doc-only reassessment. No MG ids. `NG-x` handles get ids only through the round8/integ ledger, at their group's turn, with an owner decision quote (`mg_ledger extend`).
+- Hours include the full eight-skill Spec Kit run and the targeted tests.
+- Pending inputs: T1 (frozen bench, tools vs direct, 120 cells) and T2 (reserve build, role tokens 400/1500 x tool turns 4/8, 96 songs).
+
+### R1. Order of all open items (dependency order; the 12.6.3 hard rules override rank)
+
+**Verdict on the first ten:**
+- The lead's first ten (12.6.3) still hold. No new item moves into them.
+- Key switching and run-level exception handling touch the paid run lane. Their implementation starts only at X06, after the RC1 runs and the MIDI lane end, and after MG-1078/1079/1081. They never touch the frozen bin-root or the reserve binary.
+- Two in-place widenings, no new slots:
+  - **#3/#4:** the four-digit id chores join the tools/ledger and repo_check slot (same files). The vacuous daw_* row and row 3a are one item.
+  - **#7:** once MG-1078/1079 have their contracts (pipelined Spec Kit), NG-B and NG-C may run specify..tasks on a round8 branch, mock-only. Their implement step waits for X06.
+
+| # | Item | Wave/group | Waits on |
+|---:|---|---|---|
+| 0 | In-flight groups to done: G2 (MG-1009 baseline), G3, G4, G5, G6 MG-1027 (+AC child error mode), G7 MG-1028..1032, G8 MG-1033..1036, G9 MG-1037..1041 (+AC IDEA-18 on MG-1041, IDEA-02 fixture on MG-1040), G10, G11 MG-1047..1050, G12 | 1-2 | as in the ledger |
+| 1-10 | The 12.6.3 first ten unchanged (G9, G7, row 3a, row 6, MG-1054/1055, MG-1009 + census, MG-1078+NEW-2 spec-only, IDEA-12+IDEA-07 synthetic, MG-1088 native, MG-1059+OPP-02), with the NG-A widening | as 12.6.3 | as 12.6.3 |
+| 11 | NG-I oracle follow-ups (now set) + guard hardening | 2/G11 lineage | MG-1048 |
+| 12 | G11 MG-1102, MG-1106 | 2/G11 | MG-1037; MG-1105 |
+| 13 | NG-E SMF clip-byte items (V4 lock export, IDEA-01 residue, routing dictionary) | 2-3 | MG-1040/1041; **before any host qualification run** |
+| 14 | NG-F1 (sandbox, export_not_host writer), synthetic only | 4/G20 pre-host | #8, MG-1088 schema 2 |
+| 15 | G13 rest (MG-1056..1058, 1104, 1105, 1107); G14 MG-1060..1062 (+IDEA-06 AC); G15 MG-1063..1067 (+OPP-13 AC) | 3 | MG-1054 |
+| 16 | NG-G (minimal repair, playability) | 3 | MG-1055, MG-1057 |
+| 17 | G16, G17; then NG-H (studio/workspace NEW items) | 3 | MG-1061 (NEW-5); G17 (IDEA-16, OPP-10) |
+| 18 | NG-J RESOURCE_LOCK batches (tranche 1) | 2/G8 lineage | MG-1009 baseline, per-test census, MG-1033/1034; never in a quiet window |
+| 19 | **X06 opens.** G18: MG-1078 implement, MG-1081, MG-1079, MG-1080 (after MG-1031 merges), MG-1101, MG-1082 | 4/G18 | X06; MG-1031 |
+| 20 | **NG-B** provider layer: error taxonomy + pre-send retry, key-switch resend, mid-song continuity, capability fingerprint | 4, G18 slot continued | MG-1079 (same key_ring.cpp/budget.cpp; owns no-resend); MG-1031 for the fingerprint |
+| 21 | **NG-C** runner lane: NEW-2 allowlist, runner exception safety, per-cell/song isolation, exact resume, role limit + honest pricing | 4, second slot | MG-1078 + MG-1081 (real_validation moves to mg_real_run); EH-a's taxonomy from NG-B; T2 result and MG-1101 for the role-limit item |
+| 22 | MG-1109 scoped paid route (soft: after KS-a, so the study route uses the ring's switch path) | 2/G10 → 4 | MG-1044, MG-1080, MG-1081 |
+| 23 | G19 MG-1083..1087; G21 MG-1092 (+EH-d fault-map rows), MG-1093, MG-1094 | 4 | X06; MG-1059 |
+| 24 | G20 host halves (MG-1089..1091) + NG-F2 | 4 | owner Q1 install, Q4 Lua words, #14 |
+| 25 | NG-D held paid-route items | 4-5 | X06, the USD 400 study design, research rulings |
+| 26 | G22 MG-1095..1100; FluidSynth feasibility (doc-only slot) | 5 | all of the above; X06 |
+
+### R2. Regrouping of the NEW items (one subsystem and disjoint files per group)
+
+| Group | Subsystem / files | Features (handle: h) | Total h | Wave | Suggested slot |
+|---|---|---|---:|---|---|
+| NG-A ledger + repo_check | tools/ledger, tools/repo_check | A1 DAW missing evidence → not_run/SKIPPED (row 3a = the daw_* vacuous row): 1 · A2 typed readiness conditions: 2.5 · A3 record-commit preflight: 2 · A4 four-digit id parsing (`isMgId`, `fnum`, `mgIdAtLeast3` → mgid.h): 1.5 | 7 | now (1-2) | slot-1 (freed G1) |
+| NG-B provider layer | src/ai providers, key_ring.cpp, budget.cpp, transport | B1 (EH-a) error taxonomy, one action per class, bounded pre-send backoff for 429/529/503: 3 · B2 (KS-a) definite refusal → cap/mark key, announced switch, one resend on the next key, 0-token refusal charged 0, cap/share checks before resend: 3 · B3 (KS-b) mid-song aisong/bench continuity, all keys refused = clean stop with documented rc, wire log and ring agree to the cent: 2.5 · B4 IDEA-13 capability fingerprint: 2.5 | 11 | 4 (X06) | G18's slot, after MG-1079 |
+| NG-C runner lane | real_validation / mg_real_run, studio + mg_evidence entry points, src/ai role files | C1 NEW-2 strict per-command allowlist (studio CLIs, mg_evidence): 3 · C2 (EH-b) top-level catch, final result record, no pending spend left unsettled: 3 · C3 (EH-c) per-cell/per-song isolation; only safety stops end a line: 2.5 · C4 (EH-d) exact resume after kill, atomic checkpoint + spend (MG-1025 writer), disk-full refusal: 3 · C5 role limit from the budget + honest dry-run pricing + IDEA-17 + role_tools.cpp:3-4 comment: 3 | 14.5 | 4 (X06; C5 after T2) | a second G18-lane slot once MG-1081 lands |
+| NG-D paid route, held | real_validation album stage, the paid request path | D1 versioned compact album stage: 3 · D2 prompt cache: 3 · D3 batch accounting: 3 · D4 IDEA-15 untrusted text/tool-output boundary (not held; may start first): 3 · D5 regenerated-corpus route + E48 manifest for the 11-entry rerun: 3 | 15 | 4-5 | G18 lineage after NG-C |
+| NG-E SMF/export | src/export (smf.cpp, clips, production_midi.cpp) | E1 SMF export V4 lock-protected rewrite refusal: 3 · E2 IDEA-01 residue (program/bank/bend at clip start; reverses an MG-1040 clarification, so after it): 2 · E3 IDEA-03 DAW instrument routing dictionary: 3 | 8 | 2-3 | slot-8 (G9 lineage) |
+| NG-F1 DAW pre-host | tools/daw, cmake/reaper_import.cmake | F1 IDEA-12 sandbox + owned-process lifecycle (+ r6-289 driver test): 2.5 · F2 export_not_host writer (Qt-free tool, SMF oracle as checker): 3 | 5.5 | 4/G20 pre-host | same slot as first-ten #8/#9 |
+| NG-F2 DAW host | tools/daw Lua + runner | F3 isolated profile / preference keys (Q2): 2 · F4 IDEA-10A stems: 3 · F5 IDEA-10B linear mix reconstruction: 3 · F6 R-11d take-lane alternatives: 3 | 11 | 4/G20 | G20 slot after Q1/Q4 |
+| NG-G musical analysis | src/analysis, repair | G1 R-7 native minimal hard-constraint repair: 3 · G2 R-11b instrument playability profile: 3 | 6 | 3 | G13 slot after MG-1057 |
+| NG-H studio/workspace | src/studio, src/workspace arrange | H1 NEW-5 undoable section duplicate/move/delete (audit first): 3 · H2 GUI seed and scope display (mainwindow.cpp:840, :1674-1682): 1.5 · H3 IDEA-05 album transition audition + cue sheet: 3 · H4 IDEA-16 parallel-role conflict matrix: 3 · H5 OPP-10 incremental role-tool review audit (deferred): 3 · H6 IDEA-14 revision-bound AI context (later): 3 | 16.5 | 3 → 4 | G17 slot; split into H1-H3 then H4-H6 |
+| NG-I oracles | tests/oracles, cmake/OracleIndependence*.cmake | I1 cluster_mean_t + spearman + mann_whitney_auc oracles: 3 · I2 guard hardening (compile definitions, forced includes, product data reads, subfolders, all targets): 2 · I3 cohen_kappa, tost (per-variant goldens), permutation_test, before first primary use: 3 | 8 | 2 | G11 slot (slot-2) |
+| NG-J test locks | tests/** CMake registration | J1..J8: RESOURCE_LOCK/FIXTURES batches of about 20 tests, slowest first, 2 h each; keep a batch only on a measured gain; stop after J2 if there is no gain | 8 (J1-J4) + 8 (J5-J8 if kept) | 2 → 3 | G8 lineage (slot-3) |
+| doc-only | — | FluidSynth rights feasibility (Q7-A, after X06): 2 | 2 | 5 | doc-only slot |
+
+**Splits:**
+- Nothing above is over 3 h.
+- Exception handling is split four ways: B1, C2, C3, C4. The child-start popup half goes to MG-1027 as an AC.
+- Key switching is split in two: B2 and B3.
+- RESOURCE_LOCK is one feature per batch.
+
+**Total:**
+- NEW items come to about 112 h (120 h if J5-J8 are kept), and HOLD row 64 is not counted.
+- At about 8 productive hours per slot-day, that is about 14-15 group-slot-days: about 3 calendar days at 5-6 build agents if nothing waits.
+- It will not run that fast. The real path is gated by X06 (NG-B/C/D), T2 (C5), MG-1054/1057 (NG-G/H) and REAPER Q1/Q4 (NG-F2).
+
+### R3. Duplicates and conflicts with MG-1000..1110
+
+| New item | Overlaps | Disposition |
+|---|---|---|
+| EH-a error taxonomy | MG-1023 explicit error convention (G6, done) | AC: B1 reuses MG-1023's error type and exit-code table; no second convention |
+| EH-a "uncertain never resent" | MG-1079 (no resend, durable reserve) | FOLD: already MG-1079 scope. B1 adds only the taxonomy table and the pre-send retry of 429/529/503 |
+| KS "refused at 0 tokens charged 0" | MG-1079 durable reserve | AC on MG-1079 (not yet specified): a definite refusal releases its reserve |
+| KS-a/b key ring | MG-1079 owns key_ring.cpp and budget.cpp | NEW, sequenced after MG-1079 on the same slot (no parallel edits) |
+| KS resend payload | MG-1080 payload minimisation | AC on B2: the resend is the byte-identical minimised request |
+| KS on the study route | MG-1109 (bench transport unchanged) | AC on MG-1109: the route calls the ring's switch path, with no switching of its own. Soft order after B2 |
+| EH-b/c/d runner files | MG-1078 (dry-run, unknown keys in real_validation), MG-1081 (moves real_validation to mg_real_run) | NEW, sequenced after MG-1081 to avoid editing files mid-move; NEW-1 = MG-1078 (DONE-BY) |
+| EH-d disk full, crash | MG-1092 fault map (disk full, crash save), MG-1025 atomic writer | AC on MG-1092 (its fault map gets the runner rows); C4 reuses MG-1025. The runner code is NEW |
+| EH child-start popup (0xc0000142) | MG-1027 runBounded (held), IDEA-22 | AC on MG-1027 before its implement: SetErrorMode / CREATE_DEFAULT_ERROR_MODE in child launchers, plus a census of the other launchers |
+| Role limit + pricing (C5) | MG-1079 truncation (album bible 4096), MG-1101 final turn without tools | NEW, after MG-1101 (both change how a capped tool loop ends). MG-1079 keeps the album-bible cap; D1 owns the compact stage |
+| role_tools.cpp header comment | C5 files | FOLD into C5 (a one-line chore) |
+| daw_* vacuous row | crosswalk row 3a; OD-R8-15 audit | MERGE: one item, A1. The audit references it |
+| IDEA-18 precision loss | MG-1041 (MG-1037 has ppq_not_integral) | AC on MG-1041 (report only), not NEW |
+| NEW-2 allowlist | MG-1078 (real_validation only) | NEW (C1), on other files; shares the unknown-key refusal code style with MG-1078 |
+| E1 SMF V4 | MG-1038 (converged overlap compare) | NEW; V2/V3 stay reproducible |
+| I1/I3 oracles | MG-1048 parity, MG-1102/1106 | NEW, after MG-1048; disjoint metrics |
+| D5 corpus route | MG-1044 lineage/replay, the 400 USD study | NEW, HOLD; the rerun is labelled and never replaces the frozen records |
+
+### R4. Blockers on the owner
+
+| Blocker | Gates |
+|---|---|
+| Q1: REAPER install and licence (install state unknown; no licence on record) | NG-F2, the host halves of MG-1089..1091, rows 26/29/45-48 |
+| Q4: the Lua exception in the owner's own words in the lead session (CLAUDE.md hard rules) | NG-F Lua edits; the .lua rule in no_python_tooling |
+| A dated cap for each paid item | rows 37/38, any feasibility pilot, a paid D5 rerun, any paid check of D2/D3 |
+| One allocation approval per NG group at the amendment window (the `mg_ledger extend` quote) | every NG id |
+| Confirm the B1 pre-send retry time budget (recommended default: 120 s, then a clean stop) and that a definite-refusal resend on the next key fits the no-resend rule. Non-blocking: the 23:00/23:09/23:18 words cover it | NG-B specify |
+| Row 64 personal profile: separate approval after POP-06 | H (not counted) |
+
+**T1/T2 gating:**
+- C5's role-limit half waits for T2.
+  - If 1500 tokens / 8 turns beats 400 / 4 within cost: derive the limit from the budget.
+  - If there is no gain: keep 400 and ship only the honest pricing.
+- If T2 is late, the pricing half splits off and lands first, keeping the cap check an upper bound.
+- T1 retires row 27 as offline analysis. It gates no engineering item.
+
 ## Waves at a glance
 
 | Wave | Group | Items | Branch | Slot (roster) |
