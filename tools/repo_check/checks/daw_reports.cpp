@@ -17,15 +17,21 @@
 //     signatures), markers; informational: item_end, same_key_overlaps. KNOWN_FINDINGS (track_names on single-track
 //     files, last_note_end on same-key overlaps) are accepted only for SMF export version 1 runs, and the newest run
 //     must be version 2.
+//     MG-1088: a report with "schema_version": 2 also lists every note (midi.note_list) and control event
+//     (midi.event_list); the checks notes_exact and controls_exact then compare them one by one as sorted multisets in
+//     whole file ticks (host quarter notes within 1e-6 of a tick). Reports without schema_version (or 1) keep exactly
+//     the lines and comparison.json bytes above; any other schema value fails the file.
 //   Ableton: load, track_count, note_counts, notes (pitch, start, duration in quarter notes, velocity), muted;
 //     informational: track_names, tempo, meter. Program changes, controllers and the tempo map are not readable through
 //     the Live Object Model and are listed as unreadable, never as agreement. A run without reports is pending.
 // RUN_DIR (REAPER: holds inputs/manifest.json; Ableton: holds inputs.json naming the inputs folder) is checked alone;
 // --write stores comparison.json, otherwise an existing comparison.json must match the recomputed one. RUN_ROOT checks
 // every reaper-* / ableton-* run directory below it. Exit 0 when no check is DIFFER, else 1; 2 without arguments.
+#include <deque>
 #include <fstream>
 #include <iostream>
 #include <set>
+#include <tuple>
 
 #include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
 #include "../../../tests/oracles/fileformat/smf.h"
@@ -437,6 +443,169 @@ Checks reaperCompare(const ReaperExpected& exp, const V& rep) {
     return checks;
 }
 
+// ---------------------------------------------------------------- REAPER report schema 2: exact checks (MG-1088)
+//
+// A schema 2 report lists every note (midi.note_list) and every control event (midi.event_list) of each MIDI take.
+// notes_exact and controls_exact compare them, as sorted multisets in whole file ticks, with the notes and events the
+// independent SMF reader finds in the matching file track. Host positions are project quarter notes rounded to 6
+// decimals; a host position counts as tick t only when |qn - t/division| <= 1e-6 (twice the rounding), else it is
+// "off grid" and matches nothing. Take PPQ values in the report are informational.
+
+constexpr double kExactQnTol = 1e-6;
+constexpr std::int64_t kMaxExactDivision = 500000;  // half a tick must stay above kExactQnTol
+constexpr std::size_t kMaxExactLines = 20;          // per track and check
+
+const std::vector<std::string> kEventKinds = {"cc", "program", "pitch_bend", "channel_pressure", "poly_aftertouch"};
+
+struct ExactNote {
+    std::tuple<int, int, int, std::int64_t, std::int64_t, bool, bool> key;  // ch, pitch, vel, start, end, muted, off grid
+    std::string text;
+    bool operator<(const ExactNote& o) const { return key < o.key; }
+    bool operator==(const ExactNote& o) const { return key == o.key; }
+};
+struct ExactEvent {
+    std::tuple<int, int, int, int, std::int64_t, bool> key;  // kind, ch, number (-1 none), value, tick, off grid
+    std::string text;
+    bool operator<(const ExactEvent& o) const { return key < o.key; }
+    bool operator==(const ExactEvent& o) const { return key == o.key; }
+};
+
+std::int64_t hostTick(double qn, int ppq, bool& offGrid) {
+    const auto t = static_cast<std::int64_t>(std::llround(qn * ppq));
+    if (std::fabs(qn - static_cast<double>(t) / ppq) > kExactQnTol) offGrid = true;
+    return t;
+}
+
+std::string qnTick(std::int64_t tick, int ppq) {
+    return floatRepr(static_cast<double>(tick) / ppq) + " (tick " + std::to_string(tick) + ")";
+}
+
+std::string eventText(const std::string& kind, int ch, int number, int value) {
+    return kind + " ch " + std::to_string(ch) + (number >= 0 ? " num " + std::to_string(number) : "") + " value " +
+           std::to_string(value);
+}
+
+// File side: notes paired first in first out per (channel, key), the reader's own rule, with the channel kept.
+std::vector<ExactNote> fileNotes(const std::vector<oracle::Event>& ev, int ppq) {
+    std::map<std::pair<int, int>, std::deque<std::pair<std::int64_t, int>>> open;
+    std::vector<ExactNote> out;
+    for (const auto& e : ev) {
+        if (e.kind == EvKind::NoteOn) {
+            open[{e.ch, e.key}].emplace_back(e.tick, e.vel);
+        } else if (e.kind == EvKind::NoteOff) {
+            auto it = open.find({e.ch, e.key});
+            if (it == open.end() || it->second.empty()) continue;
+            const auto [start, vel] = it->second.front();
+            it->second.pop_front();
+            out.push_back({{e.ch, e.key, vel, start, e.tick, false, false},
+                           "ch " + std::to_string(e.ch) + " pitch " + std::to_string(e.key) + " vel " + std::to_string(vel) +
+                               " start " + qnTick(start, ppq) + " end " + qnTick(e.tick, ppq)});
+        }
+    }
+    std::sort(out.begin(), out.end());
+    return out;
+}
+
+std::vector<ExactEvent> fileEvents(const std::vector<oracle::Event>& ev, int ppq) {
+    std::vector<ExactEvent> out;
+    for (const auto& e : ev) {
+        int kind = -1, number = -1;
+        switch (e.kind) {
+            case EvKind::Cc: kind = 0; number = e.num; break;
+            case EvKind::Program: kind = 1; break;
+            case EvKind::Bend: kind = 2; break;
+            case EvKind::Pressure: kind = 3; break;
+            case EvKind::Poly: kind = 4; number = e.key; break;
+            default: continue;
+        }
+        out.push_back({{kind, e.ch, number, e.value, e.tick, false},
+                       eventText(kEventKinds[static_cast<std::size_t>(kind)], e.ch, number, e.value) + " at " + qnTick(e.tick, ppq)});
+    }
+    std::sort(out.begin(), out.end());
+    return out;
+}
+
+// Sorted multiset difference: file items missing in the host, then host items not in the file, capped per track.
+template <class T>
+void exactDiff(const std::string& tag, const char* what, const std::vector<T>& file, std::vector<T> host,
+               std::vector<std::string>& lines) {
+    std::sort(host.begin(), host.end());
+    std::vector<std::string> missing, extra;
+    std::size_t i = 0, j = 0;
+    while (i < file.size() || j < host.size()) {
+        if (i < file.size() && j < host.size() && file[i] == host[j]) {
+            ++i;
+            ++j;
+        } else if (j >= host.size() || (i < file.size() && file[i] < host[j])) {
+            missing.push_back(tag + ": file " + what + " missing in host: " + file[i++].text);
+        } else {
+            extra.push_back(tag + ": host " + what + " not in file: " + host[j++].text);
+        }
+    }
+    missing.insert(missing.end(), extra.begin(), extra.end());
+    for (std::size_t k = 0; k < missing.size() && k < kMaxExactLines; ++k) lines.push_back(missing[k]);
+    if (missing.size() > kMaxExactLines)
+        lines.push_back(tag + ": ... and " + std::to_string(missing.size() - kMaxExactLines) + " more");
+}
+
+// notes_exact and controls_exact for one schema 2 report (tracks matched as in reaperCompare).
+Checks reaperExact(const std::string& bytes, const ReaperExpected& exp, const V& rep) {
+    Checks checks;
+    auto& noteLines = checks["notes_exact"];
+    auto& eventLines = checks["controls_exact"];
+    const auto data = oracle::parseSmf(bytes);
+    const int ppq = data.division;
+    std::vector<const V*> midiTracks;
+    for (const V& t : rep.get("tracks").items) {
+        const auto& items = t.get("items").items;
+        if (std::any_of(items.begin(), items.end(), [](const V& i) { return truthy(i.get("is_midi")); })) midiTracks.push_back(&t);
+    }
+    for (std::size_t n = 0; n < std::min(exp.tracks.size(), midiTracks.size()); ++n) {
+        const ReaperTrack& e = exp.tracks[n];
+        const std::string tag = !e.name.empty() ? e.name : "track " + std::to_string(e.fileTrack);
+        const auto& ev = data.tracks[static_cast<std::size_t>(e.fileTrack)];
+        std::vector<ExactNote> hostNotes;
+        std::vector<ExactEvent> hostEvents;
+        bool noNotes = false, noEvents = false;
+        for (const V& it : midiTracks[n]->get("items").items) {
+            if (!truthy(it.get("is_midi"))) continue;
+            const V& mi = it.get("midi");
+            if (mi.get("note_list").k != V::K::List) noNotes = true;
+            if (mi.get("event_list").k != V::K::List) noEvents = true;
+            for (const V& x : mi.get("note_list").items) {
+                bool off = false;
+                const double sq = x.get("start_qn").num(), eq = x.get("end_qn").num();
+                const auto st = hostTick(sq, ppq, off), et = hostTick(eq, ppq, off);
+                const int ch = static_cast<int>(toInt(x.get("channel"), -1)), p = static_cast<int>(toInt(x.get("pitch"), -1)),
+                          v = static_cast<int>(toInt(x.get("velocity"), -1));
+                const bool muted = truthy(x.get("muted"));
+                hostNotes.push_back({{ch, p, v, st, et, muted, off},
+                                     "ch " + std::to_string(ch) + " pitch " + std::to_string(p) + " vel " + std::to_string(v) +
+                                         " start " + floatRepr(sq) + " end " + floatRepr(eq) + (muted ? " muted" : "") +
+                                         (off ? " off grid" : "")});
+            }
+            for (const V& x : mi.get("event_list").items) {
+                bool off = false;
+                const double q = x.get("qn").num();
+                const auto t = hostTick(q, ppq, off);
+                const std::string kind = toStr(x.get("kind"));
+                const auto k = std::find(kEventKinds.begin(), kEventKinds.end(), kind);
+                const int ki = k == kEventKinds.end() ? 99 : static_cast<int>(k - kEventKinds.begin());
+                const int ch = static_cast<int>(toInt(x.get("channel"), -1));
+                const int num = x.has("number") ? static_cast<int>(toInt(x.get("number"), -1)) : -1;
+                const int val = static_cast<int>(toInt(x.get("value"), 0));
+                hostEvents.push_back({{ki, ch, num, val, t, off},
+                                      eventText(kind, ch, num, val) + " at " + floatRepr(q) + (off ? " off grid" : "")});
+            }
+        }
+        if (noNotes) noteLines.push_back(tag + ": schema 2 report has no note list");
+        else exactDiff(tag, "note", fileNotes(ev, ppq), hostNotes, noteLines);
+        if (noEvents) eventLines.push_back(tag + ": schema 2 report has no event list");
+        else exactDiff(tag, "event", fileEvents(ev, ppq), hostEvents, eventLines);
+    }
+    return checks;
+}
+
 std::int64_t manifestVersion(const V& manifest) {
     return manifest.has("smf_export_version") ? toInt(manifest.get("smf_export_version"), 1) : 1;
 }
@@ -472,6 +641,13 @@ int reaperRun(const fs::path& runDir, bool write) {
             ++bad;
             continue;
         }
+        // MG-1088: schema_version absent or 1 keeps the original checks and record bytes; 2 adds the exact checks.
+        const std::int64_t schema = rep->has("schema_version") ? toInt(rep->get("schema_version"), -1) : 1;
+        if (schema != 1 && schema != 2) {
+            std::cout << name << ": unsupported report schema " << toStr(rep->get("schema_version")) << "\n";
+            ++bad;
+            continue;
+        }
         ReaperExpected exp;
         try {
             exp = reaperExpected(*bytes);
@@ -480,7 +656,16 @@ int reaperRun(const fs::path& runDir, bool write) {
             ++bad;
             continue;
         }
+        if (schema == 2 && exp.ppq > kMaxExactDivision) {
+            std::cout << name << ": division " << exp.ppq << " too fine for the 1e-6 QN tolerance\n";
+            ++bad;
+            continue;
+        }
         Checks cmp = reaperCompare(exp, *rep);
+        if (schema == 2) {
+            Checks exact = reaperExact(*bytes, exp, *rep);
+            cmp.items.insert(cmp.items.end(), exact.items.begin(), exact.items.end());
+        }
         bool overlaps = false;
         for (const auto& kv : cmp.items)
             if (kv.first == "same_key_overlaps") overlaps = !kv.second.empty();
@@ -507,6 +692,7 @@ int reaperRun(const fs::path& runDir, bool write) {
         summary.set("file_tracks", integer(exp.fileTracks));
         summary.set("notes", integer(notes));
         summary.set("checks", checks);
+        if (schema == 2) summary.set("report_schema", integer(2));
         files.set(name, summary);
     }
     result.set("files", files);

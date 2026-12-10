@@ -22,7 +22,10 @@ set(bad "")
 
 # ---- 1. moved scripts keep their bytes ----
 set(scripts_ok 0)
-foreach(spec "tools/daw/reaper_import_check.lua=b712500c012c739a89973c453a503ca010c6c9f5b255bcaeef93fe3b7922264a"
+# Each spec is "<path>=<move digest>[|<later digest>...]": the first value is the MG-1020 move digest and never changes;
+# a later value is appended (never replacing one) only by a feature that changes the script's content on purpose:
+# MG-1088 (Round 8 F22-1, shared file S10) adds report schema 2 to reaper_import_check.lua.
+foreach(spec "tools/daw/reaper_import_check.lua=b712500c012c739a89973c453a503ca010c6c9f5b255bcaeef93fe3b7922264a|2b7681c5fe9d525ab8c4fdaab2f6f8e3d197ae1042db650b11ac04a4d6799b88"
              "tools/daw/ableton/MidiGenesisCheck/__init__.py=2eec7c9325b51b1b0ce98ecd73e9c1e69bb17f5c8442d0f94c790998027bbddb")
     string(FIND "${spec}" "=" eq)
     string(SUBSTRING "${spec}" 0 ${eq} rel)
@@ -35,10 +38,12 @@ foreach(spec "tools/daw/reaper_import_check.lua=b712500c012c739a89973c453a503ca0
     file(READ "${REPO}/${rel}" text)
     string(REPLACE "\r\n" "\n" text "${text}")
     string(SHA256 got "${text}")
-    if(got STREQUAL want)
+    string(REPLACE "|" ";" want "${want}")
+    if(got IN_LIST want)
         math(EXPR scripts_ok "${scripts_ok} + 1")
     else()
-        list(APPEND bad "${rel}: sha256 ${got}, want ${want} (bytes changed by the move)")
+        list(JOIN want ", " want_text)
+        list(APPEND bad "${rel}: sha256 ${got}, want one of ${want_text} (bytes changed by the move)")
     endif()
 endforeach()
 

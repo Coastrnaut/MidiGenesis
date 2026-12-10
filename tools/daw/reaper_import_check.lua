@@ -16,6 +16,9 @@
 --
 -- Positions are reported in project quarter notes (QN) as REAPER computes them, plus seconds; the comparison script
 -- (`mg_repo_check daw-reaper-reports`, MG-862) converts the file's own ticks to QN with the independent SMF reader.
+-- Report schema 2 (MG-1088): each MIDI take also lists every note (note_list: channel, pitch, velocity, start/end in
+-- take PPQ and project QN, muted; repeated identical notes kept) and every control event (event_list: kind, channel,
+-- number for CC and poly aftertouch, value with pitch bend centred at 0, ppq, qn); the comparer checks them one by one.
 
 local function json_escape(s)
   s = tostring(s)
@@ -81,9 +84,13 @@ local function take_report(take)
   local rep = {}
   local _, notecnt, cccnt, textcnt = reaper.MIDI_CountEvts(take)
   local n, pmin, pmax, first, last, chans = 0, nil, nil, nil, nil, {}
+  local notes = arr()  -- MG-1088 schema 2: every note, repeated identical notes kept
   for i = 0, notecnt - 1 do
     local ok, _, muted, sp, ep, ch, pitch, vel = reaper.MIDI_GetNote(take, i)
     if ok then
+      notes[#notes + 1] = { channel = ch, pitch = pitch, velocity = vel, start_ppq = sp, end_ppq = ep, muted = muted,
+                            start_qn = r6(reaper.MIDI_GetProjQNFromPPQPos(take, sp)),
+                            end_qn = r6(reaper.MIDI_GetProjQNFromPPQPos(take, ep)) }
       n = n + 1
       pmin = (pmin == nil or pitch < pmin) and pitch or pmin
       pmax = (pmax == nil or pitch > pmax) and pitch or pmax
@@ -105,10 +112,17 @@ local function take_report(take)
   rep.last_note_end_sec = last and r6(reaper.TimeMap2_QNToTime(0, last)) or nil
   rep.note_channels = chlist
   local programs, cclanes, other = arr(), {}, {}
+  local events = arr()  -- MG-1088 schema 2: every control event with channel, time and decoded value
   for i = 0, cccnt - 1 do
     local ok, _, _, ppq, chanmsg, ch, m2, m3 = reaper.MIDI_GetCC(take, i)
     if ok then
       local qn = r6(reaper.MIDI_GetProjQNFromPPQPos(take, ppq))
+      local ev = { kind = CHANMSG[chanmsg] or string.format('0x%02X', chanmsg), channel = ch, ppq = ppq, qn = qn }
+      if chanmsg == 0xB0 then ev.number = m2; ev.value = m3
+      elseif chanmsg == 0xA0 then ev.number = m2; ev.value = m3        -- poly aftertouch: key, pressure
+      elseif chanmsg == 0xE0 then ev.value = m3 * 128 + m2 - 8192      -- pitch bend: LSB m2, MSB m3, centred at 0
+      else ev.value = m2 end                                           -- program, channel pressure
+      events[#events + 1] = ev
       if chanmsg == 0xC0 then
         programs[#programs + 1] = { qn = qn, channel = ch, program = m2 }
       elseif chanmsg == 0xB0 then
@@ -142,11 +156,29 @@ local function take_report(take)
     if ok then local k = tostring(typ); texts[k] = (texts[k] or 0) + 1 end
   end
   rep.text_sysex_by_type = texts
+  local korder = { cc = 1, program = 2, pitch_bend = 3, channel_pressure = 4, poly_aftertouch = 5 }
+  table.sort(notes, function(a, b)
+    if a.start_ppq ~= b.start_ppq then return a.start_ppq < b.start_ppq end
+    if a.channel ~= b.channel then return a.channel < b.channel end
+    if a.pitch ~= b.pitch then return a.pitch < b.pitch end
+    if a.end_ppq ~= b.end_ppq then return a.end_ppq < b.end_ppq end
+    return a.velocity < b.velocity
+  end)
+  table.sort(events, function(a, b)
+    if a.ppq ~= b.ppq then return a.ppq < b.ppq end
+    local ka, kb = korder[a.kind] or 9, korder[b.kind] or 9
+    if ka ~= kb then return ka < kb end
+    if a.channel ~= b.channel then return a.channel < b.channel end
+    if (a.number or -1) ~= (b.number or -1) then return (a.number or -1) < (b.number or -1) end
+    return a.value < b.value
+  end)
+  rep.note_list = notes
+  rep.event_list = events
   return rep
 end
 
 local function project_report(path)
-  local rep = { input = path:match('[^\\/]+$'), reaper_version = reaper.GetAppVersion() }
+  local rep = { input = path:match('[^\\/]+$'), reaper_version = reaper.GetAppVersion(), schema_version = 2 }
   local tm = arr()
   for i = 0, reaper.CountTempoTimeSigMarkers(0) - 1 do
     local ok, timepos, measurepos, beatpos, bpm, num, den, linear = reaper.GetTempoTimeSigMarker(0, i)

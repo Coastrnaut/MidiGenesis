@@ -14499,12 +14499,13 @@
     {
       "path": "tests/r8/install/install_tree.cmake",
       "class": "determinism",
-      "count": 2,
+      "count": 3,
       "values": [
+        "2b7681c5fe9d525ab8c4fdaab2f6f8e3d197ae1042db650b11ac04a4d6799b88",
         "2eec7c9325b51b1b0ce98ecd73e9c1e69bb17f5c8442d0f94c790998027bbddb",
         "b712500c012c739a89973c453a503ca010c6c9f5b255bcaeef93fe3b7922264a"
       ],
-      "why": "MG-1020 DAW host scripts moved to tools/daw: SHA-256 (CRLF folded to LF) of the two scripts taken before the move; the moved and installed scripts must keep these bytes, a value never changes in place"
+      "why": "MG-1020 DAW host scripts moved to tools/daw: SHA-256 (CRLF folded to LF) of the two scripts taken before the move; the moved and installed scripts must keep these bytes, a value never changes in place. MG-1088 appends the digest of reaper_import_check.lua with report schema 2 (a deliberate content change on shared file S10); the move digest stays"
     },
     {
       "path": "tests/repo_check/r6-281/golden/Qt-third-party-attributions.html",
