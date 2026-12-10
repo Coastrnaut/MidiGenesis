@@ -32,8 +32,11 @@ Autonomous run: each answer is the recommended option, recorded as a reversible 
   change found is recorded as a follow-up with its owning feature.
 - Q: Where are the walkthrough prompt and notes kept? → A: In `evidence/walkthrough-prompt.md` and
   `evidence/walkthrough-notes.md` of this feature folder; the ledger record's evidence names both files.
-- Q: When is a cluster moved rather than left flat? → A: As in MG-1029: a cluster of 3 or more files sharing one
-  responsibility moves when no file in it has a blocker; single files and mixed files stay at the subsystem root.
+- Q: When is a cluster moved rather than left flat? → A: A cluster of 2 or more files sharing one responsibility
+  (one name family or one call path) moves when no file in it has a blocker; single files and mixed files stay at the
+  subsystem root (so `edit.cpp`, a single regeneration file, stays at `src/generators/`, and S13's "move first" is met
+  by leaving it in place without content change, FR-009). MG-1029's clusters all have 3 or more files, so its map
+  is unaffected.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -56,7 +59,7 @@ commands as in MG-1029.
 
 ### User Story 2 - Capability folders for the four subsystems (Priority: P1)
 
-A newcomer finds a capability by folder: generator engines, textures and regeneration; orchestration specialists,
+A newcomer finds a capability by folder: generator engines and textures; orchestration specialists,
 autonomy, candidates, critique, tasks, roles and variants; studio commands in one folder of the cli; MCP tools and
 protocol pieces in their own folders.
 
@@ -117,8 +120,8 @@ path; each finding has a disposition.
   the comparison method of MG-1029 (programs, member list, normalised compile commands).
 - **FR-003**: The cli targets (midigenesis, mg_studio_cli, midigenesis_studio_core) and mcp targets (mg_mcp,
   midigenesis_mcp) MUST keep their names, link libraries and source sets; only source paths change.
-- **FR-004**: The source clusters (3 or more files with one responsibility and no blocker) named in the move map MUST move into capability folders: generators `engines/`,
-  `textures/`, `regeneration/`; orchestration `specialists/`, `autonomy/`, `candidates/`, `critique/`, `tasks/`,
+- **FR-004**: The source clusters (2 or more files with one responsibility and no blocker) named in the move map MUST move into capability folders: generators `engines/`,
+  `textures/`; orchestration `specialists/`, `autonomy/`, `candidates/`, `critique/`, `tasks/`,
   `roles/`, `variants/`; cli `studio/` (all `studio_*` sources and headers and `studio_sources.cmake`); mcp `tools/`
   and `protocol/`. Legacy CLI sources (`main.cpp`, `mgl_cli.cpp`, `judge_cli.cpp`, `listen_cli.cpp`,
   `adherence_cli.cpp`, `version_cli.cpp`, `param_parse.*`, `option_table.h`) and `src/mcp/studio` stay where they are.
