@@ -121,7 +121,8 @@ baseline's.
   outside the checkout, remove docs/ (and any operator-listed extra paths) there, and run configure, build and test steps with Python hidden (PATH folders
   holding python or python3 removed; the configure step told Python is unavailable).
 - **FR-002**: The script MUST write a trace with the candidate commit, the removed paths, the PATH folders removed,
-  the disclosed limits, each step with its exit code, and the test counts (passed, failed, not run).
+  the disclosed limits, the test selection (default label `tier_gate`, or the operator's regex), each step with its
+  exit code, and the test counts (passed, failed, not run).
 - **FR-003**: A `candidate-checks trace` mode MUST derive the status from a trace: `technical_pass` when docs were
   removed, Python hidden and every step ran with exit 0; `blocker` naming each failed step; `not_run` when a step was
   not run.
