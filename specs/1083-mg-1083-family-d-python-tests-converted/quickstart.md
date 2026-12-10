@@ -3,3 +3,16 @@
 Build mg_repo_check through the token; then
 `ctest --preset agent-ninja-release -R "^^governance\.r8_python_census" -j 8 --timeout 900`.
 Expected: `python census: OK (...)` with a `FAMILY_D` count line per kind, and `python-census self-test: OK`.
+
+## Notes (implement, 2026-12-10)
+
+- T001: starting tests recorded from `ctest --preset agent-ninja-release --show-only=json-v1` (scratch, not committed).
+- Map: 138 rows: 22 active-check, 34 historical-parity, 80 helper (42 on the historical route), 2 oracle. Slices:
+  MG-1083-B runner, C r7, D pipeline/process/release/holdout, E stats, F paper, H workspace oracles, I eNN/corpus
+  helpers with no starting test (confirm caller; may retire with MG-1085). Ids are placeholders for the lead.
+- Open item (US3, OD-R8-15): 34 historical-parity files started by the research.r7_equiv_* tests need audit
+  DISPOSITION rows before their tier move; no tier or registration change here.
+- Check: `python-census self-test: OK (24 cases)` (8 new planted: map-unknown, map-stale, map-kind, map-duplicate,
+  map-slice, map-route, slice-unused, slice hours); real tree OK with FAMILY_D counts above.
+- Targeted: governance.r8_python_census, _selftest, governance.r7_thin_wrappers: 3/3 passed.
+- SC-004: `git diff 597bcf918 -- <family D files>` empty; no tests/*/CMakeLists.txt or tests/tiers.cmake change.
