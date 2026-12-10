@@ -114,7 +114,9 @@ legato with overlap 0 and 20; run an independent oracle over before/after.
   duration = (next onset of the track: the next distinct start tick strictly after the note's start) - start + o, cut so that the note ends at or before
   the next onset of the same pitch and at or before spanEnd; the articulation mark is set to staccato or legato.
 - **FR-006**: Articulation MUST never change a start or a pitch, and never touch locked notes, notes outside the span or
-  other tracks; refusals as in User Story 2 scenario 5 change nothing.
+  other tracks. Refusals change nothing: a missing track (`articulation.bad_track`), a locked track
+  (`articulation.locked_track`), spanEnd not after spanStart or spanStart < 0 (`articulation.bad_span`), a staccato
+  ratio outside (0, 1] (`articulation.bad_ratio`), a legato overlap outside 0..60 ticks (`articulation.bad_overlap`).
 - **FR-007**: An independent oracle MUST compare before/after notes of a track over a span and report
   `articulation.hanging_note` (two notes of the same pitch overlapping in the after state), `articulation.boundary_drift`
   (a start or pitch changed, a note outside the span changed, or an in-span note ending after spanEnd that did not
