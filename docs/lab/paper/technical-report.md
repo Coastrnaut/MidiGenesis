@@ -452,8 +452,8 @@ that names an older base revision is refused (`ws.service.stale`). A commit that
 `change.commit` supplies a whole replacement score. No operation names a track or note by reference. Section locks
 guarded only section metadata at commit. So a whole-score edit to a locked section's notes passed. X4 did not test
 section locks. The workspace also has a request journal, periodic checkpoints, startup recovery and archives meant to
-be portable (transfer tested on one machine; Section 3.4). These are covered by 13 recovery and archive tests in the
-repository, but not by experiments in this paper. The design reasons come, by analogy, from transaction, recovery and
+be portable (transfer tested on one machine; Section 3.4). These are covered by at least 18 tests in the repository (13
+recovery, archive and crash tests and 5 journal and checkpoint tests), but not by experiments in this paper. The design reasons come, by analogy, from transaction, recovery and
 groupware work, where these mechanisms are standard. Commit-time validation detects proposals invalidated by
 intervening commits, but only at the granularity of what is checked (Kung and Robinson 1981; Berenson et al. 1995).
 Section 3.4 gives the fuller rationale. No experiment here tests recovery, restoration, branching or transfer.
