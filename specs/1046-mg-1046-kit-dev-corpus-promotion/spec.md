@@ -168,7 +168,7 @@ over runs on both versions; plan a tuning definition on the withheld split.
   recipe, id, version}`, `use_case` (role or use case list), `corpus {id, version, sha256}`, `comparisons [{definition
   id, sha256, attempt ids}]`, `evidence_level` (`technical` | `owner_listening` | `study`), `decision` (`promote` |
   `keep_experimental` | `demote` | `retire_candidate`), `limits` (non-empty text), `next_hypothesis`, `date`,
-  `reviewer`, `base {id, version}`, optional `supersedes` (record id), and no other field; records are write-once.
+  `reviewer`, `base {id, version}`, optional `supersedes` (record id), `callers[]` and `callers_checked` for `retire_candidate` only, and no other field; records are write-once.
 - **FR-007**: `kit promote` MUST refuse a claim broader than its evidence: `technical` may not name a use case outside
   the comparison's roles; `owner_listening` requires a packet key sha256 and judged pair count; `study` requires a
   study registration id; `promote` with `technical` evidence must list limits naming the corpus version.

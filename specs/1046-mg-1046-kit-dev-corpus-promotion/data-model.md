@@ -15,7 +15,7 @@ No preference or quality field.
 `subject {kind, id, version}`, `base {id, version}`, `use_case[]`, `corpus {id, version, sha256}`,
 `comparisons[{definition_id, definition_sha256, attempt_ids[]}]`, `evidence_level`, `evidence` (`packet_key_sha256`,
 `pairs_judged` for owner_listening; `registration_id` for study), `decision`, `limits`, `next_hypothesis`, `date`
-(ISO date), `reviewer` (1-100 chars), `supersedes?`. Closed schema.
+(ISO date), `reviewer` (1-100 chars), `supersedes?`, `callers[]` and `callers_checked` (only for `retire_candidate`). Closed schema.
 
 | Evidence level | Required | Use case limit |
 |---|---|---|

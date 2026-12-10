@@ -18,7 +18,7 @@ the spec (SC-001..004) and are written before the code.
 ## Phase 3: US1 versioned corpus, deterministic (P1)
 
 - [ ] T006 [US1] Test mode `corpus`: v1 ok; planted bad hash, 0 briefs, 501 briefs, duplicate id, excluded name each refused with its code
-- [ ] T007 [US1] Test mode `determinism`: baseline definition on v1 dev split, 3 seeds, two runs; 24 attempts each; equal artifact sha256; spy real sends 0; version 9 refused
+- [ ] T007 [US1] Test mode `determinism`: baseline definition on v1 dev split, 3 seeds, two runs; 24 attempts each; equal artifact sha256; spy real sends 0; version 9 refused; record the wall time of each run in the test log (plan goal under 60 s, reported, not asserted)
 
 ## Phase 4: US2 planted regression (P1)
 
@@ -29,7 +29,7 @@ the spec (SC-001..004) and are written before the code.
 ## Phase 5: US3 promotion record (P1)
 
 - [ ] T011 [P] [US3] Fixtures `tests/evidence/kit/promote/record-*.json` (valid technical, `all` use case, extra `score` field, owner_listening without packet key, stale base, supersedes)
-- [ ] T012 [US3] Implement `kit promote` in `tools/evidence/kit/promote/promote.cpp`: closed schema (`reviewer` 1-100 chars, `date` ISO date, `limits` non-empty); evidence-level table (technical → comparison roles only; owner_listening → `packet_key_sha256` and `pairs_judged >= 1`; study → `registration_id`); `base` must be the last promoted version in `--records` (`base_stale`); write-once `<sha256>.json` via temp and rename (`record_exists` when bytes differ)
+- [ ] T012 [US3] Implement `kit promote` in `tools/evidence/kit/promote/promote.cpp`: closed schema (`reviewer` 1-100 chars, `date` ISO date, `limits` non-empty); evidence-level table (technical → comparison roles only; owner_listening → `packet_key_sha256` and `pairs_judged >= 1`; study → `registration_id`); `base` must be the last promoted version in `--records` (`base_stale`); write-once `<sha256>.json` via temp and rename (`record_exists` when bytes differ); refuse a subject version absent from the cited comparisons; `retire_candidate` requires `callers[]` (may be empty only with `callers_checked: true`)
 - [ ] T013 [US3] Test mode `record`: valid record validates and is named by its sha256; too-broad, score field, uncited listening and stale base refused; identical rewrite is a no-op
 
 ## Phase 6: US4 drift and withheld (P2)
