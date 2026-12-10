@@ -12,7 +12,7 @@
 
 ## Phase 2: Foundational (catalogue)
 
-- [ ] T002 Write tests/core_standalone/shell_recovery_check.cpp: every `knownRecoveryCodes()` entry (the FR-001 list: 7 shell.simple, 5 production, 6 bundle, 5 wizard codes) has a cause and an action, each one sentence ending in ".", at most 160 characters, no '/' or '\', no code-like token (letters.letters); brief codes focus brief_field, export codes focus command; unknown "production.zzz" and "shell.simple.zzz" give generic=true with the contract's generic sentences; facts value/range/name are inserted and a name containing a path separator is reduced to its last component
+- [ ] T002 Write tests/core_standalone/shell_recovery_check.cpp: every `knownRecoveryCodes()` entry (the FR-001 list: 7 shell.simple, 5 production, 7 bundle including bundle.injected with the bundle.io sentences, 5 wizard codes) has a cause and an action, each one sentence ending in ".", at most 160 characters, no '/' or '\', no code-like token (letters.letters); brief codes focus brief_field, export codes focus command; unknown "production.zzz" and "shell.simple.zzz" give generic=true with the contract's generic sentences; facts value/range/name are inserted and a name containing a path separator is reduced to its last component
 - [ ] T003 Implement include/midigenesis/shell/recovery.h and src/shell/recovery.cpp per contracts/recovery-catalogue.md (Qt-free)
 
 ## Phase 3: User Story 1 - Invalid brief (P1)

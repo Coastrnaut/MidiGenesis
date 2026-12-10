@@ -119,7 +119,8 @@ sentence, no internal code text in the sentences, and the generic fallback for a
 - **FR-001**: A single recovery catalogue MUST map each brief refusal code (`shell.simple.empty_brief`,
   `prompt_too_long`, `genre`, `tempo`, `length`, `key`, `plan`) and each export failure code (`production.no_parent`,
   `production.empty`, `production.exists`, `production.io`, `production.clip_range`, `bundle.no_parent`,
-  `bundle.unsafe_name`, `bundle.exists`, `bundle.io`, `bundle.swap`, `bundle.cancelled`) and each person-facing wizard
+  `bundle.unsafe_name`, `bundle.exists`, `bundle.io`, `bundle.swap`, `bundle.cancelled`, and `bundle.injected`, the
+  test hook's write failure, which reads as `bundle.io`) and each person-facing wizard
   refusal (`composer.brief.empty`, `composer.brief.limit`, `composer.brief.artist_reference`,
   `composer.quickstart.title`, `composer.quickstart.limit`) to one cause sentence and one action sentence; unknown and
   internal codes MUST get generic sentences.
