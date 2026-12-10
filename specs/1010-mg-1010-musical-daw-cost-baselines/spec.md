@@ -1,131 +1,164 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Musical, DAW and cost baselines
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/mg-1005-1010-census` (group G2; spec folder `specs/1010-mg-1010-musical-daw-cost-baselines`)
 
-**Created**: [DATE]
+**Created**: 2026-12-09
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1010 (Round 8, handle F06-b, group G2, wave 1). Round 8 plan entry in
+`docs/lab/engineering/rounds/round8/round8-plan.md`; acceptance R8F06-AC04 (now, development input), R8F06-AC05 (after
+the paid window, owner session) and R8F06-AC06 (after the X06 closeout), round8-master-plan.md section 6. Predecessor
+MG-1009 (repeatable baseline). The musical baseline is the parity arm for the later musical features F13..F20.
+
+**Staging.** This feature ships the musical baseline (AC04) now, on development input only. The DAW baseline (AC05)
+runs after the paid window in an owner session with a real host; the cost baseline (AC06) runs after X06 on authorized
+RC1 records. Until then their records state `not evaluated` with the reason. No provider call, no DAW host run, no
+real_validation, no paid or registered run and no holdout access happens in this feature.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Musical baseline with objective deviations (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A musical engineer needs to know, before Round 8 changes the generators, how far today's output is from what was asked:
+the requested tempo and key next to the tempo and pitches that are really in the file. The engineer runs the musical
+baseline: each development case is generated offline with a requested tempo and key, the notes and tempo are read from
+the MIDI file by the independent file-format reader (never from the plan, the project file or other metadata the
+generator wrote about itself), and one record lists, per case, the request, the measured values and the deviations. No
+single quality score is produced and nothing is claimed about how it sounds.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: R8F06-AC04 is the musical reference that F13..F20 are compared with; without measured
+deviations a later "improvement" could not be told from a change of request.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: Run the musical baseline on the five development cases: each row pairs the request with measured
+tempo, in-scale fraction and out-of-scale pitch classes; a planted file with a known tempo and known off-scale notes
+gives exactly the expected deviations; the record has no quality score and says the material was not auditioned.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the built command-line tool and the five development cases (genre presets with a requested tempo and
+   key), **When** the musical baseline runs, **Then** each case is generated once offline and its row lists the
+   requested tempo and key, the file's tempo values, the tempo deviation in percent, the pitched note count, the
+   fraction of pitched notes inside the requested scale and the out-of-scale pitch classes with their counts.
+2. **Given** a planted MIDI file with a tempo of 100 BPM and 10 pitched notes of which 2 are off the requested scale,
+   **When** it is measured against a request of 120 BPM in that key, **Then** the row shows a tempo deviation of
+   -16.667% and an in-scale fraction of 0.800 with the two off-scale pitch classes named.
+3. **Given** any record, **When** it is read, **Then** it contains no overall quality score, rank or grade, and its
+   listener scope line reads `not auditioned (no listening in this baseline)`.
+4. **Given** a file without any tempo event, **When** it is measured, **Then** the tempo is recorded as the MIDI default
+   120 BPM marked `default (no tempo event)`, not as missing data treated as a match.
+5. **Given** a case whose generation fails or whose file the independent reader cannot read, **When** the baseline
+   runs, **Then** the case is recorded `failed (<why>)` and the run exits non-zero.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - DAW baseline staged for an owner session (Priority: P2)
 
-[Describe this user journey in plain language]
+The owner later imports the current sample into a real DAW and records what happened. Until that session, the
+baseline must say plainly that no host was used.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: R8F06-AC05 needs a real host and the owner; fabricating it is forbidden, so the record of
+"not evaluated" is the deliverable now.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: The baseline status record lists AC05 as `not evaluated (after the paid window, owner session
+with a real host)` and names the operator checklist fields the session will fill.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** no owner session has happened, **When** the status record is read, **Then** AC05 is `not evaluated` with
+   the reason, and no host name, version or result appears.
+2. **Given** the operator checklist fields (host and version, import method, export artifact hash, note and timing
+   differences, unsupported metadata, operator), **When** a later session fills them, **Then** an unavailable host is
+   recorded `unverified`, never as a pass.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Cost baseline staged after X06 (Priority: P3)
 
-[Describe this user journey in plain language]
+After the X06 closeout the owner wants the per-attempt and per-success cost of the RC1 runs, with retries and uncertain
+charges shown. Until X06 the record must say it has not been computed.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: R8F06-AC06 depends on closed RC1 records; computing it earlier would read incomplete or
+restricted data.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: The status record lists AC06 as `not evaluated (after X06 closeout; authorized RC1 spend and
+attempt summaries only)`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** X06 has not closed, **When** the status record is read, **Then** AC06 is `not evaluated` with the reason
+   and no spend figure appears.
+2. **Given** the later computation, **When** a charge cannot be matched to an attempt, **Then** it is recorded
+   `uncertain`, never dropped or counted as zero.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A requested key that names an unsupported mode is an input error (exit 2), not a silent major scale.
+- Drum notes (MIDI channel 10) are not pitched and are excluded from the scale measurement; their count is recorded.
+- A file with no pitched notes records note count 0 and in-scale fraction `n/a`.
+- Several tempo events are all listed; the deviation uses the first tempo in effect at tick 0 and the record notes how
+  many tempo changes follow.
+- The same case listed twice in the case table is an input error (exit 2).
+- The measured file must be the one just generated; a stale file left from an earlier run is removed before
+  generation.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The musical baseline MUST generate each development case once, offline (no provider, no network, no
+  paid call), with the case's preset, requested tempo, requested key and seed 2026.
+- **FR-002**: The development cases MUST be the five development genre presets (lo-fi hip-hop, pop, R&B, rock, trap),
+  each with a requested tempo and key named in a committed case table; no holdout or registered experiment input is
+  read.
+- **FR-003**: Tempo and notes MUST be read from the generated MIDI file by the independent file-format reader (MG-861
+  oracle reader); the project file, plan or any generator metadata MUST NOT be read.
+- **FR-004**: For each case the record MUST list: case, preset, requested tempo, requested key, measured first tempo
+  (BPM, three decimals, or `default (no tempo event)`), tempo change count, tempo deviation in percent (three
+  decimals), pitched note count, drum note count, in-scale fraction (three decimals or `n/a`), out-of-scale pitch
+  classes with counts, and status `measured` or `failed (<why>)`.
+- **FR-005**: Supported modes MUST be major, minor, dorian, phrygian, lydian, mixolydian, locrian and harmonic_minor;
+  other modes are an input error.
+- **FR-006**: The record MUST NOT contain an overall quality score, rank or grade, and MUST state the listener scope
+  `not auditioned (no listening in this baseline)`.
+- **FR-007**: The record MUST name the build identity (the tool's `--version --json` line and binary SHA-256) as in
+  MG-1009, so musical baselines of different builds are never presented as one.
+- **FR-008**: A status record MUST list AC04 as measured (with the record's name) and AC05 and AC06 as `not evaluated`
+  with their reasons until their sessions happen.
+- **FR-009**: The DAW baseline (AC05) MUST NOT be run or simulated in this feature; its later record fields are named:
+  host and version, import method, export artifact SHA-256, note differences, timing differences, unsupported metadata,
+  operator, status (`verified`, `unverified` or `not evaluated`).
+- **FR-010**: The cost baseline (AC06) MUST NOT read RC1 spend, attempts or holdout material in this feature; its later
+  record fields are named: source references, attempts, successes, retries, per-attempt and per-success cost
+  distribution, uncertain charges, assumptions.
+- **FR-011**: The measurement MUST have planted self-test cases (known tempo, known off-scale notes, drums, no tempo
+  event, no pitched notes, unsupported mode, unreadable file, duplicate case) and a CTest driver over the five cases.
+- **FR-012**: Outputs MUST be deterministic TSV with a schema line and no absolute checkout path.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Case table** (`mg.musical_cases/1`): case, preset, tempo, key.
+- **Musical baseline record** (`mg.musical_baseline/1`): build identity, listener scope line and one row per case
+  with the FR-004 columns.
+- **Status record** (`mg.f06b_status/1`): acceptance id, status, reason or record name.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: All five development cases are measured with every FR-004 column filled (or explicitly `n/a`/`default`).
+- **SC-002**: On planted files the tempo deviation and in-scale fraction equal the hand-computed values exactly to three
+  decimals.
+- **SC-003**: 0 records contain a quality score, rank or grade; 100% carry the listener scope line.
+- **SC-004**: AC05 and AC06 are recorded `not evaluated` with reasons; 0 DAW host runs, provider calls or RC1 reads
+  happen.
+- **SC-005**: Two runs on the same build give byte-identical records.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The requested keys use the command-line tool's `NOTE:mode` form; the CLI accepts `--tempo` and `--key` with presets.
+- Pitched notes are channel messages note-on with velocity above 0 on channels other than 10 (index 9).
+- Tempo deviation = (measured − requested) / requested × 100.
+- The case table and the status record live under `tests/governance/r8/` (F06 Q1 default: test data, not docs); the
+  generated MIDI and the record stay in the build tree.
+- The operator checklist for AC05 and the cost fields for AC06 are named here; their tools come with the sessions.
