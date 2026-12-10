@@ -245,3 +245,5 @@ foreach(_t IN LISTS _mg_legacy_dry)
         endforeach()
     endif()
 endforeach()
+
+include("${CMAKE_CURRENT_LIST_DIR}/crosswalk/CMakeLists.txt")  # Round 8 MG-1015 (F31-A): 42-entry crosswalk
