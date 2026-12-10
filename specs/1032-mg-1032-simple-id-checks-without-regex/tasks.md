@@ -56,7 +56,7 @@ under a temporary root only.
 
 ## Phase 7: Polish
 
-- [ ] T020 Targeted suite: feature tests, `^(governance|docs)\.`, `mcp\.`, `mgl`, `orch`, `corpus|holdout`, `core.util_`; record results (expected failure `governance.r6_evidence_build_record`)
+- [X] T020 Targeted suite: feature tests, `^(governance|docs)\.`, `mcp\.`, `mgl`, `orch`, `corpus|holdout`, `core.util_`; record results (expected failure `governance.r6_evidence_build_record`)
 - [X] T021 `grep -n "<regex>"` in role.cpp, resources.cpp, corpus_holdout.cpp finds none (SC-004)
 
 ## Dependencies
