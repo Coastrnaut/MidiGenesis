@@ -1,8 +1,8 @@
 {
   "format": "midigenesis.round8.ledger_append_provenance",
   "historical_count": 993,
-  "new_count": 104,
-  "cumulative_count": 1097,
+  "new_count": 109,
+  "cumulative_count": 1102,
   "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
   "owner_plan": "docs/lab/engineering/rounds/round8/round8-master-plan.md",
   "warning": "Applied once by the lead with `mg_ledger extend --round 8`; never re-append. Historical entries are authoritative in .autonomy/ledger.json.",
@@ -2777,6 +2777,134 @@
       "spec_path": "specs/1103-mg-1103-negative-positive-controls",
       "scope": "a 0 USD control generator per dev brief (research handoff S-10, owner \"Add MG-1102 and 1103 (Recommended)\"): N1 the base song as output (R0); N2 each offline-arm output scored against a different brief's base and lock set (fixed derangement seed); N3 offline-arm outputs with k = 1, 2, 5 locked pitches changed by +1; N4 the scope checks run on the base song; P1 the engine's scope-only regeneration with locks; P2 a hand-made acceptable edit for 10 briefs (notes supplied by research); P3 as defined in rev10. N2 and N3 use offline outputs only. Expected values are written by research per brief before the generator runs, never taken from a first run; the generator links no oracle code and the oracle reads only its files. Staging: N1 and N3 first; P1 after MG-1059 (scoped regeneration with locks). MG-1102 is a predecessor because every control value must be reproduced by the O2/O3 oracle as well as the product; MG-1050 because N1 and N4 need the O5 range/density/program/bar-count scope checks (with the MG-1049 key check). Consumer MG-1045 (KIT-04 negative metadata/scope faults). Handle REV10 S-10; group G10 (Wave 2). Start: PRE. Files: tools/evidence/kit/controls (new), its tests and dev-brief expectation files. Shared files: S9. Draft predecessors: MG-1045, MG-1102, MG-1050, MG-1059 (P1 only); research expected values and P2 notes. Effort about 3 h engineering plus 2 h research",
       "acceptance": "`docs/lab/research-review-audit/rev10-round8-handoff.md` section 11 (handoff on research/paper at 32c168faf): on a dev brief with n = 20 locked notes, N_scope = 12 and 3 scope checks, the N1, N2, N3, N4, P1 and P2 values given there, each reproduced by both product and oracle; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1104",
+      "name": "REV12 C_F/C_W Distinct composite names and a planted gaming case",
+      "phase": "Round 8 wave 3, G13 actual-note intent and inspector (F13 with F21)",
+      "predecessors": [
+        "MG-1058"
+      ],
+      "slug": "mg-1104-distinct-composite-names-gaming-case",
+      "spec_path": "specs/1104-mg-1104-distinct-composite-names-gaming-case",
+      "scope": "the two quantities called \"composite\" get distinct names (owner \"Add all three (Recommended)\", relayed by the PM). E09/E11's `lab rank --ranker composite` is the 4-metric fitness mean of leap_recovery, gap_fill, chord_tone_ratio and accent_alignment (src/cli/lab_commands.cpp:427-428, src/evolution/ranking.cpp:120-139); E10/E59's is the weight-profile composite (src/analysis/analysis.cpp:637-671). The old CLI name is refused with a pointer to the new names, never silently aliased. Planted gaming case: a repeated single note must not outscore a varied melody (today 0.8333 against 0.5625 on the rev12 fixtures F-rep and F-CT1). Lands only at X06; RC1 reports keep the old names as run. Handle REV12 3.3/5; group G13 (Wave 3). Start: X06. Files: src/evolution/ranking.cpp, src/cli/lab_commands.cpp, src/analysis/analysis.cpp (composite naming only), their tests. Shared files: none. Draft predecessors: MG-1058. Effort about 6 h",
+      "acceptance": "`docs/lab/research-review-audit/rev12-construct-checks.md` (research/paper at 51932a979) sections 3.3 and 5 (risk 1): distinct names in CLI output and reports, refusal of the old name with a pointer, and the F-rep/F-CT1 planted case; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1105",
+      "name": "REV12 C_W Weight-profile composite on SMF input without silent renormalisation",
+      "phase": "Round 8 wave 3, G13 actual-note intent and inspector (F13 with F21)",
+      "predecessors": [
+        "MG-1104"
+      ],
+      "slug": "mg-1105-weight-composite-smf-no-renormalisation",
+      "spec_path": "specs/1105-mg-1105-weight-composite-smf-no-renormalisation",
+      "scope": "on SMF input the weight-profile composite reports its unknown weight units (8 of 18 on the rev12 fixtures) instead of renormalising silently; flat planned energy no longer yields energy_arc_fit 0.5 at weight 2, and a single-track song no longer yields role_separation 1.0: both are undefined with a reason. Planted cases W-chord, W-arp (section 3.4), RS-3 (3.11) and EA-2/EA-4 (3.12). Lands only at X06; RC1 reports keep the values as run. Handle REV12 3.4/3.11/3.12; group G13 (Wave 3). Start: X06. Files: src/analysis/analysis.cpp (weight loop, energy_arc_fit, role_separation), their tests. Shared files: none (after MG-1104 in the same file). Draft predecessors: MG-1104. Effort about 6-8 h",
+      "acceptance": "`docs/lab/research-review-audit/rev12-construct-checks.md` (research/paper at 51932a979) sections 3.4, 3.11, 3.12 and 5 (risk 3): unknown weight units reported, energy_arc_fit and role_separation undefined with a reason on those inputs; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1106",
+      "name": "REV12 Independent port of the baseline composite members",
+      "phase": "Round 8 wave 2, G11 independent oracles",
+      "predecessors": [
+        "MG-1105"
+      ],
+      "slug": "mg-1106-independent-baseline-composite-port",
+      "spec_path": "specs/1106-mg-1106-independent-baseline-composite-port",
+      "scope": "an independent recomputation of the 11 weight-profile composite metrics and the 3 fitness-composite metrics that tests/oracles/metric_family lacks: separate author, standard C++ only, under oracle-independence rules R1-R7 (docs/lab/round8/oracle-independence.md). Research supplies the rules, fixtures and golden values (rev12 sections 3.3-3.13); agents copy them and never derive them from a product run. Handle REV12 4 item 4; group G11 (after MG-1105). Start: X06 (after MG-1105 fixes the members it pins). Files: tests/oracles/metric_family/** (new members), tests/oracles/CMakeLists.txt. Shared files: S18. Draft predecessors: MG-1105; research goldens and R7 review. Effort about 6-8 h",
+      "acceptance": "`docs/lab/research-review-audit/rev12-construct-checks.md` (research/paper at 51932a979) section 4 item 4 and the planted cases of sections 3.3-3.13 with research's values; governance.oracle_independence lists the port; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1107",
+      "name": "FB-024 One melody-line rule across metric families",
+      "phase": "Round 8 wave 3, G13 actual-note intent and inspector (F13 with F21)",
+      "predecessors": [
+        "MG-1058"
+      ],
+      "slug": "mg-1107-one-melody-line-rule",
+      "spec_path": "specs/1107-mg-1107-one-melody-line-rule",
+      "scope": "today the baseline, interval and song metrics read the MG-617 line (analysis::melodyNotes), while form, development and expressive read \"Lead track, else highest mean pitch\" (owner \"Add both (Recommended)\", relayed by the PM). Fix: one melody-line function for all families, or a recorded rule per metric plus a divergence measure. Handle FB-024; group G13 (Wave 3). Start: X06 (metric values of registered entries change; RC1 reports keep the values as run). Files: src/analysis/analysis.cpp melody line, src/analysis/metric_form.cpp, metric_development.cpp, metric_expressive.cpp, metric_families.h, their tests. Shared files: none (metric_registry.cpp stays with MG-1058). Draft predecessors: MG-1058. Effort about 4 h",
+      "acceptance": "`docs/lab/paper/findings-backlog.md` (research/paper at c26ed7ecb) FB-024: on the dev set, report the share of songs where the lines differ and the metric deltas; after the change all families read the same line; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1108",
+      "name": "FB-028 Plan-to-MGL realisation keeps the declared mode",
+      "phase": "Round 8 wave 3, G16 recipes, motif and audition core",
+      "predecessors": [],
+      "slug": "mg-1108-plan-to-mgl-keeps-declared-mode",
+      "spec_path": "specs/1108-mg-1108-plan-to-mgl-keeps-declared-mode",
+      "scope": "the plan-to-MGL realisation (`viaMgl`, src/evolution/comparative_benchmark.cpp:108, through ai::planToJson, mgl::migrateJson and mgl::compile) keeps the declared mode; the raised degree appears only where the plan asks for it (E57, P001, seed 2026: arms A1 and A2 declare D minor but sound F# above F; traced by MG-889) (owner \"Add both (Recommended)\", relayed by the PM). No Round 8 row owns this code path (no entry names comparative_benchmark.cpp, the plan JSON or the MGL compile path), so the Dependency is none; if the fix lands in src/mgl/directives.cpp it follows MG-1071 there. Handle FB-028; group G16 (Wave 3). Start: X06 (after the paid window and X06). Files: the realisation path the spec locates (src/evolution/comparative_benchmark.cpp, the src/ai plan JSON, the src/mgl compile path), tests/cli (cli.r6_lab_arm_minor_mode). Shared files: none. Draft predecessors: none; MG-889 trace. Effort about 3 h",
+      "acceptance": "`docs/lab/paper/findings-backlog.md` (research/paper at c26ed7ecb) FB-028: `cli.r6_lab_arm_minor_mode`, arms A1 and A2 for P001 seed 2026 have F# below 1% of duration, and the stored and notes-only keys read D minor; the feature's spec names the tests for each",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
