@@ -135,6 +135,12 @@
       "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
     },
     {
+      "field": "environment.actual.operation_versions.section_sketch",
+      "old": "absent",
+      "new": "integer",
+      "reason": "MG-1046 adds the shipped operation section_sketch/1 to the registry; the kit result lists every registry version and the old runner had no such field"
+    },
+    {
       "field": "environment.actual.platform",
       "old": "absent",
       "new": "string",
