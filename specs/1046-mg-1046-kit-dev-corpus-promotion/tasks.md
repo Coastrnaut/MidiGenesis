@@ -60,3 +60,8 @@ MVP: US1 + US2 (AC01, AC02). Then US3 (AC04), US4 (AC05).
 ## Phase 8: Convergence
 
 - [X] T019 Add the MG-1045 check that applies without a lock set (`import_failed`: an artifact that the product SMF reader refuses, with MG-1045's fault name) to `kit regress` as a third diagnostic with per-run counts and briefs, and check it in the regress mode (baseline and planted 0; a planted unreadable artifact counted) per FR-004 (partial)
+
+## Phase 8: Research rulings 2026-12-10 section 21 (a5 item 6b; branch round8/r8-rulings-a5a7)
+
+- [ ] T020 FR-004 counting units: `tools/evidence/kit/promote/regress.cpp` reports per diagnostic its `unit` (`note`, `onset`, `artifact`) and per run an `arms` list (`arm`, `count`, `attempts`, `attempts_affected`, `briefs`), never pooled; the exit-5 detector reads every arm
+- [ ] T021 Update the regress mode of `tests/evidence/kit/promote.cmake` (per arm 72 over 24 attempts, all affected; units named; planted unreadable artifact is 1 finding in 1 attempt) and run `evidence.r8_kit_prom_*` and `^(governance|docs)\.` through the test token

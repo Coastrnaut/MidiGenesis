@@ -161,7 +161,11 @@ over runs on both versions; plan a tuning definition on the withheld split.
 - **FR-004**: `kit regress --base-run DIR --candidate-run DIR --out FILE` MUST refuse runs with different corpus
   version or seeds, apply the independent diagnostics (MG-1045 checks plus the event diagnostics
   `boundary_crossing` and `offgrid_at_boundary`), and report per diagnostic the counts and briefs for each run; the
-  report has no quality or preference field.
+  report has no quality or preference field. Counting units (research rulings 2026-12-10 section 21, a5 item 6b,
+  spec ambiguity resolved without changing the counts): "Each diagnostic reports raw event counts in its named unit
+  (`note`, `onset`, `artifact`) per arm, with the number of attempts scanned and the number of attempts with at least
+  one finding; counts are detectors, not rates, and any rate uses attempts with a finding over planned attempts, never
+  events over units; arms are never pooled." The exit-5 detector fires when any arm of the candidate has a finding.
 - **FR-005**: A test-only operation `planted_boundary/1` MUST exist only in test builds' operation table (never in
   the shipped catalog).
 - **FR-006**: `kit promote --input FILE --out FILE` MUST write `mg.kit.promotion/1` with: `subject {kind: strategy |
