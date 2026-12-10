@@ -4,8 +4,13 @@ Doc-only research agent, 2026-12-10 (EST). Draft for the research lead. Nothing 
 existing file was edited. No sealed-set path was opened, listed or searched.
 
 **Outcome-blind.** This file gives no RC1 or post-RC1 outcome. It holds no status, estimate, interval, p, count or
-cost taken from a result. Every value is a `{slot}` placeholder. It does not read rulings sections after §51. A T2
-result recorded later (rulings §55) was not opened, and nothing here depends on it.
+cost taken from a result. Every value is a `{slot}` placeholder. After §51 it reads only rulings §53 (K5 scope) and
+§60 (its answers to Part 7). A T2 result recorded later (rulings §55) was not opened, and nothing here depends on it.
+
+**Revision 2026-12-10 (rulings §60).** U-1 (family Holm in each entry sentence, m = 17 only in the round-level count
+line), U-2 (second registered condition stated beside the outcome), U-4 (RR-2..RR-5 wired to agents-1210b/b45), U-5
+(plan16k descriptive only), U-6 (post-RC1 results in Section 6.4, Slot K) and U-7 (fixed interval-position wording for
+O and O-min) are applied below; U-3, U-8, U-9 and U-10 are accepted as written. Part 7 records each disposition.
 
 **Purpose.** After T6, filling Section 6 and its tables should need no new writing choice. For each slot, entry and
 line this file gives:
@@ -22,18 +27,18 @@ Post-RC1 lines are kept apart in Part 6.
 - docs/lab/paper/manuscript.md: slots A-J and Table 11.
 - scripts/experiments/multiplicity_registry.json: 42 entries and 33 families.
 - docs/lab/round6/experiments-r6.md: conventions, index and primaries.
-- rulings-2026-12-10.md §34-§51.
+- rulings-2026-12-10.md §34-§51, §53 and §60.
 - agents-1210b: b4, b27 (README and script), b31 (README and script), b39 (`o_analysis.py`; there is no README), b38,
-  b40, b41 (README), b46.
+  b40, b41 (README), b44 (Section 6.4 home, Q01), b45 (README and `rr_samples.py` output keys), b46.
 
 Also read, to keep keys consistent:
 - rev11-fill-sheets.md (FS): templates, status mapping 1.1a and Holm step 1.7.
 - rc1-fill-crosswalk.md (CW).
-- paper/v2/decision-rules.md (DR).
+- paper/v2/decision-rules.md (DR): O-1/O-2 (family Holm, m stated) and RL-1 (round-level Holm, m = 17).
 - paper/v2/placeholders.md (PH): field tokens.
 - technical-report.md §7.2 (TR).
 
-b45 does not exist; nothing from it is used.
+b45 now exists (rulings §59, §60 U-4); Part 6.5 uses its `lines` and `arms` output keys.
 
 This file does not replace the FS sheets. FS keeps the per-entry template, deviations and disclosures. This file adds
 the verdict branch: which sentence the FS template becomes for each possible result.
@@ -59,9 +64,12 @@ name differs, the implemented name is used and logged; the meaning does not chan
 | `{mde}` | `E##.result.mde` | MDE at the achieved n |
 | `{viol}` | `E##.result.violations` (count and named items) | checks |
 | `{cov}` | `E##.result.coverage` | NE sentences, TR 7.1 |
-| `{p17}` | FS 1.7 output: `studio stats adjust` (Holm) over the 17 primaries in TR order, not_run and not_estimable at p = 1 | main text Holm |
-| `{pfam}` | `family_table.<F>.members.<E>.holm_p` (R6-242) | TR 7.2 only (DR O-1/O-2) |
-| `{mfam}` | `family_table.<F>.m` | TR 7.2 only |
+| `{fam}` | `scripts/experiments/multiplicity_registry.json` `entries.<E>.family` | every contrast sentence |
+| `{pfam}` | `family_table.<F>.members.<E>.holm_p` (R6-242): Holm within the entry's registered family | every contrast sentence (main text) and TR 7.2 (DR O-1/O-2) |
+| `{mfam}` | number of members of `families.<F>.members` in the registry (= `family_table.<F>.m`): 1 for 15 families, 2 for C13-R1 (E43, E59) | stated beside every `{pfam}` |
+| `{p17}` | FS 1.7 output: `studio stats adjust` (Holm) over the 17 primaries in TR order, not_run and not_estimable at p = 1 | round-level count line only (DR RL-1); Table R3 column labelled "m = 17, round-level count only"; TR 7.2 column; never in an entry sentence |
+| `{k_rl}` | DR RL-1 count of newly backed reasons on `{p17}` (TR 7.2 worksheet) | round-level count line |
+| `{cond2}`, `{cond2_val}`, `{cond2_thr}` | second registered condition, its value and threshold (Part 4.1 notes: E08, E32, E03, E59) | M-C2 clause (1.3) |
 | `{e39}` | `E39.result.labels.<E>`: robust, mixed or fragile | TR 7.2 (M-2); Table R3 column |
 | `{e26}` | `E26.result.differing_entries` contains E## (yes or no) | TR 7.2 (M-3) |
 | `{fb}` | fallback method named in the result's deviations.md, or "none" | M-1 sentence |
@@ -72,14 +80,14 @@ name differs, the implemented name is used and logged; the meaning does not chan
 
 | Code | Label written in the row | Applies to |
 |---|---|---|
-| L-CF | "registered confirmatory family {F} (Holm); reported as exploratory (owner, 2026-12-09)" | the 17 primaries |
+| L-CF | "registered confirmatory family {F} (Holm, m = {mfam}); reported as exploratory (owner, 2026-12-09)" | the 17 primaries |
 | L-SE | "registered exploratory secondary, BH q = 0.05 within {E}:exploratory" | secondaries of the 16 entries with a family (registry governs over experiments-r6.md "Holm within the entry", rulings §46) |
 | L-NF | "registered, no family: observed / product test / exploratory association" (per entry, Part 4) | checks, censuses, by_construction, reanalyses |
 | L-PS | "registered paid supplement, own family m = 3; reported as exploratory" | stage 2 C vs A, B, D |
 | L-PD | "RP-031, exploratory, descriptive, no test by protocol" | RP-031 |
 | L-UX | "RC1 exploratory supplement (item 36), not registered, never pooled into a registered estimate" | R-1..R-6 |
 | L-P | "post-RC1, exploratory; not RC1, not evidence of record" plus the line's own label (Part 6) | T1, T1b, T2, RR, O, O-min, plan16k, E32 lines 2-3 |
-| L-NR | "was not run ({code})" / "was not estimable ({reason})"; "keeps p = 1 in Holm" for primaries | any NE or NR row |
+| L-NR | "was not run ({code})" / "was not estimable ({reason})"; "keeps p = 1 in its family Holm (m = {mfam})" for primaries | any NE or NR row |
 
 Rules:
 - No sentence mixes rows from two labels.
@@ -88,26 +96,47 @@ Rules:
 
 ### 1.3 Verdict codes for the 17 contrasts
 
-The branch comes from `{outcome}` first, then from `{p17}`. No judgement step.
+The category is the frozen analyzer's recorded `result.outcome` (rulings §60 U-2). The branch comes from `{outcome}`
+first, then, for support, from `{pfam}` (DR O-1/O-2). No judgement step.
+
+Holm in entry sentences (rulings §60 U-1): every entry sentence gives its **family** Holm value `{pfam}` with the
+family `{fam}` and its `{mfam}` from the registry (m = 1 for 15 families, where the family value equals the raw p;
+m = 2 for C13-R1, members E43 and E59). The m = 17 value `{p17}` never appears in an entry sentence. It appears only in
+the round-level count line below (DR RL-1) and in the labelled Table R3 and TR 7.2 columns.
 
 | Code | Condition | Main-text sentence (Table R3 note) |
 |---|---|---|
-| V-DH | outcome support and `{p17}` < 0.05 | "{E} ({short}): in this exploratory run {dir}: {est} [{lo}, {hi}], n = {n} of {n_reg}; raw p {p} (exploratory, unadjusted); this held after Holm across the 17 primaries (Holm-adjusted p {p17}, m = 17, exploratory). MDE at the achieved n: {mde}." |
-| V-DR | outcome support and `{p17}` >= 0.05 | "{E} ({short}): {dir} at raw p {p} (exploratory, unadjusted): {est} [{lo}, {hi}], n = {n} of {n_reg}; it did not hold after Holm across the 17 primaries (Holm-adjusted p {p17}, m = 17, exploratory). MDE at the achieved n: {mde}." |
-| V-ND | outcome null and `{p}` >= 0.05 | "{E} ({short}): {metric} was not distinguished from {ref} at the stated MDE ({mde}): {est} [{lo}, {hi}], n = {n} of {n_reg}; raw p {p} (exploratory, unadjusted); Holm-adjusted p {p17} (m = 17, exploratory)." |
-| V-NT | outcome null and `{p}` < 0.05 (a second registered condition failed) | "{E} ({short}): {dir} at raw p {p} (exploratory, unadjusted), but the registered condition {cond2} was not met ({cond2_val}; threshold {cond2_thr}): {est} [{lo}, {hi}], n = {n} of {n_reg}; Holm-adjusted p {p17} (m = 17, exploratory)." |
-| V-OP | outcome contrary | "{E} ({short}): {metric} lay opposite to the registered direction ({opp}): {est} [{lo}, {hi}], n = {n} of {n_reg}; raw p {p} (exploratory, unadjusted); Holm-adjusted p {p17} (m = 17, exploratory)." |
-| V-NE | outcome not_estimable | "{E} ({short}) was not estimable ({reason}); it keeps p = 1 in Holm (m = 17). Coverage: {cov}." |
-| V-NR | outcome not_run | "{E} ({short}) was not run ({reason}); it keeps p = 1 in Holm (m = 17)." |
+| V-DH | outcome support and `{pfam}` < 0.05 | "{E} ({short}): in this exploratory run {dir}: {est} [{lo}, {hi}], n = {n} of {n_reg}; raw p {p} (exploratory, unadjusted); this held after Holm within its registered family {fam} (Holm-adjusted p {pfam}, m = {mfam}, exploratory). MDE at the achieved n: {mde}." |
+| V-DR | outcome support and `{pfam}` >= 0.05 | "{E} ({short}): {dir} at raw p {p} (exploratory, unadjusted): {est} [{lo}, {hi}], n = {n} of {n_reg}; it did not hold after Holm within its registered family {fam} (Holm-adjusted p {pfam}, m = {mfam}, exploratory). MDE at the achieved n: {mde}." |
+| V-ND | outcome null and `{p}` >= 0.05 | "{E} ({short}): {metric} was not distinguished from {ref} at the stated MDE ({mde}): {est} [{lo}, {hi}], n = {n} of {n_reg}; raw p {p} (exploratory, unadjusted); Holm-adjusted p {pfam} (family {fam}, m = {mfam}, exploratory)." |
+| V-NT | outcome null and `{p}` < 0.05 (a second registered condition failed; M-C2 built in) | "{E} ({short}): {dir} at raw p {p} (exploratory, unadjusted), but the registered condition {cond2} was not met ({cond2_val}; threshold {cond2_thr}): {est} [{lo}, {hi}], n = {n} of {n_reg}; Holm-adjusted p {pfam} (family {fam}, m = {mfam}, exploratory)." |
+| V-OP | outcome contrary | "{E} ({short}): {metric} lay opposite to the registered direction ({opp}): {est} [{lo}, {hi}], n = {n} of {n_reg}; raw p {p} (exploratory, unadjusted); Holm-adjusted p {pfam} (family {fam}, m = {mfam}, exploratory)." |
+| V-NE | outcome not_estimable | "{E} ({short}) was not estimable ({reason}); it keeps p = 1 in its family Holm ({fam}, m = {mfam}). Coverage: {cov}." |
+| V-NR | outcome not_run | "{E} ({short}) was not run ({reason}); it keeps p = 1 in its family Holm ({fam}, m = {mfam})." |
+
+**Round-level count line (DR RL-1; the only main-text place for m = 17; Slot I, last sentence, and TR 7.2):**
+
+| Branch | Sentence |
+|---|---|
+| `{k_rl}` >= 6 | "Round-level count: with Holm across all 17 registered primaries (m = 17, exploratory; not-run and not-estimable members at p = 1), {k_rl} reasons were newly backed, so the frozen round-level threshold (at least 6) was met in this exploratory run." |
+| `{k_rl}` < 6 | "Round-level count: with Holm across all 17 registered primaries (m = 17, exploratory; not-run and not-estimable members at p = 1), {k_rl} reasons were newly backed; the frozen round-level threshold (at least 6) was not met." |
+
+The count never changes a reason grade (RL-1).
 
 Modifiers, appended in this order:
+- **M-C2 (second registered condition, rulings §60 U-2):** for E08 (loss count 0), E32 (false-flag upper bound at or
+  below 0.1), E03 (every one of the five parameters above 0.9) and E59 (every one of the three AUCs above 0.75). When
+  the condition fails, it is stated in the same sentence as the outcome, right after the estimate clause: "; the
+  registered condition {cond2} was not met ({cond2_val}; threshold {cond2_thr})". For E03 and E59 `{cond2_val}` lists
+  every parameter or generator value and names those at or below the threshold. The branch stays the one `{outcome}`
+  gives; the clause never changes the category. V-NT already carries it and does not repeat it.
 - **M-FB (fallback used):** "The runner refused the registered first method; the pre-named fallback {fb} was used (deviation {dev})."
-  - If `{fb}` is `descriptive`, delete the p clauses and write instead: "has no p (descriptive fallback) and keeps p = 1 in Holm".
+  - If `{fb}` is `descriptive`, delete the p clauses and write instead: "has no p (descriptive fallback) and keeps p = 1 in its family Holm ({fam}, m = {mfam})".
 - **M-G (guard; E10, E59):** if `{g_comp}` is no, or `{g_agree}` is no:
   - replace `{dir}` or `{opp}` by "{metric}: {est} [{lo}, {hi}]";
   - append "No direction reading is given (guard check computed: {g_comp}; agrees: {g_agree})."
   - V-ND keeps its wording, because it reads no direction.
-- **Threshold rule (MS 6.1):** if `{p}`, `{p17}`, `{lo}`, `{hi}` or `{est}` rounds onto a decision threshold, write
+- **Threshold rule (MS 6.1):** if `{p}`, `{pfam}`, `{p17}`, `{lo}`, `{hi}` or `{est}` rounds onto a decision threshold, write
   "(at the threshold; {value to 6 decimals})" beside it.
   - Thresholds: 0.05, 0.8, 0.9, 0.1, 0.02, 0.75, 0.5, 0, -0.15, 0.01.
 
@@ -118,9 +147,10 @@ Words never used in these rows (MS §9 item 18, DR O-5/O-6, FS 1.6):
 
 The registered category names go to TR 7.2 only, quoted as names.
 
-**TR 7.2 row (not main text).** Fields: E; `{outcome}` quoted; `{p}`; `{pfam}` (m = `{mfam}`); predicate on `{pfam}`;
-claim-table status; `{fb}`; `{e39}`; `{e26}`; DR rule (O-1..O-6, M-1..M-4); reason state change; grade (G-1, G-2).
-These are filled by DR; this file adds no wording.
+**TR 7.2 row (not main text).** Fields: E; `{outcome}` quoted; `{p}`; `{pfam}` (family `{fam}`, m = `{mfam}`);
+predicate on `{pfam}`; `{p17}` (m = 17, round-level count only); claim-table status; `{fb}`; `{e39}`; `{e26}`; DR rule
+(O-1..O-6, M-1..M-4); reason state change; grade (G-1, G-2). These are filled by DR; this file adds no wording. TR 7.2
+ends with the round-level count line above.
 
 ### 1.4 Verdict codes for checks, censuses, by_construction and reanalyses
 
@@ -141,9 +171,10 @@ Verbs by label:
 E15 carries guard M-G. Its "no connection was made" reading needs `{g_comp}` = yes and `{g_agree}` = yes. Otherwise
 the row gives the count with: "No reading of the count is given (guard check computed: {g_comp}; agrees: {g_agree})."
 
-### 1.5 Rounding (proposed defaults; R-1 asks for a ruling, Part 7)
+### 1.5 Rounding (accepted, rulings §60 U-3)
 
-The scripts print 4 or 6 decimals (b27 `fmt` 4; b31 and b39 intervals 6). No paper rule exists. Proposed rules:
+The scripts print 4 or 6 decimals (b27 `fmt` 4; b31 and b39 intervals 6). Rulings §60 U-3 accepts this table,
+including "round once from full precision":
 
 | Quantity | Text | Tables R1-R9 | TR 7.1 |
 |---|---|---|---|
@@ -189,7 +220,8 @@ interval (if registered); n; rule; verdict code (1.4); guard (E15); deviations.
 - entry; family;
 - primary (short); direction registered;
 - `{est}` and `[{lo}, {hi}]`; `{n}`/`{n_reg}`;
-- raw p; Holm-adjusted p (m = 17); MDE;
+- raw p; Holm-adjusted p within the family (`{pfam}`, header "Holm-adjusted p (family, m stated)", with `{mfam}` in
+  the cell); Holm-adjusted p (`{p17}`, header "m = 17, round-level count only (RL-1)"); MDE;
 - E39 label; guard (E10, E59);
 - verdict code (1.3); deviations.
 
@@ -208,9 +240,10 @@ HL; interval; W; raw p; Holm-adjusted p (m = 3); MDE; ITT and PP rows.
 failed; skipped; charged USD; rv2.sh check; C2 check. Separated from R5 and R6 by a rule line and a label row.
 
 **Table R8 (slot H).** Not run or not estimable. Columns: entry or part; status; reason code; declared before the runs
-(yes/no, with source); source confirming it (run list or result file); p = 1 in Holm (primaries only).
+(yes/no, with source); source confirming it (run list or result file); p = 1 in the family Holm, with m (primaries only).
 
-**Table R9 (post-RC1, Part 6; outside Section 6.2).** One sub-table per line (R9a T1 re-report, R9b T1b, R9c T2, R9d
+**Table R9 (post-RC1, Part 6; in Section 6.4, Slot K, never in Section 6.2 or in any RC1 table; rulings §60 U-6).**
+One sub-table per line (R9a T1 re-report, R9b T1b, R9c T2, R9d
 RR-1, R9e RR arm samples, R9f O and O-min, R9g O4 listening, R9h plan16k, R9i E32 lines 2-3). Each sub-table carries
 its line label in its caption.
 
@@ -225,7 +258,7 @@ valid and {fail_e} failed; {nr_e} were not run ({codes}). The paid lines attempt
 which {valid_c} were valid."
 
 **Fields:** Table R1 rows. The cell figures sum RP-031 stage 1, stage 2 and R-1..R-6. The R-1..R-6 cells are also
-named apart: "({ux_c} of them in the unregistered item-36 supplement)".
+named apart: "({ux_c} of them in the unregistered item-36 supplement)" (§60 U-10, accepted).
 
 **Branches:**
 - If `{nr_e}` = 0, drop the bracket.
@@ -275,8 +308,9 @@ Table R2. One sentence per row from 1.4, with the entry parameters in Part 4.2. 
 
 Table R3. One sentence per row from 1.3, with the entry parameters in Part 4.1.
 
-Fixed lead: "Each row is an exploratory association unless marked; raw p values are exploratory and unadjusted, and
-Holm-adjusted p values use m = 17 with not-run and not-estimable members at p = 1."
+Fixed lead: "Each row is an exploratory association unless marked; raw p values are exploratory and unadjusted.
+Each row's Holm-adjusted p is within its registered claim family, with m stated (m = 1 except family C13-R1, m = 2);
+not-run and not-estimable members enter at p = 1. The m = 17 column serves only the round-level count (Section 7.2)."
 
 ### Slot F
 
@@ -298,7 +332,8 @@ E31's parts follow b38 §2.1: each is reported as "no source", never as zero, nu
 Write it only after C-H are filled. Steps and entries follow CW 4.5.
 
 **Sentence per step:** "{Step}: RC1 adds {k_ran} of {k_step} entries ({list}). Of its {k_c} contrast rows, {n_dh}
-held in the registered direction after Holm (m = 17, exploratory), {n_dr} only at raw p, {n_nd} were not
+held in the registered direction after Holm within their families (m stated per row in Table R3, exploratory), {n_dr}
+only at raw p, {n_nd} were not
 distinguished at the stated MDE, {n_op} lay opposite, and {n_ne} were not estimable or not run; its {k_chk} check rows
 held in {n_pass} and did not hold in {n_fail} (Tables R2-R4)."
 
@@ -309,6 +344,9 @@ held in {n_pass} and did not hold in {n_fail} (Tables R2-R4)."
 **Re-execution sentence:** "Of the planned reproduction steps (W, Linux Track A, macOS A-ind), {ran_list} ran and
 {notrun_list} did not; {for each step that ran: its counts by TAC label from FS 6.7}." A step that has not run gets
 no result words.
+
+**Last sentence of Slot I:** the round-level count line of 1.3 (DR RL-1). It is the only main-text sentence that uses
+the m = 17 value.
 
 ### Slot J (Section 8.2 item 19)
 
@@ -337,22 +375,27 @@ name. Each row also carries `{dev}` and the FS disclosure sentence.
 | E | Family | `{dir}` (registered direction) | `{opp}` | `{ref}` for V-ND | Allowed branches | Notes |
 |---|---|---|---|---|---|---|
 | E02 | C02-R1 | "notes-only form adherence was higher with the full plan than with the flat-SECTION ablation" | "lower with the full plan" | the flat ablation | DH DR ND OP NE NR, M-FB | n = briefs (24) |
-| E03 | C16-R1 | "median per-song rho exceeded 0.9 on all five parameters" | "at or below 0.9 on at least one parameter" | 0.9 | DH DR ND OP NE NR, M-FB | `{est}` is written as five values ({r1}..{r5}); `{p}` is the largest of five; no single interval |
+| E03 | C16-R1 | "median per-song rho exceeded 0.9 on all five parameters" | "at or below 0.9 on at least one parameter" | 0.9 | DH DR ND OP NE NR, M-FB, M-C2 | `{est}` is written as five values ({r1}..{r5}); `{p}` is the largest of five; no single interval. M-C2 when some but not all parameters exceed 0.9: cond2 = "median rho above 0.9 on every parameter" |
 | E04 | C15-R2 | "mean per-song motif-finder recall exceeded 0.8" | "below 0.8" | 0.8 | DH DR ND OP NE NR, M-FB | add "over 672 positives: {recall_672}" (FS) |
 | E05 | C05-R2 | "the false-pass rate on invalid items was below 0.05" | "above 0.05" | 0.05 | DH DR ND OP NE NR, M-FB | Wilson interval; n = 600 items |
 | E06 | C07-R3 | "the adjacent false-refusal rate was below 0.10" | "above 0.10" | 0.10 | DH DR ND OP NE NR, M-FB | quiet window (rulings §37). A window failure gives NR with the failure reason (§37) |
-| E08 | C09-R1 | two parts: (a) loss count, label O: "{k} accepted revisions were lost in {n} kills"; (b) "the loss rate was below 0.01" (EA, exact binomial) | (b) "above 0.01" | 0.01 | DH DR NT ND OP NE NR | V-NT when (b) has p < 0.05 and loss_count > 0 (cond2 = "loss count 0"). The (a) sentence is always printed first (TR 7.2 "two parts") |
+| E08 | C09-R1 | two parts: (a) loss count, label O: "{k} accepted revisions were lost in {n} kills"; (b) "the loss rate was below 0.01" (EA, exact binomial) | (b) "above 0.01" | 0.01 | DH DR NT ND OP NE NR, M-C2 | Branch from the recorded `{outcome}` (§60 U-2). cond2 = "loss count 0": if loss_count > 0, V-NT when the outcome is null and (b) has p < 0.05, otherwise the M-C2 clause in the outcome's own sentence. The (a) sentence is always printed first (TR 7.2 "two parts"). Family C09-R1, m = 1 |
 | E10 | C13-R3 | "the unguarded campaign's exploit share exceeded the random-search share" | "was below the random-search share" | the random-search share | DH DR ND OP NE NR, M-FB, **M-G** | add "{nz} non-zero differences of 24" |
 | E17 | C17-R3 | "the cadence-at-boundary rate was higher with the boundary-aware seam than with the current one" | "lower with the boundary-aware seam" | the current seam | DH DR ND OP NE NR, M-FB | |
 | E29 | C06-R1 | "the anytime AUC was higher for the loop (L) than for one-shot best-of-N (O)" | "higher for O" | O | DH DR ND OP NE NR, M-FB | if non-zero pairs < 5, use V-NE with reason "not testable on this fixture set (V2:23)"; also k and ties by construction. Quiet window (§37) |
-| E31 | C18-R2 | "the held-out motif link rate over chance was higher in A than in B" | "lower in A" | B | NE NR (declared); DH..OP only if the result file holds an estimate (FS label line) | b38 §2.1 wording for E31 secondaries and slot H; no-source cells never 0 (§46) |
-| E32 | C18-R4 | "mean per-song guard recall on planted near-duplicates exceeded 0.8 with the false-flag upper bound at or below 0.1" | "below 0.8" | 0.8 | DH DR NT ND OP NE NR, M-FB | V-NT when cond2 "false-flag upper <= 0.1" fails. Part 2 always goes to slot H (item 29). Frozen-line status comes from the result file; the re-analysis on a corrected writer is Part 6.9, never this row |
+| E31 | C18-R2 | "the held-out motif link rate over chance was higher in A than in B" | "lower in A" | B | NE NR (declared); DH..OP only if the result file holds an estimate (FS label line; kept as a guard against a mislabelled file, §60 U-8 accepted) | b38 §2.1 wording for E31 secondaries and slot H; no-source cells never 0 (§46) |
+| E32 | C18-R4 | "mean per-song guard recall on planted near-duplicates exceeded 0.8 with the false-flag upper bound at or below 0.1" | "below 0.8" | 0.8 | DH DR NT ND OP NE NR, M-FB, M-C2 | cond2 = "false-flag upper bound at or below 0.1": when it fails, V-NT if the outcome is null and p < 0.05, otherwise the M-C2 clause in the outcome's own sentence (§60 U-2). Part 2 always goes to slot H (item 29). Frozen-line status comes from the result file; the re-analysis on a corrected writer is Part 6.9, never this row |
 | E43 | C13-R1 | n/a | n/a | n/a | NR (declared, `holdout_sealed`), confirmed from the run list | TR wording O-6 |
 | E47 | C04-R3 | "per-song fault recall at threshold 0.15 exceeded the random-locator expectation" | "was below it" | the random-locator baseline | DH DR ND OP NE NR, M-FB | 24 song differences |
 | E50 | C05-R3 | "one-turn repair success was higher in arm C than in arm B (code-level means)" | "lower in arm C" | arm B | DH DR ND OP NE NR, M-FB | if reachable codes < 25, use V-NE with that reason (registered) |
 | E52 | C01-R4 | "notes-only exact key accuracy on clear 8-bar passages exceeded 0.90" | "below 0.90" | 0.90 | DH DR ND OP NE NR, M-FB | if the result is not_run: method_not_validated, the row follows rulings §38: V-NR with the reason and the cluster count only, no estimate, plus a disclosure line |
-| E59 | C13-R1 | "the composite separated the fixture songs from every trivial generator with AUC above 0.75" | "AUC at or below 0.75 against at least one generator" | 0.75 | DH DR ND OP NE NR, M-FB, **M-G** | `{est}` is written as three AUCs; `{p}` is the largest of three. Family C13-R1 has m = 2 (TR 7.2 only) |
+| E59 | C13-R1 | "the composite separated the fixture songs from every trivial generator with AUC above 0.75" | "AUC at or below 0.75 against at least one generator" | 0.75 | DH DR ND OP NE NR, M-FB, **M-G**, M-C2 | `{est}` is written as three AUCs; `{p}` is the largest of three. Family C13-R1 has m = 2 (with E43 at p = 1); the sentence states m = 2. M-C2 when some but not all AUCs exceed 0.75: cond2 = "AUC above 0.75 against every generator" |
 | E63 | C01-R3 | n/a | n/a | n/a | NR (declared, `holdout_sealed`), confirmed from the run list | TR wording O-6 |
+
+`{mfam}` from `scripts/experiments/multiplicity_registry.json` (read-only): m = 1 for the 15 families C01-R3 (E63),
+C01-R4 (E52), C02-R1 (E02), C04-R3 (E47), C05-R2 (E05), C05-R3 (E50), C06-R1 (E29), C07-R3 (E06), C09-R1 (E08),
+C13-R3 (E10), C15-R2 (E04), C16-R1 (E03), C17-R3 (E17), C18-R2 (E31) and C18-R4 (E32); m = 2 for C13-R1 (E43, E59).
+16 families, 17 members.
 
 E39 robustness label (`{e39}`) is printed in Table R3 as a column with no sentence. Its effect is in TR 7.2 only
 (M-2).
@@ -382,7 +425,7 @@ Rules are the registry `support_rule` texts, quoted in the row.
 | E48 | check | O | checker recall; false-flag rate / statements | recall >= 0.9 and false-flag <= 0.02 | PASS FAIL NE NR | |
 | E49 | check | O | crashes; timeouts; rejected grammar sentences; non-idempotent formats / cases | all 0 | PASS FAIL NE NR | TIMEOUT cuts in the shrink field; quiet window (§37) |
 | E51 | check | O | per-rule precision and recall lower bounds / rules | each >= 0.90 | PASS FAIL NE NR | FAIL lists the rules below the bound |
-| E60 | by_construction | PT | refusal rate on stale non-conflicting cases / cases | none in registry; documented property 1.0 | PASS (= 1.0) FAIL NE NR | use CW 4.4 item 10 neutral wording |
+| E60 | by_construction | PT | refusal rate on stale non-conflicting cases / cases | none in registry; documented property 1.0 | PASS (= 1.0) FAIL NE NR | "= 1.0" passes (§60 U-9, accepted); use CW 4.4 item 10 neutral wording |
 | E64 | check | O | metrics moved under the null control / metrics | 0 | PASS FAIL NE NR | |
 | E65 | check | O | realisations with a silent preset fallback | 0 | PASS FAIL NE NR | |
 
@@ -419,8 +462,9 @@ in cost cells (CW 4.4 item 9).
 - **Tables:** R5 and R6.
 - **Fields:** PS (`studio stats paired`, `adjust`); RPT T4.
 
-Each of the three contrasts takes the 1.3 branches with m = 3 in place of 17. `{dir}` is "brief adherence was higher
-in arm C than in arm {X}". Then:
+Each of the three contrasts takes the 1.3 branches with the paid supplement's own family in place of `{fam}` and
+m = 3 in place of `{mfam}`. These contrasts are outside the 17 primaries and never enter the round-level count.
+`{dir}` is "brief adherence was higher in arm C than in arm {X}". Then:
 
 - "Arm B called a tool in {share} of its cells ({k} of {m}); tools offered is not tools used."
 - ITT is the main row; PP is a sensitivity row in R6 with no sentence.
@@ -439,8 +483,8 @@ in arm C than in arm {X}". Then:
 
 ## 6. Post-RC1 lines (separate subsection; label L-P; never in Section 6.2 tables or counts)
 
-Proposed place: a new subsection "6.4 Later exploratory lines (not RC1)" after Table 11, or the technical report.
-Placement is item U-6.
+Place (rulings §60 U-6): manuscript Section 6.4 "Separate prospective exploratory studies (not RC1)", added by b44
+Q01, Slot K (and Slot L for 6.7). Post-RC1 results never go in an RC1 table (R1-R8) or an RC1 count.
 
 Fixed lead: "These lines ran after or beside RC1, on other builds or settings. They are exploratory, are not RC1
 evidence, and are never pooled with RC1 rows or with each other except where a protocol registers a pooled
@@ -520,13 +564,36 @@ Always append: "Pooled T1 + RR-1 (descriptive, no verdict): {pest} ({plo}, {phi}
 
 If RR-1 is cut by its cap: "RR-1 was cut ({reason}); {n} complete pairs analysed" (RR-c).
 
-### 6.5 RR-2..RR-5 arm samples
+### 6.5 RR-2..RR-5 arm samples (agents-1210b/b45 `rr_samples.py`; rulings §59, §60 U-4)
 
 - **Table:** R9e (RR-T4..T6).
 - **Label:** "sensitivity rows beside RC1's own; no test, no p, not in any Holm family".
-- **Sentence:** "With the RR samples, the per-brief range and SD of arm {X} were {r} and {s} (RC1 only: {r0}, {s0})."
-- No script exists yet; item U-4.
-- This analysis waits until T6 (b4 RR check 5).
+- **Fields** (b45 `lines` JSON and `arms` JSON; key names checked against the implemented JSON before use, 1.1):
+  - RR-T4, `lines`: `samples[]` {`arm`, `nominal`, `line`, `units`, `plans_usable`, `itt_0`, `route_failures`,
+    `missing_s0`, `not_run`}; `lines.<RR-n>` {`run`, `records_ran`, `expected`, `billing_reruns`, `billed_usd`,
+    `booked_usd`, `cells`, `tail_alarm` (aisong lines only)}; `spend` {`billed_usd`, `cap_usd`, `within_cap`,
+    `booked_not_billed_usd`}; `errors`.
+  - RR-T5, `arms`: `variance[]` {`scenario`, `arm`, `measure` (itt, pp, s0), `briefs_with_2plus`, `samples_per_brief`,
+    `median_range`, `median_sd`, `briefs_validity_differs`}; `undefined_briefs`; `brief_agg`.
+  - RR-T6, `arms`: `contrasts[]` {`scenario`, `measure` (itt, pp), `contrast` (C - A, C - B, C - D), `n`,
+    `median_diff`, `hl_shift`, `min`, `max`, `positive`, `zero`, `negative`}. The "registered cells (cross-check
+    only)" scenario is never printed as an RC1 value; RC1's own values come from Slot G.
+  - Scenarios: "RC1", "RC1 + RR", and, only if `rc1x` rows exist, "RC1 + RC1 extra" and "RC1 + RC1 extra + RR",
+    each named by its label (b45 Q1).
+
+Sentences (one per sub-table; ITT is the text row, PP and s0 stay in the table):
+
+| Part | Branch | Sentence |
+|---|---|---|
+| RR-T4 | lines ran | "RR {line} ({arm}, {nominal}): {units} units, {plans_usable} usable plans, {itt_0} failed (ITT 0), {route_failures} route failures, {missing_s0} refused or capped (0 in the sensitivity row), {not_run} not started; {records_ran} of {expected} records ran; billed {billed_usd} USD (booked, not billed: {booked_usd})." |
+| RR-T4 | line not run (`run` false) or cut | "RR {line} did not run ({reason})." / "RR {line} was cut ({reason}); later lines were not run." |
+| RR-T4 | spend | "The RR lines billed {spend.billed_usd} USD against the {spend.cap_usd} USD cap." If `billed_usd` is null: "The RR billed total is not estimable: a billed figure is missing for {lines}." |
+| RR-T5 | per arm | "With the RR samples, the median per-brief range and SD of arm {arm} adherence (ITT) were {median_range} and {median_sd} over {briefs_with_2plus} briefs (RC1 only: {median_range_rc1}, {median_sd_rc1}); validity differed in {briefs_validity_differs} briefs." |
+| RR-T6 | per contrast | "Recomputed with all samples ({scenario}), the per-brief {contrast} difference (ITT) had median {median_diff} and Hodges-Lehmann shift {hl_shift} (range {min} to {max}; {positive} positive, {zero} zero, {negative} negative; n = {n} briefs); descriptive, no test." |
+
+- `arms` waits until T6 (RC1's registered analysis) exists (b4 RR check 5; b45 README). RR rows never replace RC1 rows.
+- b45 Q1-Q14 are the script's labelled choices (rulings §59); a sentence names the choice where it applies (for
+  example "sample SD, n - 1").
 
 ### 6.6 Protocol O: F vs O and O vs O-min (b39 `o_analysis.py`)
 
@@ -539,14 +606,19 @@ If RR-1 is cut by its cap: "RR-1 was cut ({reason}); {n} complete pairs analysed
   `f_vs_o.sens_without_transport_pairs`, `f_vs_o.sens_g4_as_not_complete`, `f_vs_o.missing_pairs`, `o_vs_omin.*`
   (same keys), `per_arm[]`, `order_position`, `f_failures_completed_by_o`, `metric_profile.metrics_looked_at`.
 
-The protocol registers no decision rule. Sentences branch only on where the interval lies.
+The protocol registers no decision rule. Sentences give the interval and its position against 0 with fixed wording
+("above 0", "includes 0", "below 0"), labelled exploratory, with no verdict words (rulings §60 U-7). No sentence says
+which arm "completed more", "won" or was "not distinguished".
 
-| Branch | Sentence (F vs O; O vs O-min uses the same form with its label) |
+| Branch | Sentence (F vs O; O vs O-min uses the same form, its own label and the difference as b39 `o_vs_omin` orients it) |
 |---|---|
-| lower > 0 | "O completed more pairs than F in this sample: O minus F {est} ({lo}, {hi}), 90% method 10, n = {n} pairs (e, f, g, h = {efgh})." |
-| upper < 0 | "F completed more pairs than O in this sample: O minus F {est} ({lo}, {hi}), 90% method 10, n = {n} pairs ({efgh})." |
-| interval spans 0 | "O and F completion were not distinguished in this sample: O minus F {est} ({lo}, {hi}), 90% method 10, n = {n} pairs ({efgh})." |
+| lower > 0 | "O minus F paired completion (exploratory): {est} ({lo}, {hi}), 90% method 10, n = {n} pairs (e, f, g, h = {efgh}); the interval lies above 0." |
+| upper < 0 | "O minus F paired completion (exploratory): {est} ({lo}, {hi}), 90% method 10, n = {n} pairs (e, f, g, h = {efgh}); the interval lies below 0." |
+| lower <= 0 <= upper | "O minus F paired completion (exploratory): {est} ({lo}, {hi}), 90% method 10, n = {n} pairs (e, f, g, h = {efgh}); the interval includes 0." |
 | n = 0 | "No pair had both cells analysable; the contrast is not estimable ({missing reasons})." |
+
+An interval end at exactly 0 is "includes 0" (the threshold rule of 1.3 applies: "(at the threshold; {value to 6
+decimals})").
 
 Always append:
 - "Sensitivity: without transport-failure pairs {s1}; with in-song cap or key refusals as not complete {s2}; method 8 {m8}."
@@ -565,11 +637,13 @@ and no metric is called quality.
 
 ### 6.8 plan16k (M6a, M6b)
 
-- **Table:** R9h.
+- **Table:** R9h, descriptive only (rulings §60 U-5): a rate table (songs attempted, completed, plan-token stops, other
+  stops, each with its share of attempted) and a length table (plan tokens of completed plans: median, minimum,
+  maximum; songs over 8192 plan tokens). No verdict, no test, no comparison with the 8192-token songs.
 - **Label:** "MIDI lane exploratory, frozen build, plan limit 16000; never pooled".
-- **Sentence:** "plan16k: {n_ok} of {n} songs completed at plan limit 16000; plan-token stops {k}; longest completed plan {tok} tokens; charged {usd} USD."
+- **Sentence:** "plan16k (descriptive): {n_ok} of {n} songs completed at plan limit 16000; plan-token stops {k};
+  completed-plan length median {tok_med} tokens (range {tok_min} to {tok_max}); charged {usd} USD."
 - If not run: "plan16k did not run ({reason})."
-- No protocol or script was read here; item U-5.
 
 ### 6.9 E32 lines 2 and 3
 
@@ -579,7 +653,7 @@ and no metric is called quality.
 - **Line 3 label:** "exploratory rerun after MG-1111", if it runs.
   - Sentence form as line 2 with its own label.
   - If it did not run: "The E32 exploratory rerun did not run ({reason})."
-- Neither line enters the m = 17 Holm set.
+- Neither line enters any Holm computation: not family C18-R4 and not the m = 17 round-level set.
 
 ### 6.10 MIDI production lane (M0-M5)
 
@@ -590,37 +664,27 @@ and no metric is called quality.
 
 ---
 
-## 7. Unclear items (need a research ruling before the fill)
+## 7. Unclear items and their rulings (rulings 2026-12-10 §60; all ten closed)
 
-- **U-1. Which Holm value the main text uses.**
-  - The manuscript (slot E), TR §7.2 and FS 1.6/1.7 write "Holm-adjusted p (m = 17)".
-  - The registry and DR O-1/O-2 use per-family Holm from the R6-242 family table: m = 1 for 15 families, m = 2 for
-    C13-R1. For those 15 single-member families, the family value equals the raw p.
-  - FS 1.7 step 4 says the m = 17 values "must be equal" to the family table. They will not be, except by chance.
-  - This skeleton uses `{p17}` in the main text and `{pfam}` in TR 7.2 only. FS 1.7 step 4 needs a correction:
-    compare `{p17}` with an independent m = 17 recompute, not with the family table.
-- **U-2. Branch V-NT.**
-  - The runner's category when the test passes but a second registered condition fails is not documented: E08 loss
-    count > 0; E32 false-flag upper > 0.1.
-  - The skeleton assumes `null`. If the runner writes `contrary` or another value, the V-NT trigger must be re-keyed.
-  - Also unclear: E03 and E59 with some, but not all, parameters or generators above threshold. The skeleton takes
-    the branch from `{outcome}` and prints all values.
-- **U-3. Rounding.** 1.5 is a proposal; no paper rule exists. Ruling R-1 is needed: decimals, "< 0.001", USD
-  precision and half-even.
-- **U-4. RR-2..RR-5 arm-sample analysis** has no script and no table shell beyond b4 RR-T4..T6. Its verdict set is
-  descriptive only, but the variance statistic's exact computation is not fixed in a script.
-- **U-5. plan16k (M6a, M6b)** has no analysis spec among the files read. Its sentence (6.8) is a placeholder form. Its
-  verdict set is unclear.
-- **U-6. Where the post-RC1 lines go:** a manuscript 6.4 or the technical report. b46 places their limitations in 8.3,
-  but no ruling places their results.
-- **U-7. O and O-min have no decision rule.** The three interval branches in 6.6 are wording choices made here. If
-  research prefers estimate-and-interval only with no direction sentence, drop the first word group of each branch.
-- **U-8. E31.** FS's label allows DH..OP "if the result file holds an estimate". With no link command on the frozen
-  build, b38 and §42 make that branch unreachable. Keep it only as a guard against a mislabelled file.
-- **U-9. E60.** The registry gives `support_rule: none` but a documented property of 1.0. Treating "= 1.0" as PASS is
-  this file's reading.
-- **U-10. Slot A "valid" for paid cells** depends on the C2 check per cell (FS 1.1a). Whether R-1..R-6 cells enter the
-  abstract total or are named apart is a choice. The skeleton does both: they are in the total and named apart.
+The original question is kept in one line; the disposition says what this file now does.
+
+| Item | Question (as first asked) | Ruling (§60) | Applied in |
+|---|---|---|---|
+| U-1 | Which Holm value the main text uses: m = 17 (MS slot E, TR 7.2, FS 1.6/1.7) or the R6-242 family value (registry, DR O-1/O-2); FS 1.7 step 4 says the two "must be equal" | Both are registered and serve different purposes. Each entry sentence uses its **family** value with m stated (m = 1 for 15 families, m = 2 for C13-R1); the round-level count (RL-1) uses m = 17. Both columns are reported, each labelled with its m; the main text gives m = 17 only in the round-level count line. FS 1.7's "must equal" is wrong and replaced by the ruling. Manuscript and TR text that applies m = 17 to single entries goes into b44 as corrections | 1.1 (`{fam}`, `{pfam}`, `{mfam}`, `{p17}`, `{k_rl}`), 1.2 L-CF and L-NR, 1.3 (all seven V-codes, M-FB, threshold rule, round-level count line, TR 7.2 row), Table R3, Slot E lead, Slot I, 4.1 (m list, E08, E59), 5.2, 6.9; b44 Q67-Q73 |
+| U-2 | Category for V-NT (test passes, second registered condition fails: E08 loss count, E32 false-flag bound) and for E03/E59 partial thresholds | The frozen analyzer's recorded `result.outcome` is the category. A failing second condition is stated beside the outcome in the same sentence and never changes the category silently | 1.3 (branch source, M-C2 modifier, V-NT), 4.1 (E03, E08, E32, E59) |
+| U-3 | Rounding table 1.5 | Accepted, including "round once from full precision" | 1.5 heading |
+| U-4 | RR-2..RR-5 had no script | b45 exists | 6.5 (RR-T4..T6 wired to b45 `lines` and `arms` keys) |
+| U-5 | plan16k verdict set | Descriptive only (rate and length tables); no verdict | 6.8 |
+| U-6 | Where post-RC1 results go | Their own section (b44's 6.4), never RC1 tables | Table R9 caption, Part 6 lead |
+| U-7 | O and O-min have no decision rule | Interval and its position against 0 with fixed wording ("above 0", "includes 0", "below 0"), labelled exploratory; no verdict words | 6.6 |
+| U-8 | E31 DH..OP branch unreachable | Accepted (kept only as a guard against a mislabelled file) | 4.1 E31 |
+| U-9 | E60 "= 1.0" passes | Accepted | 4.2 E60 |
+| U-10 | R-1..R-6 cells in the slot A total and named apart | Accepted | Slot A |
+
+Not changed by this file (outside its edit scope): `rev11-fill-sheets.md` (docs/lab/research-review-audit, not
+docs/lab/paper) keeps "(m = 17, exploratory)" in its per-entry templates and step 1.7 step 4 "must be equal". Under
+§60 U-1 those per-entry templates read the family value with its m, and step 1.7 serves the round-level count only,
+checked against an independent m = 17 recompute. That file needs its own correction by the research lead.
 
 ---
 
@@ -631,25 +695,23 @@ and no metric is called quality.
   - The Section 1 arm C vs D line, Table 11 "new" rows, and TR 7.2. TR 7.2 is a pointer only; DR fills it.
 - **Table shells:** 9 (R1-R9). R9 has 9 sub-tables.
 - **Entries:** 42.
-  - 17 contrasts, all using the 7 V-codes of 1.3, with 2 modifiers.
+  - 17 contrasts, all using the 7 V-codes of 1.3, with 3 modifiers (M-FB, M-G, M-C2); 16 Holm families (15 with
+    m = 1, C13-R1 with m = 2) plus the round-level m = 17 set.
   - 22 check, census or by_construction rows, using the 6 C/D codes of 1.4.
   - 3 reanalyses.
-- **Sentence templates:** 92 in total.
-  - 7 contrast frames and 2 modifier sentences (1.3).
+- **Sentence templates:** 99 in total (92 before the §60 revision).
+  - 7 contrast frames, 3 modifier sentences and 2 round-level count branches (1.3).
   - 6 check/census frames and 1 guard sentence (1.4).
   - 8 slot sentences (A, B, C, H, I step, I re-execution, J, Table 11 row).
   - 5 arm C vs D sentences.
   - 3 RP-031, 2 stage 2 add-ons and 1 R-block sentence.
   - 3 E56-E58 sentences.
-  - Post-RC1: T1 1; T1b 5 verdicts plus 1 append; T2 6; RR-1 3 plus 1 append; RR samples 1; O 4 plus 1 append; O4 2;
+  - Post-RC1: T1 1; T1b 5 verdicts plus 1 append; T2 6; RR-1 3 plus 1 append; RR samples 5; O 4 plus 1 append; O4 2;
     plan16k 2; E32 lines 3; MIDI production 1.
-- **Unclear items:** 10 (U-1..U-10).
-- **Entries whose verdict set is unclear:**
-  - E08 and E32 (V-NT category, U-2);
-  - E03 and E59 (partial threshold, U-2);
-  - E31 (estimate branch unreachable, U-8);
-  - E60 (no registry rule, U-9).
-- **Post-RC1 lines whose verdict set is unclear:**
-  - RR-2..RR-5 (U-4);
-  - plan16k (U-5);
-  - O and O-min (no registered rule, U-7).
+- **Unclear items:** 10 (U-1..U-10), all ruled in §60: 6 applied (U-1, U-2, U-4, U-5, U-6, U-7), 4 accepted as
+  written (U-3, U-8, U-9, U-10). Open: 0.
+- **Entries whose verdict set was unclear, now fixed:** E08 and E32 (U-2, M-C2 and V-NT); E03 and E59 (U-2, M-C2);
+  E31 (U-8); E60 (U-9).
+- **Post-RC1 lines whose verdict set was unclear, now fixed:** RR-2..RR-5 (U-4, b45 fields, descriptive); plan16k (U-5,
+  descriptive); O and O-min (U-7, interval position only).
+- **Related b44 patches:** 7 (Q67-Q73), pre-result, from U-1.

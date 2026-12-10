@@ -5,7 +5,7 @@ committed. Outcome-blind: this file states no RC1 outcome and no adherence value
 
 ## 0. How to use this file
 
-- One pass, top to bottom. Each queue entry (Q01-Q66, with Q58b) is applied once and then ticked here, so nothing is applied twice.
+- One pass, top to bottom. Each queue entry (Q01-Q73, with Q58b) is applied once and then ticked here, so nothing is applied twice.
 - Old texts were re-checked at research/paper HEAD 812556feb (working tree clean for docs/lab/paper; the manuscript and
   the other paper files are unchanged since 05f1cd502). Check method: CRLF normalised to LF, exact substring count over
   the whole file (script in the agent's scratchpad, not kept).
@@ -28,6 +28,7 @@ Sources merged:
 | agents-1210b/b26 | 12 proposals, 3+1 rulings notes | **0** | none targets docs/lab/paper. Its targets are t1-report.md, steer13 notes, two working notes, protocol O, the 400 USD design and b8. b26 §7 and rulings §38 confirm the paper v1 post hoc Newcombe intervals are true method 10. Its method-10 rule reaches the paper only through Slot K (Q01, Q62). |
 | agents-1210b/b38 | 8 old-text edits, 3 Table 11 rows, 1 wording_log line, 1 fill rule | 11 (Q03, Q08, Q24, Q34, Q54-Q58, Q58b, Q60) | E2 merged into Q08 |
 | agents-1210b/b10 | songwriter-guide draft | **0** | targets docs/lab/songwriter-guide.md only; no paper text |
+| rulings-2026-12-10 §60 U-1 (with agents-1210b/b51) | m = 17 Holm applied to single entries | 7 (Q67-Q73) | added 2026-12-10 after §60; old texts checked at research/paper HEAD 77abdce13 (manuscript.md CRLF, technical-report.md LF; LF-normalised exact count, each once) |
 | rulings-2026-12-10 §34-§46 | "reported"/"paper must" lines | folded as amendments (Q01, Q03, Q05, Q08, Q26, Q31) and fills (Q59-Q65) | §47-§49 (committed after b38) also read, because §47 and §49 change Q01, Q03 and Q08 |
 
 Rulings lines used (each applied once, at the entry named):
@@ -49,6 +50,7 @@ Rulings lines used (each applied once, at the entry named):
 | §45 item 4 and addendum | T1b "not estimable at 12" wording | Q62 |
 | §46 | C18 marked "not evaluated in RC1"; diversity check and B's bible scope disclosed; false zero reported as "no source"; b38 applied with this pass | Q03, Q08, Q24, Q34, Q54-Q55, Q60 |
 | §49 | E31 exit 5 cause: an entry-script fault on record before the freeze; minor deviation; no rerun, no exclusion | Q03, Q08 (replaces b38's "cause pending lead facts") |
+| §60 U-1 | each entry's sentence uses its family Holm value with m stated (m = 1 for 15 families, m = 2 for C13-R1); m = 17 only in the round-level count (`v2/decision-rules.md` RL-1); fill-sheets step 1.7's "must equal" is wrong | Q67-Q73 (Block 6) |
 
 ## 1. Prerequisites (not patches; do these first)
 
@@ -159,6 +161,28 @@ into the history strings.
 | Q64 | Q10, Q19, Q41 and the Q01 listening paragraph | tense check: if the owner's session has happened by the pass, "planned" / "may listen" become past tense; if it did not happen, say so | b7 M1, M10, M38, M21 | session record | post |
 | Q65 | Q06 line 3 | replace "planned, no result" only once the post-MG-1111 rerun exists and research has verified it | b7 M17; b35 | rerun record | post |
 | Q66 | Q12, Q13, Q15, Q25, Q32 (item 24), Q33, Q35-Q38, Q09 | if the 400 USD primary is decided before the pass, replace "not decided" / "being re-scoped" with the decision and its amendment record; otherwise apply as written | b7 M3-M6, M22, M29-M35 | owner decision (not a result) | post (conditional) |
+
+### Block 6: Holm wording, family value per entry and m = 17 only for the round-level count (rulings §60 U-1)
+
+Each old text occurs once (checked at research/paper HEAD 77abdce13, LF-normalised). manuscript.md is CRLF: write the
+new lines with CRLF. technical-report.md is LF. Q70 and Q72 lengthen a line past the wrap width: rewrap the paragraph
+in the pass without changing words. Q67 and Q24/Q06 edit the same Slot E bullet on different lines (909-910 against
+914 and 917-918); they do not overlap and any order works.
+
+| Q | Target | Old (once) | New | Source | Dependency | Phase | Check |
+|---|---|---|---|---|---|---|---|
+| Q67 | manuscript.md:910 (Slot E) | `  raw p (exploratory, unadjusted), Holm-adjusted p (m = 17, exploratory) as computed, and the MDE at the achieved n.` | full text in 3.6 | §60 U-1; b51 1.3 | none | pre | once |
+| Q68 | technical-report.md:1461-1462 | `Every Holm value is written "Holm-adjusted p (m = 17,\nexploratory)".` | full text in 3.6 | §60 U-1; DR O-2, RL-1 | none | pre | once |
+| Q69 | technical-report.md:1468-1469 | `- Holm-adjusted p and the predicate on the adjusted p, from the R6-242 family table (the fill sheets' Holm step 1.7\n  recomputes them and must match);` | full text in 3.6 | §60 U-1 (step 1.7 "must equal" is wrong) | none | pre | once |
+| Q70 | technical-report.md:1475 | `The 17 primaries enter Holm in this order:` | `The 17 primaries enter the round-level Holm (m = 17, rule RL-1) in this order:` | §60 U-1; DR RL-1 | none | pre | once |
+| Q71 | technical-report.md:1476 | `A member that is not run or not estimable enters with p = 1 (rule RL-1).` | `A member that is not run or not estimable enters with p = 1, here and in its own family's Holm (rules RL-1, O-5, O-6).` | §60 U-1; DR O-5, O-6, RL-1 | Q70 | pre | once |
+| Q72 | technical-report.md:1487 | `test of the loss rate against 0.01 (label: exploratory association; raw p, then Holm-adjusted p with m = 17).` | `test of the loss rate against 0.01 (label: exploratory association; raw p, then Holm-adjusted p in family C09-R1, m = 1). A loss count above 0 is stated beside the outcome in the same sentence and does not change the outcome category.` | §60 U-1, U-2 | none | pre | once |
+| Q73 | technical-report.md:1489-1490 | `raw p; Holm-adjusted p; predicate on\nthe adjusted p;` | full text in 3.6 | §60 U-1 ("both columns, each labelled with its m") | none | pre | once |
+
+Fill-sheets step 1.7: `rev11-fill-sheets.md` is in docs/lab/research-review-audit, not docs/lab/paper, so it gets no
+queue entry here. §60 U-1 replaces its step 1.7 step 4 ("They must be equal") and its per-entry "Holm-adjusted p
+(m = 17, exploratory)" template text; the research lead corrects that file directly, outside this queue. Q69 removes
+the technical report's own copy of the "must match" statement.
 
 ## 3. Amended and merged texts
 
@@ -272,6 +296,56 @@ New:
    exploratory studies on development briefs (Section 6.4), not such a test.
 ```
 
+### 3.6 Q67, Q68, Q69, Q73 (rulings §60 U-1)
+
+**Q67.** Old (once, manuscript.md:910, CRLF):
+```
+  raw p (exploratory, unadjusted), Holm-adjusted p (m = 17, exploratory) as computed, and the MDE at the achieved n.
+```
+New:
+```
+  raw p (exploratory, unadjusted), the Holm-adjusted p within the entry's registered claim family with its m stated
+  (exploratory; m = 1 for every family except C13-R1, where E43 and E59 give m = 2) as computed, and the MDE at the
+  achieved n. Holm across all 17 primaries (m = 17) is used only for the round-level count of newly backed reasons
+  (`v2/decision-rules.md` rule RL-1; technical report Section 7.2), never in a single entry's row.
+```
+
+**Q68.** Old (once, technical-report.md:1461-1462):
+```
+Every Holm value is written "Holm-adjusted p (m = 17,
+exploratory)".
+```
+New:
+```
+Every family Holm value is written "Holm-adjusted p (family {F}, m = {m},
+exploratory)". The value across all 17 primaries is written "Holm-adjusted p (m = 17, exploratory)" and is used only
+in the round-level count (rule RL-1).
+```
+
+**Q69.** Old (once, technical-report.md:1468-1469):
+```
+- Holm-adjusted p and the predicate on the adjusted p, from the R6-242 family table (the fill sheets' Holm step 1.7
+  recomputes them and must match);
+```
+New:
+```
+- Holm-adjusted p within the entry's family, with its m, and the predicate on that value, from the R6-242 family table
+  (rules O-1, O-2);
+- Holm-adjusted p across the 17 primaries (m = 17), from the fill sheets' Holm step 1.7, for the round-level count
+  only (rule RL-1); step 1.7 checks it against an independent m = 17 recompute, not against the family table;
+```
+
+**Q73.** Old (once, technical-report.md:1489-1490):
+```
+raw p; Holm-adjusted p; predicate on
+the adjusted p;
+```
+New:
+```
+raw p; Holm-adjusted p within the family (m stated); predicate on
+that value; Holm-adjusted p across the 17 primaries (m = 17, round-level count only);
+```
+
 ## 4. Conflicts (two proposals, or a proposal and a later ruling, touch the same text or fact)
 
 | K | What collides | Resolution in this queue |
@@ -290,8 +364,11 @@ may shorten two of them in the pass, but no text collides.
 
 ## 5. Counts
 
-- **Queue entries: 67 patches** (Q01-Q58, Q58b, Q59-Q66) = 59 pre-result + 7 post-result fills +
-  1 conditional post-decision. Counted as asked: **total 67 incl. Q66; pre-result 59; post-result 8 (Q59-Q66).**
+- **Queue entries: 74 patches** (Q01-Q58, Q58b, Q59-Q66, Q67-Q73) = 66 pre-result + 7 post-result fills +
+  1 conditional post-decision. Counted as asked: **total 74 incl. Q66; pre-result 66; post-result 8 (Q59-Q66).**
+  - Block 6 (added after rulings §60): 7 pre-result entries, Q67 in manuscript.md and Q68-Q73 in technical-report.md;
+    every old text found once at HEAD 77abdce13 (missing 0). The fill-sheets step 1.7 correction is outside the queue
+    (file not under docs/lab/paper).
   - Pre-result entries gated on a number or merge: 9 (Q01-Q09); entries that need the regeneration step: 13 (Q43-Q55).
 - Source proposals merged: b7 39 (1 merged, 5 amended), b17 11, b38 11 queue entries from 13 items, b26 0, b10 0,
   rulings §34-§46 15 lines (plus §47-§49).
