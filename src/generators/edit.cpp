@@ -415,6 +415,10 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec) {
     }
     if (auto st = checkScopedResult(c, next, rep.scope); !st) return st.error();
     rep.eventHash = canonicalEventHash(next, rep.scope.tracks);
+    // Commit into the caller's track storage so pointers and references to its tracks stay valid (as before MG-1059).
+    std::vector<Track> storage = std::move(c.tracks);
+    for (std::size_t i = 0; i < storage.size(); ++i) storage[i] = std::move(next.tracks[i]);
+    next.tracks = std::move(storage);
     c = std::move(next);
     return rep;
 }

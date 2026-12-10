@@ -89,13 +89,22 @@ int us1(const std::string& dir, bool write) {
     // Bass and Drums regenerated around the hook (bars 1-4), the hook ids protected in the check.
     Track drums; drums.id = c.allocateId(); drums.name = "Drums"; drums.role = TrackRole::Drums; drums.channel = 9;
     c.tracks.push_back(drums);
+    // Imported tracks record engine "import" (no generator): the person names a strategy per track (MG-1059 FR-009).
     edit::RegenSpec rs;
-    rs.tracks = {byName(c, "Bass")->id, drums.id};
-    rs.startBar = 0; rs.endBar = 4; rs.seed = 5;
-    auto regen = edit::proposeRegeneration(c, "t0", rs);
+    rs.tracks = {byName(c, "Bass")->id};
+    rs.startBar = 0; rs.endBar = 4; rs.seed = 5; rs.strategy = "bass_root_fifth";
+    auto regenBass = edit::proposeRegeneration(c, "t0", rs);
+    if (!regenBass) std::fprintf(stderr, "%s: %s\n", regenBass.error().code.c_str(), regenBass.error().message.c_str());
+    CHECK(regenBass.ok());
+    rs.tracks = {drums.id};
+    rs.strategy = "drums_rock";
+    auto regen = edit::proposeRegeneration(regenBass.value().result, "t0", rs);
     if (!regen) std::fprintf(stderr, "%s: %s\n", regen.error().code.c_str(), regen.error().message.c_str());
     CHECK(regen.ok());
-    auto checked = edit::makeScopedProposal(c, "t0", regen.value().result, regen.value().scope, hookIds);
+    std::vector<StableId> accTracks = {byName(c, "Bass")->id, drums.id};
+    std::sort(accTracks.begin(), accTracks.end());
+    auto checked = edit::makeScopedProposal(c, "t0", regen.value().result, edit::RegenScope{accTracks, 0, 4 * kBar}, hookIds);
+    if (!checked) std::fprintf(stderr, "%s: %s\n", checked.error().code.c_str(), checked.error().message.c_str());
     CHECK(checked.ok());
     Composition after = checked.value().result;
     // An answer (real -5) at bar 5 on the Lead track, the hook ids protected.
@@ -128,7 +137,8 @@ int us1(const std::string& dir, bool write) {
     // Machine-readable summary of this feature: ids, positions and counts only.
     std::printf("us1: hook ids %zu at [0,%lld), answer %zu notes at [%lld,%lld), regenerated +%d/-%d, outside 0, eligible no\n",
                 hookIds.size(), static_cast<long long>(4 * kBar), ans.value().first.size(), static_cast<long long>(4 * kBar),
-                static_cast<long long>(8 * kBar), regen.value().report.notesAdded, regen.value().report.notesRemoved);
+                static_cast<long long>(8 * kBar), regenBass.value().report.notesAdded + regen.value().report.notesAdded,
+                regenBass.value().report.notesRemoved + regen.value().report.notesRemoved);
     if (write) {
         CHECK(midi::writeFileAtomic(dir + "/import.mid", bytes).ok());
         CHECK(midi::writeFileAtomic(dir + "/out.mid", midi::writeSmf(midi::compositionToSmf(out))).ok());

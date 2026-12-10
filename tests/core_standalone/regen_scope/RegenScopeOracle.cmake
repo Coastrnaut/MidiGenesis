@@ -20,7 +20,7 @@ if(NOT rc EQUAL 0)
 endif()
 
 # Golden: scope, selected tracks, note lines.
-file(STRINGS "${GOLDEN}" golden)
+file(STRINGS "${GOLDEN}" golden REGEX "^(scope|selected|note) ")  # comment lines skipped (a "[" would join list items)
 set(scope_a "")
 set(selected "")
 set(golden_notes "")

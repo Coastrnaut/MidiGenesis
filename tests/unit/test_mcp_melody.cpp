@@ -273,7 +273,8 @@ void TestMcpMelody::varyRelation() {
     auto r2 = f.call("melody.vary", with(base(s, 7), {{"notes", lineIn(s)}, {"ornament", Json(0.6)}, {"octave", Json(0.5)}}));
     QVERIFY2(!r2.isError, r2.text.c_str());
     std::map<std::int64_t, std::vector<std::pair<std::int64_t, std::int64_t>>> in, out;
-    for (const auto& n : lineIn(s).asArray()) in[n["start"].asInt()].push_back({n["pitch"].asInt(), n["duration"].asInt()});
+    const Json line = lineIn(s);  // kept alive: the loop reads into it
+    for (const auto& n : line.asArray()) in[n["start"].asInt()].push_back({n["pitch"].asInt(), n["duration"].asInt()});
     for (const auto& n : r2.structured["notes"].asArray()) out[n["start"].asInt()].push_back({n["pitch"].asInt(), n["duration"].asInt()});
     std::int64_t kept = 0, changed = 0, added = 0, removed = 0;
     for (auto& [t, v] : out) std::stable_sort(v.begin(), v.end(), [](auto& x, auto& y) { return x.first < y.first; });

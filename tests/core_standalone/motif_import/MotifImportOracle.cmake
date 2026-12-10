@@ -16,7 +16,7 @@ execute_process(COMMAND "${TOOL}" motif_import_core_check "${WORK}" --write RESU
 if(NOT rc EQUAL 0)
     message(FATAL_ERROR "MotifImportOracle: the product check could not write the files (${rc}): ${err}")
 endif()
-file(STRINGS "${GOLDEN}" golden)
+file(STRINGS "${GOLDEN}" golden REGEX "^(scope|selected|note) ")  # comment lines skipped (a "[" would join list items)
 set(golden_notes "")
 foreach(line IN LISTS golden)
     string(REGEX REPLACE "\r$" "" line "${line}")
