@@ -120,4 +120,6 @@ Implement pass (2026-12-10): T031 network objects asserted 0 in the failing-loca
 
 ## Phase 11: Convergence
 
-- [ ] T032 Document the test-only `fullsong --mock-script ok|local_fail` switch (mock runs only, scripted adapters, never a transport) in specs/1078-mg-1078-authorization-record-real-dry-run/contracts/cli.md per T030 (unrequested)
+- [x] T032 Document the test-only `fullsong --mock-script ok|local_fail` switch (mock runs only, scripted adapters, never a transport) in specs/1078-mg-1078-authorization-record-real-dry-run/contracts/cli.md per T030 (unrequested)
+
+Implement pass (2026-12-10): T032 documented in contracts/cli.md (documentation only, no build).
