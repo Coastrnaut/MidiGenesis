@@ -128,8 +128,10 @@ A script or agent runs the adherence check and asks for the located findings too
 
 - **FR-001**: A `note.hanging` finding (hard) MUST be produced for each dangling note-on recorded by the SMF import
   report, located at the closed note (track, position, span, note id) when exactly one note of that imported track
-  starts at that tick and ends at the track's last tick; otherwise (no match or several) at the imported track's
-  first composition track and the tick, without note id. Without an import report (a `.mgproj` or studio workspace
+  starts at that tick and ends at the track's last tick; otherwise (no match or several) song-wide at the tick
+  (start tick = the warning tick), without track or note id, carrying the SMF track index as `smf_track` (lead
+  decision at converge: the import splits one SMF track into one composition track per channel and the report has
+  no SMF-to-composition track map). Without an import report (a `.mgproj` or studio workspace
   song) the check emits one `note.hanging` finding with status `not_estimable`, song-wide, no location ticks.
 - **FR-002**: The hanging-note finding MUST carry a repair preview (text and the proposed end tick: the next onset of
   the same pitch in the track, else start + one beat) and MUST NOT change the song; applying a repair is MG-1057.
