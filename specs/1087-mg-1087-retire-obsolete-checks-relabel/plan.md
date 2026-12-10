@@ -1,113 +1,77 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Retire obsolete checks and relabel (MG-1087)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1086-1087-lifecycle` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1087-mg-1087-retire-obsolete-checks-relabel/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add the retirement record and its native policy. `tests/governance/retirement.json` (`mg.r8.retirement/1`) records
+retired governance tests (former disposition, historical paths, protected invariant, replacement, approval, MG id)
+and relabels (old name → new name). `mg_repo_check retirement` reads the live CTest json-v1 list, the retirement table
+and the MG-1004 disposition table and reports retired tests still registered, unguarded invariants, stale disposition
+rows, relabel targets not registered and stale references to retired/old names in registration, gate, preset and
+workflow files; absent historical paths are counted, never a defect (R8F03-AC01). The TL-009 snapshot rule drops
+exactly the recorded names through a CMake helper `tests/r6/process/retired_names.cmake`. The real table is empty, so
+no real check is retired or relabelled before X06.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (mg_repo_check, portable standard library, `mg::Json`), CMake 3.28+ scripts.
+**Primary Dependencies**: repo_check helpers (`readJson`, `listFiles`, `TempTree`, `runCaptured`, `Cases`), MG-1004
+disposition table, `ctest --show-only=json-v1`.
+**Storage**: tests/governance/retirement.json (new, data only).
+**Testing**: `governance.r8_retirement` (live list, real root), `governance.r8_retirement_selftest` (planted roots),
+`governance.r8_retirement_tl009` (planted snapshot/listing for the TL-009 helper); the existing
+`governance.r6_test_lists_per_area` keeps passing.
+**Target Platform**: Windows x64 primary; Linux/macOS through the same portable code.
+**Project Type**: tooling (repo_check subcommand + CMake helper).
+**Performance Goals**: one pass over the tracked file list; no timing target.
+**Constraints**: read-only, no process start inside mg_repo_check, no network, the stale-reference scan never reads
+`docs/`, `specs/` or `out/`; no change to presets, gate regexes, real labels or real registrations (FR-007).
+**Scale/Scope**: ~330 governance tests in the live list; real table empty.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Principle I (platforms): portable C++20 and CMake. PASS.
+- Qt-free core: tooling only. PASS.
+- Tooling in C++/CMake, no new Python. PASS.
+- Offline default: no network. PASS.
+- Provenance and records (Principle VII): no gated spec, frozen/registration/deviation record or pinned doc edited; no
+  real check retired. PASS.
+- Test-first (Principle V): every defect code has a planted case; the AC01 negative (UNGUARDED) is planted. PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1087-mg-1087-retire-obsolete-checks-relabel/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/cli.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/repo_check/checks/retirement.cpp      # mg_repo_check retirement (+ --self-test)
+tools/repo_check/CMakeLists.txt             # only if checks are listed explicitly (they are globbed or listed)
+tests/governance/retirement.json            # the record (real: empty lists)
+tests/governance/r8/retirement_list.cmake   # live json-v1 list -> mg_repo_check retirement (governance.r8_retirement)
+tests/r6/process/retired_names.cmake        # mg_retired_names(table out): recorded retired + relabel-from names
+tests/r6/process/test_lists_per_area.cmake  # TL-009 drops the recorded names (include of the helper)
+tests/governance/r8/retirement_tl009.cmake  # planted proof of the helper and the TL-009 rule
+tests/repo_check/batches/r8-g19.cmake       # registrations of the three tests
+tests/governance/dispositions.json          # keep rows for the three new governance tests
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one new repo_check check beside MG-1004's dispositions, one CMake helper next to the TL-009
+script; the group's own batch file avoids editing shared registration lists.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
