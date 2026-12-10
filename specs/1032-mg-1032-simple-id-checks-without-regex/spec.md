@@ -166,7 +166,7 @@ fail.
   (today's pattern accepts them; this is the only stricter outcome, and no shipped record uses them).
 - **FR-006**: The prompt-minimization check MUST return the same result as today for every input, using explicit scans.
 - **FR-007**: MGL JSON-schema patterns MUST be bounded: pattern length at most 256, no back-reference (`\1`..`\9`,
-  `\k<`), no a repeated group whose content is all repeated atoms (a group followed by `*`, `+` or `{n,}` in which every top-level atom, outside character classes and escapes, itself carries `*`, `+`, `?` or `{`; for example `(a+)+`, `(a*b+)*`, `(.*)*`; `(,[0-9]+)*` is accepted because `,` is required) (refused as `mgl.jsonschema.unsupported`), checked values at most 4,096 bytes
+  `\k<`), no repeated group whose content is all repeated atoms (a group followed by `*`, `+` or `{n,}` in which every top-level atom, outside character classes and escapes, itself carries `*`, `+`, `?` or `{`; for example `(a+)+`, `(a*b+)*`, `(.*)*`; `(,[0-9]+)*` is accepted because `,` is required) (refused as `mgl.jsonschema.unsupported`), checked values at most 4,096 bytes
   (`mgl.jsonschema.pattern_bound`), and the compiled-pattern cache at most 64 entries.
 - **FR-008**: The regex census MUST support a reviewed-files option that fails when a pattern in a named file has no
   purpose row; the census governance test MUST use it for the four files of this feature, and the purpose table MUST
