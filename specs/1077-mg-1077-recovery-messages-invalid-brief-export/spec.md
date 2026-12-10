@@ -106,8 +106,9 @@ sentence, no internal code text in the sentences, and the generic fallback for a
 
 - Several problems in one brief: the first in the fixed check order (empty, too long, style, tempo, length, key, plan)
   is shown; fixing it shows the next.
-- The export assistant fails only on audio previews: MIDI files are reported written, the preview failure gets its own
-  cause and action (MIDI is not rolled back).
+- The export assistant fails only on audio previews: the MIDI export already finished and is complete, so it is
+  reported written and kept; only the previews are missing, and the preview failure gets its own cause and action. This
+  is not a partial MIDI export (FR-004 applies to the MIDI files, which are written atomically).
 - A failure message would contain a full path: only the folder or file name is shown; the full path stays in the log.
 - A provider is configured: export and brief refusals never contact it and never fall back to it.
 
@@ -133,7 +134,8 @@ sentence, no internal code text in the sentences, and the generic fallback for a
   description and the application log.
 - **FR-006**: An automated fault test MUST cover each brief code and the four export fault kinds (missing folder,
   existing destination, injected write failure, read-only folder) through each export route and record the outcome per
-  case (message, song unchanged, no partial output, attempts = 1).
+  case (message, song unchanged, no partial output, attempts = 1) as JSON (`midigenesis.recovery_report/1`) at the path
+  in `MG_RECOVERY_REPORT` when set; a case the platform cannot simulate is recorded "not run" with its reason.
 
 ### Key Entities
 
