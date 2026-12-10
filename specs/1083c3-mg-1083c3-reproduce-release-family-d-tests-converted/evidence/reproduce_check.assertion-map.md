@@ -60,4 +60,49 @@ Ids RX-001..003 are new usage/crash guards (the old file raised instead); they n
 
 ## Reach (mutation proof)
 
-Filled from evidence/mutation-log.txt and mutation-log-tracks.txt after T012/T013.
+From evidence/mutation-log.txt, mutation-log-2.txt and mutation-log-tracks.txt.
+
+| Mutant | Case | Old | New | New ids reached |
+|--------|------|-----|-----|-----------------|
+| m_outcome_word | reproduce | fail (4) | fail (4) | RP-033, RP-034, RP-038, RP-039 |
+| m_outcome_word | tracks | pass (0) | pass (0) | - |
+| m_exit_validation | reproduce | fail (3) | fail (3) | RP-031, RP-036, RP-051 |
+| m_exit_validation | tracks | pass (0) | pass (0) | - |
+| m_exit_io | reproduce | fail (2) | fail (2) | RP-041, RP-056 |
+| m_exit_io | tracks | pass (0) | pass (0) | - |
+| m_build_missing | reproduce | fail (1) | fail (1) | RP-045 |
+| m_build_missing | tracks | pass (0) | pass (0) | - |
+| m_files_count | reproduce | fail (8) | fail (8) | RP-012, RP-013, RP-025, RP-026, RP-033, RP-034, RP-038, RP-039 |
+| m_files_count | tracks | pass (0) | pass (0) | - |
+| m_claim_header | reproduce | fail (14) | fail (14) | RP-010, RP-011, RP-012, RP-013, RP-015, RP-023, RP-024, RP-025, RP-026, RP-030, RP-033, RP-034, RP-038, RP-039 |
+| m_claim_header | tracks | fail (4) | fail (4) | RT-010, RT-013, RT-016, RT-021 |
+| m_release_step | reproduce | pass (0) | pass (0) | - |
+| m_release_step | tracks | pass (0) | pass (0) | - |
+| m_check_outcome | reproduce | pass (0) | pass (0) | - |
+| m_check_outcome | tracks | pass (0) | pass (0) | - |
+| m_readme_record | reproduce | pass (0) | pass (0) | - |
+| m_readme_record | tracks | pass (0) | pass (0) | - |
+| m_assembled | reproduce | pass (0) | pass (0) | - |
+| m_assembled | tracks | pass (0) | pass (0) | - |
+| m_run_name | reproduce | pass (0) | pass (0) | - |
+| m_run_name | tracks | pass (0) | pass (0) | - |
+| m_claim_header | reproduce | fail (14) | fail (14) | RP-010, RP-011, RP-012, RP-013, RP-015, RP-023, RP-024, RP-025, RP-026, RP-030, RP-033, RP-034, RP-038, RP-039 |
+| m_claim_header | tracks | fail (4) | fail (4) | RT-010, RT-013, RT-016, RT-021 |
+| m_wrong_build | reproduce | fail (1) | fail (1) | RP-054 |
+| m_wrong_build | tracks | pass (0) | pass (0) | - |
+| m_timing_class | reproduce | fail (2) | fail (2) | RP-028, RP-029 |
+| m_timing_class | tracks | pass (0) | pass (0) | - |
+| m_hash_mismatch | reproduce | pass (0) | pass (0) | - |
+| m_hash_mismatch | tracks | pass (0) | pass (0) | - |
+| m_claim_mismatch | reproduce | pass (0) | pass (0) | - |
+| m_claim_mismatch | tracks | pass (0) | pass (0) | - |
+
+Paired expected-value mutants for the tracks labels (mutation-log-tracks.txt; no oracle counterpart):
+
+| Mutant | Old | New | New id |
+|--------|-----|-----|--------|
+| PT1 within-tolerance label | fail (1 of 51) | fail (1 of 51) | RT-020 |
+| PT2 changed-input-hash cause | fail (1 of 51) | fail (1 of 51) | RT-032 |
+| PT3 label after the input hash case | fail (1 of 51) | fail (1 of 51) | RT-035 |
+
+`m_claim_header release` in mutation-log.txt did not start (0xc0000142); its rerun is in mutation-log-2.txt. Every case agrees (old and new verdict and failed-check count equal).

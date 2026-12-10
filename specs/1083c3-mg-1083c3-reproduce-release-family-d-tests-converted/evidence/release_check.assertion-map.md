@@ -33,4 +33,24 @@ committed_root; the case_* functions belong to governance.r6_release_*, mapped b
 
 ## Reach (mutation proof)
 
-Filled from evidence/mutation-log.txt after T012.
+From evidence/mutation-log.txt and mutation-log-2.txt.
+
+| Mutant | Case | Old | New | New ids reached |
+|--------|------|-----|-----|-----------------|
+| m_outcome_word | release | pass (0) | pass (0) | - |
+| m_exit_validation | release | pass (0) | pass (0) | - |
+| m_exit_io | release | fail (4) | fail (4) | RL-012, RL-014, RL-038, RL-077 |
+| m_build_missing | release | pass (0) | pass (0) | - |
+| m_files_count | release | pass (0) | pass (0) | - |
+| m_release_step | release | fail (4) | fail (4) | RL-012, RL-014, RL-017, RL-020 |
+| m_check_outcome | release | fail (1) | fail (1) | RL-044 |
+| m_readme_record | release | fail (1) | fail (1) | RL-014 |
+| m_assembled | release | pass (0) | pass (0) | - |
+| m_run_name | release | pass (0) | pass (0) | - |
+| m_claim_header | release | fail (2) | fail (2) | RL-014 |
+| m_wrong_build | release | pass (0) | pass (0) | - |
+| m_timing_class | release | pass (0) | pass (0) | - |
+| m_hash_mismatch | release | fail (3) | fail (3) | RL-049, RL-054, RL-074 |
+| m_claim_mismatch | release | fail (1) | fail (1) | RL-074 |
+
+`m_claim_header release` in mutation-log.txt did not start (0xc0000142); its rerun is in mutation-log-2.txt. Every case agrees (old and new verdict and failed-check count equal).

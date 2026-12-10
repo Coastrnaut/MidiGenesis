@@ -38,7 +38,7 @@ data-model.md, contracts/harness-cli.md, quickstart.md)
 
 - [X] T011 Build through the build token; run the new program for the three cases beside the old tests; counts in specs/1083c3-mg-1083c3-reproduce-release-family-d-tests-converted/evidence/new-run.txt equal old-run.txt
 - [X] T012 Write the mutation runner evidence/mutation-run.cmake (oracle evidence.py mutants, MG_R7_ORACLE_RUNNER per copy, old and new per test) and run it; log in evidence/mutation-log.txt, every line agree
-- [ ] T013 Run the three paired expected-value mutants for the tracks labels (scratch copy of reproduce_check.py; in-tree repro_harness.cpp edit, rebuild, run, restore); log in evidence/mutation-log-tracks.txt; record reach per id in the maps
+- [X] T013 Run the three paired expected-value mutants for the tracks labels (scratch copy of reproduce_check.py; in-tree repro_harness.cpp edit, rebuild, run, restore); log in evidence/mutation-log-tracks.txt; record reach per id in the maps
 - [X] T014 Switch the three add_test commands to `mg_core_tests r7_repro_harness --case ...` with unchanged properties in tests/evidence/CMakeLists.txt
 
 ## Phase 7: User Story 4 - census and removal (P1)
