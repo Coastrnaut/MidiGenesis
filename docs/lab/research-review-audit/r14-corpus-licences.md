@@ -85,3 +85,13 @@ It then has no folk-song or fiddle-tune coverage, and the protocol states that g
 >
 > If you approve only items 1 and 2, the protocol states that folk songs and fiddle tunes are not covered by the
 > corpus check.
+
+## Owner decision (2026-12-09)
+
+Relayed verbatim by the PM: "1. OpenEWLD (Recommended), 2. Mutopia (Recommended)". OpenEWLD is approved: melodies
+only, cited, any file later found in copyright dropped, CC BY-NC metadata unused. Mutopia is approved: public-domain
+and CC BY pieces only, each piece's licence logged. Essen, Nottingham and Ryan's are not approved and are not
+downloaded. Storage: private only, a local copy in gitignored out/ away from out/r6-holdout, fingerprints only, never
+committed or shared. Timing: research downloads only when the MG-1110 work needs them, Mutopia piece by piece at a
+polite rate from the official site, with source URL, licence and sha256 logged. No engineering agent uses the network
+for this. Nothing has been downloaded as of this note.
