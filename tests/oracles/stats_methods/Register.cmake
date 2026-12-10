@@ -21,3 +21,10 @@ add_test(NAME oracle.stats_methods_contract COMMAND ${CMAKE_COMMAND}
     "-DORACLE=$<TARGET_FILE:mg_oracle_stats_methods>" "-DDIR=${MG_STATS_METHODS_DIR}/contract" -DMETHODS=17
     -P "${MG_STATS_METHODS_DIR}/StatsMethodsContract.cmake")
 set_tests_properties(oracle.stats_methods_contract PROPERTIES TIMEOUT 300)
+
+# MG-1048 (R8F33-AC05): Monte Carlo bounds on the oracle's own PCG32 stream against the MG-721 exact bootstrap
+# distributions, and Monte Carlo equal to exact mode on its own exported draws. Judged by exit code.
+add_test(NAME oracle.stats_bootstrap_mc COMMAND ${CMAKE_COMMAND}
+    "-DORACLE=$<TARGET_FILE:mg_oracle_stats_methods>" "-DREFERENCE=${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/reference"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/oracle_stats_bootstrap_mc" -P "${MG_STATS_METHODS_DIR}/StatsBootstrapMc.cmake")
+set_tests_properties(oracle.stats_bootstrap_mc PROPERTIES TIMEOUT 600)

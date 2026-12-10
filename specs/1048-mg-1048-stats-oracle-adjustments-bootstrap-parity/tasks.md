@@ -26,7 +26,7 @@ any oracle code (T003-T008 before T009).
 - [X] T004b [P] (research interim ruling 2026-12-09 via PM, FR-016) Write `goldens/icc_oneway.json`: Shrout and Fleiss 1979 Table 2 data with the published .17 (tol published:2, citation with table) and the same data hand-worked (tol rel:1e-12), one unbalanced-cluster case hand-worked with n0 shown, a zero-denominator case (`icc` null with reason)
 - [X] T005 [P] Write `contract/planted/` (one wrong field per new method) and `contract/invalid/` (empty family, p = 1.5, p non-number, index out of range, wrong row length, malformed header, empty cluster, one ICC group, an empty ICC group, N = k)
 - [X] T006 Add mutation rows to the contract cases (`holm-step` must fail `holm` goldens; `index-off-by-one` must fail bootstrap exact goldens) and regenerate `contract/manifest.sha256`
-- [ ] T007 [P] [US2] Write `tests/oracles/stats_methods/StatsBootstrapMc.cmake` (each MG-721 `percentile_bootstrap_ci` / `cluster_bootstrap_ci` case with `exact_distribution`: exact quantile, oracle Monte Carlo with seed 20261209 stream 54 and 200,000 resamples, tolerance max(0.02 x width, 3 x SE) per research R3; FATAL on any bound outside)
+- [X] T007 [P] [US2] Write `tests/oracles/stats_methods/StatsBootstrapMc.cmake` (each MG-721 `percentile_bootstrap_ci` / `cluster_bootstrap_ci` case with `exact_distribution`: exact quantile, oracle Monte Carlo with seed 20261209 stream 54 and 200,000 resamples, tolerance max(0.02 x width, 3 x SE) per research R3; FATAL on any bound outside)
 - [ ] T008 [P] [US3] Write `tests/oracles/stats_methods/parity/ThreeWayParity.cmake` (legs and call surfaces from `tests/r6/runner/test_stats_parity.py`; case sources MG-721 13 ids + D/S/P + pins + the R7 BCa captures (only with exported indices and >= 20 non-zero) for the 17 methods; tolerance classes exact, `ulp:4`/`rel:1e-12`; planted product value per group in the driver's copy; Python leg Not Run on an unpinned CPython; coverage report (FR-009): the 7 MG-721 ids with research's ruling as reason, one row per public function declared in `include/midigenesis/analysis/experiment_stats.h` and `paired_stats.h` (declarations only, listed by a CMake regex over the headers) mapped to an oracle method or a reason, and the BCa fallback-band product finding; logs per group to the evidence folder)
 
 ## Phase 3: User Story 1 - adjustments (P1)
@@ -36,9 +36,9 @@ any oracle code (T003-T008 before T009).
 ## Phase 4: User Story 2 - bootstrap (P1)
 
 - [X] T010 [US2] Write `tests/oracles/stats_methods/pcg32.h/.cpp` from O'Neill 2014 with the paper's demo-seed vector as a contract case
-- [ ] T011 [US2] Write `tests/oracles/stats_methods/bootstrap.h/.cpp` (percentile and cluster; exact mode reading the index file, Monte Carlo mode; `index-off-by-one` plant; refusals) and wire `--indices`, `--mc-seed`, `--mc-stream`, `--mc-resamples` into `main.cpp`; run the contract and `StatsBootstrapMc.cmake`
-- [ ] T011a [US2] Write `tests/oracles/stats_methods/normal.h/.cpp` (Phi via std::erfc, Phi^-1 by bisection to 1e-15 relative or 200 halvings) and `bca.h/.cpp` (FR-015), wire `bca_ci` into `main.cpp`; write `icc.h/.cpp` (FR-016) and wire `icc_oneway`; add to `StatsBootstrapMc.cmake` the BCa consistency row (MC output equals exact mode on the oracle's own exported draws); run the contract
-- [ ] T012 [US2] Register `oracle.stats_bootstrap_mc` (TIMEOUT 600, exit-code judged) in `tests/oracles/stats_methods/Register.cmake`
+- [X] T011 [US2] Write `tests/oracles/stats_methods/bootstrap.h/.cpp` (percentile and cluster; exact mode reading the index file, Monte Carlo mode; `index-off-by-one` plant; refusals) and wire `--indices`, `--mc-seed`, `--mc-stream`, `--mc-resamples` into `main.cpp`; run the contract and `StatsBootstrapMc.cmake`
+- [X] T011a [US2] Write `tests/oracles/stats_methods/normal.h/.cpp` (Phi via std::erfc, Phi^-1 by bisection to 1e-15 relative or 200 halvings) and `bca.h/.cpp` (FR-015), wire `bca_ci` into `main.cpp`; write `icc.h/.cpp` (FR-016) and wire `icc_oneway`; add to `StatsBootstrapMc.cmake` the BCa consistency row (MC output equals exact mode on the oracle's own exported draws); run the contract
+- [X] T012 [US2] Register `oracle.stats_bootstrap_mc` (TIMEOUT 600, exit-code judged) in `tests/oracles/stats_methods/Register.cmake`
 
 ## Phase 5: User Story 3 - three-way parity (P2)
 
