@@ -1242,3 +1242,20 @@ target_link_libraries(r7_note_identity_check PRIVATE mg_core)
 mg_apply_flags(r7_note_identity_check)
 add_test(NAME core.r7_note_identity COMMAND mg_core_tests r7_note_identity_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.r7_note_identity PROPERTIES PASS_REGULAR_EXPRESSION "r7_note_identity_check: OK" TIMEOUT 600)
+# MG-1023 (Round 8 F08-1): error registry, canonical exit-code table and its subsets, ASCII string helpers and (when the
+# evidence tool is built) the helper-error boundary mappings of mg_evidence and mg_repo_check. Every preset.
+mg_test_program(mg_core_tests util_errors_text_check util/errors_text_check.cpp)
+target_link_libraries(util_errors_text_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(util_errors_text_check)
+add_test(NAME core.util_errors COMMAND mg_core_tests util_errors_text_check errors)
+add_test(NAME core.util_text COMMAND mg_core_tests util_errors_text_check text)
+add_test(NAME core.util_exit_table_agree COMMAND mg_core_tests util_errors_text_check exit_table_agree)
+set_tests_properties(core.util_errors core.util_text core.util_exit_table_agree
+                     PROPERTIES PASS_REGULAR_EXPRESSION "errors_text_check: OK")
+if(TARGET mg_evidence_lib)
+    target_compile_definitions(util_errors_text_check PRIVATE MG_UTIL_WITH_TOOLS)
+    target_include_directories(util_errors_text_check PRIVATE "${PROJECT_SOURCE_DIR}/tools/evidence"
+                                                              "${PROJECT_SOURCE_DIR}/tools/repo_check")
+    add_test(NAME core.util_error_boundaries COMMAND mg_core_tests util_errors_text_check error_boundaries)
+    set_tests_properties(core.util_error_boundaries PROPERTIES PASS_REGULAR_EXPRESSION "errors_text_check: OK")
+endif()

@@ -16,6 +16,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/generators/math.h"
@@ -32,19 +33,20 @@ namespace mg::studio {
 inline constexpr const char* kEnvelopeSchema = "mg.studio.cli/1";
 inline constexpr std::size_t kMaxRequestBytes = 1024u * 1024u;
 
-// The one exit-code table of Round 6 (0 and 2-7 keep their midigenesis_ws meaning).
+// The one exit-code table of Round 6 (0 and 2-7 keep their midigenesis_ws meaning); values from the canonical table
+// in midigenesis/core/exit_codes.h (MG-1023).
 enum ExitCode : int {
-    kExitOk = 0,
-    kExitInternal = 1,
-    kExitUsage = 2,
-    kExitIo = 3,
-    kExitParse = 4,
-    kExitValidation = 5,
-    kExitExport = 6,
-    kExitRefused = 7,
-    kExitConsent = 8,
-    kExitBudget = 9,
-    kExitProvider = 10,
+    kExitOk = mg::exitcode::kOk,
+    kExitInternal = mg::exitcode::kInternal,
+    kExitUsage = mg::exitcode::kUsage,
+    kExitIo = mg::exitcode::kIo,
+    kExitParse = mg::exitcode::kParse,
+    kExitValidation = mg::exitcode::kValidation,
+    kExitExport = mg::exitcode::kExport,
+    kExitRefused = mg::exitcode::kRefused,
+    kExitConsent = mg::exitcode::kConsentRequired,
+    kExitBudget = mg::exitcode::kBudget,
+    kExitProvider = mg::exitcode::kProviderFailure,
 };
 
 struct ExitRow {
