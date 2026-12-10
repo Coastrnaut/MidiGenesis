@@ -56,3 +56,49 @@ binary cannot overlap. Running the optimised build beside a frozen line is allow
 the two use disjoint keys; each has its own spend file and share; the credit gate counts both (800 - ring-gap - ring
 spent since 22:45 summed over both rings); neither runs in Sunday's quiet window; and every run log names the other
 lane's line running at its start and end.
+
+## 5. Protocol O (frozen at this commit, 2026-12-10; amendments are appended, never edits)
+
+Owner, PM session, 09:46 EST (relayed verbatim): "Build it now (Recommended)"; "Parallel after the check
+(Recommended)"; "Research's minimum, rest optimised (Recommended)"; "Go bigger". v2 ranges as relayed: role tool turns
+up to 32, aisong repairs 0..5, max tokens up to the documented model maximum.
+
+- **F (baseline, no new spend).** M3 on the frozen build (3190b5597 bin-root cddd8b152, wrapper mw4 a59a092d…fc1b4):
+  the 20 m-batch-briefs-v1 briefs x seed labels 4 and 5, 40 attempts, as recorded in MidiGenesis-out/midi/M3 and
+  M3-run.log. M3's stops were plan refusals (rc 3 "plan refused", charged about 0.27-0.29 USD each), not cap stops:
+  its per-song cap left about 47 USD of worst case. F is read only for the fields in this protocol.
+- **O (one preset, fixed now).** Each O song is M3's logged command for that brief and seed label (same brief text,
+  effort high, duration 180, timeout 600, fresh checkpoint), with only the binary changed to the v2 build and these
+  options added at v2's **maximum accepted values**, as v2's documented ranges state:
+  `--role-tool-turns` 32; aisong repairs 5; `--role-max-tokens` and `--session-output-tokens` at the documented
+  model maximum v2 accepts. No other option changes. If v2 refuses a value, the lead reports it and research amends
+  the preset by dry run alone, before any O send; no O outcome is seen first.
+- **Order.** File order of m-batch-briefs-v1, seed 4 then seed 5 per brief, one stream, whole briefs. Resume only of
+  the current song.
+- **Primary.** Paired completion over the 40 brief-seed pairs: complete = aisong rc 0 with a committed song. O minus
+  F, 90% paired Newcombe interval (Newcombe 1998, method 10, as published; research checks its computation against
+  the published rows first). Reported with the four cell counts.
+- **Secondary (descriptive).** Plan-refusal rate per arm; repairs used per O song; and the guards of §2 (validator
+  pass, form within the brief, lock violations, loop-limit and truncated counts, USD per song mean and max, wall
+  time). No guard picks a winner and no metric is called quality.
+- **Spend.** Engineering MIDI share (or the share the owner's spend words name). Per send C <= min(S + W, total cap
+  from the owner's spend words). A song whose actual charge exceeds 6.00 USD pauses the stream after that song until
+  research writes C:/GIT/MidiGenesis-out/midi/O-GO-<brief>-s<seed>. Credit gate as in §4 over both rings. No start
+  after Sat 22:30 EST; nothing in Sunday's quiet window.
+- **Labels.** Every log line and the result folder: "optimised build v2 <sha>, MIDI lane exploratory comparison O;
+  not RC1, not evidence of record".
+- **After O.** Production on new briefs with the same preset is a separate line, labelled production, with no
+  comparative claim. T2 runs before O if both are ready; T2 results never change O's preset.
+
+### GO conditions for O (all before the first O send)
+1. The v2 build: commit sha, binary sha256 copied out of the build, bin-manifest, and its documented ranges; the
+   defaults-identity record (v2 with every new option absent gives the same requests, wire log, .mid and score hash
+   as the frozen build on mocks), and its targeted test logs, reviewed by research.
+2. The cross-process ledger test for parallel lanes (owner: "Parallel after the check"), reviewed by research, if O
+   runs beside a frozen line.
+3. The lead's wrapper and driver for O, enforcing this section (exact M3 command per row, the preset, order, cap,
+   6.00 alarm, label, stop time), with no-send refusal tests; sha256s reviewed by research, and research's amendment
+   pinning them.
+4. The deviation entry on main with the owner's spend words given in the lead session and this protocol's sha256
+   after that amendment.
+5. The first O song's dry-run W logged.
