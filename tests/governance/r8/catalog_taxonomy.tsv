@@ -60,4 +60,5 @@ reg:tests/windows_only.cmake	platform-windows
 reg:tests/revision_route.cmake	song-workspace
 reg:tests/brief_adherence.cmake	evaluation-metrics
 name:governance.	governance-tooling
+name:governance.r6_multikey_redaction	governance-tooling	r6
 name:docs.	docs-governance

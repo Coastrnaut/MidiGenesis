@@ -30,8 +30,8 @@
 
 ## Phase 5: User Story 2 negatives and User Story 3 census
 
-- [ ] T011 [US2] Negatives into evidence/negatives.txt: planted stale reference in a scratch copy of the tree (check fails naming file:line), planted mutant in one moved test (test fails), both reverted
-- [ ] T012 [US3] Finalise evidence/census.tsv with the moved rows and evidence/move-map.tsv copy; record the catalog capability changes in evidence/catalog-diff.txt
+- [x] T011 [US2] Negatives into evidence/negatives.txt: planted stale reference in a scratch copy of the tree (check fails naming file:line), planted mutant in one moved test (test fails), both reverted
+- [x] T012 [US3] Finalise evidence/census.tsv with the moved rows and evidence/move-map.tsv copy; record the catalog capability changes in evidence/catalog-diff.txt
 
 ## Phase 6: Polish
 
