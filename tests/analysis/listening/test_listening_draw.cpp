@@ -3,7 +3,17 @@
 //   listening_draw_check oracle <dir>    agreement with research's draw_codes.py golden fixture in <dir>
 // The oracle fixture is research's (synthetic item lists and stated seeds only, never the real listening set). Until
 // research commits <dir>/manifest.json the oracle case prints the reason and exits 77 (CTest SKIP_RETURN_CODE), never
-// a pass. Fixture format: tests/analysis/listening/fixtures/draw_codes/README.md.
+// a pass.
+// Fixture format (research commits every file; engineering never edits them; synthetic lists and stated seeds only):
+//   tests/analysis/listening/fixtures/draw_codes/manifest.json
+//     {"schema": "mg.listen.draw_fixture/1", "draw_codes_py_sha256": "<sha256 of draw_codes.py as run>",
+//      "research_commit": "<research/paper commit>", "sets": [{"name": "A", "dir": "A", "lanes": ["M", ...],
+//      "draw_seed": 20261210, "order_seed": 20261211, "key_sha256": "<sha256 of A/key.json>", "exit_code": 0}, ...]}
+//   <dir>/pairs.csv, <dir>/pool.csv: the --pairs / --pool inputs as given; <dir>/key.json: the --key output unchanged
+//   (schema lp1-draw-key.v1), only for exit_code 0. exit_code 5 is checked as listen.validation, 7 as
+//   listen.forbidden_path. Compared: key_sha256, the key's input hashes and seeds, selection_sha256, mapping_sha256,
+//   the counts, lanes present, and every part_a / part_b entry in order. The product refuses a brief with more than two
+//   complete rows (draw_codes.py takes the first), so no exit-0 set should hold one.
 #include <filesystem>
 #include <iostream>
 #include <set>

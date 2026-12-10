@@ -5,7 +5,7 @@ mg_test_program(mg_core_tests listening_draw_check "${MG_LISTEN_ANALYSIS}/test_l
 target_link_libraries(listening_draw_check PRIVATE mg_core)
 mg_apply_flags(listening_draw_check)
 add_test(NAME listen.draw_unit COMMAND mg_core_tests listening_draw_check unit)
-# Agreement with research's draw_codes.py golden fixture (research commits it; README.md there gives the format).
+# Agreement with research's draw_codes.py golden fixture (research commits it; the format is in test_listening_draw.cpp).
 # Exit 77 (skipped, never a pass) while the fixture is absent. Judged by exit code, no pass expression.
 add_test(NAME listen.draw_oracle COMMAND mg_core_tests listening_draw_check oracle
     "${MG_LISTEN_ANALYSIS}/fixtures/draw_codes")
