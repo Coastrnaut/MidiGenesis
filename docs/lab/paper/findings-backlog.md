@@ -602,3 +602,11 @@ Handed but with no current row (re-hand at the next amendment window): FB-019, F
   - FB-028 → the new MG-1108 (viaMgl keeps the mode; after X06).
   - FB-030 stays in the backlog for a later round. FB-032 waits for the E65 result.
   - Round 8 now has 109 ids.
+- **MG-1106 input fixed (PM, 2026-12-09 evening).** 3c4062bd6 is the specify input: 73 goldens and 73 planted rows,
+  with research's tolerances. The doc-versus-code decisions are owned as follows, each settled at that feature's
+  clarify step with research reviewing:
+  - MG-1105 takes D1, D2, D3, D4, D7, D8 and D9. D2 also informs MG-1107. MG-1105 moves the C_W weights into a
+    typed source outside the code, to meet R5.
+  - MG-1054, with the MG-1049 oracle case, takes D5 and D6.
+  - The R7 rulings are confirmed at MG-1106's review.
+  - Value changes visible in RC1 land only at X06, with a version bump where goldens change.
