@@ -389,8 +389,15 @@ Command checkCommand() {
                             }
                         }
                 };
-                scan(minus(output.notes, base.notes), "added");
-                scan(minus(base.notes, output.notes), "removed");
+                // Notes edited outside the scope: compared without the program (a program change is its own fault).
+                auto noProgram = [](std::vector<Tuple> v) {
+                    for (auto& t : v) t.program = -1;
+                    std::sort(v.begin(), v.end());
+                    return v;
+                };
+                const auto bn = noProgram(base.notes), on = noProgram(output.notes);
+                scan(minus(on, bn), "added");
+                scan(minus(bn, on), "removed");
                 if (n > 0) {
                     mg::Json d = mg::Json::object();
                     d["count"] = n;
