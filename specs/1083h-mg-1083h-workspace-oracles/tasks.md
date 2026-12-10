@@ -19,7 +19,7 @@
 ## Phase 4: Polish
 
 - [X] T006 Build mg_qt_tests through the build token; run governance.workspace_sqlite_oracle(_native*), governance.workspace_fault_oracle, governance.r7_test_oracle_allowlist and governance.r8_python_census through the test token; record a mutation log (dev pass, both plants fail, Python passes on the same build) in specs/1083h-mg-1083h-workspace-oracles/evidence/mutation-log.txt
-- [ ] T007 Run `^(governance|docs)\.` targeted tests and the touched area (tests/qt workspace tests `workspace`) through the test token; note results in quickstart.md
+- [X] T007 Run `^(governance|docs)\.` targeted tests and the touched area (tests/qt workspace tests `workspace`) through the test token; note results in quickstart.md
 
 ## Dependencies
 
