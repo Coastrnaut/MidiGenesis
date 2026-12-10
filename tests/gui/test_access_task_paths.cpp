@@ -19,6 +19,8 @@
 #include <QAction>
 #include <QApplication>
 #include <QDockWidget>
+#include <QElapsedTimer>
+#include <QHash>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -185,7 +187,7 @@ Report g_report;
 
 // Moves to `target` with Tab, records the step (focus object and accessible name), then presses `key` on it.
 bool keyStep(Journey& j, const QString& step, QWidget* target, Qt::Key key = Qt::Key_Space, Qt::KeyboardModifiers mods = Qt::NoModifier) {
-    JourneyStep s{step, QStringLiteral("Tab, %1").arg(QKeySequence(int(key) | int(mods)).toString(QKeySequence::PortableText))};
+    JourneyStep s{step, QStringLiteral("Tab, %1").arg(QKeySequence(QKeyCombination(mods, key)).toString(QKeySequence::PortableText))};
     if (!target || !target->isVisible()) {
         s.outcome = QStringLiteral("failed");
         s.detail = QStringLiteral("not visible");
