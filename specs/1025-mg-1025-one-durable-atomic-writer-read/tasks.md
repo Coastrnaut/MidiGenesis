@@ -16,7 +16,7 @@ branch. Builds/tests only through the token wrappers (`-DMODE=try`, `-j 8`, belo
 
 ## Phase 2: Foundational
 
-- [ ] T003 Append to `tests/core/CMakeLists.txt`: `mg_test_program(mg_core_tests util_file_io_check util/file_io_check.cpp)` linking `mg_core`, include folder of tests/harness for `mgh::run`; tests `core.util_save_atomic_faults`, `core.util_save_atomic_kill` (passes `$<TARGET_FILE:mg_core_tests>` and a work folder under the build tree), `core.util_save_atomic_race`, `core.util_read_limited`, `core.util_paths`; work folders under `${CMAKE_CURRENT_BINARY_DIR}/util_file_io`; `RUN_SERIAL` on the kill test
+- [ ] T003 Append to `tests/core/CMakeLists.txt`: `mg_test_program(mg_core_tests util_file_io_check util/file_io_check.cpp)` linking `mg_core` and the existing `mg_test_harness` library (tests/harness/harness.cmake, provides `mgh::run`; if mg_core_tests cannot take it without a CMake change outside the append, build the case as its own small program `mg_util_file_io_check` in the same append); tests `core.util_save_atomic_faults`, `core.util_save_atomic_kill` (passes `$<TARGET_FILE:mg_core_tests>` and a work folder under the build tree), `core.util_save_atomic_race`, `core.util_read_limited`, `core.util_paths`; work folders under `${CMAKE_CURRENT_BINARY_DIR}/util_file_io`; `RUN_SERIAL` on the kill test
 - [ ] T004 Append `io.open` and `io.backup` to `include/midigenesis/core/errors.h` (append-only)
 - [ ] T005 Declare in `include/midigenesis/core/platform.h`: `enum class SaveStep { None, Create, Write, Flush, Backup, Replace }`, `struct SaveOptions { bool keepBackup = false; SaveStep failAt = SaveStep::None; bool pauseBeforeReplace = false; }`, `mg::Status saveAtomic(const std::filesystem::path&, std::string_view, const SaveOptions& = {})`, `mg::Result<std::string> readLimited(const std::filesystem::path&, std::size_t)`
 
@@ -60,7 +60,7 @@ branch. Builds/tests only through the token wrappers (`-DMODE=try`, `-j 8`, belo
 
 - [ ] T022 Build Release through the build token
 - [ ] T023 Targeted tests through the test token: `^core\.util_`, project/MIDI/golden tests (`project|smf|midi|golden`), studio core and album export tests, repo_check tests touched by T021, `^(governance|docs)\.` (only the four known round8/integ failures allowed); record results
-- [ ] T024 Confirm no edits under `tools/evidence/`, `tools/ledger/`, `tests/harness/`, `src/CMakeLists.txt`; and that the kept copies of research R6 are unchanged (`git diff --stat round8/integ`)
+- [ ] T024 Confirm the plan lists every moved caller with old location and every kept copy with its reason (SC-005), and confirm no edits under `tools/evidence/`, `tools/ledger/`, `tests/harness/`, `src/CMakeLists.txt`; and that the kept copies of research R6 are unchanged (`git diff --stat round8/integ`)
 
 ## Dependencies & Execution Order
 
