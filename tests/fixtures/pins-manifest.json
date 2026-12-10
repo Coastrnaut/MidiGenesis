@@ -57,6 +57,21 @@
       "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
     },
     {
+      "glob": "tests/evidence/kit/legacy/*.json",
+      "class": "input",
+      "why": "MG-1042 planted legacy registry copy (evidence_registry.json form): planted entry_sha256 and experiments_sha256 values (repeated a, b, c), test input only"
+    },
+    {
+      "glob": "tests/evidence/kit/catalogs/*.json",
+      "class": "input",
+      "why": "MG-1042 dev brief-set catalog: planted brief-set sha256 values (repeated 1, 2), test input only"
+    },
+    {
+      "glob": "tests/evidence/kit/goldens/*.json",
+      "class": "input",
+      "why": "MG-1042 hand-written kit migrate and kit map goldens: the planted entry hashes, the planted registry copy's sha256 and the successor definition's sha256 copied as provenance; the files are compared byte for byte by evidence.r8_kit_def_migrate and _map, not pinned here"
+    },
+    {
       "glob": "tests/evidence/audit/audit.cmake",
       "class": "input",
       "why": "MG-1110 brief overlap audit tests: two planted 32-byte HMAC keys written to key.hex and one planted 64-hex token for the key-leak scan; test input only, never an output pin"

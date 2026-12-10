@@ -71,6 +71,23 @@ bool isPrefixedHex(std::string_view s, std::string_view prefix, std::size_t digi
     return s.size() == prefix.size() + digits && s.substr(0, prefix.size()) == prefix && isLowerHex(s.substr(prefix.size()), digits);
 }
 
+bool isSimpleName(std::string_view s, std::size_t maxLen) {
+    if (s.empty() || s.size() > maxLen) return false;
+    auto lowerAlnum = [](char c) { return (c >= 'a' && c <= 'z') || asciiDigit(c); };
+    if (!lowerAlnum(s.front())) return false;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        const char c = s[i];
+        if (!lowerAlnum(c) && c != '-' && c != '_' && c != '.') return false;
+        if (c == '.' && i + 1 < s.size() && s[i + 1] == '.') return false;
+    }
+    return true;
+}
+
+bool hasPathSyntax(std::string_view s) {
+    return s.find('/') != std::string_view::npos || s.find('\\') != std::string_view::npos ||
+           s.find("..") != std::string_view::npos || s.find(':') != std::string_view::npos;
+}
+
 Result<std::uint64_t> parseNumbered(std::string_view s, std::string_view prefix, int minDigits, int maxDigits) {
     return parseNamed("'" + std::string(prefix) + "' id", s, prefix, minDigits, maxDigits);
 }

@@ -19,5 +19,6 @@ std::vector<Command> bundleCommands();    // MG-910 (bundle_commands.cpp: bundle
 std::vector<Command> claimsCommands();    // MG-911 (claims_commands.cpp: claims, tables)
 Command fixturesE32Command();             // chore C59 (fixtures_e32.cpp: E32 album fixtures)
 std::vector<Command> auditCommands();     // MG-1110 (audit/audit_commands.cpp: brief overlap audit)
+std::vector<Command> kitCommands();       // MG-1042 (kit/kit_commands.cpp: kit definitions)
 
 }  // namespace mgevidence

@@ -297,3 +297,12 @@ foreach(_mg_audit rules text motif report key corpus)
                      "-DPY=${Python3_EXECUTABLE}" -DMODE=${_mg_audit} -P "${CMAKE_CURRENT_LIST_DIR}/audit/audit.cmake")
     set_tests_properties(evidence.r8_audit_${_mg_audit} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
+# MG-1042: typed kit definitions (mg_evidence kit validate | migrate | map | scaffold) on dev fixtures; each test passes
+# on its exit status.
+foreach(_mg_kit valid invalid version migrate map nodocs scaffold)
+    add_test(NAME evidence.r8_kit_def_${_mg_kit}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_def_${_mg_kit}" "-DREPO=${PROJECT_SOURCE_DIR}"
+                     -DMODE=${_mg_kit} -P "${CMAKE_CURRENT_LIST_DIR}/kit/kit.cmake")
+    set_tests_properties(evidence.r8_kit_def_${_mg_kit} PROPERTIES LABELS evidence TIMEOUT 300)
+endforeach()
