@@ -40,7 +40,7 @@ the spec; expected values come from the rev10 hand tables (sections 2-3) and are
 ## Phase 7: US5 listening packet (P1)
 
 - [ ] T016 [P] [US5] Fixture `verify/packet/pairs.json` (`mg.kit.pairs/1`, 6 pairs with track names and markers naming arms; one unmatched pair copy)
-- [ ] T017 [US5] Implement `kit packet` in `tools/evidence/kit/packet/packet.cpp`: label order by `mg.kit.order/1` (packet seed, pair index), copies named `pair-NN-X.mid`/`pair-NN-Y.mid`, strip meta 0x01-0x07, 0x7F and SysEx, `index.csv`, `answers.csv` with `X|Y|tie|neither|not evaluated` blank, key `mg.kit.packet_key/1` only at `--key`; refusals `key_inside_packet`, `pair_unmatched`, `range` (1-200)
+- [ ] T017 [US5] Implement `kit packet` in `tools/evidence/kit/packet/packet.cpp`: label order by `mg.kit.order/1` (packet seed, pair index), copies named `pair-NN-X.mid`/`pair-NN-Y.mid`, strip meta 0x01-0x07, 0x7F and SysEx, `index.csv`, `answers.csv` with `X|Y|tie|neither|not evaluated` blank, key `mg.kit.packet_key/1` only at `--key`; optional operator renders (`render_a`, `render_b` in the pair file) copied as `pair-NN-X.<ext>` under the same labels, never generated; refusals `key_inside_packet`, `pair_unmatched`, `range` (1-200)
 - [ ] T018 [US5] Implement the leak scan (key strings of 4+ characters, case-sensitive and insensitive, every byte of every listener file; shorter strings listed `not_scannable`; `label_leak` exit 5)
 - [ ] T019 [US5] Packet test: 12 files, key outside, 0 leaks, 5 options per pair, in-folder key refused, unmatched pair refused, planted leak (an arm id left in a file name) caught
 
