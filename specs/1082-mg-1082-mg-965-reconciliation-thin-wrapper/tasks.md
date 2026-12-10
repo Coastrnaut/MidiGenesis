@@ -35,7 +35,7 @@
 
 ## Phase 6: User Story 4 - Paper v1 statistics path (P2)
 
-- [ ] T012 [US4] One-off comparison by hand: run the 9 functions of docs/lab/paper/exp/stats.py (read-only, `python -I`) and the matching `studio stats` methods on fixed hand inputs; record function, active (no), native counterpart, inputs, values and outcome, plus one planted wrong value reported as a difference, in specs/1082-mg-1082-mg-965-reconciliation-thin-wrapper/evidence/paper-v1-comparison.md; Paper v1 files unchanged
+- [x] T012 [US4] One-off comparison by hand: run the 9 functions of docs/lab/paper/exp/stats.py (read-only, `python -I`) and the matching `studio stats` methods on fixed hand inputs; record function, active (no), native counterpart, inputs, values and outcome, plus one planted wrong value reported as a difference, in specs/1082-mg-1082-mg-965-reconciliation-thin-wrapper/evidence/paper-v1-comparison.md; Paper v1 files unchanged
 
 ## Phase 7: Polish
 
