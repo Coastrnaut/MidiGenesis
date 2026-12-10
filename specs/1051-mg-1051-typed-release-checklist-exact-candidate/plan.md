@@ -1,113 +1,63 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Typed release checklist and exact-candidate binding (MG-1051)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1036-1052-select-release` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1051-mg-1051-typed-release-checklist-exact-candidate/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A typed checklist (`tools/release/checklist.json`: schema, version, evidence-kind vocabulary with allowed recorders,
+fifteen §8 areas with required kinds), a Qt-free `mg_repo_check release-checklist` subcommand (`--validate`,
+`evaluate`) that binds every evidence record to one candidate commit and tree state, applies the stale, rerun and
+recorder rules, derives the verdict and the owner-authorization decision (merge, release, tag; RR4 for tags read from
+the git directory files), and a CMake driver (`cmake/release_candidate.cmake`, modes bind and evaluate) that supplies
+HEAD, cleanliness and the git directory, and writes evidence records with copied files and digests. The MG-571 tool is
+untouched.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (mg_repo_check, mg_core JSON reader, the oracle SHA-256 already linked); CMake 3.25+ script
+**Primary Dependencies**: git (rev-parse, status --porcelain), CMake `file(SHA256)`, `string(JSON)`
+**Storage**: checklist data tracked under tools/release/; evidence records in a caller-named folder (default
+`.autonomy/evidence/release/<candidate>/`, local and gitignored)
+**Testing**: `governance.r8_release_checklist_selftest` (planted cases), `governance.r8_release_checklist_data`
+(validate the real file), `governance.r8_release_candidate` (planted git repository, driver end to end)
+**Target Platform**: Windows x64 of record; portable C++/CMake
+**Project Type**: release governance tooling
+**Performance Goals**: none (no timing)
+**Constraints**: no process start in mg_repo_check; no git change (refs, index, work tree); no docs read; MG-571 tool,
+report and tests unchanged; no tag, push, merge or release
+**Scale/Scope**: 15 areas, about 15 evidence kinds, tens of records per candidate
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native toolchains: C++ and CMake only. PASS
+- II Local-first, offline: no network; records local. PASS
+- III Modular engines: tooling only. PASS
+- IV MIDI correctness: not affected. PASS
+- V Test-first: three checks registered first, failing before the subcommand, data and driver exist. PASS
+- VI Honest quality: not_run, unavailable, stale, passed_on_rerun and blocker are never a pass; recorders declared,
+  not authenticated, stated in every report. PASS
+- VII Provenance and privacy: records hold commit ids, digests and the owner's quoted decision; no credentials. PASS
+- Release authority (OD-4, owner 2026-12-08 tag decision): the engine only reports; HOLD without a recorded owner
+  authorization. PASS
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1051-mg-1051-typed-release-checklist-exact-candidate/  plan, research, data-model, quickstart, contracts/release-checklist.md, tasks
+tools/release/checklist.json                       # new: typed checklist v1 (15 areas)
+tools/repo_check/checks/release_checklist.cpp      # new: release-checklist subcommand
+cmake/release_candidate.cmake                      # new: bind / evaluate driver
+tests/repo_check/batches/r8-g11.cmake              # adds the three tests (group batch file)
+tests/governance/r8/release_candidate.cmake        # new: planted end-to-end check
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: a new check file instead of editing release_readiness.cpp keeps the MG-571 port byte-stable;
+the batch file is the group's own (S1 rule).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violations.
