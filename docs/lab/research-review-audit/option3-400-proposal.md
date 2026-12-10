@@ -477,3 +477,89 @@ note is in section 5.1.
 
 Other changes: staged-plan status quoted (section 0); the owner no longer picks a split, funding follows T1-T6;
 the old owner question with options 1-3 is withdrawn and replaced by section 7.
+
+## Pilot within the 20 USD cap
+
+Added 2026-12-09 (EST). Inputs: the sealed trigger rule [study400-funding-triggers.md](study400-funding-triggers.md)
+at aa9786350 (not edited) and the planning prices of section 1.1. No run output was read.
+
+**Decided.** Owner, verbatim via the PM, 2026-12-09: "Raise the pilot cap to $28 (Recommended)". The paid pilot and
+the T3 retest may use up to 28 USD after X06. The table below is kept as the record of the alternatives considered.
+
+### Minimum counts in the sealed rule
+
+- T1 and T2 are unknown if S, W or S-nolock has fewer than 8 pilot cells. Unknown counts as not met, and T1 or T2
+  not met means Release.
+- T3 is unknown below 8 retest pairs. T4 is unknown if fewer than 8 S1 cells reach a response. Either one unknown
+  gives H2 alone at best.
+- At 8 cells T2 allows at most 1 failure (2 of 8 is 0.25). At 10 cells it allows 2. T3 allows 2 discordant pairs at
+  8 or 10. T4 needs at least 1 lock refusal at 8 or 10.
+- Arm D needs its own pilot cost and failure share. With no D cells, D cannot be added. T6 still comes from A5.
+
+### Worst-case in-flight reservation
+
+The guard refuses a send if spent + in flight + worst case > cap (section 1.4). The pilot sends one request at a
+time. So the planned spend plus one worst-case reservation must fit. Base case: 0.78 USD per cell (the RC1 dry-run
+ratio of section 1.4 at f = 1.0). Stress case: 1.56 (f = 2.0).
+
+### Options considered
+
+Planning prices: S, W and S-nolock 0.60 per cell, D 0.40, retest S 0.60.
+
+| Option | Cells | Planned USD | + 0.78 | + 1.56 | Fits 20? | Triggers it can evaluate | Best funding outcome |
+|---|---|---|---|---|---|---|---|
+| (a) 8 briefs x S, W, S-nolock + 8-pair S retest; no D | 32 | 19.20 | 19.98 | 20.76 | yes, 0.02 to spare (base) | T1, T2, T3, T4 (each at its minimum) | Full F2; D not run |
+| (b) 7 briefs x 4 arms + 6-pair retest | 34 | 19.00 | 19.78 | 20.56 | yes | none of T1-T4: 7 cells per arm is below 8 | **Release, always** |
+| (c) 8 briefs x 4 arms; no retest | 32 | 17.60 | 18.38 | 19.16 | yes | T1, T2, T4, D's condition; T3 unknown | H2 alone + D |
+| (e) 10 briefs x S, W, S-nolock; no retest, no D | 30 | 18.00 | 18.78 | 19.56 | yes | T1, T2, T4 with 2-cell margin; T3 unknown | H2 alone; D not run |
+| (f) 10 briefs x 4 arms + 8-pair retest | 48 | 26.80 | 27.58 | 28.36 | no; fits 28 (base) | all: T1, T2, T3, T4, D's condition | **Full F2 + D** |
+| (g) 10 briefs x 4 arms + 10-pair retest (sealed section 8 design) | 50 | 28.00 | 28.78 | 29.56 | no; needs 29 | all | Full F2 + D |
+
+Notes:
+- Option (b) as first sketched cannot fund H2 alone. Every arm has 7 cells, so T1 and T2 are unknown and the
+  table gives Release.
+- Full F2 needs at least 8 x 3 pilot cells plus 8 retest pairs: 19.20 USD. Adding D needs 8 more cells (3.20). So
+  under 20 USD no option can reach Full F2 + D.
+- (g) is the design of the sealed section 8 at the new prices. It does not fit 28 once the reservation is counted.
+  A 9-pair retest also does not fit (28.18). 8 pairs is the most that fits.
+
+### Recommended: option (f) under the 28 USD cap
+
+10 research-written dev briefs x S, W, S-nolock and D, plus a second S sample on the first 8 pilot briefs in seeded
+order. Planned 26.80 USD; with one worst-case reservation 27.58, under 28 by 0.42.
+
+Order, fixed before the pilot:
+1. S, W and S-nolock, interleaved per brief in seeded order (30 cells).
+2. The 8 retest cells of S.
+3. D on the 10 briefs (10 cells), last.
+
+Why this order. A cap stop can then only cut D cells. Losing D cells drops D ("not run"). It never makes T1-T4
+unknown.
+
+When can the cap bind? T1 is met only if the largest S, W or S-nolock cell costs at most about 0.49 USD (0.45 at a
+reservation of 1.56; D at 0.40). Steps 1 and 2 then spend at most about 18.6 USD (38 x 0.49), far below 28. So when
+T1 can still be met, the cap can only stop step 3, and only if D cells cost about 0.8 USD or more. At that cost D's
+own n_fit test is unlikely to pass anyway. If prices are high enough to stop steps 1 or 2, T1 has already failed and
+the outcome is Release in any option.
+
+Cost stop before the retest (reads cost fields only). After step 1, compute T1 with P = step-1 spend + 4.80. If T1
+cannot be met, stop: the outcome is Release, and the retest and D are not run.
+
+Departures from the sealed note, recorded as dated deviations before the pilot (the note itself is not edited):
+- the pilot cap is 28 USD, not 20 (owner decision above);
+- the retest has 8 pairs, not 10. T3's rule and its minimum of 8 are unchanged;
+- prices are the section 1.1 planning prices (0.60 for S, W and S-nolock), not the 0.30 of sealed section 8.
+None of these widens the funding outcomes. T1-T6 and the decision table are unchanged.
+
+### Owner question (decided)
+
+"The paid pilot plus the T3 retest cannot fully fit in 20 USD once the in-flight reservation is counted. Which pilot?"
+
+1. **Raise the pilot cap to 28 USD (Recommended).** Option (f): 10 dev briefs x S, W, S-nolock and D, plus an
+   8-pair S retest. 26.80 planned, 27.58 with the reservation. Every trigger can be evaluated. Best outcome: Full F2
+   + D.
+2. Keep 20 USD, option (a): 8 briefs x S, W and S-nolock, plus an 8-pair retest, no D. 19.98 with the reservation.
+   Best outcome: Full F2 without D. Every trigger sits at its minimum count, and T2 allows only 1 failure in 8.
+3. Keep 20 USD, option (c): 8 briefs x 4 arms, no retest. T3 is unknown. Best outcome: H2 alone + D.
+
+**Answer, verbatim via the PM, 2026-12-09: "Raise the pilot cap to $28 (Recommended)".** Option (f) applies.
