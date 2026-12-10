@@ -186,3 +186,4 @@ tests/fixtures/r6/album-reuse/** -text
 tests/fixtures/r6/album-briefs/** -text
 # MG-1109 scoped request goldens: T_S/T_W template bytes and their sha256 are compared exactly (LF)
 tests/fixtures/scoped/** -text
+tests/analysis/listening/fixtures/draw_codes/** -text

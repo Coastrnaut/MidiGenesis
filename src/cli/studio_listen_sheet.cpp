@@ -174,7 +174,7 @@ R cmdUnblind(Invocation& inv) {
     const Json& p = inv.params;
     auto s = [&](const char* k) { return p[k].isString() ? p[k].asString() : std::string(); };
     const std::string packetId = s("packet_id"), keyDir = s("key_dir"), sheetPath = s("sheet"), locked = lowerAscii(s("locked_sha256"));
-    const bool ofRecord = p["of-record"].asBool(false);
+    const bool ofRecord = p["of_record"].asBool(false);
     if (packetId.empty() || keyDir.empty() || sheetPath.empty() || locked.empty())
         return R::fail("listen.usage", "give --packet-id, --key-dir, --sheet and --locked-sha256");
     for (const auto& a : {keyDir, sheetPath})

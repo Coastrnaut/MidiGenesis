@@ -351,6 +351,7 @@ namespace {
 const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
                                       "replace", "all", "i-agree", "owner-override", "clear-exhausted", "events", "apply",  // MG-690: promote; MG-686: replace; MG-730 and MG-691: all; MG-685: i-agree; MG-688: events; MG-691: album order --apply
                                       "accept-semantic",                     // MG-745: accept-semantic
+                                      "of-record",                           // MG-1140: listen unblind
                                       "atomic", "continue-on-error",  // MG-697: studio run
                                       "approve", "resume", "abandon-uncertain",  // MG-696: song create
                                       "list", "fixes",   // MG-751: mgl diagnostics --list, mgl validate --fixes
@@ -798,6 +799,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                         std::replace(name.begin(), name.end(), '-', '_');
                         params[name] = p.get(k);
                     }
+            if (row->name == "listen unblind" && p.has("of-record")) params["of_record"] = true;  // MG-1140
             for (const auto& f : row->flags)
                 if (p.has(f)) params[f] = true;
         }
