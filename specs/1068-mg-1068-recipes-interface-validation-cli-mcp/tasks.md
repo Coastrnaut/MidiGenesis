@@ -59,4 +59,4 @@ MVP: Phases 1-4 (validation + compose + CLI). Then US3, US4, polish. Commit afte
 
 ## Phase 8: Convergence
 
-- [ ] T021 Reword FR-003 in spec.md: the built-in table starts from each genre preset's roles and departs from it where the preset's strategy does not declare the role (rock guitar, lofi bass, rnb strings), as recorded in the data-model.md implement note, per FR-003 (contradicts)
+- [X] T021 Reword FR-003 in spec.md: the built-in table starts from each genre preset's roles and departs from it where the preset's strategy does not declare the role (rock guitar, lofi bass, rnb strings), as recorded in the data-model.md implement note, per FR-003 (contradicts)

@@ -178,9 +178,10 @@ project or file.
 - **FR-003**: The built-in catalog MUST contain, in this order, first-sketch recipes for the five genres of the
   MIDI-for-Ableton briefs over existing strategies only: `pop_first_sketch`, `rock_first_sketch`, `lofi_first_sketch`,
   `rnb_first_sketch`, `trap_first_sketch`, each version 1, each valid, each with a short form of 16 to 32 bars for a
-  first sketch; their exact contents are the table in data-model.md ("Built-in recipes"). The table copies each
-  role's strategy and instrument from the existing preset of that genre; validation (not assumption) proves every
-  strategy serves its role. The catalog carries an explicit migration table, empty at first.
+  first sketch; their exact contents are the table in data-model.md ("Built-in recipes"). The table starts from each
+  role's strategy and instrument in the existing preset of that genre and departs from it only where the preset's
+  strategy does not declare the role (rock guitar, lofi bass and rnb strings; data-model.md implement note);
+  validation (not assumption) proves every strategy serves its role. The catalog carries an explicit migration table, empty at first.
 - **FR-004**: Resolving an id MUST return the recipe with that exact id, or, when the id is only a migration source,
   the target recipe with a migration note (old id, new id, reason); otherwise `recipe.unknown`. No case folding,
   trimming, prefix or similarity matching.
