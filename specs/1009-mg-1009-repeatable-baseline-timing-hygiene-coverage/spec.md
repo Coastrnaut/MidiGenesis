@@ -20,6 +20,27 @@ Dec 12 23:59 EST); later samples are taken only in a quiet window. This feature 
 proves them on planted sample manifests. The repeatable-baseline and coverage parts measure no time and run now on
 development input only.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is a documented reversible default.
+
+- Q: Which seeds and options do the five development cases use? → A: Seed 2026 for every case, the presets
+  `lofi_hiphop`, `pop`, `rnb`, `rock` and `trap`, no other option (`generate --preset P --seed 2026 --out F`); case id
+  is the preset name.
+- Q: Where is the baseline record kept, and is it committed? → A: The check writes it to its own build-tree output
+  folder; no record is committed by this feature. A record of the frozen build is taken later (after the paid window)
+  by the same check; two records are compared with the check's compare mode (`MODE=compare A=<record> B=<record>`).
+- Q: How does a comparison get its two sides in the timing summary? → A: `timing-summary --manifest FILE...` summarises;
+  `--baseline FILE... --candidate FILE...` (both repeatable, at least one each) compares, and the summary of each side is
+  written too. Outputs: `summary.tsv`, `excluded.tsv` and, when comparing, `compare.tsv`, each with a schema line.
+- Q: How are CTest result states mapped in the coverage denominator? → A: A test case with a `failure` or `error`
+  child, or status `fail`, is `failed`; one with a `skipped` child or status `notrun` or `disabled` is `skipped`; any
+  other listed case is `passed`; a catalog test absent from the result file is `not run`. Executed = passed + failed.
+- Q: How are medians and ratios printed? → A: Seconds with three decimals as read; ratio = candidate median / baseline
+  median with three decimals; a zero baseline median prints `n/a` instead of a ratio.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Repeatable musical baseline (Priority: P1)
