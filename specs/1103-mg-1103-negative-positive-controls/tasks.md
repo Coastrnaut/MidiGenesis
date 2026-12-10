@@ -12,7 +12,7 @@ Research commits the expectation files and P2 notes before the first generator r
 ## Phase 2: Foundational
 
 - [x] T003 Implement the manifest writer `mg.kit.controls/1` and expectation reader `mg.kit.control_expect/1` in `tools/evidence/kit/controls/generate.cpp`; record expectation sha256 and commit at first run; `expectation_missing` → row `not_run`; never write expected values
-- [ ] T004 [P] Fixtures: acceptance brief (n = 20 locked notes, N_scope = 12, 3 scope checks) and a second dev brief with a distinct lock set under `tests/evidence/kit/controls/briefs/` (research-supplied); expectation files under `tests/evidence/kit/controls/expect/` committed by research before T006 runs — waits on research fixtures (lead 2026-12-10)
+- [X] T004 [P] Fixtures: acceptance brief (n = 20 locked notes, N_scope = 12, 3 scope checks) and a second dev brief with a distinct lock set under `tests/evidence/kit/controls/briefs/` (research-supplied); expectation files under `tests/evidence/kit/controls/expect/` committed by research before T006 runs — research's texts (a6 draft section 3, research/paper c2b002b01) committed verbatim by engineering in ed662c690 before the first generator run
 
 ## Phase 3: US1 N1 and N3 (P1, staged first)
 
