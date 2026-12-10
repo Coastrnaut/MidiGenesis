@@ -7,28 +7,28 @@ contracts/candidate-checks.md, quickstart)
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `governance.r8_candidate_checks_selftest` (`candidate-checks --self-test`, PASS `candidate-checks self-test: OK`), `governance.r8_candidate_checks_data` (`candidate-checks --validate-data`, PASS `candidate-checks data: OK`) and `governance.r8_disposable_candidate` (cmake -P tests/governance/r8/disposable_candidate.cmake with REPO_CHECK, SOURCE, WORK, GIT, GENERATOR, MAKE_PROGRAM; pass on exit code, SKIP `SKIPPED:`, TIMEOUT 600, LABELS governance) in tests/repo_check/batches/r8-g11.cmake; add `candidate-checks` to tests/repo_check/parity/r8-g11.json
-- [ ] T002 Write the planted fixture tests/governance/r8/disposable_candidate.cmake (planted git project, LANGUAGES NONE, commits clean / docs read / Python needed; source unchanged around every run) and record the three tests failing before the driver and subcommand exist
+- [X] T001 Register `governance.r8_candidate_checks_selftest` (`candidate-checks --self-test`, PASS `candidate-checks self-test: OK`), `governance.r8_candidate_checks_data` (`candidate-checks --validate-data`, PASS `candidate-checks data: OK`) and `governance.r8_disposable_candidate` (cmake -P tests/governance/r8/disposable_candidate.cmake with REPO_CHECK, SOURCE, WORK, GIT, GENERATOR, MAKE_PROGRAM; pass on exit code, SKIP `SKIPPED:`, TIMEOUT 600, LABELS governance) in tests/repo_check/batches/r8-g11.cmake; add `candidate-checks` to tests/repo_check/parity/r8-g11.json
+- [X] T002 Write the planted fixture tests/governance/r8/disposable_candidate.cmake (planted git project, LANGUAGES NONE, commits clean / docs read / Python needed; source unchanged around every run) and record the three tests failing before the driver and subcommand exist
 
 ## Phase 2: Foundational
 
-- [ ] T003 Add tracked data files tools/release/critical_mutations.tsv (`# schema mg.critical_mutation_groups/1`, header `group	note`), tools/release/performance_targets.tsv (`# schema mg.performance_targets/1`, header `kind	step	target_seconds	note`) and tools/release/retired_tests.tsv (`# schema mg.retired_tests/1`, header `name	reason`), header only
-- [ ] T004 Add kinds candidate_run (area native_kit), mutation_map (area tests_build) and performance (area speed_readability), recorder engineering, to tools/release/checklist.json
-- [ ] T005 Implement the data-file loaders ("unique group ids", "unique (kind, step); target a positive number", "reason required"; errors name file and line) and `--validate-data` in tools/repo_check/checks/candidate_checks.cpp with self-test cases
+- [X] T003 Add tracked data files tools/release/critical_mutations.tsv (`# schema mg.critical_mutation_groups/1`, header `group	note`), tools/release/performance_targets.tsv (`# schema mg.performance_targets/1`, header `kind	step	target_seconds	note`) and tools/release/retired_tests.tsv (`# schema mg.retired_tests/1`, header `name	reason`), header only
+- [X] T004 Add kinds candidate_run (area native_kit), mutation_map (area tests_build) and performance (area speed_readability), recorder engineering, to tools/release/checklist.json
+- [X] T005 Implement the data-file loaders ("unique group ids", "unique (kind, step); target a positive number", "reason required"; errors name file and line) and `--validate-data` in tools/repo_check/checks/candidate_checks.cpp with self-test cases
 
 ## Phase 3: User Story 1 - disposable candidate (P1)
 
-- [ ] T006 [US1] Implement `candidate-checks trace` (rules: blocker if docs not removed, Python not hidden or a step failed; not_run if a step did not run; skipped tests counted and listed only) with self-test cases (including an out-file rewrite case) in tools/repo_check/checks/candidate_checks.cpp
-- [ ] T007 [US1] Write cmake/disposable_candidate.cmake: refuse WORK inside SOURCE, resolve COMMIT, fresh clone with checkout --detach, remove docs/ and EXTRA_REMOVE, filtered PATH and disabled Python packages, configure/build/test under `cmake -E env`, JUnit counts, trace.tsv, status from the subcommand, HEAD-only bind through cmake/release_candidate.cmake
-- [ ] T008 [US1] Fixture cases: clean commit technical_pass; docs-read commit blocker (test step); Python-needed commit blocker (configure step); bind on HEAD writes native_kit/candidate_run; non-HEAD not bound; WORK inside SOURCE refused; source unchanged
+- [X] T006 [US1] Implement `candidate-checks trace` (rules: blocker if docs not removed, Python not hidden or a step failed; not_run if a step did not run; skipped tests counted and listed only) with self-test cases (including an out-file rewrite case) in tools/repo_check/checks/candidate_checks.cpp
+- [X] T007 [US1] Write cmake/disposable_candidate.cmake: refuse WORK inside SOURCE, resolve COMMIT, fresh clone with checkout --detach, remove docs/ and EXTRA_REMOVE, filtered PATH and disabled Python packages, configure/build/test under `cmake -E env`, JUnit counts, trace.tsv, status from the subcommand, HEAD-only bind through cmake/release_candidate.cmake
+- [X] T008 [US1] Fixture cases: clean commit technical_pass; docs-read commit blocker (test step); Python-needed commit blocker (configure step); bind on HEAD writes native_kit/candidate_run; non-HEAD not bound; WORK inside SOURCE refused; source unchanged
 
 ## Phase 4: User Story 2 - critical mutation groups (P1)
 
-- [ ] T009 [US2] Implement `candidate-checks mutation` (missing group blocker, not covered blocker "critical regression", empty list not_run) reading `# schema mg.coverage_mutation/1`, with self-test cases
+- [X] T009 [US2] Implement `candidate-checks mutation` (missing group blocker, not covered blocker "critical regression", empty list not_run) reading `# schema mg.coverage_mutation/1`, with self-test cases
 
 ## Phase 5: User Story 3 - performance and lost checks (P2)
 
-- [ ] T010 [US3] Implement `candidate-checks performance` (summary rows of side all/candidate, largest median per kind/step; met, miss listed, unmeasured not_run; empty targets not_run; lost check blocker unless retired; no listings not_run) with self-test cases
+- [X] T010 [US3] Implement `candidate-checks performance` (summary rows of side all/candidate, largest median per kind/step; met, miss listed, unmeasured not_run; empty targets not_run; lost check blocker unless retired; no listings not_run) with self-test cases
 
 ## Phase 6: Polish
 
