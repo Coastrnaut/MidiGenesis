@@ -56,7 +56,7 @@ stdout and the same reproduce-report.json (output folder name blanked, the load-
 run_environment difference left out) for: reproduced, timing and volatile edits, a planted committed value, a planted
 table line, a missing build folder, no --build-dir, a wrong build and no record. The run-of-record guard refuses three
 output folders with exit 2 and writes nothing; committed files keep their hashes; a planted run_environment difference is
-excluded and listed with both values; one planted failing verdict is reported.
+excluded (exit 0) and listed with both values; one planted failing verdict is reported.
 
 **Why this priority**: this test is the guard that reproduction of the results of record works as the old tool did.
 
@@ -102,7 +102,7 @@ both fail.
 A reviewer runs evidence.r7_release and gets the same verdicts: on a planted root (E81, E82, E86 not_run, a planted
 manuscript) both tools assemble from the same run folder with byte-equal manifest (citation step fields blanked),
 README and outputs; assembly from the dev binaries agrees on outcome, entry rows, step names and exits; an assembly
-whose work-folder stamps are all taken uses a fresh stamp and leaves the planted folders alone; the five planted
+whose work-folder stamps are all taken uses a fresh stamp (exit 0, manifest view equal to the oracle's) and leaves the planted folders alone; the five planted
 assemble failures and the eight check cases give the same exit and document; the planted root's refs are unchanged; one
 planted failing verdict is reported.
 
@@ -137,6 +137,8 @@ MG-1083c3, with a completion comment in the slice plan.
 - Timing values depend on wall-clock seconds and machine load; they are listed, never compared, and the planted timing
   values are checked separately.
 - The release work folder is named by the UTC second; the taken-stamp case plants 600 seconds of non-empty folders.
+- Planted JSON edits (committed results, manifests, release manifests, claim tables) are written once per case and
+  read by both tools, so their byte form is not compared; the comparison covers the tools' outputs only.
 - Self-checks stay: a planted changed byte (report, manifest) and a relabelled track document are reported.
 - The tests keep their 900 s timeouts, the offscreen environment and the "FAIL " fail regex.
 
