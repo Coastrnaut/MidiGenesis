@@ -10,22 +10,22 @@ owner host step: it stays open until the owner's REAPER install (lead brief), an
 
 ## Phase 1: Setup
 
-- [ ] T001 Write `tests/daw/fixtures/delta/after.json`: a copy of `tests/daw/fixtures/odd_meter_schema2/reports/odd_meter.json` with Keys note 0 (start 0, pitch 60) at pitch 61 and `reaper_version` naming it a hand-made edited fixture (no host run); no 64-hex literals
+- [X] T001 Write `tests/daw/fixtures/delta/after.json`: a copy of `tests/daw/fixtures/odd_meter_schema2/reports/odd_meter.json` with Keys note 0 (start 0, pitch 60) at pitch 61 and `reaper_version` naming it a hand-made edited fixture (no host run); no 64-hex literals
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write `tests/daw/delta_planted.txt` (`name|before|edit|old|new|fragment`, no `[` or `]`, `<NL>` token) with other_note_changed, note_lost, edit_missing, wrong_amount (edit `Keys:0:pitch:+1`, before = MG-1088 report) and reimport_loss (edit `none`, before = after.json)
-- [ ] T003 Write the driver `tests/daw/EditDelta.cmake` (cmake_minimum_required 3.25): agree runs (before/after with `Keys:0:pitch:+1`; after/after with `none`), usage runs (`Keys:99:pitch:+1`, `Nope:0:pitch:+1`, `Keys:0:pitch:+200`, `Keys:0:size:+1` exit 2), each planted row exit 1 with `edit DIFFER` and its fragment; print `edit delta: OK (2 agree + 5 planted + usage)`
-- [ ] T004 Register `mg_oracle_daw_delta` (mg_add_oracle_target; sources `tests/daw/delta_check.cpp`, `tests/oracles/metric_family/json.cpp`) and CTest `daw.edit_delta` (TIMEOUT 120, LABELS daw) in `tests/daw/CMakeLists.txt`
+- [X] T002 Write `tests/daw/delta_planted.txt` (`name|before|edit|old|new|fragment`, no `[` or `]`, `<NL>` token) with other_note_changed, note_lost, edit_missing, wrong_amount (edit `Keys:0:pitch:+1`, before = MG-1088 report) and reimport_loss (edit `none`, before = after.json)
+- [X] T003 Write the driver `tests/daw/EditDelta.cmake` (cmake_minimum_required 3.25): agree runs (before/after with `Keys:0:pitch:+1`; after/after with `none`), usage runs (`Keys:99:pitch:+1`, `Nope:0:pitch:+1`, `Keys:0:pitch:+200`, `Keys:0:size:+1` exit 2), each planted row exit 1 with `edit DIFFER` and its fragment; print `edit delta: OK (2 agree + 5 planted + usage)`
+- [X] T004 Register `mg_oracle_daw_delta` (mg_add_oracle_target; sources `tests/daw/delta_check.cpp`, `tests/oracles/metric_family/json.cpp`) and CTest `daw.edit_delta` (TIMEOUT 120, LABELS daw) in `tests/daw/CMakeLists.txt`
 
 ## Phase 3: User Story 1 - only the intended edit changed (P1) MVP
 
-- [ ] T005 [US1] In `tests/daw/delta_check.cpp`: argument and EDIT parsing from the right (`TRACK:INDEX:FIELD:AMOUNT` or `none`, FIELD pitch|velocity|start|end), schema 2 refusal, note extraction with the MG-1088 tick rule (`--ppq N`, default 480, 1e-6 QN), sort order (start, pitch, end, velocity, channel), edit application with range checks (pitch/velocity 0..127, end after start; exit 2)
-- [ ] T006 [US1] Multiset comparison per track with `TRACK: expected note missing in after:` / `TRACK: after note not expected:` lines, `expected edit not found: TRACK note I FIELD old -> new`, marker, track-name and per-track `event_list` comparison (kind, channel, number, position tick, value as a sorted multiset), output and exit per contracts/edit-delta.md
+- [X] T005 [US1] In `tests/daw/delta_check.cpp`: argument and EDIT parsing from the right (`TRACK:INDEX:FIELD:AMOUNT` or `none`, FIELD pitch|velocity|start|end), schema 2 refusal, note extraction with the MG-1088 tick rule (`--ppq N`, default 480, 1e-6 QN), sort order (start, pitch, end, velocity, channel), edit application with range checks (pitch/velocity 0..127, end after start; exit 2)
+- [X] T006 [US1] Multiset comparison per track with `TRACK: expected note missing in after:` / `TRACK: after note not expected:` lines, `expected edit not found: TRACK note I FIELD old -> new`, marker, track-name and per-track `event_list` comparison (kind, channel, number, position tick, value as a sorted multiset), output and exit per contracts/edit-delta.md
 
 ## Phase 4: User Story 2 - reimport matches the edited song (P2)
 
-- [ ] T007 [US2] `none` mode path in `tests/daw/delta_check.cpp` covered by the reimport_loss row and the after/after agree run in `tests/daw/EditDelta.cmake`
+- [X] T007 [US2] `none` mode path in `tests/daw/delta_check.cpp` covered by the reimport_loss row and the after/after agree run in `tests/daw/EditDelta.cmake`
 
 ## Phase 5: Polish (Part A)
 
