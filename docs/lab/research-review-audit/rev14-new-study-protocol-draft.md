@@ -760,7 +760,7 @@ of them."), verbatim as relayed by the PM:
 - Corpora (rev 2026-12-09d): "1. OpenEWLD (Recommended), 2. Mutopia (Recommended)" (question 12).
 - Overlap-audit tool (rev 2026-12-09d): "Add MG-1110 (Recommended)" (question 13).
 
-Still open (rev 2026-12-09d; O04 and O05 removed from this list): O02, O03, O06-O12 and O15-O17. O10 (custodian
+Still open (rev 2026-12-09e; O15 removed: decided by the owner's doc-cut answer "Accept all recommended", Q6, 523bef346: the protocol is its own frozen file): O02, O03, O06-O12, O16 and O17. Earlier (rev 2026-12-09d): O02, O03, O06-O12 and O15-O17. O10 (custodian
 access to the RC1 holdout prompts) is still open; the corpus decision does not answer it. O17 is still needed before
 any paid call, the pilot included. Earlier text (rev 2026-12-09c): "Still open: O02-O12 and O15-O17. O04 and O05 are
 now governed by the adopted trigger rule, but stay open for the owner's confirmation."
