@@ -44,6 +44,8 @@ DevelopIdeaPanel::DevelopIdeaPanel(MainWindow* window, QWidget* parent) : QWidge
     scope_ = new QLabel(this);
     scope_->setObjectName(QStringLiteral("developScope"));
     scope_->setWordWrap(true);
+    scope_->setTextInteractionFlags(Qt::TextSelectableByKeyboard | Qt::TextSelectableByMouse);  // FR-010: Tab reaches it
+    scope_->setFocusPolicy(Qt::StrongFocus);
     accept_ = panelButton(this, tr("Accept"));
     accept_->setObjectName(QStringLiteral("developAccept"));
     reject_ = panelButton(this, tr("Reject"));
@@ -55,6 +57,8 @@ DevelopIdeaPanel::DevelopIdeaPanel(MainWindow* window, QWidget* parent) : QWidge
     status_ = new QLabel(this);
     status_->setObjectName(QStringLiteral("developStatus"));
     status_->setWordWrap(true);
+    status_->setTextInteractionFlags(Qt::TextSelectableByKeyboard | Qt::TextSelectableByMouse);  // FR-010: Tab reaches it
+    status_->setFocusPolicy(Qt::StrongFocus);
     auto* row1 = new QHBoxLayout;
     row1->addWidget(import_);
     row1->addWidget(lock_);

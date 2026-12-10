@@ -22,6 +22,8 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QMessageBox>
+#include <QAccessible>
+#include <QRegularExpression>
 #include <QNetworkAccessManager>
 #include <QPushButton>
 #include <QSaveFile>
@@ -162,6 +164,13 @@ const Track* findTrack(const Composition& c, TrackRole r) {
     return nullptr;
 }
 
+// FR-010: Tab reaches `wdg` and its accessible name (what a screen reader announces) equals its visible text.
+bool reachedAndNamed(QWidget* wdg, const QString& visible) {
+    if (tabTo(wdg) < 0) return false;
+    QAccessibleInterface* a = QAccessible::queryAccessibleInterface(wdg);
+    return a && a->text(QAccessible::Name) == visible;
+}
+
 // Presses Space on `b` after moving the keyboard to it with Tab; counts the keys.
 bool press(QPushButton* b, int& interactions) {
     const int tabs = tabTo(b);
@@ -237,8 +246,11 @@ void TestDevelopIdeaTaskPath::developIdea() {
     }));
     QCOMPARE(QString::fromStdString(doc->comp().title), QStringLiteral("my-hook"));
     QCOMPARE(doc->comp().metadata.at("source"), std::string("smf-import"));
-    QVERIFY2(panel->statusLabel()->text().contains("1 tracks, 16 notes") || w.statusBar()->currentMessage().contains("16 notes"),
+    // FR-001: the imported mark (metadata source above) and the report in words: file, tracks, notes, warnings
+    QVERIFY2(QRegularExpression(QStringLiteral("^Imported my-hook\\.mid: 1 tracks, 16 notes, [0-9]+ import warnings\\.$"))
+                 .match(w.statusBar()->currentMessage()).hasMatch(),
              qPrintable(w.statusBar()->currentMessage()));
+    QVERIFY(doc->canUndo());  // one undoable change
     QVERIFY(!w.statusBar()->currentMessage().contains(files.path()));  // file name only
     // before locking: the proposal names the hook as not protected
     QVERIFY(step("accompany_unlocked", [&](StepLog& s) { return press(panel->accompanyButton(), s.interactions); }));
@@ -258,6 +270,11 @@ void TestDevelopIdeaTaskPath::developIdea() {
                  scope.contains("Strategies: "),
              qPrintable(scope));
     QCOMPARE(doc->comp().tracks.size(), std::size_t(1));  // nothing committed yet
+    // FR-010 while a proposal is pending: scope text, Accept, Reject and status reached with Tab and named as shown
+    QVERIFY(reachedAndNamed(panel->scopeLabel(), panel->scopeLabel()->text()));
+    QVERIFY(reachedAndNamed(panel->acceptButton(), panel->acceptButton()->text()));
+    QVERIFY(reachedAndNamed(panel->rejectButton(), panel->rejectButton()->text()));
+    QVERIFY(reachedAndNamed(panel->statusLabel(), panel->statusLabel()->text()));
     const Composition preProposal = doc->comp();
     const std::string preHash = edit::canonicalEventHash(preProposal);
     QVERIFY(step("accept", [&](StepLog& s) { return press(panel->acceptButton(), s.interactions); }));
@@ -270,6 +287,7 @@ void TestDevelopIdeaTaskPath::developIdea() {
     const bool equalAfterAccept = trackNotes(doc->comp(), "Lead") == expected;
     QVERIFY(equalAfterAccept);
     QVERIFY(panel->undoButton()->isVisible());
+    QVERIFY(reachedAndNamed(panel->undoButton(), panel->undoButton()->text()));
     QVERIFY(panel->statusLabel()->text().contains("Undo takes back: Bass and Drums in bars 1-4."));
     QVERIFY(step("undo", [&](StepLog& s) { return press(panel->undoButton(), s.interactions); }));
     QCOMPARE(edit::canonicalEventHash(doc->comp()), preHash);
@@ -411,9 +429,11 @@ void TestDevelopIdeaTaskPath::staleAcceptRefused() {
     showActive(w);
     DevelopIdeaPanel* panel = w.studioShell()->developIdeaPanel();
     StudioDocument* doc = w.document();
-    QVERIFY(panel->importIdea());
-    QVERIFY(panel->lockHook());
-    QVERIFY(panel->accompany());
+    int keys = 0;  // FR-009: the stale case is driven with Tab and Space too
+    QVERIFY(press(panel->importButton(), keys));
+    QVERIFY(press(panel->lockHookButton(), keys) && doc->comp().tracks[0].locked);
+    QVERIFY(press(panel->accompanyButton(), keys));
+    QCOMPARE(panel->proposalState(), QStringLiteral("pending"));
     const QString base = QString::fromStdString(panel->proposal()->baseToken);
     // an unrelated change after the proposal: the song gains a note on a new track
     QVERIFY(doc->apply(QStringLiteral("unrelated edit"), [](Composition& c) -> Status {
@@ -432,7 +452,8 @@ void TestDevelopIdeaTaskPath::staleAcceptRefused() {
     const QString moved = doc->revisionToken();
     QVERIFY(moved != base);
     const std::string hash = edit::canonicalEventHash(doc->comp());
-    const bool refused = !panel->acceptProposal();
+    QVERIFY(press(panel->acceptButton(), keys));
+    const bool refused = panel->proposalState() == QStringLiteral("out_of_date");
     g_stale = StaleFacts{true, refused, doc->revisionToken() == moved && edit::canonicalEventHash(doc->comp()) == hash,
                          panel->statusLabel()->text()};
     QVERIFY(refused);
@@ -447,7 +468,8 @@ void TestDevelopIdeaTaskPath::staleAcceptRefused() {
     QVERIFY(!panel->acceptButton()->isVisible());
     QVERIFY(!panel->acceptProposal());  // no second commit attempt
     QCOMPARE(doc->revisionToken(), moved);
-    QVERIFY(panel->repropose());
+    QVERIFY(reachedAndNamed(panel->reproposeButton(), panel->reproposeButton()->text()));
+    QVERIFY(press(panel->reproposeButton(), keys));
     QCOMPARE(panel->proposalState(), QStringLiteral("pending"));
     QCOMPARE(QString::fromStdString(panel->proposal()->baseToken), moved);
 }
