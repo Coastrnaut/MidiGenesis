@@ -103,6 +103,8 @@ acceptable edit for 10 briefs, with notes supplied by research.
 - A brief with fewer than 5 locked notes: N3 k = 5 is `not_run` for that brief (`too_few_locks`).
 - N3 pitch +1 that leaves MIDI range (127): that note is skipped and the next locked note is used; the expectation
   file names the chosen notes.
+- Two dev briefs with the same base and lock set would make N2 give P = 1: the dev brief set must have distinct
+  lock sets (checked by the generator, `n2_identical_locks` refusal), so P < 1 holds by construction.
 - P3: not defined in rev10 section 11; parked (no generator code) until research defines it.
 
 ## Requirements *(mandatory)*
@@ -114,8 +116,8 @@ acceptable edit for 10 briefs, with notes supplied by research.
 - **FR-002**: N2 and N3 MUST use offline-arm outputs only; no paid or provider output is ever an input.
 - **FR-003**: N2 MUST use a fixed, recorded derangement seed and the `mg.kit.order/1` generator to build a
   permutation with no fixed point.
-- **FR-004**: N3 MUST raise exactly k locked pitches by +1 in onset order (first k locked notes by onset, then
-  pitch), skipping notes at pitch 127, and list the changed notes in the manifest.
+- **FR-004**: N3 MUST raise exactly k locked pitches by +1 in onset order (the first k locked notes sorted by onset,
+  then track, then pitch), skipping notes at pitch 127, and list the changed notes in the manifest.
 - **FR-005**: Expected values MUST come from research expectation files (`mg.kit.control_expect/1`) written before
   the generator's first run on that brief; the generator never writes or derives expected values.
 - **FR-006**: Every control MUST be scored by the product (`kit check`, MG-1045) and the oracle (MG-1102); a
