@@ -450,6 +450,28 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### Round 8 integration build on the Mac (lead, 2026-12-10 11:26 EST; read this first)
+
+The owner asked (PM session, ~11:26 EST, verbatim): "is there any work for the macos? when will we converge everything on one branch? can we have the maco build and tourbleshoot the round fixes?"
+
+**Task R8-MAC-1: build and test the Round 8 integration line.**
+1. Check out `origin/round8/integ-next` at its current head (23aa63791 when this was written). Fetch it first. Detached is fine; never push to it.
+2. Build Release with the macOS presets, then run the full ctest. Use the same bounds as before: no Debug, `--timeout 900`.
+3. Sort every failure into exactly one of these:
+   - (a) **same as Windows**: these are known on Windows at this head:
+     - governance.r6_evidence_build_record (EBR-007, expected: it needs a new evidence build record);
+     - core.r6_theory_v2_checkers (the MG-1050 merge dropped the oracle args; fixed on slot-1 as f87fdf48f, which is not pushed yet);
+     - still being diagnosed: policy.repo_hygiene, mcp.stdio_legacy, mcp.stdio_modern, build.core_only;
+   - (b) **Round 8 merge regression on macOS only**: name the commit or feature if you can;
+   - (c) **platform seam issue**: macOS-specific code in the seams, Keychain, paths, libm ULP.
+4. Record the table under "Replies to the PM": test name, class, first error line, and a proposed fix with its owner.
+
+**Fixes:** push them only to `platform/macos-arm64`, as before, one commit per fix, each keeping Windows byte-identical and Linux building. The lead cherry-picks or merges them into round8/integ-next. **Do not** edit anything under specs/ or docs/lab/engineering/rounds/round8/.
+
+**Rhythm:** each new integ-next checkpoint the lead posts here gets one Mac build plus full ctest, and the diff of the failure table from the previous checkpoint. Round 8 merges into main only after research's T6 verdict (the paid experiment window). Until then this is branch-only work.
+
+**Report** the table here, with times in EST, when the first run finishes.
+
 ### Status board and next steps (Windows PM, updated 2026-12-07 19:16 EST; read this first)
 
 This section is the current plan. Where "Current plan", "Handoff schedule" or older PM replies below say something
