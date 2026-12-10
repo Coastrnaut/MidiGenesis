@@ -92,6 +92,11 @@
       "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
     },
     {
+      "glob": "tests/fixtures/scoped/*",
+      "class": "determinism",
+      "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
+    },
+    {
       "glob": "tests/evidence/kit/goldens/generate.sha256",
       "class": "determinism",
       "why": "MG-1043 kit generate_strategy/1 golden: sha256 of song.mid for dev-gen brief 0 seed 5 (strategy motif_sequence_up, 2 bars, master seed 11); evidence.r8_kit_ops_generate runs the plan twice and compares both artifacts with it, so a change needs a new golden with a reason, never an edit in place"

@@ -12,16 +12,16 @@ task makes a paid call.
 
 ## Phase 2: Slice a - builder and T_S (US1, P1)
 
-- [ ] T003 [US1] Implement `buildScopedRequest()` in `src/evolution/scoped_request.cpp`: shared scope-neutral system constant (wording from design-gap-routes.md 6.1 at f7dbb4411, plus `mgl::modelReference()` and the no-imitation sentence); canonical `mg.scoped.request/1` user turn with members `schema`, `prompt`, `description`, `hints`, `base_plan`, `scope`, `reply` = `revised_plan`, `instruction`; `scope` from `instructionPayload(song, instruction, base_sha256)` on the locked base; error `base_plan_missing`
-- [ ] T004 [US1] Implement hashes: `first_request_sha256`, `request_template_sha256` (slots blanked to "", `hints` values only), `system_prompt_sha256`
-- [ ] T005 [P] [US1] Dev briefs `tests/fixtures/scoped/briefs/{b1,b2}.json` and the T_S golden `tests/fixtures/scoped/T_S.golden` with its sha256
-- [ ] T006 [US1] Tests (study400 3.3 test 2 S part, test 11): golden match, determinism, same bytes on two branches of one base, bench template hash fails `template_mismatch`; a brief without a stored base plan fails `base_plan_missing`
+- [X] T003 [US1] Implement `buildScopedRequest()` in `src/evolution/scoped_request.cpp`: shared scope-neutral system constant (wording from design-gap-routes.md 6.1 at f7dbb4411, plus `mgl::modelReference()` and the no-imitation sentence); canonical `mg.scoped.request/1` user turn with members `schema`, `prompt`, `description`, `hints`, `base_plan`, `scope`, `reply` = `revised_plan`, `instruction`; `scope` from `instructionPayload(song, instruction, base_sha256)` on the locked base; error `base_plan_missing`
+- [X] T004 [US1] Implement hashes: `first_request_sha256`, `request_template_sha256` (slots blanked to "", `hints` values only), `system_prompt_sha256`
+- [X] T005 [P] [US1] Dev briefs `tests/fixtures/scoped/briefs/{b1,b2}.json` and the T_S golden `tests/fixtures/scoped/T_S.golden` with its sha256
+- [X] T006 [US1] Tests (study400 3.3 test 2 S part, test 11): golden match, determinism, same bytes on two branches of one base, bench template hash fails `template_mismatch`; a brief without a stored base plan fails `base_plan_missing`
 
 ## Phase 3: Slice c1 - W mode and T_W (US2, P1)
 
-- [ ] T007 [US2] Add scope mode `whole` (no `scope` member) and `scope_stripped_request_sha256` for S in `src/evolution/scoped_request.cpp`
-- [ ] T008 [P] [US2] T_W golden `tests/fixtures/scoped/T_W.golden` (= T_S golden minus `"scope":""`)
-- [ ] T009 [US2] Tests (test 2 W part, test 4): system turns equal; user turns differ only in `scope`; W first hash = S scope-stripped hash; planted instruction, dropped `base_plan`, changed `hints`, different system turn each fail `request_differs`; W with scope fails `template_mismatch`
+- [X] T007 [US2] Add scope mode `whole` (no `scope` member) and `scope_stripped_request_sha256` for S in `src/evolution/scoped_request.cpp`
+- [X] T008 [P] [US2] T_W golden `tests/fixtures/scoped/T_W.golden` (= T_S golden minus `"scope":""`)
+- [X] T009 [US2] Tests (test 2 W part, test 4): system turns equal; user turns differ only in `scope`; W first hash = S scope-stripped hash; planted instruction, dropped `base_plan`, changed `hints`, different system turn each fail `request_differs`; W with scope fails `template_mismatch`
 
 ## Phase 4: Slice b1 - stored once, S-nolock pairing (US3, P1)
 

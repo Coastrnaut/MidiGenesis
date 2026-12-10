@@ -84,3 +84,22 @@ tests/fixtures/scoped/                           T_S and T_W goldens, dev briefs
 | Item | Why | Simpler option rejected |
 |---|---|---|
 | Repair text held as a constant in the new builder | the bench file must stay byte-unchanged | moving it to a shared function would edit the bench file; a test proves the two texts are equal |
+
+## Implementation notes (implement step, 2026-12-10)
+
+- **Done on this branch: slices a and c1** (T003-T009): `include/midigenesis/evolution/scoped_request.h`,
+  `src/evolution/scoped_request.cpp` (mg_core, Qt-free, picked up by the module glob), `tests/evolution/` with
+  `evolution.scoped_request`, the dev briefs and the T_S/T_W goldens under `tests/fixtures/scoped/` (`-text` in
+  .gitattributes; pins rule class determinism). The bench files have no diff.
+- **First-request and template bytes.** First request = canonical JSON `{"system": <text>, "user": <mg.scoped.request/1
+  object>}`; the user turn sent is the compact user object. Template bytes = line 1 the blanked first request, then one
+  JSON-string line per registered repair text of the mode (compile error for all modes, the lock-refusal line for S and
+  S_nolock). FR-005 "T_W = T_S minus `"scope":""`" therefore holds for line 1 (the request), checked byte for byte; the
+  lock-refusal line is in T_S only, as the Clarifications require. Recorded hashes: see `tests/fixtures/scoped/T_S.sha256`
+  and `T_W.sha256` (T021 reports them to the PM).
+- **Scope version label.** `instructionPayload()` writes the version label only into its plain-language `scopeText`, not
+  into the payload object, so the sent bytes never carry a branch or revision id; the builder takes the payload object.
+- **Not done here: slices b1, b2, s and c2** (T001 kit part, T002 kit tests, T010-T020). Their start condition
+  (tasks.md) is MG-1078..MG-1081 implemented; those features are on `round8/mg-1078-1101-paidroute`, not on this
+  branch, and MG-1102's oracle (D_lock parity) is not here either. They stay open for the slot that holds the paid
+  route, or for this group after that branch lands in round8/integ. No provider is called by anything in this feature.
