@@ -28,7 +28,7 @@
 
 **Goal**: a hard landing incompatible with a locked chord, or an unreachable register, is refused before any change. **Independent test**: head hash equal 3 of 3.
 
-- [ ] T008 [US2] Write US2 cases in tests/core_standalone/motif_import_check.cpp: locked G7 at the landing onset with landing degree 1 hard -> `motif.conflict` naming the chord and tick; unlocked chord -> no refusal, advisory finding; register -> `motif.range`; cancel a pending development; head hash, note count and locks equal before and after (3 of 3)
+- [ ] T008 [US2] Write US2 cases in tests/core_standalone/motif_import_check.cpp: locked G7 at the landing onset with landing degree 1 hard -> `motif.conflict` naming the chord and tick; unlocked chord -> no refusal, advisory finding; hard register (`allowOctave = false`, requested low/high) -> `motif.range`; cancel a pending development; head hash, note count and locks equal before and after (3 of 3)
 - [ ] T009 [US2] Implement `checkLandingConflict(song, track, landingTick, landingDegree, hard)` (chord lock or chords-kind region lock; pitch-class membership) and call it before any note is computed in `alternateEnding`/`answer` in src/generators/motif_develop.cpp
 - [ ] T010 [US2] Run the targeted tests through the test token; fix until green
 
@@ -38,7 +38,7 @@
 
 - [ ] T011 [US4] Add 3 relation fixtures with hand-computed objects `{kept, changed, added, removed, contour_kept, inside_span}` and the empty-input case to tests/unit/test_mcp_melody.cpp; existing fixtures compare byte-equal after removing `relation`
 - [ ] T012 [US4] Implement the onset-matched relation (several notes at one onset matched in pitch order; contour by direction between consecutive shared onsets) and the `relation` output property via `melodyOutput` for vary only in src/mcp/tools/melody_tools.cpp; `tool_version` unchanged
-- [ ] T013 [US4] Update tests/fixtures/mcp/interop/tools.catalog.txt and tests/cli/studio/toolsafety/census.golden.json only if they list the vary output schema; rerun their tests
+- [ ] T013 [US4] Update tests/fixtures/mcp/interop/tools.catalog.txt and tests/cli/studio/toolsafety/census.golden.json only if they list the vary output schema; rerun their tests and record in the evidence log which fixtures were checked and whether they changed
 - [ ] T014 [US4] Run `unit.mcp_melody`, `unit.mcp_role_tools` and the MCP interop tests through the test token; fix until green
 
 ## Phase 6: User Story 3 - blind audition pair (P3)

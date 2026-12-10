@@ -74,10 +74,12 @@ tests/regen_scope.cmake                         # registrations
    unselected (and the same extraProtected post-check).
 3. **Conflict**: `checkLandingConflict(song, track, EndingSpec|AnswerSpec, landingTick)` → `motif.conflict` when the
    chord sounding at the landing onset is locked (chord lock or region lock with the chords kind) and the landing pc is
-   not in its pitch classes; runs before any note is computed. Register conflicts reuse MG-1070 `motif.range`.
+   not in its pitch classes; runs before any note is computed. Register conflicts reuse MG-1070 `motif.range`: a hard register is an `AnswerSpec` with the requested low/high and
+   `allowOctave = false`.
    Cancel = dropping the proposal (nothing committed); test compares head hashes (memory store).
 4. **Audition pair**: `makeAuditionPair(source figure, variation notes, seed)` → two Compositions of equal length
-   (repetition = source repeated; variation = source then variation), program 0, source velocities; order = seed's
+   (repetition = source repeated; variation = source then variation, each laid over two equal spans; a variation that
+   does not fit the span was already refused by MG-1070), program 0, source velocities; order = seed's
    first bit (RandomStream); `writeAuditionPair(pair, outDir)` writes `listen/A.mid`, `listen/B.mid`, `listen/form.txt`
    (choices A, B, tie, neither; "covers only the actual listeners"), `key/key.json` (order, seed). Evidence state
    `manual` recorded in the feature's evidence notes.
