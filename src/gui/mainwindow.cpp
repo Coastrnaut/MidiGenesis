@@ -707,13 +707,13 @@ void MainWindow::buildMenus() {
     });
     act(file, tr("&Save"), "actionSave", QKeySequence::Save, [this] { (void)saveCommand(); });
     act(file, tr("Export &bundle..."), "actionExportBundle", QKeySequence(), [this] {
-        QString dir = QFileDialog::getExistingDirectory(this, tr("Export production bundle into"));
+        QString dir = chooseExportFolder(tr("Export production bundle into"));
         if (dir.isEmpty()) return;
         exportBundleTo(dir, QString::fromStdString(doc_->comp().title));
     });
     // MG-295: production MIDI (song + per-track stems + stems.json + DAW import checklist) with default options.
     auto* prod = act(file, tr("Export production &MIDI..."), "actionExportProductionMidi", QKeySequence(), [this] {
-        QString dir = QFileDialog::getExistingDirectory(this, tr("Export production MIDI into"));
+        QString dir = chooseExportFolder(tr("Export production MIDI into"));
         if (dir.isEmpty()) return;
         exportProductionMidiTo(dir, QString::fromStdString(doc_->comp().title));
     });
@@ -1607,6 +1607,10 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
                               : tr("; %n export difference(s) listed in export_report.json", nullptr, static_cast<int>(r.value().dropReport.items.size()));
     statusBar()->showMessage(tr("Exported to %1%2%3%4").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)"), fidelity, drops));
     return okStatus();
+}
+
+QString MainWindow::chooseExportFolder(const QString& caption) {
+    return exportFolderProvider_ ? exportFolderProvider_() : QFileDialog::getExistingDirectory(this, caption);
 }
 
 Status MainWindow::exportProductionMidiTo(const QString& parentDir, const QString& name) {

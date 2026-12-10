@@ -141,12 +141,18 @@ std::string FirstSongFlow::statusText() const {
     return {};
 }
 
-std::vector<GuideStep> keyboardGuide(std::string_view createKey, std::string_view saveKey, std::string_view helpKey) {
+std::vector<GuideStep> keyboardGuide(std::string_view createKey, std::string_view saveKey, std::string_view helpKey,
+                                     std::string_view exportKey) {
     std::vector<GuideStep> g;
     g.push_back({"describe", "Type a description of the song in the description field; Enter starts a new line.", ""});
     g.push_back({"create",
                  createKey.empty() ? "Then Tab to Create song and press Space." : "Press " + std::string(createKey) + " to create it on this computer.",
                  std::string(createKey)});
+    // MG-1074: the Compose page's Export MIDI button (and its page key when bound); listening is never required.
+    g.push_back({"export",
+                 exportKey.empty() ? "Then Tab to Export MIDI and press Space to write a MIDI file; listening is optional."
+                                   : "Press " + std::string(exportKey) + " (or Tab to Export MIDI and press Space) to write a MIDI file; listening is optional.",
+                 std::string(exportKey)});
     g.push_back({"save", saveKey.empty() ? "Save with File > Save." : "Press " + std::string(saveKey) + " to save; listening is optional.",
                  std::string(saveKey)});
     g.push_back({"help", helpKey.empty() ? "Every key is listed under Help > Keyboard reference." : "Press " + std::string(helpKey) + " for every key.",

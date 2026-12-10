@@ -205,6 +205,10 @@ public:
     // MG-539 test seam: replaces only the "Save project" file dialog of File > Save and of the close prompt (an empty
     // answer is a cancelled dialog). The save command itself is unchanged.
     void setSavePathProvider(std::function<QString()> f) { savePathProvider_ = std::move(f); }
+    // MG-1074: replaces the export folder dialog (File > Export production MIDI, Export bundle, Compose Export MIDI)
+    // for automated runs; an empty answer is a cancelled choice.
+    void setExportFolderProvider(std::function<QString()> f) { exportFolderProvider_ = std::move(f); }
+    QString chooseExportFolder(const QString& caption);
     // File > Save: attached song workspace = store pending edits now and report the committed version; unattached =
     // the document's file, or the path chosen in the save dialog. False when nothing was saved.
     bool saveCommand();
@@ -364,6 +368,7 @@ private:
     int askCloseAfterFailedSave();
     void newSongCommand();                             // RP-178 F7-03
     std::function<QString()> savePathProvider_;  // MG-539
+    std::function<QString()> exportFolderProvider_;  // MG-1074
     QString askSavePath();
     qt::ExtensionHost extHost_;
     ExtensionsDialog* extDialog_ = nullptr;
