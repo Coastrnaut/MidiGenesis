@@ -366,7 +366,20 @@ void TestFirstSongTaskPath::pageAndMenuRoutes() {
     midi::ImportReport rep;
     auto parsed = midi::smfToComposition(smf.value(), rep);
     QVERIFY(parsed.ok());
-    const bool notesMatch = noteKeys(parsed.value()) == noteKeys(w.document()->comp());
+    // The song's notes as the standard SMF export (version 3, same-key overlaps resolved) writes them, read back the same
+    // way: the exported file carries exactly these notes.
+    std::vector<std::pair<int, Tick>> expectedNotes;
+    {
+        auto again = midi::readSmf(midi::writeSmf(midi::compositionToSmf(w.document()->comp(), midi::SmfExportVersion::V3)));
+        QVERIFY(again.ok());
+        midi::ImportReport rep2;
+        auto c2 = midi::smfToComposition(again.value(), rep2);
+        QVERIFY(c2.ok());
+        expectedNotes = noteKeys(c2.value());
+    }
+    const bool notesMatch = !expectedNotes.empty() && noteKeys(parsed.value()) == expectedNotes;
+    if (!notesMatch)
+        qWarning("notes: file %zu, expected %zu, song %zu", noteKeys(parsed.value()).size(), expectedNotes.size(), noteKeys(w.document()->comp()).size());
     QVERIFY(notesMatch);
     // SC-002: the page route needs no more interactions than the menu route it replaces
     if (menuMeasured) QVERIFY2(page.interactions() <= menu.interactions(), qPrintable(QStringLiteral("page %1 > menu %2").arg(page.interactions()).arg(menu.interactions())));

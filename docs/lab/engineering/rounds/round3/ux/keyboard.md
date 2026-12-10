@@ -304,6 +304,7 @@ and the header To start button.
 | `actionConnectAi` | File > Connect AI... | window | none | Alt+F, E |
 | `actionGuidedTour` | Help > Guided tour... | window | none | Alt+H, G |
 | `compare.abToggle` | Compare dock A/B: Switch A/B | panel:dockCompare | Ctrl+T | Ctrl+T |
+| `compose.export` | Compose page: Export MIDI (MG-1074) | panel:composePage | Alt+X | Alt+X |
 
 The top-level tabs Studio | Panels (MG-597, owner decision 2026-12-02) sit left of the page tabs: Ctrl+Tab switches
 from anywhere in the window (it is the window's command, so the tabs inside a panel are changed with Left and Right on
