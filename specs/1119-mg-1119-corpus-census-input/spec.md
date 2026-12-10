@@ -14,6 +14,17 @@
 - The program reads no other file under `docs/lab/paper/`.
 - Research's merge (MG-1121) folds `exp/x8-results.md` into a topic file (topic 5) or retires it after X06; the topic text may be reworded, which would break a table parser.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, a reversible agent decision reported in the hand-back.
+
+- Q: Which of the two targets the plan allows (topic 5 or a pinned commit) does CC-002 read? → A: The pinned source, as a byte-unchanged copy under tests/fixtures. Topic 5 is research's rewritten prose and may reword the table, which would change or break the parse; the pin keeps CC-002 identical.
+- Q: Where is the expected sha256 kept? → A: A constant `kX8Sha256` next to `kExpected` in `corpus_census_check.cpp`, set from the base commit's file.
+- Q: How is "no read under docs/lab/paper/" proven without copying the whole corpus into a second root? → A: Two ways in the same program: (a) the X8 path is `tests/fixtures/r6_corpus_census/x8-results.md`, and a new self-check (CC-002b) asserts that no path constant in the program starts with `docs/lab/paper/`; (b) the planted-count case parses a temporary copy and requires CC-002 to fail. A full second corpus root is not built (the corpus evidence is large and local-only).
+- Q: Does the skip rule change? → A: No; the copy is committed, so it is never part of the missing-local-sources skip list.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - CC-002 gives the same counts after the X8 file moves (Priority: P1)
@@ -23,7 +34,7 @@
 **Acceptance Scenarios**:
 
 1. **Given** the change, **When** the check runs, **Then** CC-002 passes with counts 54, 55, 46, 28.
-2. **Given** a root without `docs/lab/paper/exp/`, **When** the check runs, **Then** CC-002 still passes.
+2. **Given** the program's path constants, **When** CC-002b runs, **Then** none starts with `docs/lab/paper/`.
 
 ---
 
@@ -46,7 +57,7 @@
 - **FR-001**: CC-002 MUST read the X8 Inputs table from a byte-unchanged copy at `tests/fixtures/r6_corpus_census/x8-results.md`.
 - **FR-002**: The program MUST verify the copy's sha256 against a recorded constant before parsing; a mismatch fails CC-002 with a message naming the file.
 - **FR-003**: `kExpected` and the parser MUST stay unchanged; CC-002 counts MUST be identical before and after.
-- **FR-004**: After the change no part of the program MUST open a path under `docs/lab/paper/`.
+- **FR-004**: After the change the program MUST NOT open a path under `docs/lab/paper/`; a self-check CC-002b MUST assert that no path constant in the program starts with `docs/lab/paper/`.
 - **FR-005**: The header comment MUST cite the source as `<base commit>:docs/lab/paper/exp/x8-results.md`.
 - **FR-006**: A planted case MUST change one count in a temporary copy and require CC-002 to fail.
 - **FR-007**: The feature MUST NOT edit any file under `docs/lab/paper/`.
@@ -58,7 +69,7 @@
 |---|---|
 | CC-002 counts identical (SC-001) | `governance.r6_corpus_census` (CC-002, CC-003, CC-004) |
 | Pinned source (SC-002) | `governance.r6_corpus_census` sha256 guard plus the new planted case inside the same program |
-| No paper read (SC-003) | `governance.r6_corpus_census` run with `REPO_ROOT` pointing at a copy root without `docs/lab/paper/exp/` (new planted case in the program) |
+| No paper read (SC-003) | `governance.r6_corpus_census` new self-check CC-002b (no path constant under `docs/lab/paper/`) |
 
 ### Key Entities
 
