@@ -152,8 +152,8 @@ leak cases from MG-1078/1079/1080.
    runs, **Then** the pass record passes and each one-field change fails with its code (`template_mismatch`,
    `lock_applied`, `context_given`, `route_mismatch`, `scope_not_whole`, `request_differs`, `model_mismatch`,
    `effort_mismatch`, `repair_limit`, `resend_uncertain`, `seed_mismatch`, `field_missing`).
-3. **Given** a registered mode, **When** a mock provider answers, **Then** the run is refused as a result (mock is
-   never a result); a reserve shortfall refuses before send (spy 0); an uncertain attempt is charged and not resent
+3. **Given** a registered mode, **When** a mock provider answers, **Then** the attempt is marked `mock` and any
+   report or promotion that cites it as a result is refused (mock is never a result); a reserve shortfall refuses before send (spy 0); an uncertain attempt is charged and not resent
    after a simulated restart; consent denied sends nothing and writes no substitute; a planted secret and private
    path in a dev brief appear in no log, record or manifest.
 4. **Given** the CTest list, **When** scanned, **Then** no test runs the paid route.
@@ -217,6 +217,11 @@ leak cases from MG-1078/1079/1080.
 - **SC-004**: Existing bench tests and goldens pass unchanged; the bench source files have no diff.
 
 ## Assumptions
+
+- Dependencies: MG-1043, MG-1044, MG-1078, MG-1079, MG-1080, MG-1081 (study400 3.5); MG-1059 is not a
+  predecessor (no scoped regeneration under `revised_plan`). Consumers: MG-1045 and MG-1102 (scoring), MG-1097 and
+  MG-1098 (zero-send rehearsal). The plan entry takes the dependency line in the next amendment window.
+- Funding link T5: MG-1109 recorded pass on the qualified release is named in the funding decision record.
 
 - Each brief's base is an MGL plan compiled at the brief seed (0 USD), stored in the manifest with its sha256
   (design-gap-routes 5.1); otherwise `base_plan_missing`.
