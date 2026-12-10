@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -164,6 +165,25 @@ public:
     KeyRingSession(KeyRingLedger ledger, Persist persist, JournalSink journal = {}, NoticeSink notices = {}, Clock clock = {});
 
     void setCredentialCheck(HasCredential has);
+
+    // Reserve lane v2 (owner 2026-12-10, parallel streams; unfrozen build only). Neither is set by default, and then the
+    // session behaves exactly as before (one in-memory ledger, saved after every change).
+    // Disk sync: every ledger change runs under `lock` (a cross-process lock, held for the whole read-modify-write) and
+    // starts from `reload` (the ledger as it is on disk), so two processes charging one ledger lose no update and each
+    // preflight sees the other's spent and reserved amounts. A lock that cannot be taken (null holder) refuses the change
+    // (keyring.ledger_lock); an unreadable ledger refuses it (the load error). A reloaded ledger in which a key's spent
+    // amount or the rollover log went backwards against what this session last wrote (a writer without the lock replaced
+    // it with an older copy) refuses every further change (keyring.ledger_regressed; nothing is sent).
+    using CrossLock = std::function<std::shared_ptr<void>()>;
+    using Reload = std::function<Result<KeyRingLedger>()>;
+    void setDiskSync(Reload reload, CrossLock lock);
+    // Key subset (--keys): only these labels are ever used or rolled onto. The session keeps its own active key and never
+    // writes the ledger's `active` (another stream's choice stays as it is); rollovers are still recorded in the log.
+    // Errors: keyring.bad_label, keyring.unknown_label (not in the ring or removed), keyring.duplicate_label, keyring.bad_label
+    // for an empty list.
+    Status setKeySubset(const std::vector<std::string>& labels);
+    std::vector<std::string> keySubset() const;
+
     KeyRingLedger snapshot() const;
     std::string activeLabel() const;
     std::vector<KeyRingNotice> notices() const;      // every notice of this session, in order
@@ -200,8 +220,18 @@ private:
     HasCredential has_;
     std::vector<KeyRingNotice> notices_;
     std::vector<RolloverRecord> journal_;
+    Reload reload_;
+    CrossLock crossLock_;
+    std::optional<KeyRingLedger> lastWritten_;  // disk sync: the ledger this session last persisted
+    bool regressed_ = false;
+    std::vector<std::string> subset_;  // empty: every key (the default)
+    std::string streamActive_;         // subset only: this session's active key
 
     bool usable(const RingKey& k) const;
+    HasCredential effectiveHasLocked() const;
+    // Disk sync: takes the cross-process lock into `held` and reloads ledger_. No-op without disk sync.
+    Status syncLocked(std::shared_ptr<void>& held);
+    KeyRingLedger viewLocked() const;  // ledger_ with this session's active key (subset) in `active`
     Status persistLocked();
     Status recordLocked(RolloverRecord r, const std::string& noticeKind);
     void noticeLocked(KeyRingNotice n);

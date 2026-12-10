@@ -415,13 +415,39 @@ void KeyRingSession::setCredentialCheck(HasCredential has) {
     std::lock_guard<std::mutex> g(m_);
     has_ = std::move(has);
 }
+void KeyRingSession::setDiskSync(Reload reload, CrossLock lock) {
+    std::lock_guard<std::mutex> g(m_);
+    reload_ = std::move(reload);
+    crossLock_ = std::move(lock);
+    lastWritten_ = ledger_;  // what this session saw last: a later reload must not go backwards from it
+}
+Status KeyRingSession::setKeySubset(const std::vector<std::string>& labels) {
+    std::lock_guard<std::mutex> g(m_);
+    if (labels.empty()) return bad("keyring.bad_label", "a key subset names at least one key label");
+    std::set<std::string> seen;
+    for (const auto& l : labels) {
+        if (auto s = validateKeyLabel(l); !s.ok()) return s;
+        if (!seen.insert(l).second) return bad("keyring.duplicate_label", "the key subset names a label twice");
+        const RingKey* k = ledger_.find(l);
+        if (!k || k->removed) return bad("keyring.unknown_label", "the key subset names a key that is not in the ring");
+    }
+    subset_ = labels;
+    // This session's own active key: the ledger's active key when it belongs to the subset, else none (the first
+    // preflight then picks the first usable subset key, as from none: not a recorded rollover).
+    streamActive_ = seen.count(ledger_.active) ? ledger_.active : std::string();
+    return okStatus();
+}
+std::vector<std::string> KeyRingSession::keySubset() const {
+    std::lock_guard<std::mutex> g(m_);
+    return subset_;
+}
 KeyRingLedger KeyRingSession::snapshot() const {
     std::lock_guard<std::mutex> g(m_);
     return ledger_;
 }
 std::string KeyRingSession::activeLabel() const {
     std::lock_guard<std::mutex> g(m_);
-    return ledger_.active;
+    return subset_.empty() ? ledger_.active : streamActive_;
 }
 std::vector<KeyRingNotice> KeyRingSession::notices() const {
     std::lock_guard<std::mutex> g(m_);
@@ -433,6 +459,45 @@ std::vector<RolloverRecord> KeyRingSession::journal() const {
 }
 
 bool KeyRingSession::usable(const RingKey& k) const { return baseUsable(k, has_); }
+
+HasCredential KeyRingSession::effectiveHasLocked() const {
+    if (subset_.empty()) return has_;
+    return [subset = subset_, has = has_](const std::string& label) {
+        return std::find(subset.begin(), subset.end(), label) != subset.end() && (!has || has(label));
+    };
+}
+
+KeyRingLedger KeyRingSession::viewLocked() const {
+    KeyRingLedger v = ledger_;
+    if (!subset_.empty()) v.active = streamActive_;
+    return v;
+}
+
+Status KeyRingSession::syncLocked(std::shared_ptr<void>& held) {
+    if (!reload_) return okStatus();
+    if (regressed_) return bad("keyring.ledger_regressed", "the key-ring ledger on disk went backwards earlier in this run (another writer replaced it without the lock); paid work stopped, nothing was sent");
+    if (crossLock_) {
+        held = crossLock_();
+        if (!held) return bad("keyring.ledger_lock", "the key-ring ledger's cross-process lock could not be taken; nothing was changed or sent");
+    }
+    auto r = reload_();
+    if (!r.ok()) return r.error();
+    KeyRingLedger disk = std::move(r).take();
+    if (lastWritten_) {
+        bool back = disk.rollovers.size() < lastWritten_->rollovers.size();
+        for (const auto& k : lastWritten_->keys) {
+            const RingKey* d = disk.find(k.label);
+            back = back || !d || d->spentMicros < k.spentMicros;
+        }
+        if (back) {
+            regressed_ = true;
+            noticeLocked(KeyRingNotice{"stop", "Paid Claude work stopped: the key-ring ledger on disk lost amounts this run had recorded (another writer replaced it without the lock). Nothing was sent."});
+            return bad("keyring.ledger_regressed", "the key-ring ledger on disk lost amounts this run had recorded (another writer replaced it without the lock); paid work stopped, nothing was sent");
+        }
+    }
+    ledger_ = std::move(disk);
+    return okStatus();
+}
 
 Status KeyRingSession::persistLocked() { return persist_ ? persist_(ledger_) : okStatus(); }
 
@@ -470,21 +535,38 @@ Status mutateAndPersist(KeyRingLedger& ledger, const std::function<Status(const 
 }
 }  // namespace
 
+// Disk sync: the lock is held from the reload to the save; lastWritten_ follows every successful save.
+#define MG_KEYRING_SYNC()                                         \
+    std::shared_ptr<void> held_;                                  \
+    if (auto ss_ = syncLocked(held_); !ss_.ok()) return ss_.error()
+#define MG_KEYRING_WRITTEN() \
+    if (reload_) lastWritten_ = ledger_
+
 Status KeyRingSession::add(const std::string& label, std::int64_t capMicros, bool ownerOverride) {
     std::lock_guard<std::mutex> g(m_);
-    return mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) { return addKey(l, label, capMicros, ownerOverride); });
+    MG_KEYRING_SYNC();
+    auto s = mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) { return addKey(l, label, capMicros, ownerOverride); });
+    MG_KEYRING_WRITTEN();
+    return s;
 }
 Status KeyRingSession::setKeyCap(const std::string& label, std::int64_t capMicros, bool ownerOverride) {
     std::lock_guard<std::mutex> g(m_);
-    return mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) { return setCap(l, label, capMicros, ownerOverride); });
+    MG_KEYRING_SYNC();
+    auto s = mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) { return setCap(l, label, capMicros, ownerOverride); });
+    MG_KEYRING_WRITTEN();
+    return s;
 }
 Status KeyRingSession::clearKeyExhausted(const std::string& label) {
     std::lock_guard<std::mutex> g(m_);
-    return mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) { return clearExhausted(l, label); });
+    MG_KEYRING_SYNC();
+    auto s = mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) { return clearExhausted(l, label); });
+    MG_KEYRING_WRITTEN();
+    return s;
 }
 
 Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault) {
     std::lock_guard<std::mutex> g(m_);
+    MG_KEYRING_SYNC();
     RingKey* k = ledger_.find(label);
     if (!k || k->removed) return bad("keyring.unknown_label", "no key with this label is in the ring");
     if (auto r = vault.remove(label); !r.ok()) return r.error();
@@ -506,6 +588,7 @@ Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault) {
         }
         return okStatus();
     });
+    MG_KEYRING_WRITTEN();
     if (!s.ok()) return s;
     if (rec) recordLocked(*rec, "key_removed");
     return okStatus();
@@ -522,27 +605,34 @@ Status KeyRingSession::checkHardStop() {
 
 Result<std::string> KeyRingSession::preflight(std::int64_t worst) {
     std::lock_guard<std::mutex> g(m_);
-    const RolloverDecision d = decideRollover(ledger_, RolloverTrigger::Preflight, worst, has_);
+    MG_KEYRING_SYNC();
+    const bool sub = !subset_.empty();
+    const HasCredential has = effectiveHasLocked();
+    const KeyRingLedger view = viewLocked();
+    const RolloverDecision d = decideRollover(view, RolloverTrigger::Preflight, worst, has);
     std::optional<RolloverRecord> rec;
     std::vector<KeyRingNotice> skipped;
     if (d.action == RolloverDecision::Action::Rollover) {
-        // Keys passed over because their credential is missing are announced by label.
-        const std::size_t n = ledger_.keys.size();
-        const std::size_t ai = indexOf(ledger_, ledger_.active);
+        // Keys passed over because their credential is missing are announced by label (keys outside a subset are not
+        // candidates and are not announced).
+        const std::size_t n = view.keys.size();
+        const std::size_t ai = indexOf(view, view.active);
         for (std::size_t step = 0, i = ai < n ? (ai + 1) % n : 0; step < n; ++step, i = (i + 1) % n) {
-            const RingKey& k = ledger_.keys[i];
+            const RingKey& k = view.keys[i];
             if (k.label == d.to) break;
             if (i == ai || k.removed || k.exhausted || k.remainingMicros() < worst) continue;
+            if (sub && std::find(subset_.begin(), subset_.end(), k.label) == subset_.end()) continue;
             if (has_ && !has_(k.label))
                 skipped.push_back(KeyRingNotice{"skipped_missing_credential", "Claude key \"" + k.label + "\" was skipped: its credential is missing from secure storage."});
         }
     }
+    std::string newActive = view.active;
     auto s = mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) -> Status {
         if (d.action != RolloverDecision::Action::Stay) {
-            if (!l.active.empty()) {  // from none: no record (the person's add or cap change is the recorded action)
+            if (!view.active.empty()) {  // from none: no record (the person's add or cap change is the recorded action)
                 RolloverRecord r;
                 r.at = clock_();
-                r.from = l.active;
+                r.from = view.active;
                 r.to = d.action == RolloverDecision::Action::Rollover ? d.to : std::string();
                 r.reason = d.reason;
                 r.spentMicros = spentMap(l);
@@ -550,12 +640,15 @@ Result<std::string> KeyRingSession::preflight(std::int64_t worst) {
                 l.rollovers.push_back(r);
                 rec = r;
             }
-            l.active = d.action == RolloverDecision::Action::Rollover ? d.to : std::string();
+            newActive = d.action == RolloverDecision::Action::Rollover ? d.to : std::string();
+            if (!sub) l.active = newActive;  // a subset session keeps its active key to itself
         }
-        if (d.action != RolloverDecision::Action::Stop) l.find(l.active)->reservedMicros += worst;
+        if (d.action != RolloverDecision::Action::Stop) l.find(newActive)->reservedMicros += worst;
         return okStatus();
     });
+    MG_KEYRING_WRITTEN();
     if (!s.ok()) return s.error();
+    if (sub) streamActive_ = newActive;
     for (auto& n : skipped) noticeLocked(std::move(n));
     if (rec) recordLocked(*rec, d.action == RolloverDecision::Action::Stop ? "stop" : "rollover");
     if (d.action == RolloverDecision::Action::Stop) {
@@ -570,12 +663,13 @@ Result<std::string> KeyRingSession::preflight(std::int64_t worst) {
                                                    ? "the combined Claude cap would be exceeded; nothing was sent and the studio continues offline"
                                                    : "no Claude key in the ring has cap left; nothing was sent and the studio continues offline");
     }
-    return ledger_.active;
+    return newActive;
 }
 
 Status KeyRingSession::settle(const std::string& label, std::int64_t worst, std::optional<std::int64_t> charged, bool released, bool keepReserved) {
     std::lock_guard<std::mutex> g(m_);
-    return mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) -> Status {
+    MG_KEYRING_SYNC();
+    auto s = mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) -> Status {
         RingKey* k = l.find(label);
         if (!k) return bad("keyring.unknown_label", "no key with this label is in the ring");
         if (keepReserved) return okStatus();
@@ -583,18 +677,27 @@ Status KeyRingSession::settle(const std::string& label, std::int64_t worst, std:
         if (!released) k->spentMicros += std::max<std::int64_t>(0, charged.value_or(worst));
         return okStatus();
     });
+    MG_KEYRING_WRITTEN();
+    return s;
 }
 
 Status KeyRingSession::creditExhausted(const std::string& label) {
     std::lock_guard<std::mutex> g(m_);
+    MG_KEYRING_SYNC();
+    const bool sub = !subset_.empty();
+    const HasCredential has = effectiveHasLocked();
     std::optional<RolloverRecord> rec;
+    std::string newActive = sub ? streamActive_ : ledger_.active;
     RolloverDecision d;
     auto s = mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) -> Status {
         RingKey* k = l.find(label);
         if (!k) return bad("keyring.unknown_label", "no key with this label is in the ring");
         k->exhausted = true;
-        if (l.active != label) return okStatus();  // another request already moved on
-        d = decideRollover(l, RolloverTrigger::CreditExhausted, 0, has_);
+        const std::string active = sub ? streamActive_ : l.active;
+        if (active != label) return okStatus();  // another request already moved on
+        KeyRingLedger v = l;
+        v.active = active;
+        d = decideRollover(v, RolloverTrigger::CreditExhausted, 0, has);
         RolloverRecord r;
         r.at = clock_();
         r.from = label;
@@ -603,14 +706,19 @@ Status KeyRingSession::creditExhausted(const std::string& label) {
         r.spentMicros = spentMap(l);
         if (l.rollovers.size() >= kMaxRolloverRecords) return bad("keyring.log_full", "the rollover log is full; paid work stopped");
         l.rollovers.push_back(r);
-        l.active = r.to;
+        newActive = r.to;
+        if (!sub) l.active = r.to;
         rec = r;
         return okStatus();
     });
+    MG_KEYRING_WRITTEN();
     if (!s.ok()) return s;
+    if (sub) streamActive_ = newActive;
     if (rec) recordLocked(*rec, isStopReason(rec->reason) ? "stop" : "rollover");
     return okStatus();
 }
+#undef MG_KEYRING_SYNC
+#undef MG_KEYRING_WRITTEN
 
 // ---------------- decorator ----------------
 StructuredResponse KeyRolloverProvider::send(const StructuredRequest& req) {

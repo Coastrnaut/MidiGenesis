@@ -5,12 +5,21 @@
 // then "--key value" pairs.
 #include <QStringList>
 
+#include <string>
+
 namespace mgrv {
 // Hard total Claude spend cap of every real run of this tool across the shared spend ledger, in USD. Owner approval
 // 2026-12-03 (MG-642 and the Round 5 prompt A/Bs): another 20 USD on top of the earlier 71.711733 USD cap. Any --cap is
 // clamped to it.
 inline constexpr double kHardCapUsd = 91.711733;
 int run(const QStringList& args);
+
+// Reserve lane v2 (owner 2026-12-10, "Parallel after the check (Recommended)"): the run mutex of a key-ring run. The
+// default stream ("") keeps Local\MidiGenesisRealKeyRingRun; `--stream optimised` takes Local\MidiGenesisRealKeyRingRun-optimised,
+// so one run of each stream can be active at once (the ledger itself is protected per change by its own lock).
+inline std::string ringRunLockName(const std::string& stream) {
+    return stream.empty() ? std::string("MidiGenesisRealKeyRingRun") : "MidiGenesisRealKeyRingRun-" + stream;
+}
 
 // Round 6 shares (chore C15, owner 2026-12-05; amounts owner 2026-12-07, chore C32): real Claude runs charge the MG-871
 // key ring (combined cap 1000 USD over the ring's spent + reserved amounts only, announced rollover, hard stop

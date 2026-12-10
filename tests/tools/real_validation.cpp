@@ -76,6 +76,7 @@
 //            ran with 8192). Any other command given it exits 2 before anything runs.
 // Exit codes: 0 done, 2 usage, 3 refused/blocked (see output), 4 tool error, 99 deliberate kill.
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -255,6 +256,24 @@ double spendPending(const QString& path) {
     return t;
 }
 
+// Reserve lane v2: the key-ring ledger's cross-process lock, one per ledger file (named after the SHA-256 of its absolute,
+// lower-case path), held for each read-modify-write of the ledger by every v2 process (both streams; mock runs too).
+std::string ledgerLockName(const QString& ledgerPath) {
+    const QString canon = QDir::cleanPath(QFileInfo(ledgerPath).absoluteFilePath()).toLower();
+    return "MidiGenesisKeyRingLedger-" + QCryptographicHash::hash(canon.toUtf8(), QCryptographicHash::Sha256).toHex().left(16).toStdString();
+}
+// A held ledger lock (released when the last copy is destroyed); null when it could not be taken.
+std::shared_ptr<void> takeLedgerLock(const std::string& name) {
+    auto l = std::make_shared<mg::platform::NamedProcessLock>(name);
+    if (!l->acquire(true)) return nullptr;
+    return l;
+}
+// Loads the ledger under its lock (a v2 reader never sees a half-replaced file or races a writer's rename).
+Result<ai::KeyRingLedger> loadLedgerLocked(const QString& ledgerPath) {
+    auto held = takeLedgerLock(ledgerLockName(ledgerPath));
+    return ai::loadKeyRingLedger(ledgerPath.toStdString());
+}
+
 // Serializes the spend check and the dispatch line across concurrent real_validation processes.
 // Through the platform seam (chore C47a): on Windows the same Local\MidiGenesisRealSpendLedger mutex, waited on without
 // limit; if it cannot be created the run goes on unlocked, as before.
@@ -299,6 +318,10 @@ struct ShareConfig {
     QString balanceFile;     // r6-opening-balance.jsonl beside the ledger
     QString spendFile;       // legacy --spend-file, or the share's spend file beside the ledger
     double cap = kHardCapUsd;
+    // Reserve lane v2 (owner 2026-12-10, PM session: "Parallel after the check (Recommended)"). Empty = not given.
+    std::string stream;               // --stream optimised: its own run mutex (RingRunLock)
+    std::vector<std::string> keys;    // --keys a,b: the key subset this run dispatches and rolls over within
+    std::string shareCapSource;       // --share optimised: where its cap came from
 };
 ShareConfig g_share;
 std::shared_ptr<ai::KeyRingSession> g_ring;
@@ -377,7 +400,7 @@ bool ensureRing(std::string& error) {
         return false;
     }
     g_openingUsd = b.amountUsd;
-    auto l = ai::loadKeyRingLedger(g_share.ledgerPath.toStdString());
+    auto l = loadLedgerLocked(g_share.ledgerPath);
     if (!l.ok()) {
         error = "key ring: " + l.error().code;
         return false;
@@ -397,6 +420,18 @@ bool ensureRing(std::string& error) {
                 appendLine(w->wireLog, j);
             }
         });
+    // Reserve lane v2: every ledger change re-reads the file under the ledger's cross-process lock (both streams), so
+    // parallel runs lose no update and each preflight checks the combined and key caps against both streams' amounts.
+    const QString ledgerPath = g_share.ledgerPath;
+    const std::string lockName = ledgerLockName(ledgerPath);
+    g_ring->setDiskSync([ledgerPath]() { return ai::loadKeyRingLedger(ledgerPath.toStdString()); },
+                        [lockName]() { return takeLedgerLock(lockName); });
+    if (!g_share.keys.empty())
+        if (auto s = g_ring->setKeySubset(g_share.keys); !s.ok()) {
+            error = "key ring: " + s.error().code + " (--keys)";
+            g_ring.reset();
+            return false;
+        }
     return true;
 }
 
@@ -541,7 +576,10 @@ public:
         }
         o["utc"] = nowUtc();
         appendLine(s_->wireLog, o);
-        if (s_->provider == "claude") appendLine(s_->spendFile, o);
+        if (s_->provider == "claude") {
+            SpendLock spendLock;  // reserve lane v2: the result line too (parallel runs append to one share's file)
+            appendLine(s_->spendFile, o);
+        }
         s_->results.push_back(o);
         // A truncated answer (the output limit was reached: a model outcome on an HTTP 200, already charged above) is not
         // a provider error; every other failure, a refusal or an unknown stop reason stops the run.
@@ -572,6 +610,12 @@ Json wireSummary(const WireState& s) {
     j["charged_usd_this_run"] = s.chargedThisRun;
     j["halted"] = s.halted;
     j["halt_reason"] = s.haltReason;
+    if (!g_share.stream.empty()) j["stream"] = g_share.stream;  // reserve lane v2 (absent without --stream / --keys)
+    if (!g_share.keys.empty()) {
+        Json k = Json::array();
+        for (const auto& l : g_share.keys) k.push(Json(l));
+        j["keys"] = k;
+    }
     Json rs = Json::array();
     for (const auto& r : s.results) rs.push(r);
     j["results"] = rs;
@@ -1167,6 +1211,8 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
     }
     const double committed = spendTotal(g_share.spendFile);
     c["share"] = g_share.ring ? g_share.share : std::string();
+    if (!g_share.stream.empty()) c["stream"] = g_share.stream;  // reserve lane v2
+    if (!g_share.shareCapSource.empty()) c["share_cap_source"] = g_share.shareCapSource;
     c["cap_usd"] = g_share.cap;
     c["committed_usd"] = committed;
     c["room_usd"] = std::max(0.0, g_share.cap - committed);
@@ -1176,7 +1222,7 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
     if (g_share.ring) {
         const double combinedCap = static_cast<double>(ai::kCombinedCapMicros) / 1e6;
         c["combined_cap_usd"] = combinedCap;
-        auto l = ai::loadKeyRingLedger(g_share.ledgerPath.toStdString());
+        auto l = loadLedgerLocked(g_share.ledgerPath);
         if (!l.ok()) {
             c["key_ring_error"] = l.error().code;
             reasons.push(Json("key ring: " + l.error().code));
@@ -1187,6 +1233,20 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
             if (used + runWorst > combinedCap + 1e-9)
                 reasons.push(Json("the key ring's " + usd6(used) + " USD plus the run's worst case " + usd6(runWorst) + " USD exceeds the combined cap " +
                                   usd6(combinedCap) + " USD"));
+            if (!g_share.keys.empty()) {  // reserve lane v2: the room of this run's key subset
+                std::int64_t room = 0;
+                Json k = Json::array();
+                for (const auto& label : g_share.keys) {
+                    k.push(Json(label));
+                    const ai::RingKey* rk = l.value().find(label);
+                    if (!rk || rk->removed) reasons.push(Json("--keys names '" + label + "', which is not a key of the ring"));
+                    else if (!rk->exhausted) room += std::max<std::int64_t>(0, rk->remainingMicros());
+                }
+                c["keys"] = k;
+                c["keys_room_usd"] = static_cast<double>(room) / 1e6;
+                if (runWorst > static_cast<double>(room) / 1e6 + 1e-9)
+                    reasons.push(Json("the run's worst case " + usd6(runWorst) + " USD exceeds the room of its keys (" + usd6(static_cast<double>(room) / 1e6) + " USD)"));
+            }
         }
         const bool stopped = ai::keyRingHardStopReached(nowUtc());
         c["hard_stop"] = std::string(ai::kKeyRingHardStopText);
@@ -4786,6 +4846,49 @@ QString balanceFileFor(const QString& ledger) { return QDir(QFileInfo(ledger).ab
 double shareCapOf(const std::string& share) {
     return share == "research" ? kShareResearchUsd : share == "engineering" ? kShareEngineeringUsd : share == "reserve" ? kShareReserveUsd : 0.0;
 }
+// Reserve lane v2: the `optimised` share's cap is set by the owner in r6-share-optimised-cap.jsonl beside the ledger
+// (append-only entries {"cap_usd","source","date","note"}; the last one counts; cap 0..1000 USD, non-empty source quoting
+// the owner, date and note). No file = cap 0 (every Claude request refused); any malformed entry = cap 0 and an error.
+QString optimisedCapFileFor(const QString& ledger) { return QDir(QFileInfo(ledger).absolutePath()).filePath("r6-share-optimised-cap.jsonl"); }
+struct OwnerCap {
+    double capUsd = 0;
+    std::string source, error;
+    bool recorded = false;
+};
+OwnerCap readOptimisedCap(const QString& ledger) {
+    OwnerCap c;
+    QFile f(optimisedCapFileFor(ledger));
+    if (!f.exists()) {
+        c.source = "no cap recorded (r6-share-optimised-cap.jsonl absent): 0 USD, every request refused";
+        return c;
+    }
+    if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        c.error = "optimised share cap file unreadable";
+        return c;
+    }
+    int lineNo = 0, entries = 0;
+    while (!f.atEnd()) {
+        const QByteArray line = f.readLine().trimmed();
+        ++lineNo;
+        if (line.isEmpty()) continue;
+        auto j = Json::parse(line.toStdString());
+        const Json o = j.ok() ? j.value() : Json();
+        const bool shape = o.isObject() && o["cap_usd"].isNumber() && o["source"].isString() && o["date"].isString() && o["note"].isString();
+        const double cap = shape ? o["cap_usd"].asDouble() : -1;
+        if (!shape || !(cap >= 0) || cap * 1e6 > static_cast<double>(ai::kCombinedCapMicros) || o["source"].asString().empty() ||
+            o["date"].asString().empty() || o["note"].asString().empty()) {
+            c = OwnerCap{};
+            c.error = "optimised share cap entry on line " + std::to_string(lineNo) + " is malformed";
+            return c;
+        }
+        c.capUsd = cap;
+        c.source = o["source"].asString();
+        ++entries;
+    }
+    c.recorded = entries > 0;
+    if (!c.recorded) c.source = "cap file has no entry: 0 USD, every request refused";
+    return c;
+}
 
 // 0 = go on; 2 = usage. Resets the per-run state (tests call run() several times in one process).
 int resolveShare(const Args& a) {
@@ -4802,7 +4905,8 @@ int resolveShare(const Args& a) {
     // fine, spend the extra 100 on an unfrozen build if required'. Unfrozen build only; not RC1 evidence. One-off for the
     // RC1 paid window only; NOT merged into main or round8/integ; X06 decides its fate. The proper Round 8 design is
     // MG-1079's budget profile.
-    if (share != "research" && share != "engineering" && share != "reserve") {
+    // --share optimised (reserve lane v2, owner 2026-12-10): the optimised stream's own share; cap set by the owner.
+    if (share != "research" && share != "engineering" && share != "reserve" && share != "optimised") {
         std::fprintf(stderr, "usage: --share research|engineering\n");
         return 2;
     }
@@ -4830,22 +4934,67 @@ int resolveShare(const Args& a) {
     g_share.ledgerPath = ledger;
     g_share.balanceFile = balanceFileFor(ledger);
     g_share.spendFile = shareFileFor(ledger, share);
+    if (share == "optimised") {
+        const OwnerCap oc = readOptimisedCap(ledger);
+        if (!oc.error.empty()) {
+            std::fprintf(stderr, "blocked: --share optimised: %s; nothing was sent\n", oc.error.c_str());
+            return 3;
+        }
+        g_share.shareCapUsd = oc.capUsd;
+        g_share.shareCapSource = oc.source;
+    }
     g_share.cap = std::min(a.dbl("cap", g_share.shareCapUsd), g_share.shareCapUsd);
+    return 0;
+}
+
+// Reserve lane v2: --stream optimised and --keys a,b[,...] (key-ring runs only). 0 = go on, 2 = usage. Without them
+// nothing changes. --stream optimised needs --keys (a parallel stream must not roll onto the other stream's keys).
+int resolveStream(const Args& a) {
+    const bool hasStream = a.v.count("stream") > 0, hasKeys = a.v.count("keys") > 0;
+    if (!hasStream && !hasKeys) return 0;
+    if (!g_share.ring) {
+        std::fprintf(stderr, "usage: --stream and --keys are for key-ring runs (give --share); nothing sent\n");
+        return 2;
+    }
+    if (hasStream) {
+        if (a.get("stream") != "optimised") {
+            std::fprintf(stderr, "usage: --stream optimised (got '%s'); nothing sent\n", a.get("stream").toStdString().c_str());
+            return 2;
+        }
+        if (!hasKeys) {
+            std::fprintf(stderr, "usage: --stream optimised needs --keys LABEL[,LABEL...] (the keys of this stream only); nothing sent\n");
+            return 2;
+        }
+        g_share.stream = "optimised";
+    }
+    const QStringList labels = a.get("keys").split(',');
+    std::set<std::string> seen;
+    for (const QString& l : labels) {
+        const std::string label = l.toStdString();
+        if (!ai::validateKeyLabel(label).ok() || !seen.insert(label).second) {
+            std::fprintf(stderr, "usage: --keys LABEL[,LABEL...] (distinct key labels, comma-separated; got '%s'); nothing sent\n",
+                         a.get("keys").toStdString().c_str());
+            return 2;
+        }
+        g_share.keys.push_back(label);
+    }
     return 0;
 }
 
 // One real key-ring run at a time on this machine: the ledger is read once and saved after every change.
 // Through the platform seam (chore C47a): on Windows the same Local\MidiGenesisRealKeyRingRun mutex, tried without
 // waiting (an abandoned mutex counts as acquired).
+// Reserve lane v2: --stream optimised takes Local\MidiGenesisRealKeyRingRun-optimised instead, so one run of each stream
+// may be active at once (each re-reads the ledger under its lock before every change; ledgerLockName).
 class RingRunLock {
 public:
-    RingRunLock() = default;
+    explicit RingRunLock(const std::string& stream) : lock_(mgrv::ringRunLockName(stream)) {}
     RingRunLock(const RingRunLock&) = delete;
     RingRunLock& operator=(const RingRunLock&) = delete;
     bool acquire() { return lock_.acquire(false); }
 
 private:
-    mg::platform::NamedProcessLock lock_{"MidiGenesisRealKeyRingRun"};
+    mg::platform::NamedProcessLock lock_;
 };
 
 std::int64_t usdMicros(double usd) { return static_cast<std::int64_t>(std::llround(usd * 1e6)); }
@@ -4860,7 +5009,7 @@ int cmdSpendTotal(const Args& a) {
         return 3;
     }
     const OpeningBalance b = readOpeningBalance(balanceFileFor(ledger));
-    auto l = ai::loadKeyRingLedger(ledger.toStdString());
+    auto l = loadLedgerLocked(ledger);
     Json out = Json::object();
     out["schema"] = "mg.real.spend_total/1";
     Json lines = Json::array();
@@ -4883,9 +5032,14 @@ int cmdSpendTotal(const Args& a) {
          (b.error.empty() ? "" : "; ERROR: " + b.error) + "; outside the combined cap)");
     Json shares = Json::object();
     double sharesSpent = 0;
-    for (const std::string share : {"research", "engineering", "reserve"}) {
+    std::vector<std::string> shareNames{"research", "engineering", "reserve"};
+    // Reserve lane v2: the optimised share is listed once its cap file or spend file exists (unchanged output before).
+    const bool optimisedSeen = QFileInfo::exists(optimisedCapFileFor(ledger)) || QFileInfo::exists(shareFileFor(ledger, "optimised"));
+    const OwnerCap optimisedCap = readOptimisedCap(ledger);
+    if (optimisedSeen) shareNames.push_back("optimised");
+    for (const std::string& share : shareNames) {
         const double spent = spendTotal(shareFileFor(ledger, share));
-        const double cap = shareCapOf(share);
+        const double cap = share == "optimised" ? optimisedCap.capUsd : shareCapOf(share);
         sharesSpent += spent;
         Json sj = Json::object();
         sj["cap_usd"] = cap;
@@ -4896,7 +5050,11 @@ int cmdSpendTotal(const Args& a) {
         line("share " + share + ": spent " + ai::formatMicrosUsd(usdMicros(spent)) + " of " + ai::formatMicrosUsd(usdMicros(cap)) + ", remaining " +
              ai::formatMicrosUsd(usdMicros(std::max(0.0, cap - spent))));
     }
-    shares["reserve"]["selectable"] = true;  // --share reserve (owner 2026-12-09; unfrozen build only, not RC1 evidence)
+    shares["reserve"]["selectable"] = true;
+    if (optimisedSeen) {
+        shares["optimised"]["cap_source"] = optimisedCap.error.empty() ? optimisedCap.source : optimisedCap.error;
+        if (!optimisedCap.error.empty()) line("share optimised: ERROR " + optimisedCap.error + " (cap 0, every request refused)");
+    }  // --share reserve (owner 2026-12-09; unfrozen build only, not RC1 evidence)
     out["shares"] = shares;
     const double combinedCap = static_cast<double>(ai::kCombinedCapMicros) / 1e6;
     Json cj = Json::object();
@@ -5034,6 +5192,73 @@ int cmdPreflightProbe(const Args& a) {
     return blocked.asArray().empty() ? 0 : 3;
 }
 
+// ---------------- reserve lane v2: ring-stress (tests only) ----------------
+// `ring-stress --mock yes --share S --key-ring-ledger FILE --out DIR --sends N [--target T] [--stream optimised] [--keys ..]`
+// sends N small requests, one after another, through the real key-ring chain of a scripted Claude adapter (the MG-871
+// key-ring layer with its per-change disk sync, the wire guard with the share's spend file), stopping at the first
+// failure or refusal (never resent). The cross-process test runs two of these processes at once against one temporary
+// ledger. Mock only: without --mock yes it is a usage error. Exit 0 every send answered, 3 refused or failed.
+int cmdRingStress(const Args& a) {
+    const QString outDir = a.get("out");
+    const int sends = a.num("sends", 0);
+    if (a.get("mock") != "yes" || !g_share.ring || outDir.isEmpty() || sends < 1 || sends > 100000) {
+        std::fprintf(stderr, "usage: ring-stress --mock yes --share S --key-ring-ledger FILE --out DIR --sends N (tests only)\n");
+        return 2;
+    }
+    QDir().mkpath(outDir);
+    Args wa = a;
+    if (wa.get("target").isEmpty()) wa.v["target"] = "ring-stress";
+    ChainBuilder cb;
+    cb.provider = "claude";
+    cb.model = "claude-opus-5-5";
+    cb.maxTokens = 100;
+    cb.wire = makeWire(wa, cb.provider, cb.model, outDir);
+    auto st = std::make_shared<MockAdapterState>();
+    st->planSent = true;  // every answer is the scripted end-turn text
+    cb.factory.setAdapterBuilder([st](const qt::AdapterSpec& s) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<MockAdapter>(s.kind, st); });
+    Json out = Json::object();
+    out["command"] = "ring-stress";
+    out["mock"] = true;
+    out["note"] = kMockNote;
+    out["sends_requested"] = sends;
+    auto finish = [&](int code) {
+        out["wire"] = wireSummary(*cb.wire);
+        out["mock_adapter_calls"] = st->calls.load();
+        out["utc"] = nowUtc();
+        writeFile(QDir(outDir).filePath("result.json"), out.dump());
+        return code;
+    };
+    if (!cb.init({})) {
+        out["error"] = "blocked: " + cb.error;
+        return finish(3);
+    }
+    auto chainR = cb.build(cb.wire->cap - spendTotal(cb.wire->spendFile));
+    if (!chainR.ok()) {
+        out["error"] = "chain: " + chainR.error().code;
+        return finish(3);
+    }
+    auto chain = std::move(chainR).take();
+    std::int64_t ok = 0;
+    std::string refused;
+    for (int i = 0; i < sends; ++i) {
+        ai::StructuredRequest r;
+        r.model = cb.model;
+        r.system = "ring stress (scripted mock)";
+        r.turns = {{"user", "ping " + std::to_string(i), {}, {}}};
+        r.maxTokens = cb.maxTokens;
+        const ai::StructuredResponse resp = chain->send(r);
+        if (!resp.ok) {
+            refused = resp.failure.code;
+            break;
+        }
+        ++ok;
+    }
+    out["sends_ok"] = ok;
+    out["refused_code"] = refused;
+    out["active_label"] = g_ring ? g_ring->activeLabel() : std::string();
+    return finish(refused.empty() ? 0 : 3);
+}
+
 }  // namespace
 
 namespace mgrv {
@@ -5056,7 +5281,9 @@ int run(const QStringList& args) {
     }
     if (cmd == "spend-total") return cmdSpendTotal(a);
     if (const int code = resolveShare(a); code != 0) return code;
-    RingRunLock ringLock;
+    if (const int code = resolveStream(a); code != 0) return code;
+    if (cmd == "ring-stress") return cmdRingStress(a);  // reserve lane v2: mock-only test command
+    RingRunLock ringLock(g_share.stream);
     if (g_share.ring && !g_share.mock && !ringLock.acquire()) {
         std::fprintf(stderr, "blocked: another key-ring run of real_validation is active (one at a time); nothing was sent\n");
         return 3;
