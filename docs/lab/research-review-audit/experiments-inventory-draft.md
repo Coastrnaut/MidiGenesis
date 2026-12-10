@@ -40,7 +40,7 @@ These rules apply to every row in sections 3-5.
    trials (REG conventions, "Units").
 3. **Registered n is fixed by the entry text.** The effective n is the number of units with a scored primary value.
    Every row reports "effective n of registered n" and lists each cause of shrinkage: technical exclusions listed in
-   `attempts.jsonl`, plan files excluded for a hash mismatch, units cut by a guard (`--max-seconds`, the paid
+   `attempts.jsonl`, plan files excluded for a hash mismatch, units cut by a guard (the 3600 s per-call analysis TIMEOUT of E41 and E49, the paid
    `--timeout 600`), and pairs with a zero difference dropped by the Wilcoxon test.
 4. **Exclusions are only the registered kinds.** Most entries exclude only pre-declared technical failures (crash with a
    recorded exit code, timeout), each counted and listed. No exclusion is ever based on a metric value.
@@ -296,14 +296,14 @@ REV-11). "Pre-run declaration" is a fact fixed before the run, not an outcome.
 | E35 | MG-794 | by_construction | - | 225a94499683dca92aae9d8d1c2e09d3b096a2212c4a0496570b903d09aa6d54 | V2:35 | None beyond MG-769 |
 | E36 | MG-797 | by_construction | - | bc36c00feb614cf4114cff28d21cc1b3f01e3a9fcd77b88b7b60cacfc9a61e8a | none | None beyond MG-769 |
 | E39 | MG-822 | census | - | f0dd08789f28f9350955dab5a405007ccb6503eadbed53e0bbffad6fbb1b38be | V2:45, 54 | After its listed primaries; frozen M-2: 8 of 17 primaries representable (FZ-12); no new CLI run |
-| E41 | MG-798 | check | - | 76e17d3c3a62fb27c4e65bab44d6b86d5207406a3237e63e5a274dbf7288eec8 | none | Quiet window; `--max-seconds` stop |
+| E41 | MG-798 | check | - | 76e17d3c3a62fb27c4e65bab44d6b86d5207406a3237e63e5a274dbf7288eec8 | none | Quiet window; 3600 s per-call analysis TIMEOUT, a timed-out call is an exclusion |
 | E42 | MG-799 | check | - | 0d8db23f325031ccc532440779596767c807b8d7b30eee97828a2a0933acf883 | DEV 6, 12 (background) | Step list calls `--step set` only (FZ-07) |
 | E43 | MG-800 | contrast | C13-R1 | d6e6958e9c4b0340c00969a105bfa196ef1aa85649ab03a8ef1b147c917307a5 | V2:42 | **Holdout entry; not run, holdout sealed (owner OD-R8-1)** |
 | E44 | MG-801 | census | - | e89739eec0c29c8833523dfaabb0cd588923fda22d122ae59562558c3571091e | DEV 23, 26 (D14); V2:43, 44, 47 | 480 rows, 4 engine families named before any output (FZ-15) |
 | E46 | MG-802 | census | - | 4d83efef7191cf173b5f47f859ebd60df4c38e339799936569cbe622f86c013b | none | Timing entry; quiet window; process snapshot at start and end |
 | E47 | MG-803 | contrast | C04-R3 | d7283f3534b4b0d0fcb8fb331be942f662257df15e81d0d590ad8fc5b21f98c6 | DEV 31 | Two registered pairs scored by a product test, logs unread (DEV 31) |
 | E48 | MG-804 | check | - | e418ede11842bc714625fd99802838059ef0d8699dc885362f242f7e4130bd8c | DEV 23 | Stored critiques; n frozen at registration |
-| E49 | MG-805 | check | - | 04b59980f10feeab4d35992469942364c5c1879104d74e6b49e56436ec54348d | DEV 26 (D16) | Quiet window; SEED0 20261203, no SEED_SHIFT; `--max-seconds` stop |
+| E49 | MG-805 | check | - | 04b59980f10feeab4d35992469942364c5c1879104d74e6b49e56436ec54348d | DEV 26 (D16) | Quiet window; SEED0 20261203, no SEED_SHIFT; 3600 s per-call analysis TIMEOUT, a timed-out call is an exclusion |
 | E50 | MG-806 | contrast | C05-R3 | ebefe73b7709a2573f7a56e48994086de963e4a819e0f117957398ff5b628d35 | DEV 26 (D17) | None beyond MG-769 |
 | E51 | MG-808 | check | - | 231178cfb98354ca4ef53f1d87a3940b5c63500fe7e79ac2657d17b044a36cc1 | DEV 26 (D18); V2:15, 18, 19, 29 | Reference limits; disclosed disagreement stays (FZ-15) |
 | E52 | MG-809 | contrast | C01-R4 | 2d4cbe11db220c1c5cee10e9f00ad66f2f063bc549bc3237ca20c8dcea969e06 | V2:13, 14, 15, 33 | Excluded as an arm; reference limits (FZ-15) |

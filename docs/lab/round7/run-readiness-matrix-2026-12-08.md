@@ -80,7 +80,14 @@ Neither item is one of the 42 entries, and neither blocks an offline entry.
 ## Window note (2026-12-09): Round 8 in parallel with the runs (owner OD-R8-16)
 
 - Quiet windows, with no Round 8 agent, gate or MIDI lane activity: E46 (timing census; a process snapshot at start and
-  end), E41 and E49 (`--max-seconds` stops). Every other offline entry records the active agent count in its
+  end), E41 and E49 (each call bounded by a 3600 s analysis TIMEOUT; a timed-out call is an exclusion). Every other offline entry records the active agent count in its
   operator log line.
 - E43 and E63 are not run (holdout_sealed, owner OD-R8-1).
 - Throttle signal: an offline entry running more than about 1.5x its candidate-gate time.
+
+## Change log
+
+- 2026-12-09 (research correction): the window note said "E41 and E49 (`--max-seconds` stops)". There is no
+  `--max-seconds` at 3190b5597; E41 and E49 bound each analysis call with a 3600 s `TIMEOUT` and record a timed-out
+  call as an exclusion (tools/evidence/entries/e41.cpp:62 and e49.cpp:84 at 3190b5597). The note now says so. The
+  quiet-window rule itself is unchanged.

@@ -128,14 +128,14 @@ sources" are added to RJ, AJ, MF, DV, JR, OL and CU, which every offline sheet u
 | E35 (MG-794) | by_construction | MS-D | - | path per input; cell list with `not_applicable` and `incomplete` cells | PT |
 | E36 (MG-797) | by_construction | MS-D | - | role-subset census; script per case; enforcement logs | PT |
 | E39 (MG-822) | census | MS-D | TR-7.2 (DR input: M-2 robustness label) | R6-123 family table hash; raw tables from source runs; not_run source list | O |
-| E41 (MG-798) | check | MS-D | - | relation table hash (R6-138); `--max-seconds` stop record; quiet-window note (OL) | O |
+| E41 (MG-798) | check | MS-D | - | relation table hash (R6-138); per-call TIMEOUT exclusions (3600 s; AJ); quiet-window note (OL) | O |
 | E42 (MG-799) | check | MS-D | - | paraphrase manifest hash; class per paraphrase; step list (`--step set` only) | O |
 | E43 (MG-800) | contrast C13-R1 | MS-E (p = 1 place) and MS-H | TR-7.2 (FT) | RL only; no run folder expected | NR |
 | E44 (MG-801) | census | MS-D | MS-T11 row 26 | engine family per realisation; distinct and duplicate realisation counts; fallback cells | EA (summary of a correlation matrix, with interval) |
 | E46 (MG-802) | census | MS-D | - | process snapshots at start and end; logical processor count | EA (slope of wall time on note count) |
 | E47 (MG-803) | contrast C04-R3 | MS-E | TR-7.2 (FT); MS-T11 row 31 | pair manifest (fault and locator); threshold per arm; random-locator permutations | EA |
 | E48 (MG-804) | check | MS-D | - | R6-211 statement set hash; rebuilt MG-642 manifest (stage 2) | O |
-| E49 (MG-805) | check | MS-D | MS-T11 row 26 | arm per case; `--max-seconds` stop record; seed list (SEED0 20261203) | O |
+| E49 (MG-805) | check | MS-D | MS-T11 row 26 | arm per case; per-call TIMEOUT exclusions (3600 s; AJ); seed list (SEED0 20261203) | O |
 | E50 (MG-806) | contrast C05-R3 | MS-E | TR-7.2 (FT); MS-T11 row 26 | item record per arm; reachable code list | EA; NR if fewer than 25 codes |
 | E51 (MG-808) | check | MS-D | MS-T11 row 26 | input hash per checker (product, reference, Python oracle); exposed-location list | O |
 | E52 (MG-809) | contrast C01-R4 | MS-E | TR-7.2 (FT) | estimator mode per run (`studio theory key` argv); passage manifest; undefined-read list | EA |

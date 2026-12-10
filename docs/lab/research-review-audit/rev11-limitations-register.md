@@ -79,14 +79,14 @@ pre-run rules, before any output was seen. The three right-hand columns are empt
 | E35 | MG-794 | by_construction / none | K-INF, K-SHR | N tools x 200 inputs x 2 paths | Fuzzed (tool, path) cells only; others not_applicable or incomplete | V2:35 | | | |
 | E36 | MG-797 | by_construction / none | K-INF | Up to 200 (role, script) cases | Up to 200 (3 seed repeats are not trials) | none entry-specific | | | |
 | E39 | MG-822 | census / none | K-INF, K-SHR | Up to 216 specs per primary, 17 primaries | 8 of 17 primaries representable (frozen M-2); fewer if a source is not run | V2:45, V2:54 | | | |
-| E41 | MG-798 | check / none | K-INF, K-QW, K-SHR | 24 songs x 3 seeds x relations + 1,000 generated cases per relation and class | Generated cases may stop at `--max-seconds` | none entry-specific | | | |
+| E41 | MG-798 | check / none | K-INF, K-QW, K-SHR | 24 songs x 3 seeds x relations + 1,000 generated cases per relation and class | Calls over the 3600 s analysis TIMEOUT are exclusions (corrected, item 2) | none entry-specific | | | |
 | E42 | MG-799 | check / none | K-INF | 24 briefs x 10 paraphrases | 24 briefs | DEV 6, 12 (background) | | | |
 | E43 | MG-800 | contrast / C13-R1 | K-HLD, K-SHR | H: 12 holdout songs; M: 24 songs | 0. Not run, holdout sealed (owner OD-R8-1). | V2:42 | | | |
 | E44 | MG-801 | census / none | K-INF, K-SHR, K-COR, K-TRC | 480 realisations in 24 song clusters | 24 clusters; distinct realisations may be fewer than 480 (fallback, duplicates) | DEV 23, 26 (D14); V2:43, 44, 47 | | | |
 | E46 | MG-802 | census / none | K-INF, K-QW | 35 cells x 7 stages x 30 iterations | Same | none entry-specific | | | |
 | E47 | MG-803 | contrast / C04-R3 | K-SHR, K-EXP | 24 songs, 288 pairs | Non-zero song differences only | DEV 31 | | | |
 | E48 | MG-804 | check / none | K-INF, K-COR | 600 labelled statements; stored critiques n frozen at registration | Stage 2 on regenerated MG-642 items | DEV 23 | | | |
-| E49 | MG-805 | check / none | K-INF, K-QW, K-SHR, K-EXP, K-TRC | 80,000 cases (4 x 20,000) | May stop at `--max-seconds` | DEV 26 (D16) | | | |
+| E49 | MG-805 | check / none | K-INF, K-QW, K-SHR, K-EXP, K-TRC | 80,000 cases (4 x 20,000) | Calls over the 3600 s analysis TIMEOUT are exclusions (corrected, item 2) | DEV 26 (D16) | | | |
 | E50 | MG-806 | contrast / C05-R3 | K-SHR, K-TRC | At least 25 codes; about 1,000 items x 4 arms | Reachable codes; fewer than 25 is not_estimable | DEV 26 (D17) | | | |
 | E51 | MG-808 | check / none | K-INF, K-SHR, K-EXP, K-TRC | 10 rules, at least 200 positives and 200 hard negatives each | 9 registered rules + 1 added; a rule under 200/200 is `undetermined`; development split excluded | DEV 26 (D18); V2:15, 18, 19, 29 | | | |
 | E52 | MG-809 | contrast / C01-R4 | K-NR, K-EXP, K-SHR | Primary 240 passages | 240; tritone case and `as` arm not run | V2:13, 14, 15, 33 | | | |
@@ -312,7 +312,7 @@ Quotes are short. Each names its line.
 
 - Limits: for generated cases, a pair with no violation bounds its rate "below about 0.003 (rule of three)" (REG:730).
 - n: census of declared pairs plus 1,000 generated cases per relation and class (REG:730).
-- Quiet window with `--max-seconds` stops (MAT:82-83). If a stop cuts the generated cases, the stated bound loosens.
+- Quiet window; calls over the 3600 s analysis TIMEOUT are exclusions (MAT:82-83; corrected, item 2). If exclusions cut the generated cases, the stated bound loosens.
 
 ### E42 (MG-799), check
 
@@ -361,7 +361,7 @@ Quotes are short. Each names its line.
 ### E49 (MG-805), check
 
 - Limits: the zero-failure bound is "a bound for the declared generator, not an interval" (REG:926).
-- n: 80,000 cases (REG:926). Quiet window with `--max-seconds` stops (MAT:83).
+- n: 80,000 cases (REG:926). Quiet window; calls over the 3600 s analysis TIMEOUT are exclusions (MAT:83; corrected, item 2).
 - Exposure: development and dry runs used fuzz seeds on the registered list, so some cases were generated before
   (DEV 26, D16). Post-gate check on seeds (MAT:48).
 
@@ -455,7 +455,7 @@ Quotes are short. Each names its line.
 | X4 | The new runner (runner_slim) is about 2.5x slower; run folders were identical in the serial comparison. Round 8 item. | MAT:23, MAT:34, BRN:45 | E06, E29 named; all runner entries | |
 | X5 | Arm C admitted on measured cost, not the per-cell worst case. Stage 2's n follows measured cost; results exploratory. | DEV 34 (origin/main:233) | RP-031 stage 1, paid supplement | |
 | X6 | Per-request timeout 600 s and a 1.00 USD margin that can only lower stage 2's n. | DEV 32, DEV 33 | RP-031, paid supplement | |
-| X7 | Quiet windows: E46 (process snapshots), E41 and E49 (`--max-seconds` stops). Every other entry records the active agent count, since Round 8 runs in parallel (OD-R8-16). Throttle signal above about 1.5x gate time. | MAT:80-86 | E41, E46, E49; all others for load | |
+| X7 | Quiet windows: E46 (process snapshots), E41 and E49 (3600 s per-call analysis TIMEOUT; see X7 corrected). Every other entry records the active agent count, since Round 8 runs in parallel (OD-R8-16). Throttle signal above about 1.5x gate time. | MAT:80-86 | E41, E46, E49; all others for load | |
 | X8 | Holdout sealed: E43 and E63 not run; MG-776 verification not run in this window. | MAT:85, BRN:25-26, BRN:126 | E43, E63, E39 coverage, E26 bundle | |
 | X9 | Regenerated corpus (X38) is a new sample from a later build and possibly a later model snapshot; the original census and X8 stay the historical record. | DEV 23, DEV 25, V2:58 | E02, E04, E07, E13, E29, E44, E48, E56, E57, E58, E59 | |
 | X10 | Track C equivalence: old vs new code compared on development, synthetic and planted inputs only; open items carried as deviations. | DEV 26, V2:57 | E04, E07, E13, E15, E17, E32, E44, E49, E50, E51, E56, E57, E58 | |
