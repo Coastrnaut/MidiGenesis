@@ -81,6 +81,7 @@ private slots:
     void c33StrictOptionsRefused();
     void c33AisongSeedBriefIdAndHints();
     void c33KeepCopyCopiesAndVerifies();
+    void reserveRoleFlags();
 
 private:
     QTemporaryDir dir_;
@@ -922,6 +923,118 @@ void TestRealValidationConnect::c33KeepCopyCopiesAndVerifies() {
                   "http://127.0.0.1:9/", "--mock", "yes", "--songs-root", path("c33-copy-songs"), "--keep-copy", path("c33-copy-blocker")}),
              4);
     QCOMPARE(readJson(QDir(path("c33-aisong-copy-bad")).filePath("keep-copy.json"))["verified"].asBool(), false);
+}
+
+// Reserve lane, unfrozen build (owner 2026-12-09 23:09 EST, "Both T1 and T2 (Recommended)"; MIDI-lane 2x2, never RC1):
+// aisong --role-max-tokens N (400..4096, default 400) and --role-tool-turns N (2..8, default 4). Mock adapters only.
+void TestRealValidationConnect::reserveRoleFlags() {
+    const QString repo = miniRepo();
+    QVERIFY(!repo.isEmpty());
+    // Range refusals: usage exit 2 before anything is written or sent.
+    const QStringList dry{"aisong", "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes", "--repo", repo, "--dry-run", "yes"};
+    for (const char* v : {"399", "4097", "0", "-400", "abc", "", "1.5", "+500", "400x", "99999999"})
+        QCOMPARE(run(dry + QStringList{"--out", path("rf-bad-t"), "--role-max-tokens", v}), 2);
+    for (const char* v : {"1", "9", "0", "-4", "x", "", "4.0"}) QCOMPARE(run(dry + QStringList{"--out", path("rf-bad-n"), "--role-tool-turns", v}), 2);
+    QVERIFY(!QFileInfo::exists(QDir(path("rf-bad-t")).filePath("dry-run.json")) && !QFileInfo::exists(QDir(path("rf-bad-n")).filePath("dry-run.json")));
+    QCOMPARE(run({"aisong", "--out", path("rf-bad-run"), "--work", path("rf-bad-run-w"), "--provider", "local", "--local-url", "http://127.0.0.1:9/",
+                  "--mock", "yes", "--role-max-tokens", "5000"}),
+             2);
+    QVERIFY(!QFileInfo::exists(QDir(path("rf-bad-run")).filePath("wire.jsonl")) && !QFileInfo::exists(QDir(path("rf-bad-run")).filePath("result.json")));
+    for (const char* v : {"400", "4096"}) QCOMPARE(run(dry + QStringList{"--out", path("rf-ok"), "--role-max-tokens", v}), 0);
+    for (const char* v : {"2", "8"}) QCOMPARE(run(dry + QStringList{"--out", path("rf-ok"), "--role-tool-turns", v}), 0);
+
+    // Dry run: role calls priced at max(--max-tokens, --role-max-tokens); both settings recorded.
+    const QString ledger = ringLedger("ring-rf-dry", 200'000'000, 0);
+    QVERIFY(!ledger.isEmpty());
+    const QStringList cdry{"aisong", "--provider", "claude", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes", "--repo", repo,
+                           "--dry-run", "yes", "--max-tokens", "1000"};
+    QCOMPARE(run(cdry + QStringList{"--out", path("rf-dry-def")}), 0);
+    QCOMPARE(run(cdry + QStringList{"--out", path("rf-dry-big"), "--role-max-tokens", "4096", "--role-tool-turns", "6"}), 0);
+    const Json dd = readJson(QDir(path("rf-dry-def")).filePath("dry-run.json"));
+    const Json db = readJson(QDir(path("rf-dry-big")).filePath("dry-run.json"));
+    QCOMPARE(dd["role_max_tokens"].asInt(), std::int64_t(400));
+    QCOMPARE(dd["role_tool_turns"].asInt(), std::int64_t(4));
+    QCOMPARE(db["role_max_tokens"].asInt(), std::int64_t(4096));
+    QCOMPARE(db["role_tool_turns"].asInt(), std::int64_t(6));
+    QCOMPARE(dd["cells"].asArray()[1]["max_tokens"].asInt(), std::int64_t(1000));  // the existing request limit when larger
+    QCOMPARE(db["cells"].asArray()[1]["max_tokens"].asInt(), std::int64_t(4096));
+    QCOMPARE(db["cells"].asArray()[0]["worst_usd"].asDouble(), dd["cells"].asArray()[0]["worst_usd"].asDouble());  // plan cell unchanged
+    QVERIFY(db["cells"].asArray()[1]["worst_usd"].asDouble() > dd["cells"].asArray()[1]["worst_usd"].asDouble());
+    QVERIFY(db["run_worst_usd"].asDouble() > dd["run_worst_usd"].asDouble());
+
+    // Defaults are byte-identical: no flags and explicit 400/4 send the same requests (request hashes) and make the same song.
+    const QStringList base{"aisong", "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes"};
+    auto hashes = [&](const QString& cp) {
+        QStringList h;
+        for (const auto& line : readLines(cp)) {
+            const Json o = Json::parse(line.toStdString()).value();
+            if (o["event"].asString() == "dispatch") h << QString::fromStdString(o["request_hash"].asString());
+        }
+        return h;
+    };
+    QCOMPARE(run(base + QStringList{"--out", path("rf-def"), "--work", path("rf-def-w"), "--checkpoint", path("rf-def.jsonl")}), 0);
+    QCOMPARE(run(base + QStringList{"--out", path("rf-400"), "--work", path("rf-400-w"), "--checkpoint", path("rf-400.jsonl"), "--role-max-tokens", "400",
+                                    "--role-tool-turns", "4"}),
+             0);
+    const Json rdef = readJson(QDir(path("rf-def")).filePath("result.json"));
+    const Json r400 = readJson(QDir(path("rf-400")).filePath("result.json"));
+    QVERIFY(hashes(path("rf-def.jsonl")).size() >= 3);
+    QCOMPARE(hashes(path("rf-def.jsonl")), hashes(path("rf-400.jsonl")));
+    QCOMPARE(rdef["final"]["score_hash"].asString(), r400["final"]["score_hash"].asString());
+    QCOMPARE(rdef["role_max_tokens"].asInt(), std::int64_t(400));
+    QCOMPARE(rdef["role_tool_turns"].asInt(), std::int64_t(4));
+    // A raised cap changes the role requests (max_tokens is part of the request hash) and is recorded.
+    QCOMPARE(run(base + QStringList{"--out", path("rf-big"), "--work", path("rf-big-w"), "--checkpoint", path("rf-big.jsonl"), "--role-max-tokens", "1500"}), 0);
+    QVERIFY(hashes(path("rf-big.jsonl")) != hashes(path("rf-def.jsonl")));
+    QCOMPARE(readJson(QDir(path("rf-big")).filePath("result.json"))["role_max_tokens"].asInt(), std::int64_t(1500));
+
+    // A resume must use its checkpoint's flags: other values are refused (exit 2) before anything is sent.
+    QCOMPARE(run(base + QStringList{"--out", path("rf-resume-bad"), "--work", path("rf-resume-bad-w"), "--checkpoint", path("rf-big.jsonl")}), 2);
+    const Json rb = readJson(QDir(path("rf-resume-bad")).filePath("result.json"));
+    QCOMPARE(rb["mock_adapter_calls"].asInt(), std::int64_t(0));
+    QVERIFY2(rb["error"].asString().find("checkpoint settings differ") != std::string::npos, rb.dump().c_str());
+    QCOMPARE(run(base + QStringList{"--out", path("rf-resume-ok"), "--work", path("rf-resume-ok-w"), "--checkpoint", path("rf-big.jsonl"), "--role-max-tokens",
+                                    "1500"}),
+             0);
+    QCOMPARE(readJson(QDir(path("rf-resume-ok")).filePath("result.json"))["mock_adapter_calls"].asInt(), std::int64_t(0));  // all replayed
+    // A checkpoint written without a settings line (the build before these flags) ran with the defaults.
+    QStringList legacy;
+    for (const auto& line : readLines(path("rf-def.jsonl")))
+        if (Json::parse(line.toStdString()).value()["event"].asString() != "aisong_settings") legacy << line;
+    QCOMPARE(legacy.size(), readLines(path("rf-def.jsonl")).size() - 1);
+    QFile lf(path("rf-legacy.jsonl"));
+    QVERIFY(lf.open(QIODevice::WriteOnly));
+    lf.write((legacy.join('\n') + '\n').toUtf8());
+    lf.close();
+    QCOMPARE(run(base + QStringList{"--out", path("rf-legacy-bad"), "--work", path("rf-legacy-bad-w"), "--checkpoint", path("rf-legacy.jsonl"), "--role-tool-turns",
+                                    "6"}),
+             2);
+    QCOMPARE(run(base + QStringList{"--out", path("rf-legacy-ok"), "--work", path("rf-legacy-ok-w"), "--checkpoint", path("rf-legacy.jsonl")}), 0);
+    QCOMPARE(readJson(QDir(path("rf-legacy-ok")).filePath("result.json"))["mock_adapter_calls"].asInt(), std::int64_t(0));
+
+    // A tool call that needs about 1200 output tokens (--mock-script long_tool) fits at 1500 and is cut off at 400.
+    const QStringList lt = base + QStringList{"--mock-script", "long_tool"};
+    run(lt + QStringList{"--out", path("rf-long-1500"), "--work", path("rf-long-1500-w"), "--role-max-tokens", "1500"});
+    run(lt + QStringList{"--out", path("rf-long-400"), "--work", path("rf-long-400-w")});
+    const Json g15 = readJson(QDir(path("rf-long-1500")).filePath("result.json"))["generation"];
+    const Json g4 = readJson(QDir(path("rf-long-400")).filePath("result.json"))["generation"];
+    QVERIFY2(g15["tool_calls_by_name"]["song_summary"].asInt() >= 1, g15.dump().c_str());
+    QVERIFY2(g15["tool_loop_failures"].dump().find("response.truncated") == std::string::npos, g15.dump().c_str());
+    QVERIFY2(g4["tool_loop_failures"].dump().find("response.truncated") != std::string::npos, g4.dump().c_str());
+    QCOMPARE(g4["tool_calls_by_name"]["song_summary"].asInt(), std::int64_t(0));
+
+    // --role-tool-turns 2: every tool loop is offered at most 2 provider calls.
+    QCOMPARE(run(base + QStringList{"--out", path("rf-turns2"), "--work", path("rf-turns2-w"), "--role-tool-turns", "2"}), 0);
+    const Json t2 = readJson(QDir(path("rf-turns2")).filePath("result.json"));
+    QCOMPARE(t2["role_tool_turns"].asInt(), std::int64_t(2));
+    int offered = 0;
+    for (const auto& e : t2["generation"]["tool_decisions"].asArray()) {
+        const std::string m = e.asString();
+        if (m.find("tool loop offered") == std::string::npos) continue;
+        ++offered;
+        QVERIFY2(m.find("up to 2 provider call(s)") != std::string::npos, m.c_str());
+    }
+    QVERIFY(offered >= 1);
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_connect, TestRealValidationConnect)

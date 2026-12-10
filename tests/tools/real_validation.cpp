@@ -1209,6 +1209,10 @@ int finishDryRun(const QString& outDir, Json j, const Json& cells, double runWor
         std::printf("  cell %-40s requests %3lld worst_usd %.6f\n", c["cell"].asString().c_str(), static_cast<long long>(c["requests"].asInt()),
                     c["worst_usd"].asDouble());
     std::printf("  run worst_usd %.6f\n", runWorst);
+    if (j.contains("role_max_tokens"))  // reserve lane (aisong)
+        std::printf("  role settings: --role-max-tokens %lld --role-tool-turns %lld (role calls priced at max_tokens %lld)\n",
+                    static_cast<long long>(j["role_max_tokens"].asInt()), static_cast<long long>(j["role_tool_turns"].asInt()),
+                    static_cast<long long>(cells.asArray().back()["max_tokens"].asInt()));
     const Json& caps = j["caps"];
     if (caps.contains("cap_usd"))
         std::printf("  cap %.6f USD, committed %.6f, room %.6f%s\n", caps["cap_usd"].asDouble(), caps["committed_usd"].asDouble(), caps["room_usd"].asDouble(),
@@ -2157,6 +2161,8 @@ std::string mockPlanMgl() {
 // Scripted tool-capable adapter: the first request without tools gets the MGL plan (plan_fail: every request without
 // tools gets text without a plan); a request offering song_summary gets one song_summary call, the follow-up with the
 // tool result an end turn.
+// Reserve lane (--mock-script long_tool): output tokens of the scripted song_summary tool call.
+constexpr int kMockLongToolTokens = 1200;
 class MockAdapter : public ai::ModelProvider {
 public:
     MockAdapter(ai::ProviderKind kind, std::shared_ptr<MockAdapterState> s) : kind_(kind), s_(std::move(s)) {}
@@ -2191,7 +2197,16 @@ public:
         } else if (r.tools.empty() && (!s_->planSent || s_->script == "plan_always")) {
             s_->planSent = true;
             out.text = mockPlanMgl();
+        } else if (offersSummary && !followUp && s_->script == "long_tool" && r.maxTokens < kMockLongToolTokens) {
+            // Reserve lane: the scripted tool call needs kMockLongToolTokens output tokens; a smaller limit cuts it off
+            // (the typed truncation the adapters report; the output tokens spent are the whole limit).
+            out.ok = false;
+            out.usage.outputTokens = r.maxTokens;
+            out.stopReason = ai::StopReason::MaxTokens;
+            out.stopReasonRaw = "max_tokens";
+            out.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "response.truncated", "scripted mock: the tool call did not fit the output limit", 200);
         } else if (offersSummary && !followUp) {
+            if (s_->script == "long_tool") out.usage.outputTokens = kMockLongToolTokens;
             out.toolCalls = {ai::ToolCall{"call-" + std::to_string(s_->calls.load()), "song_summary", Json::object()}};
             out.stopReason = ai::StopReason::ToolUse;
             out.stopReasonRaw = "tool_use";
