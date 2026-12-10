@@ -8,14 +8,15 @@
 - [ ] T001 Create tests/governance/r8/loc-classes.tsv with the seed rows of research R2 (`pattern<TAB>class<TAB>note`;
   class one of `source|test|generated|vendor|docs|spec|config|script`), covering every current top-level path
 - [ ] T002 Create tests/governance/r8/regex-purposes.tsv with the header `file<TAB>digest<TAB>purpose<TAB>reviewer`
-  (rows added in T010 from the first repository run, only where the purpose is evident from the code)
+  (header only: purposes are reviewer data under Q-R8-2, so the feature agent adds no row and every pattern
+  starts `unclassified`; the self-test plants its own table)
 
 ## Phase 2: User Story 1 - Classified line counts (P1) MVP
 
 - [ ] T003 [US1] Planted self-test cases in tools/repo_check/checks/loc_census.cpp: hand-counted C++ file
   (physical 10, non-blank 8, non-comment 5, `//` in a string and a raw string), CMake bracket comment, Python `#`,
   text file, CRLF and no final LF, unterminated block comment, unknown path (exit 1), generated exact path wins over
-  folder prefix, class table errors (unknown class, duplicate pattern: exit 2), deterministic output
+  folder prefix, per-class physical lines sum to the total (SC-002), class table errors (unknown class, duplicate pattern: exit 2), deterministic output
 - [ ] T004 [US1] Implement counting state machines, language by name (Clarifications), class table, `loc.tsv` and
   `summary.txt` (invariant "noncomment <= nonblank <= physical") in tools/repo_check/checks/loc_census.cpp
 
@@ -58,7 +59,7 @@
   `governance.r8_regex_census`, `_selftest`, `governance.r8_dep_graph_selftest`, `governance.r8_dep_graph_fixture`
   (SKIP_REGULAR_EXPRESSION "SKIPPED:"), `governance.r8_read_trace_selftest`, `governance.r8_read_trace_fixture`, the
   fixture executable target; add the four checks to tests/repo_check/parity/r8-g2.json
-- [ ] T014 First repository runs: fill purpose rows that are evident (T002 file), fix class table gaps; reconfigure,
+- [ ] T014 First repository runs: fix class table gaps (every top-level path classed; purpose table stays empty); reconfigure,
   build and run targeted tests through the token wrappers (the new tests, `^(governance|docs)\.`); record results
 
 ## Dependencies
