@@ -13,6 +13,25 @@ through F14", exit "safe locked repair refusal") and §6 R8F21-AC04. Predecessor
 uses the MG-1055 repair preview. Draft predecessor MG-1059 (scoped regeneration, later id) is not a dependency; undo
 (R8F21-AC05, shared with R8F14-AC04) stays with F14.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended reversible default (no blocking questions).
+
+- Q: What exactly is the "canonical hash" of a song? → A: The SHA-256 (lower-case hex) of the song's existing
+  deterministic JSON serialisation dumped compactly; the same function is used before and after so equality is exact.
+- Q: Does a lock refusal happen before or after the repaired copy is built? → A: The copy is built first (in memory
+  only), then checked; on refusal the copy is discarded and only the refusal is returned, so the check uses the same
+  rule as every versioned change.
+- Q: May a repair exempt a lock that the person has already agreed to release? → A: No. This feature never takes an
+  exemption list; releasing a lock is the person's separate action, after which a new request is made.
+- Q: How is the "scope change" offered? → A: As data on the refusal: the violated lock keys (for example
+  `region:rl1`, `note:17`, `track:3`) and a one-line text naming the lock to release or the note to exclude; no
+  dialog, no automatic retry.
+- Q: Which fields may the hanging-note repair change? → A: Only the note's duration; start, pitch, velocity, id and
+  every other note, chord, control and section stay identical, which the scope check verifies field by field.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A repair never touches protected material (Priority: P1)
@@ -101,7 +120,7 @@ note one tick outside the span or on another track.
 
 ## Assumptions
 
-- The canonical hash is the SHA-256 of the existing canonical song serialisation.
+- The canonical hash is the SHA-256 of the existing deterministic song JSON serialisation (compact dump).
 - Only repairs that have a preview (MG-1055 hanging note; MG-1054 out-of-range octave move when added later) are
   requestable; other findings report `repair.unavailable`.
 - Asking for a scope change means returning the needed change to the caller; locks are changed only by the person
