@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <set>
 
+#include "midigenesis/core/text.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/permissions.h"
 #include "midigenesis/mcp/quotas.h"
@@ -18,11 +19,7 @@ namespace mg::mcp {
 
 namespace {
 
-std::string lower(std::string_view s) {
-    std::string out(s);
-    for (auto& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return out;
-}
+std::string lower(std::string_view s) { return mg::text::asciiLower(s); }  // MG-1023: shared helper
 
 bool cleanText(const std::string& s, std::size_t maxBytes) {
     if (s.empty() || s.size() > maxBytes) return false;
