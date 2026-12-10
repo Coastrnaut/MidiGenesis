@@ -40,8 +40,8 @@
 ## Phase 6: Polish and cross-cutting
 
 - [X] T013 Register in tests/governance/CMakeLists.txt (S11, MG-1004 first): governance.r8_dispositions, governance.r8_dispositions_selftest, governance.r8_oracle_isolation, governance.r8_run_honesty, governance.r8_run_honesty_selftest with the pass expressions of contracts/cli.md, labels `governance`, TIMEOUT 600; add the parity records to tests/repo_check/parity/r8-g1.json and the honesty reasons to tests/r6/end_user_paths/honesty-reasons.json; every new driver starts with cmake_minimum_required
-- [ ] T014 Reconfigure and build mg_repo_check through the build token; run `ctest -R "^governance\.r8_(dispositions|oracle_isolation|run_honesty)"`, `^governance\.(r6_repo_check_batch_parity|r6_test_honesty|cmake_script_policy|oracle_independence)$` and `^(governance|docs)\.` through the test token (`-j 4 --timeout 900`); record results here
-- [ ] T015 Record the MG-1005 later-id ordering in the ledger notes at record time (lead) and in the G1 report; checklist count `grep -c "\- \[ \]" specs/1004-mg-1004-disposition-table-every-governance-check/checklists/*.md` is 0
+- [X] T014 Reconfigure and build mg_repo_check through the build token; run `ctest -R "^governance\.r8_(dispositions|oracle_isolation|run_honesty)"`, `^governance\.(r6_repo_check_batch_parity|r6_test_honesty|cmake_script_policy|oracle_independence)$` and `^(governance|docs)\.` through the test token (`-j 4 --timeout 900`); record results here
+- [X] T015 Record the MG-1005 later-id ordering in the ledger notes at record time (lead) and in the G1 report; checklist count `grep -c "\- \[ \]" specs/1004-mg-1004-disposition-table-every-governance-check/checklists/*.md` is 0
 
 ## Dependencies
 
@@ -55,3 +55,21 @@
 ## Implementation strategy
 
 MVP is US1 (the table and its check); US2 and US3 are independent proofs that land in the same branch.
+
+## Results
+
+- 2026-12-09, slot-1 Ninja Release build through the build token; CTest through the test token (`-j 4 --timeout 900`,
+  logs C:\GIT\MidiGenesis-tmp\mg-1000-1004-governance\t7.log, t8.log, t9.log).
+- Targeted (t7): 10/10 passed: governance.r8_dispositions, r8_dispositions_selftest (15 cases), r8_oracle_isolation
+  (3/3 contaminated refused, 1/1 clean accepted, real list clean), r8_run_honesty (5 cases, failure records kept
+  for the 3 refusals), r8_run_honesty_selftest (9 cases), r6_repo_check_batch_parity, r6_test_honesty,
+  cmake_script_policy, cmake_script_policy_selftest, oracle_independence.
+- `^(governance|docs)\.` (t8): 371/377 passed. The known failures named in the brief were r6_ledger_lint,
+  r6_spec_frozen_at_gate, round6_migration (the MG-769 notes) and temp_leak. r6_evidence_build_record fails because
+  Round 8 changed build inputs (cmake/integration_review.cmake, tools/ledger/CMakeLists.txt) after the MG-769 freeze
+  (open question for the lead). r6_pin_manifest failed on an unclassified planted digest in the MG-1003 citation
+  driver; it is fixed by a pin rule and a regeneration with cmake/goldens_update.cmake and passes on its rerun (t9, 1/1).
+- Table: 323 registered governance tests, keep 311, undecided 12 (document checks), 0 migrate or retire (records
+  only, no retirement here); 162 without a mutation group, listed as gaps for MG-1021/MG-1087.
+- Later-id ordering after MG-1005: dispositions_list.cmake reads CTest json-v1 directly (MG-1005's planned
+  contract); recorded here and in the G1 report; the lead names it in the ledger notes at record time.
