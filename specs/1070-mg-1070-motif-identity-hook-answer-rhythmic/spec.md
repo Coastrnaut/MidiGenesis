@@ -17,6 +17,28 @@ transform library (F16 is its single writer). Predecessors MG-1054 (finding reco
 landing finding) and MG-1059 (scope, protected notes and the proposal/acceptance path through which developed material
 is written into the song).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: In a diatonic answer, which scale degree does a chromatic source note follow? → A: The scale degree below it (the
+  rule the MGL theme development already uses), keeping its chromatic offset; the pair is reported `chromatic_source`.
+- Q: What does dotted pairing do with an odd note or an unequal pair? → A: Only adjacent notes of equal duration
+  starting a pair are changed (3:1 of their sum); an unpaired last note or an unequal pair is kept as is; when no pair
+  qualifies the relation is refused with `motif.invalid` ("no equal pair").
+- Q: How are the notes of a new phrase ending chosen? → A: Deterministically and without a seed: the final N beats keep
+  the source rhythm, and their pitches step by scale steps from the last retained note towards the landing degree, the
+  last note being the landing degree nearest to the note before it; with an `open` landing the source pitches of the
+  final beats are moved by one scale step (a varied but unlanded ending).
+- Q: What is the span of a figure taken from notes? → A: The selected tick range's length, not the last note's end, so
+  trailing rests count and duration-plus-rest sums are exact.
+- Q: How does developed material reach the song? → A: As an MG-1059 proposal whose result is the song with the
+  developed notes in the target range and whose declared scope is that target tick range on the target track; the
+  same lock and outside-scope post-check and the compare-and-commit acceptance apply. The target range need not be
+  whole bars.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person who has a hook and wants an answer phrase, a rhythmic variant or a different ending that is
@@ -40,7 +62,7 @@ duration and pitch; compare with the result; check the hook is exact.
    equal duration and velocity, and every hook note is unchanged.
 2. **Given** a diatonic answer (+3 scale steps in C major), **When** it is created, **Then** each answer note is the
    source note's scale degree +3, the interval relationship is reported per note pair, and a source note outside the
-   scale is reported as `chromatic_source` and moved by the same semitone offset as its nearest scale neighbour.
+   scale is reported as `chromatic_source` and follows the scale degree below it, keeping its chromatic offset.
 3. **Given** an answer that would put a note outside the track's range (negative), **When** it is created without an
    octave permission, **Then** it is refused with `motif.range` naming the first note; **When** the person allows the
    octave alternative, **Then** the whole answer is moved by one octave towards the range and the report says so.
@@ -101,26 +123,29 @@ and the landing finding.
 
 - **FR-001 (figure from notes)**: The system MUST build a motif figure from actual song notes: a selected track and tick
   range (and optional pitch range), giving each note's onset relative to the range start, duration, velocity, lock
-  state, pitch and scale degree in the sounding key, plus the span. The figure keeps exact pitches so real
+  state, pitch and scale degree in the sounding key, plus the span (the selected range's length, so trailing rests count). The figure keeps exact pitches so real
   transposition never rounds through scale degrees.
 - **FR-002 (answer)**: A literal answer MUST copy the figure to a target position with either a real offset in semitones
   or a diatonic offset in scale steps, keeping onsets (shifted by the target offset), durations and velocities. A note
   leaving the track range MUST refuse with `motif.range`, unless the octave alternative was allowed, in which case the
   whole answer moves by whole octaves towards the range and the report states the octave shift.
 - **FR-003 (rhythmic variation)**: The permitted rhythm relations MUST be: displacement (cyclic within the span), dotted
-  pairing (each pair of equal adjacent notes becomes 3:1), rational augmentation/diminution (the MG-223 ratios, only
+  pairing (each pair of equal adjacent notes becomes 3:1 of their sum; unpaired or unequal notes are kept; no
+  qualifying pair refuses with `motif.invalid`), rational augmentation/diminution (the MG-223 ratios, only
   when the result fits the span), and rotation of durations. Each MUST keep the pitch sequence and the span; a result
   with a note past the span refuses with `motif.overrun`; a non-positive or below-minimum duration with
   `motif.invalid`; a change to a locked note with `motif.locked`.
 - **FR-004 (phrase ending)**: An ending variation MUST keep every note that starts before the final N beats (default 2)
-  and regenerate only the final N beats, choosing the last note's pitch from the requested landing degree when
-  requested; the landing MUST be evaluated from the notes as an MG-1054 finding (code `motif.landing`): hard `met` or
+  and rewrite only the final N beats deterministically: the source rhythm is kept and pitches step by scale steps from
+  the last retained note towards the landing degree (the last note is the landing degree nearest the note before it);
+  with an `open` landing the final beats' source pitches move by one scale step; the landing MUST be evaluated from the notes as an MG-1054 finding (code `motif.landing`): hard `met` or
   `violated` when a degree was requested, advisory when the request is `open`.
 - **FR-005 (relationship report)**: Every development MUST return a relation report built from the actual notes: per
   note pair the source and result onset, duration and pitch, the measured interval and time offset, and whether the
   declared relation holds. A label alone never counts as the relation holding.
 - **FR-006 (writing into the song)**: Developed material MUST be written only through the MG-1059 scope and proposal
-  path: the target range is the scope, the source and every protected note stay exact, and acceptance uses
+  path as a proposal whose declared scope is the target tick range on the target track (not necessarily whole
+  bars): the target range is the scope, the source and every protected note stay exact, and acceptance uses
   compare-and-commit.
 - **FR-007 (existing transforms unchanged)**: The twelve MG-223 transforms and their catalog strategies MUST give
   byte-identical results on their existing tests and catalog fixtures.
