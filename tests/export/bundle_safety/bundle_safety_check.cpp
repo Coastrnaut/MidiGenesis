@@ -202,7 +202,7 @@ MG_TEST_MAIN_ARGS(bundle_safety_check, int argc, char** argv) {
             const std::pair<const char*, std::string> names[] = {
                 {"name_reserved", "CON"},
                 {"name_reserved_ext", "aux.txt"},
-                {"name_unicode", "Caf\xC3\xA9 \xC3\x9Cn\xC3\xAFcode"},
+                {"name_unicode", "Caf\xC3\xA9 \xC3\x9Cn\xC3\xAF" "code"},
                 {"name_invalid", "a:b*c?"},
                 {"name_separator", "AC/DC"},
             };
