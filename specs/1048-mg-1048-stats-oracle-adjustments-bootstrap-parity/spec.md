@@ -18,6 +18,25 @@ parity oracle (owner rule "Round 8 all C++"); `governance.r6_stats_parity` gains
 The bootstrap exact mode consumes the index matrix the product exports (format fixed by MG-1042, F46 schema seam), so
 the oracle checks the product's quantile arithmetic on the product's own draws without reproducing its generator.
 
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: Which index-matrix format does exact mode read while MG-1042 is not yet merged? → A: Exactly the format MG-1042
+  fixes; the exact-mode goldens are written only after MG-1042 is merged into this branch (implement waits); no
+  provisional format is invented.
+- Q: Which quantile rule do the bootstrap intervals use? → A: The rule stated in the MG-721 contract text for
+  `percentile_bootstrap_ci` and `cluster_bootstrap_ci`; the oracle's protocol quotes it with its source line, and the
+  goldens' working applies it by hand.
+- Q: How are the product's values obtained for parity without changing the product? → A: Through the product's
+  existing command surfaces (`midigenesis_studio_core stats ...` and `mg_core_tests r6_stats_parity`), the same ones
+  `governance.r6_stats_parity` uses.
+- Q: How is a "planted wrong product value" made without editing the product? → A: The parity driver alters one
+  recorded product result per method group in its own working copy before comparison (test-only), and both oracle legs
+  must flag it.
+- Q: Is BCa in scope? → A: No: the MG-721 reference ids have no BCa case; BCa is listed in the parity report as "not in
+  the oracle: no committed case; follow-up if the F31 consumer census needs it".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Multiplicity adjustments (Priority: P1)
@@ -100,7 +119,7 @@ oracle's methods before research can rule on retiring `stats.py`.
 - BH monotonicity: adjusted p never decreases with rank and never exceeds 1.
 - Bootstrap with one unit, or all units equal: interval collapses to the value.
 - The index export format not yet merged from MG-1042: implement waits (stated in Assumptions); exact mode goldens use
-  the format as MG-1042 fixes it.
+  the format as MG-1042 fixes it, written after MG-1042 is merged.
 - Monte Carlo failure: a bound outside the tolerance is a finding, never a tolerance change.
 
 ## Requirements *(mandatory)*
@@ -135,7 +154,11 @@ oracle's methods before research can rule on retiring `stats.py`.
 - **FR-008**: `governance.r6_stats_parity_native` is registered beside `governance.r6_stats_parity` (which stays
   unchanged); it reports Not Run for the Python leg on an unpinned CPython and still fails on a product-versus-native
   difference.
-- **FR-009**: The parity report lists every MG-721 id not implemented by the oracle with a reason.
+- **FR-009**: The parity report lists every MG-721 id not implemented by the oracle, and BCa, with a reason.
+- **FR-013**: The product's values come only from its existing command surfaces (`midigenesis_studio_core stats`,
+  `mg_core_tests r6_stats_parity`); planted wrong product values are made in the driver's working copy of the product
+  results, never in the product.
+- **FR-014**: The bootstrap intervals use the quantile rule of the MG-721 contract text, quoted in the oracle protocol.
 - **FR-010**: The independence guard covers the new sources (no product headers, no shared 8+ digit constants with the
   product stats files, protocol updated); guard edits follow MG-1047's (S18).
 - **FR-011**: No change under `src/`, `include/`, `scripts/experiments/` (stats.py kept) or the MG-721 reference files.
