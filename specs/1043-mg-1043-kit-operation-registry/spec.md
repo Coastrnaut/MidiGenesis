@@ -236,7 +236,8 @@ attempt and artifact counts equal the old runner's.
 - **FR-009**: Before the first operation, `kit run` MUST compare the environment pin (`mg.kit.environment/1`:
   pinned fields `build_id`, `tool_version`, `platform`, `operation_versions`; report-only fields `host`, `cpu_count`,
   `temp_dir`) with the actual values; a pinned difference sets every attempt `not_run` with
-  `environment_mismatch: <field>` and enters no operation; report-only differences are recorded and allowed.
+  `environment_mismatch: <field>` and enters no operation; report-only differences are recorded and allowed. A pinned mismatch is not a refusal: exit 0, run status
+  `not_run`.
 - **FR-010**: The first registered operations MUST be `generate_strategy/1` (strategy id, role, bars, parameters,
   seed substream named by the attempt id; uses the existing strategy registry, no second registry), `null_base/1`
   (output = base song bytes; M4) and `cli_export/1` (real studio executable path given on the command line, child
@@ -248,13 +249,17 @@ attempt and artifact counts equal the old runner's.
 - **FR-012**: Child processes MUST be started through the existing bounded process helper (real kill and restart);
   a timeout kills the child and its descendants, removes the attempt's partial output and records `timeout`; a
   non-zero exit records `child_failed` with the exit code and the last redacted stderr line; a test may not replace
-  the child with a direct function call.
+  the child with a direct function call. "Redacted" means the existing evidence redaction (key-like tokens, user
+  home paths and host names replaced) is applied and the line is cut to 300 characters. A child that writes outside
+  its output folder (found by listing the run folder after the attempt) makes the attempt `failed` with `output_escape`.
 - **FR-013**: The run result `mg.kit.result/1` MUST have a documented field order and types; `kit parity --kit FILE
   --old FILE --approved FILE` compares it with the old entry runner's result and fails on any difference not listed
   in the approved-difference file (`mg.kit.approved_differences/1`).
 - **FR-014**: Artifacts MUST be written to a temporary name and renamed only after the write completes; a kill at the
   write pause point leaves no accepted partial artifact; `--resume` records the interrupted attempt `failed`
-  (`interrupted`) and continues with the remaining attempts.
+  (`interrupted`) and continues with the remaining attempts; attempts
+  already `ok` are never rerun; if the kit process itself is killed while a child runs, the next start kills nothing
+  (the bounded helper ties the child to the parent's job) and records that attempt `interrupted`.
 - **FR-015**: Each run MUST record `processes_started` and per-attempt `layers` (`in_process` or `child`); `kit
   overhead --kit FILE --old FILE` reports both paths' counts side by side and the evidence item counts; it fails if the
   kit's attempts, artifacts or checks are fewer than the old runner's.
