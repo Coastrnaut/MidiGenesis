@@ -52,3 +52,17 @@ wrappers (`-DMODE=try`, -j 8, below-normal, ctest -j 4 --timeout 900).
 ## Implementation Strategy
 
 MVP = US1 (AC04). Then US2. WIP commit per phase.
+
+## Notes
+
+- T001: branch round8/mg-1022-1027 from origin/round8/integ-next 23aa63791. The WIN wait is replaced by the lead's go of
+  2026-12-10: branch-only work, the RC1 bin-root and run folders are untouched (spec Clarifications session 2026-12-10).
+- T002/T005 deviations (spec Clarifications session 2026-12-10): the tree test uses heartbeat files instead of pid files
+  (`tree_sleep <beat>` starts the grandchild `beat <beat>.grand` and beats to `<beat>.child`); the case passes when both
+  files grew before the stop and neither grows over 1.5 s after it, the same check on Windows, Linux and macOS without
+  pid probing. The limit is 5 s (not 2 s) so the grandchild has started under load. Extra modes: `beat`, `print_env`,
+  `pwd` for the env and cwd cases.
+- T006/T007: leftovers are stopped after a normal exit too (job / process group); a Windows loader failure
+  (0xC0000142 / 0xC000012D with no output) is StartFailed with the exit code kept; POSIX reports a signal end as the
+  negated signal number. POSIX code is not compiled locally (no Linux toolchain in this slot); the Linux and macOS CI
+  jobs compile it.
