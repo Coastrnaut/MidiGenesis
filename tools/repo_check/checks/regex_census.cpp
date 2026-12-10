@@ -17,7 +17,7 @@
 #include <set>
 #include <sstream>
 
-#include "../../../tests/oracles/fileformat/sha256.h"
+#include "midigenesis/core/hash.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {
@@ -447,7 +447,7 @@ std::string riskOf(const Pattern& p) {
 int riskRank(const std::string& r) { return r == "high" ? 0 : r == "medium" ? 1 : r == "low" ? 2 : 3; }
 
 std::string digestOf(const Pattern& p) {
-    return oracle::sha256Hex((p.dynamic ? "<dynamic>:" : "") + p.text).substr(0, 12);
+    return mg::sha256Hex(std::string((p.dynamic ? "<dynamic>:" : "")) + p.text).substr(0, 12);
 }
 
 bool excludedPath(const std::string& rel) {
@@ -655,7 +655,7 @@ void selfTest(Cases& c, const Context&) {
             "message(\"MATCHES in a string\")\n"
             "string(REGEX MATCH [=[(x*)*]=] m \"${s}\")\n");
     t.write("out/r6-holdout/h.cpp", "std::regex hidden(\"h\");\n");
-    const std::string boundedDigest = oracle::sha256Hex("^[a-z]{1,8}$").substr(0, 12);
+    const std::string boundedDigest = mg::sha256Hex(std::string("^[a-z]{1,8}$")).substr(0, 12);
     t.write("purposes.tsv", "file\tdigest\tpurpose\treviewer\nsrc/a.cpp\t" + boundedDigest + "\tname check\teng\n");
     const fs::path out = t.root() / "out" / "regex";  // top-level out is never walked
     auto runWith = [&](const std::string& purposes) {
