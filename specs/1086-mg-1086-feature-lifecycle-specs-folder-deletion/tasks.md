@@ -11,7 +11,7 @@ read-only real-tree refusal case.
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `spec_lifecycle.cpp` to mg_ledger_lib in tools/ledger/CMakeLists.txt and dispatch `spec-lifecycle` to `cmdSpecLifecycle` in tools/ledger/main.cpp (usage line added to the header comment)
+- [ ] T001 Add `spec_lifecycle.cpp` to mg_ledger_lib in tools/ledger/CMakeLists.txt and dispatch `spec-lifecycle` to `cmdSpecLifecycle` in tools/ledger/main.cpp (usage line added to the header comment; no other command reaches the lifecycle code, FR-010)
 - [ ] T002 Create tools/ledger/spec_lifecycle.h with the command contract of contracts/cli.md (exit 0/1/2/3) and `int cmdSpecLifecycle(const Paths&, const std::vector<std::string>&)`
 
 ## Phase 2: Foundational
@@ -25,7 +25,7 @@ read-only real-tree refusal case.
 **Goal/Independent test**: `governance.r8_spec_lifecycle_merge` (SC-001, R8F02-AC04).
 
 - [ ] T006 [US1] Implement `status` in tools/ledger/spec_lifecycle.cpp: per ledger feature with a spec_path print `<state> <id> <path>` (active/cited/retired/blocked per data-model.md; a present folder whose file set or bytes differ from its citation is active) and `spec lifecycle: <a> active, <c> cited, <r> retired, <b> blocked`; exit 1 when b > 0; read-only
-- [ ] T007 [US1] Write tests/ledger_cpp/spec_lifecycle/merge.cmake: feature branch with spec, plan, tasks, checklist, amendment and an evidence file; map + status (cited); removal commit; `--no-ff` merge into integration; verify OK, status `0 active, 0 cited, 1 retired, 0 blocked`, `ls-tree` lacks the folder, evidence present; delete branch ref; is-ancestor exit 0 and identical counts; squash variant → status blocked, exit 1; drift variant (edited file in place) → active
+- [ ] T007 [US1] Write tests/ledger_cpp/spec_lifecycle/merge.cmake: feature branch with spec, plan, tasks, checklist, amendment and an evidence file; map + status (cited); removal commit; `--no-ff` merge into integration; verify OK, status `0 active, 0 cited, 1 retired, 0 blocked`, `ls-tree` lacks the folder, evidence present; delete branch ref; is-ancestor exit 0 and identical counts; squash variant → status blocked, exit 1; drift variant (edited file in place) → active; shallow variant (depth-1 clone of the merged repository through file://, made by the driver) → status blocked, exit 1, never retired
 - [ ] T008 [US1] Register `governance.r8_spec_lifecycle_merge` in tests/ledger_cpp/CMakeLists.txt (labels governance;ledger_cpp, PASS_REGULAR_EXPRESSION `merge.cmake: all [0-9]+ cases ok`)
 
 ## Phase 4: User Story 2 - Staged physical deletion with dry run (P1)
@@ -34,7 +34,7 @@ read-only real-tree refusal case.
 
 - [ ] T009 [US2] Implement `plan` in tools/ledger/spec_lifecycle.cpp: eligibility per FR-002, block codes SPEC_NOT_ELIGIBLE, SPEC_UNKNOWN, SPEC_DRIFT, SPEC_DIRTY, SPEC_READER (`git grep -l -F <folder> HEAD` excluding `specs/`, `.autonomy/ledger.json` and the given citation file); writes the plan only when nothing blocks; prints `stage <path>` lines and the summary
 - [ ] T010 [US2] Implement `dry-run` in tools/ledger/spec_lifecycle.cpp: SPEC_PLAN_STALE when HEAD differs; one `git rm --dry-run --` call with the exact path list, compare output set with plan set, SPEC_DIFF extra/missing; never writes
-- [ ] T011 [US2] Implement `apply` in tools/ledger/spec_lifecycle.cpp: authorization first (FR-005, exit 3), re-check plan blocks and dry-run at HEAD (exit 1, no write), `git rm -q --` once per file, verify `git diff --cached --name-status` equals the plan with all `D` else SPEC_STAGED_MISMATCH exit 1; never commits, moves refs or pushes
+- [ ] T011 [US2] Implement `apply --plan FILE --citations FILE --authorization FILE` in tools/ledger/spec_lifecycle.cpp: authorization first (FR-005, exit 3), re-check plan blocks and dry-run at HEAD (exit 1, no write), `git rm -q --` once per file, verify `git diff --cached --name-status` equals the plan with all `D` else SPEC_STAGED_MISMATCH exit 1; never commits, moves refs or pushes
 - [ ] T012 [US2] Write tests/ledger_cpp/spec_lifecycle/delete.cmake: repo with two cited features, product/config/tool files; plan (staged list), dry-run (identical, state unchanged), committed authorization, apply (staged name-status == plan, all D, `git status --porcelain` no other path, product files unchanged); block cases: unknown extra file, drift, dirty, reader in tools/, uncited feature, stale plan, hand-edited plan path outside specs/ (exit 2)
 - [ ] T013 [US2] Register `governance.r8_spec_lifecycle_delete` in tests/ledger_cpp/CMakeLists.txt
 

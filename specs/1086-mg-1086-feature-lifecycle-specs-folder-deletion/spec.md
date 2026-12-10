@@ -167,7 +167,7 @@ that does not exist refuses the same way and the real tree's state is unchanged.
 - **FR-004**: `mg_ledger spec-lifecycle dry-run --plan FILE` MUST compare the plan's path list with `git rm
   --dry-run` of exactly those paths and report `SPEC_DIFF` lines for any difference; it MUST NOT change refs, HEAD,
   the index or the working tree.
-- **FR-005**: `mg_ledger spec-lifecycle apply --plan FILE --authorization FILE` MUST refuse (exit 3,
+- **FR-005**: `mg_ledger spec-lifecycle apply --plan FILE --citations FILE --authorization FILE` MUST refuse (exit 3,
   `SPEC_DELETE_UNAUTHORIZED <reason>`), checked first and before any Git write or plan evaluation, unless the authorization record is inside the
   repository, tracked and unmodified at HEAD, has schema `mg.r8.spec_retirement_authorization/1`, non-empty `amendment`, `wave`,
   `approved_by` and `x06_closeout`, a `plan_sha256` equal to the SHA-256 of the plan file and `features` equal to the
