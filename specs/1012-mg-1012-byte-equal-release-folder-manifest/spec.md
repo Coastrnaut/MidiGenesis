@@ -155,6 +155,8 @@ appear only in the repro block and no optimisation, /fp or warning flag changes.
   path that is missing on one side or differs in sha256 or size.
 - **FR-003**: The tool MUST check a folder against a recorded manifest (its own format or the bin-root format with its
   header) and fail, naming the path, on a changed, missing or extra file.
+- **FR-003a**: The tool MUST parse a recorded manifest alone and report its entry count, failing on a line that is
+  not "sha256  size  path" or on entries out of byte order.
 - **FR-004**: The tool MUST scan a folder for given root strings in UTF-8 and UTF-16LE (case-insensitive drive letter,
   both slash directions) and name each file and encoding found; the scan reports, it does not decide repro pass.
 - **FR-005**: The Qt version MUST be read from the folder's Qt6Core library (its "Qt X.Y.Z (" build string) and
@@ -171,6 +173,17 @@ appear only in the repro block and no optimisation, /fp or warning flag changes.
   commit into two folders of different path lengths, builds Release in each with the option ON, writes and compares the manifests, and uploads both
   manifests and the differing-path list; it is not a test job of push runs and does not run on push.
 - **FR-010**: The gate's repro action and the MG-769 record, amendments and frozen bin-root manifest are not changed.
+- **FR-011**: Evidence: the ctest output of `build.repro_manifest` (every planted case line and the pass line) from the
+  slot Release tree, named in the feature report with the branch head SHA.
+
+### Acceptance traceability
+
+| Source | Requirement | Test |
+|---|---|---|
+| FB-013 / proposed R8F27-AC07 (two folders, byte-equal manifest, checked in CI) | FR-001, FR-002, FR-006, FR-009 | build.repro_manifest T1, T2, T11; repro-release job (post-window) |
+| FB-014 (all release-folder files hashed, Qt version string, planted changed DLL refused) | FR-001, FR-003, FR-003a, FR-005 | T3, T4, T5, T6, T8 |
+| Custody (bin-root, out/r6-evidence, freeze worktree untouched) | FR-007, FR-010 | T9 |
+| Path-leak localisation (WIN) | FR-004 | T7 |
 
 ### Key Entities
 

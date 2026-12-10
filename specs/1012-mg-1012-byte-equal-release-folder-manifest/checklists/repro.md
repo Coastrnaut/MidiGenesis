@@ -8,45 +8,47 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is the manifest format (header, entry fields, separators, sort, line endings) fully specified? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Is the set of files included and excluded from a release folder defined? [Completeness, Spec Clarifications]
-- [ ] CHK003 - Are all tool modes (write, compare, check, parse, scan) specified with their pass and failure outputs? [Completeness, Spec §FR-001..FR-004, contracts]
-- [ ] CHK004 - Is the Qt version source and its fallback values (none, unknown) specified? [Completeness, Spec §FR-005, Edge Cases]
-- [ ] CHK005 - Are the planted cases enumerated with their expected result? [Completeness, Spec §FR-008, contracts]
-- [ ] CHK006 - Are the repro job's trigger, limit, cache use, folders and uploads specified? [Completeness, Spec §FR-009, Clarifications]
+- [x] CHK001 - Is the manifest format (header, entry fields, separators, sort, line endings) fully specified? [Completeness, Spec §FR-001]
+- [x] CHK002 - Is the set of files included and excluded from a release folder defined? [Completeness, Spec Clarifications]
+- [x] CHK003 - Are all tool modes (write, compare, check, parse, scan) specified with their pass and failure outputs? [Completeness, Spec §FR-001..FR-004, contracts]
+- [x] CHK004 - Is the Qt version source and its fallback values (none, unknown) specified? [Completeness, Spec §FR-005, Edge Cases]
+- [x] CHK005 - Are the planted cases enumerated with their expected result? [Completeness, Spec §FR-008, contracts]
+- [x] CHK006 - Are the repro job's trigger, limit, cache use, folders and uploads specified? [Completeness, Spec §FR-009, Clarifications]
 
 ## Requirement Clarity
 
-- [ ] CHK007 - Is "byte-equal" defined as equality of the full manifest text, not of a subset? [Clarity, Spec §FR-002]
-- [ ] CHK008 - Is the option's effect limited to named flag classes, with everything else stated unchanged? [Clarity, Spec §FR-006]
-- [ ] CHK009 - Is the role of the scan (information, not a pass criterion) stated unambiguously? [Clarity, Spec §FR-004, Clarifications]
+- [x] CHK007 - Is "byte-equal" defined as equality of the full manifest text, not of a subset? [Clarity, Spec §FR-002]
+- [x] CHK008 - Is the option's effect limited to named flag classes, with everything else stated unchanged? [Clarity, Spec §FR-006]
+- [x] CHK009 - Is the role of the scan (information, not a pass criterion) stated unambiguously? [Clarity, Spec §FR-004, Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK010 - Is the manifest header consistent with byte-equality of two different folders (no absolute root in it)? [Consistency, Spec §FR-001]
-- [ ] CHK011 - Do the FB-014 fold-in and the "tools/evidence not touched" boundary agree, with the follow-up named? [Consistency, Spec Clarifications]
-- [ ] CHK012 - Is the default-OFF option consistent with FB-013's "remove path embedding" (when it becomes the default is stated)? [Consistency, Spec Clarifications]
+- [x] CHK010 - Is the manifest header consistent with byte-equality of two different folders (no absolute root in it)? [Consistency, Spec §FR-001]
+- [x] CHK011 - Do the FB-014 fold-in and the "tools/evidence not touched" boundary agree, with the follow-up named? [Consistency, Spec Clarifications]
+- [x] CHK012 - Is the default-OFF option consistent with FB-013's "remove path embedding" (when it becomes the default is stated)? [Consistency, Spec Clarifications]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 - Are the success criteria countable (planted cases, 46 entries, 0 flags)? [Measurability, Spec §SC-001..SC-005]
-- [ ] CHK014 - Is the post-window real-build criterion marked as the lead's WIN step? [Measurability, Spec §SC-004]
-- [ ] CHK015 - Are FB-013, FB-014 and the proposed R8F27-AC07 traced to requirements and tests? [Traceability, Gap]
+- [x] CHK013 - Are the success criteria countable (planted cases, 46 entries, 0 flags)? [Measurability, Spec §SC-001..SC-005]
+- [x] CHK014 - Is the post-window real-build criterion marked as the lead's WIN step? [Measurability, Spec §SC-004]
+- [x] CHK015 - Are FB-013, FB-014 and the proposed R8F27-AC07 traced to requirements and tests? [Traceability, Gap]
 
 ## Custody and Constraints
 
-- [ ] CHK016 - Is it stated that out/r6-evidence, out/r6-holdout and the freeze worktree are never read, with a refusal requirement? [Custody, Spec §FR-007, Edge Cases]
-- [ ] CHK017 - Is it stated that the MG-769 record, amendments, bin-root manifest and gate repro action stay unchanged? [Constraint, Spec §FR-010]
-- [ ] CHK018 - Are the paid-window constraints (no CI run, no push) stated? [Constraint, Spec Input, Clarifications]
-- [ ] CHK019 - Is the fixed build root limited to the post-X06 study build? [Constraint, Spec Assumptions]
+- [x] CHK016 - Is it stated that out/r6-evidence, out/r6-holdout and the freeze worktree are never read, with a refusal requirement? [Custody, Spec §FR-007, Edge Cases]
+- [x] CHK017 - Is it stated that the MG-769 record, amendments, bin-root manifest and gate repro action stay unchanged? [Constraint, Spec §FR-010]
+- [x] CHK018 - Are the paid-window constraints (no CI run, no push) stated? [Constraint, Spec Input, Clarifications]
+- [x] CHK019 - Is the fixed build root limited to the post-X06 study build? [Constraint, Spec Assumptions]
 
 ## Edge Cases and Assumptions
 
-- [ ] CHK020 - Are empty folders, subfolders, spaces in names and line endings addressed? [Edge Case, Spec Edge Cases]
-- [ ] CHK021 - Is the risk that the undocumented trimming option is refused recorded with a fallback? [Assumption, Spec Assumptions]
-- [ ] CHK022 - Is the possibility that path-derived names remain after trimming disclosed? [Assumption, Spec Assumptions]
-- [ ] CHK023 - Are the evidence logs of the feature named? [Traceability, Gap]
+- [x] CHK020 - Are empty folders, subfolders, spaces in names and line endings addressed? [Edge Case, Spec Edge Cases]
+- [x] CHK021 - Is the risk that the undocumented trimming option is refused recorded with a fallback? [Assumption, Spec Assumptions]
+- [x] CHK022 - Is the possibility that path-derived names remain after trimming disclosed? [Assumption, Spec Assumptions]
+- [x] CHK023 - Are the evidence logs of the feature named? [Traceability, Gap]
 
 ## Notes
 
 - Generated by /speckit-checklist; evaluated by the feature agent before /speckit-analyze.
+- Review 2026-12-09 (feature agent): 23/23 met after fixes. Fixed: CHK003 (FR-003a parse mode), CHK015 (acceptance
+  traceability table for FB-013, FB-014, R8F27-AC07), CHK023 (FR-011 names the evidence).
