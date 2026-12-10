@@ -183,7 +183,8 @@ check; the clean files pass.
   MIDIGENESIS_BUILD_TOOLS or MIDIGENESIS_BUILD_RESEARCH_TOOLS is OFF.
 - **FR-005**: A core-only check (build.core_only) MUST configure Qt off, tests off, Python disabled in two different
   binary directories and verify: both configure; mg_core, mg_ledger and mg_evidence targets exist in both; each tool's
-  output path lies under its own binary directory; no test-tree target exists.
+  output path lies under its own binary directory; no test-tree target exists. It MUST also configure once with
+  MIDIGENESIS_BUILD_RESEARCH_TOOLS OFF and require mg_evidence and mg_evidence_poll absent and mg_ledger present.
 - **FR-005a**: The core-only check MUST also configure from a source copy without docs/ and report every configure
   failure or read of a documentation path; it passes only when each such path is on the pending list
   `docs/lab/engineering/rounds/round3/design/tokens.json` and `docs/lab/engineering/rounds/round3/design/icons/` (owner
