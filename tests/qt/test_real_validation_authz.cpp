@@ -234,7 +234,7 @@ void TestRealValidationAuthz::optionRowsPerCommand() {
     // Every name a command's own body reads (direct reads; helpers are covered by the union check above) is in its row.
     QFile f(QStringLiteral(MG_RV_SOURCE));
     QVERIFY(f.open(QIODevice::ReadOnly));
-    const QString src = QString::fromUtf8(f.readAll()).remove(QLatin1Char(''));
+    const QString src = QString::fromUtf8(f.readAll()).remove(QLatin1Char('\r'));
     const QRegularExpression re(QStringLiteral(R"re((?:\b(?:a|wa)\.(?:get|num|dbl)\(|\.v\.count\(|strictYesNo\(a, )"([a-z0-9-]+)")re"));
     const std::vector<std::pair<const char*, const char*>> fns = {{"resume", "cmdResume"},   {"resolve", "cmdResolve"}, {"fullsong", "cmdFullSong"},
                                                                   {"bench", "cmdBench"},     {"connect", "cmdConnect"}, {"aisong", "cmdAiSong"},

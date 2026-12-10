@@ -174,11 +174,14 @@ else()
 endif()
 
 # T8/T9 (MG-1081) the paid-run client as a test's executable is refused by the reconciliation (paid program), with
-# and without the .exe suffix; the executable is never started (the planted projects only configure).
+# and without the .exe suffix; the executable is never started (the planted projects only configure and list).
 foreach(_t8 "T8;mg_real_run.exe" "T9;mg_real_run")
     list(GET _t8 0 label)
     list(GET _t8 1 exe)
-    _tt_project(${label} "add_test(NAME cli.paid COMMAND \"${WORK}/no-such-dir/${exe}\" spend-total)")
+    # ctest lists a command only when its executable exists: a stand-in file (a copy of cmake, never started).
+    file(MAKE_DIRECTORY "${WORK}/${label}-bin")
+    file(COPY_FILE "${CMAKE_COMMAND}" "${WORK}/${label}-bin/${exe}")
+    _tt_project(${label} "add_test(NAME cli.paid COMMAND \"${WORK}/${label}-bin/${exe}\" spend-total)")
     if(NOT tt_rc EQUAL 0)
         _tt_fail("${label}: planted project did not configure: ${tt_out}")
     else()
