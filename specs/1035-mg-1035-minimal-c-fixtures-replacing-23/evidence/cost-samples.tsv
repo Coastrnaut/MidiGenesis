@@ -1,0 +1,13 @@
+# MG-1035 R8F25-AC05 cost samples (2026-12-10T07:58:49Z, agent Release build, slot 2, below-normal priority, test token). archive = cmake -E tar xzf of tests/r6/e07/recorded.tar.gz plus the tracked manifest copy (configure does this today); native = mg_core_tests r8_e07_fixture. Both folders hold the same 26 files (43,446 bytes).
+# Disclosed result: native preparation is faster (median 33 ms vs 127 ms) but its source form is larger (61,172 bytes of C++ and data vs the 4,470-byte archive): no source-size saving for E07; the gain is no binary blob and no configure-time extraction. Both forms give the same E07 verdict (pass).
+form	run	wall_ms	disk_bytes	source_bytes	verdict
+archive	1	208	43446	4470	pass
+archive	2	126	43446	4470	-
+archive	3	128	43446	4470	-
+archive	4	123	43446	4470	-
+archive	5	127	43446	4470	-
+native	1	33	43446	61172	pass
+native	2	33	43446	61172	-
+native	3	38	43446	61172	-
+native	4	43	43446	61172	-
+native	5	32	43446	61172	-
