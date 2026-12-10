@@ -1,131 +1,108 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Repair inside protected scope refused
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/mg-1054-1058-findings` (group G13; spec folder
+`specs/1057-mg-1057-repair-inside-protected-scope-refused`)
 
-**Created**: [DATE]
+**Created**: 2026-12-09
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1057 (Round 8, handle F13-c, group G13, wave 3). Plan entry "MG-1057 — F13-c" in
+`docs/lab/engineering/rounds/round8/round8-plan.md`; master plan §R8F13 ("optional minimal repair preview/undo
+through F14", exit "safe locked repair refusal") and §6 R8F21-AC04. Predecessor MG-1054 (finding and location);
+uses the MG-1055 repair preview. Draft predecessor MG-1059 (scoped regeneration, later id) is not a dependency; undo
+(R8F21-AC05, shared with R8F14-AC04) stays with F14.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A repair never touches protected material (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+The inspector reports a hanging note (or an out-of-range bass note) that lies inside a locked region, on a locked
+track or is itself locked. The person asks for the suggested repair. The system refuses and says which lock protects
+it, and offers the scope change the person would need to make; the song stays exactly as it was (R8F21-AC04).
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: locks are the person's promise that material will not change; a repair path that bypasses them
+would break every lock guarantee the workspace gives.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a song with a hanging note inside a region lock; request the repair; check the refusal code,
+the named lock and that the song's canonical hash is unchanged.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a hanging-note finding whose note is inside region lock `rl1`, **When** the repair is requested, **Then**
+   it is refused with `repair.locked`, the result names `region:rl1` and asks for a scope change ("unlock rl1 or
+   exclude this note"), and the song hash before and after is identical.
+2. **Given** the note itself is locked, or its track is locked, **Then** the refusal names `note:<id>` or
+   `track:<id>` respectively, with the same unchanged hash.
+3. **Given** the same finding with no lock covering the note, **When** the repair is requested, **Then** a repaired
+   copy is returned in which only that note's end changed (exactly as in the preview), and the input song is still
+   unchanged (the caller decides whether to commit it).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - A repair that edits outside its finding is caught (Priority: P1)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+A repair (from a buggy or hostile repair producer) changes something beyond the finding's location, for example a
+note one tick outside the span or on another track.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a proposed repaired song that also moves an unrelated note by one tick, **When** it is checked against
+   the finding, **Then** it is refused with `repair.outside_scope` naming the extra changed note, and the original is
+   unchanged (negative: planted outside edit caught).
+2. **Given** a proposed repaired song that changes only the finding's notes, **Then** the check accepts it.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Finding with no note ids (song-wide or track-and-tick only): repair refused with `repair.no_target`.
+- Finding without a repair preview: `repair.unavailable`.
+- Stored region locks unreadable (malformed): refused, fail closed (`repair.locked` naming `region:malformed`).
+- Repair that would produce an identical song: `repair.no_change`.
+- Chord locks: a repair that changes chords inside a chord-locked region is refused like notes.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The analysis library MUST offer a repair request for one finding that carries a repair preview: it
+  builds the repaired copy from the preview and returns either the repaired copy or a refusal; the input song is never
+  modified.
+- **FR-002**: Before returning a repaired copy, the request MUST check the copy against the original with the
+  workspace's existing lock rules (note, track, chord and region locks, the same rules every versioned change uses);
+  any violation refuses with `repair.locked`, lists the violated lock keys and states the scope change needed
+  (`scope_change`: the lock keys to release or the notes to exclude).
+- **FR-003**: The request MUST check that every difference between the original and the copy lies inside the
+  finding's scope (its note ids; for a note, only that note's fields named by the preview may change); otherwise it
+  refuses with `repair.outside_scope`, naming the first differing item. The same check is offered for a caller-made
+  copy (scope check of an arbitrary proposed song against a finding).
+- **FR-004**: Refusal codes: `repair.locked`, `repair.outside_scope`, `repair.no_target`, `repair.unavailable`,
+  `repair.no_change`; each refusal carries the original's canonical hash so callers can show it is unchanged.
+- **FR-005**: The result of a successful repair carries the original hash, the repaired hash and a one-line diff text
+  ("note 17: end 3840 -> 1440"); committing it (one undo step through the studio document) is the caller's choice and
+  outside this feature.
+- **FR-006**: The request is deterministic, offline and Qt-free.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Repair request**: song, finding (with location and repair preview).
+- **Repair result**: status (repaired or refused), code, violated locks, scope change, original hash, repaired hash,
+  diff text, repaired song when accepted.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In 100% of locked fixtures (region, note, track, chord, malformed) the repair is refused and the
+  original's canonical hash is identical before and after.
+- **SC-002**: The planted one-tick outside edit and the other-track edit are refused in 2 of 2 cases; the in-scope
+  repair is accepted in 1 of 1.
+- **SC-003**: An unlocked repair changes exactly the one field the preview names (independent event diff shows one
+  change).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The canonical hash is the SHA-256 of the existing canonical song serialisation.
+- Only repairs that have a preview (MG-1055 hanging note; MG-1054 out-of-range octave move when added later) are
+  requestable; other findings report `repair.unavailable`.
+- Asking for a scope change means returning the needed change to the caller; locks are changed only by the person
+  through the existing lock commands.
