@@ -144,13 +144,13 @@ def hand():
         den = (a + b) * (c + dd) * (a + c) * (b + dd)
         top = a * dd - b * c
         top10 = max(top - n / 2, 0) if top > 0 else top
-        for f, num in ((S.paired_risk_difference, top), (S.paired_risk_difference_m10, top10)):
-            r = keep(f(a, b, c, dd))
+        r8, r10 = keep(S.paired_risk_difference(a, b, c, dd)), keep(S.paired_risk_difference_m10(a, b, c, dd))
+        for f, r, num in (("method 8", r8, top), ("method 10", r10, top10)):
             phi = num / math.sqrt(den) if den else 0.0
             lo = p1 - p2 - math.sqrt(max(0, (p1 - l1) ** 2 - 2 * phi * (p1 - l1) * (u2 - p2) + (u2 - p2) ** 2))
             hi = p1 - p2 + math.sqrt(max(0, (u1 - p1) ** 2 - 2 * phi * (u1 - p1) * (p2 - l2) + (p2 - l2) ** 2))
             check(near(r["estimate"], p1 - p2) and near(r["phi"], phi) and near(r["interval"][0], max(-1, lo)) and
-                  near(r["interval"][1], min(1, hi)), f"paired Newcombe {f.__name__} {(a, b, c, dd)}: {r}")
+                  near(r["interval"][1], min(1, hi)), f"paired Newcombe {f} {(a, b, c, dd)}: {r}")
     for k, n in ((3, 14), (10, 14), (81, 263)):
         lo, hi = S.clopper_pearson(k, n)
         check(abs(h_tail_ge(k, n, lo) - 0.025) < 1e-9 and abs(1 - h_tail_ge(k + 1, n, hi) - 0.025) < 1e-9,

@@ -42,7 +42,8 @@ min_validated_clusters	test_validation.py	-	-
 monotonicity	test_construct_stats.py	-	-
 mtmm	test_construct_stats.py	-	-
 newcombe_halfwidth	test_power.py	newcombe_halfwidth	covered (MG-1083k)
-paired_risk_difference	test_effects.py	newcombe_paired_score	interval only (stats.py method newcombe_paired_score)
+paired_risk_difference	test_effects.py	newcombe_paired_score_m8	interval only (stats.py method newcombe_paired_score, Newcombe 1998 method 8; MG-1129)
+paired_risk_difference_m10	test_effects.py	newcombe_paired_score	interval and phi (stats.py method newcombe_paired_score_m10, method 10; MG-1129)
 percentile_bootstrap_ci	test_effects.py	percentile_bootstrap_ci	estimate only (research R10)
 permutation_test	test_multiverse.py	permutation_test_exact	exact branch only (at most 16 non-zero differences; the sampled branch has no exported draws, research R10; MG-1083k)
 power_mcnemar	test_power.py	power_mcnemar	covered (MG-1083k)

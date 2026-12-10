@@ -1,6 +1,6 @@
 {
  "schema": "mg.oracle.stats.parity_cases/1",
- "note": "MG-1048 three-way parity cases: every MG-721 reference case of the 13 oracle methods with an MG-721 file, plus R7 captures and test_stats_parity synthetic cases. One product call per entry; rows map product result paths to oracle fields. Bootstrap rows compare the estimate only: the product exports no resample indices (research R10). bca_ci and hodges_lehmann_ci have no product counterpart rows (PROTOCOL.md Not in the oracle). MG-1083j: association rows of spearman, mann_whitney_auc, cliffs_delta, cluster_mean_t, cohen_kappa; mcnemar_odds_ratio and newcombe_unpaired_score rows on the paired and independent proportion entries; a power group (design_effect, effective_n); spearman bootstrap row compares the estimate only. MG-1083k: paired permutation rows (exact branch, at most 16 non-zero differences; the sampled branch is not compared, research R10), power rows of power_mcnemar and the wilson, newcombe and spearman half-widths, association known-groups rows (estimate only, research R10).",
+ "note": "MG-1048 three-way parity cases: every MG-721 reference case of the 13 oracle methods with an MG-721 file, plus R7 captures and test_stats_parity synthetic cases. One product call per entry; rows map product result paths to oracle fields. Bootstrap rows compare the estimate only: the product exports no resample indices (research R10). bca_ci and hodges_lehmann_ci have no product counterpart rows (PROTOCOL.md Not in the oracle). MG-1083j: association rows of spearman, mann_whitney_auc, cliffs_delta, cluster_mean_t, cohen_kappa; mcnemar_odds_ratio and newcombe_unpaired_score rows on the paired and independent proportion entries; a power group (design_effect, effective_n); spearman bootstrap row compares the estimate only. MG-1083k: paired permutation rows (exact branch, at most 16 non-zero differences; the sampled branch is not compared, research R10), power rows of power_mcnemar and the wilson, newcombe and spearman half-widths, association known-groups rows (estimate only, research R10). MG-1129: the product's default paired rows compare with newcombe_paired_score_m8 (Newcombe 1998 method 8, plain phi); newcombe_m10/* entries call the command with newcombe_method 10 and compare with newcombe_paired_score (method 10, corrected phi), phi included.",
  "planted": [
   {
    "group": "paired",
@@ -2037,7 +2037,7 @@
      "name": "mcnemar/b9_c2_two_sided/exact_mcnemar"
     },
     {
-     "method": "newcombe_paired_score",
+     "method": "newcombe_paired_score_m8",
      "args": {
       "a": 3,
       "b": 9,
@@ -2058,7 +2058,7 @@
        "tol": "rel:1e-12"
       }
      },
-     "name": "mcnemar/b9_c2_two_sided/newcombe_paired_score"
+     "name": "mcnemar/b9_c2_two_sided/newcombe_paired_score_m8"
     },
     {
      "method": "mcnemar_odds_ratio",
@@ -2113,7 +2113,7 @@
      "name": "mcnemar/b9_c2_greater/exact_mcnemar"
     },
     {
-     "method": "newcombe_paired_score",
+     "method": "newcombe_paired_score_m8",
      "args": {
       "a": 3,
       "b": 9,
@@ -2134,7 +2134,7 @@
        "tol": "rel:1e-12"
       }
      },
-     "name": "mcnemar/b9_c2_greater/newcombe_paired_score"
+     "name": "mcnemar/b9_c2_greater/newcombe_paired_score_m8"
     },
     {
      "method": "mcnemar_odds_ratio",
@@ -2189,7 +2189,7 @@
      "name": "mcnemar/b5_c5_two_sided/exact_mcnemar"
     },
     {
-     "method": "newcombe_paired_score",
+     "method": "newcombe_paired_score_m8",
      "args": {
       "a": 3,
       "b": 5,
@@ -2210,7 +2210,7 @@
        "tol": "rel:1e-12"
       }
      },
-     "name": "mcnemar/b5_c5_two_sided/newcombe_paired_score"
+     "name": "mcnemar/b5_c5_two_sided/newcombe_paired_score_m8"
     },
     {
      "method": "mcnemar_odds_ratio",
@@ -2265,7 +2265,7 @@
      "name": "mcnemar/b5_c5_greater/exact_mcnemar"
     },
     {
-     "method": "newcombe_paired_score",
+     "method": "newcombe_paired_score_m8",
      "args": {
       "a": 3,
       "b": 5,
@@ -2286,7 +2286,7 @@
        "tol": "rel:1e-12"
       }
      },
-     "name": "mcnemar/b5_c5_greater/newcombe_paired_score"
+     "name": "mcnemar/b5_c5_greater/newcombe_paired_score_m8"
     },
     {
      "method": "mcnemar_odds_ratio",
@@ -2341,7 +2341,7 @@
      "name": "mcnemar/b0_c7_two_sided/exact_mcnemar"
     },
     {
-     "method": "newcombe_paired_score",
+     "method": "newcombe_paired_score_m8",
      "args": {
       "a": 3,
       "b": 0,
@@ -2362,7 +2362,7 @@
        "tol": "rel:1e-12"
       }
      },
-     "name": "mcnemar/b0_c7_two_sided/newcombe_paired_score"
+     "name": "mcnemar/b0_c7_two_sided/newcombe_paired_score_m8"
     },
     {
      "method": "mcnemar_odds_ratio",
@@ -2417,7 +2417,7 @@
      "name": "mcnemar/b0_c7_greater/exact_mcnemar"
     },
     {
-     "method": "newcombe_paired_score",
+     "method": "newcombe_paired_score_m8",
      "args": {
       "a": 3,
       "b": 0,
@@ -2438,7 +2438,7 @@
        "tol": "rel:1e-12"
       }
      },
-     "name": "mcnemar/b0_c7_greater/newcombe_paired_score"
+     "name": "mcnemar/b0_c7_greater/newcombe_paired_score_m8"
     },
     {
      "method": "mcnemar_odds_ratio",
@@ -2493,7 +2493,7 @@
      "name": "mcnemar/b12_c3_two_sided/exact_mcnemar"
     },
     {
-     "method": "newcombe_paired_score",
+     "method": "newcombe_paired_score_m8",
      "args": {
       "a": 3,
       "b": 12,
@@ -2514,7 +2514,7 @@
        "tol": "rel:1e-12"
       }
      },
-     "name": "mcnemar/b12_c3_two_sided/newcombe_paired_score"
+     "name": "mcnemar/b12_c3_two_sided/newcombe_paired_score_m8"
     },
     {
      "method": "mcnemar_odds_ratio",
@@ -2569,7 +2569,7 @@
      "name": "mcnemar/b12_c3_greater/exact_mcnemar"
     },
     {
-     "method": "newcombe_paired_score",
+     "method": "newcombe_paired_score_m8",
      "args": {
       "a": 3,
       "b": 12,
@@ -2590,7 +2590,7 @@
        "tol": "rel:1e-12"
       }
      },
-     "name": "mcnemar/b12_c3_greater/newcombe_paired_score"
+     "name": "mcnemar/b12_c3_greater/newcombe_paired_score_m8"
     },
     {
      "method": "mcnemar_odds_ratio",
@@ -3151,7 +3151,7 @@
      "name": "r7/proportion-paired/exact_mcnemar"
     },
     {
-     "method": "newcombe_paired_score",
+     "method": "newcombe_paired_score_m8",
      "args": {
       "a": 10,
       "b": 7,
@@ -3172,7 +3172,7 @@
        "tol": "rel:1e-12"
       }
      },
-     "name": "r7/proportion-paired/newcombe_paired_score"
+     "name": "r7/proportion-paired/newcombe_paired_score_m8"
     },
     {
      "method": "mcnemar_odds_ratio",
@@ -3280,7 +3280,7 @@
      "name": "synthetic/paired_large/exact_mcnemar"
     },
     {
-     "method": "newcombe_paired_score",
+     "method": "newcombe_paired_score_m8",
      "args": {
       "a": 900,
       "b": 260,
@@ -3301,7 +3301,7 @@
        "tol": "rel:1e-12"
       }
      },
-     "name": "synthetic/paired_large/newcombe_paired_score"
+     "name": "synthetic/paired_large/newcombe_paired_score_m8"
     },
     {
      "method": "mcnemar_odds_ratio",
@@ -7912,6 +7912,350 @@
       }
      },
      "name": "known_groups/pooled_low_empty"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "newcombe_m10/20_12_2_16",
+   "source": "MG-1129 rulings 36 (Newcombe 1998 paired Table III, method 10)",
+   "params": {
+    "a": 20,
+    "b": 12,
+    "c": 2,
+    "d": 16,
+    "newcombe_method": 10
+   },
+   "rows": [
+    {
+     "method": "newcombe_paired_score",
+     "args": {
+      "a": 20,
+      "b": 12,
+      "c": 2,
+      "d": 16
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      },
+      "phi": {
+       "path": "risk_difference/phi",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_m10/20_12_2_16/newcombe_paired_score"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "newcombe_m10/35_14_0_1",
+   "source": "MG-1129 rulings 36 (Newcombe 1998 paired Table III, method 10)",
+   "params": {
+    "a": 35,
+    "b": 14,
+    "c": 0,
+    "d": 1,
+    "newcombe_method": 10
+   },
+   "rows": [
+    {
+     "method": "newcombe_paired_score",
+     "args": {
+      "a": 35,
+      "b": 14,
+      "c": 0,
+      "d": 1
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      },
+      "phi": {
+       "path": "risk_difference/phi",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_m10/35_14_0_1/newcombe_paired_score"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "newcombe_m10/1_98_0_1",
+   "source": "MG-1129 rulings 36 (Newcombe 1998 paired Table III, method 10)",
+   "params": {
+    "a": 1,
+    "b": 98,
+    "c": 0,
+    "d": 1,
+    "newcombe_method": 10
+   },
+   "rows": [
+    {
+     "method": "newcombe_paired_score",
+     "args": {
+      "a": 1,
+      "b": 98,
+      "c": 0,
+      "d": 1
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      },
+      "phi": {
+       "path": "risk_difference/phi",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_m10/1_98_0_1/newcombe_paired_score"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "newcombe_m10/27_0_0_27",
+   "source": "MG-1129 rulings 36 (Newcombe 1998 paired Table III, method 10)",
+   "params": {
+    "a": 27,
+    "b": 0,
+    "c": 0,
+    "d": 27,
+    "newcombe_method": 10
+   },
+   "rows": [
+    {
+     "method": "newcombe_paired_score",
+     "args": {
+      "a": 27,
+      "b": 0,
+      "c": 0,
+      "d": 27
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      },
+      "phi": {
+       "path": "risk_difference/phi",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_m10/27_0_0_27/newcombe_paired_score"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "newcombe_m10/54_0_0_0",
+   "source": "MG-1129 rulings 36 (Newcombe 1998 paired Table III, method 10)",
+   "params": {
+    "a": 54,
+    "b": 0,
+    "c": 0,
+    "d": 0,
+    "newcombe_method": 10
+   },
+   "rows": [
+    {
+     "method": "newcombe_paired_score",
+     "args": {
+      "a": 54,
+      "b": 0,
+      "c": 0,
+      "d": 0
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      },
+      "phi": {
+       "path": "risk_difference/phi",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_m10/54_0_0_0/newcombe_paired_score"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "newcombe_m10/0_30_0_0",
+   "source": "MG-1129 rulings 36 (Newcombe 1998 paired Table III, method 10)",
+   "params": {
+    "a": 0,
+    "b": 30,
+    "c": 0,
+    "d": 0,
+    "newcombe_method": 10
+   },
+   "rows": [
+    {
+     "method": "newcombe_paired_score",
+     "args": {
+      "a": 0,
+      "b": 30,
+      "c": 0,
+      "d": 0
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      },
+      "phi": {
+       "path": "risk_difference/phi",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_m10/0_30_0_0/newcombe_paired_score"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "newcombe_m10/2_97_1_0",
+   "source": "MG-1129 rulings 36 (Newcombe 1998 paired Table III, method 10)",
+   "params": {
+    "a": 2,
+    "b": 97,
+    "c": 1,
+    "d": 0,
+    "newcombe_method": 10
+   },
+   "rows": [
+    {
+     "method": "newcombe_paired_score",
+     "args": {
+      "a": 2,
+      "b": 97,
+      "c": 1,
+      "d": 0
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      },
+      "phi": {
+       "path": "risk_difference/phi",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_m10/2_97_1_0/newcombe_paired_score"
+    }
+   ]
+  },
+  {
+   "group": "proportion",
+   "command": "proportion",
+   "name": "newcombe_m10/10_7_2_11",
+   "source": "MG-1129 (the r7 paired table under method 10)",
+   "params": {
+    "a": 10,
+    "b": 7,
+    "c": 2,
+    "d": 11,
+    "newcombe_method": 10
+   },
+   "rows": [
+    {
+     "method": "newcombe_paired_score",
+     "args": {
+      "a": 10,
+      "b": 7,
+      "c": 2,
+      "d": 11
+     },
+     "fields": {
+      "diff": {
+       "path": "risk_difference/estimate",
+       "tol": "rel:1e-12"
+      },
+      "low": {
+       "path": "risk_difference/interval/0",
+       "tol": "rel:1e-12"
+      },
+      "high": {
+       "path": "risk_difference/interval/1",
+       "tol": "rel:1e-12"
+      },
+      "phi": {
+       "path": "risk_difference/phi",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_m10/10_7_2_11/newcombe_paired_score"
     }
    ]
   }
