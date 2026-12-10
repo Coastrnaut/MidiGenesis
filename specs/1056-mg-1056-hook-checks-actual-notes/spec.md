@@ -11,6 +11,24 @@
 R8F13-AC03 (advisory part). Predecessor MG-1054 (finding record and location format). The draft predecessor MG-1068
 (recipes interface) has a later id: this feature does not depend on it, and the later recipe work calls these checks.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended reversible default (no blocking questions).
+
+- Q: Which existing engines fill the three candidate slots? → A: Slot 1 `motif_repetition`, slot 2
+  `motif_sequence_up`, slot 3 `phrase_contrasting_period`, all from the built-in generator registry with chord snap
+  off; extra seeds for a rejected slot reuse that slot's engine.
+- Q: How are slot seeds derived from the request seed? → A: seed(slot, attempt) = request seed + 1000 x slot +
+  attempt (slot 0..2, attempt 0..3), so results are reproducible and slots never share a stream.
+- Q: Is a candidate whose notes are all one pitch rejected? → A: No. It is valid if it passes the hard checks; its
+  contour finding reports span 0 and 0 direction changes (an unfamiliar idea is reported, not rejected).
+- Q: Where is the default declared range centred? → A: On the middle of the Lead role window (G3..A5, midpoint 69):
+  low = 60, high = 78 (18 semitones).
+- Q: Is the hook set exposed on the CLI or MCP in this feature? → A: No; library and JSON only. The recipe CLI and MCP
+  tools (MG-1068) call it later.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Up to three short hooks from the existing engines (Priority: P1)
@@ -27,7 +45,8 @@ length, determinism (same seed gives the same notes) and that each carries its c
 
 1. **Given** C major, a 4-bar progression C-Am-F-G, a hook length of 2 bars and seed 7, **When** three hooks are
    requested, **Then** at most three distinct valid candidates are returned, each 2 bars long, each produced by a named
-   existing engine, and the same request gives identical notes.
+   existing engine (`motif_repetition`, `motif_sequence_up`, `phrase_contrasting_period`), and the same request gives
+   identical notes.
 2. **Given** a requested count of 0 or above 3, or a length outside 2..4 bars, **Then** the request is refused with a
    clear error and nothing is generated.
 
@@ -45,7 +64,7 @@ reported, never silently moved or rejected.
 
 1. **Given** a declared range 60..77 (17 semitones) and a hook with a note at 79, **When** checked, **Then** a hard
    `hook.bounds` finding locates that note and the candidate is marked invalid.
-2. **Given** the default declared range, **Then** its span is 18 semitones (centred on the lead window, adjustable by
+2. **Given** the default declared range, **Then** it is 60..78 (18 semitones, centred on the lead window, adjustable by
    the caller) and the result states that the range is declared, not a singability guarantee.
 3. **Given** a hook with 4 strong-beat onsets of which 3 are chord tones, **When** checked, **Then** an advisory
    `hook.strong_beat_chord_tones` finding reports 3/4 and locates the non-chord-tone note; the candidate stays valid
