@@ -56,8 +56,8 @@ reject-all cases.
 ## Phase 6: Polish and cross-cutting
 
 - [X] T020 [P] Confirm no Qt include or network symbol in the touched core files (`governance.qt_free_core` in the gov/docs run) and that `nativeVariantGenerator` is unchanged (`git diff` of its region is empty)
-- [ ] T021 After the final `git merge` of current integ/predecessor heads, run the targeted tests (cycle-time rule 2): the feature tests, `^(governance|docs)\.`, and the tests registered from tests/core_standalone, tests/composer_controls.cmake and tests/candidate_comparison.cmake; record inherited failures against the known-failure list in the brief
-- [ ] T022 Save the evidence logs (build, targeted ctest, event report) under the build tree and name them in the commit message
+- [X] T021 After the final `git merge` of current integ/predecessor heads, run the targeted tests (cycle-time rule 2): the feature tests, `^(governance|docs)\.`, and the tests registered from tests/core_standalone, tests/composer_controls.cmake and tests/candidate_comparison.cmake; record inherited failures against the known-failure list in the brief
+- [X] T022 Save the evidence logs (build, targeted ctest, event report) under the build tree and name them in the commit message
 
 ## Dependencies
 
@@ -88,3 +88,10 @@ which MG-1073's panels call).
 - T020: nativeVariantGenerator region identical to 9f3ff2e01; no Qt or network symbol added under src/ or include/.
 - Event report: build/windows-msvc-ninja/evidence/variant_distinct/event-report.txt (recipe pop_first_sketch, seeds
   1..6: 6 distinct of 6).
+- T021: targeted run `^(core\.|governance\.|docs\.)` (966 tests) in build/logs/r8-ct-1072-targeted.log: 956 passed; 9 failures
+  are on the brief's known list (r6_cli_reference_complete, r6_evidence_build_record, r6_studio_client_catalog,
+  r8_dispositions, r8_loc_census, r8_repo_check_subcommands, r8_module_edges, r6_studio_catalog_docs,
+  r6_studio_cli_reference); governance.r6_ledger_cpp_record_diff failed under load and passed alone
+  (build/logs/r8-ct-ledgerdiff.log). Every core.* test passed.
+- T022: logs build/logs/r8-build5.log, r8-ct-1072c.log, r8-ct-1072-targeted.log, r8-ct-ledgerdiff.log; event report
+  build/windows-msvc-ninja/evidence/variant_distinct/event-report.txt.
