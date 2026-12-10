@@ -40,6 +40,6 @@ MVP: US1 + US2 (every family D file mapped to a slice or route). Then US3.
 
 ## Phase 5: Research rulings 2026-12-10 section 21 (OD-R8-15, a7 item 5; branch round8/r8-rulings-a5a7)
 
-- [ ] T010 [US3] Write `tests/governance/r8/family_d_audit.tsv`: one row per historical-parity map row with research's disposition (24 migrate, 8 keep-then-migrate with conditions, 2 keep for E43 and E63), notes, and the MG-1084 preconditions in the header (FR-007)
-- [ ] T011 [US3] Extend `tools/repo_check/checks/python_census.cpp`: read the audit file (`--audit`), defects audit-missing, audit-stale, audit-duplicate, audit-disposition, audit-condition and audit-row, `AUDIT <disposition> <n>` lines; planted self-test cases for each (FR-007, SC-002)
+- [X] T010 [US3] Write `tests/governance/r8/family_d_audit.tsv`: one row per historical-parity map row with research's disposition (24 migrate, 8 keep-then-migrate with conditions, 2 keep for E43 and E63), notes, and the MG-1084 preconditions in the header (FR-007)
+- [X] T011 [US3] Extend `tools/repo_check/checks/python_census.cpp`: read the audit file (`--audit`), defects audit-missing, audit-stale, audit-duplicate, audit-disposition, audit-condition and audit-row, `AUDIT <disposition> <n>` lines; planted self-test cases for each (FR-007, SC-002)
 - [ ] T012 Run `governance.r8_python_census`, `governance.r8_python_census_selftest` and `^(governance|docs)\.` through the test token; confirm no registration or tier label changed (FR-004)

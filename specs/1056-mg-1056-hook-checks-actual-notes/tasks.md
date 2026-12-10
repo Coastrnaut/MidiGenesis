@@ -52,5 +52,5 @@ MVP = US1 + US2; US3 completes the rejection rules.
 
 ## Phase 8: Research rulings 2026-12-10 section 21 (a7 D4; branch round8/r8-rulings-a5a7)
 
-- [ ] T014 Wording note in `research.md` R4: superseded by FR-003b (no FR or SC id changes)
+- [X] T014 Wording note in `research.md` R4: superseded by FR-003b (no FR or SC id changes)
 - [ ] T015 Hand fixture in `tests/core_standalone/hook_checks_check.cpp`: intervals [2, 2, 2] -> share 1.0 (FR-003b), which the R4 reading would give as 0.5; run the hook check test and `^(governance|docs)\.` through the test token
