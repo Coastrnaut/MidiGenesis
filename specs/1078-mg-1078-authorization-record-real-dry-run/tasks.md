@@ -117,3 +117,7 @@ Implement pass (2026-12-10): T029 `overShareRecordThroughTool` (paid record 500.
 - [x] T031 Assert 0 network objects in the failing-local fullsong case of tests/qt/test_real_validation_authz.cpp so every transport counter is checked per SC-006 (partial)
 
 Implement pass (2026-12-10): T031 network objects asserted 0 in the failing-local case; test_real_validation_authz passed.
+
+## Phase 11: Convergence
+
+- [ ] T032 Document the test-only `fullsong --mock-script ok|local_fail` switch (mock runs only, scripted adapters, never a transport) in specs/1078-mg-1078-authorization-record-real-dry-run/contracts/cli.md per T030 (unrequested)
