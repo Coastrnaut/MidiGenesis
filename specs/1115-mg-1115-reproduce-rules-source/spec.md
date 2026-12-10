@@ -70,6 +70,7 @@ Comments and rule strings that name the old path must stay true after the merge.
 
 - Frozen records and pinned JSON (`pins-manifest.json`, runtime pins) whose `rule`/`why` strings name the path: their bytes are pinned elsewhere; they are not edited, and the reader check lists them as cite-only.
 - The rules file changes in research's merge (content edited, not only moved): the pin keeps the old bytes; any later rule change is a new pin by a new feature.
+- The pinned commit object is absent from the repository (for example a shallow CI clone): reproduce fails with `evidence.validation.rules_pin` and a message saying the commit is not in the repository and that `--rules-file` may be given; it never falls back to the working-tree file. CI tests use planted roots with `--rules-file`.
 - The planted test root in `reproduce_check.py` has no git history: the test supplies the pinned bytes through `--rules-file FILE`, whose bytes must hash to the pinned sha256 (Clarifications).
 
 ## Requirements *(mandatory)*
@@ -112,5 +113,6 @@ Comments and rule strings that name the old path must stay true after the merge.
 ## Assumptions
 
 - MG-1113's resource-move procedure (pins and reader tables) is recorded before implement.
+- Order: this feature lands and is gated first; only then may research's merge (MG-1121) move `v2/reproduction-rules.md` into topic 3 (plan entry: "then the file may merge into topic 3").
 - Dev fixtures only; no run of record is touched.
 - Ledger binding and status for Round 8 ids live on `round8/integ`; this spec edits no ledger.
