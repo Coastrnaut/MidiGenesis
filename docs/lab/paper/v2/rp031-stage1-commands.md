@@ -223,3 +223,22 @@ lines, on the frozen build. The Qwen stratum needs LM Studio and is not part of 
   - Every other rc, and any rc 3 that misses one of these conditions, still stops the run.
   - The cost of a failed brief counts in the room rule's maximum.
 - Resume at P012, then blocks 3-5, C2 and the variance block, on rp031-s2b.sh with this rule added.
+
+### Pre-analysis rulings (research, 2026-12-09, before any adherence value is computed)
+
+These settle gaps in the registered text found while writing the report skeleton (22c03a4ec). No adherence value,
+rank or realised song from any arm had been computed or opened when they were written. The registered texts are
+not edited.
+- **Arm B as registered** (given to the lead and PM in session messages during stage 1, recorded here): arm B runs
+  with `--tool-iterations 2` exactly as registered. Stage 1's 6/6 `tool.loop_limit` is reported as a finding, and the
+  cells count as failures (0) under ITT. Any change to arm B is an owner decision and has not been made.
+- **Test direction.** Each registered one-sided test has the alternative that arm C's per-brief value is greater than
+  the comparator's (C vs A, C vs B, C vs D). This is the direction of the plan-first hypothesis the supplement tests.
+  Hodges-Lehmann shifts and bootstrap CIs are reported two-sided beside it.
+- **Engine seeds.** The 5 engine seeds are 1, 2, 3, 4 and 5 for every plan in every arm.
+- **Arm C cell source.** Arm C's cell is its committed MGL plan, realised offline at the same 5 engine seeds as every
+  other arm, with the seed mean as the value. This keeps the realisation step identical across arms. The route's own
+  final song is reported as a sensitivity row only. A refused or failed plan is 0 under ITT.
+- **Hash re-check.** The index.csv re-check uses `cmake -E sha256sum` per file, because no studio or mg_evidence command
+  does it on the frozen build.
+- All results are exploratory (owner, 2026-12-09). The Holm family is applied as registered, not as confirmatory evidence.
