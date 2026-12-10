@@ -92,6 +92,7 @@ The owner's one condition: "dont lose the assertion outline".
 - **FR-007**: `v2/equivalence-checklist.md` content MUST go to the MG-1114 testing volume.
 - **FR-008**: The landing MUST follow the holdout rule: no path under `out/r6-holdout` or any holdout folder is listed, read or hashed, and every name list is filtered through `grep -iv holdout`.
 - **FR-009**: The spec and tasks MUST name the test for each acceptance item.
+- **FR-010**: The merge lands in several waves. The outline census, the record-hash and `deviations.md` prefix checks MUST pass on every wave; the final-set check (exactly 17 tracked files under `docs/lab/paper`) applies from research's last wave on and is not run before it (registered disabled until then).
 
 ### Test map
 
