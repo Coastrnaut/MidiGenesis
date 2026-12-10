@@ -434,3 +434,22 @@ S-12 can follow, because no provider is called and no chord secondary is scored 
 - No MG id allocated, no plan or ledger edited, no spec written.
 - No build, test, run output, holdout or private run repository opened.
 - Record field names come from source code. Whether each is filled in real records is not checked here.
+
+## Owner decisions and placements (relayed by the PM, 2026-12-09 evening)
+
+The owner, in the PM session, verbatim:
+1. "Add MG-1102 and 1103 (Recommended)". MG-1102 is S-2 + S-7: the O2/O3 lock and edit-cost oracle, fixtures G01-G21
+   and the mutation log. MG-1103 is S-10: the controls, N1 and N3 first, and P1 after MG-1059.
+2. S-12: "No, not checked (Recommended)", which is option B. There is no export change. The locked-chord count stays
+   product-only and is labelled "not independently checked". Option A stays open for the 400 USD study only if
+   research asks later.
+
+Placements:
+- S-1 → MG-1037, plus S-7's SMF cases G09, G10, G14 and G17 as byte fixtures.
+- S-3 → MG-1045.
+- S-4 → MG-1049 (the key check) and MG-1050 (range, density, program and bar count). The chord-at-bar check is
+  dropped.
+- S-5 → MG-1047 (exact McNemar).
+- S-8 → MG-1044, cross-referenced with MG-1078.
+- S-6, S-9 and S-11 stay with research.
+- The pilot items are pulled forward.
