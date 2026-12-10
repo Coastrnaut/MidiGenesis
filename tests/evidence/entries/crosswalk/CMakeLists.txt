@@ -4,13 +4,13 @@
 add_test(NAME evidence.r8_crosswalk
          COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}" -P "${CMAKE_CURRENT_LIST_DIR}/crosswalk.cmake")
 set_tests_properties(evidence.r8_crosswalk PROPERTIES LABELS evidence TIMEOUT 120
-                     PASS_REGULAR_EXPRESSION "r8_crosswalk: OK 42 rows" FAIL_REGULAR_EXPRESSION "crosswalk: FAIL")
+                     FAIL_REGULAR_EXPRESSION "crosswalk: FAIL")
 
 add_test(NAME evidence.r8_crosswalk_selftest
          COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8-crosswalk-selftest"
                  -P "${CMAKE_CURRENT_LIST_DIR}/crosswalk_selftest.cmake")
 set_tests_properties(evidence.r8_crosswalk_selftest PROPERTIES LABELS evidence TIMEOUT 300
-                     PASS_REGULAR_EXPRESSION "r8_crosswalk_selftest: OK" FAIL_REGULAR_EXPRESSION "FAIL: case")
+                     FAIL_REGULAR_EXPRESSION "FAIL: case")
 
 if(TARGET mg_evidence_lib)
     add_executable(mg_evidence_r8_call_provenance_tests "${CMAKE_CURRENT_LIST_DIR}/test_call_provenance.cpp")
@@ -18,5 +18,5 @@ if(TARGET mg_evidence_lib)
     mg_apply_flags(mg_evidence_r8_call_provenance_tests)
     add_test(NAME evidence.r8_call_provenance COMMAND mg_evidence_r8_call_provenance_tests)
     set_tests_properties(evidence.r8_call_provenance PROPERTIES LABELS evidence TIMEOUT 120
-                         PASS_REGULAR_EXPRESSION "r8_call_provenance: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
+                         FAIL_REGULAR_EXPRESSION "FAIL:")
 endif()

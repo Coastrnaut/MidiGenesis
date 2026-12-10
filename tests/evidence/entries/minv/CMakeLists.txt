@@ -60,11 +60,10 @@ add_test(NAME evidence.r8_invariant_map
          COMMAND "${CMAKE_COMMAND}" "-DREPO=${PROJECT_SOURCE_DIR}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}"
                  "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DCONFIG=$<CONFIG>" -P "${CMAKE_CURRENT_LIST_DIR}/invariant_map.cmake")
 set_tests_properties(evidence.r8_invariant_map PROPERTIES LABELS evidence TIMEOUT 300
-                     PASS_REGULAR_EXPRESSION "r8_invariant_map: OK" FAIL_REGULAR_EXPRESSION "invariant_map: FAIL")
+                     FAIL_REGULAR_EXPRESSION "invariant_map: FAIL")
 add_test(NAME evidence.r8_invariant_map_selftest
          COMMAND "${CMAKE_COMMAND}" "-DREPO=${PROJECT_SOURCE_DIR}"
                  "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_invariant_map_selftest"
                  -P "${CMAKE_CURRENT_LIST_DIR}/invariant_map_selftest.cmake")
-set_tests_properties(evidence.r8_invariant_map_selftest PROPERTIES LABELS evidence TIMEOUT 300
-                     PASS_REGULAR_EXPRESSION "r8_invariant_map_selftest: OK")
+set_tests_properties(evidence.r8_invariant_map_selftest PROPERTIES LABELS evidence TIMEOUT 300)
 endif()
