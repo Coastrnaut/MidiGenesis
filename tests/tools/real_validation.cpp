@@ -148,6 +148,20 @@ using namespace mg;
 
 namespace {
 
+// MG-1078: transport spy. Reset at the start of every command; counts chain builds, wire-guard sends, scripted mock
+// adapter sends and the Qt transport counters' deltas. A dry run must end with every count at 0.
+struct TransportSpyState {
+    std::atomic<std::int64_t> chainBuilds{0}, wireSends{0}, adapterSends{0};
+    qt::TransportCounters base;
+    bool plantDryRunSend = false;  // mgrv::testing::plantDryRunSend (tests only)
+} g_spy;
+void resetSpy() {
+    g_spy.chainBuilds = 0;
+    g_spy.wireSends = 0;
+    g_spy.adapterSends = 0;
+    g_spy.base = qt::transportCounters();
+}
+
 constexpr const char* kQwenModel = "qwen/qwen3.8-27b";
 constexpr const char* kLocalEndpoint = "http://127.0.0.1:1234/v1";
 constexpr const char* kPriceSource = "https://platform.claude.com/docs/en/about-claude/pricing (read 2026-12-01)";
@@ -392,6 +406,7 @@ public:
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     void cancel() override { inner_.cancel(); }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        ++g_spy.wireSends;
         double worst = 0;
         int index = 0;
         std::string id;
@@ -1174,7 +1189,31 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
 }
 
 // Writes <out>/dry-run.json, prints the per-cell and per-run worst cases and the verdict. 0 accepted, 3 refused.
+Json spyJson() {
+    const auto now = qt::transportCounters();
+    Json s = Json::object();
+    s["chain_builds"] = g_spy.chainBuilds.load();
+    s["adapter_sends"] = g_spy.adapterSends.load();
+    s["wire_sends"] = g_spy.wireSends.load();
+    s["transport_attempts"] = static_cast<std::int64_t>(now.attempts - g_spy.base.attempts);
+    s["host_lookups"] = static_cast<std::int64_t>(now.hostLookups - g_spy.base.hostLookups);
+    s["network_objects"] = static_cast<std::int64_t>(now.networkObjects - g_spy.base.networkObjects);
+    return s;
+}
+bool spyClean(const Json& s) {
+    for (const auto& [k, v] : s.asObject())
+        if (v.asInt() != 0) return false;
+    return true;
+}
+
 int finishDryRun(const QString& outDir, Json j, const Json& cells, double runWorst, Json reasons, const std::string& provider, bool mock) {
+    // MG-1078: a dry run that touched a chain, an adapter or the transport is a failure (real.dry_run_send, exit 3).
+    const Json spy = spyJson();
+    j["transport_spy"] = spy;
+    if (!spyClean(spy)) {
+        reasons.push(Json("real.dry_run_send: the dry run built a chain or sent a request"));
+        j["code"] = "real.dry_run_send";
+    }
     j["schema"] = "mg.real.dry_run/1";
     j["mock"] = mock;
     j["sent"] = std::int64_t(0);
@@ -1321,6 +1360,7 @@ struct ChainBuilder {
     // remainingUsd: the in-memory budget layer's cost limit (second, independent enforcement of the cap).
     Result<std::unique_ptr<qt::ProviderChain>> build(double remainingUsd, ws::WorkspaceStore* store = nullptr, const std::string& budgetLabel = {},
                                                      const std::string& role = {}, bool useConsentStore = true) {
+        ++g_spy.chainBuilds;
         qt::ProviderChainOptions o;
         o.entry = qt::ProviderEntryPoint::SmokeTool;
         if (provider == "claude") {
@@ -1964,6 +2004,8 @@ Json checkpointSummary(const std::shared_ptr<Checkpoint>& cp) {
     return j;
 }
 
+void plantedDryRunSend();  // MG-1078 planted defect (tests only), defined after the scripted mock adapter
+
 int cmdFullSong(const Args& a) {
     const QString outDir = a.get("out");
     const std::string provider = a.get("provider", "local").toStdString();
@@ -1975,6 +2017,55 @@ int cmdFullSong(const Args& a) {
     if (variantName == "tool_use") variant = orch::WorkflowVariant::ToolUse;
     else if (variantName == "offline") variant = orch::WorkflowVariant::Offline;
     else if (variantName != "plan_only") return 2;
+
+    // MG-1078 (W01): --dry-run prices every provider window from the offline reference and stops before the workspace
+    // store, the checkpoint, the chain and the wire log; nothing is sent (it was ignored before).
+    const auto dryRun = strictYesNo(a, "dry-run", false);
+    if (!dryRun) return 2;
+    if (*dryRun) {
+        const bool mock = a.get("mock") == "yes";
+        auto refDry = orch::offlineReference();
+        if (!refDry.ok()) return 4;
+        const auto all = orch::studyWindows(refDry.value());
+        const QString sel = a.get("windows", "all");
+        std::set<std::string> keys;
+        if (sel.startsWith("keys:"))
+            for (const auto& k : sel.mid(5).split(',', Qt::SkipEmptyParts)) keys.insert(k.toStdString());
+        Json reasons = Json::array();
+        const auto price = provider == "claude" ? claudePrice(model) : std::optional<Price>(Price{});
+        if (!price) reasons.push(Json("no confirmed official price for " + model + ": the price table refuses an unknown model id"));
+        const int maxTokens = a.num("max-tokens", provider == "local" ? 8192 : 3000);
+        const int repairs = a.num("repairs", 2), critique = a.num("critique", 1);
+        const bool toolUse = variant == orch::WorkflowVariant::ToolUse;
+        const int requests = (1 + repairs) * (1 + critique) * (toolUse ? ai::ToolLoopOptions{}.maxIterations : 1);
+        const std::int64_t first = 4000 + 400;  // o.inputTokenEstimate of the run, plus the wire guard's margin
+        Json cells = Json::array();
+        double runWorst = 0;
+        if (variant != orch::WorkflowVariant::Offline)
+            for (const auto& w : all) {
+                if (sel == "first-window-per-track" && !(w.section == 0 && w.index == 0)) continue;
+                if (sel.startsWith("keys:") && !keys.count(w.key)) continue;
+                const double worst = price ? dryCellUsd(first, requests, maxTokens, *price) : 0.0;
+                runWorst += worst;
+                Json c = Json::object();
+                c["cell"] = w.key;
+                c["requests"] = requests;
+                c["first_input_tokens"] = first;
+                c["worst_usd"] = worst;
+                cells.push(c);
+            }
+        Json j = Json::object();
+        j["command"] = "fullsong";
+        j["provider"] = provider;
+        j["model"] = model;
+        j["variant"] = variantName;
+        j["max_tokens"] = maxTokens;
+        j["repairs"] = repairs;
+        j["critique"] = critique;
+        j["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
+        if (g_spy.plantDryRunSend) plantedDryRunSend();
+        return finishDryRun(outDir, j, cells, runWorst, reasons, provider, mock);
+    }
 
     // The study project is rebuilt by every process (a resumed run replays the saved answers into a fresh project).
     const QString workDir = a.get("work", outDir);
@@ -2151,6 +2242,7 @@ public:
     }
     void cancel() override {}
     ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+        ++g_spy.adapterSends;
         ++s_->calls;
         std::lock_guard<std::mutex> lk(s_->m);
         ai::StructuredResponse out;
@@ -2187,6 +2279,13 @@ private:
     ai::ProviderKind kind_;
     std::shared_ptr<MockAdapterState> s_;
 };
+
+void plantedDryRunSend() {
+    MockAdapter m(ai::ProviderKind::LocalCompatible, std::make_shared<MockAdapterState>());
+    ai::StructuredRequest req;
+    req.turns = {{"user", "planted dry-run send (mock)", {}, {}}};
+    (void)m.send(req);
+}
 
 const char* kMockNote = "mock run (scripted adapter / model list / loopback mock server): not a real model result, never real evidence";
 const char* kRealNote = "real providers (owner-approved run)";
@@ -4208,6 +4307,7 @@ public:
     }
     void cancel() override {}
     ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+        ++g_spy.adapterSends;
         ++s_->calls;
         const std::string stage = s_->run ? s_->run->stage : std::string();
         ai::StructuredResponse out;
@@ -4930,6 +5030,7 @@ int run(const QStringList& args) {
         a.v[args[i].mid(2).toStdString()] = args[i + 1];
     }
     const QString cmd = args[1];
+    resetSpy();
     if (cmd == "spend-total") return cmdSpendTotal(a);
     if (const int code = resolveShare(a); code != 0) return code;
     RingRunLock ringLock;
@@ -4948,4 +5049,18 @@ int run(const QStringList& args) {
     if (cmd == "production") return cmdProduction(a);
     return 2;
 }
+TransportSpyCounts transportSpy() {
+    const Json s = spyJson();
+    TransportSpyCounts c;
+    c.chainBuilds = s["chain_builds"].asInt();
+    c.adapterSends = s["adapter_sends"].asInt();
+    c.wireSends = s["wire_sends"].asInt();
+    c.transportAttempts = s["transport_attempts"].asInt();
+    c.hostLookups = s["host_lookups"].asInt();
+    c.networkObjects = s["network_objects"].asInt();
+    return c;
+}
+namespace testing {
+void plantDryRunSend(bool on) { g_spy.plantDryRunSend = on; }
+}  // namespace testing
 }  // namespace mgrv

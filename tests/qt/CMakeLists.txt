@@ -173,6 +173,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-642: the real song production mode of the same tool, mock adapters only (shares the tool code: serial).
     target_link_libraries(test_real_song_production PRIVATE mg_real_validation)
     set_tests_properties(test_real_song_production PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    # MG-1078: authorization record, dry runs and option refusal of the same tool, mocks and dry runs only (serial).
+    target_link_libraries(test_real_validation_authz PRIVATE mg_real_validation)
+    set_tests_properties(test_real_validation_authz PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
     # RP-173 integrity (MG-642 FR-015): resuming a real song production run commits the selected song exactly once.
     # Same tool code with mock adapters only (serial, like test_real_song_production).
     mg_test_program(mg_qt_tests real_song_resume_commits_once integrity/real_song_resume_commits_once.cpp)

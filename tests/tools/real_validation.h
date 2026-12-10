@@ -5,12 +5,25 @@
 // then "--key value" pairs.
 #include <QStringList>
 
+#include <cstdint>
+
 namespace mgrv {
 // Hard total Claude spend cap of every real run of this tool across the shared spend ledger, in USD. Owner approval
 // 2026-12-03 (MG-642 and the Round 5 prompt A/Bs): another 20 USD on top of the earlier 71.711733 USD cap. Any --cap is
 // clamped to it.
 inline constexpr double kHardCapUsd = 91.711733;
 int run(const QStringList& args);
+
+// MG-1078: counts of the last (or running) command, reset at the start of every run(): chains built, scripted mock
+// adapter sends, wire-guard sends and the Qt transport counters' deltas. A dry run must leave every count at 0.
+struct TransportSpyCounts {
+    std::int64_t chainBuilds = 0, adapterSends = 0, wireSends = 0, transportAttempts = 0, hostLookups = 0, networkObjects = 0;
+};
+TransportSpyCounts transportSpy();
+namespace testing {
+// Plants a defect for the dry-run test: the fullsong dry run sends one request to a scripted mock adapter.
+void plantDryRunSend(bool on);
+}  // namespace testing
 
 // Round 6 shares (chore C15, owner 2026-12-05; amounts owner 2026-12-07, chore C32): real Claude runs charge the MG-871
 // key ring (combined cap 1000 USD over the ring's spent + reserved amounts only, announced rollover, hard stop
