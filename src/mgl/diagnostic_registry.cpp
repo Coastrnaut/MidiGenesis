@@ -57,6 +57,8 @@ const Row kRows[] = {
     {"mgl.compile.clipped", 'w', 's', "{n} engine notes outside their section were dropped or shortened to the section end",
      "defensive: the engine registry already confines engine output to the requested bars (MG-051), so no shipped engine reaches it"},
     {"mgl.compile.density_strong_beats", 'n', 'a', "", ""},
+    {"mgl.compile.development_fold", 'w', 'n', "theme {x} statement {n}: DEVELOPMENT {x} folded {n} pitch(es) by octaves into 0..127",
+     "only with CompileOptions::developmentFoldDiagnostics (MG-1071); the census compiles with the default options"},
     {"mgl.compile.empty_track", 'n', 'a', "", ""},
     {"mgl.compile.engine_failed", 'e', 's', "engine {x} failed for track {x} in section {x}: [{code}] {message}",
      "needs an engine that fails at run time; no shipped engine fails on a validated plan"},

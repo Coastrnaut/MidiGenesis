@@ -1,0 +1,9 @@
+# MG-1070 US3: repeated 2-bar motif (bars 1-2 and 3-4, C major): 64 (0,480) 65 (480,480) 67 (960,960) 65 (1920,480)
+# 64 (2400,480) 62 (2880,480) 65 (3360,480). Ending of the second statement (bars 3-4, from 3840), land on degree 1, final
+# 2 beats (from 3840 + 2880): the last retained note is E (64); the C nearest is 60, so the step is D then C.
+land 1
+6720 480 62
+7200 480 60
+open
+6720 480 64
+7200 480 67

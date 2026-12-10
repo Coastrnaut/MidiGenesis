@@ -40,3 +40,18 @@ target_link_libraries(region_context_core_check PRIVATE mg_core)
 mg_apply_flags(region_context_core_check)
 add_test(NAME core.region_context_standalone COMMAND mg_core_tests region_context_core_check)
 set_tests_properties(core.region_context_standalone PROPERTIES PASS_REGULAR_EXPRESSION "region_context_check: OK")
+
+# MG-1070: motif identity from actual notes: answers, rhythm relations and endings against the hand-written tables in
+# core_standalone/motif_develop, landing as an MG-1054 finding, placement through the MG-1059 proposal path.
+mg_test_program(mg_core_tests motif_develop_core_check core_standalone/motif_develop_check.cpp)
+target_link_libraries(motif_develop_core_check PRIVATE mg_core)
+mg_apply_flags(motif_develop_core_check)
+add_test(NAME core.motif_develop_standalone COMMAND mg_core_tests motif_develop_core_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/motif_develop")
+set_tests_properties(core.motif_develop_standalone PROPERTIES PASS_REGULAR_EXPRESSION "motif_develop_check: OK")
+
+# MG-1071 US5: the optional development fold diagnostic of the MGL compiler.
+mg_test_program(mg_core_tests mgl_fold_core_check core_standalone/mgl_fold_check.cpp)
+target_link_libraries(mgl_fold_core_check PRIVATE mg_core)
+mg_apply_flags(mgl_fold_core_check)
+add_test(NAME core.mgl_fold_standalone COMMAND mg_core_tests mgl_fold_core_check)
+set_tests_properties(core.mgl_fold_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mgl_fold_check: OK")

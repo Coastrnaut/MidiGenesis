@@ -6,6 +6,7 @@
 #include <cmath>
 #include <iterator>
 
+#include "midigenesis/analysis/findings.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/time.h"
@@ -186,16 +187,12 @@ const Track* findTrackC(const Composition& c, StableId id) {
     return i < 0 ? nullptr : &c.tracks[static_cast<std::size_t>(i)];
 }
 
-// MG-1054 seam: the location text of analysis::locationText(analysis::locateNotes(...)), same format
-// "T<track>:<bar.beat.tick> [<start>,<end>)". Replaced by the MG-1054 functions once MG-1054 is on the branch (T002).
-std::string regenLocation(const Composition& c, int track, Tick start, Tick end) {
-    start = std::max<Tick>(0, start);
-    end = std::max(start, end);
-    return (track < 0 ? std::string("song") : "T" + std::to_string(track)) + ":" +
-           formatPosition(c.timeMap.positionAt(start)) + " [" + std::to_string(start) + "," + std::to_string(end) + ")";
+// MG-1059 FR-011: the MG-1054 location text, "T<track>:<bar.beat.tick> [<start>,<end>)" (or "song:...").
+std::string regenLocation(const Composition& c, int track, Tick start, Tick end, std::vector<StableId> ids = {}) {
+    return analysis::locationText(analysis::locateNotes(c, track, std::move(ids), start, end));
 }
 std::string noteLocation(const Composition& c, int track, const Note& n) {
-    return regenLocation(c, track, n.start, n.start + std::max<Tick>(n.duration, 1));
+    return regenLocation(c, track, n.start, n.start + std::max<Tick>(n.duration, 1), {n.id});
 }
 
 struct Protection {
@@ -391,8 +388,8 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec) {
             candidates.push_back(n);
         }
         if (spec.contextAware) {  // MG-1061: the context step on the basic fresh notes, then the same protection
-            const RegionContext ctx = buildRegionContext(c, rep.scope, id);
-            const ContextApplication app = applyContext(candidates, ctx, in.low, in.high, kept);
+            const RegionContext region = buildRegionContext(c, rep.scope, id);
+            const ContextApplication app = applyContext(candidates, region, in.low, in.high, kept);
             rep.delayed += app.delayed;
             rep.dropped += app.dropped;
             rep.targetSkipped += app.targetSkipped;
