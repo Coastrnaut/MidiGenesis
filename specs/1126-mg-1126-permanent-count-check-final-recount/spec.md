@@ -71,6 +71,7 @@ Autonomous run. Each answer below is the recommended option, recorded as a rever
 - Untracked files (local notes, `out/`) are never counted. The live count uses the tracked file list only.
 - The holdout: no holdout path is walked or listed (the tool skips `r6-holdout*`, and the file list is filtered with `grep -iv holdout`).
 - A new document added later: the live test fails at 40, so a later change must merge or remove a document first.
+- A planned temporary rise (for example a paper merge that adds files before removing them): allowed only through FR-009.
 
 ## Requirements *(mandatory)*
 
@@ -90,6 +91,7 @@ Autonomous run. Each answer below is the recommended option, recorded as a rever
 - **FR-006**: The final count record MUST be written on the commit after the last F43 wave. Its total is at or under 39, and it lists path, owner, class and headroom.
 - **FR-007**: The live test MUST start no process, open no connection and read only tracked paths (the MG-1053 constraints hold).
 - **FR-008**: The spec and tasks MUST name the test for each acceptance item.
+- **FR-009**: The ratchet MAY rise only in a commit that writes a new count record naming every added path, its reason and the owner's approval (verbatim, time). An example is the 7 paper files that research's merge adds and later removes (record 1 section 9). `--ratchet-prev` takes the previous value from that record. A rise without a record fails the test.
 
 ### Test map
 
