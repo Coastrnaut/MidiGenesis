@@ -944,9 +944,9 @@ Outcome runCheck(const Args& a) {
     Json privacy = Json::object();
     privacy["public"] = Json(pub);
     if (pub) {
-        Redactor red;
+        Redactor red;  // counts the redactions of the result; the md view (same strings) is redacted separately
         r = red.value(r, "");
-        md = red.text(md);
+        md = Redactor{}.text(md);
         privacy["redactions"] = Json(red.count);
     } else {
         privacy["redactions"] = Json(0);
