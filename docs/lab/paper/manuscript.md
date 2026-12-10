@@ -1100,13 +1100,13 @@ This internal report does not claim:
 18. That any RC1 result is confirmatory, or that a registered primary "supports" a claim beyond its exploratory
     estimate.
 19. That simulated, AI-assisted reviews are peer review.
-20. That RC1 data are a fresh test set for the $400 study. Data seen in RC1 are never reused as a holdout.
+20. That RC1 data are a fresh test set for the 400 USD study. Data seen in RC1 are never reused as a holdout.
 
-The "$400 study" is the later 400 USD study named in the abstract. Technical report Section 9.3 gives the evidence notes behind some of these items.
+The "400 USD study" is the later study named in the abstract. Technical report Section 9.3 gives the evidence notes behind some of these items.
 
 ---
 
-## 10. What the $400 study should test
+## 10. What the 400 USD study should test
 
 ### 10.1 Arms that did not run
 

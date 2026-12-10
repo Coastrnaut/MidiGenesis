@@ -625,7 +625,7 @@ sections (research rulings of 2026-12-09 evening), and the hand-over record in
 - **Start condition in force.** The owner first said "have the offline runs wait until after the paid runs". Later
   the same evening the owner replaced it: "do all the offline runs except the 2 wuiet ones, in tandem with the midi
   runs". The PM and research read "the 2 quiet ones" as the five quiet-window entries. So the 35 non-quiet entries run
-  beside the paid MIDI lane. They start with supplement block R-1.
+  beside the paid MIDI lane (and the supplement blocks), whichever paid line is in flight.
 - **Order of the 35 non-quiet entries.** frozen.json matrix order. E26 runs last among them. Each operator line
   records the concurrent paid line by name and the active agent count (rule B, for E13 and E26).
 - **Quiet window (rule D).** E06, E29, E41, E46 and E49 run after the other 35, in matrix order, in one quiet window:
