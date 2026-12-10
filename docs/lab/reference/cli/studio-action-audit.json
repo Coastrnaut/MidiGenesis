@@ -333,6 +333,14 @@
     },
     {
       "coverage": "none",
+      "id": "action:actionImportMidi",
+      "kind": "action",
+      "name": "Import MIDI",
+      "task": "song",
+      "value": "studio commands open a song with --project DIR or --input FILE"
+    },
+    {
+      "coverage": "none",
       "id": "action:actionKeyboardReference",
       "kind": "action",
       "name": "Keyboard reference",
@@ -906,6 +914,14 @@
       "name": "Folder for the recovery copy",
       "task": "song",
       "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QFileDialog:Import MIDI",
+      "kind": "dialog",
+      "name": "Import MIDI file",
+      "task": "song",
+      "value": "studio commands open a song with --project DIR or --input FILE"
     },
     {
       "coverage": "planned",
@@ -2034,7 +2050,7 @@
         "studio": 17
       },
       "ia": {
-        "none": 93,
+        "none": 95,
         "planned": 15,
         "studio": 25
       },
@@ -2050,7 +2066,7 @@
       }
     },
     "experiments": 18,
-    "ia": 133,
+    "ia": 135,
     "legacy": 52,
     "mcp": 83,
     "unmapped": 0,

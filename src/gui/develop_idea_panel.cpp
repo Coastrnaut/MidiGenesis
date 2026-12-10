@@ -36,6 +36,7 @@ DevelopIdeaPanel::DevelopIdeaPanel(MainWindow* window, QWidget* parent) : QWidge
     tracks_ = new QListWidget(this);
     tracks_->setObjectName(QStringLiteral("developTracks"));
     tracks_->setAccessibleName(tr("Tracks of the idea"));
+    tracks_->setAccessibleDescription(tr("The tracks of the imported idea; select the one that holds the hook"));
     tracks_->setMaximumHeight(90);
     lock_ = panelButton(this, tr("Lock hook"));
     lock_->setObjectName(QStringLiteral("developLockHook"));
