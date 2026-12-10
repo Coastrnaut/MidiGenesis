@@ -93,3 +93,75 @@ Also removed one doubled blank line in 1.1 (before "Tool calls").
   pass should either extend 5.2 or say that it lists the first 22.
 - The table cells of T1, T2 and T11 and the 12.1 and 12.2 verification notes were left in their original wording
   (metadata and table rows); only their cross-references were checked.
+
+## 6. Second pass: 7.2 frame, 5.2 heading, remaining merges, manuscript banner
+
+Research, 2026-12-09 (EST). Edited `docs/lab/paper/technical-report.md` (LF, now 1,859 lines), line 1 of
+`docs/lab/paper/manuscript.md` and this log. Read only: `v2/decision-rules.md`, `deviations.md`,
+`rc1-fill-fixes.md`, `rev11-fill-sheets.md`, `rev16-split-map.md`. Nothing was built, run or committed. No run folder,
+result file, holdout path or private run repository was opened, listed or searched.
+
+### 6.1 Section 7.2 (rc1-fill-fixes.md section 4.1, all five items)
+
+New text above the unchanged slot line `[TR SLOT 7.2, empty: ...]`:
+
+| 4.1 item | What 7.2 now says |
+|---|---|
+| 1 | **Scope.** 7.2 is the only place for the 17 contrasts' registered outcome categories and historical grades; manuscript 6.1 and slot E point here. Categories are quoted as registered names (`support`, `null`, `contrary`, `not_estimable`, `not_run`). Departures go to `v2/deviation-log.md` (rule D-1). |
+| 2 | **Inputs per entry**, as listed in decision-rules section 2: `outcome` (result file), raw p (entry p for E03 and E59), Holm-adjusted p and predicate (R6-242 family table; fill-sheet step 1.7 must match), claim-table status (R6-242), fallback used (M-1), E39 robustness label (M-2), E26 file-level identity (M-3). The claim-table status is in DR section 2 but was missing from the 4.1 list; it is included. |
+| 3 | **Members with p = 1.** The 17 in Holm order; not run and not estimable at p = 1 (RL-1), descriptive fallback at p = 1 (M-1). E31 (declared not estimable; O-5 wording if the result file confirms it), E43 and E63 (registered not_run, `holdout_sealed`, OD-R8-1; O-6 wording if the run list confirms it). Never "null", "no effect" or "not distinguished". |
+| 4 | **E08 has two parts**: loss count (observed); one-sided exact binomial test of the loss rate against 0.01 (exploratory association; raw p, then Holm-adjusted p, m = 17). |
+| 5 | **Verb rules** of manuscript Section 1 and Section 9 item 18: every grade is a historical record of an exploratory run, not a claim; "supports" never used as a claim; the two p phrasings. |
+
+A "Row fields" line lists the columns to fill after the runs. No value, category or grade was entered. The three slot
+lines (TR SLOT 7, 7.1, 7.2) are byte-identical.
+
+### 6.2 Section 5.2 heading
+
+`deviations.md` on this branch has 31 numbered entries (1-31). Section 5.2 copies entries 1-22 only, and Section 6.8
+cites deviation 23 (lost X8 source files; entry 23 is the X38 corpus regeneration). Heading changed from "Deviations
+(all 22 entries)" to "Deviations (entries 1-22 of 31, as of this branch)". The first sentence ("The deviations file
+has 22 entries.") was false and became a short paragraph: the section copies the first 22; the file has 31 as of this
+branch; entries 23-31 (2026-12-07 and 2026-12-08) concern the regenerated X38 corpus and RC1 entries and are not
+copied; Section 6.8 cites deviation 23; entries 32-35 exist on main, not on this branch yet. The rest of 5.2 ("the
+other 19 concern experiments", entries 1-22) is unchanged and true of the 22 copied entries. `deviations.md` was not
+edited.
+
+### 6.3 Remaining near-repeats merged
+
+Same rule as section 2: the merged text stays above each source comment, the lower copy is removed, and facts that
+differ are both kept with their source (pre-split Appendix D.n above, pre-split Section 2.n below).
+
+| Pair | What was merged | Facts that differed |
+|---|---|---|
+| 1.1 "Notes directly" (D.1 vs 2.1) | The lower paragraph was removed. Added to the upper: CoComposer "has role agents" write ABC (2.1). | **One.** D.1: the Dai et al. pipeline's components and "about 157x the tokens" are not isolated; 2.1: "many more calls". Both kept, with a sentence naming each source. "Llama-3.1-70B" vs "a 70B model" and "LLaMA2-7B" vs "7B model" are the same facts. |
+| 1.3 (D.3 vs 2.3) | The lower IteraSong and SeraEdit sentences were removed (all in the upper text: 40 of 40, no locks or stale check, fingerprint refusal, 180 rejected after one fix, 3 of 20, 34 of 110, no false-refusal measure). Its RevGuard sentences and the co-creation paragraph are not repeats and stay below the comment. | None. |
+| 1.4 (D.4 vs 2.4) | The lower paragraph was removed. | **One.** D.4: "Neither Libretto nor StruSpec reports" invariance, known-groups or gaming tests; 2.4: "None of the sixteen reports" them. Both kept, each named by source. D.4's "X6 and MG-287 tests" covers 2.4's "X6". |
+| 1.5 (D.5 vs 2.5) | The lower paragraph was removed. Added to the upper: the Table T1 pointer (open, local or hosted models) and "manuscript Section 3.4" after "no traffic was captured". | None. |
+| 1.6 (D.6 vs 2.6) | One text above the comment, in three paragraphs: works not compared; rule-based composition and the Hadjeres et al. caution; the 2.6 Strasheela, Pachet and Roy, Impro-Visor and Euterpea paragraph; then one closing paragraph ("not new as a typed composition language ... nor is plan-then-realise new"; what remains different; replayable realisation). | Wording only: D.6 "relative to that work and to the sixteen systems above" and 2.6 "among the works read and the sixteen systems of manuscript Table 1" are joined in one sentence. D.6 "We have not yet compared MGL with specific pre-LLM composition languages. That comparison needs a verified reading" and 2.6 "No pre-LLM language was compared experimentally" became "No pre-LLM language was compared with MGL experimentally. Such a comparison needs a verified reading of those works." |
+
+Now no text sits below the source comments of 1.2, 1.4, 1.5 and 1.6; the comments are unchanged. Not merged (outside
+the requested scope): in 1.1, "Tool calls and edits" below the 2.1 comment still overlaps "Tool calls" and "Edits"
+above it; it also holds the only MusiChat sentence (61 of 64, 36 of 36, 35 listeners).
+
+### 6.4 Manuscript banner
+
+Line 1 of `manuscript.md`, read fresh right before the edit, changed from "**Internal RC1 exploratory research - not
+for submission.**" to "**Internal RC1 exploratory research. Not for submission.**", the report's form. Single-line edit
+with `sed -b` on line 1 only. After: 1,173 lines, 1,173 CR bytes (CRLF kept), `git diff` shows only line 1. sha256 was
+`1d6c306428324c7d95bcbb7f123a4d997174832f5cc299d14f76d5647cb322d7` (matches rc1-fill-fixes.md section 5), now
+`f5cb6246540fcf28285d4b8a3183d4ec25f10c94b3472a50b713996ca5966791`. The line has no `r6` marker, HTML comment,
+citation key, heading or identifier, so the other manuscript constraints are unaffected.
+
+### 6.5 Checks on the report
+
+- Numeric tokens: the set of distinct numeric tokens is identical before and after. Counts fell only where a repeated
+  copy was removed (for example 0.630, 29.37, 1,750, 48.1 once each now), and rose only in the new 5.2 and 7.2 text
+  (for example 31, 23, 17, 0.01, the entry numbers 02-63).
+- The 8 `<!-- source: ... -->` comments are byte-identical and in the same order.
+- The three TR SLOT lines are byte-identical; 7.2 holds no value, category or grade.
+- No RC1 outcome is stated or predicted. E31, E43 and E63 statuses are given as pre-run declarations, each to be
+  confirmed from the result file or run list.
+- No new line over 120 characters outside tables and comments (the ten longer lines are from before this pass). No en
+  or em dash in the report.
+- sha256 of the report after the pass (LF): `f3fe5fdc9bedbcc33cb758dee838f02e3623c633edbaaf7c4d50d22fc6f3f90e`.

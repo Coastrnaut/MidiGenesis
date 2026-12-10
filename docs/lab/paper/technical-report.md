@@ -37,11 +37,11 @@ manuscript or its code. No matched comparison with any of these systems was run.
 ### 1.1 What the language model writes
 
 **Notes directly.** ComposerX (Deng et al. 2024) has role agents write ABC notation. ABC is parsed but not compiled
-from a plan. CoComposer (Xing, Plaat and van Stein 2025) also writes ABC directly. ChatMusician (Yuan et al. 2024) is a
-fine-tuned LLaMA2-7B that writes ABC. Libretto (Xu 2026) defines an LLM-native note grammar (bar blocks, chord labels,
-pitch at onset slot with duration). The grammar renders to MIDI by direct encoding, so the notes still come from the
-model. In all of these, converting the LLM's text to MIDI is deterministic. What differs from MidiGenesis is that no
-generative engine adds notes the LLM did not write.
+from a plan. CoComposer (Xing, Plaat and van Stein 2025) also has role agents write ABC directly. ChatMusician
+(Yuan et al. 2024) is a fine-tuned LLaMA2-7B that writes ABC. Libretto (Xu 2026) defines an LLM-native note grammar
+(bar blocks, chord labels, pitch at onset slot with duration). The grammar renders to MIDI by direct encoding, so the
+notes still come from the model. In all of these, converting the LLM's text to MIDI is deterministic. What differs
+from MidiGenesis is that no generative engine adds notes the LLM did not write.
 
 How well general-purpose LLMs meet explicit constraints when they write notes directly has now been measured. All
 three works below are preprints. On MusicConstraintBench, Llama-3.1-70B writing ABC satisfied every constraint on 0.630
@@ -57,7 +57,7 @@ partly through format failures (Fernandes et al. 2026). One pipeline compiles th
 plans, assigns pitch content symbolically and verifies. On 40 twelve-tone briefs with four paired models, it raised
 schedule-relaxed constraint-checked delivery from 13.3% to 48.1% of 480 runs against raw one-shot LLM writing (7.9% to
 35.4% on the stricter blueprint check). The components, and about 157x the tokens, are not isolated (C. Dai et al.
-2026).
+2026). The pre-split Section 2.1 names the cost as many more calls; the pre-split Appendix D.1 gives the token ratio.
 
 **Code in a music language.** StruSpec (Ding 2026, a preprint) has LLMs write Strudel live-coding programs. A bounded,
 deterministic subset is executed by the pinned official runtime and checked against typed contracts, with
@@ -116,17 +116,6 @@ engines. A direct-notes path also exists in the product, but this paper does not
 10.1).
 
 <!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "2.1 What the language model writes"; overlaps the text above until the content merge -->
-
-**Notes directly.** ComposerX (Deng et al. 2024) and CoComposer (Xing, Plaat and van Stein 2025) have role agents
-write ABC notation. ChatMusician (Yuan et al. 2024) is a fine-tuned 7B model that writes ABC. Libretto (Xu 2026)
-encodes an LLM-native note grammar directly. In all of them the model writes every note. Measurements of how well
-general-purpose LLMs meet explicit constraints this way are preprints. On MusicConstraintBench, a 70B model writing ABC
-satisfied every constraint on 0.630 of single-constraint items, but on 0.044 of four-constraint items. These slices
-pool different item suites, so the drop is not a controlled stacking effect (Liu and Tang 2026). An 8B model editing a
-persistent ABC score was admissible in 29.37% of 1,750 attempts (Fernandes et al. 2026). One pipeline compiles a
-twelve-tone brief to a specification, plans, assigns pitches symbolically and verifies. Against one-shot LLM writing,
-it raised schedule-relaxed constraint-checked delivery from 13.3% to 48.1% of 480 runs (7.9% to 35.4% on the stricter
-blueprint check). The components, and many more calls, are not isolated (C. Dai et al. 2026).
 
 **Outside music.** LLM-written formal artefacts run by a deterministic program are established. PAL has the model write
 a program that an interpreter runs (L. Gao et al. 2023). Logic-LM translates problems for a symbolic solver, and
@@ -196,16 +185,11 @@ stays satisfied.
 
 <!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "2.3 Edits, transactions and safety" (with its co-creation paragraph); overlaps the text above until the content merge -->
 
-IteraSong commits edits as revisions and reports 40 of 40 safe rejections. It describes no locks or stale check.
-SeraEdit binds each patch to a fingerprint of its source and refuses a mismatch. It protects declared scopes per
-patch. Its R1 manuscript reports all 180 constructed invalid patches rejected after one detector fix. It also reports
-3 of 20 valid controls rejected and 34 of 110 live-model tasks wrongly refused. SeraEdit thus measures the trade-off
-between protection and completion. We have no false-refusal measure. Outside music, RevGuard (Chen et al. 2026,
-preprint) binds LLM edits of LaTeX repositories to versions and scopes. Its version-bound scoped contracts committed
-none of the injected out-of-scope and preservation faults. Unguarded patching committed 132 and 120 of them.
-Whole-file replacement, the closest analogue of our whole-score commit, completed 8 of 179 tasks. The mechanisms are
-standard. RevGuard measures them for LLM edits with injected faults. X4 measures neither completion nor model-made
-faults.
+Outside music, RevGuard (Chen et al. 2026, preprint) binds LLM edits of LaTeX repositories to versions and scopes. Its
+version-bound scoped contracts committed none of the injected out-of-scope and preservation faults. Unguarded patching
+committed 132 and 120 of them. Whole-file replacement, the closest analogue of our whole-score commit, completed 8 of
+179 tasks. The mechanisms are standard. RevGuard measures them for LLM edits with injected faults. X4 measures neither
+completion nor model-made faults.
 
 **Human-AI co-creation.** People steer generation in parts and stages. In Cococo, novices built pieces voice by voice.
 They rated steering tools above a conventional infill interface for expressing creative goals (Louie et al. 2020). AI
@@ -225,7 +209,8 @@ automatic audio-aesthetics predictor. Decomposer reports onset and instrument F1
 StruSpec reports typed constraint checks over 4,000 generations and validates its checker itself (runtime
 differential, metamorphic relations and blind review). Libretto uses 29 corpus-percentile structural axes, calibrated
 gates, a copy-risk check and a revise loop, and it checks its axes for redundancy and genre signal. Neither Libretto nor
-StruSpec reports invariance, known-groups or gaming tests of symbolic metrics meant as quality diagnostics. Such checks
+StruSpec reports invariance, known-groups or gaming tests of symbolic metrics meant as quality diagnostics (pre-split
+Appendix D.4). The pre-split Section 2.4 says this of all sixteen: none of the sixteen reports such tests. Such checks
 are standard construct-validity practice. So our X6 and MG-287 tests are a methodological difference, not a new method.
 They test the system's own metrics, which capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025).
 SeraEdit reports constructed-error detection, false refusals and a same-reviewer task review. IteraSong reports
@@ -234,27 +219,18 @@ MusicAgent report no evaluation.
 
 <!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "2.4 Objective evaluation"; overlaps the text above until the content merge -->
 
-Seven of the sixteen systems report listening tests or expert ratings. Several add objective measures, and StruSpec
-validates its own checker. None of the sixteen reports invariance, known-groups or gaming tests of symbolic metrics
-meant as quality diagnostics. Such checks are standard construct-validity practice. So our X6 is a methodological
-difference, not a new method. It tests metrics that capture selected constructs only (Yang and Lerch 2020; Lerch et al.
-2025).
-
 ### 1.5 Local models and availability
 
 WeaveMuse runs local quantized models. ChatMusician is an open 7B model. ByteComposer uses a LLaMA2-70B variant.
 Text2Score tests open-weight planners. Decomposer fine-tunes open Qwen3 models. SeraEdit states that local processing
 supports offline use, with optional remote models; no local LLM is described. M6(GPT)3, MusicAgent and Okuda and Jo
 use hosted models. StruSpec names four frontier model profiles (DeepSeek V4 Pro, GLM-5.2, GPT-5.6-terra and Claude
-Sonnet 4.6) and describes no local deployment. Most systems release code, though several repositories have no licence
-file. MidiGenesis is offline by default, by design and in repository tests (no traffic was captured). It can use a
-local Qwen model through LM Studio on the loopback interface. It is MIT-licensed.
+Sonnet 4.6) and describes no local deployment. Table T1 shows which use open, local or hosted models. Most release code,
+though several repositories have no licence file. MidiGenesis is offline by default, by design and in repository tests
+(no traffic was captured; manuscript Section 3.4). It can use a local Qwen model through LM Studio on the loopback
+interface. It is MIT-licensed.
 
 <!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "2.5 Local models"; overlaps the text above until the content merge -->
-
-Several compared systems use open or local models, and others use hosted ones (Table T1). MidiGenesis is offline by
-default, by design and in repository tests (no traffic was captured; manuscript Section 3.4). It can use a local Qwen
-model on the loopback interface.
 
 ### 1.6 Pre-LLM formalisms and works not compared
 
@@ -270,30 +246,25 @@ Rule-based and procedural algorithmic composition is decades old. Composition kn
 rules and constraints over musical symbols, increasingly in constraint-satisfaction formalisms. Systems have imposed
 cadences, recurrent patterns and form as hard constraints (Fernández and Vico 2013; Herremans et al. 2017). But see
 Hadjeres et al. (2017). They report, about an earlier rule-based chorale system (Ebcioğlu's), the effort such rule
-bases take and their limited stylistic fidelity. This contrary evidence is second-hand. Typed and declarative
-composition languages, grammars and constraint systems that drive generative engines therefore predate LLMs. MGL is
-not new as a language of that kind. What remains different, relative to that work and to the sixteen systems above, is
-narrow. A general-purpose LLM is the intended author of a plan in a schema- and range-validated language. The plan's
-notes come from seeded engines that the LLM does not control note by note. The realisation can be replayed. We have not
-yet compared MGL with specific pre-LLM composition languages. That comparison needs a verified reading of those works.
+bases take and their limited stylistic fidelity. This contrary evidence is second-hand.
+
+Three pre-LLM works state the property and its limits. In Strasheela every solution of a musical constraint problem is
+consistent with all its rules. The price is formalising the theory in full (Anders 2007). Constraint solvers satisfy
+textbook harmony rules in every solution. Yet rule compliance is only syntactic, and entering the rules is hard (Pachet
+and Roy 2001). That survey also describes harmonisers that first compute a harmonisation plan and then realise the
+chords with a simple constraint system. This is a plan-then-realise pattern. Impro-Visor realises jazz lines from a
+hand-weighted grammar. Their length in beats and approach-tone resolution hold by construction, while range and
+interval limits are soft. Quality was judged informally (Keller and Morrison 2007). Embedded music languages such as
+Euterpea also give music a typed representation with algebraic laws (Hudak 2012).
+
+Typed and declarative composition languages, grammars and constraint systems that drive generative engines therefore
+predate LLMs. MGL is not new as a typed composition language of that kind, nor is plan-then-realise new. What remains
+different is narrow, relative to that work, to the other works read and to the sixteen systems above (manuscript
+Table 1). A general-purpose LLM is the intended author of a plan in a schema- and range-validated language. The plan's
+notes come from seeded engines that the LLM does not control note by note. The realisation can be replayed. No pre-LLM
+language was compared with MGL experimentally. Such a comparison needs a verified reading of those works.
 
 <!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "2.6 Pre-LLM composition formalisms" (prose only); overlaps the text above until the content merge -->
-
-Composition knowledge has long been formalised as rules and constraints over musical symbols. Systems have imposed
-cadences, recurrent patterns and form as hard constraints (Fernández and Vico 2013; Herremans et al. 2017). But see
-Hadjeres et al. (2017) on the effort such rule bases take. Three pre-LLM works state the property and its limits. In
-Strasheela every solution of a musical constraint problem is consistent with all its rules. The price is formalising
-the theory in full (Anders 2007). Constraint solvers satisfy textbook harmony rules in every solution. Yet rule
-compliance is only syntactic, and entering the rules is hard (Pachet and Roy 2001). That survey also describes
-harmonisers that first compute a harmonisation plan and then realise the chords with a simple constraint system. This
-is a plan-then-realise pattern. Impro-Visor realises jazz lines from a hand-weighted grammar. Their length in beats and
-approach-tone resolution hold by construction, while range and interval limits are soft. Quality was judged informally
-(Keller and Morrison 2007). Embedded music languages such as Euterpea also give music a typed representation with
-algebraic laws (Hudak 2012). MGL is therefore not new as a typed composition language, nor is plan-then-realise new.
-What we found different is narrow, among the works read and the sixteen systems of manuscript Table 1. A
-general-purpose LLM is the intended author of a plan in a schema- and range-validated language. The plan's notes come
-from seeded engines that the LLM does not control note by note. The realisation can be replayed. No pre-LLM language
-was compared experimentally.
 
 ### 1.7 Full comparison table (Table T1)
 
@@ -681,9 +652,12 @@ paired tests. X3 uses the strategy as its unit, a deviation from the brief unit 
 - **Missing data:** a failed generation, refused input or unknown metric value counts as a failure in the primary
   analysis and is excluded in a sensitivity analysis. All counts are reported.
 
-### 5.2 Deviations (all 22 entries)
+### 5.2 Deviations (entries 1-22 of 31, as of this branch)
 
-The deviations file has 22 entries. Entries 1-7 were written during the runs. Entries 8-16 were added after the
+This section copies the first 22 entries of the deviations file (`docs/lab/paper/deviations.md`). As of this branch the
+file has 31 entries. Entries 23-31 were added on 2026-12-07 and 2026-12-08. They concern the regenerated X38 corpus and
+RC1 entries, not X1-X7. They are not copied here; Section 6.8 cites deviation 23. Entries 32-35 exist on the main
+branch, not on this branch yet. Entries 1-7 were written during the runs. Entries 8-16 were added after the
 adversarial review; they disclose departures the first draft had missed. Entries 17-21 were added later the same day
 (19 and 20 updated on 2026-12-04, UTC). Entry 22, for X8, was added after its run. Entries 19-21 record the literature
 process and a wording correction; the other 19 concern experiments. None changes a preregistered result. In
@@ -1373,6 +1347,47 @@ Total Claude spend over the earlier engineering runs was about 62.24 USD.
 **[TR SLOT 7.1, empty: per-entry detail from the RC1 run inventory, after the runs.]**
 
 ### 7.2 Historical grades under v2/decision-rules.md
+
+**Scope.** This subsection is the only place for the registered outcome categories and the historical grades of the
+17 registered contrasts. Manuscript Section 6.1 and manuscript slot E point here; the manuscript's main text carries
+neither. Outcome categories are quoted as registered names: `support`, `null`, `contrary`, `not_estimable` and
+`not_run`. Grades follow the frozen rules of `v2/decision-rules.md` (read only; any departure is a row in
+`v2/deviation-log.md`, rule D-1).
+
+**Verb rules.** The verb rules of manuscript Section 1 (evidence-label table) and manuscript Section 9, item 18 apply
+here too. Every RC1 result is exploratory. A grade is a historical record of applying the frozen rules to an
+exploratory run. It is not a claim. "Supports" is never used as a claim; `support` appears only as a quoted category
+name. Every raw p is written "raw p (exploratory, unadjusted)". Every Holm value is written "Holm-adjusted p (m = 17,
+exploratory)".
+
+**Inputs per entry** (`v2/decision-rules.md` section 2):
+
+- `outcome`: the registered result category, from the entry's result file (`result.outcome`);
+- raw p, from the result file (for E03 and E59, the entry p, the largest of five or of three);
+- Holm-adjusted p and the predicate on the adjusted p, from the R6-242 family table (the fill sheets' Holm step 1.7
+  recomputes them and must match);
+- claim-table status of the reason, from R6-242;
+- fallback used, from the deviations file of the result (modifier M-1);
+- E39 robustness label of the primary (modifier M-2);
+- E26 file-level identity for the entry's content files (modifier M-3).
+
+**Members with p = 1.** The 17 primaries enter Holm in this order: E02, E03, E04, E05, E06, E08, E10, E17, E29, E31,
+E32, E43, E47, E50, E52, E59, E63. A member that is not run or not estimable enters with p = 1 (rule RL-1). So does a
+member analysed with a descriptive fallback (modifier M-1). Declared before the runs:
+
+- E31: its primary was declared not estimable, because no command measures cross-track motif links. If the result file
+  confirms it, the row reads "was not estimable (reason)" and "keeps p = 1 in Holm" (rule O-5).
+- E43 and E63: registered not_run because the holdout stays sealed (OD-R8-1). If the run list confirms it, each row
+  reads "was not run (`holdout_sealed`)" and "keeps p = 1 in Holm" (rule O-6).
+
+These rows never say "null", "no effect" or "not distinguished".
+
+**E08 has two parts.** Its row gives both: the loss count (label: observed) and the registered one-sided exact binomial
+test of the loss rate against 0.01 (label: exploratory association; raw p, then Holm-adjusted p with m = 17).
+
+**Row fields** (filled after the runs, one row per primary): entry; `outcome`; raw p; Holm-adjusted p; predicate on
+the adjusted p; claim-table status; fallback used; E39 label; E26 identity; rule applied (O-1 to O-6, with M-1 to M-4);
+reason state change; historical grade (G-1, G-2).
 
 **[TR SLOT 7.2, empty: historical grades under `v2/decision-rules.md` (plan section 8 item 1; not in the main text).]**
 
