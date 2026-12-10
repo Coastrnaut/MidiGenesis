@@ -20,7 +20,7 @@
 #include <map>
 #include <set>
 
-#include "../../../tests/oracles/fileformat/sha256.h"
+#include "midigenesis/core/hash.h"  // mg::sha256Hex (MG-1026: the checker no longer compiles the oracle SHA-256)
 #include "repo_check.h"
 
 namespace mg::repo_check {
@@ -327,7 +327,7 @@ int evaluate(const Context& ctx) {
                     why = "stale: file missing " + p;
                     break;
                 }
-                if (oracle::sha256Hex(*data) != asciiLower(f["sha256"].asString())) {
+                if (mg::sha256Hex(std::string(*data)) != asciiLower(f["sha256"].asString())) {
                     why = "stale: file changed " + p;
                     break;
                 }
@@ -461,7 +461,7 @@ void selfTest(Cases& c, const Context&) {
 
     t.write("cl.json", plantedChecklist());
     t.write("ev/logs/gate.log", "gate pass\n");
-    const std::string logSha = oracle::sha256Hex("gate pass\n");
+    const std::string logSha = mg::sha256Hex(std::string("gate pass\n"));
     auto rec = [&](const std::string& file, const std::string& area, const std::string& kind, const std::string& status,
                    const std::string& extra = "", const std::string& candidate = "", const std::string& by = "engineering") {
         t.write("ev/" + file,
