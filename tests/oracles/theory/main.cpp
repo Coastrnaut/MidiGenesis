@@ -132,7 +132,7 @@ struct Compare {
         switch (v.kind) {
         case JValue::Kind::Null: return "null";
         case JValue::Kind::Bool: return v.b ? "true" : "false";
-        case JValue::Kind::Number: return th::floatRepr(v.num);
+        case JValue::Kind::Number: return v.isInt ? std::to_string(static_cast<long long>(v.num)) : th::floatRepr(v.num);
         case JValue::Kind::String: return "\"" + v.str + "\"";
         case JValue::Kind::Array: {
             std::string s = "[";
@@ -298,7 +298,8 @@ int runCompare(const std::vector<std::string>& args) {
 
 int main(int argc, char** argv) {
 #ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);  // LF line ends, as the reference writes on every platform via sys.stdout
+    _setmode(_fileno(stdout), _O_BINARY);  // LF line ends on every platform (PROTOCOL.md, Divergence)
+    _setmode(_fileno(stderr), _O_BINARY);
 #endif
     std::vector<std::string> args(argv + 1, argv + argc);
     if (args.empty()) return usage("the following arguments are required: command");

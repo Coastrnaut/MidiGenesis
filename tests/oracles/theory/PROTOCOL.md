@@ -2,7 +2,7 @@
 
 Author: G12 agent session (Round 8 group G11, independent oracles); did not write the product theory checkers (MG-728, MG-736, MG-885..887) or the Python reference
 Date: 2026-12-09
-Sources read: `scripts/experiments/theory_reference/theory_reference.py` (version 3, the independent research reference that this program ports, read in full); `docs/lab/engineering/rounds/round6/contracts/theory-definitions.md` (sections 2-16, worked examples 7a-7c, 11a-11g, 12a-12d); the version 2 definitions and amendments 1-2 as the reference cites them (V5-V8, V11, V13, RD-V2-1..7, A2); the MG-1049 spec, plan, research and data-model files (fixture contract, reference protocol review of 2026-12-09); `tests/oracles/metric_family/json.h` (shared oracle JSON reader)
+Sources read: `scripts/experiments/theory_reference/theory_reference.py` (version 3, the independent research reference that this program ports, read in full); `docs/lab/engineering/rounds/round6/contracts/theory-definitions.md` (sections 2-16, worked examples 7a-7c, 11a-11g, 12a-12d); the version 2 definitions (`theory-definitions-v2.md`) and amendments 1 and 2 as the reference cites them (V5-V8, V11, V13, RD-V2-1..7, A2; the files themselves were not opened); the fixture contract (`theory-fixtures.md`) and the reference protocol (`theory-reference-protocol.md`) through the MG-1049 spec, plan and research summaries (not opened); `tests/oracles/metric_family/json.h` (shared oracle JSON reader); the CPython 3.12 documentation as remembered by the author for the emulated behaviour (json.dumps layout, float repr, round, compensated sum), checked by the port-fidelity run below
 Not read: `src/theory/**`, `src/analysis/key_estimate.cpp`, `include/midigenesis/theory/**`, `include/midigenesis/analysis/key_estimate.h`, `src/cli/studio_theory.cpp`; Krumhansl 1990, Krumhansl and Kessler 1982, Temperley 1999 and 2007, Albrecht and Shanahan 2013 (primary profile tables)
 
 ## Rules (rule R2 case per rule)
@@ -22,7 +22,7 @@ Not read: `src/theory/**`, `src/analysis/key_estimate.cpp`, `include/midigenesis
 ## Shared derivations (disclosed)
 
 - One definitions text serves the product, the Python reference and this oracle.
-- The profile table (`kk`, `temperley`) is shared with the product and the Python reference. It was typed by hand from
+- The profile table (`kk`, `temperley`) is shared with the product (`key_estimate.cpp:17-21`, per research; not opened) and the Python reference. It was typed by hand from
   `theory-definitions.md` heading "12.1 Profiles" (the eng-support copy numbers it 10.1) and compared value by value
   with that text; research's cross-check (music21, Essentia, partitura, 48/48 equal; primary locators Krumhansl 1990
   p. 30 and Temperley 2007 Table 6.1 p. 86 not read) sits as a comment beside the table in `rules.cpp`. The oracle
@@ -58,13 +58,20 @@ Known input-handling differences from the Python reference (outside the fixture 
 fixtures): the shared JSON reader refuses `NaN` and `Infinity` literals that Python's json accepts; integers beyond
 2^53 lose precision; option abbreviations accepted by argparse (`--prof kk`) are refused; the result is written with
 LF line ends on every platform (Python on Windows writes CRLF through text-mode stdout, so parity compares
-LF-normalised bytes).
+LF-normalised bytes); for input that is not JSON the exit code (5) and the `validation error: notes: not JSON (` prefix match, but the parser detail in the brackets is worded differently.
 
 ## Guard limits
 
 The independence guard sees include names, 8+ digit literals and this file's fields; it cannot see a hand-typed copy of
 a short table (the profile values) or an algorithm copied by reading. Both are covered by the "Not read" list above
 and research's review.
+
+## Port fidelity (development check, 2026-12-09)
+
+On the 573 committed mg.theory.notes/1 fixtures (`tests/r6/theory/fixtures/dev` 415, `fixtures-v2/dev` 158), each
+under definitions 1, 2 and 2 with `--performed` and profiles `kk` and `temperley` (3438 runs), stdout, stderr and the
+exit code were byte-identical to the Python reference. This shows port fidelity, not correctness; the recorded parity
+check is MG-1050's. The fixture passages come from the product fixture generator (a known shared input).
 
 ## Build and data
 
