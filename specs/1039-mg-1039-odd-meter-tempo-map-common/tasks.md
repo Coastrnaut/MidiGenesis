@@ -49,4 +49,4 @@ MVP: US1 (AC04). Then US2 (R8F12-AC01), US3 (R8F12-AC03).
 
 ## Phase 7: Convergence
 
-- [ ] T018 Record in quickstart.md that export.smf_pack_timebase uses TIMEOUT 600 instead of 300 (about 145 s under -j 4 with the other export tests) per T010 (contradicts)
+- [X] T018 Record in quickstart.md that export.smf_pack_timebase uses TIMEOUT 600 instead of 300 (about 145 s under -j 4 with the other export tests) per T010 (contradicts)

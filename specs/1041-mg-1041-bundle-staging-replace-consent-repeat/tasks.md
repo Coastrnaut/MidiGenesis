@@ -48,6 +48,6 @@ MVP: US1 (no replace without consent). Then US2 (names), US3 (identity).
 
 ## Phase 7: Convergence
 
-- [ ] T017 Return bundle.io for a failed file or manifest write in exportBundle (cause kept in the message, this call's staging removed, old bundle unchanged) and add a write-failure outcome line to tests/export/bundle_safety per FR-008 (partial)
-- [ ] T018 Add the process id to the helper-folder token in src/export/package.cpp per Clarifications answer 3 (partial)
-- [ ] T019 Record in quickstart.md the decisions that studio export --format package --overwrite passes replace and that cli.batch starts from a clean folder (cli.batch_clean) per Clarifications answer 2 (unrequested)
+- [X] T017 Return bundle.io for a failed file or manifest write in exportBundle (cause kept in the message, this call's staging removed, old bundle unchanged) and add a write-failure outcome line to tests/export/bundle_safety per FR-008 (partial)
+- [X] T018 Add the process id to the helper-folder token in src/export/package.cpp per Clarifications answer 3 (partial)
+- [X] T019 Record in quickstart.md the decisions that studio export --format package --overwrite passes replace and that cli.batch starts from a clean folder (cli.batch_clean) per Clarifications answer 2 (unrequested)
