@@ -527,7 +527,7 @@ void selfTest(Cases& c, const Context&) {
     c.expect("stale-row", o.contains("verdict=full-gate") && o.contains("stale map row map:7"));
     o = runCaptured(run, ctxFor("D\tarea_a/gone.txt\n"));
     c.expect("delete-mapped", o.contains("verdict=selected") && rd("selected.txt") == "a.t\n");
-    o = runCaptured(run, ctxFor("R-old\tarea_a/x.txt\nR-new\tarea_b/x.txt\n"));
+    o = runCaptured(run, ctxFor("R-old\tarea_a/x.txt\nR-new\tarea_b/data.txt\n"));
     c.expect("rename-both", o.contains("verdict=selected") && rd("selected.txt") == "a.t\nb.t\n" &&
                                 rd("selection.txt").find("change R-old area_a/x.txt") != std::string::npos);
     o = runCaptured(run, ctxFor("R-old\tarea_a/x.txt\nR-new\tnowhere/x.txt\n"));

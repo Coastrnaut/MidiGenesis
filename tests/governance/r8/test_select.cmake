@@ -2,7 +2,7 @@
 #   cmake -DREPO_CHECK=<mg_repo_check> -DSOURCE=<repo> -DWORK=<dir> [-DGIT=<git>] [-DCTEST=<ctest>]
 #         [-DBUILD_DIR=<build> -DCONFIG=<cfg>] -P test_select.cmake
 # Plants a git repository (WORK/repo) holding a LANGUAGES NONE test project (no compiler) and a map (WORK/map.tsv),
-# configures it into WORK/build and runs cmake/test_select.cmake on planted changes:
+# configures it into WORK/build (tests run as configuration Debug, which also suits multi-config generators) and runs cmake/test_select.cmake on planted changes:
 #   AC01 leaf change and leaf mutant (selection vs full run), declared input; AC02 unknown resource, mapped full, stale
 #   row, no changes, unknown base; AC03 rename, delete, rename to unmapped, stale record, omitted dependency; AC04 a
 #   selected case that skips gives an incomplete aggregate. With BUILD_DIR it also runs `test-select --check-map` on
@@ -113,7 +113,7 @@ function(sel case)
     set(out "${WORK}/out-${case}")
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DSOURCE=${R}" "-DBUILD_DIR=${B}" "-DOUT=${out}"
                             "-DREPO_CHECK=${REPO_CHECK}" "-DMAP=${WORK}/map.tsv" "-DGIT=${GIT}" "-DCTEST=${CTEST}"
-                            "-DJOBS=2" ${defs} -P "${SOURCE}/cmake/test_select.cmake"
+                            "-DJOBS=2" "-DBASE=${BASE}" -DCONFIG=Debug ${defs} -P "${SOURCE}/cmake/test_select.cmake"
                     RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
     set(sel_rc ${rc} PARENT_SCOPE)
     set(sel_out "${o}${e}" PARENT_SCOPE)
@@ -139,7 +139,7 @@ endmacro()
 
 # full run of the planted project: sets full_failed (sorted names) and full_all
 function(full_run)
-    execute_process(COMMAND "${CTEST}" --output-junit "${WORK}/full.xml" WORKING_DIRECTORY "${B}"
+    execute_process(COMMAND "${CTEST}" -C Debug --output-junit "${WORK}/full.xml" WORKING_DIRECTORY "${B}"
                     OUTPUT_QUIET ERROR_QUIET)
     file(READ "${WORK}/full.xml" x)
     string(REGEX MATCHALL "<testcase name=\"[^\"]+\"[^>]*status=\"fail\"" fl "${x}")
