@@ -16,3 +16,9 @@ Expected: `python census: OK (...)` with a `FAMILY_D` count line per kind, and `
   map-slice, map-route, slice-unused, slice hours); real tree OK with FAMILY_D counts above.
 - Targeted: governance.r8_python_census, _selftest, governance.r7_thin_wrappers: 3/3 passed.
 - SC-004: `git diff 597bcf918 -- <family D files>` empty; no tests/*/CMakeLists.txt or tests/tiers.cmake change.
+
+## Converge (2026-12-10)
+
+Converged: FR-001..006, SC-001..004 and US1..US3 checked against python_census.cpp and the two data files; 0 findings.
+The slice files of FR-003 are the map rows naming each slice (the slice plan holds area, tests, assertions, expected
+source and hours; the data model keeps the file list in one place). tasks.md unchanged.
