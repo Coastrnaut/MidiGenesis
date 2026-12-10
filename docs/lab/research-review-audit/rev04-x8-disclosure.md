@@ -1,6 +1,9 @@
 # REV-04: X8 numbers after the loss of the raw MG-286 record
 
-Date: 2026-12-09. Status: wording drafted; REV-04 stays open until the manuscript owner applies it.
+Date: 2026-12-09. Status (22:10 EST): final. Most of section 4 is already in the working manuscript (section 4
+gives the state per item). The remaining changes are in `rev04-manuscript-proposals.md` as exact old -> new text.
+REV-04 closes when the manuscript owner applies them (or a shorter form) and the lead updates the REV-04 row in
+`rev18-reconciliation.md`. The 48 / 77 / 58 split stays a stated limitation: it cannot be re-verified.
 Class: Limitation (governing decision G1). Nothing here changes a recorded result, a registration or a frozen file.
 
 Read for this note:
@@ -42,8 +45,8 @@ Each row also gives an anchor phrase to search for.
 | 1 | 229 recorded cells; 56 / 55 / 59 / 59 by arm; all keys unique | 582 "Accepted plans exist for 183"; 2131 "Inputs per arm"; 30, 674, 1016 | x8-results.json:6,12,18,24 (`recorded_cells`), :2947 (`cells: 229, unique: 229`); census:122 (by arm) | C |
 | 2 | 183 accepted; 54 / 55 / 46 / 28 | 102, 582, 623, 674, 1016, 2131 | x8-results.json:2-27 (`recorded_ok`, `plan_files`); census:7-15 (`accepted_plans`, total 183) | C |
 | 3 | 46 failed: 2 Claude, 44 Qwen | 583 "the 2 Claude and 44 Qwen" | D from rows 1-2; census:25 (`status_failed: 46`) | C, D |
-| 4 | 46 = 37 without diagnostics + 9 with (4 syntax, 3 unknown names, 2 other) | 583 "Of these 46, 37" | taxonomy:375 (`unbindable:status_failed` 37 / 9); codes and families (parse 4; name codes; engine_failed and patch.overlap) | C |
-| 5 | The 37 failed "on the output budget or the tool protocol"; the 4 syntax failures came "after truncated earlier turns" | 583-584 | Not in a committed result file. The reason words come from the raw error strings (taxonomy:457 counts 38 uncoded strings across all sources, without classes) | R |
+| 4 | 46 = 37 without diagnostics + 9 with (4 syntax, 3 unknown names, 2 other) | 583 "Of these 46, 37" | taxonomy:375-379 (`unbindable:status_failed` 9 / 37); taxonomy:404-413 (MG-286 with diagnostics: 2 Claude, 7 Qwen); the codes of the 9 by elimination, section 3a | C (split), D (codes) |
+| 5 | The 37 failed "on the output budget or the tool protocol"; the 4 syntax failures came "after truncated earlier turns" | 583-584 | Not in a committed result file. The reason words come from the raw error strings (taxonomy:457 counts 38 uncoded strings across all sources, without classes). That all 9 coded failures came at a repair turn is committed (section 3a); "truncated" is not | R |
 | 6 | Grammar-constrained decoding: at most 4, or 7 | 586 "Grammar-constrained decoding" | D from row 4 | D |
 | 7 | 48 / 77 / 58 by repair turns | 587 "Of the 183, 48 were"; 2143-2144; 30, 674, 1016 (the 58) | None. Recomputed from raw cells before the loss: fact-audit-A.json:86, fact-audit-D.json:877, review-round15-stats.json:157 | R |
 | 8 | By arm 0 / 14 / 6 / 28 without repair; 42 Claude direct and 16 Qwen direct after two; full split 0/12/42, 14/41/0, 6/24/16, 28/0/0 | 588; 2143-2144 | As row 7 (fact-audit-D.json:877) | R |
@@ -75,32 +78,112 @@ Summary:
   (row 26). Row 11 is mixed: the run-meta value `"repairs": 2` is raw, but the code that sets it is in git.
 - 1 row (27) is a recorded outcome with no committed log.
 
-## 3. The denominator flow
+## 3. The denominator flow (final)
 
-| Step | Count | By arm (Claude direct / Claude tools / Qwen direct / Qwen tools) | Verifiable from |
-|---|---|---|---|
-| Recorded cells | 229 | 56 / 55 / 59 / 59 | x8-results.json, census (C) |
-| Failed, no plan | 46 | 2 / 0 / 13 / 31 | D from the two rows around it; census `status_failed` 46 (C) |
-| of which without diagnostics | 37 | not split by arm in a committed file | taxonomy (C) |
-| of which with diagnostics | 9 (4 syntax, 3 names, 2 other) | 2 Claude (the 2 "other"), 7 Qwen | taxonomy by source and code (C) |
-| Accepted | 183 | 54 / 55 / 46 / 28 | x8-results.json, census (C) |
-| of which 0 / 1 / 2 repair turns | 48 / 77 / 58 | 0/12/42, 14/41/0, 6/24/16, 28/0/0 | raw only (R), not re-verifiable |
-| Scored in measure 5 (seeds 2026 and 7) | 176 | 54 / 55 / 42 / 25 | x8-results.json m5 (C) |
-| Seed 99, measures 1-4 and 6 only | 7 | 0 / 0 / 4 / 3 | manifest file names (C) |
+Arms in the order Claude direct / Claude tools / Qwen direct / Qwen tools. File abbreviations: x8 =
+`docs/lab/paper/exp/x8-results.json`; census = `.../round6/results/corpus-census.json`; taxonomy =
+`.../round6/results/mgl-error-taxonomy.json`; p1 = `docs/lab/p1/RESULTS.md`.
 
-Checks done for this note:
-- 56 + 55 + 59 + 59 = 229; 54 + 55 + 46 + 28 = 183; 229 - 183 = 46; 2 + 44 = 46.
-- 37 + 9 = 46, and the census and the taxonomy agree on 46.
-- 176 + 7 = 183.
-- 48 + 77 + 58 = 183, and the per-arm split sums to it. This only shows the raw-derived figures are internally
-  consistent. It does not re-verify them.
+| Step | All | By arm | Source (file:line) | Class |
+|---|---|---|---|---|
+| Recorded cells (one model answer each) | 229 | 56 / 55 / 59 / 59 | x8:6,12,18,24; x8:2947 (229 unique keys) | C |
+| Failed, no plan | 46 | 2 / 0 / 13 / 31 | recorded minus accepted (x8:6-25); census:25 (`status_failed` 46) | C, D |
+| - with no compiler diagnostic | 37 | 0 / 0 / 37 across the two Qwen arms | taxonomy:375-379 (37); Claude 0 is derived: both Claude failures carry a diagnostic (taxonomy:404-408) | C, D |
+| - ended on a compiler diagnostic | 9 | 2 / 0 / 7 across the two Qwen arms | taxonomy:375-379 (9); taxonomy:404-413 (2 Claude, 7 Qwen) | C |
+| -- syntax (`mgl.parse.*`) | 4 | 0 / 0 / 4 Qwen | taxonomy:91-131 | C, D (section 3a) |
+| -- unknown names (engine, parameter, instrument) | 3 | 0 / 0 / 3 Qwen | taxonomy:49-66, 177-215 | D (section 3a) |
+| -- other checks (`mgl.compile.engine_failed`, `mgl.patch.overlap`) | 2 | 2 / 0 / 0 / 0 | taxonomy:68-87, 135-152 | C, D |
+| Accepted (conditioned on the earlier build's acceptance, after up to two repair turns) | 183 | 54 / 55 / 46 / 28 | x8:7,13,19,25 (`recorded_ok`); census:7-15 | C |
+| - accepted with no repair turn | 48 | 0 / 14 / 6 / 28 | lost raw record only; fact-audit-D.json:877 | R |
+| - after one repair turn | 77 | 12 / 41 / 24 / 0 | as above | R |
+| - after two repair turns (beyond the product's limit) | 58 | 42 / 0 / 16 / 0 | as above | R |
+| Scored in measure 5 (seeds 2026 and 7) | 176 | 54 / 55 / 42 / 25 | x8 m5 `realised`: 28+26, 30+25, 23+19, 13+12 (x8:1776, 1798, 1820, 1842, 1864, 1886, 1908, 1930) | C |
+| Seed 99, measures 1-4 and 6 only | 7 | 0 / 0 / 4 / 3 | 183 - 176 by arm; manifest file names | C, D |
 
-What is not verifiable: the step "183 accepted" splits into repair turns only in the lost record. The failed cells'
-per-arm split of the 37 and the reason words for them are also raw only.
+The per-arm split of the 37 and of the 7 Qwen coded failures between Qwen direct and Qwen tools is not in a committed
+file: the taxonomy splits by source (`mg286-qwen` covers both Qwen arms), not by arm.
+
+Checks done for this note (all arithmetic on the cited values):
+- 56 + 55 + 59 + 59 = 229; 54 + 55 + 46 + 28 = 183; 229 - 183 = 46; 2 + 0 + 13 + 31 = 46.
+- 37 + 9 = 46; the census (46) and the taxonomy (37 + 9) agree.
+- Claude failed 2, both with a diagnostic, so all 37 without a diagnostic are Qwen: 44 - 7 = 37.
+- 4 + 3 + 2 = 9.
+- 176 + 7 = 183; per arm 54 - 54, 55 - 55, 46 - 42 = 4, 28 - 25 = 3.
+- 48 + 77 + 58 = 183, and each arm's 0 / 1 / 2 split sums to its accepted count (0+12+42 = 54, 14+41+0 = 55,
+  6+24+16 = 46, 28+0+0 = 28). This only shows that the raw-derived figures are consistent with the committed accepted
+  counts. It does not re-verify them.
+
+What is not verifiable: the split of the 183 into repair turns exists only in the lost record. So do the tool-call
+counts, the reason words for the 37 and the word "truncated" for the 4 syntax failures.
+
+## 3a. Failure classes of the 46
+
+The committed taxonomy gives the 37 / 9 split for the X8 failed cells (taxonomy:375-379) and the MG-286 records with
+a diagnostic by source: 2 Claude, 7 Qwen (taxonomy:404-413). Its code table pools all sources and does not split codes
+by source. The codes of the 9 X8 failures follow by elimination:
+
+- Qwen side. Codes seen at a repair turn from the local provider: `mgl.parse.expected` 1 and
+  `mgl.parse.unexpected_token` 3 (taxonomy:91-131), `mgl.sem.unknown_engine` 1 and `mgl.sem.unknown_param` 1
+  (taxonomy:177-215), `mgl.arr.unknown_instrument` 1 (taxonomy:49-66), `mgl.sem.duplicate_name` 1 attempt with 7
+  occurrences (taxonomy:156-173) and `mgl.arr.too_many_tracks` 1 (taxonomy:30-45). That is 9 local attempts, equal to
+  the local provider's 9 records with a diagnostic (taxonomy:387-391). Two belong to pilot P1, not X8:
+  `duplicate_name` x7 is Q1 and `too_many_tracks` is Q3 (p1:14, p1:16). The 7 left are X8's Qwen failures: 4 syntax and
+  3 unknown names (an engine, a parameter and an instrument).
+- Claude side. The two Claude X8 failures are both in Claude direct (Claude tools failed none, x8:12-13). The codes
+  recorded at a repair turn for Claude are `mgl.compile.engine_failed` 1 (taxonomy:68-87) and `mgl.patch.overlap` 1
+  (taxonomy:135-152): the "engine precondition after validation" and the "patch overlap" of the manuscript.
+  `lint.range.role_gate` (taxonomy:4-26) is not an X8 failure: one of its two records was removed by a later turn and
+  the other has no recorded provider.
+- Turn. Each of these 7 codes has an empty `first` field and a `repair` count (taxonomy:72-215). So all 9 coded X8
+  failures came at a repair turn, none on the first turn, and none had a next turn (`no_next_turn`).
+
+Limits of this derivation:
+- It assumes that each code attempt is one record, as the totals agree: 13 attempts in the code table and 13 records
+  with a diagnostic (taxonomy:381-396: Claude 3, local 9, unrecorded 1). The taxonomy includes the P1 refusal rows
+  by design (taxonomy:2).
+- The three names were read from the code names only. The manuscript says "the engine and theme names enumerated in
+  the grammar". The committed codes name an engine, a parameter and an instrument, not a theme. Proposal M2 rewords it.
+- Why the 37 failed ("the output budget or the tool protocol") and that the 4 syntax failures followed "truncated
+  earlier turns" come only from the lost error strings (class R).
+
+## 3b. The repair-turn difference (harness vs product)
+
+| | X8 harness (MG-286 `real_validation bench`) | Product |
+|---|---|---|
+| Repair turns allowed | 2 (`maxRepairs = 2`, loop at d1a4b24a; run meta `"repairs": 2`, raw) | 1 (`kMaxLlmPlanRepairTurns = 1`, `include/midigenesis/orchestration/llm_song_plan.h` at f30c9b8d) |
+| Repair content | full diagnostics with hints | diagnostic codes and locations only, without the rejected plan (`llm_song_plan.cpp:155-166` at f30c9b8d, as cited in the manuscript Section 5.8) |
+| Accepted with 0 / 1 / 2 turns | 48 / 77 / 58 (raw only) | not measured |
+
+Consequences for the text:
+- The 58 accepted after two turns would have been refused by the product's turn limit.
+- The 77 accepted after one turn were within the product's turn limit, but not under its repair content. They do not
+  estimate what the product would accept. Nor do the 125 (48 + 77) accepted within one turn.
+- X8 is conditioned on the harness's acceptance. It measures what the pinned build does with accepted plans, not an
+  acceptance rate of the product or the models.
+
+These three points are in the working manuscript (Section 5.8 inputs, Table 7, Section 9 item 4), except the second
+for the 77 row of Table 7, which proposal M1 adds.
 
 ## 4. Proposed disclosure text (for the manuscript owner; not applied here)
 
 Proposed text only. Another agent owns `manuscript.md`.
+
+State in the working manuscript (uncommitted edits, read 22:07 EST on 2026-12-09; lines as then):
+
+| Item | State | Where |
+|---|---|---|
+| 4a raw-record sentence | in | ms:647-651 "These repair-turn counts and the tool-call counts" |
+| 4b flow table | in, as Table 7, more detailed | ms:657-668; source cell of the "Failed" row and the 77 row need fixing: proposal M1 |
+| 4c failure sentence | in | ms:641-643; names and per-provider basis: proposal M2 |
+| 4d marks on the 58 | in (abstract: optional proposal M5) | Abstract ms:39 "(Section 5.8)"; Scope ms:757; Conclusion ms:892 |
+| 4e "Repair content" threat item | item no longer in the manuscript; Section 7.2 C06 says "counts from the lost raw record" instead | ms:956-958 |
+| 4f Appendix G.8 | Appendix G.8 is no longer in the manuscript | none |
+| 4g reproducibility statement | in | ms:1250-1254 |
+| 4h Limitations item | in, as item 17 | ms:1103-1106; "the 125" is not defined elsewhere now: proposal M4 |
+| 4i X38 paragraph | in | ms:670-673 |
+| Section 7.2 C01 failure sentence | not aligned with Section 5.8 | ms:924-926: proposal M3 |
+
+The original drafts follow for the record.
 
 **4a. Section 5.8, after "77 after one and 58 after two (42 Claude direct, 16 Qwen direct)."**
 
@@ -199,8 +282,11 @@ It **cannot** stand in for:
 
 ## 6. Next steps
 
-1. Manuscript owner applies section 4 (or a shorter form of it). REV-04 closes when the sentences are in and the
-   lead updates the REV-04 row in `rev18-reconciliation.md`.
+1. Manuscript owner applies proposals M1-M5 in `rev04-manuscript-proposals.md` (or a shorter form). REV-04 then
+   closes as a Limitation: requests 1.2-3 (conditioned on acceptance; flow table) and 5.4-b (denominators and failure
+   classes) are answered by Table 7 and Section 5.8. The 48 / 77 / 58 split, the tool-call counts and the reason words
+   stay unverifiable, and the manuscript says so. The lead updates the REV-04, 1.2-3 and 5.4-b rows in
+   `rev18-reconciliation.md` (not edited here).
 2. When the X8 re-measurement on the X38 corpus is committed, add its repair-turn split beside the original, labelled
    as a new sample (deviation 23, "Effect on the paper").
 3. If the raw record is ever restored, check it against the committed hashes, then re-verify rows 5, 7-10 and 26.
