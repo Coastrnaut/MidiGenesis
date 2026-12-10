@@ -386,6 +386,11 @@
       "why": "MusicXML output pins of scores without tempo/key changes: byte-exact output of fixed inputs"
     },
     {
+      "glob": "tests/core_standalone/rhythm_guide_check.cpp",
+      "class": "determinism",
+      "why": "MG-1063 (Round 8 F18-a) song engine parity pins: SMF sha256 of composeSong for 5 presets x seeds 1 and 7 taken before the coordinated kick-bass route and the MG-1066 shared role runner; the default output must stay byte-identical"
+    },
+    {
       "glob": "tests/core_standalone/stress_fixtures_check.cpp",
       "class": "determinism",
       "why": "seeded stress fixture generator output hashes: byte-exact generator determinism"

@@ -216,7 +216,10 @@ int caseArrangement() {
         if (n.start < 4 * kBar) pwant.insert(12 * kBar + n.start);   // b, first 4 bars (bars 12-15)
     }
     CHECK(pgot == pwant);
-    CHECK(diagnoseArrangement(pr.value(), part).empty());
+    // Only source roles are listed, so the song is the plain repetition: repeat_only is the one expected finding.
+    const auto pf = diagnoseArrangement(pr.value(), part);
+    dump(pf);
+    CHECK(pf.size() == 1 && pf[0].code == "arrangement.repeat_only");
     std::printf("arrangement: 64 bars, 5 sections, 32 chords, %zu protected hook notes exact; truncated, repeat_only, protected_changed and refusals checked\n",
                 got.size());
     return 0;
