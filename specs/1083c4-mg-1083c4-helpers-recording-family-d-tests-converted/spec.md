@@ -29,7 +29,8 @@ Autonomous run: each answer is a documented reversible default (no blocking ques
 
 - Q: What is a mutant, given that the subject is the live runner that must never be edited? → A: a local shared clone
   of this branch's commit in the scratch folder (it carries the baseline revision in its history) with one planted
-  change in its own copy of scripts/experiments/run_experiment.py, left uncommitted; the old and the new test both run
+  change in its own copy of scripts/experiments/run_experiment.py, committed in the clone (the comparison checks out the
+  clone's committed revision); the old and the new test both run
   with that clone as their repository root and must give the same verdict. The slot's own runner file is never touched.
 - Q: Where does the residual in-process part live? → A: in the same path, tests/r6/r7/test_recording_step.py, reduced
   to the five refusals and the two call-log cases; it takes the planted run folder and run id from the compiled program
@@ -140,10 +141,10 @@ helpers kept while imported, and slice MG-1083c4 replaced by a completion commen
   test_helpers.py and the residual pending MG-1084, planted_e93.py and residual_template.py pending MG-1085 (fixture and
   kit data of the entry retirements), plant.py and oracle_runner.py kept while imported, slice MG-1083c4 replaced by a
   completion comment.
-- **FR-009**: Runner mutants MUST be planted only in a scratch clone of this branch's commit, never in the slot's
-  working tree; the pass line MUST stay byte for byte.
 - **FR-008**: No registration or deviation file, frozen record, evidence_registry/frozen.json, gated spec, pinned doc or
   live scripts/experiments Python is changed; no holdout path is read, listed or hashed; no provider is called.
+- **FR-009**: Runner mutants MUST be planted only in a scratch clone of this branch's commit, never in the slot's
+  working tree; the pass line MUST stay byte for byte.
 
 ### Key Entities
 
