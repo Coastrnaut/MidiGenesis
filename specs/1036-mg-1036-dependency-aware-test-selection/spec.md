@@ -55,6 +55,14 @@ stays the only full run of record, and no test registration changes (owner rule,
   and build script checks, as cycle-time rule 2(b) already asks); the operator can turn it off (reversible default).
 - Q: MG-1004's disposition table is not on this branch's base. → A: Divergence note: the selection does not read
   dispositions; a later relabel (MG-1087) uses them. Disjoint files, no wait.
+- Q: Does the selection replace the agents' targeted test rule (cycle-time rule 2) now? → A: No. It is an
+  opt-in tool that agents may use beside rule 2; changing the rule is an owner amendment for the daily window, and the
+  batch gate stays the only full run (reversible default).
+- Q: Which paths count as a test's declared inputs? → A: Only values that resolve to a file or folder strictly below
+  the source root (after `/` normalisation); build-tree paths, the source root itself and paths outside the tree are
+  ignored, so a test that names only its work folder adds nothing and its paths rely on the map (reversible default).
+- Q: Are path comparisons case-sensitive? → A: No: map patterns, changed paths and declared inputs are compared ASCII
+  case-insensitively on every host, which can only select more tests, never fewer (reversible default).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -158,7 +166,7 @@ case missing from the results (early stop); verify the per-case lines and the ag
 
 ### Edge Cases
 
-- A changed path with Windows separators or different case on a case-insensitive host is normalised before matching.
+- A changed path with Windows separators is normalised to `/`; all comparisons ignore ASCII case on every host.
 - A path that matches several map rows selects the union of their tests; any `full` row wins.
 - A test's declared input names the source tree root itself: it is not treated as naming every file (only folders
   below the root count), otherwise every change would select it.
@@ -179,8 +187,8 @@ case missing from the results (early stop); verify the per-case lines and the ag
   write a selection record: verdict (`selected`, `full-gate`, `no-changes`), each changed path with the rows and
   declared inputs that matched it, each selected test with its reasons, and each full-gate reason.
 - **FR-003**: A changed path MUST select every test whose map row matches it and every test whose declared inputs
-  (command arguments, environment values, working directory) name that path or a folder below the source root that
-  holds it.
+  (command arguments, environment values, working directory) name that path or a folder strictly below the source root
+  that holds it; values outside the source tree, in the build tree or equal to the source root are ignored.
 - **FR-004**: The verdict MUST be `full-gate` when any changed path matches no map row and no declared input, matches
   a `full` row, matches a row whose selector matches no registered test, or when the change count exceeds the limit.
 - **FR-005**: A selection script MUST, on every invocation: compute the changed paths fresh from the repository
