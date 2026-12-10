@@ -40,5 +40,5 @@ reports both the exposure literals and this note verbatim.
 
 ## Effects on the design (v6.4, no change needed)
 
-- With X 60 and r 2, n_G is 100 at U <= 1,293,103 micro-USD; 120 is unreachable; U 1.50 is no-go (80).
+- With X 60 and r 2, n_G is 100 at U <= 1,293,103 micro-USD and 120 only at U <= 1,102,941 (b141 correction: not unreachable, only out of reach at U 1.25); U 1.50 is no-go (80).
 - Wording fix carried from b132: the H1 F6 text reads 2sU_dev (it equals 16U_dev at s = 8, the chosen option).
