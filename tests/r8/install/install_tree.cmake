@@ -2,8 +2,9 @@
 # 1. The two DAW host scripts moved to tools/daw keep their bytes: SHA-256 of the file with CRLF folded to LF equals the
 #    Git blob digest taken by hand before the move (independent oracle).
 # 2. `cmake --install` of the build folder into "<WORK>/mg install tree" (spaces; a non-ASCII prefix makes the Qt
-#    attribution step fail, reported to the lead as finding F-1020-1, out of scope here); a failed install stops the test with its exit code and the end of its log. An installed-tree manifest (relative path, size,
-#    SHA-256 per file, sorted) is written to <WORK>/installed-manifest.txt.
+#    attribution step fail, reported to the lead as finding F-1020-1, out of scope here); a failed install stops the
+#    test with its exit code and the end of its log. An installed-tree manifest (relative path, size, SHA-256 per file,
+#    sorted) is written to <WORK>/installed-manifest.txt.
 # 3. The build-tree CLI generates the reference song (preset techno, seed 7). Then, from the unrelated folder
 #    <WORK>/elsewhere with a search path of operating-system folders only (no checkout, no Qt folder), the installed CLI
 #    generates the same song (byte-identical) and exports it with midi-export (at least one .mid written).
