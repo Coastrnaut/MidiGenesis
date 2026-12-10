@@ -17,6 +17,28 @@ and collision rules, which stay identical in both arms). Draft predecessor MG-10
 this feature does not depend on it. MG-1062 (motif continuity, constraint conflict, fair two-arm comparison through the
 kit) builds on this feature; motif continuity and the registered fair comparison are out of scope here.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: How does a caller ask for the context arm? → A: Through an option on the regeneration request, off by default; only
+  the core function and tests use it in this feature. Studio, CLI and MCP entry points stay unchanged; MG-1062 registers
+  the two arms as kit operations.
+- Q: What is "the last beat of the scope" in a song with metre changes? → A: The final beat of the time signature
+  sounding at the scope end, one beat being 4 x PPQ / denominator ticks (so a beat is an eighth note in 6/8).
+- Q: Which notes count as a crossing pickup for the entry rule and the rhythm diagnostic? → A: Notes of the regenerated
+  track that start inside the before-window and end after the scope start; notes of other tracks never count as the
+  pickup (they count only as other-role onsets).
+- Q: Is the join diagnostic tied to a regeneration call, or can it be computed for any song and scope? → A: It is a
+  separate read-only function of (song, scope, regenerated track), so it measures basic, context and hand-made results
+  the same way, which MG-1062's fair comparison needs.
+- Q: Does the context arm change any note other than the first entry timing and the last note's pitch? → A: No. The
+  basic notes are generated first with the same seed; the context arm only drops or delays fresh notes that start
+  before the pickup ends (delay to the pickup end when at least 30 ticks remain before the next fresh onset, else drop)
+  and retargets the last note's pitch; every change is counted in the report.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person who regenerates a few bars and wants them to connect to what comes before and after, and the
@@ -108,12 +130,14 @@ missing side as unavailable and reading never goes outside the song.
   onsets of other tracks inside the window, and availability (`available`, or `unavailable` with reason `song_start`,
   `song_end` or `empty`).
 - **FR-002 (two arms, one rule set)**: The basic arm is today's regeneration (MG-1059). The context arm MUST use the
-  same strategy, seed, scope, protected notes and collision rules, and differ only by applying the context: (a) the
-  first fresh note does not start before a crossing note of the same track ends; (b) the last fresh note's pitch is
+  same strategy, seed, scope, protected notes and collision rules, and differ only by applying the context: (a) a fresh
+  note that starts before a crossing pickup of the same track ends is delayed to the pickup end when at least 30 ticks
+  remain before the next fresh onset, else dropped (counted in the report); (b) the last fresh note's pitch is
   moved to the nearest chord tone (ties to the lower pitch) of the chord sounding at its onset when it starts in the
-  last beat of the scope, inside the track's range and free of collisions; (c) when both sides are unavailable or
+  last beat of the scope (the final beat of the metre sounding at the scope end, 4 x PPQ / denominator ticks), inside the track's range and free of collisions; (c) when both sides are unavailable or
   empty, the context arm returns the basic result unchanged and marks it `context_unavailable`.
-- **FR-003 (harmonic join diagnostic)**: For any result, the diagnostic MUST report the chord at the scope end, the last
+- **FR-003 (harmonic join diagnostic)**: As a separate read-only function of (song, scope, regenerated track), for
+  any result, the diagnostic MUST report the chord at the scope end, the last
   in-scope note (onset, pitch), whether its pitch class is a chord tone of the chord sounding at its onset
   (`prepared`), the next note after the scope on the same track, whether that note is a chord tone of its chord
   (`resolved`), and the interval in semitones between the two; missing items are reported as `no_following_note` or
@@ -123,6 +147,8 @@ missing side as unavailable and reading never goes outside the song.
   end (the earliest onset at or after the scope end on any other track within one beat), and the distance from the
   last in-scope onset to that accent.
 - **FR-005 (no claim)**: Diagnostics MUST be descriptive: they carry no score, ranking or winner between arms.
+- **FR-008 (option)**: The context arm MUST be chosen by a request option that is off by default; no studio, CLI or
+  MCP entry point changes in this feature.
 - **FR-006 (determinism and parity)**: Both arms MUST be deterministic for equal inputs; with the context mode off, the
   output MUST be byte-identical to MG-1059's regeneration.
 - **FR-007 (offline core)**: The context and diagnostics MUST live in the Qt-free core, with no provider, network or
