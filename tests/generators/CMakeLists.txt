@@ -139,10 +139,10 @@ add_test(NAME core.recipe_lifecycle COMMAND mg_core_tests recipe_lifecycle_check
 set_tests_properties(core.recipe_lifecycle PROPERTIES PASS_REGULAR_EXPRESSION "recipe_lifecycle_check: OK" TIMEOUT 300)
 # `recipes status` without a table: one `no decision` line per built-in recipe (read only); the table cases are in
 # evidence.r8_kit_recipe_status.
-add_test(NAME cli.recipes_status COMMAND midigenesis recipes status)
-set_tests_properties(cli.recipes_status PROPERTIES PASS_REGULAR_EXPRESSION "^pop_first_sketch v1 no decision\nrock_first_sketch v1 no decision\nlofi_first_sketch v1 no decision\nrnb_first_sketch v1 no decision\ntrap_first_sketch v1 no decision\n$")
-add_test(NAME cli.recipes_status_json COMMAND midigenesis recipes status --json)
-set_tests_properties(cli.recipes_status_json PROPERTIES PASS_REGULAR_EXPRESSION "\"schema\": \"mg.recipe.status/1\"" FAIL_REGULAR_EXPRESSION "score")
+add_test(NAME cli.recipes_status_none COMMAND midigenesis recipes status)
+set_tests_properties(cli.recipes_status_none PROPERTIES PASS_REGULAR_EXPRESSION "^pop_first_sketch v1 no decision\nrock_first_sketch v1 no decision\nlofi_first_sketch v1 no decision\nrnb_first_sketch v1 no decision\ntrap_first_sketch v1 no decision\n$")
+add_test(NAME cli.recipes_status COMMAND midigenesis recipes status --json)
+set_tests_properties(cli.recipes_status PROPERTIES PASS_REGULAR_EXPRESSION "\"schema\": \"mg.recipe.status/1\"" FAIL_REGULAR_EXPRESSION "score")
 # CLI: list, show, validate (catalog id and files), compose of every built-in recipe with the independent oracle on the
 # written file (mg_oracle_recipe against hand-written expectations), refusals.
 set(MG_RECIPE_WORK "${CMAKE_CURRENT_BINARY_DIR}/recipes")

@@ -8,10 +8,12 @@
 #   refusals  one planted defect, one code (SC-002): score, delete, listening, unknown recipe, missing evidence, a
 #             changed MIDI byte, a missing file, an open attempt, a path escape (exit 7), other-version evidence, an
 #             existing record, a bad table; the table and the record are untouched on every refusal
-#   status    stale by recipe document change (SC-003), a bad table refused, a use-case filter
-#   pair      a v1/v2 version-change pair recorded with the paired grade; a seed with one side refused (SC-004)
+#   status    stale by recipe document change (SC-003), a bad table refused, a use-case filter, an explicit demotion
+#   pair      a v1/v2 version-change pair recorded with the paired grade; a seed with one side and a pair without its
+#             intended differences refused (SC-004)
 #   retire    caller map; retirement with callers refused without an approved migration, accepted with the migration and
-#             the regression pair; retirement with zero callers accepted; a decision on a retired entry refused
+#             the regression pair; the retired document still served; retirement with zero callers accepted; a decision
+#             on a retired entry refused
 # Dev fixtures only; no network, no provider, never out/.
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${WORK}")
@@ -236,6 +238,10 @@ elseif(MODE STREQUAL "status")
     ck("status: a bad table exits 5" s3_RC EQUAL 5 AND s3err MATCHES "recipe.lifecycle.bad_table")
     mg(s4 recipes status --table "${T}" --use-case other_use)
     ck("status: a use case without entries shows no decision" s4_OUT MATCHES "^pop_first_sketch v1 no decision\n")
+    ev(dm kit recipe-decide --table "${T}" --run-dir "${run}" --kind demote --reason "too busy for a first sketch" --recipe pop_first_sketch
+       --version 1 --use-case pop_first_sketch --roles ${POP_ROLES} ${BASE} --out "${WORK}/dm.json")
+    mg(s5 recipes status --table "${T}")
+    ck("status: an explicit demotion with its reason" dm_RC EQUAL 0 AND s5_OUT MATCHES "^pop_first_sketch v1 use_case=pop_first_sketch status=demoted ")
 elseif(MODE STREQUAL "pair")
     set(run "${WORK}/run")
     foreach(seed 1 7)
@@ -263,6 +269,10 @@ elseif(MODE STREQUAL "pair")
        --out "${WORK}/un.json" --json)
     code_of(un c)
     check_eq("${un_RC}|${c}" "5|recipe.lifecycle.unpaired" "pair: a seed with one side is refused")
+    ev(nr kit recipe-decide --table "${T}" --run-dir "${run}" --recipe-file "${V2}" --kind candidate --recipe pop_first_sketch --version 2
+       --use-case pop_first_sketch --roles ${POP_ROLES} ${BASE} --pair-with pop_first_sketch@1 --limitations l --out "${WORK}/nr.json" --json)
+    code_of(nr c)
+    check_eq("${nr_RC}|${c}" "5|recipe.lifecycle.missing_rationale" "pair: a pair without its intended differences is refused")
 elseif(MODE STREQUAL "retire")
     # Callers: the songs composed from pop_first_sketch@1 (and a project naming it), then retirement.
     set(run "${WORK}/run")
@@ -300,6 +310,8 @@ elseif(MODE STREQUAL "retire")
     check_eq("${cc}|${mt}" "3|my_pop_sketch@2" "retire: the record names the callers and the migration")
     mg(st recipes status --table "${T}")
     ck("retire: status shows retired" st_OUT MATCHES "pop_first_sketch v1 use_case=pop_first_sketch status=retired ")
+    mg(show-after recipes show pop_first_sketch)
+    check_eq("${show-after_RC}" "0" "retire: the retired recipe document is still served (nothing deleted)")
     ev(r4 kit recipe-decide --table "${T}" --run-dir "${run}" --kind promote --recipe pop_first_sketch --version 1 --use-case pop_first_sketch
        --roles ${POP_ROLES} ${BASE} --out "${WORK}/r4.json" --json)
     code_of(r4 c)

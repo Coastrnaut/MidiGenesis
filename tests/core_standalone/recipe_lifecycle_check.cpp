@@ -261,6 +261,23 @@ int statusAndTransitions() {
     CHECK(b.status == "stale" && b.reason == "recipe document changed since the decision");
     CHECK(entryStatus(t, cat, "pop_first_sketch", 1, "pop_first_sketch").status == "promoted");
     CHECK(entryStatus(t, cat, "pop_first_sketch", 1, "other_use").status == "no decision");
+    // A catalog whose pop recipe differs by one range value: the entry is stale and the same version is refused.
+    {
+        std::vector<Recipe> all = cat.recipes();
+        for (auto& r : all)
+            if (r.id == "pop_first_sketch")
+                for (auto& x : r.roles)
+                    if (x.range) {
+                        x.range->high -= 1;
+                        break;
+                    }
+        auto edited = RecipeCatalog::make(all, {});
+        CHECK(edited.ok());
+        auto s3 = entryStatus(t, edited.value(), "pop_first_sketch", 1, "pop_first_sketch");
+        CHECK(s3.status == "stale" && s3.reason == "recipe document changed since the decision");
+        auto same = decide(t, edited.value(), ev, request(pop, "promote"), "pop-edited.json");
+        CHECK(!same && same.error().code == "recipe.lifecycle.version_unchanged");
+    }
     // Automatic demotion: promoted, then evidence that fails a technical check.
     Evidence bad = ev;
     bad.songs[1].tracks.erase("lead");
