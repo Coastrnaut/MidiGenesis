@@ -55,7 +55,7 @@ Builds and tests only through the slot's build/test token, Release only, targete
 
 - [X] T018 Cross-check the evidence MIDI of the promote mode with `mg_oracle_recipe` (MG-1068) inside `tests/evidence/kit/recipes.cmake`
 - [X] T019 Determinism: repeat the promote decision on a fresh copy and compare record and table bytes (SC-005); time a 15-song decision and the status listing (SC-006), recorded in the test output
-- [ ] T020 Targeted tests after the final `git merge origin/round8/integ`: `recipe|r8_kit|^(governance|docs)\.` plus cli/mcp suites; regenerate any golden the `recipes status` usage line touches (command catalog) through `cmake/goldens_update.cmake`
+- [X] T020 Targeted tests after the final `git merge origin/round8/integ`: `recipe|r8_kit|^(governance|docs)\.` plus cli/mcp suites; regenerate any golden the `recipes status` usage line touches (command catalog) through `cmake/goldens_update.cmake`
 
 ## Dependencies
 
@@ -85,3 +85,4 @@ MVP = US1 (promotion with honest grade through the kit). US2 completes AC04; US3
   covers an explicit demotion with its reason (`status` mode), since a valid compose cannot write out-of-range notes.
 - T019: same inputs give the same record bytes (`promote` mode). SC-006 measured on the dev machine (2026-12-10):
   `kit recipe-decide` over 15 composed songs 98 ms, `recipes status` 58 ms including process start.
+- T020: origin/round8/integ had not moved since 597bcf918 (nothing to merge). Targeted run (`recipe|^(governance|docs)\.|^cli\.|^mcp\.|^studio\.|^evidence\.|^core\.`): 1420 tests, 9 failures, none from MG-1069 after the pin fix: the known integ four (r6_evidence_build_record, r8_dispositions, r8_spec_readers, r8_loc_census); inherited from the MG-1044/1045 merge: governance.quality_gate and quality_gate_negative (T11 secret scan hit on the planted key at tests/evidence/kit/records.cmake:322), evidence.r8_sources_dispositions (CLAUDE.md:305 caller rows), evidence.r8_kit_ver_packet (render-*.wav fixtures gitignored); governance.r6_pin_manifest fixed here (a SHA-256 literal in recipes.cmake). No golden changed: no command-catalog or interop golden test failed, so goldens_update was not needed.
