@@ -108,7 +108,8 @@ runs (WIN tag).
   the child is never blocked on a full pipe and the caller's memory stays bounded by the limits.
 - **FR-004**: The runner MUST never throw; every failure is an outcome with a message.
 - **FR-005**: A JSON form MUST run the child and parse its standard output, reporting a parse failure with the JSON
-  parser's existing `json.*` code separately from the run outcome; a run that did not end in `exited` is not parsed.
+  parser's existing `json.*` code separately from the run outcome; a run that did not end in `exited` is not parsed and
+  its JSON part carries the registry code for the run outcome (`proc.timeout`, `proc.output_cap`, `proc.start`).
 - **FR-006**: The test harness runner and the checker's child class MUST stay independent: the shared runner is a
   separate product implementation and neither is edited by this feature, except that the evidence poller's one-shot
   runs (port query, non-Windows exec, plain exec) move to the shared runner after the paid window.
