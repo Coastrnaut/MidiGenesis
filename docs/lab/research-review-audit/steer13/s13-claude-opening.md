@@ -58,15 +58,23 @@ protect blind listening from length cues?
 
 ## 4. Round 8 engineering
 
-- round8/integ-next holds about 25 converged groups (MG-1000..1110); six planning branches are being merged into one
-  checkpoint today, followed by a Release build and full ctest; no main merge or recorded gate until the
-  experiments end (Sunday at the earliest), then the round8/integ pending ledger moves to main (s0, s4).
-- Research positions for ~20 Round 8 items are handed over (rulings §21, §23): exact Wilson endpoints, null p at
-  n=0, import/pipeline engine sentinels, the MG-1102 product leg defects, native oracles replacing Python.
+- The integration ledger (origin/round8/integ, now the integ-next line) holds 127 Round 8 ids, MG-1000..1126, all
+  pending; main's ledger has no Round 8 change. 90 of 100 Round 8 spec folders on the integration line have every task
+  ticked; 73 commits are named converge steps (s4). Six planning branches are being merged into one checkpoint today,
+  then a Release build and full ctest; no main merge or recorded gate until the experiments end (s0).
+- Biggest gaps: 29 ids have no spec (20 of 21 Wave 5 ids, the Python retirement MG-1084/1085 and six others); about 10
+  features are partly built (for example MG-1022 0/15, MG-1027 0/13); EBR-007 fails until a new evidence build record
+  exists; an include cycle is recorded but not fixed. No Python is deleted yet (271 .py files; census 187 pending); the
+  native stats oracle is built (1976 identical, 0 divergences). The master plan still says "No Sphinx", which
+  contradicts CLAUDE.md's docs-Python exception.
+- Research positions for about 20 Round 8 items are handed over (rulings §21, §23).
 
-**Proposals.** One integration branch; merge into main through 3-5 staged batch gates after T6.
-**Questions.** Which Round 8 groups should land first for users (saving, no silent spend, the pop slice)?
-**Concede.** Some research positions may be cut to meet the merge schedule if the owner prefers speed.
+**Proposals.** Finish the partly built features and land research's positions before specifying Wave 5. One
+integration branch; merge into main through staged batch gates per wave after T6, not one merge of about 1,800 commits.
+Start the first main gate with a fresh evidence build record rather than an EBR-007 exception.
+**Questions.** Which Round 8 groups should land first for users (saving, no silent spend, the pop slice)? Which docs
+policy wins, and should the census gain a docs class?
+**Concede.** Some research positions may be deferred to a later wave if the owner prefers speed.
 
 ## 5. Methods: keeping claims honest
 
