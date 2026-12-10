@@ -1,6 +1,7 @@
 # MG-1029 (R8F09-AC05): no build, test or tool file names a source path of a moved subsystem that no longer exists.
 # Scans the text files of cmake/, tools/, tests/, scripts/, .github/ and every CMakeLists.txt for references
-# src/<subsystem>/... (SUBSYSTEMS, default analysis;ai;midi;export) that end in .cpp or .h or contain '*'.
+# src/<subsystem>/... (SUBSYSTEMS, default analysis;ai;midi;export and, from MG-1030, generators;orchestration;cli;mcp)
+# that end in .cpp or .h or contain '*'.
 #   - a literal path that does not exist, or a glob matching no file, not in ALLOW, fails:
 #       source paths: STALE <file>:<line> <reference>
 #   - pass: source paths: OK <n> references, <a> allowed
@@ -132,7 +133,7 @@ function(source_paths_check root_dir allow_file subsystems out_stale out_summary
 endfunction()
 
 if(NOT SUBSYSTEMS)
-    set(SUBSYSTEMS analysis ai midi export)
+    set(SUBSYSTEMS analysis ai midi export generators orchestration cli mcp)
 endif()
 
 if(SELF_TEST)
@@ -187,11 +188,19 @@ if(SELF_TEST)
     if(NOT _s MATCHES "STALE tests/out/seen.cmake:1 src/midi/planted_nested_out.cpp")
         list(APPEND _failed "nested tests/out not scanned: '${_s}'")
     endif()
+    file(REMOVE_RECURSE "${_base}/out" "${_base}/build" "${_base}/.claude" "${_base}/tests")
+    # 6. a reference into a moved cli subfolder that does not exist fails (MG-1030 subsystems)
+    file(WRITE "${_base}/src/cli/studio/studio_present.cpp" "int g();\n")
+    file(WRITE "${_base}/tests/cli.cmake" "set(a \"src/cli/studio/studio_present.cpp\")\nset(b \"src/cli/studio/x.cpp\")\n")
+    source_paths_check("${_base}" "${_base}/allow.tsv" "${SUBSYSTEMS}" _s _sum)
+    if(NOT _s MATCHES "STALE tests/cli.cmake:2 src/cli/studio/x.cpp" OR _s MATCHES "studio_present")
+        list(APPEND _failed "moved cli subfolder: '${_s}'")
+    endif()
     file(REMOVE_RECURSE "${_base}")
     if(_failed)
         message(FATAL_ERROR "source paths self-test: FAILED ${_failed}")
     endif()
-    message(STATUS "source paths self-test: OK (5 cases)")
+    message(STATUS "source paths self-test: OK (6 cases)")
     return()
 endif()
 

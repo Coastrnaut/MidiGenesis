@@ -1,4 +1,4 @@
-# MG-1029 (R8F09-AC05): references to src/(analysis|ai|midi|export)/ that name no file on purpose (planted self-test data or prose), read by source_paths.cmake.
+# MG-1029/MG-1030 (R8F09-AC05): references to src/(analysis|ai|midi|export|generators|orchestration|cli|mcp)/ that name no file on purpose (planted self-test data or prose), read by source_paths.cmake.
 # file	reference	reason
 tests/governance/r7/corpus_single_reader_test.cmake	src/analysis/other.cpp	planted file of the corpus single-reader self-test
 tests/governance/r7/corpus_single_reader_test.cmake	src/analysis/plain.cpp	planted file of the corpus single-reader self-test
@@ -16,3 +16,13 @@ tools/repo_check/checks/holdout_sealed.cpp	src/ai/adherence.cpp	planted batch-ru
 tools/repo_check/checks/threat_model.cpp	src/ai/net.cpp	planted raw-socket file of the threat_model self-test
 tests/governance/r8/source_paths.cmake	src/midi/planted_excluded.cpp	self-test case 5 (guard: planted in excluded folders)
 tests/governance/r8/source_paths.cmake	src/midi/planted_nested_out.cpp	self-test case 5 (nested tests/out is scanned)
+tests/r6/seams/seam_contract_frozen.cmake	src/generators/planted.cpp	planted file of the seam contract self-test (MG-1030)
+tests/repo_check/parity/mg-866-seal.json	src/generators/metrics.h	parity record of the holdout_sealed planted batch-rule case (MG-1030)
+tools/repo_check/checks/holdout_sealed.cpp	src/generators/metrics.h	planted batch-rule case of the holdout_sealed self-test (MG-1030)
+tools/repo_check/checks/architecture.cpp	src/generators/y.cpp	planted file of the architecture self-test (MG-1030)
+tools/repo_check/checks/architecture.cpp	src/orchestration/resume.cpp	planted file of the architecture self-test (MG-1030)
+tools/repo_check/checks/threat_model.cpp	src/orchestration/bad.cpp	planted file of the threat_model self-test (MG-1030)
+tools/repo_check/checks/threat_model.cpp	src/mcp/tool.cpp	planted file of the threat_model self-test (MG-1030)
+tools/repo_check/checks/workspace_access.cpp	src/mcp/m.cpp	planted file of the workspace_access self-test (MG-1030)
+tests/governance/r8/source_paths.cmake	src/cli/studio/x.cpp	source_paths self-test case 6 (missing path in a moved cli subfolder)
+tests/governance/r8/source_paths.cmake	src/cli/studio/studio_present.cpp	source_paths self-test case 6 (existing path, written in the scratch tree)
