@@ -24,7 +24,7 @@ F = `docs/lab/research-review-audit/lanes/p1-scale-reference-fields.md`.
 - [X] T005 [P] [US1] Write the O (§2, 25), P5 (§4, 10) and P2 (§5, 9) sections verbatim with label, status open, count, and an empty "facts received" table each in C
 - [X] T006 [US1] Write F: allowed P1 cost/process fields (research D3) each with definition and source type, the label "P1 scale reference, exploratory, not evidence, optimised build", the excluded kinds, and the citation rule (field-list commit sha) in `docs/lab/research-review-audit/lanes/p1-scale-reference-fields.md`
 - [X] T007 [US1] Write lead asks (ENDED references, process facts per field, the F commit) in `specs/rp-207-exploratory-lane-closeout-reports/handoff.md`
-- [ ] T008 [US1] Record F's commit sha in C and F once the research lead commits it (blocked: research lead commit)
+- [x] T008 [US1] Record F's commit sha in C and F once the research lead commits it (blocked: research lead commit)
 
 ## Phase 4: User Story 2 - Fill each lane after it ends (P1)
 

@@ -28,3 +28,7 @@ Date: 2026-12-10 ~20:25 EST. Base: research/paper 68ad87f43 working tree. Uncomm
 
 0 critical, 0 high; 1 medium (FR-010 wording check named only in T009: T016 added by converge); 1 low (T003-T005 [P]
 share one file; written in sequence).
+
+## T008 (research lead, 2026-12-10 18:59 EST)
+
+P1 reference field list committed at 9aeddb55b: docs/lab/research-review-audit/lanes/p1-scale-reference-fields.md, blob 63656dceb6bfdaceae95751bb16e7823f405806f, sha256 (LF blob) begins b1293e2edef4d507. Fixed from this commit; any later change is a new dated version.
