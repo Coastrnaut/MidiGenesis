@@ -165,7 +165,7 @@ fail.
   whole record on any malformed line (no partial registry). It MUST additionally refuse the file names `.` and `..`
   (today's pattern accepts them; this is the only stricter outcome, and no shipped record uses them).
 - **FR-006**: The prompt-minimization check MUST return the same result as today for every input, using explicit scans.
-- **FR-007**: MGL JSON-schema patterns MUST be bounded: pattern length at most 256, no back-reference (``..`\9`,
+- **FR-007**: MGL JSON-schema patterns MUST be bounded: pattern length at most 256, no back-reference (`\1`..`\9`,
   `\k<`), no quantified group containing a quantifier (a parenthesised group directly followed by `*`, `+`, `?` or `{`
   whose content, outside character classes and escapes, holds one of `*`, `+`, `?`, `{`) (refused as `mgl.jsonschema.unsupported`), checked values at most 4,096 bytes
   (`mgl.jsonschema.pattern_bound`), and the compiled-pattern cache at most 64 entries.
