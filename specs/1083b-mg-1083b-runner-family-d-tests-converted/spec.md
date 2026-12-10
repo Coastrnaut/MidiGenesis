@@ -14,6 +14,27 @@ the case files; the stats parity oracle stays, owner Q1 option A) and the `tests
 name MG-1083b. Acceptance R8F35-AC02 (an old test still imported by a harness is ported with its assertions compared;
 the native caller and the expected values are retained independently; no deletion while imported).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: How is the native report given each planted fixture's inputs? → A: one run folder per fixture (manifest.json,
+  result.json, attempts.jsonl from the fixture) and one planted root per fixture holding the fixture's declarations,
+  committed in its own git history at the fixture's analysis-commit time (no commit when the time is null).
+- Q: How is "the statistics call log keeps outermost calls only" checked without importing the oracle in the test? →
+  A: a planted analysis calls spearman, spearman_bootstrap_ci and median through the retained oracle and returns the
+  rank correlation; the run's attempt `stats` lines must equal a hand-written list and the returned value 0.8.
+- Q: How is "a nested cluster resample is recorded once with 5 clusters" checked? → A: a planted analysis per method
+  (hodges_lehmann, bca_ci, rank_biserial_row) with a planted validated minimum of 5; the run's cluster_count check
+  step must read `1 cluster bootstrap(s), smallest 5 >= 5`.
+- Q: What is the side-by-side proof for the planted mode, whose old side needs the oracle runner export? → A: the old
+  CTest runs with its export fixture in the slot build before the deletion commit; its log and the new log are kept in
+  evidence/ together with a mutation log of the new cases.
+- Q: Must the MG-721 evidence record be byte-identical? → A: same keys (test, failures, runs) and values; whitespace
+  may differ (it is regenerated on each run and is not a pinned file).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead, who merges and gates the slice, QA and research reviewers, who must see that no
