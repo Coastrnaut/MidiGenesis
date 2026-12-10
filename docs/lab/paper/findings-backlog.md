@@ -582,3 +582,14 @@ Handed but with no current row (re-hand at the next amendment window): FB-019, F
   versus E10 and E59's weight-profile composite. Three of the four fitness metrics were found gameable in MG-287/X6.
   The weight-profile composite shifts meaning on SMF input. See rev12-construct-checks.md. Disclose in the RC1 fills.
 - **The S-9 and S-11 protocol clauses** are written (1daa3f7c2). FB-008 stays an owner decision.
+- **REV-12 placements (owner, PM session, 2026-12-09 evening, verbatim: "Add all three (Recommended)").**
+  - FB-068 goes to MG-1054 (an undefined key verdict is never met; the modal tonic is checked), with the matching
+    oracle case in MG-1049.
+  - FB-069 goes to the new MG-1104 (distinct composite names, the old name refused with a pointer, and a planted gaming
+    case).
+  - FB-025 goes to the new MG-1105 (unknown units reported; energy_arc_fit and role_separation become undefined with a
+    reason).
+  - The E41 velocity and zero-weight syncopation items go to MG-1058.
+  - The independent baseline-metric port goes to the new MG-1106 (G11, under R1-R7). Research supplies its rules and
+    goldens.
+  - The RC1 disclosures stay with research.
