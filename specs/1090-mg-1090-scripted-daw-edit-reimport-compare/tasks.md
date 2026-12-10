@@ -29,7 +29,7 @@ owner host step: it stays open until the owner's REAPER install (lead brief), an
 
 ## Phase 5: Polish (Part A)
 
-- [ ] T008 Build through the build token; run `^daw\.` and `^(governance|docs)\.` through the test token; record results in quickstart.md
+- [X] T008 Build through the build token; run `^daw\.` and `^(governance|docs)\.` through the test token; record results in quickstart.md
 
 ## Phase 6: User Story 3 - owner host roundtrip (P3, owner step, open)
 
