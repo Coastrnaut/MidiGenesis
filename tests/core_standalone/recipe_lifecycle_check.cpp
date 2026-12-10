@@ -91,12 +91,19 @@ const Recipe& builtin(const std::string& id) {
     throw std::runtime_error("no recipe " + id);
 }
 
+// The kit writes the record and then stores its sha256 in the entry; the rules leave it empty.
+LifecycleTable recorded(LifecycleTable t) {
+    for (auto& e : t.entries)
+        if (e.decisionSha256.empty()) e.decisionSha256 = kHex;
+    return t;
+}
+
 // A promoted pop entry for the transition tests.
 LifecycleTable promotedPop(const Evidence& ev) {
     const Recipe& pop = builtin("pop_first_sketch");
     auto out = decide({}, RecipeCatalog::builtin(), ev, request(pop, "promote"), "pop-promote.json");
     if (!out) throw std::runtime_error(out.error().code);
-    return out.value().table;
+    return recorded(out.value().table);
 }
 
 int promoteAll() {
@@ -115,7 +122,7 @@ int promoteAll() {
         CHECK(rec["checks"]["passed"].asBool() && rec["run"]["songs"].asInt() == 3);
         CHECK(!rec.contains("score") && !rec.contains("rank") && !rec.contains("best"));
         CHECK(rec["recipe_sha256"].asString() == recipeDocumentSha256(r));
-        table = out.value().table;
+        table = recorded(out.value().table);
         // Same inputs, same bytes.
         auto again = decide(LifecycleTable{}, cat, ev, request(r, "promote"), r.id + "-promote.json");
         CHECK(again.ok() && again.value().record["recipe_sha256"].dump() == rec["recipe_sha256"].dump());
