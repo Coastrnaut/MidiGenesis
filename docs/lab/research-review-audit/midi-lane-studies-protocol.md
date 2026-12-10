@@ -107,7 +107,7 @@ midi-tooluse-literature.md. Listening claims are left to the owner's own blind A
 
 **A1 (2026-12-10, research): definition of "accepted" in T1, a clarification before the first send.**
 Section 2 defines the primary outcome as "the bench's own acceptance field". The bench cell record has two fields that could be read that way (src/evolution/comparative_benchmark.cpp at 3190b5597):
-- `status`, which is "ok" only when the MGL compiler accepted a plan (:280/:310 via `finishCell`);
+- `status`, which is "ok" only when the MGL compiler accepted a plan (set at :310 in `finishCell`, which the real arm reaches at :596);
 - an integer `accepted`, which counts the refinement stage's accepted proposals (:136, :831). It is not plan acceptance, and with `--a4 no` it does not measure the plan at all.
 
 **A1 fixes the reading:**
