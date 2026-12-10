@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <charconv>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <cstdint>
 #include <cstring>
@@ -115,6 +116,7 @@ void orderCase() {
     for (std::size_t i = 0; i < compact.size(); ++i) {
         expect(compact[i] == "{\"a\":0,\"b\":1,\"c\":2}", "compact sorted");
         expect(indented[i] == indented[0], "indented identical");
+        expect(indented[i] == "{\n  \"a\": 0,\n  \"b\": 1,\n  \"c\": 2\n}", "indented hand-written text");
     }
     auto arr = Json::parse("[3,1,2,{\"z\":1,\"y\":2},{\"x\":0}]");
     expect(arr.ok() && arr.value().dump() == "[3,1,2,{\"y\":2,\"z\":1},{\"x\":0}]", "array order kept");
@@ -162,6 +164,43 @@ std::string legacyFloatRepr(double d) {
     return sign + out;
 }
 
+// The ux_json.cpp floatRepr body as it was before MG-1024 forwarded its finite branch (frozen reference copy from
+// tools/repo_check/checks/ux_json.cpp at b5328f39c; MG-1024 T019).
+std::string legacyUxFloatRepr(double d) {
+    if (std::isnan(d)) return "NaN";
+    if (std::isinf(d)) return d > 0 ? "Infinity" : "-Infinity";
+    char buf[64];
+    const auto r = std::to_chars(buf, buf + sizeof buf, d, std::chars_format::scientific);
+    std::string sci(buf, r.ptr);
+    const auto epos = sci.find('e');
+    std::string mant = sci.substr(0, epos);
+    const int exp = std::stoi(sci.substr(epos + 1));
+    const bool neg = !mant.empty() && mant[0] == '-';
+    if (neg) mant.erase(0, 1);
+    std::string digits;
+    for (const char c : mant)
+        if (c != '.') digits += c;
+    std::string out;
+    if (exp >= -4 && exp < 16) {
+        if (exp >= 0) {
+            if (static_cast<int>(digits.size()) <= exp + 1) {
+                out = digits + std::string(static_cast<std::size_t>(exp + 1) - digits.size(), '0') + ".0";
+            } else {
+                out = digits.substr(0, static_cast<std::size_t>(exp + 1)) + "." + digits.substr(static_cast<std::size_t>(exp + 1));
+            }
+        } else {
+            out = "0." + std::string(static_cast<std::size_t>(-exp - 1), '0') + digits;
+        }
+    } else {
+        out = digits.substr(0, 1);
+        if (digits.size() > 1) out += "." + digits.substr(1);
+        char e[16];
+        std::snprintf(e, sizeof e, "e%c%02d", exp < 0 ? '-' : '+', exp < 0 ? -exp : exp);
+        out += e;
+    }
+    return neg ? "-" + out : out;
+}
+
 void floatReprCase() {
     namespace pj = mg::analysis::pyjson;
     const std::vector<std::pair<double, std::string>> hand = {
@@ -173,6 +212,7 @@ void floatReprCase() {
     for (const auto& [d, s] : hand) expect(mg::repo_check::py::floatRepr(d) == s, "py::floatRepr " + s);
 #endif
     for (const auto& [d, s] : hand) expect(legacyFloatRepr(d) == s, "legacy floatRepr " + s);
+    for (const auto& [d, s] : hand) expect(legacyUxFloatRepr(d) == s, "legacy ux floatRepr " + s);
     std::uint64_t x = 0x9E3779B97F4A7C15ull;
     int mismatches = 0;
     for (int i = 0; i < 100000; ++i) {
@@ -182,7 +222,7 @@ void floatReprCase() {
         double d;
         std::memcpy(&d, &x, sizeof d);
         if (!std::isfinite(d)) continue;
-        if (legacyFloatRepr(d) != pj::repr(d) && ++mismatches <= 3)
+        if ((legacyFloatRepr(d) != pj::repr(d) || legacyUxFloatRepr(d) != pj::repr(d)) && ++mismatches <= 3)
             std::cerr << "parity mismatch " << pj::repr(d) << "\n";
     }
     expect(mismatches == 0, "legacy py::floatRepr parity sweep");
