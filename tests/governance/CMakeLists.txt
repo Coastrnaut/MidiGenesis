@@ -848,13 +848,13 @@ add_test(NAME governance.r8_dispositions COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=
     "-DWORK=${CMAKE_BINARY_DIR}/governance/r8_dispositions"
     -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/dispositions_list.cmake")
 set_tests_properties(governance.r8_dispositions PROPERTIES LABELS governance TIMEOUT 600
-    PASS_REGULAR_EXPRESSION "dispositions: OK \(")
+    PASS_REGULAR_EXPRESSION "dispositions: OK \\(")
 add_test(NAME governance.r8_oracle_isolation COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
     "-DWORK=${CMAKE_BINARY_DIR}/governance/r8_oracle_isolation" "-DREAL=${CMAKE_BINARY_DIR}/oracles/oracles.targets"
     "-DGEN=${CMAKE_GENERATOR}" "-DMAKE=${CMAKE_MAKE_PROGRAM}" "-DCXX=${CMAKE_CXX_COMPILER}"
     -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/oracle_isolation.cmake")
 set_tests_properties(governance.r8_oracle_isolation PROPERTIES LABELS governance TIMEOUT 600
-    PASS_REGULAR_EXPRESSION "oracle isolation: OK \(3/3 contaminated refused, 1/1 clean accepted, real list clean\)")
+    PASS_REGULAR_EXPRESSION "oracle isolation: OK \\(3/3 contaminated refused, 1/1 clean accepted, real list clean\\)")
 add_test(NAME governance.r8_run_honesty COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
     "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_BINARY_DIR}/governance/r8_run_honesty"
     -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/run_honesty.cmake")
