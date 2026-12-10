@@ -63,9 +63,9 @@ merge that commit first (T001). Builds and tests only through the token wrappers
 
 **Goal**: AC01. **Independent test**: `governance.oracle_independence` real list clean, 6/6 planted.
 
-- [ ] T020 [US1] Extend `cmake/OracleIndependence.cmake`: rule (a) forbidden header names for every oracle; strict-folder detection; rule (b) 8+ digit literals (comments stripped, normalised) vs the FR-013 product file list minus `constants.txt`; rule (c) PROTOCOL.md fields; defect texts per contracts/independence-rules.md
-- [ ] T021 [US1] Register in `tests/oracles/CMakeLists.txt`: `include(.../oracles/stats_methods/Register.cmake)`; planted targets `mg_oracle_planted_header_name`, `mg_oracle_planted_constant`, `mg_oracle_planted_no_protocol` (LIST planted, EXCLUDE_FROM_ALL); pass regex of `governance.oracle_independence` 3/3 -> 6/6
-- [ ] T022 [US1] Extend `tests/oracles/OracleIndependenceTest.cmake`: require `target=mg_oracle_stats_methods` in the real list; count the three new planted defects by their texts; final line `6/6 planted cases detected`
+- [X] T020 [US1] Extend `cmake/OracleIndependence.cmake`: rule (a) forbidden header names for every oracle; strict-folder detection; rule (b) 8+ digit literals (comments stripped, normalised) vs the FR-013 product file list minus `constants.txt`; rule (c) PROTOCOL.md fields; defect texts per contracts/independence-rules.md
+- [X] T021 [US1] Register in `tests/oracles/CMakeLists.txt`: `include(.../oracles/stats_methods/Register.cmake)`; planted targets `mg_oracle_planted_header_name`, `mg_oracle_planted_constant`, `mg_oracle_planted_no_protocol` (LIST planted, EXCLUDE_FROM_ALL); pass regex of `governance.oracle_independence` 3/3 -> 6/6
+- [X] T022 [US1] Extend `tests/oracles/OracleIndependenceTest.cmake`: require `target=mg_oracle_stats_methods` in the real list; count the three new planted defects by their texts; final line `6/6 planted cases detected`
 - [ ] T023 [US1] Reconfigure; run `governance.oracle_independence` and `oracle.stats_methods_contract` through the test token; save logs to `specs/1047-mg-1047-stats-oracle-independence-paired-exact/evidence/`
 
 ## Phase 6: Polish
