@@ -85,6 +85,7 @@ runs (WIN tag).
 - Both a time limit and an output limit are hit: the time limit wins (`timeout`), output kept up to the limits.
 - A child that closes its streams but keeps running: the limit still applies to the process, not to stream end.
 - Text to the child's standard input is written and the input is closed, so a child reading to the end does not hang.
+  Giving both a text and a file for standard input is refused as `start_failed` before anything starts.
 - Arguments with spaces, quotes or non-ASCII characters reach the child unchanged.
 - A limit of zero bytes keeps no output and reports `output_cap` only if the child wrote something; a run that
   passed no limit and was not stopped reports `exited`.
@@ -102,7 +103,7 @@ runs (WIN tag).
   returning an outcome (`exited`, `timeout`, `start_failed`, `output_cap`), the exit code when the child exited,
   the kept output and error text, a `truncated` flag and a message.
 - **FR-002**: On `timeout` the runner MUST stop the child and every process it started (Windows: the whole job; POSIX:
-  the whole process group) before returning.
+  the whole process group), including descendants the child started at any time before the stop, before returning.
 - **FR-003**: The runner MUST keep reading both streams to the end after a limit is reached, discarding the excess, so
   the child is never blocked on a full pipe and the caller's memory stays bounded by the limits.
 - **FR-004**: The runner MUST never throw; every failure is an outcome with a message.
@@ -113,7 +114,8 @@ runs (WIN tag).
   runs (port query, non-Windows exec, plain exec) move to the shared runner after the paid window.
 - **FR-007**: The evidence poller's recorded outputs MUST be unchanged by the move (same JSON records, files and exit
   codes, timeout recorded as a null exit code). The one intended behaviour difference is that a timed-out one-shot run
-  now stops the child's descendants too.
+  now stops the child's descendants too. The poller's moved runs keep up to 64 MiB per stream; a larger output would
+  be truncated (a second intended difference; no recorded poller output comes near that size).
 - **FR-008**: The existing command runner MUST keep its signature and behaviour; its callers are not moved by this
   feature.
 - **FR-009**: The tests MUST use a separate small test child program (not a shell builtin) so the four modes are the

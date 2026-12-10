@@ -13,43 +13,43 @@ Depth: standard. Audience: reviewer before implement.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all four outcomes defined with when each is reported and which fields are present? [Completeness, Spec §FR-001, data-model]
-- [ ] CHK002 Is the precedence between outcomes (timeout, output cap, exited) stated? [Completeness, Spec Edge Cases, Clarifications]
-- [ ] CHK003 Are default limits given as numbers, and is "no limit" excluded? [Clarity, Spec Clarifications]
-- [ ] CHK004 Are standard input forms (text, file, none) and the both-given case specified? [Completeness, Spec Clarifications, data-model]
-- [ ] CHK005 Is the environment rule (inherit plus additions) specified? [Completeness, Spec Clarifications]
+- [x] CHK001 Are all four outcomes defined with when each is reported and which fields are present? [Completeness, Spec §FR-001, data-model]
+- [x] CHK002 Is the precedence between outcomes (timeout, output cap, exited) stated? [Completeness, Spec Edge Cases, Clarifications]
+- [x] CHK003 Are default limits given as numbers, and is "no limit" excluded? [Clarity, Spec Clarifications]
+- [x] CHK004 Are standard input forms (text, file, none) and the both-given case specified? [Completeness, Spec Clarifications, data-model]
+- [x] CHK005 Is the environment rule (inherit plus additions) specified? [Completeness, Spec Clarifications]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "stop the whole tree" defined per platform as a guarantee, including grandchildren started before the stop? [Clarity, Spec §FR-002]
-- [ ] CHK007 Is the cap behaviour (drain and discard, child not stopped) unambiguous? [Clarity, Spec §FR-003]
-- [ ] CHK008 Is the JSON form's failure code rule (parser's own `json.*` codes, not parsed unless exited) clear? [Clarity, Spec §FR-005]
+- [x] CHK006 Is "stop the whole tree" defined per platform as a guarantee, including grandchildren started before the stop? [Clarity, Spec §FR-002]
+- [x] CHK007 Is the cap behaviour (drain and discard, child not stopped) unambiguous? [Clarity, Spec §FR-003]
+- [x] CHK008 Is the JSON form's failure code rule (parser's own `json.*` codes, not parsed unless exited) clear? [Clarity, Spec §FR-005]
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is "poller records unchanged" (FR-007) consistent with the poller's new output limit and the tree-stop difference? [Consistency, Spec §FR-007, Plan research R5]
-- [ ] CHK010 Are the independence statements consistent between FR-006, SC-005 and the plan's kept list? [Consistency]
-- [ ] CHK011 Is the start-failure retry rule consistent between edge cases and the poller's existing retry? [Consistency, Spec Edge Cases, research R6]
+- [x] CHK009 Is "poller records unchanged" (FR-007) consistent with the poller's new output limit and the tree-stop difference? [Consistency, Spec §FR-007, Plan research R5]
+- [x] CHK010 Are the independence statements consistent between FR-006, SC-005 and the plan's kept list? [Consistency]
+- [x] CHK011 Is the start-failure retry rule consistent between edge cases and the poller's existing retry? [Consistency, Spec Edge Cases, research R6]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Are SC-001..SC-005 countable without timing or memory measurement? [Measurability]
-- [ ] CHK013 Does every success criterion map to a named test? [Traceability, contracts]
+- [x] CHK012 Are SC-001..SC-005 countable without timing or memory measurement? [Measurability]
+- [x] CHK013 Does every success criterion map to a named test? [Traceability, contracts]
 
 ## Scenario Coverage
 
-- [ ] CHK014 Are arguments with spaces, quotes and non-ASCII text covered? [Coverage, Spec Edge Cases]
-- [ ] CHK015 Is a child that closes its streams but keeps running covered? [Edge Case, Spec Edge Cases]
-- [ ] CHK016 Is the zero-byte limit covered? [Edge Case, Spec Edge Cases]
-- [ ] CHK017 Is the 0xC0000142 start failure covered? [Exception Flow, Spec Edge Cases]
+- [x] CHK014 Are arguments with spaces, quotes and non-ASCII text covered? [Coverage, Spec Edge Cases]
+- [x] CHK015 Is a child that closes its streams but keeps running covered? [Edge Case, Spec Edge Cases]
+- [x] CHK016 Is the zero-byte limit covered? [Edge Case, Spec Edge Cases]
+- [x] CHK017 Is the 0xC0000142 start failure covered? [Exception Flow, Spec Edge Cases]
 
 ## Window, Scope and Independence
 
-- [ ] CHK018 Is the WIN window (no implementation before Dec 12 23:59 EST) stated with its reason? [Dependency, Spec Input, Assumptions]
-- [ ] CHK019 Is the watched poller run explicitly excluded with its reason? [Scope, Spec §US2]
-- [ ] CHK020 Is the existing command runner explicitly left unchanged for its callers? [Scope, Spec §FR-008]
-- [ ] CHK021 Is the test child required to be product-free and identical across platforms? [Independence, Spec §FR-009]
-- [ ] CHK022 Is the S9 order position stated? [Dependency, Spec Input]
+- [x] CHK018 Is the WIN window (no implementation before Dec 12 23:59 EST) stated with its reason? [Dependency, Spec Input, Assumptions]
+- [x] CHK019 Is the watched poller run explicitly excluded with its reason? [Scope, Spec §US2]
+- [x] CHK020 Is the existing command runner explicitly left unchanged for its callers? [Scope, Spec §FR-008]
+- [x] CHK021 Is the test child required to be product-free and identical across platforms? [Independence, Spec §FR-009]
+- [x] CHK022 Is the S9 order position stated? [Dependency, Spec Input]
 
 ## Notes
 
