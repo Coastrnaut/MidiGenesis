@@ -5,6 +5,7 @@
 # under src/, include/ and tools/ for #include lines naming "oracles/" (kind include). tests/ is not product and is not
 # scanned. The same scan then runs over the planted root (planted/oracle_contamination), which must report both
 # plantings. Prints "r8_oracle_contamination: OK files=<n> exceptions=<k>" only when the real scan is clean.
+cmake_minimum_required(VERSION 3.25)
 if(NOT DEFINED ROOT)
     message(FATAL_ERROR "oracle_contamination: pass -DROOT=<source root>")
 endif()
