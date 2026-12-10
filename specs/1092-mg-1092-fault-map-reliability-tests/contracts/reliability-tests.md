@@ -15,8 +15,8 @@ Program: `mg_core_tests reliability_check <mode> [args]` (Qt-free, links mg_core
 | core.r8_reliability_malformed_json | malformed_json | FR-007, SC-005, R8F40-MAL |
 | core.r8_reliability_process_tree | process_tree | FR-008, SC-006, R8F40-PROC |
 | core.r8_reliability_process_temp | process_temp | FR-008, SC-006, R8F40-PROC |
-| core.r8_reliability_fault_map | fault_map | FR-001..003, SC-001 |
-| core.r8_reliability_fault_map_planted | fault_map_planted | FR-003, SC-001 |
+| governance.r8_fault_map | fault_map | FR-001..003, SC-001 |
+| governance.r8_fault_map_planted | fault_map_planted | FR-003, SC-001 |
 
 Child modes (never registered): `crash_child <dir> loop|paused`, `spawn_tree <lock name> <dir>`,
 `hold_lock <lock name> <dir>`, `exit_with <code>`.

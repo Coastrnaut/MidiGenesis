@@ -55,7 +55,7 @@ test fails when a named test does not exist or when an acceptance id has no cove
 
 **Independent Test**: run the map check on the shipped map (passes and prints row, covered, gap and pending-review
 counts) and on planted maps (a row naming an unregistered test, an acceptance id with no covered row, a malformed row,
-a row the author marked confirmed by itself): each planted map is refused with a reason naming the row.
+a gap row without a reason, a row the author marked confirmed by itself): each planted map is refused with a reason naming the row.
 
 **Acceptance Scenarios**:
 
@@ -226,12 +226,14 @@ once (the grandchild ended). The runner case counts the files in the test's own 
   grandchild (its named lock becomes free within 10 s); 20 runs of the product command runner MUST leave the test's
   temporary folder as it was.
 - **FR-009**: All reliability cases MUST be registered as one test family (so each case has its own temporary folder
-  under the build tree), with ASCII names `core.r8_reliability_<case>`, and MUST create files only inside that folder;
+  under the build tree), with ASCII names `core.r8_reliability_<case>` (the two map checks, which read the build tree's CTest list, are
+  named `governance.r8_fault_map` and `governance.r8_fault_map_planted` so the Qt-free core presets skip them), and MUST create files only inside that folder;
   a passing case removes what it created.
-- **FR-010**: The tests MUST use only the product's Qt-free library and the test harness: no Qt, no network, no
+- **FR-010**: The tests MUST use only the product's Qt-free libraries and the test harness: no Qt, no network, no
   provider, no registry or machine-wide setting, and they kill only processes they started.
 - **FR-011**: A real product defect found by these tests is recorded in the feature's evidence as a finding for the
-  owning area (F08 by request), and the row is marked `gap` with that reason; the test is not weakened to pass.
+  owning area (F08 by request), and a `gap` row with that reason is added to the map; the test prints the known defect as a `FINDING` line
+  limited to that exact case (any other occurrence still fails), so it is never hidden and never weakens other checks.
 
 ### Key Entities
 
@@ -244,7 +246,7 @@ once (the grandchild ended). The runner case counts the files in the test's own 
 ### Measurable Outcomes
 
 - **SC-001**: The map check passes on the shipped map with AC01, AC02, AC03, MAL and PROC each covered by at least one
-  registered test, and refuses 4 of 4 planted bad maps with the row named.
+  registered test, and refuses 5 of 5 planted bad maps with the row named.
 - **SC-002**: In at least 20 kill rounds (at least 15 reaching a file), 100% of song files after a kill are complete
   revisions the writer produced, none older than the last accepted one, all loadable.
 - **SC-003**: In at least 200 concurrent rounds per path (service and queue), exactly one commit succeeds in 100% of

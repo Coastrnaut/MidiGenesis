@@ -101,7 +101,7 @@ tests/CMakeLists.txt                     # one include line
 14. **fault_map**: `fault_map <tsv> <ctest> <build dir>` runs `<ctest> -N` in the build dir (via `runCommand`), parses
     `Test #N: <name>` lines, validates the TSV (header, 8 columns, unique ids, status/review vocab, reason rule), each
     named test present, required ids {R8F40-AC01, R8F40-AC02, R8F40-AC03, R8F40-MAL, R8F40-PROC} covered; prints
-    counts. **fault_map_planted** runs the same check on 4 planted maps and expects each refused with its row id named.
+    counts. **fault_map_planted** runs the same check on 5 planted maps and expects each refused with its row id named.
 
 ## Complexity Tracking
 
