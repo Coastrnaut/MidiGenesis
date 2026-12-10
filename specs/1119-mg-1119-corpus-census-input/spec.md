@@ -47,7 +47,7 @@ Autonomous run: each answer is the recommended option, a reversible agent decisi
 
 ### Edge Cases
 
-- Test skip rule: with any listed recorded corpus source absent the program prints the old skip line and exits 0; that rule is unchanged and does not cover the X8 copy (the copy is committed, never absent).
+- Test skip rule: with any listed recorded corpus source absent (CI, where the evidence is local only) the program prints the old skip line and exits 0. The X8 checks depend only on committed files, so they run before the skip decision: the sha256 guard, CC-002, CC-002b and the planted count case always run, and a failure among them fails the test even on a machine that then skips the corpus checks (FR-010).
 - A future change of the X8 counts is a new feature with a new pin; this feature changes no number.
 
 ## Requirements *(mandatory)*
@@ -63,6 +63,7 @@ Autonomous run: each answer is the recommended option, a reversible agent decisi
 - **FR-007**: The feature MUST NOT edit any file under `docs/lab/paper/`.
 - **FR-008**: The spec and tasks MUST name the test for each acceptance item.
 - **FR-009**: The copy MUST be byte-exact on every checkout: add `tests/fixtures/r6_corpus_census/** -text` to `.gitattributes` (the repository uses `core.autocrlf`; the pattern of `tests/fixtures/r6_decompile_overlap/** -text`), so the sha256 guard passes on Windows, Linux and macOS alike.
+- **FR-010**: The sha256 guard, CC-002, CC-002b and the planted count case MUST run before the missing-local-sources skip decision, so CI (which skips the corpus checks) still runs them; the skip line and its exit code stay unchanged when they pass.
 
 ### Test map
 
