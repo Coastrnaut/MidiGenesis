@@ -443,3 +443,10 @@ not source_commit. E15 was refused twice before execution (wrong_build, then dir
 
 Status: a registration gap (contract item 1 cannot meet runner_checks.cpp:318/460 at the freeze SHA itself),
 disclosed; no input, threshold or analysis changes.
+
+Disclosure line 5, addition (research ruling 2026-12-09, option (a)): "In that worktree (core.autocrlf=true, as for
+the freeze worktree) the record is checked out with CRLF line endings (sha256
+053d6c96851470c178516f3d8045157d2a5cfb3568df998b87a736f6cc78ed2e); it is the 3b30d4a9b blob 43dd397e... with CRs
+added, and the runner reads it only as parsed JSON (run.cpp:423, runner_checks.cpp:460, selfcheck.cpp:206,
+registry.cpp:288, release.cpp:675). freeze-env, which hashes the record (run.cpp:268), ran at the 3190b5597 root on
+the LF bytes 43dd397e...." Both hashes are logged before every entry.
