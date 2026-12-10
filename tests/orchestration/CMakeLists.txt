@@ -112,6 +112,16 @@ add_test(NAME core.auth_record_parse COMMAND mg_core_tests auth_record_check par
 add_test(NAME core.auth_record_check COMMAND mg_core_tests auth_record_check check)
 add_test(NAME core.consent_policy_table COMMAND mg_core_tests auth_record_check consent_table)
 set_tests_properties(core.auth_record_parse core.auth_record_check core.consent_policy_table PROPERTIES PASS_REGULAR_EXPRESSION "auth_record_check: OK")
+# MG-1079: request deadline against the campaign end, provider budget concurrency over separate ledger handles and
+# crash recovery of open reservations (Qt-free).
+mg_test_program(mg_core_tests budget_limits_check core_standalone/budget_limits_check.cpp)
+target_link_libraries(budget_limits_check PRIVATE mg_core)
+mg_apply_flags(budget_limits_check)
+add_test(NAME core.budget_deadline COMMAND mg_core_tests budget_limits_check deadline)
+add_test(NAME core.provider_budget_concurrency COMMAND mg_core_tests budget_limits_check provider_budget_concurrency)
+add_test(NAME core.provider_budget_crash COMMAND mg_core_tests budget_limits_check provider_budget_crash)
+set_tests_properties(core.budget_deadline core.provider_budget_concurrency core.provider_budget_crash PROPERTIES
+                     PASS_REGULAR_EXPRESSION "budget_limits_check: OK")
 foreach(_mg1031_case golden unicode adversarial mask)
   add_test(NAME core.secret_scan_${_mg1031_case} COMMAND mg_core_tests secret_scan_check ${_mg1031_case})
   set_tests_properties(core.secret_scan_${_mg1031_case} PROPERTIES PASS_REGULAR_EXPRESSION "secret_scan_check: OK" TIMEOUT 600)

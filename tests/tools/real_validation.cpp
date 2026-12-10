@@ -3,6 +3,13 @@
 // --require-authorization yes); --consent denied stops a Claude run (consent.denied); fullsong --dry-run yes prices every
 // provider window and sends nothing; unknown or repeated option names are refused (exit 2); every result record carries
 // transport_spy and authorization; the wire guard refuses another provider or model (auth.provider_swap).
+// MG-1079 (Round 8): --cap is CUMULATIVE (the share's whole spend, earlier runs included; a cap below the spend is
+// budget.cap_below_spent) and --allowance-usd limits THIS run's own reserved + spent amount (budget.over_allowance); both
+// are decimal USD strings with at most six fraction digits and every limit decision compares integer micro-USD
+// (budget.over_share, budget.over_combined; key-level refusals keep keyring.*). With --allowance-usd the records carry a
+// `limits` report. On the key-ring route each request's deadline (--timeout) must end before the campaign end (the key
+// ring's hard stop): budget.deadline_after_end, budget.campaign_ended, budget.clock_unavailable. A production stage reply
+// cut at the output limit is refused (ab.truncated / stage.truncated), charged, never accepted and never repaired.
 // real_validation: owner-approved real-provider validation runs (owner, 2026-12-01: "Qwen + capped Claude", hard total
 // Claude spend cap of 10 USD across every run; raised the same day to a hard total of 30 USD including the earlier spend:
 // MG-375 "Qwen + raise cap", MG-286 "Build + Qwen + Claude"; raised again on 2026-12-02 by another 50 USD for the MG-375
@@ -87,6 +94,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <stdexcept>
 #include <optional>
 #include <string>
 #include <thread>
@@ -243,6 +251,32 @@ double spendTotal(const QString& path) {
     return t;
 }
 
+// MG-1079: micro-USD helpers. Limit decisions compare integers; a worst case is rounded up, an amount to the nearest.
+std::int64_t usdMicros(double usd) { return static_cast<std::int64_t>(std::llround(usd * 1e6)); }
+std::int64_t worstMicrosOf(double usd) { return static_cast<std::int64_t>(std::ceil(usd * 1e6 - 1e-6)); }
+// spendTotal() in micro-USD: every line's amount rounded to the micro-USD and summed as integers.
+std::int64_t spendTotalMicros(const QString& path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return 0;
+    std::map<std::string, std::int64_t> worst, actual;
+    while (!f.atEnd()) {
+        const QByteArray line = f.readLine().trimmed();
+        if (line.isEmpty()) continue;
+        auto j = Json::parse(line.toStdString());
+        if (!j.ok() || !j.value().isObject()) continue;
+        const auto& o = j.value();
+        const std::string id = o["id"].asString();
+        if (o["event"].asString() == "dispatch") worst[id] = worstMicrosOf(o["worst_usd"].asDouble());
+        else if (o["event"].asString() == "result") actual[id] = usdMicros(o["charged_usd"].asDouble());
+    }
+    std::int64_t t = 0;
+    for (const auto& [id, w] : worst) {
+        auto it = actual.find(id);
+        t += it != actual.end() ? it->second : w;
+    }
+    return t;
+}
+
 // Part of spendTotal() still held at the worst case: dispatched requests without a result line (chore C27/C32).
 double spendPending(const QString& path) {
     QFile f(path);
@@ -269,15 +303,28 @@ double spendPending(const QString& path) {
 // limit; if it cannot be created the run goes on unlocked, as before.
 class SpendLock {
 public:
-    SpendLock() : lock_("MidiGenesisRealSpendLedger") { lock_.acquire(true); }
+    SpendLock() : local_(localMutex()), lock_("MidiGenesisRealSpendLedger") { lock_.acquire(true); }
     SpendLock(const SpendLock&) = delete;
     SpendLock& operator=(const SpendLock&) = delete;
 
 private:
+    // MG-1079: threads of one process are serialized here too (a platform lock may be per process, not per thread).
+    static std::mutex& localMutex() {
+        static std::mutex m;
+        return m;
+    }
+    std::lock_guard<std::mutex> local_;
     mg::platform::NamedProcessLock lock_;
 };
 
 // ---------------- the wire guard (innermost decorator, directly around the adapter) ----------------
+// The worst case of one request: the input upper estimate (+400) at the dearer of the input and cache-write rates, plus
+// the request's maximum output.
+double wireWorstUsd(const Price& price, const ai::StructuredRequest& req) {
+    const double inRate = std::max(price.in, price.cacheWrite);
+    const double inTok = static_cast<double>(ai::estimateInputTokensUpperBound(req) + 400);
+    return inTok * inRate / 1e6 + static_cast<double>(req.maxTokens) * price.out / 1e6;
+}
 struct WireState {
     std::mutex m;
     std::string provider;  // claude | local
@@ -288,6 +335,8 @@ struct WireState {
     QString wireLog;             // every request of this run
     double cap = kHardCapUsd;
     double inflight = 0;
+    std::int64_t inflightMicros = 0;   // MG-1079: the same in micro-USD (limit decisions)
+    std::int64_t requestTimeoutMs = 0;  // MG-1079: the request deadline (the chain's timeout), checked against the campaign end
     double chargedThisRun = 0;
     bool halted = false;
     std::string haltReason;
@@ -307,9 +356,21 @@ struct ShareConfig {
     QString ledgerPath;      // MG-871 key-ring ledger
     QString balanceFile;     // r6-opening-balance.jsonl beside the ledger
     QString spendFile;       // legacy --spend-file, or the share's spend file beside the ledger
-    double cap = kHardCapUsd;
+    double cap = kHardCapUsd;  // cumulative: the share's whole spend, earlier runs included (MG-1079 FR-004)
+    std::optional<std::int64_t> allowanceMicros;  // MG-1079 --allowance-usd: this run's own reserved + spent
+    std::string nowUtcArg;                        // --now-utc of a mock run (the deadline clock)
 };
 ShareConfig g_share;
+// MG-1079: this run's own reserved and spent Claude amounts over every wire of the run (micro-USD).
+struct RunSpend {
+    std::mutex m;
+    std::int64_t reservedMicros = 0, spentMicros = 0;
+};
+RunSpend g_runSpend;
+std::optional<std::int64_t> g_testCampaignEnd;  // mgrv::testing::setCampaignEnd (tests only)
+std::string usd6(double v);
+std::optional<std::int64_t> campaignEndMillis();
+std::optional<std::int64_t> deadlineNowMillis();
 std::shared_ptr<ai::KeyRingSession> g_ring;
 std::weak_ptr<WireState> g_ringWire;  // the Claude wire whose log receives key_ring notice lines
 double g_openingUsd = 0;
@@ -425,6 +486,7 @@ public:
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         ++g_spy.wireSends;
         double worst = 0;
+        std::int64_t worstMicros = 0;
         int index = 0;
         std::string id;
         {
@@ -445,11 +507,31 @@ public:
                 if (!s_->price)
                     return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.price_unknown",
                                                                      "no confirmed official price for this model; nothing was sent"));
-                const double inRate = std::max(s_->price->in, s_->price->cacheWrite);
-                const double inTok = static_cast<double>(ai::estimateInputTokensUpperBound(req) + 400);
-                worst = inTok * inRate / 1e6 + static_cast<double>(req.maxTokens) * s_->price->out / 1e6;
-                const double committed = spendTotal(s_->spendFile);
-                if (committed + s_->inflight + worst > s_->cap) {
+                worst = wireWorstUsd(*s_->price, req);
+                worstMicros = worstMicrosOf(worst);
+                // MG-1079 deadlines: the request's own deadline must end before the campaign end (fail closed when
+                // the clock cannot be read); at or after the end every dispatch stops.
+                if (const auto end = campaignEndMillis()) {
+                    const auto now = deadlineNowMillis();
+                    const Status dl = now ? ai::checkDeadline(*now, s_->requestTimeoutMs, *end)
+                                          : Status::fail("budget.clock_unavailable", "the clock cannot be read; nothing was sent");
+                    if (!dl.ok()) {
+                        s_->halted = true;
+                        s_->haltReason = dl.error().code;
+                        return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, dl.error().code, dl.error().message));
+                    }
+                }
+                const std::int64_t committedMicros = spendTotalMicros(s_->spendFile), capMicros = usdMicros(s_->cap);
+                const double committed = static_cast<double>(committedMicros) / 1e6;
+                std::string capCode, capWhy;
+                if (committedMicros > capMicros) {
+                    capCode = "budget.cap_below_spent";
+                    capWhy = "cumulative cap " + usd6(s_->cap) + " USD is below the share's spend " + usd6(committed) + " USD; nothing was sent";
+                } else if (committedMicros + s_->inflightMicros + worstMicros > capMicros) {
+                    capCode = "budget.over_share";
+                    capWhy = "the worst case would exceed the cumulative cap " + usd6(s_->cap) + " USD; nothing was sent";
+                }
+                if (!capCode.empty()) {
                     s_->halted = true;
                     s_->haltReason = "cap";
                     Json r = Json::object();
@@ -461,17 +543,17 @@ public:
                     r["cap_usd"] = s_->cap;
                     r["utc"] = nowUtc();
                     appendLine(s_->wireLog, r);
-                    return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.cap",
-                                                                     "the worst case would exceed the total Claude spend cap; nothing was sent"));
+                    return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, capCode, capWhy));
                 }
                 // Key-ring route: the ring's spent and reserved amounts (this request's worst case was reserved by the
                 // key_ring layer just outside) must stay within the combined cap. The opening balance is outside it
                 // (owner 2026-12-07, chore C32).
                 if (g_share.ring && g_ring) {
                     const ai::KeyRingLedger l = g_ring->snapshot();
-                    const double combined = static_cast<double>(l.combinedSpentMicros() + l.combinedReservedMicros()) / 1e6;
-                    const double combinedCap = static_cast<double>(ai::kCombinedCapMicros) / 1e6;
-                    if (combined > combinedCap + 1e-9) {
+                    const std::int64_t combinedMicros = l.combinedSpentMicros() + l.combinedReservedMicros();
+                    if (combinedMicros > ai::kCombinedCapMicros) {
+                        const double combined = static_cast<double>(combinedMicros) / 1e6;
+                        const double combinedCap = static_cast<double>(ai::kCombinedCapMicros) / 1e6;
                         s_->halted = true;
                         s_->haltReason = "combined_cap";
                         Json r = Json::object();
@@ -483,10 +565,23 @@ public:
                         r["cap_usd"] = combinedCap;
                         r["utc"] = nowUtc();
                         appendLine(s_->wireLog, r);
-                        return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.combined_cap",
+                        return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.over_combined",
                                                                          "the worst case would exceed the combined key-ring cap; nothing was sent"));
                     }
                 }
+                // MG-1079 run allowance (--allowance-usd): this run's own reserved + spent amount, every wire of the run.
+                {
+                    std::lock_guard<std::mutex> rl(g_runSpend.m);
+                    if (g_share.allowanceMicros && g_runSpend.reservedMicros + g_runSpend.spentMicros + worstMicros > *g_share.allowanceMicros) {
+                        s_->halted = true;
+                        s_->haltReason = "allowance";
+                        return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.over_allowance",
+                                                                         "the worst case would exceed this run's allowance of " +
+                                                                             usd6(static_cast<double>(*g_share.allowanceMicros) / 1e6) + " USD; nothing was sent"));
+                    }
+                    g_runSpend.reservedMicros += worstMicros;
+                }
+                s_->inflightMicros += worstMicros;
                 s_->inflight += worst;
             }
             index = ++s_->sends;
@@ -515,6 +610,7 @@ public:
         double charged = 0;
         if (s_->provider == "claude") {
             s_->inflight -= worst;
+            s_->inflightMicros -= worstMicros;
             if (r.usage.reported && s_->price) {
                 charged = (static_cast<double>(r.usage.inputTokens) * s_->price->in + static_cast<double>(r.usage.outputTokens) * s_->price->out +
                            static_cast<double>(r.usage.cacheCreationInputTokens) * s_->price->cacheWrite +
@@ -523,6 +619,9 @@ public:
                 charged = worst;  // sent without reported usage: charged at the worst case
             }
             s_->chargedThisRun += charged;
+            std::lock_guard<std::mutex> rl(g_runSpend.m);
+            g_runSpend.reservedMicros -= worstMicros;
+            g_runSpend.spentMicros += worstMicrosOf(charged);
         }
         s_->input += r.usage.inputTokens;
         s_->output += r.usage.outputTokens;
@@ -1173,6 +1272,30 @@ Json dryAssumptions() {
     return a;
 }
 
+// MG-1079: deadline clock and campaign end. The campaign end is the key ring's hard stop on the key-ring route (the
+// legacy mock route has none); the clock is the authorization test clock, a mock run's --now-utc, or the system clock.
+std::optional<std::int64_t> campaignEndMillis() {
+    if (g_testCampaignEnd) return g_testCampaignEnd;
+    if (!g_share.ring) return std::nullopt;
+    return ai::parseUtcTimestamp(ai::kKeyRingHardStopUtc);
+}
+std::optional<std::int64_t> deadlineNowMillis() {
+    if (g_testClock) return *g_testClock;
+    if (!g_share.nowUtcArg.empty()) return ai::parseUtcTimestamp(g_share.nowUtcArg);
+    return QDateTime::currentMSecsSinceEpoch();
+}
+// MG-1079 FR-005 limit report (six-decimal USD strings), written only when --allowance-usd is given.
+Json limitReport() {
+    Json l = Json::object();
+    l["cap_cumulative_usd"] = usd6(g_share.cap);
+    l["allowance_usd"] = g_share.allowanceMicros ? usd6(static_cast<double>(*g_share.allowanceMicros) / 1e6) : std::string("none");
+    l["share_spent_usd"] = usd6(static_cast<double>(spendTotalMicros(g_share.spendFile)) / 1e6);
+    std::lock_guard<std::mutex> rl(g_runSpend.m);
+    l["run_spent_usd"] = usd6(static_cast<double>(g_runSpend.spentMicros) / 1e6);
+    l["run_reserved_usd"] = usd6(static_cast<double>(g_runSpend.reservedMicros) / 1e6);
+    return l;
+}
+
 // The caps a real run would charge, read only (no key, no credential, no ledger write, no opening-balance seed).
 // Adds the refusal reasons to `reasons`.
 Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reasons) {
@@ -1246,6 +1369,12 @@ int finishDryRun(const QString& outDir, Json j, const Json& cells, double runWor
     j["cells"] = cells;
     j["run_worst_usd"] = runWorst;
     j["caps"] = dryCaps(provider, runWorst, mock, reasons);
+    if (g_share.allowanceMicros) {
+        j["limits"] = limitReport();
+        if (worstMicrosOf(runWorst) > *g_share.allowanceMicros)
+            reasons.push(Json("budget.over_allowance: the run's worst case " + usd6(runWorst) + " USD exceeds the allowance " +
+                              usd6(static_cast<double>(*g_share.allowanceMicros) / 1e6) + " USD"));
+    }
     j["verdict"] = reasons.asArray().empty() ? "accepted" : "refused";
     j["reasons"] = reasons;
     j["utc"] = nowUtc();
@@ -1386,6 +1515,7 @@ struct ChainBuilder {
     Result<std::unique_ptr<qt::ProviderChain>> build(double remainingUsd, ws::WorkspaceStore* store = nullptr, const std::string& budgetLabel = {},
                                                      const std::string& role = {}, bool useConsentStore = true) {
         ++g_spy.chainBuilds;
+        if (wire) wire->requestTimeoutMs = static_cast<std::int64_t>(timeoutSeconds) * 1000;  // MG-1079 request deadline
         qt::ProviderChainOptions o;
         o.entry = qt::ProviderEntryPoint::SmokeTool;
         if (provider == "claude") {
@@ -3604,6 +3734,38 @@ struct State {
     std::string targetPrefix;
     std::optional<Composition> exported;  // the song S8 wrote in this process
     std::string exportedFrom;
+    std::vector<std::pair<std::string, std::string>> truncated;  // MG-1079: (stage, ab.truncated | stage.truncated)
+};
+
+// MG-1079 FR-012: a reply cut at the output limit (stop reason max_tokens or context window exceeded, or the chain's
+// response.truncated / context.exhausted failure) is never a stage output, even when the cut text parses: it fails with
+// ab.truncated (album bible) or stage.truncated before any check reads it. The wire guard inside has already recorded
+// the charge; nothing is repaired or resent here.
+class TruncationGuard : public ai::ModelProvider {
+public:
+    TruncationGuard(ai::ModelProvider& inner, State& s) : inner_(inner), s_(s) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    void cancel() override { inner_.cancel(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        ai::StructuredResponse r = inner_.send(req);
+        const bool cut = r.ok ? (r.stopReason == ai::StopReason::MaxTokens || r.stopReason == ai::StopReason::ContextWindowExceeded)
+                              : (r.failure.code == "response.truncated" || r.failure.code == "context.exhausted");
+        if (!cut) return r;
+        const std::string code = s_.stage == "AB" ? "ab.truncated" : "stage.truncated";
+        s_.truncated.emplace_back(s_.stage, code);
+        r.ok = false;
+        r.text.clear();
+        r.toolCalls.clear();
+        r.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, code,
+                                    "the reply stopped at the output limit (" + r.stopReasonRaw + "); a cut reply is never accepted", 200);
+        return r;
+    }
+
+private:
+    ai::ModelProvider& inner_;
+    State& s_;
 };
 
 std::vector<orch::CriticFact> factsFromS4(const Json& s4) {
@@ -4318,6 +4480,7 @@ std::string mockAltPlan() {
 struct MockState {
     std::atomic<int> calls{0};
     State* run = nullptr;
+    std::string script = "ok";  // ok | ab-truncated | ab-truncated-parsable (MG-1079: the album bible stops at max_tokens)
     std::unique_ptr<ai::ModelProvider> judge = orch::makeMockJudge(orch::MockJudgeKind::Consistent);
 };
 
@@ -4377,6 +4540,13 @@ public:
             out.text = j.text;
         } else if (stage == "AB") {
             out.text = R"({"schema":"mg.album.bible/1","title":"Mock lantern EP","concept":"scripted mock","tempo_band":[96,124],"key_set":["D_MAJOR"],"motifs":[]})";
+            if (s_->script == "ab-truncated" || s_->script == "ab-truncated-parsable") {
+                // Cut at the output limit: a plain cut, or a cut after a complete object that still parses.
+                if (s_->script == "ab-truncated") out.text = out.text.substr(0, 60);
+                out.stopReason = ai::StopReason::MaxTokens;
+                out.stopReasonRaw = "max_tokens";
+                out.usage.outputTokens = 4096;
+            }
         } else {
             out.text = "scripted mock: no script for this stage";
         }
@@ -4424,7 +4594,8 @@ int cmdProduction(const Args& a) {
             std::fprintf(stderr, "usage: --%s needs --mock yes (tests only)\n", seam);
             return 2;
         }
-    if (mock && !a.get("mock-script", "ok").isEmpty() && a.get("mock-script", "ok") != "ok") return 2;
+    const QString mockScript = a.get("mock-script", "ok");
+    if (mock && mockScript != "ok" && mockScript != "ab-truncated" && mockScript != "ab-truncated-parsable") return 2;
     std::optional<std::pair<orch::CampaignPoint, std::string>> stopAt;
     if (!a.get("stop-at").isEmpty()) {
         stopAt = parseStopAt(a.get("stop-at"));
@@ -4474,6 +4645,7 @@ int cmdProduction(const Args& a) {
     summary["prompt_version"] = kPromptVersion;
     auto mockState = std::make_shared<MockState>();
     mockState->run = state.get();
+    mockState->script = mockScript.toStdString();
     auto finishSummary = [&](int code) {
         summary["committed_after_usd"] = spendTotal(spendFile);
         if (mock) summary["mock_adapter_calls"] = mockState->calls.load();
@@ -4553,16 +4725,17 @@ int cmdProduction(const Args& a) {
     Json layers = Json::array();
     for (const auto& l : claudeChain->layers()) layers.push(Json(l));
     summary["claude_chain_layers"] = layers;
-    auto bind = [](qt::ProviderChain& ch) {
+    TruncationGuard claudeCut(*claudeChain, *state), qwenCut(*qwenChain, *state);
+    auto bind = [](qt::ProviderChain& ch, ai::ModelProvider& top) {
         orch::CampaignLaneBinding b;
-        b.provider = &ch;
+        b.provider = &top;
         b.reservationFor = [&ch](const ai::StructuredRequest& r) { return ch.reservationFor(r); };
         b.adoptReservation = [&ch](const ws::ProviderAttemptId& id) { return ch.adoptReservation(id); };
         return b;
     };
     orch::CampaignLanes lanes;
-    lanes.claude = bind(*claudeChain);
-    lanes.qwen = bind(*qwenChain);
+    lanes.claude = bind(*claudeChain, claudeCut);
+    lanes.qwen = bind(*qwenChain, qwenCut);
     ws::DirectBudgetPort port(*store, ids);
     orch::BatchCampaign campaign(song, port, ids);
 
@@ -4753,6 +4926,16 @@ int cmdProduction(const Args& a) {
     }
     summary["song"] = songJ;
     if (stj["guards"].isObject()) summary["guards"] = stj["guards"];
+    if (!state->truncated.empty()) {
+        Json tr = Json::array();
+        for (const auto& [stage, code] : state->truncated) {
+            Json t = Json::object();
+            t["stage"] = stage;
+            t["code"] = code;
+            tr.push(t);
+        }
+        summary["truncated"] = tr;
+    }
     if (stageState["AB"] == "decided") {
         const Json ab = readJsonFile(QDir(outDir).filePath("stages/AB.json"));
         if (ab["usable"].asBool()) writeFile(QDir(outDir).filePath("album-bible.json"), ab["bible"].dump());
@@ -4879,6 +5062,7 @@ void stampRecords(const QString& outDir, const QDateTime& started) {
         if (!j.ok() || !j.value().isObject()) continue;
         Json out = j.value();
         out["transport_spy"] = spyJson();
+        if (g_share.allowanceMicros) out["limits"] = limitReport();
         if (g_auth.isObject()) out["authorization"] = g_auth;
         writeFile(path, out.dump());
     }
@@ -4891,7 +5075,25 @@ int resolveShare(const Args& a) {
     g_openingUsd = 0;
     g_share.mock = a.get("mock") == "yes";
     g_share.spendFile = a.get("spend-file");
-    g_share.cap = std::min(a.dbl("cap", kHardCapUsd), kHardCapUsd);
+    if (g_share.mock) g_share.nowUtcArg = a.get("now-utc").toStdString();
+    // MG-1079: --cap (cumulative) and --allowance-usd (this run) are decimal USD strings with at most six fraction digits.
+    std::optional<std::int64_t> capMicros;
+    if (a.v.count("cap")) {
+        capMicros = ai::parseUsdMicros(a.get("cap").toStdString());
+        if (!capMicros) {
+            std::fprintf(stderr, "usage: --cap USD (cumulative: the share's whole spend; a decimal with at most six fraction digits)\n");
+            return 2;
+        }
+    }
+    if (a.v.count("allowance-usd")) {
+        g_share.allowanceMicros = ai::parseUsdMicros(a.get("allowance-usd").toStdString());
+        if (!g_share.allowanceMicros) {
+            std::fprintf(stderr, "usage: --allowance-usd USD (this run's own spend; a decimal with at most six fraction digits)\n");
+            return 2;
+        }
+    }
+    const double capArg = capMicros ? static_cast<double>(*capMicros) / 1e6 : -1.0;
+    g_share.cap = std::min(capMicros ? capArg : kHardCapUsd, kHardCapUsd);
     const std::string share = a.get("share").toStdString();
     if (share.empty()) return 0;
     if (share == "reserve") {
@@ -4926,7 +5128,7 @@ int resolveShare(const Args& a) {
     g_share.ledgerPath = ledger;
     g_share.balanceFile = balanceFileFor(ledger);
     g_share.spendFile = shareFileFor(ledger, share);
-    g_share.cap = std::min(a.dbl("cap", g_share.shareCapUsd), g_share.shareCapUsd);
+    g_share.cap = std::min(capMicros ? capArg : g_share.shareCapUsd, g_share.shareCapUsd);
     return 0;
 }
 
@@ -4944,7 +5146,6 @@ private:
     mg::platform::NamedProcessLock lock_{"MidiGenesisRealKeyRingRun"};
 };
 
-std::int64_t usdMicros(double usd) { return static_cast<std::int64_t>(std::llround(usd * 1e6)); }
 
 // Read-only totals: the opening balance (own line), each share, the reserve, the key ring and the combined cap. Labels
 // and amounts only; never key material, never a path. --key-ring-ledger FILE reads another ledger (tests).
@@ -5137,8 +5338,49 @@ int cmdPreflightProbe(const Args& a) {
 }  // namespace
 
 namespace mgrv {
+// MG-1078 T026: one row per command. kCommonOptions are read on the shared path before dispatch (authorization gate,
+// share resolution, preflight probe, song index, record stamping); each row lists the names that command's own code
+// reads. The rows were derived from the commands' call graphs; test_real_validation_authz checks that the union of the
+// rows covers every name the source reads.
+const std::set<std::string>& commonOptionNames() {
+    static const std::set<std::string> k = {"allowance-usd", "authorization", "cap", "consent", "dry-run", "experiment", "key-ring-ledger", "mock", "model", "now-utc",
+                                            "out", "preflight", "provider", "require-authorization", "retry", "share", "songs-root", "spend-file",
+                                            "variant", "vault-prefix"};
+    return k;
+}
+const std::set<std::string>* commandRow(const std::string& cmd) {
+    static const std::map<std::string, std::set<std::string>> rows = {
+        {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
+        {"resolve", {"ack", "actor", "billable", "choice", "db"}},
+        {"fullsong", {"check-draft", "checkpoint", "critique", "effort", "key-file", "max-tokens", "no-think", "repairs", "rich-tools", "target",
+                      "timeout", "windows", "work", "workers"}},
+        {"bench", {"a4", "arms", "checkpoint", "critique-budget", "effort", "keep-copy", "key-file", "max-tokens", "prompts", "repairs", "repo", "seeds",
+                   "target", "timeout", "tool-iterations"}},
+        {"connect", {"claude", "key-file", "local", "local-url", "pin-model"}},
+        {"aisong", {"brief", "brief-id", "checkpoint", "duration", "effort", "hints", "keep-copy", "key-file", "local-url", "max-calls", "max-tokens",
+                    "mock-script", "plan-max-tokens", "repo", "seed", "target", "timeout", "work"}},
+        {"production", {"acknowledge-duplicate-charge", "album", "brief", "budget", "choice", "claude-model", "duration", "effort", "key-file", "label",
+                        "local-timeout", "local-url", "mock-claude-limit-usd", "mock-script", "qwen-model", "resolve", "seeds", "stop-at", "target",
+                        "timeout", "work"}},
+        {"spend-total", {}},
+    };
+    const auto it = rows.find(cmd);
+    return it == rows.end() ? nullptr : &it->second;
+}
 const std::set<std::string>& optionNames() {
-    static const std::set<std::string> k = {"a4", "ack", "acknowledge-duplicate-charge", "actor", "album", "arms", "authorization", "billable", "brief", "brief-id", "budget", "cap", "check-draft", "checkpoint", "choice", "claude", "consent", "claude-model", "critique", "critique-budget", "db", "dry-run", "duration", "effort", "experiment", "hints", "keep-copy", "key-file", "key-ring-ledger", "kill-ms", "kill-send", "kill-tool", "label", "local", "local-timeout", "local-url", "max-calls", "max-iterations", "max-tokens", "mock", "mock-claude-limit-usd", "mock-script", "model", "no-think", "now-utc", "out", "pin-model", "plan-max-tokens", "preflight", "prompts", "provider", "qwen-model", "repairs", "repo", "require-authorization", "resolve", "retry", "rich-tools", "seed", "seeds", "share", "songs-root", "spend-file", "stop-at", "target", "timeout", "tool-iterations", "variant", "vault-prefix", "windows", "work", "workers"};
+    static const std::set<std::string> k = [] {
+        std::set<std::string> all = commonOptionNames();
+        for (const char* c : {"resume", "resolve", "fullsong", "bench", "connect", "aisong", "production", "spend-total"})
+            all.insert(commandRow(c)->begin(), commandRow(c)->end());
+        return all;
+    }();
+    return k;
+}
+std::set<std::string> optionNamesFor(const std::string& command) {
+    const std::set<std::string>* row = commandRow(command);
+    if (!row) return {};
+    std::set<std::string> k = commonOptionNames();
+    k.insert(row->begin(), row->end());
     return k;
 }
 
@@ -5147,9 +5389,11 @@ int run(const QStringList& args) {
         std::fprintf(stderr, "usage: real_validation resume|resolve|fullsong|bench|connect|aisong|production|spend-total --key value ...\n");
         return 2;
     }
-    // MG-1078: one table of the option names the commands read; an unknown or repeated name is refused before anything
-    // else (exit 2), so a misspelled safety flag can never be ignored silently. Per-command rows are a follow-up.
-    const std::set<std::string>& kOptions = optionNames();
+    // MG-1078: the command's row of the option table (common names + the names that command reads); an unknown name, a
+    // name of another command or a repeated name is refused before anything else (exit 2), so a misspelled or misplaced
+    // safety flag can never be ignored silently.
+    const std::string command = args[1].toStdString();
+    const std::set<std::string> kOptions = optionNamesFor(command);
     Args a;
     if (args.size() % 2 != 0) {
         std::fprintf(stderr, "usage: options come as --name value pairs\n");
@@ -5159,7 +5403,7 @@ int run(const QStringList& args) {
         if (!args[i].startsWith("--")) return 2;
         const std::string name = args[i].mid(2).toStdString();
         if (!kOptions.count(name)) {
-            std::fprintf(stderr, "real.unknown_option: --%s is not an option of real_validation; nothing was done\n", name.c_str());
+            std::fprintf(stderr, "real.unknown_option: --%s is not an option of real_validation %s; nothing was done\n", name.c_str(), command.c_str());
             return 2;
         }
         if (a.v.count(name)) {
@@ -5170,6 +5414,10 @@ int run(const QStringList& args) {
     }
     const QString cmd = args[1];
     resetSpy();
+    {
+        std::lock_guard<std::mutex> rl(g_runSpend.m);
+        g_runSpend.reservedMicros = g_runSpend.spentMicros = 0;
+    }
     if (cmd == "spend-total") return cmdSpendTotal(a);
     if (const int code = authorizationGate(a, cmd); code != 0) return code;
     if (const int code = resolveShare(a); code != 0) return code;
@@ -5206,6 +5454,93 @@ TransportSpyCounts transportSpy() {
 }
 namespace testing {
 void plantDryRunSend(bool on) { g_spy.plantDryRunSend = on; }
+void setCampaignEnd(std::optional<std::int64_t> utcMillis) { g_testCampaignEnd = utcMillis; }
+namespace {
+// MG-1079 probe adapter: a scripted Claude mock (never a transport) that answers, times out after dispatch, or throws
+// as a crash between the durable dispatch line and the result would.
+class ProbeAdapter : public ai::ModelProvider {
+public:
+    explicit ProbeAdapter(WireProbeMode m) : mode_(m) {}
+    std::string name() const override { return "probe-claude-mock"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
+    void cancel() override {}
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        ++g_spy.adapterSends;
+        if (mode_ == WireProbeMode::CrashAfterDispatch) throw std::runtime_error("probe: process stopped after the dispatch line");
+        ai::StructuredResponse r;
+        r.providerName = name();
+        r.providerKind = ai::ProviderKind::Claude;
+        r.isMock = true;
+        r.model = req.model;
+        if (mode_ == WireProbeMode::TimeoutAfterDispatch) {
+            r.ok = false;
+            r.failure = ai::makeFailure(ai::FailureKind::Timeout, "transport.timeout", "probe: no answer before the request deadline");
+            return r;
+        }
+        r.ok = true;
+        r.text = "fake probe answer";
+        r.usage.inputTokens = 100;
+        r.usage.outputTokens = 20;
+        r.usage.reported = true;
+        r.stopReason = ai::StopReason::EndTurn;
+        r.stopReasonRaw = "end_turn";
+        return r;
+    }
+
+private:
+    WireProbeMode mode_;
+};
+}  // namespace
+
+std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, WireProbeMode mode, int threads) {
+    Args a;
+    for (int i = 0; i + 1 < options.size(); i += 2) a.v[options[i].mid(2).toStdString()] = options[i + 1];
+    if (a.get("mock") != "yes") return {WireProbeResult{"usage.mock_only", 0, 0}};
+    resetSpy();
+    {
+        std::lock_guard<std::mutex> rl(g_runSpend.m);
+        g_runSpend.reservedMicros = g_runSpend.spentMicros = 0;
+    }
+    if (const int code = resolveShare(a); code != 0) return {WireProbeResult{"usage.share", 0, 0}};
+    const std::string model = a.get("model", "claude-opus-5-5").toStdString();
+    const QString outDir = a.get("out");
+    QDir().mkpath(outDir);
+    ai::StructuredRequest req;
+    req.model = model;
+    req.system = "fake probe system text";
+    req.turns = {{"user", "fake probe request", {}, {}}};
+    req.maxTokens = a.num("max-tokens", 1024);
+    const auto price = claudePrice(model);
+    const double worst = price ? wireWorstUsd(*price, req) : 0.0;
+    std::vector<WireProbeResult> out(static_cast<std::size_t>(std::max(1, threads) * std::max(0, sends)));
+    auto lane = [&](int t) {
+        auto w = makeWire(a, "claude", model, outDir);
+        w->wireLog = QDir(outDir).filePath(QString("wire-probe-%1.jsonl").arg(t));
+        w->requestTimeoutMs = static_cast<std::int64_t>(a.num("timeout", 300)) * 1000;
+        ProbeAdapter adapter(mode);
+        WireGuard guard(adapter, w);
+        for (int i = 0; i < sends; ++i) {
+            WireProbeResult& r = out[static_cast<std::size_t>(t * sends + i)];
+            r.worstUsd = worst;
+            try {
+                const auto resp = guard.send(req);
+                r.code = resp.ok ? "ok" : resp.failure.code;
+            } catch (const std::exception&) {
+                r.code = "crashed";
+            }
+        }
+    };
+    if (threads <= 1) lane(0);
+    else {
+        std::vector<std::thread> ts;
+        for (int t = 0; t < threads; ++t) ts.emplace_back(lane, t);
+        for (auto& th : ts) th.join();
+    }
+    for (auto& r : out) r.adapterSends = g_spy.adapterSends.load();
+    return out;
+}
+std::int64_t spendTotalMicrosOf(const QString& spendFile) { return spendTotalMicros(spendFile); }
 void setAuthorizationClock(std::optional<std::optional<std::int64_t>> utcMillis) { g_testClock = utcMillis; }
 bool providerPinRefuses(const std::string& runProvider, const std::string& runModel, bool requestReachesClaude, const std::string& requestModel) {
     return pinRefuses(runProvider, runModel, requestReachesClaude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible, requestModel);

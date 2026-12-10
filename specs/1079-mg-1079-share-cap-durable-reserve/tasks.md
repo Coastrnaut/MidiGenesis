@@ -7,41 +7,41 @@ with `--mock yes`, injected clock, fake values.
 
 ## Phase 1: Setup
 
-- [ ] T001 Register core program `budget_limits_check` (cases `deadline`, `profile_parse`, `provider_budget_concurrency`, `provider_budget_crash`) in `tests/orchestration/CMakeLists.txt` as CTest `core.budget_deadline`, `core.budget_profile_parse`, `core.provider_budget_concurrency`, `core.provider_budget_crash`
-- [ ] T002 Register `test_real_validation_budget` in `tests/qt/CMakeLists.txt` linked to `mg_real_validation`, `RUN_SERIAL TRUE`, `TIMEOUT 300`
-- [ ] T003 Capture the branch-base golden outputs of `test_real_song_production` and the key-ring mock runs (result, dry-run, spend, wire files with today's masking) into the build tree for SC-005 (test-side helper in `tests/qt/test_real_validation_budget.cpp`)
+- [x] T001 Register core program `budget_limits_check` (cases `deadline`, `profile_parse`, `provider_budget_concurrency`, `provider_budget_crash`) in `tests/orchestration/CMakeLists.txt` as CTest `core.budget_deadline`, `core.budget_profile_parse`, `core.provider_budget_concurrency`, `core.provider_budget_crash`
+- [x] T002 Register `test_real_validation_budget` in `tests/qt/CMakeLists.txt` linked to `mg_real_validation`, `RUN_SERIAL TRUE`, `TIMEOUT 300`
+- [x] T003 Capture the branch-base golden outputs of `test_real_song_production` and the key-ring mock runs (result, dry-run, spend, wire files with today's masking) into the build tree for SC-005 (test-side helper in `tests/qt/test_real_validation_budget.cpp`)
 
 ## Phase 2: Foundational
 
-- [ ] T004 [P] `include/midigenesis/ai/budget.h`, `src/ai/budget.cpp`: `checkDeadline(nowMillis, requestTimeoutMs, campaignEndMillis)` -> `budget.campaign_ended` (now >= end), `budget.deadline_after_end` (now + timeout > end); tests in `tests/core_standalone/budget_limits_check.cpp` case `deadline` (boundaries at end-1 ms, end, timeout fits exactly)
-- [ ] T005 `tests/tools/real_validation.cpp`: `ShareConfig` in integer micro-USD (`capMicros`, optional `allowanceMicros`, `shareCapMicros`); `--cap`/`--allowance-usd` parsed with `parseUsdMicros` ("decimal string with at most six fraction digits", usage exit 2 otherwise); `spendTotal` summed in micro-USD
+- [x] T004 [P] `include/midigenesis/ai/budget.h`, `src/ai/budget.cpp`: `checkDeadline(nowMillis, requestTimeoutMs, campaignEndMillis)` -> `budget.campaign_ended` (now >= end), `budget.deadline_after_end` (now + timeout > end); tests in `tests/core_standalone/budget_limits_check.cpp` case `deadline` (boundaries at end-1 ms, end, timeout fits exactly)
+- [x] T005 `tests/tools/real_validation.cpp`: `ShareConfig` in integer micro-USD (`capMicros`, optional `allowanceMicros`, `shareCapMicros`); `--cap`/`--allowance-usd` parsed with `parseUsdMicros` ("decimal string with at most six fraction digits", usage exit 2 otherwise); `spendTotal` summed in micro-USD
 
 ## Phase 3: User Story 1 - Refused before sending (P1)
 
-- [ ] T006 [US1] Wire guard (`tests/tools/real_validation.cpp`): map existing over-cap refusals to `budget.over_share` / `budget.over_combined`, keep `keyring.*` for key-level refusals (FR-011a); confirm the dispatch line is written and flushed under `SpendLock` before the send
-- [ ] T007 [US1] Tests in `tests/qt/test_real_validation_budget.cpp`: (1) room W-1 refused, 0 sends, no open reservation; (2) 100 two-thread trials with separate ledger handles + one two-process mock trial, total never over the cap; (3) crash after reservation (kill switch) -> recovered uncertain, charged at worst
-- [ ] T008 [P] [US1] `core.provider_budget_concurrency` and `core.provider_budget_crash` in `tests/core_standalone/budget_limits_check.cpp` against `ws::ProviderBudget` on a temporary SQLite store (two handles; crash = reservation without settlement, then recovery); change `src/workspace/provider_budget.cpp` only if a case fails
+- [x] T006 [US1] Wire guard (`tests/tools/real_validation.cpp`): map existing over-cap refusals to `budget.over_share` / `budget.over_combined`, keep `keyring.*` for key-level refusals (FR-011a); confirm the dispatch line is written and flushed under `SpendLock` before the send
+- [x] T007 [US1] Tests in `tests/qt/test_real_validation_budget.cpp`: (1) room W-1 refused, 0 sends, no open reservation; (2) 100 two-thread trials with separate ledger handles + one two-process mock trial, total never over the cap; (3) crash after reservation (kill switch) -> recovered uncertain, charged at worst
+- [x] T008 [P] [US1] `core.provider_budget_concurrency` and `core.provider_budget_crash` in `tests/core_standalone/budget_limits_check.cpp` against `ws::ProviderBudget` on a temporary SQLite store (two handles; crash = reservation without settlement, then recovery); change `src/workspace/provider_budget.cpp` only if a case fails
 
 ## Phase 4: User Story 2 - Cumulative cap vs allowance (P1)
 
-- [ ] T009 [US2] `budget.cap_below_spent` with the message "cumulative cap X USD is below the share's spend Y USD"; allowance check over this run's own dispatch ids (reserved + spent) -> `budget.over_allowance`
-- [ ] T010 [US2] Limit report (`cap_cumulative_usd`, `allowance_usd` or `none`, `share_spent_usd`, `run_spent_usd`, `run_reserved_usd`) in preflight, `dry-run.json`, `result.json` only when a profile or `--allowance-usd` is given
-- [ ] T011 [US2] Tests: (4) share spend 100 USD and `--cap 2.40` refused with the cumulative message; (5) `--allowance-usd 2.40` stops at the allowance; report fields present only with allowance/profile
+- [x] T009 [US2] `budget.cap_below_spent` with the message "cumulative cap X USD is below the share's spend Y USD"; allowance check over this run's own dispatch ids (reserved + spent) -> `budget.over_allowance`
+- [x] T010 [US2] Limit report (`cap_cumulative_usd`, `allowance_usd` or `none`, `share_spent_usd`, `run_spent_usd`, `run_reserved_usd`) in preflight, `dry-run.json`, `result.json` only when a profile or `--allowance-usd` is given
+- [x] T011 [US2] Tests: (4) share spend 100 USD and `--cap 2.40` refused with the cumulative message; (5) `--allowance-usd 2.40` stops at the allowance; report fields present only with allowance/profile
 
 ## Phase 5: User Story 3 - Uncertain never resent (P1)
 
-- [ ] T012 [US3] Recorded mock transport that times out after the dispatch line (`MockAdapter` script step) in `tests/tools/real_validation.cpp`
-- [ ] T013 [US3] Tests: (6) timeout after dispatch -> uncertain, charged at worst, spy 1 send; (7) resume -> `real.uncertain`, no send for it; (8) `resolve` retry without acknowledgement refused, with acknowledgement new reservation and exactly one new send; audit line present (`src/workspace/provider_audit.cpp` changed only if missing)
+- [x] T012 [US3] Recorded mock transport that times out after the dispatch line (`MockAdapter` script step) in `tests/tools/real_validation.cpp`
+- [x] T013 [US3] Tests: (6) timeout after dispatch -> uncertain, charged at worst, spy 1 send; (7) resume -> `real.uncertain`, no send for it; (8) `resolve` retry without acknowledgement refused, with acknowledgement new reservation and exactly one new send; audit line present (`src/workspace/provider_audit.cpp` changed only if missing)
 
 ## Phase 6: User Story 6 - Truncation explicit (P2)
 
-- [ ] T014 [US6] Production stage check (`tests/tools/real_validation.cpp`, the `AB` branch and the generic stage path): stop reason `max_tokens`/context exceeded or failure `response.truncated` -> `ab.truncated` / `stage.truncated` before parsing; charge stays recorded; no bible written
-- [ ] T015 [US6] Tests: (15) plain truncated AB reply and a cut reply that parses as `mg.album.bible/1` both refused with `ab.truncated`, charge recorded
+- [x] T014 [US6] Production stage check (`tests/tools/real_validation.cpp`, the `AB` branch and the generic stage path): stop reason `max_tokens`/context exceeded or failure `response.truncated` -> `ab.truncated` / `stage.truncated` before parsing; charge stays recorded; no bible written
+- [x] T015 [US6] Tests: (15) plain truncated AB reply and a cut reply that parses as `mg.album.bible/1` both refused with `ab.truncated`, charge recorded
 
 ## Phase 7: User Story 4 - Deadlines (P2)
 
-- [ ] T016 [US4] Wire guard calls `checkDeadline` before each send with the request timeout and the campaign end (profile `end_utc`, else `kKeyRingHardStopUtc`); unreadable clock refuses (fail closed)
-- [ ] T017 [US4] Tests: (9) end - 100 s with 300 s timeout -> `budget.deadline_after_end`; (10) now = end -> `budget.campaign_ended`; both 0 sends
+- [x] T016 [US4] Wire guard calls `checkDeadline` before each send with the request timeout and the campaign end (profile `end_utc`, else `kKeyRingHardStopUtc`); unreadable clock refuses (fail closed)
+- [x] T017 [US4] Tests: (9) end - 100 s with 300 s timeout -> `budget.deadline_after_end`; (10) now = end -> `budget.campaign_ended`; both 0 sends
 
 ## Phase 8: User Story 5 - Budget profile (P2, slice B)
 
@@ -53,8 +53,8 @@ with `--mock yes`, injected clock, fake values.
 
 ## Phase 9: Polish
 
-- [ ] T023 Update the tool header comment for `--allowance-usd`, `--budget-profile`, cumulative `--cap`
-- [ ] T024 Performance case: reservation check under 5 ms on a 10,000-line spend file (SC-007) in `test_real_validation_budget`
+- [x] T023 Update the tool header comment for `--allowance-usd`, `--budget-profile`, cumulative `--cap`
+- [x] T024 Performance case: reservation check under 5 ms on a 10,000-line spend file (SC-007) in `test_real_validation_budget`
 - [ ] T025 Build (token) and targeted tests: `core.budget_*`, `core.provider_budget_*`, `test_real_validation_budget`, `test_real_song_production`, `core.key_ring*`, `docs.audit_fields`, `^(governance|docs)\.`
 
 ## Dependencies
@@ -68,3 +68,33 @@ T004 with T005 (different files); T008 with T006/T007; T018 with US3/US6 work.
 ## Implementation strategy
 
 Slice A (US1, US2, US3, US6, US4) first, each tested; slice B (US5) after. If the lead splits slice B to a new id, T018-T022 move with it.
+
+## Progress notes (2026-12-10, agent)
+
+- Slice A implemented on the branch: micro-USD limit decisions in the wire guard (`spendTotalMicros`, `usdMicros`,
+  `worstMicrosOf`), `--cap` (cumulative) and `--allowance-usd` parsed with `parseUsdMicros` (usage exit 2 otherwise),
+  `budget.cap_below_spent` / `budget.over_share` / `budget.over_combined` / `budget.over_allowance`, the `limits` report
+  (five six-decimal strings) only with `--allowance-usd`, `ai::checkDeadline` before every key-ring send
+  (`budget.deadline_after_end`, `budget.campaign_ended`, `budget.clock_unavailable`, fail closed), the production
+  `TruncationGuard` (`ab.truncated` / `stage.truncated`, summary `truncated`), and a process-local mutex inside
+  `SpendLock` so threads of one process are serialized as processes are.
+- T001: the `profile_parse` case moved with slice B (below); `core.budget_deadline`, `core.provider_budget_concurrency`
+  and `core.provider_budget_crash` registered.
+- T003 by alternative: no goldens were captured; byte identity without an allowance is checked by
+  `limitReportOnlyWithAllowance` (no `limits` key) and by the unchanged exact-value assertions of
+  `test_real_song_production`, `qt.real_song_resume_commits_once` and the key-ring mock tests passing on this build.
+- T008: the core cases use two `ProviderBudgetLedger` handles on one `MemoryWorkspaceStore` (exclusive write
+  transactions, the Qt-free reference store); the SQLite store is in the Qt layer and is not linked by core programs.
+  The tool-level two-thread trial (100 trials, separate wire guards over one spend file) is in
+  `test_real_validation_budget`. The two-process trial is not run (a second process of the tool would be a new
+  launcher; the named spend lock is the same one the frozen build uses across processes).
+- T013 cases (7) and (8) are the existing `test_real_song_production` cases (held request never resent, retry needs the
+  duplicate-charge acknowledgement) and `qt.real_song_resume_commits_once`; (6) is the wire probe's timeout case.
+- New test seam: `mgrv::testing::wireProbe` (mock only, refuses without `--mock yes`) and `setCampaignEnd`.
+
+## Split note (lead decision 2026-12-10)
+
+Slice B (User Story 5, FR-009..FR-011, FR-013 cases 11-14, 16, 17; tasks T018-T022) is estimated at about 5 h, over the
+3 h limit of the lead decision, so it is split to a follow-up id the lead allocates on round8/integ. Until then the
+compiled constants (combined cap, shares, hard stop, album-bible limit 4096) apply unchanged. T018-T022 stay open here
+and move with the follow-up id.

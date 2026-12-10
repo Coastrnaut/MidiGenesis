@@ -539,4 +539,13 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
     }
 }
 
+Status checkDeadline(std::int64_t nowMillis, std::int64_t requestTimeoutMs, std::int64_t campaignEndMillis) {
+    if (nowMillis >= campaignEndMillis)
+        return Status::fail("budget.campaign_ended", "the campaign end time has passed; no request is sent");
+    const std::int64_t timeout = requestTimeoutMs < 0 ? 0 : requestTimeoutMs;
+    if (timeout > campaignEndMillis - nowMillis)
+        return Status::fail("budget.deadline_after_end", "the request's deadline would end after the campaign end time; nothing was sent");
+    return okStatus();
+}
+
 }  // namespace mg::ai

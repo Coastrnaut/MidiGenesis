@@ -63,6 +63,8 @@ private slots:
     void consentAndPin();
     void resultRecordsCarrySpy();
     void optionTableIsComplete();
+    void optionRowsPerCommand();
+    void dryrunBenchAndAisongSendNothing();
 
 private:
     QTemporaryDir dir_;
@@ -216,6 +218,75 @@ void TestRealValidationAuthz::optionTableIsComplete() {
         QVERIFY2(mgrv::optionNames().count(name), name.c_str());
     }
     QVERIFY(seen > 50);
+}
+
+void TestRealValidationAuthz::optionRowsPerCommand() {
+    // T026: each command accepts only the common names and its own row; a name of another command is refused (exit 2)
+    // before anything runs.
+    QVERIFY(mgrv::optionNamesFor("connect").count("pin-model"));
+    QVERIFY(!mgrv::optionNamesFor("fullsong").count("pin-model"));
+    QCOMPARE(run("fullsong", {"--pin-model", "yes", "--dry-run", "yes", "--out", path("row-fs")}), 2);
+    QVERIFY(!QFileInfo::exists(path("row-fs")));
+    QCOMPARE(run("resolve", {"--windows", "first-window-per-track", "--out", path("row-rs")}), 2);
+    QCOMPARE(run("spend-total", {"--brief", "x"}), 2);
+    QVERIFY(spyZero());
+    QVERIFY(mgrv::optionNamesFor("no-such-command").empty());
+    // Every name a command's own body reads (direct reads; helpers are covered by the union check above) is in its row.
+    QFile f(QStringLiteral(MG_RV_SOURCE));
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    const QString src = QString::fromUtf8(f.readAll()).remove(QLatin1Char(''));
+    const QRegularExpression re(QStringLiteral(R"re((?:\b(?:a|wa)\.(?:get|num|dbl)\(|\.v\.count\(|strictYesNo\(a, )"([a-z0-9-]+)")re"));
+    const std::vector<std::pair<const char*, const char*>> fns = {{"resume", "cmdResume"},   {"resolve", "cmdResolve"}, {"fullsong", "cmdFullSong"},
+                                                                  {"bench", "cmdBench"},     {"connect", "cmdConnect"}, {"aisong", "cmdAiSong"},
+                                                                  {"production", "cmdProduction"}, {"spend-total", "cmdSpendTotal"}};
+    for (const auto& [cmd, fn] : fns) {
+        const qsizetype at = src.indexOf(QStringLiteral("\nint %1(const Args& a").arg(QLatin1String(fn)));
+        QVERIFY2(at >= 0, fn);
+        const qsizetype end = src.indexOf(QStringLiteral("\n}\n"), at);
+        QVERIFY2(end > at, fn);
+        const QString body = src.mid(at, end - at);
+        const auto row = mgrv::optionNamesFor(cmd);
+        for (auto it = re.globalMatch(body); it.hasNext();) {
+            const std::string name = it.next().captured(1).toStdString();
+            QVERIFY2(row.count(name), (std::string(cmd) + ": " + name).c_str());
+        }
+    }
+}
+
+void TestRealValidationAuthz::dryrunBenchAndAisongSendNothing() {
+    // T027 (SC-001): the bench and aisong dry runs price their cells from a mock prompt file and send nothing.
+    const QString repo = path("mock-repo");
+    QVERIFY(QDir().mkpath(repo + "/docs/lab/engineering/protocol/prompts"));
+    {
+        QFile f(repo + "/docs/lab/engineering/protocol/prompts/tuning.json");
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(R"({"schema":"midigenesis.prompts","set":"tuning","note":"FAKE prompts for a test","prompts":[)"
+                R"({"id":"P001","text":"A fake test brief in C major","hints":{"genre":"pop","tempo":100}},)"
+                R"({"id":"P002","text":"Another fake test brief in A minor","hints":{"genre":"ambient","tempo":70}}]})");
+    }
+    for (const char* provider : {"claude", "local"}) {
+        const QString out = path(QString("bench-dry-%1").arg(provider));
+        const QString arms = QString(provider) == "claude" ? "claude-direct-mgl,claude-tools" : "local-llm,local-llm-tools";
+        QCOMPARE(run("bench", {"--provider", provider, "--mock", "yes", "--dry-run", "yes", "--arms", arms, "--repo", repo, "--seeds", "1,2", "--out", out}), 0);
+        QVERIFY(spyZero());
+        const Json d = readJson(QDir(out).filePath("dry-run.json"));
+        QCOMPARE(QString::fromStdString(d["command"].asString()), QString("bench"));
+        QCOMPARE(d["cells"].asArray().size(), std::size_t(2 * 2 * 2));
+        for (const char* k : {"chain_builds", "adapter_sends", "wire_sends", "transport_attempts", "host_lookups", "network_objects"})
+            QCOMPARE(d["transport_spy"][k].asInt(), std::int64_t(0));
+        QVERIFY(!QFileInfo::exists(QDir(out).filePath("wire.jsonl")));
+    }
+    for (const char* provider : {"claude", "local"}) {
+        const QString out = path(QString("aisong-dry-%1").arg(provider));
+        QCOMPARE(run("aisong", {"--provider", provider, "--mock", "yes", "--dry-run", "yes", "--brief-id", "P002", "--repo", repo, "--out", out}), 0);
+        QVERIFY(spyZero());
+        const Json d = readJson(QDir(out).filePath("dry-run.json"));
+        QCOMPARE(QString::fromStdString(d["command"].asString()), QString("aisong"));
+        QCOMPARE(d["cells"].asArray().size(), std::size_t(2));
+        for (const char* k : {"chain_builds", "adapter_sends", "wire_sends", "transport_attempts", "host_lookups", "network_objects"})
+            QCOMPARE(d["transport_spy"][k].asInt(), std::int64_t(0));
+        QVERIFY(!QFileInfo::exists(QDir(out).filePath("wire.jsonl")));
+    }
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_authz, TestRealValidationAuthz)
