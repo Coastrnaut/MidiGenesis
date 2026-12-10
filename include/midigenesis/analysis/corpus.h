@@ -23,7 +23,7 @@
 namespace mg::analysis::corpus {
 
 inline constexpr const char* kSourcesFile = "scripts/experiments/corpus_sources.json";
-inline constexpr const char* kRegistryFile = "docs/mgl/grammar/diagnostics.json";
+inline constexpr const char* kRegistryFile = "resources/mgl/diagnostics.json";
 inline constexpr const char* kP1File = "docs/lab/p1/RESULTS.md";
 inline constexpr const char* kHoldoutDir = "tests/fixtures/r6/holdout";
 
