@@ -25,24 +25,30 @@ no existing file was edited. No sealed-set path was opened, listed or searched.
 uses process facts and rulings only. Where a source holds a result (rulings §29, §36 ruling 3, §38's cluster count,
 t1-report.md), it is cited by section only.
 
-## 0. Where the current section is (docs/lab/paper/manuscript.md, research/paper working tree after b90's edits)
+## 0. Where the current section is (docs/lab/paper/manuscript.md, research/paper working tree after b99's placement and b100's minor fixes)
+
+Line map refreshed by b100 (2026-12-10, EST). The draft below is now placed as manuscript Section 8.3 (see the
+placement note above); the map shows where Section 8 stands after that placement.
 
 | Line | Heading or block |
 |---:|---|
-| 1115 | `## 8. Limitations` |
-| 1117 | `### 8.1 Threats to validity` |
-| 1121 | **Construct validity.** (X3, X6, X7 symbolic metrics; metrics read the plan; no oracle beyond registered) |
-| 1132 | **Internal validity.** (X2 ceiling, X4, X6/X7 unlogged runs, X8 analysis timing) |
-| 1138 | **External validity.** (one machine, one build, template prose, one fixture author, X8 development prompts) |
-| 1142 | **Conclusion validity.** (small n, no sample-size analysis, X6/X7 shared-preset dependence) |
-| 1148 | **Simulated reviews.** |
-| 1151 | `### 8.2 Listed limitations` (items 1-20) |
-| 1211 | item 19: silent offline fallback in the RC1 build (already in the manuscript; overlaps item 40 below) |
-| 1212 | item 20: `**[RC1 SLOT J, empty: limitations that appear only in the RC1 run outputs.]**` |
-| 1216 | `## 9. Claims not made` |
+| 1232 | `## 8. Limitations` |
+| 1234 | `### 8.1 Threats to validity` |
+| 1238 | **Construct validity.** (X3, X6, X7 symbolic metrics; metrics read the plan; no oracle beyond registered) |
+| 1249 | **Internal validity.** (X2 ceiling, X4, X6/X7 unlogged runs, X8 analysis timing) |
+| 1255 | **External validity.** (one machine, one build, template prose, one fixture author, X8 development prompts) |
+| 1259 | **Conclusion validity.** (small n, no sample-size analysis, X6/X7 shared-preset dependence) |
+| 1265 | **Simulated reviews.** |
+| 1268 | `### 8.2 Listed limitations` (items 1-23) |
+| 1330 | item 19: silent offline fallback in the RC1 build (kept; this draft's item 40 was dropped in its favour) |
+| 1331 | item 20: `**[RC1 SLOT J, empty: limitations that appear only in the RC1 run outputs.]**` |
+| 1338 | item 23: lane O ran beside the frozen lines (this draft's item 33) |
+| 1344 | `### 8.3 RC1 limitations` (this draft, 31 items after renumbering) |
+| 1488 | `## 9. Claims not made` |
 
-Related lines outside Section 8: :8-16 (Status: "no human participants and no listening"; "exploratory and
-descriptive"), :896 (6.1 "Every RC1 result is exploratory"), :918-929 (Slot E), :936-939 (Slot H), :943-961 (Table 11).
+Related lines outside Section 8: :8-16 (Status: "No listening result is reported here; the only listening planned is
+the owner's own blind session"; "exploratory and descriptive"), :921 (6.1 "Every RC1 result is exploratory"), :944-972
+(Slot E), :984-993 (Slot H), :997-1030 (Table 11).
 
 ## 1. Proposed placement
 
@@ -53,10 +59,11 @@ descriptive"), :896 (6.1 "Every RC1 result is exploratory"), :918-929 (Slot E), 
 - Add a new `### 8.3 RC1 limitations` with the text in section 2 below, after 8.2 and before `## 9`.
 - Items marked **[after T6]** need a run status or record that exists only after T6 (earliest Sun 12-13, b13 §2).
   They hold no result value; they name what to fill.
-- Two consistency edits elsewhere, both **[after T6]**: (a) the Status line (:9) says "no listening"; if the O4 owner
-  listening runs, it becomes "no human participants beyond one blind owner listening session". (b) Slot E (:918-929)
-  and Slot H (:936-939) take the b38 E31 wording, as §46 already rules. Until (a) applies, 8.2 item 16 (:1200-1202)
-  says the owner session is planned and has not run (b90), which agrees with the Status line.
+- Two consistency edits elsewhere: (a) is done and no longer waits for T6: the Status line (:9) no longer says "no
+  listening"; it says that no listening result is reported and that the only listening planned is the owner's own
+  blind session, reported apart (manuscript Section 6.4), which agrees with 8.2 item 16 (the owner session is planned
+  and has not run). After T6 it states whether that session ran. (b) **[after T6]** Slot E (:944-972) and Slot H
+  (:984-993) take the b38 E31 wording, as §46 already rules.
 
 ## 2. Draft text for Section 8.3
 
@@ -173,7 +180,7 @@ symbolic metric used in RC1.
     of a live selection, arm C admitted on measured cost, extra exploratory paid cells, MIDI lines on an unfrozen build,
     the release of held corpus entries and the E32 re-analysis. Each is listed in Table 11 with its item number.
     **[after T6: deviations added during or after the runs.]**
-    <!-- source: deviations.md items 32-41; item 42 (74acb434b), items 43-45, item 46 (main ca639d7ac); manuscript.md :931-949 -->
+    <!-- source: deviations.md items 32-50 (all on this branch; file order 42, 44, 45, 43, 46-50); manuscript.md Table 11 (:997-1030) -->
 21. **Drivers changed after protocols froze.** T2's pinned driver was replaced twice (a spend read, then a rerun
     option) and T1b's once, and the key-switch matcher was widened mid-lane. Research diffed each change; none altered
     what was sent, the caps or the order.
@@ -341,7 +348,8 @@ and 37 may move into Process or Analysis, and 33 and 34 into Design or Measureme
 
 - Item 17's last sentence ("the later exploratory lines are not part of the registered families") is read from b40 §4
   and the multiplicity registry's RC1 scope; confirm against `multiplicity_registry.json` before use.
-- Item 20 cites deviation items 42-46, which are on main, not yet on this branch's deviations.md (it ends at item 41).
+- Item 20 cites deviation items 32-50. All are on this branch's deviations.md, which has 50 items (checked by b100,
+  2026-12-10; the earlier note that it ended at item 41 is stale).
 - Item 28's "twenty MIDI-lane briefs" follows §27 (briefs 1-20) and §34 O-f (40 pairs, 2 seeds); confirm for M0-M4.
 - Nothing here states an RC1 outcome. Keep E32's re-analysis value, T1's interval, E52's cluster count and T2's commit
   counts in their source rulings.

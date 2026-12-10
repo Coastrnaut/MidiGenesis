@@ -4,7 +4,9 @@
 
 **Status.** This is the companion to `manuscript.md` (the internal RC1 report) after the REV-16 split. It is internal
 RC1 exploratory research. It was not submitted and not peer reviewed; every review was a simulated, AI-assisted pass.
-One team worked on one Windows host, with no human participants and no listening. Everything from runs is exploratory
+One team worked on one Windows host, with no human participants. No listening result is reported; the only
+listening planned is the owner's own blind session, counted as limited evidence and reported apart (manuscript Section
+6.4). Everything from runs is exploratory
 and descriptive. The split moved the detail out of the manuscript into this report. The report now holds the full
 related work, system details, design rationale, post-pin changes, method and results detail, blocked arms, threats,
 limitations and claims in full, the simulated review record, reproducibility detail and verification notes. It is the
@@ -13,6 +15,8 @@ from the manuscript at commit 51932a979. It carries the fix-pass edits of commit
 removed the moved text from `manuscript.md`.
 
 **Numbering.** Unprefixed section and table numbers refer to this report. Its tables carry a T prefix (Tables T1-T15).
+Tables T13-T15 were added after the first numbering and keep their numbers, so they do not follow the order of
+appearance (T13 in Section 2.1, T14 and T15 in Section 6.8).
 "Manuscript Section N", "manuscript Table N" and "manuscript limitation N" refer to `manuscript.md` as numbered after
 the split. Manuscript limitations are the numbered list in manuscript Section 8.2. Literature is cited author-year
 against the reference list of `manuscript.md`. This report has no reference list of its own.
@@ -384,8 +388,8 @@ notes. Section 3.1 gives the fuller rationale and its counterevidence.
 
 The engines are seeded C++ generators. The pinned catalog lists 292 strategies (`strategies`) and 52 genre profiles
 (`presets`). The baseline inventory (unpinned binary, see above) also lists 66 mutation operators, 5 crossover kinds
-and 108 arrangement templates. Strategies expose typed parameters with declared ranges. An exploratory lab sweep found
-that 5 of 7 lead engines largely ignore the chord under each note. It also found that fractional values for integer
+and 108 arrangement templates. Strategies expose typed parameters with declared ranges. An exploratory lab sweep (`docs/lab/params/REPORT.md`, 2026-12-02, at
+78cd3859a) found that 5 of 7 lead engines largely ignore the chord under each note. It also found that fractional values for integer
 parameters are truncated without warning. The same truncation shaped X3 (manuscript Section 5.3). Genre tempo ranges
 were handled inconsistently. Generation treats them as soft. The genre specialist checks tempo against the preset
 range with a 0.01 BPM tolerance and proposes a clamp. The AI layer warns only beyond ±10%. The engines need no model
@@ -680,12 +684,12 @@ paired tests. X3 uses the strategy as its unit, a deviation from the brief unit 
 - **Missing data:** a failed generation, refused input or unknown metric value counts as a failure in the primary
   analysis and is excluded in a sensitivity analysis. All counts are reported.
 
-### 5.2 Deviations (entries 1-22 of 42)
+### 5.2 Deviations (entries 1-22 of 50)
 
-This section copies the first 22 entries of the deviations file (`docs/lab/paper/deviations.md`). As of 2026-12-09 the
-file has 42 entries. Entries 23-42 were added from 2026-12-07 to 2026-12-09. They concern the regenerated X38 corpus,
-the RC1 runs and their reproduction, not X1-X7. They are not copied here; Section 6.8 cites deviation 23. Entry 42 is
-on the main branch and reaches this branch at its next merge of main. Entries 1-7 were written during the runs. Entries 8-16 were added after the
+This section copies the first 22 entries of the deviations file (`docs/lab/paper/deviations.md`). As of 2026-12-10 the
+file has 50 entries. Entries 23-50 were added from 2026-12-07 to 2026-12-10. They concern the regenerated X38 corpus,
+the RC1 runs, their reproduction and the later exploratory studies, not X1-X7. They are not copied here; Section 6.8
+cites deviation 23. Entries 1-7 were written during the runs. Entries 8-16 were added after the
 adversarial review; they disclose departures the first draft had missed. Entries 17-21 were added later the same day
 (19 and 20 updated on 2026-12-04, UTC). Entry 22, for X8, was added after its run. Entries 19-21 record the literature
 process and a wording correction; the other 19 concern experiments. None changes a preregistered result. In
