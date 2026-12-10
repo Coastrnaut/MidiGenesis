@@ -213,9 +213,6 @@ strategy.
   recorded but unknown. An explicit unknown strategy keeps `regen.unknown_strategy`. The resolution MUST be one named
   function shared by every caller (studio, CLI/MCP and the native variant generator), so no caller substitutes an
   engine silently.
-- **FR-013 (layering)**: The proposal MUST be a core value without workspace types; one acceptance helper in the
-  workspace layer builds the change request (base token, declared scope, reason) from it. The studio action keeps its
-  synchronous copy-on-success path and is not routed through proposals.
 - **FR-010 (callers)**: The studio's regenerate-selection action and the native variant generator MUST keep working
   through the copy-on-success contract and MUST surface the new refusal codes unchanged. Their behaviour on songs with
   no locks, no crossing notes and a known engine MUST stay byte-identical to before (parity with the MG-1010 baseline
@@ -226,6 +223,9 @@ strategy.
 - **FR-012 (offline)**: Regeneration MUST stay in the Qt-free core with no provider, network or file access; tests run
   on synthetic in-memory songs and generated files under the build tree only.
 
+- **FR-013 (layering)**: The proposal MUST be a core value without workspace types; one acceptance helper in the
+  workspace layer builds the change request (base token, declared scope, reason) from it. The studio action keeps its
+  synchronous copy-on-success path and is not routed through proposals.
 - **FR-014 (independent evidence)**: The independent comparison MUST read only exported MIDI files with the separate
   SMF oracle program (MG-1037), which links no product code; the comparison script reads the oracle's output and the
   hand-written expectations only, never product output text.
