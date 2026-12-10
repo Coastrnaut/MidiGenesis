@@ -48,7 +48,7 @@ Builds and tests only through the slot's build/test token, Release only, targete
 **Goal**: new version decisions need a paired run and rationale; failing evidence demotes a promoted entry.
 **Independent test**: `evidence.r8_kit_recipe_pair`, `core.recipe_lifecycle` demotion cases.
 
-- [ ] T016 [US4] Implement pairs (key seed; equal tempo and title; new side = request, old side = `--pair-with`), `paired` grade rule, missing_rationale and promoted→demoted on failing checks in `src/generators/recipe_lifecycle.cpp`
+- [ ] T016 [US4] Implement pairs (key seed; equal tempo; new side = request, old side = `--pair-with`), `paired` grade rule, missing_rationale and promoted→demoted on failing checks in `src/generators/recipe_lifecycle.cpp`
 - [ ] T017 [US4] Script mode `pair` in `tests/evidence/kit/recipes.cmake`: a v2 custom recipe file composed with `recipes compose --file` beside v1 on the same seeds; missing seed → unpaired; empty rationale → missing_rationale; demotion of a promoted entry with a planted out-of-range evidence song
 
 ## Phase 7: Polish

@@ -21,7 +21,7 @@ integrity through the kit, honesty labels and no universal score, retirement and
 
 - [x] CHK007 Is "technical evidence" defined by concrete checks (file integrity, manifest match, role present, notes in range)? [Clarity, Spec §FR-003, §FR-008]
 - [x] CHK008 Is "stale" defined by named inputs (document hash, strategy versions), with the build version explicitly excluded? [Clarity, Spec §FR-006, Clarifications]
-- [x] CHK009 Is a "pair" defined (key = seed; equal tempo and title; which side is old and which new)? [Clarity, Spec §FR-010]
+- [x] CHK009 Is a "pair" defined (key = seed; equal tempo; which side is old and which new)? [Clarity, Spec §FR-010]
 - [x] CHK010 Are the fixed grade labels quoted verbatim so "not listening-validated" cannot drift? [Clarity, data-model]
 - [x] CHK011 Is the use-case id grammar and the role subset rule stated? [Clarity, Spec Edge Cases]
 - [x] CHK012 Is the order in which checks run (so one planted defect yields one code) specified? [Clarity, contracts/lifecycle-api.md]

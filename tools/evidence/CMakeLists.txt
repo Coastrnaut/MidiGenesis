@@ -150,7 +150,9 @@ add_library(mg_evidence_lib STATIC
     kit/verify/check.cpp
     kit/verify/compare.cpp
     kit/verify/paired.cpp
-    kit/packet/packet.cpp)
+    kit/packet/packet.cpp
+    # Round 8 MG-1069: recipe lifecycle decisions and caller maps
+    kit/recipes/recipe_decide.cpp)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 # MG-1017: the counting rule data (sources/rule-v1.json) embedded as a raw string, LF only, so the command needs no
 # source tree; --rule FILE replaces it for one run.

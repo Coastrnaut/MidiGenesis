@@ -1,4 +1,5 @@
-// midigenesis recipes (MG-1068, Round 8 F19-a): list, show, validate and compose curated recipes.
+// midigenesis recipes (MG-1068, Round 8 F19-a): list, show, validate and compose curated recipes; status (MG-1069,
+// F19-b) reads a lifecycle table and never writes it (decisions go through `mg_evidence kit recipe-decide`).
 // Contract: specs/1068-mg-1068-recipes-interface-validation-cli-mcp/contracts/recipes-cli.md. Offline: never contacts a
 // provider or the network, needs no key or account. Exit codes (core/exit_codes.h): 0 ok, 2 usage, 3 I/O, 4 parse,
 // 5 validation / unknown id / tempo outside the recipe range, 6 composition failure.
@@ -13,6 +14,7 @@
 
 #include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/recipe_lifecycle.h"
 #include "midigenesis/generators/recipes.h"
 #include "midigenesis/midi/smf.h"
 #include "option_table.h"
@@ -219,6 +221,43 @@ int cmdCompose(const cli::ParsedOptions& p) {
     return exitcode::kOk;
 }
 
+int cmdStatus(const cli::ParsedOptions& p) {
+    if (!p.positional.empty()) return recipesFail(exitcode::kUsage, "recipes status takes no positional argument");
+    const std::string useCase = p.values.count("use-case") ? p.values.at("use-case") : std::string();
+    if (!useCase.empty() && !gen::validUseCase(useCase)) return recipesFail(exitcode::kUsage, "--use-case must match [a-z][a-z0-9_]*, 3..48");
+    gen::LifecycleTable table;
+    if (p.values.count("table")) {
+        auto text = readText(p.values.at("table"), 64u * 1024u * 1024u);
+        if (!text) return recipesFail(exitcode::kIo, text.error().message);
+        auto json = Json::parseStrict(text.value());
+        if (!json) return recipesFail(exitcode::kParse, "[" + json.error().code + "] " + json.error().message);
+        auto t = gen::parseLifecycleTable(json.value());
+        if (!t) return recipesFail(exitcode::kValidation, "[" + t.error().code + "] " + t.error().message);
+        table = t.value();
+    }
+    const Json doc = gen::recipeStatusJson(table, gen::RecipeCatalog::builtin(), useCase);
+    if (p.flags.count("json")) {
+        std::cout << doc.dump(2) << "
+";
+        return 0;
+    }
+    for (const auto& e : doc["entries"].asArray()) {
+        std::cout << e["recipe"].asString() << " v" << e["version"].asInt();
+        if (e["status"].asString() == "no decision") {
+            std::cout << " no decision
+";
+            continue;
+        }
+        std::string roles;
+        for (const auto& r : e["roles"].asArray()) roles += (roles.empty() ? "" : ",") + r.asString();
+        std::cout << " use_case=" << e["use_case"].asString() << " status=" << e["status"].asString();
+        if (e["status"].asString() == "stale") std::cout << " (was " << e["stored_status"].asString() << ": " << e["reason"].asString() << ")";
+        std::cout << " grade=" << e["grade"].asString() << " roles=" << roles << " label=\"" << e["label"].asString() << "\"
+";
+    }
+    return 0;
+}
+
 }  // namespace
 
 int runRecipesCommand(int argc, char** argv) {
@@ -229,14 +268,16 @@ int runRecipesCommand(int argc, char** argv) {
         {"show", {{}, {"json"}}},
         {"validate", {{"file"}, {"json"}}},
         {"compose", {{"file", "seed", "tempo", "title", "out", "manifest"}, {}}},
+        {"status", {{"table", "use-case"}, {"json"}}},
     };
     const auto t = tables.find(sub);
-    if (t == tables.end()) return sub == "--help" || sub == "help" ? recipesUsage() : recipesFail(exitcode::kUsage, "unknown recipes subcommand '" + sub + "' (list, show, validate, compose)");
+    if (t == tables.end()) return sub == "--help" || sub == "help" ? recipesUsage() : recipesFail(exitcode::kUsage, "unknown recipes subcommand '" + sub + "' (list, show, validate, compose, status)");
     const auto p = cli::parseOptions(std::vector<std::string>(argv, argv + argc), 3, t->second, "recipes " + sub);
     if (!p.error.empty()) return recipesFail(exitcode::kUsage, p.error + " (run midigenesis recipes for the usage)");
     if (p.help) return recipesUsage();
     if (sub == "list") return cmdList(p);
     if (sub == "show") return cmdShow(p);
     if (sub == "validate") return cmdValidate(p);
+    if (sub == "status") return cmdStatus(p);
     return cmdCompose(p);
 }

@@ -1,6 +1,7 @@
 # Contract: lifecycle library (`include/midigenesis/generators/recipe_lifecycle.h`, namespace `mg::gen`)
 
-Qt-free, file-free. All functions are deterministic.
+Qt-free, file-free. All functions are deterministic. The header is the authority for exact member lists; this page
+shows the shape (implement note: the evidence song carries the parsed manifest instead of copied fields).
 
 ```cpp
 inline constexpr const char* kLifecycleSchema = "mg.recipe.lifecycle/1";
@@ -23,10 +24,11 @@ struct EntryStatus { std::string status; std::string reason; };    // status, "s
 EntryStatus entryStatus(const LifecycleTable&, const RecipeCatalog&, const std::string& recipe, int version,
                         const std::string& useCase);
 
-struct EvidenceSong { std::string manifest, manifestSha256, midi, midiSha256; std::string recipe; int version;
-    std::uint64_t seed; double tempo; std::string title, recipeSha256; std::vector<std::string> strategies;
-    std::string generator; std::map<std::string, RoleNotes> roles; };   // RoleNotes {notes, lowest, highest}
-struct Evidence { std::string listingSha256, indexSha256; bool attemptsComplete; std::vector<EvidenceSong> songs; };
+struct RoleNotes { std::int64_t notes; int lowest, highest; };
+struct EvidenceSong { std::string manifest, manifestSha256, midi, midiSha256; Json doc;  // doc = the parsed manifest
+    std::map<std::string, RoleNotes> tracks; };                                          // from the MIDI bytes
+struct Evidence { std::string listingSha256, indexSha256; std::int64_t indexRows; bool attemptsComplete;
+    std::string integrityFinding; std::vector<EvidenceSong> songs; };
 
 struct DecisionRequest { std::string kind, recipe; int version; std::string useCase; std::vector<std::string> roles;
     std::string grade, reviewer, date, reason, differences, limitations; std::optional<std::pair<std::string,int>> pairWith;

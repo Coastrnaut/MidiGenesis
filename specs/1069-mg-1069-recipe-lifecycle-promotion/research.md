@@ -35,7 +35,7 @@
   changes on every unrelated commit.
 
 ## R6 Pairs
-- **Decision**: pairing key = seed; both sides need equal tempo and title in their manifests; sides are identified by
+- **Decision**: pairing key = seed; both sides need an equal tempo in their manifests (the title does not change the music and is not in the compose manifest); sides are identified by
   (recipe id, version) given as `--pair-with ID@VERSION`.
 - **Rationale**: KIT-06 asks for same dev set, seed and version comparisons; compose input other than recipe, seed,
   tempo and title does not exist (MG-1068 clarification).

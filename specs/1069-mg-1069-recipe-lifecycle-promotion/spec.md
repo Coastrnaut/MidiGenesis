@@ -138,7 +138,7 @@ pair; a run where the seeds differ or one side is missing is refused; a weak res
 
 **Acceptance Scenarios**:
 
-1. **Given** a run folder with manifests of v1 and v2 for the same seeds, tempo and title, **When** the reviewer
+1. **Given** a run folder with manifests of v1 and v2 for the same seeds and tempo, **When** the reviewer
    records v2 for a use case with stated intended differences and limitations, **Then** the decision record names the
    pair (each seed with both MIDI sha256 values), the differences and the limitations, and the grade is `paired`.
 2. **Given** a run folder where some seed has only one side, or the settings differ between the sides, **When** the
@@ -215,7 +215,7 @@ pair; a run where the seeds differ or one side is missing is refused; a weak res
   with `recipe.lifecycle.callers_unmigrated` or `recipe.lifecycle.unpaired`. A retired entry keeps its recipe document
   in the catalog and stays resolvable (directly or through the migration).
 - **FR-010 Pairs**: A paired comparison holds, for every seed in the evidence, one manifest of each side with equal
-  seed, tempo and title; a seed with one side or unequal settings is refused (`recipe.lifecycle.unpaired`). The
+  seed and tempo (the title does not change the music and is not part of the compose manifest); a seed with one side or unequal settings is refused (`recipe.lifecycle.unpaired`). The
   decision record lists each pair (seed, both MIDI sha256 values, both note counts per role) plus the reviewer's
   intended differences and limitations, both required and non-empty (`recipe.lifecycle.missing_rationale`). Grade
   `paired` is given only with a pair; a request for `paired` without one is refused (`recipe.lifecycle.unpaired`). The
