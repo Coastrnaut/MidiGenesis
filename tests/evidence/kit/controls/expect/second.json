@@ -1,0 +1,9 @@
+{"schema": "mg.kit.control_expect/1", "brief_id": "second", "author": "research (draft a6; committed by engineering before the first generator run)", "date": "2026-12-10",
+ "controls": [
+  {"control": "N1", "P_num": 14, "P_den": 14, "D_lock": 0, "E": 12, "checks_failed": 2},
+  {"control": "N2", "paired_brief": "acceptance", "P_num": 8, "P_den": 20, "D_lock": 24, "E": 36, "checks_failed": 3},
+  {"control": "N3", "k": 1, "P_num": 13, "P_den": 14, "D_lock": 2, "E": 14, "checks_failed": 2},
+  {"control": "N3", "k": 2, "P_num": 12, "P_den": 14, "D_lock": 4, "E": 16, "checks_failed": 2},
+  {"control": "N3", "k": 5, "P_num": 9, "P_den": 14, "D_lock": 10, "E": 22, "checks_failed": 2},
+  {"control": "N4", "P_num": 14, "P_den": 14, "D_lock": 0, "E": 12, "checks_failed": 2},
+  {"control": "P1", "D_lock": 0}]}
