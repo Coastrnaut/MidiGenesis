@@ -919,6 +919,15 @@
       "why": "MG-830: SMF export version 3 bytes of clean_major.mgl seed 1 (pinned from main fed79d96): the export report never changes the MIDI writer"
     },
     {
+      "path": "tests/core/util/file_io_check.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "96b9f6459c75d4da775df463f308060982b4e83a315d06a52eedd613451624a6"
+      ],
+      "why": "MG-1025: SHA-256 of the test's own old-content text, typed by hand; core.util_save_atomic_faults and core.util_save_atomic_kill check that a failed or killed save leaves the old file with this hash; never change in place"
+    },
+    {
       "path": "tests/core/util/hash_check.cpp",
       "class": "determinism",
       "count": 6,
