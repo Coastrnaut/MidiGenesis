@@ -52,6 +52,7 @@ runCaptured, Reporter); MG-1006 `read-trace` reads.tsv format (`reader\tpath\tst
 ```text
 tools/repo_check/checks/docs_count.cpp          # new subcommand + self-test
 tests/repo_check/batches/r8-g12.cmake           # registrations (new batch, globbed)
+tests/repo_check/parity/r8-g12.json             # batch parity record (governance.r6_repo_check_batch_parity)
 tests/governance/r8/docs_spec_absence.cmake     # disposable git repository: citation reachability
 ```
 

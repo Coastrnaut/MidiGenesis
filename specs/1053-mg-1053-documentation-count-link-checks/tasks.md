@@ -9,7 +9,7 @@ The check is never run on the live tree.
 ## Phase 1: Setup
 
 - [ ] T001 Create `tools/repo_check/checks/docs_count.cpp` with the header comment (usage per contracts/docs-count.md), `run`, `selfTest` stubs and `MG_REPO_CHECK(docs_count, "docs-count", ...)`
-- [ ] T002 Create `tests/repo_check/batches/r8-g12.cmake` registering `governance.r8_docs_count_selftest` (`mg_add_repo_check(... CHECK docs-count ARGS --self-test PASS_REGULAR_EXPRESSION "docs-count self-test: OK")`); re-run `cmake --preset windows-msvc-ninja`
+- [ ] T002 Create `tests/repo_check/parity/r8-g12.json` (batch `R8-G12`, mg `MG-1053`, note new check only, one entry `docs-count` with test `governance.r8_docs_count_selftest`, `replaces: []`, `cases: []`) so `governance.r6_repo_check_batch_parity` stays green; then create `tests/repo_check/batches/r8-g12.cmake` registering `governance.r8_docs_count_selftest` (`mg_add_repo_check(... CHECK docs-count ARGS --self-test PASS_REGULAR_EXPRESSION "docs-count self-test: OK")`); re-run `cmake --preset windows-msvc-ninja`
 
 ## Phase 2: Foundational
 
@@ -54,7 +54,7 @@ The check is never run on the live tree.
 
 ## Dependencies
 
-T001-T004 → stories. US1 → US2 → US3 (shared classification). US4, US5, US6 depend only on US1. T015 depends on T014.
+T001-T004 → stories (T002's parity record must land with the registration). US1 → US2 → US3 (shared classification). US4, US5, US6 depend only on US1. T015 depends on T014.
 
 ## Parallel examples
 
