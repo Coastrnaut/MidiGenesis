@@ -121,8 +121,10 @@ conductor has the tempo in force at local 0 and the meter change at its local ti
 - **FR-005**: A sustain pedal (CC64) held across the clip start or end MUST be made explicit (value at local 0 when
   down, value 0 at local `length - 1` when still down) and reported; other controllers keep only their in-region events
   and their state at the start is reported (Clarifications).
-- **FR-006**: `stems.json` MUST become version 3 with a `clips` array: per clip name, start bar, bars, start tick,
-  end tick, length ticks, files (track index, file), pickups and tails (track, pitch, start, end, cut end).
+- **FR-006**: `stems.json` MUST become version 3 with a `clips` array: per clip name, folder, start bar, bars, start
+  tick, end tick, length ticks, files (track index, file), empty tracks, pickups (track, pitch, start, end), tails
+  (track, pitch, start, end, cut end), sustain edges (track, edge, tick) and controller state at the start (track,
+  controller, value).
 - **FR-007**: An invalid range (start bar below 1, bar count below 1, end after the song's last bar, unknown section
   label, duplicate name) MUST be refused with `production.clip_range` before anything is written.
 - **FR-008**: Without clips, the song file and the stems MUST stay byte-identical to today; `stems.json` differs only in
