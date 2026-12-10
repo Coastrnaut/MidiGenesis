@@ -8,7 +8,7 @@ these lines are its inputs, all recorded at 2026-12-10 17:50 EST.
 ```
 X = 60000000 micro-USD; set 2026-12-10 17:50 EST; before F0b-4 price receipt: yes
 Dev pot = F8, s = 8, r = 2 (option d); recorded 2026-12-10 17:50 EST
-X exposure: no; facts: none; recorded 2026-12-10 17:50 EST
+X exposure: yes; facts: O 48.68 USD for 80 songs, P1 about 1 USD per song (exploratory, PM session 15:58 and 17:43); restated 2026-12-10 18:03 EST
 Content refusal = assigned-policy failure, Q = 0, no repair; recorded 2026-12-10 17:50 EST
 K = 3 (both arms); recorded 2026-12-10 17:50 EST
 Clustering = no; recorded 2026-12-10 17:50 EST
@@ -42,3 +42,7 @@ reports both the exposure literals and this note verbatim.
 
 - With X 60 and r 2, n_G is 100 at U <= 1,293,103 micro-USD and 120 only at U <= 1,102,941 (b141 correction: not unreachable, only out of reach at U 1.25); U 1.50 is no-go (80).
 - Wording fix carried from b132: the H1 F6 text reads 2sU_dev (it equals 16U_dev at s = 8, the chosen option).
+
+## History
+
+- 2026-12-10 18:03 EST: the owner restated the X exposure literal (PM session, verbatim choice "Restate: yes, costs known (Rec.)"). It supersedes the 17:50 literal `X exposure: no; facts: none; recorded 2026-12-10 17:50 EST`, which is kept here as superseded. The floor exposure line (set 14:58, stated 17:50) is unchanged: the two figures came after 14:58.
