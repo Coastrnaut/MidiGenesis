@@ -712,9 +712,10 @@ CatalogInfo packetCatalog() {
         "renderer": {"type": "string"}}})js");
     c.sideEffect = "write";
     c.baseRevision = "none";
-    c.examples = {{{"studio", "listen", "packet", "--config", "lp-config.json", "--packet", "{outdir}/packet", "--key-dir", "{outdir}/key",
-                    "--bin-manifest", "bin-manifest.txt", "--build-branch", "round8/integ", "--build-commit", "0123456789ab", "--json"},
-                   0, "build the blind listening packet; the key stays in the key folder"},
+    c.examples = {{{"studio", "listen", "packet", "--config", "lp-config.json", "--packet", "{outdir}/holdout/packet", "--key-dir",
+                    "{outdir}/key", "--bin-manifest", "bin-manifest.txt", "--build-branch", "round8/integ", "--build-commit",
+                    "0123456789ab", "--json"},
+                   7, "a forbidden folder in any path is refused before anything is read (listen.forbidden_path)"},
                   {{"studio", "listen", "packet", "--json"}, 2, "the paths are required"}};
     return c;
 }
@@ -733,9 +734,10 @@ CatalogInfo unblindCatalog() {
         "packet_id": {"type": "string"}, "counts_sha256": {"type": "string"}, "results_sha256": {"type": "string"}}})js");
     c.sideEffect = "write";
     c.baseRevision = "none";
-    c.examples = {{{"studio", "listen", "unblind", "--packet-id", "lp1-0123456789abcdef", "--key-dir", "{outdir}/key", "--sheet", "sheet.csv",
-                    "--locked-sha256", "0000000000000000000000000000000000000000000000000000000000000000", "--json"},
-                   7, "a sheet whose sha256 differs from the locked value is refused"}};
+    c.examples = {{{"studio", "listen", "unblind", "--packet-id", "lp1-0123456789abcdef", "--key-dir", "{outdir}/holdout/key", "--sheet",
+                    "sheet.csv", "--locked-sha256", "0000000000000000000000000000000000000000000000000000000000000000", "--json"},
+                   7, "a forbidden folder in any path is refused before anything is read (listen.forbidden_path)"},
+                  {{"studio", "listen", "unblind", "--json"}, 2, "the packet id, key folder, sheet and locked sha256 are required"}};
     return c;
 }
 
