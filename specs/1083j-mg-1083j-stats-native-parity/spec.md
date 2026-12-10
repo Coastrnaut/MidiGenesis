@@ -15,6 +15,31 @@ the oracle PROTOCOL.md (spearman, mann_whitney_auc, cluster_mean_t "oracle now";
 use") and the effect rows the paper and the RC1 entries report (McNemar odds ratio, unpaired risk difference, design
 effect, effective n). stats.py stays the oracle; nothing is removed; product statistics are not changed.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: Which repository files may the oracle author read so the new methods stay independent? → A: The cited
+  literature (from the author's knowledge, as for MG-1047/1048), the MG-721 reference files' argument names and
+  values, the `studio stats` command contracts (specs/900, 901, 903) and the product's JSON result shape seen by running
+  the command; never the bodies of scripts/experiments/stats.py or src/analysis; PROTOCOL.md records what was read.
+- Q: How are undefined or infinite results compared? → A: The product and stats.py write them as JSON null; the oracle
+  returns a null field with a reason; null agrees only with null, and no planted value is placed on a null field.
+- Q: Which definitions does each new method use? → A: Spearman: Pearson correlation of mid-ranks (pairs of equal
+  length; constant side undefined). Mann-Whitney AUC: share of (high, low) pairs with high > low, ties one half. Cliff's
+  delta: (#high > low - #high < low) / (n m). Cluster mean t: one-sample t on the cluster means against mu, df k - 1,
+  Student t tails through the regularized incomplete beta. Cohen's kappa: (po - pe) / (1 - pe) over the joint category
+  set. McNemar odds ratio: b / c with the Clopper-Pearson interval of b of b + c mapped by p / (1 - p) (conditional
+  exact). Unpaired risk difference: Newcombe 1998 (Stat Med 17:873-890) method 10, Wilson score limits of each arm.
+  Design effect: 1 + (m - 1) icc (Kish 1965); effective n: units / design effect.
+- Q: What if the 4-5 hour time box is reached before every method is done? → A: Methods are done in FR-001 order; any
+  not reached move to the remaining list in the evidence file with an estimate, and the SC counts are reported as
+  reached.
+- Q: Where do the findings and the remaining list live? → A: `specs/1083j-mg-1083j-stats-native-parity/evidence/findings.md`
+  (with the parity run's per-group logs), plus `parity/divergences.json` entries for any disagreement.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the research reviewer, who rules on statistical disagreements and decides when stats.py can retire, and
@@ -90,6 +115,8 @@ each "-" row of the coverage record with an estimate.
 - Cluster mean t with one cluster or zero spread: undefined t and p.
 - Cohen's kappa with one category in both raters (expected agreement 1): undefined.
 - Python leg Not Run (unpinned CPython): reported Not Run, never passed.
+- Undefined or infinite values: JSON null on the product and stats.py legs, a null field with a reason on the oracle
+  leg; null agrees only with null.
 
 ## Requirements *(mandatory)*
 
