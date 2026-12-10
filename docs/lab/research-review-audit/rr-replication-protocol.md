@@ -93,3 +93,9 @@ The owner answered in this research session: "yea draft the repeat studies as re
   - the lead's deviation entry with the owner's words, reversing T4's release for up to 150.00 USD.
 
 ## 7. Amendments
+
+**C1 (2026-12-10 08:50 EST, research): time correction and the PM-session approval.**
+
+- **Time correction.** Section 6 gives the owner's "Yes, cap 150" at "13:46 EST". That time was UTC: the shell's America/New_York lookup fell back to GMT. The correct time is **08:46 EST**.
+- **Second approval, same decision.** The owner also approved in the PM session (relayed verbatim by the PM, Thu 2026-12-10 EST): "Run, cap $150 (Recommended)". The options offered were cap 150, cap 100 or don't run.
+- **Unchanged:** the cap (150.00) and the rest of the protocol.
