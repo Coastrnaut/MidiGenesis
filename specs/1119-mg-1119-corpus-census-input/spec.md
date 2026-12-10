@@ -62,6 +62,7 @@ Autonomous run: each answer is the recommended option, a reversible agent decisi
 - **FR-006**: A planted case MUST change one count in a temporary copy and require CC-002 to fail.
 - **FR-007**: The feature MUST NOT edit any file under `docs/lab/paper/`.
 - **FR-008**: The spec and tasks MUST name the test for each acceptance item.
+- **FR-009**: The copy MUST be byte-exact on every checkout: add `tests/fixtures/r6_corpus_census/** -text` to `.gitattributes` (the repository uses `core.autocrlf`; the pattern of `tests/fixtures/r6_decompile_overlap/** -text`), so the sha256 guard passes on Windows, Linux and macOS alike.
 
 ### Test map
 
