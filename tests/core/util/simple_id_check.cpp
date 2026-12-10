@@ -74,7 +74,7 @@ MG_TEST_MAIN(util_simple_id_check) {
     // Messages show non-printable bytes escaped.
     {
         const auto got = mg::ids::parseFeatureId(std::string("MG-1\x01", 5));
-        check(!got.ok() && got.error().message.find("'MG-1\x01'") != std::string::npos, "escaped message");
+        check(!got.ok() && got.error().message.find("'MG-1\\x01'") != std::string::npos, "escaped message");
     }
     const std::string hex32 = "0123456789abcdef0123456789abcdef";
     struct HexRow {

@@ -57,14 +57,13 @@ void holdout(const fs::path& base) {
     auto verify = [&](const std::string& sealed) {
         const fs::path root = base / ("case" + std::to_string(++n));
         writeFile(root / "tests/fixtures/r6/holdout/sealed.sha256", sealed);
-        writeFile(root / "tests/fixtures/r6/holdout/briefs/a.txt", "brief");
-        writeFile(root / "tests/fixtures/r6/holdout/songs/b.mid", "song");
         return mg::analysis::corpus::holdoutVerify(root.string(), git);
     };
     const std::string a = kHex + "  briefs/a.txt", b = kHex2 + "  songs/b.mid";
     {
         const auto r = verify(record({a, b}));
-        check(r.ok() && r.value()["outcome"].asString() == "sealed", "well-formed record keeps today's outcome");
+        check(r.ok() && r.value()["outcome"].asString() == "sealed" && r.value()["files"].asInt() == 2,
+              "well-formed record keeps today's outcome (sealed, 2 files)");
     }
     struct Bad {
         const char* name;

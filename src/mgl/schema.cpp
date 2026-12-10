@@ -252,7 +252,8 @@ bool scanAlternatives(const std::string& p, std::size_t& i, bool* risky, bool* b
         const int q = quantifierAt(p, i);
         if (group && q == 2 && groupAll) *risky = true;
         ++atoms;
-        if (q == 0) allQuantified = false;
+        // A plain group whose content is itself only quantified atoms (`((a+))*`) counts as quantified (lead default).
+        if (q == 0 && !(group && groupAll)) allQuantified = false;
     }
     return anyAllQuantified || (atoms > 0 && allQuantified);
 }

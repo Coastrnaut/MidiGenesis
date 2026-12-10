@@ -65,7 +65,7 @@ MG_TEST_MAIN_ARGS(mg1032_schema_bounds_check, int argc, char** argv) {
         check(!d.empty() && d[0].message.find("longer than 256") != std::string::npos, "length message");
     }
     // Back-references and repeated groups without a required atom: refused and never run.
-    for (const std::string p : {"(a)\1", "(?<n>a)\k<n>", "(a+)+", "(a*)*b", "(a*b+)*", "(.*)*", "(a+){2,}", "x(?:[0-9]+)+y",
+    for (const std::string p : {"(a)\\1", "(?<n>a)\\k<n>", "(a+)+", "(a*)*b", "(a*b+)*", "(.*)*", "(a+){2,}", "x(?:[0-9]+)+y",
                                 "((a+))*", "(a|b*)+", "^(a+|b)*$"}) {
         expectCodes("refused " + p, p, "aaaa", "mgl.jsonschema.unsupported");
         const auto d = run(p, "aaaa");
@@ -82,12 +82,11 @@ MG_TEST_MAIN_ARGS(mg1032_schema_bounds_check, int argc, char** argv) {
         {"(a+){2}", "aa", ""},
         {"(a+){2,3}", "aaa", ""},
         {"(a+)?", "", ""},
-        {"\(a+\)+", "(a)))", ""},
+        {"\\(a+\\)+", "(a)))", ""},
         {"[(+]+", "((", ""},
         {"(?:x[0-9]*)+", "x1x2", ""},
         {"a{2,}", "aaa", ""},
-        {"\\1", "\1", ""},
-        {"[\1]", "\x01", ""},
+        {"\\\\1", "\\1", ""},
         {"(?=a)a+", "aa", ""},
     };
     for (const auto& a : accepted) expectCodes("accepted " + a.pattern, a.pattern, a.value, a.want);

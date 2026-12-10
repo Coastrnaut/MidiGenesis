@@ -27,7 +27,7 @@ std::optional<std::string> oracle(const mg::ai::StructuredRequest& req, const mg
     for (const auto& t : req.turns) all += "\n" + t.text;
     if (all.size() > budget.maxPromptBytes)
         return "payload of " + std::to_string(all.size()) + " bytes exceeds the " + std::to_string(budget.maxPromptBytes) + "-byte budget";
-    static const std::regex drive(R"([A-Za-z]:[\/])");
+    static const std::regex drive(R"([A-Za-z]:[\\/])");
     static const std::regex secretKey(R"(\bsk-[A-Za-z0-9_\-]{8,})");
     if (std::regex_search(all, drive)) return "path-like text (drive letter)";
     if (all.find("\\\\") != std::string::npos) return "path-like text (UNC path)";
@@ -74,10 +74,10 @@ MG_TEST_MAIN(prompt_minimization_parity_check) {
     const std::vector<std::string> table = {
         "",
         "a calm melody in D minor",
-        "C:\music",
+        "C:\\music",
         "see c:/x",
         "1:/x",
-        "path \\server\share",
+        "path \\\\server\\share",
         "/HOME/someone",
         "/Users/x",
         "FILE://x",
@@ -111,7 +111,7 @@ MG_TEST_MAIN(prompt_minimization_parity_check) {
         "passw0rd",
         "\xE9sk-abcdefgh",
         "\xFFsk-abcdefgh",
-        "sk-\xC3\xA9abcdefgh",
+        "sk-\xC3\xA9" "abcdefgh",
         "bearer\xC2\xA0x",
         "private\xC2\xA0key",
         "C\xC3\xA9:/x",
@@ -126,7 +126,7 @@ MG_TEST_MAIN(prompt_minimization_parity_check) {
     {
         mg::orch::ProviderBudget small;
         small.maxPromptBytes = 8;
-        same("over budget", request("C:\0123456789"), small);
+        same("over budget", request("C:\\0123456789"), small);
     }
     // Generated texts over a small alphabet that forms every marker often.
     std::mt19937 rng(1032);

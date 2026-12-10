@@ -18,9 +18,9 @@ std::string printable(std::string_view s) {
     std::string out;
     for (std::size_t i = 0; i < s.size() && i < kMaxShown; ++i) {
         const unsigned char c = static_cast<unsigned char>(s[i]);
-        if (c < 0x20 || c >= 0x7f || c == '\') {
+        if (c < 0x20 || c >= 0x7f || c == '\\') {
             char b[8];
-            std::snprintf(b, sizeof b, "\x%02X", c);
+            std::snprintf(b, sizeof b, "\\x%02X", c);
             out += b;
         } else {
             out += static_cast<char>(c);
