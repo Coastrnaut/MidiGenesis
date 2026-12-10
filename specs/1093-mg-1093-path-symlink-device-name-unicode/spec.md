@@ -83,7 +83,7 @@ with the expected set.
 
 1. **Given** the tree above, **When** projects are listed, **Then** exactly the in-root project is listed.
 2. **Given** a root given as a relative path with `..` components, a network path or a whole drive, **When** the
-   listing is created, **Then** it is refused with the documented code, or (for the relative form) normalized to the
+   listing is created, **Then** it is refused with `mcp.workspace.bad_root`, or (for the relative form) normalized to the
    same absolute root.
 
 ---
@@ -172,7 +172,7 @@ outcome of each long name; a split sequence is a finding, not a silent pass).
   libraries and the test harness.
 - **FR-009**: MG-1092's fault map row F40-17 MUST name these tests and become `covered`; R8F40-AC04 joins the required
   ids of the map check; a junction row is added as a `gap` with its reason.
-- **FR-010**: Findings MUST be listed in the feature's evidence with the request to F08 for one shared name rule; no
+- **FR-010**: Findings MUST be listed in `specs/1093-mg-1093-path-symlink-device-name-unicode/evidence/findings.md` with the request to F08 for one shared name rule; no
   product source is changed by this feature.
 
 ### Key Entities
