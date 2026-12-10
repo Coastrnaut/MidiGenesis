@@ -102,6 +102,23 @@ MG_TEST_MAIN(util_simple_id_check) {
         const bool got = h.prefix.empty() ? mg::ids::isLowerHex(h.in, h.digits) : mg::ids::isPrefixedHex(h.in, h.prefix, h.digits);
         check(got == h.ok, "hex '" + h.in + "'");
     }
+    // MG-1042 kit simple names and path-like values (hand-written table)
+    struct Name {
+        std::string in;
+        bool simple, path;
+    };
+    const std::string max64(64, 'a'), over64(65, 'a');
+    const std::vector<Name> names = {
+        {"a", true, false},           {"dev-x1-pocket", true, false}, {"base.repeat", true, false},
+        {"9_x", true, false},         {max64, true, false},           {over64, false, false},
+        {"", false, false},           {"-a", false, false},           {".a", false, false},
+        {"A", false, false},          {"a b", false, false},          {"a..b", false, true},
+        {"docs/lab/x.md", false, true}, {"..\\x", false, true},       {"C:/abs/x", false, true},
+        {"a\xc3\xa9", false, false}};
+    for (const auto& n : names) {
+        check(mg::ids::isSimpleName(n.in) == n.simple, "simple name '" + n.in + "'");
+        check(mg::ids::hasPathSyntax(n.in) == n.path, "path syntax '" + n.in + "'");
+    }
     check(mg::err::isRegistered("id.malformed"), "id.malformed registered");
     check(mg::err::isWellFormedCode(mg::err::kIdMalformed), "id.malformed well formed");
     bool family = false;
