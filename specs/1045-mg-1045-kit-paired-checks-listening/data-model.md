@@ -5,8 +5,9 @@
 
 ## Check result `mg.kit.check/1`
 `case_id?`, `L_size`, `O_size`, `P_num`, `P_den`, `p_defined`, `D_lock`, `R_scope`, `N_scope`, `N_base`, `E`,
-`E_max`, `acceptable`, `round_trip_ok`, `scope_checks[]`, `faults[]` (`tempo_changed`, `metre_changed`,
-`track_count_changed`, `program_changed`, `out_of_scope_edit`, `ppq_not_integral`, `unclosed_note`, `import_failed`).
+`E_max`, `acceptable`, `round_trip_ok` (S-6 validity), `reimport_equal` (O4), `scope_checks_failed`, `scope_checks[]`,
+`faults[]` (`tempo_changed`, `metre_changed`, `track_count_changed`, `locked_program_changed`, `out_of_scope_edit`,
+`ppq_not_integral`, `track_id_ambiguous`, `unclosed_note`, `import_failed`) (research positions a6, 2026-12-10).
 
 ## Compare result `mg.kit.compare/1`
 `cases_compared`, `fields_compared`, `mismatches[{case, field, product, oracle}]`, `missing_in_oracle[]`,

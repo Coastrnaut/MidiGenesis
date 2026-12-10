@@ -6610,7 +6610,7 @@
     {
       "path": "tests/oracles/lock/contract/manifest.sha256",
       "class": "input",
-      "count": 47,
+      "count": 49,
       "why": "MG-1102 (Round 8) independent lock and edit-cost oracle contract: manifest.sha256 pins the hand-typed hex listings, the derived mid fixtures and expected.json; provenance of test input checked by oracle.lock_contract, not an output pin"
     },
     {

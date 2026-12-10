@@ -2077,6 +2077,53 @@
    "derivation": "S-6 G21c"
   },
   {
+   "id": "G21d",
+   "group": "G21",
+   "base": "lock/contract/mid/g21d.mid",
+   "output": "lock/contract/mid/g21d.mid",
+   "lock": [],
+   "scope": {
+    "track": "Piano",
+    "start": 0,
+    "end": 3840,
+    "checks": [
+     {
+      "id": "K",
+      "kind": "key"
+     }
+    ]
+   },
+   "expect": {
+    "pc_counts": [
+     0,
+     0,
+     2,
+     0,
+     1,
+     0,
+     0,
+     2,
+     0,
+     3,
+     0,
+     0
+    ],
+    "key": {
+     "mode": "major",
+     "tonic_pc": 2
+    }
+   },
+   "planted": {
+    "field": "key",
+    "value": {
+     "mode": "minor",
+     "tonic_pc": 2
+    },
+    "models": "AS profile used in place of KK"
+   },
+   "derivation": "research amendment to S-6 G21d (a6 draft section 2.1, research/paper c2b002b01, rulings-2026-12-10.md section 23; g21d-key-profile.md 5.1): computed KK case, no published example; KK r 0.775059 D major, runner-up G major 0.598471"
+  },
+  {
    "id": "G22",
    "group": "G22",
    "base": "lock/contract/mid/b0.mid",

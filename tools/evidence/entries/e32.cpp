@@ -36,7 +36,12 @@ void writeThreshold(Json& o, double k, const std::string& fold, double reuseRate
         return;
     }
     o["k"] = Json();
-    o["k_status"] = Json("not_estimable");
+    if (std::isnan(k)) {
+        o["k_status"] = Json("not_a_number");
+        o["k_reason"] = Json("the threshold of fold " + fold + " is not a number");
+        return;
+    }
+    o["k_status"] = Json("infinite");
     o["k_reason"] = Json("no finite candidate keeps the intended-reuse false-flag rate of fold " + fold + " at or below " +
                          xs::pyRepr(reuseRate) + "; k = inf flags nothing");
 }

@@ -36,6 +36,30 @@ sections 2 and 3 as hand goldens.
 - Q: How are zero differences handled in the exact sign test on paired `E` and `D_lock`? → A: Dropped from the test,
   with their count reported beside n and the p-value.
 
+### Session 2026-12-10 (research positions a6)
+
+Source: `docs/lab/research-review-audit/agents-1210/a6-r8-1102-1103-1083h-draft.md` section 1 at research/paper
+c2b002b01, adopted as research's positions in `rulings-2026-12-10.md` section 23 (MG-1102 product leg PL-01..PL-05).
+These replace the earlier field meanings; S-6 (`s6-golden-cases.md`) R-T1, R-T2, R-P3, R-E1 and rulings 1-3 govern.
+
+- Q: What does `R_scope` mean? → A: S-6 R-E1 and REV-14: 0 when every scope check passes, else `N_scope` (also
+  `N_scope` for an invalid or missing output). The number of failing checks is reported as `scope_checks_failed`
+  (PL-01, a product spec defect against the protocol).
+- Q: Which outputs are invalid? → A: S-6 R-P3 and ruling 3: a missing output, one that fails the strict import, or
+  one with `ppq_not_integral` or `track_id_ambiguous`. An invalid output scores O empty, P = 0/|L|, D_lock = |L|,
+  E = `E_max`; no rounding rule (PL-02).
+- Q: How is a track identified? → A: By its first track-name text only (S-6 R-T2, ruling 1). A track holding notes
+  with no name, or with a name another track also has, gives `track_id_ambiguous` (the output is invalid); there is no
+  chunk-index fallback in scoring (PL-03). The tuple is (track, program, pitch, onset, duration, velocity) (R-T1).
+- Q: What does a program change on a locked track do? → A: It is flagged `locked_program_changed` and the track's
+  notes are left out of O (S-6 ruling 2 with second pass A1; PL-04). It is no longer a values-unchanged fault.
+- Q: Bytes after End Of Track inside the chunk length? → A: The scoring path (`kit check`) refuses them
+  (`midi.data_after_eot`, import failure, invalid output) per S-6 G17; the app's import stays tolerant (PL-05).
+- Q: What does `round_trip_ok` mean? → A: S-6's verdict: the output parses with no defect flag. The product write
+  and re-import check (O4) is the separate field `reimport_equal`.
+- Out of this feature (lead allots a new id): computing `N_base`, `N_scope` and the scope-check verdicts in the
+  product (S11-8); `kit check` still takes them as inputs.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Product-side lock and edit-cost values (Priority: P1)
@@ -58,7 +82,7 @@ table.
 3. **Given** G02 with all three scope checks passing, **When** it runs, **Then** `E` = 2 and `acceptable` is false;
    **Given** G17 (corrupt output) or G20 (no output), **Then** `E` = 50 (`E_max` = `N_base` + `N_scope`).
 4. **Given** a 3-track, 24-note fixture, **When** the round-trip check exports and re-imports it, **Then** 24 of 24
-   note tuples are equal and `round_trip_ok` is true.
+   note tuples are equal, `reimport_equal` is true and `round_trip_ok` (valid output) is true.
 
 ---
 
@@ -108,7 +132,8 @@ units with a failed attempt; compare counts and the exact p-value with the hand 
 ### User Story 4 - Metadata and scope fault checks (Priority: P2)
 
 The check flags faults the arm should not have caused: a changed tempo map, metre map, track count or GM program
-on a locked track, and output notes outside the declared scope region (onset rule half-open [start, end)).
+on a locked track, and output notes outside the declared scope region (onset rule half-open [start, end)). A changed
+program on a locked track is also a lock violation: that track's notes leave O (S-6 ruling 2, research a6).
 
 **Why this priority**: KIT-04 "negative metadata/scope faults".
 
@@ -153,8 +178,13 @@ answer form.
 
 ### Edge Cases
 
-- A base or output file that fails the product SMF import: `E` = `E_max`, `acceptable` false, `round_trip_ok` false,
-  and the import error code is recorded.
+- A base or output file that fails the product SMF import (in the scoring path also bytes after End Of Track,
+  `midi.data_after_eot`): `E` = `E_max`, `acceptable` false, `round_trip_ok` false, and the import error code is
+  recorded.
+- An output with `ppq_not_integral` or `track_id_ambiguous`: invalid, scored as a missing output (O empty).
+- A locked track whose program changed: `locked_program_changed`, its notes left out of O.
+- A base with an unnamed or duplicate-named note track: the base is the reference and is never scored as invalid;
+  its `track_id_ambiguous` flag is recorded in `faults[]`.
 - A lock set with zero notes: `P` reported as 0/0 with `p_defined: false`, never as 1.
 - A locked track missing in the output: all its notes count in `L \ O` (G16: P = 4/8, `D_lock` = 4).
 - A unit present in the plan but with no attempt record at all counts in the denominator as `missing`.
@@ -167,16 +197,21 @@ answer form.
 
 - **FR-001**: `kit check --base FILE --output FILE --locks FILE --out FILE` MUST write `mg.kit.check/1` with
   `L_size`, `O_size`, `P_num`, `P_den`, `D_lock`, `R_scope`, `N_scope`, `N_base`, `E`, `E_max`, `acceptable`,
-  `round_trip_ok`, `scope_checks[]` and `faults[]`, from note tuples (track index, pitch, onset at 480 PPQ, duration
-  at 480 PPQ, velocity; channel excluded) read with the product SMF import.
+  `round_trip_ok`, `reimport_equal`, `scope_checks_failed`, `scope_checks[]` and `faults[]`, from note tuples (track
+  name, program, pitch, onset at 480 PPQ, duration at 480 PPQ, velocity; channel excluded) read with the product SMF
+  import, which in this scoring path refuses bytes after End Of Track (`midi.data_after_eot`; the app import stays
+  tolerant).
 - **FR-002**: L and O MUST be multisets of tuples in the lock set (locked tracks, onset in a locked range [start,
   end), whole track when no range); `P` = |L ∩ O| / |L| as integers; `D_lock` = |L \ O|
-  + |O \ L|; `E_max` = `N_base` + `N_scope`; `R_scope` = number of failing scope checks; with an output,
-  `E` = `D_lock` + (`N_scope` if `R_scope` > 0, else 0); a corrupt or missing output gives `E` = `E_max`;
-  `acceptable` = output present and `D_lock` = 0 and `R_scope` = 0. These reproduce every row of the S-2 table; the
-  REV-14 draft wording is checked against them at implement time and any difference goes to research (open question).
-- **FR-003**: The round-trip check MUST export the base through the product SMF writer, re-import it and compare tuples
-  (`round_trip_ok` only when all are equal).
+  + |O \ L|; `E_max` = `N_base` + `N_scope`; `R_scope` = 0 when every scope check passes, else `N_scope` (S-6 R-E1),
+  with the count of failing checks in `scope_checks_failed`; an output is invalid when missing, failing the import,
+  or carrying `ppq_not_integral` or `track_id_ambiguous` (S-6 R-P3, rulings 1 and 3), and then O is empty and
+  `E` = `E_max`, `R_scope` = `N_scope`; with a valid output `E` = `D_lock` + `R_scope`; a locked track whose program
+  changed is left out of O (ruling 2, A1); `acceptable` = `round_trip_ok` and `D_lock` = 0 and `R_scope` = 0. These
+  reproduce every row of the S-2 table and the S-6 cases of MG-1102's product leg (research positions a6, 2026-12-10).
+- **FR-003**: The re-import check (O4) MUST write the base and the output through the product SMF writer, re-import
+  them and compare tuples (`reimport_equal` only when all are equal; false without an output). `round_trip_ok` MUST
+  be S-6's verdict: the output parses with no defect flag.
 - **FR-004**: The product code of this feature MUST NOT include or link oracle sources (`tests/oracles/**`); its
   expected values in tests come from the hand tables of rev10 sections 2-3, never from oracle output.
 - **FR-005**: `kit compare --product FILE --oracle FILE --out FILE` MUST compare the canonical fields per case and
@@ -185,8 +220,9 @@ answer form.
   every planned unit, apply no-output values to units whose attempt is not `ok`, report counts on the `acceptable` outcome (or `--outcome` naming another boolean field), the exact two-sided
   McNemar p-value and an exact sign test on paired `E` and `D_lock` differences (zero differences dropped and counted), using the F33 methods in
   mg_evidence, and list non-ok units by unit and status.
-- **FR-007**: `kit check` MUST flag `tempo_changed`, `metre_changed`, `track_count_changed`, `program_changed` (on a
-  locked track) and `out_of_scope_edit` (onset half-open [start, end)) as faults without changing the lock values.
+- **FR-007**: `kit check` MUST flag `tempo_changed`, `metre_changed`, `track_count_changed` and `out_of_scope_edit`
+  (onset half-open [start, end)) as faults without changing the lock values, and `locked_program_changed` (a locked
+  track's first program differs), which leaves that track's notes out of O (S-6 ruling 2 with A1).
 - **FR-008**: `kit packet --pairs FILE --seed N --out DIR --key FILE` MUST copy each pair as `pair-NN-X.mid` and
   `pair-NN-Y.mid` in an order drawn by `mg.kit.order/1` from the packet seed and pair index, strip meta events 0x01-0x07,
   sequencer-specific 0x7F and SysEx from the copies (notes, programs, controllers, tempo, metre kept), write `index.csv` (pair number, file, bytes, sha256) and
@@ -221,14 +257,17 @@ answer form.
 - **SC-002** (S-3): the planted off-by-one gives exactly 1 mismatch (G02, `D_lock`).
 - **SC-003** (KIT-04): the planted 20-unit set gives b = 6, c = 1, p = 0.125, denominator 20 with 2 non-ok units
   listed; two runs byte-identical.
-- **SC-004** (KIT-04): each of the 5 planted fault kinds is flagged once.
+- **SC-004** (KIT-04): each of the 5 planted fault kinds is flagged once; the locked program change gives P 0/8 and
+  D_lock 8, the other four leave P 8/8 and D_lock 0.
+- **SC-006** (MG-1102 product leg, research a6): with MG-1102's oracle cases, every compared field agrees (no listed
+  divergence).
 - **SC-005** (R8F37-AC03): 12 files with neutral names; key outside the folder; 0 forbidden strings in the leak scan;
   5 answer options per pair; the in-folder key and the unmatched pair are refused.
 
 ## Assumptions
 
-- The REV-14 formulas for `R_scope`, `E` and `acceptable` are those fixed by the S-2 table; where the table and the
-  draft text differ, the table (research hand values) wins and the difference is reported to research.
+- The REV-14 formulas for `R_scope`, `E` and `acceptable` are those fixed by the S-2 table and S-6 (R-E1, R-P3,
+  rulings 1-3, A1); research ruled the earlier differences on 2026-12-10 (a6 section 1, PL-01..PL-05).
 - The independent oracle (`mg_oracle_lock`, rev10 S-2) is a separate G11 feature; this feature compares against its
   JSON when present and against the hand table in tests.
 - MG-1037 supplies the oracle tuple layer used by that oracle; MG-1047 supplies the paired exact stats methods

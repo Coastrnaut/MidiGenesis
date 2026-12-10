@@ -34,7 +34,7 @@ owner host step: it stays open until the owner's REAPER install (lead brief), an
 ## Phase 6: User Story 3 - owner host roundtrip (P3, owner step, open)
 
 - [ ] T009 [US3] Edit mode in `tools/daw/reaper_import_check.lua`: with `MG_REAPER_EDIT`, write the before report, pick note 0 of the first track with notes (sorted as T005), `MIDI_SetNote` pitch +1 (−1 at 127) with noSort, `MIDI_Sort`, write the after report (owner step: needs REAPER to verify)
-- [ ] T010 [US3] Host Export Project MIDI from the scratch project if the installed host version supports it scripted, else stop and record "owner step" (owner step: needs REAPER)
+- [ ] T010 [US3] Host Export Project MIDI from the scratch project if the installed host version supports it scripted, else stop and record the export `unavailable` (never a manual step; needs REAPER)
 - [ ] T011 [US3] `cmake/owner/reaper_roundtrip.cmake`: SKIPPED exit 4 without `-DREAPER`, DRY_RUN listing, scratch import+edit, reimport of the export through `reaper_import.cmake`, both `mg_oracle_daw_delta` runs, `roundtrip-record.json` (host version, edit, export method, SHA-256 of input, export and three reports); never touches a user project, never runs in a gate, CI or the paid window
 - [ ] T012 [US3] Owner run after the REAPER install; record the roundtrip evidence (not this feature's window)
 

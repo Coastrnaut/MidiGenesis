@@ -4,7 +4,7 @@
 //   Open in Edit becomes primary and Listen stays as "Try listening again"; Listened has no alternative;
 // - playbackUnavailable() acts only in Created and is cleared by the next start; its status text says so without a
 //   percentage or time estimate and names the non-audio ways forward;
-// - keyboard guide: describe, create, save, help steps with the given keys; an unbound key gives the menu path text;
+// - keyboard guide: describe, create, export (MG-1074), save, help steps with the given keys; an unbound key gives the menu path text;
 //   the guide text names every bound key and never an empty key;
 // - first run: an empty stored workspace choice only.
 #include "mg_test_main.h"
@@ -80,17 +80,18 @@ int playback() {
 
 int guide() {
     const auto steps = keyboardGuide("Ctrl+Enter", "Ctrl+S", "F1");
-    CHECK(steps.size() == 4);
+    CHECK(steps.size() == 5);  // MG-1074: the export step follows create
     CHECK(steps[0].id == "describe" && steps[0].key.empty());
     CHECK(steps[1].id == "create" && steps[1].key == "Ctrl+Enter");
-    CHECK(steps[2].id == "save" && steps[2].key == "Ctrl+S");
-    CHECK(steps[3].id == "help" && steps[3].key == "F1");
+    CHECK(steps[2].id == "export" && steps[2].key.empty());
+    CHECK(steps[3].id == "save" && steps[3].key == "Ctrl+S");
+    CHECK(steps[4].id == "help" && steps[4].key == "F1");
     const std::string t = guideText(steps);
     CHECK(has(t, "Ctrl+Enter") && has(t, "Ctrl+S") && has(t, "F1"));
     CHECK(!has(t, "()") && !has(t, "press ."));
     const auto unbound = keyboardGuide("Ctrl+Enter", "", "");
-    CHECK(unbound[2].key.empty() && has(unbound[2].text, "File > Save"));
-    CHECK(unbound[3].key.empty() && has(unbound[3].text, "Help"));
+    CHECK(unbound[3].key.empty() && has(unbound[3].text, "File > Save"));
+    CHECK(unbound[4].key.empty() && has(unbound[4].text, "Help"));
     const std::string u = guideText(unbound);
     CHECK(has(u, "File > Save") && !has(u, "press ."));
     return 0;

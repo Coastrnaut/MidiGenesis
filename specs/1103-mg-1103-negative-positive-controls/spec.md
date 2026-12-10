@@ -33,6 +33,25 @@ entry MG-1103 (owner "Add MG-1102 and 1103 (Recommended)").
 - Q: Is P3 given any placeholder in this feature? → A: No code; only the manifest row `not_run`
   `undefined_in_rev10`; when research defines P3 it becomes a later task or a new id.
 
+### Session 2026-12-10 (research fixtures, positions a6)
+
+Source: `docs/lab/research-review-audit/agents-1210/a6-r8-1102-1103-1083h-draft.md` section 3 at research/paper
+c2b002b01 (rulings-2026-12-10.md section 23). Research's fixture texts were committed verbatim by engineering in one
+commit (ed662c690) before the first generator run on them: `briefs/acceptance.json`, `briefs/second.json`,
+`briefs/p2/acceptance.json`, `expect/acceptance.json`, `expect/second.json` under `tests/evidence/kit/controls/`.
+
+- Q: The acceptance brief's third check repeats `pitch_range` (SC3 wider than SC1). Accept it for the dev control, or
+  wire the MG-1049 key step with a target? → A: Accept (research's question 5; reversible lead default): `program`,
+  `bar_count` and `key` cannot fail on the base and pass on P2 today (a6 3.2), so SC3 is a second `pitch_range`.
+  Wiring `key` with a target belongs to the R14 alignment follow-up of MG-1102.
+- Q: With 2 briefs, what does N2 pair? → A: The only derangement of 2 briefs is the swap (acceptance with second), so
+  research's N2 values hold for any seed; only `tries` depends on `mg.kit.order/1`. Adding briefs needs either N2
+  kept on these two or the permutation documented for research before the run.
+- Q: What if a precondition of a6 3.2 (480 PPQ, 4/4 or no time signature, one velocity and program on every note,
+  unique track names in `null_base/1`'s song) is false? → A: Engineering reports it and changes no value.
+- Q: SC-003 asks for P2 on 10 briefs; research supplied one. → A: The dev run uses the supplied P2 file; the other 9
+  are owed by research once the dev brief set beyond these two exists. SC-003 is met only then.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - N1 and N3: the measures move as they must (Priority: P1)
@@ -146,10 +165,11 @@ acceptable edit for 10 briefs, with notes supplied by research.
 
 ## Assumptions
 
-- Dependencies: MG-1045 (product checks), MG-1050 (O5 scope checks with the MG-1049 key check), MG-1102 (oracle);
-  MG-1059 for P1 only.
+- Dependencies: MG-1045 (product checks), MG-1102 FR-008 (O5 counting scope checks) plus MG-1049 (key check),
+  MG-1102 (oracle); MG-1059 for P1 only.
 - The acceptance brief (n = 20, N_scope = 12, 3 checks) and the P2 notes are supplied by research as dev fixtures.
-- E follows MG-1045 FR-002 (E = D_lock + N_scope when any scope check fails): N1 E = 0 + 12 = 12.
+- E follows MG-1045 FR-002 and S-6 R-E1 (R_scope = N_scope when any scope check fails, E = D_lock + R_scope):
+  N1 E = 0 + 12 = 12.
 
 ## Out of Scope
 

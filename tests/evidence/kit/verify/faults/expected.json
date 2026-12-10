@@ -1,6 +1,6 @@
 {
   "schema": "mg.kit.verify_expected/1",
-  "note": "One planted fault per output on the G base; the lock values stay P 8/8, D_lock 0. A note at the scope start is inside, at the scope end outside.",
+  "note": "One planted fault per output on the G base; the lock values stay P 8/8, D_lock 0 unless a case lists P and D_lock (a locked program change, S-6 ruling 2). A note at the scope start is inside, at the scope end outside.",
   "cases": [
     {
       "id": "tempo",
@@ -23,8 +23,11 @@
     {
       "id": "program",
       "faults": [
-        "program_changed"
-      ]
+        "locked_program_changed"
+      ],
+      "P": "0/8",
+      "D_lock": 8,
+      "note": "S-6 ruling 2 with second pass A1 (research a6 PL-04): the locked track lead's program changed, so its 8 notes are left out of O: P 0/8, D_lock 8"
     },
     {
       "id": "scope_end",
