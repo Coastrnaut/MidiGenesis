@@ -67,4 +67,4 @@ throughout; any non-gate entry waits for X06 and the OD-R8-15 audit.
 
 ## Phase 8: Convergence
 
-- [ ] T015 Add `SKIP_REGULAR_EXPRESSION "SKIPPED:"` to build.tiers and build.tier_gate in tests/build.cmake, and make tests/cmake/tiers_test.cmake and tests/cmake/tier_gate_test.cmake print `SKIPPED:` (never `OK`) when no generator can configure the planted LANGUAGES NONE project; record that -DCXX/-DGENERATOR are not needed (no compiler is used) per contracts/tiers.md Checks and T002/T004 (partial)
+- [X] T015 Add `SKIP_REGULAR_EXPRESSION "SKIPPED:"` to build.tiers and build.tier_gate in tests/build.cmake, and make tests/cmake/tiers_test.cmake and tests/cmake/tier_gate_test.cmake print `SKIPPED:` (never `OK`) when no generator can configure the planted LANGUAGES NONE project; record that -DCXX/-DGENERATOR are not needed (no compiler is used) per contracts/tiers.md Checks and T002/T004 (partial)

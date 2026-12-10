@@ -21,6 +21,18 @@ if(MAKE_PROGRAM AND EXISTS "${MAKE_PROGRAM}")
 endif()
 file(REMOVE_RECURSE "${WORK}")
 set(fails 0)
+# No compiler is needed (planted projects are LANGUAGES NONE, so -DCXX/-DGENERATOR are not used); a host where no
+# generator can configure one is SKIPPED, never a pass.
+file(MAKE_DIRECTORY "${WORK}/probe")
+file(WRITE "${WORK}/probe/CMakeLists.txt" "cmake_minimum_required(VERSION 3.25)
+project(probe LANGUAGES NONE)
+")
+execute_process(COMMAND "${CMAKE_COMMAND}" -S "${WORK}/probe" -B "${WORK}/probe/build" ${gen_args}
+                RESULT_VARIABLE _probe_rc OUTPUT_QUIET ERROR_QUIET)
+if(NOT _probe_rc EQUAL 0)
+    message("SKIPPED: no CMake generator can configure a planted project on this host")
+    return()
+endif()
 macro(_tg_fail text)
     message("tier_gate: FAIL ${text}")
     math(EXPR fails "${fails} + 1")
