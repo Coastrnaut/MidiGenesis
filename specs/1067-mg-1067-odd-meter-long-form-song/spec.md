@@ -107,7 +107,8 @@ sections A (carries source) 16 bars, B (does not carry) 8 bars, A' 8 bars.
 - **FR-002**: A request MAY name a target meter; when it differs from the source meter the request is refused with
   `song_from_source.meter_conversion_unsupported` (no implicit conversion in either direction).
 - **FR-003**: When the source meter has denominator 8 and the Drums role is generated, each listed section's Drums
-  MUST be the MG-1065 additive pattern with the eighth as unit and groups from the request or the defaults 5: 2+3,
+  MUST be the MG-1065 additive pattern with the eighth as unit and groups from the request (positive, summing to the numerator, else `song_from_source.bad_groups`) or the
+  defaults 5: 2+3,
   7: 2+2+3, 9: 2+2+2+3 (velocities scaled by the section energy like every generated part); another x/8 meter without
   groups uses the role engine and the report says so.
 - **FR-004**: A request MAY declare the source's pickup length in ticks (0..one bar, else `song_from_source.bad_pickup`)
@@ -115,10 +116,11 @@ sections A (carries source) 16 bars, B (does not carry) 8 bars, A' 8 bars.
   pickup-length ticks of bar 8) sound before a bar only when that bar starts a carried source cycle, including at the
   end of a section that does not carry the source, and never at the song end or before bar 0.
 - **FR-005**: The composer MUST honour a cancel token and a deadline (milliseconds from the injected clock, default the
-  steady clock) checked before each section and role step; on either it returns `song_from_source.cancelled` or
+  steady clock) checked before each section and role step (deadline 0 = none; both unset by default); on either it returns `song_from_source.cancelled` or
   `song_from_source.timeout` and no composition.
 - **FR-006**: The composer MUST refuse a song whose notes would exceed the note limit (default 200000) with
   `song_from_source.too_large` and no composition.
+- **FR-008**: A target meter equal to the source meter is accepted and changes nothing.
 - **FR-007**: MG-1066 behaviour for a 4/4 source with no pickup, target meter, groups, token or deadline MUST stay
   byte-identical (the MG-1066 test keeps passing unchanged).
 
