@@ -13,6 +13,26 @@ the tier manifest refuses a test whose command has the argument `real_validation
 the registration in `tests/qt/CMakeLists.txt`; shared files S5 (root `CMakeLists.txt` options) and S6
 (`tools/CMakeLists.txt`).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: Does `mg_qt_tests real_validation` keep a stub that points to the new program? → A: No stub; the runner's usual
+  unknown-program refusal applies, and the current runbooks name `mg_real_run`.
+- Q: Do the command sources move out of `tests/tools`? → A: Not in this feature; the library and the new executable
+  stay defined beside each other in `tests/qt/CMakeLists.txt` (the library also serves the mock tests); a later move to
+  `tools/` is a follow-up.
+- Q: Is the paid program built by default? → A: Yes (`MIDIGENESIS_BUILD_REAL_RUN` ON, and only when tests are built,
+  since its library depends on the test support code); builds that do not need it set it OFF.
+- Q: How does the tier check recognise the paid program in a test command? → A: By the executable's base name
+  `mg_real_run` (with or without `.exe`) in the resolved test command, which also covers `$<TARGET_FILE:mg_real_run>`,
+  plus the existing `real_validation` argument rule.
+- Q: Which documents count as current runbooks? → A: The operator contract and any run guide under
+  `docs/lab/engineering/rounds/round6/operator/` that names the client, plus the freeze tool list and its comment in
+  `scripts/experiments/evidence.py`; everything else is historical.
+
 ## User Scenarios & Testing *(mandatory)*
 
 Today the paid-run client `real_validation` is a program inside the test runner `mg_qt_tests`
@@ -113,9 +133,10 @@ current (non-historical) runbooks finds no `mg_qt_tests real_validation`.
   options, exit codes and outputs; its entry point MUST keep the error-mode and crash behaviour of the test main.
 - **FR-002**: `mg_qt_tests` MUST NOT contain the `real_validation` program.
 - **FR-003**: The command library (`mg_real_validation`) MUST remain available to the in-process mock tests.
-- **FR-004**: A root option `MIDIGENESIS_BUILD_REAL_RUN` (default ON) MUST control the `mg_real_run` target; OFF removes
-  only the executable.
-- **FR-005**: The tier check MUST refuse any test whose command starts `mg_real_run` (by name or target file) or passes
+- **FR-004**: A root option `MIDIGENESIS_BUILD_REAL_RUN` (default ON; effective only when tests are built) MUST control
+  the `mg_real_run` target; OFF removes only the executable.
+- **FR-005**: The tier check MUST refuse any test whose resolved command's executable base name is `mg_real_run`
+  (with or without `.exe`, which covers the target-file form) or passes
   `real_validation`, naming the test and the reason "paid program".
 - **FR-006**: The release folder manifest MUST NOT include `mg_real_run`.
 - **FR-007**: The freeze tool list, the lab binary check and the current runbooks MUST name `mg_real_run` as the paid
@@ -140,8 +161,9 @@ current (non-historical) runbooks finds no `mg_qt_tests real_validation`.
 
 ## Assumptions
 
-- "Current runbooks" are the operator contract and the run guides that describe future runs; round 4/5 reports, P1
-  results and Round 6/7 evidence records are historical and stay unchanged.
+- "Current runbooks" are the operator contract and run guides under `docs/lab/engineering/rounds/round6/operator/`
+  that name the client; round 4/5 reports, P1 results, plans and Round 6/7 evidence records are historical and stay
+  unchanged.
 - The Python experiment pipeline's freeze tool list (`scripts/experiments/evidence.py`) is updated in place (one line
   and its comment); it is engineering-owned and stays the only Python touched.
 - The release manifest (MG-1012) already lists only shipped binaries; this feature adds a check, not a change, if
