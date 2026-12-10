@@ -22,27 +22,27 @@
 
 **Independent test**: `test_real_validation_authz` cases `dryrun_fullsong`, `dryrun_offline`, `dryrun_existing`, `planted_send`.
 
-- [ ] T009 [US1] Add `TransportSpy` (chain_builds, adapter_sends, transport_attempts, host_lookups, network_objects) to `tests/tools/real_validation.cpp`, reset at the start of `mgrv::run`, counting in `ChainBuilder::build`, the wire guard send and `MockAdapter::send`, and `qt::transportCounters()` deltas; declare `mgrv::transportSpy()` and `mgrv::testing::plantDryRunSend(bool)` in `tests/tools/real_validation.h`
+- [x] T009 [US1] Add `TransportSpy` (chain_builds, adapter_sends, transport_attempts, host_lookups, network_objects) to `tests/tools/real_validation.cpp`, reset at the start of `mgrv::run`, counting in `ChainBuilder::build`, the wire guard send and `MockAdapter::send`, and `qt::transportCounters()` deltas; declare `mgrv::transportSpy()` and `mgrv::testing::plantDryRunSend(bool)` in `tests/tools/real_validation.h`
 - [x] T010 [US1] In `tests/tools/real_validation.cpp` `cmdFullSong`: read `--dry-run` with `strictYesNo`; on yes, after the offline reference and window selection and before the workspace store, checkpoint, `ChainBuilder::init` and `makeWire`, price each provider window (`o.inputTokenEstimate`, `--max-tokens`, price table) and call `finishDryRun` (offline variant: zero windows, 0 USD, exit 0)
-- [ ] T011 [US1] Write `transport_spy` into `dry-run.json` (in `finishDryRun`) and into `result.json` of every command; in a dry run a non-zero count exits 3 with `real.dry_run_send`
+- [x] T011 [US1] Write `transport_spy` into `dry-run.json` (in `finishDryRun`) and into `result.json` of every command; in a dry run a non-zero count exits 3 with `real.dry_run_send`
 - [x] T012 [US1] Implement the planted send (C++ switch only): the fullsong dry run sends one request to a mock adapter when the switch is on
-- [ ] T013 [US1] Tests in `tests/qt/test_real_validation_authz.cpp`: synthetic fullsong dry run (mock) has 0 counts, one `worst_usd` per provider window plus `run_worst_usd`, and no spend file, key-ring ledger, opening-balance file, checkpoint or wire log in out/work; offline variant 0 windows; bench/aisong/production dry runs 0 counts; planted send gives adapter_sends 1 and exit 3 `real.dry_run_send`
+- [x] T013 [US1] Tests in `tests/qt/test_real_validation_authz.cpp`: synthetic fullsong dry run (mock) has 0 counts, one `worst_usd` per provider window plus `run_worst_usd`, and no spend file, key-ring ledger, opening-balance file, checkpoint or wire log in out/work; offline variant 0 windows; bench/aisong/production dry runs 0 counts; planted send gives adapter_sends 1 and exit 3 `real.dry_run_send`
 
 ## Phase 4: User Story 2 - Authorization record (P1)
 
 **Independent test**: `test_real_validation_authz` case `records` (9 invalid planted records, 1 valid).
 
 - [x] T014 [US2] In `mgrv::run` (`tests/tools/real_validation.cpp`), after option checks and before `resolveShare`/`RingRunLock`: read `--authorization`, decide whether a record is required (non-mock, non-dry-run, non-offline, non-preflight run of fullsong, bench, aisong, production, resume, resolve-with-retry, connect; mock with `--require-authorization yes`), validate with `checkAuthorization` (system UTC clock in real runs, injectable clock for tests), exit 3 with the code on refusal and write a refusal record
-- [ ] T015 [US2] Effective cap = min(record cap, `--cap`, share) in exact micro-USD; record `authorization` {id, sha256 of file bytes, verdict, code, field} in `result.json` and `dry-run.json`; never copy `approval_quote` into the wire log
-- [ ] T016 [US2] Tests in `tests/qt/test_real_validation_authz.cpp`: missing, malformed, unknown field, missing field, wrong provider, wrong command, expired, not yet valid, over share -> expected codes and 0 adapter sends; valid record -> accepted, id and sha256 in result.json; mock without `--require-authorization` needs no record; record with `--dry-run yes` is validated and reported, nothing sent
+- [x] T015 [US2] Effective cap = min(record cap, `--cap`, share) in exact micro-USD; record `authorization` {id, sha256 of file bytes, verdict, code, field} in `result.json` and `dry-run.json`; never copy `approval_quote` into the wire log
+- [x] T016 [US2] Tests in `tests/qt/test_real_validation_authz.cpp`: missing, malformed, unknown field, missing field, wrong provider, wrong command, expired, not yet valid, over share -> expected codes and 0 adapter sends; valid record -> accepted, id and sha256 in result.json; mock without `--require-authorization` needs no record; record with `--dry-run yes` is validated and reported, nothing sent
 
 ## Phase 5: User Story 4 - No cloud fallback, no provider swap (P1)
 
 **Independent test**: `test_real_validation_authz` cases `local_no_fallback`, `consent_denied`, `swap`.
 
-- [ ] T017 [US4] Add a `ProviderPin` wrapper in `tests/tools/real_validation.cpp` around every chain the tool builds (real and mock): a request whose provider kind or model differs from the command line (and record) is refused before transport with `auth.provider_swap`
-- [ ] T018 [US4] Consent: map a `Denied` grant of the destination (`src/qt/consent.cpp` `ConsentStore::grantFor`) to `consent.denied` in the tool before any adapter is built; mock tests use a temporary consent settings file
-- [ ] T019 [US4] Tests: local mock adapter failing every request -> 0 cloud adapter builds and the local failure code in the result; denied consent -> exit 3 `consent.denied`, 0 builds; planted model swap -> `auth.provider_swap`, 0 sends of the swapped request
+- [x] T017 [US4] Add a `ProviderPin` wrapper in `tests/tools/real_validation.cpp` around every chain the tool builds (real and mock): a request whose provider kind or model differs from the command line (and record) is refused before transport with `auth.provider_swap`
+- [x] T018 [US4] Consent: map a `Denied` grant of the destination (`src/qt/consent.cpp` `ConsentStore::grantFor`) to `consent.denied` in the tool before any adapter is built; mock tests use a temporary consent settings file
+- [x] T019 [US4] Tests: local mock adapter failing every request -> 0 cloud adapter builds and the local failure code in the result; denied consent -> exit 3 `consent.denied`, 0 builds; planted model swap -> `auth.provider_swap`, 0 sends of the swapped request
 
 ## Phase 6: User Story 3 - Unknown option names refused (P2)
 
@@ -53,9 +53,9 @@
 
 ## Phase 7: Polish
 
-- [ ] T022 Update the tool's header comment (`tests/tools/real_validation.cpp`) for `--authorization`, `--require-authorization`, fullsong `--dry-run` and the option refusal; keep wire field lists unchanged (`docs.audit_fields`)
-- [ ] T023 `src/qt/transport_counters.cpp`: comment that the spy reads deltas (no behaviour change unless a reset is needed)
-- [ ] T024 Build (token) and run targeted tests: `core.auth_record_*`, `core.consent_policy_table`, `test_real_validation_authz`, `test_real_song_production`, `test_real_validation_connect` excluded if it needs the real Credential Manager (record why), `^(governance|docs)\.`; record results in the commit
+- [x] T022 Update the tool's header comment (`tests/tools/real_validation.cpp`) for `--authorization`, `--require-authorization`, fullsong `--dry-run` and the option refusal; keep wire field lists unchanged (`docs.audit_fields`)
+- [x] T023 `src/qt/transport_counters.cpp`: comment that the spy reads deltas (no behaviour change unless a reset is needed)
+- [x] T024 Build (token) and run targeted tests: `core.auth_record_*`, `core.consent_policy_table`, `test_real_validation_authz`, `test_real_song_production`, `test_real_validation_connect` excluded if it needs the real Credential Manager (record why), `^(governance|docs)\.`; record results in the commit
 
 ## Dependencies
 
@@ -80,3 +80,10 @@ MVP = US1 (the dry-run defect, W01). Then US2 + US4 (the safety gate), then US3.
 - Open: T009/T011/T015 (transport_spy and authorization in result.json of every command), T013 (bench/aisong/production
   dry-run spy assertions), T016 paid-mode cases (over_share, provider mismatch), US4 T017-T019 (provider pin,
   consent.denied), T021-T024.
+
+## Lead decisions (2026-12-10, reversible)
+
+- Kit (MG-1043) adoption of the auth validator is deferred to MG-1044 or later (one writer per path).
+- resolve: the conservative option is kept: a record is required only for ; no automatic resend.
+- US4 consent is an explicit  (default granted: the authorization record is the owner's
+  consent for the tool); denied stops a Claude run before any adapter; local runs never fall back to the cloud.

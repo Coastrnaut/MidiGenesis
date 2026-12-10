@@ -1,3 +1,8 @@
+// MG-1078 (Round 8): a real (non-mock, non-dry-run) run of resume, resolve --retry yes, fullsong, bench, connect, aisong
+// or production needs --authorization <mg.auth/1 file> matching provider, model, share and command (mock runs only with
+// --require-authorization yes); --consent denied stops a Claude run (consent.denied); fullsong --dry-run yes prices every
+// provider window and sends nothing; unknown or repeated option names are refused (exit 2); every result record carries
+// transport_spy and authorization; the wire guard refuses another provider or model (auth.provider_swap).
 // real_validation: owner-approved real-provider validation runs (owner, 2026-12-01: "Qwen + capped Claude", hard total
 // Claude spend cap of 10 USD across every run; raised the same day to a hard total of 30 USD including the earlier spend:
 // MG-375 "Qwen + raise cap", MG-286 "Build + Qwen + Claude"; raised again on 2026-12-02 by another 50 USD for the MG-375
