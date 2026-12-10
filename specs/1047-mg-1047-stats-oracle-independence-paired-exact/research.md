@@ -24,6 +24,8 @@ plan R8F33 and the F33 acceptance references, MG-1037's oracle contract pattern.
 | rule of three | 3 / n | Hanley and Lippman-Hand 1983 | one method |
 | exact binomial | pmf by recurrence; one-sided tails; two-sided by small p-values with factor 1 + 1e-7 | R `binom.test` documentation (method of small p-values) | one method |
 | exact McNemar | exact binomial on b of b + c at 1/2; b + c = 0 gives p = 1 | McNemar 1947; Agresti 2013 §11.1 | one method |
+| Hodges-Lehmann interval (research objection 2026-12-09 via PM) | sorted Walsh list; C = floor(n(n+1)/4 - z sqrt(n(n+1)(2n+1)/24) + 0.5), zeros kept, no tie correction; bounds W_(C), W_(M+1-C); C < 1 gives null bounds | Hollander, Wolfe and Chicken 2014 §3.2 (large-sample approximation); Hodges and Lehmann 1963 | separate method (normal-approximation inversion, written from the book) |
+| paired Newcombe (research objection 2026-12-09 via PM) | Wilson limits of both marginals, correlation phi of the 2x2 table (0 when a marginal product is 0), Newcombe's delta and epsilon square-root combination, no continuity correction | Newcombe 1998, Statistics in Medicine 17:2635-2650, method 10 | one method, from the paper |
 | Fisher exact | hypergeometric pmf over the support by recurrence; one-sided tails; two-sided by small p-values with factor 1 + 1e-7 | Fisher 1935; Agresti 2013 §3.5; R `fisher.test` documentation | one method |
 
 ## R3 Exactness and number output

@@ -6,9 +6,10 @@
 ## Summary
 
 Add a new independent oracle program `mg_oracle_stats_methods` (standard C++20 plus the oracle family's own JSON
-reader) with nine methods: exact Wilcoxon signed-rank by full sign enumeration over doubled mid-ranks, sign test,
-Hodges-Lehmann by sorted Walsh averages, Wilson, Clopper-Pearson, rule of three, exact binomial, exact McNemar and
-Fisher's exact test. It reads the MG-721 case layout, prints canonical JSON, refuses invalid input with exit 5, and
+reader) with eleven methods: exact Wilcoxon signed-rank by full sign enumeration over doubled mid-ranks, sign test,
+Hodges-Lehmann by sorted Walsh averages and its normal-approximation Wilcoxon-inverted interval, Wilson,
+Clopper-Pearson, rule of three, exact binomial, exact McNemar, Fisher's exact test and the paired Newcombe interval
+(method 10). The two interval methods were added on the research objection of 2026-12-09 (via PM, NS-10-1). It reads the MG-721 case layout, prints canonical JSON, refuses invalid input with exit 5, and
 has a `--check` mode that compares results with golden expectations under per-field tolerances, plus a planted
 tie-handling defect switch. Hand-worked goldens (written before the code), planted wrong expectations and refusal
 cases live under `tests/oracles/stats_methods/contract/`, pinned by a sha256 manifest and run by a CMake driver as
@@ -72,8 +73,8 @@ specs/1047-mg-1047-stats-oracle-independence-paired-exact/
 ```text
 tests/oracles/stats_methods/
 ├── main.cpp                  # CLI: method dispatch, --in, --check, --plant, exit codes
-├── paired.h, paired.cpp      # mid-ranks, Wilcoxon enumeration, sign test, Hodges-Lehmann
-├── proportion.h, proportion.cpp  # Wilson, Clopper-Pearson, rule of three, binomial, McNemar, Fisher
+├── paired.h, paired.cpp      # mid-ranks, Wilcoxon enumeration, sign test, Hodges-Lehmann estimate and interval
+├── proportion.h, proportion.cpp  # Wilson, Clopper-Pearson, rule of three, binomial, McNemar, Fisher, paired Newcombe
 ├── exact.h, exact.cpp        # binomial and hypergeometric probabilities, tails, small-p two-sided sums
 ├── out.h, out.cpp            # canonical JSON writer (sorted keys, shortest round-trip numbers via std::to_chars)
 ├── PROTOCOL.md               # authorship record (author, date, sources read, files not read, R2 case per method)
