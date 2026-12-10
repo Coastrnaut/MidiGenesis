@@ -14,8 +14,8 @@
    Alternatives: hard-coded 48 kHz coefficients at 44.1 kHz (wrong response); resampling to 48 kHz (second render-ish
    path, rejected).
 5. **Render path** - Decision: existing SynthBackend implementations only (MG-294 FluidSynth, MG-284 oscillator),
-   injected into the Qt-free studio family by the host. Rationale: §66 G1 single-render rule. Note: §67 says
-   "MG-1102's single render path"; MG-1102 is the lock/edit-cost oracle, so the reference is read as MG-294.
+   injected into the Qt-free studio family by the host. Rationale: §66 G1 single-render rule. The render path
+   is MG-294 (FluidSynth) and MG-284 (oscillator), per the §67 correction.
 6. **Provenance** - Decision: `provenance.json` in the key folder; bin-manifest in MG-1012 format must list the running
    executable's sha256. Rationale: §67 conditions plus blind listener folder.
 7. **Pool input** - Decision: rows derived from lane index files; optional `pool.csv` must equal them (§66 G5).

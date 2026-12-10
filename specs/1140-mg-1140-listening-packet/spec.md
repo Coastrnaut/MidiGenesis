@@ -388,9 +388,8 @@ own executable is not listed in the given bin-manifest. This provenance lives ou
 
 ## Assumptions
 
-- "MG-1102's single render path" in rulings §67 does not match MG-1102 as allocated (the O2/O3 lock and edit-cost
-  oracle; no render code). This spec reads it as the single existing render path: the MG-294 FluidSynth backend and the
-  MG-284 oscillator behind the product's synth backend interface. The id reference needs correcting by the lead.
+- The single render path is the existing one: the MG-294 FluidSynth backend and the MG-284 oscillator behind the
+  product's synth backend interface (ledger predecessors MG-1045, MG-294, MG-284; research ruling §67 correction).
 - MG-1045's `kit packet` (mg_evidence, MIDI-only, X/Y labels) stays as it is. This feature reuses its key-outside rule,
   leak-scan approach and SMF metadata stripping idea, but the audio packet is a separate command family per b5 §12; the
   MG-1045 packet is not changed.
