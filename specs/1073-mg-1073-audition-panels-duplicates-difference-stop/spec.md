@@ -15,6 +15,27 @@ studio's A/B audition controller and panel, the compare dock, the candidate deci
 panel. Predecessor MG-1072 (distinctness key and duplicate mark on variant results, distinct groups, reject-all,
 aligned audition plan with switch and stop releases), whose contracts are fixed for this feature.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: What can be loaded as the two sides when comparing alternatives? → A: Side A is the task's base version (as today)
+  or, by the person's choice in the compare dock, another stored candidate of the same task; side B is the opened
+  candidate. The panel labels state which is which in words.
+- Q: Which keys operate the new controls? → A: "&Stop" (Alt+S), "Ca&ncel preview" (Alt+N, and Escape while the panel
+  has focus) and "Star&t at bar" (Alt+T, a spin box); existing mnemonics (P, A, B, W, M, R, I, O, L, C) and Ctrl+T are
+  unchanged.
+- Q: How does the variant panel learn the provider state? → A: The host sets it on the panel (available, unavailable
+  with a reason, consent denied) whenever its consent or provider service changes; the panel never queries a provider
+  itself; with the native engine the state is ignored.
+- Q: What does "changed" mean in the difference text, and where do the bars come from? → A: "Changed" = notes present
+  in both base and candidate with a different pitch, timing, length or velocity (the stored evaluation's modified
+  count); the bar range is the first to last bar touched by the candidate's stored patch.
+- Q: Does Cancel in the A/B panel also cancel a running variant job? → A: No; it only stops and clears the audition. The
+  variant panel's existing Cancel stops remaining variants.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person who generates a few alternatives of a passage, auditions them and decides; a keyboard-only or
@@ -111,6 +132,7 @@ consent denied; press Generate; read the UI state and the generator call count; 
   stop/cancel still release notes.
 - Provider state changes from unavailable to available while the panel is open: Generate becomes enabled only by the
   host's new state; nothing is sent until the person presses Generate.
+- Cancel in the A/B panel during a running variant job: only the audition stops and clears; the job continues.
 - A read-only project: generation disabled with the read-only reason (existing), which takes precedence over provider
   reasons.
 
@@ -124,9 +146,12 @@ consent denied; press Generate; read the UI state and the generator call count; 
   non-zero) for the selected job.
 - **FR-003**: The variant generation panel MUST show, per stored variant, a factual difference in words: added,
   removed and changed note counts against the task's base and the bar range covered, from stored candidate data only
-  (no rating, no quality word).
+  (no rating, no quality word); "changed" is the stored evaluation's modified count and the bars are the first to last
+  bar touched by the stored patch.
 - **FR-004**: The candidate decisions panel and the compare dock's candidate list MUST state, in the row text, when a
   candidate is a duplicate of another candidate of the same job and name it.
+- **FR-004a**: The compare dock MUST let the person choose side A as the base version (default) or another stored
+  candidate of the same task, and state the choice in words on both side labels.
 - **FR-005**: The A/B audition controller MUST support a start bar for the loaded pair: both sides start at that bar's
   first beat through their own tempo maps (MG-1072 aligned plan); a start bar beyond either side is refused with the
   reason and the previous start bar kept.
@@ -137,11 +162,12 @@ consent denied; press Generate; read the UI state and the generator call count; 
   output) and reset the in-app transport, and return the position to the start bar.
 - **FR-008**: Cancel MUST do everything Stop does and then unload the pair and clear the preview; Play and Switch are
   then refused with the reason "nothing loaded" until a pair is loaded again.
-- **FR-009**: The A/B panel MUST offer the start bar, Play/Pause, Switch, Stop and Cancel as labelled controls with
-  keyboard equivalents, and state the active side, the start bar, the state (playing, stopped, cleared) and the last
+- **FR-009**: The A/B panel MUST offer the start bar ("Star&t at bar", Alt+T), Play/Pause, Switch, Stop ("&Stop",
+  Alt+S) and Cancel ("Ca&ncel preview", Alt+N and Escape) as labelled controls with keyboard equivalents, and state the active side, the start bar, the state (playing, stopped, cleared) and the last
   release count in words.
-- **FR-010**: The variant generation panel MUST accept a provider state from the host (available, unavailable with a
-  reason, consent denied) for a provider engine; when not available, Generate and Continue are disabled, the reason is
+- **FR-010**: The variant generation panel MUST accept a provider state set by the host (available, unavailable with a
+  reason, consent denied) for a provider engine, never querying a provider itself (the state is ignored for the native
+  engine); when not available, Generate and Continue are disabled, the reason is
   shown in words, and the generator is never called.
 - **FR-011**: The panel MUST never retry a provider request by itself and never switch engines by itself; the only way
   to the offline engine is the person's explicit "Use the offline engine instead" action, which is announced in the
