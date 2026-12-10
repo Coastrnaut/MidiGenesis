@@ -593,3 +593,12 @@ Handed but with no current row (re-hand at the next amendment window): FB-019, F
   - The independent baseline-metric port goes to the new MG-1106 (G11, under R1-R7). Research supplies its rules and
     goldens.
   - The RC1 disclosures stay with research.
+- **Backlog placements (PM, 2026-12-09 evening; owner approved the two new ids, verbatim: "Add both (Recommended)").**
+  - FB-011 → MG-1043 and MG-1044, pulled forward. MG-1043's bench mode records and enforces the seeded interleaved
+    order. MG-1044's fidelity checker gets the planted-swap failure.
+  - FB-014 → MG-1012. FB-015 → MG-1044. FB-016 → MG-1097. FB-017 → MG-1094. FB-019 → MG-1009. FB-025 → MG-1105.
+    FB-029 → MG-1054 and MG-1049. FB-034 → MG-1094.
+  - FB-024 → the new MG-1107 (one melody-line rule).
+  - FB-028 → the new MG-1108 (viaMgl keeps the mode; after X06).
+  - FB-030 stays in the backlog for a later round. FB-032 waits for the E65 result.
+  - Round 8 now has 109 ids.
