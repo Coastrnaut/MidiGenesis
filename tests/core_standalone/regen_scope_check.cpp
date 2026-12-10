@@ -314,6 +314,27 @@ int ac05(const Composition& base) {
         CHECK(CODE(r, "regen.unknown_stored_strategy"));
         CHECK(r.error().message.find("no_such_engine") != std::string::npos);
         CHECK(projectText(c) == before);
+        // Research rulings 2026-12-10 section 21 (FR-009a): the "import" and "pipeline" engine sentinels are track
+        // origins, not engine ids: they resolve to the role default, announced with the origin, never refused.
+        for (const char* sentinel : {"import", "pipeline"}) {
+            Composition cs = base;
+            for (auto& t : cs.tracks) t.engine = sentinel;
+            auto rs = edit::regenerateRegion(cs, spec(cs, 7));
+            CHECK(rs.ok());
+            if (rs.ok()) {
+                for (const auto& st : rs.value().strategies) {
+                    CHECK(st.second.origin == edit::StrategyOrigin::RoleDefault);
+                    CHECK(st.second.trackOrigin == sentinel);
+                }
+                CHECK(rs.value().log[0].find(std::string("role default (track origin: ") + sentinel + ")") != std::string::npos);
+                Composition ce = base;  // the same notes as a track with no recorded engine (main's behaviour)
+                for (auto& t : ce.tracks) t.engine.clear();
+                auto re = edit::regenerateRegion(ce, spec(ce, 7));
+                CHECK(re.ok() && re.value().eventHash == rs.value().eventHash);
+            }
+            CHECK(edit::isEngineSentinel(sentinel));
+        }
+        CHECK(!edit::isEngineSentinel("no_such_engine") && !edit::isEngineSentinel(""));
         auto s = spec(c3, 7);
         s.strategy = "no_such_strategy";
         CHECK(CODE(edit::regenerateRegion(c3, s), "regen.unknown_strategy"));

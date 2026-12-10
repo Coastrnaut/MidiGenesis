@@ -5,6 +5,10 @@
   -> `explicit` | `recorded` | `role_default`.
 - `Result<ResolvedStrategy> resolveStoredStrategy(const Track&, const std::string& explicitStrategy,
   const gen::GeneratorRegistry&)` - errors `regen.unknown_strategy`, `regen.unknown_stored_strategy`.
+- `bool isEngineSentinel(const std::string&)` - true for exactly `import` and `pipeline` (FR-009a, research rulings
+  2026-12-10 section 21): such a track resolves like one with no recorded engine, to the role default (Drums ->
+  `drums_rock`, Bass -> `bass_root_fifth`, any other role -> `contour_arch`), with `ResolvedStrategy::trackOrigin` set
+  and `text()` = "<id> (role default (track origin: <sentinel>))".
 - `Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec&)` - on any error `c` is unchanged; never
   commits; collision and clip rules of spec FR-004; post-check of FR-003.
 - `Status checkScopedResult(const Composition& before, const Composition& after, const RegenScope&,

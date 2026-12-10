@@ -136,6 +136,20 @@ private slots:
         QCOMPARE(QString::fromStdString(r3.error().code), QStringLiteral("regen.unknown_stored_strategy"));
         QVERIFY(r3.error().message.find("retired_engine") != std::string::npos);
         QCOMPARE(midi::writeSmf(midi::compositionToSmf(c3)), before3);
+        // Research rulings 2026-12-10 section 21 (FR-009a): an imported or pipeline-made track records a sentinel, not
+        // an engine; it gets the role default with the origin reported, never the unknown-engine refusal.
+        for (const char* sentinel : {"import", "pipeline"}) {
+            auto c4 = song();
+            for (auto& t : c4.tracks) if (t.role == TrackRole::Lead) t.engine = sentinel;
+            RegenSpec s4 = spec;
+            s4.tracks = {byRole(c4, TrackRole::Lead)->id};
+            auto r4 = regenerateRegion(c4, s4);
+            QVERIFY2(r4.ok(), sentinel);
+            QCOMPARE(r4.value().strategies.size(), std::size_t(1));
+            QVERIFY(r4.value().strategies[0].second.origin == StrategyOrigin::RoleDefault);
+            QCOMPARE(QString::fromStdString(r4.value().strategies[0].second.text()),
+                     QStringLiteral("contour_arch (role default (track origin: %1))").arg(QLatin1String(sentinel)));
+        }
     }
 };
 
