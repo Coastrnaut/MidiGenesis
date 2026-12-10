@@ -16,6 +16,24 @@ through product calls, and (d) one planted schema mismatch and one planted corru
 oracle stays Python and a redesign takes a new id. The slice row requires the independent reference to be reviewed before
 the Python goes.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: What is the native oracle's CTest name, runner and pass line? → A: `governance.workspace_sqlite_oracle_native`, program
+  `workspace_sqlite_oracle_native` in mg_qt_tests, pass `workspace_sqlite_oracle_native: OK`; planted runs
+  `governance.workspace_sqlite_oracle_native_planted_schema` and `..._planted_corrupt` pass on
+  `workspace_sqlite_oracle_native: FAILED` (WILL_FAIL is not used, so a crash does not count as a pass).
+- Q: How does the oracle start the fixture and read its JSON? → A: QProcess and QJsonDocument (Qt Core), argv
+  `<fixture> --program workspace_sqlite_fixture <work dir>` as the Python oracle does.
+- Q: How are planted copies made? → A: The oracle copies workspace.sqlite (after a WAL checkpoint by opening and closing
+  a separate read-write test connection on the copy only) and edits the copy: schema plant updates the sha256 of the
+  highest schema_migrations row; corruption plant overwrites 64 bytes at offset 4096 (inside page 2) with 0xFF.
+- Q: Where is the assertion map? → A: `evidence/test_workspace_sqlite_oracle.assertion-map.md`, one row per Python
+  `check(` call, new id WSO-<old line>.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead, who retires family D, and the research reviewer, who owns the D2 ruling and must
