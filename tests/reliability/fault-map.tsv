@@ -24,4 +24,4 @@ R3-04	Studio killed during an approval	studio, workspace commit	MG-561	test_cras
 R3-05	Damaged song files, backups and archives	workspace (SQLite), archives	MG-564	test_fault_corruption	covered		pending
 R3-06	Archive moved between machines and folders	portable archive	MG-567	test_fault_archive_portability	covered		pending
 R3-07	Consent changed while a request is in flight	consent and provider pipeline	MG-566	test_fault_consent_race	covered		pending
-F40-19	Project save over a folder: the io.backup refusal message names no path	project save (src/core/project.cpp)	R8F40-AC03		gap	finding for F08: saveProject replaces the writer's io.backup message with "cannot create backup; original preserved"; core.r8_reliability_write_real prints it as a FINDING (MG-1092 evidence/findings.md)	pending
+F40-19	Project save over a folder: the io.backup refusal names the path	project save (src/core/project.cpp)	R8F40-AC03	core.r8_reliability_write_real	covered		pending
