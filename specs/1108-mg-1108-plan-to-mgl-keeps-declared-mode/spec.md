@@ -41,6 +41,12 @@ is not affected on this prompt because its pad register drops the tenth.
 - Q: Do the A0 arm and the frozen MG-286 report change? → A: The A0 composition for P001 does not change (its pad
   register drops the tenth); any A0 replay cell that changes is reported by `cli.r6_studio_lab_commands` and the
   replay tests and listed as above, never silently edited.
+- Q: If the F# is gone but the notes-only estimate still reads D major (the FB-029 third-poor case), is the estimator
+  changed here? → A: No. The estimator is FB-029's scope; this feature then does not claim SC-001's estimate part and
+  reports the result to the lead with the measured shares, instead of tuning the estimator or the test threshold.
+- Q: Are other engines with fixed major intervals audited here? → A: Only engines that sound in the P001 A1/A2
+  realisation are in scope (PAD, PIANO, LEAD, BASS, measured per track); other engines found with a fixed major third
+  are listed in the implement notes as follow-ups, not changed.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -86,6 +92,7 @@ no chord sounds, so a minor chord or a minor key gets a minor third and a major 
 
 - Chord with both a major and a minor third (for example a split-third symbol): the major third, as before.
 - Swell root outside the key scale and no chord third: no third (never an invented raised degree).
+- A1 refinement adds a raised third through its operators: measured per arm; the acceptance holds for A1 as well.
 - Non-heptatonic scales (pentatonic, blues): the scale's major third above the root if present, else its minor third,
   else none.
 - The swell's top note still obeys the track register; a dropped note is dropped as before.
