@@ -132,10 +132,11 @@ without transitions.
 - **FR-001**: The system MUST compose a song from: an 8-bar source composition (its tracks, its chord list, its tempo
   and meter), an ordered list of sections (label, type, bars, energy, role list, carries-source flag, transition-in:
   none, fill or pickup), the requested total bars, a preset id and a seed.
-- **FR-002**: Refusals with no output: source not exactly 8 bars (`song_from_source.bad_source`); no chord in the
+- **FR-002**: Refusals with no output: source not exactly 8 bars (its length as its sections declare, or without
+  sections the bar holding its last note end) or a note ending after bar 8 (`song_from_source.bad_source`); no chord in the
   source (`song_from_source.no_harmony`); section bars not summing to the requested total
   (`song_from_source.bar_mismatch`); section count or bars out of bounds, or an unknown transition kind
-  (`song_from_source.bad_sections`); unknown preset (the preset lookup's code).
+  or a transition into the first section (`song_from_source.bad_sections`); unknown preset (the preset lookup's code).
 - **FR-003**: The output MUST be exactly the requested bars long with the requested sections in order; its chord list
   is the source chord list repeated every 8 bars and cut at section ends; its tempo and meter are the source's.
 - **FR-004**: Source tracks MUST be copied into every section that carries the source and lists the track's role, as
@@ -150,8 +151,8 @@ without transitions.
 - **FR-007**: The diagnosis MUST compare a song with its request and return MG-1054 findings:
   `arrangement.truncated` (fewer bars than requested), `arrangement.repeat_only` (every track's notes equal the plain
   repetition of the source), `arrangement.role_missing` (a listed role with a track has no note in a section),
-  `arrangement.role_unexpected` (a track has a note starting in a section that does not list its role, outside a
-  transition window), `arrangement.protected_changed` (a protected note differs from the source copy),
+  `arrangement.role_unexpected` (a track other than Transitions has a note starting in a section that does not list
+  its role, outside a transition window), `arrangement.protected_changed` (a protected note differs from the source copy),
   `arrangement.transition_scope` (a Transitions note outside every requested window).
 - **FR-008**: The comparison MUST run three arms on one brief: repeat_only (the source repeated to the total bars),
   existing (the song engine with the preset, the same sections and seed) and proposed (FR-001), returning per arm the
