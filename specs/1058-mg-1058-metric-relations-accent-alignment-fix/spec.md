@@ -108,10 +108,11 @@ target is never used (R12 §3.4 failure mode 4).
 - **FR-003**: The metric card text for rhythm.accent_alignment MUST state the corrected relation and the failure
   modes listed in story 1, scenario 3; the generated card and relation documents are regenerated from the registry.
 - **FR-004**: The declaration check MUST refuse a weight profile whose target names a metric without a non-zero
-  weight in that profile; the progressive_trance syncopation target is removed (it never contributed), leaving every
+  weight in that profile, over every genre and every preset profile and over a planted profile built by the check;
+  the progressive_trance syncopation target is removed (it never contributed), leaving every
   composite value unchanged.
-- **FR-005**: The change lands only after the lead reports the E41 run done and its quiet window closed; the E41
-  deviation note records the old and new table sha256; RC1 reports keep the old cell as run.
+- **FR-005**: The change lands only after the lead messages this slot that the E41 run is done and its quiet window
+  closed; the E41 deviation note (written by the lead, not by this feature) records the old and new table sha256; RC1 reports keep the old cell as run.
 - **FR-006**: No other declaration, metric formula or weight changes.
 
 ### Key Entities
@@ -127,6 +128,9 @@ target is never used (R12 §3.4 failure mode 4).
 - **SC-001**: accent_alignment equals the hand values on A1, A1 x0.82 (2 variants), A3 and A4 to 1e-9 (5 of 5).
 - **SC-002**: The new declaration holds on 5 of 5 fixtures; the old one fails on A1.
 - **SC-003**: 0 weight-profile targets without weight after the fix; the planted zero-weight profile is refused.
+- **SC-005 (evidence)**: SC-001..SC-003 by `core.r6_metric_relation_declarations`
+  (tests/r6/metamorphic/relation_declarations_check.cpp); SC-004 by the existing composite and metric-card tests
+  (`-R "composite|r6_metric_(validity|cards)"`) in the targeted run log.
 - **SC-004**: Composite values on the existing composite fixtures are identical before and after.
 
 ## Assumptions
