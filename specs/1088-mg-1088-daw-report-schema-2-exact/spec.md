@@ -59,8 +59,9 @@ the same (each fails and names the note).
    (track, channel, pitch, velocity, start and end), and exit is 1.
 3. **Given** one interior note's end moved by one tick, or its velocity changed by one, **When** the comparator runs,
    **Then** `notes_exact` is `DIFFER` naming that note, exit 1.
-4. **Given** a file with two identical notes at the same time and a report that lists that note once, **When** the
-   comparator runs, **Then** `notes_exact` is `DIFFER` (multiset compare, a repeated note is never merged).
+4. **Given** a file with two identical notes at the same time and a report that lists that note once and, in place
+   of the second copy, a duplicate of another file note (so the count stays the same), **When** the comparator runs,
+   **Then** `notes_exact` is `DIFFER` (multiset compare, a repeated note is never merged).
 
 ---
 
@@ -137,6 +138,8 @@ re-checked after it: same bytes, exit 0.
 - Notes on different channels with the same pitch and time are distinct tuples.
 - Positions that differ by less than the tolerance (report rounding at 6 decimals) agree; any difference of one tick or
   more never agrees at the supported divisions (up to 960 PPQ and the fixture's division).
+- A host position that does not fall within the tolerance of any whole file tick (off grid) matches no file note or
+  event and is listed with "off grid".
 - Muted host notes: listed with `muted` true; a muted note never matches a sounding file note (SMF has no mute), so it
   is a difference.
 - Text, sysex and meta events stay outside this exact compare (markers and tempo/meter keep their own checks).
@@ -161,9 +164,11 @@ re-checked after it: same bytes, exit 0.
   tolerance `1e-6` (twice the 6-decimal report rounding);
   the comparator MUST refuse a file whose division makes half a tick not larger than this tolerance (division above
   500000), so one tick of difference can never agree.
-- **FR-005**: Each difference MUST be listed as one line: "file note missing in host: track T ch C pitch P vel V
-  start S end E" or "host note not in file: ..." (and the same for events with kind, number and value); at most 20
-  lines per check and track, then "... and N more".
+- **FR-005**: Each difference MUST be listed as one line in the forms of
+  [contracts/report-schema-2.md](contracts/report-schema-2.md): "<track>: file note missing in host: ch C pitch P vel
+  V start Q (tick T) end Q (tick T)" or "<track>: host note not in file: ch C pitch P vel V start Q end Q" (plus
+  "muted" / "off grid" when they apply), and the same for events with kind, number and value; at most 20 lines per
+  check and track, then "<track>: ... and N more".
 - **FR-006**: A schema 2 report with a missing note or event list MUST give `DIFFER` with a reason; an unknown
   `schema_version` (not 1 or 2) MUST fail the run with "unsupported report schema N".
 - **FR-007**: Reports without `schema_version`, or with 1, MUST give exactly the same output lines and stored
@@ -174,14 +179,15 @@ re-checked after it: same bytes, exit 0.
   `daw.reaper_schema2_exact` (the agreeing fixture passes; each planted negative is detected with the expected check
   and line) and `daw.reaper_schema1_unchanged` (schema 1 fixture, stored record unchanged). Planted negatives are made
   at test time from the one committed agreeing report by exact text replacements, each required to match once.
-- **FR-013**: The run-root version gate (newest run at export version 2 or later) is unchanged; requiring schema 2 or
-  export version 3 for the newest run is MG-1091's scope.
 - **FR-010**: The planted negatives MUST keep the note count and pitch range of the agreeing report: one interior
-  pitch, one note end, one velocity, one dropped duplicate note, one CC value, one pitch-bend value, one meter marker.
+  pitch, one note end, one velocity, one duplicate note replaced by a copy of another note, one CC value, one
+  pitch-bend value, one meter marker.
 - **FR-011**: No real host run is part of this feature; R8F22-AC01/AC03 host parts stay "not run" until an owner or
   operator run with a supplied REAPER. Nothing in this feature claims a host pass.
 - **FR-012**: The feature MUST NOT contact the network, run any provider, or read or write `.autonomy/evidence`,
   `out/`, or the frozen bin-root; fixtures are small hand-written files committed under `tests/daw/`.
+- **FR-013**: The run-root version gate (newest run at export version 2 or later) is unchanged; requiring schema 2 or
+  export version 3 for the newest run is MG-1091's scope.
 
 ### Key Entities
 
