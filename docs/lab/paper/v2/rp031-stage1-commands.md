@@ -245,3 +245,9 @@ not edited.
 - **Variance block statistic** (added 2026-12-09, about 19:15 EST, still before any adherence value): no single
   test-retest statistic is registered, so the variance block reports only per-brief range and SD of adherence over
   the four arm A samples and their medians over briefs. No ICC or test is added.
+- **Undefined realised key** (added 2026-12-09, about 19:50 EST, before any adherence value): on the frozen build the
+  notes-only key estimate returns its legacy C major for empty or flat pitch input (key_estimate.cpp:113-127), and
+  brief_adherence.cpp:717-739 emits that key with no defined check, so a C major brief can be "met" on no evidence
+  (REV-12 construct checks, rev12-construct-checks.md). The primary analysis keeps the registered E63 rule unchanged. A
+  sensitivity row recounts adherence with the key verdict set to not met wherever the realised song has no notes or a
+  flat pitch-class distribution (confidence 0), and the report gives the number of such cells per arm.
