@@ -16,6 +16,7 @@
 #                  mg_embed_resources(TARGET mg_core MANIFEST <file> OUT <dir>)
 # Script mode:     cmake -DMANIFEST=<file> -DROOT=<repo root> -DOUT=<dir> -P cmake/MidiGenesisResources.cmake
 #                  prints `resources: OK (<n> rows)` after writing the sources into OUT; exits non-zero otherwise.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST, CMP0054) as in the top-level project
 include_guard(GLOBAL)
 
 # Validates MANIFEST against the files below ROOT. Sets <out_problems> to the list of problem lines (empty when valid),
