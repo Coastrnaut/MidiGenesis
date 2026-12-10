@@ -40,7 +40,8 @@ the spec (SC-001..004) and are written before the code.
 
 ## Phase 7: Polish
 
-- [ ] T017 Run the targeted tests through the test token: `^evidence\.r8_kit_`, `^governance\.`, `^docs\.`; record results here
+- [X] T017 Run the targeted tests through the test token: `^evidence\.r8_kit_`, `^governance\.`, `^docs\.`; record results here
+  Results 2026-12-10 (slot-1, test token, Release Ninja, head after da5adfc94): r8_kit_ plus evolution.scoped_request 39/39 passed; docs 49/49 passed; governance 350 run: the 16 wrong_build stale-binary failures (r6_runner_*, r6_pipeline_reuse, r6_selfcheck_*, r6_reproduce_*, r6_release_*, r6_evidence_build_configurations) pass on a fresh full build (rerun 16/17), r6_model_ref_single_source fixed and passing, quality_gate and quality_gate_negative pass after the T11 fake-key fix (da5adfc94); remaining failures are the known integ ones not to fix: EBR-007 (r6_evidence_build_record), r8_dispositions, r8_spec_readers, r8_loc_census.
 - [X] T018 Note the MG-1069 seam in `specs/1046-mg-1046-kit-dev-corpus-promotion/plan.md` (record id = file sha256; no lifecycle writes here)
 
 ## Dependencies
