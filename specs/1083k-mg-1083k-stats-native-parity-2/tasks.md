@@ -37,7 +37,7 @@ build/test tokens from the slot root.
 
 ## Phase 5: User Story 3 - Findings and remaining work (P2)
 
-- [ ] T013 [US3] Write specs/1083k-mg-1083k-stats-native-parity-2/evidence/findings.md: coverage before/after, run of record, findings with proposed classes, remaining uncovered functions with reason and estimate
+- [X] T013 [US3] Write specs/1083k-mg-1083k-stats-native-parity-2/evidence/findings.md: coverage before/after, run of record, findings with proposed classes, remaining uncovered functions with reason and estimate
 
 ## Phase 6: Polish
 
