@@ -67,7 +67,7 @@ only the paired units; it never drops the attempt silently.
 
 1. **Given** the E17 recorded dev case where one seed timed out, **When** the entry analysis runs, **Then** the call
    listing keeps the timed-out attempt (exit `timeout`), the primary n is 24 units valued over the paired seeds, and
-   no unit is dropped from the record.
+   no unit is dropped from the record (24 units counted, none listed as excluded).
 2. **Given** the E17 recorded dev case where every seed of song main-12 failed, **When** the analysis runs, **Then**
    main-12 is named in the excluded technical units and n is 23.
 3. **Given** the E17 recorded void case with the failed song, **When** the analysis runs, **Then** the written raw
@@ -161,7 +161,8 @@ approved estimand should instead be not_estimable is a research decision recorde
 - **FR-010**: No entry code (`tools/evidence/entries/**`), `scripts/experiments/**`, registration file, old harness
   (`tests/r6/**`) or the MG-1015 crosswalk changes in this feature.
 - **FR-011**: The tests are offline, Qt-free and written in C++ and CMake only.
-- **FR-012**: A `retained` row MUST NOT name a test registered from `tests/r6/` or a `research.r7_equiv_*` harness.
+- **FR-012**: A `retained` row MUST NOT name a `research.r6_*` test (registered from `tests/r6/`) or a
+  `research.r7_equiv_*` harness, and a `harness` row MUST name a `research.r6_*` test; the map check fails otherwise.
 
 ### Key Entities
 
@@ -174,7 +175,7 @@ approved estimand should instead be not_estimable is a research decision recorde
 ### Measurable Outcomes
 
 - **SC-001**: 20 of 20 entries (18 invariant-tests + E29 + E31) have at least one map row; 0 named tests missing.
-- **SC-002**: The map check detects each of its planted failures (at least 7) and passes on the committed map.
+- **SC-002**: The map check detects each of its planted failures (at least 8: the 7 of FR-003 and FR-012) and passes on the committed map.
 - **SC-003**: 3 new invariant tests pass with hand-written expected values covering AC02 (3 scenarios), AC04 (3) and
   AC05 (2).
 - **SC-004**: Each new test fails on at least 1 planted input mutation (recorded evidence).

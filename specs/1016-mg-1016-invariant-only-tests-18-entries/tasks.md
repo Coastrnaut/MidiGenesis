@@ -13,7 +13,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Confirm the include order: `tests/r6/r7/entry_cases.cmake` (target `r7_entry_cases`) is defined before `tests/evidence/entries/CMakeLists.txt` is included; if not, guard the minv registrations so they are added only when the target exists (no edit to tests/r6/**)
+- [ ] T002 Confirm the include order: `tests/r6/r7/entry_cases.cmake` (target `r7_entry_cases`) is included through `tests/governance/CMakeLists.txt` (tests/CMakeLists.txt line 41) before `tests/evidence/CMakeLists.txt` (line 72); keep the `if(TARGET r7_entry_cases)` guard so builds without it skip the minv registrations (no edit to tests/r6/**)
 
 ## Phase 3: User Story 2 - step loops keep the failed iteration (P1, AC02)
 
@@ -41,7 +41,7 @@
 **Independent test**: `ctest -R "^evidence\.r8_invariant_map"`.
 
 - [ ] T009 [US1] Write `tests/evidence/entries/minv/invariants.tsv`, header `entry invariant kind test assertion successor notes` (tab-separated): kind one of `native-new`, `retained`, `harness`, `pending`; test `-` only for `pending`; no tab, `;`, `[` or `]` in a field; rows for the 18 invariant-tests entries plus E29 and E31 per research R5 (each entry a `harness` row naming `research.r6_eNN`; E06 assertion E06-22, E29 assertion E29-21; native-new rows for E17, E42, E31; retained rows only with tests present in the configured list; partial coverage says `partial`; pending rows for E08 recovery (MG-1085), E41 relations (F13), E51/E52 oracle boundary (F34 MG-1049/MG-1050))
-- [ ] T010 [US1] Write `tests/evidence/entries/minv/invariant_map.cmake` per contracts/invariant-map.md: reads the map and the MG-1015 crosswalk, gets registered test names from `-DTESTS_FILE` or `ctest --show-only=json-v1 --test-dir <BUILD_DIR>`, and fails with `invariant_map: FAIL <entry> <field>: <detail>` on each FR-003 problem and the FR-012 rule; prints counts per kind and the not-yet-retirable list; `r8_invariant_map: OK ...` only when clean
+- [ ] T010 [US1] Write `tests/evidence/entries/minv/invariant_map.cmake` per contracts/invariant-map.md (FR-003 and FR-012, including "harness rows name research.r6_*"): reads the map and the MG-1015 crosswalk, gets registered test names from `-DTESTS_FILE` or `ctest --show-only=json-v1 --test-dir <BUILD_DIR>`, and fails with `invariant_map: FAIL <entry> <field>: <detail>` on each FR-003 problem and the FR-012 rule; prints counts per kind and the not-yet-retirable list; `r8_invariant_map: OK ...` only when clean
 - [ ] T011 [US1] Write `tests/evidence/entries/minv/invariant_map_selftest.cmake`: planted maps and test lists under `-DWORK` for each failure (uncovered entry, unknown entry, unknown kind, non-pending without test, pending with test, unregistered test, native-new not ours, retained naming research.r6_*), each must FAIL naming the entry; the committed map with a planted full test list must pass; prints `r8_invariant_map_selftest: OK`
 - [ ] T012 [US1] Register `evidence.r8_invariant_map` (`-DBUILD_DIR=${CMAKE_BINARY_DIR} -DCTEST=${CMAKE_CTEST_COMMAND}`) and `evidence.r8_invariant_map_selftest` in `tests/evidence/entries/minv/CMakeLists.txt`, LABELS evidence, TIMEOUT 300
 
