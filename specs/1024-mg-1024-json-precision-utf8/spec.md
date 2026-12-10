@@ -12,6 +12,21 @@
 `F08-shared-utilities.md` on `round8/plan-f07-f08` (§2.2, §2.3 JSON, §3.3 JSON, §6, §9 Q3), folded in here.
 Predecessors: MG-1023 (error registry and string helpers) and MG-1006 (caller map); implementation waits for both.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: In what form does a strict-mode error report where the problem is? → A: The message ends with
+  ` at offset <N>`, where N is the zero-based byte offset of the start of the number literal or of the first byte of
+  the bad UTF-8 sequence, matching the existing `json.trailing` message form.
+- Q: Does the writer check UTF-8 of strings that were built in memory rather than parsed? → A: No. Serialization is
+  unchanged in this feature; a writer-side check is part of the later strict-by-default decision (FR-011).
+- Q: Does the existing unsigned-integer constructor assert or change behaviour above the signed maximum? → A: No. It
+  is documented as in-range only and keeps today's behaviour in every build type; callers that can exceed the range
+  move to the checked factory (listed in the plan from the MG-1006 caller map).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are developers and tools that read and write JSON records through the core JSON value (project files,
@@ -131,11 +146,12 @@ each forwarding copy with it on the same list.
 ### Functional Requirements
 
 - **FR-001**: The JSON reader MUST offer a strict mode in which an integer literal (no fraction, no exponent) outside
-  the signed 64-bit range is refused with `json.int_range` and its byte offset, instead of becoming a floating-point
+  the signed 64-bit range is refused with `json.int_range` and its byte offset (message suffix ` at offset <N>`), instead of becoming a floating-point
   value.
 - **FR-002**: The JSON reader MUST offer, in strict mode, a raw UTF-8 check of every string (keys and values) that
   refuses invalid sequences (bad continuation, overlong, encoded surrogates, code points above U+10FFFF, truncated
-  sequences) with `json.utf8` and the byte offset.
+  sequences) with `json.utf8` and the byte offset of the first bad byte (message suffix ` at offset <N>`).
+  Serialization of in-memory strings is not checked by this feature.
 - **FR-003**: Strict mode MUST be selectable per call through the parse options (both checks off by default) and
   through one strict entry point that turns both on; the default parse behaviour MUST stay byte-for-byte the same as
   today.
