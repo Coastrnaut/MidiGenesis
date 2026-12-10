@@ -12,6 +12,27 @@ workspaces and shortcuts, reduce redundant steps, preserve professional controls
 and §6 R8F23-AC01 (automated part). Predecessors MG-1055 (inspector findings) and MG-1072 (variant distinctness and
 aligned audition). Shared files S19 (studio shell). Implementation starts after MG-1072 is reported converged.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended reversible default (no blocking questions).
+
+- Q: Which files does Export MIDI on the Compose page write? → A: Exactly what File > Export production MIDI writes
+  today (song MIDI file, per-track files, stem metadata, DAW import checklist) into a folder named from the song title
+  inside the chosen folder; the task log names the song MIDI file as the exported file.
+- Q: What counts as one interaction in the step count? → A: One key press or key chord sent to the window, with typing
+  the description counted as one interaction; waiting for the compose job is not an interaction.
+- Q: Where is the task log written? → A: As JSON to the path given by the environment variable
+  `MG_FIRST_SONG_REPORT` when set (the same pattern as the MG-568 keyboard journey report), and the test prints a short
+  summary; nothing is written when the variable is unset.
+- Q: Which redundant steps are removed if the audit finds none on a path? → A: Only steps the inventory marks
+  "removed" with a reason are removed; an empty removal list is a valid outcome and SC-002 then holds with equal counts.
+  Removal is limited to the Simple level and the Compose page; menus and Professional controls are never removed.
+- Q: How does a keyboard user reach Export MIDI on the page? → A: As a page button in the Tab order right after the
+  primary next action, with no new global shortcut; the keyboard guide names it ("Tab to Export MIDI and press Space")
+  and File > Export production MIDI stays the menu path.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Compose, listen and export a first song without leaving Compose (Priority: P1)
@@ -31,8 +52,8 @@ parses, and holds the created song's notes; the run writes a task log.
 **Acceptance Scenarios**:
 
 1. **Given** a new window with no song and no provider configured, **When** the person describes a song and creates it,
-   **Then** after the job is done the page names Listen as the primary next action and offers Export MIDI and Open in
-   Edit as further ways on, and nothing is sent to any provider.
+   **Then** after the job is done the page names Listen as the primary next action and offers Export MIDI (a page
+   button in the Tab order after the primary action) and Open in Edit as further ways on, and nothing is sent to any provider.
 2. **Given** a created song that was never played, **When** the person chooses Export MIDI and confirms a folder,
    **Then** a playable song MIDI file is written there through the existing export path, the page says in words where
    it was written (file name, no full path in the status), and the song, its revision and its locks are unchanged.
@@ -128,19 +149,23 @@ read "not evaluated".
   writer used by File > Export production MIDI) into a folder the person chooses, with the existing no-silent-overwrite
   rule, and MUST NOT change the song, its revision, selection or locks.
 - **FR-003**: The folder choice MUST be injectable for automated runs (a provider replacing the dialog), as the existing
-  journeys do for Save.
+  journeys do for Save. The export writes what File > Export production MIDI writes, into a folder named from the song
+  title inside the chosen folder.
 - **FR-004**: The whole Compose path (describe, create, optional listen, export) MUST make zero outbound connections
   and MUST work with no account, no provider profile and no prior project.
 - **FR-005**: A task-path inventory document MUST list, for the start screen, the quick-start wizard, the Simple
   Compose page and the Simple/Professional levels, every step with action, control/key, required/optional and
   disposition; each removed step names its reason and replacement.
-- **FR-006**: Redundant steps marked removed in the inventory MUST be removed from the Simple path; no Professional
-  action, dock or shortcut may be removed (checked against a recorded "before" list).
-- **FR-007**: The keyboard guide on the Compose page MUST mention the export step with its key or menu path, never an
-  unbound key.
+- **FR-006**: Redundant steps marked removed in the inventory MUST be removed from the Simple level and the Compose
+  page only; no menu action, Professional action, dock or shortcut may be removed (checked against a recorded "before"
+  list). An empty removal list is valid when the audit finds no redundant step.
+- **FR-007**: The keyboard guide on the Compose page MUST mention the export step ("Tab to Export MIDI and press
+  Space") and never an unbound key; no new global shortcut is added.
 - **FR-008**: An automated offscreen first-song run MUST drive the path with key events only and write a task log with
   steps, event counts, measured elapsed times, completion, software-observed friction, the exported file name, hash and
-  note count, and "not evaluated" for human time and friction.
+  note count, and "not evaluated" for human time and friction. One interaction is one key press or chord (typing the
+  description counts as one; waiting is not an interaction). The log is JSON written to the path in
+  `MG_FIRST_SONG_REPORT` when that variable is set.
 - **FR-009**: The exported file MUST parse as a standard MIDI file whose notes equal the created song's notes (pitch,
   onset, duration, channel) as exported by the existing path.
 
