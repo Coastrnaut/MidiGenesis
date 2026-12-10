@@ -32,10 +32,22 @@ contracts/candidate-checks.md, quickstart)
 
 ## Phase 6: Polish
 
-- [ ] T011 Build mg_repo_check and run `^governance\.r8_`, `^governance\.(r6_test_honesty|r6_repo_check_batch_parity)$` and `^(governance|docs)\.` through the test token; record results
-- [ ] T012 Tick tasks; update quickstart if commands changed
+- [X] T011 Build mg_repo_check and run `^governance\.r8_`, `^governance\.(r6_test_honesty|r6_repo_check_batch_parity)$` and `^(governance|docs)\.` through the test token; record results
+- [X] T012 Tick tasks; update quickstart if commands changed
 
 ## Dependencies
 
 T001-T002 -> T003-T005 -> US1 (T006-T008) -> US2 (T009) -> US3 (T010) -> T011-T012. T003 and T004 are data files
 ([P] with each other); all C++ tasks share one file.
+
+## Results (2026-12-09)
+
+- `^governance\.r8_` (33 tests, group G11 plus neighbours): all passed, including governance.r8_candidate_checks_selftest
+  (24 cases), _data, governance.r8_disposable_candidate (planted repo: clean pass, docs-read and Python-need blockers,
+  HEAD bind, refusals) and governance.r8_release_candidate. r6_test_honesty and r6_repo_check_batch_parity passed.
+- `^(governance|docs)\.` targeted run (test token, -j 4, --timeout 900): 371/382 finished at 23:34 EST with no new
+  failure from this branch. Known failures: r6_ledger_lint, r6_spec_frozen_at_gate, round6_migration, temp_leak, and
+  the pre-existing r6_evidence_build_record. governance.r7_tests_no_holdout_names and governance.build_token hit their
+  own 120 s timeout under load (no file of either is touched here). r6_journal_kill_points shard 1 raised the known
+  0xC0000142 popup under load and then passed (1151 s); shards 2 and 4 passed.
+- quickstart.md commands are unchanged.
