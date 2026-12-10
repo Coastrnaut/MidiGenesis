@@ -25,7 +25,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T006 Run through the test token `motif_continuity|region_context|variant_jobs|r8_kit_regen_arms|r8_kit_ops_parity`, the area `core\.(edit|regen|selective)|cli\..*regen` and `^(governance|docs)\.`; record results in `specs/1116-mg-1062b-chord-conflict-full-path/evidence/targeted-tests.md` (FR-007, SC-003)
+- [X] T006 Run through the test token `motif_continuity|region_context|variant_jobs|r8_kit_regen_arms|r8_kit_ops_parity`, the area `core\.(edit|regen|selective)|cli\..*regen` and `^(governance|docs)\.`; record results in `specs/1116-mg-1062b-chord-conflict-full-path/evidence/targeted-tests.md` (FR-007, SC-003)
 - [X] T007 `git grep -n test_final_beat_64` shows the strategy only in `tests/core_standalone/motif_continuity_check.cpp` and this feature's specs folder (SC-004, FR-006)
 
 ## Dependencies

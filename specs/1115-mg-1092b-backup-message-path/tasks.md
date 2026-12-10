@@ -26,7 +26,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T007 Build through the build token; run through the test token `r8_reliability_|r8_fault_map|util_save_atomic|project_large_import|workspace_legacy_import` and `^(governance|docs)\.`; record results in `specs/1115-mg-1092b-backup-message-path/evidence/targeted-tests.md` (FR-007, SC-001..SC-003)
+- [X] T007 Build through the build token; run through the test token `r8_reliability_|r8_fault_map|util_save_atomic|project_large_import|workspace_legacy_import` and `^(governance|docs)\.`; record results in `specs/1115-mg-1092b-backup-message-path/evidence/targeted-tests.md` (FR-007, SC-001..SC-003)
 
 ## Dependencies
 

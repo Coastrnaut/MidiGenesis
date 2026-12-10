@@ -25,4 +25,9 @@ Area run (`-j 4`, same test-token run as MG-1092b): 36 of 36 passed, including `
 `git grep -l test_final_beat_64`: only `tests/core_standalone/motif_continuity_check.cpp` and this feature's
 data-model.md, plan.md and tasks.md. The built-in catalog, CLI, MCP, studio and MGL are untouched.
 
-`^(governance|docs)\.`: stopped at 23 of 420 (all passed) on the lead's pause; rerun pending "builds resume".
+`^(governance|docs)\.` (rerun after the lead's "builds resume" for slot-2, one test-token run, `-j 4`, `--timeout 900`):
+**408 of 420 passed, 10 failed, 2 skipped**. Every failure is on the brief's known list: r6_cli_reference_complete,
+r6_evidence_build_record, r6_studio_client_catalog, r8_dispositions, r8_loc_census, r8_repo_check_subcommands,
+r8_module_edges, r8_source_paths, r6_studio_catalog_docs, r6_studio_cli_reference. The two skipped tests,
+r6_corpus_census and r6_critique_stored_corpus, skip when the corpus is absent. No failure output names a file
+changed by this feature. No test failed to start (no 0xc0000142 or -1073741502).
