@@ -81,8 +81,8 @@ set_tests_properties(governance.r6_oracle_smf_parity PROPERTIES TIMEOUT 600
 add_test(NAME oracle.smf_contract COMMAND ${CMAKE_COMMAND}
     "-DSMF=$<TARGET_FILE:mg_oracle_smf>" "-DFF=${MG_FF}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/oracle_smf_contract"
     -P "${MG_FF}/SmfContract.cmake")
-set_tests_properties(oracle.smf_contract PROPERTIES TIMEOUT 300
-    PASS_REGULAR_EXPRESSION "smf contract: [0-9]+ fixtures pinned, [0-9]+/[0-9]+ cases, [0-9]+/[0-9]+ planted rejected")
+# Judged by its exit code (the driver stops with FATAL_ERROR on any failure), so no test-honesty reason is needed.
+set_tests_properties(oracle.smf_contract PROPERTIES TIMEOUT 300)
 
 # MG-863 (R6-287): statistics, ranking and small oracles in C++ (target mg_oracle_stats and its tests).
 include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/stats/Register.cmake")

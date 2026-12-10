@@ -79,6 +79,7 @@ endfunction()
 
 # 1. Fixture bytes: hex listing -> bytes == committed mid == manifest digest.
 file(STRINGS "${C}/manifest.sha256" mlines)
+list(TRANSFORM mlines REPLACE "\r$" "")  # a CRLF checkout keeps the lines comparable
 set(nfix 0)
 file(GLOB hexes "${C}/hex/*.hex")
 foreach(h ${hexes})
@@ -117,6 +118,7 @@ endforeach()
 
 # 2. Cases, planted wrong expectations, mutation runs.
 file(STRINGS "${C}/cases.txt" rows)
+list(TRANSFORM rows REPLACE "\r$" "")
 foreach(row ${rows})
     if(row MATCHES "^#" OR row STREQUAL "")
         continue()
