@@ -288,3 +288,13 @@ if(Python3_EXECUTABLE)
                          PASS_REGULAR_EXPRESSION "r7_op_new_experiment: OK"
                          FAIL_REGULAR_EXPRESSION "FAIL |r7_op_new_experiment: FAILED")
 endif()
+# MG-1110: the brief overlap audit (mg_evidence audit measure | overlap | fingerprint) on dev fixtures: rules file by
+# sha256, research goldens (text and motif), counts-only report, keyed hashes with no key leak, corpus forms.
+foreach(_mg_audit rules text motif report key corpus)
+    add_test(NAME evidence.r8_audit_${_mg_audit}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/audit"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_audit_${_mg_audit}" "-DREPO=${PROJECT_SOURCE_DIR}"
+                     "-DPY=${Python3_EXECUTABLE}" -DMODE=${_mg_audit} -P "${CMAKE_CURRENT_LIST_DIR}/audit/audit.cmake")
+    set_tests_properties(evidence.r8_audit_${_mg_audit} PROPERTIES LABELS evidence TIMEOUT 600
+                         PASS_REGULAR_EXPRESSION "r8_audit_${_mg_audit}: OK")
+endforeach()

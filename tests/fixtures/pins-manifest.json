@@ -748,6 +748,16 @@
       "why": "MG-908 registry test: the all-zero digest is a planted wrong entry hash for the entry_hash_mismatch case, test input, not an output pin"
     },
     {
+      "glob": "tests/evidence/audit/rules-*.json",
+      "class": "input",
+      "why": "MG-1110 audit rules fixtures: rules_doc_sha256 names the research rules document (r14-audit-rules.md at c9160a445, r14-brief-authoring.md at 88ef63c85) the fixture was transcribed from; the tool reports it, it is not an output pin"
+    },
+    {
+      "glob": "tests/evidence/audit/audit.cmake",
+      "class": "input",
+      "why": "MG-1110 audit test: planted HMAC keys (hex form) written to a temporary folder for the key-leak scan, test inputs, not output pins"
+    },
+    {
       "glob": "tests/evidence/registry/transcript.cmake",
       "class": "input",
       "why": "MG-908 transcript test: the all-zero digest is a planted wrong prev_sha256 for a tamper copy, test input, not an output pin"
