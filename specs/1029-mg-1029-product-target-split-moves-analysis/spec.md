@@ -153,7 +153,9 @@ unchanged; the timing row is recorded after the paid window.
   capability folders, except files found to be blocked (FR-006), which stay in place; midi and export
   sources stay flat; public headers under `include/midigenesis/` MUST NOT move.
 - **FR-006**: A source named by a frozen or pinned record MUST NOT move; the list of such sources and the record
-  naming each MUST be in the evidence.
+  naming each MUST be in the evidence. A pinned record includes a checked reference guide whose source paths a
+  guide-facts CTest verifies (research-owned, not edited by this feature); its follow-up (update the guide paths, then
+  move the files) is named in the evidence.
 - **FR-007**: Every active test, tool, CMake and CI reference to a moved source path (literal path, glob or folder
   scan; folder scans reviewed one by one and listed in the evidence) MUST be updated in the same change; historical documents and specs MUST NOT be edited.
 - **FR-008**: A stale-path check MUST fail when an active file (under `cmake/`, `tools/`, `tests/`, `scripts/`,

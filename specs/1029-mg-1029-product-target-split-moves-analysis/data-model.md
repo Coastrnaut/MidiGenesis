@@ -19,7 +19,8 @@ moves twice, no public header moves.
 ## Blocker list (evidence/blockers.tsv): `path	kind	record`
 
 kind: `frozen` (hash, freeze, deviation, pin or seal record), `registration` (ledger registration path),
-`product-text` (a product string literal names the path).
+`product-text` (a product string literal names the path), `checked-doc` (a reference guide under
+`docs/lab/reference/guides/` whose paths a guide-facts CTest checks; research-owned, pinned).
 
 ## Edge table (tests/governance/r8/module-edges.tsv): `from	to	files	note`
 

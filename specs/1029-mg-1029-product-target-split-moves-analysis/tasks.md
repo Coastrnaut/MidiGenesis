@@ -77,4 +77,4 @@ MVP is US1 (units with byte-equal programs). US2 and US3 follow on the same bran
 
 ## Phase 7: Convergence
 
-- [ ] T028 Record the blocker kind `checked-doc` (a reference guide whose paths a guide-facts CTest checks, research-owned) as a pinned record in spec.md FR-006 and data-model.md blocker kinds, and name the research follow-up (update the guide paths, then move budget/online_offer/privacy/response_isolation) per FR-005/FR-006 (partial)
+- [x] T028 Record the blocker kind `checked-doc` (a reference guide whose paths a guide-facts CTest checks, research-owned) as a pinned record in spec.md FR-006 and data-model.md blocker kinds, and name the research follow-up (update the guide paths, then move budget/online_offer/privacy/response_isolation) per FR-005/FR-006 (partial)
