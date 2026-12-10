@@ -90,8 +90,8 @@ registered under the docs class.
 
 ### Edge Cases
 
-- A ledger that cannot be read or has no feature list makes the critical check fail with an input defect naming the
-  ledger (never a pass with an empty feature set).
+- A ledger that cannot be read, is not valid JSON, has no feature list or lacks the round4/round5 baseline counts
+  makes the critical check fail with `DEFECT input ledger: ...` (never a pass with an empty feature set).
 - `moved_by` absent, null or empty stays allowed (as before).
 - The typed UX inventory (`inventory.json`) stays an input of the critical check; moving it out of docs belongs to the
   docs restructure (F43/F44), recorded in the assertion map.
@@ -124,7 +124,8 @@ registered under the docs class.
 
 - **SC-001**: 1 of 1 structured mutant fails with the field reason.
 - **SC-002**: 3 of 3 editorial changes pass the critical check.
-- **SC-003**: the critical check on the real repository passes with the same item and coverage counts as before.
+- **SC-003**: the critical check on the real repository passes with the same item count and inventory-coverage count as
+  before the change, 0 orphans and 0 defects.
 - **SC-004**: every rule (12) appears in the assertion map; 0 critical rules read prose after the change (the docs-view
   rule reads only the generated view).
 
