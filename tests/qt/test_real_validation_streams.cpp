@@ -89,6 +89,7 @@ private slots:
     void keySubsetNeverLeavesItsKeys();
     void streamSeed();
     void twoLedgersNoCrossWrites();
+    void p1StreamBesideOptimised();
 
 private:
     QTemporaryDir dir_;
