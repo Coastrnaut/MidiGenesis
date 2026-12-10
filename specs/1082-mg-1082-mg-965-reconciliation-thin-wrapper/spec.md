@@ -153,16 +153,19 @@ status; each active one has a comparison outcome; historical files are byte-unch
 ### Functional Requirements
 
 - **FR-001**: A reconciliation record MUST list MG-965 T007, T008, T009, T013 and T018 with tasks-file state, actual
-  state (file present or removed, byte size, sha256), the consuming files, the owner decision (amendments 001-003) and
+  state (file present or removed, byte size and sha256 of the bytes with CRLF normalised to LF, so the record is the same
+  on every platform), the consuming files, the owner decision (amendments 001-003) and
   the successor Round 8 feature.
 - **FR-002**: A check MUST recompute the consumers and hashes of FR-001 from the tree and fail, naming the task, on any
   difference.
-- **FR-003**: A census file MUST hold one row per tracked Python file with path, class (native, exception, pending,
+- **FR-003**: A census file MUST hold one row per tracked Python file (extensions `.py` and `.pyw`, any letter case, as
+  listed by the tracked-file index) with path, class (native, exception, pending,
   historical), reason, and the successor (native command and parity test for native, approval reference for
   exception, MG id for pending).
 - **FR-004**: A census check MUST compare the census with the tracked Python files and report the defects unknown,
-  stale, unclassified, pending-without-successor, unapproved-exception and retained-but-not-pending; it passes only with
-  none.
+  stale, unclassified, pending-without-successor, unapproved-exception, empty-reason, duplicate, reconciliation-drift,
+  reconciliation-missing, retained-but-not-pending, retention-mismatch and retention-untagged; it passes only with
+  none. An input file that cannot be read is an error (its own exit status), never a pass and never a defect count.
 - **FR-005**: The approved exception set MUST be exactly: Spec Kit scripts, the DAW host script, the stats parity oracle
   (until the native parity test covers every method), the independent theory reference and citations.py; the
   documentation-system exception is listed as not yet active and admits no file.
@@ -175,7 +178,7 @@ status; each active one has a comparison outcome; historical files are byte-unch
   and no consumer remains; the stats parity oracle is never deleted.
 - **FR-010**: MG-965's spec folder, registration and deviation files, frozen records, pinned docs and research-owned
   Paper v1 files MUST stay byte-unchanged.
-- **FR-011**: Every check is offline, reads only the tracked tree (never the holdout), and runs without Python.
+- **FR-011**: Every check (the one-off Paper v1 report is not a check) is offline, reads only the tracked tree (never the holdout), and runs without Python.
 
 ### Key Entities
 
@@ -193,6 +196,7 @@ status; each active one has a comparison outcome; historical files are byte-unch
 - **SC-003**: All 5 MG-965 tasks have a reconciliation row whose recomputed consumers and hashes match.
 - **SC-004**: Every statistics function of the Paper v1 script has a status, and each active one a comparison outcome;
   a planted wrong value is reported.
+- **SC-006**: The census check finishes in under 5 seconds on the real tree.
 - **SC-005**: 0 bytes change in MG-965's spec folder, registration/deviation files, frozen records and Paper v1 files.
 
 ## Assumptions
