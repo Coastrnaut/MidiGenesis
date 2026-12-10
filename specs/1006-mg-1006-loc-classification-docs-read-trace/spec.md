@@ -171,7 +171,7 @@ records the read under `MG_TRACE_READS`, plus planted strace and record-format t
   no match is `unknown`, listed and reported as a defect (exit 1).
 - **FR-003**: The LOC census MUST write a per-file TSV (path, class, language, physical, nonblank, noncomment) and a
   summary per class and per language with totals, sorted, deterministic.
-- **FR-004**: `mg_repo_check regex-census` MUST list every `std::regex`/`std::wregex` construction and
+- **FR-004**: `mg_repo_check regex-census` MUST list every `std::regex`/`std::wregex` construction
   (one row per pattern; `regex_match`/`regex_search`/`regex_replace` calls are counted per file in the summary) in
   tracked C/C++ files, and every CMake `MATCHES`,
   `string(REGEX ...)` and `list(FILTER ... REGEX ...)` in tracked CMake files, with file, line, engine, pattern
