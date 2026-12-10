@@ -75,6 +75,16 @@ void textCase() {
            "empty inputs");
     expect(t::split("", ',') == std::vector<std::string>{""}, "split empty");
     expect(t::join({}, ",").empty(), "join empty");
+    // MG-1023 T023 (SC-005): at least three hand-written cases per helper.
+    expect(t::asciiLower("MiDi-42_X") == "midi-42_x", "asciiLower mixed");
+    expect(t::asciiLower("[@Z`]") == "[@z`]", "asciiLower neighbours of A-Z unchanged");
+    expect(t::trim("abc") == "abc" && t::trim("\t a b\n") == "a b", "trim more");
+    expect(t::split("abc", ',') == std::vector<std::string>{"abc"}, "split no separator");
+    expect(t::split(",", ',') == std::vector<std::string>{"", ""}, "split separator only");
+    expect(t::join({"x"}, ", ") == "x" && t::join({"a", "b", "c"}, "--") == "a--b--c", "join more");
+    expect(t::replaceAll("aaa", "aa", "b") == "ba", "replaceAll non-overlapping, left to right");
+    expect(t::crlfToLf("\r\n\r\n") == "\n\n" && t::crlfToLf("\r\r\n") == "\r\n" && t::crlfToLf("x\r") == "x\r",
+           "crlfToLf more");
 }
 
 std::vector<mg::exitcode::Row> rowsOf(const std::vector<mg::studio::ExitRow>& rows) {
