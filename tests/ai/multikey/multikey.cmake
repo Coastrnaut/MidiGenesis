@@ -6,10 +6,10 @@ set(_mg871_dir "${CMAKE_CURRENT_SOURCE_DIR}/ai/multikey")
 mg_test_program(mg_core_tests r6_multikey_check "${_mg871_dir}/multikey_check.cpp")
 target_link_libraries(r6_multikey_check PRIVATE mg_core)
 mg_apply_flags(r6_multikey_check)
-foreach(_m IN ITEMS rollover caps no_resend hard_stop)  # hard_stop: chore C32
-    add_test(NAME core.r6_multikey_${_m} COMMAND mg_core_tests r6_multikey_check ${_m} "${CMAKE_CURRENT_BINARY_DIR}/r6_multikey/${_m}")
-    set_tests_properties(core.r6_multikey_${_m} PROPERTIES PASS_REGULAR_EXPRESSION "r6_multikey_check: OK ${_m}")
-endforeach()
+# MG-1034: one family declaration (hard_stop: chore C32), each case its own test and TEMP folder.
+mg_param_tests(FAMILY multikey NAME core.r6_multikey_@CASE@ CASES rollover caps no_resend hard_stop
+    COMMAND mg_core_tests r6_multikey_check @CASE@ "${CMAKE_CURRENT_BINARY_DIR}/r6_multikey/@CASE@"
+    PASS_REGULAR_EXPRESSION "r6_multikey_check: OK @CASE@")
 
 # Planted-key scan over the ledger, the workspace journal, notices, failure texts and a portable archive (Qt: the
 # Windows credential store and the SQLite workspace).

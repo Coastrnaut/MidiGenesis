@@ -487,12 +487,9 @@ foreach(_albumcheck album_palette_check album_arc_shuffle_check album_dup_screen
   target_link_libraries(${_albumcheck} PRIVATE mg_core)
   mg_apply_flags(${_albumcheck})
 endforeach()
-add_test(NAME core.r6_album_palette COMMAND mg_core_tests album_palette_check "${MG_FIXTURE_DIR}")
-add_test(NAME core.r6_album_arc_shuffle COMMAND mg_core_tests album_arc_shuffle_check "${MG_FIXTURE_DIR}")
-add_test(NAME core.r6_album_dup_screen COMMAND mg_core_tests album_dup_screen_check "${MG_FIXTURE_DIR}")
-set_tests_properties(core.r6_album_palette PROPERTIES PASS_REGULAR_EXPRESSION "album_palette_check: OK")
-set_tests_properties(core.r6_album_arc_shuffle PROPERTIES PASS_REGULAR_EXPRESSION "album_arc_shuffle_check: OK")
-set_tests_properties(core.r6_album_dup_screen PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_screen_check: OK")
+# MG-1034: one family declaration, each case its own test and TEMP folder (tests/cmake/MidiGenesisParamTests.cmake).
+mg_param_tests(FAMILY album_checks NAME core.r6_album_@CASE@ CASES palette arc_shuffle dup_screen
+    COMMAND mg_core_tests album_@CASE@_check "${MG_FIXTURE_DIR}" PASS_REGULAR_EXPRESSION "album_@CASE@_check: OK")
 # MG-759 (R6-100): song-to-song key, tempo and seam relations of an album (declared relations checked against the notes-only
 # key and the realised tempo; album seams on the joined 4-bar windows equal the frozen MG-756 section-seam values).
 foreach(_albumrel album_relations_check album_seams_check)
@@ -535,9 +532,9 @@ foreach(_mg674 IN ITEMS recheck_gate plan_brief_conflict plan_brief_scripted_app
     mg_test_program(mg_core_tests r6_${_mg674}_check ${PROJECT_SOURCE_DIR}/tests/orchestration/recheck/${_mg674}_check.cpp)
     target_link_libraries(r6_${_mg674}_check PRIVATE mg_core)
     mg_apply_flags(r6_${_mg674}_check)
-    add_test(NAME core.r6_${_mg674} COMMAND mg_core_tests r6_${_mg674}_check)
-    set_tests_properties(core.r6_${_mg674} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg674}_check: OK")
 endforeach()
+mg_param_tests(FAMILY recheck NAME core.r6_@CASE@ CASES recheck_gate plan_brief_conflict plan_brief_scripted_approval
+    COMMAND mg_core_tests r6_@CASE@_check PASS_REGULAR_EXPRESSION "r6_@CASE@_check: OK")
 # MG-755 (R6-248): the metricCatalog() comment in analysis.h states the catalogue size (one number, read by the test and
 # compared with metricCatalog().size()) and names the metric registry; self-checked on doctored comments (every preset).
 mg_test_program(mg_core_tests r6_metric_catalog_comment_check ${PROJECT_SOURCE_DIR}/tests/r6/claims_code/metric_catalog_comment_check.cpp)
@@ -552,9 +549,9 @@ foreach(_mg678 IN ITEMS cap_hits plan_budget_precheck requested_form)
     mg_test_program(mg_core_tests r6_${_mg678}_check ${PROJECT_SOURCE_DIR}/tests/ai/budget/${_mg678}_check.cpp)
     target_link_libraries(r6_${_mg678}_check PRIVATE mg_core)
     mg_apply_flags(r6_${_mg678}_check)
-    add_test(NAME core.r6_${_mg678} COMMAND mg_core_tests r6_${_mg678}_check)
-    set_tests_properties(core.r6_${_mg678} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg678}_check: OK")
 endforeach()
+mg_param_tests(FAMILY budget NAME core.r6_@CASE@ CASES cap_hits plan_budget_precheck requested_form
+    COMMAND mg_core_tests r6_@CASE@_check PASS_REGULAR_EXPRESSION "r6_@CASE@_check: OK")
 # MG-726 (R6-167): grammar-based sentence generator and fuzz harness over the MG-724 table (coverage at k = 50, labelled
 # invalid mutation classes, determinism, planted parse fault). Generated text only; every preset incl. core-only.
 foreach(_mg726 IN ITEMS mgl_grammar_fuzz mgl_grammar_fuzz_coverage mgl_grammar_fuzz_planted)
@@ -1181,9 +1178,9 @@ set_tests_properties(core.r6_album_dup_mask PROPERTIES PASS_REGULAR_EXPRESSION "
 mg_test_program(mg_core_tests r7_smf_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/smf/smf_check.cpp)
 target_link_libraries(r7_smf_check PRIVATE mg_core)
 mg_apply_flags(r7_smf_check)
-add_test(NAME core.r7_smf_dump COMMAND mg_core_tests r7_smf_check dump "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/expected/core_oracle.json")
-add_test(NAME core.r7_smf_write COMMAND mg_core_tests r7_smf_check write "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/expected/core_oracle.json")
-set_tests_properties(core.r7_smf_dump core.r7_smf_write PROPERTIES PASS_REGULAR_EXPRESSION "r7_smf_check: OK" TIMEOUT 300)
+mg_param_tests(FAMILY smf NAME core.r7_smf_@CASE@ CASES dump write
+    COMMAND mg_core_tests r7_smf_check @CASE@ "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/expected/core_oracle.json"
+    PASS_REGULAR_EXPRESSION "r7_smf_check: OK" TIMEOUT 300)
 # MG-913 (Round 7 G6): the corpus module against corpus.py outputs pinned on planted roots and a synthetic seal stand-in.
 mg_test_program(mg_core_tests r7_corpus_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/corpus/corpus_check.cpp)
 target_link_libraries(r7_corpus_check PRIVATE mg_core)
@@ -1207,9 +1204,10 @@ set_tests_properties(core.r7_mgl_ablate core.r7_plan_set PROPERTIES PASS_REGULAR
 mg_test_program(mg_core_tests r7_lab_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/lab/check/lab_check.cpp)
 target_link_libraries(r7_lab_check PRIVATE mg_core)
 mg_apply_flags(r7_lab_check)
-add_test(NAME core.r7_lab_control COMMAND mg_core_tests r7_lab_check control "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/lab/expected/oracle.json" "${PROJECT_SOURCE_DIR}")
-add_test(NAME core.r7_lab_perturb COMMAND mg_core_tests r7_lab_check perturb "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/lab/expected/oracle.json" "${PROJECT_SOURCE_DIR}")
-set_tests_properties(core.r7_lab_control core.r7_lab_perturb PROPERTIES PASS_REGULAR_EXPRESSION "r7_lab_check: OK" TIMEOUT 300)
+mg_param_tests(FAMILY lab NAME core.r7_lab_@CASE@ CASES control perturb
+    COMMAND mg_core_tests r7_lab_check @CASE@ "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/lab/expected/oracle.json"
+            "${PROJECT_SOURCE_DIR}"
+    PASS_REGULAR_EXPRESSION "r7_lab_check: OK" TIMEOUT 300)
 # MG-986 (Round 7 L2): the platform seam (include/midigenesis/core/platform.h) on the host against the per-platform
 # contract, and the campaign runner on the seam with its Windows outputs pinned byte-identical (dev fixture
 # campaign_small.json; pins from the unchanged base build). Qt-free; every preset incl. core-only.
