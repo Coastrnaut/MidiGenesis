@@ -1,113 +1,79 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Kit dev corpus, regression check and promotion record (MG-1046)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `round8/mg-1042-1110-expkit` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+KIT-06 in `mg_evidence`: the versioned dev corpus `kit-dev` v1 (12 synthetic briefs, 8 dev and 4 withheld), corpus
+loading and diff, `kit regress` with two independent event diagnostics, `kit promote` writing write-once
+`mg.kit.promotion/1` records with evidence-level rules, and `kit report` grouped by corpus version. Pipelined:
+implement after MG-1045.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20, standard library only.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-1042 definition loader (corpus reference, `purpose`), MG-1043 `kit plan`/`kit run` and
+the operation table (test-only `planted_boundary/1`), MG-1044 records (attempt ids, sha256), MG-1045 `kit check`
+and packet key; mg_core `readSmf` for the diagnostics.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: `resources/kit/corpus/kit-dev-v1.json`, `resources/kit/corpus-exclusions.json`; records where named.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `tests/evidence/kit/promote.cmake`; planted v2 corpus and planted records under
+`tests/evidence/kit/promote/`.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux and macOS (development).
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI tool commands plus data files.
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: a 12-brief baseline run under 60 s in Release on the dev machine.
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline, deterministic; `planted_boundary/1` compiled only into the test operation table; no score
+field anywhere.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 900 lines of C++ in 4 files; 2 data files; about 25 fixtures.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Check | Status |
+|---|---|---|
+| I Native toolchains | standard C++ | pass |
+| II Offline, deterministic | spy transport, fixed seeds, sha256 corpus | pass |
+| III Modular, safe | F19 lifecycle stays in MG-1069; records write-once | pass |
+| IV MIDI correctness | diagnostics from note tuples | pass |
+| V Test-first evidence | planted defects and corpora | pass |
+| VI Honest quality | no universal score; evidence level limits claims | pass |
+| VII Privacy, no imitation | synthetic briefs; exclusion list | pass |
 
-[Gates determined based on constitution file]
+Post-design re-check: pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tools/evidence/kit/promote/corpus.cpp     load, validate, diff (mg.kit.corpus/1, mg.kit.corpus_change/1)
+tools/evidence/kit/promote/regress.cpp    kit regress (diagnostics, comparability)
+tools/evidence/kit/promote/promote.cpp    kit promote (record rules, write-once, base check)
+tools/evidence/kit/promote/report.cpp     kit report (group by corpus version)
+resources/kit/corpus/kit-dev-v1.json      12 synthetic briefs, splits
+resources/kit/corpus-exclusions.json      exclusion names
+tests/evidence/kit/promote.cmake          modes corpus, determinism, regress, promote, drift
+tests/evidence/kit/promote/               v2 corpus, planted records, expected.json
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: `tools/evidence/kit/promote` and the dev corpus under `resources`, as the plan entry names.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Test plan
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+| Test | Covers |
+|---|---|
+| `evidence.r8_kit_prom_corpus` | FR-001, FR-002, edge cases |
+| `evidence.r8_kit_prom_determinism` | FR-003, SC-001 |
+| `evidence.r8_kit_prom_regress` | FR-004, FR-005, FR-013, SC-002 |
+| `evidence.r8_kit_prom_record` | FR-006, FR-007, FR-011, SC-003 |
+| `evidence.r8_kit_prom_drift` | FR-008, FR-009, FR-010, SC-004 |
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+All pass on exit status only.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
