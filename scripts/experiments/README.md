@@ -151,11 +151,12 @@ then units inside each drawn cluster) use the package's one resampling routine `
 `hodges_lehmann` (paired, Walsh averages, zeros kept and counted), `hodges_lehmann_two_sample`, `rank_biserial_row`
 (zeros dropped as in the test and counted beside the value), `risk_difference` (Newcombe hybrid score, 1998 method
 10), `paired_risk_difference` (Newcombe 1998 paired score, method 8: plain phi; id `newcombe_paired_score`),
-`paired_risk_difference_m10` (method 10: phi numerator max(ad - bc - n/2, 0) when ad > bc), `mcnemar_odds_ratio` (b / c with the
-Clopper-Pearson interval of b / (b + c)), `spearman_row`, `kendall_row`, `icc1` (one-way ANOVA, n0 for unbalanced
-clusters, between and within components). `bca_ci` is a sensitivity figure only; BCa and the Newcombe intervals are
-not validated method ids. Test: `governance.r6_stats_effects` (published values in
-`tests/r6/stats/effects_reference.json`: Newcombe 1998 Table II, the paired Table III rows of methods 8 and 10, Shrout and Fleiss 1979 ICC(1,1)).
+`paired_risk_difference_m10` (method 10: phi numerator max(ad - bc - n/2, 0) when ad > bc), `mcnemar_odds_ratio`
+(b / c with the Clopper-Pearson interval of b / (b + c)), `spearman_row`, `kendall_row`, `icc1` (one-way ANOVA, n0
+for unbalanced clusters, between and within components). `bca_ci` is a sensitivity figure only; BCa and the Newcombe
+intervals are not validated method ids. Test: `governance.r6_stats_effects` (published values in
+`tests/r6/stats/effects_reference.json`: Newcombe 1998 Table II, the paired Table III rows of methods 8 and 10, Shrout
+and Fleiss 1979 ICC(1,1)).
 
 ## Equivalence and null wording (MG-708)
 
