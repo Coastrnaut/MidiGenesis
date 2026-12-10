@@ -563,3 +563,134 @@ None of these widens the funding outcomes. T1-T6 and the decision table are unch
 3. Keep 20 USD, option (c): 8 briefs x 4 arms, no retest. T3 is unknown. Best outcome: H2 alone + D.
 
 **Answer, verbatim via the PM, 2026-12-09: "Raise the pilot cap to $28 (Recommended)".** Option (f) applies.
+
+## T1 grid (rev 2026-12-09c)
+
+Added 2026-12-09 (EST). Inputs: the sealed rule [study400-funding-triggers.md](study400-funding-triggers.md) at
+aa9786350 (not edited), amendment 001 (28 USD cap) and amendment 002 (option (f), 0.60/0.40 planning prices, cost
+stop after step 1). Neither is edited. No run output was read. Every value below is hypothetical.
+
+**Why.** An agent found that at f = 1.0 with a 0.78 USD reservation per cell, T1 gives n = 120 without D and 90 with
+D, so D is dropped. Section 1.3 above shows n = 110 with D at f = 1.0. Both cannot be right.
+
+### The formula as sealed
+
+study400-funding-triggers.md, lines 71-80, quoted:
+
+> 71: For each arm a: c_a = 1.5 x the largest charged USD among that arm's 10 pilot cells. Refused and failed cells
+> count at their charged cost.
+> 73: r_a = the largest reserved USD among that arm's pilot cells (the request guard's in-flight reservation, not
+> scaled).
+> 75: Per brief: B = c_S + c_W + c_Snl.
+> 76: Replicates: R = 30 x (c_S + c_W).
+> 77: One block in flight: K = 10 x (r_S + r_W + r_Snl).
+> 78: Pilot spend: P = the pilot's actual total charged USD.
+> 79: Room = 390 - 80 - P - R - K.
+> 80: n_fit = the largest multiple of 10 in [60, 150] with n_fit x B <= Room. If no such value exists, n_fit is none.
+
+Threshold (line 81): met if n_fit is at least 100. D (line 161): "B_D = B' + c_D and K_D = K' + 10 x r_D, where B'
+and K' use only the funded F2 arms; the rest of the T1 formula is unchanged." D is kept only if that n_fit is at
+least 100.
+
+### Assumptions
+
+- m = the largest charged USD per cell, the same for S, W and S-nolock. So c = 1.5m for each, B = 4.5m, R = 90m.
+- d = the largest charged USD per D cell. c_D = 1.5d.
+- K does not depend on m. It is the reservation r, not the charge. Base r = 0.78 per cell (section 1.4), for every
+  arm and D. Stress r = 1.56. A reservation is never below the charge, so r = max(0.78, m).
+- Pilot spend under option (f): every cell costs its maximum, so P = 38m + 10d (30 main cells, 8 retest cells,
+  10 D cells). This is the upper bound. A lower actual P gives at most a little more Room.
+- Amendment 002 cost stop: after step 1, T1 is computed with P = 30m + 4.80. If it fails, the outcome is Release and
+  the retest and D are not run. The 28 USD cap never binds for m <= 0.49 (P + r is at most 25.4).
+- T2-T6 met, so T1 alone decides the F2 outcome (Full F2). T5's brief cap is assumed not to bind (N_sealed >= 195).
+
+Room with D, in short form: Room_D = 310 - 40r - 128m - 10d. So D is kept at n >= 100 when
+578m + 160d <= 310 - 40r (278.8 at r = 0.78). T1 itself holds when 578m + 10d <= 310 - 30r (286.6 at r = 0.78).
+
+### Grid (r = 0.78; last column r = 1.56)
+
+| m | d | P | B | R | K | Room | n no D | B_D | K_D | Room_D | n with D | D kept? | Outcome | n no D / with D at r 1.56 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0.30 | 0.20 | 13.40 | 1.35 | 27.00 | 23.40 | 246.20 | 150 | 1.65 | 31.20 | 238.40 | 140 | yes | Full F2 + D, n 140 | 150 / 120 |
+| 0.30 | 0.30 | 14.40 | 1.35 | 27.00 | 23.40 | 245.20 | 150 | 1.80 | 31.20 | 237.40 | 130 | yes | Full F2 + D, n 130 | 150 / 110 |
+| 0.30 | 0.40 | 15.40 | 1.35 | 27.00 | 23.40 | 244.20 | 150 | 1.95 | 31.20 | 236.40 | 120 | yes | Full F2 + D, n 120 | 150 / 100 |
+| 0.30 | 0.60 | 17.40 | 1.35 | 27.00 | 23.40 | 242.20 | 150 | 2.25 | 31.20 | 234.40 | 100 | yes | Full F2 + D, n 100 | 150 / 90 (D dropped) |
+| 0.40 | 0.20 | 17.20 | 1.80 | 36.00 | 23.40 | 233.40 | 120 | 2.10 | 31.20 | 225.60 | 100 | yes | Full F2 + D, n 100 | 110 / 90 (D dropped) |
+| 0.40 | 0.30 | 18.20 | 1.80 | 36.00 | 23.40 | 232.40 | 120 | 2.25 | 31.20 | 224.60 | 90 | no | Full F2, n 120 | 110 / 80 |
+| 0.40 | 0.40 | 19.20 | 1.80 | 36.00 | 23.40 | 231.40 | 120 | 2.40 | 31.20 | 223.60 | 90 | no | Full F2, n 120 | 110 / 80 |
+| 0.40 | 0.60 | 21.20 | 1.80 | 36.00 | 23.40 | 229.40 | 120 | 2.70 | 31.20 | 221.60 | 80 | no | Full F2, n 120 | 110 / 70 |
+| 0.49 | 0.20 | 20.62 | 2.205 | 44.10 | 23.40 | 221.88 | 100 | 2.505 | 31.20 | 214.08 | 80 | no | Full F2, n 100 | cost stop: Release |
+| 0.49 | 0.30 | 21.62 | 2.205 | 44.10 | 23.40 | 220.88 | 100 | 2.655 | 31.20 | 213.08 | 80 | no | Full F2, n 100 | cost stop: Release |
+| 0.49 | 0.40 | 22.62 | 2.205 | 44.10 | 23.40 | 219.88 | 90 | - | - | - | - | no | **Release** (T1 fails by 0.62 USD) | cost stop: Release |
+| 0.49 | 0.60 | 24.62 | 2.205 | 44.10 | 23.40 | 217.88 | 90 | - | - | - | - | no | **Release** | cost stop: Release |
+| 0.60 | any | 18.00 (step 1 only) | 2.70 | 54.00 | 23.40 | 209.80 (P = 22.80 at the stop) | 70 | - | - | - | - | not run | **Release at the cost stop** | Release |
+| 0.80 | any | 24.00 (step 1 only) | 3.60 | 72.00 | 24.00 | 185.20 (P = 28.80 at the stop) | none | - | - | - | - | not run | **Release at the cost stop** | Release |
+
+Under H2 alone (T3 or T4 not met, T1 met), D's test uses B' = c_S + c_W and K' = 10 x (r_S + r_W), so D survives
+more often: n with D is 150/150/150/130 at m = 0.30, 150/140/120/100 at m = 0.40, and 120/110 at m = 0.49 with
+d = 0.20/0.30.
+
+### Three rows worked by hand
+
+**Row m = 0.40, d = 0.20 (D kept at the minimum).** c = 0.60 per arm. B = 1.80. R = 30 x 1.20 = 36.00.
+K = 10 x 2.34 = 23.40. P = 38 x 0.40 + 10 x 0.20 = 17.20. Room = 310 - 17.20 - 36.00 - 23.40 = 233.40.
+120 x 1.80 = 216 <= 233.40; 130 x 1.80 = 234 > 233.40; n_fit = 120, T1 met. With D: c_D = 0.30, B_D = 2.10,
+K_D = 23.40 + 7.80 = 31.20, Room_D = 310 - 17.20 - 36.00 - 31.20 = 225.60. 100 x 2.10 = 210 <= 225.60;
+110 x 2.10 = 231 > 225.60; n with D = 100. D is kept. Final n = 100.
+
+**Row m = 0.40, d = 0.40 (the agent's point).** B = 1.80, R = 36.00, K = 23.40. P = 15.20 + 4.00 = 19.20.
+Room = 231.40; n_fit = 120 (216 <= 231.40 < 234). With D: c_D = 0.60, B_D = 2.40, K_D = 31.20,
+Room_D = 310 - 19.20 - 36.00 - 31.20 = 223.60. 90 x 2.40 = 216 <= 223.60; 100 x 2.40 = 240 > 223.60; n = 90.
+D is dropped. Final: Full F2 at n = 120. This confirms the agent's figures. (The agent's other route, P = 26.80
+planned with c_D = 0.40, also gives Room_D = 216.00 and n = 90.)
+
+**Row m = 0.49, d = 0.40 (D's own pilot spend sinks T1).** c = 0.735, B = 2.205, R = 30 x 1.47 = 44.10, K = 23.40.
+The cost stop after step 1 uses P = 30 x 0.49 + 4.80 = 19.50: Room = 223.00 >= 100 x 2.205 = 220.50, so it does not
+fire, and the retest and D run. The real P = 18.62 + 4.00 = 22.62. Room = 310 - 22.62 - 44.10 - 23.40 = 219.88 <
+220.50. n_fit = 90; T1 is not met; the outcome is Release. Without the 10 D cells, P = 18.62, Room = 223.88 and
+T1 would be met at n = 100.
+
+### Break-even (D kept at n >= 100, Full F2)
+
+Largest m for each D cost (exact from 578m + 160d <= 310 - 40r):
+
+| d | T1 met (no D) if m <= | D kept at n >= 100 if m <= | n = 110 with D if m <= | n = 150 with D if m <= |
+|---|---|---|---|---|
+| 0.20 | 0.492 (r 1.56: 0.452) | **0.427** (0.373) | 0.391 (0.341) | 0.289 (0.250) |
+| 0.30 | 0.491 (0.450) | **0.399** (0.345) | 0.363 (0.313) | 0.259 (0.221) |
+| 0.40 | 0.489 (0.448) | **0.372** (0.318) | 0.335 (0.285) | 0.230 (0.191) |
+| 0.60 | 0.486 (0.445) | **0.316** (0.262) | 0.279 (0.229) | 0.172 (0.133) |
+
+Seen the other way, at r = 0.78: with m = 0.30 D is kept up to d = 0.66; with m = 0.35 up to d = 0.48; with m = 0.37
+up to d = 0.41. Above m = 0.427 D is never kept under Full F2 at any d of the grid.
+
+In the f terms of section 1.3 (priced cost 1.5x actual, D scaled with the rest, so f = 2.5m and d = 2m/3), at
+r = 0.78: T1 holds up to f = 1.23; D is kept up to f = 1.02 (not 1.125); n = 110 with D needs f <= 0.94;
+n = 150 with D needs f <= 0.73 (not 0.79).
+
+### Is option 3's "n = 110 with D" reachable under T1?
+
+Yes, but not at planning prices. Section 1.3's table sets the budget as 390 - 80 - pilot, and leaves out K and K_D
+(23.40 and 31.20 USD at r = 0.78). T1 has them. So:
+- At f = 1.0 exactly (m = 0.40, d = 0.267, P = 17.87 at option (f)), T1 gives n = 120 without D and **n = 100 with
+  D** (Room_D = 224.93, 100 x 2.20 = 220 fits, 110 x 2.20 = 242 does not). D survives, at the minimum.
+- If D costs as much as the main arms (d = 0.40 actual, c_D = 0.60) or P is taken at 26.80 planned, n with D is 90
+  and D is dropped. That is the agent's result.
+- n = 110 with D needs 623m + 175d <= 278.8: f <= 0.94 with D scaled (m <= 0.377, d <= 0.251), or m <= 0.335 at
+  d = 0.40. At r = 1.56 it needs f <= 0.84.
+- Rows f = 1.25 to 2.50 of section 1.3 (n = 100, 80, 60 with S-nolock or D dropped) do not happen under T1. T1 is
+  always evaluated on S, W and S-nolock together and needs n >= 100, so above f = 1.23 the outcome is Release, not a
+  smaller n or a narrower arm set. The line "T1 holds when c is at most about 0.53 USD" also omits K; with K it is
+  0.49 (option (f) section above has this right).
+
+### What the planning view must change
+
+1. Section 1.3's table, its thresholds (1.125, 0.79, 2.0, 2.67) and section 1.2's headline "n = 110 with D" are
+   computed without K. They are not the funding rule. Under T1 the planning-price case gives Full F2 + D at
+   n = 100 (D at 0.40 planned) or Full F2 at n = 120 without D (D at 0.60). n = 110 with D needs costs about 6 %
+   below planning prices.
+2. The priority list of section 1.3 (drop D, then S-nolock, then narrow F2) does not apply as written. Under the
+   sealed rule a T1 failure is Release.
+3. New finding: D's pilot cells count in P. Near the T1 edge (m about 0.48-0.49) they can turn T1 from met into
+   Release, and amendment 002's cost stop (step-1 spend + 4.80) does not see D's spend. Any fix (for example adding
+   the planned 4.00 USD of D to the cost stop) is a dated deviation for the PM and the owner. It is not made here.
