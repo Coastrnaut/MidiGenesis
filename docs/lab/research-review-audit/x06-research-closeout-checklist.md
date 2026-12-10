@@ -177,24 +177,40 @@ These were items of the earlier version. They need no further work except where 
 | XC-30 | Re-take the README locator SHAs (old XR-32): each row's SHA is the parent of its deletion commit. | XC-26 decision 5; each deletion commit. | Every row resolves with `git show <sha>:<path>`. No row still points at 51932a979 unless that is the true parent. | Research | Each deletion in XC-31. | open | may follow, during MIDI and Round 8 |
 | XC-31 | Do the cut. Research: finalise package files 8-10, merge or delete the `research-review-audit/` files per the addendum, and fold this checklist and CUT into the README closeout section. Engineering: E17 move to `tests/fixtures/` (decision 1), any `repath.cpp` change, README folding into the testing volume. | XC-26; XC-29; XC-30. | Count by the owner's rule is at most 39. The 25 registration paths and the owner-list files are untouched. Every locator row resolves. | Research (research files); lead in Round 8 (engineering files) | Nothing in X06; it closes the RC1 record. | open | may follow, during MIDI and Round 8 |
 
+## H. Decisions recorded 2026-12-09 (tonight)
+
+| ID | Step | Input | Pass condition | Who | Blocked until done | State | Before R8 merge |
+|---|---|---|---|---|---|---|---|
+| XC-33 | DOC-V11 (steer 11.10 Q9). Research originals stay research-owned. The manual gets internal curated references only. Research writes the DOCMOD-15 wording when asked. | The Q9 answer (steer 11.10); DOC-V11. | No research original is moved into the manual or rewritten there. The manual cites research files only by internal curated reference. The DOCMOD-15 wording is research's text, committed with its sha, and written only on request. | Research (DOCMOD-15 wording, on request); lead (manual) | DOCMOD-15. | open (decided 2026-12-09; wording not yet asked for) | may follow, during MIDI and Round 8 |
+| XC-34 | Spec folder retirement (Q6, Q8). No spec folder is retired before X06. Retirement needs an explicit amendment, reader migration and signed waves, starting with a zero-deletion pilot wave. Before any wave, research lists every live research path and hash pin. No deletion without joint research and owner authorization. | The Q6 and Q8 answers; research's list of live research paths and hash pins. | The list is committed before the first wave. The pilot wave deletes 0 files. Each wave is signed. Every deletion cites the joint research and owner authorization with its time. Nothing retired before XC-29. | Research (path and pin list; co-signs); owner (authorizes); lead (amendment, migration, waves) | Every spec-folder retirement wave. | open | may follow, during MIDI and Round 8 (no retirement before X06) |
+| XC-35 | Doc-count recheck (Q7). Recheck the doc-count packet against "fewer than 40 standalone maintained documents outside the manual". | CUT (doc-cut-decision-packet.md); the Q7 answer. | The packet states the standalone maintained count outside the manual (below 40), the page count, the file count and the protected count, each at a named commit. | Research | XC-26, XC-31. | open | may follow, during MIDI and Round 8 |
+| XC-36 | The 11 corpus entries. Deviation item 42 covers them (74acb434b; research byte-check PASS). The later rerun on the regenerated corpus is a backlog row (chore/r8-living-backlog 2df1d91f6). | Deviation item 42 at 74acb434b; the backlog row at 2df1d91f6. | Item 42 is cited beside each of the 11 entries in XC-14 and in MS Table 11 (XC-22). The rerun is reported apart and never pooled with the record. | Research; lead (rerun, from the backlog) | XC-14, XC-22. | partial (item 42 byte-checked PASS; rerun only a backlog row) | may follow, during MIDI and Round 8 |
+| XC-37 | Offline execution-root disclosures: register addenda 28a1a91db, 3be1cd888, a56c25158 and 201714302 (DISC). The rc1-exec and rc1-exec2 worktrees are kept until the closeout. Then the lead removes them. | DISC; the four addenda. | Each addendum appears once, beside the entries it covers, in the XC-23 lines. Both worktrees exist until XC-29. After XC-29 the lead removes them and reports it. | Research (disclosures); lead (worktree removal) | XC-23; the worktree removal waits for XC-29. | partial (four addenda committed; worktrees kept) | may follow, during MIDI and Round 8 |
+| XC-38 | Quiet window entries are now E06, E29, E41, E46 and E49. | The paid-lane order (gate section). | XC-01, XC-23 and BLK use this list of five. Earlier list: E41, E46 and E49. | Research | XC-01, XC-02c (K14), XC-23. | partial (this file and BLK sections 1 and 7 use the five; BLK K14 still reads "E46, E41 or E49", to fix in BLK) | before (K14 is checked in XC-02c) |
+
 ## Old id to new id
 
 XR-03 XC-16; XR-04 XC-26; XR-09 XC-06; XR-10 XC-07; XR-11 XC-08; XR-12 XC-09; XR-13 XC-10; XR-14 XC-11; XR-15 XC-12;
 XR-16 XC-13; XR-17 XC-14; XR-18 XC-19 (now step W, run first); XR-19 XC-17 (old XC-18 merged in); XR-20 XC-32 (custody after reproduction, moved to the last step); XR-21 XC-24; XR-22 XC-20 and XC-21; XR-23 XC-25;
 XR-24 XC-27; XR-25 XC-28; XR-26 XC-29; XR-28 XC-04; XR-30 XC-22; XR-32 XC-30. XR-01, 02, 05, 06, 07, 08, 27, 29 and
-31 are done (table above). New: XC-01, XC-02a-c, XC-03, XC-05, XC-15, XC-23, XC-31, XC-32 (macOS step, 2026-12-09). CUT's references to XR-04 and
+31 are done (table above). New: XC-01, XC-02a-c, XC-03, XC-05, XC-15, XC-23, XC-31, XC-32 (macOS step, 2026-12-09), XC-33 to XC-38 (section H, 2026-12-09). CUT's references to XR-04 and
 XR-14/15 mean XC-26 and XC-11/XC-12.
 
 ## Counts
 
-32 items (XC-01 to XC-32; XC-02 has three parts, 34 rows). 1 done (XC-16, row 8d24fd057), 12 partial, 18 open
-(20 open rows), 1 merged into another item (XC-18). 9 earlier items done tonight. Updated 2026-12-09 for the owner's
-Track A route (REV13 "Owner route 2026-12-09") and the owner's order W, Linux, macOS (REV13 "Order 2026-12-09").
+38 items (XC-01 to XC-38; XC-02 has three parts, 40 rows). 1 done (XC-16, row 8d24fd057), 15 partial, 21 open
+(23 open rows), 1 merged into another item (XC-18). 9 earlier items done tonight. Updated 2026-12-09 for the owner's
+Track A route (REV13 "Owner route 2026-12-09") and the owner's order W, Linux, macOS (REV13 "Order 2026-12-09"), and
+for tonight's decisions in section H (XC-33 to XC-38).
 
-Merge column (2026-12-09, "Experiments done gate"). 10 rows "before" the first Round 8 merge: XC-01, XC-02a, XC-02b,
-XC-02c, XC-03, XC-04, XC-05, XC-06, and the snapshot parts of XC-08 and XC-10. All 10 are open. 1 row done (XC-16).
-23 rows "may follow", during MIDI and Round 8. The gate has 5 conditions; condition 5 is research's verdict (BLK T6),
-which cites the 10 "before" rows. The first Round 8 merge waits for the gate, not for X06 (XC-29).
+Merge column (2026-12-09, "Experiments done gate"). 11 rows "before" the first Round 8 merge: XC-01, XC-02a, XC-02b,
+XC-02c, XC-03, XC-04, XC-05, XC-06, the snapshot parts of XC-08 and XC-10, and XC-38 (the K14 list). 10 are open and
+XC-38 is partial. 1 row done (XC-16). 28 rows "may follow", during MIDI and Round 8. The gate has 5 conditions;
+condition 5 is research's verdict (BLK T6), which cites the "before" rows. The first Round 8 merge waits for the gate,
+not for X06 (XC-29).
+
+Earlier (before section H): 32 items, 34 rows; 1 done, 12 partial, 18 open (20 open rows), 1 merged; 10 rows
+"before", all open; 23 rows "may follow".
 
 Earlier: the counts paragraph above stood alone, and the first Round 8 merge waited for XC-29 (X06 sign-off,
 Q-R8-1).
@@ -247,3 +263,14 @@ Q-R8-1).
 - XC-19 (step W, 2026-12-09; supersedes the "Windows diagnostic" line): the lead runs it after the window, once its
   row is on main; research reviews it before any Linux leg runs.
 - XC-32 (macOS, 2026-12-09): runs after research has reviewed the Linux legs, once its row is on main.
+
+## Change log
+
+- 2026-12-09 (research, tonight's decisions): new section H with XC-33 (DOC-V11, steer 11.10 Q9: research originals
+  stay research-owned; manual gets internal curated references; DOCMOD-15 wording on request), XC-34 (Q6/Q8: no spec
+  folder retired before X06; amendment, reader migration, signed waves, zero-deletion pilot; research path and pin
+  list first; joint research and owner authorization), XC-35 (Q7: doc-count recheck against fewer than 40 with page,
+  file and protected counts), XC-36 (11 corpus entries: deviation item 42 at 74acb434b, byte-check PASS; rerun as
+  backlog row 2df1d91f6), XC-37 (offline execution-root addenda 28a1a91db, 3be1cd888, a56c25158, 201714302;
+  rc1-exec and rc1-exec2 kept until the closeout, then removed by the lead) and XC-38 (quiet window E06, E29, E41,
+  E46, E49; BLK K14 still names three). Counts, merge column and the old-to-new id line updated; earlier counts kept.
