@@ -1,6 +1,6 @@
 {
  "schema": "mg.oracle.stats.parity_cases/1",
- "note": "MG-1048 three-way parity cases: every MG-721 reference case of the 13 oracle methods with an MG-721 file, plus R7 captures and test_stats_parity synthetic cases. One product call per entry; rows map product result paths to oracle fields. Bootstrap rows compare the estimate only: the product exports no resample indices (research R10). bca_ci and hodges_lehmann_ci have no product counterpart rows (PROTOCOL.md Not in the oracle). MG-1083j: association rows of spearman, mann_whitney_auc, cliffs_delta, cluster_mean_t, cohen_kappa; mcnemar_odds_ratio and newcombe_unpaired_score rows on the paired and independent proportion entries; a power group (design_effect, effective_n); spearman bootstrap row compares the estimate only.",
+ "note": "MG-1048 three-way parity cases: every MG-721 reference case of the 13 oracle methods with an MG-721 file, plus R7 captures and test_stats_parity synthetic cases. One product call per entry; rows map product result paths to oracle fields. Bootstrap rows compare the estimate only: the product exports no resample indices (research R10). bca_ci and hodges_lehmann_ci have no product counterpart rows (PROTOCOL.md Not in the oracle). MG-1083j: association rows of spearman, mann_whitney_auc, cliffs_delta, cluster_mean_t, cohen_kappa; mcnemar_odds_ratio and newcombe_unpaired_score rows on the paired and independent proportion entries; a power group (design_effect, effective_n); spearman bootstrap row compares the estimate only. MG-1083k: paired permutation rows (exact branch, at most 16 non-zero differences; the sampled branch is not compared, research R10), power rows of power_mcnemar and the wilson, newcombe and spearman half-widths, association known-groups rows (estimate only, research R10).",
  "planted": [
   {
    "group": "paired",
@@ -61,6 +61,30 @@
    "entry": "design_effect/m17_icc03",
    "path": "row/value",
    "value": 5.9
+  },
+  {
+   "group": "paired",
+   "entry": "permutation/exact_branch",
+   "path": "test_result/p_two_sided",
+   "value": 0.0478515625
+  },
+  {
+   "group": "power",
+   "entry": "power_mcnemar/two_sided_n26",
+   "path": "row/power",
+   "value": 0.6301
+  },
+  {
+   "group": "power",
+   "entry": "spearman_halfwidth/n30_rho03",
+   "path": "row/value",
+   "value": 0.3391
+  },
+  {
+   "group": "association",
+   "entry": "known_groups/auc_songs",
+   "path": "known_groups/auc/estimate",
+   "value": 0.76
   }
  ],
  "entries": [
@@ -6580,6 +6604,1314 @@
       }
      },
      "name": "effective_n/units51_m17_icc02"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "permutation/exact_branch",
+   "source": "MG-721 permutation_test (exact branch)",
+   "params": {
+    "diffs": [
+     1.5,
+     -0.5,
+     2.0,
+     3.1,
+     0.7,
+     -1.2,
+     2.2,
+     1.1,
+     0.0,
+     0.9
+    ],
+    "test": "permutation"
+   },
+   "rows": [
+    {
+     "method": "permutation_test_exact",
+     "args": {
+      "diffs": [
+       1.5,
+       -0.5,
+       2.0,
+       3.1,
+       0.7,
+       -1.2,
+       2.2,
+       1.1,
+       0.0,
+       0.9
+      ]
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test_result/mean",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "permutation/exact_branch"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "synthetic/permutation_three_positive",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "diffs": [
+     1,
+     2,
+     3
+    ],
+    "test": "permutation"
+   },
+   "rows": [
+    {
+     "method": "permutation_test_exact",
+     "args": {
+      "diffs": [
+       1,
+       2,
+       3
+      ]
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test_result/mean",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/permutation_three_positive"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "synthetic/permutation_all_zero",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "diffs": [
+     0,
+     0,
+     0
+    ],
+    "test": "permutation"
+   },
+   "rows": [
+    {
+     "method": "permutation_test_exact",
+     "args": {
+      "diffs": [
+       0,
+       0,
+       0
+      ]
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test_result/mean",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/permutation_all_zero"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "synthetic/permutation_cancelling",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "diffs": [
+     1,
+     -1,
+     2,
+     -2
+    ],
+    "test": "permutation"
+   },
+   "rows": [
+    {
+     "method": "permutation_test_exact",
+     "args": {
+      "diffs": [
+       1,
+       -1,
+       2,
+       -2
+      ]
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test_result/mean",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/permutation_cancelling"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "synthetic/permutation_sixteen_nonzero",
+   "source": "synthetic (MG-1083k; exact limit of the product)",
+   "params": {
+    "diffs": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     -16
+    ],
+    "test": "permutation"
+   },
+   "rows": [
+    {
+     "method": "permutation_test_exact",
+     "args": {
+      "diffs": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       -16
+      ]
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test_result/mean",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/permutation_sixteen_nonzero"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "synthetic/permutation_mixed_decimals",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "diffs": [
+     0.3,
+     -0.1,
+     -0.4,
+     -0.1,
+     -0.5,
+     0.9,
+     -0.2,
+     -0.6
+    ],
+    "test": "permutation"
+   },
+   "rows": [
+    {
+     "method": "permutation_test_exact",
+     "args": {
+      "diffs": [
+       0.3,
+       -0.1,
+       -0.4,
+       -0.1,
+       -0.5,
+       0.9,
+       -0.2,
+       -0.6
+      ]
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test_result/mean",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/permutation_mixed_decimals"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "synthetic/permutation_float_tie",
+   "source": "synthetic (MG-1083k; 0.5 + 1.2 against 1.7)",
+   "params": {
+    "diffs": [
+     0.5,
+     1.2,
+     -1.7,
+     0.4,
+     0.0
+    ],
+    "test": "permutation"
+   },
+   "rows": [
+    {
+     "method": "permutation_test_exact",
+     "args": {
+      "diffs": [
+       0.5,
+       1.2,
+       -1.7,
+       0.4,
+       0.0
+      ]
+     },
+     "fields": {
+      "p_two_sided": {
+       "path": "test_result/p_two_sided",
+       "tol": "exact"
+      },
+      "n": {
+       "path": "test_result/n",
+       "tol": "exact"
+      },
+      "mean": {
+       "path": "test_result/mean",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "synthetic/permutation_float_tie"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "power_mcnemar/reference_7",
+   "source": "power_reference.json (MG-903)",
+   "params": {
+    "design": {
+     "test": "mcnemar",
+     "n": 30,
+     "p_b": 0.3,
+     "p_c": 0.1,
+     "alpha": 0.05
+    }
+   },
+   "rows": [
+    {
+     "method": "power_mcnemar",
+     "args": {
+      "n": 30,
+      "p_b": 0.3,
+      "p_c": 0.1,
+      "alpha": 0.05
+     },
+     "fields": {
+      "power": {
+       "path": "row/power",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "row/n",
+       "tol": "exact"
+      }
+     },
+     "name": "power_mcnemar/reference_7"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "power_mcnemar/reference_8",
+   "source": "power_reference.json (MG-903)",
+   "params": {
+    "design": {
+     "test": "mcnemar",
+     "n": 60,
+     "p_b": 0.2,
+     "p_c": 0.1,
+     "alpha": 0.05
+    }
+   },
+   "rows": [
+    {
+     "method": "power_mcnemar",
+     "args": {
+      "n": 60,
+      "p_b": 0.2,
+      "p_c": 0.1,
+      "alpha": 0.05
+     },
+     "fields": {
+      "power": {
+       "path": "row/power",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "row/n",
+       "tol": "exact"
+      }
+     },
+     "name": "power_mcnemar/reference_8"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "power_mcnemar/reference_9",
+   "source": "power_reference.json (MG-903)",
+   "params": {
+    "design": {
+     "test": "mcnemar",
+     "n": 20,
+     "p_b": 0.1,
+     "p_c": 0.1,
+     "alpha": 0.05
+    }
+   },
+   "rows": [
+    {
+     "method": "power_mcnemar",
+     "args": {
+      "n": 20,
+      "p_b": 0.1,
+      "p_c": 0.1,
+      "alpha": 0.05
+     },
+     "fields": {
+      "power": {
+       "path": "row/power",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "row/n",
+       "tol": "exact"
+      }
+     },
+     "name": "power_mcnemar/reference_9"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "wilson_halfwidth/reference_10",
+   "source": "power_reference.json (MG-903)",
+   "params": {
+    "design": {
+     "test": "wilson_halfwidth",
+     "n": 50,
+     "p": 0.5
+    }
+   },
+   "rows": [
+    {
+     "method": "wilson_halfwidth",
+     "args": {
+      "n": 50,
+      "p": 0.5
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson_halfwidth/reference_10"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "wilson_halfwidth/reference_11",
+   "source": "power_reference.json (MG-903)",
+   "params": {
+    "design": {
+     "test": "wilson_halfwidth",
+     "n": 600,
+     "p": 0.05
+    }
+   },
+   "rows": [
+    {
+     "method": "wilson_halfwidth",
+     "args": {
+      "n": 600,
+      "p": 0.05
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson_halfwidth/reference_11"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "wilson_halfwidth/reference_12",
+   "source": "power_reference.json (MG-903)",
+   "params": {
+    "design": {
+     "test": "wilson_halfwidth",
+     "n": 263,
+     "p": 0.30798479087452474
+    }
+   },
+   "rows": [
+    {
+     "method": "wilson_halfwidth",
+     "args": {
+      "n": 263,
+      "p": 0.30798479087452474
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson_halfwidth/reference_12"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "wilson_halfwidth/reference_19",
+   "source": "power_reference.json (MG-903)",
+   "params": {
+    "design": {
+     "test": "wilson_halfwidth",
+     "n": 263,
+     "p": 0.30798479087452474
+    }
+   },
+   "rows": [
+    {
+     "method": "wilson_halfwidth",
+     "args": {
+      "n": 263,
+      "p": 0.30798479087452474
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson_halfwidth/reference_19"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "power_mcnemar/no_discordance",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "mcnemar",
+     "n": 22,
+     "p_b": 0.0,
+     "p_c": 0.0
+    }
+   },
+   "rows": [
+    {
+     "method": "power_mcnemar",
+     "args": {
+      "n": 22,
+      "p_b": 0.0,
+      "p_c": 0.0
+     },
+     "fields": {
+      "power": {
+       "path": "row/power",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "row/n",
+       "tol": "exact"
+      }
+     },
+     "name": "power_mcnemar/no_discordance"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "power_mcnemar/two_sided_n26",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "mcnemar",
+     "n": 26,
+     "p_b": 0.35,
+     "p_c": 0.05,
+     "alternative": "two-sided"
+    }
+   },
+   "rows": [
+    {
+     "method": "power_mcnemar",
+     "args": {
+      "n": 26,
+      "p_b": 0.35,
+      "p_c": 0.05,
+      "alternative": "two-sided"
+     },
+     "fields": {
+      "power": {
+       "path": "row/power",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "row/n",
+       "tol": "exact"
+      }
+     },
+     "name": "power_mcnemar/two_sided_n26"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "power_mcnemar/less_alpha01",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "mcnemar",
+     "n": 14,
+     "p_b": 0.1,
+     "p_c": 0.4,
+     "alternative": "less",
+     "alpha": 0.1
+    }
+   },
+   "rows": [
+    {
+     "method": "power_mcnemar",
+     "args": {
+      "n": 14,
+      "p_b": 0.1,
+      "p_c": 0.4,
+      "alternative": "less",
+      "alpha": 0.1
+     },
+     "fields": {
+      "power": {
+       "path": "row/power",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "row/n",
+       "tol": "exact"
+      }
+     },
+     "name": "power_mcnemar/less_alpha01"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "power_mcnemar/greater_default_n10",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "design": {
+     "test": "mcnemar",
+     "n": 10,
+     "p_b": 0.5,
+     "p_c": 0.1
+    }
+   },
+   "rows": [
+    {
+     "method": "power_mcnemar",
+     "args": {
+      "n": 10,
+      "p_b": 0.5,
+      "p_c": 0.1
+     },
+     "fields": {
+      "power": {
+       "path": "row/power",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "row/n",
+       "tol": "exact"
+      }
+     },
+     "name": "power_mcnemar/greater_default_n10"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "power_mcnemar/no_concordant_n6",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "design": {
+     "test": "mcnemar",
+     "n": 6,
+     "p_b": 0.75,
+     "p_c": 0.25
+    }
+   },
+   "rows": [
+    {
+     "method": "power_mcnemar",
+     "args": {
+      "n": 6,
+      "p_b": 0.75,
+      "p_c": 0.25
+     },
+     "fields": {
+      "power": {
+       "path": "row/power",
+       "tol": "rel:1e-12"
+      },
+      "n": {
+       "path": "row/n",
+       "tol": "exact"
+      }
+     },
+     "name": "power_mcnemar/no_concordant_n6"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "wilson_halfwidth/n17_p0",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "wilson_halfwidth",
+     "n": 17,
+     "p": 0
+    }
+   },
+   "rows": [
+    {
+     "method": "wilson_halfwidth",
+     "args": {
+      "n": 17,
+      "p": 0
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson_halfwidth/n17_p0"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "wilson_halfwidth/n1_p05",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "design": {
+     "test": "wilson_halfwidth",
+     "n": 1,
+     "p": 0.5
+    }
+   },
+   "rows": [
+    {
+     "method": "wilson_halfwidth",
+     "args": {
+      "n": 1,
+      "p": 0.5
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "wilson_halfwidth/n1_p05"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "newcombe_halfwidth/n40_n35",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "newcombe_halfwidth",
+     "n1": 40,
+     "p1": 0.3,
+     "n2": 35,
+     "p2": 0.2
+    }
+   },
+   "rows": [
+    {
+     "method": "newcombe_halfwidth",
+     "args": {
+      "n1": 40,
+      "p1": 0.3,
+      "n2": 35,
+      "p2": 0.2
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_halfwidth/n40_n35"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "newcombe_halfwidth/boundary_z25",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "newcombe_halfwidth",
+     "n1": 9,
+     "p1": 1,
+     "n2": 9,
+     "p2": 0,
+     "z": 2.5
+    }
+   },
+   "rows": [
+    {
+     "method": "newcombe_halfwidth",
+     "args": {
+      "n1": 9,
+      "p1": 1,
+      "n2": 9,
+      "p2": 0,
+      "z": 2.5
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_halfwidth/boundary_z25"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "newcombe_halfwidth/unequal_n",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "design": {
+     "test": "newcombe_halfwidth",
+     "n1": 12,
+     "p1": 0.75,
+     "n2": 60,
+     "p2": 0.05
+    }
+   },
+   "rows": [
+    {
+     "method": "newcombe_halfwidth",
+     "args": {
+      "n1": 12,
+      "p1": 0.75,
+      "n2": 60,
+      "p2": 0.05
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "newcombe_halfwidth/unequal_n"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "spearman_halfwidth/n3",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "spearman_halfwidth",
+     "n": 3,
+     "rho": 0.4
+    }
+   },
+   "rows": [
+    {
+     "method": "spearman_halfwidth",
+     "args": {
+      "n": 3,
+      "rho": 0.4
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "spearman_halfwidth/n3"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "spearman_halfwidth/rho_minus_one",
+   "source": "synthetic (test_stats_parity power design)",
+   "params": {
+    "design": {
+     "test": "spearman_halfwidth",
+     "n": 25,
+     "rho": -1,
+     "level": 0.9
+    }
+   },
+   "rows": [
+    {
+     "method": "spearman_halfwidth",
+     "args": {
+      "n": 25,
+      "rho": -1,
+      "level": 0.9
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "spearman_halfwidth/rho_minus_one"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "spearman_halfwidth/n30_rho03",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "design": {
+     "test": "spearman_halfwidth",
+     "n": 30,
+     "rho": 0.3
+    }
+   },
+   "rows": [
+    {
+     "method": "spearman_halfwidth",
+     "args": {
+      "n": 30,
+      "rho": 0.3
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "spearman_halfwidth/n30_rho03"
+    }
+   ]
+  },
+  {
+   "group": "power",
+   "command": "power",
+   "name": "spearman_halfwidth/n25_level09",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "design": {
+     "test": "spearman_halfwidth",
+     "n": 25,
+     "rho": -0.5,
+     "level": 0.9
+    }
+   },
+   "rows": [
+    {
+     "method": "spearman_halfwidth",
+     "args": {
+      "n": 25,
+      "rho": -0.5,
+      "level": 0.9
+     },
+     "fields": {
+      "value": {
+       "path": "row/value",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "spearman_halfwidth/n25_level09"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "known_groups/auc_songs",
+   "source": "synthetic (test_stats_parity auc-songs)",
+   "params": {
+    "method": "auc",
+    "songs": [
+     [
+      [
+       3,
+       5
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      [
+       7
+      ],
+      [
+       4,
+       5
+      ]
+     ],
+     [
+      [
+       9,
+       6
+      ],
+      [
+       6
+      ]
+     ]
+    ],
+    "resamples": 200
+   },
+   "rows": [
+    {
+     "method": "known_groups_estimate",
+     "args": {
+      "songs": [
+       [
+        [
+         3,
+         5
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       [
+        [
+         7
+        ],
+        [
+         4,
+         5
+        ]
+       ],
+       [
+        [
+         9,
+         6
+        ],
+        [
+         6
+        ]
+       ]
+      ]
+     },
+     "fields": {
+      "auc": {
+       "path": "known_groups/auc/estimate",
+       "tol": "rel:1e-12"
+      },
+      "cliffs_delta": {
+       "path": "known_groups/cliffs_delta/estimate",
+       "tol": "rel:1e-12"
+      },
+      "n_units": {
+       "path": "known_groups/auc/n_units",
+       "tol": "exact"
+      }
+     },
+     "name": "known_groups/auc_songs"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "known_groups/cliff_songs_empty",
+   "source": "synthetic (test_stats_parity cliff-songs-empty)",
+   "params": {
+    "method": "cliff",
+    "songs": [
+     [
+      [],
+      []
+     ],
+     [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    ],
+    "resamples": 30
+   },
+   "rows": [
+    {
+     "method": "known_groups_estimate",
+     "args": {
+      "songs": [
+       [
+        [],
+        []
+       ],
+       [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      ]
+     },
+     "fields": {
+      "auc": {
+       "path": "known_groups/auc/estimate",
+       "tol": "rel:1e-12"
+      },
+      "cliffs_delta": {
+       "path": "known_groups/cliffs_delta/estimate",
+       "tol": "rel:1e-12"
+      },
+      "n_units": {
+       "path": "known_groups/auc/n_units",
+       "tol": "exact"
+      }
+     },
+     "name": "known_groups/cliff_songs_empty"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "known_groups/one_side_empty",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "method": "auc",
+    "songs": [
+     [
+      [
+       3
+      ],
+      []
+     ],
+     [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    ],
+    "resamples": 20
+   },
+   "rows": [
+    {
+     "method": "known_groups_estimate",
+     "args": {
+      "songs": [
+       [
+        [
+         3
+        ],
+        []
+       ],
+       [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      ]
+     },
+     "fields": {
+      "auc": {
+       "path": "known_groups/auc/estimate",
+       "tol": "rel:1e-12"
+      },
+      "cliffs_delta": {
+       "path": "known_groups/cliffs_delta/estimate",
+       "tol": "rel:1e-12"
+      },
+      "n_units": {
+       "path": "known_groups/auc/n_units",
+       "tol": "exact"
+      }
+     },
+     "name": "known_groups/one_side_empty"
+    }
+   ]
+  },
+  {
+   "group": "association",
+   "command": "association",
+   "name": "known_groups/pooled_low_empty",
+   "source": "synthetic (MG-1083k)",
+   "params": {
+    "method": "auc",
+    "songs": [
+     [
+      [
+       1,
+       2
+      ],
+      []
+     ],
+     [
+      [
+       3
+      ],
+      []
+     ]
+    ],
+    "resamples": 20
+   },
+   "rows": [
+    {
+     "method": "known_groups_estimate",
+     "args": {
+      "songs": [
+       [
+        [
+         1,
+         2
+        ],
+        []
+       ],
+       [
+        [
+         3
+        ],
+        []
+       ]
+      ]
+     },
+     "fields": {
+      "auc": {
+       "path": "known_groups/auc/estimate",
+       "tol": "rel:1e-12"
+      },
+      "cliffs_delta": {
+       "path": "known_groups/cliffs_delta/estimate",
+       "tol": "rel:1e-12"
+      },
+      "n_units": {
+       "path": "known_groups/auc/n_units",
+       "tol": "exact"
+      }
+     },
+     "name": "known_groups/pooled_low_empty"
     }
    ]
   }

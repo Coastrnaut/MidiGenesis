@@ -243,7 +243,7 @@ foreach(row IN ITEMS
         "mann_whitney_auc|covered since MG-1083j (oracle method mann_whitney_auc)"
         "cohen_kappa|covered since MG-1083j (oracle method cohen_kappa)"
         "tost|research ruling: Round 8 follow-up after MG-1048, oracle before first primary use"
-        "permutation_test|research ruling: Round 8 follow-up after MG-1048, oracle before first primary use"
+        "permutation_test|exact branch covered since MG-1083k (oracle method permutation_test_exact); the sampled branch above 16 non-zero differences is not compared (no exported draws, research R10)"
         "kendall_tau_b|research ruling: no oracle")
     string(REPLACE "|" ";" row "${row}")
     list(GET row 0 id)
@@ -260,7 +260,7 @@ set(pin_reasons
     "math.json|excluded: pins the product's portable math functions, not an oracle method result"
     "multiverse.json|excluded: multiverse rows (bootstrap intervals on the product's draws), no exported indices"
     "multiverse_decisions.json|excluded: multiverse decision shares, not an oracle method"
-    "power.json|excluded: sizing and power helpers (PROTOCOL.md Not in the oracle)"
+    "power.json|excluded: pins the product's Monte Carlo power and search helpers; the exact McNemar power and the half-widths are compared by value through power rows (MG-1083k), not through this pin"
     "repr.json|excluded: number formatting, not statistics"
     "rng.json|excluded: the product generator streams, the oracle uses its own PCG32"
     "sum.json|excluded: summation order pins of the product port, not an oracle method")
