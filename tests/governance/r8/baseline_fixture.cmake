@@ -53,9 +53,9 @@ check(summary 0 "timing summary: OK groups=4 included=10 excluded=3" summary tim
       --manifest "${F}/base-3.manifest.json" --manifest "${F}/base-busy.manifest.json")
 check(compare 0 "compare warm warm-rebuild: baseline=101.000 candidate=50.000 ratio=0.495" compare timing-summary
       ${B} --candidate "${F}/cand-1.manifest.json")
-check(refuse-host 1 "refused: clean clean-build: host_id differs \\(a1b2c3d4e5f60718 vs 9f8e7d6c5b4a3921\\)"
+check(refuse-host 1 "refused: clean clean-build: host_id differs [(]a1b2c3d4e5f60718 vs 9f8e7d6c5b4a3921[)]"
       refuse-host timing-summary --baseline "${F}/base-1.manifest.json" --candidate "${F}/other-host.manifest.json")
-check(refuse-tests 1 "refused: list ctest-list: test_set differs \\(2010:1111 vs 1990:2222\\)" refuse-tests
+check(refuse-tests 1 "refused: list ctest-list: test_set differs [(]2010:1111 vs 1990:2222[)]" refuse-tests
       timing-summary --baseline "${F}/base-3.manifest.json" --candidate "${F}/other-tests.manifest.json")
 check(coverage 0 "coverage denominator: OK registered=7 passed=3 failed=1 skipped=2 not_run=1 critical=2" coverage
       coverage-denominator --catalog "${F}/catalog.tsv" --config Release --platform windows
