@@ -1,7 +1,10 @@
 // MG-1024 (Round 8 F08-2): exact-or-refused integers, valid-or-refused UTF-8 (opt-in strict parse), stable key order and
 // one float spelling. Expected values are typed here by hand.
 //   util_json_precision_check int | utf8 | order | float_repr
+#include <algorithm>
+#include <charconv>
 #include <cmath>
+#include <cstdlib>
 #include <cstdint>
 #include <cstring>
 #include <iostream>
@@ -121,6 +124,44 @@ void orderCase() {
     expect(!dup.ok() && dup.error().code == "json.duplicate_key", "duplicate key refused");
 }
 
+// The repo_check py::floatRepr body as it was before MG-1024 forwarded it to pyjson::repr (frozen reference copy
+// from tools/repo_check/helpers/py_json.h at 87c432260; the parity sweep below is the proof that the forward is
+// behaviour-preserving).
+std::string legacyFloatRepr(double d) {
+    if (std::isnan(d)) return "nan";
+    if (std::isinf(d)) return d < 0 ? "-inf" : "inf";
+    char buf[64];
+    const auto r = std::to_chars(buf, buf + sizeof buf, d, std::chars_format::scientific);
+    std::string sci(buf, r.ptr);
+    std::string sign;
+    if (!sci.empty() && sci[0] == '-') {
+        sign = "-";
+        sci.erase(0, 1);
+    }
+    const auto epos = sci.find('e');
+    std::string mant = sci.substr(0, epos);
+    const int exp = std::atoi(sci.c_str() + epos + 1);
+    std::string digits;
+    for (char c : mant)
+        if (c != '.') digits += c;
+    while (digits.size() > 1 && digits.back() == '0') digits.pop_back();
+    std::string out;
+    if (exp < -4 || exp >= 16) {
+        out = digits.substr(0, 1);
+        if (digits.size() > 1) out += "." + digits.substr(1);
+        const int a = exp < 0 ? -exp : exp;
+        out += std::string("e") + (exp < 0 ? "-" : "+") + (a < 10 ? "0" : "") + std::to_string(a);
+    } else if (exp >= 0) {
+        std::string ip = digits.substr(0, std::min<std::size_t>(digits.size(), static_cast<std::size_t>(exp) + 1));
+        while (ip.size() < static_cast<std::size_t>(exp) + 1) ip += '0';
+        const std::string fp = digits.size() > static_cast<std::size_t>(exp) + 1 ? digits.substr(exp + 1) : "";
+        out = ip + "." + (fp.empty() ? "0" : fp);
+    } else {
+        out = "0." + std::string(static_cast<std::size_t>(-exp - 1), '0') + digits;
+    }
+    return sign + out;
+}
+
 void floatReprCase() {
     namespace pj = mg::analysis::pyjson;
     const std::vector<std::pair<double, std::string>> hand = {
@@ -130,6 +171,8 @@ void floatReprCase() {
     for (const auto& [d, s] : hand) expect(pj::repr(d) == s, "repr " + s);
 #ifdef MG_UTIL_WITH_REPO_CHECK
     for (const auto& [d, s] : hand) expect(mg::repo_check::py::floatRepr(d) == s, "py::floatRepr " + s);
+#endif
+    for (const auto& [d, s] : hand) expect(legacyFloatRepr(d) == s, "legacy floatRepr " + s);
     std::uint64_t x = 0x9E3779B97F4A7C15ull;
     int mismatches = 0;
     for (int i = 0; i < 100000; ++i) {
@@ -139,11 +182,10 @@ void floatReprCase() {
         double d;
         std::memcpy(&d, &x, sizeof d);
         if (!std::isfinite(d)) continue;
-        if (mg::repo_check::py::floatRepr(d) != pj::repr(d) && ++mismatches <= 3)
+        if (legacyFloatRepr(d) != pj::repr(d) && ++mismatches <= 3)
             std::cerr << "parity mismatch " << pj::repr(d) << "\n";
     }
-    expect(mismatches == 0, "py::floatRepr parity sweep");
-#endif
+    expect(mismatches == 0, "legacy py::floatRepr parity sweep");
 }
 
 }  // namespace

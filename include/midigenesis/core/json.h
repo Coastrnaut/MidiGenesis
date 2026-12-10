@@ -27,6 +27,7 @@ public:
     Json(bool b) : v_(b) {}
     Json(int i) : v_(static_cast<std::int64_t>(i)) {}
     Json(std::int64_t i) : v_(i) {}
+    // In-range values only (<= INT64_MAX); a larger value wraps. Use fromUint64 for a checked conversion (MG-1024).
     Json(std::uint64_t i) : v_(static_cast<std::int64_t>(i)) {}
     Json(double d) : v_(d) {}
     Json(const char* s) : v_(std::string(s)) {}
@@ -49,6 +50,10 @@ public:
 
     bool asBool(bool def = false) const;
     std::int64_t asInt(std::int64_t def = 0) const;
+    // MG-1024: the integer only when the value is stored as an integer; otherwise json.not_int (asInt truncates).
+    Result<std::int64_t> asIntExact() const;
+    // MG-1024: checked unsigned conversion; above INT64_MAX gives json.int_range.
+    static Result<Json> fromUint64(std::uint64_t v);
     double asDouble(double def = 0.0) const;
     std::string asString(const std::string& def = {}) const;
     const JsonArray& asArray() const;
@@ -68,9 +73,15 @@ public:
         std::size_t maxBytes = 64u * 1024u * 1024u;
         int maxDepth = 128;
         std::size_t maxElements = 10'000'000;
+        // MG-1024 (opt-in, default off so every existing parse is unchanged): an integer literal outside int64 gives
+        // json.int_range instead of a double; a string or key with invalid UTF-8 bytes gives json.utf8.
+        bool strictIntegers = false;
+        bool strictUtf8 = false;
     };
     static Result<Json> parse(std::string_view text, const Limits& limits);
     static Result<Json> parse(std::string_view text) { return parse(text, Limits{}); }
+    // MG-1024: default limits with strictIntegers and strictUtf8 on.
+    static Result<Json> parseStrict(std::string_view text);
 
     bool operator==(const Json& o) const;
 
