@@ -34,3 +34,13 @@ planted report overlap_chain overlap_chain_missing_line.report.txt
 planted import g14_plain import_g14_velocity100.txt
 planted events channels channels_drum_program.events.txt
 planted refusal ac05_vlq_too_long refusals_offset_off_by_one.txt
+# MG-1039 (Round 8 F11-3, R8F11-AC04, R8F12-AC01, R8F12-AC03): production MIDI pack timebase, checked by
+# SmfPackTimebase.cmake (CTest export.smf_pack_timebase), not by this driver.
+#   timebase <case>: bars of the song and every stem == expected/<case>_bars.txt (ticks exact, us within 1),
+#   stems.json and stem facts == expected/<case>_stems.txt, one conductor, checklist meter lines and host note
+#   timebase_planted <case> <file>: a wrong expectation in planted/ that the check must reject
+timebase timebase_ac04
+timebase timebase_ac03
+timebase_planted timebase_ac04 timebase_note_moved.txt
+timebase_planted timebase_ac04 timebase_silence_stripped.txt
+timebase_planted timebase_ac04 timebase_meter_bar.txt
