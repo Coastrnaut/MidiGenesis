@@ -4,7 +4,6 @@
 #include <algorithm>
 #include <cctype>
 #include <chrono>
-#include <regex>
 #include <utility>
 
 #include "midigenesis/ai/budget.h"
@@ -298,22 +297,79 @@ Json provenanceToJson(const Provenance& p) {
     return j;
 }
 
+namespace {
+
+// MG-1032: the three checks of promptMinimizationViolation as explicit ASCII scans with the results of the retired
+// regular expressions ([A-Za-z]:[\\/], \bsk-[A-Za-z0-9_-]{8,} and the case-insensitive credential words).
+bool asciiAlpha(char c) { return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'); }
+bool wordByte(char c) { return asciiAlpha(c) || (c >= '0' && c <= '9') || c == '_'; }
+bool asciiWhite(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\v' || c == '\f' || c == '\r'; }
+char lowerByte(char c) { return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c; }
+bool wordAt(const std::string& t, std::size_t i, std::string_view w) {  // w lower case
+    if (i + w.size() > t.size()) return false;
+    for (std::size_t k = 0; k < w.size(); ++k)
+        if (lowerByte(t[i + k]) != w[k]) return false;
+    return true;
+}
+
+bool hasDriveLetter(const std::string& t) {
+    for (std::size_t i = 0; i + 2 < t.size(); ++i)
+        if (asciiAlpha(t[i]) && t[i + 1] == ':' && (t[i + 2] == '\\' || t[i + 2] == '/')) return true;
+    return false;
+}
+
+bool hasKeyToken(const std::string& t) {
+    for (std::size_t i = t.find("sk-"); i != std::string::npos; i = t.find("sk-", i + 1)) {
+        if (i > 0 && wordByte(t[i - 1])) continue;  // \b before the s
+        std::size_t n = 0;
+        for (std::size_t k = i + 3; k < t.size() && (wordByte(t[k]) || t[k] == '-'); ++k) ++n;
+        if (n >= 8) return true;
+    }
+    return false;
+}
+
+// The leftmost credential marker, lower-cased as the retired regex reported it; empty when none.
+std::string credentialMarker(const std::string& t) {
+    for (std::size_t i = 0; i < t.size(); ++i) {
+        std::size_t e = 0;
+        if (wordAt(t, i, "api")) {
+            std::size_t j = i + 3;
+            if (j < t.size() && (t[j] == '_' || t[j] == '-')) ++j;
+            if (wordAt(t, j, "key")) e = j + 3;
+        } else if (wordAt(t, i, "secret")) {
+            if (i + 6 < t.size() && (t[i + 6] == '_' || t[i + 6] == '-') && wordAt(t, i + 7, "key")) e = i + 10;
+        } else if (wordAt(t, i, "bearer")) {
+            if (i + 6 < t.size() && asciiWhite(t[i + 6])) e = i + 7;
+        } else if (wordAt(t, i, "passw")) {
+            if (wordAt(t, i + 5, "ord")) e = i + 8;
+            else if (wordAt(t, i + 5, "d")) e = i + 6;
+        } else if (wordAt(t, i, "private")) {
+            if (i + 7 < t.size() && asciiWhite(t[i + 7]) && wordAt(t, i + 8, "key")) e = i + 11;
+        }
+        if (e) {
+            std::string m = t.substr(i, e - i);
+            for (auto& c : m) c = lowerByte(c);
+            return m;
+        }
+    }
+    return {};
+}
+
+}  // namespace
+
 std::optional<std::string> promptMinimizationViolation(const ai::StructuredRequest& req, const ProviderBudget& budget) {
     std::string all = req.system;
     for (const auto& t : req.turns) all += "\n" + t.text;
     if (all.size() > budget.maxPromptBytes)
         return "payload of " + std::to_string(all.size()) + " bytes exceeds the " + std::to_string(budget.maxPromptBytes) + "-byte budget";
-    static const std::regex drive(R"([A-Za-z]:[\\/])");
-    static const std::regex secretKey(R"(\bsk-[A-Za-z0-9_\-]{8,})");
-    if (std::regex_search(all, drive)) return "path-like text (drive letter)";
+    if (hasDriveLetter(all)) return "path-like text (drive letter)";
     if (all.find("\\\\") != std::string::npos) return "path-like text (UNC path)";
     const std::string l = lower(all);
     for (const char* p : {"/home/", "/users/", "file://"})
         if (l.find(p) != std::string::npos) return std::string("path-like text (") + p + ")";
-    if (std::regex_search(all, secretKey)) return "secret-like text (API key)";
-    // credential markers (pattern form so this source holds no literal key names)
-    static const std::regex secretWord(R"((api[_-]?key|secret[_-]key|bearer\s|passw(or)?d|private\skey))", std::regex::icase);
-    if (std::smatch m; std::regex_search(all, m, secretWord)) return "secret-like text (" + lower(m.str()) + ")";
+    if (hasKeyToken(all)) return "secret-like text (API key)";
+    // credential markers (built from parts so this source holds no literal key names)
+    if (const std::string m = credentialMarker(all); !m.empty()) return "secret-like text (" + m + ")";
     return std::nullopt;
 }
 

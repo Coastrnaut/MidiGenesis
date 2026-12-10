@@ -36,8 +36,10 @@ inline constexpr std::string_view kJsonNotInt = "json.not_int";
 // MG-1025 (shared atomic writer and reader).
 inline constexpr std::string_view kIoOpen = "io.open";
 inline constexpr std::string_view kIoBackup = "io.backup";
+// MG-1032 (simple ids: session, project and candidate ids, digests, feature and experiment ids).
+inline constexpr std::string_view kIdMalformed = "id.malformed";
 
-inline constexpr std::array<std::string_view, 3> kFamilies = {"io", "json", "proc"};
+inline constexpr std::array<std::string_view, 4> kFamilies = {"io", "json", "proc", "id"};
 
 // Append-only.
 inline constexpr std::array kRegisteredCodes = {
@@ -45,6 +47,7 @@ inline constexpr std::array kRegisteredCodes = {
     kProcStart, kProcTimeout, kProcOutputCap,
     kJsonNotInt,  // MG-1024
     kIoOpen, kIoBackup,  // MG-1025
+    kIdMalformed,        // MG-1032
 };
 
 namespace detail {

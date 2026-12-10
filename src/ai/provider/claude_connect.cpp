@@ -1,5 +1,6 @@
 // MG-587 one-step Claude connect: pure decision logic (see the header). No Qt, no network, no I/O.
 #include "midigenesis/ai/claude_connect.h"
+#include "midigenesis/ai/secret_scan.h"
 
 #include <algorithm>
 #include <cctype>
@@ -88,30 +89,10 @@ Result<std::string> validateKeyShape(std::string_view key) {
 }
 
 std::string redactKey(std::string text, std::string_view key) {
-    const std::string marker = kKeyRedactionMarker;
-    const auto k = trim(key);
-    if (!k.empty()) {
-        for (std::size_t pos = text.find(k); pos != std::string::npos; pos = text.find(k, pos + marker.size())) text.replace(pos, k.size(), marker);
-    }
-    // Key-like tokens: sk-ant-... and "Bearer <token>" (case-insensitive prefix match).
-    auto tokenEnd = [&](std::size_t from) {
-        std::size_t e = from;
-        while (e < text.size() && !isSpace(text[e]) && text[e] != '"' && text[e] != '\'' && text[e] != ',' && text[e] != '}') ++e;
-        return e;
-    };
-    for (std::size_t pos = text.find("sk-ant-"); pos != std::string::npos; pos = text.find("sk-ant-", pos + marker.size())) {
-        text.replace(pos, tokenEnd(pos) - pos, marker);
-    }
-    std::string low = lower(text);
-    for (std::size_t pos = low.find("bearer "); pos != std::string::npos; pos = low.find("bearer ", pos + 7)) {
-        const std::size_t start = pos + 7;
-        const std::size_t end = tokenEnd(start);
-        if (end > start && text.compare(start, end - start, marker) != 0) {
-            text.replace(start, end - start, marker);
-            low = lower(text);
-        }
-    }
-    return text;
+    // MG-1031: the Connect profile of the boundary secret scanner: the trimmed key and every registered session
+    // secret, then sk-ant- tokens and "bearer <token>" (case-insensitive, one space; a Unicode space is accepted).
+    static_assert(std::string_view(kKeyRedactionMarker) == "[REDACTED]");
+    return secretscan::maskKeys(text, secretscan::MaskProfile::Connect, {std::string(key)});
 }
 
 std::int64_t parseRfc3339(std::string_view s) {
