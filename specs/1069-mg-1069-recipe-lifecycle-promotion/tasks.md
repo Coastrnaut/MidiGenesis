@@ -86,3 +86,11 @@ MVP = US1 (promotion with honest grade through the kit). US2 completes AC04; US3
 - T019: same inputs give the same record bytes (`promote` mode). SC-006 measured on the dev machine (2026-12-10):
   `kit recipe-decide` over 15 composed songs 98 ms, `recipes status` 58 ms including process start.
 - T020: origin/round8/integ had not moved since 597bcf918 (nothing to merge). Targeted run (`recipe|^(governance|docs)\.|^cli\.|^mcp\.|^studio\.|^evidence\.|^core\.`): 1420 tests, 9 failures, none from MG-1069 after the pin fix: the known integ four (r6_evidence_build_record, r8_dispositions, r8_spec_readers, r8_loc_census); inherited from the MG-1044/1045 merge: governance.quality_gate and quality_gate_negative (T11 secret scan hit on the planted key at tests/evidence/kit/records.cmake:322), evidence.r8_sources_dispositions (CLAUDE.md:305 caller rows), evidence.r8_kit_ver_packet (render-*.wav fixtures gitignored); governance.r6_pin_manifest fixed here (a SHA-256 literal in recipes.cmake). No golden changed: no command-catalog or interop golden test failed, so goldens_update was not needed.
+
+## Phase 8: Convergence
+
+- [ ] T021 Record both note counts per role (not only song totals) in each pair item of the decision record in `src/generators/recipe_lifecycle.cpp`, checked in `core.recipe_lifecycle` per FR-010 / SC-004 (partial)
+- [ ] T022 Prefix every `decide` refusal message with its field (`[code] field: message`) in `src/generators/recipe_lifecycle.cpp` per FR-017 (partial)
+- [ ] T023 Compose three seeds (1, 7, 42) per recipe in the `promote` mode of `tests/evidence/kit/recipes.cmake` per SC-001 (partial)
+- [ ] T024 Compare the table bytes as well as the record bytes in the `promote` determinism check of `tests/evidence/kit/recipes.cmake` per SC-005 (partial)
+- [ ] T025 Refuse an entry role that is not a role name (`recipe.lifecycle.bad_table`) in `parseLifecycleTable`, with a planted case in `core.recipe_lifecycle`, per FR-001 (partial)
