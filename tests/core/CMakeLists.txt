@@ -566,7 +566,7 @@ foreach(_mg726 IN ITEMS mgl_grammar_fuzz mgl_grammar_fuzz_coverage mgl_grammar_f
     set_tests_properties(core.r6_${_mg726} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg726}_check: OK" TIMEOUT 900)
 endforeach()
 # MG-735 (R6-169): MGL diagnostic code registry (source scan), diagnostic-quality census (Q1..Q4 with Wilson intervals) and
-# the freshness of docs/mgl/grammar/diagnostics.json. Generated and hand-written seeds only; every preset incl. core-only.
+# the freshness of resources/mgl/diagnostics.json (MG-1019; was docs/mgl/grammar) and its manifest digest. Generated and hand-written seeds only; every preset incl. core-only.
 foreach(_mg735 IN ITEMS registry:r6_mgl_diag_registry quality:r6_mgl_diag_quality fresh:r6_mgl_diag_registry_fresh)
     string(REPLACE ":" ";" _mg735 "${_mg735}")
     list(GET _mg735 0 _mg735_src)

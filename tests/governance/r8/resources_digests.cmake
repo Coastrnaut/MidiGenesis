@@ -1,0 +1,103 @@
+# MG-1018 (Round 8 F07-1, R8F07-AC01) CTest governance.r8_resources_digests.
+#   cmake -DREPO=<repo root> -DGEN=<build>/src/generated -P resources_digests.cmake
+# Independent oracle: the 18 SHA-256 values below were taken by hand from the Git blob bytes of the files before they
+# moved out of docs/ (git show <rev>:<old path> | sha256sum at 1334e4b3b); they are never read from
+# resources/MANIFEST.json. Each moved file, with CRLF folded to LF, must still have its digest. Then the sources the
+# product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
+# order. Reads files only.
+cmake_minimum_required(VERSION 3.25)
+foreach(v REPO GEN)
+    if(NOT ${v})
+        message(FATAL_ERROR "r8_resources_digests: ${v} is required")
+    endif()
+endforeach()
+set(want
+    "resources/design/tokens.json=6c0a4248de316025df8084aff3812aff299e2b73b7c12d5c89f537818eb1a093"
+    "resources/design/icons/accepted.svg=c4c29cd92e8c19eeb248fc05149941967415c5aa9278cc8105457cc40465e9f7"
+    "resources/design/icons/alternative.svg=5d7066f11a5ad2ebb1824ff03282547503c0272c47f63e46f67207a8f9d47aa7"
+    "resources/design/icons/draft.svg=7b5af6da60dcaff995c3f50dfc0f6017ede29f1d03be1f34c7e42d1ba6e77d30"
+    "resources/design/icons/lock.svg=d6e896b49be766c912fab1e9734ca1b1f374e4ee9156ea706e9c502f7ac01e30"
+    "resources/design/icons/loop.svg=ede90d197759c9c6995e32bdfa5eef80809591b771a2cb9426a905d736f4edc2"
+    "resources/design/icons/not-saved.svg=b60c3a8bd252a1f07ec9479aff903d11fb6a96910fee2cc5b4399bb826e4160d"
+    "resources/design/icons/offline.svg=ca974f346cf70c6369c1e6f093fa3061a31d68e76cb787a38429bdec140b4bb5"
+    "resources/design/icons/play.svg=c55cdbe84e5e6c1773a82d7c2600e06557e1a73865a676a2a0a550d83e3b1f5e"
+    "resources/design/icons/proposal.svg=53d48330593c5ee704b4c3b5ca951e022280949a2d23ec28f1dc95bdb0ae1f70"
+    "resources/design/icons/save-failed.svg=efa64ca91e7b2fcc54050e790f451476198dab36db5c5967cf2e4f6be56966bd"
+    "resources/design/icons/saved.svg=9d926eb0fbcc7fffcefd3fb61e0cb27635375df20736a052763b47dd1a8425c7"
+    "resources/design/icons/saving.svg=f19bb2349f2da46c1a06197eafd12d21d91ecbe6b5f440e24b252d7a983dc819"
+    "resources/design/icons/search.svg=a555b0ff447e6e167c4b65ef477ca982dd931e3acfc6042a07f3b5ee16e9d9b6"
+    "resources/design/icons/stop.svg=b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb"
+    "resources/design/icons/task.svg=13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53"
+    "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
+    "resources/ux/ia-catalogue.json=a480eeb6786a40cc1cd8d4e5666182789f893c9e81d57c265229f2900c7ea8e1")
+set(bad "")
+set(equal 0)
+foreach(pair IN LISTS want)
+    string(REPLACE "=" ";" pair "${pair}")
+    list(GET pair 0 rel)
+    list(GET pair 1 sha)
+    if(NOT EXISTS "${REPO}/${rel}")
+        list(APPEND bad "missing ${rel}")
+        continue()
+    endif()
+    file(READ "${REPO}/${rel}" content)
+    string(REPLACE "\r\n" "\n" content "${content}")
+    string(SHA256 got "${content}")
+    if(got STREQUAL sha)
+        math(EXPR equal "${equal} + 1")
+    else()
+        list(APPEND bad "digest of ${rel} is ${got}, want ${sha}")
+    endif()
+endforeach()
+
+function(bytes_of file out)
+    file(READ "${file}" hex HEX)
+    string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," b "${hex}")
+    string(LENGTH "${hex}" n)
+    math(EXPR n "${n} / 2")
+    set(${out} "${b}" PARENT_SCOPE)
+    set(${out}_len "${n}" PARENT_SCOPE)
+endfunction()
+set(embedded 0)
+foreach(spec "design_tokens_embedded.cpp=resources/design/tokens.json=kDesignTokens"
+             "ia_catalogue_embedded.cpp=resources/ux/ia-catalogue.json=kIaCatalogue")
+    string(REPLACE "=" ";" spec "${spec}")
+    list(GET spec 0 gen)
+    list(GET spec 1 rel)
+    list(GET spec 2 sym)
+    file(READ "${GEN}/${gen}" text)
+    bytes_of("${REPO}/${rel}" b)
+    string(FIND "${text}" "${sym}[] = {${b}};" at)
+    string(FIND "${text}" "${sym}Size = ${b_len};" at2)
+    if(at EQUAL -1 OR at2 EQUAL -1)
+        list(APPEND bad "${gen} does not embed the bytes of ${rel}")
+    else()
+        math(EXPR embedded "${embedded} + 1")
+    endif()
+endforeach()
+file(READ "${GEN}/design_icons_embedded.cpp" text)
+set(i 0)
+foreach(pair IN LISTS want)
+    if(NOT pair MATCHES "^resources/design/icons/([^=]+)=")
+        continue()
+    endif()
+    set(name "${CMAKE_MATCH_1}")
+    bytes_of("${REPO}/resources/design/icons/${name}" b)
+    string(FIND "${text}" "kIcon${i}[] = {${b}};" at)
+    string(FIND "${text}" "{\"${name}\", kIcon${i}, ${b_len}}," at2)
+    if(at EQUAL -1 OR at2 EQUAL -1)
+        list(APPEND bad "design_icons_embedded.cpp entry ${i} is not ${name} with its bytes")
+    else()
+        math(EXPR embedded "${embedded} + 1")
+    endif()
+    math(EXPR i "${i} + 1")
+endforeach()
+string(FIND "${text}" "kEmbeddedIconCount = 16;" at)
+if(at EQUAL -1)
+    list(APPEND bad "design_icons_embedded.cpp does not hold 16 icons")
+endif()
+if(bad)
+    list(JOIN bad "\n" text)
+    message(FATAL_ERROR "r8_resources_digests: FAILED\n${text}")
+endif()
+message(STATUS "r8_resources_digests: OK (${equal}/18 digests equal, ${embedded}/18 embedded byte-for-byte)")

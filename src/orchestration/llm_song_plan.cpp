@@ -126,7 +126,7 @@ PlanProvenance provenanceFromJson(const Json& j) {
 std::string systemPrompt(int version) { return composedPlanSystemPrompt(version); }
 
 std::string render(const char* id, int version, const std::map<std::string, std::string>& values) {
-    auto r = renderPrompt(*findPrompt(id, version), values);
+    auto r = renderPromptById(id, version, values);  // MG-1018: an unknown id is refused, never dereferenced
     return r.ok() ? r.value() : std::string();
 }
 
