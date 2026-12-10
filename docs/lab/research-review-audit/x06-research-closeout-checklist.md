@@ -160,7 +160,7 @@ Track A route (REV13 "Owner route 2026-12-09") and the owner's order W, Linux, m
 - XC-05: needs a current Release build tree in this worktree; the list does not name who refreshes it.
 - XC-13: engine seeds 6-10 (SPEND 2.6, "maybe", 0 USD) have no one named to decide whether they run.
 - XC-17: the Linux build of 3190b5597 has an owner (the lead) but no date yet.
-- XC-32: row on main at cb74b0013. XC-19: owner approved at 20:34 EST, row pending the lead's append; nothing in either step runs before its row is on
+- XC-32: row on main at cb74b0013. XC-19: row on main at eaaf3d76d (item 40 / row 39); nothing in either step runs before its row is on
   main.
 - XC-32: the cross-architecture tolerance values are not written yet. Who runs the Mac legs (the Mac session through
   the PM) is research's reading, not a recorded assignment.
