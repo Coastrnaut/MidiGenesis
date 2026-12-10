@@ -68,7 +68,14 @@ consent studies, not the owner's own listening. Proposed limits:
 - blind, randomised, answer key outside the listening folder (CLAUDE.md research rule);
 - reported as one listener's preferences and a garbage screen, never as general listener evidence or musical quality;
 - no metric-versus-preference validation claim beyond a description;
-- protocol O's O3 listening is clarified by an appended amendment, not rewritten.
+- no human-participant study: no other listeners, volunteers, consent forms or collected third-party data; the owner
+  is the project's author listening to its own outputs;
+- disclosed in the paper as "owner-only blind listening (one listener, the project owner)", in its own table, never
+  pooled with metrics and never a primary outcome;
+- **O3 needs an appended amendment (O4), not a rewrite:** O3 already records only the owner's stated preferences and
+  never research listening; O4 adds the sentences above, removes the sign test's inferential reading (count and
+  description only), and states the same rules for listening after the T1/T2/RR runs. Research drafts O4 after the
+  owner confirms this reading.
 ChatGPT's G9 objection is noted; research asks the owner to confirm this reading as an owner decision.
 
 ## Accepted without change
