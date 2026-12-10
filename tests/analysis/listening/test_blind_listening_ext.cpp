@@ -90,7 +90,8 @@ void lengthAndFades() {
     auto full = make(song(100));
     expect(full.cut.audio.frames() == 1984500, "1,984,500 frames");
     expect(mg::audio::encodeWav16(full.cut.audio).size() == 7938044, "7,938,044 WAV bytes");
-    expect(full.cut.startFrame == 60u * 44100u, "cut at round(S * rate)");
+    expect(full.cut.startFrame == static_cast<std::size_t>(std::llround(full.start.startSeconds * 44100)) &&
+               full.start.startBar > 1, "cut at round(S * rate)");
     {
         mg::audio::Buffer shortBuf;
         shortBuf.samples.assign(2 * 44100 * 30, 0.25f);  // 30 s; S = 10 s leaves 20 s

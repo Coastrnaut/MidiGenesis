@@ -215,7 +215,7 @@ void unitCase() {
     // CSV reader: BOM, quotes, CRLF, blank lines, strip, ragged rows, holdout value, empty table header.
     {
         auto t = L::parsePoolCsv("\xEF\xBB\xBFlane,file,sha256\r\n M ,\"a,\"\"b\"\".mid\",ab\r\n\r\nT1,c.mid,cd\n");
-        expect(t.ok() && t->size() == 2 && (*t)[0].lane == "M" && (*t)[0].file == "a,\"b\".mid", "csv quoting");
+        expect(t.ok() && t->size() == 2 && t.value()[0].lane == "M" && t.value()[0].file == "a,\"b\".mid", "csv quoting");
         expect(!L::parsePoolCsv("lane,file,sha256\nM,a.mid\n").ok(), "csv ragged");
         auto h = L::parsePoolCsv("lane,file,sha256\nM,out/r6-HOLDOUT/a.mid,ab\n");
         expect(!h.ok() && h.error().code == "listen.forbidden_path", "csv holdout value");
