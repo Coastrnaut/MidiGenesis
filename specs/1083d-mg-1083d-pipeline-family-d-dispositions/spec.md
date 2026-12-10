@@ -82,7 +82,8 @@ the census check passes.
 ### Functional Requirements
 
 - **FR-001**: The slice MUST record a caller proof for `tests/r6/process/planted.py` (every tracked reference, its kind)
-  before the file is deleted.
+  before the file is deleted; the search covers the path and the module name (`import planted`, `from planted`), and a
+  hit of kind import or command blocks the deletion.
 - **FR-002**: `tests/r6/process/planted.py` MUST be deleted and its temporary allowance removed from the
   no-Python-tooling check's list; the check's self-test MUST still pass.
 - **FR-003**: The eight pipeline fixture analysis files MUST be recorded in the Python census as `pending MG-1085` with a
