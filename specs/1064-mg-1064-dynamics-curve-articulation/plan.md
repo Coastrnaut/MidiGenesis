@@ -1,113 +1,70 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Dynamics curve and articulation
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1063-1067-rhythm` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1064-mg-1064-dynamics-curve-articulation/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Two copy-on-success composition transforms beside the MG-1063 guide (`rhythm_guide.h`): a piecewise-linear velocity
+curve over named unlocked tracks (locked tracks refused, locked notes skipped, zero-velocity notes refused) and a
+staccato/legato duration transform over one track and span with the documented overlap policy (never between equal
+pitches, never past the span end, starts and pitches fixed). An independent articulation oracle in the analysis layer
+(`rhythm_relationship.h`) compares before/after notes and reports hanging notes, boundary drift and non-positive
+durations. Existing expression/humanize code is reused only as a reference; its outputs and every default path are
+unchanged (no existing caller is rewired in this slice).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC record; GCC/Clang dev)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core core (score, time), generators (rhythm_guide), analysis (findings record not needed:
+the oracle returns its own violation list)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: N/A
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: new `dynamics_articulation_check` (`core.dynamics_articulation`), hand values; `core.rhythm_guide` and the
+MG-1063 parity pins as regression guard
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux/macOS (dev)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: O(n log n) per track (sort by start)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free, offline, deterministic, copy-on-success, no default output change
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: rhythm_guide.h/.cpp and rhythm_relationship.h/.cpp extended; 1 new test + cmake fragment
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Check | Status |
+|---|---|---|
+| I Native toolchains | Plain C++20 | PASS |
+| II Offline deterministic core | Pure functions, no I/O | PASS |
+| III Modular engines | New opt-in transforms; no existing route changed | PASS |
+| IV Verified MIDI correctness | Velocities 1..127, durations >= 1, no same-pitch overlap, oracle | PASS |
+| V Test-first evidence | Hand values and planted faults written first | PASS |
+| VI Honest quality | No audible-quality claim; listening is POP-06 | PASS |
+| VII Provenance | General articulation practice; original rules | PASS |
+| Studio durable composition | Copy-on-success; locked material never edited | PASS |
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1064-mg-1064-dynamics-curve-articulation/  plan.md research.md data-model.md quickstart.md contracts/expression.md
+include/midigenesis/generators/rhythm_guide.h     # + VelocityCurve, applyVelocityCurve, ArticulationRequest, applyArticulation
+src/generators/textures/rhythm_guide.cpp          # implementations
+include/midigenesis/analysis/rhythm_relationship.h# + ArticulationViolation, articulationOracle
+src/analysis/rhythm_relationship.cpp              # oracle (no call into the transforms)
+tests/core_standalone/dynamics_articulation_check.cpp, tests/dynamics_articulation.cmake
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: same files as the plan entry (rhythm_guide.*); bass_interaction.* needs no change for this
+slice (recorded: the plan entry's file list was an upper bound).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
