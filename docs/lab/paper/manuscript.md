@@ -9,7 +9,7 @@ Recorded LLM-Written Plans". Repository: MidiGenesis (internal). Licence: MIT.
 AI-assisted pass. One team, one Windows host, no human participants and no listening. Everything from runs is
 exploratory and descriptive. The registered primary question is not answered here. The later study planned under a 400
 USD hard cap (the "400 USD study") does not take it up either. It asks narrower questions about scoped regeneration
-under locks and about declared context (Section 10.3). It is planned as a pre-specified exploratory study on test briefs
+under locks and about declared context (Section 10.3). It is planned as a pre-specified exploratory study on development briefs
 written by the project's research session (an AI agent), not on a withheld set, so it will make no confirmatory claim. A
 paid pilot of up to 28 USD comes first. Any further paid spending is planned, subject to the owner's funding decision: a
 separate, dated owner decision on fixed arithmetic. It cites this report only as design rationale, never as evidence.
@@ -36,7 +36,7 @@ edits. We audit it offline on one machine and one pinned build. Seven experiment
 workspace and metrics, planned before the runs, partly hit ceilings by design; their informative findings are post
 hoc: a parser genre fallback, silent integer truncation, engines emitting same-pitch overlapping notes, and two
 metrics assigned to the wrong test. A descriptive replay took the 183 plans an earlier build had accepted from Claude
-and Qwen (of 229 recorded cells; 58 (Section 5.8) needed a second validator-guided repair, beyond the product's limit of one). All
+and Qwen (of 229 recorded cells; by a record since lost, 58 needed a second validator-guided repair, beyond the product's limit of one; Section 5.8). All
 remained valid, every realisation was byte-identical on rerun and matched the earlier build's output (two after a
 MIDI-export format change), and a decompile-recompile roundtrip (the notes serialised into an engine-free plan, not the plan recovered) lost 8
 overlapping notes. The 176 scored plans copied
@@ -88,6 +88,7 @@ design; they are not evidence that it works.
   cost per arm, from Section 6, SLOT G.]**
 
 Literature motivates each design choice, often by analogy from other fields; it is not evidence about this system.
+Half of the 392 counted literature links (196) bear on their reason only by analogy (limitation 15).
 
 **Status of results.** This is an internal exploratory report, not for submission. Results from runs are
 exploratory and descriptive. Registered entries keep their registered names ("primary", "family") as facts about
@@ -288,7 +289,7 @@ measured by a metric but read by no engine. Energy ramp ends, the DEVELOPMENT an
 plan but change no notes (explicit theme transforms do, on engine-less theme tracks), and cadence goals are only validated; X8 counts how often model-written plans use such constructs.
 The written grammar contract of the pinned build named 32 of the 53 lexer keywords. A validator checks semantics: syntax, name resolution and parameter ranges are
 checked, but parameters are reals with ranges rather than types (an integer such as PARAM density is truncated), and an
-engine precondition can still fail at compile after validation (diagnostic P019); "validated" means this and no more. The
+engine precondition can still fail at compile after validation (one X8 cell, prompt P019); "validated" means this and no more. The
 compiler takes a seed; each track-section cell has its own random substream keyed by the two names, so edits to other
 cells should not change its stream (untested), while renaming a track or section changes its notes. A decompiler turns
 a project back into MGL, dropping same-pitch overlapping notes with a
@@ -382,7 +383,7 @@ Section 3.
 |---|---|---|---|---|---|
 | 1. Brief | A brief in prose, optionally with structured fields, is turned into plan-prompt text. Offline, a rule parser maps the brief's fields and genre name to a preset. | An unrecognised genre name fell back to the default preset without notice (18 of 23 non-default names in X2). | implemented, tested-X2 (offline parser only) | At the pin, an accepted plan's TEMPO and METER replaced the brief's without comparison; nothing checks the plan's stated key, tempo or metre against the brief. | Sections 1, 3.1, 5.2; technical report Sections 2.1, 4 |
 | 2. Plan | The selected provider writes an MGL plan: Claude through its official API, or a local Qwen model on the loopback interface. Before a request: offline default, recorded consent, host allowlist, caps on reserved spend. | No automatic resend by the application of a request whose outcome is uncertain; no silent switch between remote providers. | implemented, tested-repo, observed | Model versions are recorded, not pinned. Tool results were not redacted. No traffic capture, so no privacy guarantee. | Sections 3.1, 3.4; technical report Section 2.4 |
-| 3. Validators | Syntax, name resolution and parameter ranges. Parameters are reals with ranges, not types. An accepted plan is then compiled by seeded engines. | One repair turn that sends diagnostic codes and locations, then refusal, with no silent offline fallback. An engine precondition can still fail at compile (diagnostic P019). | implemented, tested-repo, tested-X1, tested-X8 | An integer parameter such as PARAM density is truncated. "Validated" is not "realised": 79 of 183 replayed plans held constructs that the compiler validates but does not generate. | Sections 3.1, 3.2, 3.3, 5.8 |
+| 3. Validators | Syntax, name resolution and parameter ranges. Parameters are reals with ranges, not types. An accepted plan is then compiled by seeded engines. | One repair turn that sends diagnostic codes and locations, then refusal, with no silent offline fallback. An engine precondition can still fail at compile (one X8 cell, prompt P019). | implemented, tested-repo, tested-X1, tested-X8 | An integer parameter such as PARAM density is truncated. "Validated" is not "realised": 79 of 183 replayed plans held constructs that the compiler validates but does not generate. | Sections 3.1, 3.2, 3.3, 5.8 |
 | 4. Locks | A role task's change is staged as a proposal; role tools only read, analyse or propose. At commit, locks are checked on tracks, notes, chords, section records and bar-range regions. | Refused with `ws.service.locked` (exit code 7 on the workspace command line). | implemented, tested-repo, tested-X4 (locked tracks, one command-line principal) | Locks bind roles, not authenticated callers; the command line and the GUI act as the person. Section locks guarded only section metadata. X4 had no AI actor. | Sections 3.5, 3.6, 5.4; technical report Section 2.6 |
 | 5. Approval | Only the person may change a lock. Agents work on draft branches; promotion to a branch that has moved uses a three-way merge. | A proposal that is not accepted is not committed; a refused proposal is never applied to the committed store. | implemented, tested-repo | No experiment here measured approval or promotion. The three-way merge under interleaved editing is untested. False refusals of valid proposals were not measured. | Sections 3.5, 3.6, 5.4; technical report Section 3.4 |
 | 6. Commit | The edit supplies a whole replacement score and names a base revision. The commit is atomic and validated, and the base is compared with the whole branch head. An accepted commit becomes a new revision. | Refused with `ws.service.stale` for an older base revision (exit code 7); invalid content is refused by range or id checks. | implemented, tested-repo, tested-X4 | No operation names a track or note by reference. In X4, each stale edit also reverted every intervening commit, so any check would refuse it. Atomic commit holds only where the storage stack behaves as assumed. | Sections 3.6, 5.4; technical report Sections 2.6, 3.4 |
@@ -454,6 +455,48 @@ Wilson intervals are given only where units are sampled (briefs, seeds, strategi
 over enumerated cases (X1 repetition, X4 faults and all X8 measures 1-4) are reported as counts with the cases they
 cover. Technical report Section 5.1 gives the full rules.
 
+**Figure 2.** Units at each boundary of the pipeline at the pinned build. Each arrow names the unit that crosses it
+and what happens on failure. The bracket gives the counting unit our statistics use.
+
+```text
+ Brief: prose, plus optional genre, key, tempo (integer BPM), metre      [brief; seeds nested]
+   |  one request: system text and one user turn, at most 4,096 output tokens
+   v
+ Provider (Claude API or local Qwen)
+   |  reply text, stop reason, token usage (or "not reported")
+   |  fail: provider failure, refusal or truncation -> stopped; never repaired or resent
+   v
+ MGL plan text, cut from the reply (at most 64 KiB)                      [X8 cell: arm x prompt x seed]
+   |  fail: empty, too large or no MGL -> reasons
+   v
+ Validator: syntax, names, parameter ranges
+   |  fail: reasons (code and line:col) -> one repair turn -> refused
+   |  the plan's TEMPO and METER replace the brief's
+   v
+ Engines compile plan + 64-bit seed
+   |  composition: notes with start and duration in ticks (480 per quarter),
+   |  pitch 0-127, velocity 1-127
+   |  fail: engine failure, invalid score, more than 1,000,000 notes
+   v
+ Score (song workspace)                                                  [X4 edit case]
+   |  commit: whole replacement score + base revision
+   |  fail: stale base, locked item, not permitted -> refused (exit code 7)
+   v
+ MIDI export: Standard MIDI File, format 1, 480 ticks per quarter        [file; X5 note event]
+   |  no failure class for musical loss: plan fields not written,
+   |  same-pitch overlaps rewritten or dropped on decompile (counted warning)
+   v
+ Metrics: value 0-1, confidence, "unknown" flag (never scored as zero)   [metric x perturbation]
+   v
+ Evidence record: rows per cell or case, sha256 of binaries, scripts, inputs, plans and MIDI files
+```
+
+*Caption.* The offline path replaces the provider and the validator with a rule parser that falls back to a default
+genre without notice (Section 5.2). Command-line runs in X1-X3 and X5-X8 write the composition to a file and do
+not commit it; only X4 exercises the commit step. Units, limits and failure classes are those of the code at the
+pinned commit; Section 3 gives the status of each stage. Seeds, repair turns, notes and tracks are not independent
+samples (Section 4.4).
+
 ### 4.5 Deviations
 
 The deviations file has 22 entries: 1-7 written during the runs, 8-16 added after the adversarial review, 17-21
@@ -468,7 +511,7 @@ Later items, not part of X1-X8: items 23-25 record the regenerated recorded corp
 restore. Items 26-31 (2026-12-08) and 32-35 (2026-12-09, on the main branch) concern the RC1 runs. Section 6
 names each one beside the slot it touches. Table 11 also lists items 22, 23 and 25 beside the RC1 entries that cite them.
 
-**Summary of items 26-40.** Item 26: the move of the analyses from Python to C++ was compared old against new on
+**Summary of items 26-41.** Item 26: the move of the analyses from Python to C++ was compared old against new on
 development, synthetic, planted and intermediate inputs only; its open comparisons are deviations for 13 entries. Items
 27, 28, 30 and 31 record contact with registered material before the runs. The album near-duplicate guard was run once
 by hand on one registered song, with no statistic computed (E32). A product test planted one registered positive, one of
@@ -480,7 +523,9 @@ that the margin rule can only lower, arm C admitted on measured cost, and the mo
 (the RC1 exploratory supplement, reported apart and never pooled) and 37 (the MIDI-lane reallocation, not evidence) were
 appended on main on 2026-12-09. Items 38-40 fix the planned reproduction route and order: step W, a same-host
 recomputation on Windows, then Linux Track A on the same host, then the macOS A-ind leg on a second host of the same
-team (reproducibility statement). None has run, and none of these items reports an RC1 result.
+team (reproducibility statement). None has run, and none of these items reports an RC1 result. Item 41 lets Round 8
+merge into main once the evidence lane has ended, and keeps steps W, Linux and macOS on the frozen commit and stored
+outputs.
 
 ### 4.6 Execution
 
@@ -535,7 +580,7 @@ This **ceiling** is partly built into the design: the brief's metre is the prese
 structured arm as flags. Key was scored from the project's declared key. *Post hoc:* on the unscored genre, the parser
 produced the requested preset in 6 of 24 briefs, one of which (B12) requested its default `progressive_trance`, so it
 recognised 5 of the 23 non-default genre names; the other 18 fell back to the default (exact McNemar b = 18, c = 0,
-p = 7.6e-6). X2 shows nothing about free-form prose or LLM-written plans.
+p = 7.6e-6). X2 shows nothing about free-form prose or LLM-written plans. The registration asks a directional question (structured > prose) but sets two-sided family tests, and its arm text scores metre in the prose arm only while its secondaries also compare metre across arms on seed 1. The analysis used two-sided tests and both metre readings; with no non-zero difference, no reported number depends on either choice (technical report Section 6.2, registration note; not a deviation).
 
 ### 5.3 X3: Parameter control
 
@@ -638,12 +683,14 @@ where the product allows one (Section 3.1). The repair content also differed: th
 diagnostics with hints, while the product's repair turn sends only diagnostic codes and locations, without the rejected
 plan (`llm_song_plan.cpp:155-166` at f30c9b8d). It recorded each accepted plan's hash and MIDI hash (export version 1).
 Accepted plans exist for 183 of 229 recorded cells (54 Claude direct, 55 Claude with tools, 46 Qwen direct, 28 Qwen
-with tools); the 2 Claude and 44 Qwen cells that failed have no plan. Of these 46, 37 failed with no compiler diagnostic (by their error strings, on the output budget or the tool protocol; those
-strings were in the lost raw record), 4 on syntax
-(all after truncated earlier turns, also by the lost error strings), 3 on unknown names and 2 in other checks (an engine precondition after validation
-and a patch overlap); failed cells keep an error string with code and position, not the rejected text, and repair-turn
+with tools); the 2 Claude and 44 Qwen cells that failed have no plan. Of these 46, 37, all Qwen, failed with no compiler diagnostic (by their error strings, on the output budget or the tool
+protocol; those strings were in the lost raw record). The other 9 ended on a compiler diagnostic at a repair turn,
+none on the first turn: 4 Qwen on syntax (all after truncated earlier turns, also by the lost error strings), 3 Qwen
+on unknown names (an engine, a parameter and an instrument) and 2 Claude direct in other checks (an engine
+precondition after validation and a patch overlap). The 37 / 9 split and the 9 codes are in the committed error
+taxonomy. Failed cells keep an error string with code and position, not the rejected text, and repair-turn
 diagnostics were not recorded. Grammar-constrained decoding could have prevented at most the 4 syntax failures, or
-7 with the engine and theme names enumerated in the grammar. Of the 183, 48 were accepted without a repair
+7 with the engine, parameter and instrument names enumerated in the grammar. Of the 183, 48 were accepted without a repair
 turn (0, 14, 6 and 28 by arm; all 28 Qwen-tools plans and 6 of the 14 Claude-tools plans had made tool calls (`mgl_check` or `mgl_engines`) inside the loop), 77 after one and 58 after two (42 Claude direct, 16 Qwen direct). These repair-turn counts and the tool-call counts
 were read from the raw MG-286 cell file on 2026-12-03 (EST; 2026-12-04 UTC). The raw MG-286 record was found missing from disk on
 2026-12-07 (deviation 23). No committed result file holds these counts, so they can no longer be re-verified. The
@@ -654,18 +701,26 @@ plans stay valid on another build, not how often models write valid MGL. Every p
 each cell holds one model answer. Measure 5 uses the 176 plans at seeds 2026 (30 prompts) and 7 (25-26 prompts); 7
 extra Qwen plans at seed 99 enter the other measures only.
 
-**Table 7.** X8 denominators.
+**Table 7.** X8 denominators. Arms: Claude direct (CD), Claude with tools (CT), Qwen direct (QD), Qwen with tools (QT).
 
-| Step | Count | Source |
-|---|---|---|
-| Recorded cells (111 Claude, 118 Qwen; one model answer per cell) | 229 | committed results |
-| Failed, no plan (37 without diagnostics; 4 syntax, 3 names, 2 other) | 46 | committed results (total); breakdown by error strings from the lost raw record |
-| Accepted with no repair turn | 48 | lost raw record only; cannot be re-checked |
-| Accepted after one repair turn (the product's limit) | 77 | lost raw record only; cannot be re-checked |
-| Accepted after two repair turns (beyond the product's limit; the harness sent full diagnostics with hints, the product sends codes and locations only) | 58 | lost raw record only; cannot be re-checked |
-| Accepted and replayed on the pinned build (conditioned on earlier acceptance; not a success rate) | 183 | committed results |
-| Scored for stated attributes (seeds 2026 and 7) | 176 | committed results |
-| Seed 99, measures 1-4 and 6 only | 7 | committed results |
+| Step | All | CD | CT | QD | QT | Source |
+|---|---|---|---|---|---|---|
+| Recorded cells (one model answer per cell) | 229 | 56 | 55 | 59 | 59 | committed results |
+| Failed, no plan | 46 | 2 | 0 | 13 | 31 | committed results |
+| Failed with no compiler diagnostic | 37 | 0 | 0 | (a) | (a) | committed error taxonomy; the reasons only in the lost error strings |
+| Failed on a syntax diagnostic | 4 | 0 | 0 | (b) | (b) | committed error taxonomy |
+| Failed on an unknown name (engine, parameter, instrument) | 3 | 0 | 0 | (b) | (b) | committed error taxonomy |
+| Failed in other checks (engine precondition, patch overlap) | 2 | 2 | 0 | 0 | 0 | committed error taxonomy |
+| Accepted with no repair turn | 48 | 0 | 14 | 6 | 28 | lost raw record only; cannot be re-checked |
+| Accepted after one repair turn (within the product's turn limit, not under its repair content) | 77 | 12 | 41 | 24 | 0 | lost raw record only; cannot be re-checked |
+| Accepted after two repair turns (beyond the product's limit) | 58 | 42 | 0 | 16 | 0 | lost raw record only; cannot be re-checked |
+| Accepted and replayed on the pinned build (conditioned on earlier acceptance; not a success rate) | 183 | 54 | 55 | 46 | 28 | committed results |
+| Scored for stated attributes (seeds 2026 and 7) | 176 | 54 | 55 | 42 | 25 | committed results |
+| Seed 99, measures 1-4 and 6 only | 7 | 0 | 0 | 4 | 3 | committed results |
+
+(a) All 37 are Qwen; the committed files do not split them between QD and QT. (b) The 7 Qwen coded failures
+(4 syntax, 3 names) are not split between QD and QT either. All 9 coded failures came at a repair turn. At each repair
+turn the harness sent full diagnostics with hints; the product sends codes and locations only (Section 5.8).
 
 A regenerated corpus (X38, deviations 23-25) reran the same prompts, settings, seeds and turn structure on two later
 builds. It is a new sample, not the record: its plans have new bytes and hashes, and the Claude tools arm covers
@@ -922,8 +977,9 @@ requested key and time signature on every valid output, and the key significantl
 by a trained decoder, but wrote valid ABC for only half the prompts. Ding (2026) reports that 81.03% of LLM-written music programs compiled and 15.98% met
 every hard constraint. Neither tests an LLM plan compiled by seeded engines. *Product test:* the validator rejects by
 construction plans with syntax, name or range errors, and checks nothing more (Section 3.2). *Observed:* 183 of 229
-recorded cells produced an accepted plan; of the 46 failures, 37 failed on the output budget or the tool protocol and
-4 on syntax (by error strings from the lost raw record). In 79 of 183 plans the compiler validated constructs it does not generate (Section 5.8). In per-protocol
+recorded cells produced an accepted plan, after up to two repair turns where the product allows one; of the 46
+failures, 37 (all Qwen) ended with no compiler diagnostic, on the output budget or the tool protocol by their lost
+error strings, and 9 on a compiler diagnostic at a repair turn (4 syntax, 3 unknown names, 2 other checks). In 79 of 183 plans the compiler validated constructs it does not generate (Section 5.8). In per-protocol
 pairs at seed 2026, the LLM arm alone met the stated key in 10, 10, 7 and 4 prompts and the parser alone in none
 (Section 5.8); this is a count, not a sampled effect. *Post-hoc explanation:* the parser's key phrasing coverage may
 explain that contrast, since every parser miss lies in two
@@ -1090,10 +1146,16 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    this selection pressure is unmeasured.
 14. **How much the plan determines** the music is unmeasured; a plan-sensitivity analysis (vary one plan field, hold
    the seed) is future work.
-15. **Thin direct literature for some claims** (REV-09 audit of the 392 counted links). By direct evidence, the
+15. **Thin direct literature for some claims** (REV-09 audit of the 392 counted links). A link counted when an
+   independent review read it in full and judged that it supports its reason. Whether it bears directly or by analogy
+   was recorded but did not decide the count, so 196 of the 392 are indirect. By direct evidence, the
    weakest claims are C07, C09, C08, C19 and C03. C12's direct evidence all comes from outside music (general LLM
    systems and other fields). 8 of the 80 reasons have no direct work: C03-R4, C07-R3, C09-R1, C09-R4, C12-R2,
-   C12-R3, C18-R3 and C19-R1; analogous or background sources fill their two-work minimum.
+   C12-R3, C18-R3 and C19-R1; analogous or background sources fill their two-work minimum. The plan aimed at 2-3
+   works per reason (240 links, bounds 120-300), but only the two-work minimum was enforced. Review and red-team
+   rounds added links, so the 392 come from 317 distinct works; capped at three per reason they would be 239. The
+   link count is therefore not a measure of support. Proposed links with no review for the reason they sit under
+   (10 at the last regeneration) are not counted.
 16. **Metric validity** (REV-12 audit). Only 8 of the 124 metrics in the current registry (110 in the unpinned
    inventory above) have any construct evidence (a known-groups or invariance check), from the earlier metric study
    and X6. Every metric check so far used
@@ -1102,7 +1164,8 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    lose or change their input after export and re-import. No metric has listener evidence; no listening study was run.
 17. **The X8 inputs are lost.** The raw MG-286 record, from which X8's plans came, was found missing on 2026-12-07.
    X8's committed counts stand as recorded but cannot be recomputed. The repair-turn split (48, 77, 58), the
-   tool-call counts and the 125 within one turn came only from the raw file and cannot be re-verified. A regenerated
+   tool-call counts, the 125 (48 + 77) accepted within the product's one-turn limit and the reasons for the 37
+   failures without a diagnostic came only from the raw file and cannot be re-verified. A regenerated
    corpus (X38) is a new sample, not a restore (Section 5.8, deviations 23-25).
 18. **[RC1 SLOT J, empty: limitations that appear only in the RC1 run outputs.]**
 
@@ -1184,8 +1247,8 @@ paid pilot, to be spent only after budget activation (O17). The owner approved a
 set of fresh briefs, then chose to run it as a pre-specified exploratory study on development briefs (2026-12-09). There
 is no withheld set. Every brief is written by the project's research session, an AI agent session (Claude Code) that
 also wrote the request templates. That agent is of the same model family as the model under test, so briefs and answers
-may share wording habits; the direction of any effect is unknown. The same session had read RC1's results and knew the
-planned Round 8 changes when it wrote the briefs. The briefs were checked for overlap with RC1's tuning prompts, the
+may share wording habits; the direction of any effect is unknown. The same session wrote this report and knows the
+planned Round 8 changes, and will write the briefs knowing both; the direction of that bias is unknown. Before the freeze the briefs will be checked for overlap with RC1's tuning prompts, the
 product's prompt kit and the request templates, but not with RC1's holdout prompts, which nobody handles before its runs
 of record allow it. The session freezes the list by its sha256 before the free pilot A5 if the list is ready, and in any
 case before it reads any A5 output and before the first paid pilot call; the report gives the freeze date against A5.
@@ -1197,8 +1260,8 @@ regeneration under locks (S) against whole-song regeneration (W) and against the
 (S-nolock), on the note edits needed to reach an acceptable export (E). Each contrast is reported as a paired difference
 with a 95% interval, led by the difference in the share of acceptable exports; p values are descriptive, with no
 multiplicity family. A paid planner arm D for F1 is held until A5. The study's arms B, C and D are not RC1's arms C and
-D. A paid pilot runs on 10 development briefs, within 28 USD. The sealed funding rule then releases the paid family,
-because no withheld set exists. Any paid block is planned, subject to the owner's funding decision: it runs only if the
+D. A paid pilot runs on 10 development briefs, within 28 USD. The sealed funding rule then gives "Release": under it no paid
+family runs and its held money is released, because no withheld set exists. Any paid block is planned, subject to the owner's funding decision: it runs only if the
 owner chooses it in the one decision record, on arithmetic planned to be fixed before A5, at a planned 60 to 150 briefs.
 Results will hold for this list of research-written briefs only. The candidate register (`candidate-studies.md`) keeps
 the other questions below. In every candidate the unit is one brief (or one album); seeds, repairs, tracks and files are
@@ -1206,7 +1269,7 @@ nested in it, and endpoints would be measured on realised notes by an independen
 
 | Candidate | Question | Status in the register |
 |---|---|---|
-| CS-1 Scoped vs whole-song regeneration | When a user asks to change one part of a song, does scoped regeneration under locks need fewer note edits to reach an acceptable export than regenerating the whole song (H2, primary), and does it keep locked material intact more often (H1, tested secondary)? | Family F2 (paid), exploratory. Paired differences with 95% intervals, led by the acceptable-export share; planned, subject to the owner's funding decision: runs only if the owner funds a block at the decision moment |
+| CS-1 Scoped vs whole-song regeneration | When a user asks to change one part of a song, does scoped regeneration under locks need fewer note edits to reach an acceptable export than regenerating the whole song (H2, the headline estimate), and does it keep locked material intact more often (H1, a secondary estimate)? | Family F2 (paid), exploratory. Paired differences with 95% intervals, led by the acceptable-export share; planned, subject to the owner's funding decision: runs only if the owner funds a block at the decision moment |
 | CS-2 Locks vs scope instruction only | Is any scoped benefit due to the workspace locks, or only to telling the model the scope? | Family F2, exploratory (S vs S-nolock on E); run only if pilot triggers T3 and T4 hold |
 | CS-3 Plan-first vs direct notes | Do briefs meet more independent explicit constraints when the LLM writes an MGL plan that the engines realise than when it writes notes directly? | Not in the 400 USD study; a second paid study beside the chosen design is rejected (not affordable, needs its own engineering and brief set); needs a direct-notes arm and its validator |
 | CS-4 Plan vs seed vs engine | How much note-level variation comes from the plan, the seed and the engine family? | Candidate; a 0 USD option |
@@ -1253,7 +1316,7 @@ and would verify a restore. Before the loss, a same-team repetition by a second 
 reproduction; its working note is not in the repository) reproduced those results byte for byte. Every deterministic result (X1, X4 and X5) is a count the scripts recompute; X8 measures 1-4 were recomputed the same way
 until their inputs were lost (deviation 23), and can be recomputed again only from a hash-verified restore; the model step is not shown to be reproducible (hosted outputs often differ at temperature 0, and local Qwen repeatability is untested). Outside readers cannot yet
 re-execute the study: run outputs are outside version control and the release tag is on hold, so the claim rests on
-same-machine repeatability. Technical report Section 11 gives the continuous-integration hash agreement, the fixture line-ending hashes, the artifact gaps and the licence classes.
+same-machine repeatability. Technical report Section 11 gives the continuous-integration hash agreement, the fixture line-ending hashes, the artifact gaps and the licence classes. Its Table T12 says which object each hash in this report covers: a Git blob id, a source-register PDF sha256, an archive index sha256, or the bin-root manifest (`cddd8b152` is a commit id; the manifest it adds lists the sha256 of all 46 frozen release files). A match between two recorded hashes is not a check of the bytes.
 
 **Planned reproduction order.** The owner fixed the order Windows, then Linux, then macOS. None of the three steps has
 run, and this report states or predicts no outcome for any of them. Step W is a same-host recomputation (Windows, same
