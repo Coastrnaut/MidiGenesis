@@ -90,7 +90,7 @@ documentation files.
    read of a documentation file is reported by path; the check passes only if each reported path is on the declared
    pending list owned by MG-1018 (design tokens and icons move to resources/), and fails on any other path.
 3. **Given** the full-build mode, **When** run, **Then** mg_core, mg_ledger and mg_evidence build in both binary dirs
-   and `mg_ledger --help`-style native self checks of the built tools exit 0.
+   and each built tool prints its usage line with its documented exit code (mg_evidence 0, mg_ledger 2 = usage).
 
 ---
 

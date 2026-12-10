@@ -41,3 +41,27 @@ add_test(NAME build.repro_manifest
          COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_repro_manifest"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/repro_manifest_test.cmake")
 set_tests_properties(build.repro_manifest PROPERTIES PASS_REGULAR_EXPRESSION "repro_manifest_test: OK" TIMEOUT 300)
+# MG-1013 (Round 8 F27-C): tools/research-tools option split, core-only build (R8F27-AC01), oracle warnings (AC02),
+# incremental graph (AC03) and FP flags on the new blocks (AC06)
+# (specs/1013-mg-1013-tools-tests-research-tools-build/contracts/build-options.md). Each prints `SKIPPED:` (never a
+# pass) where the host has no Ninja or cannot use the build's compiler. All files stay under WORK.
+add_test(NAME build.core_only
+         COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_core_only"
+                 "-DCXX=${CMAKE_CXX_COMPILER}" "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" "-DGENERATOR=${CMAKE_GENERATOR}"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/core_only_test.cmake")
+add_test(NAME build.oracle_warnings
+         COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_oracle_warnings"
+                 "-DCXX=${CMAKE_CXX_COMPILER}" "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" "-DGENERATOR=${CMAKE_GENERATOR}"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/oracle_warnings_test.cmake")
+add_test(NAME build.incremental_graph
+         COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_incremental_graph"
+                 "-DCXX=${CMAKE_CXX_COMPILER}" "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" "-DGENERATOR=${CMAKE_GENERATOR}"
+                 "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DBUILD_DIR=${CMAKE_BINARY_DIR}"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/incremental_graph_test.cmake")
+add_test(NAME build.option_split_fp
+         COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_option_split_fp"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/option_split_fp_test.cmake")
+set_tests_properties(build.core_only PROPERTIES PASS_REGULAR_EXPRESSION "core_only: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
+set_tests_properties(build.oracle_warnings PROPERTIES PASS_REGULAR_EXPRESSION "oracle_warnings: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
+set_tests_properties(build.incremental_graph PROPERTIES PASS_REGULAR_EXPRESSION "incremental_graph: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
+set_tests_properties(build.option_split_fp PROPERTIES PASS_REGULAR_EXPRESSION "option_split_fp: OK" TIMEOUT 600)
