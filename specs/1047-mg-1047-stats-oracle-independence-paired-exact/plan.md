@@ -30,7 +30,9 @@ plus the targeted `^(governance|docs)\.` and `oracle\.` sets through the test to
 **Target Platform**: Windows x64 of record; Linux/macOS build the same portable code (`-ffp-contract=off` from
 `mg_add_oracle_target`)
 **Project Type**: test oracle (tests/ tree) and a CMake governance check
-**Performance Goals**: contract run under 60 s (SC-006); the worst enumeration is n = 25 (2^25 sign vectors,
+**Performance Goals**: contract run under 60 s (SC-006); the polynomial method's worst case is m = 500 (about
+250,000 doubles, 500 shifted adds, about 1.3e8 additions), and the large-n goldens use m <= 60 (research protocol
+review S2); the worst enumeration is n = 25 (2^25 sign vectors,
 incremental Gray-code sums), only reached by the refusal boundary test, which stops before enumerating
 **Constraints**: no product include, link or constant; the author does not read product statistics bodies or
 `stats.py` (FR-016); goldens and planted rows exist before the oracle code (constitution V, tasks order); exact

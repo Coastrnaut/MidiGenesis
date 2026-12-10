@@ -59,3 +59,19 @@ methods (`newcombe_paired_score` FR-017, `hodges_lehmann_ci` FR-018) and the NS-
 
 Coverage: FR-017 -> T008b, T009, T010, T018; FR-018 -> T008a, T009, T010, T015; FR-009 additions -> T008a-T008c.
 Metrics: 18 FR, 6 SC, 29 tasks; coverage 100%; critical 0; high 0.
+
+## Re-analysis after the research protocol review (2026-12-09 via PM)
+
+Run through the speckit-analyze Skill after clarify, plan, checklist (39/39) and tasks were updated for S1-S8 and the
+research interim item 4.
+
+| ID | Category | Severity | Location | Summary | Disposition |
+|----|----------|----------|----------|---------|-------------|
+| I5 | Inconsistency | MEDIUM | plan.md Performance Goals | only the 2^25 enumeration bound was stated | fixed: polynomial worst case m = 500 and large-n goldens m <= 60 stated |
+| U4 | Underspecification | MEDIUM | T008d | large-n goldens risked having no hand-checkable expectation | fixed in tasks: tail cases countable by hand (2^-m, 2/2^m, 5/2^m) |
+| A3 | Ambiguity | LOW | FR-009 S3 anchors | which sources can actually be read is unknown until implement | accepted: "not reached" is an allowed, reported outcome; no unread source is cited |
+| C3 | Coverage | LOW | S1 | BCa lives in MG-1048 | accepted: stated in Clarifications; S1 is covered across MG-1047 (Newcombe, HL interval) and MG-1048 (BCa) |
+| D2 | Dependency | LOW | T026 | research's second PROTOCOL review comes after implement | accepted: reported as open in the hand-back with the PROTOCOL.md path |
+
+Coverage: FR-004 (S2) -> T008d, T010, T013, T015; FR-009 (S3) -> T008e; FR-019 -> T002; FR-020 -> T002, T025a.
+Metrics: 20 FR, 6 SC, 32 tasks; coverage 100%; critical 0; high 0.
