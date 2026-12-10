@@ -1,8 +1,11 @@
 # MG-1017 (Round 8 F36, AC04): the caller/disposition record tests/evidence/sources/dispositions.tsv. Each row names a
 # script, its purpose, its callers (`file:line`, separated by ", "; `-` for none outside docs/lab/paper), a disposition
 # (port, retire, research-decides) and an owner (engineering, research). Every caller file must exist and name the
-# script's file name within 3 lines of the given line. Callers under docs/lab/paper are refused (that folder is not
-# read; FR-012). A planted copy with one wrong caller line must fail naming its row.
+# script's file name within 3 lines of the given line. A caller may instead be anchored by text, `file@<text>`: the
+# text must occur on exactly one line of the file and the script's name within 3 lines of it (chore CR-02: a file that
+# keeps growing, such as CLAUDE.md, is cited by text so its moving line numbers never break the record). Callers under
+# docs/lab/paper are refused (that folder is not read; FR-012). A planted copy with one wrong caller line, and one
+# with an anchor text that is not in its file, must each fail naming their row.
 #   cmake -DREPO=<source root> -DWORK=<scratch> -P dispositions_check.cmake
 # Ends with FATAL_ERROR (non-zero exit) when a check fails; prints "r8_sources_dispositions: OK ..." otherwise.
 cmake_minimum_required(VERSION 3.21)
@@ -63,12 +66,18 @@ function(check_tsv file out ncallers)
         endif()
         string(REPLACE ", " ";" items "${cl}")
         foreach(item IN LISTS items)
-            if(NOT item MATCHES "^(.+):([0-9]+)$")
-                list(APPEND problems "row ${n} ${script}: caller ${item} is not file:line")
+            set(anchor "")
+            if(item MATCHES "^([^@]+)@(.+)$")
+                set(cf "${CMAKE_MATCH_1}")
+                set(anchor "${CMAKE_MATCH_2}")
+                set(line 0)
+            elseif(item MATCHES "^(.+):([0-9]+)$")
+                set(cf "${CMAKE_MATCH_1}")
+                set(line "${CMAKE_MATCH_2}")
+            else()
+                list(APPEND problems "row ${n} ${script}: caller ${item} is not file:line or file@text")
                 continue()
             endif()
-            set(cf "${CMAKE_MATCH_1}")
-            set(line "${CMAKE_MATCH_2}")
             if(cf MATCHES "^docs/lab/paper/")
                 list(APPEND problems "row ${n} ${script}: caller ${item} is inside docs/lab/paper (not read)")
                 continue()
@@ -79,6 +88,22 @@ function(check_tsv file out ncallers)
             endif()
             read_lines("${REPO}/${cf}" lines)
             list(LENGTH lines total)
+            if(NOT anchor STREQUAL "")
+                set(found 0)
+                set(i 0)
+                foreach(text IN LISTS lines)
+                    math(EXPR i "${i} + 1")
+                    string(FIND "${text}" "${anchor}" at)
+                    if(at GREATER -1)
+                        math(EXPR found "${found} + 1")
+                        set(line ${i})
+                    endif()
+                endforeach()
+                if(NOT found EQUAL 1)
+                    list(APPEND problems "row ${n} ${script}: caller ${item} anchor text is on ${found} lines, expected 1")
+                    continue()
+                endif()
+            endif()
             math(EXPR lo "${line} - 4")
             math(EXPR hi "${line} + 2")
             if(lo LESS 0)
@@ -127,6 +152,15 @@ if(NOT pproblems MATCHES "row 2 scripts/experiments/citations.py: caller tools/e
     math(EXPR failures "${failures} + 1")
 endif()
 
+# Planted: an anchor text that is not in CLAUDE.md must be named.
+string(REPLACE "CLAUDE.md@tools write there flat" "CLAUDE.md@no such anchor text" planted "${text}")
+file(WRITE "${WORK}/planted-anchor.tsv" "${planted}")
+check_tsv("${WORK}/planted-anchor.tsv" pproblems pcallers)
+if(NOT pproblems MATCHES "row 4 docs/lab/paper/tools/build_sources.py: caller CLAUDE.md@no such anchor text anchor text is on 0 lines")
+    message("FAIL dispositions: the planted missing anchor was not named (got: ${pproblems})")
+    math(EXPR failures "${failures} + 1")
+endif()
+
 if(failures GREATER 0)
     message(FATAL_ERROR "r8_sources_dispositions: ${failures} failure(s)")
 endif()
@@ -134,4 +168,4 @@ read_lines("${tsv}" rows)
 list(FILTER rows EXCLUDE REGEX "^$")
 list(LENGTH rows nrows)
 math(EXPR nrows "${nrows} - 1")
-message("r8_sources_dispositions: OK ${nrows} rows, ${ncallers} callers verified, planted wrong caller named")
+message("r8_sources_dispositions: OK ${nrows} rows, ${ncallers} callers verified, planted wrong caller and missing anchor named")
