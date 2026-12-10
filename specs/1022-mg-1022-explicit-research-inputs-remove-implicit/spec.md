@@ -13,6 +13,24 @@ attributes/holdout, stats power, theory fixtures); historical mode handed to F46
 Sources: round8-plan.md (MG-1022 entry), round8-master-plan.md R8F07-AC04 ("all required paths work without docs reads;
 negative: planted doc dependency caught"). Dependency MG-1018 (resources tree).
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run (lead rule: no blocking questions); each answer is the recommended option, recorded as a reversible
+default.
+
+- Q: Which diagnostic code and exit does a missing input get? → A: `studio.usage.input_missing`, exit 2 (the studio
+  maps `studio.usage.*` to the usage exit 2; a missing option is a usage error, not a validation of data).
+- Q: Should the inputs get a default under resources/ instead of being required? → A: No; they are research data the
+  caller owns (prompt sets, preregistration, evidence record, experiments table, definitions), so they are required
+  options; a typed per-run record of them is F46 (MG-1042).
+- Q: Does `corpus attributes --sources` (default scripts/experiments/corpus_sources.json) change? → A: No; it is not a
+  docs default. Only the docs defaults listed in FR-001 change (8 inputs over 6 commands).
+- Q: Which files does the docs-reads check scan? → A: src/analysis/corpus_attributes.cpp, corpus_holdout.cpp,
+  corpus_taxonomy.cpp, include/midigenesis/analysis/corpus.h, src/cli/studio_corpus.cpp, studio_stats_power.cpp and
+  studio_theory_fixtures.cpp; a wider product scan belongs to F42 (R8F42-AC02).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A research command reads only the inputs it is given (Priority: P1)
@@ -47,7 +65,7 @@ message naming that input's option.
 **Acceptance Scenarios**:
 
 1. **Given** `corpus attributes` without `--tuning-prompts`, **When** it runs, **Then** it refuses with
-   `studio.validation.inputs.missing` and the text `missing input --tuning-prompts (tuning prompt set)`, writes nothing,
+   `studio.usage.input_missing` and the text `missing input --tuning-prompts (tuning prompt set)`, writes nothing,
    and exits 2.
 2. **Given** a docs file present at the old default location and the option left out, **When** the command runs,
    **Then** it still refuses (the old location is never consulted).
@@ -88,7 +106,7 @@ the real tree passes.
   (`--tuning-prompts`, `--holdout-prompts`, `--preregistration`), `corpus holdout-verify` (`--evidence-build`),
   `corpus taxonomy` (`--p1 FILE|none`), `stats power --entry` (`--experiments`), `theory fixtures check` and
   `write-manifest` (`--definitions`).
-- **FR-002**: A missing explicit input MUST be refused with `studio.validation.inputs.missing`, the message
+- **FR-002**: A missing explicit input MUST be refused with `studio.usage.input_missing`, the message
   `missing input --<option> (<what>)` (all missing inputs listed in option order), exit 2, and no output files.
 - **FR-003**: No reader path in FR-001 MUST open a file under `<root>/docs/` by default; the docs path constants are
   removed from the product source.
@@ -103,8 +121,7 @@ the real tree passes.
 ### Key Entities
 
 - **Explicit input**: option name, human description, required-ness, the command it belongs to.
-- **Reader file set**: the product source files the docs-reads check scans (the six readers' sources and the corpus
-  header).
+- **Reader file set**: the 7 product source files listed in Clarifications.
 
 ## Success Criteria *(mandatory)*
 
