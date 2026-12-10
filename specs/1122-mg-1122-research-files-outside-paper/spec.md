@@ -22,7 +22,7 @@ Autonomous run: the plan entry is a placeholder, so each answer is a recorded re
 
 - Q: Is it acceptable to write a testable spec before the map exists, given the plan entry says acceptance comes from the map? → A: Yes: the spec fixes the procedure and the acceptance rules (FR-002..FR-008) that apply to any row; the map adds rows and per-row tests by a wording note, which changes no FR or SC id.
 - Q: What if a map row's reader is product code under `src/`? → A: Route it to MG-1113's resource-move procedure by a wording note; this feature only handles test, tool, script, cmake and CI readers of research prose.
-- Q: How are readers found? → A: A case-sensitive path search over tests/, tools/, scripts/, cmake/, src/, .github/ and CMakeLists files for each row path and its basename, pruning `out/r6-holdout` first; every hit goes into the reader table.
+- Q: How are readers found? → A: A case-sensitive path search over tests/, tools/, scripts/, cmake/, src/, .github/ and CMakeLists files for each row path and its basename, pruning `out/r6-holdout` first; every name list from the version-control tool (ls-files, grep -l, diff --name-only) is filtered with `grep -iv holdout` before use, because pathspec excludes can leak a holdout-named tracked file (lead rule 2026-12-10); every hit goes into the reader table.
 - Q: Is a reader allowed to keep reading a moved file through a pinned git object forever? → A: Yes, if the pin records commit, path and sha256 and the test checks the sha256; that is the same rule D1-D6 use.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -78,7 +78,8 @@ Registration files, the 8 records and `deviations.md` must not change through th
 - **FR-003**: Every reader of a moved, merged or retired research file MUST be repointed to a fixture under `tests/` (bytes unchanged) or a pinned git object (commit, path, sha256) before the file changes.
 - **FR-004**: Each repointed reader's test MUST give the same result before and after on the same content.
 - **FR-005**: After the change, no working-tree read of a moved or retired path MAY remain.
-- **FR-006**: Registration files, the 8 records and `deviations.md` MUST stay byte-unchanged; rows naming them are refused and routed to MG-1123/MG-1124.
+- **FR-006**: The protected set MUST stay byte-unchanged; rows naming any of it are refused and routed to MG-1123/MG-1124. The protected set is: the 5 engineering registration files (`docs/lab/engineering/rounds/round6/claim-table-rules.md`, `docs/lab/engineering/contracts/order-profiles.md`, `order-profiles.frozen.json`, `seam-metrics.md`, `seam-metrics.frozen.json`), the 23 registration paths of `tools/ledger/repath.cpp`, research's 8 records as listed in count record 1 section 8 (`../round6/experiments-r6.md`, `v2/deviation-log.md`, `v2/decision-rules.md`, `v2/rp031-protocol.md`, `v2/paid-supplement-draft.md`, `v2/paid-supplement-row-draft.md`, `v2/rp031-stage1-commands.md`, `preregistration.json`) and `docs/lab/paper/deviations.md`.
+- **FR-006a**: The wording note that adds the map rows and per-row tests MUST land on the feature branch before its batch gate, never in the specs/ folder after the gate (later changes go to `amendments/NNN.md`).
 - **FR-007**: The feature MUST NOT edit research-owned text; research performs moves and merges.
 - **FR-008**: All checks MUST run offline and never read `out/` or the sealed holdout.
 - **FR-009**: The spec (after the wording note) and tasks MUST name the test for each acceptance item.
