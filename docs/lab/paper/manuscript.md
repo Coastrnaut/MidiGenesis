@@ -758,9 +758,10 @@ provider call, and hashed 187 inputs. The plan fixes six measures: (1) acceptanc
 at the cell's seed; (2) determinism, a second compile in a separate process; (3) roundtrip, decompile then recompile;
 (4) a census of the pinned realisation against the recorded hash; (5) stated attributes of LLM plans against two
 parser-only proxies on the same prompts; and (6) construct usage. A same-team repetition by a second agent session (not an independent reproduction
-in ACM's terms) reran the analysis,
-reproduced both result files byte for byte, and recompiled a random sample of plans (its report was a working note of
-that session; the research ledger records its outcome, not its runs). The planned step W (reproducibility statement;
+in ACM's terms) reran the analysis
+and reported that it reproduced both result files byte for byte and recompiled a random sample of plans (its report was a working note of
+that session and is not in the repository; the research ledger records its outcome, not its runs, so the
+byte-for-byte match cannot be verified from the repository). The planned step W (reproducibility statement;
 deviation item 40) covers RC1, not X8, and is also a same-host repeatability check, not an independent reproduction.
 
 **Table 8.** X8 measures 1-4 (counts per plan file).
@@ -1196,7 +1197,8 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    map, motif records, planned section energy and tension, or track roles (Section 3.8), so metrics that read them
    lose or change their input after export and re-import. After re-import every section has the default planned
    energy, so the energy-fit metric returns a known middle value (0.5) instead of unknown, and the composite counts it;
-   metrics that read the chord map return unknown, and the composite is then a weighted mean over fewer metrics. No metric has listener evidence. No listening study was run; the owner's one blind session (protocol O amendment O4)
+   metrics that read the chord map return unknown, and the composite is then a weighted mean over fewer metrics. No metric has listener evidence. No listening study was run. The owner's one blind session (protocol O amendment O4) is planned and has not run:
+   it cannot start until its listening packet tool exists and passes its own tests (rulings §66, §67). If it runs, it
    gives one listener's counts and validates no metric.
 17. **The X8 inputs are lost.** The raw MG-286 record, from which X8's plans came, was found missing on 2026-12-07.
    X8's committed counts stand as recorded but cannot be recomputed. The repair-turn split (48, 77, 58), the
@@ -1366,7 +1368,7 @@ repository history that gave every commit a new id with source content unchanged
 X8 analysis plan keep the pre-rewrite id of the same pinned build. X8's 187
 inputs are hashed in `exp/x8-results.json`; `x8_run.py` and `x8_analyze.py` regenerated its results until the inputs were lost (deviation 23); the hashes remain
 and would verify a restore. Before the loss, a same-team repetition by a second agent session (not an independent
-reproduction; its working note is not in the repository) reproduced those results byte for byte. Every deterministic result (X1, X4 and X5) is a count the scripts recompute; X8 measures 1-4 were recomputed the same way
+reproduction) reported that it reproduced those results byte for byte; its working note is not in the repository, so that match cannot be verified from the repository. Every deterministic result (X1, X4 and X5) is a count the scripts recompute; X8 measures 1-4 were recomputed the same way
 until their inputs were lost (deviation 23), and can be recomputed again only from a hash-verified restore; the model step is not shown to be reproducible (hosted outputs often differ at temperature 0, and local Qwen repeatability is untested). Outside readers cannot yet
 re-execute the study: run outputs are outside version control and the release tag is on hold, so the claim rests on
 same-machine repeatability. Technical report Section 11 gives the continuous-integration hash agreement, the fixture line-ending hashes, the artifact gaps and the licence classes. Its Table T12 says which object each hash in this report covers: a Git blob id, a source-register PDF sha256, an archive index sha256, or the bin-root manifest (`cddd8b152` is a commit id; the manifest it adds lists the sha256 of all 46 frozen release files). A match between two recorded hashes is not a check of the bytes. One file in the private backup copy of the PDF cache is empty and is to be replaced by the owner; the audit located

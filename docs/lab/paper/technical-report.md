@@ -1297,7 +1297,8 @@ as substrings.
 | Median SECTION / TRACK count | 5 / 5 | 5 / 5 | 5 / 5 | 5 / 5 |
 
 **Same-team repetition.** A separate read-only review ran in an agent session. Its working note is not in the
-repository, and its fixes are commit 660fa39a. It did four things:
+repository, and its fixes are commit 660fa39a. By its own report, which cannot be verified from the repository, it did
+four things:
 - it reran `x8_analyze.py` and obtained byte-identical `x8-results.json` and `x8-results.md`;
 - it recompiled 10 randomly drawn plans plus 3 Qwen direct plans and 1 overlap plan twice in separate processes (all
   pairs byte-identical and equal to the run's hashes);

@@ -9,40 +9,49 @@ result file appears here.
 **Revision 2, 2026-12-10 (EST), same agent.** Item 37 now states E44's not_run of record and the owner-approved
 analysis-only rerun (§69). Added item 40, the silent offline fallback after a truncated role answer (§70). Total 40.
 
+**Revision 3, 2026-12-10 (EST), doc-only research agent (b90).** Applied the outcome-free proposals of the R19-17
+register (`b76/r19-17-limitations-register.md`): section 0's line map refreshed; items 2, 8, 11, 19, 27 and 29
+reworded or extended; items 41-44 added (route B, corpus gap, model drift, negative-results reporting rule). Change log:
+`b90-r19-17-apply-log.md`. Still outcome-blind. Total 44.
+
 Doc-only research agent, 2026-12-10 (EST). Draft for the research lead. Nothing was built, run, sent or committed, and
 no existing file was edited. No sealed-set path was opened, listed or searched.
 **Outcome-blind.** This draft states no RC1 outcome, adherence value, rank, interval or count derived from results. It
 uses process facts and rulings only. Where a source holds a result (rulings §29, §36 ruling 3, §38's cluster count,
 t1-report.md), it is cited by section only.
 
-## 0. Where the current section is (docs/lab/paper/manuscript.md at 05f1cd502)
+## 0. Where the current section is (docs/lab/paper/manuscript.md, research/paper working tree after b90's edits)
 
 | Line | Heading or block |
 |---:|---|
-| 1103 | `## 8. Limitations` |
-| 1105 | `### 8.1 Threats to validity` |
-| 1109 | **Construct validity.** (X3, X6, X7 symbolic metrics; metrics read the plan; no oracle beyond registered) |
-| 1120 | **Internal validity.** (X2 ceiling, X4, X6/X7 unlogged runs, X8 analysis timing) |
-| 1126 | **External validity.** (one machine, one build, template prose, one fixture author, X8 development prompts) |
-| 1130 | **Conclusion validity.** (small n, no sample-size analysis, X6/X7 shared-preset dependence) |
-| 1136 | **Simulated reviews.** |
-| 1139 | `### 8.2 Listed limitations` (items 1-19) |
-| 1196 | item 19: `**[RC1 SLOT J, empty: limitations that appear only in the RC1 run outputs.]**` |
-| 1200 | `## 9. Claims not made` |
+| 1115 | `## 8. Limitations` |
+| 1117 | `### 8.1 Threats to validity` |
+| 1121 | **Construct validity.** (X3, X6, X7 symbolic metrics; metrics read the plan; no oracle beyond registered) |
+| 1132 | **Internal validity.** (X2 ceiling, X4, X6/X7 unlogged runs, X8 analysis timing) |
+| 1138 | **External validity.** (one machine, one build, template prose, one fixture author, X8 development prompts) |
+| 1142 | **Conclusion validity.** (small n, no sample-size analysis, X6/X7 shared-preset dependence) |
+| 1148 | **Simulated reviews.** |
+| 1151 | `### 8.2 Listed limitations` (items 1-20) |
+| 1211 | item 19: silent offline fallback in the RC1 build (already in the manuscript; overlaps item 40 below) |
+| 1212 | item 20: `**[RC1 SLOT J, empty: limitations that appear only in the RC1 run outputs.]**` |
+| 1216 | `## 9. Claims not made` |
 
 Related lines outside Section 8: :8-16 (Status: "no human participants and no listening"; "exploratory and
-descriptive"), :892 (6.1 "Every RC1 result is exploratory"), :909-927 (Slots E and H), :931-949 (Table 11).
+descriptive"), :896 (6.1 "Every RC1 result is exploratory"), :918-929 (Slot E), :936-939 (Slot H), :943-961 (Table 11).
 
 ## 1. Proposed placement
 
-- Keep 8.1 and 8.2 items 1-18 as they are. They cover the pinned-build X1-X8 work.
-- Replace 8.2 item 19 (SLOT J) with one line: "19. **RC1 and the later exploratory lines:** see Section 8.3."
+- Keep 8.1 and 8.2 items 1-19 as they are. Items 1-18 cover the pinned-build X1-X8 work; item 19 is the silent
+  offline fallback, which item 40 below repeats (drop one when placing).
+- Replace 8.2 item 20 (SLOT J) with one line: "20. **RC1 and the later exploratory lines:** see Section 8.3." (B44
+  Q30 is the alternative; the lead picks one, never both.)
 - Add a new `### 8.3 RC1 limitations` with the text in section 2 below, after 8.2 and before `## 9`.
 - Items marked **[after T6]** need a run status or record that exists only after T6 (earliest Sun 12-13, b13 §2).
   They hold no result value; they name what to fill.
 - Two consistency edits elsewhere, both **[after T6]**: (a) the Status line (:9) says "no listening"; if the O4 owner
-  listening runs, it becomes "no human participants beyond one blind owner listening session". (b) Slot E (:909-915)
-  and Slot H (:924-927) take the b38 E31 wording, as §46 already rules.
+  listening runs, it becomes "no human participants beyond one blind owner listening session". (b) Slot E (:918-929)
+  and Slot H (:936-939) take the b38 E31 wording, as §46 already rules. Until (a) applies, 8.2 item 16 (:1200-1202)
+  says the owner session is planned and has not run (b90), which agrees with the Status line.
 
 ## 2. Draft text for Section 8.3
 
@@ -56,7 +65,8 @@ symbolic metric used in RC1.
 1. **Exploratory by owner decision.** The owner ruled on 2026-12-09 that the freeze and its runs are exploratory. No
    RC1 result confirms a claim, and the registered grades stay outside the main text.
    <!-- source: manuscript.md:892 (6.1); rulings §25 (ii) labels; owner 2026-12-09 12:05 EST (RC1 exploratory) -->
-2. **One frozen build.** All RC1 offline entries, RP-031 and the paid supplement ran on the frozen build 3190b5597.
+2. **One frozen build.** Every RC1 run (offline entries, RP-031 and the paid supplement) used the frozen build
+   3190b5597. Not every registered entry ran: E43 and E63 are not run (sealed by design), and item 15 lists the rest.
    Later lines ran on other builds: T2 on the reserve build 8555d5e46, O and O-min on 65bcd68d7, and the E32
    re-analysis on a writer fix (c268946b9). Each is labelled by build and never pooled with RC1.
    <!-- source: rulings §25, §28, §30, §39, §47; deviations.md item 37 -->
@@ -87,8 +97,11 @@ symbolic metric used in RC1.
 
 8. **Metrics are guards, not quality.** Every RC1 metric is symbolic and product-defined, and none is validated
    against listeners. Several read the plan rather than the notes (Section 8.1). They show whether output stays in a
-   band, not whether it is good.
-   <!-- source: manuscript.md:1109-1119; 8.2 item 16; CLAUDE.md research rule "metrics treated as guards" -->
+   band, not whether it is good. Four disclosure-register caveats apply to named entries: the key verdict passes C
+   major on no evidence; known default values (energy_arc_fit 0.5, role_separation 1.0, leap_recovery 1.0) enter as
+   if measured; two different composites exist (the fitness mean C_F and the weight-profile composite C_W), and each
+   report names which one it uses; and E59's composite changes meaning on the SMF route.
+   <!-- source: manuscript.md:1121-1131; 8.2 item 16; CLAUDE.md research rule "metrics treated as guards"; rev 3: rc1-disclosure-register.md section 4, top caveats 1, 2, 3, 6 -->
 9. **Symbolic only.** All outcomes are computed from MGL and MIDI. No audio feature is measured, and MIDI export drops
    the chord map, motifs, planned energy and track roles that some metrics read.
    <!-- source: manuscript.md 8.2 item 16 (:1180-1189) -->
@@ -98,9 +111,9 @@ symbolic metric used in RC1.
     **[Updated in revision 1: §50 found the loudness method matches BS.1770-5 Annex 1, and §67 makes a 0.1 LU match to
     reference values part of the packet tool's acceptance. The renderer confound stands. See item 34 for the build.]**
     <!-- source: rulings §34 (listening packet defaults), §44; b25 "Gaps found" and (1) RMS row; rev 1: §50, §67 -->
-11. **One listener.** The only listening is one blind session by the system's owner, who built the system and knew two
-    builds were compared. It reports counts only, with no test, and 45 s excerpts do not test form, endings or
-    whole-song structure. It is not evidence about listeners in general. **[after T6: whether the session ran, and its
+11. **One listener.** The only planned listening is one blind session by the system's owner, who built the system and
+    knew two builds were compared. It has not run: its packet tool does not exist yet (item 34). If it runs, it reports
+    counts only, with no test, and 45 s excerpts do not test form, endings or whole-song structure. It is not evidence about listeners in general. **[after T6: whether the session ran, and its
     excerpt counts as planned.]**
     <!-- source: b25 (2) proposed wording and short form; b37 items 32, 47, 48; b15 F25 -->
 12. **Fields not recorded.** Turns per role loop, the role on each send and a budget-token counter are not in the run
@@ -145,8 +158,8 @@ symbolic metric used in RC1.
     item 32.]**
     <!-- source: rulings §20 (outcome-blindness), §20.6, §34, §35, §38 (§35 note), §41; b37 items 14, 45, 46 -->
 19. **Intention to treat and missingness.** A refused or failed plan counts as 0 in arm C. A provider refusal before
-    any answer is missing data, with a sensitivity row that counts it as 0. Arm C vs B per protocol is not estimable,
-    because no arm B cell has a plan. The results depend on these registered and ruled definitions.
+    any answer is missing data, with a sensitivity row that counts it as 0. Arm C vs B per protocol is not estimable
+    by ruling (rulings §20.7; see item 41). The results depend on these registered and ruled definitions.
     <!-- source: rulings §20.6, §20.7, §34 G3-G4 -->
 
 **Process**
@@ -189,14 +202,15 @@ symbolic metric used in RC1.
 **External validity**
 
 27. **One host; same-host recomputation is not reproduction.** Every RC1 run used one Windows PC. Step W recomputes the
-    reported numbers on that PC with the same frozen binaries; it checks repeatability, not independence. **[after
-    T6: status of the Linux and macOS legs.]**
-    <!-- source: deviations.md items 38-40 -->
+    reported numbers on that PC with the same frozen binaries; it checks repeatability, not independence. The build is
+    not byte-reproducible: a rebuild of the same commit gave different bytes for 7 of 8 tool binaries, so the frozen
+    bin-root bytes are the only exact identity of what ran. **[after T6: status of the Linux and macOS legs.]**
+    <!-- source: deviations.md items 38-40; rev 3: manuscript.md "Planned reproduction order" (:1378) -->
 28. **Narrow material.** Thirty tuning prompts and twenty MIDI-lane briefs, written by one agent, in Western popular,
     jazz and art idioms. Nothing is known about other briefs, styles or traditions.
     <!-- source: rulings §27 (briefs 2-20), §34 O-g; manuscript.md 8.2 item 9; b15 F20, F21 -->
-29. **No people and no production use.** Apart from the one owner session, no listener, musician or producer took
-    part, and no use inside a DAW was tested. The render is inspection audio, not a production sound.
+29. **No people and no production use.** Apart from the one planned owner session (item 11), no listener, musician or
+    producer took part, and no use inside a DAW was tested. The render is inspection audio, not a production sound.
     <!-- source: manuscript.md :9; b25 (2); b15 F25 -->
 30. **Later lines are outcome-informed.** T1b, T2, RR, O, O-min, plan16k and any E32 rerun were designed or changed
     after earlier results were known. They are exploratory pilots for design input, not evidence for the paper's
@@ -274,6 +288,31 @@ symbolic metric used in RC1.
     **[after T6: per-line truncated-role counts.]**
     <!-- source: rulings §70 (role.cpp:422; specialist_util.cpp:161-163 at 3190b5597); disclosure register item 56 -->
 
+**Added in revision 3 (R19-17 register, b76; b90)**
+
+41. **Arm B's tool route, as registered.** Arm B's tool route ran under the registered tool-iteration bound
+    (`--tool-iterations 2`) and its final-turn rule. Any statement about arm B describes that route as registered, not
+    tool access in general; a route that stops at its bound shows a route limit, not evidence against tools. The
+    per-protocol C vs B row is not estimable by ruling (§20.7). The tool bound and the final turn need a new design
+    for the next study. **[after T6: the count of arm B cells that ended at the bound, from the released records.]**
+    <!-- source: rulings §20.7; b40 §3 rows RP-031 stage 1 and R-1 (b19 2.2); steer.md 6fad041ef :454 -->
+42. **The X8 corpus is lost; RC1 corpus entries read a new sample.** The X8 plans came from the MG-286 record, which
+    is lost; X8's counts stand as recorded but cannot be recomputed (manuscript 8.2 item 17). The eleven RC1 entries
+    tagged K-COR in the disclosure register (among them E13, E48 and E56-E58) read regenerated material, the X38
+    corpus or, for E48's stage 2, the regenerated MG-642 critiques. That material is a new sample from a later build,
+    not a restore, and is never pooled with the X8 census.
+    <!-- source: manuscript.md 8.2 item 17 (:1203-1207), Table 11 item 23; rc1-disclosure-register.md K-COR key and rows E13, E48, E58 -->
+43. **The same model id may not mean the same model later.** Each paid line used one pinned model id on its run
+    dates, and the run checks only that the requested and served id strings equal the pin. Whether the model behind
+    an id stays unchanged over time cannot be checked from the records, and hosted outputs often differ even at
+    temperature 0. X8 replays answers from one older version of each model, and the regenerated corpus may come from
+    a later model snapshot. RC1, X8 and the next study therefore cannot be assumed comparable on the model step.
+    <!-- source: manuscript.md Table 11 item 35 (:959), 8.1 External validity (:1138-1140), 9 item 10 (:1233-1235); rc1-disclosure-register.md row E13 item 1 -->
+44. **Null and negative results get equal weight.** Null and negative RC1 results, and entries that did not run, are
+    reported in Sections 6 and 7.1 with the same prominence as positive ones; a final unresolved disposition is
+    reported with its reason and implications. **[after T6: the list of null and negative results.]**
+    <!-- source: steer.md 6fad041ef :716, :726 ("nulls count equally"); rev-integration-log-2.md R12-M7 (reporting rules for the post-run slots) -->
+
 ## 3. Counts
 
 | Group | Items | Need **[after T6]** |
@@ -284,7 +323,8 @@ symbolic metric used in RC1.
 | Process | 7 (20-26) | 3 (20, 22, 23) |
 | External validity | 4 (27-30) | 1 (27) |
 | Added in revision 1 (and 2) | 10 (31-40) | 4 (34, 35, 37, 40) |
-| **Total** | **40** | **10** |
+| Added in revision 3 | 4 (41-44) | 2 (41, 44) |
+| **Total** | **44** | **12** |
 
 Plus two consistency edits outside Section 8, both [after T6] (section 1). Revision 1 marks items 10, 15 and 30 as
 updated and items 18 and 24 as superseded in part; none is removed. When the lead places the new items, 31, 32, 35, 36
