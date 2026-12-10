@@ -12,3 +12,16 @@ add_test(NAME governance.r8_test_select_fixture
             -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/test_select.cmake")
 set_tests_properties(governance.r8_test_select_fixture PROPERTIES TIMEOUT 600 LABELS "governance"
     PASS_REGULAR_EXPRESSION "test_select_fixture: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:")
+# MG-1051 (R8F42-AC01, R8F45-AC03/AC05): typed release checklist and exact-candidate binding
+# (specs/1051-mg-1051-typed-release-checklist-exact-candidate/contracts/release-checklist.md).
+mg_add_repo_check(NAME governance.r8_release_checklist_selftest CHECK release-checklist ARGS --self-test
+    PASS_REGULAR_EXPRESSION "release-checklist self-test: OK")
+mg_add_repo_check(NAME governance.r8_release_checklist_data CHECK release-checklist ARGS --validate
+    PASS_REGULAR_EXPRESSION "release-checklist: valid areas=15")
+# Planted git repository driven end to end through cmake/release_candidate.cmake; skipped, never passed, without git.
+add_test(NAME governance.r8_release_candidate
+    COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DSOURCE=${PROJECT_SOURCE_DIR}"
+            "-DWORK=${CMAKE_BINARY_DIR}/r8_release_candidate" "-DGIT=${GIT_EXECUTABLE}"
+            -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/release_candidate.cmake")
+set_tests_properties(governance.r8_release_candidate PROPERTIES TIMEOUT 600 LABELS "governance"
+    PASS_REGULAR_EXPRESSION "release_candidate_fixture: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:")
