@@ -25,5 +25,6 @@ allowed for its kind is rejected (reason `recorder <r> not allowed for <kind>`).
 
 ## Verdict and decision
 verdict: blocked (any area blocker) | complete (every blocking area technical_pass/human_observed) | incomplete.
-decision: `authorized: <action>` when verdict complete and an authorization for the same candidate names the action
-(for tag: and the tag), else `HOLD (<why>)`.
+decision (merge, release): `authorized: <action>` when verdict complete and an authorization for the same candidate
+names the action, else `HOLD (<why>)`. Without `--action` the decision line reports merge. Action tag: authorized when an
+authorization for the same candidate names action tag and the tag, independent of the verdict.

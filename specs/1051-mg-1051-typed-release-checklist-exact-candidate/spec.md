@@ -162,8 +162,10 @@ blocker; with an authorization naming it, it is accepted.
 - **FR-006**: Area status MUST be the worst status of its required kinds (a missing kind is `not_run`); the verdict is
   `complete` only when every blocking area is `technical_pass` or `human_observed`, `blocked` when any area is
   `blocker`, else `incomplete`.
-- **FR-007**: The decision MUST be `HOLD` unless the verdict is `complete` and an owner authorization record for the
-  same candidate names the action (merge, release or tag); `--action <a>` exits non-zero when not authorized.
+- **FR-007**: The decision for merge or release MUST be `HOLD` unless the verdict is `complete` and an owner
+  authorization record for the same candidate names the action. A tag is an owner decision on its own (the owner may
+  approve a pre-release tag before the checklist is complete): `--action tag --tag <name>` is authorized only by an
+  owner record for that tag and candidate, whatever the verdict. `--action <a>` exits non-zero when not authorized.
 - **FR-008**: RR4: every tag present in the repository MUST be named by an owner authorization record (action tag,
   the tag name, and the candidate being evaluated) or the authority area is `blocker`.
 - **FR-009**: A binding script MUST write an evidence record for the current HEAD of a checkout, recording the full
