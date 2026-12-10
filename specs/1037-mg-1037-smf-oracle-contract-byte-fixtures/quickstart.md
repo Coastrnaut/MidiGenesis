@@ -19,3 +19,8 @@ From the slot root, through the token wrappers (r8-agent-common.md):
 - `^(oracle|governance|docs)\.` (396 tests): all pass except `governance.r6_evidence_build_record` (EBR-007: commits
   d37e32b22d51 and a8a21ffcce1d change build inputs after the freeze; branch-wide Round 8 state, not this feature's
   files).
+
+## Converge (2026-12-09)
+
+Converged: FR-001..FR-018, US1..US3 acceptance scenarios and the plan touch-points are met by the committed code and
+fixtures; no convergence tasks appended.
