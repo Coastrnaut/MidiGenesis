@@ -14,7 +14,7 @@
 ## Phase 3: User Story 1 - Disposition map (P1)
 
 - [ ] T003 [US1] Map rules in tools/repo_check/checks/python_census.cpp: map-unknown (census MG-1083 row without a map row), map-stale, map-kind, map-duplicate; `FAMILY_D <kind> <n>` count lines
-- [ ] T004 [US1] Write tests/governance/r8/family_d.tsv for all 138 files using research R1 (historical-parity for files started only by research.r7_equiv_*; oracle for tests/scripts/*; active-check for other started files; helper otherwise, slice of its first active importer by the MG-1082 consumer rule, else extended-after-audit)
+- [ ] T004 [US1] Write tests/governance/r8/family_d.tsv for all 138 files using research R1 (historical-parity for files started only by research.r7_equiv_*; oracle for tests/scripts/*; active-check for other started files; helper otherwise, slice of its alphabetically first active-check importer (by path) under the MG-1082 consumer rule, else extended-after-audit)
 - [ ] T005 [US1] Planted cases: unknown, stale, unknown kind, duplicate
 
 ## Phase 4: User Story 2 - Slice plan (P1)
