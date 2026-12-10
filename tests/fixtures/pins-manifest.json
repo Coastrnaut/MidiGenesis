@@ -1258,6 +1258,18 @@
       "why": "MG-916 planted evidence-build record template: placeholder fixture, hash-file and binary digests (1111..., 3333..., 0000...); test input"
     },
     {
+      "path": "tests/evidence/entries/crosswalk/crosswalk_selftest.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1015 (Round 8 F31-A) crosswalk self-test: the all-zero frozen_sha256 is a planted wrong registration hash written into a planted crosswalk so the check must refuse it; test input only"
+    },
+    {
+      "path": "tests/evidence/entries/crosswalk/entries.tsv",
+      "class": "input",
+      "count": 42,
+      "why": "MG-1015 (Round 8 F31-A) 42-entry crosswalk: frozen_sha256 is the sha256 of each registered entry's frozen registration file, copied from the registration files as provenance and compared by evidence.r8_crosswalk against them; test input, not an output pin"
+    },
+    {
       "path": "tests/evidence/entries/e02/real/ablate.json",
       "class": "input",
       "count": 2,
