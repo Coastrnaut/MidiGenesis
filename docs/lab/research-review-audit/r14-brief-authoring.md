@@ -66,7 +66,7 @@ Filled by the custodian at intake and sealing (12):
 | B2 | `author_code` | string | Opaque code per author (`AU01`...). Never a name | `AU03` |
 | B3 | `tranche` | integer | Sealing batch number (section 5) | `2` |
 | B4 | `template_sha256` | hex | sha256 of this template version and of the section 2 list version, fixed before the first brief | |
-| B5 | `lock_set` | canonical list | The complement of the scope (1.5). Not authored. The author confirms the plain description in checklist item 14 | `[{PIANO, 0, end}, {PAD, 0, end}, {DRUMS, 0, end}, {LEAD, 0, end}, {BASS, 0, 23040}, {BASS, 38400, end}]` |
+| B5 | `lock_set` | canonical list | The complement of the scope (1.5). Not authored. The author confirms the plain description in checklist item 14 | `[{KEYS, 0, end}, {PAD, 0, end}, {DRUMS, 0, end}, {LEAD, 0, end}, {BASS, 0, 23040}, {BASS, 38400, end}]` |
 | B6 | `lock_set_sha256` | hex | B5 hashed in the S9-4 canonical form | |
 | B7 | `scope_sha256` | hex | The scope region (sorted track names, start tick, end tick or `end`) in the S9-4 form | |
 | B8 | `whole_song_scope_sha256` | hex | All tracks, tick 0 to `end`, in the S9-4 form | |
@@ -133,7 +133,8 @@ A14 RANGE  BASS  45..57   (A2..A3; base register E1..E2 = 28..40 is disjoint, so
 A15 true
 ```
 
-This plan has not been validated or compiled. R04 validates it with the pilot briefs (it may become a dev brief, never
+This plan validates with no diagnostics (MCP `mgl_validate` and `mgl_format`, offline, 2026-12-09; log in
+[r14-example-validation.md](r14-example-validation.md)). It has not been compiled. R04 compiles it with the pilot briefs (it may become a dev brief, never
 a withheld one). Two more scope shapes, for the author's orientation only:
 - `track`: "Change the pad to a string section sound, held between C3 and C5." A12 `[PAD]`, A13 bars 1-24;
   PROGRAM PAD 48 (base 89: fails by construction); RANGE PAD 48..72.
