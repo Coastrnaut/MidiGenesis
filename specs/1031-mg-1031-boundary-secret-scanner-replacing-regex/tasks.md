@@ -79,3 +79,7 @@ token wrappers (`-j 8`, below-normal, ctest `--timeout 900`). Fake values only, 
 ## Implementation strategy
 
 MVP = US2 + US1 (parity proof and the long-input fix). US3 then US4 add the Unicode forms and move the maskers.
+
+## Phase 8: Convergence
+
+- [ ] T029 Add a removed-word check to `tests/core_standalone/redaction_parity_check.cpp`: for every case (hand, mask and generated), every input word of at least 4 bytes (split at the run separators) that does not occur in the old output MUST NOT occur in the new output; report and fail otherwise per FR-004 (partial)
