@@ -332,6 +332,10 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-568: drives the W7 keyboard-only journey in both shells and compares failures with the document's register.
     set_tests_properties(test_keyboard_journey PROPERTIES RUN_SERIAL TRUE TIMEOUT 400)
     target_compile_definitions(test_keyboard_journey PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+    # MG-1074: drives the first-song path (describe, create, Export MIDI) with key events only; compares the page and
+    # menu routes and checks the Professional surface against the recorded before-list.
+    set_tests_properties(test_first_song_task_path PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    target_compile_definitions(test_first_song_task_path PRIVATE MG_MG1074_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/r8/mg1074")
 
     # MG-492: transcript controls dialog over a real SQLite workspace (tests/gui glob adds the target).
     target_link_libraries(test_transcript_controls PRIVATE mg_workspace_qt Qt6::Sql)
