@@ -303,7 +303,7 @@ CatalogInfo attributesCatalog() {
 CatalogInfo taxonomyCatalog() {
     CatalogInfo c;
     c.params = paramsOf(std::string(kRootProp) + ", " + kSourcesProp + ", " + kArgsProp + R"json(,
-        "registry": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the diagnostic registry (default <root>/docs/mgl/grammar/diagnostics.json)"},
+        "registry": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the diagnostic registry (default <root>/resources/mgl/diagnostics.json)"},
         "p1": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the P1 results file (default <root>/docs/lab/p1/RESULTS.md) or none"},
         "json_out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "--json-out FILE: the taxonomy JSON (corpus.py format)"},
         "md": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the taxonomy markdown"},
