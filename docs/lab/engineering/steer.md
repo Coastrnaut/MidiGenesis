@@ -595,6 +595,8 @@ The following choices are standalone and intentionally fewer than the original s
 
 ### 11.9 Owner decisions on DOC-V1..DOC-V12 (2026-12-09, about 21:24 EST)
 
+**Superseded by 11.10.** The owner's "all recommended" was recorded here against the PM options in 11.5. The owner then answered the independent review's questions (11.8.5) one by one, and those answers stand.
+
 The owner answered "all recommended" in the PM session, given after the choices in 11.5 were presented with recommendations first. So every DOC-V decision takes its option (A):
 
 | Decision | Approved option |
@@ -621,3 +623,41 @@ Still to come, each needing separate owner words:
 4. **Publication:** GitHub Pages or PDF (DOCMOD-10 stays: separate authorization).
 
 The independent ChatGPT review (11.8), when added, may recommend changes. The owner decides whether to revisit any choice.
+
+### 11.10 Owner decisions on the independent review's questions (2026-12-09, about 21:35 EST; supersede 11.9)
+
+The owner answered each question in 11.8.5 in the PM session, after the PM put them as standalone questions. The answers are verbatim option labels, and all are the recommended option A:
+
+| Question | Owner answer | Meaning (from 11.8.5) |
+|---|---|---|
+| Q1 Toolchain (V1) | "A Sphinx+Needs, pilot (Rec.)" | Keep Sphinx/MyST/Sphinx-Needs; pilot Sphinx-Test-Reports only if fixture-compatible |
+| Q2 Isolation and Python (V2) | "A Narrow Python (Rec.)" | Narrowly scoped Python for rendering and read-only docs adapters and validation, in a separately locked CI; replaces DOCMOD-05's native-extractor requirement; nothing added to product CMake or gates |
+| Q3 Reconstruction and depth (V3/V4) | "A 3 levels + optional (Rec.)" | Top-down product intent plus observed behaviour plus an independent disposition of every legacy obligation; three mandatory authored layers (stakeholder, system, component/interface), optional detailed design/unit, four verification categories |
+| Q4 Verification data (V5/V9) | "A Mapping file (Rec.)" | Existing JUnit/manifest artifacts plus a versioned, explicit test-to-requirement mapping; the ledger alone owns feature status; missing or stale results shown |
+| Q5 Spec Kit (V6) | "A Shadow, then pilot (Rec.)" | Keep the eight skills and current folders at first; shadow projection into the manual; then pilot owner-approved output changes |
+| Q6 Historical specs (V7) | "A Signed waves (Rec.)" | After X06 and an explicit amendment: migrate readers first, preserve exact per-record commit/path/bytes, archive tag authorized separately, eligible folders retired in signed waves; unresolved or live-pinned folders kept |
+| Q7 Layout and count (V8) | "A One manual, honest count (Rec.)" | One canonical manual tree; a goal of fewer than 40 standalone maintained prose documents outside it; actual page, file and protected counts reported |
+| Q8 Waves (V10) | "A Zero-deletion pilot (Rec.)" | Zero-deletion pilot, then reader migration, then small retirement waves tied to feature delivery |
+| Q9 Science and publication (V11) | "A Curated internal (Rec.)" | Research-owned originals, internal curated references, separately authorized public summaries; DOCMOD-15 to be amended to match |
+| Q10 Timing (V12) | "A Plan now (Rec.)" | Doc-only planning now on round8/integ; implementation after the evidence finishes and owner activation; deletion only after X06 plus per-path approval |
+
+**Effect on earlier decisions:**
+- DOCMOD-05 (C++ extraction) is replaced by Q2.
+- DOCMOD-15 is to be amended per Q9.
+- Every other DOCMOD decision stands.
+- The wave plan and the DV-01..DV-12 re-scope in 11.8.4 are the planning basis.
+
+**Still needs separate owner words:**
+1. **CLAUDE.md Python exception** for the locked docs environment (Q2), in the lead session, before Wave 0.
+2. **Amendment for any Spec Kit output change** (Q5), at the pilot.
+3. **Amendment for spec retirement and the archive tag** (Q6), after X06.
+4. **Wave 0 activation** after the evidence lane.
+5. **Any publication.**
+
+**Not authorized now:**
+- allocating DV/MG ids;
+- implementation;
+- CI changes;
+- tags;
+- retirement;
+- main code changes.
