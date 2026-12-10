@@ -248,7 +248,7 @@ const std::vector<CardOverride>& cardOverrides() {
         {"melody.interval_entropy", EvidenceStatus::Unchecked, "",
          "X6 misassigned it to the should-drop list (it rises under a pitch shuffle, as an entropy should; docs/lab/paper/experiments.md X6); no known-groups pass recorded"},
         {"rhythm.accent_alignment", EvidenceStatus::Unchecked, "",
-         "X6 misassigned it to the should-drop list (a rhythm metric; docs/lab/paper/deviations.md item 10); not invariant to velocity scaling x0.82 in X6 (13 of 24 pieces moved more than 0.05)"},
+         "X6 misassigned it to the should-drop list (a rhythm metric; docs/lab/paper/deviations.md item 10); not invariant to velocity scaling x0.82 in X6 (13 of 24 pieces moved more than 0.05): velocity scaling moves the value toward 0.5 and changes it by more than 0.05 whenever the on-beat minus off-beat mean velocity gap exceeds 17.8 (MG-1058 relation: does not move away from 0.5); the clamp hides changes once the gap reaches 32; drum tracks are included in both means; in 6/8 the eighth grid has no off-beat notes and gives 0.5 with confidence 0.2"},
         {"interval.gap_fill", EvidenceStatus::Unchecked, "",
          "not measurable through the CLI in X6 (39 of 110 metrics reported; docs/lab/paper/deviations.md item 5); no check recorded"},
     };
