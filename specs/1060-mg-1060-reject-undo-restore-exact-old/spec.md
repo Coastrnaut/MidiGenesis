@@ -131,7 +131,8 @@ result with the independent SMF oracle.
   cannot be accepted (`regen.proposal_rejected`).
 - **FR-003 (accept)**: Accepting a proposal MUST use MG-1059's compare-and-commit acceptance (base token and declared
   scope), producing exactly one version whose base is the proposal's base revision; any other pending proposal on the
-  same base becomes stale (refused on acceptance with `ws.service.stale`).
+  same base becomes stale (refused on acceptance with `ws.service.stale`). Acceptance is never retried, rebased or
+  re-sent automatically after a refusal.
 - **FR-004 (undo exactness)**: Undo of an accepted proposal MUST produce a head whose content hash and canonical event
   hash equal those of the proposal's base revision, and whose recorded undo target is that revision. Redo MUST give the
   accepted content exactly.
@@ -149,6 +150,10 @@ result with the independent SMF oracle.
   consume it.
 - **FR-009 (offline)**: Everything runs in the Qt-free core on synthetic in-memory songs and files written under the
   build tree; no provider, network or holdout access.
+
+- **FR-010 (independent reading)**: The imported-idea comparison MUST read the imported and exported MIDI files only
+  through the separate SMF oracle program (MG-1037, no product code), comparing its output with the test's own
+  hand-written hook notes.
 
 ### Key Entities
 
@@ -172,6 +177,12 @@ result with the independent SMF oracle.
   new notes lie outside the scope, and 100% of notes pair strictly in the exported file.
 - **SC-006**: The imported song and its derived versions are reported study-ineligible in 3 of 3 checks (after import,
   after accept, after undo).
+
+### Evidence
+
+- `core.regen_undo_standalone` output (`regen_undo_check: OK`, one line per scenario with the compared hashes) and
+  `core.regen_import_oracle` output (`regen import oracle: OK`), saved by the implement step as
+  `evidence/regen-undo-ctest.log` in this feature folder.
 
 ## Assumptions
 
