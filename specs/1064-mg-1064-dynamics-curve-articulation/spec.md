@@ -1,131 +1,127 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Dynamics curve and articulation
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/mg-1063-1067-rhythm` (group G15; spec folder
+`specs/1064-mg-1064-dynamics-curve-articulation`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1064 (Round 8, handle F18-b slice 2, group G15, wave 3). Plan entry "MG-1064 — F18-b (slice 2)" in
+`docs/lab/engineering/rounds/round8/round8-plan.md`; master plan `round8-master-plan.md` §R8F18 ("reuse existing
+expression/humanize ... deterministic accents/durations/velocity") and §6 "F18 acceptance references" (R8F18-AC03
+dynamics, AC04 articulation). Predecessor MG-1063 (same files: rhythm_guide.*). Start: PRE for code; the pop
+listening part (WIN, owner session) is not evaluated here.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are a person shaping a phrase (crescendo into a chorus, staccato stabs on repeated chords) who has locked
+the lead, and the later loop-to-song composer (MG-1066) that applies section dynamics. Independent music QA checks the
+actual event diff.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Velocity curve over editable accompaniment, locked lead exact (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+A person applies a crescendo across four bars to the chords and bass while the lead stays exactly as it is.
 
-[Describe this user journey in plain language]
+**Why this priority**: R8F18-AC03; dynamics are the cheapest audible expression and must never touch locked material.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a hand composition (lead locked, chords and bass editable), a curve from 0.6 to 1.4 over 4 bars;
+compare the event diff: lead byte-identical, every edited velocity in 1..127, the per-bar mean velocity of the edited
+tracks rises bar by bar.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a locked lead and editable chords/bass with velocity 80 everywhere, **When** a linear curve 0.6 -> 1.4 is
+   applied over bars 1-4 to the chords and bass, **Then** the lead notes are unchanged, each edited velocity equals
+   clamp(round(80 x factor(start)), 1, 127) for the factor at the note start, and the per-bar mean of the edited
+   tracks strictly increases (R8F18-AC03).
+2. **Given** the lead track is named as a target, **When** the curve is applied, **Then** it is refused
+   (`dynamics.locked_track`) and nothing changes.
+3. **Given** an editable track holding a note with velocity 0 (a note-on that MIDI would read as a note-off),
+   **When** the curve is applied, **Then** it is refused (`dynamics.zero_velocity`) naming the track and note id, and
+   nothing changes (R8F18-AC03 negative).
+4. **Given** a curve whose factor would push a velocity above 127 or below 1, **When** applied, **Then** the result is
+   clamped to 1..127 and the number of clamped notes is reported.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Staccato and legato on repeated pitches with a documented overlap policy (Priority: P1)
 
-[Describe this user journey in plain language]
+A person turns repeated chord stabs staccato, or ties a repeated-note bass line legato, without hanging notes.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: R8F18-AC04.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: a repeated-pitch fixture (four quarter-note C2s, then a two-pitch line); apply staccato 0.5 and
+legato with overlap 0 and 20; run an independent oracle over before/after.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** four C2 quarter notes (480 ticks each, 480 PPQ), **When** staccato ratio 0.5 is applied, **Then** each
+   lasts 240 ticks, starts are unchanged, articulation is marked staccato, and the oracle reports no violation.
+2. **Given** the same notes shortened to 200 ticks, **When** legato is applied with overlap 20, **Then** each note
+   ends exactly at the next same-pitch onset (overlap is never allowed between equal pitches), the last note ends at
+   the span end or its next onset, and the oracle reports no violation (R8F18-AC04).
+3. **Given** a line C2 then E2 then C2 with gaps, **When** legato with overlap 20 is applied, **Then** C2 overlaps the
+   next E2 by 20 ticks, E2 overlaps the next C2 by 20 ticks, and no C2 overlaps the following C2.
+4. **Given** planted outputs (one same-pitch overlap, one moved start, one note extended past the span end, one zero
+   duration), **When** the oracle runs, **Then** it reports `articulation.hanging_note`,
+   `articulation.boundary_drift` (twice) and `articulation.nonpositive_duration` (R8F18-AC04 negative).
+5. **Given** a locked target track, a ratio outside (0, 1] or an overlap outside 0..60 ticks, **When** articulation is
+   applied, **Then** it is refused (`articulation.locked_track`, `articulation.bad_ratio`, `articulation.bad_overlap`).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Locked notes inside an editable track: unchanged by both operations; counted in the report.
+- A curve with one breakpoint: a constant factor. Notes outside the curve span: unchanged.
+- Notes before the span that end inside it, and notes after it: unchanged by articulation (only notes starting in the
+  span are edited).
+- Legato with no later onset in the span: the note ends at the span end (never beyond it).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The system MUST apply a velocity curve, given as breakpoints (tick, factor) sorted by strictly increasing
+  tick with factors in 0.25..2.0, linearly interpolated between breakpoints and held constant before the first and
+  after the last, to every unlocked note of the named target tracks that starts in the half-open span
+  [first breakpoint, span end).
+- **FR-002**: New velocity = clamp(round(old x factor(start)), 1, 127); the report counts edited, clamped and locked
+  (skipped) notes.
+- **FR-003**: The curve MUST refuse: no breakpoint, unsorted or duplicate ticks, a factor outside 0.25..2.0, a span
+  end not after the first breakpoint (`dynamics.bad_curve`); a target track that is locked or missing
+  (`dynamics.locked_track`, `dynamics.bad_track`); any note with velocity 0 in a target track (`dynamics.zero_velocity`).
+  A refusal changes nothing.
+- **FR-004**: Tracks not named as targets, the tempo map, the meter and all note starts, pitches and durations MUST be
+  unchanged by the curve.
+- **FR-005**: The system MUST apply articulation to the notes of one target track starting in [spanStart, spanEnd):
+  staccato with ratio r in (0, 1]: duration = max(1, round(duration x r)); legato with overlap o in 0..60 ticks:
+  duration = (next onset of the track after the note's start) - start + o, cut so that the note ends at or before
+  the next onset of the same pitch and at or before spanEnd; the articulation mark is set to staccato or legato.
+- **FR-006**: Articulation MUST never change a start or a pitch, and never touch locked notes, notes outside the span or
+  other tracks; refusals as in User Story 2 scenario 5 change nothing.
+- **FR-007**: An independent oracle MUST compare before/after notes of a track over a span and report
+  `articulation.hanging_note` (two notes of the same pitch overlapping in the after state), `articulation.boundary_drift`
+  (a start or pitch changed, a note outside the span changed, or an in-span note ending after spanEnd that did not
+  before) and `articulation.nonpositive_duration`; it does not call the transform code.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Velocity curve**: breakpoints (tick, factor), span end, target tracks.
+- **Articulation request**: kind (staccato, legato), ratio, overlap, track, span.
+- **Oracle report**: list of violations (code, note id, tick).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In the crescendo fixture the lead is byte-identical, 100% of edited velocities equal the hand values, and
+  the per-bar mean rises in all 3 bar transitions (evidence: `core.dynamics_articulation` ctest log).
+- **SC-002**: The zero-velocity fixture and the locked-lead request are refused with 0 notes changed.
+- **SC-003**: All articulation fixtures pass the oracle with 0 violations, and all 4 planted faults are each reported
+  with the expected code (evidence: `core.dynamics_articulation`).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Factor range 0.25..2.0 and overlap 0..60 ticks are documented defaults (about an eighth of a beat at 480 PPQ).
+- Listening to the pop slice (POP-06) is an owner-session task; this feature makes no audible-quality claim.
+- No provider, network or holdout input; Qt-free core.
