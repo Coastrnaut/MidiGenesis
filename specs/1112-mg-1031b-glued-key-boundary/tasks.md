@@ -6,23 +6,23 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the repository false-positive searches and their counts before the change (research R1) in `specs/1112-mg-1031b-glued-key-boundary/evidence/false-positives.md`: the exact `git grep -P` text for each glued form, tracked files only, the match count, and a reviewed list of every match
+- [X] T001 Record the repository false-positive searches and their counts before the change (research R1) in `specs/1112-mg-1031b-glued-key-boundary/evidence/false-positives.md`: the exact `git grep -P` text for each glued form, tracked files only, the match count, and a reviewed list of every match
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add the second-stage glued pass to `src/ai/secret_scan.cpp`: after the third-party `boundaryPass` in `secretPasses` when `ext` is true, replace GitHub ("`gh` + `p o u s r` + `_` + at least 20 letters or digits"), AWS ("`AKIA` + exactly 16 capital letters or digits") and Slack ("`xox` + `a b p r s` + `-` + at least 10 letters, digits or `-`") keys after any byte, and generic `sk-` keys ("at least 20 key characters") whose previous byte is `-` or `_`, with `[secret]`, keeping the prefix and counting one secret each; per family remember the end of the last failed scan so no run is rescanned (FR-006)
+- [X] T002 Add the second-stage glued pass to `src/ai/secret_scan.cpp`: after the third-party `boundaryPass` in `secretPasses` when `ext` is true, replace GitHub ("`gh` + `p o u s r` + `_` + at least 20 letters or digits"), AWS ("`AKIA` + exactly 16 capital letters or digits") and Slack ("`xox` + `a b p r s` + `-` + at least 10 letters, digits or `-`") keys after any byte, and generic `sk-` keys ("at least 20 key characters") whose previous byte is `-` or `_`, with `[secret]`, keeping the prefix and counting one secret each; per family remember the end of the last failed scan so no run is rescanned (FR-006)
 
 ## Phase 3: User Story 1 - glued keys redacted (P1)
 
-- [ ] T003 [US1] Golden rows in `tests/core_standalone/secret_scan_check.cpp` (`golden` case): at least 16 planted fake glued keys over the four families and the prefixes letter, digit, `-`, `_` (`req-ghp_` + 20, `token_AKIA` + 16, `id-xoxb-` + 10, `x_sk-` + 20, start, middle and end of text, inside a JSON string, after `[secret]`), each expected with the prefix kept and one count
+- [X] T003 [US1] Golden rows in `tests/core_standalone/secret_scan_check.cpp` (`golden` case): at least 16 planted fake glued keys over the four families and the prefixes letter, digit, `-`, `_` (`req-ghp_` + 20, `token_AKIA` + 16, `id-xoxb-` + 10, `x_sk-` + 20, start, middle and end of text, inside a JSON string, after `[secret]`), each expected with the prefix kept and one count
 
 ## Phase 4: User Story 2 - ordinary words kept (P1)
 
-- [ ] T004 [US2] Golden rows (kept unchanged) in `tests/core_standalone/secret_scan_check.cpp`: `task-and-proposal-command-name`, `risk-full-and-access-fail-xx`, `req-ghp_` + 19 characters, `idAKIA` + 15, `x_sk-` + 19
+- [X] T004 [US2] Golden rows (kept unchanged) in `tests/core_standalone/secret_scan_check.cpp`: `task-and-proposal-command-name`, `risk-full-and-access-fail-xx`, `req-ghp_` + 19 characters, `idAKIA` + 15, `x_sk-` + 19
 
 ## Phase 5: User Story 3 - hostile inputs (P2)
 
-- [ ] T005 [US3] Adversarial rows (1 MiB each) in `tests/core_standalone/secret_scan_check.cpp` (`adversarial` case): `_sk-` repeated, `xoxa-` repeated, `aghp_` repeated, `-AKIA` repeated, `a-` + `xoxb-` repeated
+- [X] T005 [US3] Adversarial rows (1 MiB each) in `tests/core_standalone/secret_scan_check.cpp` (`adversarial` case): `_sk-` repeated, `xoxa-` repeated, `aghp_` repeated, `-AKIA` repeated, `a-` + `xoxb-` repeated
 
 ## Phase 6: Polish
 
