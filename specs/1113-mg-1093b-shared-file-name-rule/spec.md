@@ -14,6 +14,18 @@ refuses, so an exported file cannot always be imported again. The export rule al
 multi-byte character, both rules accept console device names, and the folder-containment check judges a path through a
 dangling folder link as inside the folder. Predecessor: MG-1093.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-default decision.
+
+- Q: Should a path through a dangling link whose missing target would lie inside the folder be judged inside or outside? → A: Outside, whatever the link points to (the check does not guess where a missing target will be; conservative security choice).
+- Q: How should the export rule treat bytes that are not valid UTF-8? → A: Each such byte becomes `_`, and the existing rule that collapses repeated `_` then applies, so a run of invalid bytes becomes one `_`.
+- Q: Should the campaign and staged-campaign id rule ("the export rule leaves the id unchanged") follow the wider device-name set? → A: Yes; it is listed as a user-visible change (ids such as `COM0` or `CONIN$` are refused as ids).
+- Q: Should the import rule refuse the new device forms in every path component or only the last? → A: In every component, as it already does for the other device names.
+- Q: Does the containment change apply to the case-insensitive comparison mode too? → A: Yes; the dangling-link rule is independent of the letter-case rule.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An exported file name always imports again (Priority: P1)
@@ -89,7 +101,7 @@ other link rows (outside, inside, chain) keep their answers.
 - Letter case: `Conin$`, `cOm¹` are device names (ASCII letters are compared without case; the superscript digits are
   exact).
 - `CLOCK$` stays an ordinary name for both rules (not a device on current Windows; MG-1093 informational row).
-- A title with a byte sequence that is not valid UTF-8: each invalid byte becomes `_` on export, so the result imports.
+- A title with a byte sequence that is not valid UTF-8: each invalid byte becomes `_` on export (a run of them collapses to one `_`), so the result imports.
 - A title with the DEL character (0x7F): it becomes `_` on export (the import refuses control characters).
 - A cut that lands exactly after a whole character keeps all 100 bytes.
 - A dangling link whose missing target would be inside the folder is also judged outside (the check does not guess
@@ -117,7 +129,8 @@ other link rows (outside, inside, chain) keep their answers.
   name limit). Tests MUST prove this for every documented device name in three letter cases, every MG-1093 finding input,
   the 7 long names of `paths_unicode_cut`, and the edge cases above.
 - **FR-007**: The folder-containment check MUST answer outside for a target path any of whose existing components below
-  the folder is a link whose target (followed through any chain) does not exist.
+  the folder is a link whose target (followed through any chain) does not exist, whatever the link points to and in both
+  letter-case modes.
 - **FR-008**: The containment answers for paths without a dangling link MUST stay as they are (MG-1093's 27 containment
   rows and its outside, inside and chain link rows).
 - **FR-009**: Names without any of the forms above MUST be exported byte for byte as today, so existing exports, golden
