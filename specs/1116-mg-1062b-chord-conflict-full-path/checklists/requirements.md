@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Product-facing names (error code `regen.context_conflict`, check and test names) are named on purpose; the registry seam is
-  person and the gate see, not internal implementation details.
+- Product-facing names (error code `regen.context_conflict`, check and test names) are named on purpose; the registry
+  seam is described by what it allows, not by code names.
