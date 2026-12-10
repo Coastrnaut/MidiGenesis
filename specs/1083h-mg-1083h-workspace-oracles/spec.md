@@ -81,8 +81,9 @@ assertion map lists every Python check with its native id.
 ### User Story 2 - The Python oracles stay until research reviews (Priority: P1)
 
 Both Python oracles keep their CTest names and pass lines; the SQLite one is retired only after research reviews the
-native oracle; the fault oracle stays Python because its faults are the product's own statement-hook faults (condition
-(c) cannot hold without changing what it checks).
+native oracle and three conditions (research a6, Clarifications 2026-12-10); the fault oracle stays Python for now as a
+time-limited holdover (its faults are the product's own statement-hook faults), until a native judge lands under a new
+id (research a6: no permanent Python exception).
 
 **Why this priority**: the slice row and the D2 ruling require review before the Python goes; deleting early would break
 the ruling.
