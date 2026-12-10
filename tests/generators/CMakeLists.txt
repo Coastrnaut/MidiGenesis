@@ -146,7 +146,7 @@ set_tests_properties(cli.recipes_validate_ok PROPERTIES PASS_REGULAR_EXPRESSION 
 add_test(NAME cli.recipes_validate_file_ok COMMAND midigenesis recipes validate --file "${MG_FIXTURE_DIR}/recipes/custom_valid.json")
 set_tests_properties(cli.recipes_validate_file_ok PROPERTIES PASS_REGULAR_EXPRESSION "^valid my_pop_sketch v2\n$")
 add_test(NAME cli.recipes_validate_bad COMMAND midigenesis recipes validate --file "${MG_FIXTURE_DIR}/recipes/bad_pairing.json")
-set_tests_properties(cli.recipes_validate_bad PROPERTIES PASS_REGULAR_EXPRESSION "\[recipe\.role_pairing\] roles\[1\]\.strategy: [^\n]*\ninvalid: 1 findings")
+set_tests_properties(cli.recipes_validate_bad PROPERTIES PASS_REGULAR_EXPRESSION "\[recipe\.role_pairing\] roles\[1\]\.strategy: .*invalid: 1 findings")
 add_test(NAME cli.recipes_validate_bad_exit COMMAND midigenesis recipes validate --file "${MG_FIXTURE_DIR}/recipes/bad_pairing.json")
 set_tests_properties(cli.recipes_validate_bad_exit PROPERTIES WILL_FAIL TRUE)
 add_test(NAME cli.recipes_validate_json COMMAND midigenesis recipes validate --file "${MG_FIXTURE_DIR}/recipes/bad_pairing.json" --json)

@@ -22,7 +22,7 @@
     "tempo_bpm": 80, "meter": [4, 4],
     "sections": [["intro", 0], ["verse", 4], ["chorus", 12], ["outro", 20]],
     "tracks": [{"name": "drums"}, {"name": "bass", "low": 31, "high": 55}, {"name": "piano", "low": 48, "high": 79},
-               {"name": "strings", "low": 55, "high": 84}, {"name": "lead", "low": 67, "high": 88}]
+               {"name": "pad", "low": 55, "high": 72}, {"name": "lead", "low": 67, "high": 88}]
   },
   "trap_first_sketch": {
     "tempo_bpm": 140, "meter": [4, 4],

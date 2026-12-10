@@ -88,13 +88,13 @@ std::vector<Recipe> builtinRecipes() {
                        "claim.",
                        "rock", 110, 120, 130, 4, "major", "intro:4,verse:8,chorus:8,solo:8",
                        {role(T::Drums, "drums_rock", "", -1, -1, 0.0), role(T::Bass, "bass_octave", "electric_bass", 31, 55, 0.0),
-                        role(T::Guitar, "comp_ostinato", "clean_guitar", 45, 76, 0.0), role(T::Lead, "call_response", "clean_guitar", 67, 86, 0.3)}));
+                        role(T::Guitar, "ii_guitar_voicing", "clean_guitar", 45, 76, 0.0), role(T::Lead, "call_response", "clean_guitar", 67, 86, 0.3)}));
     v.push_back(recipe("lofi_first_sketch", "Lo-fi first sketch", "first audible lo-fi hip-hop loop sketch",
                        "Short loop-based sketch over the lo-fi hip-hop preset's engines: lightly swung breakbeat drums, a laid-back "
                        "bass, a seventh-chord electric piano loop and a sparse falling melody in the loops. Technical combination "
                        "only; no listening claim.",
                        "lofi_hiphop", 70, 74, 84, 5, "major", "intro:4,loop1:8,break:4,loop2:8,outro:4",
-                       {role(T::Drums, "drums_breakbeat", "", -1, -1, 0.3), role(T::Bass, "gv_laid_back_bass", "electric_bass", 31, 55, 0.0),
+                       {role(T::Drums, "drums_breakbeat", "", -1, -1, 0.3), role(T::Bass, "bass_root_fifth", "electric_bass", 31, 55, 0.0),
                         role(T::Piano, "comp_comping", "electric_piano", 48, 79, 0.0), role(T::Lead, "contour_descending", "clean_guitar", 67, 86, 0.5)}));
     v.push_back(recipe("rnb_first_sketch", "R&B first sketch", "first audible R&B sketch: verse and chorus groove",
                        "Short slow-groove sketch over the R&B preset's engines: laid-back drums, an anticipating bass, ghost-note "
@@ -103,7 +103,7 @@ std::vector<Recipe> builtinRecipes() {
                        "rnb", 70, 80, 90, 3, "major", "intro:4,verse:8,chorus:8,outro:4",
                        {role(T::Drums, "drums_broken_beat", "", -1, -1, 0.0),
                         role(T::Bass, "bi_syncopated_anticipation", "electric_bass", 31, 55, 0.0),
-                        role(T::Piano, "gv_ghost_variation", "electric_piano", 48, 79, 0.0), role(T::Strings, "pad_voice_led", "strings", 55, 84, 0.45),
+                        role(T::Piano, "gv_ghost_variation", "electric_piano", 48, 79, 0.0), role(T::Pad, "pad_voice_led", "strings", 55, 72, 0.45),
                         role(T::Lead, "ornamented_phrase", "synth_lead", 67, 88, 0.0)}));
     v.push_back(recipe("trap_first_sketch", "Trap first sketch", "first audible trap sketch: hook and verse at half-time feel",
                        "Short half-time sketch over the trap preset's engines: half-time drums, a triplet percussion layer, long "

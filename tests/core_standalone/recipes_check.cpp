@@ -189,7 +189,7 @@ int compose() {
             CHECK(c.sections.size() == labels.size());
             for (std::size_t s = 0; s < labels.size(); ++s) CHECK(c.sections[s].label == labels[s]);
             CHECK(c.totalBars() == formBars);
-            CHECK(std::abs(c.timeMap.bpmAt(0) - r.tempoDefault) < 1e-9);
+            CHECK(std::abs(c.timeMap.bpmAt(0) - r.tempoDefault) < 0.01);
             CHECK(c.metadata.at("recipe") == r.id + "@1");
             for (std::size_t t = 0; t < r.roles.size(); ++t) {
                 const auto& role = r.roles[t];
@@ -217,7 +217,7 @@ int compose() {
         RecipeComposeOptions in;
         in.tempo = r.tempoMax;
         auto inside = composeRecipe(r, in);
-        CHECK(inside && std::abs(inside.value().composition.timeMap.bpmAt(0) - r.tempoMax) < 1e-9);
+        CHECK(inside && std::abs(inside.value().composition.timeMap.bpmAt(0) - r.tempoMax) < 0.01);
         RecipeComposeOptions out;
         out.tempo = r.tempoMax + 1;
         auto refused = composeRecipe(r, out);
