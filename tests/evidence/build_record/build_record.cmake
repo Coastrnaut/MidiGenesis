@@ -160,6 +160,13 @@ function(plant case root argsvar)
         put("${R}/docs/lab/engineering/rounds/round4/ux/ia-catalogue.json" "{}\n")
         put("${R}/docs/lab/engineering/rounds/round4/ux/notes.md" "not a build input\n")
         commit("${R}" D)
+    elseif(case STREQUAL "r_resinput")  # MG-1018: the canonical resources tree is a configure input
+        put("${R}/resources/MANIFEST.json" "{}\n")
+        put("${R}/resources/design/tokens.json" "{}\n")
+        put("${R}/resources/design/icons/play.svg" "<svg/>\n")
+        put("${R}/resources/ux/ia-catalogue.json" "{}\n")
+        put("${R}/docs/lab/engineering/rounds/round4/ux/notes.md" "not a build input\n")
+        commit("${R}" D)
     elseif(case STREQUAL "a_open")
         edit("${R}/${LEDGER}" "\"state\": \"not_applicable\"" "\"state\": \"in_progress\"")
     elseif(case STREQUAL "a_notin")
@@ -298,7 +305,7 @@ function(compare case cpp pyrec cpponly)
     set(failures "${f}" PARENT_SCOPE)
 endfunction()
 
-set(CASES r_pre r_badjson r_empty r_notobject r_mixed r_history r_ok r_input r_docinput
+set(CASES r_pre r_badjson r_empty r_notobject r_mixed r_history r_ok r_input r_docinput r_resinput
           a_pre a_ok a_open a_notin a_differs a_noledger a_badledger a_history
           c_pre c_ok c_abs c_fp c_qt c_compiler c_outside c_parser c_undecided c_runner
           f_ok f_ok_rev f_side f_open f_notancestor f_nopre f_parser f_parser_missing f_noledger f_badjson f_badcommit
@@ -320,8 +327,8 @@ foreach(case IN LISTS CASES)
     set(cpponly OFF)
     if(case MATCHES "^u_")
         set(cpponly ON)  # evidence.py would build here: never run it
-    elseif(case STREQUAL "r_docinput")
-        set(cpponly ON)  # MG-769 amendment 001: a rule the old evidence.py does not have
+    elseif(case STREQUAL "r_docinput" OR case STREQUAL "r_resinput")
+        set(cpponly ON)  # MG-769 amendment 001 and MG-1018: rules the old evidence.py does not have
     endif()
     set(pyrec "")
     if(MODE STREQUAL "live" AND NOT cpponly)

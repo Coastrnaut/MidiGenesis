@@ -1,5 +1,6 @@
 // Python-compatible JSON and text helpers of batch R6-268 (MG-844); see ux_json.h.
 #include "ux_json.h"
+#include "midigenesis/analysis/py_json.h"
 #include "midigenesis/core/platform.h"
 
 #include <algorithm>
@@ -174,36 +175,7 @@ void escapeTo(std::string& out, std::string_view s) {
 std::string floatRepr(double d) {
     if (std::isnan(d)) return "NaN";
     if (std::isinf(d)) return d > 0 ? "Infinity" : "-Infinity";
-    char buf[64];
-    const auto r = std::to_chars(buf, buf + sizeof buf, d, std::chars_format::scientific);
-    std::string sci(buf, r.ptr);
-    const auto epos = sci.find('e');
-    std::string mant = sci.substr(0, epos);
-    const int exp = std::stoi(sci.substr(epos + 1));
-    const bool neg = !mant.empty() && mant[0] == '-';
-    if (neg) mant.erase(0, 1);
-    std::string digits;
-    for (const char c : mant)
-        if (c != '.') digits += c;
-    std::string out;
-    if (exp >= -4 && exp < 16) {
-        if (exp >= 0) {
-            if (static_cast<int>(digits.size()) <= exp + 1) {
-                out = digits + std::string(static_cast<std::size_t>(exp + 1) - digits.size(), '0') + ".0";
-            } else {
-                out = digits.substr(0, static_cast<std::size_t>(exp + 1)) + "." + digits.substr(static_cast<std::size_t>(exp + 1));
-            }
-        } else {
-            out = "0." + std::string(static_cast<std::size_t>(-exp - 1), '0') + digits;
-        }
-    } else {
-        out = digits.substr(0, 1);
-        if (digits.size() > 1) out += "." + digits.substr(1);
-        char e[16];
-        std::snprintf(e, sizeof e, "e%c%02d", exp < 0 ? '-' : '+', exp < 0 ? -exp : exp);
-        out += e;
-    }
-    return neg ? "-" + out : out;
+    return mg::analysis::pyjson::repr(d);  // MG-1024: one float spelling (parity: core.util_float_repr)
 }
 
 void dumpTo(std::string& out, const PJ& v, int indent, int level, bool sortKeys) {

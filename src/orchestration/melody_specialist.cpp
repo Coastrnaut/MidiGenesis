@@ -207,7 +207,7 @@ void providerHooks(const Ctx& c, const MelodyRequest& r, const RoleContext& ctx,
     // MG-625: the kit melody prompt (catalogue melody.hooks v2) with the chord on every beat (lab K5).
     const std::string slots = r.chords.empty() ? std::string("not given (put stable scale degrees on strong beats)\n")
                                                : formatChordSlots(r.chords, r.meterNumerator, c.flats);
-    auto user = renderPrompt(*findPrompt("melody.hooks.user", 2),
+    auto user = renderPromptById("melody.hooks.user", 2,
                              {{"KEY", theory::spellPitchClass(r.key.tonic, c.flats) + " " + r.key.scale},
                               {"METER", std::to_string(r.meterNumerator) + "/" + std::to_string(r.meterDenominator)},
                               {"BARS", std::to_string(r.bars)},
@@ -216,7 +216,8 @@ void providerHooks(const Ctx& c, const MelodyRequest& r, const RoleContext& ctx,
                               {"CHORD_SLOTS", slots}});
     ai::StructuredRequest req;
     req.model = ctx.model;
-    req.system = findPrompt("melody.hooks.system", 2)->text;
+    const auto system = requirePrompt("melody.hooks.system", 2);  // MG-1018 strict lookup
+    req.system = system.ok() ? system.value()->text : std::string();
     req.turns = {{"user", user.ok() ? user.value() : std::string()}};
     req.maxTokens = std::min(ctx.budget.maxOutputTokens, 600);
     const ProviderAnswer ans = askProvider(*ctx.provider, std::move(req), ctx.budget, res.provenance, ctx.tools.get());

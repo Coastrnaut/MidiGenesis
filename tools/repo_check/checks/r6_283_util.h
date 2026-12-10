@@ -19,7 +19,7 @@
 #include <string_view>
 #include <vector>
 
-#include "../../../tests/oracles/fileformat/sha256.h"
+#include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
 
 namespace mg::repo_check::r6_283 {
 
@@ -245,7 +245,7 @@ inline std::optional<std::string> readBytes(const std::filesystem::path& p) {
 inline std::optional<std::string> fileSha256(const std::filesystem::path& p) {
     const auto bytes = readBytes(p);
     if (!bytes) return std::nullopt;
-    return oracle::sha256Hex(*bytes);
+    return mg::sha256Hex(std::string(*bytes));
 }
 
 }  // namespace mg::repo_check::r6_283

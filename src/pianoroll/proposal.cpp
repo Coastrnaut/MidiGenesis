@@ -7,6 +7,7 @@
 #include <tuple>
 #include <unordered_map>
 
+#include "midigenesis/core/hash.h"
 #include "midigenesis/pianoroll/keyboard.h"
 
 namespace mg::roll {
@@ -14,10 +15,10 @@ namespace mg::roll {
 namespace {
 
 struct Fnv {
-    std::uint64_t h = 1469598103934665603ULL;
-    void byte(std::uint8_t b) {
-        h ^= b;
-        h *= 1099511628211ULL;
+    std::uint64_t h = kMgFnvBasis;
+    void byte(std::uint8_t b) {  // MG-1026: shared helper
+        const char c = static_cast<char>(b);
+        h = fnv1a64Update(h, std::string_view(&c, 1));
     }
     void u64(std::uint64_t v) {
         for (int i = 0; i < 8; ++i) byte(std::uint8_t(v >> (8 * i)));

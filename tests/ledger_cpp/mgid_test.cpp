@@ -3,6 +3,7 @@
 // three- and four-digit ids parse, MG-999 -> MG-1000 is the boundary, ids sort by number, MG-1000 and MG-01000 can
 // never both be ids, five digits or non-digits are refused, MG-994..MG-999 are the Round 7 reservation and the plan
 // sequence may skip only their unused tail. Standard C++20; the scratch folder is the first argument (removed after).
+#include "commands.h"
 #include "ledger.h"
 #include "mgid.h"
 
@@ -117,6 +118,29 @@ void planParser(const fs::path& scratch) {
                                        std::vector<std::string>{"MG-998", "MG-999", "MG-1000", "MG-1001"});
 }
 
+// MG-1001: the ledger id helpers use the canonical form (four-digit chore QA notes a and b) and the later-id ordering
+// text of the Round 8 plan entries parses to its ids.
+void ledgerHelpers() {
+    using mgledger::ledgerIdNumber;
+    expect("helper MG-042", ledgerIdNumber("MG-042") == 42);
+    expect("helper MG-993", ledgerIdNumber("MG-993") == 993);
+    expect("helper MG-1000", ledgerIdNumber("MG-1000") == 1000);
+    expect("helper refuses MG-0042", ledgerIdNumber("MG-0042") == -1);
+    expect("helper refuses MG-01000", ledgerIdNumber("MG-01000") == -1);
+    expect("helper refuses MG-10000", ledgerIdNumber("MG-10000") == -1);
+    expect("helper refuses MG-42", ledgerIdNumber("MG-42") == -1);
+    const std::string k = "Later-id ordering (kept out of the Dependency line): ";
+    expect("ordering one id", mgledger::laterIdOrdering("x. " + k + "MG-1005") == std::vector<std::string>{"MG-1005"});
+    expect("ordering two ids", mgledger::laterIdOrdering(k + "MG-1005, MG-1006. Next") ==
+                                   std::vector<std::string>{"MG-1005", "MG-1006"});
+    expect("ordering and form", mgledger::laterIdOrdering(k + "MG-1005 and MG-1006") ==
+                                    std::vector<std::string>{"MG-1005", "MG-1006"});
+    expect("ordering absent", mgledger::laterIdOrdering("Draft predecessors: MG-1005").empty());
+    expect("ordering stops at non-canonical", mgledger::laterIdOrdering(k + "MG-01005").empty());
+    expect("soft marker", mgledger::laterIdSoft("Draft predecessors: MG-1078 (soft: x)", "MG-1078"));
+    expect("hard marker", !mgledger::laterIdSoft("Draft predecessors: MG-1005 (census)", "MG-1005"));
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -128,6 +152,7 @@ int main(int argc, char** argv) {
     std::error_code ec;
     fs::remove_all(scratch, ec);
     idForm();
+    ledgerHelpers();
     try {
         planParser(scratch);
     } catch (const std::exception& e) {
