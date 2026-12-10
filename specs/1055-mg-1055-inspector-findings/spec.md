@@ -128,14 +128,16 @@ A script or agent runs the adherence check and asks for the located findings too
 
 - **FR-001**: A `note.hanging` finding (hard) MUST be produced for each dangling note-on recorded by the SMF import
   report, located at the closed note (track, position, span, note id) when exactly one note of that imported track
-  starts at that tick and ends at the track's last tick; otherwise at track and tick without note id.
+  starts at that tick and ends at the track's last tick; otherwise (no match or several) at the imported track's
+  first composition track and the tick, without note id. Without an import report (a `.mgproj` or studio workspace
+  song) the check emits one `note.hanging` finding with status `not_estimable`, song-wide, no location ticks.
 - **FR-002**: The hanging-note finding MUST carry a repair preview (text and the proposed end tick: the next onset of
   the same pitch in the track, else start + one beat) and MUST NOT change the song; applying a repair is MG-1057.
 - **FR-003**: Section role findings MUST honour the brief's explicit emptiness: a role excluded from a section, or a
   section marked `silent`, never yields a missing-role finding for that section; a required role with no note starting
   in a section yields a hard `form.required_role_missing` finding (the MG-1054 rule).
-- **FR-004**: A `register.clash` finding (advisory) MUST be produced for a pair of pitched tracks in a section (or the
-  whole song when no section is declared) when, over the time both sound, their sounding pitch ranges overlap by at
+- **FR-004**: A `register.clash` finding (advisory) MUST be produced for a pair of pitched tracks in a declared section
+  of the song (or the whole song, [0, last note end), when the song declares no section) when, over the time both sound, their sounding pitch ranges overlap by at
   least 7 semitones and the co-sounding time is at least 25% of the section; it reports the overlap in semitones, the
   shared low/high pitches and the co-sounding share, and is located at the section with track = the first track of
   the pair (both track indices in the finding).
@@ -145,7 +147,9 @@ A script or agent runs the adherence check and asks for the located findings too
 - **FR-006**: `midigenesis adherence` MUST accept an opt-in `--findings` flag that adds `findings`
   (`midigenesis.findings/1`) to its JSON; without the flag the output is byte-identical to the current output.
 - **FR-007**: `studio adherence` MUST accept an opt-in `findings` parameter (`--findings`) with the same effect on its
-  result; without it the result is byte-identical; the studio command catalogue lists the new option.
+  result; without it the result is byte-identical; the studio command catalogue lists the new option. Its brief
+  checks use the brief targets it already reads (key, tempo, metre, sections); without `--brief` only the inspector
+  checks run (no brief-based finding is invented).
 - **FR-008**: Inspection and findings are read-only, deterministic and offline; nothing is written, saved or sent.
 
 ### Key Entities
@@ -163,6 +167,9 @@ A script or agent runs the adherence check and asks for the located findings too
 - **SC-002**: On the breakdown fixture 0 false missing-role findings; on the planted verse exactly 1 (R8F21-AC02).
 - **SC-003**: On the crowded fixture exactly the expected clash findings with the hand-computed overlap and share; on
   the separated fixture 0 (R8F21-AC03).
+- **SC-005 (evidence)**: SC-001..SC-003 by `core.inspector_findings` (tests/core_standalone/inspector_findings_check.cpp,
+  golden tests/fixtures/inspector_findings/hanging_note.findings.json, log `inspector_findings_check: OK`); SC-004 by
+  `cli.adherence`, `cli.r6_studio_adherence` and `core.shell_inspector` in the targeted run log.
 - **SC-004**: Without `--findings`, the adherence outputs on the existing adherence test inputs are byte-identical to
   before (100% of existing CLI/studio adherence tests pass unchanged).
 
