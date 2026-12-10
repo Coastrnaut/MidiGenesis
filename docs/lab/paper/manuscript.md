@@ -15,6 +15,8 @@ paid pilot of up to 28 USD comes first. Any further paid spending is planned, su
 separate, dated owner decision on fixed arithmetic. It cites this report only as design rationale, never as evidence.
 Section 9 lists the claims this report does not make.
 
+**Terminology.** Rounds were the project's former planning batches; work is now tracked in one living backlog.
+
 ---
 
 ## Abstract
@@ -964,9 +966,9 @@ Every results row of a paid line carries a suffix fixed before any count was rea
   item 46; research rulings 2026-12-10 §25 and §29 with its correction): (1) the run of record on the frozen build
   (folder E32-r2), with its status and reason from the result file; (2) the corrected-build re-analysis
   (E32-r3-analysis): the analysis step alone, re-run with no studio call and no spend on E32-r2's hash-checked records
-  with a Round 8 fix that writes non-finite values as null and changes nothing else, graded under the registered rule and
-  labelled a disclosed deviation, not a frozen-build result; (3) a planned exploratory rerun on a Round 8 build after
-  the album-route fix (MG-1111), labelled "exploratory, not RC1, not confirmatory", with every registered constant
+  with an engineering backlog fix that writes non-finite values as null and changes nothing else, graded under the registered rule and
+  labelled a disclosed deviation, not a frozen-build result; (3) a planned exploratory rerun on a later development build after
+  the album-route fix (backlog item MG-1111), labelled "exploratory, not RC1, not confirmatory", with every registered constant
   unchanged. **[RC1 SLOT E, E32 rows, empty: lines 1 and 2 from the verified result files; line 3 reads "planned, no
   result" until its run exists and research has verified it.]** E32's conclusion rests on line 1, with line 2 as the
   disclosed deviation.
@@ -1381,8 +1383,8 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
 8. **One General MIDI render.** Listening excerpts are rendered with FluidSynth and one SoundFont (FluidR3_GM). The
    renderer is an untested confound for symbolic music. Levels are matched by RMS; integrated loudness is logged as a
    check only.
-9. **The listening packet uses a Round 8 build.** The packet tool (render, blinding, loudness) does not exist on the
-   frozen build or on the main branch. It is a new Round 8 feature, and the packet is made from a hash-pinned copy of
+9. **The listening packet uses a newer development build.** The packet tool (render, blinding, loudness) does not exist on the
+   frozen build or on the main branch. It is a new backlog feature, and the packet is made from a hash-pinned copy of
    that build, labelled "exploratory listening; round8 build, not main". The songs come from the frozen and later
    lines; only the packaging and render path are newer. The session cannot start until that tool passes its own
    tests (rulings §66, §67). **[post-run: the build's commit and manifest sha256, and whether the session ran.]**
@@ -1408,7 +1410,7 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
 **Analysis**
 
 14. **Newcombe interval mislabel.** The stats library and its C++ port compute Newcombe's method 8 (plain phi) under
-    the label "method 10", and their test and the Round 8 oracle repeat the same formula, so neither could catch it.
+    the label "method 10", and their test and the engineering backlog's stats oracle repeat the same formula, so neither could catch it.
     No RC1 registered entry calls the function; the paired-binary entries use exact McNemar. The one affected
     interval, the post-RC1 T1 study, is re-reported under true method 10 (Section 6.4), and later lines report method
     10 with method 8 beside it.
@@ -1582,7 +1584,7 @@ below is the written design; if the change is made, F2's scoped-regeneration que
 study. The O-min pilot and the T1b and RR bench lines are design input only (Section 6.4). There
 is no withheld set. Every brief is written by the project's research session, an AI agent session (Claude Code) that
 also wrote the request templates. That agent is of the same model family as the model under test, so briefs and answers
-may share wording habits, and it wrote this report, knows the planned Round 8 changes and will write the briefs
+may share wording habits, and it wrote this report, knows the planned engineering backlog changes and will write the briefs
 knowing both; the direction of either effect is unknown. Before the freeze the briefs will be checked for overlap with RC1's tuning prompts, the
 product's prompt kit and the request templates, but not with RC1's holdout prompts, which nobody handles before its runs
 of record allow it. The session freezes the list by its sha256 before the free pilot A5 if the list is ready, and in any
