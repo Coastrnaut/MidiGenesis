@@ -109,3 +109,20 @@ MG-1109. W is a mode (scope `whole`) of the new builder, not the RC1 bench route
 untouched). S records `scope_stripped_request_sha256`; W's first-request hash must equal it (failure code
 request_differs), checked in MG-1044. About 16.5 h: MG-1109 is split at its specify step under cycle-time rule 7 and the
 layout is reported to the PM. Arm D stays held with no id until A5. Research owns the P06 text.
+
+## Red-team items for the paid routes (option3-400-redteam.md)
+
+| Fold | Into | Source |
+|---|---|---|
+| MG-1109 dependencies: MG-1044, MG-1080 and MG-1081; MG-1059 is not a predecessor. The plan entry takes this in the next amendment window | MG-1109 | option3-400-redteam.md (research/paper) |
+| Cap, shares and end date configurable per study (today hard-coded 1000 / 500 / 400 / Dec 12). Planted tests: a request over the configured cap is refused; a request after the configured end date is refused | MG-1079 | as above |
+
+Dedicated study keys with console spend limits are an owner choice at study time (no engineering item). About 21 h of
+paid-route engineering follows X06.
+
+## Funding rule T4 (research aa9786350; check `docs/lab/research-review-audit/t4-refusal-code-check.md` at f7dbb4411, sha256 1cd2b93898ce136569ca4c0719b47f72394afc1c741a79b342f1cd89a3f65721, section 4)
+
+| Fold | Into | Source |
+|---|---|---|
+| The attempt record gets a TYPED `refusal_code` field, separate from the free-text `reason`, holding the workspace code verbatim (`ws.service.locked`, from src/cli/studio_plan.cpp:283 and the service at service.cpp:555/:586), never the MCP rename `mcp.compile.locked` (authoring_tools.cpp:156). Checker failures `refusal_code_missing` (a refused S, S-nolock or D attempt with no code) and `field_missing`. Four planted mock-only records, zero paid calls | MG-1044 | t4-refusal-code-check.md section 4 |
+| The scoped request builder writes `refusal_code` from the plan-path result | MG-1109 | as above |
