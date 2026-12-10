@@ -1,8 +1,8 @@
 {
   "format": "midigenesis.round8.ledger_append_provenance",
   "historical_count": 993,
-  "new_count": 112,
-  "cumulative_count": 1105,
+  "new_count": 127,
+  "cumulative_count": 1120,
   "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
   "owner_plan": "docs/lab/engineering/rounds/round8/round8-master-plan.md",
   "warning": "Applied once by the lead with `mg_ledger extend --round 8`; never re-append. Historical entries are authoritative in .autonomy/ledger.json.",
@@ -2658,16 +2658,11 @@
       "id": "MG-1099",
       "name": "F43-a Documentation consolidation below 40 docs",
       "phase": "Round 8 wave 5, G22 qualification and final documents",
-      "predecessors": [
-        "MG-1018",
-        "MG-1053",
-        "MG-1086",
-        "MG-1087"
-      ],
+      "predecessors": [],
       "slug": "mg-1099-documentation-consolidation-below-40-docs",
       "spec_path": "specs/1099-mg-1099-documentation-consolidation-below-40-docs",
-      "scope": "consolidation: deletions under docs/ and docs/lab/ to fewer than 40 docs (deleted, not archived; registration files only on the owner's go). Handle F43-a; group G22 (Wave 5). Start: X06. Files: docs deletions. Shared files: none. Draft predecessors: MG-1053, MG-1087, MG-1018, MG-1086",
-      "acceptance": "R8F43-AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each",
+      "scope": "count and plan only, zero deletion: count record 1, the disposition lists, the owner answers, the projection, the protected steps, the amendment text and the split of the deletions into MG-1112..MG-1126 (the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e)); zero files changed outside its folder, so it can pass on a later gate. The deletions themselves are MG-1112..MG-1126. Handle F43-a; group G22 (Wave 5). Start: PRE (no deletion). Files: its spec folder only. Shared files: none. Draft predecessors: none (narrowed 2026-12-10; the deletions keep MG-1018, MG-1053, MG-1086, MG-1087 as predecessors)",
+      "acceptance": "R8F43-AC06 (round8-master-plan.md section 6; the map is the evidence); SC-001..SC-007 of its spec; the branch diff outside the feature folder is empty; the feature's spec names the tests for each",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -2981,6 +2976,423 @@
       "spec_path": "specs/1111-mg-1111-auto-album-records-album-revision",
       "scope": "auto album stores an mg.album/1 album revision from its track branches, so `album duplicates` and the other album commands see the album it made (owner decision, lead session 2026-12-10, verbatim: \"Auto album saves an album\"). Today the auto album route (src/composer/autonomous_album.cpp, src/cli/studio_auto.cpp) leaves track branches but no album revision, so the E32 album route has no album for the MG-746 near-duplicate guard to read. The E32 step list (tools/evidence/entries/e32.cpp) gains the album step, and a test runs the real studio, not the simulated one. The MG-746 guard and its exemption are unchanged. Handle E32 album route; group G17 (Wave 3). Start: X06. Files: src/composer/autonomous_album.cpp, src/cli/studio_auto.cpp, src/workspace/album_store.cpp (album revision write only), tools/evidence/entries/e32.cpp, their tests. Shared files: none. Draft predecessors: MG-746. Effort about 4 h",
       "acceptance": "after `studio auto album` on a development brief, the workspace holds an mg.album/1 revision naming every track branch the run made, and `album duplicates` and the other album commands read it; the E32 step list includes the album step; a test against the real studio binary (not the simulated studio) proves both; no provider call; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1112",
+      "name": "F43-A Generated outputs out of docs/",
+      "phase": "Round 8 wave 5, G22 qualification and final documents",
+      "predecessors": [
+        "MG-1099",
+        "MG-1018"
+      ],
+      "slug": "mg-1112-generated-outputs-out-of-docs",
+      "spec_path": "specs/1112-mg-1112-generated-outputs-out-of-docs",
+      "scope": "164 R15 files plus `feature-evidence.md`: every generator (`cmake/regen_generated.cmake`, `cmake/goldens_update.cmake`, `mg_ledger evidence`, `mg_ledger owner-review`) writes outside `docs/`; generated goldens become test resources; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id A. Predecessor note: the 2 ledger views move only with CLAUDE.md amendment (b) of count-record.md section 11 in the owner's words. Group G22 (Wave 5). Start: after the experiments end. Files: the generators and their outputs. Shared files: none",
+      "acceptance": "recount: 0 generated-marker files under `docs/`; regeneration byte-identical at the new paths; `governance.owner_review` green; no generated prose re-tracked under a data folder without a machine reader (R8F44-AC02 negative); the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1113",
+      "name": "F43-B Reader migration and resource moves",
+      "phase": "Round 8 wave 5, G22 qualification and final documents",
+      "predecessors": [
+        "MG-1099",
+        "MG-1018",
+        "MG-1053",
+        "MG-1086",
+        "MG-1087"
+      ],
+      "slug": "mg-1113-reader-migration-resource-moves",
+      "spec_path": "specs/1113-mg-1113-reader-migration-resource-moves",
+      "scope": "1,350 non-prose resources and the 170 code-read prose files: readers repointed, machine-read files moved to resource paths, human prose queued for the manual; likely split by area (public `docs/cli`, `docs/mgl`, `docs/mcp`; `docs/lab/reference` and catalogs; engineering register and rounds data) under cycle-time rule 7; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id B. Group G22 (Wave 5). Start: after the experiments end. Files: the moved resources and their readers. Shared files: none",
+      "acceptance": "`git grep` finds no reader of any moved path; the recount shows the rows gone from `docs/`; targeted tests and the batch gate green; Windows outputs byte-identical; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1114",
+      "name": "F43-C Test and tool README fold",
+      "phase": "Round 8 wave 5, G22 qualification and final documents",
+      "predecessors": [
+        "MG-1099",
+        "MG-1100"
+      ],
+      "slug": "mg-1114-test-tool-readme-fold",
+      "spec_path": "specs/1114-mg-1114-test-tool-readme-fold",
+      "scope": "45 test READMEs and 3 script/example READMEs folded into the manual testing volume (MG-1100, or the manual's Wave 0); files removed after X06; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id C. Group G22 (Wave 5). Start: after the experiments end; removal after X06. Files: tests/**/README*, scripts/ and examples/ READMEs, the manual testing volume. Shared files: none",
+      "acceptance": "0 `README*`/`SOURCE*`/`NOTES*` prose under `tests/`, `scripts/`, `examples/`; each folded section names its source path and commit; no test reads a README; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1115",
+      "name": "F43-D1 Reproduce rules source",
+      "phase": "Round 8 wave 5, G22 qualification and final documents",
+      "predecessors": [
+        "MG-1099",
+        "MG-1113"
+      ],
+      "slug": "mg-1115-reproduce-rules-source",
+      "spec_path": "specs/1115-mg-1115-reproduce-rules-source",
+      "scope": "`mg_evidence reproduce` reads `v2/reproduction-rules.md` by a fixed path and records its sha256 (`tools/evidence/reproduce_track.h`, `reproduce_track.cpp`); give it a pinned commit-and-sha256 source, update `tests/r6/r7/reproduce_check.py` and the cite-only readers; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id D1. Group G22 (Wave 5). Start: after the experiments end. Files: tools/evidence/reproduce_track.*, its tests. Shared files: none",
+      "acceptance": "reproduce reports a byte-identical rules sha256 before and after on dev fixtures; no reader opens the working-tree path; then the file may merge into topic 3; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1116",
+      "name": "F43-D2 Citations check sources",
+      "phase": "Round 8 wave 5, G22 qualification and final documents",
+      "predecessors": [
+        "MG-1099"
+      ],
+      "slug": "mg-1116-citations-check-sources",
+      "spec_path": "specs/1116-mg-1116-citations-check-sources",
+      "scope": "the citations check (`scripts/experiments/citations.py`, `tests/r6/paper/citations/test_citations.py`, `governance.r6_citations_*`) reads `tools/integrate.py`'s counting rule, `SOURCES.md`, `sources.json`, `bibliography.bib`, `evidence-register.json` and the `C##`/`review-*.json` files; move the counting rule to its Round 8 C++ home (after the Round 8 C++ citations work) and repoint the check to the merged topic files (`sources.md`, `assertionoutline.md`) or pinned sources; `SOURCES.md` -> `sources.md` as a two-step `git mv` with its readers in the same change; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id D2. Group G22 (Wave 5). Start: after the experiments end. Files: the citations check and its readers. Shared files: none",
+      "acceptance": "`governance.r6_citations_recount` gives the same counted links before and after; `integrate.py` writes nothing before its 8 outputs merge; no reader of a deleted path remains; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1117",
+      "name": "F43-D3 Style-band sources",
+      "phase": "Round 8 wave 5, G22 qualification and final documents",
+      "predecessors": [
+        "MG-1099",
+        "MG-1116"
+      ],
+      "slug": "mg-1117-style-band-sources",
+      "spec_path": "specs/1117-mg-1117-style-band-sources",
+      "scope": "`tools/repo_check/checks/style_band_sources.cpp` (`governance.r6_style_band_sources`) reads the `C13`, `C15`, `C16` JSON; repoint it to the merged evidence in `assertionoutline.md` or a pinned commit; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id D3. Group G22 (Wave 5). Start: after the experiments end. Files: tools/repo_check/checks/style_band_sources.cpp, its test. Shared files: none",
+      "acceptance": "check result identical before and after; no read of `evidence/literature/C*.json`; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1118",
+      "name": "F43-D4 X1 census input",
+      "phase": "Round 8 wave 5, G22 qualification and final documents",
+      "predecessors": [
+        "MG-1099",
+        "MG-1113"
+      ],
+      "slug": "mg-1118-x1-census-input",
+      "spec_path": "specs/1118-mg-1118-x1-census-input",
+      "scope": "`tests/cmake/x1_census.cmake` (`regression.x1_census`) reads `exp/briefs.json` (sha256-pinned) and cites `exp/x12_run.py`; move the input to `tests/fixtures/` unchanged or read it by pinned commit; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id D4. Group G22 (Wave 5). Start: after the experiments end. Files: tests/cmake/x1_census.cmake, the input. Shared files: none",
+      "acceptance": "census identical; `briefs.json` sha256 equals the `artifact-manifest.json` pin; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1119",
+      "name": "F43-D5 Corpus census input",
+      "phase": "Round 8 wave 5, G22 qualification and final documents",
+      "predecessors": [
+        "MG-1099",
+        "MG-1113"
+      ],
+      "slug": "mg-1119-corpus-census-input",
+      "spec_path": "specs/1119-mg-1119-corpus-census-input",
+      "scope": "`tests/r6/corpus/corpus_census_check.cpp` reads `exp/x8-results.md` (`kX8`, CC-002 plan counts); repoint it to topic 5 or a pinned commit; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id D5. Group G22 (Wave 5). Start: after the experiments end. Files: tests/r6/corpus/corpus_census_check.cpp. Shared files: none",
+      "acceptance": "CC-002 counts identical before and after; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1120",
+      "name": "F43-D6 Manuscript readers",
+      "phase": "Round 8 wave 5, G22 qualification and final documents",
+      "predecessors": [
+        "MG-1099"
+      ],
+      "slug": "mg-1120-manuscript-readers",
+      "spec_path": "specs/1120-mg-1120-manuscript-readers",
+      "scope": "`tools/evidence/tables.h` (`kManuscriptFile`) and `tests/r6/paper/drift/drift.cpp` (`governance.r6_drift_*`) read `manuscript.md`; its path stays, but appendices A-J move to topic 3, so both readers are re-checked against the rewritten file; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id D6. Group G22 (Wave 5). Start: after the experiments end. Files: tools/evidence/tables.h, tests/r6/paper/drift/drift.cpp. Shared files: none",
+      "acceptance": "`governance.r6_drift_*` and the tables output pass on the rewritten manuscript; no table source left in a moved appendix; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1121",
+      "name": "F43-D0 Paper merge by research's map",
+      "phase": "Round 8 wave 5, G22 qualification and final documents",
+      "predecessors": [
+        "MG-1099",
+        "MG-1115",
+        "MG-1116",
+        "MG-1117",
+        "MG-1118",
+        "MG-1119",
+        "MG-1120"
+      ],
+      "slug": "mg-1121-paper-merge-research-map",
+      "spec_path": "specs/1121-mg-1121-paper-merge-research-map",
+      "scope": "research performs the merge of research-owned text by its map (research map e34ec8af3: 562 -> 19; 527 into topics, 7 records, 28 deleted); engineering only lands it through gates once D1-D6 (MG-1115..MG-1120) are done for the files they block; `v2/equivalence-checklist.md` content goes to engineering's testing volume (MG-1114), not topic 5. Also needs X06 and research's closing verdict (not ledger ids). Owner 2026-12-10 09:26 EST: \"researches merge plan, but dont lose the assertion outline\". the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id D0. Group G22 (Wave 5). Start: X06. Files: docs/lab/paper (research-owned). Shared files: none",
+      "acceptance": "research's final set present (19); `assertionoutline.md` kept whole (20 claims, 80 reasons, every E-line; census of claim ids, reason ids and evidence keys with locators identical before and after; any reshaping refused without a separate owner decision); the 8 records and `deviations.md` byte-unchanged (append-only rows excepted); hash-pinned working files deleted only after X06 plus amendment 11 a, each with a locator row whose `git show <commit>:<path> | sha256sum` matches the recorded pin; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1122",
+      "name": "F43-D7 Research files outside the paper",
+      "phase": "Round 8 wave 5, G22 qualification and final documents",
+      "predecessors": [
+        "MG-1099"
+      ],
+      "slug": "mg-1122-research-files-outside-paper",
+      "spec_path": "specs/1122-mg-1122-research-files-outside-paper",
+      "scope": "placeholder for research's second map (rulings 26.6: the other `docs/lab` research folders); scope, readers and acceptance are taken from that map when it lands (a wording note then, no new id); the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id D7. Group G22 (Wave 5). Start: after research's second map. Files: from that map. Shared files: none",
+      "acceptance": "to be filled from research's second map; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1123",
+      "name": "F43-E Protected fold after X06 and the legal moves",
+      "phase": "Round 8 wave 5, G22 qualification and final documents",
+      "predecessors": [
+        "MG-1113",
+        "MG-1121",
+        "MG-1100"
+      ],
+      "slug": "mg-1123-protected-fold-after-x06",
+      "spec_path": "specs/1123-mg-1123-protected-fold-after-x06",
+      "scope": "205 fold paths and the 3 legal moves, by the steps of count-record.md section 10, in signed waves; also needs the X06 closeout and amendment 11 a (not ledger ids). Legal moves, owner 2026-12-10 09:42 EST (PM session), verbatim: \"Approve the moves (Recommended)\": `dependencies.json` moves out of `docs/`, and the GFDL and LGPL texts fold complete into THIRD_PARTY_NOTICES; the MIT license is unchanged. The 5 engineering registration files are not folded here (MG-1124). the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id E. Group G22 (Wave 5). Start: X06. Files: the fold paths, THIRD_PARTY_NOTICES, dependencies.json. Shared files: none",
+      "acceptance": "locator check green for every folded path; owner approval per path recorded; archive tag only on its separate authorization; registration files byte-unchanged; the GFDL and LGPL texts complete in THIRD_PARTY_NOTICES and the MIT license byte-unchanged; no reader of the old `dependencies.json` path; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1124",
+      "name": "F43-E2 Registration file fold after closeout",
+      "phase": "Round 8 wave 5, G22 qualification and final documents",
+      "predecessors": [
+        "MG-1123"
+      ],
+      "slug": "mg-1124-registration-file-fold",
+      "spec_path": "specs/1124-mg-1124-registration-file-fold",
+      "scope": "owner 2026-12-10 09:42 EST (PM session), verbatim: \"Fold after closeout\": the 5 engineering registration files fold after X06, with a `tools/ledger/repath.cpp` change and a locator table, in one signed wave. Separate from MG-1123 because MG-1123 keeps the registration files byte-unchanged. Also needs the X06 closeout (not a ledger id). the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id E (registration fold). Group G22 (Wave 5). Start: X06. Files: the 5 registration files, tools/ledger/repath.cpp, the locator table. Shared files: none",
+      "acceptance": "each of the 5 files resolves through the locator table from git objects (commit, path, sha256 equal to the recorded bytes); `mg_ledger registration-unchanged` and the repath tests pass with the new paths; one signed wave with the owner's approval recorded; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1125",
+      "name": "F43-F Retire and merge waves",
+      "phase": "Round 8 wave 5, G22 qualification and final documents",
+      "predecessors": [
+        "MG-1100",
+        "MG-1113"
+      ],
+      "slug": "mg-1125-retire-merge-waves",
+      "spec_path": "specs/1125-mg-1125-retire-merge-waves",
+      "scope": "349 retire and 39 merge rows, `steer.md`, `inventory-review.md`, and rows for the 17 cited-untracked paths; also needs X06 (not a ledger id); the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id F. Group G22 (Wave 5). Start: X06. Files: the retire and merge rows. Shared files: none",
+      "acceptance": "owner approval per path; each wave a new count record; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1126",
+      "name": "F43-G Permanent count check and final recount",
+      "phase": "Round 8 wave 5, G22 qualification and final documents",
+      "predecessors": [
+        "MG-1100",
+        "MG-1112",
+        "MG-1113",
+        "MG-1114",
+        "MG-1121",
+        "MG-1122",
+        "MG-1123",
+        "MG-1124",
+        "MG-1125"
+      ],
+      "slug": "mg-1126-permanent-count-check-final-recount",
+      "spec_path": "specs/1126-mg-1126-permanent-count-check-final-recount",
+      "scope": "permanent C++ count check under `tools/repo_check` (a planted 40th file fails, an unknown class fails, moved or disguised prose is counted) and the final recount at or under 39; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id G. Group G22 (Wave 5). Start: X06. Files: tools/repo_check (new check), its tests. Shared files: none",
+      "acceptance": "R8F44-AC01/AC02; final record total at or under 39; the feature's spec names the tests for each",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
