@@ -226,6 +226,10 @@ strategy.
 - **FR-012 (offline)**: Regeneration MUST stay in the Qt-free core with no provider, network or file access; tests run
   on synthetic in-memory songs and generated files under the build tree only.
 
+- **FR-014 (independent evidence)**: The independent comparison MUST read only exported MIDI files with the separate
+  SMF oracle program (MG-1037), which links no product code; the comparison script reads the oracle's output and the
+  hand-written expectations only, never product output text.
+
 ### Key Entities
 
 - **Regeneration request**: tracks, start bar, end bar, seed, optional explicit strategy.
@@ -251,6 +255,15 @@ strategy.
   remain in the regeneration callers.
 - **SC-006**: The existing edit, variant and studio regeneration tests and the MG-1010 musical baseline cases give the
   same results as before the change.
+
+### Evidence
+
+- `core.regen_scope_standalone` output (`regen_scope_check: OK` and its per-case lines) and
+  `core.regen_scope_oracle` output (`regen scope oracle: OK <n> files`), saved by the implement step as
+  `evidence/regen-scope-ctest.log` in this feature folder.
+- The hand-written `tests/core_standalone/regen_scope/boundary_golden.txt` (AC02) and the exported files under the
+  build tree named in that log.
+- The targeted parity run (FR-010, SC-006) saved as `evidence/parity-ctest.log`.
 
 ## Assumptions
 
