@@ -69,4 +69,8 @@ commits from the census group; not fixable on a round8 branch without changing t
 
 ## Phase 8: Convergence
 
-- [ ] T016 Record the justification for tests/cmake/fixtures/repro_manifest_u16_planted.bin, a committed planted UTF-16LE file outside the plan's file list (it replaced a PowerShell/printf call that governance.r6_tooling_portable refuses), and confirm it holds only the planted root string per plan: Project Structure (unrequested)
+- [X] T016 Record the justification for tests/cmake/fixtures/repro_manifest_u16_planted.bin, a committed planted UTF-16LE file outside the plan's file list (it replaced a PowerShell/printf call that governance.r6_tooling_portable refuses), and confirm it holds only the planted root string per plan: Project Structure (unrequested)
+
+Convergence done: T016 the fixture is 76 bytes, UTF-16LE of `MZ C:\MG-Planted-Root\build\src\b.cpp ` (the planted root
+only, no real path); it exists because CMake strings cannot hold zero bytes and governance.r6_tooling_portable refuses
+host shell commands in test scripts. build.repro_manifest and governance.r6_tooling_portable pass with it.
