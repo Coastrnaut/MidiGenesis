@@ -35,7 +35,12 @@ function(source_paths_check root_dir allow_file subsystems out_stale out_summary
             list(APPEND _globs "${root_dir}/${_d}/*.${_e}")
         endforeach()
     endforeach()
-    file(GLOB_RECURSE _files LIST_DIRECTORIES false RELATIVE "${root_dir}" ${_globs} "${root_dir}/CMakeLists.txt")
+    file(GLOB_RECURSE _files LIST_DIRECTORIES false RELATIVE "${root_dir}" ${_globs})
+    # The root CMakeLists.txt alone: inside GLOB_RECURSE that pattern would match every CMakeLists.txt in the tree,
+    # including out/ and build/, which this check must never walk.
+    if(EXISTS "${root_dir}/CMakeLists.txt")
+        list(APPEND _files "CMakeLists.txt")
+    endif()
     # Every CMakeLists.txt, walking only top-level folders outside out/, build/, .claude/ and .git/ (out/ is never
     # descended: it holds run folders the checks must not read).
     file(GLOB _tops LIST_DIRECTORIES true RELATIVE "${root_dir}" "${root_dir}/*")

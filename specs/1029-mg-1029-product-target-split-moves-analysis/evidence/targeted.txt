@@ -1,0 +1,19 @@
+# MG-1029 T025 targeted tests (cycle-time rule 2; agent-ninja-release, -j 4, --timeout 900, test token)
+## Run 1: -R "^(governance|docs|core|cli|mcp|evidence)\." at 02ae0cda3 (log t025.log in the agent TEMP folder)
+1336 tests, 1327 passed, 9 failed:
+- governance.r6_evidence_build_record   expected (EBR-007, logged by the lead)
+- governance.r8_dispositions            integ item (NO-MUTATION), logged by the lead, not this feature's
+- governance.r8_spec_readers            integ item (read_trace.cpp), logged by the lead
+- governance.r8_loc_census              integ item (resources/), logged by the lead
+- docs.guide_ai_composer, docs.guide_privacy_security, docs.guide_facts_negative,
+  governance.r6_repo_check_helpers (guide-facts self-test), governance.temp_leak (judges the helper failure):
+  REAL, caused by this feature. The checked reference guides cite src/ai/budget.cpp, online_offer.cpp, privacy.cpp and
+  response_isolation.cpp. Fix 6ed5915b4: the four files stay at their paths (blockers.tsv, checked-doc).
+## Run 2: the 9 failures plus the new checks at 6ed5915b4 (log t025b.log)
+19 tests: docs.guide_* (4), governance.r6_repo_check_helpers, governance.temp_leak, governance.r8_module_edges(+selftest),
+core.online_offer, core.r6_online_offer_withdraw, evidence.r7_oracle_* passed. Still failing: the 4 expected/integ
+items above, and governance.r8_source_paths: "file STRINGS ... build/.../r6_evidence_build/record/input4/CMakeLists.txt
+cannot be read". REAL defect in this feature's check: the root pattern "<root>/CMakeLists.txt" inside GLOB_RECURSE
+matched every CMakeLists.txt in the tree, so the check walked build/ and out/ against its own documented rule; it read
+a build file a parallel test was rewriting. Fixed: the root CMakeLists.txt is added on its own (no recursive glob).
+## Run 3: governance.r8_source_paths(+selftest) after the fix
