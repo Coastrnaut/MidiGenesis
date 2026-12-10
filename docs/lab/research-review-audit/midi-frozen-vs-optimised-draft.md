@@ -205,3 +205,27 @@ O5 stands.
    The variant is never switched once O has started.
 4. **Labels:** T0 is "exploratory tools-off pilot on development briefs"; T2 keeps "exploratory tool-turn pilot". Either
    way it is not RC1, not confirmatory, and the 400 USD study uses fresh briefs and seeds.
+
+**O7 (2026-12-10, research, before any O send): which Newcombe method (rulings §36).** "Method 10" in §2, §5 and O5
+item 3 means Newcombe's (1998, Stat Med 17:2635-2650, p. 2639) method 10: Wilson score limits without continuity
+correction, combined through a phi whose numerator is max(eh - fg - n/2, 0) when eh > fg (eh - fg otherwise; phi 0
+when a margin product is 0). Method 8 (plain phi) is shown beside it as a sensitivity row. This applies to the F vs O
+primary and to the O vs O-min contrast. The product's `paired_risk_difference` and `studio stats proportion` paired
+compute method 8 under a method-10 label and are not used for these intervals. Research computes both intervals with
+its own script and checks it first against the §36 goldens, including (20,12,2,16) at 95%: method 10 0.056156 to
+0.329207, method 8 0.061805 to 0.324162. No other part of the protocol changes.
+
+**O8 (2026-12-10, research, before any O send and before the listening packet is drawn): listening details from the
+literature check (agents-1210b/b25).** O4 stays as written, with these additions. They change no count, pair or draw.
+1. Each excerpt gets a 15 ms linear fade-in, beside the 1 s fade-out, so a cut into sounding notes does not click.
+2. After RMS matching, the BS.1770 integrated loudness (LUFS) of every excerpt is logged in the key. Pairs more than
+   1 LU apart are flagged in the report; they are not re-matched.
+3. The key records, for both sides of each pair, which section the 30% start falls in (from the song's own section
+   map, a process field).
+4. The rating sheet records a time stamp per trial. Part A counts are also reported for the first and second ten
+   trials, descriptively.
+5. There is a 1-2 minute pause between parts A and B. The packet README says "no preference" is a valid answer.
+6. The report table and the limitation wording are committed before the session: "One listener (the owner), blind,
+   45 s excerpts, counts only, no inference; not evidence about other listeners. The listener designed the system and
+   knows that two builds are compared."
+Not adopted: repeated swapped pairs and a synthetic garbage anchor (they would add trials to a fixed 60 minutes).
