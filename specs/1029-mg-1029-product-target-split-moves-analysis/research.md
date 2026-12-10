@@ -5,8 +5,9 @@
 - Decision: record the current direct-include edges between product subsystems (measured at base with a scan of
   `#include <midigenesis/<x>/...>` / `"midigenesis/<x>/..."` in `src/<s>/**` and `include/midigenesis/<s>/**`) in
   `tests/governance/r8/module-edges.tsv`; the check fails on any new edge. Cycles found at planning time (2026-12-09
-  scan): midi->orchestration, midi->generators, theory->analysis, analysis<->export, analysis<->generators,
-  analysis<->ai (via evolution/orchestration), workspace<->orchestration, timeline<->orchestration. They are recorded
+  scan, direct edges only): analysis<->export, analysis<->generators, analysis<->theory, workspace<->orchestration,
+  timeline<->orchestration, plus longer loops through midi->orchestration and midi->generators. The authoritative
+  list is the table generated in tasks T007. They are recorded
   and listed as later work (cycle breaking is a code change, not a move).
 - Rationale: R8F09 asks for stable target dependency rules (B01); a ratchet gives them now without behaviour change.
 - Alternatives: separate static libraries linked in a strict order (rejected: impossible with cycles and risks
