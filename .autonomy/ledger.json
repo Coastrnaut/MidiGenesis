@@ -100878,22 +100878,25 @@
       "phase": "Round 8 wave 2, G10 native experiment kit (F46, absorbs F29, F30, F32, F37)",
       "predecessors": [
         "MG-1045",
-        "MG-1102"
+        "MG-294",
+        "MG-284"
       ],
       "slug": "mg-1140-listening-packet-b5-rev3",
       "spec_path": "specs/1140-mg-1140-listening-packet-b5-rev3",
-      "scope": "`studio listen packet` and `studio listen unblind`; `mg_evidence listening-check`; ITU-R BS.1770-5 integrated loudness through libebur128 (MIT); the O8 details: 15 ms fade-in, LUFS per excerpt, the section at the 30% start, a time stamp per trial, a pause between A and B; the draw details: the partial Fisher-Yates variant, the list and call order, and a redraw on a code collision, with `mapping_sha256` printed; built on MG-1045's packet and MG-1102's single render path, with no second renderer. Source: research rulings sections 66 and 67, agents-1210b/b64 runbook section 6, b5 Rev 3 (research/paper). Research accepts a hash-pinned round8 build labelled \"exploratory listening; round8 build, not main\". Group G10 (Wave 2). Start: after research's T6 verdict. Files: the studio listen commands, mg_evidence listening-check, the loudness wrapper, their tests. Shared files: none",
+      "scope": "`studio listen packet` and `studio listen unblind`; `mg_evidence listening-check`; ITU-R BS.1770-5 integrated loudness through libebur128 (MIT); the O8 details: 15 ms fade-in, LUFS per excerpt, the section at the 30% start, a time stamp per trial, a pause between A and B; the draw details: the partial Fisher-Yates variant, the list and call order, and a redraw on a code collision, with `mapping_sha256` printed; built on MG-1045's packet and the existing render path (MG-294 FluidSynth, MG-284 oscillator), with no second renderer; MG-1102 is the lock and edit-cost oracle, not the renderer (research ruling section 67 correction). Source: research rulings sections 66 and 67, agents-1210b/b64 runbook section 6, b5 Rev 3 (research/paper). Research accepts a hash-pinned round8 build labelled \"exploratory listening; round8 build, not main\". Group G10 (Wave 2). Start: after research's T6 verdict. Files: the studio listen commands, mg_evidence listening-check, the loudness wrapper, their tests. Shared files: none",
       "acceptance": "draw_codes.py reproduces the key and `mapping_sha256` on planted pairs; BS.1770 integrated loudness is within 0.1 LU of the reference values; the packet uses the single render path (no second renderer); the O8 details are checked by `mg_evidence listening-check`; the feature's spec names the tests for each",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": null,
+      "updated_utc": "2026-12-10T17:37:26+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "Wording correction 2026-12-10 (lead brief, research ruling section 67 correction): the render path is MG-294 (FluidSynth) and MG-284 (oscillator), not MG-1102 (the lock and edit-cost oracle); Dependency now MG-1045, MG-294, MG-284. No FR/SC change."
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -100932,19 +100935,20 @@
       "predecessors": [],
       "slug": "mg-1142-daw-reaper-reports-not-run",
       "spec_path": "specs/1142-mg-1142-daw-reaper-reports-not-run",
-      "scope": "today tools/repo_check/checks/daw_reports.cpp:529-535 prints OK and returns 0 when the evidence folder is missing, and the registration (tests/repo_check/batches/r6-280.cmake:24-26) passes on that text. governance.daw_ableton_reports has the same defect (OK while every Live run is pending). Both print NOT RUN and exit 77; cmake/RepoCheckDriver.cmake passes 77 through; mg_add_repo_check registers SKIP_RETURN_CODE 77; planted tests. Source: crosswalk T24, agreed by research; acceptance file docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md (research/paper). Group G20 (Wave 4). Start: after research's T6 verdict. Files: tools/repo_check/checks/daw_reports.cpp, tests/repo_check/batches/r6-280.cmake, cmake/RepoCheckDriver.cmake, the mg_add_repo_check function, their tests. Shared files: none",
+      "scope": "today tools/repo_check/checks/daw_reports.cpp:529-535 prints OK and returns 0 when the evidence folder is missing, and the registration (tests/repo_check/batches/r6-280.cmake:24-26) passes on that text. governance.daw_ableton_reports has the same defect (OK while every Live run is pending). Both print NOT RUN and exit 77; cmake/RepoCheckDriver.cmake passes 77 through (today RepoCheckDriver.cmake:32 turns any non-zero exit into FATAL_ERROR, so exit 77 cannot reach CTest until that line is changed); mg_add_repo_check registers SKIP_RETURN_CODE 77; planted tests. Source: crosswalk T24, agreed by research; acceptance file docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md (research/paper). Group G20 (Wave 4). Start: after research's T6 verdict. Files: tools/repo_check/checks/daw_reports.cpp, tests/repo_check/batches/r6-280.cmake, cmake/RepoCheckDriver.cmake, the mg_add_repo_check function, their tests. Shared files: none",
       "acceptance": "for both tests, with the evidence absent (or every Live run pending) the check prints NOT RUN, exits 77 and CTest shows it skipped (never passed); with evidence present it passes or fails as today; planted cases for both; the feature's spec names the tests for each",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-10T17:32:07+00:00",
+      "updated_utc": "2026-12-10T17:37:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Lead allocation 2026-12-10 on the coordinator's brief: crosswalk T24, folding governance.daw_ableton_reports in (NOT RUN, exit 77; RepoCheckDriver passes 77 through; SKIP_RETURN_CODE in mg_add_repo_check); acceptance source docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md (research/paper)."
+        "Lead allocation 2026-12-10 on the coordinator's brief: crosswalk T24, folding governance.daw_ableton_reports in (NOT RUN, exit 77; RepoCheckDriver passes 77 through; SKIP_RETURN_CODE in mg_add_repo_check); acceptance source docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md (research/paper).",
+        "Scope wording 2026-12-10 (lead brief): names cmake/RepoCheckDriver.cmake:32, which turns any non-zero exit into FATAL_ERROR, so exit 77 cannot reach CTest until it is changed."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100952,7 +100956,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-10T17:33:08+00:00",
+  "updated_utc": "2026-12-10T17:37:29+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
