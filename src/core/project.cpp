@@ -85,6 +85,13 @@ std::string sha256Hex(const std::vector<std::uint8_t>& data) {
 
 Result<std::pair<std::string, std::uint64_t>> sha256File(const std::string& path) {
     using R = Result<std::pair<std::string, std::uint64_t>>;
+    {
+        // MG-1026: a folder or other non-regular path is a read failure, never a digest.
+        std::error_code ec;
+        const auto st = std::filesystem::status(pathFromUtf8(path), ec);
+        if (!ec && std::filesystem::exists(st) && !std::filesystem::is_regular_file(st))
+            return R::fail("io.read", "not a regular file");
+    }
     std::ifstream in(pathFromUtf8(path), std::ios::binary);
     if (!in) return R::fail("io.read", "the file cannot be opened");
     Sha256 s;

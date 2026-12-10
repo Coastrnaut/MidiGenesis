@@ -1273,3 +1273,16 @@ add_test(NAME core.util_json_order COMMAND mg_core_tests util_json_precision_che
 add_test(NAME core.util_float_repr COMMAND mg_core_tests util_json_precision_check float_repr)
 set_tests_properties(core.util_json_int core.util_json_utf8 core.util_json_order core.util_float_repr
                      PROPERTIES PASS_REGULAR_EXPRESSION "json_precision_check: OK")
+# MG-1026 (Round 8 F08-4): SHA-256 published vectors (memory and streamed), the 300 MiB streamed golden, read failures,
+# CRC-32 and FNV-1a check values. Every preset.
+mg_test_program(mg_core_tests util_hash_check "${CMAKE_CURRENT_LIST_DIR}/util/hash_check.cpp")
+target_link_libraries(util_hash_check PRIVATE mg_core)
+mg_apply_flags(util_hash_check)
+set(MG_UTIL_HASH_WORK "${CMAKE_CURRENT_BINARY_DIR}/util_hash")
+add_test(NAME core.util_hash_vectors COMMAND mg_core_tests util_hash_check vectors "${MG_UTIL_HASH_WORK}/vectors")
+add_test(NAME core.util_hash_large_file COMMAND mg_core_tests util_hash_check large "${MG_UTIL_HASH_WORK}/large")
+add_test(NAME core.util_hash_errors COMMAND mg_core_tests util_hash_check errors "${MG_UTIL_HASH_WORK}/errors")
+add_test(NAME core.util_crc_fnv COMMAND mg_core_tests util_hash_check crc_fnv)
+set_tests_properties(core.util_hash_vectors core.util_hash_large_file core.util_hash_errors core.util_crc_fnv
+                     PROPERTIES PASS_REGULAR_EXPRESSION "hash_check: OK")
+set_tests_properties(core.util_hash_large_file PROPERTIES RUN_SERIAL TRUE)
