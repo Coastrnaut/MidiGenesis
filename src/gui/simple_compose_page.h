@@ -8,6 +8,7 @@
 #include <QWidget>
 #include <functional>
 
+#include "midigenesis/shell/recovery.h"
 #include "midigenesis/shell/simple.h"
 
 class QComboBox;
@@ -89,6 +90,8 @@ private:
     QTimer* poll_;
     std::uint64_t seed_ = 1;
     QString refusal_;
+    QString refusalDetail_;  // MG-1077: "<text> (<code>: <message>)" for the tooltip, description and log
+    void showRefusal(const mg::shell::RecoveryMessage& m, const QString& message);
     QString presetNote_;  // MG-634: how the description chose the preset, or the announced fallback
     void briefChanged();
     void jobFinished(int id, const QString& state);

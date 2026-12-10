@@ -71,6 +71,7 @@ class GuidedTourDialog;
 class AiSongFlow;
 class StudioPages;
 class ReviewHub;
+class FocusRecovery;
 class PanelsTab;
 
 class StudioShell : public QObject {
@@ -136,6 +137,10 @@ public:
     // driving the window with events only (tests, the screenshot tool) waits for it, then lets the posted layout pass
     // run, before it reads dock or tab strip geometry.
     bool fitPending() const;
+    // MG-1076: the focus guard of this window (FR-003/FR-004) and the current page's centre editor (prompt, layered roll,
+    // arrangement timeline, or the page's first Tab control on the Review page).
+    FocusRecovery* focusRecovery() const;
+    QWidget* centreEditor() const;
 
     // MG-403: the token theme of the shell's canvases (layered roll with the track manager's colours, both arrangement
     // timelines, track manager). Called by MainWindow on every theme change.
@@ -274,6 +279,7 @@ private:
     DevelopIdeaPanel* developIdea_ = nullptr;   // MG-1075
     GlobalTransportBar* transportBar_ = nullptr;  // MG-396
     ProjectHeaderBar* projectHeader_ = nullptr;   // MG-397
+    QPointer<FocusRecovery> focusRecovery_;       // MG-1076
     QPointer<ContextInspectorPanel> inspector_;   // MG-398 (the dock may be destroyed before the shell)
     QPointer<RoleViewsHost> roleViews_;           // MG-481 Roles dock
     QPointer<CompareDock> compare_;                // journey follow-up: Compare dock

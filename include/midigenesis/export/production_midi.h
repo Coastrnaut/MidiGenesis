@@ -79,6 +79,9 @@ struct ProductionOptions {
     bool excludeMuted = false;
     std::string name;  // folder / song file stem; empty = composition title
     std::vector<ClipRequest> clips;  // MG-1040: written under clips/<folder>/; empty = no clips (song and stems unchanged)
+    // MG-1077 test hook (as BundleOptions::failAfterFile): after writing this relative file the export fails with
+    // production.io and removes its staging folder; empty = off (outputs byte-identical).
+    std::string failAfterFile;
 };
 // MG-1040: what one clip holds and what its edges did (stems.json v3 `clips[]`). Ticks of pickups and tails are
 // absolute song ticks; sustain edge ticks are local clip ticks.

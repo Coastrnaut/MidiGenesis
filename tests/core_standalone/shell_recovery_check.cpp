@@ -1,0 +1,83 @@
+// Qt-free recovery catalogue check (MG-1077 FR-001, FR-005, US3):
+// - every knownRecoveryCodes() entry (7 brief codes of the Compose page, 5 production, 7 bundle including
+//   bundle.injected with the bundle.io sentences, 5 wizard codes) has a cause and an action, each one sentence ending
+//   in ".", at most 160 characters, without '/' or '\' and without a code-like token (letters.letters);
+// - brief codes focus the brief field, export codes the command;
+// - unknown codes give the generic sentences (export prefixes and the rest);
+// - facts are inserted (value, range, name) and a name with a path separator is reduced to its last component.
+#include "mg_test_main.h"
+#include <cctype>
+#include <cstdio>
+#include <set>
+#include <string>
+
+#include "midigenesis/shell/recovery.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+using namespace mg::shell;
+
+namespace {
+bool oneSentence(const std::string& s) {
+    if (s.empty() || s.size() > 160 || s.back() != '.') return false;
+    if (s.find('/') != std::string::npos || s.find('\\') != std::string::npos) return false;
+    for (std::size_t i = 0; i + 1 < s.size(); ++i) {
+        if (s[i] != '.') continue;
+        if (s[i + 1] == ' ') return false;  // a second sentence
+        if (i > 0 && std::isalpha(static_cast<unsigned char>(s[i - 1])) && std::isalpha(static_cast<unsigned char>(s[i + 1]))) return false;  // code-like
+    }
+    return true;
+}
+bool startsWith(const std::string& s, const char* p) { return s.rfind(p, 0) == 0; }
+}  // namespace
+
+MG_TEST_MAIN(shell_recovery_check) {
+    const auto& codes = knownRecoveryCodes();
+    CHECK(codes.size() == 24);
+    std::set<std::string> unique;
+    int brief = 0, exportCodes = 0, wizard = 0;
+    for (auto c : codes) {
+        const std::string code(c);
+        CHECK(unique.insert(code).second);
+        const RecoveryMessage m = recoveryMessage(code);
+        if (!oneSentence(m.cause) || !oneSentence(m.action)) {
+            std::fprintf(stderr, "bad sentence for %s: '%s' / '%s'\n", code.c_str(), m.cause.c_str(), m.action.c_str());
+            return 1;
+        }
+        CHECK(!m.generic);
+        CHECK(m.code == code);
+        CHECK(recoveryText(m) == m.cause + " " + m.action);
+        const bool isExport = startsWith(code, "production.") || startsWith(code, "bundle.");
+        CHECK(m.focus == (isExport ? RecoveryFocus::Command : RecoveryFocus::BriefField));
+        brief += startsWith(code, "shell.simple.");
+        exportCodes += isExport;
+        wizard += startsWith(code, "composer.");
+    }
+    CHECK(brief == 7 && exportCodes == 12 && wizard == 5);
+    CHECK(recoveryText(recoveryMessage("bundle.injected")) == recoveryText(recoveryMessage("bundle.io")));
+    CHECK(recoveryText(recoveryMessage("bundle.io")) == recoveryText(recoveryMessage("production.io")));
+    // generic fallback
+    const auto ge = recoveryMessage("production.zzz");
+    CHECK(ge.generic && ge.cause == "The export did not finish." && ge.action == "Nothing was changed. Try again, or choose another folder.");
+    CHECK(ge.focus == RecoveryFocus::Command);
+    const auto gb = recoveryMessage("shell.simple.zzz");
+    CHECK(gb.generic && gb.cause == "The action did not finish." && gb.action == "Nothing was changed. Check the brief and try again.");
+    CHECK(gb.focus == RecoveryFocus::BriefField);
+    CHECK(recoveryMessage("composer.brief.json").generic);
+    // facts
+    RecoveryFacts t;
+    t.value = "250";
+    t.range = "40-200";
+    CHECK(recoveryMessage("shell.simple.tempo", t).cause == "The tempo 250 is outside the range 40-200 beats per minute.");
+    CHECK(recoveryMessage("shell.simple.tempo").cause == "The tempo is outside the range 40-200 beats per minute.");
+    RecoveryFacts n;
+    n.name = "C:\\Users\\someone\\Music\\missing";
+    CHECK(recoveryMessage("production.no_parent", n).cause == "The folder missing does not exist.");
+    n.name = "/home/someone/out/my-song/";
+    CHECK(recoveryMessage("production.exists", n).cause == "A folder named my-song is already there, so nothing was replaced.");
+    n.name = "Lofi";
+    CHECK(recoveryMessage("shell.simple.genre", n).cause == "The style Lofi is not one the studio knows.");
+    CHECK(displayName("plain") == "plain" && displayName("a/b\\c") == "c");
+    std::printf("shell_recovery_check: OK (%zu codes)\n", codes.size());
+    return 0;
+}

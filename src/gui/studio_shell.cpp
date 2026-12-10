@@ -29,6 +29,7 @@
 #include "aux_window.h"
 #include "project_header_bar.h"
 #include "context_inspector.h"
+#include "focus_recovery.h"
 #include "notification_area.h"
 #include "offline_fallback_panel.h"
 #include "cost_token_panel.h"
@@ -117,6 +118,26 @@ using shell::CommandSource;
 using shell::Workspace;
 
 namespace {
+// MG-1076 FR-005: a scroll area whose minimum height is one row of its content (the given control plus the
+// content's margins), so a focused control in it can always be scrolled fully into view at any text size.
+class RowScrollArea : public QScrollArea {
+public:
+    RowScrollArea(QWidget* row, QWidget* parent) : QScrollArea(parent), row_(row) {}
+    QSize minimumSizeHint() const override {
+        QSize m = QScrollArea::minimumSizeHint();
+        if (!row_) return m;
+        int margins = 0;
+        if (widget() && widget()->layout()) {
+            const QMargins cm = widget()->layout()->contentsMargins();
+            margins = cm.top() + cm.bottom();
+        }
+        m.setHeight(row_->sizeHint().height() + margins + 2 * frameWidth());
+        return m;
+    }
+
+private:
+    QPointer<QWidget> row_;
+};
 [[maybe_unused]] QString wsLabel(Workspace w) { return QString::fromUtf8(shell::workspaceLabel(w).data(), int(shell::workspaceLabel(w).size())); }
 QString wsAction(Workspace w) { return QString::fromStdString(shell::workspaceActionId(w)); }
 QString pgLabel(shell::StudioPage p) { return QString::fromUtf8(shell::pageLabel(p).data(), int(shell::pageLabel(p).size())); }
@@ -235,9 +256,27 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
     connect(w_->presentation(), &ShellPresentation::viewStateChanged, this, [this] { onViewState(); });
     onSongPublished();
     onViewState();
+    // MG-1076: focus is never left null or on a hidden control of this window (contracts/focus-recovery.md).
+    focusRecovery_ = new FocusRecovery(
+        w_, [this]() -> QWidget* { return topStack_ && topStack_->currentWidget() == pages_ ? pages_->currentWidget() : nullptr; },
+        [this] { return centreEditor(); });
+}
+
+FocusRecovery* StudioShell::focusRecovery() const { return focusRecovery_.data(); }
+
+QWidget* StudioShell::centreEditor() const {
+    QWidget* c = nullptr;
+    switch (workspace()) {
+        case Workspace::Compose: c = composePage_ ? composePage_->promptEdit() : nullptr; break;
+        case Workspace::Edit: c = roll_.data(); break;
+        case Workspace::Arrange: c = arrangeTimeline_.data(); break;
+        default: break;
+    }
+    return FocusRecovery::usable(c) ? c : FocusRecovery::firstTabControl(page(workspace()));
 }
 
 StudioShell::~StudioShell() {
+    delete focusRecovery_.data();  // MG-1076: its page lookups use this shell
     if (panelsTab_) panelsTab_->returnAll();  // MG-597: a panel in the Panels tab goes back before the window closes
     // Round 4 integration: the AI connection's cached chain holds a consent gate registered on the window's consent
     // store; drop it (and the connection flow's dialogs) while that store still exists.
@@ -427,6 +466,7 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
     ensureActive();
     connect(w_->trackPanel(), &TrackPanel::trackActivated, this, [this](StableId id) {
         if (rollEditor_) (void)rollEditor_->setActiveTrack(id);
+        (void)selection_.selectTrack(id);  // MG-1076 FR-006: the activated track is the one the inspector edits
     });
     editViews_->addTab(layered, tr("Layered roll"));
     if (legacyEditors) {
@@ -502,11 +542,13 @@ QWidget* StudioShell::buildCreatePage() {
     composePage_->setParent(page);
     column->addWidget(composePage_, 1);
     // MG-1075: the panel sits in a scroll area so the Compose page keeps its minimum size (1280x720, 150/200% scale).
-    auto* developScroll = new QScrollArea(page);
+    // MG-1076 FR-005: its minimum is one row of its buttons, so a focused control can be scrolled fully into view
+    // (with a one-pixel minimum the area was squeezed to one pixel under the form).
+    auto* developScroll = new RowScrollArea(developIdea_->importButton(), page);
+    developScroll->setObjectName(QStringLiteral("developScroll"));
     developScroll->setWidgetResizable(true);
     developScroll->setFrameShape(QFrame::NoFrame);
     developScroll->setWidget(developIdea_);
-    developScroll->setMinimumHeight(1);  // explicit (0 would fall back to the size hint), so it never raises the page minimum
     column->addWidget(developScroll);
     QWidget::setTabOrder(go, composePage_->promptEdit());
     exposeLabelTextTree(card);
@@ -1249,7 +1291,11 @@ void StudioShell::installMenus() {
         a->setShortcut(QKeySequence(Qt::CTRL | static_cast<Qt::Key>(Qt::Key_0 + shell::workspaceDigit(ws))));
         a->setStatusTip(tr("Show %1; the song, selection and transport stay as they are").arg(a->text().remove(QLatin1Char('&'))));
         group->addAction(a);
-        connect(a, &QAction::triggered, this, [this, ws] { switchTo(ws, triggerSource()); });
+        connect(a, &QAction::triggered, this, [this, ws] {
+            // MG-1076 FR-004: a switch by key or menu puts focus on the new page's first Tab control.
+            if (switchTo(ws, triggerSource()) && focusRecovery_)
+                focusRecovery_->recoverTo(FocusRecovery::firstTabControl(page(ws)), QStringLiteral("workspace_switch"));
+        });
     }
     // MG-396: transport commands in the Transport menu (Play/Pause and Stop already there). MG-596: the shell's second
     // "Return to start" entry is retired (the classic Return to start, Ctrl+Home, stays); the command id stays for the
@@ -2004,6 +2050,12 @@ void StudioShell::unfoldArea(shell::PanelArea a) {
 }
 
 void StudioShell::toggleFold(shell::PanelArea a) {
+    // MG-1076 FR-004: folding the area that holds focus moves focus to the page's centre editor.
+    QWidget* f = QApplication::focusWidget();
+    bool holdsFocus = false;
+    if (!fold_.folded(a) && f)
+        for (QDockWidget* d : openDocksIn(a)) holdsFocus = holdsFocus || d->isAncestorOf(f);
+    if (holdsFocus && focusRecovery_) focusRecovery_->recoverTo(centreEditor(), QStringLiteral("area_folded"));
     if (fold_.folded(a)) {
         // The musician brings back an automatically folded area: it stays until the window has room for every area.
         if (fold_.at(a).mode == shell::FoldMode::Automatic) pinned_[static_cast<std::size_t>(a)] = true;
