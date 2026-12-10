@@ -1,0 +1,4 @@
+# schema mg.coverage_mutation/1
+group	killers	status	detail
+gen.drums.swap	gen.drums;gen.bass	not covered	gen.drums=not run;gen.bass=skipped
+midi.read.off-by-one	midi.read;midi.write	covered	midi.read=passed;midi.write=failed
