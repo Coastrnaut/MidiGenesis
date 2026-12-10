@@ -27,7 +27,7 @@
 **Independent test**: hand kick pattern over 2 bars at 480 PPQ.
 
 - [ ] T007 [US1] Write the guide section: accent rule (beat onset or velocity >= 100), refusals bad_span, bad_tick, empty, span_mismatch, bad_control, infeasible (1 bar; register 14)
-- [ ] T008 [US1] Write the guided-bass section: every accented kick has a bass onset at the same tick, at least one complementary off-beat per bar at default controls, bass onset set != kick onset set, determinism (same seed twice), local response (added kick at bar 2 beat 2 changes only bar-2 bass events, a shared onset appears there)
+- [ ] T008 [US1] Write the guided-bass section: every accented kick has a bass onset at the same tick, at least one complementary off-beat per bar at default controls, bass onset set != kick onset set, determinism (same seed twice), local response (added kick at bar 2 beat 2 changes only bar-2 bass events, a shared onset appears there); edge cases: kick on the last tick of the span (bass duration >= 1, ends at the span end) and two kicks 60 ticks apart (both shared, no bass overlap)
 - [ ] T009 [US1] Implement makeRhythmGuide and guidedBass (bi_kick_guided/1) in src/generators/textures/rhythm_guide.cpp, reusing the bass-interaction pitch rules (nearest chord root, chord tone within 7) through helpers exposed in include/midigenesis/generators/bass_interaction.h without changing the six strategies
 - [ ] T010 [US1] Declare KickBassRelationship and kickBassRelationship in include/midigenesis/analysis/rhythm_relationship.h and implement in src/analysis/rhythm_relationship.cpp (shared, complementary, kickAccents, identical; findings `rhythm.accent_displaced` hard/violated with extra distance_ticks, window 1..(beat/2 - 1); `rhythm.identical_rhythm` advisory)
 - [ ] T011 [US1] Write the relationship section: hand composition with kick and bass, planted displaced accent (kick 1 tick after the bass accent) -> exactly one displaced finding with bar/beat location; identical rhythms -> one advisory finding; print the paired SMF hashes
@@ -40,7 +40,7 @@
 
 - [ ] T013 [US4] Add `bool coordinatedKickBass = false;` to ComposeRequest in include/midigenesis/generators/song.h
 - [ ] T014 [US4] Implement the coordinated branch in src/generators/song.cpp: generation order Drums before Bass when the flag is on (output track order unchanged), per-section guide from the generated drum notes, guidedBass on the `<track>#<si>` substream, fallback to the role engine with report note `section <label>: coordinated bass fell back to <engine> (<code>)`, bass timing humanization off (timing 0, velocity/gate kept), report note `coordinated kick-bass route`; flag off = untouched code path
-- [ ] T015 [US4] Write the coordinated section: synthwave with the flag, every shared bass onset equals a final kick onset in each section with both roles; track order/names equal to the default; repeated seed byte-identical; parity section re-checks the 10 pinned hashes with the flag absent
+- [ ] T015 [US4] Write the coordinated section: synthwave with the flag, every shared bass onset equals a final kick onset in each section with both roles; track order/names equal to the default; repeated seed byte-identical; explicit sections where the drums are silent in one section (energy below the Drums min energy) -> that section's bass comes from the role engine and the report holds the fallback note; parity section re-checks the 10 pinned hashes with the flag absent
 
 ## Phase 7: Polish
 
