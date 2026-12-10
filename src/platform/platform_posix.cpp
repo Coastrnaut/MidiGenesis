@@ -465,7 +465,7 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
     sinks[1].fd = err[0];
     sinks[1].limit = options.maxErr;
     for (auto& s : sinks) ::fcntl(s.fd, F_SETFL, ::fcntl(s.fd, F_GETFL) | O_NONBLOCK);
-    bool open[2] = {true, true};
+    bool live[2] = {true, true};
     std::string block(kRunBlock, '\0');
 
     const double limitS = options.timeoutSeconds < 0 ? 0.0 : options.timeoutSeconds;
@@ -481,7 +481,7 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
             if (waitid(P_PID, static_cast<id_t>(pid), &info, WEXITED | WNOHANG | WNOWAIT) == 0 && info.si_pid == pid)
                 exited = true;
         }
-        if (exited && !open[0] && !open[1]) break;
+        if (exited && !live[0] && !live[1]) break;
         const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now());
         if (left.count() <= 0) {
             timedOut = !exited;
@@ -491,7 +491,7 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
         nfds_t n = 0;
         int which[2];
         for (int i = 0; i < 2; ++i)
-            if (open[i]) {
+            if (live[i]) {
                 fds[n] = pollfd{sinks[i].fd, POLLIN, 0};
                 which[n++] = i;
             }
@@ -502,7 +502,7 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
         }
         if (::poll(fds, n, wait) <= 0) continue;
         for (nfds_t k = 0; k < n; ++k)
-            if (fds[k].revents != 0 && !sinks[which[k]].drain(block)) open[which[k]] = false;
+            if (fds[k].revents != 0 && !sinks[which[k]].drain(block)) live[which[k]] = false;
     }
     // Every process left in the group is stopped now: on timeout the child itself, after an exit the leftovers.
     ::kill(-pid, SIGKILL);
@@ -511,18 +511,18 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
     }
     // Leftovers were in the group and are gone; read what they wrote before the stop (bounded by a grace period).
     const auto grace = std::chrono::steady_clock::now() + std::chrono::seconds(5);
-    while ((open[0] || open[1]) && std::chrono::steady_clock::now() < grace) {
+    while ((live[0] || live[1]) && std::chrono::steady_clock::now() < grace) {
         pollfd fds[2];
         nfds_t n = 0;
         int which[2];
         for (int i = 0; i < 2; ++i)
-            if (open[i]) {
+            if (live[i]) {
                 fds[n] = pollfd{sinks[i].fd, POLLIN, 0};
                 which[n++] = i;
             }
         if (::poll(fds, n, 50) <= 0) continue;
         for (nfds_t k = 0; k < n; ++k)
-            if (fds[k].revents != 0 && !sinks[which[k]].drain(block)) open[which[k]] = false;
+            if (fds[k].revents != 0 && !sinks[which[k]].drain(block)) live[which[k]] = false;
     }
     if (writer.joinable()) writer.join();
     closeAll();
