@@ -1,113 +1,98 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Kit operation registry, modes and paired plan (MG-1043)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1042-1110-expkit` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1043-mg-1043-kit-operation-registry/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add the KIT-02 slice to `mg_evidence`: a native, versioned operation registry; `kit operations` (catalog export),
+`kit plan` (attempt ids, pairing and the seeded per-brief arm order of FB-011), `kit run` (modes with a counting
+transport spy, refusal of paid/local modes until X06, environment preflight, atomic artifacts, resume), `kit parity`
+(result contract against an approved-difference list) and `kit overhead` (process and layer counts). First operations:
+`generate_strategy/1`, `null_base/1`, `cli_export/1`. Pipelined: implement after MG-1042 is implemented.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20, standard library only.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (`GeneratorRegistry::builtin().run`, `RandomStream`, SMF writer); mg_evidence_lib
+(command table, JSON, sha256, `atomicWrite`, journal append and pause hooks `installPauseHook` in journal.h, bounded
+child process helper proc.h used by mg_evidence_poll); MG-1042 kit reader.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: run folder: `plan.json` copy, `attempts.jsonl`, `artifacts/`, `result.json`; never `out/` in tests.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `cmake -P` drivers under `tests/evidence/kit/` (labels `evidence`); a planted child executable
+target `mg_kit_fake_child` (test-only, Qt-free) for timeout, exit code and marker-file cases; an independent order
+oracle in the driver (CMake `math` implementation of SplitMix64 + Fisher-Yates) to confirm the golden.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux and macOS (development).
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI tool commands (research tooling, never installed).
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: none (counts only; no timing).
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free and network-free (the transport seam has no network implementation); paid and local modes
+refused; RC1 runner files unchanged; dev fixtures only.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 1,300 lines of C++ in 5 files under `tools/evidence/kit/ops/` and `tools/evidence/kit/run/`,
+one test helper target, about 25 fixtures.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Check | Status |
+|---|---|---|
+| I Native toolchains | existing presets; standard C++; process helper already portable | pass |
+| II Offline, deterministic | spy-only transport; seeded order and substreams; no clock in outputs | pass |
+| III Modular, safe | registry is a fixed table of native functions; no script, DSL or workflow engine | pass |
+| IV MIDI correctness | generation through the existing registry and SMF writer; goldens by sha256 | pass |
+| V Test-first evidence | every FR/SC has a planted case; order golden confirmed by an independent oracle | pass |
+| VI Honest quality | `mock` labelled; failures kept; status never `ok` with a failure | pass |
+| VII Privacy | stderr lines redacted; no credentials; paid refused | pass |
 
-[Gates determined based on constitution file]
+Post-design re-check: pass.
 
 ## Project Structure
 
-### Documentation (this feature)
+### Documentation
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1043-mg-1043-kit-operation-registry/
+├── plan.md, research.md, data-model.md, quickstart.md, contracts/cli.md, checklists/, tasks.md
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+### Source Code
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/evidence/kit/ops/registry.h/.cpp     operation descriptors, registry table, transport seam + spy
+tools/evidence/kit/ops/operations.cpp      generate_strategy/1, null_base/1, cli_export/1
+tools/evidence/kit/run/plan.cpp            mg.kit.order/1, kit plan
+tools/evidence/kit/run/run.cpp             kit run (modes, environment preflight, attempts.jsonl, resume)
+tools/evidence/kit/run/report.cpp          kit parity, kit overhead, kit operations
+tools/evidence/CMakeLists.txt              +5 sources (S9 block after MG-1042)
+tests/evidence/kit/fake_child/fake_child.cpp  mg_kit_fake_child (test target: sleep, exit N, marker, write outside)
+tests/evidence/kit/run.cmake               driver, modes below
+tests/evidence/kit/{plans,env,old_runner,briefs}/  planted fixtures
+tests/evidence/CMakeLists.txt              +1 block (evidence.r8_kit_ops_*)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: subfolders of `tools/evidence/kit/` owned by G10; RC1 runner sources untouched; the kit
+reuses proc.h and journal.h rather than copying them.
+
+## Test plan
+
+| Test | Covers |
+|---|---|
+| `evidence.r8_kit_ops_plan` | FR-003, FR-003a, FR-004, FR-005, SC-001 |
+| `evidence.r8_kit_ops_modes` | FR-006, FR-007, FR-008, SC-002 |
+| `evidence.r8_kit_ops_env` | FR-009, SC-003 |
+| `evidence.r8_kit_ops_generate` | FR-010, FR-010a, FR-011, SC-004 |
+| `evidence.r8_kit_ops_child` | FR-012, SC-005 |
+| `evidence.r8_kit_ops_parity` | FR-013, SC-006 |
+| `evidence.r8_kit_ops_cancel` | FR-014, SC-006 |
+| `evidence.r8_kit_ops_overhead` | FR-015, SC-007 |
+| `evidence.r8_kit_ops_catalog` | FR-001, FR-002, FR-018 |
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
