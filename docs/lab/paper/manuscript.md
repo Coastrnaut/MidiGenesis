@@ -19,14 +19,16 @@ Section 9 lists the claims this report does not make.
 
 ## Abstract
 
-This is an internal exploratory report, not for submission. The registered primary question asks whether combining
+Language models can write music as every note, as attributes for a trained generator, as code, as score edits or as a
+song plan that other engines expand (Section 2). Among the sixteen systems we compared, these choices are rarely tested
+for validity, control and repeatability apart from listening quality. The registered primary question asks whether combining
 general-purpose LLMs, the MGL plan language and deterministic engines brings advantages or disadvantages under matched
 tasks and resources. This report does not answer it: no arm compared plans with direct note writing, or models with each
 other, at a matched budget. One registered contrast, the paid supplement's role route (arm C) against one-shot plans
 designed to match arm C's median cost (arm D), is part of the RC1 runs; like every RC1 result it is exploratory and is
 held in Section 6. The question stays open; the later 400 USD study asks narrower questions about scoped regeneration
-and declared context (Section 10.3). What follows describes one system and what its deterministic substrate did with
-plans it was given.
+and declared context (Section 10.3). The question this internal report does answer is descriptive: what one system's
+deterministic substrate did with plans it was given.
 
 In the open-source system MidiGenesis, a language model (Claude or a local Qwen) writes a song plan in a schema- and range-validated
 language (MGL), seeded C++ engines compile it to multitrack MIDI, and a revisioned, lock-checked workspace guards
@@ -42,7 +44,9 @@ the stated key and hinted tempo into their metadata; on the 30 tuning prompts (t
 product's rule parser missed keys in two phrasings, so counting failed cells the Qwen pipelines met the key in 23 and 13
 prompts against the parser's 20, a measure of the parser's phrasing coverage rather than of the models. We compare no
 models and claim nothing about musical quality: a deterministic compiler makes the realisation of recorded LLM plans
-repeatable on one machine and build, and inspectable.
+repeatable on one machine and build, and inspectable. The main negative result stands beside it: validated is not
+realised. 79 of 183 replayed plans held constructs the compiler validates but does not generate, and only 2 of 24
+generated projects roundtripped exactly, because the engines emit same-pitch overlapping notes (Sections 5.5 and 5.8).
 
 The RC1 exploratory runs (the 42 Round 6 entries, two of them declared not run, the paid supplement and RP-031,
 planned on the frozen release-candidate build) had not ended when this text was written. Their place is held by empty slots (Section 6); no outcome is
@@ -67,18 +71,23 @@ checkable targets (Lu et al. 2023; von Rütte et al. 2023), grammar or parse che
 commits, at the granularity checked (Kung and Robinson 1981; Berenson et al. 1995). These reasons motivate the
 design; they are not evidence that it works.
 
-**What this report answers, and what it does not.** The registered primary question (`researchquestions.md`) is
-comparative: "Under matched tasks and resource constraints, what measurable controllability, structural adherence,
-validity and reproducibility advantages or disadvantages arise from combining general-purpose LLM agents, MGL and
-deterministic symbolic engines?" This report does not answer it. No arm compares plans with direct note writing, or
-models with each other, at a matched budget. The one contrast of roles against one-shot plans registered as a
-matched-budget contrast (paid supplement arm C against arm D) is part of RC1, is exploratory, and is held in Section 6.
-The question stays open, with its wording unchanged. The later 400 USD study does not test it; it asks narrower
-questions about scoped regeneration under locks and about declared context (Section 10.3). The question this report can
-answer is narrower: what the deterministic substrate does with plans it is given, on one machine and build, and which of
-its mechanisms worked, failed or could not be measured as built. Its most useful results are failures, listed with
-counts. Literature motivates each design choice, often by analogy from other fields; it is not evidence about this
-system.
+**What this report answers, and what it does not.** The two questions are stated apart.
+
+- **Answered here (descriptive).** What the deterministic substrate does with plans it is given, on one machine and
+  build, and which of its mechanisms worked, failed or could not be measured as built (Sections 5 and 7). Its most
+  useful results are failures, listed with counts.
+- **Open (deferred).** The registered primary question (`researchquestions.md`) is comparative: "Under matched tasks
+  and resource constraints, what measurable controllability, structural adherence, validity and reproducibility
+  advantages or disadvantages arise from combining general-purpose LLM agents, MGL and deterministic symbolic
+  engines?" This report does not answer it. No arm compares plans with direct note writing, or models with each other,
+  at a matched budget. The question stays open, with its wording unchanged. The later 400 USD study does not test it;
+  it asks narrower questions about scoped regeneration under locks and about declared context (Section 10.3).
+- **Registered contrast held for RC1 (exploratory).** The one contrast of roles against one-shot plans registered as a
+  matched-budget contrast (paid supplement arm C against arm D) is part of RC1 and is held in Section 6. It does not
+  turn the open question into an answered one. **[post-run: arm C against arm D exploratory estimate, interval, n and
+  cost per arm, from Section 6, SLOT G.]**
+
+Literature motivates each design choice, often by analogy from other fields; it is not evidence about this system.
 
 **Status of results.** This is an internal exploratory report, not for submission. Results from runs are
 exploratory and descriptive. Registered entries keep their registered names ("primary", "family") as facts about
@@ -115,6 +124,12 @@ Separately, as a description of what the models wrote rather than of the substra
 176 plans scored copied the stated key and the hinted tempo into their metadata, and the 10 whose prompt stated a
 metre copied it; the compiler does not check these against the brief. Musical quality, and any advantage of plans
 over other designs, lie outside what we test.
+
+**Main negative result.** It stands beside the thesis and rests on the same build (Section 7.1). "Validated" is not
+"realised": 79 of 183 replayed plans held constructs that the compiler validates but does not generate (Section 5.8).
+The engines emit same-pitch overlapping notes, so only 2 of 24 generated projects roundtripped exactly (Section 5.5).
+The rule parser fell back to its default genre for 18 of 23 non-default names without notice (Section 5.2).
+**[post-run: any RC1 negative result of comparable weight, from Section 6, or a statement that none was found.]**
 
 The scope is narrow by choice: no listening or user study, no claim about musical quality, and no test of whether
 plans beat direct note writing, whether roles or tools help, or how models compare (Sections 9 and 10).
