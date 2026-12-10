@@ -34,7 +34,8 @@ Research commits the expectation files and P2 notes before the first generator r
 
 - [X] T012 Test mode `expect`: missing expectation → `not_run`; changed expectation after first run → `expectation_changed` — done: expect OK (6 checks)
 - [x] T013 Test mode `boundary`: `tools/evidence/kit/controls/**` has no `tests/oracles` include and no `mg_oracle_*` link
-- [ ] T014 Run the targeted tests through the test token: `^evidence\.r8_kit_`, `^governance\.`, `^docs\.`; record results here — interim run recorded in Implementation notes; the final run waits on research fixtures (lead 2026-12-10)
+- [X] T014 Run the targeted tests through the test token: `^evidence\.r8_kit_`, `^governance\.`, `^docs\.`; record results here
+  Results 2026-12-10 (slot-3, round8/r8-positions-a6, Release Ninja, test token): oracle.lock_contract passed (21/21 S-6 groups, G22 1/1, 30/30 planted, 5/5 mutations; product 35/35 cases, 0 divergences); evidence.r8_kit_ 49/49 (ver 7/7, ctl 6/6: n1n3, n2n4, p1p2, expect OK, 67 fields 0 mismatches); ^(governance|docs|oracle)\. 471/472, the one failure governance.r6_evidence_build_record EBR-007 (known integ item: build inputs changed after the freeze by Round 8 integ commits, none of this branch's files); midi|smf|evidence.r8_kit_ area run 102/102.
 
 ## Dependencies
 
