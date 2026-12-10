@@ -1,0 +1,12 @@
+{
+ "claim_id": "C01",
+ "limitation": "Only for offline fixtures; see section 5.",
+ "reasons": [
+  {"id": "C01-R1", "links": [
+   {"work_key": "doi:10.3000/present", "access": "full_text", "revision": 1},
+   {"work_key": "doi:10.3000/absent", "access": "full_text", "revision": 1},
+   {"work_key": "doi:10.3000/ungated", "access": "full_text", "revision": 3},
+   {"work_key": "doi:10.3000/gated", "access": "full_text", "revision": 4, "cache_source_url": "https://example.org/g.pdf", "cache_sha256": "2222222222222222222222222222222222222222222222222222222222222222"}
+  ]}
+ ]
+}
