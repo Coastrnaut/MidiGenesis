@@ -42,7 +42,7 @@ token wrappers (`cmake -P cmake/msvc_env.cmake -- cmake [-DPOOL=test] -DMODE=try
 ## Phase 6: User Story 4 - tier presets (P2)
 
 - [X] T010 [US4] Add test presets to CMakePresets.json: `agent-ninja-tier-{fast,gate,extended,release}` inheriting `agent-ninja-release`, `windows-msvc-tier-*` inheriting `windows-msvc-release`, `windows-msvc-ninja-tier-*` inheriting `windows-msvc-ninja-release`; `filter.include.label` `^tier_<t>$`; extended and release `execution.noTestsAction: ignore`, fast and gate `error`
-- [ ] T011 [US4] Reconfigure (`cmake --preset windows-msvc-ninja`), build (`agent-ninja-release`, token), and list `ctest --preset agent-ninja-tier-{fast,gate,extended,release} -N` counts; run cmake/tier_manifest.cmake on build/windows-msvc-ninja and keep the manifests under the TEMP folder; `ctest --list-presets` must list all 12 tier presets (the VS-family presets are not run by agents)
+- [X] T011 [US4] Reconfigure (`cmake --preset windows-msvc-ninja`), build (`agent-ninja-release`, token), and list `ctest --preset agent-ninja-tier-{fast,gate,extended,release} -N` counts; run cmake/tier_manifest.cmake on build/windows-msvc-ninja and keep the manifests under the TEMP folder; `ctest --list-presets` must list all 12 tier presets (the VS-family presets are not run by agents)
 
 ## Phase 7: Polish & cross-cutting
 
