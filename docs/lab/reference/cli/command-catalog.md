@@ -3748,6 +3748,10 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "findings": {
+      "description": "MG-1055: add located findings (midigenesis.findings/1)",
+      "type": "boolean"
+    },
     "plan": {
       "description": "the song's MGL plan (.mgl or MGL .json)",
       "maxLength": 4096,
@@ -3782,6 +3786,10 @@ Output schema (`result`):
         "type": "string"
       },
       "type": "array"
+    },
+    "findings": {
+      "description": "with --findings: midigenesis.findings/1 {schema, counts, findings}",
+      "type": "object"
     },
     "inputs": {
       "description": "plan and brief: {file, sha256}",
