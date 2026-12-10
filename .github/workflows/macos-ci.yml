@@ -10,7 +10,9 @@ name: macos-ci
 # Budget: under 30 minutes with a warm compiler cache. A cold full-tree build takes about 44 minutes on one 3-core
 # runner, so the compile is split:
 #   compile (3 parallel shards): each shard compiles every third object file of the full tree (macos-appleclang) and
-#            saves its sccache cache. Failures here are ignored; the build jobs below are the check.
+#            saves its sccache cache. Failures here are ignored; the build jobs below are the check. The job is
+#            non-blocking (MG-1011): its compile step stops at 20 min and a failed, slow or cancelled shard never turns
+#            the run red.
 #   core:    restores the shard caches, builds the Qt-free core tree (macos-appleclang-core) and runs its ctest suite
 #            (governance/docs excluded as in the core test preset).
 #   qt:      restores the shard caches, builds the full tree and runs the full-tree tests that the core job does not
@@ -63,6 +65,7 @@ jobs:
     name: compile shard ${{ matrix.shard }}/3
     runs-on: macos-26
     timeout-minutes: 28
+    continue-on-error: true  # MG-1011: cache warming only; this job never decides the run's result
     strategy:
       fail-fast: false
       matrix:
@@ -127,7 +130,11 @@ jobs:
             macos-${{ env.MG_CACHE_TAG }}-s${{ matrix.shard }}-
       - name: Configure (macos-appleclang into build/ci)
         run: cmake --preset macos-appleclang -B build/ci
+      # MG-1011: a slow shard (runner queueing, cold cache) ends this step at 20 min, inside the 28-min job limit, so the
+      # partial cache is still saved and the job ends green; core and qt compile whatever is missing.
       - name: Compile this shard's object files
+        timeout-minutes: 20
+        continue-on-error: true
         run: |
           ninja -C build/ci -f build-Release.ninja -t targets all | sed -nE 's/^(.*\.o): .*/\1/p' \
             | awk -v n="$MG_SHARDS" -v s="${{ matrix.shard }}" 'NR % n == s' > "$RUNNER_TEMP/objects.txt"
