@@ -64,4 +64,6 @@ MVP: US1 for the three "oracle now" methods plus their parity rows; then the eff
 
 ## Phase 7: Convergence
 
-- [ ] T015 Add a cliffs_delta refusal case (tests/oracles/stats_methods/contract/invalid/cliffs_delta_missing_low.json, field `low` missing), rewrite contract/manifest.sha256 and the pins-manifest count, rerun oracle.stats_methods_contract and governance.r6_pin_manifest per FR-002 (partial)
+- [X] T015 Add a cliffs_delta refusal case (tests/oracles/stats_methods/contract/invalid/cliffs_delta_missing_low.json, field `low` missing), rewrite contract/manifest.sha256 and the pins-manifest count, rerun oracle.stats_methods_contract and governance.r6_pin_manifest per FR-002 (partial)
+
+- T015 (2026-12-10): cliffs_delta refusal added; contract 26 goldens, 25/25 planted, 33/33 refusals; pins count 99; oracle.stats_methods_contract, governance.r6_pin_manifest, governance.r6_stats_parity_native, governance.r8_stats_oracle_coverage and its self-test 5/5 pass (test token).
