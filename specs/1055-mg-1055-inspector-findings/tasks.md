@@ -14,7 +14,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T003 Create `tests/inspector_findings.cmake` (`mg_test_program(mg_core_tests inspector_findings_check core_standalone/inspector_findings_check.cpp)`, link `mg_shell mg_core` as `core.shell_inspector` does in `tests/shell.cmake`, `add_test(NAME core.inspector_findings ...)`, PASS_REGULAR_EXPRESSION `inspector_findings_check: OK`); include from `tests/CMakeLists.txt`
+- [ ] T003 Create `tests/inspector_findings.cmake` (`mg_test_program(mg_core_tests inspector_findings_check core_standalone/inspector_findings_check.cpp)`, link `mg_core` (src/shell is part of mg_core, as `tests/shell.cmake` shows), `add_test(NAME core.inspector_findings ...)`, PASS_REGULAR_EXPRESSION `inspector_findings_check: OK`); include from `tests/CMakeLists.txt`
 - [ ] T004 Declare `inspectorFindings(const Composition&, const midi::ImportReport*)` and `findingsForSelection(...)` in `include/midigenesis/shell/inspector.h`; `inspect()` unchanged
 
 ## Phase 3: US1 - Hanging note is a located hard issue (P1)

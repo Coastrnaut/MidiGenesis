@@ -11,7 +11,7 @@ wrappers; targeted tests only.
 ## Phase 1: Setup
 
 - [ ] T001 Create `tests/core_standalone/findings_repair_check.cpp` dispatching on `locked`, `scope`, `codes`, printing `findings_repair_check: OK`
-- [ ] T002 Create `tests/findings_repair.cmake` (`mg_test_program(mg_core_tests findings_repair_check core_standalone/findings_repair_check.cpp)`, link `mg_shell mg_core`, `add_test(NAME core.findings_repair ...)`, PASS_REGULAR_EXPRESSION `findings_repair_check: OK`); include from `tests/CMakeLists.txt`
+- [ ] T002 Create `tests/findings_repair.cmake` (`mg_test_program(mg_core_tests findings_repair_check core_standalone/findings_repair_check.cpp)`, link `mg_core` (src/shell is part of mg_core), `add_test(NAME core.findings_repair ...)`, PASS_REGULAR_EXPRESSION `findings_repair_check: OK`); include from `tests/CMakeLists.txt`
 
 ## Phase 2: Foundational
 
