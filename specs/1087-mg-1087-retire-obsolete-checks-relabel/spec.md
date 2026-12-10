@@ -43,6 +43,13 @@ default unless it restates an owner rule.
   files and the test registration files under tests/ (CMakeLists.txt and *.cmake) — the gate/preset regexes and
   acceptance strings of the plan scope. A whole-word match is a `STALE-REFERENCE` defect. The retirement and
   disposition tables themselves are exempt.
+- Q: Does the stale-reference scan cover documentation (docs/, specs/, README)? → A: No; only the registration, gate,
+  preset and workflow files listed above. Documentation is research-owned or pinned and may name historical tests;
+  the scan never reads `docs/`, `specs/` or `out/`.
+- Q: What must `approved` contain? → A: a non-empty reference to the approval record (owner or research decision,
+  e.g. a steer.md section or a commit id); the check validates presence only, the reviewer validates content.
+- Q: Is a historical path that still exists a defect? → A: No; only absent paths are counted (an RC1 file may be
+  removed after the check is retired, in either order).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -121,7 +128,8 @@ and passes; TL-009 keeps its behaviour for the real snapshot.
 - **FR-002**: `mg_repo_check retirement --tests <ctest json-v1 list> [--table REL] [--dispositions REL]` MUST report
   `BAD`, `STILL-REGISTERED`, `STALE-DISPOSITION`, `UNGUARDED`, `MISSING-TARGET` and `STALE-REFERENCE` defects (exit 1),
   input errors (exit 2), else `retirement: OK (<r> retired, <l> relabelled, <a> historical paths absent)` (exit 0).
-- **FR-003**: An absent historical path of a retired row MUST NOT be a defect (R8F03-AC01); it is counted.
+- **FR-003**: An absent historical path of a retired row MUST NOT be a defect (R8F03-AC01); it is counted. A present
+  historical path is not a defect either.
 - **FR-004**: A retired row whose `protects` is not `none` MUST name a registered replacement whose disposition row is
   `keep` or `migrate-to-typed-data` and that is not itself retired.
 - **FR-005**: The TL-009 snapshot rule (tests/r6/process/test_lists_per_area.cmake) MUST drop from its missing list
@@ -131,7 +139,8 @@ and passes; TL-009 keeps its behaviour for the real snapshot.
   error; `governance.r8_retirement_tl009` MUST prove FR-005 on planted inputs.
 - **FR-007**: The real table MUST contain no retired and no relabelled test; no real CTest test, preset filter, gate
   regex, label or acceptance string is changed by this feature.
-- **FR-008**: The check is read-only, starts no process, opens no network connection and reads no `out/` path.
+- **FR-008**: The check is read-only, starts no process, opens no network connection and reads no `out/`, `docs/` or
+  `specs/` path for the stale-reference scan.
 
 ### Key Entities
 
