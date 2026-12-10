@@ -36,6 +36,29 @@ Design rationale from RC1 (citation only). RC1 showed that the workspace refuses
 material, and that whole-song plans vary a lot between samples. No RC1 value enters any estimate here. RC1 numbers
 may appear only as sensitivity inputs in section 12.
 
+### 1.1 Prior work: what it does and does not cover (rev 2026-12-09)
+
+Wording for the registered text, from the R08 full reads (r08-full-reads.md sections 3-5). The register rows are
+drafts until integrated.
+- SMEBENCH (arXiv:2610.36715) already reports separate preservation and target endpoints, for audio editing, with
+  learned audio metrics. It also finds that the metric used to rank systems can change the ranking. This study
+  therefore fixes its primary endpoint before any data (section 4).
+- MuseCPEval (arXiv:2512.14629): audio-domain preservation metrics, 500 planted pairs, 11 valid listeners. It is not
+  cited as a validated preservation metric family without that qualifier. A note-exact preservation count on
+  realised MIDI is not in it.
+- Not that Groove (arXiv:2505.08203): symbolic unit tests of request constraints, checked against one professional
+  drummer on 31 development items (TPR 89%, TNR 94%). It does not test preservation of unrequested material. It is
+  never described as "checked against musicians".
+- At Equal Inference Cost (arXiv:2609.04217): the date-id mismatch is confirmed and unresolved. Its identity is
+  marked unverified.
+- SeraEdit (doi:10.1016/j.softx.2026.103158): the closest prior work for this design. Its arms are not
+  budget-matched, and its tasks are development tasks that overlap its pilots. So the matched-budget and
+  fresh-brief contrasts stay open. Its main cost is wrong refusal. This study reports wrong refusal as a secondary
+  (section 4.3).
+- If the master 7.3 design is chosen (owner slot O13), its remaining contrast is narrower: explicit declared context
+  to one native generator vs the same generator without it, under exact locks, with oracle-counted preservation.
+  Implicit context conditioning is standard (Composer's Assistant 2, MIDI-GPT).
+
 ## 2. Unit, sampling frame and pairing
 
 - **Unit: one brief.** A brief has four parts, written before any output exists:
@@ -55,7 +78,7 @@ may appear only as sensitivity inputs in section 12.
 | Arm | What it is | Paid |
 |---|---|---|
 | S | scoped regeneration: the plan targets only the scope; the lock set is applied in the workspace; a plan that touches locked material is refused (`ws.service.locked`) and gets at most 1 repair | yes |
-| W | whole-song regeneration: the description plus the change request, with the plain instruction "keep everything else the same"; no locks; at most 1 repair | yes |
+| W | whole-song regeneration: the description, the base plan and the change request (rev 2026-12-09), with the plain instruction "keep everything else the same"; no locks; at most 1 repair | yes |
 | S-nolock | mechanism ablation: the same scoped request as S, locks not applied | yes |
 | R0 | null control: the base song unchanged (0 edits made) | no |
 | E0 | offline baseline: the engine regenerates only the scope at the brief's seed, locks applied, no model | no |
@@ -63,6 +86,9 @@ may appear only as sensitivity inputs in section 12.
 
 - S, W and S-nolock use the same route family: one MGL plan request with at most 1 repair. This isolates scope
   from route. The product's multi-role `aisong` route as W is an owner question (section 17).
+- W gets the base plan (rev 2026-12-09). Without it the model cannot keep anything the same, and S and W would
+  differ in more than scope. W's request is S's request with the `scope` member removed; every other member has the
+  same bytes (design-gap-routes.md section 6.1). This holds only if W is the one-shot route (owner slot O02).
 - Model: the newest Opus on the official list at registration, pinned by id, effort medium. Requested and served
   ids are logged per call. An unknown or changed id is refused, never substituted. No silent switch between
   providers or keys; key rollover is announced.
@@ -70,7 +96,51 @@ may appear only as sensitivity inputs in section 12.
 - Negative control for the metric oracles: a planted set of songs with known lock violations and known scope
   failures, built before any output. Both oracles must report the planted values exactly.
 
+### 3.1 Mechanisms and arm map (rev 2026-12-09)
+
+Fidelity rules are keyed on mechanisms, not arm names (s9-s11-protocol-clauses.md, S9-5 and its 2026-12-09
+revision). Each final arm maps to exactly one mechanism. The map below is valid for either design. The design is not
+chosen here (owner slot O13). At registration only the rows of the chosen design are kept.
+
+| Mechanism | Meaning |
+|---|---|
+| M1 locked | The brief's lock set is applied in the workspace before the plan is applied. |
+| M2 unlocked, registered template | No lock. The request follows the registered whole-song template T_W. |
+| M3 unlocked, same request as M1 | No lock. The request is the M1 request for the same brief. |
+| M4 null | The output is the base song. No provider call. |
+| M5 offline locked | No provider call. Locks applied as in M1. |
+| M6 loopback | Every provider call goes to a loopback host. |
+| M7 declared context, locked | Locks applied as in M1. The generator or planner also gets the brief's declared context. The route (none or paid) is fixed per arm. |
+| M8 offline unlocked whole-song | No provider call. No lock. The engine regenerates the whole song. |
+
+| Design | Arm | Mechanism | Route | Rule clause |
+|---|---|---|---|---|
+| REV-14 | S | M1 | paid | S9-7 |
+| REV-14 | W | M2 | paid | S9-8 |
+| REV-14 | S-nolock | M3 | paid | S9-9 |
+| REV-14 | R0 | M4 | none | S9-10 |
+| REV-14 | E0 | M5 | none | S9-11 |
+| REV-14 | Q (Q-S, Q-W) | M6 | loopback | S9-12 (Q-S also S9-7, Q-W also S9-8) |
+| master 7.3 | B | M5 | none | S9-11 |
+| master 7.3 | C | M7 | none | S9-12a |
+| master 7.3 | A | M8 | none | S9-12b (A = M2, route paid, only if A is made a paid LLM whole-song plan; never both) |
+| master 7.3 | D (optional) | M7 | paid | S9-12a |
+
+New record fields (written before dispatch on every attempt of every arm; section 7): `route` (`none`, `paid` or
+`loopback`), `context_sha256` (empty-context hash K0 when no context is given, value `<P06>`) and
+`regen_scope_sha256` (the region the arm regenerates). New brief-manifest fields for every included brief:
+`declared_context_sha256` (never K0), `scope_sha256` and `whole_song_scope_sha256`. Rules: `route` equals the map
+(code `route_mismatch`); a `none` route has 0 provider calls (`provider_called`); an arm not on M7 has
+`context_sha256` = K0 (`context_given`); M8 has `regen_scope_sha256` equal to the whole-song scope
+(`scope_not_whole`). The same item for W is a proposed S9-8 addition (design-gap-routes.md section 6.2). Each mechanism gets one planted pass record and one planted fail record before the pilot
+(S9-5 planted table, S9-13).
+
 ## 4. Endpoints, fixed before any output
+
+The primary endpoint (or endpoints) is fixed in the registered protocol before any data exist, pilot data included
+(rev 2026-12-09). SMEBENCH (arXiv:2610.36715, sec. 4.3, Table 3) found that the metric chosen to rank editing systems
+can flip the ranking. So the choice between P and E as co-primaries and E alone (owner slot O01) is made at
+registration and is never revisited after an outcome is seen. The pilot reads no P or E (section 14).
 
 All note comparisons use note tuples (track id, MIDI pitch, onset tick, duration ticks, velocity) after
 normalising to 480 PPQ. Tracks are matched by track id and General MIDI program. Comparisons are exact: no
@@ -87,6 +157,21 @@ tolerance on any field.
   secondary count, not folded into P.
 - Lock drift D_lock = |L \ O| + |O \ L| (multiset symmetric difference): notes to re-insert plus notes to delete
   to restore the locked material exactly.
+- P is reported as integers P_num / P_den, never reduced (rev 2026-12-09, S-6 rule R-M1).
+- **Cell with no output (rev 2026-12-09).** One rule for every arm. A cell has no output when it ends with no
+  accepted plan or no valid export: a W cell with no accepted plan after the repair, an S or S-nolock compile failure
+  after the repair, an S lock refusal after the repair, a refused D (if D is registered), a provider error, an
+  uncertain request, or an invalid or missing export. For all of these, O is empty: P = 0/|L|, D_lock = |L|,
+  round_trip_ok = false and E = E_max (section 4.2). This is the S-6 ruling "invalid output means O is empty"
+  (s6-golden-cases.md, rule R-P3 and research ruling 3; S11-21). The base song is never substituted for a missing
+  output. No arm is scored as "base kept" unless it is R0.
+- **Empty lock set (rev 2026-12-09).** If |L| = 0, P = 0/0: undefined, never 1. Such units are excluded from every
+  analysis of P, and their count is reported per arm. D_lock and E are computed as usual (s6-golden-cases.md, rule
+  R-L0 and research ruling 4; S11-22). Inclusion rule 2 should prevent this; a case that occurs anyway is a finding.
+- **Two views of preservation (rev 2026-12-09).** P is reported (a) over all briefs, with every no-output cell scored
+  as above; this is the analysed endpoint; and (b) among produced outputs only, with the number of produced outputs
+  per arm as the denominator (SeraEdit's leakage denominator). Both are reported side by side, so a refusal cannot buy
+  preservation unseen (r08-full-reads.md section 4, item 4).
 
 ### 4.2 Acceptable export and edits needed (primary P2)
 
@@ -106,7 +191,8 @@ insert = 2):
 - R_scope = 0 if all scope checks pass. Otherwise R_scope = N_scope, the number of base-song notes in the scope.
   N_scope is fixed per brief before any output. It prices rewriting the scope by hand at the size of the original.
 - If the export is invalid (check 1 fails) or no output exists, E = E_max = N_base + N_scope, where N_base is
-  the base song's note count (rewrite everything).
+  the base song's note count (rewrite everything). "No output" covers every case listed in section 4.1, the same
+  way for every arm (rev 2026-12-09).
 - An output is acceptable exactly when E = 0.
 
 This is a deliberately simple, deterministic repair price. It is not a model of a real editor's effort. Its
@@ -119,6 +205,17 @@ Secondary (own Holm family, section 11): acceptable-as-is rate; full preservatio
 S vs S-nolock on E (H3); cost USD per acceptable export; changed locked chords.
 Exploratory: wall time, tokens, repairs used, Qwen strata, E0 comparisons, listening sub-study.
 
+Reported secondaries (rev 2026-12-09), descriptive, with exact CIs, no test claim; they do not change the Holm
+families of section 11:
+- **Wrong refusal**, per arm that can refuse (S; D if registered): refusals on executable briefs over all
+  executable briefs. Every included brief is executable (inclusion rule 4). Expected-refusal briefs, if any are
+  ever added, get a separate denominator and are never pooled with executable ones. This follows SeraEdit's split
+  (r08-full-reads.md section 4, item 3); wrong refusal was SeraEdit's main cost, and S's lock-refusal rule invites
+  the same trade-off. "Refusal rate in S" above means this wrong-refusal rate.
+- **Preservation among produced outputs**, per arm, beside P over all briefs (section 4.1, two views), with the
+  count of no-output cells per arm and per cause (W no plan, compile failure, lock refusal, provider error,
+  uncertain, invalid export).
+
 ## 5. Estimand
 
 - Population: briefs of the sealed withheld set that pass inclusion.
@@ -126,7 +223,9 @@ Exploratory: wall time, tokens, repairs used, Qwen strata, E0 comparisons, liste
 - Variables: P and E per brief.
 - Intercurrent events: lock refusal after the repair, provider error, uncertain request, invalid export, empty
   output. All are handled by a composite (treatment-policy) strategy: the cell keeps the output state it ends in
-  and is scored by section 4. A refused S plan leaves the base song unchanged, so P = 1 and E = N_scope.
+  and is scored by section 4. A cell with no output, in any arm, is scored by the no-output rule of section 4.1:
+  P = 0/|L|, D_lock = |L|, E = E_max (rev 2026-12-09). This replaces the earlier draft line "A refused S plan
+  leaves the base song unchanged, so P = 1 and E = N_scope", which scored S refusals and W failures differently.
 - Summary: the paired difference W - S. Main estimate: Hodges-Lehmann shift of the per-brief differences with an
   exact CI. Also the mean difference with a BCa bootstrap CI (index-based check, R6 of the oracle rules).
 
@@ -145,12 +244,16 @@ section 4; the defect is reported.
 
 - Every attempt is logged before dispatch: attempt id, brief, arm, replicate, model requested and served, seeds,
   tokens, reserved and charged USD, status (complete, refused, provider_error, uncertain, invalid_export),
-  output sha256, protocol sha256 and release SHA.
+  output sha256, protocol sha256 and release SHA. Also, before dispatch (rev 2026-12-09, S9-5): `route`,
+  `context_sha256` and `regen_scope_sha256`; the brief manifest holds `declared_context_sha256`, `scope_sha256` and
+  `whole_song_scope_sha256` (section 3.1). A missing field is a fidelity failure (`field_missing`), never a pass.
 - **No resend of an uncertain request.** An uncertain cell is scored as its end state (normally no output, E_max).
 - A definite transport failure with no response and no charge may be retried once as a new logged attempt from
   the reserve. Nothing else is retried. The scored attempt is the first one that reaches a response.
 - No imputation for the primary analysis. Sensitivity analyses: per-protocol (only complete cells) and
-  worst-case for S (every S failure set to E_max).
+  worst-case for S (every S failure set to E_max). Under the no-output rule of section 4.1 every S failure already
+  scores E_max, so the worst-case view differs from the primary only if a later deviation changes that rule
+  (rev 2026-12-09).
 - A brief with a missing arm because the cap was reached is "not run" (administrative). It is excluded from the
   paired analysis and listed. Arm order within a brief is randomized, so this cannot favour one arm.
 - All outputs, including failures and every replicate, go to the private MidiGenesis-out repository with an
@@ -217,7 +320,9 @@ Run by the custodian before sealing. Research sees counts and hashes only.
   the family).
 - **Exploratory:** everything else. No p value outside the two families is called confirmatory.
 - Expected ceiling: P under S is near 1 by construction, so H1 mostly measures how much W loses. This is said
-  plainly in the report. H2 and H3 carry the substantive question.
+  plainly in the report. H2 and H3 carry the substantive question. Under the no-output rule (section 4.1) an S
+  refusal or compile failure gives P = 0, so P under S falls below 1 by the no-output share; the produced-output
+  view shows the ceiling, the all-briefs view the cost of refusals (rev 2026-12-09).
 - Reporting: all prespecified outcomes, nulls and deviations; effect sizes with intervals; per-stratum tables by
   scope kind (descriptive).
 
@@ -325,3 +430,39 @@ Qwen strata, offline arms, audio rendering and all analysis cost 0 USD.
 10. May the custodian access the RC1 holdout prompts for the overlap audit, or should that source be skipped and
     the gap stated?
 11. Scope kinds: are track, section and region the right three, or should chord-only edits be a stratum?
+
+Owner-decision slots (rev 2026-12-09). Questions 1-11 above are slots O01-O11 in study400-readiness.md. Slots
+O12-O17 are listed there too: O12 primary analysis on oracle or product values (S11-18); O13 REV-14 design or
+master 7.3 design; O14 use of the headroom; O15 the protocol as its own frozen file or a section; O16 the secondary
+family under "measurement not agreed"; O17 the separate owner activation of the budget and keys. All seventeen are
+open. This draft records no answer to any of them. Question 1 (O01) must be answered at registration, before any
+data (section 4).
+
+## Change log
+
+- rev 2026-12-09 (P06 wording points, research):
+  1. Section 3: the W arm receives the description, the base plan and the change request; W's request is S's
+     request without the `scope` member (design-gap-routes.md section 6, open points).
+  2. Sections 4.1, 4.2, 5, 7, 11: one no-output rule for every arm (failed W cell, failed S compile, S lock refusal,
+     refused D, invalid or missing export): O empty, P = 0/|L|, D_lock = |L|, E = E_max. The empty lock set gives
+     P = 0/0, undefined, never 1. The earlier "refused S = base kept, P = 1, E = N_scope" line is withdrawn
+     (s6-golden-cases.md R-P3, R-L0, rulings 3-4; S11-21, S11-22).
+  3. Sections 4.1, 4.3: wrong refusal as a reported secondary with a separate expected-refusal denominator;
+     preservation reported over all briefs and among produced outputs (r08-full-reads.md section 4, SeraEdit).
+  4. Section 4 preamble: the primary endpoint is fixed before any data, citing SMEBENCH's metric-dependent rankings
+     (r08-full-reads.md section 3.1).
+  5. New section 1.1: prior-work wording from r08-full-reads.md section 5 (MuseCPEval qualifier; Not that Groove
+     "one professional drummer on 31 development items"; At Equal Inference Cost identity unverified; the narrower
+     D2 contrast; wrong refusal for D1).
+  6. New section 3.1 and section 7: the S9-5 mechanism map M1-M8 with the arm map for either design, and the new
+     fields `route`, `context_sha256`, `regen_scope_sha256`, `declared_context_sha256`, `scope_sha256`,
+     `whole_song_scope_sha256` (s9-s11-protocol-clauses.md, revision 2026-12-09).
+  7. Section 17: owner-decision slots O01-O17 named and left open.
+
+### Research ruling on the S refusal reversal (2026-12-09, research lead; reversible until registration)
+
+The uniform no-output rule stays the primary analysis: a refused S plan scores as no output (P = 0/|L|, E = E_max).
+This is the conservative choice. It means an arm cannot raise P by refusing. Wrong refusal is reported as its own
+secondary. "Refused S keeps the base song" (P = |L|/|L|, E = E_max) comes back as a labelled sensitivity analysis,
+reported beside the primary for S only, because a refusal does leave the person's song unchanged. P06 confirms or
+changes this before registration; it is tied to O01.
