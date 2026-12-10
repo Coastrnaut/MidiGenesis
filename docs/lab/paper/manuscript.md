@@ -440,6 +440,9 @@ The RC1 runs use a different build from `f30c9b8d`: the frozen release-candidate
 whose environment check against the freeze record fails before it starts is recorded as not run (environment mismatch). **[RC1 SLOT B, empty:
 candidate SHA, toolchain, run window and operator environment as recorded per run.]**
 
+The pass record of the freeze feature was reopened and re-recorded the same evening, as a correction of the ledger
+only. No frozen input, binary or registration changed.
+
 ### 4.3 Briefs and fixtures
 
 We wrote 24 briefs with a seeded generator before any run. Each samples a genre preset, a key, a tempo, the preset's
@@ -526,9 +529,9 @@ that the margin rule can only lower, arm C admitted on measured cost, and the mo
 (the RC1 exploratory supplement, reported apart and never pooled) and 37 (the MIDI-lane reallocation, not evidence) were
 appended on main on 2026-12-09. Items 38-40 fix the planned reproduction route and order: step W, a same-host
 recomputation on Windows, then Linux Track A on the same host, then the macOS A-ind leg on a second host of the same
-team (reproducibility statement). None has run, and none of these items reports an RC1 result. Item 41 lets Round 8
-merge into main once the evidence lane has ended, and keeps steps W, Linux and macOS on the frozen commit and stored
-outputs.
+team (reproducibility statement). None has run, and none of these items reports an RC1 result. Item 41 lets the next engineering round merge into the main branch once research rules that the last evidence line
+has ended, while the MIDI lane still runs. Evidence and reproduction use only the frozen commit, its binaries and
+the stored outputs.
 
 ### 4.6 Execution
 
@@ -886,7 +889,10 @@ design documents needed 23 corrections once the code was read (technical report 
 slot below is filled only from verified result files, with its full denominator. Every RC1 result is exploratory. A
 result is labelled as observed, product test or exploratory association, never as confirmation of a claim. Run
 attempts, compositions, seeds, variants, tracks and files are counted apart. Registered grades and registered outcome
-categories are kept as a record outside the main text (technical report Section 7.2).
+categories are kept as a record outside the main text (technical report Section 7.2). Each row in Slots D-H carries the measurement caveats fixed for its entry before the runs, whatever the result.
+An offline result is used only after a per-run check that every recorded call names its registered configuration
+and program. This check stands in for a missing mutation test; it is not one. A p value or interval end that falls at a decision threshold is reported as such, with a higher-precision value
+beside it.
 
 ### 6.2 Slots C-H
 
@@ -1076,7 +1082,8 @@ before.
 
 **Metrics (C13).** The X6 passes may reflect properties the engines place by design: chord-tone ratio falls when
 on-beat notes lose the chord membership the engines place (Section 8.1). Perturbation and re-serialisation are
-confounded, so the velocity failure could partly be a serialisation effect (Section 5.6). The diagnostic-only reading
+confounded, so the velocity failure could partly be a serialisation effect, though the metric's formula also predicts it
+(see Section 5.6 for why the formula predicts it). The diagnostic-only reading
 would be falsified by a per-piece study in which a hand-crafted symbolic metric, scored on pieces from several systems
 and genres, predicts independent listener ratings out of sample. The exploitation risk would be falsified for this
 system by an equal-budget search that raises our metrics without lowering endpoints hidden from it.
@@ -1103,7 +1110,9 @@ plans by other authors), so each X6 pass licenses only a narrow reading; for exa
 on-beat notes lose the chord membership the engines place. X8's recorded plans are outside material, but X8 ran no
 metric on them. X2 and X8 scored declared metadata, not attributes realised in the notes. Several metrics also read the plan
 rather than the notes: chord-tone ratio, cadence strength and final resolution read the chord map the engines wrote,
-and the energy fit reads the planned section energy, so they measure agreement with the plan.
+and the energy fit reads the planned section energy, so they measure agreement with the plan. In the RC1 runs, each evaluator is product code or a label from construction, unless an entry names separate
+project code. No independent oracle, treatment-fidelity check or negative control was added beyond those
+registered. The four validity predicates and the empty-plan control that a later study would need were not run.
 
 **Internal validity.** X2's ceiling is a design artefact; the post hoc analyses were added after a review had seen the
 results and correct interpretations rather than add claims. X4's cases are enumerated and sequential, so no refusal
@@ -1121,7 +1130,8 @@ protocol asked for pilot variance to inform sample sizes; no sample-size or sens
 values and X7 intervals treat the 24 pieces as independent although 19 of them (and 190 of 240 composites) share one
 preset, so they overstate precision.
 
-**Simulated reviews.** Every review of this report was a simulated, AI-assisted pass, not peer review; the record of the two simulated review waves and the fact audit is in technical report Section 10.
+**Simulated reviews.** Every review of this report was a simulated, AI-assisted pass, not peer review; the record of the two simulated review waves and the fact audit is in technical report Section 10. The final audit (`paper/final-audit.md`) keeps its counts as written on its date; they were not regenerated for
+this version.
 
 ### 8.2 Listed limitations
 
@@ -1177,7 +1187,10 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    tool-call counts, the 125 (48 + 77) accepted within the product's one-turn limit and the reasons for the 37
    failures without a diagnostic came only from the raw file and cannot be re-verified. A regenerated
    corpus (X38) is a new sample, not a restore (Section 5.8, deviations 23-25).
-18. **[RC1 SLOT J, empty: limitations that appear only in the RC1 run outputs.]**
+18. **Literature audit scope.** The audit read every counted link and every contrary entry at its cited source.
+   It did not read all 547 files of the paper folder or all 807 cached PDFs in full. The owner has not yet
+   accepted this narrower scope.
+19. **[RC1 SLOT J, empty: limitations that appear only in the RC1 run outputs.]**
 
 ---
 
@@ -1276,7 +1289,9 @@ multiplicity family. A paid planner arm D for F1 is held until A5. The study's a
 D. A paid pilot runs on 10 development briefs, within 28 USD. The sealed funding rule then gives "Release": under it no paid
 family runs and its held money is released, because no withheld set exists. Any paid block is planned, subject to the owner's funding decision: it runs only if the
 owner chooses it in the one decision record, on arithmetic planned to be fixed before A5, at a planned 60 to 150 briefs.
-Results will hold for this list of research-written briefs only. The candidate register (`candidate-studies.md`) keeps
+Results will hold for this list of research-written briefs only. No main-list brief carries a user-written theme: every pitched track takes its melody from an engine, so the study
+does not cover edits to themes a person wrote. The briefs are written before the next engineering round changes the engine. They are re-checked on its qualified
+release, and a brief that then fails is dropped in list order and never replaced, so n can shrink. The candidate register (`candidate-studies.md`) keeps
 the other questions below. In every candidate the unit is one brief (or one album); seeds, repairs, tracks and files are
 nested in it, and endpoints would be measured on realised notes by an independent checker, never on declared metadata.
 
@@ -1329,9 +1344,12 @@ and would verify a restore. Before the loss, a same-team repetition by a second 
 reproduction; its working note is not in the repository) reproduced those results byte for byte. Every deterministic result (X1, X4 and X5) is a count the scripts recompute; X8 measures 1-4 were recomputed the same way
 until their inputs were lost (deviation 23), and can be recomputed again only from a hash-verified restore; the model step is not shown to be reproducible (hosted outputs often differ at temperature 0, and local Qwen repeatability is untested). Outside readers cannot yet
 re-execute the study: run outputs are outside version control and the release tag is on hold, so the claim rests on
-same-machine repeatability. Technical report Section 11 gives the continuous-integration hash agreement, the fixture line-ending hashes, the artifact gaps and the licence classes. Its Table T12 says which object each hash in this report covers: a Git blob id, a source-register PDF sha256, an archive index sha256, or the bin-root manifest (`cddd8b152` is a commit id; the manifest it adds lists the sha256 of all 46 frozen release files). A match between two recorded hashes is not a check of the bytes.
+same-machine repeatability. Technical report Section 11 gives the continuous-integration hash agreement, the fixture line-ending hashes, the artifact gaps and the licence classes. Its Table T12 says which object each hash in this report covers: a Git blob id, a source-register PDF sha256, an archive index sha256, or the bin-root manifest (`cddd8b152` is a commit id; the manifest it adds lists the sha256 of all 46 frozen release files). A match between two recorded hashes is not a check of the bytes. One file in the private backup copy of the PDF cache is empty and is to be replaced by the owner; the audit located
+the source of every counted link in the hashed working cache. The review and audit records cited here are named by commit. The planned documentation cut may remove them from
+the working tree; Git keeps them.
 
-**Planned reproduction order.** The owner fixed the order Windows, then Linux, then macOS. None of the three steps has
+**Planned reproduction order.** The RC1 build is not byte-reproducible: a rebuild of the same commit gave different bytes for 7 of 8 tool binaries.
+The frozen bin-root bytes (manifest cddd8b152, 46 files) are the only exact identity of what ran. The owner fixed the order Windows, then Linux, then macOS. None of the three steps has
 run, and this report states or predicts no outcome for any of them. Step W is a same-host recomputation (Windows, same
 frozen binaries; deviation item 40). It would recompute every reported RC1 number from the stored outputs with the
 frozen bin-root binaries, at zero paid cost, and would require exact equality; it is a repeatability check, not an
@@ -1342,7 +1360,12 @@ independent host, cross-platform, same project team: the first independent-host 
 use an unpatched build; a build that needs a platform patch would be reported as "not reproduced (platform patch
 needed)", and its cross-architecture tolerances are fixed before any output is produced. Only the macOS leg would run on
 a second machine. It changes the build and architecture too, and it does not rerun X1 or X8, so it would not settle the
-single-machine limit of Section 9, item 10. None of the three is an independent-group reproduction (item 11).
+single-machine limit of Section 9, item 10. None of the three is an independent-group reproduction (item 11). Some things no step can reproduce. Paid model calls are recomputed from the stored logs, plans and songs, never
+sent again. Wall times are reported, never compared. The disclosed pre-run looks at registered material
+(deviation items 27, 28, 30 and 31) and the seed overlap of item 26 stay. E26 is not re-executed on Linux or
+macOS, because its arms need the registered Windows pipeline; it is recomputed there. On those legs, a call that
+hits an analysis timeout the record did not hit counts as a mismatch and is not rerun. The frozen build stores no
+field for the 600 s request timeout, so that part of the paid provenance check rests on the run notes.
 
 ## Ethical considerations
 
