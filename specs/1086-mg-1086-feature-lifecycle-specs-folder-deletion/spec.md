@@ -84,8 +84,8 @@ and prints the tree, ancestry and count proof.
    verify` passes at the merge, `spec-lifecycle status` reports the feature `retired`, `git ls-tree` of the merge has
    no `specs/<folder>` entry and the evidence file is still in the tree.
 2. **Given** the merged feature, **When** the feature branch ref is deleted (disposable repository only), **Then** the
-   cited commit is still an ancestor of integration (`merge-base --is-ancestor` exit 0) and the counts (cited =
-   retired, blocked 0) are unchanged.
+   cited commit is still an ancestor of integration (`merge-base --is-ancestor` exit 0) and the counts are exactly
+   `0 active, 0 cited, 1 retired, 0 blocked`, the same as before the ref deletion.
 3. **Given** the same lifecycle merged with `--squash` and the branch deleted, **When** status runs, **Then** the
    feature is `blocked` (citation unreachable) and the exit is 1.
 
@@ -155,7 +155,7 @@ that does not exist refuses the same way and the real tree's state is unchanged.
 
 - **FR-001**: `mg_ledger spec-lifecycle status --citations FILE [--rev REV]` MUST report one state per ledger feature
   with a spec_path (`active`, `cited`, `retired`, `blocked`, as defined in Clarifications) and counts; exit 1 when any
-  feature is blocked. A folder present with bytes differing from its citation is `active`, never `cited`.
+  feature is blocked. A folder present whose file set or bytes differ from its citation is `active`, never `cited`.
 - **FR-002**: `mg_ledger spec-lifecycle plan --citations FILE --feature ID [--feature ID ...] --out FILE` MUST list
   only files `<cited folder>/<record>` whose citation is reachable from HEAD and whose HEAD blob and working-tree bytes
   equal the cited SHA-256, and MUST write the plan (schema `mg.r8.spec_deletion_plan/1`: head, features, files with
@@ -168,13 +168,15 @@ that does not exist refuses the same way and the real tree's state is unchanged.
   --dry-run` of exactly those paths and report `SPEC_DIFF` lines for any difference; it MUST NOT change refs, HEAD,
   the index or the working tree.
 - **FR-005**: `mg_ledger spec-lifecycle apply --plan FILE --authorization FILE` MUST refuse (exit 3,
-  `SPEC_DELETE_UNAUTHORIZED <reason>`), checked first and before any Git write or plan evaluation, unless the authorization record is tracked and
-  unmodified at HEAD, has schema `mg.r8.spec_retirement_authorization/1`, non-empty `amendment`, `wave`,
+  `SPEC_DELETE_UNAUTHORIZED <reason>`), checked first and before any Git write or plan evaluation, unless the authorization record is inside the
+  repository, tracked and unmodified at HEAD, has schema `mg.r8.spec_retirement_authorization/1`, non-empty `amendment`, `wave`,
   `approved_by` and `x06_closeout`, a `plan_sha256` equal to the SHA-256 of the plan file and `features` equal to the
   plan's feature ids.
 - **FR-006**: apply MUST re-run every plan and dry-run check at the current HEAD (stale plan, drift, dirty, reader,
   diff) before deleting, delete with one `git rm -q --` per listed file (no recursive or wildcard form), and then
-  verify the staged change is exactly the plan's paths with status `D`; it MUST NOT commit.
+  verify the staged change is exactly the plan's paths with status `D`; on a mismatch it reports
+  `SPEC_STAGED_MISMATCH`, exits 1 and leaves the index for the person to inspect. It MUST NOT commit, move or create
+  refs, or push.
 - **FR-007**: every Git call MUST carry `-c protocol.allow=never` (no fetch or transport); status, plan and dry-run
   MUST be read-only for the repository.
 - **FR-008**: this feature MUST NOT delete, move or edit any real `specs/` folder, real ledger record or other real
@@ -199,7 +201,8 @@ that does not exist refuses the same way and the real tree's state is unchanged.
 - **SC-001** (R8F02-AC04): `governance.r8_spec_lifecycle_merge` passes: citation resolves after removal and ordinary
   merge, folder absent, evidence kept, cited ancestor kept after branch-ref deletion, counts equal; squash case blocked.
 - **SC-002** (R8F02-AC06): `governance.r8_spec_lifecycle_delete` passes: staged list equals dry-run list equals the
-  staged deletion; only eligible spec files removed; unknown, drift, dirty and reader cases block with their codes.
+  staged deletion; only eligible spec files removed (the staged name-status equals the plan, all `D`, and `git status
+  --porcelain` lists no other path); unknown, drift, dirty and reader cases block with their codes.
 - **SC-003** (owner rule): `governance.r8_spec_lifecycle_refusal` passes: every unauthorized apply refuses with exit 3
   and leaves the state unchanged, including on the real source tree.
 - **SC-004**: `git status --porcelain -- specs .autonomy` of this repository is unchanged by the whole feature; no
