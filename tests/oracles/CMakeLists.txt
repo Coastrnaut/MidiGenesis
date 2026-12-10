@@ -86,3 +86,5 @@ set_tests_properties(governance.r6_oracle_smf_parity PROPERTIES TIMEOUT 600
 include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/stats/Register.cmake")
 # MG-1047 (R8F33): independent statistics methods oracle (mg_oracle_stats_methods) and oracle.stats_methods_contract.
 include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/stats_methods/Register.cmake")
+# MG-1049 (R8F34): independent theory oracle (mg_oracle_theory) and oracle.theory_contract.
+include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/theory/Register.cmake")
