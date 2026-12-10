@@ -193,14 +193,14 @@ if(Python3_FOUND)
         set(_mg_r6_git git)
     endif()
     mg_r7_converted_test(
-        NAME governance.r6_{runner*,claim_table_rules_frozen}
+        NAME governance.r6_{runner*,claim_table_rules_frozen,deviation_*}
         PROGRAM r6_runner_harness RUNNER mg_core_tests
         SOURCES "${PROJECT_SOURCE_DIR}/tests/r6/runner/runner_harness.cpp"
         SUBJECT_HEADERS
         SUBJECT_LIBS
         ALLOW_INCLUDES
         ALLOW_LINKS
-        FIXTURES "${PROJECT_SOURCE_DIR}/tests/r6/runner/fixtures"
+        FIXTURES "${PROJECT_SOURCE_DIR}/tests/r6/runner/fixtures" "${PROJECT_SOURCE_DIR}/tests/r6/runner/planted_deviations"
         OLD_HARNESS tests/r6/runner/test_runner.py
         SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py)
     set(_mg_r6_runner_bins --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
@@ -242,9 +242,12 @@ if(Python3_FOUND)
     # MG-706 (R6-126): automatic preregistration-deviation report in scripts/experiments/run_experiment.py; planted runs
     # for the Round 5 classes D1-D10 and the plan items X1-X6 (tests/r6/runner/planted_deviations), and the runner
     # integration (generated section, hand notes kept, round summary, exit codes) on a planted root
+    # MG-1083b (Round 8): converted from tests/r6/runner/test_deviation.py to the r6_runner_harness cases
+    # deviation_planted (subject `mg_evidence deviations`, the native report the runner forwards to) and deviation_report;
+    # assertion maps in specs/1083b-mg-1083b-runner-family-d-tests-converted/evidence/.
     foreach(_mg_r6_dev IN ITEMS planted report)
-        add_test(NAME governance.r6_deviation_${_mg_r6_dev} COMMAND ${Python3_EXECUTABLE} -I
-                 "${PROJECT_SOURCE_DIR}/tests/r6/runner/test_deviation.py" ${_mg_r6_dev})
+        add_test(NAME governance.r6_deviation_${_mg_r6_dev} COMMAND mg_core_tests r6_runner_harness deviation_${_mg_r6_dev}
+                 --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${_mg_r6_git}" ${_mg_r6_runner_bins})
         set_tests_properties(governance.r6_deviation_${_mg_r6_dev} PROPERTIES LABELS governance
                              PASS_REGULAR_EXPRESSION "r6_deviation_${_mg_r6_dev}: OK" TIMEOUT 600)
     endforeach()
@@ -332,8 +335,10 @@ if(Python3_FOUND)
                              PASS_REGULAR_EXPRESSION "r6_${_mg_r6_sv_name}: OK" TIMEOUT 900
                              SKIP_REGULAR_EXPRESSION "r6_${_mg_r6_sv_name}: Not Run")  # chore C48-2: test_power.py Not Run
     endforeach()
-    add_test(NAME governance.r6_runner_refuses_unvalidated_method COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/test_unvalidated_method.py"
+    # MG-1083b (Round 8): converted from tests/r6/runner/test_unvalidated_method.py to the r6_runner_harness case
+    # unvalidated_method (same evidence record).
+    add_test(NAME governance.r6_runner_refuses_unvalidated_method COMMAND mg_core_tests r6_runner_harness unvalidated_method
+             --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${_mg_r6_git}" ${_mg_r6_runner_bins}
              --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-721/runner-refusal.json")
     set_tests_properties(governance.r6_runner_refuses_unvalidated_method PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_runner_refuses_unvalidated_method: OK" TIMEOUT 900)
@@ -754,8 +759,7 @@ endforeach()
 # temp_leak defer below, so temp_leak inherits the fixture.
 set_property(GLOBAL PROPERTY MG963_ORACLE_RUNNER_TESTS research.r6_e02 research.r6_e03 research.r6_e17 research.r6_e32
              research.r6_e34 research.r6_e36 research.r6_e39 research.r6_e41 research.r6_e44 research.r6_e50
-             research.r6_e52 research.r6_e63 research.r7_runner_context governance.r6_deviation_planted
-             governance.r6_deviation_report governance.r6_null_wording)
+             research.r6_e52 research.r6_e63 research.r7_runner_context governance.r6_null_wording)
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
     set_property(GLOBAL PROPERTY MG963_ORACLE_RUNNER_DIR "${CMAKE_BINARY_DIR}/evidence/r7-oracle/runner")
     function(_mg963_oracle_runner_dir dir)
