@@ -23,7 +23,7 @@
 - [ ] T009 [US1] Write `clips/<safe name>/NN-<track>.mid` in the staging folder and add the v3 `clips` array and `version` 3 to stems.json, plus the checklist clip section (bars, length, policy) in `src/export/production_midi.cpp`
 - [ ] T010 [US1] Extend the production oracle to accept versions 1, 2, 3 (old failure texts unchanged for 1 and 2) and check v3 clips (files, length, pairing, events before length, notes vs song region, pickups and tails derived from the song) in `tests/oracles/fileformat/production.cpp`
 - [ ] T011 [US1] Add `pack-clips <case> DIR NAME:START:BARS|NAME:@label ...` in `tests/export/smf_contract/smf_contract_tool.cpp`
-- [ ] T012 [US1] Write `tests/export/smf_contract/SmfPackClips.cmake` (export, `--tuples` and `--dump` on each clip file, compare with expected, run the production oracle; reject planted files) and register `export.smf_pack_clips` (TIMEOUT 300, exit code) in `tests/export/smf_contract/CMakeLists.txt`
+- [ ] T012 [US1] Write `tests/export/smf_contract/SmfPackClips.cmake` (export, `--tuples` and `--dump` on each clip file, compare with expected, run the production oracle, check the checklist clip section (FR-010); reject planted files) and register `export.smf_pack_clips` (TIMEOUT 300, exit code) in `tests/export/smf_contract/CMakeLists.txt`
 
 ## Phase 4: User Story 2 - refusals (P1)
 
@@ -36,7 +36,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T016 Confirm without clips: song and stem bytes unchanged (compare with an export from before the change in the driver), stems.json differs only in version and `clips: []`
+- [ ] T016 Driver row: export the same case with and without clips; song and stem bytes identical; without clips stems.json has `version` 3 and `clips: []`; the historical byte identity of the song file stays covered by `cli.midi_export` and the Qt production test (T018)
 - [ ] T017 Build through the build token (agent-ninja-release, -j 8, below normal)
 - [ ] T018 Run through the test token: `export.smf_pack_clips`, `export.smf_pack_timebase`, `export.smf_contract`, `oracle\..*`, `governance.r6_oracle_smf_parity`, `cli.midi_export`, `-R production`, Studio export tests, `^(governance|docs)\.`
 - [ ] T019 Record results in `specs/1040-mg-1040-section-clips-export-pack/quickstart.md` and commit
