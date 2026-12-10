@@ -1,0 +1,2 @@
+track 1 'Lead' key 60: note 1 at tick 0 ends at tick 239 instead of 960 before note 2 at tick 240
+track 1 'Lead' key 60: note 2 at tick 240 ends at tick 479 instead of 1200 before note 3 at tick 480
