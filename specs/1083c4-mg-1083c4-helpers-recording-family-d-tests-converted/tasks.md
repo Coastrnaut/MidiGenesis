@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the old run: research.r7_recording_step and research.r7_helpers through the test token on the current
+- [X] T001 Record the old run: research.r7_recording_step and research.r7_helpers through the test token on the current
   build, log to specs/1083c4-mg-1083c4-helpers-recording-family-d-tests-converted/evidence/old-run.txt
 
 ## Phase 2: Foundational
