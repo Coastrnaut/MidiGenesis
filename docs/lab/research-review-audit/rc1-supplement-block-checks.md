@@ -401,3 +401,17 @@ the deadline" (22:46 EST), so the lane does not wait on research overnight.
    quiet (T1) starts automatically at that logged time and lasts until "window closed".
 3. At "window closed", if R-6's end check was clean, the lead writes the research sentinel with exactly 499.00 (T4,
    given in advance). XC-04 stays open and does not block it.
+
+### Amendment to the standing GO (owner's quiet-window decision)
+
+Owner, verbatim via the PM session: "Move it after Sat (Recommended)" (the paid lane runs nonstop until Sat 23:59 EST;
+the five quiet entries run Sunday with nothing else on the machine; Round 8's merge waits for them). Items 2 and 3
+above change:
+
+2. The quiet window starts Sunday, after the paid lane's last line has ended (or Sat 23:59 EST, whichever is later) and
+   "lock free" is logged. Research quiet (T1) starts automatically at that logged time.
+3. The sentinel (499.00) is written when R-6's end check is clean, not at "window closed".
+4. Interleave: R-1, M0, R-2, M1, R-3, M2, R-4, M3, R-5, M4, R-6, M5, then the research leftover and the reserve. A
+   MIDI batch starts only if the keys' remaining credit, less the batch's worst case, is at least the remaining
+   R-block allocations at 2x plus 50; otherwise the next R-block goes first. M-lines need research's one-time flag
+   check before M0; after that each M-batch starts under the same clean-end-check rule.
