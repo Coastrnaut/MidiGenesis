@@ -17,3 +17,10 @@ By hand: `mg_repo_check python-census` prints the class counts; the Paper v1 rep
   mg965_reconciliation.tsv). The remaining failures are the lead's known list.
 - SC-005: no commit of this group touches specs/965-*, docs/lab/paper, registration or deviation files (the
   deviation-log change in the range is main's 74acb434b, merged).
+
+## Converge (2026-12-10)
+
+Converged, 0 findings: FR-001..011, SC-001..006 and US1..US4 checked against python_census.cpp, the census,
+reconciliation and retention files, evidence/paper-v1-comparison.md and the T013 runs (SC-006: 3.47 s in the last
+idle-ish run, build/r8b-gov3.log). tasks.md unchanged. Open (not gaps of this spec): Paper v1 finding F1 (studio stats
+paired does not report the rank-biserial r) goes to research.
