@@ -10,6 +10,7 @@
 #include <string>
 #include <utility>
 
+#include "midigenesis/analysis/key_estimate.h"
 #include "midigenesis/arrange/register_planner.h"
 #include "midigenesis/theory/theory.h"
 

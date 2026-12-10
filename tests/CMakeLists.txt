@@ -172,6 +172,10 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round5_register_planner.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/brief_adherence.cmake")
 # MG-1054: finding record and actual-event checks (Qt-free).
 include("${CMAKE_CURRENT_SOURCE_DIR}/findings.cmake")
+# MG-1056: hook candidates and their checks (Qt-free).
+include("${CMAKE_CURRENT_SOURCE_DIR}/hook_checks.cmake")
+# MG-1057: finding repair refused inside protected scope (Qt-free).
+include("${CMAKE_CURRENT_SOURCE_DIR}/findings_repair.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/revision_route.cmake")
 
 # Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.

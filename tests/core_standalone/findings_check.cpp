@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <deque>
 #include <string>
 #include <vector>
 
@@ -53,7 +54,12 @@ AdherenceBrief brief(const std::string& json) {
     return b.value();
 }
 
-std::vector<Finding> run(const std::string& json, const Composition& c) { return actualEventFindings(findingRequestFromBrief(brief(json)), c); }
+// Results are kept alive for the whole program, so pointers from withCode(run(...), ...) stay valid.
+const std::vector<Finding>& run(const std::string& json, const Composition& c) {
+    static std::deque<std::vector<Finding>> keep;
+    keep.push_back(actualEventFindings(findingRequestFromBrief(brief(json)), c));
+    return keep.back();
+}
 
 std::vector<const Finding*> withCode(const std::vector<Finding>& fs, const std::string& code) {
     std::vector<const Finding*> out;
