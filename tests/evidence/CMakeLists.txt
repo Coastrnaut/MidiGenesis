@@ -264,14 +264,31 @@ include("${CMAKE_CURRENT_LIST_DIR}/entries/CMakeLists.txt")
 
 # MG-956..959 (Round 7 OC): `mg_evidence op` against `studio.py op` (the oracle; since MG-963 the studio.py of the
 # evidence.r7_oracle_runner export, the repository's forwards to mg_evidence) on development inputs; the two tools
-# run the same steps one after the other at the same paths (tests/r6/r7/op_check.py). plan, transcript and replay start
-# the studio hosts (Qt targets), so the Qt-free core build skips them; new-experiment needs Python only.
+# run the same steps one after the other at the same paths. plan, transcript and replay start the studio hosts (Qt
+# targets), so the Qt-free core build skips them; new-experiment needs Python only.
+# MG-1083c1 (Round 8): converted from tests/r6/r7/op_check.py to the C++ program r7_op_harness (same names, labels,
+# timeouts, environment, fixture and pass/fail lines; assertion map in
+# specs/1083c1-mg-1083c1-op-family-d-tests-converted/evidence/). The oracle export stays the old side.
+if(Python3_EXECUTABLE)
+    mg_r7_converted_test(
+        NAME evidence.r7_op_*
+        PROGRAM r7_op_harness RUNNER mg_core_tests
+        SOURCES "${PROJECT_SOURCE_DIR}/tests/r6/r7/op_harness.cpp"
+        SUBJECT_HEADERS
+        SUBJECT_LIBS
+        ALLOW_INCLUDES
+        ALLOW_LINKS
+        FIXTURES "${PROJECT_SOURCE_DIR}/tests/r6/runner/fixtures"
+        OLD_HARNESS tests/r6/r7/op_check.py
+        SUBPROCESS_SCRIPTS scripts/experiments/freeze.py)
+endif()
 if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     foreach(_mg_op plan transcript replay)
         add_test(NAME evidence.r7_op_${_mg_op}
-                 COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/op_check.py" --case ${_mg_op}
+                 COMMAND mg_core_tests r7_op_harness --case ${_mg_op}
                          --evidence "$<TARGET_FILE:mg_evidence>" --bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
-                         --work "${CMAKE_BINARY_DIR}/evidence/r7_op_${_mg_op}")
+                         --work "${CMAKE_BINARY_DIR}/evidence/r7_op_${_mg_op}"
+                         --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}")
         set_tests_properties(evidence.r7_op_${_mg_op} PROPERTIES LABELS evidence TIMEOUT 1800
                              FIXTURES_REQUIRED r7_oracle_runner
                              ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
@@ -281,8 +298,9 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_studio_co
 endif()
 if(Python3_EXECUTABLE)
     add_test(NAME evidence.r7_op_new_experiment
-             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/op_check.py" --case new-experiment
-                     --evidence "$<TARGET_FILE:mg_evidence>" --work "${CMAKE_BINARY_DIR}/evidence/r7_op_new_experiment")
+             COMMAND mg_core_tests r7_op_harness --case new-experiment
+                     --evidence "$<TARGET_FILE:mg_evidence>" --work "${CMAKE_BINARY_DIR}/evidence/r7_op_new_experiment"
+                     --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}")
     set_tests_properties(evidence.r7_op_new_experiment PROPERTIES LABELS evidence TIMEOUT 600
                          FIXTURES_REQUIRED r7_oracle_runner ENVIRONMENT "MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
                          PASS_REGULAR_EXPRESSION "r7_op_new_experiment: OK"
