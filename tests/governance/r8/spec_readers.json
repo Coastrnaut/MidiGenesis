@@ -1,1 +1,213 @@
-{"schema":"mg.r8.spec_readers/1","complete":false,"complete_after":"MG-1006","readers":[]}
+{
+  "schema": "mg.r8.spec_readers/1",
+  "complete": false,
+  "complete_after": "MG-1006",
+  "note": "MG-1003 static census of sources that name specs/ in code (comments removed); the migration worklist before any specs/ deletion (R8F02 step 1). Indirect readers that build paths from the ledger spec_path are found by the MG-1006 dynamic read trace; until then the list is not complete. Checked by governance.r8_spec_readers.",
+  "readers": [
+    {
+      "path": ".claude/skills/speckit-specify/SKILL.md",
+      "class": "speckit",
+      "reason": "Spec Kit specify skill creates specs/<feature>/ folders by design"
+    },
+    {
+      "path": ".github/workflows/linux-ci.yml",
+      "class": "operational",
+      "reason": "CI path filter skips pushes that touch only specs/rp-*/ (research Spec Kit folders)"
+    },
+    {
+      "path": ".github/workflows/macos-ci.yml",
+      "class": "operational",
+      "reason": "CI path filter skips pushes that touch only specs/rp-*/ (research Spec Kit folders)"
+    },
+    {
+      "path": ".github/workflows/windows-ci.yml",
+      "class": "operational",
+      "reason": "CI path filter skips pushes that touch only specs/rp-*/ (research Spec Kit folders)"
+    },
+    {
+      "path": ".specify/scripts/python/create_new_feature.py",
+      "class": "speckit",
+      "reason": "Spec Kit script persists specs/<feature> in .specify/feature.json"
+    },
+    {
+      "path": "tests/ledger_cpp/bind_diff.cmake",
+      "class": "fixture",
+      "reason": "bind expected-output cases plant specs/ folders in a scratch tree"
+    },
+    {
+      "path": "tests/ledger_cpp/bind_start_failure.cmake",
+      "class": "fixture",
+      "reason": "plants a specs/950 folder in a scratch tree"
+    },
+    {
+      "path": "tests/ledger_cpp/cases/lint/_transitions.cmake",
+      "class": "fixture",
+      "reason": "planted spec_path value in a ledger copy"
+    },
+    {
+      "path": "tests/ledger_cpp/cases/reports/06-spec-and-names.cmake",
+      "class": "fixture",
+      "reason": "planted spec_path value in a ledger copy"
+    },
+    {
+      "path": "tests/ledger_cpp/four_digit.cmake",
+      "class": "fixture",
+      "reason": "binds four-digit ids in a scratch tree and checks the specs/ folder created there"
+    },
+    {
+      "path": "tests/ledger_cpp/round_diff.cmake",
+      "class": "fixture",
+      "reason": "synthetic ledger records carry planted spec_path values"
+    },
+    {
+      "path": "tests/ledger_cpp/spec_history/citation.cmake",
+      "class": "fixture",
+      "reason": "MG-1003 AC01 driver plants specs/ folders in disposable repositories"
+    },
+    {
+      "path": "tests/ledger_cpp/spec_history/missing.cmake",
+      "class": "fixture",
+      "reason": "MG-1003 AC05 driver plants specs/ paths in disposable repositories"
+    },
+    {
+      "path": "tests/ledger_cpp/spec_history/squash.cmake",
+      "class": "fixture",
+      "reason": "MG-1003 AC02 driver plants specs/ folders in disposable repositories"
+    },
+    {
+      "path": "tests/r6/agent_slot/slot_refusals_test.cmake",
+      "class": "fixture",
+      "reason": "plants checklist files under specs/ in a scratch slot"
+    },
+    {
+      "path": "tests/r6/e14/test_e14.cpp",
+      "class": "operational",
+      "reason": "reads the E14 grid contract specs/777-.../contracts/e14-grid.md from the active tree"
+    },
+    {
+      "path": "tests/r6/mgl/grammar/fresh_check.cpp",
+      "class": "operational",
+      "reason": "reads the MGL text-grammar contract under specs/149-.../contracts/ from the active tree"
+    },
+    {
+      "path": "tests/r6/process/ledger_lint.cmake",
+      "class": "fixture",
+      "reason": "planted ledgers and specs/ folders in a scratch tree"
+    },
+    {
+      "path": "tests/r6/process/planted.cmake",
+      "class": "fixture",
+      "reason": "planted spec_path values for process fixtures"
+    },
+    {
+      "path": "tests/r6/process/premerge_freshness.cmake",
+      "class": "fixture",
+      "reason": "expected premerge message names a planted specs/ path"
+    },
+    {
+      "path": "tests/r6/process/spec_frozen.cmake",
+      "class": "fixture",
+      "reason": "planted amendment path under specs/ in a scratch tree"
+    },
+    {
+      "path": "tests/r6/runner/recorded_inputs_no_peek.cpp",
+      "class": "operational",
+      "reason": "no-peek scan accepts specs/ as a scan root of the active tree; planted specs/999 cases"
+    },
+    {
+      "path": "tests/r6/runner/residual_python.cmake",
+      "class": "operational",
+      "reason": "globs specs/*/evidence assertion maps of the tree it is given (also planted specs/990)"
+    },
+    {
+      "path": "tests/r6/seams/seam_contract_frozen.cmake",
+      "class": "operational",
+      "reason": "globs the active specs/<num>-* folders to read seam contracts"
+    },
+    {
+      "path": "tools/ledger/bind.cpp",
+      "class": "operational",
+      "reason": "bind writes spec_path specs/NNN-slug and starts the Spec Kit scripts in the active tree"
+    },
+    {
+      "path": "tools/ledger/commands.cpp",
+      "class": "operational",
+      "reason": "extend writes spec_path specs/NNN-slug for new ledger records"
+    },
+    {
+      "path": "tools/ledger/premerge.cpp",
+      "class": "operational",
+      "reason": "premerge reads specs/ checklists and tasks of the branch from Git (ls-tree, show)"
+    },
+    {
+      "path": "tools/ledger/spec_history.cpp",
+      "class": "historical",
+      "reason": "MG-1003 history reader: cites and reads specs/ records from reachable commits"
+    },
+    {
+      "path": "tools/repo_check/checks/accessibility_claims.cpp",
+      "class": "fixture",
+      "reason": "self-test plants specs/ claim files in a temporary tree"
+    },
+    {
+      "path": "tools/repo_check/checks/active_scope.cpp",
+      "class": "fixture",
+      "reason": "self-test plants specs/001-x/spec.md in a temporary tree"
+    },
+    {
+      "path": "tools/repo_check/checks/claims_docs.cpp",
+      "class": "operational",
+      "reason": "reads the MG-215 spec and amendment under specs/215-... from the active tree"
+    },
+    {
+      "path": "tools/repo_check/checks/freeze_pass.cpp",
+      "class": "fixture",
+      "reason": "self-test plants specs/769-x/tasks.md; the live run reads the spec_path from the ledger"
+    },
+    {
+      "path": "tools/repo_check/checks/guide_facts.cpp",
+      "class": "operational",
+      "reason": "accepts specs/ as a repository path prefix when checking guide links"
+    },
+    {
+      "path": "tools/repo_check/checks/no_python_tooling.cpp",
+      "class": "operational",
+      "reason": "allows Python under specs/rp-*/ research folders of the active tree"
+    },
+    {
+      "path": "tools/repo_check/checks/prompt_kit_ab.cpp",
+      "class": "operational",
+      "reason": "reads the MG-625 A/B protocol contract under specs/625-... from the active tree"
+    },
+    {
+      "path": "tools/repo_check/checks/retired_checks.cpp",
+      "class": "operational",
+      "reason": "treats specs/ as a historical prefix excluded from retired-check scans"
+    },
+    {
+      "path": "tools/repo_check/checks/role_toolsets_doc.cpp",
+      "class": "operational",
+      "reason": "expects the role tool-set doc to cite the MG-611 contract under specs/611-..."
+    },
+    {
+      "path": "tools/repo_check/checks/round5_handoff.cpp",
+      "class": "operational",
+      "reason": "requires a specs/NNN-mg-NNN folder for Round 5 features claiming a state"
+    },
+    {
+      "path": "tools/repo_check/checks/round6_migration.cpp",
+      "class": "operational",
+      "reason": "builds the expected spec_path specs/NNN-slug of migrated Round 6 records"
+    },
+    {
+      "path": "tools/repo_check/checks/songwriter_guide_ab.cpp",
+      "class": "operational",
+      "reason": "reads the MG-628 A/B protocol contract under specs/628-... from the active tree"
+    },
+    {
+      "path": "tools/repo_check/checks/spec_readers.cpp",
+      "class": "fixture",
+      "reason": "this census matches the literal specs/; its self-test plants specs/ references"
+    }
+  ]
+}
