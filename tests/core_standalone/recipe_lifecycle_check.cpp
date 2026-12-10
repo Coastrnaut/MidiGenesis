@@ -292,9 +292,9 @@ int pairsAndMigration() {
     const Recipe& v1 = builtin("pop_first_sketch");
     Recipe v2 = v1;
     v2.version = 2;
-    v2.description = v1.description + " Version 2 pairs the bass with the root and fifth.";
+    v2.description = v1.description + " Version 2 plays the bass in octaves.";
     for (auto& x : v2.roles)
-        if (x.role == TrackRole::Bass) x.strategy = "bass_root_fifth";
+        if (x.role == TrackRole::Bass) x.strategy = "bass_octave";
     std::vector<Recipe> all;
     for (const auto& r : RecipeCatalog::builtin().recipes())
         if (r.id != v1.id) all.push_back(r);
@@ -308,7 +308,7 @@ int pairsAndMigration() {
     q.pairWith = std::make_pair(v1.id, 1);
     auto noWhy = decide({}, cat2, ev, q, "pair.json");
     CHECK(!noWhy && noWhy.error().code == "recipe.lifecycle.missing_rationale");
-    q.differences = "bass root and fifth instead of the default bass line";
+    q.differences = "bass in octaves instead of root and fifth";
     q.limitations = "two seeds; technical comparison only";
     auto pr = decide({}, cat2, ev, q, "pair.json");
     if (!pr) std::fprintf(stderr, "pair: %s %s\n", pr.error().code.c_str(), pr.error().message.c_str());

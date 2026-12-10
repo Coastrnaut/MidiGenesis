@@ -137,7 +137,7 @@ Json songRecord(const EvidenceSong& s, const Recipe* r) {
     o["seed"] = Json(seedOf(s.doc));
     Json roles = Json::array();
     if (r) {
-        for (const auto& x : r.roles) {
+        for (const auto& x : r->roles) {
             const std::string role = roleName(x.role);
             auto it = s.tracks.find(role);
             Json e = Json::object();

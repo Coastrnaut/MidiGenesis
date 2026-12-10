@@ -237,23 +237,20 @@ int cmdStatus(const cli::ParsedOptions& p) {
     }
     const Json doc = gen::recipeStatusJson(table, gen::RecipeCatalog::builtin(), useCase);
     if (p.flags.count("json")) {
-        std::cout << doc.dump(2) << "
-";
+        std::cout << doc.dump(2) << "\n";
         return 0;
     }
     for (const auto& e : doc["entries"].asArray()) {
         std::cout << e["recipe"].asString() << " v" << e["version"].asInt();
         if (e["status"].asString() == "no decision") {
-            std::cout << " no decision
-";
+            std::cout << " no decision\n";
             continue;
         }
         std::string roles;
         for (const auto& r : e["roles"].asArray()) roles += (roles.empty() ? "" : ",") + r.asString();
         std::cout << " use_case=" << e["use_case"].asString() << " status=" << e["status"].asString();
         if (e["status"].asString() == "stale") std::cout << " (was " << e["stored_status"].asString() << ": " << e["reason"].asString() << ")";
-        std::cout << " grade=" << e["grade"].asString() << " roles=" << roles << " label=\"" << e["label"].asString() << "\"
-";
+        std::cout << " grade=" << e["grade"].asString() << " roles=" << roles << " label=\"" << e["label"].asString() << "\"\n";
     }
     return 0;
 }
