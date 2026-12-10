@@ -286,7 +286,8 @@ nine tests.
   `selection: curated` and `evidence_use: not_unbiased`; it refuses an attempt that is not `ok` or does not verify.
 - **FR-008**: `kit replay --run-dir DIR --out DIR2` MUST rerun no-provider operations natively and compare output
   hashes (`equal`/`differs`), read recorded responses for provider-using attempts through the transport spy (real
-  sends 0), and report `unavailable` with the missing version or response and run nothing for that scope.
+  sends 0); this feature makes the transport seam record each response as `responses/<attempt_id>-<seq>.json` (with
+  its sha256 in the attempt's terminal line) so a replay has something to read; and report `unavailable` with the missing version or response and run nothing for that scope.
 - **FR-009**: Each attempt record MUST carry the fidelity fields of S9-2 (`lock_table_sha256`,
   `request_template_sha256`, `brief_id`, `arm`, `replicate`, `endpoint_host` per call, `provider_calls`,
   `base_sha256`, `output_sha256`, `model_requested`, `model_pinned`, `model_served` per call, `effort`, `brief_seed`,
@@ -305,6 +306,10 @@ nine tests.
   `refusal_code_unexpected`, `template_mismatch`, `route_mismatch`, `provider_called`, `context_given`,
   `context_mismatch`, `context_empty`, `pair_differs`, `scope_not_whole`, `lock_not_applied`, `lock_applied`,
   `request_differs`, `output_not_base`, `non_loopback`, `model_mismatch`.
+- **FR-011a**: The S9-6 codes (`model_mismatch`, `effort_mismatch`, `seed_mismatch`, `record_pin_mismatch`,
+  `resend_uncertain`, `rollover_unannounced`, `repair_limit`) MUST apply to attempts whose route is `paid`, and to
+  `loopback` attempts as S9-12 states; `seed_mismatch` and `record_pin_mismatch` also apply to every arm (S9-6 c, d are
+  read on every attempt of the ledger). Route `none` attempts are checked by their mechanism rules only.
 - **FR-012**: `seed_mismatch` MUST compare `brief_seed` and `arm_order_index` with the values recomputed by
   `mg.kit.order/1` (MG-1043) from the plan's master seed.
 - **FR-013**: `request_differs` MUST compare an S-nolock attempt's `first_request_sha256` with its paired S attempt's
