@@ -39,6 +39,13 @@ struct RejectAllResult { std::vector<std::string> rejected; std::vector<RejectAl
 // rejectCandidatesAtomically, orch.variant.unknown_job, ws.store.*.
 Result<RejectAllResult> VariantJobService::rejectAll(const ws::TaskId& task, const std::optional<ws::EventId>& job,
                                                      const std::string& rationale, const ws::Actor& caller);
+
+// MG-1073 input (added before implement, 2026-12-10): the factual difference of one stored variant against its base,
+// from stored data only: counts from the record's evaluation (added, removed, modified) and the first and last bar
+// (1-based) touched by the stored patch (added and modified notes by their position in the candidate version, removed
+// notes by their position in the base version). Errors: orch.variant.not_stored, cand.*, ws.*.
+struct VariantDifference { std::size_t added = 0, removed = 0, modified = 0; int fromBar = 0, toBar = 0; };
+Result<VariantDifference> VariantJobService::difference(const VariantResult& stored);
 ```
 
 Rules: `finish()` sets `distinctKey` (work scope, StableId) and `distinctAs` for stored outcomes; `resultToJson` writes

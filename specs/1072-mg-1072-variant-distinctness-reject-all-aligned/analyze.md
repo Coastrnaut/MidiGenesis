@@ -52,3 +52,4 @@ Unmapped tasks: none (T001 setup, T021/T022 evidence).
 
 No CRITICAL or HIGH findings. I1 and C1 are remediated in tasks.md in the same commit as this report (lead-agent
 default for an autonomous run). Implementation waits for the lead's word that MG-1068 has converged (tasks T001).
+- MG-1073 plan (2026-12-10, before implement): contract gained `VariantJobService::difference` and tasks T010a, so the MG-1073 difference column reads stored data through the core.
