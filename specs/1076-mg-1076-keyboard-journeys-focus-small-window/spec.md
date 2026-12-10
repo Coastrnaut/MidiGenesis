@@ -42,8 +42,8 @@ to its visible text.
 
 **Why this priority**: R8F23-AC03 "core tasks keyboard only"; the two new paths have no keyboard journey yet.
 
-**Independent Test**: an offscreen run drives both paths with key events only (Tab, Shift+Tab, Space, Enter, menu
-access keys); a pointer-event counter stays 0; each step records the focused control's object name and accessible name.
+**Independent Test**: an offscreen run drives both paths with key events only (Tab, Shift+Tab, Space, Enter, Escape, Ctrl+Enter,
+Ctrl+Z, Ctrl+1..Ctrl+5 and menu access keys with arrow keys); a pointer-event counter stays 0; each step records the focused control's object name and accessible name.
 
 **Acceptance Scenarios**:
 
@@ -136,8 +136,10 @@ review read "not evaluated".
 - **FR-004**: A dialog MUST return focus to its opener on close; a workspace switch MUST focus the new page's first
   control; a finished job MUST not move focus; folding an area that holds focus MUST move focus to the page's centre
   editor.
-- **FR-005**: The critical-control list for the Compose workspace MUST include Export MIDI and the Develop idea panel's
-  Import, Lock hook, Add bass and drums and Accept controls; every critical control MUST be visible, inside the window
+- **FR-005**: The critical-control list for the Compose workspace MUST include the Develop idea panel's Import and Add
+  bass and drums controls (present in every state); a separate state-dependent list MUST name Export MIDI (after a song
+  is created), Lock hook (after an idea is imported) and Accept (while a proposal is pending), each checked once its
+  state is reached; every critical control MUST be visible, inside the window
   and unclipped at 1280 x 720 with text size 100%, 150% and 200% in every workspace and level (or fully scrolled into
   view on focus when inside a scroll area).
 - **FR-006**: The inspector's Lock track and Unlock track controls MUST be reachable by Tab from the track selection
