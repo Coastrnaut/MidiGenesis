@@ -52,9 +52,9 @@ MG-1052).
 - Q: Which of the fifteen areas block a release? → A: All fifteen are blocking (master plan §8 lists each with a
   blocking rule); an area can only be relaxed by a later checklist version with the owner's decision (reversible
   default).
-- Q: Where are evidence records kept by default? → A: In a folder the caller names; the binding script defaults to
-  `.autonomy/evidence/release/<candidate>/` (local, gitignored), so records never enter tracked files (reversible
-  default).
+- Q: Where are evidence records kept? → A: In a folder the caller must name (no default): the lead chooses a local,
+  untracked folder for a real candidate, and the planted checks use their own work folder. Agents never write to
+  `.autonomy/evidence` (reversible default).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -81,6 +81,8 @@ time (the area is `stale`, the verdict not complete).
 4. **Given** an evidence file whose content changed after binding, **Then** the record is `stale` (digest mismatch).
 5. **Given** a record whose pass happened only on a rerun, **Then** the area shows `passed_on_rerun` and the verdict
    is not `complete`.
+6. **Given** a dirty checkout, **When** the lead tries to bind a `technical_pass` record, **Then** the binding is
+   refused and no record is written.
 
 ---
 
@@ -163,7 +165,7 @@ blocker; with an authorization naming it, it is accepted.
 - **FR-007**: The decision MUST be `HOLD` unless the verdict is `complete` and an owner authorization record for the
   same candidate names the action (merge, release or tag); `--action <a>` exits non-zero when not authorized.
 - **FR-008**: RR4: every tag present in the repository MUST be named by an owner authorization record (action tag,
-  tag name) or the authority area is `blocker`.
+  the tag name, and the candidate being evaluated) or the authority area is `blocker`.
 - **FR-009**: A binding script MUST write an evidence record for the current HEAD of a checkout, recording the full
   commit id, tree cleanliness and the digests of the named evidence files, and MUST refuse to record a pass from a
   dirty tree.
@@ -200,6 +202,6 @@ blocker; with an authorization naming it, it is accepted.
 
 - Gate, CI and human results are produced elsewhere (gate.cmake, CI, owner sessions); this feature only binds and
   evaluates them.
-- Evidence records live outside the repository's tracked files (default under the gitignored local evidence folder);
-  the planted checks use their own work folder.
+- Evidence records live outside the repository's tracked files in a folder the caller names; the planted checks use
+  their own work folder.
 - MG-1002 and MG-1004 outputs can be bound as evidence kinds once they reach this line (divergence note).

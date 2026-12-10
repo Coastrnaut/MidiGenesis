@@ -18,8 +18,8 @@ untouched.
 
 **Language/Version**: C++20 (mg_repo_check, mg_core JSON reader, the oracle SHA-256 already linked); CMake 3.25+ script
 **Primary Dependencies**: git (rev-parse, status --porcelain), CMake `file(SHA256)`, `string(JSON)`
-**Storage**: checklist data tracked under tools/release/; evidence records in a caller-named folder (default
-`.autonomy/evidence/release/<candidate>/`, local and gitignored)
+**Storage**: checklist data tracked under tools/release/; evidence records in a folder the caller must name (no
+default; agents never write to .autonomy/evidence)
 **Testing**: `governance.r8_release_checklist_selftest` (planted cases), `governance.r8_release_checklist_data`
 (validate the real file), `governance.r8_release_candidate` (planted git repository, driver end to end)
 **Target Platform**: Windows x64 of record; portable C++/CMake
