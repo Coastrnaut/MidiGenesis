@@ -658,3 +658,19 @@ The engineering lead adds that these cannot become refusals either: judging a re
 - **G2:** O's no-go time (owner decision 1 is still open).
 - **Research ledger and Spec Kit weight:** one ledger, two ledgers, or one tool with two id spaces (research leans to
   separate ledgers; see 13.R3 item D).
+
+### 13.R2a Correction and update to 13.R2 (2026-12-10 11:20 EST)
+
+- **G10:** 13.R2 says research "accepted G10". More exactly, research takes no G10 position beyond the MG-1099 count, where
+  research ends at 19 files. The reopened G10 is between the owner's 09:42 decisions, which engineering holds to, and
+  ChatGPT's 13.R1 view.
+- **G8 pilot:** the O-min choice rule is now protocol O amendment O6 (research/paper fe7489d06).
+  - O-min runs with tools off (T0) only if, before the first O send, `--role-tools off` is in the identity-checked v2
+    binary, its no-send tests pass, and research gives GO.
+  - Otherwise it runs at 2 role tool turns (T2).
+  - The choice is recorded before the first send and never switched.
+- **G2 keys:** the owner's 11:07 "as recommended" (lead session) adds two edge rules (rulings §33).
+  - If key-5 runs dry, O resumes on the remainder of keys 3 and 4 only after the frozen lines end.
+  - If keys 3 and 4 run dry first, the registered frozen lines take key-5, and O yields at its next song boundary.
+- **New Round 8 id proposed:** MG-1127, the MG-375 fullsong variants (plan_only, tool_use) on the key ring, depending on
+  MG-1101. It is the route for the 400 USD study's tools question.
