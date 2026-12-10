@@ -12,6 +12,20 @@ misses a key glued to a word prefix, for example `req-ghp_` followed by 20 or mo
 third-party key token starts only after a character that cannot be part of a key, and `-` and `_` can. Predecessor:
 MG-1031.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-default decision.
+
+- Q: May a GitHub, AWS or Slack key start directly after a letter or digit, not only after `-` or `_`? → A: Yes. Their
+  start texts are distinctive; the repository search before the change found 0 tracked lines with such a glued form
+  (`git grep -P '[A-Za-z0-9_-](gh[pousr]_[A-Za-z0-9]{20}|AKIA[0-9A-Z]{16}|xox[abprs]-[A-Za-z0-9-]{10})'`).
+- Q: May a generic `sk-` key start directly after a letter or digit? → A: No. The same search found 28 tracked lines in 17
+  files (words such as `task-and-proposal-command`); after `-` or `_` it found 0, so only those two prefixes are added.
+- Q: In which stage does the glued rule run? → A: In the second (MG-1031) stage only, after the boundary pass, so the
+  first stage stays equal to the retired passes and `core.redaction_parity` measures only real additions.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A key glued to a prefix is still redacted (Priority: P1)
