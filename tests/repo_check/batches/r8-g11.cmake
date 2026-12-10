@@ -26,3 +26,22 @@ add_test(NAME governance.r8_release_candidate
             -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/release_candidate.cmake")
 set_tests_properties(governance.r8_release_candidate PROPERTIES TIMEOUT 600 LABELS "governance"
     SKIP_REGULAR_EXPRESSION "SKIPPED:")
+# MG-1052 (R8F42-AC02, AC04, AC06): disposable candidate checks
+# (specs/1052-mg-1052-disposable-candidate-checks/contracts/candidate-checks.md).
+mg_add_repo_check(NAME governance.r8_candidate_checks_selftest CHECK candidate-checks ARGS --self-test
+    PASS_REGULAR_EXPRESSION "candidate-checks self-test: OK")
+mg_add_repo_check(NAME governance.r8_candidate_checks_data CHECK candidate-checks ARGS --validate-data
+    PASS_REGULAR_EXPRESSION "candidate-checks data: OK")
+# Planted git project (no compiler) copied, stripped of docs and run with Python hidden; pass on exit code.
+if(CMAKE_GENERATOR MATCHES "Ninja|Makefiles")
+    set(_mg_dc_make "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}")
+else()
+    set(_mg_dc_make "")
+endif()
+add_test(NAME governance.r8_disposable_candidate
+    COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DSOURCE=${PROJECT_SOURCE_DIR}"
+            "-DWORK=${CMAKE_BINARY_DIR}/r8_disposable_candidate" "-DGIT=${GIT_EXECUTABLE}"
+            "-DGENERATOR=${CMAKE_GENERATOR}" ${_mg_dc_make}
+            -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/disposable_candidate.cmake")
+set_tests_properties(governance.r8_disposable_candidate PROPERTIES TIMEOUT 600 LABELS "governance"
+    SKIP_REGULAR_EXPRESSION "SKIPPED:")

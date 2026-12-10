@@ -13,7 +13,10 @@
     "gate_manifest": {"recorders": ["engineering"], "summary": "batch gate manifest and log of the candidate"},
     "ci_run": {"recorders": ["engineering"], "summary": "Windows, Linux and macOS CI runs on the candidate"},
     "security_review": {"recorders": ["engineering", "qa"], "summary": "security and reliability checks"},
-    "docs_check": {"recorders": ["engineering"], "summary": "documentation checks on the candidate"}
+    "docs_check": {"recorders": ["engineering"], "summary": "documentation checks on the candidate"},
+    "candidate_run": {"recorders": ["engineering"], "summary": "disposable candidate run without docs and Python (MG-1052)"},
+    "mutation_map": {"recorders": ["engineering"], "summary": "critical mutation groups caught on the candidate (MG-1052)"},
+    "performance": {"recorders": ["engineering"], "summary": "performance targets measured and lost-check comparison (MG-1052)"}
   },
   "areas": [
     {"id": "authority", "title": "Authority and traceability", "blocking": true, "requires": ["trace_report", "review_signoff"]},
@@ -24,10 +27,10 @@
     {"id": "midi_daw", "title": "MIDI and DAW", "blocking": true, "requires": ["product_run", "host_report"]},
     {"id": "musician_tasks", "title": "Musician tasks", "blocking": true, "requires": ["human_task"]},
     {"id": "starter_midi", "title": "Starter MIDI", "blocking": true, "requires": ["product_run", "rights_review"]},
-    {"id": "native_kit", "title": "Native and kit", "blocking": true, "requires": ["package_check"]},
+    {"id": "native_kit", "title": "Native and kit", "blocking": true, "requires": ["package_check", "candidate_run"]},
     {"id": "independent_science", "title": "Independent science", "blocking": true, "requires": ["research_signoff"]},
-    {"id": "tests_build", "title": "Tests and build", "blocking": true, "requires": ["gate_manifest", "ci_run"]},
-    {"id": "speed_readability", "title": "Speed and readability", "blocking": true, "requires": ["review_signoff"]},
+    {"id": "tests_build", "title": "Tests and build", "blocking": true, "requires": ["gate_manifest", "ci_run", "mutation_map"]},
+    {"id": "speed_readability", "title": "Speed and readability", "blocking": true, "requires": ["review_signoff", "performance"]},
     {"id": "security_reliability", "title": "Security and reliability", "blocking": true, "requires": ["security_review"]},
     {"id": "documentation", "title": "Documentation", "blocking": true, "requires": ["docs_check", "review_signoff"]},
     {"id": "integration", "title": "Integration", "blocking": true, "requires": ["gate_manifest", "review_signoff"]}

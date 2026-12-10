@@ -19,6 +19,15 @@
       ],
       "replaces": [],
       "cases": []
+    },
+    {
+      "check": "candidate-checks",
+      "tests": [
+        "governance.r8_candidate_checks_selftest",
+        "governance.r8_candidate_checks_data"
+      ],
+      "replaces": [],
+      "cases": []
     }
   ]
 }
