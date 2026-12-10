@@ -1,0 +1,2 @@
+row bootstrap/percentile/six_units_mean (planted) estimate: product 9.75 python 2.4499999999999997 native 2.4499999999999997 (rel:1e-12): DISAGREE
+planted bootstrap/percentile/six_units_mean: caught

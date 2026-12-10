@@ -1,0 +1,17 @@
+MG-1049 scope check (FR-012/SC-004, FR-014), 2026-12-10T04:36Z, base 25c94514d (MG-1026 merge) .. HEAD 4859481b3
+git diff --stat 25c94514d..HEAD -- src include scripts/experiments tests/r6/theory/fixtures tests/r6/theory/fixtures-v2:
+(empty above = no change; tests/r6/theory/voice/voice_checkers_check.cpp changes under MG-1050 T008, not MG-1049)
+
+FR-014 build/data paths: grep of tests/oracles/theory/Register.cmake for target_compile_definitions, /FI, -include, target_include_directories:
+none
+file opens in the oracle sources (ifstream/fopen/readJsonFile):
+tests/oracles/theory/main.cpp:45:    std::ifstream in(path, std::ios::binary);
+only readFile(path) on the paths given on the command line (check NOTES, compare RESULT EXPECTED)
+quoted includes in the oracle sources (all oracle-local or the shared oracle JSON reader; no product header):
+tests/oracles/theory/main.cpp:10:#include "rules.h"
+tests/oracles/theory/passage.cpp:3:#include "passage.h"
+tests/oracles/theory/pyout.cpp:2:#include "pyout.h"
+tests/oracles/theory/rules.cpp:4:#include "rules.h"
+tests/oracles/theory/passage.h:8:#include "../metric_family/json.h"
+tests/oracles/theory/passage.h:9:#include "pyout.h"
+tests/oracles/theory/rules.h:4:#include "passage.h"

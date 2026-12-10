@@ -1,0 +1,9 @@
+{
+ "working": "definitions 12.3: an empty passage gives key null, reason empty",
+ "key": {
+  "key": null,
+  "reason": "empty",
+  "tied": false
+ },
+ "tol": {}
+}

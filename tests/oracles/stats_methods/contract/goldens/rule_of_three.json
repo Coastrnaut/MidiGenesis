@@ -1,0 +1,50 @@
+{
+ "method": "rule_of_three",
+ "cases": [
+  {
+   "name": "zero_of_30",
+   "args": {
+    "events": 0,
+    "n": 30
+   },
+   "expect": {
+    "upper": 0.1
+   },
+   "tol": {
+    "upper": "exact"
+   },
+   "working": "3 / 30 = 0.1 (Hanley and Lippman-Hand 1983)",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "zero_of_300",
+   "args": {
+    "events": 0,
+    "n": 300
+   },
+   "expect": {
+    "upper": 0.01
+   },
+   "tol": {
+    "upper": "exact"
+   },
+   "working": "3 / 300 = 0.01",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "n_zero",
+   "args": {
+    "events": 0,
+    "n": 0
+   },
+   "expect": {
+    "upper": null
+   },
+   "tol": {
+    "upper": "exact"
+   },
+   "working": "n = 0: undefined, null with reason \"n is 0\"",
+   "published_anchor": "not reached"
+  }
+ ]
+}

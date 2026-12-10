@@ -25,7 +25,9 @@ endmacro()
 
 set(_cols entry invariant kind test assertion successor notes)
 set(_kinds native-new retained harness pending)
-set(_native evidence.r8_inv_step_loops evidence.r8_inv_pair_fields evidence.r8_inv_by_construction)
+# MG-1050 adds the E51/E52 boundary test of the independent theory oracle (tests/oracles/theory/boundary).
+set(_native evidence.r8_inv_step_loops evidence.r8_inv_pair_fields evidence.r8_inv_by_construction
+    oracle.theory_entry_boundary)
 set(_extra_required E29 E31)
 
 # Reads a tab-separated file into the list variable <out> (one item per non-blank line, header first); `;`, `[` and

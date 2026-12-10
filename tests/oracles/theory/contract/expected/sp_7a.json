@@ -1,0 +1,15 @@
+{
+ "working": "definitions 7 worked example 7a: S-A 16 > 12: finding at 1:1 (S, A)",
+ "findings": [
+  {
+   "rule_id": "vl.spacing_upper",
+   "tick": 0,
+   "voices": [
+    "S",
+    "A"
+   ],
+   "severity": "warning"
+  }
+ ],
+ "tol": {}
+}

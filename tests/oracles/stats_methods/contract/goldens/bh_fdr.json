@@ -1,0 +1,183 @@
+{
+ "method": "bh_fdr",
+ "cases": [
+  {
+   "name": "worked_four",
+   "args": {
+    "p": [
+     0.01,
+     0.04,
+     0.03,
+     0.005
+    ]
+   },
+   "expect": {
+    "adjusted_p": [
+     0.02,
+     0.04,
+     0.04,
+     0.02
+    ],
+    "rejected": 4
+   },
+   "tol": {
+    "adjusted_p": "exact",
+    "rejected": "exact"
+   },
+   "working": "Benjamini-Hochberg 1995: sort by (p, index); adjusted p_(i) = min_{j>=i} min(1, m p_(j) / j); rejected = #{adjusted <= q 0.05}; p = [0.01, 0.04, 0.03, 0.005] -> adjusted [0.02, 0.04, 0.04, 0.02] (input order), rejected 4",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "unsorted_five",
+   "args": {
+    "p": [
+     0.2,
+     0.001,
+     0.049,
+     0.5,
+     0.012
+    ]
+   },
+   "expect": {
+    "adjusted_p": [
+     0.25,
+     0.005,
+     0.08166666666666667,
+     0.5,
+     0.03
+    ],
+    "rejected": 2
+   },
+   "tol": {
+    "adjusted_p": "exact",
+    "rejected": "exact"
+   },
+   "working": "Benjamini-Hochberg 1995: sort by (p, index); adjusted p_(i) = min_{j>=i} min(1, m p_(j) / j); rejected = #{adjusted <= q 0.05}; p = [0.2, 0.001, 0.049, 0.5, 0.012] -> adjusted [0.25, 0.005, 0.08166666666666667, 0.5, 0.03] (input order), rejected 2",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "tied",
+   "args": {
+    "p": [
+     0.02,
+     0.01,
+     0.02,
+     0.04
+    ]
+   },
+   "expect": {
+    "adjusted_p": [
+     0.02666666666666667,
+     0.02666666666666667,
+     0.02666666666666667,
+     0.04
+    ],
+    "rejected": 4
+   },
+   "tol": {
+    "adjusted_p": "exact",
+    "rejected": "exact"
+   },
+   "working": "Benjamini-Hochberg 1995: sort by (p, index); adjusted p_(i) = min_{j>=i} min(1, m p_(j) / j); rejected = #{adjusted <= q 0.05}; p = [0.02, 0.01, 0.02, 0.04] -> adjusted [0.02666666666666667, 0.02666666666666667, 0.02666666666666667, 0.04] (input order), rejected 4",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "all_equal",
+   "args": {
+    "p": [
+     0.03,
+     0.03,
+     0.03
+    ]
+   },
+   "expect": {
+    "adjusted_p": [
+     0.03,
+     0.03,
+     0.03
+    ],
+    "rejected": 3
+   },
+   "tol": {
+    "adjusted_p": "exact",
+    "rejected": "exact"
+   },
+   "working": "Benjamini-Hochberg 1995: sort by (p, index); adjusted p_(i) = min_{j>=i} min(1, m p_(j) / j); rejected = #{adjusted <= q 0.05}; p = [0.03, 0.03, 0.03] -> adjusted [0.03, 0.03, 0.03] (input order), rejected 3",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "single",
+   "args": {
+    "p": [
+     0.04
+    ]
+   },
+   "expect": {
+    "adjusted_p": [
+     0.04
+    ],
+    "rejected": 1
+   },
+   "tol": {
+    "adjusted_p": "exact",
+    "rejected": "exact"
+   },
+   "working": "Benjamini-Hochberg 1995: sort by (p, index); adjusted p_(i) = min_{j>=i} min(1, m p_(j) / j); rejected = #{adjusted <= q 0.05}; p = [0.04] -> adjusted [0.04] (input order), rejected 1",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "p_one_capped",
+   "args": {
+    "p": [
+     1.0,
+     0.001,
+     0.6
+    ]
+   },
+   "expect": {
+    "adjusted_p": [
+     1.0,
+     0.003,
+     0.8999999999999999
+    ],
+    "rejected": 1
+   },
+   "tol": {
+    "adjusted_p": "exact",
+    "rejected": "exact"
+   },
+   "working": "Benjamini-Hochberg 1995: sort by (p, index); adjusted p_(i) = min_{j>=i} min(1, m p_(j) / j); rejected = #{adjusted <= q 0.05}; p = [1.0, 0.001, 0.6] -> adjusted [1.0, 0.003, 0.8999999999999999] (input order), rejected 1",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "benjamini_hochberg_1995_section4",
+   "args": {
+    "p": [
+     0.0001,
+     0.0004,
+     0.0019,
+     0.0095,
+     0.0201,
+     0.0278,
+     0.0298,
+     0.0344,
+     0.0459,
+     0.324,
+     0.4262,
+     0.5719,
+     0.6528,
+     0.759,
+     1.0
+    ]
+   },
+   "expect": {
+    "rejected": 4
+   },
+   "tol": {
+    "rejected": "exact"
+   },
+   "working": "Benjamini-Hochberg 1995: sort by (p, index); adjusted p_(i) = min_{j>=i} min(1, m p_(j) / j); rejected = #{adjusted <= q 0.05}; the four smallest p are rejected at q = 0.05 (adjusted [0.0015, 0.003, 0.0095, 0.035625, 0.0603, 0.06385714285714286, 0.06385714285714286, 0.0645, 0.0765, 0.48600000000000004, 0.5811818181818182, 0.714875, 0.7532307692307694, 0.8132142857142857, 1.0])",
+   "published_anchor": "Benjamini and Hochberg 1995 section 4: four rejections, as quoted with its citation in tests/r6/stats/reference/bh_fdr.json (the paper was not opened in this session)"
+  }
+ ]
+}

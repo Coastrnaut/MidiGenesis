@@ -1,0 +1,16 @@
+{
+ "method": "bh_fdr",
+ "expect_exit": 5,
+ "expect_field": "p[1]",
+ "cases": [
+  {
+   "name": "p_above_one",
+   "args": {
+    "p": [
+     0.01,
+     1.5
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "working": "definitions 11 worked example 11d: IV -> I: PC",
+ "findings": [
+  {
+   "rule_id": "cad.type",
+   "subtype": "PC",
+   "tick": 1920,
+   "voices": [
+    "S",
+    "B"
+   ],
+   "severity": "info"
+  }
+ ],
+ "tol": {}
+}

@@ -8,6 +8,26 @@
   ],
   "rules": [
     {
+      "glob": "tests/oracles/fileformat/contract/*",
+      "class": "input",
+      "why": "MG-1037 (Round 8 F11-1) SMF oracle contract: manifest.sha256 pins the hand-typed fixture bytes (contract/mid) and the nine G17 corrupt files with the S6 values, and README.md cites the S6 source digest; provenance of test input checked by oracle.smf_contract, not an output pin"
+    },
+    {
+      "glob": "tests/oracles/stats_methods/contract/*",
+      "class": "input",
+      "why": "MG-1047 (Round 8 F34) independent statistics oracle contract: manifest.sha256 pins the hand-written goldens, planted and invalid case files; provenance of test input checked by oracle.stats_methods_contract, not an output pin"
+    },
+    {
+      "glob": "tests/oracles/theory/contract/*",
+      "class": "input",
+      "why": "MG-1049 (Round 8 F34) independent theory oracle contract: manifest.sha256 pins the hand-written notes, expected and planted files; provenance of test input checked by oracle.theory_contract, not an output pin"
+    },
+    {
+      "glob": "tests/oracles/lock/contract/*",
+      "class": "input",
+      "why": "MG-1102 (Round 8) independent lock and edit-cost oracle contract: manifest.sha256 pins the hand-typed hex listings, the derived mid fixtures and expected.json; provenance of test input checked by oracle.lock_contract, not an output pin"
+    },
+    {
       "glob": "tests/r6/*/fixtures/MANIFEST.json",
       "class": "input",
       "why": "MG-976..982 (Round 7 HD/HE) entry fixture manifests (mg.r7.entry_fixtures/1): the sha256 of each captured or planted fixture file, provenance of the test input, not an output pin; research.r6_eNN checks the files against them"
@@ -821,16 +841,6 @@
       "glob": "tests/evidence/registry/registry.cmake",
       "class": "input",
       "why": "MG-908 registry test: the all-zero digest is a planted wrong entry hash for the entry_hash_mismatch case, test input, not an output pin"
-    },
-    {
-      "glob": "tests/evidence/audit/rules-*.json",
-      "class": "input",
-      "why": "MG-1110 audit rules fixtures: rules_doc_sha256 names the research rules document (r14-audit-rules.md at c9160a445, r14-brief-authoring.md at 88ef63c85) the fixture was transcribed from; the tool reports it, it is not an output pin"
-    },
-    {
-      "glob": "tests/evidence/audit/audit.cmake",
-      "class": "input",
-      "why": "MG-1110 audit test: planted HMAC keys (hex form) written to a temporary folder for the key-leak scan, test inputs, not output pins"
     },
     {
       "glob": "tests/evidence/registry/transcript.cmake",
@@ -6485,6 +6495,54 @@
       "class": "input",
       "count": 1,
       "why": "MG-1003 spec history citation driver: the all-zero sha256 is a planted wrong record digest written into a copied citation file (the verify negative case), test input only"
+    },
+    {
+      "path": "tests/oracles/fileformat/contract/README.md",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1037 (Round 8 F11-1) SMF oracle contract: manifest.sha256 pins the hand-typed fixture bytes (contract/mid) and the nine G17 corrupt files with the S6 values, and README.md cites the S6 source digest; provenance of test input checked by oracle.smf_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/fileformat/contract/manifest.sha256",
+      "class": "input",
+      "count": 35,
+      "why": "MG-1037 (Round 8 F11-1) SMF oracle contract: manifest.sha256 pins the hand-typed fixture bytes (contract/mid) and the nine G17 corrupt files with the S6 values, and README.md cites the S6 source digest; provenance of test input checked by oracle.smf_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/lock/LockContract.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1102 (Round 8) independent lock and edit-cost oracle contract: the sha256 of the S-6 case file (docs/lab/research-review-audit/s6-golden-cases.md at 41942816c) that expected.json must name; an input identity checked by oracle.lock_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/lock/contract/expected.json",
+      "class": "input",
+      "count": 10,
+      "why": "MG-1102 (Round 8) independent lock and edit-cost oracle contract: the S-6 source digest and the nine G17 corrupt-file digests copied from S-6; input identities checked by oracle.lock_contract, not output pins"
+    },
+    {
+      "path": "tests/oracles/lock/contract/manifest.sha256",
+      "class": "input",
+      "count": 47,
+      "why": "MG-1102 (Round 8) independent lock and edit-cost oracle contract: manifest.sha256 pins the hand-typed hex listings, the derived mid fixtures and expected.json; provenance of test input checked by oracle.lock_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/stats_methods/contract/manifest.sha256",
+      "class": "input",
+      "count": 69,
+      "why": "MG-1047 (Round 8 F34) and MG-1048 independent statistics oracle contract: manifest.sha256 pins the hand-written goldens, planted, invalid and index-matrix case files and the PCG32 vector; provenance of test input checked by oracle.stats_methods_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/theory/contract/manifest.sha256",
+      "class": "input",
+      "count": 73,
+      "why": "MG-1049 (Round 8 F34) independent theory oracle contract: manifest.sha256 pins the hand-written notes, expected and planted files; provenance of test input checked by oracle.theory_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/theory/passage.cpp",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1049 (Round 8 F34) theory oracle: the sha256 of the theory definitions files (v1 and v2) that the Python reference reports in its output, reproduced as an input identity (provenance of the definitions read); checked byte for byte by oracle.theory_parity, not an output pin"
     },
     {
       "path": "tests/r6/album_arc/r6_studio_album_arc.cmake",

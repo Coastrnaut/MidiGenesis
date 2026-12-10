@@ -1,0 +1,16 @@
+{
+ "method": "wilcoxon_signed_rank_exact",
+ "expect_exit": 5,
+ "expect_field": "diffs[1]",
+ "cases": [
+  {
+   "name": "nan_text",
+   "args": {
+    "diffs": [
+     1,
+     "NaN"
+    ]
+   }
+  }
+ ]
+}

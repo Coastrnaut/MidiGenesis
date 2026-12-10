@@ -2,7 +2,9 @@
 #include "midigenesis/export/package.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
@@ -10,12 +12,17 @@
 #include <ostream>
 #include <set>
 #include <sstream>
+#include <system_error>
 #include <tuple>
 
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
+
+namespace mg::platform::detail {
+unsigned long currentProcessId();  // the platform seam of MG-1025 (platform_windows.cpp / platform_posix.cpp)
+}
 
 namespace mg::exporter {
 
@@ -684,20 +691,53 @@ std::vector<std::uint8_t> trackFile(const Composition& c, std::size_t ti) {
     midi::namePartFile(f);  // SMF export version 2: the part name is the first track name a DAW sees
     return midi::writeSmf(f);
 }
+
+// MG-1041 (FR-001, Clarifications answer 3): a token no other export call shares (process id, steady clock and a
+// process-wide counter), so a helper folder never collides with a user folder or another call's folder.
+std::string helperToken() {
+    static std::atomic<unsigned long long> counter{0};
+    char token[64];
+    std::snprintf(token, sizeof token, "%llx-%llx-%llx", static_cast<unsigned long long>(platform::detail::currentProcessId()),
+                  static_cast<unsigned long long>(std::chrono::steady_clock::now().time_since_epoch().count()), counter.fetch_add(1) + 1);
+    return token;
+}
+
+// MG-1041 (FR-005): a ".." segment between separators or at either end of the requested name.
+bool hasDotDotSegment(const std::string& name) {
+    std::size_t start = 0;
+    while (true) {
+        const std::size_t sep = name.find_first_of("/\\", start);
+        if (name.substr(start, sep == std::string::npos ? std::string::npos : sep - start) == "..") return true;
+        if (sep == std::string::npos) return false;
+        start = sep + 1;
+    }
+}
 }  // namespace
 
 Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeRequest* request, const std::string& parentDir, const std::string& name, const BundleOptions& opt) {
     using R = Result<BundleResult>;
+    if (hasDotDotSegment(name)) return R::fail("bundle.unsafe_name", "the bundle name '" + name + "' has a '..' segment (refused, nothing written)");
     std::string safe = safeFileName(name);
     fs::path parent = pathFromUtf8(parentDir);
     std::error_code ec;
     if (!fs::is_directory(parent, ec)) return R::fail("bundle.no_parent", "parent directory does not exist");
     fs::path finalDir = parent / pathFromUtf8(safe);
-    fs::path staging = parent / pathFromUtf8(safe + ".partial");
-    fs::remove_all(staging, ec);
-    fs::create_directories(staging / "tracks", ec);
-    fs::create_directories(staging / "variations", ec);
-    if (ec) return R::fail("bundle.io", "cannot create staging directory");
+    if (finalDir.parent_path() != parent || finalDir.filename() != pathFromUtf8(safe))
+        return R::fail("bundle.unsafe_name", "the bundle name '" + name + "' does not give a folder directly inside the parent");
+    const bool hadOld = fs::exists(finalDir, ec);
+    if (hadOld && !opt.replace) return R::fail("bundle.exists", "a bundle named '" + safe + "' already exists (pass replace to replace it)");
+    if (hadOld && !fs::is_directory(finalDir, ec)) return R::fail("bundle.exists", "'" + safe + "' exists and is not a bundle folder (never replaced)");
+    const std::string token = helperToken();
+    fs::path staging = parent / pathFromUtf8(safe + ".partial-" + token);
+    if (fs::exists(staging, ec)) return R::fail("bundle.io", "the staging folder name is already taken");
+    bool stagingOk = fs::create_directory(staging, ec) && !ec;
+    stagingOk = stagingOk && fs::create_directory(staging / "tracks", ec) && !ec;
+    stagingOk = stagingOk && fs::create_directory(staging / "variations", ec) && !ec;
+    if (!stagingOk) {
+        std::error_code e2;
+        if (fs::exists(staging, e2)) fs::remove_all(staging, e2);
+        return R::fail("bundle.io", "cannot create staging directory");
+    }
     Json files = Json::object();
     std::vector<std::string> written;
     bool injected = false;
@@ -712,7 +752,8 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         return okStatus();
     };
     auto writeText = [&](const std::string& rel, const std::string& text) { return writeBytes(rel, std::vector<std::uint8_t>(text.begin(), text.end())); };
-#define MG_TRY(expr) do { auto _st = (expr); if (!_st) { cleanup(); return _st.error(); } } while (0)
+// MG-1041 (FR-008): a failed file write is bundle.io (the cause stays in the message); this call's staging is removed.
+#define MG_TRY(expr) do { auto _st = (expr); if (!_st) { cleanup(); return R::fail("bundle.io", "[" + _st.error().code + "] " + _st.error().message); } } while (0)
     midi::SmfExportReport midiReport;
     MG_TRY(writeBytes("full_composition.mid", midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport))));
     Json chords = Json::array();
@@ -801,24 +842,45 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     manifest["noteCount"] = static_cast<std::int64_t>(notes);
     manifest["audio"] = audioInfo;
     manifest["files"] = files;
+    // MG-1041 (FR-006, Clarifications answer 5): the repeat-export identity contract of this bundle.
+    {
+        Json identity = Json::object();
+        Json same = Json::array();
+        for (const char* pattern : {"*.mid", "*.json", "score.musicxml"}) same.push(Json(std::string(pattern)));
+        identity["byte_identical"] = same;
+        Json build = Json::array();
+        for (const char* field : {"generation_settings.json:engineVersion", "generation_settings.json:build", "generation_settings.json:environment.compiler"})
+            build.push(Json(std::string(field)));
+        identity["build_dependent"] = build;
+        identity["audio"] = "preview.wav depends on the audio backend and is outside the MIDI identity";
+        manifest["identity"] = identity;
+    }
     std::string manText = manifest.dump(1) + "\n";
     {
         auto st = midi::writeFileAtomic(pathToUtf8(staging / "manifest.json"), std::vector<std::uint8_t>(manText.begin(), manText.end()));
-        if (!st) { cleanup(); return st.error(); }
+        if (!st) { cleanup(); return R::fail("bundle.io", "[" + st.error().code + "] " + st.error().message); }
     }
 #undef MG_TRY
-    // Atomic swap: keep the previous bundle until the new one is in place.
-    fs::path old = parent / pathFromUtf8(safe + ".previous");
-    fs::remove_all(old, ec);
-    bool hadOld = fs::exists(finalDir, ec);
-    if (hadOld) { fs::rename(finalDir, old, ec); if (ec) { cleanup(); return R::fail("bundle.swap", "cannot move existing bundle aside"); } }
-    fs::rename(staging, finalDir, ec);
-    if (ec) {
-        if (hadOld) { std::error_code e3; fs::rename(old, finalDir, e3); }
+    // MG-1041 (FR-002, FR-003): the target is checked again (it may have appeared meanwhile); the previous bundle moves
+    // to a folder of this call only after the new one is complete and is removed only after the new one is in place.
+    const bool oldNow = fs::exists(finalDir, ec);
+    if (oldNow && (!opt.replace || !fs::is_directory(finalDir, ec))) {
         cleanup();
-        return R::fail("bundle.swap", "cannot move new bundle into place; previous bundle restored");
+        return R::fail("bundle.exists", "'" + safe + "' appeared during export (never replaced)");
     }
-    if (hadOld) fs::remove_all(old, ec);
+    fs::path old = parent / pathFromUtf8(safe + ".previous-" + token);
+    if (oldNow) { fs::rename(finalDir, old, ec); if (ec) { cleanup(); return R::fail("bundle.swap", "cannot move existing bundle aside; it was not changed"); } }
+    if (opt.failAfterSwap) ec = std::make_error_code(std::errc::io_error);
+    else fs::rename(staging, finalDir, ec);
+    if (ec) {
+        bool restored = true;
+        if (oldNow) { std::error_code e3; fs::rename(old, finalDir, e3); restored = !e3; }
+        cleanup();
+        return R::fail("bundle.swap", oldNow ? (restored ? "cannot move new bundle into place; previous bundle restored"
+                                                         : "cannot move new bundle into place; previous bundle NOT restored, it is in " + pathToUtf8(old))
+                                             : "cannot move new bundle into place");
+    }
+    if (oldNow) fs::remove_all(old, ec);
     written.push_back("manifest.json");
     return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}, midiReport.describe(), std::move(dropReport)};
 }

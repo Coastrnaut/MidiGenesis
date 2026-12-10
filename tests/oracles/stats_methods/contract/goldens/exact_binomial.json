@@ -1,0 +1,105 @@
+{
+ "method": "exact_binomial",
+ "cases": [
+  {
+   "name": "zero_of_5",
+   "args": {
+    "k": 0,
+    "n": 5,
+    "p0": 0.5
+   },
+   "expect": {
+    "p_greater": 1.0,
+    "p_less": 0.03125,
+    "p_two_sided": 0.0625
+   },
+   "tol": {
+    "p_greater": "exact",
+    "p_less": "exact",
+    "p_two_sided": "exact"
+   },
+   "working": "pmf of Bin(5, 0.5) = ['1/32', '5/32', '5/16', '5/16', '5/32', '1/32']; P(X >= 0) = 1, P(X <= 0) = 1/32; two-sided = sum of pmf <= P(0) x (1 + 1e-7) = 1/16 (method of small p-values)",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "five_of_5",
+   "args": {
+    "k": 5,
+    "n": 5,
+    "p0": 0.5
+   },
+   "expect": {
+    "p_greater": 0.03125,
+    "p_less": 1.0,
+    "p_two_sided": 0.0625
+   },
+   "tol": {
+    "p_greater": "exact",
+    "p_less": "exact",
+    "p_two_sided": "exact"
+   },
+   "working": "pmf of Bin(5, 0.5) = ['1/32', '5/32', '5/16', '5/16', '5/32', '1/32']; P(X >= 5) = 1/32, P(X <= 5) = 1; two-sided = sum of pmf <= P(5) x (1 + 1e-7) = 1/16 (method of small p-values)",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "three_of_10",
+   "args": {
+    "k": 3,
+    "n": 10,
+    "p0": 0.5
+   },
+   "expect": {
+    "p_greater": 0.9453125,
+    "p_less": 0.171875,
+    "p_two_sided": 0.34375
+   },
+   "tol": {
+    "p_greater": "exact",
+    "p_less": "exact",
+    "p_two_sided": "exact"
+   },
+   "working": "pmf of Bin(10, 0.5) = ['1/1024', '5/512', '45/1024', '15/128', '105/512', '63/256', '105/512', '15/128', '45/1024', '5/512', '1/1024']; P(X >= 3) = 121/128, P(X <= 3) = 11/64; two-sided = sum of pmf <= P(3) x (1 + 1e-7) = 11/32 (method of small p-values)",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "asymmetric_p0",
+   "args": {
+    "k": 2,
+    "n": 5,
+    "p0": 0.2
+   },
+   "expect": {
+    "p_greater": 0.26272,
+    "p_less": 0.94208,
+    "p_two_sided": 0.26272
+   },
+   "tol": {
+    "p_greater": "rel:1e-12",
+    "p_less": "rel:1e-12",
+    "p_two_sided": "rel:1e-12"
+   },
+   "working": "pmf of Bin(5, 0.2) = ['1024/3125', '256/625', '128/625', '32/625', '4/625', '1/3125']; P(X >= 2) = 821/3125, P(X <= 2) = 2944/3125; two-sided = sum of pmf <= P(2) x (1 + 1e-7) = 821/3125 (method of small p-values)",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "n_zero",
+   "args": {
+    "k": 0,
+    "n": 0,
+    "p0": 0.5
+   },
+   "expect": {
+    "p_greater": 1.0,
+    "p_less": 1.0,
+    "p_two_sided": 1.0
+   },
+   "tol": {
+    "p_greater": "exact",
+    "p_less": "exact",
+    "p_two_sided": "exact"
+   },
+   "working": "n = 0: every p is 1",
+   "published_anchor": "not reached"
+  }
+ ]
+}

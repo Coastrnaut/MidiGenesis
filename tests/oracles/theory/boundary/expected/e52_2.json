@@ -1,0 +1,14 @@
+{
+ "entry": "E52",
+ "profile": "kk",
+ "working": "x (beats) = {'C': 1, 'D': 1, 'E': 1, 'F': 1, 'G': 1, 'A': 3, 'B': 1}; Pearson r against the 24 kk rotations (sums in exact fractions, square root in double): best A minor 0.8796, runner-up A major 0.5950",
+ "key": {
+  "key": {
+   "tonic_pc": 9,
+   "mode": "minor"
+  },
+  "tied": false,
+  "margin": 0.2846,
+  "tol": "abs:0.00005"
+ }
+}

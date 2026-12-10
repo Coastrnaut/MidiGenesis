@@ -1,0 +1,18 @@
+# MG-1037 R8F11-AC01: format 1, 3 tracks, division 480. Hand-typed from SMF 1.0. Offsets in [] are file offsets.
+4D 54 68 64 | 00 00 00 06 | 00 01 | 00 03 | 01 E0          # [0] MThd, len 6, format 1, 3 tracks, 480
+4D 54 72 6B | 00 00 00 13                                   # [14] MTrk 0, length 19
+00 FF 51 03 07 A1 20                                        # t0 tempo 500000
+00 FF 58 04 04 02 18 08                                     # t0 time signature 4/4
+00 FF 2F 00                                                 # t0 end of track
+4D 54 72 6B | 00 00 00 19                                   # [41] MTrk 1, length 25
+00 FF 03 05 50 69 61 6E 6F                                  # t0 name "Piano"
+00 C0 00                                                    # t0 program 0 ch 0
+00 90 3C 64                                                 # t0 note-on 60 vel 100
+83 60 80 3C 40                                              # t480 note-off 60
+00 FF 2F 00                                                 # t480 end of track
+4D 54 72 6B | 00 00 00 18                                   # [74] MTrk 2, length 24
+00 FF 03 04 42 61 73 73                                     # t0 name "Bass"
+00 C1 21                                                    # t0 program 33 ch 1
+00 91 24 5A                                                 # t0 note-on 36 vel 90
+87 40 81 24 40                                              # t960 note-off 36
+00 FF 2F 00                                                 # t960 end of track
