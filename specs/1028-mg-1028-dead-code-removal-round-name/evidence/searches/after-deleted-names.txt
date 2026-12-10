@@ -38,3 +38,15 @@ tools/repo_check/checks/scripted_journeys.cpp:66
 tools/repo_check/checks/song_craft_register.cpp:1
 tools/repo_check/checks/user_guides.cpp:1
 tools/repo_check/checks/user_guides.cpp:801
+# deleted-definition searches (T019, tools/ tests/ src/ include/ cmake/ .github/)
+std::string asciiLower(	defs-in-tools/repo_check=0
+std::string trim(	defs-in-tools/repo_check=0
+uint32_t crc32(	defs-in-tools/repo_check=0
+std::string sha256Hex(	defs-in-tools/repo_check=4
+doc_jobs.h	local join/split/replaceAll definitions=0
+golden_util.h	local join/split/replaceAll definitions=0
+note_text.h	local join/split/replaceAll definitions=0
+py_values.h	local join/split/replaceAll definitions=0
+pystyle.h	local join/split/replaceAll definitions=0
+../helpers/py_json.h	local join/split/replaceAll definitions=1
+# the 4 sha256Hex(std::string_view) hits are the kept adapters of caller-map.tsv row 12; py_json.h split is Python str.split() with no separator (whitespace runs), a different behaviour from mg::text::split, not a duplicate (kept)
