@@ -14,6 +14,17 @@
 - The plan entry fixes no file list. This spec therefore defines the **procedure and the acceptance rules** every row of the second map must meet, following the pattern of D1-D6 (MG-1115..MG-1120): each engineering reader of a moved or merged research file is repointed to a pinned source or a fixture before the file moves, and research performs the text merge.
 - When the map lands, its row list, readers and per-row tests are added by a wording note (`mg_ledger wording`), with no new id (plan entry).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: the plan entry is a placeholder, so each answer is a recorded reversible default (reported in the hand-back).
+
+- Q: Is it acceptable to write a testable spec before the map exists, given the plan entry says acceptance comes from the map? → A: Yes: the spec fixes the procedure and the acceptance rules (FR-002..FR-008) that apply to any row; the map adds rows and per-row tests by a wording note, which changes no FR or SC id.
+- Q: What if a map row's reader is product code under `src/`? → A: Route it to MG-1113's resource-move procedure by a wording note; this feature only handles test, tool, script, cmake and CI readers of research prose.
+- Q: How are readers found? → A: A case-sensitive path search over tests/, tools/, scripts/, cmake/, src/, .github/ and CMakeLists files for each row path and its basename, pruning `out/r6-holdout` first; every hit goes into the reader table.
+- Q: Is a reader allowed to keep reading a moved file through a pinned git object forever? → A: Yes, if the pin records commit, path and sha256 and the test checks the sha256; that is the same rule D1-D6 use.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Readers move before research files move (Priority: P1)
