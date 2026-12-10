@@ -32,14 +32,14 @@ wrappers (`-DMODE=try`, -j 8, below-normal, ctest -j 4 --timeout 900).
 
 **Independent test**: `evidence.r7_endpoint_poller` and the evidence exec/bound tests unchanged.
 
-- [ ] T009 [US2] Record the poller tests' outputs before the change (`ctest -R "^evidence\." -j 4 --timeout 900`, save the list of results)
-- [ ] T010 [US2] Move `tools/evidence/poll/poll_main.cpp` :94 (bound query), :213 (non-Windows exec) and :407 (exec) to `runBounded` with their current timeouts, maxOut = maxErr = 64 MiB, env/cwd/stdin file from `launch`; keep the records (timeout -> null exit code, start failure -> exit 3 and the same stderr line, stdout/stderr files written as today); leave :240 on `off::Child`
-- [ ] T011 [US2] Rerun the poller tests and compare with T009
+- [x] T009 [US2] Record the poller tests' outputs before the change (`ctest -R "^evidence\." -j 4 --timeout 900`, save the list of results)
+- [x] T010 [US2] Move `tools/evidence/poll/poll_main.cpp` :94 (bound query), :213 (non-Windows exec) and :407 (exec) to `runBounded` with their current timeouts, maxOut = maxErr = 64 MiB, env/cwd/stdin file from `launch`; keep the records (timeout -> null exit code, start failure -> exit 3 and the same stderr line, stdout/stderr files written as today); leave :240 on `off::Child`
+- [x] T011 [US2] Rerun the poller tests and compare with T009
 
 ## Phase 5: Polish
 
-- [ ] T012 Build Release through the build token; targeted tests through the test token: `^core\.util_run_bounded_`, `^evidence\.`, `^(governance|docs)\.` (only the four known failures)
-- [ ] T013 Confirm `tests/harness/subprocess.*`, `tools/repo_check/checks/offline_probe_os*`, `platform::runCommand`/`runShellPipe` and `src/CMakeLists.txt` unchanged (SC-005, FR-008)
+- [x] T012 Build Release through the build token; targeted tests through the test token: `^core\.util_run_bounded_`, `^evidence\.`, `^(governance|docs)\.` (only the four known failures)
+- [x] T013 Confirm `tests/harness/subprocess.*`, `tools/repo_check/checks/offline_probe_os*`, `platform::runCommand`/`runShellPipe` and `src/CMakeLists.txt` unchanged (SC-005, FR-008)
 
 ## Dependencies & Execution Order
 
@@ -66,3 +66,10 @@ MVP = US1 (AC04). Then US2. WIP commit per phase.
   (0xC0000142 / 0xC000012D with no output) is StartFailed with the exit code kept; POSIX reports a signal end as the
   negated signal number. POSIX code is not compiled locally (no Linux toolchain in this slot); the Linux and macOS CI
   jobs compile it.
+- T009/T011: `^evidence\.` before the poller move (build d6cc2c2bc) and after it (5678cf59a): the same 134 tests with
+  the same per-test results (130 passed, 4 r8_kit_ctl skipped), evidence.r7_endpoint_poller passed both times; the
+  merged build (278dc58fa) passes it again.
+- T012: core.util_run_bounded_{exit,timeout,json,cap,start_failed,args} 6/6 passed on 278dc58fa; governance/docs as in
+  MG-1022 T014 (only the known EBR-007).
+- T013: `git diff 23aa63791` shows no change to tests/harness, tools/repo_check/checks/offline_probe_os*,
+  src/CMakeLists.txt or platform::runCommand/runShellPipe.

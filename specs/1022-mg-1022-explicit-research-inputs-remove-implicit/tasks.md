@@ -40,7 +40,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T014 Build through the token, run cli.r8_explicit_inputs, governance.r8_reader_docs_reads*, cli.r7_corpus*, the theory fixture and stats power tests, governance.r6_cli_parity*, cli.r6_parity_*, the e32/e47/e48/e52 entry tests and `^(governance|docs)\.`; record counts here; report generated-view staleness (command catalog) to the lead instead of editing it
+- [x] T014 Build through the token, run cli.r8_explicit_inputs, governance.r8_reader_docs_reads*, cli.r7_corpus*, the theory fixture and stats power tests, governance.r6_cli_parity*, cli.r6_parity_*, the e32/e47/e48/e52 entry tests and `^(governance|docs)\.`; record counts here; report generated-view staleness (command catalog) to the lead instead of editing it
 - [x] T015 Confirm by search that no product source names `docs/lab/engineering/protocol`, `docs/lab/p1`, `docs/lab/round6/experiments-r6.md`, `evidence-build.json` or `theory-definitions.md` as a path (comments citing history are allowed) and record the result here
 
 ## Dependencies
@@ -73,3 +73,13 @@ MVP: US1 + US2 together (removing a default without the refusal would be unsafe)
   src/theory/fixtures_v1.cpp DEFINITIONS (the path recorded in the manifest, never opened). tools/evidence
   (mg_evidence: build_record, cleanroom, experiments.h, reproduce) keeps its own registration paths; those are the
   research tool's inputs, outside this feature's 7 reader files (historical mode handed to F46).
+- T014 (2026-12-10, slot-3, Release Ninja build of 278dc58fa + 75b52c0ae + the cli.r8_explicit_inputs fixes): targeted
+  run of cli/mcp/studio/governance/docs/theory/r6/r7/r8/evidence plus core.r6_corpus/r7_corpus/r7_theory/r7_stats/
+  r6_theory/util_run_bounded/mg1032 and the holdout-named tests, -LE generated-staleness: 953 of 960 passed; the 7 others
+  reran at -j 4: cli.r8_explicit_inputs `OK (6/6 equal, 9/9 refused by name, 1/1 docs default ignored)`, cli.r6_studio_
+  catalog_sufficiency, governance.r6_stats_parity, governance.r6_spec_frozen_at_gate, governance.r7_tests_no_holdout_names
+  and core.r6_theory_v2_checkers pass (the first-run failures were timeouts under machine load); governance.r6_evidence_
+  build_record fails only EBR-007 (live repository after the freeze), the known integ-next failure, not this feature.
+  The first targeted run found that the studio option mapping dropped the four new corpus options (fixed in 75b52c0ae).
+  Generated views (command catalog, studio.py api block, evidence-release cli.md, parity docs) are left for the lead's
+  regeneration.
