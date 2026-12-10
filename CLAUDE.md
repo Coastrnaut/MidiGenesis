@@ -249,7 +249,7 @@ Engineering plans, round folders, release, security, research register and repor
   FZ-01..03), certificates A/B/C on one candidate, then one detached MG-769 freeze only on the PM's GO, then per-entry
   release. The gate result, candidate SHA, freeze record, MG-769 pass and first registered run are separate facts.
   Never use real_validation fullsong --dry-run as a no-send probe.
-- **Paid key switching (owner 2026-12-09 and 2026-12-10, lesson from the 12-10 key-2 stop)**: owner, PM session ~11:10
+- **Paid key switching (owner 2026-12-09 and 2026-12-10, lesson from the 12-10 key-2 stop)**: owner, PM session ~10:56
   EST: "learn the lesson from this stop and commit it to memor and claude, next time we run into our spending limit for
   key 3, automatically switch to key 4 and repeat the runs to not lose any work"; confirmed in the lead session 11:01 EST
   ("Yes, add it (Recommended)"). Any provider spend refusal ('reached your specified API usage limits', 'Your credit
