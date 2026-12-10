@@ -1,8 +1,6 @@
-// round3-guides (CTest docs.round3_guide_mg572/573/574, docs.round4_guide_mg604, docs.round3_guides_negative;
-// batch R6-274, MG-850): the Round 3 user guide checker (MG-572 workspace format, MG-573 quickstart, MG-574
-// professional guide) and the Round 4 AI-first quickstart (MG-604), ported from scripts/round3_guides_check.py with the
-// same defect lines, summary and exit codes; its negative harness (tests/scripts/test_round3_guides_check.py) is the
-// self-test.
+// round3-guides (CTest docs.round3_guide_mg572/573/574, docs.round4_guide_mg604, docs.round3_guides_negative): checks
+// the user guides (workspace format, quickstart, professional guide) and the AI-first quickstart against their rules,
+// with fixed defect lines, summary and exit codes; the planted negative cases are the self-test. Provenance: MG-850.
 //   mg_repo_check round3-guides --feature MG-572|MG-573|MG-574|MG-604 [--root DIR]
 //                               [--ctest-json FILE | --tests-file FILE]
 //   mg_repo_check round3-guides --self-test | --plant DIR
@@ -24,14 +22,14 @@
 #include <regex>
 #include <set>
 
-#include "checks/r6_274_text.h"
+#include "checks/note_text.h"
 
 namespace mg::repo_check {
 namespace {
 
-using r274::contains;
-using r274::endsWith;
-using r274::startsWith;
+using notetext::contains;
+using notetext::endsWith;
+using notetext::startsWith;
 
 struct Guide {
     std::string feature, rel;
@@ -122,12 +120,12 @@ std::string norm(const std::string& path) {
     for (std::size_t k = 0; k <= path.size(); ++k)
         if (k == path.size() || path[k] == '>') {
             std::string p = py::strip(std::string_view(path).substr(start, k - start));
-            p = r274::rstripChars(p, ".");
+            p = notetext::rstripChars(p, ".");
             while (endsWith(p, "\xE2\x80\xA6")) p.resize(p.size() - 3);
             parts.push_back(py::strip(p));
             start = k + 1;
         }
-    return r274::join(parts, " > ");
+    return notetext::join(parts, " > ");
 }
 
 std::vector<std::string> splitOn(const std::string& s, const std::string& sep) {
@@ -205,7 +203,7 @@ std::set<std::string> anchors(const fs::path& path) {
     std::set<std::string> out;
     std::map<std::string, int> seen;
     const std::string text = py::readText(path).value_or(std::string());
-    for (const auto& line : r274::splitNl(text)) {
+    for (const auto& line : notetext::splitNl(text)) {
         std::smatch m;
         if (!std::regex_match(line, m, head)) continue;
         const std::string s = slug(m[1].str());
@@ -235,12 +233,12 @@ class GuideChecker {
 public:
     GuideChecker(fs::path root, const Guide& g, std::set<std::string> registered, std::string source)
         : root_(std::move(root)), g_(g), registered_(std::move(registered)), source_(std::move(source)) {
-        text_ = py::readText(r274::joinPath(root_, g_.rel)).value_or(std::string());
-        prose_ = proseLines(r274::splitNl(text_));
+        text_ = py::readText(notetext::joinPath(root_, g_.rel)).value_or(std::string());
+        prose_ = proseLines(notetext::splitNl(text_));
         citeRel_ = g_.citeRel.empty() ? g_.rel : g_.citeRel;
         citeProse_ = g_.citeRel.empty()
                          ? prose_
-                         : proseLines(r274::splitNl(py::readText(r274::joinPath(root_, g_.citeRel)).value_or(std::string())));
+                         : proseLines(notetext::splitNl(py::readText(notetext::joinPath(root_, g_.citeRel)).value_or(std::string())));
         for (const auto& t : registered_) {
             const auto dot = t.find('.');
             if (dot != std::string::npos) prefixes_.insert(t.substr(0, dot));
@@ -312,20 +310,20 @@ private:
         static const std::regex uvRe(R"(PRAGMA\s+user_version\s*=\s*(\d+))", std::regex::icase);
         std::vector<std::string> files;
         std::error_code ec;
-        for (fs::directory_iterator it(r274::joinPath(root_, kSchemaDir), ec), end; !ec && it != end; it.increment(ec)) {
+        for (fs::directory_iterator it(notetext::joinPath(root_, kSchemaDir), ec), end; !ec && it != end; it.increment(ec)) {
             const std::string n = fileName(it->path());
-            if (r274::fullmatch(name, n)) files.push_back(n);
+            if (notetext::fullmatch(name, n)) files.push_back(n);
         }
         std::sort(files.begin(), files.end(),
                   [](const std::string& a, const std::string& b) { return py::lowerAscii(a) < py::lowerAscii(b); });
         std::vector<Migration> out;
         for (const auto& f : files) {
-            const std::string sql = py::readText(r274::joinPath(root_, std::string(kSchemaDir) + "/" + f)).value_or("");
+            const std::string sql = py::readText(notetext::joinPath(root_, std::string(kSchemaDir) + "/" + f)).value_or("");
             std::vector<std::string> bodyLines;
-            for (const auto& ln : r274::splitNl(sql)) bodyLines.push_back(ln.substr(0, ln.find("--")));
-            const std::string body = r274::join(bodyLines, "\n");
+            for (const auto& ln : notetext::splitNl(sql)) bodyLines.push_back(ln.substr(0, ln.find("--")));
+            const std::string body = notetext::join(bodyLines, "\n");
             Migration m{f.substr(0, 4), f, {}, std::nullopt};
-            for (const auto& t : r274::findall(create, body)) m.tables.insert(t);
+            for (const auto& t : notetext::findall(create, body)) m.tables.insert(t);
             const std::string bs(body);
             for (std::sregex_iterator it(bs.begin(), bs.end(), alter), end; it != end; ++it)
                 m.tables.insert((*it)[1].str() + "." + (*it)[2].str());
@@ -379,7 +377,7 @@ private:
                 continue;
             }
             std::set<std::string> tables;
-            for (const auto& s : r274::findall(codespanRe(), r[3].str())) tables.insert(py::strip(s));
+            for (const auto& s : notetext::findall(codespanRe(), r[3].str())) tables.insert(py::strip(s));
             rows.push_back({num, n, r[2].str(), tables});
         }
         for (const auto& m : mig) {
@@ -425,7 +423,7 @@ private:
     };
     CommandMap commandMap() {
         CommandMap c;
-        const std::string kb = py::readText(r274::joinPath(root_, kKeyboard)).value_or("");
+        const std::string kb = py::readText(notetext::joinPath(root_, kKeyboard)).value_or("");
         c.keysText = kb;
         auto setCmd = [&](const std::string& k, const std::string& v, bool overwrite) {
             for (auto& [key, val] : c.cmds)
@@ -435,16 +433,16 @@ private:
                 }
             c.cmds.emplace_back(k, v);
         };
-        for (const auto& line : r274::splitNl(kb)) {
-            const auto cells = r274::cells(line);
+        for (const auto& line : notetext::splitNl(kb)) {
+            const auto cells = notetext::cells(line);
             if (startsWith(line, "| `") && cells.size() >= 4 && contains(cells[1], " > ")) setCmd(norm(cells[1]), cells[3], true);
         }
-        const auto inv = py::loads(py::readText(r274::joinPath(root_, kInventory)).value_or("{}")).value_or(py::Value::object());
+        const auto inv = py::loads(py::readText(notetext::joinPath(root_, kInventory)).value_or("{}")).value_or(py::Value::object());
         std::vector<std::pair<std::string, std::string>> menuTitles;
         if (const py::Value* menus = inv.find("menus"); menus && menus->isArr())
             for (const auto& m : menus->items()) {
                 const std::string title = m["title"].str();
-                menuTitles.emplace_back(py::str(m.get("id")), r274::replaceAll(title, "/", " > "));
+                menuTitles.emplace_back(py::str(m.get("id")), notetext::replaceAll(title, "/", " > "));
                 c.tops.insert(title.substr(0, title.find('/')));
             }
         if (const py::Value* actions = inv.find("actions"); actions && actions->isArr())
@@ -463,7 +461,7 @@ private:
         for (const auto& [p, v] : c.cmds) {
             const auto parts = splitOn(p, " > ");
             for (std::size_t i = 1; i < parts.size(); ++i)
-                c.prefixes.insert(r274::join(std::vector<std::string>(parts.begin(), parts.begin() + static_cast<std::ptrdiff_t>(i)), " > "));
+                c.prefixes.insert(notetext::join(std::vector<std::string>(parts.begin(), parts.begin() + static_cast<std::ptrdiff_t>(i)), " > "));
         }
         return c;
     }
@@ -498,7 +496,7 @@ private:
             for (std::size_t s : top.finditer(rest))
                 defect("MENU", n, "menu path not in bold (unverifiable): " + py::cpPrefix(rest.substr(s), 40));
             if (keys)
-                for (const auto& k : r274::findall(kbdRe(), rest)) {
+                for (const auto& k : notetext::findall(kbdRe(), rest)) {
                     ++st_.keys;
                     if (!keyDocumented(k, c.keysText)) defect("SHORTCUT", n, std::string("key not in ") + kKeyboard + ": " + k);
                 }
@@ -509,9 +507,9 @@ private:
     std::vector<std::pair<int, std::string>> citedTests(const std::vector<std::pair<int, std::string>>& lines) const {
         std::vector<std::pair<int, std::string>> out;
         for (const auto& [n, line] : lines)
-            for (const auto& span : r274::findall(codespanRe(), line)) {
+            for (const auto& span : notetext::findall(codespanRe(), line)) {
                 const std::string s = py::strip(span);
-                if (!r274::fullmatch(testRe(), s) || endsWithAny(s, kFileSuffixes)) continue;
+                if (!notetext::fullmatch(testRe(), s) || endsWithAny(s, kFileSuffixes)) continue;
                 if (startsWith(s, "test_") || prefixes_.count(s.substr(0, s.find('.')))) out.emplace_back(n, s);
             }
         return out;
@@ -554,11 +552,11 @@ private:
 
     // ---------- screenshots ----------
     void checkShots() {
-        const fs::path base = r274::joinPath(root_, g_.rel).parent_path();
+        const fs::path base = notetext::joinPath(root_, g_.rel).parent_path();
         const fs::path rootRes = resolved(root_);
         for (const auto& [n, line] : prose_) {
             if (contains(line, "Screenshot pending")) ++st_.pending;
-            for (const auto& target : r274::findall(imgRe(), line)) {
+            for (const auto& target : notetext::findall(imgRe(), line)) {
                 ++st_.shots;
                 const fs::path p = resolved(base / pathFromUtf8(target.substr(0, target.find('#'))));
                 const fs::path relP = p.lexically_relative(rootRes);
@@ -579,7 +577,7 @@ private:
                 const auto ext8 = p.extension().u8string();
                 const std::string ext(ext8.begin(), ext8.end());
                 if (!(inDir && (startsWith(name, "native-") || startsWith(parent, "native-")) && ext == ".png")) {
-                    defect("SHOT", n, "not a native capture (native-*.png under " + r274::join(kShotDirs, " or ") + "): " + target);
+                    defect("SHOT", n, "not a native capture (native-*.png under " + notetext::join(kShotDirs, " or ") + "): " + target);
                     continue;
                 }
                 const std::string bytes = py::readText(p).value_or("");
@@ -597,15 +595,15 @@ private:
 
     // ---------- links ----------
     void checkLinks() {
-        const fs::path base = r274::joinPath(root_, g_.rel).parent_path();
+        const fs::path base = notetext::joinPath(root_, g_.rel).parent_path();
         for (const auto& [n, line] : prose_) {
-            for (const auto& target : r274::findall(linkRe(), subAll(codespanRe(), line))) {
-                if (r274::search(schemeRe(), target)) continue;
+            for (const auto& target : notetext::findall(linkRe(), subAll(codespanRe(), line))) {
+                if (notetext::search(schemeRe(), target)) continue;
                 ++st_.links;
                 const auto hash = target.find('#');
                 const std::string pathPart = target.substr(0, hash);
                 const std::string anchor = hash == std::string::npos ? std::string() : target.substr(hash + 1);
-                const fs::path p = pathPart.empty() ? resolved(r274::joinPath(root_, g_.rel)) : resolved(base / pathFromUtf8(pathPart));
+                const fs::path p = pathPart.empty() ? resolved(notetext::joinPath(root_, g_.rel)) : resolved(base / pathFromUtf8(pathPart));
                 std::error_code ec;
                 if (!fs::exists(p, ec)) {
                     defect("LINK", n, "missing target: " + target);
@@ -685,8 +683,8 @@ private:
         std::vector<std::string> plain;
         for (const auto& [n, line] : prose_) plain.push_back(line);
         static const std::regex ws(R"(\s+)"), consent(R"(nothing connects[^.]*until you[^.]*agree)");
-        const std::string flat = std::regex_replace(py::lowerAscii(r274::join(plain, " ")), ws, " ");
-        if (!r274::search(consent, flat))
+        const std::string flat = std::regex_replace(py::lowerAscii(notetext::join(plain, " ")), ws, " ");
+        if (!notetext::search(consent, flat))
             defect("CONSENT", 0, "missing the sentence that nothing connects until you choose AI and agree");
         if (!contains(flat, "billed to your")) defect("CONSENT", 0, "missing the sentence that Claude use is billed to your own key");
     }
@@ -703,10 +701,10 @@ private:
         };
         for (const auto& [k, v] : kObsoletePaths) set(norm(k), v);
         std::string err;
-        const auto text = py::readText(r274::joinPath(root_, kCatalogue));
+        const auto text = py::readText(notetext::joinPath(root_, kCatalogue));
         std::optional<py::Value> cat;
         if (text) cat = py::loads(*text, &err);
-        else err = "[Errno 2] No such file or directory: " + sreg::pathRepr(r274::joinPath(root_, kCatalogue));
+        else err = "[Errno 2] No such file or directory: " + sreg::pathRepr(notetext::joinPath(root_, kCatalogue));
         if (!cat) {
             defect("OBSOLETE", 0, std::string("cannot read ") + kCatalogue + ": " + err);
             return out;
@@ -718,7 +716,7 @@ private:
                 const py::Value type = home.get("type"), kind = it.get("kind"), id = it.get("id", py::Value::string(""));
                 const std::string idStr = py::str(id);
                 if (type.isStr() && type.str() == "retire" && kind.isStr() && kind.str() == "menu" && startsWith(idStr, "menu:")) {
-                    const std::string path = norm(r274::replaceAll(idStr.substr(5), "/", " > "));
+                    const std::string path = norm(notetext::replaceAll(idStr.substr(5), "/", " > "));
                     set(path, "retired (" + py::str(home.get("reason", py::Value::string("see the IA catalogue"))) + ")");
                 }
             }
@@ -729,7 +727,7 @@ private:
         const auto obsolete = obsoletePaths();
         for (const auto& [n, line] : prose_) {
             const std::string stripped = subAll(codespanRe(), line);
-            for (const auto& content : r274::findall(boldRe(), stripped)) {
+            for (const auto& content : notetext::findall(boldRe(), stripped)) {
                 const std::string path = norm(content);
                 for (const auto& [o, why] : obsolete)
                     if (path == o || startsWith(path, o + " > ")) defect("OBSOLETE", n, content + ": " + why);
@@ -740,7 +738,7 @@ private:
 
 // Registered test names; nullopt plus a message when the list cannot be read.
 std::optional<std::set<std::string>> registeredTests(const Context& ctx, std::string* source, std::string* err) {
-    if (auto tf = r274::option(ctx.args, "--tests-file")) {
+    if (auto tf = notetext::option(ctx.args, "--tests-file")) {
         const auto text = py::readText(pathFromUtf8(*tf));
         if (!text) {
             *err = "[Errno 2] No such file or directory: " + sreg::pathRepr(pathFromUtf8(*tf));
@@ -750,7 +748,7 @@ std::optional<std::set<std::string>> registeredTests(const Context& ctx, std::st
         *source = "list";
         return std::set<std::string>(names.begin(), names.end());
     }
-    if (auto cj = r274::option(ctx.args, "--ctest-json")) {
+    if (auto cj = notetext::option(ctx.args, "--ctest-json")) {
         const auto text = py::readText(pathFromUtf8(*cj));
         std::string jerr;
         const auto data = text ? py::loads(*text, &jerr) : std::nullopt;
@@ -771,7 +769,7 @@ std::optional<std::set<std::string>> registeredTests(const Context& ctx, std::st
     for (const auto& rel : listFiles(ctx.root, ctx.files)) {
         if (!(startsWith(rel, "tests/") || startsWith(rel, "src/"))) continue;
         const auto slash = rel.rfind('/');
-        if (rel.substr(slash + 1) == "CMakeLists.txt") cmakeFiles.push_back(r274::joinPath(ctx.root, rel));
+        if (rel.substr(slash + 1) == "CMakeLists.txt") cmakeFiles.push_back(notetext::joinPath(ctx.root, rel));
     }
     {
         std::vector<fs::path> extra;
@@ -784,8 +782,8 @@ std::optional<std::set<std::string>> registeredTests(const Context& ctx, std::st
     std::set<std::string> names;
     for (const auto& cm : cmakeFiles) {
         const std::string txt = py::readText(cm).value_or("");
-        for (const auto& x : r274::findall(addTest, txt)) names.insert(x);
-        for (const auto& x : r274::findall(qtest, txt)) names.insert(x);
+        for (const auto& x : notetext::findall(addTest, txt)) names.insert(x);
+        for (const auto& x : notetext::findall(qtest, txt)) names.insert(x);
     }
     for (const char* d : {"tests/unit", "tests/qt"}) {
         std::error_code ec;
@@ -815,15 +813,15 @@ std::string append(const std::string& s, const std::string& t) { return s + "\n"
 std::vector<Mutation> mutations(const std::string& feature, const std::string& clean, const std::string& citeClean) {
     auto replace = [&](const std::string& old, const std::string& nw, bool* missing) {
         if (!contains(clean, old)) *missing = true;
-        return r274::replaceFirst(clean, old, nw);
+        return notetext::replaceFirst(clean, old, nw);
     };
     auto subStep = [&](int num, const std::string& heading, bool* missing) {
         const std::regex re("### Step " + std::to_string(num) + ": .*");
-        auto lines = r274::splitNl(clean);
+        auto lines = notetext::splitNl(clean);
         for (auto& ln : lines)
             if (std::regex_match(ln, re)) {
                 ln = heading;
-                return r274::join(lines, "\n");
+                return notetext::join(lines, "\n");
             }
         *missing = true;
         return clean;
@@ -831,7 +829,7 @@ std::vector<Mutation> mutations(const std::string& feature, const std::string& c
     auto swapSteps = [&](int a, int b, bool* missing) {
         const std::regex ra("### Step " + std::to_string(a) + ": (.*)"), rb("### Step " + std::to_string(b) + ": (.*)");
         std::string la, lb, ta, tb;
-        for (const auto& ln : r274::splitNl(clean)) {
+        for (const auto& ln : notetext::splitNl(clean)) {
             std::smatch m;
             if (la.empty() && std::regex_match(ln, m, ra)) {
                 la = m.str();
@@ -846,9 +844,9 @@ std::vector<Mutation> mutations(const std::string& feature, const std::string& c
             *missing = true;
             return clean;
         }
-        std::string s = r274::replaceFirst(clean, la, std::string("\0A\0", 3));
-        s = r274::replaceFirst(s, lb, "### Step " + std::to_string(a) + ": " + tb);
-        return r274::replaceFirst(s, std::string("\0A\0", 3), "### Step " + std::to_string(b) + ": " + ta);
+        std::string s = notetext::replaceFirst(clean, la, std::string("\0A\0", 3));
+        s = notetext::replaceFirst(s, lb, "### Step " + std::to_string(a) + ": " + tb);
+        return notetext::replaceFirst(s, std::string("\0A\0", 3), "### Step " + std::to_string(b) + ": " + ta);
     };
     std::vector<Mutation> common = {
         {"MENU", "unknown menu path", Mutation::Text, append(clean, "Use **File > Save everything** now.")},
@@ -873,7 +871,7 @@ std::vector<Mutation> mutations(const std::string& feature, const std::string& c
     if (feature == "MG-572") {
         out = common;
         bool miss = false;
-        add("SCHEMA", "migration row removed", r274::dropLinesStartingWith(clean, "| 0008 |"));
+        add("SCHEMA", "migration row removed", notetext::dropLinesStartingWith(clean, "| 0008 |"));
         miss = false;
         add("SCHEMA", "wrong table name", replace("`provider_budgets`, `provider_attempts`", "`provider_budget`, `provider_attempts`", &miss), miss);
         miss = false;
@@ -909,7 +907,7 @@ std::vector<Mutation> mutations(const std::string& feature, const std::string& c
         miss = false;
         add("CONSENT", "consent wording missing",
             replace("Nothing connects to any provider until you choose AI and\nagree.", "The studio is ready.", &miss), miss);
-        add("CONSENT", "billing wording missing", r274::replaceAll(clean, "billed to your", "available with your"));
+        add("CONSENT", "billing wording missing", notetext::replaceAll(clean, "billed to your", "available with your"));
     }
     return out;
 }
@@ -918,16 +916,16 @@ std::vector<Mutation> mutations(const std::string& feature, const std::string& c
 void buildRoot(const fs::path& repo, const fs::path& tmp, const std::string& guideRel, const std::string& citeRel) {
     std::error_code ec;
     for (const auto& rel : kInputs) {
-        const fs::path src = r274::joinPath(repo, rel), dst = r274::joinPath(tmp, rel);
+        const fs::path src = notetext::joinPath(repo, rel), dst = notetext::joinPath(tmp, rel);
         if (fs::is_directory(src, ec)) py::copyTree(src, dst);
-        else r274::copyFile(src, dst);
+        else notetext::copyFile(src, dst);
     }
-    const fs::path guide = r274::joinPath(repo, guideRel);
-    r274::copyFile(guide, r274::joinPath(tmp, guideRel));
-    if (!citeRel.empty()) r274::copyFile(r274::joinPath(repo, citeRel), r274::joinPath(tmp, citeRel));
+    const fs::path guide = notetext::joinPath(repo, guideRel);
+    notetext::copyFile(guide, notetext::joinPath(tmp, guideRel));
+    if (!citeRel.empty()) notetext::copyFile(notetext::joinPath(repo, citeRel), notetext::joinPath(tmp, citeRel));
     const fs::path repoRes = resolved(repo);
-    for (const auto& target : r274::findall(linkRe(), py::readText(guide).value_or(""))) {
-        if (r274::search(schemeRe(), target)) continue;
+    for (const auto& target : notetext::findall(linkRe(), py::readText(guide).value_or(""))) {
+        if (notetext::search(schemeRe(), target)) continue;
         const std::string part = target.substr(0, target.find('#'));
         if (part.empty()) continue;
         const fs::path src = resolved(guide.parent_path() / pathFromUtf8(part));
@@ -935,18 +933,18 @@ void buildRoot(const fs::path& repo, const fs::path& tmp, const std::string& gui
         const auto relU = rel.generic_u8string();
         if (rel.empty() || std::string(relU.begin(), relU.end()).rfind("..", 0) == 0) continue;
         const fs::path dst = tmp / rel;
-        if (fs::is_regular_file(src, ec) && !fs::exists(dst, ec)) r274::copyFile(src, dst);
+        if (fs::is_regular_file(src, ec) && !fs::exists(dst, ec)) notetext::copyFile(src, dst);
         else if (fs::is_directory(src, ec) && !fs::exists(dst, ec)) fs::create_directories(dst, ec);
     }
 }
 
 std::string testsList(const std::string& clean) {
     std::set<std::string> names;
-    for (const auto& span : r274::findall(codespanRe(), clean)) {
+    for (const auto& span : notetext::findall(codespanRe(), clean)) {
         const std::string s = py::strip(span);
-        if (r274::fullmatch(testRe(), s) && !endsWithAny(s, kFileSuffixes)) names.insert(s);
+        if (notetext::fullmatch(testRe(), s) && !endsWithAny(s, kFileSuffixes)) names.insert(s);
     }
-    return r274::join(std::vector<std::string>(names.begin(), names.end()), "\n");
+    return notetext::join(std::vector<std::string>(names.begin(), names.end()), "\n");
 }
 
 // Applies a mutation to a prepared root; returns the extra file to remove afterwards (empty if none).
@@ -956,28 +954,28 @@ fs::path applyMutation(const fs::path& root, const Guide& g, const Mutation& m) 
         extra = root / "src/workspace/schema/0099_future.sql";
         py::writeText(extra, "PRAGMA user_version = 99;\nCREATE TABLE future_table (x INTEGER) STRICT;\n");
     } else if (m.kind == Mutation::DrawnImage) {
-        extra = r274::joinPath(root, g.rel).parent_path() / "drawn.png";  // beside the guide, which names drawn.png
+        extra = notetext::joinPath(root, g.rel).parent_path() / "drawn.png";  // beside the guide, which names drawn.png
         py::writeText(extra, std::string("\x89PNG\r\n\x1a\n", 8) + std::string(16, '\0'));
     }
-    py::writeText(r274::joinPath(root, m.cite ? g.citeRel : g.rel), m.text);
+    py::writeText(notetext::joinPath(root, m.cite ? g.citeRel : g.rel), m.text);
     return extra;
 }
 
 int plant(const Context& ctx, const fs::path& out) {
     int n = 0;
     for (const auto& g : guides()) {
-        const auto clean = py::readText(r274::joinPath(ctx.root, g.rel));
+        const auto clean = py::readText(notetext::joinPath(ctx.root, g.rel));
         if (!clean) continue;
-        const std::string citeClean = g.citeRel.empty() ? *clean : py::readText(r274::joinPath(ctx.root, g.citeRel)).value_or("");
+        const std::string citeClean = g.citeRel.empty() ? *clean : py::readText(notetext::joinPath(ctx.root, g.citeRel)).value_or("");
         auto prepare = [&](const std::string& name) {
-            const fs::path dir = out / r274::caseDir(g.feature + " " + name);
+            const fs::path dir = out / notetext::caseDir(g.feature + " " + name);
             buildRoot(ctx.root, dir, g.rel, g.citeRel);
             py::writeText(dir / "tests.txt", testsList(*clean + "\n" + citeClean));
             ++n;
             return dir;
         };
         const fs::path cleanDir = prepare("clean copy");
-        py::writeText(r274::joinPath(cleanDir, g.rel), *clean);
+        py::writeText(notetext::joinPath(cleanDir, g.rel), *clean);
         for (const auto& m : mutations(g.feature, *clean, citeClean)) applyMutation(prepare(m.label), g, m);
     }
     std::cout << "round3 guides plant: " << n << " cases written\n";
@@ -985,19 +983,19 @@ int plant(const Context& ctx, const fs::path& out) {
 }
 
 int run(const Context& ctx) {
-    if (auto out = r274::option(ctx.args, "--plant")) return plant(ctx, pathFromUtf8(*out));
-    const std::string feature = r274::option(ctx.args, "--feature").value_or("");
+    if (auto out = notetext::option(ctx.args, "--plant")) return plant(ctx, pathFromUtf8(*out));
+    const std::string feature = notetext::option(ctx.args, "--feature").value_or("");
     const Guide* g = findGuide(feature);
     if (!g) {
         std::cout << "round3 guide: unknown feature " << feature << "; known: MG-572, MG-573, MG-574, MG-604\n";
         return kExitError;
     }
     std::error_code ec;
-    if (!fs::is_regular_file(r274::joinPath(ctx.root, g->rel), ec)) {
+    if (!fs::is_regular_file(notetext::joinPath(ctx.root, g->rel), ec)) {
         std::cout << "round3 guide " << feature << ": guide missing: " << g->rel << "\n";
         return kExitError;
     }
-    if (!g->citeRel.empty() && !fs::is_regular_file(r274::joinPath(ctx.root, g->citeRel), ec)) {
+    if (!g->citeRel.empty() && !fs::is_regular_file(notetext::joinPath(ctx.root, g->citeRel), ec)) {
         std::cout << "round3 guide " << feature << ": guide missing: " << g->citeRel << "\n";
         return kExitError;
     }
@@ -1029,9 +1027,9 @@ void selfTest(Cases& cs, const Context& ctx) {
     int total = 0;
     std::vector<std::string> failures;
     for (const auto& g : guides()) {
-        const auto clean = py::readText(r274::joinPath(ctx.root, g.rel));
+        const auto clean = py::readText(notetext::joinPath(ctx.root, g.rel));
         if (!clean) continue;
-        const std::string citeClean = g.citeRel.empty() ? *clean : py::readText(r274::joinPath(ctx.root, g.citeRel)).value_or("");
+        const std::string citeClean = g.citeRel.empty() ? *clean : py::readText(notetext::joinPath(ctx.root, g.citeRel)).value_or("");
         TempTree t("r3g");
         buildRoot(ctx.root, t.root(), g.rel, g.citeRel);
         py::writeText(t.root() / "tests.txt", testsList(*clean + "\n" + citeClean));
@@ -1051,8 +1049,8 @@ void selfTest(Cases& cs, const Context& ctx) {
             }
             const fs::path extra = applyMutation(t.root(), g, m);
             const auto o = runCaptured(run, c);
-            py::writeText(r274::joinPath(t.root(), g.rel), *clean);
-            if (!g.citeRel.empty()) py::writeText(r274::joinPath(t.root(), g.citeRel), citeClean);
+            py::writeText(notetext::joinPath(t.root(), g.rel), *clean);
+            if (!g.citeRel.empty()) py::writeText(notetext::joinPath(t.root(), g.citeRel), citeClean);
             std::error_code ec;
             if (!extra.empty()) fs::remove(extra, ec);
             bool hit = false;
@@ -1072,7 +1070,7 @@ void selfTest(Cases& cs, const Context& ctx) {
 
 }  // namespace
 
-MG_REPO_CHECK(round3_guides, "round3-guides", "Round 3 user guides and the Round 4 AI-first quickstart (MG-572..574, MG-604)",
+MG_REPO_CHECK(user_guides, "round3-guides", "Round 3 user guides and the Round 4 AI-first quickstart (MG-572..574, MG-604)",
               run, selfTest);
 
 }  // namespace mg::repo_check

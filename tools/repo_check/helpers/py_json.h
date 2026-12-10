@@ -26,6 +26,7 @@
 #include <vector>
 
 #include "midigenesis/analysis/py_json.h"
+#include "midigenesis/core/text.h"
 
 namespace mg::repo_check::py {
 
@@ -131,20 +132,7 @@ inline std::string lowerAscii(std::string_view s) {
     return out;
 }
 
-inline std::string replaceAll(std::string s, std::string_view from, std::string_view to) {
-    if (from.empty()) return s;
-    std::string out;
-    std::size_t pos = 0;
-    for (;;) {
-        const auto hit = s.find(from, pos);
-        if (hit == std::string::npos) break;
-        out.append(s, pos, hit - pos);
-        out.append(to);
-        pos = hit + from.size();
-    }
-    out.append(s, pos, std::string::npos);
-    return out;
-}
+using mg::text::replaceAll;  // MG-1028: the shared helper (identical behaviour, MG-1023 contract)
 
 inline bool startsWith(std::string_view s, std::string_view p) { return s.substr(0, p.size()) == p; }
 inline bool endsWith(std::string_view s, std::string_view p) {

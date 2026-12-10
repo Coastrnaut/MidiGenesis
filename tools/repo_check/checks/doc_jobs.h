@@ -1,7 +1,7 @@
 #pragma once
-// Batch R6-277 (MG-853): the job protocol that lets a check compare the output of product programs although
-// mg_repo_check itself starts no process (MG-836 rule), plus the Python text helpers the four ported documentation
-// checks share. Header-only and batch-local; portable standard C++20; no process start, no network.
+// The job protocol that lets a check compare the output of product programs although mg_repo_check itself starts no
+// process, plus the text helpers the documentation checks share. Header-only; portable standard C++20; no process
+// start, no network. Provenance: MG-853.
 //
 // Protocol (driver tests/repo_check/drivers/r6-277-jobs.cmake, run as `cmake -P`):
 //   1. The driver empties <work>, then calls `mg_repo_check <check> --root R --work <work> --round N <args>`.
@@ -27,8 +27,9 @@
 
 #include "helpers/py_json.h"
 #include "repo_check.h"
+#include "midigenesis/core/text.h"
 
-namespace mg::repo_check::r277 {
+namespace mg::repo_check::docjobs {
 
 namespace fs = std::filesystem;
 
@@ -70,17 +71,7 @@ inline std::string universal(std::string_view s) {
     return out;
 }
 
-inline std::string replaceAll(std::string s, std::string_view from, std::string_view to) {
-    if (from.empty()) return s;
-    std::string out;
-    std::size_t pos = 0;
-    for (std::size_t hit; (hit = s.find(from, pos)) != std::string::npos; pos = hit + from.size()) {
-        out.append(s, pos, hit - pos);
-        out.append(to);
-    }
-    out.append(s, pos, std::string::npos);
-    return out;
-}
+using mg::text::replaceAll;  // MG-1028: the shared helper (identical behaviour, MG-1023 contract)
 
 // str.split("\n")
 inline std::vector<std::string> splitNl(std::string_view s) {
@@ -180,14 +171,7 @@ inline std::vector<std::string> shlexSplit(std::string_view s) {
 }
 
 // " ".join(parts)
-inline std::string join(const std::vector<std::string>& parts, std::string_view sep) {
-    std::string out;
-    for (std::size_t i = 0; i < parts.size(); ++i) {
-        if (i) out += sep;
-        out += parts[i];
-    }
-    return out;
-}
+using mg::text::join;  // MG-1028: the shared helper (identical behaviour, MG-1023 contract)
 
 inline std::string jsonEscape(std::string_view s) {
     std::string out = "\"";
@@ -339,4 +323,4 @@ inline bool copyTree(const fs::path& from, const fs::path& to) {
     return !ec;
 }
 
-}  // namespace mg::repo_check::r277
+}  // namespace mg::repo_check::docjobs

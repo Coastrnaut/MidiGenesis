@@ -1,6 +1,5 @@
-// round5-research (CTest docs.round5_research_mg613, docs.round5_research_negative; MG-613; batch R6-274, MG-850):
-// the Round 5 song craft research register checker, ported from scripts/round5_research_check.py with the same rules,
-// ERROR lines, summary and exit codes.
+// round5-research (CTest docs.round5_research_mg613, docs.round5_research_negative): checks the song craft research
+// register and its note (MG-613), with fixed rules, ERROR lines, summary and exit codes. Provenance: MG-850.
 //   mg_repo_check round5-research [--root DIR] [--note PATH] [--register PATH] [--self-test]
 //   mg_repo_check round5-research --plant DIR      (writes every planted case for the parity run)
 //   mg_repo_check round5-research --dump-register  (canonical JSON of the loaded register; reader parity only)
@@ -13,13 +12,13 @@
 #include <regex>
 #include <set>
 
-#include "checks/r6_274_text.h"
+#include "checks/note_text.h"
 
 namespace mg::repo_check {
 namespace {
 
-using r274::contains;
-using r274::startsWith;
+using notetext::contains;
+using notetext::startsWith;
 
 const char* kNote = "docs/lab/engineering/rounds/round5/research/song-craft-register.md";
 const char* kRegister = "docs/lab/engineering/research";
@@ -68,14 +67,14 @@ std::vector<std::vector<std::string>> table(const std::vector<std::string>& line
     bool started = false;
     for (const auto& ln : lines) {
         if (startsWith(py::strip(ln), "|")) {
-            auto c = r274::cells(ln);
+            auto c = notetext::cells(ln);
             if (!started) {
                 started = true;
                 continue;
             }
             bool allSep = true;
             for (const auto& x : c)
-                if (!x.empty() && !r274::fullmatch(sep, x)) allSep = false;
+                if (!x.empty() && !notetext::fullmatch(sep, x)) allSep = false;
             if (allSep) continue;
             rows.push_back(std::move(c));
         } else if (started) {
@@ -86,12 +85,12 @@ std::vector<std::vector<std::string>> table(const std::vector<std::string>& line
 }
 
 bool pathExists(const fs::path& root, std::string p) {
-    p = r274::rstripChars(p, "/");
+    p = notetext::rstripChars(p, "/");
     if (p.empty()) return false;
-    for (const auto& part : r274::splitNl(r274::replaceAll(p, "/", "\n")))
+    for (const auto& part : notetext::splitNl(notetext::replaceAll(p, "/", "\n")))
         if (part == "..") return false;
     std::error_code ec;
-    return fs::exists(r274::joinPath(root, p), ec);
+    return fs::exists(notetext::joinPath(root, p), ec);
 }
 
 bool startsWithAny(std::string_view s, const std::vector<std::string>& prefixes) {
@@ -106,7 +105,7 @@ struct Stats {
 
 std::vector<std::string> check(const std::string& text, const py::Value& reg, const fs::path& root, Stats* st) {
     std::vector<std::string> errs;
-    const auto secs = r274::sectionMap(text);
+    const auto secs = notetext::sectionMap(text);
     for (const auto& h : kHeadings)
         if (!secs.count(h)) errs.push_back("ERROR structure: missing section '## " + h + "'");
     // sources = {s.get("id"): s ...}: insertion order of first occurrence, last value wins.
@@ -125,7 +124,7 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
     const auto round5 = round5Ids();
     const std::set<std::string> round5Set(round5.begin(), round5.end());
 
-    const auto rows = table(r274::sectionOr(secs, "Traceability matrix"));
+    const auto rows = table(notetext::sectionOr(secs, "Traceability matrix"));
     std::map<std::string, int> seen;
     std::map<std::string, std::set<std::string>> citedBy;
     std::set<std::string> allCited;
@@ -147,8 +146,8 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
             if (val->empty() || *val == "-" || *val == "n/a" || *val == "N/A")
                 errs.push_back("ERROR row: " + fid + " has an empty " + name + " cell");
         std::set<std::string> sids;
-        for (const auto& m : r274::findall(sidRe(), r[2])) sids.insert("S" + m);
-        const auto paths = r274::findall(pathRe(), r[2]);
+        for (const auto& m : notetext::findall(sidRe(), r[2])) sids.insert("S" + m);
+        const auto paths = notetext::findall(pathRe(), r[2]);
         if (sids.empty() && paths.empty()) errs.push_back("ERROR evidence: " + fid + " cites no source ID and no repository path");
         bool anyRegistered = false;
         for (const auto& sid : sids) {
@@ -211,8 +210,8 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
     }
 
     int nlab = 0;
-    for (const auto& r : table(r274::sectionOr(secs, "Lab evidence index"))) {
-        const auto ps = r.empty() ? std::vector<std::string>{} : r274::findall(pathRe(), r[0]);
+    for (const auto& r : table(notetext::sectionOr(secs, "Lab evidence index"))) {
+        const auto ps = r.empty() ? std::vector<std::string>{} : notetext::findall(pathRe(), r[0]);
         if (ps.empty()) {
             errs.push_back("ERROR lab-index: row '" + (r.empty() ? std::string("?") : r[0]) + "' names no backticked path");
             continue;
@@ -230,8 +229,8 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
                        std::to_string(kMinLab) + " required");
 
     int bullets = 0;
-    for (const auto& ln : r274::sectionOr(secs, "Limits"))
-        if (startsWith(r274::lstrip(ln), "- ")) ++bullets;
+    for (const auto& ln : notetext::sectionOr(secs, "Limits"))
+        if (startsWith(notetext::lstrip(ln), "- ")) ++bullets;
     if (bullets < kMinLimits)
         errs.push_back("ERROR limits: " + std::to_string(bullets) + " bullets in '## Limits', at least " +
                        std::to_string(kMinLimits) + " required");
@@ -242,8 +241,8 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
             errs.push_back("ERROR fabrication: phrase '" + p + "' claims listening or human research by this project");
     static const std::regex profile(R"([A-Za-z]:[\\/]+Users[\\/])", std::regex::icase);
     static const std::regex key(R"(sk-ant-[A-Za-z0-9_-]{8,})");
-    if (r274::search(profile, text)) errs.push_back("ERROR hygiene: user-profile path found");
-    if (r274::search(key, text)) errs.push_back("ERROR hygiene: key-shaped string found");
+    if (notetext::search(profile, text)) errs.push_back("ERROR hygiene: user-profile path found");
+    if (notetext::search(key, text)) errs.push_back("ERROR hygiene: key-shaped string found");
     if (st) {
         st->rows = static_cast<int>(rows.size());
         st->features = 0;
@@ -261,31 +260,31 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
 // ---- planted mutations (the former --self-test of the Python script) ----
 
 std::string rowOf(const std::string& text, const std::string& fid) {
-    for (const auto& ln : r274::splitNl(text))
+    for (const auto& ln : notetext::splitNl(text))
         if (startsWith(ln, "| " + fid + " |")) return ln;
     return {};
 }
 std::string dropRow(const std::string& text, const std::string& fid) {
     std::vector<std::string> kept;
-    for (const auto& ln : r274::splitNl(text))
+    for (const auto& ln : notetext::splitNl(text))
         if (!startsWith(ln, "| " + fid + " |")) kept.push_back(ln);
-    return r274::join(kept, "\n");
+    return notetext::join(kept, "\n");
 }
 std::string setCell(const std::string& text, const std::string& fid, std::size_t idx, const std::string& value) {
     const std::string ln = rowOf(text, fid);
-    auto c = r274::cells(ln);
+    auto c = notetext::cells(ln);
     if (idx < c.size()) c[idx] = value;
-    return r274::replaceAll(text, ln, "| " + r274::join(c, " | ") + " |");
+    return notetext::replaceAll(text, ln, "| " + notetext::join(c, " | ") + " |");
 }
 std::string stripBullets(const std::string& text, const std::string& heading) {
     std::vector<std::string> out;
     bool inside = false;
-    for (const auto& ln : r274::splitNl(text)) {
+    for (const auto& ln : notetext::splitNl(text)) {
         if (startsWith(ln, "## ")) inside = py::strip(ln) == "## " + heading;
-        if (inside && startsWith(r274::lstrip(ln), "- ")) continue;
+        if (inside && startsWith(notetext::lstrip(ln), "- ")) continue;
         out.push_back(ln);
     }
-    return r274::join(out, "\n");
+    return notetext::join(out, "\n");
 }
 
 bool inNewRange(const std::string& id) {
@@ -344,11 +343,11 @@ std::vector<Mutation> mutations(const std::string& text, const py::Value& reg) {
     const std::string row612dup = row612 + "\n" + row612;
     return {
         {"coverage", "drop MG-620 row", dropRow(text, "MG-620"), reg},
-        {"coverage", "duplicate MG-612 row", r274::replaceAll(text, row612, row612dup), reg},
+        {"coverage", "duplicate MG-612 row", notetext::replaceAll(text, row612, row612dup), reg},
         {"row", "empty limit", setCell(text, "MG-625", 4, ""), reg},
         {"row", "empty test", setCell(text, "MG-630", 5, "-"), reg},
         {"row", "non-Round-5 feature",
-         r274::replaceAll(text, row612, row612 + "\n" + r274::replaceAll(row612, "MG-612", "MG-611")), reg},
+         notetext::replaceAll(text, row612, row612 + "\n" + notetext::replaceAll(row612, "MG-612", "MG-611")), reg},
         {"evidence", "unregistered source", setCell(text, "MG-631", 2, "S1148"), reg},
         {"evidence", "missing path", setCell(text, "MG-616", 2, "`docs/lab/no-such-file.md`"), reg},
         {"evidence", "no evidence", setCell(text, "MG-617", 2, "lab notes"), reg},
@@ -359,10 +358,10 @@ std::vector<Mutation> mutations(const std::string& text, const py::Value& reg) {
         {"range", "uncited new source", text, extra},
         {"range", "too few new sources", text, few},
         {"lab-index", "stale lab path",
-         r274::replaceAll(text, "| `docs/lab/mcp-trial.md` |", "| `docs/lab/mcp-trial-old.md` |"), reg},
+         notetext::replaceAll(text, "| `docs/lab/mcp-trial.md` |", "| `docs/lab/mcp-trial-old.md` |"), reg},
         {"limits", "limits removed", stripBullets(text, "Limits"), reg},
         {"structure", "no-listening section dropped",
-         r274::replaceAll(text, "## No listening or user research", "## Listening"), reg},
+         notetext::replaceAll(text, "## No listening or user research", "## Listening"), reg},
         {"fabrication", "listening claim", text + "\nWe listened to every song and preferred H.\n", reg},
         {"fabrication", "participants claim", text + "\nOur participants rated the hooks.\n", reg},
         {"hygiene", "profile path", text + "\nSee " + "C:" + "\\Users\\someone\\x.txt\n", reg},
@@ -376,13 +375,13 @@ struct Inputs {
 
 Inputs inputs(const Context& ctx) {
     Inputs in{ctx.root, pathFromUtf8(kNote), pathFromUtf8(kRegister)};
-    if (auto v = r274::option(ctx.args, "--note")) in.note = pathFromUtf8(*v);
-    if (auto v = r274::option(ctx.args, "--register")) in.reg = pathFromUtf8(*v);
+    if (auto v = notetext::option(ctx.args, "--note")) in.note = pathFromUtf8(*v);
+    if (auto v = notetext::option(ctx.args, "--register")) in.reg = pathFromUtf8(*v);
     return in;
 }
 
 bool load(const Inputs& in, std::string* text, py::Value* reg, std::string* err) {
-    auto t = r274::readUtf8(in.root / in.note, err);
+    auto t = notetext::readUtf8(in.root / in.note, err);
     if (!t) return false;
     auto r = sreg::loadRegister(in.root / in.reg, err);
     if (!r) return false;
@@ -400,7 +399,7 @@ int selfTestRun(const Inputs& in, int* total) {
     }
     const auto base = check(text, reg, in.root, nullptr);
     if (!base.empty()) {
-        std::cout << r274::join(base, "\n") << "\n";
+        std::cout << notetext::join(base, "\n") << "\n";
         std::cout << "round5 research negative: baseline is not clean, 0 mutations run, 1 failures\n";
         return kExitDefects;
     }
@@ -431,7 +430,7 @@ int plant(const Inputs& in, const fs::path& out) {
     }
     int n = 0;
     auto write = [&](const std::string& name, const std::string& t, const py::Value& r) {
-        const fs::path dir = out / r274::caseDir(name);
+        const fs::path dir = out / notetext::caseDir(name);
         py::writeText(dir / "note.md", t);
         py::writeText(dir / "sources.json", sreg::legacyText(r));
         ++n;
@@ -444,21 +443,21 @@ int plant(const Inputs& in, const fs::path& out) {
 
 int run(const Context& ctx) {
     const Inputs in = inputs(ctx);
-    if (auto out = r274::option(ctx.args, "--plant")) return plant(in, pathFromUtf8(*out));
+    if (auto out = notetext::option(ctx.args, "--plant")) return plant(in, pathFromUtf8(*out));
     std::string text, err;
     py::Value reg;
     if (!load(in, &text, &reg, &err)) {
         std::cout << "ERROR cannot read input: " << err << "\n";
         return kExitError;
     }
-    if (r274::flag(ctx.args, "--dump-register")) {
+    if (notetext::flag(ctx.args, "--dump-register")) {
         std::cout << py::dumps(reg, 2, false) << "\n";
         return kExitOk;
     }
     Stats st;
     const auto errs = check(text, reg, in.root, &st);
     if (!errs.empty()) {
-        std::cout << r274::join(errs, "\n") << "\n";
+        std::cout << notetext::join(errs, "\n") << "\n";
         std::cout << "FAIL: " << errs.size() << " defect(s)\n";
         return kExitDefects;
     }
@@ -485,6 +484,6 @@ void selfTest(Cases& cases, const Context& ctx) {
 
 }  // namespace
 
-MG_REPO_CHECK(round5_research, "round5-research", "Round 5 song craft research register (MG-613)", run, selfTest);
+MG_REPO_CHECK(song_craft_register, "round5-research", "Round 5 song craft research register (MG-613)", run, selfTest);
 
 }  // namespace mg::repo_check

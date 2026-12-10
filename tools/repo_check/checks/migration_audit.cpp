@@ -1,6 +1,6 @@
-// round6-migration (CTest governance.round6_migration; MG-867, R6-291): port of scripts/round6_migration_check.py (MG-644
-// Round 6 migration audit) with the helpers it imported from the retired Round 3 and Round 4 audits, and of its harness
-// tests/scripts/test_round6_migration.py (the --self-test cases). Read-only and offline.
+// round6-migration (CTest governance.round6_migration): read-only, offline audit of the Round 6 ledger migration
+// (records, manifests, id map, proposals and experiments against their sources), with the helpers it shares from the
+// earlier audits; the --self-test cases are its planted negatives. Provenance: MG-867.
 //
 //   mg_repo_check round6-migration [--root DIR] [--work DIR --round N] [--git EXE]
 //       [--ledger P] [--manifest P] [--amend-manifest P ...] [--id-map P] [--proposal P] [--experiments P]
@@ -20,7 +20,7 @@
 // the scope/acceptance wording of round6-plan.md not compared; a harmless re-render passes, a real change still fails.
 //
 // mg_repo_check starts no process: `git show` and `git merge-base --is-ancestor` go through the R6-277 job protocol
-// (r6_277_jobs.h; driver tests/repo_check/drivers/r6-277-jobs.cmake). Without the driver, --round5-source and
+// (doc_jobs.h; driver tests/repo_check/drivers/r6-277-jobs.cmake). Without the driver, --round5-source and
 // --baseline-ledger replace the git reads and a re-gated record cannot be accepted.
 // Exit 0 OK, 1 problems (or a failed self-test case), 2 unreadable input or unavailable git revision.
 #include <algorithm>
@@ -41,7 +41,7 @@
 #include "ledger/json.h"
 #include "ledger/ledger.h"
 #include "ledger/pyfmt.h"
-#include "r6_277_jobs.h"
+#include "doc_jobs.h"
 #include "repo_check.h"
 #include "ledger/round.h"
 #include "ledger/sha256.h"
@@ -53,7 +53,7 @@ namespace {
 using mgledger::Value;
 using std::string;
 using std::vector;
-namespace r277 = mg::repo_check::r277;
+namespace docjobs = mg::repo_check::docjobs;
 
 const char* const ROUND5_SOURCE_REV = "267597a384439e5e656c085303ecb348b267f1f3";
 // History rewrite 2026-12-05 (owner-authorized force push): filter-branch removed .autonomy/evidence, logs and
@@ -154,7 +154,7 @@ string join(const vector<string>& v, const string& sep) {
     return o;
 }
 string span(const vector<string>& ids) { return ids.empty() ? string("none") : ids.front() + ".." + ids.back(); }
-string lf(string s) { return r277::replaceAll(std::move(s), "\r\n", "\n"); }
+string lf(string s) { return docjobs::replaceAll(std::move(s), "\r\n", "\n"); }
 string rstripWs(string s) {
     while (!s.empty() && (s.back() == ' ' || s.back() == '\t' || s.back() == '\n' || s.back() == '\r' ||
                           s.back() == '\v' || s.back() == '\f'))
@@ -362,7 +362,7 @@ std::pair<vector<string>, std::map<string, string>> entryBlocks(const string& te
     std::map<string, string> out;
     std::optional<string> cur;
     vector<string> buf;
-    auto lines = r277::splitNl(lf(text));
+    auto lines = docjobs::splitNl(lf(text));
     lines.push_back("## end");
     for (const auto& line : lines) {
         if (startsWith(line, "#### ") || startsWith(line, "### ") || startsWith(line, "## ")) {
@@ -584,7 +584,7 @@ PlanMap auditPlans(const Inputs& x, Report& r, const Scope& S) {
         if (e.doc == "active") r6.push_back(&e);
     std::map<string, int> rows;
     std::map<string, string> names;
-    for (const auto& line : r277::splitNl(active))
+    for (const auto& line : docjobs::splitNl(active))
         if (auto row = indexRow(line)) {
             ++rows[row->first];
             names[row->first] = row->second;
@@ -973,7 +973,7 @@ vector<Value> auditAmendManifest(const Value& manifest, const PlanMap& plan, con
 
 // Answers `git merge-base --is-ancestor old new` through the job protocol (or not at all without the driver).
 struct Ancestry {
-    r277::Jobs* jobs = nullptr;
+    docjobs::Jobs* jobs = nullptr;
     fs::path root;
     string git = "git";
     bool query(const string& oldRev, const string& newRev) {
@@ -1318,7 +1318,7 @@ Paths6 pathTexts(const fs::path& root) {
         if (fs::is_regular_file(root / pathFromUtf8(n), ec)) names.push_back(n);
     for (const auto& n : names) {
         const auto bytes = readText(root / pathFromUtf8(n)).value_or(string());
-        p.texts[n] = r277::universal(r277::decodeReplace(bytes));
+        p.texts[n] = docjobs::universal(docjobs::decodeReplace(bytes));
     }
     vector<string> files;
     walk(ROUND6_DIR, files);
@@ -1510,7 +1510,7 @@ string utf8Text(const string& b, const fs::path& p) {
 }
 
 // git show <rev>:<path> through the job protocol; nullopt while pending.
-std::optional<string> gitShow(r277::Jobs& jobs, const fs::path& root, const string& git, const string& rev,
+std::optional<string> gitShow(docjobs::Jobs& jobs, const fs::path& root, const string& git, const string& rev,
                               const string& path, const string& tag) {
     if (!jobs.enabled())
         throw InputError("revision " + rev + ": " + path + " not available (git reads need the job driver "
@@ -1519,7 +1519,7 @@ std::optional<string> gitShow(r277::Jobs& jobs, const fs::path& root, const stri
                         {git, "show", rev + ":" + path}, 120);
     if (!res) return std::nullopt;
     if (res->exit != 0)
-        throw InputError("revision " + rev + ": " + path + " not available (" + stripWs(r277::decodeReplace(res->err)) +
+        throw InputError("revision " + rev + ": " + path + " not available (" + stripWs(docjobs::decodeReplace(res->err)) +
                          "); a full-history clone is required");
     return res->out;
 }
@@ -1530,7 +1530,7 @@ struct Loaded {
 };
 
 // Reads every input like main() of the Python audit. Throws InputError (exit 2).
-Loaded load(const Options& o, const fs::path& root, r277::Jobs& jobs) {
+Loaded load(const Options& o, const fs::path& root, docjobs::Jobs& jobs) {
     Loaded L;
     Inputs& x = L.x;
     x.ledger = readJsonIn(opt(o, root, "--ledger", ".autonomy/ledger.json"));
@@ -1604,7 +1604,7 @@ struct Outcome6 {
 };
 
 // The whole command on parsed options; kPending when jobs were queued (nothing printed).
-Outcome6 runAudit(const Options& o, const fs::path& root, r277::Jobs& jobs) {
+Outcome6 runAudit(const Options& o, const fs::path& root, docjobs::Jobs& jobs) {
     Outcome6 out;
     const auto t0 = std::chrono::steady_clock::now();
     Loaded L;
@@ -1664,7 +1664,7 @@ Outcome6 runAudit(const Options& o, const fs::path& root, r277::Jobs& jobs) {
 
 int run(const Context& ctx) {
     vector<string> args = ctx.args;
-    r277::Jobs jobs = r277::Jobs::fromArgs(args);
+    docjobs::Jobs jobs = docjobs::Jobs::fromArgs(args);
     const Options o = parseOptions(args);
     if (!o.error.empty()) {
         std::cout << "round6-migration: " << o.error << "\n";
@@ -1746,7 +1746,7 @@ void selfTest(Cases& c, const Context& ctx) {
                                         r.problems[0] == "MG-002 id: out of order in x at position 1 (expected MG-001)");
     }
     vector<string> args = ctx.args;
-    r277::Jobs jobs = r277::Jobs::fromArgs(args);
+    docjobs::Jobs jobs = docjobs::Jobs::fromArgs(args);
     const Options o = parseOptions(args);
     if (!jobs.enabled()) return;
     const fs::path root = ctx.root;
@@ -1796,14 +1796,14 @@ void selfTest(Cases& c, const Context& ctx) {
     F.amended = repo;
     F.amended.find("round6")->set("baseline_records_sha256", S_(digest));
     if (head && head->exit == 0) {
-        const string rev = stripWs(r277::decodeReplace(head->out));
+        const string rev = stripWs(docjobs::decodeReplace(head->out));
         F.extended.find("round6")->set("baseline_revision", S_(rev));
         F.amended.find("round6")->set("baseline_revision", S_(rev));
     }
     F.base = L.x;
     // the harness read the plan texts with read_text (universal newlines); archive, source and experiments stay bytes
-    for (auto& pl : F.base.plans) pl.second = r277::universal(pl.second);
-    F.base.round6Plan = r277::universal(F.base.round6Plan);
+    for (auto& pl : F.base.plans) pl.second = docjobs::universal(pl.second);
+    F.base.round6Plan = docjobs::universal(F.base.round6Plan);
     F.base.ledger = F.pre;
     F.base.baseline.reset();
     F.base.rewriteBaseline.reset();
@@ -1872,10 +1872,10 @@ void selfTest(Cases& c, const Context& ctx) {
          },
          {"archive"}, {}},
         {"archive_checkout_line_endings_accepted",
-         [](Inputs& x, const Fixture&) { x.archive = r277::replaceAll(lf(x.archive), "\n", "\r\n"); }, {}, {}},
+         [](Inputs& x, const Fixture&) { x.archive = docjobs::replaceAll(lf(x.archive), "\n", "\r\n"); }, {}, {}},
         {"round6_id_missing_from_active_plan",
          [&](Inputs& x, const Fixture&) {
-             setPlan(x, "active", r277::replaceAll(plan(x, "active"), string("#### MG-700") + EM, string("#### MG-70x") + EM));
+             setPlan(x, "active", docjobs::replaceAll(plan(x, "active"), string("#### MG-700") + EM, string("#### MG-70x") + EM));
          },
          {"MG-700"}, {}},
         {"round6_id_duplicated",
@@ -1926,7 +1926,7 @@ void selfTest(Cases& c, const Context& ctx) {
         {"freeze_sha_mismatch", [](Inputs& x, const Fixture&) { x.experiments += "\nedited\n"; },
          {"experiments_r6_sha256", "freeze reference"}, {}},
         {"freeze_sha_crlf_checkout_accepted",
-         [](Inputs& x, const Fixture&) { x.experiments = r277::replaceAll(lf(x.experiments), "\n", "\r\n"); }, {}, {}},
+         [](Inputs& x, const Fixture&) { x.experiments = docjobs::replaceAll(lf(x.experiments), "\n", "\r\n"); }, {}, {}},
         {"manifest_header", [](Inputs& x, const Fixture&) { x.manifest.set("new_count", I(183)); }, {"manifest new_count"}, {}},
         {"manifest_record_not_pending", [](Inputs& x, const Fixture&) { rec(x.manifest, "MG-650").set("state", S_("pass")); },
          {"MG-650 manifest"}, {}},
@@ -2131,11 +2131,11 @@ void selfTest(Cases& c, const Context& ctx) {
         {"rerender_whitespace_accepted",
          [&](Inputs& x, const Fixture&) {
              auto ws = [](string t) {
-                 t = r277::replaceAll(std::move(t), "\n\n", "\n  \n\n");
-                 t = r277::replaceAll(std::move(t), ". **Spec slug:** ", ".   **Spec slug:**  ");
-                 t = r277::replaceAll(std::move(t), string("#### MG-"), string("####   MG-"));
-                 t = r277::replaceAll(std::move(t), EM, string("  \xE2\x80\x94   "));
-                 return r277::replaceAll(std::move(t), "\n", "  \r\n");
+                 t = docjobs::replaceAll(std::move(t), "\n\n", "\n  \n\n");
+                 t = docjobs::replaceAll(std::move(t), ". **Spec slug:** ", ".   **Spec slug:**  ");
+                 t = docjobs::replaceAll(std::move(t), string("#### MG-"), string("####   MG-"));
+                 t = docjobs::replaceAll(std::move(t), EM, string("  \xE2\x80\x94   "));
+                 return docjobs::replaceAll(std::move(t), "\n", "  \r\n");
              };
              x.round6Plan = ws(x.round6Plan);
              setPlan(x, "active", ws(plan(x, "active")));
@@ -2144,8 +2144,8 @@ void selfTest(Cases& c, const Context& ctx) {
         {"rerender_line_wrap_accepted",
          [&](Inputs& x, const Fixture&) {
              auto wrap = [](string t) {
-                 t = r277::replaceAll(std::move(t), ". **Scope:** ", ".\n**Scope:** ");
-                 return r277::replaceAll(std::move(t), " **Acceptance:** ", "\n    **Acceptance:** ");
+                 t = docjobs::replaceAll(std::move(t), ". **Scope:** ", ".\n**Scope:** ");
+                 return docjobs::replaceAll(std::move(t), " **Acceptance:** ", "\n    **Acceptance:** ");
              };
              x.round6Plan = wrap(x.round6Plan);
              setPlan(x, "active", wrap(plan(x, "active")));
@@ -2153,8 +2153,8 @@ void selfTest(Cases& c, const Context& ctx) {
          {}, {"entries equal a fresh render of the proposal in structure"}},
         {"rerender_table_padding_accepted",
          [&](Inputs& x, const Fixture&) {
-             string a = r277::replaceAll(plan(x, "active"), "| MG-", "|   MG-");
-             setPlan(x, "active", r277::replaceAll(std::move(a), " | pending |", "  |  pending    |"));
+             string a = docjobs::replaceAll(plan(x, "active"), "| MG-", "|   MG-");
+             setPlan(x, "active", docjobs::replaceAll(std::move(a), " | pending |", "  |  pending    |"));
          },
          {}, {}},
         {"rerender_amended_ledger_accepted",
@@ -2162,7 +2162,7 @@ void selfTest(Cases& c, const Context& ctx) {
              amended(x, f);
              const string b = block(x.round6Plan, "MG-830");
              x.round6Plan = replaceOnce(x.round6Plan, b, replaceOnce(b, "**Scope:** ", "**Scope:**   Reworded. "));
-             setPlan(x, "active", r277::replaceAll(plan(x, "active"), "\n\n", "\n \n\n"));
+             setPlan(x, "active", docjobs::replaceAll(plan(x, "active"), "\n\n", "\n \n\n"));
          },
          {}, {}},
         // ... and every real change still fails
@@ -2321,7 +2321,7 @@ void selfTest(Cases& c, const Context& ctx) {
         if (!o.parity) return;
         string t = "exit " + std::to_string(exit) + "\n";
         for (const auto& p : problems) t += p + "\n";
-        r277::writeBytes(pathFromUtf8(*o.parity) / (name + ".txt"), t);
+        docjobs::writeBytes(pathFromUtf8(*o.parity) / (name + ".txt"), t);
     };
     record("current-tree", live.exit, live.problems);
     for (const auto& k : cases) {
@@ -2370,7 +2370,7 @@ void selfTest(Cases& c, const Context& ctx) {
         if (!jobs.enabled()) owned.emplace("r6m-cli");
         const fs::path tmpRoot = jobs.enabled() ? jobs.scratch("r6m-cli") : owned->root();
         auto write = [&](const string& n, const Value& v) {
-            r277::writeBytes(tmpRoot / n, mgledger::dumpIndent2(v));
+            docjobs::writeBytes(tmpRoot / n, mgledger::dumpIndent2(v));
             return utf8(tmpRoot / n);
         };
         struct Cli {
@@ -2417,6 +2417,6 @@ void selfTest(Cases& c, const Context& ctx) {
 }  // namespace
 }  // namespace mg::repo_check
 
-MG_REPO_CHECK(round6_migration, "round6-migration",
+MG_REPO_CHECK(migration_audit, "round6-migration",
               "MG-644/MG-867: Round 6 migration audit (archive, plans, id map, manifests, ledger states, path rules)",
               mg::repo_check::run, mg::repo_check::selfTest);

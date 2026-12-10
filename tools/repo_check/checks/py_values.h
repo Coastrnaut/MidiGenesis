@@ -1,8 +1,7 @@
 #pragma once
-// Python-faithful values for the checks of batch R6-280 (MG-862): metric-validity-table, role-toolsets-doc,
-// daw-reaper-reports and daw-ableton-reports print values exactly as the Python scripts they replace did (int vs
-// float, repr of lists, tuples and strings, format(x, '.6f'), round(x, 6), json.dumps(indent=2, sort_keys=True)).
-// Header-only and batch-local so parallel porting batches share no file; standard C++20 only.
+// Values that print exactly as the reports they check expect (int vs float, repr of lists, tuples and strings, fixed
+// six-decimal formatting, rounding, sorted two-space JSON), used by metric-validity-table, role-toolsets-doc and the
+// DAW report checks. Header-only; standard C++20 only. Provenance: MG-862.
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -15,8 +14,9 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/text.h"
 
-namespace mg::repo_check::r6_280 {
+namespace mg::repo_check::pyvalues {
 
 struct V {
     enum class K { None, Bool, Int, Float, Str, List, Tuple, Dict };
@@ -366,14 +366,7 @@ inline std::string dumps(const V& v) {
 }
 
 // Python str.join on already-converted parts.
-inline std::string join(const std::vector<std::string>& parts, std::string_view sep) {
-    std::string out;
-    for (std::size_t n = 0; n < parts.size(); ++n) {
-        if (n) out += sep;
-        out += parts[n];
-    }
-    return out;
-}
+using mg::text::join;  // MG-1028: the shared helper (identical behaviour, MG-1023 contract)
 
 // Text read with Python's universal newlines (read_text): CRLF and CR become LF.
 inline std::string universalNewlines(std::string_view s) {
@@ -410,4 +403,4 @@ inline std::int64_t toInt(const V& v, std::int64_t def) {
     return def;
 }
 
-}  // namespace mg::repo_check::r6_280
+}  // namespace mg::repo_check::pyvalues

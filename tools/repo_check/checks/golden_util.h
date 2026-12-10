@@ -1,6 +1,7 @@
 #pragma once
-// Helpers shared by the subcommands of batch R6-284 (MG-859): goldens, repin-cause, lab-bin and
-// model-ref-single-source. Header-only, standard C++20; no subcommand is registered here and no process is started.
+// Helpers for the golden-output checks (goldens, repin-cause, lab-bin, model-ref-single-source): byte and text
+// normalisation, paths and joins. Header-only, standard C++20; no subcommand is registered here and no process is
+// started. Provenance: MG-859.
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -19,8 +20,9 @@
 #include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
 #include "helpers/py_json.h"
 #include "repo_check.h"
+#include "midigenesis/core/text.h"
 
-namespace mg::repo_check::r284 {
+namespace mg::repo_check::goldenutil {
 
 // ---- bytes and text
 inline std::optional<std::string> readBytes(const fs::path& p) {
@@ -54,14 +56,7 @@ inline bool endsWith(std::string_view s, std::string_view p) {
     return s.size() >= p.size() && s.substr(s.size() - p.size()) == p;
 }
 
-inline std::string join(const std::vector<std::string>& items, std::string_view sep) {
-    std::string out;
-    for (std::size_t i = 0; i < items.size(); ++i) {
-        if (i) out += sep;
-        out += items[i];
-    }
-    return out;
-}
+using mg::text::join;  // MG-1028: the shared helper (identical behaviour, MG-1023 contract)
 
 inline std::vector<std::string> splitOn(std::string_view s, char sep) {
     std::vector<std::string> out;
@@ -296,4 +291,4 @@ inline bool fnmatch(std::string_view name, std::string_view pat) {
     return p == pat.size();
 }
 
-}  // namespace mg::repo_check::r284
+}  // namespace mg::repo_check::goldenutil

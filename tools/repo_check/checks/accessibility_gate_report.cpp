@@ -1,6 +1,6 @@
 // round4-accessibility-gate (CTest governance.round4_accessibility_gate, governance.round4_accessibility_gate_negative):
-// MG-608 offline check of the Round 4 accessibility gate report. Port of scripts/round4_accessibility_gate_check.py
-// (MG-855, R6-279) with the same rules, lines and exit codes.
+// offline check of the accessibility gate report against the surfaces of the automated gate, with fixed lines and
+// exit codes. Provenance: MG-855.
 //   mg_repo_check round4-accessibility-gate [--root DIR] [--self-test] [--plant DIR]
 // The surface ids come from `kSurfaces` in tests/gui/test_round4_accessibility_gate.cpp (the automated gate). The report
 // docs/lab/engineering/rounds/round4/accessibility-gate.md must have exactly one `## Automated checks` row per surface
@@ -219,7 +219,7 @@ void selfTest(Cases& c, const Context& ctx) {
 
 }  // namespace
 
-MG_REPO_CHECK(round4_accessibility_gate, "round4-accessibility-gate", "MG-608 Round 4 accessibility gate report", run,
+MG_REPO_CHECK(accessibility_gate_report, "round4-accessibility-gate", "MG-608 Round 4 accessibility gate report", run,
               selfTest);
 
 }  // namespace mg::repo_check

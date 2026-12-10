@@ -1,6 +1,7 @@
 #pragma once
-// Small helpers shared by the checks of batch R6-278 (MG-854): research register, source register, research review and
-// protocol. Header-only, standard C++20; no subcommand is registered here.
+// Helpers for the register checks (research register, source register, research review, protocol): a match anchored
+// with '$' that also accepts a final line feed, and a string-keyed counter that keeps first-insertion order.
+// Header-only, standard C++20; no subcommand is registered here. Provenance: MG-854.
 #include <algorithm>
 #include <map>
 #include <regex>
@@ -9,9 +10,9 @@
 #include <string_view>
 #include <vector>
 
-#include "checks/r6_274_text.h"
+#include "checks/note_text.h"
 
-namespace mg::repo_check::r278 {
+namespace mg::repo_check::regutil {
 
 // Python re.match/fullmatch of a pattern that ends in '$': '$' also matches just before a final '\n'.
 inline bool matchDollar(const std::regex& re, const std::string& s) {
@@ -52,7 +53,7 @@ inline std::string pad3(long long n) {
 
 // Splits printed output into lines (the last empty piece dropped).
 inline std::vector<std::string> outputLines(const std::string& out) {
-    std::vector<std::string> lines = r274::splitNl(out);
+    std::vector<std::string> lines = notetext::splitNl(out);
     if (!lines.empty() && lines.back().empty()) lines.pop_back();
     return lines;
 }
@@ -79,4 +80,4 @@ inline bool wordChar(char32_t c) {
     return true;
 }
 
-}  // namespace mg::repo_check::r278
+}  // namespace mg::repo_check::regutil

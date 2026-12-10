@@ -1,9 +1,9 @@
 #pragma once
-// Text helpers shared by the checks of batch R6-274 (MG-850): Round 3/4/5 research notes and the Round 3/4 guides.
-// They reproduce the Python idioms of the former scripts (str.split("\n"), cells of a Markdown row, the '## ' section
-// maps, re.findall, re.sub over single lines, str.replace) on UTF-8 text. Header-only, standard C++20; no subcommand
-// is registered here. Python's Unicode-aware lower() is reproduced for ASCII only: the checked notes and guides are
-// ASCII (plan Assumption A4, verified by the parity run).
+// Text helpers for the documentation note and guide checks (human-factors notes, onboarding research, song craft
+// register, user guides): line splitting, Markdown table cells, '## ' section maps, single-line regex find/replace and
+// string replace on UTF-8 text, with the semantics the checked notes were written against. Header-only, standard
+// C++20; no subcommand is registered here. Lower-casing covers ASCII only: the checked notes and guides are ASCII.
+// Provenance: MG-850.
 #include <filesystem>
 #include <map>
 #include <optional>
@@ -16,8 +16,9 @@
 #include "helpers/py_json.h"
 #include "helpers/source_register.h"
 #include "repo_check.h"
+#include "midigenesis/core/text.h"
 
-namespace mg::repo_check::r274 {
+namespace mg::repo_check::notetext {
 
 namespace fs = std::filesystem;
 
@@ -33,14 +34,7 @@ inline std::vector<std::string> splitNl(std::string_view text) {
     return out;
 }
 
-inline std::string join(const std::vector<std::string>& parts, std::string_view sep) {
-    std::string out;
-    for (std::size_t i = 0; i < parts.size(); ++i) {
-        if (i) out += sep;
-        out += parts[i];
-    }
-    return out;
-}
+using mg::text::join;  // MG-1028: the shared helper (identical behaviour, MG-1023 contract)
 
 inline bool startsWith(std::string_view s, std::string_view p) { return s.substr(0, p.size()) == p; }
 inline bool endsWith(std::string_view s, std::string_view p) {
@@ -126,15 +120,7 @@ inline bool fullmatch(const std::regex& re, std::string_view s) {
 }
 
 // str.replace(from, to) and str.replace(from, to, 1)
-inline std::string replaceAll(std::string s, std::string_view from, std::string_view to) {
-    if (from.empty()) return s;
-    std::size_t pos = 0;
-    while ((pos = s.find(from, pos)) != std::string::npos) {
-        s.replace(pos, from.size(), to);
-        pos += to.size();
-    }
-    return s;
-}
+using mg::text::replaceAll;  // MG-1028: the shared helper (identical behaviour, MG-1023 contract)
 inline std::string replaceFirst(std::string s, std::string_view from, std::string_view to) {
     const auto pos = s.find(from);
     if (pos != std::string::npos) s.replace(pos, from.size(), to);
@@ -237,4 +223,4 @@ inline bool flag(const std::vector<std::string>& args, std::string_view name) {
 // root / p with Python's Path semantics (an absolute p wins).
 inline fs::path joinPath(const fs::path& root, std::string_view p) { return root / pathFromUtf8(p); }
 
-}  // namespace mg::repo_check::r274
+}  // namespace mg::repo_check::notetext

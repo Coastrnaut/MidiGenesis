@@ -1,6 +1,6 @@
-// round4-research (CTest docs.round4_research_mg583, docs.round4_research_negative; MG-583; batch R6-274, MG-850):
-// the Round 4 research note checker, ported from scripts/round4_research_check.py with the same rules, ERROR lines,
-// summary and exit codes; its negative harness (tests/scripts/test_round4_research_check.py) is the self-test.
+// round4-research (CTest docs.round4_research_mg583, docs.round4_research_negative): checks the onboarding research
+// note (MG-583) against its structure, decision, source and hygiene rules, with fixed ERROR lines, summary and exit
+// codes; the planted negative cases are the self-test. Provenance: MG-850.
 //   mg_repo_check round4-research --feature MG-583 [--root DIR] [--register PATH]
 //   mg_repo_check round4-research --self-test | --plant DIR
 // Rules: structure, decision, source, range, topic, owner-decision, limits, fabrication, hygiene (see the former
@@ -11,13 +11,13 @@
 #include <regex>
 #include <set>
 
-#include "checks/r6_274_text.h"
+#include "checks/note_text.h"
 
 namespace mg::repo_check {
 namespace {
 
-using r274::contains;
-using r274::startsWith;
+using notetext::contains;
+using notetext::startsWith;
 
 const char* kRegisterRel = "docs/lab/engineering/research/register";
 const char* kRegisterParent = "docs/lab/engineering/research";
@@ -68,7 +68,7 @@ std::vector<std::vector<std::string>> table(const std::vector<std::string>& line
     for (const auto& ln : lines) {
         if (startsWith(ln, "|")) {
             started = true;
-            rows.push_back(r274::cells(ln));
+            rows.push_back(notetext::cells(ln));
         } else if (started) {
             break;
         }
@@ -95,7 +95,7 @@ Result check(const Spec& spec, const std::string& fid, const std::string& text, 
         for (const auto& s : list->items())
             if (s.isObj())
                 if (const py::Value* id = s.find("id"); id && id->isStr()) srcs[id->str()] = &s;
-    const auto sec = r274::sectionMap(text);
+    const auto sec = notetext::sectionMap(text);
 
     std::set<std::string> topicKeys;
     for (const auto& [t, name] : spec.topics) {
@@ -113,13 +113,13 @@ Result check(const Spec& spec, const std::string& fid, const std::string& text, 
         if (!sec.count(h)) errs.push_back("ERROR structure: heading '## " + h + "' missing");
 
     std::vector<std::vector<std::string>> rows;
-    for (auto& r : table(r274::sectionOr(sec, "Decision table")))
+    for (auto& r : table(notetext::sectionOr(sec, "Decision table")))
         if (!r.empty() && !r[0].empty()) rows.push_back(r);
     std::set<std::string> seen, topicsHit, odsHit;
     std::map<std::string, std::set<std::string>> citedNew;
     for (const auto& r : rows) {
         const std::string& did = r[0];
-        if (!r274::fullmatch(didRe, did)) {
+        if (!notetext::fullmatch(didRe, did)) {
             errs.push_back("ERROR decision: bad id '" + did + "'");
             continue;
         }
@@ -131,7 +131,7 @@ Result check(const Spec& spec, const std::string& fid, const std::string& text, 
         }
         const std::string &src = r[1], &stmt = r[2], &how = r[3], &own = r[4], &top = r[5], &od = r[6];
         std::vector<std::string> sids;
-        for (const auto& x : r274::findall(sidRe, src)) sids.push_back("S" + x);
+        for (const auto& x : notetext::findall(sidRe, src)) sids.push_back("S" + x);
         if (sids.empty()) errs.push_back("ERROR decision: " + did + " has no source");
         if (py::cpLen(stmt) < 15) errs.push_back("ERROR decision: " + did + " decision text missing");
         const auto colon = how.find(':');
@@ -139,19 +139,19 @@ Result check(const Spec& spec, const std::string& fid, const std::string& text, 
         if (!contains(kVerifyKinds, kind) || py::cpLen(py::strip(how.substr(colon + 1))) < 5)
             errs.push_back("ERROR decision: " + did + " verification must be one of test/checker/inspection/owner-review ':' artefact");
         std::vector<int> owners;
-        for (const auto& x : r274::findall(mgRe, own)) owners.push_back(std::stoi(x));
+        for (const auto& x : notetext::findall(mgRe, own)) owners.push_back(std::stoi(x));
         if (owners.empty()) errs.push_back("ERROR decision: " + did + " has no owning feature");
         for (int o : owners)
             if (!(spec.olo <= o && o <= spec.ohi))
                 errs.push_back("ERROR decision: " + did + " owner MG-" + pad3(o) + " outside MG-" + pad3(spec.olo) + "..MG-" +
                                pad3(spec.ohi));
-        const auto tags = r274::findall(topicRe, top, 0);
+        const auto tags = notetext::findall(topicRe, top, 0);
         if (tags.empty()) errs.push_back("ERROR decision: " + did + " has no topic tag");
         for (const auto& t : tags) {
             if (!topicKeys.count(t)) errs.push_back("ERROR decision: " + did + " unknown topic " + t);
             topicsHit.insert(t);
         }
-        const auto odt = r274::findall(odRe, od, 0);
+        const auto odt = notetext::findall(odRe, od, 0);
         if (odt.empty() && py::strip(od) != "-")
             errs.push_back("ERROR decision: " + did + " owner-decision column must name OD-R4-n or '-'");
         for (const auto& o : odt) {
@@ -172,12 +172,12 @@ Result check(const Spec& spec, const std::string& fid, const std::string& text, 
                        std::to_string(spec.minDecisions));
 
     std::set<std::string> allCited;
-    for (const auto& x : r274::findall(sidRe, text)) allCited.insert("S" + x);
+    for (const auto& x : notetext::findall(sidRe, text)) allCited.insert("S" + x);
     for (const auto& s : allCited)
         if (!srcs.count(s)) errs.push_back("ERROR source: " + s + " cited but not in " + std::string(kRegisterRel));
 
     for (const auto& [s, entry] : srcs) {
-        const int n = r274::fullmatch(sidFull, s) ? std::stoi(s.substr(1)) : -1;
+        const int n = notetext::fullmatch(sidFull, s) ? std::stoi(s.substr(1)) : -1;
         if (!(spec.lo <= n && n <= spec.hi)) continue;
         std::set<std::string> informs;
         if (const py::Value* inf = entry->find("informs"); inf && inf->truthy() && inf->isArr())
@@ -202,12 +202,12 @@ Result check(const Spec& spec, const std::string& fid, const std::string& text, 
         if (!odsHit.count(o)) errs.push_back("ERROR owner-decision: no decision for " + o);
 
     int bullets = 0;
-    for (const auto& ln : r274::sectionOr(sec, "Limits"))
-        if (startsWith(r274::lstrip(ln), "- ")) ++bullets;
+    for (const auto& ln : notetext::sectionOr(sec, "Limits"))
+        if (startsWith(notetext::lstrip(ln), "- ")) ++bullets;
     if (bullets < 3)
         errs.push_back("ERROR limits: " + std::to_string(bullets) + " bullet points in '## Limits', minimum 3");
 
-    const std::string nur = py::lowerAscii(r274::join(r274::sectionOr(sec, "No user research"), " "));
+    const std::string nur = py::lowerAscii(notetext::join(notetext::sectionOr(sec, "No user research"), " "));
     if (!contains(nur, "no user research"))
         errs.push_back("ERROR fabrication: '## No user research' must state that no user research was done");
     const std::string low = py::lowerAscii(text);
@@ -216,8 +216,8 @@ Result check(const Spec& spec, const std::string& fid, const std::string& text, 
 
     static const std::regex profile(R"([A-Za-z]:\\Users\\)", std::regex::icase);
     static const std::regex key(R"(sk-ant-[A-Za-z0-9_-]{8,})");
-    if (r274::search(profile, text)) errs.push_back("ERROR hygiene: user-profile path in note");
-    for (const auto& m : r274::findall(key, text, 0))
+    if (notetext::search(profile, text)) errs.push_back("ERROR hygiene: user-profile path in note");
+    for (const auto& m : notetext::findall(key, text, 0))
         if (!contains(py::lowerAscii(m), "fake")) errs.push_back("ERROR hygiene: key-shaped string in note");
 
     int topicsN = 0, odsN = 0;
@@ -236,14 +236,14 @@ Result check(const Spec& spec, const std::string& fid, const std::string& text, 
 // ---- planted cases (the former tests/scripts/test_round4_research_check.py) ----
 
 std::string subRow(const std::string& text, const std::string& did, std::size_t col, const std::string& value) {
-    auto lines = r274::splitNl(text);
+    auto lines = notetext::splitNl(text);
     for (auto& ln : lines)
         if (startsWith(ln, "| " + did + " |")) {
-            auto c = r274::cells(ln);
+            auto c = notetext::cells(ln);
             if (col < c.size()) c[col] = value;
-            ln = "| " + r274::join(c, " | ") + " |";
+            ln = "| " + notetext::join(c, " | ") + " |";
         }
-    return r274::join(lines, "\n");
+    return notetext::join(lines, "\n");
 }
 
 // re.sub(rf"\n## {heading}\n.*?(?=\n## )", "\n", text, count=1, flags=re.S)
@@ -295,15 +295,15 @@ std::vector<Case> cases(const std::string& note, const py::Value& reg) {
         out.push_back({std::move(name), std::move(rule), std::move(text), reg});
     };
     add("drop topic section", "structure", dropSection(note, "T4 Command palette"));
-    add("drop limits heading", "structure", r274::replaceAll(note, "## Limits", "## Limitations"));
+    add("drop limits heading", "structure", notetext::replaceAll(note, "## Limits", "## Limitations"));
     add("unregistered source", "source", subRow(note, "R4-D01", 1, "S1003, S9999"));
     add("row without source", "decision", subRow(note, "R4-D01", 1, "none"));
     add("empty verification", "decision", subRow(note, "R4-D02", 3, ""));
     add("unknown verification kind", "decision", subRow(note, "R4-D02", 3, "vibes: looks fine to us"));
     add("owner outside Round 4", "decision", subRow(note, "R4-D03", 4, "MG-401"));
     add("no owner", "decision", subRow(note, "R4-D03", 4, "lead"));
-    add("bad decision id", "decision", r274::replaceFirst(note, "| R4-D05 |", "| D-05 |"));
-    add("duplicate decision id", "decision", r274::replaceFirst(note, "| R4-D06 |", "| R4-D05 |"));
+    add("bad decision id", "decision", notetext::replaceFirst(note, "| R4-D05 |", "| D-05 |"));
+    add("duplicate decision id", "decision", notetext::replaceFirst(note, "| R4-D06 |", "| R4-D05 |"));
     add("unknown topic", "decision", subRow(note, "R4-D14", 5, "T9"));
     add("bad owner-decision column", "decision", subRow(note, "R4-D14", 6, "maybe"));
     add("uncovered topic", "topic", subRow(subRow(note, "R4-D20", 5, "T5"), "R4-D21", 5, "T1"));
@@ -311,12 +311,12 @@ std::vector<Case> cases(const std::string& note, const py::Value& reg) {
         subRow(subRow(subRow(note, "R4-D09", 6, "-"), "R4-D10", 6, "-"), "R4-D09", 6, "-"));
     add("too few limits", "limits", tooFewLimits(note));
     add("missing no-user-research statement", "fabrication",
-        r274::replaceAll(note, "No user research was done for this note", "Some research was done for this note"));
+        notetext::replaceAll(note, "No user research was done for this note", "Some research was done for this note"));
     add("fabricated participants", "fabrication",
-        r274::replaceFirst(note, "## Limits\n", "## Limits\n\n- Our participants preferred the Panels tab.\n"));
-    add("user-profile path", "hygiene", r274::replaceFirst(note, "## Limits\n", "## Limits\n\nSee C:\\Users\\someone\\notes.\n"));
+        notetext::replaceFirst(note, "## Limits\n", "## Limits\n\n- Our participants preferred the Panels tab.\n"));
+    add("user-profile path", "hygiene", notetext::replaceFirst(note, "## Limits\n", "## Limits\n\nSee C:\\Users\\someone\\notes.\n"));
     add("key-shaped string", "hygiene",
-        r274::replaceFirst(note, "## Limits\n", std::string("## Limits\n\n") + "sk-" + "ant-api03-abcdefghijklmnop\n"));
+        notetext::replaceFirst(note, "## Limits\n", std::string("## Limits\n\n") + "sk-" + "ant-api03-abcdefghijklmnop\n"));
     add("new source not cited", "range", subRow(note, "R4-D15", 1, "S998, S725"));
     {
         Case c{"new source lacks feature in informs", "range", note, reg, false, true};
@@ -345,13 +345,13 @@ std::vector<Case> cases(const std::string& note, const py::Value& reg) {
 int runFeature(const Context& ctx, const std::string& fid) {
     const Spec& spec = mg583();
     std::string err;
-    auto text = r274::readUtf8(r274::joinPath(ctx.root, spec.doc), &err);
+    auto text = notetext::readUtf8(notetext::joinPath(ctx.root, spec.doc), &err);
     if (!text) {
         std::cout << "ERROR input: " << err << "\n";
         return kExitError;
     }
-    const auto regOpt = r274::option(ctx.args, "--register");
-    auto reg = sreg::loadRegister(regOpt ? pathFromUtf8(*regOpt) : r274::joinPath(ctx.root, kRegisterParent), &err);
+    const auto regOpt = notetext::option(ctx.args, "--register");
+    auto reg = sreg::loadRegister(regOpt ? pathFromUtf8(*regOpt) : notetext::joinPath(ctx.root, kRegisterParent), &err);
     if (!reg) {
         std::cout << "ERROR input: " << err << "\n";
         return kExitError;
@@ -364,8 +364,8 @@ int runFeature(const Context& ctx, const std::string& fid) {
 
 bool loadReal(const fs::path& root, std::string* note, py::Value* reg) {
     std::string err;
-    auto t = r274::readUtf8(r274::joinPath(root, mg583().doc), &err);
-    auto r = sreg::loadRegister(r274::joinPath(root, kRegisterParent), &err);
+    auto t = notetext::readUtf8(notetext::joinPath(root, mg583().doc), &err);
+    auto r = sreg::loadRegister(notetext::joinPath(root, kRegisterParent), &err);
     if (!t || !r) return false;
     *note = std::move(*t);
     *reg = std::move(*r);
@@ -380,9 +380,9 @@ int plant(const Context& ctx, const fs::path& out) {
         return kExitError;
     }
     auto write = [&](const std::string& name, const std::string* text, const py::Value& r) {
-        const fs::path dir = out / r274::caseDir(name);
-        if (text) r274::writeFile(dir, mg583().doc, *text);
-        r274::writeFile(dir, "docs/lab/engineering/research/sources.json", sreg::legacyText(r));
+        const fs::path dir = out / notetext::caseDir(name);
+        if (text) notetext::writeFile(dir, mg583().doc, *text);
+        notetext::writeFile(dir, "docs/lab/engineering/research/sources.json", sreg::legacyText(r));
     };
     write("clean copy", &note, reg);
     int n = 1;
@@ -395,8 +395,8 @@ int plant(const Context& ctx, const fs::path& out) {
 }
 
 int run(const Context& ctx) {
-    if (auto out = r274::option(ctx.args, "--plant")) return plant(ctx, pathFromUtf8(*out));
-    const auto fid = r274::option(ctx.args, "--feature");
+    if (auto out = notetext::option(ctx.args, "--plant")) return plant(ctx, pathFromUtf8(*out));
+    const auto fid = notetext::option(ctx.args, "--feature");
     if (!fid || *fid != "MG-583") {
         std::cout << "round4-research: --feature MG-583 is required (choose from 'MG-583')\n";
         return kExitError;
@@ -413,7 +413,7 @@ void selfTest(Cases& cs, const Context& ctx) {
     }
     std::vector<std::string> failures;
     const auto base = check(mg583(), "MG-583", note, reg);
-    if (!base.errs.empty()) failures.push_back("unmodified copy fails: " + r274::join(base.errs, "; "));
+    if (!base.errs.empty()) failures.push_back("unmodified copy fails: " + notetext::join(base.errs, "; "));
     int total = 0;
     for (const auto& c : cases(note, reg)) {
         ++total;
@@ -432,7 +432,7 @@ void selfTest(Cases& cs, const Context& ctx) {
             continue;
         }
         const auto res = check(mg583(), "MG-583", c.text, c.reg);
-        const std::string out = r274::join(res.errs, "\n") + "\n" + res.summary;
+        const std::string out = notetext::join(res.errs, "\n") + "\n" + res.summary;
         if (res.errs.empty() || !contains(out, "ERROR " + c.rule + ":"))
             failures.push_back(c.name + ": expected ERROR " + c.rule + ", got exit " + (res.errs.empty() ? "0" : "1"));
     }
@@ -447,6 +447,6 @@ void selfTest(Cases& cs, const Context& ctx) {
 
 }  // namespace
 
-MG_REPO_CHECK(round4_research, "round4-research", "Round 4 research note (MG-583)", run, selfTest);
+MG_REPO_CHECK(onboarding_research, "round4-research", "Round 4 research note (MG-583)", run, selfTest);
 
 }  // namespace mg::repo_check

@@ -1,6 +1,6 @@
-// round4-journeys (CTest docs.round4_scripted_journeys, docs.round4_scripted_journeys_negative): MG-606 render and check
-// docs/lab/engineering/rounds/round4/scripted-journeys.md from the Round 4 task success record. Port of
-// scripts/round4_journeys_report.py (MG-855, R6-279) with the same rendering (byte for byte), lines and exit codes.
+// round4-journeys (CTest docs.round4_scripted_journeys, docs.round4_scripted_journeys_negative): renders and checks
+// the scripted journeys summary from the task success record, byte for byte, with fixed lines and exit codes.
+// Provenance: MG-855.
 //   mg_repo_check round4-journeys [--root DIR] [--write] [--record R] [--doc D] [--self-test] [--plant DIR]
 // The record (tests/fixtures/records/MG-606/round4-journeys.json, a byte copy of the local MG-606 record) comes
 // from the MG-552 task success harness (journeys r4_*),
@@ -364,7 +364,7 @@ void selfTest(Cases& c, const Context& ctx) {
 
 }  // namespace
 
-MG_REPO_CHECK(round4_journeys, "round4-journeys", "MG-606 Round 4 scripted journeys summary from the task success record",
+MG_REPO_CHECK(scripted_journeys, "round4-journeys", "MG-606 Round 4 scripted journeys summary from the task success record",
               run, selfTest);
 
 }  // namespace mg::repo_check

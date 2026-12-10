@@ -1,13 +1,13 @@
 #pragma once
-// Batch R6-283 (MG-858) helpers for the release tools ported from scripts/gate_evidence_check.py and
-// scripts/quality_gate.py. Header-only and batch-local so a concurrent porting batch edits no shared helper.
-// Portable standard C++20; no process start, no network.
+// Text helpers of the release gate checks (gate-evidence, quality-gate): word-phrase search with Unicode word and
+// space classes, key-shaped token matching, list files and file hashes. Header-only; portable standard C++20; no
+// process start, no network. Provenance: MG-858.
 //
-//   r6_283::WordPhrase    a Python `\b` + words joined by `\s+` pattern, re.IGNORECASE on ASCII words, searched in
+//   gatetext::WordPhrase    a Python `\b` + words joined by `\s+` pattern, re.IGNORECASE on ASCII words, searched in
 //                         UTF-8 text with Python's Unicode word and space classes (approximated by tables)
-//   r6_283::keyShaped*    the three key patterns of the quality gate, matched by literal prefix then their tail
-//   r6_283::readListFile  NUL- or LF-separated list, order kept (git ls-files -z output)
-//   r6_283::fileSha256    lower-case hex SHA-256 of a file's bytes
+//   gatetext::keyShaped*    the three key patterns of the quality gate, matched by literal prefix then their tail
+//   gatetext::readListFile  NUL- or LF-separated list, order kept (git ls-files -z output)
+//   gatetext::fileSha256    lower-case hex SHA-256 of a file's bytes
 // The forbidden words and key prefixes are passed in as fragments joined at run time; this file holds none of them.
 #include <cstddef>
 #include <cstdint>
@@ -21,7 +21,7 @@
 
 #include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
 
-namespace mg::repo_check::r6_283 {
+namespace mg::repo_check::gatetext {
 
 // Decodes the code point that ends just before byte position pos (pos > 0). Invalid sequences give U+FFFD.
 inline char32_t prevCodepoint(std::string_view s, std::size_t pos) {
@@ -248,4 +248,4 @@ inline std::optional<std::string> fileSha256(const std::filesystem::path& p) {
     return mg::sha256Hex(std::string(*bytes));
 }
 
-}  // namespace mg::repo_check::r6_283
+}  // namespace mg::repo_check::gatetext

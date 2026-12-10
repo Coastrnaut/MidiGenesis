@@ -1,7 +1,6 @@
-// round3-research (CTest research.round3_mg304 .. research.round3_mg308, research.round3_negative; MG-304..MG-308;
-// batch R6-274, MG-850): the Round 3 human-factors research note checker, ported from
-// scripts/round3_research_check.py with the same rules, ERROR lines, OK lines and exit codes; the seeded defects of its
-// harness (tests/scripts/test_round3_research_check.py) are the self-test.
+// round3-research (CTest research.round3_mg304 .. research.round3_mg308, research.round3_negative): checks the
+// human-factors research notes (MG-304..MG-308) for their required sections, rows and sources, with fixed ERROR lines,
+// OK lines and exit codes; the seeded defects are the self-test. Provenance: MG-850.
 //   mg_repo_check round3-research [--feature MG-304|...|MG-308|all] [--root DIR]
 //   mg_repo_check round3-research --self-test | --plant DIR
 // Common rules: required sections, the Evidence status marker sentence, no observed-user wording, every cited S###
@@ -16,13 +15,13 @@
 #include <set>
 #include <sstream>
 
-#include "checks/r6_274_text.h"
+#include "checks/note_text.h"
 
 namespace mg::repo_check {
 namespace {
 
-using r274::contains;
-using r274::startsWith;
+using notetext::contains;
+using notetext::startsWith;
 
 const char* kRegister = "docs/lab/engineering/research/register";
 const char* kResearchDir = "docs/lab/engineering/research";
@@ -118,7 +117,7 @@ std::optional<std::string> section(const std::string& text, const std::string& h
         if (inside) out.push_back(ln);
     }
     if (!inside) return std::nullopt;
-    return r274::join(out, "\n");
+    return notetext::join(out, "\n");
 }
 
 struct Row {
@@ -153,9 +152,9 @@ Table table(const std::string& text, const std::string& heading) {
         if (startsWith(py::strip(ln), "|")) rows.push_back(ln);
     if (rows.size() < 2) return t;
     t.present = true;
-    t.header = r274::cells(rows[0]);
+    t.header = notetext::cells(rows[0]);
     for (std::size_t i = 2; i < rows.size(); ++i) {
-        const auto c = r274::cells(rows[i]);
+        const auto c = notetext::cells(rows[i]);
         Row r;
         if (c.size() != t.header.size()) {
             r.malformed = true;
@@ -179,7 +178,7 @@ Table table(const std::string& text, const std::string& heading) {
 
 std::vector<long long> featureIds(const std::string& cell) {
     std::vector<long long> out;
-    for (const auto& n : r274::findall(mgRe(), cell)) out.push_back(std::stoll(n));
+    for (const auto& n : notetext::findall(mgRe(), cell)) out.push_back(std::stoll(n));
     return out;
 }
 
@@ -193,10 +192,10 @@ void checkFeatureCell(Ctx& ctx, const std::string& where, const std::string& cel
 
 std::vector<std::string> existingPaths(const Ctx& ctx, const std::string& cell) {
     std::vector<std::string> found;
-    for (const auto& raw : r274::findall(tickRe(), cell)) {
+    for (const auto& raw : notetext::findall(tickRe(), cell)) {
         const std::string tok = py::strip(raw);
         std::error_code ec;
-        if (contains(tok, "/") && !contains(tok, " ") && fs::exists(r274::joinPath(ctx.root, tok), ec)) found.push_back(tok);
+        if (contains(tok, "/") && !contains(tok, " ") && fs::exists(notetext::joinPath(ctx.root, tok), ec)) found.push_back(tok);
     }
     return found;
 }
@@ -228,7 +227,7 @@ bool nonemptyCells(Ctx& ctx, const std::string& rowname, const Row& row, const s
 std::string rowValuesJoined(const Row& r) {
     std::vector<std::string> v;
     for (const auto& [h, x] : r.cells) v.push_back(x);
-    return r274::join(v, " ");
+    return notetext::join(v, " ");
 }
 
 // ---- MG-304 ----
@@ -279,7 +278,7 @@ std::string profile304(Ctx& ctx) {
         else if (status == kStatus[1] && existingPaths(ctx, rowValuesJoined(r)).empty())
             ctx.err("row " + gs + ": 'partially present (baseline)' needs an existing repository path in backticks");
         std::set<std::string> srcs;
-        for (const auto& x : r274::findall(srcRe(), r["Sources"])) srcs.insert(x);
+        for (const auto& x : notetext::findall(srcRe(), r["Sources"])) srcs.insert(x);
         for (const char* need : {"310", "311"})
             if (!srcs.count(need)) ctx.err("row " + gs + ": Sources must cite S" + need);
     }
@@ -291,7 +290,7 @@ std::string profile304(Ctx& ctx) {
 // ---- evidence references (MG-305, MG-308) ----
 void verifyEvidence(Ctx& ctx, const std::string& fid, const std::string& cell) {
     std::vector<std::string> toks;
-    for (const auto& t : r274::findall(tickRe(), cell)) toks.push_back(py::strip(t));
+    for (const auto& t : notetext::findall(tickRe(), cell)) toks.push_back(py::strip(t));
     std::vector<std::string> texts;
     int refs = 0;
     for (const auto& t : toks) {
@@ -299,7 +298,7 @@ void verifyEvidence(Ctx& ctx, const std::string& fid, const std::string& cell) {
         if (!std::regex_match(t, m, pathLineRe())) continue;
         ++refs;
         const std::string rel = m[1].str(), lineStr = m[2].str();
-        const fs::path p = r274::joinPath(ctx.root, rel);
+        const fs::path p = notetext::joinPath(ctx.root, rel);
         std::error_code ec;
         if (!fs::is_regular_file(p, ec)) {
             ctx.err(fid + ": evidence file " + rel + " does not exist");
@@ -307,7 +306,7 @@ void verifyEvidence(Ctx& ctx, const std::string& fid, const std::string& cell) {
         }
         const std::string body = py::readText(p).value_or(std::string());
         const long long n = static_cast<long long>(std::count(body.begin(), body.end(), '\n')) +
-                            (r274::endsWith(body, "\n") ? 0 : 1);
+                            (notetext::endsWith(body, "\n") ? 0 : 1);
         long long line = 0;
         bool big = lineStr.size() > 15;
         if (!big) line = std::stoll(lineStr);
@@ -344,7 +343,7 @@ std::string profile305(Ctx& ctx) {
     const std::string method = section(ctx.text, "## Method").value_or(std::string());
     if (!contains(py::lowerAscii(method), "one evaluator"))
         ctx.err("Method must disclose the evaluator count ('one evaluator')");
-    if (!r274::search(commit, method)) ctx.err("Method must record the reviewed revision (commit id)");
+    if (!notetext::search(commit, method)) ctx.err("Method must record the reviewed revision (commit id)");
     std::string h = "## Findings";
     Table t = table(ctx.text, h);
     std::vector<std::pair<std::string, std::set<std::string>>> findings;
@@ -361,27 +360,27 @@ std::string profile305(Ctx& ctx) {
                 continue;
             }
             const std::string fid = r["ID"];
-            if (!r274::fullmatch(fidRe, fid) || hasFinding(fid)) {
+            if (!notetext::fullmatch(fidRe, fid) || hasFinding(fid)) {
                 ctx.err(h + ": bad or duplicate finding id '" + fid + "'");
                 continue;
             }
             nonemptyCells(ctx, fid, r, kMg305Cols);
             std::string sev = r["Severity"];
-            if (!r274::fullmatch(sevRe, sev)) {
+            if (!notetext::fullmatch(sevRe, sev)) {
                 ctx.err(fid + ": severity '" + sev + "' must be 1-4");
                 sev = "0";
             } else if (std::stoi(sev) > prev) {
                 ctx.err(fid + ": findings not sorted by severity (highest first)");
             }
             if (sev != "0") prev = std::min(prev, std::stoi(sev));
-            const auto hs = r274::findall(hRe, r["Heuristics"]);
+            const auto hs = notetext::findall(hRe, r["Heuristics"]);
             bool bad = hs.empty();
             for (const auto& x : hs) bad = bad || !hset.count(x);
             if (bad) ctx.err(fid + ": heuristics '" + r["Heuristics"] + "' must name H1-H10 or C1-C8");
             findings.emplace_back(fid, std::set<std::string>(hs.begin(), hs.end()));
             verifyEvidence(ctx, fid, r["Evidence"]);
             const std::string steps = r["Reproduction steps"];
-            if (!(r274::search(step1, steps) && r274::search(step2, steps)))
+            if (!(notetext::search(step1, steps) && notetext::search(step2, steps)))
                 ctx.err(fid + ": reproduction steps need numbered steps '1.' and '2.'");
             checkFeatureCell(ctx, fid + " Features", r["Features"]);
         }
@@ -400,7 +399,7 @@ std::string profile305(Ctx& ctx) {
             const std::string id = r["ID"];
             seen.insert(id);
             nonemptyCells(ctx, id, r, kMg305Cov);
-            const auto listedV = r274::findall(fRe, r["Findings"], 0);
+            const auto listedV = notetext::findall(fRe, r["Findings"], 0);
             const std::set<std::string> listed(listedV.begin(), listedV.end());
             for (const auto& f : listed)
                 if (!hasFinding(f)) ctx.err("coverage row " + id + ": unknown finding " + f);
@@ -437,7 +436,7 @@ std::string profile306(Ctx& ctx) {
     const auto& biblio = ctx.reg->biblio;
     for (const auto& ln : splitLines(ctx.text)) {
         std::set<std::string> ids;
-        for (const auto& n : r274::findall(srcRe(), ln))
+        for (const auto& n : notetext::findall(srcRe(), ln))
             if (biblio.count("S" + n)) ids.insert("S" + n);
         for (const auto& sid : ids)
             if (!contains(py::lowerAscii(ln), "unverified"))
@@ -456,13 +455,13 @@ std::string profile306(Ctx& ctx) {
             ++n;
             const std::string conv = r["Convention"];
             nonemptyCells(ctx, conv.empty() ? "row " + std::to_string(n) : conv, r, cols);
-            if (!r274::search(srcRe(), r["Sources"])) ctx.err("row " + conv + ": Sources must cite registered source ids");
+            if (!notetext::search(srcRe(), r["Sources"])) ctx.err("row " + conv + ": Sources must cite registered source ids");
             checkFeatureCell(ctx, "row " + conv + " Features", r["Features"]);
         }
         if (n < 8) ctx.err(h + ": " + std::to_string(n) + " conventions; at least 8 conventions required");
     }
     std::set<std::string> cited;
-    for (const auto& x : r274::findall(srcRe(), ctx.text)) cited.insert("S" + x);
+    for (const auto& x : notetext::findall(srcRe(), ctx.text)) cited.insert("S" + x);
     int verified = 0;
     for (const auto& [d, sids] : kDaws) {
         bool ok = false;
@@ -510,7 +509,7 @@ std::string profile307(Ctx& ctx) {
                 continue;
             }
             const std::string sid = r["Source"];
-            if (!r274::fullmatch(sid3, sid) || !ctx.reg->byId.count(sid) || studies.count(sid)) {
+            if (!notetext::fullmatch(sid3, sid) || !ctx.reg->byId.count(sid) || studies.count(sid)) {
                 ctx.err(h + ": bad, unknown or duplicate source '" + sid + "'");
                 continue;
             }
@@ -542,7 +541,7 @@ std::string profile307(Ctx& ctx) {
             const std::string theme = r["Theme"];
             nonemptyCells(ctx, theme.empty() ? "theme " + std::to_string(themes) : theme, r, kMg307Themes);
             std::set<std::string> ids;
-            for (const auto& x : r274::findall(srcRe(), r["Studies"])) ids.insert("S" + x);
+            for (const auto& x : notetext::findall(srcRe(), r["Studies"])) ids.insert("S" + x);
             int common = 0;
             for (const auto& x : ids) common += studies.count(x) ? 1 : 0;
             if (common < 2) ctx.err("theme '" + theme + "' needs at least 2 studies from the study table");
@@ -594,16 +593,16 @@ std::string profile308(Ctx& ctx) {
                 continue;
             }
             const std::string iid = r["ID"];
-            if (!r274::fullmatch(iidRe, iid)) {
+            if (!notetext::fullmatch(iidRe, iid)) {
                 ctx.err(h + ": bad item id '" + iid + "'");
                 continue;
             }
             ++items;
             nonemptyCells(ctx, iid, r, kMg308Check);
-            for (const auto& x : r274::findall(scRe, r["Reference"])) covered.insert(x);
-            for (const auto& x : r274::findall(srcRe(), r["Reference"])) refs.insert("S" + x);
+            for (const auto& x : notetext::findall(scRe, r["Reference"])) covered.insert(x);
+            for (const auto& x : notetext::findall(srcRe(), r["Reference"])) refs.insert("S" + x);
             const std::string crit = r["Measurable criterion"];
-            bool ok = r274::search(digit, crit) || r274::search(prop, crit);
+            bool ok = notetext::search(digit, crit) || notetext::search(prop, crit);
             for (const auto& k : kKeys) ok = ok || contains(py::lowerAscii(crit), py::lowerAscii(k));
             if (!ok) ctx.err(iid + ": measurable criterion needs a number, key name or named property");
             if (!(startsWith(r["Test"], "Automated:") || startsWith(r["Test"], "Manual:")))
@@ -692,7 +691,7 @@ std::size_t common(Ctx& ctx, const Feature& spec) {
     for (const auto& p : kForbidden)
         if (contains(low, p)) ctx.err("observed-user-evidence wording '" + p + "' is not allowed");
     std::set<std::string> cited;
-    for (const auto& n : r274::findall(srcRe(), ctx.text)) cited.insert("S" + n);
+    for (const auto& n : notetext::findall(srcRe(), ctx.text)) cited.insert("S" + n);
     auto informsFid = [&](const py::Value* s) {
         const py::Value* inf = s->find("informs");
         if (!inf || !inf->truthy() || !inf->isArr()) return false;
@@ -717,7 +716,7 @@ std::size_t common(Ctx& ctx, const Feature& spec) {
         }
     }
     for (const auto& sid : ctx.reg->order) {
-        if (!r274::fullmatch(sid3, sid)) continue;
+        if (!notetext::fullmatch(sid3, sid)) continue;
         const int n = std::stoi(sid.substr(1));
         if (n >= 310 && n < 350 && informsFid(ctx.reg->byId.at(sid)) && !cited.count(sid))
             ctx.err("register source " + sid + " informs " + ctx.fid + " but the note never cites it");
@@ -738,7 +737,7 @@ FeatureResult evaluate(const Feature& spec, const fs::path& root, const Register
         text = *textOverride;
     } else {
         std::string err;
-        auto t = r274::readUtf8(r274::joinPath(root, spec.doc), &err);
+        auto t = notetext::readUtf8(notetext::joinPath(root, spec.doc), &err);
         if (!t) return {{"ERROR " + spec.fid + " cannot read " + spec.doc + ": " + err}, std::nullopt};
         text = std::move(*t);
     }
@@ -771,7 +770,7 @@ int runAll(const fs::path& root, const std::string& feature, const Overrides& ov
     const py::Value* regV = ov.reg;
     if (!regV) {
         std::string err;
-        auto r = sreg::loadRegister(r274::joinPath(root, kResearchDir), &err);
+        auto r = sreg::loadRegister(notetext::joinPath(root, kResearchDir), &err);
         if (!r) {
             std::cout << "ERROR cannot read " << kRegister << ": " << err << "\n";
             return kExitError;
@@ -785,32 +784,32 @@ int runAll(const fs::path& root, const std::string& feature, const Overrides& ov
         const std::string* text = (ov.text && ov.fid == f->fid) ? ov.text : nullptr;
         auto res = evaluate(*f, root, reg, text);
         if (!res.summary) {
-            std::cout << r274::join(res.errs, "\n") << "\n";
+            std::cout << notetext::join(res.errs, "\n") << "\n";
             return kExitError;
         }
         errs.insert(errs.end(), res.errs.begin(), res.errs.end());
         if (res.errs.empty()) oks.push_back("round3 research " + f->fid + ": OK (" + *res.summary + ")");
     }
     if (!errs.empty()) {
-        std::cout << r274::join(errs, "\n") << "\n";
+        std::cout << notetext::join(errs, "\n") << "\n";
         std::cout << "FAIL: " << errs.size() << " violation(s)\n";
         return kExitDefects;
     }
-    std::cout << r274::join(oks, "\n") << "\n";
+    std::cout << notetext::join(oks, "\n") << "\n";
     return kExitOk;
 }
 
 // ---- planted cases (the former tests/scripts/test_round3_research_check.py) ----
 
 std::string lineSub(const std::string& text, const char* pattern, const char* repl, int count = 0) {
-    return r274::subLines(text, std::regex(pattern), repl, count);
+    return notetext::subLines(text, std::regex(pattern), repl, count);
 }
 
 // Replaces the first match of `pattern` (searched over each line) with `fn(match)`.
 template <class Fn>
 std::string firstLineMatch(const std::string& text, const char* pattern, Fn fn) {
     const std::regex re(pattern);
-    auto lines = r274::splitNl(text);
+    auto lines = notetext::splitNl(text);
     for (auto& ln : lines) {
         std::smatch m;
         if (std::regex_search(ln, m, re, std::regex_constants::match_continuous)) {
@@ -818,7 +817,7 @@ std::string firstLineMatch(const std::string& text, const char* pattern, Fn fn) 
             break;
         }
     }
-    return r274::join(lines, "\n");
+    return notetext::join(lines, "\n");
 }
 
 // Lines with their '\n' (str.splitlines(keepends=True) on LF text).
@@ -884,7 +883,7 @@ std::vector<Case> cases(const std::map<std::string, std::string>& notes, const p
     const std::string& n308 = notes.at("MG-308");
     // common rules
     note("missing_evidence_marker", "MG-304", "marker sentence",
-         r274::replaceAll(n304, "No statement in this note is observed", "Nothing here is"));
+         notetext::replaceAll(n304, "No statement in this note is observed", "Nothing here is"));
     note("observed_evidence_wording", "MG-304", "our users", n304 + "\nOur users preferred the ghost layers.\n");
     note("unknown_source", "MG-304", "unknown source S349", n304 + "\nSee also S349.\n");
     {
@@ -904,10 +903,10 @@ std::vector<Case> cases(const std::map<std::string, std::string>& notes, const p
         if (py::Value* s = sourceById(r, "S310")) s->erase("method");
         regCase("source_missing_round3_field", "MG-304", "S310 lacks Round 3 field 'method'", std::move(r));
     }
-    note("missing_section", "MG-304", "section '## Limitations' missing", r274::replaceAll(n304, "## Limitations", "## Caveats"));
+    note("missing_section", "MG-304", "section '## Limitations' missing", notetext::replaceAll(n304, "## Limitations", "## Caveats"));
     out.push_back({"missing_note_exit_2", "MG-304", "", "", true, reg, true});
     // MG-304
-    note("mg304_missing_guideline_row", "MG-304", "row G9: guideline missing", r274::dropLinesStartingWith(n304, "| G9 |"));
+    note("mg304_missing_guideline_row", "MG-304", "row G9: guideline missing", notetext::dropLinesStartingWith(n304, "| G9 |"));
     note("mg304_blank_cell", "MG-304", "row G4: column 'Requirement' empty",
          firstLineMatch(n304, R"(\| G4 \|[^|]*\|[^|]*\|[^|]*\|)", [](const std::smatch& m) {
              const std::string s = m.str();
@@ -945,7 +944,7 @@ std::vector<Case> cases(const std::map<std::string, std::string>& notes, const p
         auto lines = keepends(n305);
         std::vector<std::size_t> rows;
         for (std::size_t i = 0; i < lines.size(); ++i)
-            if (r274::endsWith(lines[i], "\n") && std::regex_search(lines[i], frow, std::regex_constants::match_continuous))
+            if (notetext::endsWith(lines[i], "\n") && std::regex_search(lines[i], frow, std::regex_constants::match_continuous))
                 rows.push_back(i);
         std::string moved;
         if (!rows.empty()) {
@@ -960,7 +959,7 @@ std::vector<Case> cases(const std::map<std::string, std::string>& notes, const p
         for (const auto& l : lines) moved += l;
         note("mg305_severity_order", "MG-305", "not sorted by severity", moved);
     }
-    note("mg305_missing_coverage_row", "MG-305", "coverage row H6 missing", r274::dropLinesStartingWith(n305, "| H6 |"));
+    note("mg305_missing_coverage_row", "MG-305", "coverage row H6 missing", notetext::dropLinesStartingWith(n305, "| H6 |"));
     note("mg305_missing_steps", "MG-305", "F01: reproduction steps",
          firstLineMatch(n305, R"(\| F01 \|.*)", [](const std::smatch& m) {
              return std::regex_replace(m.str(), std::regex(R"(\b2\. )"), "then ");
@@ -968,18 +967,18 @@ std::vector<Case> cases(const std::map<std::string, std::string>& notes, const p
     note("mg305_coverage_inconsistent", "MG-305", "coverage row H1",
          firstLineMatch(n305, R"(\| H1 \|[^|]*\|([^|]*)\|)", [](const std::smatch& m) {
              std::vector<std::string> ids;
-             for (const auto& x : r274::splitNl(r274::replaceAll(m[1].str(), ",", "\n")))
+             for (const auto& x : notetext::splitNl(notetext::replaceAll(m[1].str(), ",", "\n")))
                  if (startsWith(py::strip(x), "F")) ids.push_back(py::strip(x));
              std::vector<std::string> rest(ids.size() > 1 ? ids.begin() + 1 : ids.end(), ids.end());
              if (rest.empty()) rest = {"none"};
              const std::string whole = m.str();
              const auto g1 = static_cast<std::size_t>(m.position(1));
-             return whole.substr(0, g1) + " " + r274::join(rest, ", ") + " " + whole.substr(g1 + m[1].length());
+             return whole.substr(0, g1) + " " + notetext::join(rest, ", ") + " " + whole.substr(g1 + m[1].length());
          }));
     note("mg305_bad_severity", "MG-305", "F01: severity", lineSub(n305, R"((\| F01 \|) \d \|)", "$1 5 |"));
     // MG-306
     note("mg306_no_copy_statement_missing", "MG-306", "no-copy statement",
-         r274::replaceAll(n306, kNoCopy, "Assets were handled carefully."));
+         notetext::replaceAll(n306, kNoCopy, "Assets were handled carefully."));
     {
         py::Value r = reg;
         if (py::Value* s = sourceById(r, "S322")) s->set("verification_level", py::Value::string("bibliographic record"));
@@ -1015,9 +1014,9 @@ std::vector<Case> cases(const std::map<std::string, std::string>& notes, const p
                             start = k + 1;
                         }
                     static const std::regex s3(R"(S\d{3})");
-                    const auto ids = r274::findall(s3, parts.size() > 2 ? parts[2] : "", 0);
+                    const auto ids = notetext::findall(s3, parts.size() > 2 ? parts[2] : "", 0);
                     if (parts.size() > 2 && !ids.empty()) parts[2] = " " + ids[0] + " ";
-                    ln = r274::join(parts, "|");
+                    ln = notetext::join(parts, "|");
                     break;
                 }
             std::string joined;
@@ -1033,10 +1032,10 @@ std::vector<Case> cases(const std::map<std::string, std::string>& notes, const p
          }));
     note("mg308_wrong_result", "MG-308", "C01: result", firstLineMatch(n308, R"(\| C01 \|.*)", [](const std::smatch& m) {
              const std::string row = m.str();
-             return contains(row, "| meets |") ? r274::replaceAll(row, "| meets |", "| below |")
-                                               : r274::replaceAll(row, "| below |", "| meets |");
+             return contains(row, "| meets |") ? notetext::replaceAll(row, "| meets |", "| below |")
+                                               : notetext::replaceAll(row, "| below |", "| meets |");
          }));
-    note("mg308_missing_criterion", "MG-308", "criterion 2.5.7 not covered", r274::replaceAll(n308, "2.5.7", "2.5.x"));
+    note("mg308_missing_criterion", "MG-308", "criterion 2.5.7 not covered", notetext::replaceAll(n308, "2.5.7", "2.5.x"));
     note("mg308_unlabelled_test", "MG-308", "A11Y-01: Test must start",
          lineSub(n308, R"((\| A11Y-01 \|(?:[^|\n]*\|){4}) (Automated|Manual):)", "$1 Someday:", 1));
     return out;
@@ -1045,11 +1044,11 @@ std::vector<Case> cases(const std::map<std::string, std::string>& notes, const p
 bool loadInputs(const fs::path& root, std::map<std::string, std::string>* notes, py::Value* reg) {
     std::string err;
     for (const auto& f : features()) {
-        auto t = r274::readUtf8(r274::joinPath(root, f.doc), &err);
+        auto t = notetext::readUtf8(notetext::joinPath(root, f.doc), &err);
         if (!t) return false;
         (*notes)[f.fid] = std::move(*t);
     }
-    auto r = sreg::loadRegister(r274::joinPath(root, kResearchDir), &err);
+    auto r = sreg::loadRegister(notetext::joinPath(root, kResearchDir), &err);
     if (!r) return false;
     *reg = std::move(*r);
     return true;
@@ -1065,7 +1064,7 @@ int plant(const fs::path& root, const fs::path& out) {
     // Every backticked repository file of the notes (':<line>' removed), as the harness's make_root copied them.
     std::set<std::string> refs = {"src/gui/editors.cpp"};
     for (const auto& [fid, text] : notes)
-        for (const auto& tok : r274::findall(tickRe(), text)) {
+        for (const auto& tok : notetext::findall(tickRe(), text)) {
             std::string rel = py::strip(tok);
             static const std::regex lineSuffix(R"(:\d+$)");
             rel = std::regex_replace(rel, lineSuffix, "");
@@ -1073,13 +1072,13 @@ int plant(const fs::path& root, const fs::path& out) {
         }
     auto write = [&](const std::string& name, const std::string& mutFid, const std::string* text, const py::Value& r,
                      bool dropNote) {
-        const fs::path dir = out / r274::caseDir(name);
-        r274::writeFile(dir, "docs/lab/engineering/research/sources.json", sreg::legacyText(r));
+        const fs::path dir = out / notetext::caseDir(name);
+        notetext::writeFile(dir, "docs/lab/engineering/research/sources.json", sreg::legacyText(r));
         for (const auto& f : features()) {
             if (f.fid == mutFid && dropNote) continue;
-            r274::writeFile(dir, f.doc, (f.fid == mutFid && text) ? *text : notes.at(f.fid));
+            notetext::writeFile(dir, f.doc, (f.fid == mutFid && text) ? *text : notes.at(f.fid));
         }
-        for (const auto& rel : refs) r274::copyFile(r274::joinPath(root, rel), r274::joinPath(dir, rel));
+        for (const auto& rel : refs) notetext::copyFile(notetext::joinPath(root, rel), notetext::joinPath(dir, rel));
     };
     write("clean copy", "", nullptr, reg, false);
     int n = 1;
@@ -1092,8 +1091,8 @@ int plant(const fs::path& root, const fs::path& out) {
 }
 
 int run(const Context& ctx) {
-    if (auto out = r274::option(ctx.args, "--plant")) return plant(ctx.root, pathFromUtf8(*out));
-    const std::string feature = r274::option(ctx.args, "--feature").value_or("all");
+    if (auto out = notetext::option(ctx.args, "--plant")) return plant(ctx.root, pathFromUtf8(*out));
+    const std::string feature = notetext::option(ctx.args, "--feature").value_or("all");
     return runAll(ctx.root, feature, Overrides{});
 }
 
@@ -1151,6 +1150,6 @@ void selfTest(Cases& cs, const Context& ctx) {
 
 }  // namespace
 
-MG_REPO_CHECK(round3_research, "round3-research", "Round 3 human-factors research notes (MG-304..MG-308)", run, selfTest);
+MG_REPO_CHECK(human_factors_notes, "round3-research", "Round 3 human-factors research notes (MG-304..MG-308)", run, selfTest);
 
 }  // namespace mg::repo_check

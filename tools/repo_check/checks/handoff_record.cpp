@@ -1,6 +1,6 @@
-// round5-handoff (CTest docs.round5_handoff, docs.round5_handoff_negative): MG-643 Round 5 handoff against the live
-// ledger. Port of scripts/round5_handoff_check.py (MG-851, R6-275) with the same rules, lines and exit codes; its
-// self-test cases (a synthetic 32-ID Round 5 repository) are the planted cases below.
+// round5-handoff (CTest docs.round5_handoff, docs.round5_handoff_negative): checks the Round 5 handoff record against
+// the live ledger, with fixed rules, lines and exit codes; its self-test cases (a synthetic 32-ID repository) are the
+// planted cases below. Provenance: MG-851.
 //   mg_repo_check round5-handoff [--root DIR] [--ledger PATH] [--self-test] [--plant DIR]
 // Once the ledger declares Round 5 (`round5` block), docs/lab/engineering/rounds/round5/handoff.md must have:
 //   R5H1 the sections; Status names the research preview, the release HOLD and a source revision
@@ -423,6 +423,6 @@ void selfTest(Cases& c, const Context& ctx) {
 
 }  // namespace
 
-MG_REPO_CHECK(round5_handoff, "round5-handoff", "MG-643 Round 5 handoff against the ledger", run, selfTest);
+MG_REPO_CHECK(handoff_record, "round5-handoff", "MG-643 Round 5 handoff against the ledger", run, selfTest);
 
 }  // namespace mg::repo_check

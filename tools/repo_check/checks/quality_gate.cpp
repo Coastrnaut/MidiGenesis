@@ -21,14 +21,14 @@
 
 #include "../helpers/py_json.h"
 #include "../helpers/xml_lite.h"
-#include "r6_283_util.h"
+#include "gate_text.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {
 namespace {
 
 using py::Value;
-namespace u = r6_283;
+namespace u = gatetext;
 
 const char* kReport = "docs/lab/engineering/release/quality-gate.json";
 const char* kSummary = "docs/lab/engineering/release/quality-gate.md";
