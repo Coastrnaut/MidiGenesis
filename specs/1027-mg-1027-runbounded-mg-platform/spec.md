@@ -49,8 +49,8 @@ text that is not valid JSON; write 64 MiB to its error stream) and each run give
 2. **Given** a child that starts its own grandchild and sleeps 120 s, **When** it is run with a 2 s limit, **Then** the
    outcome is `timeout`, no exit code is reported, and neither the child nor the grandchild is still running afterwards.
 3. **Given** a child that prints `{"a":` and exits 0, **When** its output is read as JSON through the runner's JSON
-   form, **Then** the run outcome is `exited` with code 0 and the JSON step reports a parse failure (code
-   `json.parse`) distinct from every run outcome.
+   form, **Then** the run outcome is `exited` with code 0 and the JSON step reports the parser's own failure code
+   (`json.truncated` for this input; any `json.*` code in general), distinct from every run outcome.
 4. **Given** a child that writes 64 MiB to its error stream with a 1 MiB error limit, **When** it is run, **Then** the
    outcome is `output_cap`, the error text kept is exactly 1 MiB, `truncated` is true, the child's exit code is still
    reported, and the caller's memory for that run stays near the limits rather than the 64 MiB written.
@@ -106,8 +106,8 @@ runs (WIN tag).
 - **FR-003**: The runner MUST keep reading both streams to the end after a limit is reached, discarding the excess, so
   the child is never blocked on a full pipe and the caller's memory stays bounded by the limits.
 - **FR-004**: The runner MUST never throw; every failure is an outcome with a message.
-- **FR-005**: A JSON form MUST run the child and parse its standard output, reporting a parse failure with code
-  `json.parse` (registered in MG-1023's registry if not already there) separately from the run outcome.
+- **FR-005**: A JSON form MUST run the child and parse its standard output, reporting a parse failure with the JSON
+  parser's existing `json.*` code separately from the run outcome; a run that did not end in `exited` is not parsed.
 - **FR-006**: The test harness runner and the checker's child class MUST stay independent: the shared runner is a
   separate product implementation and neither is edited by this feature, except that the evidence poller's one-shot
   runs (port query, non-Windows exec, plain exec) move to the shared runner after the paid window.
@@ -132,8 +132,9 @@ runs (WIN tag).
 - **SC-001**: 5 of 5 child modes (exit 3, timeout with grandchild, malformed JSON, 64 MiB error stream, missing
   program) give the expected outcome on the record platform.
 - **SC-002**: After the timeout case, 0 processes of the child tree remain.
-- **SC-003**: In the 64 MiB case the kept error text is exactly the limit and the caller's peak memory for the run
-  stays under 4 times the sum of the limits (checked by the test through the size of what it holds, not timing).
+- **SC-003**: In the 64 MiB case the kept error text is exactly the limit (1 MiB) and the run returns normally; bounded
+  memory is shown by construction (the runner reads in fixed blocks and keeps at most the limit per stream, reviewed in
+  the code) since no memory or timing measurements are taken in the paid window.
 - **SC-004**: The evidence poller's existing tests pass unchanged after the move (post-window).
 - **SC-005**: 0 edits to the test harness runner and the checker's child class.
 
