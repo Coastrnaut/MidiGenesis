@@ -93,8 +93,10 @@ would be reported. (R8F07-AC04, product subset; the full trace belongs to the F4
 
 ### Edge Cases
 
-- Linux and macOS installs use the same test with their platform's minimal search path; the Unicode folder name is
-  kept.
+- The minimal search path is the operating system folders only: on Windows the Windows and System32 folders, on Linux
+  and macOS `/usr/bin` and `/bin`; the Unicode folder name is kept on every platform.
+- If the install step itself fails, the test fails at once with the install exit code and the end of its log; no
+  product run is judged.
 - Old records, the lab inventory and closed specs that name the old script paths are history and are not rewritten.
 - The install step deploys Qt next to the binaries; the test never adds the Qt folder to the search path.
 - The test writes only inside its scratch folder; it never touches the checkout, out/ or the holdout.
