@@ -1,0 +1,110 @@
+---
+description: "Task list for MG-1140 Listening packet per b5 Rev 3"
+---
+
+# Tasks: Listening packet per b5 Rev 3 (MG-1140)
+
+**Input**: `specs/1140-mg-1140-listening-packet/` (spec.md, plan.md, research.md, data-model.md, contracts/, quickstart.md)
+
+**Tests**: required (constitution V; spec SC-001..SC-006; b5 §13 tests 1-27). Within each slice tests come first and
+must fail before the implementation.
+
+**Slices**: phases 2-8 are the plan's slices S1-S7, each at most 3 h. Builds and tests run only through the build and
+test token (`cmake -P cmake/build_token.cmake`), Release only, `-j 8` below normal. Holdout paths are never read.
+
+## Format: `[ID] [P?] [Story] Description`
+
+## Phase 1: Setup
+
+- [ ] T001 Bind MG-1140 on round8/integ's pending ledger (lead), merge the current round8 integration branch into the slot, and record the spec folder `specs/1140-mg-1140-listening-packet` against the ledger's `spec_path` (`specs/1140-mg-1140-listening-packet-b5-rev3`; lead aligns one of the two)
+- [ ] T002 Create the test folders and CMake registration stubs in tests/analysis/listening/CMakeLists.txt, tests/export/loudness/CMakeLists.txt, tests/cli/studio/listen/CMakeLists.txt and tests/evidence/listening_check/CMakeLists.txt (labels `listen`, all tests offline, no holdout path)
+
+## Phase 2: Slice S1 - Draw and oracle agreement (US1, P1, about 2.5 h)
+
+**Goal**: two-stream b5 Rev 3 draw reproducing draw_codes.py. **Independent test**: pinned digests equal on planted sets.
+
+- [ ] T003 [P] [US1] Write planted CSV sets in tests/analysis/listening/resources/ (set A: 20 briefs, 14 two-seed, 4 one-seed, 2 none; set B: 25 briefs; set C: 6-lane pool with a one-song lane, a duplicate sha256 across lanes, non-`.mid` rows; set D: a pool of 7 songs) with synthetic 64-hex sha256 values
+- [ ] T004 [US1] Run research's draw_codes.py once per set at a named research/paper commit (outside CTest, `python -I -B`, key paths outside any packet dir), and write tests/analysis/listening/resources/draw-expectations.json with per-set `selection_sha256`, `mapping_sha256`, `key_sha256`, the draw_codes.py sha256 and the research/paper commit; search seeds for a set E whose order stream hits a code collision and pin it
+- [ ] T005 [US1] Write failing tests in tests/analysis/listening/test_listening_draw.cpp: generator `below` and both shuffles against SplitMix64/xoshiro256** reference values; sets A-E codes, sides (O on A = floor(n/2)), order and both digests equal to draw-expectations.json; order-seed-only change keeps `selection_sha256`; validation refusals (rc not 0, non-`.mid`, bad hex, same song both sides, duplicate brief/seed, more than two rows per brief, unknown lane)
+- [ ] T006 [US1] Implement include/midigenesis/analysis/listening_draw.h and src/analysis/listening_draw.cpp (pair/pool validation, draw stream steps 1-6, order stream steps 7-10, whole-code redraw, `selection_sha256` with Python `json.dumps(sort_keys=True)` bytes, `mapping_sha256` sorted `name\tsha` lines with final LF) per contracts/draw-and-digests.md, Qt-free, using core/random.h only
+- [ ] T007 [US1] Register the S1 tests in tests/analysis/listening/CMakeLists.txt, build through the token and run `ctest -R listen.draw`; commit
+
+## Phase 3: Slice S2 - BS.1770-5 loudness (US3, P1, about 2.5 h)
+
+**Goal**: integrated loudness function. **Independent test**: tone cases within 0.1 LU, coefficients pinned.
+
+- [ ] T008 [P] [US3] Write failing tests in tests/export/loudness/test_loudness_bs1770.cpp: b5 tests 16 (1 kHz tone, float and after 16-bit encode), 17 (tone + silence, 397 blocks, 200 kept), 18 (tone + -40 dBFS tail), 19 (447 blocks for 1,984,500 frames), 20 (44.1 kHz coefficients to 1e-12; 48 kHz Tables 1-2 to printed digits), 21 (silence gives null), 22 (pair flags at 1.01/1.00/0.99 LU; 60 Hz vs 2 kHz equal-RMS pair flagged)
+- [ ] T009 [US3] Implement include/midigenesis/export/loudness_bs1770.h and src/export/loudness_bs1770.cpp: coefficients from the b5 §5.3 prototype constants at the given rate, two biquads per channel in double with zero state, 400 ms blocks every 100 ms, absolute gate > -70, relative gate (strict) 10 LU below, -0.691 offset; returns value or none plus blocks total and kept; also the pair-flag helper (diff > 1.0, undefined side flags)
+- [ ] T010 [P] [US3] Upgrade docs/lab/engineering/research/register/sources/S883.json to full text and add S1261.json (libebur128, MIT, constants only) from the b43 drafts; update docs/lab/engineering/research/source-register.md and the MG-1140 feature map
+- [ ] T011 [US3] Register the S2 tests, build through the token, run `ctest -R "listen.loudness|^(governance|docs)\."`; commit
+
+## Phase 4: Slice S3 - Excerpt, fades and section (US2, P1, about 2.5 h)
+
+**Goal**: excerpt start, section lookup, blind_listening extensions. **Independent test**: b5 tests 3-7, 14, 23.
+
+- [ ] T012 [P] [US2] Write failing tests in tests/analysis/listening/test_listening_excerpt.cpp: b5 test 3 (bar 31 for 100 bars at 120 bpm; tempo and 3/4-7/8 meter changes; L = 59.9 vs 60.0 s; last note-off sets L), test 23 (markers intro/verse/chorus2: `in_section`, label `chorus2`, type `chorus`, index 3 of 3, `start_fraction` 0.3000; `no_sections`; `before_first`; 64-byte label cut and flagged)
+- [ ] T013 [P] [US2] Write failing tests in tests/analysis/listening/test_blind_listening_ext.cpp: b5 tests 4 (1,984,500 frames, pad recorded), 5 (frame 0 is 0, i/662 within 1 LSB, last 44,100 frames to 0, note across S, bar-1 short song), 6 (RMS within 0.05 dB of -23.0, `peak_limited` at or below -1.0 dBFS, 0 clipped), 7 (`silent` kept, `no_notes`), 14 (MG-284 and MG-632 outputs unchanged with defaults)
+- [ ] T014 [US2] Implement include/midigenesis/analysis/listening_excerpt.h and src/analysis/listening_excerpt.cpp (excerptStart: L, start bar, S, start_fraction; sectionAtBar over Composition::sections with status, label cut at 64 bytes, type, index, count, import warnings)
+- [ ] T015 [US2] Extend include/midigenesis/analysis/blind_listening.h and src/analysis/blind_listening.cpp with start offset, pad, keep-silence and fade-in options (all default off so MG-284 output stays byte-identical); fixed step order cut, fade-in, fade-out, RMS gain with ceiling
+- [ ] T016 [US2] Register the S3 tests, build through the token, run `ctest -R "listen.excerpt|blind|pref"`; commit
+
+## Phase 5: Slice S4 - Packet inputs, refusals, renderer seam and provenance input (US2, US6, P1/P2, about 2.5 h)
+
+**Goal**: `studio listen packet` front end. **Independent test**: every refusal fires before any read or write.
+
+- [ ] T017 [P] [US2] Write failing CLI tests in tests/cli/studio/listen/listen_inputs.cmake: b5 tests 8 (key folder equal, inside, case variant: `listen.key_inside`), 9 (holdout in any path, any case: `listen.forbidden_path` before any read), 10 (`listen.input_hash`), 11 (missing library or unapproved SoundFont: `listen.renderer_unavailable`; mixed renderer: `listen.mixed_renderer`), existing outputs (`listen.exists`), `listen.pool_mismatch` (pool.csv differs from index rows)
+- [ ] T018 [P] [US6] Write failing CLI tests in tests/cli/studio/listen/listen_provenance.cmake: a planted MG-1012 bin-manifest listing the running executable's sha256 passes; one not listing it refuses `listen.bin_manifest` before any song is read
+- [ ] T019 [US2] Implement the config reader and refusal pass in src/cli/studio_listen.cpp (lp-config.json fields of data-model.md "PacketConfig"; lane rows from index.csv `file`/`path` and `sha256` columns; optional pool.csv equality check; sha256 re-check; refusal order per FR-002) and register `listen packet` in the studio command table and CLI reference
+- [ ] T020 [US2] Add a trailing synth-backend factory to studio::Host in src/cli/studio_core.h; inject the MG-294 FluidSynthBackend (via qt::FluidSynthLibrary, absolute path, approval by sha256) in src/cli_ws/studio_host.cpp; the core host provides only the MG-284 oscillator for `--renderer osc`
+- [ ] T021 [US6] Implement the bin-manifest check (parse MG-1012 lines, hash the running executable, refuse `listen.bin_manifest`) and the `--build-branch`/`--build-commit` capture in src/cli/studio_listen.cpp
+- [ ] T022 [US2] Build through the token, run `ctest -R "listen\.|cli.studio"`; commit
+
+## Phase 6: Slice S5 - Packet outputs (US2, US6, P1, about 3 h)
+
+**Goal**: the full packet. **Independent test**: b5 tests 1, 4, 12, 26 on an oscillator packet and a fake-FluidSynth packet.
+
+- [ ] T023 [P] [US2] Write failing CLI tests in tests/cli/studio/listen/listen_packet.cmake: test 1 (two builds byte-identical except the shared mtime; draw_seed change changes the draw; order_seed change changes sides, order and codes only), 12 (one mtime, trial copy order), 26 (README: the three O8 lines and the hard-stop line byte for byte; no arm, build or lane word), FR-011a (a planted render failure leaves the packet folder empty, `listen.render_failed`), FR-017a packet id, file set of FR-015, `provenance.json` fields and label "exploratory listening; round8 build, not main"
+- [ ] T024 [US2] Implement the pipeline in src/cli/studio_listen.cpp: draw to key header before rendering; whole-song render once per song into staging/; excerpt, fades, RMS, encodeWav16 (44-byte header, no LIST chunk); LUFS on decoded 16-bit samples; per-item and per-pair key fields (b5 §7 Revision 2 fields, 0.01 rounding); copy in trial order; one mtime
+- [ ] T025 [US2] Write README.txt, sheet.csv (sheet v2), partA.m3u8, partB.m3u8 and packet-manifest.json (names, sizes, sha256 only) in src/cli/studio_listen.cpp; text constants in one place
+- [ ] T026 [US6] Write key.json (`mg.listen.key/1`), build.log (b5 §11 facts, coefficients to 17 digits, renderer record) and provenance.json (`mg.listen.provenance/1`: label, build_branch, build_commit, bin_manifest_sha256, executable_sha256, packet_manifest_sha256, key_sha256, packet_id) in the key folder; print the stdout fields of contracts/studio-listen.md
+- [ ] T027 [US2] Build through the token, run `ctest -R "listen\.|cli.studio"`; commit
+
+## Phase 7: Slice S6 - Unblind (US5, P2, about 2.5 h)
+
+**Goal**: descriptive counts against a locked sheet. **Independent test**: b5 tests 13, 24, 25, 27.
+
+- [ ] T028 [P] [US5] Write failing tests in tests/cli/studio/listen/listen_unblind.cmake and tests/analysis/listening/test_listen_sheet.cpp: 13 (synthetic sheet labelled synthetic; changed sheet `listen.sheet_changed`; hand counts; no p-value), 24 (time stamps: present/missing/invalid/order breaks; pause minutes), 25 (halves A01-A10 / A11-A20; 18-pair split A01-A09), 27 (limitation copied byte for byte; changed file `listen.limitation_changed`), `listen.packet_id`, `--of-record` with a synthetic sheet `listen.not_owner_run`, strict sheet refusals `listen.sheet`
+- [ ] T029 [US5] Implement the sheet v2 parser and counts in src/cli/studio_listen_sheet.cpp (Qt-free; strict choice/rating rules, lenient time stamps)
+- [ ] T030 [US5] Implement `studio listen unblind` in src/cli/studio_listen.cpp: hash checks, join with the key, results.csv and counts.json (`mg.listen.counts/1`) with b5 §10 item 4 fields, label, process-defect rows using the lane `build` field or `unknown`
+- [ ] T031 [US5] Build through the token, run `ctest -R "listen\."`; commit
+
+## Phase 8: Slice S7 - listening-check (US4, P1, about 2.5 h)
+
+**Goal**: read-only pre-hand-over check with leak scan. **Independent test**: clean packet passes; each planted defect fails with its code.
+
+- [ ] T032 [P] [US4] Write failing tests in tests/evidence/listening_check/listening_check.cmake on a packet built by T023's fixture: clean pass (exit 0, 0 leaks); planted leaks (arm mapping, seed label, build commit prefix, tool version, lane name, section label) each give `listen.check.leak` naming file and field kind only; one-frame-short WAV `listen.check.format`; changed byte `listen.check.hash`; duplicate code `listen.check.codes`; side imbalance `listen.check.balance`; missing provenance `listen.check.provenance`; mapping mismatch `listen.check.mapping`
+- [ ] T033 [US4] Implement tools/evidence/listening_check.cpp (`mg_evidence listening-check --packet DIR --key-dir DIR [--json]`) per contracts/listening-check.md: renders and writes nothing; leak targets of FR-021 with the 4-character `not_scannable` rule; register in the mg_evidence command table and CLI reference
+- [ ] T034 [US4] Build through the token, run `ctest -R "listen\.|evidence"`; commit
+
+## Phase 9: Polish and cross-cutting
+
+- [ ] T035 Run the targeted tests of cycle-time rule 2 after the final merge of the round8 integration branch: `listen\.`, `^(governance|docs)\.`, the CLI and studio suites and evidence; record the log
+- [ ] T036 [P] Update docs (studio CLI reference, mg_evidence reference) and the quickstart if a name changed; confirm `governance.qt_free_core` and the offline probe tests pass
+- [ ] T037 Hand research the copy-out recipe (binary folder plus MG-1012 bin-manifest, its sha256, branch and commit) so runbook steps 7-9 can run; no packet is built by engineering
+
+## Dependencies
+
+- S1, S2, S3 (phases 2-4) are independent and can run in parallel.
+- S4 needs S3's headers (excerpt options) for the renderer seam signature; S5 needs S1-S4; S6 and S7 need S5's key format.
+- Story order: US1, US3 (MVP digests and loudness) -> US2 -> US6 -> US4 -> US5.
+
+## Parallel examples
+
+- T003, T008, T012 and T013 (test fixtures in different folders) can start together.
+- T010 (source register) runs beside any slice.
+- T017 and T018; T028 and T032 test writing can run together.
+
+## Implementation strategy
+
+MVP: S1 + S2 (oracle agreement and loudness, the two §67 acceptance facts). Then S3-S5 for a buildable packet, S7 for the
+hand-over check, S6 for unblinding (needed only after the owner's session).
