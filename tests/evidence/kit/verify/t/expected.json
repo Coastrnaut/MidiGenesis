@@ -1,0 +1,145 @@
+{
+  "schema": "mg.kit.verify_expected/1",
+  "note": "Hand values of rev10 S-1 T1-T8. Tuples are [track, pitch, onset@480, duration@480, velocity]; track is the track name, else its 0-based index.",
+  "cases": [
+    {
+      "id": "T1",
+      "locks": "t/locks-whole.json",
+      "tuples": [
+        [
+          "1",
+          60,
+          480,
+          240,
+          90
+        ]
+      ],
+      "programs": {
+        "1": 0
+      },
+      "flags": []
+    },
+    {
+      "id": "T2",
+      "locks": "t/locks-whole.json",
+      "tuples": [
+        [
+          "1",
+          60,
+          480,
+          240,
+          90
+        ]
+      ],
+      "programs": {
+        "1": 0
+      },
+      "flags": [],
+      "same_as": "T1"
+    },
+    {
+      "id": "T3",
+      "locks": "t/locks-whole.json",
+      "tuples": [
+        [
+          "1",
+          60,
+          1,
+          484,
+          90
+        ]
+      ],
+      "programs": {
+        "1": 0
+      },
+      "flags": [
+        "ppq_not_integral:1:384"
+      ]
+    },
+    {
+      "id": "T4",
+      "locks": "t/locks-whole.json",
+      "tuples": [
+        [
+          "1",
+          64,
+          0,
+          200,
+          100
+        ],
+        [
+          "1",
+          64,
+          100,
+          200,
+          100
+        ]
+      ],
+      "programs": {},
+      "flags": []
+    },
+    {
+      "id": "T5",
+      "locks": "t/locks-whole.json",
+      "tuples": [
+        [
+          "1",
+          64,
+          0,
+          200,
+          100
+        ],
+        [
+          "1",
+          64,
+          100,
+          200,
+          100
+        ]
+      ],
+      "programs": {},
+      "flags": [],
+      "same_as": "T4"
+    },
+    {
+      "id": "T6",
+      "locks": "t/locks-whole.json",
+      "tuples": [
+        [
+          "1",
+          60,
+          0,
+          1920,
+          90
+        ]
+      ],
+      "programs": {},
+      "flags": [
+        "unclosed_note:0:1920"
+      ]
+    },
+    {
+      "id": "T7",
+      "locks": "t/locks-T7.json",
+      "L_size": 2
+    },
+    {
+      "id": "T8",
+      "locks": "t/locks-whole.json",
+      "tuples": [
+        [
+          "1",
+          60,
+          480,
+          240,
+          90
+        ]
+      ],
+      "programs": {
+        "1": 0
+      },
+      "flags": [],
+      "same_as": "T1"
+    }
+  ]
+}

@@ -16,6 +16,12 @@ bool isLowerHex(std::string_view s, std::size_t digits);
 // `prefix` followed by exactly `digits` characters of [0-9a-f] (session ids: "s_" and 32).
 bool isPrefixedHex(std::string_view s, std::string_view prefix, std::size_t digits);
 
+// MG-1042 (kit ids): 1..maxLen characters of [a-z0-9-_.], the first a letter or digit, no "..". A '/' or '\' is
+// never accepted (callers that need to tell a path-like value apart test hasPathSyntax first).
+bool isSimpleName(std::string_view s, std::size_t maxLen = 64);
+// True when s holds '/', '\', ".." or a drive colon: the value looks like a path, never an id.
+bool hasPathSyntax(std::string_view s);
+
 // `prefix` (case-sensitive) then minDigits..maxDigits ASCII digits (at most 18). A leading 0 is refused when the
 // number has more than minDigits digits.
 Result<std::uint64_t> parseNumbered(std::string_view s, std::string_view prefix, int minDigits, int maxDigits);

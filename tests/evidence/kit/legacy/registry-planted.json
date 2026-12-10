@@ -1,0 +1,49 @@
+{
+  "entries": [
+    {
+      "cost": "offline",
+      "depends_on": [],
+      "depends_reason": "",
+      "entry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "feature": "MG-9001",
+      "id": "E01",
+      "inputs": [
+        "docs/lab/planted/experiments.md",
+        "tests/fixtures/planted/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/planted/results/E-01/"
+      ],
+      "r6": "R6-901",
+      "runner": [
+        "E01"
+      ],
+      "studio_steps": []
+    },
+    {
+      "cost": "paid",
+      "depends_on": [
+        "E01"
+      ],
+      "depends_reason": "planted: needs E01 first",
+      "entry_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "feature": "MG-9002",
+      "id": "E02",
+      "inputs": [
+        "tests/fixtures/planted/manifest.json"
+      ],
+      "outputs": [
+        "docs/lab/planted/results/E-02/"
+      ],
+      "r6": "R6-902",
+      "runner": [],
+      "studio_steps": [
+        "studio lab plant",
+        "studio lab detect"
+      ]
+    }
+  ],
+  "experiments_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "note": "MG-1042 planted copy of two rows in the evidence_registry.json form (dev fixture; not the real registry)",
+  "schema": "midigenesis.r6.evidence_registry.v1"
+}

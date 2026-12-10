@@ -1,0 +1,216 @@
+{
+  "note": "Values copied verbatim from the named research sources (never from a run). OA-3, OA-4 and OA-6 publish values but not texts: they stay text_pending_research until research supplies the texts (MG-1110 spec Clarifications Q1). NFKC rows check identity of the normalised forms only.",
+  "rows": [
+    {
+      "a": "OA-1a",
+      "b": "OA-1b",
+      "case": "OA-1",
+      "field": "a1a10",
+      "flags": [
+        "T4:hard",
+        "T1-A1A10:hard",
+        "T2-A1A10:hard",
+        "T3-A1A10:hard",
+        "T5-A1A10:review"
+      ],
+      "rules": "rev-b",
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.1",
+      "status": "pinned",
+      "t1": "26/26",
+      "t2": "152/152",
+      "t3_t1": "26/26",
+      "t3_t2": "153/153",
+      "t5": "28/28"
+    },
+    {
+      "a": "OA-1a",
+      "b": "OA-2b",
+      "case": "OA-2",
+      "field": "a1a10",
+      "flags": [
+        "T4:hard",
+        "T1-A1A10:hard",
+        "T2-A1A10:hard",
+        "T3-A1A10:hard",
+        "T5-A1A10:review"
+      ],
+      "rules": "rev-b",
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.1",
+      "status": "pinned",
+      "t1": "26/26",
+      "t2": "152/152",
+      "t3_t1": "26/26",
+      "t3_t2": "153/153",
+      "t5": "28/28"
+    },
+    {
+      "a": "OA-1a",
+      "b": "OA-5b",
+      "case": "OA-5",
+      "field": "a1a10",
+      "flags": [
+        "T1-A1A10:hard",
+        "T2-A1A10:hard",
+        "T3-A1A10:hard",
+        "T5-A1A10:review"
+      ],
+      "rules": "rev-b",
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.1",
+      "status": "pinned",
+      "t1": "22/30",
+      "t2": "144/160",
+      "t3_t1": "22/30",
+      "t3_t2": "145/161",
+      "t5": "26/28"
+    },
+    {
+      "a": "OA-7a",
+      "b": "OA-7b",
+      "case": "OA-7",
+      "field": "a1",
+      "flags": [
+        "T3-A1:review"
+      ],
+      "rules": "rev-b",
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.1",
+      "status": "pinned",
+      "t1": "1/21",
+      "t2": "38/88",
+      "t3_t1": "9/9",
+      "t3_t2": "63/63",
+      "t5": "4/13"
+    },
+    {
+      "a": "OA-1a",
+      "b": "OA-1b",
+      "case": "OA-1 (88ef63c85)",
+      "field": "a1a10",
+      "flags": [
+        "T4:hard",
+        "T1-A1A10:hard",
+        "T2-A1A10:hard",
+        "T3-A1A10:hard"
+      ],
+      "rules": "88ef",
+      "source": "r14-brief-authoring.md at 88ef63c85, section 3.2",
+      "status": "pinned",
+      "t1": "26/26",
+      "t2": "152/152",
+      "t3_t1": "26/26",
+      "t3_t2": "152/152",
+      "t5": "n/a"
+    },
+    {
+      "a": "OA-7a",
+      "b": "OA-7b",
+      "case": "OA-7 (88ef63c85)",
+      "field": "a1",
+      "flags": [
+        "T3-A1:hard"
+      ],
+      "rules": "88ef",
+      "source": "r14-brief-authoring.md at 88ef63c85, section 3.2",
+      "status": "pinned",
+      "t1": "1/21",
+      "t2": "38/88",
+      "t3_t1": "10/10",
+      "t3_t2": "68/68",
+      "t5": "n/a"
+    },
+    {
+      "a": "MASK-a",
+      "b": "MASK-b",
+      "case": "mask example",
+      "field": "a1",
+      "flags": null,
+      "rules": "rev-b",
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.1 (mask example; masked texts equal: 16 words)",
+      "status": "pinned",
+      "t1": null,
+      "t2": null,
+      "t3_t1": "12/12",
+      "t3_t2": "63/63",
+      "t5": null
+    },
+    {
+      "a": "NFKC-full",
+      "b": "NFKC-ascii",
+      "case": "NFKC fullwidth",
+      "field": "a1",
+      "flags": null,
+      "rules": "rev-b",
+      "source": "spec Clarifications Q4 (engineering planted)",
+      "status": "pinned",
+      "t1": null,
+      "t2": "35/35",
+      "t3_t1": null,
+      "t3_t2": null,
+      "t5": null
+    },
+    {
+      "a": "NFKC-decomposed",
+      "b": "NFKC-composed",
+      "case": "NFKC decomposed accent",
+      "field": "a1",
+      "flags": null,
+      "rules": "rev-b",
+      "source": "spec Clarifications Q4 (engineering planted)",
+      "status": "pinned",
+      "t1": null,
+      "t2": "39/39",
+      "t3_t1": null,
+      "t3_t2": null,
+      "t5": null
+    },
+    {
+      "a": null,
+      "b": null,
+      "case": "OA-3",
+      "field": "a1a10",
+      "flags": [
+        "hard"
+      ],
+      "rules": "rev-b",
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.1",
+      "status": "text_pending_research",
+      "t1": "21/31",
+      "t2": "141/165",
+      "t3_t1": "21/31",
+      "t3_t2": "142/166",
+      "t5": "25/28"
+    },
+    {
+      "a": null,
+      "b": null,
+      "case": "OA-4",
+      "field": "a1a10",
+      "flags": [
+        "hard (T2)"
+      ],
+      "rules": "rev-b",
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.1",
+      "status": "text_pending_research",
+      "t1": "9/43",
+      "t2": "107/200",
+      "t3_t1": "9/43",
+      "t3_t2": "108/201",
+      "t5": "17/28"
+    },
+    {
+      "a": null,
+      "b": null,
+      "case": "OA-6",
+      "field": "a1a10",
+      "flags": [],
+      "rules": "rev-b",
+      "source": "r14-audit-rules.md rev 2026-12-09b at c9160a445, section 2.1",
+      "status": "text_pending_research",
+      "t1": "0/50",
+      "t2": "0/283",
+      "t3_t1": "0/50",
+      "t3_t2": "0/283",
+      "t5": "0/26"
+    }
+  ],
+  "schema": "mg.audit.goldens/1"
+}

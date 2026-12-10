@@ -33,6 +33,8 @@ std::vector<Command> builtinCommands() {
     for (auto& c : op::opToolCommands()) all.push_back(std::move(c));      // MG-963 (op_tools.cpp)
     all.push_back(fixturesE32Command());                                    // chore C59 (fixtures_e32.cpp)
     for (auto& c : sourcesCommands()) all.push_back(std::move(c));         // MG-1017 (sources.h)
+    for (auto& c : auditCommands()) all.push_back(std::move(c));           // MG-1110 (audit/audit_commands.cpp)
+    for (auto& c : kitCommands()) all.push_back(std::move(c));             // MG-1042 (kit/kit_commands.cpp)
     return all;
 }
 
