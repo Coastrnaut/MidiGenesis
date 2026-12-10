@@ -77,6 +77,7 @@ The band file's human-reference values must stay tied to their verified literatu
 - **FR-006**: The band file, registry and `metric_style.cpp` MUST NOT change in this feature. If another Round 8 feature (MG-1112/MG-1113) relocates the band file or the registry, the check follows that feature's new path in that feature's change; this feature changes only the literature input.
 - **FR-007**: The check MUST run offline and never read `out/` or the sealed holdout.
 - **FR-008**: The spec and tasks MUST name the test for each acceptance item.
+- **FR-009**: The fixture directory MUST be byte-exact on every checkout: add `tests/fixtures/style-bands/literature/** -text` to `.gitattributes` (the repository uses `core.autocrlf`; the pattern of `tests/fixtures/r6/main/** -text`), so the sha256 check passes on Windows, Linux and macOS alike.
 
 ### Test map
 

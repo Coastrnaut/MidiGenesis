@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Copy docs/lab/paper/exp/briefs.json byte-unchanged to tests/fixtures/x1_census/briefs.json; `cmake -E sha256sum` must print `3b1a61af473c1be0c3090b3daa37a0fc33b7ee4049acc3cdb88ad2ff5a124c72` (the artifact-manifest.json pin)
+- [ ] T001 Copy docs/lab/paper/exp/briefs.json byte-unchanged to tests/fixtures/x1_census/briefs.json; `cmake -E sha256sum` must print `3b1a61af473c1be0c3090b3daa37a0fc33b7ee4049acc3cdb88ad2ff5a124c72` (the artifact-manifest.json pin); add `tests/fixtures/x1_census/briefs.json -text` to .gitattributes (FR-010)
 
 ## Phase 2: Foundational
 

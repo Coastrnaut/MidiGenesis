@@ -75,6 +75,7 @@ Autonomous run: each answer is the recommended option, a reversible agent decisi
 - **FR-007**: The feature MUST NOT edit `artifact-manifest.json` or any file under `docs/lab/paper/` (research-owned).
 - **FR-008**: The spec and tasks MUST name the test for each acceptance item.
 - **FR-009**: The added copy-root case costs one more full census run (132 commands); `regression.x1_census_negative`'s TIMEOUT MUST rise from 900 s to 1800 s. The planted-byte case fails before any command and adds no run time.
+- **FR-010**: The fixture MUST be byte-exact on every checkout: add `tests/fixtures/x1_census/briefs.json -text` to `.gitattributes` (the repository uses `core.autocrlf`), so the sha256 guard passes on Windows, Linux and macOS alike.
 
 ### Test map
 

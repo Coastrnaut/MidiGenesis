@@ -6,7 +6,7 @@
 ## Phase 1: Setup
 
 - [ ] T001 On the base commit run `mg_repo_check style-band-sources`; save stdout plus a final `exit=<code>` line to tests/repo_check/fixtures/style-band-sources/base-output.txt
-- [ ] T002 Copy docs/lab/paper/evidence/literature/C13.json, C15.json, C16.json byte-unchanged to tests/fixtures/style-bands/literature/; write pins.json (`schema mg.style_band_lit_pins.v1`, exactly 3 entries `{ name, commit: <base 40 hex>, path, sha256: <64 hex> }`, names unique)
+- [ ] T002 Copy docs/lab/paper/evidence/literature/C13.json, C15.json, C16.json byte-unchanged to tests/fixtures/style-bands/literature/; write pins.json (`schema mg.style_band_lit_pins.v1`, exactly 3 entries `{ name, commit: <base 40 hex>, path, sha256: <64 hex> }`, names unique); add `tests/fixtures/style-bands/literature/** -text` to .gitattributes (FR-009)
 
 ## Phase 2: Foundational
 
