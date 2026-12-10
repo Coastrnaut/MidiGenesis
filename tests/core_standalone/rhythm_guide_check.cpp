@@ -1,7 +1,7 @@
 // MG-1063 (Round 8 F18-a) rhythm guide, guided bass bi_kick_guided/1, swing and the kick/bass relationship:
 // hand tick tables (480 PPQ), hand kick fixtures, planted displaced accent, energy/space controls, the opt-in
 // coordinated song route and the default-route parity hashes pinned on this branch before song.cpp was edited.
-// Qt-free, offline. Usage: rhythm_guide_check [swing|guide|guided|relation|energy|coordinated|parity|--print-baseline]
+// Qt-free, offline. Usage: rhythm_guide_check [swing|guide|guided|relation|energy|coordinated|coordinated_groove|parity|--print-baseline]
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -397,6 +397,45 @@ int caseCoordinated() {
     return 0;
 }
 
+// MG-1063 T018 (FR-010): the kick lock survives a non-straight groove (house swing_16th, deep_house laid_back,
+// country_shuffle shuffle) and humanize: every on-beat final kick onset has a bass onset at the same final tick and no
+// rhythm.accent_displaced finding is raised.
+int caseCoordinatedGroove() {
+    int sections = 0;
+    for (const char* preset : {"house", "deep_house", "country_shuffle"}) {
+        ComposeRequest r;
+        r.preset = preset;
+        r.seed = 5;
+        r.coordinatedKickBass = true;
+        auto c = composeSong(r);
+        CHECK(c);
+        const auto& song = c.value();
+        const int di = indexOf(song, TrackRole::Drums), bi = indexOf(song, TrackRole::Bass);
+        CHECK(di >= 0 && bi >= 0);
+        for (const auto& s : song.sections) {
+            const Tick a = song.timeMap.barToTick(s.startBar), b = song.timeMap.barToTick(s.startBar + s.bars);
+            std::set<Tick> kickOn, bassOn;
+            for (const auto& n : song.tracks[static_cast<std::size_t>(di)].notes)
+                if ((n.pitch == 35 || n.pitch == 36) && n.start >= a && n.start < b) kickOn.insert(n.start);
+            for (const auto& n : song.tracks[static_cast<std::size_t>(bi)].notes)
+                if (n.start >= a && n.start < b) bassOn.insert(n.start);
+            if (kickOn.empty() || bassOn.empty()) continue;
+            ++sections;
+            const Tick beat = song.timeMap.ticksPerBeat(s.startBar);
+            for (Tick t : kickOn)
+                if ((t - a) % beat == 0 && !bassOn.count(t)) {
+                    std::fprintf(stderr, "coordinated_groove: %s section %s kick at %lld has no bass onset\n", preset, s.label.c_str(), static_cast<long long>(t));
+                    return 1;
+                }
+            auto rel = analysis::kickBassRelationship(song, di, bi, a, b);
+            for (const auto& f : rel.findings) CHECK(f.code != "rhythm.accent_displaced");
+        }
+    }
+    CHECK(sections >= 6);
+    std::printf("coordinated_groove: %d sections under swing_16th, laid_back and shuffle grooves keep the kick lock\n", sections);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(rhythm_guide_check, int argc, char** argv) {
@@ -404,7 +443,7 @@ MG_TEST_MAIN_ARGS(rhythm_guide_check, int argc, char** argv) {
     if (which == "--print-baseline") return printBaseline();
     struct Case { const char* name; int (*fn)(); };
     const Case cases[] = {{"swing", caseSwing}, {"guide", caseGuide}, {"guided", caseGuided}, {"relation", caseRelation},
-                          {"energy", caseEnergy}, {"coordinated", caseCoordinated}, {"parity", caseParity}};
+                          {"energy", caseEnergy}, {"coordinated", caseCoordinated}, {"coordinated_groove", caseCoordinatedGroove}, {"parity", caseParity}};
     bool any = false;
     for (const auto& c : cases) {
         if (!which.empty() && which != c.name) continue;

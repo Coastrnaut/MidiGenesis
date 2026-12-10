@@ -68,6 +68,12 @@ int caseCurve() {
     for (std::size_t i = 0; i < in.tracks[0].notes.size(); ++i) CHECK(out.tracks[0].notes[i].velocity == 80);
     for (std::size_t i = 0; i < in.tracks[3].notes.size(); ++i) CHECK(out.tracks[3].notes[i].velocity == 80);
     CHECK(out.timeMap.ppq() == in.timeMap.ppq());
+    {  // T013 (FR-004): the non-target tracks plus the whole time map serialise to identical SMF bytes.
+        Composition a = in, b = out;
+        a.tracks = {in.tracks[0], in.tracks[3]};
+        b.tracks = {out.tracks[0], out.tracks[3]};
+        CHECK(smfSha(a) == smfSha(b));
+    }
     // Hand formula: factor(t) = 0.6 + 0.8 * t / 5760 up to 5760, then 1.4.
     for (int ti : {1, 2}) {
         double prevMean = -1;
@@ -177,6 +183,14 @@ int caseArticulation() {
     CHECK(os.value().tracks[0].notes[0].duration == 600 && os.value().tracks[0].notes[3].duration == 480);
     CHECK(os.value().tracks[0].notes[1].duration == 120 && os.value().tracks[0].notes[2].duration == 120);
     CHECK(!oracleClean(out, os.value(), 480, 1440));
+    {  // T012: a locked note inside the editable target keeps its duration and mark and is counted.
+        Composition lq = q;
+        lq.tracks[0].notes[1].locked = true;
+        ExpressionReport lr;
+        auto la = applyArticulation(lq, ArticulationRequest{0, 0, 1920, ArticulationKind::Staccato, 0.5, 0}, &lr);
+        CHECK(la && la.value().tracks[0].notes[1].duration == 480 && la.value().tracks[0].notes[1].articulation == Articulation::Normal);
+        CHECK(lr.lockedSkipped == 1 && lr.edited == 3);
+    }
     // Refusals.
     auto code = [&](const Composition& x, const ArticulationRequest& r) { auto rr = applyArticulation(x, r); return rr ? std::string("ok") : rr.error().code; };
     CHECK(!expect("articulation.bad_track", code(q, ArticulationRequest{3, 0, 1920, ArticulationKind::Staccato, 0.5, 0})));
