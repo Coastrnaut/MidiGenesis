@@ -20,3 +20,7 @@ verdict pairs agree. Targeted run (evidence/targeted.txt, 406 tests at -j 8, `^(
 r8_dispositions, r8_spec_readers, r8_loc_census). The fifth, governance.r8_python_census, had one defect: T009 consumers
 lacked tests/r6/r7/op_harness.cpp. That is fixed in the reconciliation record, and the census rerun waits for the lead's
 "builds resume" (builds and tests paused 2026-12-10 for process-start failures under load; further ctest runs use -j 4).
+
+Census rerun 2026-12-10 after "builds resume" (test token, `-j 4`): governance.r8_python_census, its selftest,
+governance.r6_no_python_tooling, its selftest and mg_core_tests r6_journal_kill_points all passed (5/5, appended to
+evidence/targeted.txt). T014 complete.

@@ -33,7 +33,7 @@
 
 - [X] T012 [US3] Delete tests/r6/r7/op_check.py
 - [X] T013 [US3] tests/governance/r8/python_census.tsv: drop the op_check.py row; tests/governance/r8/family_d.tsv: drop its row; tests/governance/r8/family_d_slices.tsv: drop MG-1083c1 with a completion comment; tests/governance/r8/mg965_reconciliation.tsv consumers equal the tree
-- [ ] T014 [US3] Targeted tests: `^evidence\.r7_op_`, governance.r8_python_census(_selftest), governance.r6_no_python_tooling(_selftest), `^(governance|docs)\.` through the test token; log in evidence/targeted.txt; quickstart run record
+- [X] T014 [US3] Targeted tests: `^evidence\.r7_op_`, governance.r8_python_census(_selftest), governance.r6_no_python_tooling(_selftest), `^(governance|docs)\.` through the test token; log in evidence/targeted.txt; quickstart run record
 
 ## Dependencies
 

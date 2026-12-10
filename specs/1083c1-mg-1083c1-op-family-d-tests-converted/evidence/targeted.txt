@@ -1088,3 +1088,11 @@ The following tests FAILED:
 	1300 - governance.r8_loc_census (Failed)                 tier_fast tier_gate
 	1316 - governance.r8_python_census (Failed)              tier_fast tier_gate
 Errors while running CTest
+
+Rerun 2026-12-10 after builds resume (test token, -j 4, --timeout 900):
+1/5 Test #1317: governance.r8_python_census_selftest .......   Passed    1.32 sec
+2/5 Test #1283: governance.r6_no_python_tooling_selftest ...   Passed    0.69 sec
+3/5 Test #1282: governance.r6_no_python_tooling ............   Passed    1.29 sec
+4/5 Test #1316: governance.r8_python_census ................   Passed    4.99 sec
+5/5 Test  #908: governance.r6_journal_kill_points ..........   Passed   80.45 sec
+100% tests passed out of 5
