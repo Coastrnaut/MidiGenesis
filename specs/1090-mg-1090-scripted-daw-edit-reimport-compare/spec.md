@@ -117,12 +117,13 @@ steps and the record fields.
   is a usage error (exit 2).
 - **FR-003**: The expected after notes MUST be computed independently from the before report and the edit description
   (not read from the host), and compared with the after report as sorted multisets per track; every missing, extra or
-  changed note is a difference line.
+  changed note is a difference line, and when the edited note is not in the after report the line
+  `expected edit not found: TRACK note INDEX FIELD old -> new` is added.
 - **FR-004**: Tempo/meter markers and track names MUST also be equal between the two reports; a difference is reported.
 - **FR-005**: The same check with an empty edit description MUST serve the after-versus-reimport comparison.
 - **FR-006**: The host step (deterministic edit: pitch +1 on note 0 of the first track with notes, -1 at pitch 127) (scripted edit with the host's note get/set/sort calls, host project MIDI export, reimport)
-  MUST be an owner step: without the host it reports SKIPPED and starts nothing; it never downloads anything, never
-  touches a user project and never runs during the paid window or a gate.
+  MUST be an owner step: without the host it reports SKIPPED (exit 4) and starts nothing; it never downloads anything, never
+  touches a user project and never runs during the paid window, a gate or CI.
 - **FR-007**: The owner record MUST name the host version, the edit description, the export method (scripted or owner
   step), and the SHA-256 of the input file, the exported file and the three reports. A file written by MidiGenesis or a
   custom writer MUST NOT be recorded as a host export.
