@@ -307,7 +307,7 @@ Engineering plans, round folders, release, security, research register and repor
   Owner, PM session 13:38 EST (confirmed in the lead session, "Yes, add it"): "the only exception for extra agents is
   for the fsteering rounds, that is slloerd, remember this snd learn the lesson and commit to claude". Exception: steering
   rounds (the steer.md §13 exchanges) may use extra agents in engineering and research to prepare their inputs, even
-  when the total used is ahead of the window's share. The count returns to the paced level when the round is committed.
+  when the total used is ahead of the window's share. The count returns to the paced level when the round is committed. Owner, PM session 2026-12-10 15:17 EST ("are we working hard enough? looks like we might be under utilizing the usage. learn the lesson, remember it and commit it claude"; confirmed in the lead session, "Yes, add it"): the pacing check is two-sided at every heartbeat. When the total used is clearly behind the elapsed share and the 30-minute slope is under the required pace, add agents in both sessions at once, several in one step when the gap is large. After a steering round or other burst, re-plan the count against the window right away: the paced level is what the window needs, not a minimum.
 
 ## Round 3 Studio 2.0 rules
 - Single durable Song Workspace Service for manual edits, MGL, agents, workbench, CLI and MCP. Persistent revision and branches, atomic validated commits, lock checks and stale revision refusal. No competing mutable scores. Preserve old .mgproj import/export and support a project directory plus portable archive.
