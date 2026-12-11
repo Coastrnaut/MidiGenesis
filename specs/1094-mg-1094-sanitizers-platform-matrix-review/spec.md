@@ -145,7 +145,8 @@ is one of the two allowed states.
 - **FR-007**: A platform matrix (`docs/lab/engineering/release/r8-candidate/platform-matrix.tsv`) MUST record, for one candidate commit, each declared toolchain (Windows MSVC, Linux GCC,
   Linux Clang, macOS AppleClang): build result, required-test result and counts, runtime info, and the declared
   platform differences; a check MUST fail on a row from another commit, an undeclared skip, or a cross-host
-  byte-identity claim not in the contract.
+  byte-identity claim not backed by a registered test that asserts that identity across hosts (the contract here means
+  such tests; any other identity claim in the matrix is a finding).
 - **FR-008**: The dependency and licence checks MUST be rerun on the candidate and their results recorded with the
   commit.
 - **FR-009**: The walkthrough record MUST be `observed` (person other than the author, date, notes) or `not evaluated`;
