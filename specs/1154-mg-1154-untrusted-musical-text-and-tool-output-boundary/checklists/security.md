@@ -44,8 +44,8 @@ Ownership: `[x]` means the reviewer judged the requirement text satisfies the it
 
 ## Re-run additions (2026-12-10, Skill tool)
 
-- [ ] CHK019 - Is the rule for a planted case that does change state (fix the product path, never weaken the test, name it in evidence) stated as a requirement? [Exception Flow, Spec §FR-009]
-- [ ] CHK020 - Are the MCP and CLI surfaces through which free text arrives named in a requirement, not only in a clarification? [Coverage, Spec §FR-008]
-- [ ] CHK021 - Is it stated that the boundary claim does not depend on the existing MG-489 marker screen? [Clarity, Spec §Assumptions, FR-008]
-- [ ] CHK022 - Is the "twin without the free text" defined for musical text that is content (for example a track name) rather than a comment? [Clarity, Spec §FR-005]
-- [ ] CHK023 - Is a reason required on every `excluded` list row? [Completeness, Spec §FR-003]
+- [x] CHK019 - Is the rule for a planted case that does change state (fix the product path, never weaken the test, name it in evidence) stated as a requirement? [Exception Flow, Spec §FR-009]
+- [x] CHK020 - Are the MCP and CLI surfaces through which free text arrives named in a requirement, not only in a clarification? [Coverage, Spec §FR-008]
+- [x] CHK021 - Is it stated that the boundary claim does not depend on the existing MG-489 marker screen? [Clarity, Spec §Assumptions, FR-008]
+- [x] CHK022 - Is the "twin without the free text" defined for musical text that is content (for example a track name) rather than a comment? [Clarity, Spec §FR-005]
+- [x] CHK023 - Is a reason required on every `excluded` list row? [Completeness, Spec §FR-003]

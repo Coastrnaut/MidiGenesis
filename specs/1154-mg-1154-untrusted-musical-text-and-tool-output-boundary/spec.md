@@ -126,7 +126,10 @@ naming it.
   builds) are unchanged by the text, and no file is written and no process started outside the test scratch folder.
 - **FR-005**: The test MUST also show that the typed parts of the same fixtures give the same result as fixtures without
   the free text: canonical MIDI bytes for MGL and MIDI imports, the staged proposal JSON for model replies and the typed
-  fields of tool results compare byte-equal between each fixture and its twin without the text.
+  fields of tool results compare byte-equal between each fixture and its twin without the text. A twin drops only
+  free text that is not musical content (comments, model or tool prose); text that is content (for example a track
+  name or a lyric) stays in both, and only the planted instruction wording is replaced by neutral text of the same
+  field.
 - **FR-006**: The test MUST compare the list with every string-valued field of the in-scope schemas (the MCP tool
   registry input and result schemas, `docs/cli/schema/studio-envelope`, `edit-ops`, `studio-script` and `studio-catalog`,
   the project record and the provider reply shape), the string positions of the MGL grammar (comments, quoted strings,
@@ -162,5 +165,6 @@ naming it.
 - MG-1078's transport spy and authorization record are available to the test; until MG-1078 lands the spec, plan and
   tests can be prepared on the branch with a stand-in spy (pipelined Spec Kit); the recording gate runs with MG-1078's
   spy and the stand-in is removed then.
+- The boundary claim does not rely on the existing MG-489 response-isolation marker screen, which stays as it is.
 - The boundary is structural (text fields are never interpreted), not a keyword filter; no attempt is made to detect
   "instruction-like" wording.
