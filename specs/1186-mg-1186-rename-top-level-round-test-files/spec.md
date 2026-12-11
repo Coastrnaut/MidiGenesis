@@ -30,7 +30,7 @@ ledger's recorded evidence (13 lines in `.autonomy/ledger.json`), `tests/repo_ch
 Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
 
 - Q: Where is the old -> new path map kept, and in what form? → A: One append-only file shared by every rename feature
-  (MG-1186, 1187, 1188, 1195): `docs/lab/history-words/path-map.tsv`, columns `old_path new_path feature`, one row per
+  (MG-1186, 1187, 1188, 1195): `docs/lab/history-words/engineering-path-map.tsv` (engineering's files in the shared folder are named `engineering-*`), columns `old_path new_path feature`, one row per
   moved file, rows never edited or removed. This feature appends 22 rows.
 - Q: Do the renamed files stay at the top of tests/ or move into capability folders? → A: They stay in `tests/` with
   purpose names (fewest reader changes); MG-1033's capability layout may move them later, adding its own map rows.
@@ -83,8 +83,12 @@ map lets anyone find the new file; recorded files are not rewritten.
 - A test name inside a renamed file carries a round marker (14 names): names are evidence keys, so this feature does
   not rename them; MG-1165 renames them with its old -> new name map. Those lines stay counted by the ratchet until
   MG-1165.
-- `round3_ux.cmake` is named from the governance folder's CMake file while it lives in `tests/`: the plan confirms
-  whether that include is live; either way the name changes and the test count stays equal.
+- `round3_ux.cmake` is named from the governance folder's CMake file while it lives in `tests/`: that file is pulled in
+  with `include()` from tests/CMakeLists.txt:46, so its current source folder is `tests/` and the include is live
+  (plan research R2); the name changes and the test count stays equal.
+- `round3_ux.cmake` and `round5_handoff.cmake` register no test (comments only): they are renamed like the others;
+  deleting them is left to MG-1033 and reported as a follow-up.
+- The backlog scope line says 21 files; the measurement above gives 22 (`round3_ux` was missed); 22 is used.
 - A file on the registration list or pinned by a recorded hash is not renamed (none of the 22 is expected to be; the
   plan checks with mg_ledger and the allow-list before renaming).
 - A purpose name that collides with an existing file or with an MG-1033 capability name is refused; the plan picks
@@ -94,19 +98,25 @@ map lets anyone find the new file; recorded files are not rewritten.
 
 ### Functional Requirements
 
-- **FR-001**: Each of the 22 files MUST be renamed (history-preserving move) to a name describing what it tests, with
-  no round marker; the content of each file MUST change only in comments and internal variable names that carry a
-  round marker.
-- **FR-002**: Every live include and reader of an old path (the two CMake include sites, `tests/repo_check/batches/
-  r6-273.cmake`, `r6-274.cmake` and any live doc) MUST point at the new path.
+- **FR-001**: Each of the 22 files MUST be renamed (history-preserving move, `git mv`) to the name given in the plan's
+  research R1 table, which describes what it tests and carries no round marker (MG-1184 word lists); the content of
+  each file MUST change only in comments and internal variable names that carry a round marker; test names, labels,
+  commands, properties and conditions MUST stay byte-identical.
+- **FR-002**: Every live include and reader of an old path MUST point at the new path: the 22 include lines (21 in
+  `tests/CMakeLists.txt`, 1 in `tests/governance/CMakeLists.txt`), the comments naming them in
+  `tests/repo_check/batches/r6-273.cmake` and `r6-282.cmake`, and any live engineering doc. Mentions in docs/lab
+  outside docs/lab/engineering are research's (RP-235) and dated records; this feature does not edit them, and the
+  path map resolves them.
 - **FR-003**: The set of registered CTest names MUST be unchanged: `ctest -N` count old = new and the sorted name lists
   identical. No CTest name or label is renamed here.
 - **FR-004**: The change MUST append 22 rows (one per file) to the shared append-only path map
-  `docs/lab/history-words/path-map.tsv` (`old_path new_path feature`).
+  `docs/lab/history-words/engineering-path-map.tsv` (`old_path new_path feature`).
 - **FR-005**: Recorded and frozen files MUST NOT be edited: the ledger, gate manifests, gated specs/ folders, dated
   docs/lab records and the 23 registration paths; `mg_ledger registration-unchanged` passes.
 - **FR-006**: After the change `governance.no_round_wording` MUST report 0 live matches for the paths of the 22 files
-  and their include lines, and the `tests` ratchet value MUST be lowered by the number of removed live lines.
+  and their include lines (the 14 test-name lines inside them stay live until MG-1165, see Edge Cases), and the `tests`
+  ratchet values MUST be lowered to the live lines and paths measured by MG-1184's `--summary` after the change
+  (`--lower-ratchet`).
 - **FR-007**: The 22 files MUST stay in `tests/` with purpose names; an include that is inactive today MUST stay
   inactive (reported as a follow-up), so the test count is unchanged.
 
@@ -116,7 +126,7 @@ map lets anyone find the new file; recorded files are not rewritten.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 0 top-level `tests/*.cmake` files carry a round marker after the change (22 before).
+- **SC-001**: 0 top-level `tests/*.cmake` file names carry a round marker (MG-1184 word lists) after the change (22 before).
 - **SC-002**: Test count and names identical before and after (difference 0).
 - **SC-003**: 22 of 22 old paths resolve through the map.
 - **SC-004**: 0 bytes changed in recorded, frozen or registration files.
@@ -127,3 +137,5 @@ map lets anyone find the new file; recorded files are not rewritten.
   checks.
 - The gate's `ctest -N` comparison uses the Release preset; Linux and macOS registration is the same file set.
 - Old test names stay until MG-1165; their lines count against the ratchet until then.
+- Depends on MG-1184 (inventory and word lists) and MG-1185 (check and ratchet); purpose names follow MG-1033 where
+  one fits.
