@@ -58,7 +58,8 @@ NEEDS CLARIFICATION remains.
 - **Decision**: one `OperatorSink` writer whose record type has only pooled cost (micro-USD), block index, cell
   progress (cells done / total), stop class and time; per-arm facts and Q go only to MG-1134 sealed records. The scan is
   a separate command so it checks the output, not the writer. Pinned list `tests/fixtures/ne6/q-fields.txt`: one name
-  per line (`Q1`..`Q11`, `Q`, and the per-arm count names `q_count_gen`, `q_count_pplus`, `q_pass_count`); its sha256
+  per line (`Q1`..`Q11`, `Q`, and the per-arm Q count names taken from MG-1134's sealed cell record, defaults `q_count_gen`, `q_count_pplus`,
+`q_pass_count` only if MG-1134 defines none); its sha256
   is pinned in the CTest script. Matching: a whole name (letters, digits, `_` boundaries) as a JSON object key, or
   followed by optional spaces and `=` or `:`; case-sensitive. Plain string search, no regular expressions in the
   documented interface.

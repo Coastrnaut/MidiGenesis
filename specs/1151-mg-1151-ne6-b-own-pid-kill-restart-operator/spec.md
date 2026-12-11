@@ -99,7 +99,7 @@ output finds 0 Q fields; a planted operator line with a Q field makes the scan f
 **Acceptance Scenarios**:
 
 1. **Given** a mock run, **When** the operator outputs are scanned for the field names of the Q list (Q1..Q11 and the
-   composite Q), **Then** 0 hits are found.
+   composite Q and the per-arm Q count fields), **Then** 0 hits are found.
 2. **Given** a planted operator line carrying a Q value, **Then** the scan fails naming the file and line.
 3. **Given** the operator status, **Then** it shows pooled cost, block and cell progress and stop classes only.
 

@@ -43,7 +43,9 @@ Fields: `time_utc`, `block`, `cells_done`, `cells_total`, `pooled_cost_micro_usd
 
 ## Q field list (`tests/fixtures/ne6/q-fields.txt`)
 
-One field name per line, no comments: `Q1`..`Q11`, `Q`, `q_count_gen`, `q_count_pplus`, `q_pass_count`. sha256 pinned
+One field name per line, no comments: `Q1`..`Q11`, `Q`, and the per-arm Q count field names as MG-1134's sealed cell
+record names them (defaults `q_count_gen`, `q_count_pplus`, `q_pass_count` only if MG-1134 defines none), so the scan
+looks for the names that really occur in sealed records. sha256 pinned
 in the CTest script; a changed list fails the test until the pin is updated in the same commit.
 
 ## Stop outcome (platform)

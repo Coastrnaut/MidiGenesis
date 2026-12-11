@@ -49,4 +49,5 @@ operator record field set. 15. q-fields.txt sha256 equals the pin. 16. restart w
 recorded lock holder (a live test process) is alive: `ne6.lock_held`, exit 3, lock file unchanged, 0 sends.
 
 The test checks the quiet-window marker first and skips (CTest skip code) when a quiet window is active; it uses only
-temporary folders under the build tree.
+temporary folders under the build tree. A skipped run is never evidence: it does not count as a pass for this feature
+(constitution V), and the recording gate must show the test run and passed, not skipped.

@@ -16,7 +16,7 @@ MG-1150 group branch after MG-1150's driver files exist (divergence note if MG-1
 ## Phase 1: Setup
 
 - [ ] T001 Merge main into the group branch and confirm MG-1150's NE6' driver files under tools/evidence/ and its test folder tests/evidence/ne6/ exist; record their paths in specs/1151-mg-1151-ne6-b-own-pid-kill-restart-operator/plan.md only if they differ from the plan (divergence note, no FR/SC change)
-- [ ] T002 [P] Create tests/fixtures/ne6/q-fields.txt with one name per line, no comments: `Q1`..`Q11`, `Q`, `q_count_gen`, `q_count_pplus`, `q_pass_count` (data-model "Q field list")
+- [ ] T002 [P] Create tests/fixtures/ne6/q-fields.txt with one name per line, no comments: `Q1`..`Q11`, `Q`, and the per-arm Q count field names exactly as MG-1134's sealed cell record names them (use `q_count_gen`, `q_count_pplus`, `q_pass_count` only if MG-1134 defines none; record which in the commit message) (data-model "Q field list")
 - [ ] T003 [P] Create tests/fixtures/ne6/planted-q-operator.log: a valid operator-log line followed by a line carrying `Q3=0.75` (FR-007 planted case)
 
 ## Phase 2: Foundational (platform seam, blocks every story)
@@ -59,8 +59,8 @@ MG-1150 group branch after MG-1150's driver files exist (divergence note if MG-1
 
 ## Phase 6: Polish and cross-cutting
 
-- [ ] T019 Build Release and run `ne6.kill_restart_hold` (timeout 900) through the test token; all 16 cases ok, spy sends 0
-- [ ] T020 Run the regression set through the test token: `ne6.reserve_last_2u`, `core.util_run_bounded_*`, `core.budget_*`, plus `^(governance|docs)\.` and the tests of the touched areas (cycle-time rule 2); all pass unchanged (SC-005)
+- [ ] T019 Build Release and run `ne6.kill_restart_hold` (timeout 900) through the test token outside any quiet window; all 16 cases ok, spy sends 0; a CTest "skipped" result is not a pass and is never reported as one (constitution V)
+- [ ] T020 Run the regression set through the test token: `ne6.reserve_last_2u` (MG-1150), `core.util_run_bounded_*` (MG-1027), MG-1079's `core.budget_deadline`, `core.budget_profile_parse`, `core.provider_budget_concurrency`, `core.provider_budget_crash` and `test_real_validation_budget`, plus `^(governance|docs)\.` and the tests of the touched areas (cycle-time rule 2); all pass unchanged (SC-005)
 - [ ] T021 [P] Add the new command and its exit codes to the mg_evidence command help text in tools/evidence/cli.cpp (operator-facing names only, no Q field names in help)
 - [ ] T022 Walk quickstart.md steps 1-4 on a mock run and record the outputs in the feature's evidence notes for the gate
 
