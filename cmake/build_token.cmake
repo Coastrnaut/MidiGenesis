@@ -51,7 +51,7 @@
 
 cmake_minimum_required(VERSION 3.29)
 
-# MG-988 (Round 7 L2): host rule (cmake/host_platform.cmake). The job runner is a Windows job object, so only a Windows
+# MG-988 (L2): host rule (cmake/host_platform.cmake). The job runner is a Windows job object, so only a Windows
 # host wraps the command in mg_job_run; any other host runs the command directly and says so.
 include("${CMAKE_CURRENT_LIST_DIR}/host_platform.cmake" OPTIONAL RESULT_VARIABLE _mg_host_rule)
 if(NOT _mg_host_rule)

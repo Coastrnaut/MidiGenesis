@@ -1,11 +1,11 @@
-# MG-297 offline release regression (MG-857, R6-282: was scripts/release_regression.ps1): full native build, tests,
+# MG-297 offline release regression (MG-857: was scripts/release_regression.ps1): full native build, tests,
 # package and offline no-network proof, one manifest.
 #
 #   cmake -P cmake/release_regression.cmake
 #   options: -DOUT_DIR=<dir> (default .autonomy/evidence/MG-297/<run-id>), -DKEEP_PACKAGE=ON, -DJOBS=<n> (16)
 #
 # Steps (fixed order): configure, build-debug, build-release, test-release, core-configure, core-build, core-test,
-# package, package-check, offline-smoke (the evidence-map step went with the retired round-2 evidence map, MG-867;
+# package, package-check, offline-smoke (the evidence-map step went with the retired early evidence map, MG-867;
 # docs/lab/engineering/rounds/round6/retired-checks.md). Debug is built but its tests are not run (owner decision); the
 # manifest says so. Each step's raw output (stdout and stderr) goes to <OUT_DIR>/<step>.log; the manifest records
 # command, status, exit code, SHA-256 of the log, duration and finish time, plus source revision, dirty flag and tool

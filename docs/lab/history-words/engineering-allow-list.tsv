@@ -28,3 +28,4 @@ folder	tests/governance/repo_structure/round_wording_check/	this-inventory
 name	no_round_wording	check-name
 name	round-wording	check-name
 name	round_wording	check-name
+file	cmake/integration_review_legacy_schema.txt	kept-name

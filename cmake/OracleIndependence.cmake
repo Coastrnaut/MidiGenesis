@@ -1,11 +1,11 @@
-# Oracle independence check (MG-843, R6-267), CMake script mode:
+# Oracle independence check (MG-843), CMake script mode:
 #   cmake -DLIST=<build>/oracles/<list>.targets -DROOT=<source dir> -P cmake/OracleIndependence.cmake
 # Reads the build-generated oracle target list (cmake/MidiGenesisOracles.cmake) and fails on:
 #   - an empty or missing list (an empty list proves nothing);
 #   - a link item naming a product library (mg_*);
 #   - an include directory containing include/midigenesis, providing a midigenesis/ header folder, or under ROOT/src;
 #   - a source or header in an oracle source folder that includes a midigenesis/ or src/ header.
-#   MG-1047 (R8F33) additions:
+#   MG-1047 additions:
 #   (a) any oracle source or header including a file named like a product statistics or portable-math header
 #       (portable_math.h, python_math.h, experiment_stats.h, paired_stats.h, py_random.h, py_sum.h), wherever it lives;
 #   strict oracle folders only (path ending in tests/oracles/stats_methods or tests/oracles/theory, or under
@@ -39,7 +39,7 @@ function(_defect target text)
 endfunction()
 
 set(_forbidden_headers portable_math.h python_math.h experiment_stats.h paired_stats.h py_random.h py_sum.h
-    # MG-1049 (R8F34, research R7): the product theory header names
+    # MG-1049 (research recommendation 7): the product theory header names
     checkers.h checkers_cadence_v2.h checkers_harmony.h fixtures.h preprocess_v2.h theory.h key_estimate.h)
 
 # Strict folder kind: stats (statistics oracle and the planted strict cases), theory (MG-1049), or empty.
@@ -62,7 +62,7 @@ function(_product_files kind out)
             "${root}/include/midigenesis/core/portable_math.h" "${root}/include/midigenesis/core/python_math.h"
             "${root}/include/midigenesis/analysis/experiment_stats.h" "${root}/include/midigenesis/analysis/paired_stats.h")
     elseif(kind STREQUAL "theory")
-        # MG-1049 (R8F34): the product theory checkers and the key estimate
+        # MG-1049: the product theory checkers and the key estimate
         file(GLOB files "${root}/src/theory/*.cpp")
         list(APPEND files "${root}/src/analysis/key_estimate.cpp")
     endif()

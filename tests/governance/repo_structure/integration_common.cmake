@@ -78,11 +78,11 @@ function(_ir_commit repo message)
     _ir_git("${repo}" rev-parse HEAD)
     set(head "${git_out}" PARENT_SCOPE)
 endfunction()
-# _ir_review_file(path allowed_list [PIN sha] [RESTRICTED ref] [PICKS sha;sha]): writes a mg.r8.integration/1 file
+# _ir_review_file(path allowed_list [PIN sha] [RESTRICTED ref] [PICKS sha;sha]): writes a mg.integration/2 file
 function(_ir_review_file path)
     cmake_parse_arguments(R "" "PIN;RESTRICTED;SCHEMA" "ALLOWED;PICKS" ${ARGN})
     if(NOT DEFINED R_SCHEMA)
-        set(R_SCHEMA "mg.r8.integration/1")
+        set(R_SCHEMA "mg.integration/2")
     endif()
     set(j "{\"schema\":\"${R_SCHEMA}\",\"allowed_paths\":[]}")
     set(i 0)

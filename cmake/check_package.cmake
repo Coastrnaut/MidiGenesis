@@ -1,4 +1,4 @@
-# MG-856 (R6-281): package check driver (formerly scripts/check_package.py, MG-123). Runs with `cmake -P`; needs CMake
+# MG-856: package check driver (formerly scripts/check_package.py, MG-123). Runs with `cmake -P`; needs CMake
 # and mg_repo_check only (no Python), offline, downloads nothing.
 #
 #   cmake [-DMG_PKG_TOOL=<mg_repo_check>] -DMG_PKG_PREFIX=<install prefix> [-DMG_PKG_MANIFEST=OUT.json]

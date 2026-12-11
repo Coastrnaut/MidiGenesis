@@ -102,7 +102,7 @@
       "name": "timing-ninja-release",
       "inherits": "windows-msvc-ninja",
       "displayName": "Timing samples, Ninja Release (MG-1008)",
-      "description": "Same build as windows-msvc-ninja in its own folder, for cmake/build_timing.cmake samples (R8F28): never an agent, slot or gate tree. Take samples only in a quiet window (no competing build or test).",
+      "description": "Same build as windows-msvc-ninja in its own folder, for cmake/build_timing.cmake samples: never an agent, slot or gate tree. Take samples only in a quiet window (no competing build or test).",
       "binaryDir": "${sourceDir}/build/timing-ninja-release"
     },
     {
@@ -124,7 +124,7 @@
     {
       "name": "linux-base",
       "hidden": true,
-      "displayName": "Linux x64 base (Round 7, MG-983)",
+      "displayName": "Linux x64 base (MG-983)",
       "description": "Common settings of the Linux presets (second platform, owner amendment 2026-12-06): Ninja Multi-Config with Debug and Release, shown only on Linux hosts. Qt 6 for Linux comes from the existing discovery order (CMAKE_PREFIX_PATH or Qt6_DIR, QTDIR or MIDIGENESIS_QT_DIR, system Qt); nothing is downloaded. Warnings are not fatal until the Linux CI job (MG-993) records a clean build (reversible lead decision). Dev fixtures only; the run of record stays on Windows.",
       "generator": "Ninja Multi-Config",
       "binaryDir": "${sourceDir}/build/${presetName}",

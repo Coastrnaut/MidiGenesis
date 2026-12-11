@@ -1,4 +1,4 @@
-# MG-1018 (Round 8 F07-1, R8F07-AC01/AC06): the canonical resources tree. resources/MANIFEST.json
+# MG-1018 (F07-1): the canonical resources tree. resources/MANIFEST.json
 # (mg.resources.manifest/1) lists every product resource; this module validates the whole manifest and only then
 # writes the embedded sources the build compiles into mg_core (design tokens MG-410, original icons MG-403, IA
 # catalogue MG-598; symbols and bytes as before the move out of docs/).

@@ -1,4 +1,4 @@
-# Gate runner in CMake (MG-841, R6-265): the portable successor of scripts/run-gates.ps1.
+# Gate runner in CMake (MG-841): the portable successor of scripts/run-gates.ps1.
 #
 # Two ways in:
 #   cmake --workflow --preset gate          (inputs from MG_GATE_* environment variables, see CMakePresets.json)
@@ -31,7 +31,7 @@
 cmake_minimum_required(VERSION 3.25)
 set(_GATE_SCRIPT "${CMAKE_CURRENT_LIST_FILE}")
 include("${CMAKE_CURRENT_LIST_DIR}/msvc_flags_guard.cmake")
-# MG-988 (Round 7 L2): host rule (cmake/host_platform.cmake). Step presets come from the preset family: GATE_PRESET_FAMILY,
+# MG-988 (L2): host rule (cmake/host_platform.cmake). Step presets come from the preset family: GATE_PRESET_FAMILY,
 # else the host's (windows-msvc on Windows, so every Windows step command is unchanged; linux-gcc elsewhere, MG-983
 # names: <family>, <family>-debug, -release, -core, -core-debug, -core-release, -install).
 include("${CMAKE_CURRENT_LIST_DIR}/host_platform.cmake" OPTIONAL RESULT_VARIABLE _mg_host_rule)
@@ -502,7 +502,7 @@ function(_gate_step_command step repo out_display out_argv)
         set(disp cmake -DGATE_ACTION=probe -DGATE_PROBE_EXIT=7 -P cmake/gate.cmake)
         set(argv ${self} -DGATE_ACTION=probe -DGATE_PROBE_EXIT=7 ${selfp})
     elseif(step STREQUAL "package-check")
-        # MG-856 (R6-281): package check in CMake + mg_repo_check check-package (no Python).
+        # MG-856: package check in CMake + mg_repo_check check-package (no Python).
         set(disp cmake -DMG_PKG_PREFIX=build/stage -DMG_PKG_MANIFEST=build/package-manifest.json -DMG_PKG_LAUNCH=ON
             -P cmake/check_package.cmake)
     elseif(step STREQUAL "zip-check")

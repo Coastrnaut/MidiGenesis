@@ -1,4 +1,4 @@
-# mg_add_repo_check: register a repository check of the mg_repo_check program under a CTest name (MG-836, R6-260).
+# mg_add_repo_check: register a repository check of the mg_repo_check program under a CTest name (MG-836).
 #
 #   mg_add_repo_check(NAME <ctest name> CHECK <subcommand> [ARGS <arg> ...] [WILL_FAIL] [FIXTURE <dir>]
 #                     [PASS_REGULAR_EXPRESSION <regex>])
