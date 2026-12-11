@@ -355,6 +355,32 @@ Every round-number reference counts too. Grepped across the whole repo, the inve
 - renaming "rounds" out of code, source, file names and tests;
 - the plain-English readability bar (CLAUDE.md 2026-12-10).
 
+**Owner amendment, 2026-12-11 ~12:20 EST (PM session):** the scope is the **whole `docs/` folder**, not only the four round folders, and **ChatGPT reads the documents itself**. Owner's words: "is this dialoague focusing on a finding all missin items from all rounds and all docs in the doc folder? not just the ones already scanned? i want chatgpt to scan and read these documents too".
+
+**Full scope at main `5e0a91746`:** 3,594 files, 72.9 MB. The four round folders above come first, already in progress. The rest is inventoried by the same method, in this order:
+
+| Order | Folder | Files | Size |
+|---|---|---|---|
+| 1 | `docs/lab/engineering/` outside `rounds/` (plans, backlog, steer history, research register, reports, release, security) | about 1,215 | about 6.5 MB |
+| 2 | `docs/lab/research-review-audit/` | 670 | 13.0 MB |
+| 3 | `docs/lab/paper/` | 573 | 29.0 MB |
+| 4 | `docs/lab/eng-support/`, `reference/` and `process/` | 122 | 4.0 MB |
+| 5 | the smaller `docs/lab/` folders (cycles, design, agents, songs, songs2, ep-pilot, mg621-sentence, history-words, prompt-kit, params, p1, owner, cookbook, catalog) | about 160 | – |
+| 6 | the public docs: `docs/architecture`, `guides`, `cli`, `mcp`, `mgl`, `metrics`, `catalog`, `samples`, `licenses` | – | – |
+
+- **Not idea sources:** images, PDFs and other binaries get a coverage row (path, bytes, sha256) with ideas only from captions or nearby text. Generated files are marked as generated and traced to their generator. `docs/lab/idea-inventory/` is output, not input.
+- **Holdout:** still pruned before any traversal.
+
+**Two independent readers.** The agents' inventory is one reader. ChatGPT is a second, independent reader with direct access to the repository:
+1. Each round, ChatGPT reads the source files of that round's folders itself, **before** consulting the agents' rows.
+2. It writes down every idea it finds, then compares its list with the inventory.
+3. It reports the ideas the agents missed, each with path:line.
+
+- **Where full reading isn't possible:** if the volume is beyond a round, ChatGPT reads in full the planning-heavy files (plans, backlogs, review and audit reports, steering material), reads the rest by a stated, reproducible sample, and lists exactly what it did not read.
+- **No inflated coverage:** unread files are never counted as reviewed.
+- **Carry-over:** coverage that doesn't fit in the 10 rounds carries into the planned 15-round second dialogue.
+- **Gate on deletion:** nothing is deleted until both readers have covered it and the owner decides.
+
 ### 11.2 Inventory method (agents; extra agents allowed, as for any steering round)
 
 **Coverage manifest:** one row per file, giving path, bytes, sha256 at the read commit, read in full (yes/no) and the number of ideas found. Every file in scope appears, so a missing row is a defect.
