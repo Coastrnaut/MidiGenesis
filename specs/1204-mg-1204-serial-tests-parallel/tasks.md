@@ -46,3 +46,9 @@ T001-T002 before T006. T003/T004/T008 are independent files [P]. T005 after T003
 
 US1 first (8.5 of the ~9 serial minutes), then US2, then the joint ×20 proof. The code for T003-T005, T008 and T009 is
 drafted in commit "MG-1204 WIP"; those tasks are ticked only after the build and T006/T010 pass.
+
+## Phase 7: Convergence
+
+- [ ] T014 Get the lead's decision on governance.no_round_wording (tests area 1408 > 1402 from the six new shard rows of tests/test-audit.tsv), then rerun T012 and record it in EVD/targeted-tests.txt per T012 / SC-001 (partial)
+- [ ] T015 Record in EVD/od-r8-15-rows.md why tests/test-audit.tsv changed (governance.test_audit_complete needs the six shard rows; written by test-audit --write) per FR-006 (unrequested)
+- [ ] T016 Show a concurrent build or gate during the x20 proof (token holder log or a rerun beside a gate) in EVD/repeat-20.md per FR-005 (partial)
