@@ -60,8 +60,9 @@ other-meaning with a reason.
 
 **Acceptance Scenarios**:
 
-1. **Given** the changed tree, **When** `governance.no_round_wording` runs, **Then** areas cmake, .github,
-   CMakePresets.json and CMakeLists.txt each report 0 live lines and their ratchet values are 0.
+1. **Given** the changed tree with MG-1165's map applied, **When** `governance.no_round_wording` runs, **Then** areas
+   cmake, .github, CMakePresets.json and CMakeLists.txt each report 0 live lines and their ratchet values are 0
+   (before MG-1165, only kind 2 and 3 lines remain, FR-008).
 2. **Given** a comment "MG-841 (R6-265): gate runner", **When** the change is applied, **Then** it reads "MG-841: gate
    runner" (the MG id is kept, the round-plan id dropped).
 

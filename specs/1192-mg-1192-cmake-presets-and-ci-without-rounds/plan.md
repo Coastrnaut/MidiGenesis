@@ -47,7 +47,7 @@ specs/1192-mg-1192-cmake-presets-and-ci-without-rounds/
 └── tasks.md
 
 cmake/*.cmake, cmake/owner/*, CMakePresets.json, CMakeLists.txt, .github/workflows/*.yml, .github/macos/*
-cmake/integration_review.cmake (schema reader)
+cmake/integration_review.cmake (schema reader), cmake/integration_review_legacy_schema.txt (the one kept old string)
 tests/governance/<r8 or its MG-1188 name>/integration_common.cmake, integration_allowed_paths.cmake (writers, planted old file)
 docs/lab/history-words/engineering-other-meanings.txt (phrase additions)
 ```
