@@ -3,6 +3,7 @@
 # Updated at the G2 merge b7b298880 (MG-1009/1010): coverage-denominator, musical-baseline, timing-summary added. A new subcommand is added here in the same change.
 # Updated on round8/integ-next (pre-integration merge of the Round 8 groups): candidate-checks, docs-count, python-census, release-checklist, retirement, stats-oracle-coverage, test-select added (registered by the merged groups).
 # MG-1022 (round8/mg-1022-1027): docs-reads added.
+# MG-1184: round-wording added.
 accessibility-claims
 accessibility-review
 active-scope
@@ -79,6 +80,7 @@ research-review
 retired-checks
 retirement
 role-toolsets-doc
+round-wording
 round3-guides
 round3-research
 round4-accessibility-gate

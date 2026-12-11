@@ -1,0 +1,8 @@
+archive live_lines=0 live_files=0 live_paths=0 distinct_lines=1 distinct_paths=1
+docs/lab live_lines=0 live_files=0 live_paths=0 distinct_lines=11 distinct_paths=0
+kept live_lines=0 live_files=0 live_paths=0 distinct_lines=1 distinct_paths=0
+notes live_lines=2 live_files=2 live_paths=0 distinct_lines=4 distinct_paths=0
+src live_lines=1 live_files=1 live_paths=0 distinct_lines=1 distinct_paths=0
+tests live_lines=0 live_files=0 live_paths=1 distinct_lines=0 distinct_paths=1
+tests/r7 live_lines=2 live_files=1 live_paths=1 distinct_lines=2 distinct_paths=1
+total live_lines=5 live_files=4 live_paths=2 distinct_lines=20 distinct_paths=3

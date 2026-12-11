@@ -4335,6 +4335,18 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.round_wording_inventory",
+      "invariant": "MG-1184: mg_repo_check round-wording lists every planted live, kept, other-meaning and path match exactly (expected.tsv), and refuses each planted bad allow-list with exit 2",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "governance.round_wording_inventory",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.sbom",
       "invariant": "MG-133 SPDX 2.3 SBOM of the repository and the installed package (release hold) (planted self-test cases of the check)",
       "consumers": [

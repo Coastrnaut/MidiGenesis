@@ -903,3 +903,6 @@ add_test(NAME governance.coverage_index_counts COMMAND ${CMAKE_COMMAND}
     -P "${PROJECT_SOURCE_DIR}/tests/governance/coverage_index.cmake")
 set_tests_properties(governance.coverage_index_counts PROPERTIES LABELS governance TIMEOUT 120
     PASS_REGULAR_EXPRESSION "coverage index: OK \\(")
+
+# MG-1184/MG-1185: round wording inventory, allow-list and no-growth check (tests/governance/r8/round_wording.cmake).
+include("${CMAKE_CURRENT_LIST_DIR}/r8/round_wording.cmake")
