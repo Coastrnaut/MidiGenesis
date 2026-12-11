@@ -48,12 +48,10 @@ Names used below:
 ### Session 2026-12-10
 
 - Q: Does KPT-005 (the second independent planting) run once in the shared fixture or once in every shard? → A: once,
-  in the journal reference fixture, with the same planting, reference run, id and message; each shard then reads the
-  fixture's recorded KPT-005 verdict and fails with KPT-005 when it is missing or failed, so every shard's output still
-  carries the KPT-005 line (lead default; the per-shard repetition was 8 identical plantings of the same inputs).
-- Q: Which shards keep RUN_SERIAL after the split into 8? → A: the two shards that take over old shard 3's points
-  (3/8 and 7/8, names `_3` and `_7`), with MG-1197's written reason; under the 4-shard fallback only `_3`, as today
-  (lead default).
+  in the journal reference fixture, with the same planting, reference run, id and message (lead default; the per-shard
+  repetition was 8 identical plantings of the same inputs). Who fails on a bad verdict is set by the review below.
+- Q: Which shards keep RUN_SERIAL after the split into 8? → A: superseded by the build engineer review below (the first
+  answer, `_3` and `_7` both serial, is withdrawn).
 - Q: Where do the old-to-new maps and the OD-R8-15 audit rows live? → A: in the feature folder,
   `evidence/test-name-map.md` and `evidence/od-r8-15-rows.md`, committed in the same commit as each split, plus a
   one-line pointer comment at each changed registration; MG-1163 takes the rows over (lead default).
@@ -63,6 +61,18 @@ Names used below:
 - Q: Is the census check that a copied template equals a fresh import part of every run, or a one-time proof? → A:
   part of every run, once per song (one extra import per song against eleven removed), so a future copy problem fails
   the test instead of passing silently (lead default).
+- Q: What did the build engineer's review of this spec change? → A: review of 2026-12-10, relayed by the lead, quoted:
+  "The setup test itself fails on a bad KPT-005 verdict; the shards only read it. Don't make two RUN_SERIAL shards. Put
+  all timing-sensitive points in _3 only, kept at or under today's ~170 s, and keep _7 parallel. If they can't be
+  combined, cap each serial shard at ~85 s. Prove the planted-root copy by matching the freeze manifest hash and
+  `git rev-parse HEAD` between template and copy. Watch for absolute .git paths (worktrees, alternates) and any freeze
+  check based on mtime; use file(COPY), which keeps mtimes, not copy_directory. The fallback is replanting. Make
+  runCommand thread-safe: it must never set process-wide state (current directory, SetEnvironmentVariable or putenv,
+  SetErrorMode at call time); pass cwd and env through CreateProcess. Add a 4-thread test that runs commands with
+  different cwd and env and checks each child saw its own. Order with MG-1198: whichever of MG-1198 and MG-1200 lands
+  first merges first, and the other merges main before its final tests." Applied in FR-002, FR-003, FR-004, FR-006,
+  FR-017, FR-018, the edge cases and the assumptions. The timing-sensitive points are old shard 3's 15 points (the only
+  shard that failed under load, MG-1197 reason).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -88,7 +98,10 @@ same verdicts as before.
 3. **Given** the 8 shards, **When** their kill points are listed, **Then** the union is the same 60 seeded points as
    before, each exactly once, and the shipped old-to-new map says which new shard runs each point of each old shard.
 4. **Given** KPT-005, **When** the fixture runs, **Then** the second independent planting and its reference run are done
-   exactly as today and compared to the first reference content root with the same id and message.
+   exactly as today and compared to the first reference content root with the same id and message, and a mismatch
+   fails the fixture itself (dependents Not Run).
+6. **Given** a template and its copy, **When** a shard starts, **Then** the copy's freeze manifest hash and
+   `git rev-parse HEAD` equal the template's, or the shard fails KPT-000 / JAT-000 naming the difference.
 5. **Given** 8 shards, **When** `ctest -R <journal family> --repeat until-fail:20 -j 24` runs while a build runs beside
    it, **Then** all repetitions pass; otherwise the family keeps 4 shards and only the shared-reference saving.
 
@@ -132,6 +145,9 @@ and ablation counts and the same EXPECT lines as before.
    one after another on one worker, never beside each other.
 3. **Given** the pool, **When** examples finish in any order, **Then** each example keeps the folder name and number it
    had before (numbers assigned before dispatch) and the printed summary lines are identical.
+4. **Given** 4 threads starting commands at once with different working directories and environment values, **When**
+   each child reports its working directory and the value it saw, **Then** every child saw its own, and the parent's
+   working directory and environment are unchanged (new test `core.platform_run_command_threads`).
 
 ---
 
@@ -157,8 +173,14 @@ case fails with its expected id.
 - A shard's copy of the template fails (disk full, locked file): the shard fails with its setup id (KPT-000, JAT-000 or
   the census import message); it never falls back to planting its own root silently.
 - Two shards run at the same time: each copies into its own unique folder under its own work dir; no file is shared.
-- governance.r6_journal_kill_points_3's RUN_SERIAL (MG-1197 reason: kill timing against the live process tree): the
-  shards that take over its points (3/8 and 7/8) keep RUN_SERIAL with the same written reason; no other shard is serial.
+- governance.r6_journal_kill_points_3's RUN_SERIAL (MG-1197 reason: kill timing against the live process tree): `_3`
+  keeps exactly old shard 3's 15 points and stays the only serial shard, at or under today's ~170 s; `_7` and every
+  other shard run in parallel. If `_3` cannot stay at or under ~170 s, its points split into two serial shards of at
+  most ~85 s each (`_3` and a new `_9`), with the map updated.
+- A planted root contains an absolute .git path (a worktree `.git` file, `objects/info/alternates`) or a freeze check
+  that compares modification times: the copy refuses or is fixed before any case; the copy keeps modification times
+  (as CMake `file(COPY)` does, not `copy_directory`); if a copy still cannot match, the feature falls back to replanting
+  per shard with the shared labels and reference root.
 - The 8-shard proof is flaky (a kill point missed under load): fall back to 4 shards with the same names as today,
   keep the shared fixture, record the failed proof run in the evidence.
 - A song has no partial state in its per-line baseline: the shard holding it fails the sensitivity check (as the old
@@ -173,18 +195,23 @@ case fails with its expected id.
 - **FR-001**: A journal reference fixture test (FIXTURES_SETUP) MUST plant the template root once, run the reference
   run on a copy of it, and write the reference labels, the reference content root and the template for its dependents.
 - **FR-002**: The fixture MUST run KPT-005 exactly as today: a second independent planting, its own reference run, and
-  the comparison of the two reference content roots, with the same id and message, and record the verdict; each shard
-  MUST fail with KPT-005 when that recorded verdict is missing or failed.
+  the comparison of the two reference content roots, with the same id and message; a failed comparison MUST fail the
+  fixture test itself (so its dependents are Not Run). It records the verdict; shards only read and print it.
 - **FR-003**: Every kill-point shard and governance.r6_journal_atomic MUST declare FIXTURES_REQUIRED on the fixture, so a
-  filtered run pulls the fixture in, and MUST copy the template into its own unique folder before any case.
-- **FR-004**: The kill-point family MUST run as 8 shards (`--shard K/8`): the old names keep K = 1..4
-  (governance.r6_journal_kill_points, `_2`, `_3`, `_4`) and new names `_5`..`_8` take K = 5..8; the 60 seeded points,
-  the forced first point of each kind, the seeds 1..56 and the KPT-001..004 assertions MUST NOT change.
+  filtered run pulls the fixture in, and MUST copy the template into its own unique folder before any case. The copy
+  MUST keep file modification times, MUST be refused when the template holds an absolute .git path (worktree `.git`
+  file, `objects/info/alternates`), and MUST be proven before any case: the freeze manifest hash and
+  `git rev-parse HEAD` of copy and template are equal, else KPT-000 / JAT-000 naming the difference.
+- **FR-004**: The kill-point family MUST run as 8 shards: `_3` runs exactly old shard 3's 15 points (list indexes i with
+  i mod 4 = 2, today's `--shard 3/4`); the other 45 points are dealt in list order to governance.r6_journal_kill_points,
+  `_2`, `_4`, `_5`, `_6`, `_7`, `_8`; the 60 seeded points, the forced first point of each kind, the seeds 1..56 and the
+  KPT-001..004 assertions MUST NOT change.
 - **FR-005**: The 8-shard layout MUST be accepted only after `ctest -R <journal family> --repeat until-fail:20 -j 24`
   passes while a build runs beside it; otherwise the family MUST stay at 4 shards (names and point lists as today) with
   the fixture saving only.
-- **FR-006**: The shards holding old shard 3's points (`_3` and `_7` with 8 shards; `_3` with 4) MUST keep RUN_SERIAL with MG-1197's written reason; PROCESSORS 2,
-  TIMEOUT 3600 and the pass expression MUST stay on every shard.
+- **FR-006**: Only `_3` MUST keep RUN_SERIAL, with MG-1197's written reason, at or under today's ~170 s; every other
+  shard (including `_7`) MUST run in parallel. If `_3` exceeds ~170 s, its points MUST split into two serial shards of at
+  most ~85 s each (`_3`, `_9`). PROCESSORS 2, TIMEOUT 3600 and the pass expression MUST stay on every shard.
 - **FR-007**: governance.r6_journal_atomic MUST use the fixture's template, labels and reference root instead of its own
   planting and reference, with JAT-001..007 unchanged.
 - **FR-008**: The kill census MUST import each song once into a per-song template folder and copy it before each case,
@@ -213,6 +240,13 @@ case fails with its expected id.
 - **FR-016**: Rows #6-#9 of the prep table (theory_fixtures_manifest, runner_failure_standins, repo_check_helpers,
   reproduce_tracks) and the journal_resume/torn_record reuse of the fixture are out of scope (deferred until the
   post-step-1 gate's cost data shows them on the tail).
+- **FR-017**: `mg::platform::runCommand` MUST NOT change process-wide state during a call (no current-directory switch,
+  no SetEnvironmentVariable/putenv, no SetErrorMode at call time): the working directory and any environment overrides
+  MUST be passed to the child at creation (CreateProcess on Windows; the POSIX spawn equivalent elsewhere). Existing
+  callers MUST see the same exit codes and output bytes as today.
+- **FR-018**: A new test `core.platform_run_command_threads` MUST start commands from 4 threads at once, each with its
+  own working directory and environment value, and MUST fail unless every child saw its own and the parent's working
+  directory and environment are unchanged afterwards.
 
 ### Key Entities
 
@@ -239,16 +273,21 @@ case fails with its expected id.
 - **SC-006**: Every changed or added test has one audit row and every split one map (count of maps = count of split
   tests).
 - **SC-007**: governance/docs tests and the tier checks pass; the registered test list changes only by the added names
-  (fixture, `_5`..`_8`, census `_2`..`_4`; under the 4-shard fallback no `_5`..`_8`).
+  (fixture, `_5`..`_8`, census `_2`..`_4`, `core.platform_run_command_threads`; `_9` only if `_3` is split; under the
+  4-shard fallback no `_5`..`_8`).
+- **SC-008**: Exactly one journal shard is RUN_SERIAL (or two of at most ~85 s each after a split), and `_3`'s measured
+  time in the after gate is at or under ~170 s.
 
 ## Assumptions
 
 - The base is c4d4ae694 (MG-1197 branch): it carries MG-1014/1087's tiers and MG-1197's kill_points_3 reason.
   Implementation starts after MG-1197 lands (journal family after its kill_points_3 edit; #2/#5 after its
   tests/cli/CMakeLists.txt edit) and re-ranks from the first post-step-1 gate's cost data before starting.
-- A planted root can be copied and still run: the fixture's reference runs on a copy, which proves it; if absolute paths
-  inside a planted root break a copy, the plan's first task finds it and the feature falls back to one planting per
-  shard with the shared reference labels only.
-- tests/r6/experiments.cmake is also in MG-1198's area (RUN_SERIAL part b): the journal block is edited only here and
-  MG-1198 is told so.
+- A planted root can be copied and still run: the fixture's reference runs on a copy and every copy is proven by its
+  freeze manifest hash and HEAD; if a copy cannot match, the feature falls back to replanting per shard with the shared
+  reference labels only.
+- tests/r6/experiments.cmake and tests/r6/hb are also in MG-1198's area (RUN_SERIAL part b): whichever of MG-1198 and
+  MG-1200 lands first merges first, and the other merges main before its final tests (build engineer review).
+- FR-017 changes product code in the Qt-free core platform layer (src/platform/platform.cpp,
+  include/midigenesis/core/platform.h); governance.qt_free_core and the mg_core link check stay unchanged.
 - Tooling stays C++ and CMake; no Python is added. Before/after times come from gate manifests (MG-1009).

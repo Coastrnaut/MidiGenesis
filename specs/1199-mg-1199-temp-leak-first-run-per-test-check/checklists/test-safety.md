@@ -35,7 +35,7 @@ Ownership: `[x]` means the reviewer judged the requirement text satisfies the it
 - [x] CHK013 - Are filtered runs covered both ways (subject alone; check alone)? [Coverage, Spec §US3, Edge Cases]
 - [x] CHK014 - Is a subject that fails on its first run covered without a retry? [Exception Flow, Spec §FR-006]
 - [x] CHK015 - Is the gate's rerun-once (until-pass:2) interaction with the check addressed? [Edge Case, Spec §Edge Cases]
-- [x] CHK016 - Is the case of a CTest whose running log is missing or unreadable covered with a non-vacuous fallback? [Exception Flow, Spec §Assumptions]
+- [x] CHK016 - Is the case of a missing, stale or incomplete "ran" stamp covered with a non-vacuous fallback? [Exception Flow, Spec §Assumptions]
 
 ## Non-Functional and Constraints
 

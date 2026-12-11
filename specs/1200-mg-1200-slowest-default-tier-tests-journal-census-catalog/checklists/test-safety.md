@@ -23,7 +23,7 @@ Ownership: `[x]` means the reviewer judged the requirement text satisfies the it
 
 ## Requirement Consistency
 
-- [x] CHK010 - Are the serial shards (`_3`, `_7`; fallback `_3`) consistent between FR-006, the edge cases and the clarifications? [Consistency]
+- [x] CHK010 - Are the serial shards (`_3` only; `_3`/`_9` after a split; fallback `_3`) consistent between FR-006, the edge cases and the clarifications? [Consistency]
 - [x] CHK011 - Does SC-007's list of added names match the registration contract, including the fallback case? [Consistency, Spec §SC-007]
 - [x] CHK012 - Is the exclusion of the helper-exe swap (#2(c)) consistent across the user story, requirements and plan? [Consistency, Spec §US2, FR-009]
 
@@ -49,6 +49,14 @@ Ownership: `[x]` means the reviewer judged the requirement text satisfies the it
 
 - [x] CHK022 - Are the order after MG-1197, the overlap with MG-1198's files and the re-rank before starting stated? [Dependency, Spec §Assumptions]
 - [x] CHK023 - Is the out-of-scope list (#6-#9, journal_resume/torn_record reuse) explicit? [Scope, Spec §FR-016]
+
+## Build engineer review (2026-12-10)
+
+- [x] CHK024 - Is the KPT-005 failure placed in the setup test (dependents Not Run) with shards only reading the verdict? [Clarity, Spec §FR-002, US1]
+- [x] CHK025 - Is exactly one serial shard required, with its point set, its time bound (~170 s) and the split rule (two of ~85 s) stated? [Clarity, Spec §FR-004, FR-006, SC-008]
+- [x] CHK026 - Is the template-copy proof defined (freeze manifest hash, HEAD, kept modification times, refused absolute .git paths) with a replanting fallback? [Completeness, Spec §FR-003, Edge Cases]
+- [x] CHK027 - Is runCommand's thread safety stated as a requirement (no process-wide state, cwd and environment at child creation) with a named multi-thread test and unchanged outputs for existing callers? [Completeness, Spec §FR-017, FR-018]
+- [x] CHK028 - Is the merge order with MG-1198 stated? [Dependency, Spec §Assumptions]
 
 ## Notes
 

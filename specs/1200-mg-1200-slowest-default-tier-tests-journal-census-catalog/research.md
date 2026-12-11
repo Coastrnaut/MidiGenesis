@@ -6,6 +6,10 @@
   template. The planted tree holds a git repository, the frozen record and copied binaries under `tmp()/bin`.
 - **Rationale**: if any absolute path inside the tree pins it to its first location, the fixture's own reference on the
   copy fails (KPT-000), so the problem is caught where it is cheapest.
+- **Proof per copy (build engineer review)**: equal freeze manifest hash and `git rev-parse HEAD` between template and
+  copy; absolute .git paths (worktree `.git` files, `objects/info/alternates`) refused; modification times kept, because
+  a freeze check may compare them (`file(COPY)` keeps them, `copy_directory` does not; std::filesystem::copy does not
+  promise it either, so the copy sets each file's last-write time from the source).
 - **Fallback**: one planting per shard with the shared labels and reference root only (saves the reference run, not
   the planting); recorded as a deviation in evidence/.
 
@@ -19,14 +23,16 @@
 
 ## R3 KPT-005
 
-- **Decision**: once in the fixture, identical planting/reference/comparison; verdict file read by every shard
-  (clarification 1).
+- **Decision**: once in the fixture, identical planting/reference/comparison; a bad verdict fails the fixture itself
+  (review), so dependents are Not Run; shards only read and print the recorded verdict.
 
 ## R4 8 shards or 4
 
 - **Decision**: 8, accepted only after `--repeat until-fail:20 -j 24` beside a build; else 4 (review item 3).
 - **Rationale**: each kill-and-resume cycle is timed against the live process tree; more shards mean more concurrent
-  trees. Shards `_3`/`_7` stay RUN_SERIAL (old shard 3 failed under load; MG-1197 reason).
+  trees. Only `_3` stays RUN_SERIAL and holds every timing-sensitive point (old shard 3's 15, the set that failed under
+  load; MG-1197 reason), at or under today's ~170 s; `_7` runs in parallel (review). Over ~170 s: two serial shards of at
+  most ~85 s each.
 
 ## R5 Catalog: direct start vs shell
 
@@ -34,9 +40,12 @@
   runCommand can quote; it returns exit -1 for an unquotable argument, and every example whose arguments contain cmd.exe
   metacharacters (`% ^ & | < > ! "`) keeps the `_popen` path (review item 4). The list is printed by the test
   (`shell examples: N`) and recorded in evidence/.
-- **Risk**: runCommand switches the working directory process-wide when asked (single-threaded); the pool never passes a
-  working directory. Its temporary files must be unique per call: checked in T-task; if not, the pool keeps `_popen`
-  per worker (parallelism still applies).
+- **Thread safety (build engineer review)**: today runCommand switches the process's current directory for a call
+  (documented single-threaded). It is changed to pass the working directory and environment overrides to the child at
+  creation (CreateProcessW lpCurrentDirectory/lpEnvironment on Windows; posix_spawn with a chdir file action, or
+  fork+chdir+exec, elsewhere) and never to set process-wide state (no current_path, SetEnvironmentVariable/putenv or
+  SetErrorMode per call); its temporary files get unique names per call. Proven by `core.platform_run_command_threads`
+  (4 threads, own cwd and env each). Existing callers keep exit codes and output bytes.
 
 ## R6 Catalog pool size and key ring
 

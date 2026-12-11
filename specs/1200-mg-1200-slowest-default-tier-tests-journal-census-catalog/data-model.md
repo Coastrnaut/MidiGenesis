@@ -3,7 +3,8 @@
 | Entity | Fields | Rules |
 |---|---|---|
 | Journal fixture output | `<build>/.../journal-reference/`: template/ (planted tree), labels.txt (one label per kill point, reference order), root.txt (reference content root), kpt005.txt (`pass` or `fail: <message>`) | written only when complete (labels and root after the reference passes); shards fail KPT-000 when a file is missing |
-| Kill-point shard | name, K/N, work dir (unique per shard), points (indexes i with i mod N = K-1 of the 60) | union over K = the 60 points, each once |
+| Kill-point shard | name, K/N, work dir (unique per shard), points (N = 4: i mod 4 = K-1; N = 8: K = 3 holds i mod 4 = 2, the other 45 dealt round-robin to K = 1, 2, 4..8) | union over K = the 60 points, each once; only `_3` serial |
+| Template copy proof | freeze manifest hash, `git rev-parse HEAD` of template and copy; modification times kept | equal, else KPT-000 / JAT-000 |
 | Census shard | name, song range A-B, work dir, report file | ranges 1-6, 7-12, 13-18, 19-24; seeds 20261203 + song |
 | Census song template | `<work>/template-NN` | imported once; copy-equals-import check per song |
 | Catalog example | number N (assigned before dispatch), folder exN or reqN, lane (0 = key ring, serial), path (direct or shell) | output printed in example order |
