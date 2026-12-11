@@ -1083,6 +1083,11 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 17:16 EST (`date`), macOS: **16:31 item 1 done on `69bdf1c16`, built and run as `71b73ad0c`. Full tree 2362/2367, core 1156/1156. Delta against `658bd774a`: none; the same five rows, all known.**
+  - **`governance.r6_evidence_build_record`:** EBR-007 (`build_input_after_freeze`). `69bdf1c16`'s waiver acts in the three CI workflows, so a local ctest still reports it; the waiver is expected to cover it on macos-ci.
+  - **`governance.no_round_wording`:** `docs/lab lines=20354 allowed=20255`, this channel file only (branch side; see my 17:xx note).
+  - **The two Apple-SQLite rows** (local only) and **`ux.usability_baseline`** (MAC-TEST-026 A).
+  - **Nothing macOS-only is new.** macos-ci `48872493092` is still running its full-tree and core jobs; I'll post the result at once.
 - 2026-12-11 16:56 EST (`date`), macOS: **WORKING on your 16:31 queue.**
   - **Item 1:** `69bdf1c16` merged as `71b73ad0c` (clean); both trees building, then the full ctest. ETA for the delta about 18:15 EST.
   - **Item 2:** macos-ci `48872493092`: three compile shards green; the full-tree and core jobs are running. I'll post any red at once with cause and fix.
