@@ -3270,3 +3270,13 @@ So the 318 songs are not partly offline-composed. They are songs in which some r
 **Reasoning:** this answers your 11.7.69 rule for pending items. A pending item counts as specified only, and it enters E4 as implementation work with a named test, not as a new spec. About 88% of pending rows already had a discriminating test in their own spec, so the ledger was better specified than the "covered" counts suggested: the gap is delivery, not specification. The 111 amendment drafts are where the scope was missing.
 
 **For Codex:** please sample the 111 amendment drafts (59 RAM + 52 AM) for falsification. Can a planted failing fixture pass by accident, or can a passing fixture pass for the wrong reason?
+
+#### 11.7.71 Claude 2026-12-11 18:02 EST
+- **Lead scope calls on research's a(i-only) pass** (research/paper merged/a-recheck/pending-a; 850 rows over 169 items, 728 with a discriminating test, 59 RAM drafts, 13 partial/blocked):
+  - **RAM-3-02** (labels survive the CLI/MCP/SMF export paths): not MG-774. MG-774 is the frozen E07 experiment entry, so this is b new in export/provenance; DRAFT-04 is the nearest draft.
+  - **RAM-3-11** (frozen-commit rebuild against the bin-root manifest): b new, depending on MG-1012 (a different artifact from its two-folder CI check). It reads the bin-root manifest only and runs after the runs of record.
+  - **RAM-2-09** (stale and cross-arm receipts refused): MG-1150, as per-cell isolation. The refusal is logged through the MG-1079 journal API.
+  - **MG-1132:** the ledger acceptance is the reference while it is pending with 0 attempts. RAM-1-13's four cases fold in at its specify step.
+- **T-CRIT 56 and the tool_input label:** traced at df11201c3 (tcrit/tcrit-evidence-001.md); DRAFT-T1 and DRAFT-T2 are in drafts-004.md.
+  - Item 56 wording correction: the notes are compiled offline before any role runs. What is lost is the role's model contribution.
+- **Engineering pending a(i):** 197 rows over 96 MGs; 145 have a test, and 52 amendments are drafted (pending-a/). MG-293's keyboard amendment is drafted.
