@@ -57,8 +57,10 @@ tools/repo_check/checks/owner_sessions.cpp                                  (new
 docs/lab/engineering/owner-tools/approvals/, docs/lab/engineering/owner-tools/sessions/
 ```
 
-**Structure Decision**: the thinning rule is reused, not duplicated: the existing per-lane thinning is factored into a
-callable function used by both the arrangement and `more_space`.
+**Structure Decision**: no edit to `src/generators/rhythm_arrangement.cpp` (not an F23 file, FR-012). `more_space`
+calls the existing thinning if it is callable; otherwise it applies the same documented rule with a parity test
+(`core.more_space` compares its result with the arrangement's thinning on the fixtures) and a request goes to the
+generator owner to expose the function.
 
 ## Phase outputs
 

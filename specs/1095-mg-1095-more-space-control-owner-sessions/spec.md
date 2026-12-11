@@ -139,6 +139,12 @@ marked as performed by an agent is refused.
 - **FR-010**: Automated and human results MUST be reported in separate sections; no counts, quotas or success targets
   for people.
 - **FR-011**: The feature MUST make no provider call and no network connection.
+- **FR-012**: The feature MUST edit only its own files (`src/gui/studio_shell.cpp` in the S19 order, the new
+  `more_space` core files, `tests/gui/`, `tests/core/`, its check and its records); it MUST NOT edit
+  `src/generators/rhythm_arrangement.cpp`, `regenerateSelection` or the export functions. If the existing thinning is
+  not callable as is, making it callable is a request to its owner, and until then `more_space` applies the same
+  documented rule (notes above the per-beat budget removed, shortest and weakest first) with a parity test against
+  the arrangement output on the fixtures.
 
 ### Key Entities
 
