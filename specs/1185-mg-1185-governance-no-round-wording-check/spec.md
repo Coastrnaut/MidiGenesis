@@ -16,6 +16,23 @@ Python for RP-235 acceptance." Acceptance as drafted: "planted 'round9' in a liv
 allow-listed path passes; final state 0 live matches". Predecessor: MG-1184 (inventory, term lists, shared allow-list,
 per-area baseline). Successors: MG-1186..1195 each lower their area to 0 and must keep this check passing.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: What does the ratchet count per area: lines, paths, or both? → A: Both. A ratchet row is
+  `area<TAB>live_lines<TAB>live_paths` (distinct live (file, line) pairs and live path rows from MG-1184's inventory);
+  either number above its value fails.
+- Q: How are the planted fixtures run, and where does the check run? → A: Two CTest entries: `governance.no_round_wording`
+  (the real tree) and `governance.no_round_wording_planted` (the planted pass/fail fixtures of FR-008 on a planted tree
+  with its own allow-list and ratchet). Both are build-independent governance checks, so they run in the Release suite,
+  the gate and all three CIs.
+- Q: Who lowers the ratchet, and can a tool rewrite it? → A: Each rename feature lowers its own area's values in the
+  same change. `mg_repo_check round-wording --lower-ratchet` may rewrite the file only to the measured lower values; it
+  never raises a value, and a raised value in a commit fails the check (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the gate and CI (which must stop new round wording from landing), the rename agents (who lower counts
@@ -96,8 +113,9 @@ its ratchet; a match in a research-kept path (RP-233 row) passes.
   count is above its ratchet value.
 - **FR-002**: The check's rules (term lists, other-meaning phrases, allow-list, ratchet) MUST be plain text files with
   one plain string or tab-separated row per line; no rules file may contain a regular expression or a wildcard.
-- **FR-003**: The ratchet file MUST hold one row per area (`area<TAB>allowed_live_lines`), start at MG-1184's measured
-  live counts, and only go down: the check, given a base revision, fails when any value is higher than at the base.
+- **FR-003**: The ratchet file MUST hold one row per area (`area<TAB>live_lines<TAB>live_paths`), start at MG-1184's
+  measured live counts, and only go down: the check, given a base revision, fails when any value is higher than at the
+  base; `--lower-ratchet` may rewrite it only to measured lower values.
 - **FR-004**: A failure MUST print each offending area with its count and allowed value and each live (file, line,
   word), new lines first, so the author can fix them without running another tool.
 - **FR-005**: When an area is below its ratchet value the check MUST pass and print the lower value it can be set to.
@@ -105,7 +123,7 @@ its ratchet; a match in a research-kept path (RP-233 row) passes.
   second list of its own.
 - **FR-007**: The check MUST cover docs/lab (including research's Python files) as areas, so RP-235's acceptance is
   the docs/lab area count reaching 0.
-- **FR-008**: Planted fixtures MUST exist and run as part of the check's own tests: a live "round9" fails, the same
+- **FR-008**: Planted fixtures MUST exist and run as the separate CTest `governance.no_round_wording_planted`: a live "round9" fails, the same
   text in an allow-listed path passes, an other-meaning phrase passes, a raised ratchet value fails, a lowered count
   passes with the lower-value hint.
 - **FR-009**: The final state of the feature line (after MG-1186..1195 and RP-235) MUST be every ratchet value 0;
@@ -114,7 +132,7 @@ its ratchet; a match in a research-kept path (RP-233 row) passes.
 
 ### Key Entities
 
-- **Ratchet row**: area, allowed live lines.
+- **Ratchet row**: area, allowed live lines, allowed live paths.
 - **Live match**: area, path, line, word (from MG-1184's inventory with class `live`).
 
 ## Success Criteria *(mandatory)*

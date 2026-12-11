@@ -33,4 +33,4 @@
 
 - Product-facing names (the CTest name `governance.no_round_wording`, ratchet and allow-list file rows) are not implementation details (CLAUDE.md
   Spec Kit rule).
-- Validated in one pass after specify; no clarification markers.
+- Validated in one pass after specify; no clarification markers. Re-checked after clarify (16/16).
