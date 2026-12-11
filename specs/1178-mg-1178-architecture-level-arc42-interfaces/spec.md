@@ -90,8 +90,7 @@ recorded interface list fails.
 
 ### User Story 3 - An arc42 skeleton and risk-based detailed design (Priority: P2)
 
-The architecture page follows the arc42 section order (context, constraints, solution strategy, building blocks,
-runtime, deployment, cross-cutting concepts, decisions, quality, risks, glossary). Architecture decisions are `decision`
+The architecture page follows the twelve arc42 section headings in order (listed in FR-005). Architecture decisions are `decision`
 records with context, decision, consequences and status. Detailed design records exist only where a component is marked
 high risk.
 
