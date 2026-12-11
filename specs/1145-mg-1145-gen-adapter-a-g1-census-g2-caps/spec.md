@@ -17,6 +17,26 @@ Predecessors: MG-1127 (FS-A safe spend path, mock adapter, request-byte bound), 
 tool subset), MG-1141 (truncated role answers), MG-1134 (FS-C records), MG-1144 (FS-D D1 shared validator).
 Followed by MG-1146 (G3, G4) and MG-1147 (G5-G7).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: How is the census started, given that `real_validation fullsong --dry-run` must never be used as a no-send probe?
+  → A: A separate subcommand, `real_validation gen-census --out PATH` plus the frozen arm options; it never builds a
+  provider chain, takes no key or share option, and is not a mode of `fullsong`.
+- Q: What exactly goes into the handler digest? → A: sha256 over one canonical line per tool: source, handler entry name
+  and a behaviour version constant declared next to the tool (raised whenever its output can change). The study binary
+  sha256 is recorded once in the census header (FR-004), not mixed into every digest, so an unrelated rebuild does not
+  change all digests.
+- Q: What is the result-byte bound? → A: 16384 bytes per tool result by default, set by a strict `--tool-result-bytes N`
+  option (1024..65536, other values exit 2) and recorded in the census and the run's settings.
+- Q: What happens to the run when a request is refused for a cap? → A: The tool set is fixed per arm, so a cap refusal is
+  a setup fault: the census reports it as a failed condition, and a run stops before its first send with exit 3 and the
+  code; there is no per-window retry or narrower tool set chosen on the fly. A result-bound refusal is the one in-run
+  case: the model receives the refusal and the window goes on (FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the research lead, who must freeze the exact tool set of the tools study's T arm before any paid send,
@@ -87,21 +107,24 @@ code before any send; a planted over-bound tool result and a request beyond the 
 
 ### Functional Requirements
 
-- **FR-001**: A no-send census MUST list per role and stage every tool offered to the T arm with name, source, handler
+- **FR-001**: A no-send census, started by the subcommand `real_validation gen-census` (never a mode of `fullsong`),
+  MUST list per role and stage every tool offered to the T arm with name, source, handler
   entry, projected-schema sha256, description sha256, handler digest, side-effect class, snapshot read and its
   required/optional/union parameter counts.
 - **FR-002**: The projected-schema sha256 MUST be computed over the exact bytes of the tool's schema as placed in the
   serialized request.
-- **FR-003**: The handler digest MUST change when the tool's handler identity or declared behaviour version changes and
-  MUST be stable otherwise (byte-equal census on rerun).
+- **FR-003**: The handler digest MUST be the sha256 of the tool's source, handler entry name and declared behaviour
+  version; it MUST change when any of them changes and MUST be stable otherwise (byte-equal census on rerun).
 - **FR-004**: The census document MUST carry its own sha256, the study binary sha256 and the arm settings it was taken
   with, so the protocol can pin it.
 - **FR-005**: The census MUST read no key file, build no provider, send nothing (spy 0), and MUST NOT run during a quiet
   window or touch the frozen bin-root or reserve-build binaries.
 - **FR-006**: The limits 16 tools per role, 20 strict tools, 24 optional and 16 union-typed parameters per request MUST
   be checked on the serialized request; a request over any limit MUST be refused before send with `gen.cap_exceeded`
-  naming the limit, the count, the role and the stage.
-- **FR-007**: Each tool result MUST be checked against a result-byte bound; an over-bound result MUST be replaced by the
+  naming the limit, the count, the role and the stage; a run whose fixed tool set breaks a cap MUST stop before its
+  first send with exit 3, with no retry and no tool set narrowed on the fly.
+- **FR-007**: Each tool result MUST be checked against a result-byte bound (default 16384 bytes, strict option
+  `--tool-result-bytes N` with N in 1024..65536, recorded in the census and run settings); an over-bound result MUST be replaced by the
   refusal `gen.result_too_large`, never cut silently.
 - **FR-008**: The per-attempt turn bound (MG-1133) and MG-1127's request-byte bound MUST be enforced on the GEN route;
   a request beyond either is refused before send.
