@@ -43,15 +43,18 @@ default of the autonomous run.
 - **Decision**: a quiet window is active when the marker file `quiet-window` exists in the build-token folder
   (`<main checkout>/.claude/worktrees/build-tokens/`, found from `git rev-parse --git-common-dir` of the current
   repository), or at the path given by `--quiet-marker PATH` (tests plant it). Present: refuse with
-  `f0b4.quiet_window` (exit 7) before reading anything else. The same marker convention is reported to the lead for MG-1145/1147;
-  this feature reads it only.
+  `f0b4.quiet_window` (exit 7) before reading anything else. Lead decision 2026-12-10 (reversible): this is the one
+  machine-wide convention, shared with MG-1145 (and through it MG-1147); `--quiet-marker` and the environment
+  variables `MG_QUIET_WINDOW` and `MG_PROTECTED_ROOTS` are test overrides only. This feature reads the marker only.
 - **Rationale**: no machine-readable quiet-window signal exists today; the build-token folder is already the shared
   machine coordination point (`gate.lock`). A marker the lead creates and removes is simple and testable.
 - **Alternatives**: a schedule table of windows (drifts from the real runs); asking the operator (blocking).
 
 ## R5. Protected roots
 
-- **Decision**: repeatable `--protected-root PATH`; the domain file, path scripts, price table, census, study binary and
+- **Decision**: protected roots are the absolute paths listed one per line (blank and `#` lines ignored) in the
+  quiet-window marker file or in the sibling `protected-roots.txt` in the same build-token folder (the folder of
+  `--quiet-marker` when that test override is given), plus each repeatable `--protected-root PATH`; the domain file, path scripts, price table, census, study binary and
   `--out` are resolved (`weakly_canonical`) and refused (`f0b4.protected_path`, exit 7) when inside any protected root.
   The quickstart passes the frozen bin-root, the freeze worktree, the reserve-build folder and the MidiGenesis-out run
   folders. The command reads only its named inputs and writes only `--out`.

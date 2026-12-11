@@ -130,9 +130,12 @@ builds and ctest only through the build token at below-normal priority, never in
 
 - [ ] T020 Implement the pre-run guards in tools/evidence/f0b4_receipt.cpp in the contract order: quiet marker present
   (default `<main checkout>/.claude/worktrees/build-tokens/quiet-window` from `git rev-parse --git-common-dir`, or
-  `--quiet-marker`) -> `f0b4.quiet_window`; any input or `--out` inside a `--protected-root` (weakly canonical) ->
+  the `--quiet-marker` test override) -> `f0b4.quiet_window`; any input or `--out` inside a protected root (weakly
+  canonical; roots listed one per line in the marker file or the sibling `protected-roots.txt`, plus each
+  `--protected-root`) ->
   `f0b4.protected_path`; existing `--out` -> `f0b4.out_exists`; all exit 7 before reading the domain
-- [ ] T021 Add cases `refuse_quiet`, `refuse_protected`, `refuse_out_exists`, `usage_no_mock` (exit 2) and
+- [ ] T021 Add cases `refuse_quiet`, `refuse_protected`, `refuse_protected_file` (root listed only in a planted
+  `protected-roots.txt` beside the `--quiet-marker` path, marker absent), `refuse_out_exists`, `usage_no_mock` (exit 2) and
   `usage_ceiling_fraction` (`--ceiling-micro-usd 1.5`, exit 2) to tests/evidence/f0b4/f0b4_receipt_test.cmake; each
   checks that no receipt file appears
 - [ ] T022 [P] Add a `--help` line and the short text summary (per-arm counts and verdict) for `f0b4-receipt` in

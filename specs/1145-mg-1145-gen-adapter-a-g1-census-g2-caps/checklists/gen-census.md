@@ -28,7 +28,7 @@ refusal codes, byte-identity and test coverage
 
 ## Requirement Consistency
 
-- [x] CHK013 - Is the cap-refusal behaviour (stop before first send, exit 3) consistent between Clarifications and FR-006? [Consistency]
+- [x] CHK013 - Is the cap-refusal behaviour (stop before first send, exit 7) consistent between Clarifications and FR-006? [Consistency]
 - [x] CHK014 - Is the result-bound refusal (model receives it, window continues) consistent between US2-3, FR-007 and Clarifications? [Consistency]
 - [x] CHK015 - Are the limit values 16/20/24/16 stated identically in US2, FR-006, Key Entities and SC-003? [Consistency]
 - [x] CHK016 - Does the census-hash change rule in US1-2 agree with FR-004's self-hash definition? [Consistency, Spec §US1-2, §FR-004]
@@ -43,7 +43,7 @@ refusal codes, byte-identity and test coverage
 
 - [x] CHK020 - Are refusal requirements defined for every cap and bound (four caps, result, turn, request bytes)? [Coverage, Spec §SC-003, §SC-004]
 - [x] CHK021 - Are non-projectable tools and name collisions covered with a stated outcome? [Edge Case, Spec §FR-009]
-- [x] CHK022 - Is the quiet-window and protected-path behaviour specified with an observable outcome ("say so")? [Edge Case, Spec §FR-005]
+- [x] CHK022 - Is the quiet-window and protected-path behaviour specified with an observable signal (the machine-wide marker file and protected-roots list) and an observable outcome ("say so", exit 7)? [Edge Case, Spec §FR-005]
 - [x] CHK023 - Is the workspace-session reader case scoped (listed, not refused, here) so it does not overlap MG-1146? [Coverage, Spec Edge Cases]
 
 ## Non-Functional: No-Send, Privacy, Safety

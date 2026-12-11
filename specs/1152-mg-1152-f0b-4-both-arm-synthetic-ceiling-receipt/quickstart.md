@@ -26,6 +26,10 @@ mg_evidence f0b4-receipt --mock --domain <committed domain> --ceiling-micro-usd 
   --protected-root <reserve-build folder> --protected-root <MidiGenesis-out>
 ```
 
+The command also reads the protected roots listed in `.claude/worktrees/build-tokens/protected-roots.txt` of the main
+checkout (one absolute path per line); the `--protected-root` options add to that list. A present
+`.claude/worktrees/build-tokens/quiet-window` marker refuses the run (exit 7).
+
 Expected: exit 0 (G1 pass) or 5 (G1 fail naming the arm); `spy_sends_total` 0; the receipt names the domain commit.
 Committing the receipt and handing it to RT are separate lead steps. See [contracts/](contracts/) for options and the
 receipt schema.

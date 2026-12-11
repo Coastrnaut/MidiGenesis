@@ -53,10 +53,10 @@ compact, LF; no timestamps, no paths, no prompt text, so two runs on the same bu
 | `gen.turn_bound` | request N + 1 in one attempt | N, attempt |
 | MG-1127 request-byte code | body longer than the bound | size, bound |
 | `gen.result_too_large` | tool result content over the result bound (sent to the model as is_error) | size, bound |
-| `gen.quiet_window` | `MG_QUIET_WINDOW` set | window name |
-| `gen.protected_path` | `--out` or executable under `MG_PROTECTED_ROOTS` | which path |
+| `gen.quiet_window` | the marker file `.claude/worktrees/build-tokens/quiet-window` exists in the main checkout (test override `MG_QUIET_WINDOW`) | marker path |
+| `gen.protected_path` | `--out` or executable under a protected root listed in the marker file or `protected-roots.txt` (test override `MG_PROTECTED_ROOTS`) | which path |
 
 ## State
 
 `GenRequestGate`: `requestIndex` per attempt (reset by `beginAttempt()`); refusals do not set the wire guard's
-`halted` flag themselves; the fullsong run maps a cap refusal before the first send to exit 3 (FR-006).
+`halted` flag themselves; the fullsong run maps a cap refusal before the first send to exit 7 (FR-006).

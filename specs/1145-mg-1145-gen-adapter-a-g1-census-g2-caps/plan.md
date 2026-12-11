@@ -1,6 +1,6 @@
 # Implementation Plan: GEN adapter a, G1 census and G2 caps
 
-**Branch**: `round8/specs-w1145` (planning; implementation on the S1 group branch) | **Date**: 2026-12-10 |
+**Branch**: `round8/specs` (planning; implementation on the S1 group branch) | **Date**: 2026-12-10 |
 **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/1145-mg-1145-gen-adapter-a-g1-census-g2-caps/spec.md`
@@ -41,9 +41,10 @@ Implementation steps:
    option); it serializes each request with `qt::buildMessagesBody`, parses it, calls `checkGenRequest` and refuses
    before the inner send; `beginAttempt()` resets the request index per attempt; (c) `--tool-result-bytes N`
    (1024..65536, default 16384) on the GEN route, passed to `ToolLoopOptions::resultBoundBytes`; (d) the guard
-   `genRunAllowed()` used by `gen-census` and by mock runs with GEN options: refuses with `gen.quiet_window` when
-   `MG_QUIET_WINDOW` is set and with `gen.protected_path` when `--out` or the running executable lies under an entry of
-   `MG_PROTECTED_ROOTS`; (e) `testing::setCensusBinaryPath` for the in-process tests.
+   `genRunAllowed()` used by `gen-census` and by mock runs with GEN options: refuses (exit 7) with `gen.quiet_window`
+   while the marker file `.claude/worktrees/build-tokens/quiet-window` exists in the main checkout and with
+   `gen.protected_path` when `--out` or the running executable lies under a protected root listed in the marker file
+   or the sibling `protected-roots.txt` (`MG_QUIET_WINDOW` and `MG_PROTECTED_ROOTS` are test overrides only); (e) `testing::setCensusBinaryPath` for the in-process tests.
 5. Tests (mock adapter and transport spy only): `gen.census_digests` (tests/qt/gen/gen_census_digests.cpp) and
    `gen.serialized_caps` (tests/qt/gen/gen_serialized_caps.cpp), registered in tests/qt/CMakeLists.txt like
    `qt.real_song_resume_commits_once` (mg_qt_tests runner, linked to mg_real_validation, RUN_SERIAL, TIMEOUT 300).

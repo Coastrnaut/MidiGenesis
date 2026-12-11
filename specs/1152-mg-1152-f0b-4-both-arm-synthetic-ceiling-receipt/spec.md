@@ -1,6 +1,6 @@
 # Feature Specification: F0b-4 both-arm synthetic ceiling receipt
 
-**Feature Branch**: `round8/specs-p0-batch1` (spec folder `specs/1152-mg-1152-f0b-4-both-arm-synthetic-ceiling-receipt`)
+**Feature Branch**: `round8/specs` (spec folder `specs/1152-mg-1152-f0b-4-both-arm-synthetic-ceiling-receipt`)
 
 **Created**: 2026-12-10
 
@@ -42,6 +42,12 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   modified domain, existing `--out` file, quiet window, protected path, census or binary mismatch, a nonzero spy count),
   with no receipt; 3 (io) = a read or write failure. The earlier drafts' "exit 1" and "exit 2" for these cases are
   replaced so the command agrees with the table.
+- Lead decision 2026-12-10 (reversible): there is one quiet-window convention, shared with MG-1145: a quiet window is
+  active while the machine-wide marker file `.claude/worktrees/build-tokens/quiet-window` exists in the main checkout;
+  protected roots are the absolute paths listed one per line in that file or in the sibling
+  `.claude/worktrees/build-tokens/protected-roots.txt`, read by the command itself in addition to any
+  `--protected-root` options. `--quiet-marker` (tests plant a marker folder) and the environment variables
+  `MG_QUIET_WINDOW` and `MG_PROTECTED_ROOTS` are test overrides only.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -147,9 +153,10 @@ commit that added it.
 - **FR-007**: P-line cost and process fields MAY appear only from a pre-fixed field list named in the domain file, labelled
   by build and route, and MUST NOT be inputs to C.
 - **FR-008**: Two runs on the same inputs MUST give byte-equal receipts apart from the run time field `run_utc`.
-- **FR-009**: The command MUST NOT start while the quiet-window marker file is present (plan research R4) and MUST NOT
-  touch the frozen bin-root or the reserve-build binaries: any input or the output inside a protected root given to it
-  is refused (exit 7) before anything runs.
+- **FR-009**: The command MUST NOT start while the quiet-window marker file `.claude/worktrees/build-tokens/quiet-window`
+  is present in the main checkout (plan research R4) and MUST NOT touch the frozen bin-root or the reserve-build
+  binaries: any input or the output inside a protected root (listed one per line in the marker file or in the sibling
+  `protected-roots.txt`, or given with `--protected-root`) is refused (exit 7) before anything runs.
 - **FR-010**: All tests MUST use planted domains and the mock adapter (0 real sends).
 - **FR-011**: The receipt MUST hold no credential or key material, no absolute host path or user name and no provider
   identity.

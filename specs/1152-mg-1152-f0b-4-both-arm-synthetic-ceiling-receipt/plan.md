@@ -1,6 +1,6 @@
 # Implementation Plan: F0b-4 both-arm synthetic ceiling receipt
 
-**Branch**: `round8/specs-w1152` (spec folder `specs/1152-mg-1152-f0b-4-both-arm-synthetic-ceiling-receipt`) |
+**Branch**: `round8/specs` (spec folder `specs/1152-mg-1152-f0b-4-both-arm-synthetic-ceiling-receipt`) |
 **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/1152-mg-1152-f0b-4-both-arm-synthetic-ceiling-receipt/spec.md`
@@ -40,7 +40,8 @@ per-path timeout 120 s
 
 **Constraints**: zero outbound connections (spy 0 per child and in total); `mg_evidence` stays Qt-free and
 network-free (configure-time `mg_assert_qt_free`, `governance.r7_evidence_no_qt`); exit codes from the canonical table
-(MG-1023); refuses during a quiet window and for any input or output under a protected root; never overwrites; byte-
+(MG-1023); refuses while the quiet-window marker file exists and for any input or output under a protected root (marker file,
+`protected-roots.txt` or `--protected-root`); never overwrites; byte-
 equal receipts apart from `run_utc`
 
 **Scale/Scope**: 2 arms x 40 paths; one receipt per run; about 600-900 lines of C++ plus planted fixtures

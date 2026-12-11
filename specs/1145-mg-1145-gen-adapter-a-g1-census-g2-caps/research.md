@@ -56,17 +56,24 @@ All decisions are reversible lead defaults (autonomous run, CLAUDE.md "never sto
 
 ## R7 Quiet windows and protected roots
 
-- Decision: no product mechanism exists today; the census and GEN mock runs refuse to start (exit 3, nothing written,
-  message on stderr) when `MG_QUIET_WINDOW` is non-empty (`gen.quiet_window`) or when `--out` or the running
-  executable resolves under an entry of `MG_PROTECTED_ROOTS` (`;`-separated; `gen.protected_path`). Lane wrappers and
-  the operator set the variables; the operational rule in steer §3 still applies.
-- Rationale: testable with planted environment values, no reading of the frozen bin-root itself, no machine-wide state.
-- Alternatives: a lock file in the build-token folder (rejected for now: the token folder belongs to build/test
-  pools; can be added later without changing the codes).
+- Decision (lead decision 2026-12-10, reversible; one convention shared with MG-1152 research R4/R5): the census and
+  GEN mock runs refuse to start (exit 7, nothing written, message on stderr) while the machine-wide marker file
+  `.claude/worktrees/build-tokens/quiet-window` exists in the main checkout (found as the parent of
+  `git rev-parse --git-common-dir`; `gen.quiet_window`), or when `--out` or the running executable resolves under a
+  protected root (`gen.protected_path`). Protected roots are the absolute paths listed one per line in the marker file
+  or in the sibling `protected-roots.txt`. `MG_QUIET_WINDOW` (non-empty = active) and `MG_PROTECTED_ROOTS`
+  (`;`-separated, replaces the list) are test overrides only; the operational rule in steer §3 still applies.
+- Rationale: a file is machine-wide, while environment variables do not carry across agent shells; the build-token
+  folder is already the shared coordination point (`gate.lock`); tests still plant the overrides, and no code reads
+  the frozen bin-root itself.
+- Alternatives: environment variables set by lane wrappers (rejected by the lead: not machine-wide); a schedule table
+  of windows (drifts from the real runs).
 
 ## R8 Exit codes
 
-- Decision: 0 census written and all limits met; 3 census written with a failed condition (cap exceeded, a study tool
-  not offerable, name collision) or refused before start (quiet window, protected path; nothing written); 2 usage
-  (unknown option, bad value, key or share option given). Matches real_validation's existing 0/2/3 meaning
-  (ready/usage/blocked).
+- Decision (lead decision 2026-12-10, reversible): the MG-1023 table. 0 census written and all limits met; 5 census
+  written with a failed condition (cap exceeded, a study tool not offerable, name collision); 7 refused before start
+  (quiet window, protected path; nothing written) and a cap refusal that stops a run before its first send; 2 usage
+  (unknown option, bad value, key or share option given); 3 io; 1 only for an internal error.
+- Rationale: one exit table across the Round 8 commands; fail and refusal stay distinguishable by code.
+- Alternatives: real_validation's older 0/2/3 meaning (ready/usage/blocked), rejected by the lead decision.

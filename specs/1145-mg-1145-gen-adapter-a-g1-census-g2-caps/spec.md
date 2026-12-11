@@ -1,6 +1,6 @@
 # Feature Specification: GEN adapter a, G1 census and G2 caps
 
-**Feature Branch**: `round8/specs-p0-batch1` (spec folder `specs/1145-mg-1145-gen-adapter-a-g1-census-g2-caps`)
+**Feature Branch**: `round8/specs` (spec folder `specs/1145-mg-1145-gen-adapter-a-g1-census-g2-caps`)
 
 **Created**: 2026-12-10
 
@@ -33,9 +33,17 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
 - Q: What is the result-byte bound? → A: 16384 bytes per tool result by default, set by a strict `--tool-result-bytes N`
   option (1024..65536, other values exit 2) and recorded in the census and the run's settings.
 - Q: What happens to the run when a request is refused for a cap? → A: The tool set is fixed per arm, so a cap refusal is
-  a setup fault: the census reports it as a failed condition, and a run stops before its first send with exit 3 and the
-  code; there is no per-window retry or narrower tool set chosen on the fly. A result-bound refusal is the one in-run
+  a setup fault: the census reports it as a failed condition, and a run stops before its first send with exit 7 and the
+  code (exit code per the lead decision below); there is no per-window retry or narrower tool set chosen on the fly. A result-bound refusal is the one in-run
   case: the model receives the refusal and the window goes on (FR-007).
+- Lead decision 2026-12-10 (reversible): there is one quiet-window convention, shared with MG-1152: a quiet window is
+  active while the machine-wide marker file `.claude/worktrees/build-tokens/quiet-window` exists in the main checkout;
+  protected roots are the absolute paths listed one per line in that file or in the sibling
+  `.claude/worktrees/build-tokens/protected-roots.txt`. The environment variables `MG_QUIET_WINDOW` and
+  `MG_PROTECTED_ROOTS` are test overrides only (environment variables are not machine-wide across agent shells).
+- Lead decision 2026-12-10 (reversible): exit codes follow the MG-1023 table: 0 pass, 5 fail (census written with a
+  failed condition), 7 refusal (quiet window, protected path, a cap refusal that stops a run before its first send),
+  2 usage, 3 io, 1 only for an internal error. This replaces the earlier exit 3 for failed conditions and refusals.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -99,7 +107,8 @@ code before any send; a planted over-bound tool result and a request beyond the 
 - Two tools with the same name in one role: refused at census time.
 - A registry `score.*` reader that needs an opened file workspace session: listed with snapshot read "workspace
   session" so G3 (MG-1146) can refuse it; G1 does not decide offerability by state.
-- A quiet window (E06/E13/E29/E41/E46/E49) is active: census and mock runs do not start, and say so.
+- A quiet window (E06/E13/E29/E41/E46/E49) is active, signalled by the marker file
+  `.claude/worktrees/build-tokens/quiet-window` in the main checkout: census and mock runs do not start, and say so.
 - The frozen bin-root and the reserve-build binaries are never read or written by the census.
 - Runs without GEN options are byte-identical to the build before this feature.
 
@@ -119,13 +128,16 @@ code before any send; a planted over-bound tool result and a request beyond the 
 - **FR-004**: The census document MUST carry its own sha256, the study binary sha256 and the arm settings it was taken
   with, so the protocol can pin it.
 - **FR-005**: The census MUST read no key file, build no provider, send nothing (spy 0), and MUST NOT run during a quiet
-  window or touch the frozen bin-root or reserve-build binaries: in a quiet window it refuses with `gen.quiet_window`,
-  and with an output or executable under a protected root (frozen bin-root, freeze worktree, reserve builds, run
-  folders) it refuses with `gen.protected_path`; both exit 3 before anything is written and name the reason on stderr.
+  window or touch the frozen bin-root or reserve-build binaries: while the quiet-window marker file
+  `.claude/worktrees/build-tokens/quiet-window` exists in the main checkout it refuses with `gen.quiet_window`, and with
+  an output or executable under a protected root (frozen bin-root, freeze worktree, reserve builds, run folders; listed
+  one absolute path per line in the marker file or in the sibling `protected-roots.txt`) it refuses with
+  `gen.protected_path`; both exit 7 before anything is written and name the reason on stderr. `MG_QUIET_WINDOW` and
+  `MG_PROTECTED_ROOTS` are test overrides only.
 - **FR-006**: The limits 16 tools per role (one request carries one role's tools), 20 strict tools, 24 optional and 16 union-typed parameters per request MUST
   be checked on the serialized request; a request over any limit MUST be refused before send with `gen.cap_exceeded`
   naming the limit, the count, the role and the stage; a run whose fixed tool set breaks a cap MUST stop before its
-  first send with exit 3, with no retry and no tool set narrowed on the fly.
+  first send with exit 7, with no retry and no tool set narrowed on the fly.
 - **FR-007**: Each tool result MUST be checked against a result-byte bound (default 16384 bytes, strict option
   `--tool-result-bytes N` with N in 1024..65536, recorded in the census and run settings); an over-bound result MUST be replaced by the
   refusal `gen.result_too_large`, never cut silently.
@@ -134,9 +146,10 @@ code before any send; a planted over-bound tool result and a request beyond the 
 - **FR-009**: The census MUST list tools that cannot be projected or that collide by name as not offerable with a reason.
 - **FR-010**: Runs without the GEN route MUST be byte-identical to the build before this feature.
 - **FR-011**: All tests MUST use planted tool sets and the transport spy (0 real sends); tests that run requests (US2) use the mock adapter, and the census builds no adapter at all.
-- **FR-012**: `real_validation gen-census` MUST exit 0 when the census is written and every limit and offerability
-  condition holds, 3 when the census is written with a failed condition (listed in the document) or the run was
-  refused before start (FR-005), and 2 on a usage error; it MUST refuse every option outside its own row, including
+- **FR-012**: `real_validation gen-census` MUST use the MG-1023 exit table: 0 when the census is written and every
+  limit and offerability condition holds, 5 when the census is written with a failed condition (listed in the
+  document), 7 when the run was refused before start (FR-005), 2 on a usage error, 3 on an io failure and 1 only for an
+  internal error; it MUST refuse every option outside its own row, including
   key-file, share, provider, mock and dry-run options.
 - **FR-013**: The census MUST hold names, counts, settings and hashes only: no prompt text, no key material and no
   file path.
