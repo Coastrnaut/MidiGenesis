@@ -35,3 +35,18 @@ Measured read-only on `c034e1d7c`.
 - The 64 engineering files naming `docs/lab/round*` research paths are listed in `evidence/research-readers.tsv` now.
 - Each is repointed in the same gated change as the research rename that moves its target (RP-234 first, then RP-237
   waves), from research's rename table; never before, never by renaming a research file.
+
+## R5 - Research ruling §165 (2026-12-11)
+
+- Source: `docs/lab/research-review-audit/rulings-2026-12-10.md` §165 on `research/paper` (`1f1cf7887`). Accepts R1's
+  looser rule on five required conditions.
+- a: stay set widened to registration, `frozen.json`, hash-pinned (any manifest, frozen, preregistration or
+  ledger-evidence record), run-of-record inputs and outputs, paper pin records, gate-pinned shells, and `specs/`.
+  Undecided files stay.
+- b: a separate map `engineering-history-map.tsv` with sha256 before and after. Alternative rejected: adding two
+  columns to the shared `engineering-path-map.tsv` (would alter MG-1186's rows and format).
+- c: `governance.history_path_map` checks the map and every citation in frozen or gated records (specs, both ledgers,
+  history folder, deviations, rulings, closeouts), with a planted-failure fixture.
+- d: two commits in one gated change; map-aware readers first (premerge, frozen-spec check, docs tests, tools), then
+  the moves.
+- e: no holdout walk; no research/paper moves by engineering; the 4 gate-pinned shells stay until filled.

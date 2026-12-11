@@ -8,3 +8,7 @@
 4. `docs/lab/engineering/history/README.md` and `docs/lab/engineering/rounds/README.md` exist; the pointer README
    lists every `stay` row.
 5. `git diff --stat <before>` shows no change under `specs/` or `.autonomy/`.
+6. Every row of `docs/lab/history-words/engineering-history-map.tsv` has equal `sha256_before` and `sha256_after`,
+   equal to `sha256sum <new_path>`; `governance.history_path_map` passes and its planted fixture test passes.
+7. `git log --oneline <before>..HEAD` shows the map-aware reader commit before the move commit; no move-table `stay`
+   row (registration, frozen-json, hash-pinned, run-of-record, paper-pin, pinned-shell) was moved.

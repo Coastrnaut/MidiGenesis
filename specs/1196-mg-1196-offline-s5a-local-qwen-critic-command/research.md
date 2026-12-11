@@ -28,3 +28,11 @@
 
 - E3: no released faulted-song writer; research plants by hand under its own amendment.
 - E4: S5a maximum output tokens 4096 (default song stages).
+
+## Research ruling §165 part 2 (2026-12-11)
+
+- Source: `docs/lab/research-review-audit/rulings-2026-12-10.md` §165 on `research/paper` (`1f1cf7887`).
+- Decision: reference commit `3190b5597` for S5a system text and facts output (FR-011); request-body byte capture of
+  real_validation's S5a call before and after (FR-012); build identity in `hashes.json` and a new-segment rule
+  (FR-013); loopback-only `local:qwen`, other providers refused (FR-014).
+- Alternative rejected: comparing only against the branch base (would not prove equality with the freeze candidate).
