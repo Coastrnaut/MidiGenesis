@@ -112,7 +112,8 @@ Q10-S01..S04 give their expected outcomes.
    an instrument flag.
 3. **Given** the pilot dry runs Q10-P01 and Q10-P05, **Then** the report says no-go; for Q10-P02..P04 it says go on
    this criterion.
-4. **Given** any report, **Then** class and flag counts are listed per arm.
+4. **Given** any set report file, **Then** class and flag counts are listed per arm in that file, and the console
+   shows only the verdict and the report path.
 
 ---
 
@@ -141,7 +142,8 @@ in the binary (or in the rule file) is refused with a named reason.
   `model_selected_tool` label in its sidecar fails the sidecar check (R7-5c).
 - Two identical notes from distinct sources: kept with multiplicity; an export that drops or duplicates one fails as
   model-caused with the exporter flag (R7-1b, R7-1c).
-- A superseded note with an explicit supersession record that is never exported: not a failure (R7-7a).
+- A superseded note with an explicit supersession record that is never exported: not a failure (R7-7a). An exported
+  note whose sidecar record is superseded with no current record: instrument-caused (R7-7b).
 - An initiated song with a missing export, result file or required log: Q10 = 0.
 - Q sealing (design v6.9 §11): NE5' is never run on study core or extension cells before their last end record; this
   feature runs on planted fixtures and dev records only. Its reports carry no arm-level Q counts to operators.
@@ -156,30 +158,51 @@ in the binary (or in the rule file) is refused with a named reason.
   tool-result receipts, declared initial snapshot, wire `result` records, run labels, binary identity) and the declared
   whitelisted transforms, with its own reader, as q10-rule-v2 §4 states.
 - **FR-002**: NE5' MUST assign each exported note one of the five origins or the status `unattributed` per q10-rule-v2
-  §2, MUST count and report unattributed notes, and MUST NOT take an origin from the sidecar.
+  §2, MUST count and report unattributed notes with their reason (no match, rejected or superseded draft,
+  multiplicity exhausted, undeclared transform or answer construct, tool result from another song, the other arm, a
+  stale revision or delivered after the accepted answer, missing or mismatched record), and MUST NOT take an origin
+  from the sidecar.
 - **FR-003**: NE5' MUST check the MG-1134 lineage sidecar against the rebuild per q10-rule-v2 §5 (same cause, same
   transform chain, multiplicity index, current record, binary identity and run label; cycles and missing parents fail).
 - **FR-004**: NE5' MUST check every wire `result` record against the answer records (present, parseable, not
   duplicated, sha256-consistent) and MUST check the run label and binary identity, per q10-rule-v2 §3(a).
 - **FR-005**: NE5' MUST compute Q10 per initiated song (q10-rule-v2 §3) and, for each failure, the cause class in the
-  order of §6 with the precedence and flags of §7.
+  order of §6 with the precedence and flags of §7: a record failure is instrument-caused when the wire `result` record
+  of the request is missing, when the wire record proves an intact accepted answer (successful, with a response
+  sha256), or when a run label or binary identity is false, and ambiguous otherwise; a rebuild difference or a
+  non-qualifying origin is model-caused; a sidecar failure (checked only for windows whose records and rebuild passed)
+  is instrument-caused. A song with failures in several windows or stages takes model if any model failure exists, else
+  instrument if any, else ambiguous; every other failure is reported as a flag. Flags use one fixed vocabulary that
+  maps each flag of q10-cases-v2.md to exactly one name (product defect, exporter, silent fallback, partial export,
+  route configuration defect, instrument flag, ambiguous flag).
 - **FR-006**: The report MUST list, per arm, the initiated songs and the counts of each cause class and each flag, and
-  MUST give the pilot no-go result and the instrument-excluded sensitivity membership per q10-rule-v2 §8; per-arm counts
-  MUST appear only in the report file, never on the console.
+  MUST give the pilot no-go result and the instrument-excluded sensitivity membership per q10-rule-v2 §8 (no-go iff a
+  pilot song is classed instrument-caused; ambiguous songs and flags never cause a no-go; a main song is excluded from
+  the instrument-excluded estimate iff its only failing check is Q10 with class instrument-caused or ambiguous); per-arm
+  counts MUST appear only in the report file, never on the console.
 - **FR-007**: `ne5.lineage_receipts` MUST run every song row, pilot dry run and sensitivity dry run of q10-cases-v2.md as
   fixtures and compare the result with the expected values from one expectation file that records the case file's
   sha256 (the test refuses when it differs); the swapped-class file (Q10-X02) MUST give 2 mismatches and
   a fail.
 - **FR-008**: NE5' MUST write, only in an explicit freeze step and never over an existing record, a frozen version record (endpoint identity hash of MG-1148, sha256 of q10-rule-v2.md and
-  q10-cases-v2.md) and MUST refuse to run when the endpoint binary or either file differs from it, naming the cause.
-- **FR-009**: NE5' MUST keep the independence of MG-1148 (no mg_core link, no product header), make no network
-  connection or provider call, and never overwrite an existing report.
+  q10-cases-v2.md) and MUST refuse to run, before any song is read, when the endpoint binary or either file differs
+  from it, naming the cause (`ne5.version.changed_binary`, `ne5.version.changed_rule`, `ne5.version.changed_cases`); a
+  second freeze to an existing record name MUST be refused.
+- **FR-009**: NE5' MUST keep the independence of MG-1148 (no mg_core link, no product header; it extends the MG-1148
+  endpoint so one identity hash covers both), make no network connection or provider call, never overwrite an existing
+  report, and write byte-equal reports for byte-equal inputs and the same build.
 - **FR-010**: NE5' runs MUST NOT start during a quiet window and MUST NOT read or write the frozen bin-root, the freeze
   worktree, the reserve-build binaries or the MidiGenesis-out run folders; it MUST NOT be run on study core or
-  extension cells before their last end record.
+  extension cells before their last end record. The program enforces the part it can see: it reads and writes only
+  the paths it is given and refuses any input or output path with a component `MidiGenesis-out` or `r6-holdout`
+  (`ne5.path.forbidden`); the quiet-window and study-cell rules are operating rules stated in the quickstart, and the
+  feature's only automated run is the in-tree fixture test.
+- **FR-011**: NE5' MUST refuse a song above its bounds (64 windows, 100 000 notes, transform depth 32) with the typed
+  refusal `ne5.bounds`, never a crash or a partial report.
 
 ### Key Entities
 
+- **Accepted answer**: the last answer of a window attempt that passed ingest and was merged (q10-rule-v2 §2).
 - **Origin**: one of five origins or the status `unattributed`, per exported note.
 - **Wire receipt**: the wire `result` record of a request and its consistency verdict.
 - **Cause class**: model-caused, instrument-caused, ambiguous (or none when Q10 = 1), plus flags.
@@ -199,7 +222,9 @@ in the binary (or in the rule file) is refused with a named reason.
 ## Assumptions
 
 - Dependency: the sidecar fields, the tool-result receipt fields and the wire `result` record fields NE5' reads must be
-  specified by MG-1134; this feature cannot be implemented before that field list is fixed.
+  specified by MG-1134; this feature cannot be implemented before that field list is fixed. A name difference is
+  handled by a read-only field map in the NE5' input contract; a field NE5' needs that MG-1134 lacks is raised to
+  MG-1134 as a sidecar acceptance gap before implement starts, never guessed.
 - The sidecar fields, tool-result log and window-outcome records come from MG-1134; the endpoint, its identity hash and
   the SMF multiset come from MG-1148.
 - q10-rule-v2.md and q10-cases-v2.md are research input files (RP-198), read at the named hashes; a later version is a
