@@ -48,7 +48,7 @@ Never edit `specs/` (other than this folder) or `.autonomy/`. Builds and tests r
 
 ## Dependencies
 
-T001-T004 before any edit. T005-T006 before the move (check first). T007-T009 one commit. T010-T011 after. T012 only
+T001-T004 before any edit. T005-T006 before the move (check first), and committed on their own so they can land before RP-223's first wave. T007-T009 one commit. T010-T011 after. T012 only
 with research renames. T013 last.
 
 ## Implementation strategy

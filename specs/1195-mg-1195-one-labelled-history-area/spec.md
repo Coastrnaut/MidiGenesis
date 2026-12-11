@@ -144,7 +144,8 @@ the same blob hash.
 - **FR-007**: The dangling-reader check (MG-1053 links plus MG-1006 docs-read trace) MUST report 0 dangling readers,
   MUST resolve citations in frozen records (text in `specs/`, `.autonomy/` and the history folder) through the path map, and MUST fail on a planted dangling `docs/lab`
   reader; the planted case MUST be the registered test `governance.history_dangling_reader_planted`, which passes
-  only when the check fails and names the planted reader.
+  only when the check fails and names the planted reader. The check and this test MUST land (on their own if the moves
+  are not ready) before RP-223's first research wave.
 - **FR-008**: The 64 engineering readers of research paths renamed by RP-234 and RP-237 MUST be repointed in the same
   gated change as each research rename (the research rename and the reader repoint are both in the revision one batch
   gate records), using research's rename table.
