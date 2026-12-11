@@ -1,131 +1,112 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Live engineering docs in backlog words
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `specs/r8-1187-1196` (spec folder `specs/1194-mg-1194-live-engineering-docs-in-backlog-words`)
 
-**Created**: [DATE]
+**Created**: 2026-12-11
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1194 (allocated from the engineering allocation draft, section F3 "remove rounds"; batch R1). Owner, PM
+session 2026-12-10 18:14/18:15 EST: remove round wording from all live files, frozen kept; steer.md §4 "There are no
+more rounds. Work is one living backlog of features." Scope as drafted: "Public docs, README files and living
+engineering docs (steer.md, backlog, release, security, runbooks) reworded to 'current work' and 'feature backlog';
+dated records untouched. CLAUDE.md wording is table E2." Acceptance as drafted: "`governance.no_round_wording` = 0 in
+these files; links still resolve (MG-1053 check)." Predecessor: MG-1185 (the check and its ratchet).
+
+Measured on `c034e1d7c` (read-only, plain case-blind word search; the inventory gives exact rows). Files with a round
+word outside the dated engineering folders (`rounds`, `reports`, `research`, `benchmarks`, `metrics-studies`,
+`licenses-review`, `runs`, `protocol`, `gates`):
+
+| Group | Files (lines with a round word) |
+|---|---|
+| Public docs | `README.md` (2), `docs/cli/README.md` (9), `docs/mgl/grammar/versioning.md` (8), `docs/guides/engines.md` (3), `docs/mgl/README.md` (1) |
+| Generated public page | `docs/mcp/tool-catalog.md` (1), written by `midigenesis_mcp --print-catalog`, checked by `mcp.tool_catalog_current` |
+| Living engineering docs | `docs/lab/engineering/README.md` (50), `backlog.md` (266, many verbatim owner quotes), `backlog/plan.md` (28), `backlog/backlog.md` (13), `backlog/claude-md-proposal.md` (10), `steer.md` (9), `process/regression-and-ci.md` (6), `security/security.md` (2) |
+| Release runbooks | `release/packaging.md` (5), `release/release-readiness.md` (4), `release/release-readiness-gate.md` (3), `release/offline-regression.md` (3) |
+| Dated or generated records | `autocreator.md` (981, dated plan), `release/final-reconciliation.{json,md}` (71/62), `release/final-reconciliation-scope.md` (8), `release/release-readiness.json` (14), `release/quality-gate.json` (7) |
+| Data | `backlog/coverage-index.tsv` (16), `docs/metrics/metric-registry.json` (85), `docs/cli/schema/*.json` |
+
+"CLAUDE.md wording is table E2" means CLAUDE.md is not edited here; its wording change is the owner-approved proposal
+`docs/lab/engineering/backlog/claude-md-proposal.md`.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are newcomers reading the public docs, engineers and agents reading the living engineering docs, and the
+link and wording checks.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Living docs speak of current work and the feature backlog (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+A reader of a public or living engineering doc sees "current work", "feature backlog" or a plain date instead of round
+names, and every link still resolves.
 
-[Describe this user journey in plain language]
+**Why this priority**: these are the docs people read first; rounds no longer exist (steer.md §4).
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: inventory live lines in the listed files equal the kept-lines rows; the link check passes.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the living and public files of the Input table, **When** the inventory runs after the change, **Then**
+   their live lines equal the kept-lines rows not marked `other-meaning`.
+2. **Given** the change, **When** the MG-1053 link check runs, **Then** it passes with 0 broken links.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Dated records, quotes and data untouched (Priority: P1)
 
-[Describe this user journey in plain language]
+Dated and generated records, verbatim owner quotes and data files keep their bytes.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: they are evidence; rewording them would falsify history.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: blob hashes of the dated, generated and data files are unchanged; every verbatim quote is
+unchanged.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the dated, generated and data files of the Input table, **When** the change lands, **Then** their blob
+   hashes are unchanged.
+2. **Given** a verbatim owner quote in a living doc, **When** the change lands, **Then** the quote text is unchanged.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A verbatim owner quote (text in quotation marks with an owner attribution and time) that says "round": kept,
+  reason `quoted`.
+- A link to a dated record path (`docs/lab/engineering/rounds/...`): kept, reason `dated-path`, owner MG-1195.
+- A branch name such as `round8/integ`, a ledger key, a test name or a command name: kept with reasons
+  `branch-name`, `ledger-key`, `test-name` (MG-1165) and `command-name` (MG-1191).
+- A plan id such as `R6-211` beside an MG id: dropped; alone: kept as `plan-id`.
+- The generated `docs/mcp/tool-catalog.md`: never hand-edited; if its round line comes from tool text, it is kept here
+  and listed with its source.
+- A sentence that dates something ("in Round 6") is reworded with the date or feature id instead.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The area MUST be the public and living files listed in the Input table (public docs, living engineering
+  docs and release runbooks), plus any README file under `docs/` outside `docs/lab/engineering/` dated folders.
+- **FR-002**: Round names in the area MUST be replaced by "current work", "feature backlog", a plain date or an MG id,
+  whichever keeps the sentence true.
+- **FR-003**: Dated records, generated records and data files of the Input table MUST keep their bytes.
+- **FR-004**: Verbatim owner quotes MUST keep their text.
+- **FR-005**: Every link in the area MUST still resolve (MG-1053 link check passes).
+- **FR-006**: CLAUDE.md MUST NOT be edited by this feature.
+- **FR-007**: Kept lines MUST be listed with path, line, reason (`quoted`, `dated-path`, `branch-name`, `ledger-key`,
+  `test-name`, `command-name`, `plan-id`, `generated`, `other-meaning`) and owner.
+- **FR-008**: After the change the live lines of the area MUST equal the kept-lines rows not marked `other-meaning`,
+  and the area's ratchet rows MUST be lowered with `--lower-ratchet`.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Kept line**: path, line, reason, owner.
+- **Area file**: path, group (public, living, runbook), before and after live-line counts.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: Live lines in the area equal the non-other-meaning kept-lines rows (0 unexplained round words).
+- **SC-002**: 0 broken links in the area.
+- **SC-003**: 0 dated, generated or data files changed; 0 verbatim quotes changed.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-1184's inventory, MG-1185's check and ratchet and MG-1053's link check exist.
+- `autocreator.md` is the dated active-plan record named by CLAUDE.md and stays untouched until MG-1195 places it.
