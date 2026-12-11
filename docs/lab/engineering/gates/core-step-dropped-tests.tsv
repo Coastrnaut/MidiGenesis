@@ -208,7 +208,6 @@ cli.r6_studio_client_smoke	same test, same sources, runs in test-release	yes
 cli.r6_studio_critique	same test, same sources, runs in test-release	yes
 cli.r6_studio_export_originality	same test, same sources, runs in test-release	yes
 cli.r6_studio_repeat_identity	same test, same sources, runs in test-release	yes
-cli.r6_version_json	same test, same sources, runs in test-release	yes
 cli.recipes_compose_bad_tempo	same test, same sources, runs in test-release	yes
 cli.recipes_compose_file	same test, same sources, runs in test-release	yes
 cli.recipes_compose_invalid	same test, same sources, runs in test-release	yes
@@ -235,7 +234,6 @@ cli.recipes_validate_file_ok	same test, same sources, runs in test-release	yes
 cli.recipes_validate_json	same test, same sources, runs in test-release	yes
 cli.recipes_validate_ok	same test, same sources, runs in test-release	yes
 cli.render	same test, same sources, runs in test-release	yes
-cli.reproduce	same test, same sources, runs in test-release	yes
 cli.strategies_bad_policy	same test, same sources, runs in test-release	yes
 cli.strategies_filters	same test, same sources, runs in test-release	yes
 cli.strategies_pins	same test, same sources, runs in test-release	yes
@@ -243,7 +241,6 @@ cli.strategies_search	same test, same sources, runs in test-release	yes
 cli.unknown_option	same test, same sources, runs in test-release	yes
 cli.usage_exit_code	same test, same sources, runs in test-release	yes
 cli.validate_generated	same test, same sources, runs in test-release	yes
-cli.version	same test, same sources, runs in test-release	yes
 daw.edit_delta	same test, same sources, runs in test-release	yes
 daw.pack_placement	same test, same sources, runs in test-release	yes
 daw.reaper_schema1_unchanged	same test, same sources, runs in test-release	yes

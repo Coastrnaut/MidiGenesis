@@ -1,5 +1,9 @@
 # Implementation Plan: MG-1201 core test step narrowed to Qt-free-sensitive tests
 
+> **Amendment 001 (2026-12-11, lead decision, build engineer review):** the core filter also keeps
+> `^cli\.(version|r6_version_json|reproduce)$` (qt=false build-provenance checks on a real Qt-free binary); 443 dropped,
+> 635 run in the core step. See [amendments/001.md](amendments/001.md); it supersedes the filter and counts below.
+
 **Branch**: `feat/mg-1201-core-step-narrow` | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
 ## Summary

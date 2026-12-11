@@ -279,7 +279,7 @@
     },
     {
       "test": "governance.gate_core_step_dropped_list",
-      "invariant": "MG-1201: the dropped list of the narrowed gate core test step matches the gate's core filter and every listed test runs in test-release",
+      "invariant": "MG-1201: the dropped list of the narrowed gate core test step matches the gate's core filter and every listed test runs in test-release; the explicit keeps cli.version, cli.r6_version_json and cli.reproduce stay in the core step (amendment 001)",
       "consumers": [
         "gate",
         "ci"

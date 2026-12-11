@@ -2,3 +2,6 @@ cli.a
 core.x
 evidence.b
 unit.u
+cli.r6_version_json
+cli.reproduce
+cli.version

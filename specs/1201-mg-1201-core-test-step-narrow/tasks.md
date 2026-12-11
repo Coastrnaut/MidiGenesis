@@ -58,3 +58,10 @@ MVP: US1 (filter on the step). Then US2 (gate listing and cross-check), then US3
 ## Phase 7: Convergence
 
 - [X] T015 Justify the edits outside the plan list per plan: structure (unrequested): tests/governance/dispositions.json gets the rows governance.r8_dispositions requires for the two new governance tests, and tests/governance/portability/cmake_scripts_portable_test.cmake expects the core filter on the recorded core-test-release command (FR-001); both are required consequences, no other change
+
+## Phase 8: Amendment 001
+
+- [X] T016 Add `^cli\.(version|r6_version_json|reproduce)$` to `_GATE_CORE_TEST_FILTER` in cmake/gate.cmake, the commands fixture and the portable-scripts expected commands (amendments/001.md)
+- [X] T017 Remove the three rows from docs/lab/engineering/gates/core-step-dropped-tests.tsv (443 left)
+- [X] T018 Explicit keeps in tests/governance/gate_core_step/dropped_list.cmake with planted cases keep-listed, keep-missing, keep-not-in-filter
+- [X] T019 Amendment notes in spec.md, plan.md and the dispositions row

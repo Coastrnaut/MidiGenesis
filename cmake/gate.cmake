@@ -100,7 +100,10 @@ set(_GATE_FEATURE_RX "^MG-[0-9][0-9][0-9]+$")
 # build registers is the same test with the same sources and runs in test-release
 # (docs/lab/engineering/gates/core-step-dropped-tests.tsv; CTests governance.gate_core_step_dropped_list and
 # core.gate_core_step_dropped_list read this one definition).
-set(_GATE_CORE_TEST_FILTER "^(core|unit|regression|policy|perf)\\.")
+# Lead amendment 2026-12-11 (build engineer review, overnight authorization): cli.version, cli.r6_version_json and
+# cli.reproduce also stay in the core step: they are the only checks of the qt=false build-provenance output on a real
+# Qt-free binary (src/core/build_provenance.cpp, studio_reproduce.cpp labels the recorded build against thisBuild()).
+set(_GATE_CORE_TEST_FILTER "^(core|unit|regression|policy|perf)\\.|^cli\\.(version|r6_version_json|reproduce)$")
 
 # ---------------------------------------------------------------------------------------------------------------
 # Small helpers

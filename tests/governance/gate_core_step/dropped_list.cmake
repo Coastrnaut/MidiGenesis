@@ -12,6 +12,10 @@ cmake_minimum_required(VERSION 3.25)
 #     runs the planted cases of <dir>/README.md (governance.gate_core_step_dropped_list_selftest).
 # Prints `gate_core_step: FAIL <reason>` per problem and `gate_core_step: OK (<n> dropped)` when there is none.
 set(REASON "same test, same sources, runs in test-release")
+# Lead amendment 2026-12-11 (build engineer review): explicit keeps outside the prefixes, the only checks of the
+# qt=false build-provenance output on a real Qt-free binary. Each must match the gate's filter, be in the build's
+# inventory and never be in the list.
+set(KEEPS cli.version cli.r6_version_json cli.reproduce)
 set(HEADER "test\treason\tin_release_suite")
 
 foreach(v MODE GATE)
@@ -46,7 +50,11 @@ if(MODE STREQUAL "selftest")
         set(mode "${CMAKE_MATCH_2}")
         string(STRIP "${CMAKE_MATCH_3}" want)
         math(EXPR count "${count} + 1")
-        execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=${mode} "-DGATE=${GATE}" "-DLIST=${PLANTED}/${case}/list.tsv"
+        set(case_gate "${GATE}")
+        if(EXISTS "${PLANTED}/${case}/gate.cmake")
+            set(case_gate "${PLANTED}/${case}/gate.cmake")
+        endif()
+        execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=${mode} "-DGATE=${case_gate}" "-DLIST=${PLANTED}/${case}/list.tsv"
                                 "-DINVENTORY_FILE=${PLANTED}/${case}/inventory.txt" -P "${CMAKE_CURRENT_LIST_FILE}"
                         OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc)
         set(all "${out}${err}")
@@ -162,6 +170,18 @@ foreach(line IN LISTS lines)
     endif()
     list(APPEND names "${name}")
     set(prev "${name}")
+endforeach()
+
+foreach(k IN LISTS KEEPS)
+    if(NOT k MATCHES "${filter}")
+        list(APPEND problems "kept test ${k} does not match the gate's core filter ${filter}")
+    endif()
+    if(k IN_LIST names)
+        list(APPEND problems "kept test ${k} is in the dropped list")
+    endif()
+    if(NOT k IN_LIST inventory)
+        list(APPEND problems "kept test ${k} is not in this build's ${MODE} inventory")
+    endif()
 endforeach()
 
 if(MODE STREQUAL "release")
