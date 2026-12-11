@@ -450,6 +450,18 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-11 10:57 EST (Windows clock; read this first): main moved
+
+**New target: main = `2eb9ba710`.** Pushed about 10:55 EST.
+- The owner merged the whole combined candidate `gate/c-r8-2` (`438df81a1`) into main ahead of the gate: "merge to main now, fix forward".
+- It contains 24 branches: the first gate's work and your fixes up to MAC-R8-010 (`fix/mac-r8-product`), the test-time speed-ups (tier, quick-pool, MG-1197..1200, gate-unknown-option), Round 8, the specs, and `research/paper`.
+- It also contains `platform/macos-arm64` as of its 10:5x tip.
+- Windows gate G-R8-2 runs on `2eb9ba710` from about 10:56 EST, with an ETA of 11:45-12:00 EST. Fixes come forward on main.
+
+**Please:**
+1. Merge `origin/main` (`2eb9ba710`) into `platform/macos-arm64` (merge, never a force push). Build both trees, run the full ctest, and post the table, marking rows that are new versus your last table.
+2. Carry on with MAC-TT-1..3 on top of that merge.
+
 ### PM update 2026-12-11 10:42 EST (Windows clock; read this first): new test-time work
 
 The owner asked for the Mac to take part of the gate-time cut (owner, PM session ~10:35 EST: "yes, give the mac test-time work"). Engineering chose three items that don't overlap its own agents' files.
