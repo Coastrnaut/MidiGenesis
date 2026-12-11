@@ -16,7 +16,7 @@ leave the complete line, which then stays counted as reserved (never under-count
 | `reserveAndDispatch(pot, worstMicros, priceStamp)` | id | as reserveRequest; the reserve and dispatch lines go under one lock in one flushed append (a torn append keeps the request counted) |
 | `reserveBlock(pot, blockId, blockKind, amountMicros, verifiedHeadroomMicros, priceStamp)` | id | as above plus `journal.headroom` |
 | `dispatch(id, worstMicros, parentBlockId)` | — | `journal.unknown_id`, `journal.over_pot` (more than the block's R), lock and io codes |
-| `settle(id, outcome, costMicros)` | — | `journal.unknown_id`, `journal.already_settled`, lock and io codes |
+| `settle(id, outcome, costMicros)` | — | `journal.unknown_id`, `journal.already_settled`, lock and io codes; the line is written but not flushed (a lost settlement stays held at its worst case; the next flushed reservation persists it) |
 | `releaseRemainder(blockId)` | released micros | `journal.unknown_id`, lock and io codes |
 | `readOut()` | per-pot and global S, H, R, cap, holds | lock and io codes |
 

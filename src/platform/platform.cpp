@@ -180,7 +180,7 @@ int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys);
 // Appends bytes at the end of `path` (created when missing) and flushes to the device. 0 ok, 1 open failed, 2 write
 // failed or short, 3 flush or close failed, 4 disk full (MG-1079 amendment 003).
-int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, std::string& sys);
+int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, bool flush, std::string& sys);
 }  // namespace detail
 
 long long currentProcessId() { return static_cast<long long>(detail::currentProcessId()); }
@@ -256,7 +256,7 @@ mg::Status saveAtomic(const std::filesystem::path& target, std::string_view byte
 mg::Status appendDurable(const std::filesystem::path& path, std::string_view bytes, const AppendOptions& options) {
     const std::string where = nativeUtf8(path);
     std::string sys;
-    switch (detail::appendFileDurably(path, bytes, options.failAt, sys)) {
+    switch (detail::appendFileDurably(path, bytes, options.failAt, options.flush, sys)) {
         case 0: return mg::okStatus();
         case 1: return mg::Status::fail("io.open", withSystem("cannot open '" + where + "' for appending", sys));
         case 2: return mg::Status::fail("io.write", withSystem("cannot append to '" + where + "'", sys));

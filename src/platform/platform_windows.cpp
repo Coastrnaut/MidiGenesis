@@ -382,7 +382,7 @@ int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes
     return 0;
 }
 
-int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, std::string& sys) {
+int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, bool flush, std::string& sys) {
     DWORD err = 0;
     const auto lastError = [&sys, &err]() {
         err = GetLastError();
@@ -423,7 +423,7 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
         CloseHandle(h);
         return 2;
     }
-    if (failAt == AppendFault::Flush || !FlushFileBuffers(h)) {
+    if (failAt == AppendFault::Flush || (flush && !FlushFileBuffers(h))) {
         if (failAt != AppendFault::Flush) lastError();
         CloseHandle(h);
         return full() ? 4 : 3;

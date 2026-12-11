@@ -131,6 +131,9 @@ struct AppendOptions {
     // Test switch only (no product caller sets it): fail at this step as if the system call had failed. ShortWrite
     // writes the first half of the bytes, then fails with io.write.
     AppendFault failAt = AppendFault::None;
+    // false: the bytes are written but not flushed to the device (the next flushed append of the file persists them).
+    // Only for lines whose loss errs on the safe side (MG-1079 amendment 003: a settlement; a lost one stays held).
+    bool flush = true;
 };
 mg::Status appendDurable(const std::filesystem::path& path, std::string_view bytes, const AppendOptions& options = {});
 

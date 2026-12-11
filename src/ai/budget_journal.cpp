@@ -377,12 +377,13 @@ JournalTotals totalsOf(const Rational& k, const Sums& x, I64 cap) {
 }
 
 Status appendLine(const fs::path& path, const State& s, const Json& line, JournalOptions& options,
-                  const Json* second = nullptr) {
+                  const Json* second = nullptr, bool flush = true) {
     std::string bytes = s.endsWithNewline ? std::string() : std::string("\n");  // never glue onto a partial line
     bytes += line.dump() + "\n";
     if (second) bytes += second->dump() + "\n";  // two lines, one durable append (one flush)
     platform::AppendOptions ao;
     ao.failAt = options.failNextAppend;
+    ao.flush = flush;
     options.failNextAppend = platform::AppendFault::None;
     auto st = platform::appendDurable(path, bytes, ao);
     if (!st) return Status::fail(ioCode(st.error().code), st.error().message);
@@ -653,7 +654,9 @@ Status BudgetJournal::settle(const std::string& requestId, SettleOutcome outcome
     j["cost_micros"] = costMicros;
     if (outcome == SettleOutcome::SpendRefused) j["key_refused"] = true;
     j["utc"] = nowUtc();
-    return appendLine(path_, st.value(), j, options_);
+    // Not flushed (SC-007): a settlement lost to a power cut leaves the request held at its worst case (never
+    // under-counted), and the next flushed reservation of this journal persists it. FR-004 flushes reservations.
+    return appendLine(path_, st.value(), j, options_, nullptr, false);
 }
 
 Result<I64> BudgetJournal::releaseRemainder(const std::string& blockId) {

@@ -266,7 +266,7 @@ int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes
     return 0;
 }
 
-int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, std::string& sys) {
+int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, bool flush, std::string& sys) {
     int err = 0;
     const auto lastError = [&sys, &err]() {
         err = errno;
@@ -299,7 +299,7 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
         ::close(fd);
         return 2;
     }
-    if (failAt == AppendFault::Flush || ::fsync(fd) != 0) {
+    if (failAt == AppendFault::Flush || (flush && ::fsync(fd) != 0)) {
         if (failAt != AppendFault::Flush) lastError();
         ::close(fd);
         return err == ENOSPC ? 4 : 3;
