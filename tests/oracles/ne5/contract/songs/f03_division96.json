@@ -1,0 +1,3 @@
+{"schema": "ne5-song-v1", "song_id": "f03_division96", "smf": "../mid/f03_division96.mid", "division": 96,
+ "windows": [{"id": "w01", "start_tick": 0, "end_tick": 384}, {"id": "w02", "start_tick": 384, "end_tick": 768}],
+ "role_map": {"Lead": "melody"}}

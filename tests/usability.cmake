@@ -29,6 +29,8 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
                      "-DCHECKER=$<TARGET_FILE:mg_repo_check>" "-DROOT=${PROJECT_SOURCE_DIR}"
                      -P "${CMAKE_CURRENT_SOURCE_DIR}/usability/task_success_smoke.cmake")
     set_tests_properties(usability.task_success_smoke PROPERTIES PASS_REGULAR_EXPRESSION "task_success smoke: OK" TIMEOUT 900
+        # Kept RUN_SERIAL (MG-1197 proof, 2026-12-10): beside the parallel suite at -j 24 the r4_local_detect journey
+        # timed out once (10000 ms bound waiting for the local model offer); a timing bound, so it runs alone.
         RUN_SERIAL TRUE
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

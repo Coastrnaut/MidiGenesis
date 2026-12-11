@@ -1,0 +1,1 @@
+test audit: written rows=8 added=2 vanished=0

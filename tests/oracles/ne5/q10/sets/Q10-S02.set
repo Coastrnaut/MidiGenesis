@@ -1,0 +1,4 @@
+# MG-1149 Q10-S02: main song, only failing check Q10, class ambiguous (as X05)
+# cell <cell_id> <arm> <case> <role pilot|main> <other failing checks>
+set Q10-S02
+cell m01 GEN Q10-X05 main none

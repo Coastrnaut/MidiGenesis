@@ -279,7 +279,10 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
             orch::SongToolTarget target;
             target.snapshot = snap;
             target.role = std::string(role);
-            ai::ClientTool t = orch::songClientTool(*orch::findSongTool(name), target);
+            const orch::SongToolSpec* songSpec = orch::findSongTool(name);
+            ai::ClientTool t = orch::songClientTool(*songSpec, target);
+            // MG-1145: core song tools have no registry version; their declared behaviour version is 1.
+            t.identity = {"core_song_tool", name, 1, std::string(orch::toolClassName(songSpec->cls)), "base"};
             auto inner = t.handler;
             t.handler = [guarded, inner, name](const Json& input) { return guarded(name, [&] { return inner(input); }); };
             tools.push_back(std::move(t));
@@ -287,6 +290,13 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
         }
         const ToolSpec* spec = registry.find(name);
         ai::ClientTool t = registryClientTool(*spec, e);
+        // MG-1145: identity for the GEN census; score readers and proposals read the song's main head, the rest are
+        // catalog/material tools with no song state.
+        {
+            const bool readsSong = std::find(spec->capabilities.begin(), spec->capabilities.end(), "score.read") != spec->capabilities.end() ||
+                                   e.cls == orch::ToolClass::Propose;
+            t.identity = {"registry", name, spec->version, std::string(orch::toolClassName(e.cls)), readsSong ? "base" : "stateless"};
+        }
         const bool propose = e.cls == orch::ToolClass::Propose;
         t.handler = [&registry, &song, &run, name, propose](const Json& input) -> ai::ToolOutcome {
             if (run.mainChanged) return {false, "mcp.roletools.main_changed: the main branch changed during this run; no further tool calls"};

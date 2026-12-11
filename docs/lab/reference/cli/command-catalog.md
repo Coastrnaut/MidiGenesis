@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 138
+Catalog version: mg.studio.catalog/1 minor 140
 
-Commands: 138. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 140. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -1251,7 +1251,7 @@ Output schema (`result`):
 
 ## studio consent show
 
-the consent records of the song for the provider scopes mock and replay
+the consent records of the song for the provider scopes mock and replay, and the provider grants of the per-user consent store
 
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -1294,10 +1294,41 @@ Output schema (`result`):
         "type": "object"
       },
       "type": "array"
+    },
+    "provider_grants": {
+      "items": {
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "recorded_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "destination",
+          "model",
+          "actor",
+          "recorded_at"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     }
   },
   "required": [
-    "consents"
+    "consents",
+    "provider_grants"
   ],
   "type": "object"
 }
@@ -1305,7 +1336,7 @@ Output schema (`result`):
 
 ## studio consent record
 
-record consent for one provider scope; only with --i-agree (non-interactive, stored in the song)
+record consent for one provider scope; only with --i-agree (non-interactive, stored in the per-user consent store for this song)
 
 - Side effect: write
 - Needs: consent no, budget no, base revision none, persistent project yes
@@ -15495,6 +15526,242 @@ Output schema (`result`):
     "count",
     "cases_sha256",
     "cases"
+  ],
+  "type": "object"
+}
+```
+
+## studio listen packet
+
+experimental research command: the blind listening packet of b5 Revision 3 (draw, excerpts, WAVs, sheet) with the key outside the folder
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio listen packet --config lp-config.json --packet {outdir}/holdout/packet --key-dir {outdir}/key --bin-manifest bin-manifest.txt --build-branch round8/integ --build-commit 0123456789ab --json` -> exit 7: a forbidden folder in any path is refused before anything is read (listen.forbidden_path)
+- `studio listen packet --json` -> exit 2: the paths are required
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "bin_manifest": {
+      "description": "MG-1012 release-folder manifest that must list this executable's sha256",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "branch": {
+      "description": "unused: the packet depends on no song",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "build_branch": {
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "build_commit": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "config": {
+      "description": "lp-config.json (pairs, lanes, seeds, renderer, limitation and report files)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "key_dir": {
+      "description": "the key folder, outside the packet folder",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "packet": {
+      "description": "the listener folder (must be empty or absent)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "renderer": {
+      "enum": [
+        "fluidsynth",
+        "osc"
+      ],
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "config_sha256": {
+      "type": "string"
+    },
+    "draw_seed": {
+      "type": "integer"
+    },
+    "duplicates_dropped": {
+      "type": "integer"
+    },
+    "key_sha256": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    },
+    "lanes_present": {
+      "type": "integer"
+    },
+    "mapping_sha256": {
+      "type": "string"
+    },
+    "o_on_side_a": {
+      "type": "integer"
+    },
+    "order_seed": {
+      "type": "integer"
+    },
+    "packet_id": {
+      "type": "string"
+    },
+    "packet_manifest_sha256": {
+      "type": "string"
+    },
+    "part_a_n": {
+      "type": "integer"
+    },
+    "part_b_n": {
+      "type": "integer"
+    },
+    "renderer": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.listen.packet/1"
+      ],
+      "type": "string"
+    },
+    "selection_sha256": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "label",
+    "packet_id",
+    "selection_sha256",
+    "mapping_sha256",
+    "key_sha256",
+    "packet_manifest_sha256"
+  ],
+  "type": "object"
+}
+```
+
+## studio listen unblind
+
+experimental research command: join a locked listening sheet with the key; counts only (no test statistic)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio listen unblind --packet-id lp1-0123456789abcdef --key-dir {outdir}/holdout/key --sheet sheet.csv --locked-sha256 0000000000000000000000000000000000000000000000000000000000000000 --json` -> exit 7: a forbidden folder in any path is refused before anything is read (listen.forbidden_path)
+- `studio listen unblind --json` -> exit 2: the packet id, key folder, sheet and locked sha256 are required
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "unused: unblinding depends on no song",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "key_dir": {
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "locked_sha256": {
+      "description": "the sheet sha256 research locked before unblinding",
+      "maxLength": 64,
+      "minLength": 64,
+      "type": "string"
+    },
+    "of_record": {
+      "description": "refuse anything but an owner-run sheet",
+      "type": "boolean"
+    },
+    "packet_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "sheet": {
+      "description": "the returned sheet.csv (sheet v2)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "counts_sha256": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    },
+    "packet_id": {
+      "type": "string"
+    },
+    "results_sha256": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.listen.unblind/1"
+      ],
+      "type": "string"
+    },
+    "synthetic": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "label",
+    "synthetic",
+    "packet_id"
   ],
   "type": "object"
 }

@@ -202,7 +202,7 @@ machine. A test that fails twice blocks the whole batch, so a test must not fail
 - **Deadlines in the code under test.** A tool call with a 10 s deadline (`ToolContext::deadline`) can stop early on a
   busy machine; a test that compares seeded results raises the budget (`McpWorkspaceFixture::setToolBudget`).
 - **Process start failures.** A child that ends with 0xC0000142 or 0xC000012D and printed nothing never ran; drivers
-  start it again, at most three starts (`tests/journeys/r6/journeys.cmake`, `mg_ledger bind`).
+  start it again, at most three starts (`tests/journeys/journeys.cmake`, `mg_ledger bind`).
 - **TIMEOUT.** Set a test's `TIMEOUT` to several times its time under gate load (the gate logs show it), and say so
   in a comment. Subprocess bounds inside a test stay below the ctest `TIMEOUT`.
 - **RUN_SERIAL** is for tests that share files or a single resource with other tests of the same ctest run (the

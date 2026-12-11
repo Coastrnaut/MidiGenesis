@@ -1,0 +1,87 @@
+== 1. G2(a) operating characteristic, 8 songs per arm, both arms rate p, independent ==
+   v6 rule: no-go iff >=2 of 8 stops in either arm; v6.1 rule: >=3 of 8
+ p=0.05: P(G1 pass)=0.906250
+  p=0.05 v6 2+ no-go: computed 0.111212 claim 0.111 -> MATCH
+  p=0.05 v6.1 3+ no-go: computed 0.011543 claim 0.012 -> MATCH
+  p=0.05 joint G1 and G2(a) GO: computed 0.895789 claim 0.896 -> MATCH
+ p=0.10: P(G1 pass)=0.395663
+  p=0.10 v6 2+ no-go: computed 0.338861 claim 0.339 -> MATCH
+  p=0.10 v6.1 3+ no-go: computed 0.074733 claim 0.075 -> MATCH
+  p=0.10 joint G1 and G2(a) GO: computed 0.366094 claim 0.366 -> MATCH
+ p=0.15: P(G1 pass)=0.069337
+  p=0.15 v6 2+ no-go: computed 0.568110 claim 0.568 -> MATCH
+  p=0.15 v6.1 3+ no-go: computed 0.199356 claim 0.199 -> MATCH
+  p=0.15 joint G1 and G2(a) GO: computed 0.055515 claim 0.056 -> MATCH
+ p=0.25: P(G1 pass)=0.000257
+  p=0.25 v6 2+ no-go: computed 0.865252 claim 0.865 -> MATCH
+  p=0.25 v6.1 3+ no-go: computed 0.539579 claim 0.54 -> MATCH
+  p=0.25 joint G1 and G2(a) GO: computed 0.000118 claim 0.0 -> MATCH
+   single-arm view (only one arm at rate p, other arm 0): P(3+ of 8) = {0.05: '0.0058', 0.1: '0.0381', 0.15: '0.1052', 0.25: '0.3215'}
+   asymmetric arms, P(no-go 3+) at (0.05,0.25)= 0.3254
+
+== 2. Pooled band (c): qualified count in 2..14 of 16 ==
+ q=0.10 homogeneous: P(in band)=0.485272
+ q=0.90 homogeneous: P(in band)=0.485272
+ q=0.50 homogeneous: P(in band)=0.999481
+  q=0.10 in 0.47-0.49 -> MATCH
+  q=0.50 >= 0.994 -> MATCH
+ split arms (0.05,0.15) mean 0.10: P(in band)=0.487895
+ split arms (0.00,0.20) mean 0.10: P(in band)=0.496684
+ split arms (0.85,0.95) mean 0.90: P(in band)=0.487895
+
+== 3. G3 bound |d*-d| <= max(t_GEN, t_P+) ==
+ Lemma: if Q*_a = Q_a*(1-S_a) pointwise (stopped run = prefix of the unstopped run, Q*=0 when stopped,
+ Q*=Q otherwise), then P(Q*_a=1) = P(Q_a=1) - P(Q_a=1,S_a=1), so d*-d = P(Q_P=1,S_P=1) - P(Q_G=1,S_G=1)
+ lies in [-t_G, t_P]; |d*-d| <= max(t_G, t_P). Same algebra holds for any stopping rule (ceiling,
+ deadline or both) as long as the coupling holds. Monte Carlo check on the realized sample, seed 20261210
+ 2000 samples: max(|d*-d| - max(t)) = 0.000000 (<= 0 means the bound held every time)
+ Deadline counterexample (coupling broken: remaining time visible to the model or a deadline-
+ dependent per-request timeout). P+ unaware: Q=1 w.p. 0.60; GEN unaware: Q=1 w.p. 0.60 (d = 0).
+ GEN with remaining time in its fact block shortens answers: Q=1 w.p. 0.40 on unstopped songs, stops 0.02.
+  d = 0.000, d* = -0.208, |d*-d| = 0.208, max(t) = 0.020 -> bound FAILS; G3 would not fire (t<=0.10, gap 2 pts)
+ Misclassification counterexample: 0.15 of P+ songs have a final request in flight at the deadline;
+ if the harness books them as 'timeout after send' (provider-side), t_P+ = 0 while
+  d*-d shift = 0.15*0.70 = 0.105 > max(t)=0 -> bound FAILS unless double-halt order books deadline first
+
+== 4. Overspend bound and g_max ==
+ X=60000000 U=1500000: 20U=30000000, g_max = 1 + X/(20U) = 3
+  g_max = 3 -> MATCH
+  g=2.0: worst liability = (400M - X) + (g-1)*20U = 370,000,000 <= 400,000,000
+  g=3.0: worst liability = (400M - X) + (g-1)*20U = 400,000,000 <= 400,000,000
+  g=3.1: worst liability = (400M - X) + (g-1)*20U = 403,000,000 > 400,000,000
+  two-block exposure (a block starts while the previous billed check is open < T_b):
+  g_max would be 1 + X/(40U) = 2.00, not 3
+
+== 5. n_G = min(P, 10*floor(E/(20U))), E = 300,000,000 ==
+  n_G>=150 iff U<=1000000: nG(1000000)=150 nG(1000001)=140 -> MATCH
+  n_G>=140 iff U<=1071428: nG(1071428)=140 nG(1071429)=130 -> MATCH
+  n_G>=130 iff U<=1153846: nG(1153846)=130 nG(1153847)=120 -> MATCH
+  n_G>=120 iff U<=1250000: nG(1250000)=120 nG(1250001)=110 -> MATCH
+  n_G>=110 iff U<=1363636: nG(1363636)=110 nG(1363637)=100 -> MATCH
+  n_G>=100 iff U<=1500000: nG(1500000)=100 nG(1500001)=90 -> MATCH
+  1,666,666 -> 90, 1,666,667 -> 80 -> MATCH
+  E_avail = 400M - 40M - X; U threshold for n_G>=100 = E_avail/200: {40000000: 1600000, 60000000: 1500000, 80000000: 1400000}
+
+== 6. Section 14.1 grid C_k = k*50,000; U_k = ceil(kappa*C_k) + rho ==
+  N=3 rho=144 kappa=1.0: n_G>=120: largest k=24 C=1200000 U=1200144; n_G>=100: largest k=29 C=1450000 U=1450144
+  N=3 rho=144 kappa=1.25: n_G>=120: largest k=19 C=950000 U=1187644; n_G>=100: largest k=23 C=1150000 U=1437644
+  N=3 rho=144 kappa=2.0: n_G>=120: largest k=12 C=600000 U=1200144; n_G>=100: largest k=14 C=700000 U=1400144
+  N=4 rho=192 kappa=1.0: n_G>=120: largest k=24 C=1200000 U=1200192; n_G>=100: largest k=29 C=1450000 U=1450192
+  N=4 rho=192 kappa=1.25: n_G>=120: largest k=19 C=950000 U=1187692; n_G>=100: largest k=23 C=1150000 U=1437692
+  N=4 rho=192 kappa=2.0: n_G>=120: largest k=12 C=600000 U=1200192; n_G>=100: largest k=14 C=700000 U=1400192
+  (C rule also needs C_k <= first C_k >= W and the G1 pass; W is F0b-4-owed, not checked here)
+
+== 7. Pilot bound ==
+  40,000,000/16 = 2,500,000; 16*1,500,000 = 24,000,000 -> MATCH
+
+== 8. m2 bound: unused fundable pairs < 10 ==
+  max over U grid of floor(remainder/(2U)) = 9 (remainder < 20U => <= 9) -> MATCH
+
+== 9. Small counts ==
+  requests/song N=3 16*3*3: 144 vs 144 -> MATCH
+  requests/song N=4: 192 vs 192 -> MATCH
+  pool 150+8+20: 178 vs 178 -> MATCH
+  G1 profile p50+p90+p99: 40 vs 40 -> MATCH
+  paths >= p90 (p90+p99): 24 vs 24 -> MATCH
+
+SUMMARY: 30 of 30 scripted checks match

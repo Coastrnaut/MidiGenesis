@@ -1,0 +1,376 @@
+{
+ "set": "b",
+ "seed": 29,
+ "calls": [
+  {
+   "window": "lead:intro:1",
+   "tool": "window_pitches",
+   "args": {
+    "window": "lead:intro:1"
+   }
+  },
+  {
+   "window": "lead:verse:2",
+   "tool": "window_pitches",
+   "args": {
+    "window": "lead:verse:2"
+   }
+  },
+  {
+   "window": "lead:chorus:3",
+   "tool": "window_pitches",
+   "args": {
+    "window": "lead:chorus:3"
+   }
+  },
+  {
+   "window": "lead:outro:4",
+   "tool": "window_pitches",
+   "args": {
+    "window": "lead:outro:4"
+   }
+  },
+  {
+   "window": "bass:intro:5",
+   "tool": "window_pitches",
+   "args": {
+    "window": "bass:intro:5"
+   }
+  },
+  {
+   "window": "bass:verse:6",
+   "tool": "window_pitches",
+   "args": {
+    "window": "bass:verse:6"
+   }
+  },
+  {
+   "window": "bass:chorus:7",
+   "tool": "window_pitches",
+   "args": {
+    "window": "bass:chorus:7"
+   }
+  },
+  {
+   "window": "bass:outro:8",
+   "tool": "window_pitches",
+   "args": {
+    "window": "bass:outro:8"
+   }
+  },
+  {
+   "window": "pad:intro:9",
+   "tool": "window_pitches",
+   "args": {
+    "window": "pad:intro:9"
+   }
+  },
+  {
+   "window": "pad:verse:10",
+   "tool": "window_pitches",
+   "args": {
+    "window": "pad:verse:10"
+   }
+  },
+  {
+   "window": "pad:chorus:11",
+   "tool": "window_pitches",
+   "args": {
+    "window": "pad:chorus:11"
+   }
+  },
+  {
+   "window": "pad:outro:12",
+   "tool": "window_pitches",
+   "args": {
+    "window": "pad:outro:12"
+   }
+  },
+  {
+   "window": "drums:intro:13",
+   "tool": "window_pitches",
+   "args": {
+    "window": "drums:intro:13"
+   }
+  },
+  {
+   "window": "drums:verse:14",
+   "tool": "window_pitches",
+   "args": {
+    "window": "drums:verse:14"
+   }
+  },
+  {
+   "window": "drums:chorus:15",
+   "tool": "window_pitches",
+   "args": {
+    "window": "drums:chorus:15"
+   }
+  },
+  {
+   "window": "drums:outro:16",
+   "tool": "window_pitches",
+   "args": {
+    "window": "drums:outro:16"
+   }
+  }
+ ],
+ "snapshots": [
+  {
+   "cell_id": "fixture.set-b",
+   "window": "lead:intro:1",
+   "window_index": 1,
+   "pitches": [
+    71,
+    40,
+    58,
+    74,
+    74,
+    54,
+    41,
+    68
+   ],
+   "shared_facts": "constraints:\nwindow.track_only: Add notes for this track only.\n"
+  },
+  {
+   "cell_id": "fixture.set-b",
+   "window": "lead:verse:2",
+   "window_index": 2,
+   "pitches": [
+    58,
+    61,
+    62,
+    37,
+    38,
+    42,
+    64,
+    77
+   ],
+   "shared_facts": "constraints:\nwindow.track_only: Add notes for this track only.\n"
+  },
+  {
+   "cell_id": "fixture.set-b",
+   "window": "lead:chorus:3",
+   "window_index": 3,
+   "pitches": [
+    50,
+    58,
+    41,
+    67,
+    57,
+    74,
+    70,
+    62
+   ],
+   "shared_facts": "constraints:\nwindow.track_only: Add notes for this track only.\n"
+  },
+  {
+   "cell_id": "fixture.set-b",
+   "window": "lead:outro:4",
+   "window_index": 4,
+   "pitches": [
+    82,
+    48,
+    64,
+    46,
+    50,
+    63,
+    62,
+    79
+   ],
+   "shared_facts": "constraints:\nwindow.track_only: Add notes for this track only.\n"
+  },
+  {
+   "cell_id": "fixture.set-b",
+   "window": "bass:intro:5",
+   "window_index": 5,
+   "pitches": [
+    79,
+    72,
+    69,
+    48,
+    70,
+    79,
+    63,
+    55
+   ],
+   "shared_facts": "constraints:\nwindow.track_only: Add notes for this track only.\n"
+  },
+  {
+   "cell_id": "fixture.set-b",
+   "window": "bass:verse:6",
+   "window_index": 6,
+   "pitches": [
+    53,
+    68,
+    50,
+    62,
+    66,
+    69,
+    45,
+    55
+   ],
+   "shared_facts": "constraints:\nwindow.track_only: Add notes for this track only.\n"
+  },
+  {
+   "cell_id": "fixture.set-b",
+   "window": "bass:chorus:7",
+   "window_index": 7,
+   "pitches": [
+    55,
+    73,
+    81,
+    77,
+    66,
+    61,
+    75,
+    42
+   ],
+   "shared_facts": "constraints:\nwindow.track_only: Add notes for this track only.\n"
+  },
+  {
+   "cell_id": "fixture.set-b",
+   "window": "bass:outro:8",
+   "window_index": 8,
+   "pitches": [
+    82,
+    59,
+    44,
+    52,
+    45,
+    80,
+    57,
+    40
+   ],
+   "shared_facts": "constraints:\nwindow.track_only: Add notes for this track only.\n"
+  },
+  {
+   "cell_id": "fixture.set-b",
+   "window": "pad:intro:9",
+   "window_index": 9,
+   "pitches": [
+    71,
+    61,
+    46,
+    62,
+    76,
+    77,
+    63,
+    65
+   ],
+   "shared_facts": "constraints:\nwindow.track_only: Add notes for this track only.\n"
+  },
+  {
+   "cell_id": "fixture.set-b",
+   "window": "pad:verse:10",
+   "window_index": 10,
+   "pitches": [
+    54,
+    75,
+    78,
+    45,
+    56,
+    83,
+    80,
+    76
+   ],
+   "shared_facts": "constraints:\nwindow.track_only: Add notes for this track only.\n"
+  },
+  {
+   "cell_id": "fixture.set-b",
+   "window": "pad:chorus:11",
+   "window_index": 11,
+   "pitches": [
+    82,
+    82,
+    79,
+    49,
+    78,
+    53,
+    36,
+    37
+   ],
+   "shared_facts": "constraints:\nwindow.track_only: Add notes for this track only.\n"
+  },
+  {
+   "cell_id": "fixture.set-b",
+   "window": "pad:outro:12",
+   "window_index": 12,
+   "pitches": [
+    61,
+    62,
+    71,
+    44,
+    63,
+    45,
+    54,
+    36
+   ],
+   "shared_facts": "constraints:\nwindow.track_only: Add notes for this track only.\n"
+  },
+  {
+   "cell_id": "fixture.set-b",
+   "window": "drums:intro:13",
+   "window_index": 13,
+   "pitches": [
+    39,
+    82,
+    38,
+    77,
+    55,
+    43,
+    36,
+    76
+   ],
+   "shared_facts": "constraints:\nwindow.track_only: Add notes for this track only.\n"
+  },
+  {
+   "cell_id": "fixture.set-b",
+   "window": "drums:verse:14",
+   "window_index": 14,
+   "pitches": [
+    69,
+    39,
+    38,
+    68,
+    36,
+    45,
+    47,
+    81
+   ],
+   "shared_facts": "constraints:\nwindow.track_only: Add notes for this track only.\n"
+  },
+  {
+   "cell_id": "fixture.set-b",
+   "window": "drums:chorus:15",
+   "window_index": 15,
+   "pitches": [
+    64,
+    59,
+    50,
+    40,
+    37,
+    82,
+    48,
+    52
+   ],
+   "shared_facts": "constraints:\nwindow.track_only: Add notes for this track only.\n"
+  },
+  {
+   "cell_id": "fixture.set-b",
+   "window": "drums:outro:16",
+   "window_index": 16,
+   "pitches": [
+    67,
+    37,
+    44,
+    48,
+    43,
+    83,
+    46,
+    38
+   ],
+   "shared_facts": "constraints:\nwindow.track_only: Add notes for this track only.\n"
+  }
+ ]
+}

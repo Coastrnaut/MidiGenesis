@@ -46,7 +46,7 @@
      "arxiv": "2201.10936",
      "openalex": "W4221148975",
      "url": "https://arxiv.org/abs/2201.10936",
-     "version": "published",
+     "version": "published (ICLR 2023; OpenReview forum NyR8OZFHw6i, venue title 'FIGARO: Controllable Music Generation using Learned and Expert Features'). Edition read: arXiv 2201.10936v4 (22 Feb 2024), the ICLR camera-ready PDF headed 'Published as a conference paper at ICLR 2023', whose printed title has the words swapped ('... using Expert and Learned Features'). The arXiv metadata of all four versions (v1 26 Jan 2022 to v4) and OpenAlex W4221148975 keep the v1 preprint title 'FIGARO: Generating Symbolic Music with Fine-Grained Artistic Control'.",
      "access": "full_text",
      "locator": "Sec 3.1-3.2 (PDF p.4); Sec 6.2 and Table 3a (PDF pp.7-8)",
      "finding": "Conditioning a trained seq2seq model on a hand-crafted, human-interpretable bar-level description (instruments, chords, time signature, note density, pitch, velocity, duration) extracted from test pieces produced samples that adhere to the description and outperformed prior controllable baselines on most description-fidelity metrics; adherence was close for instruments (F1 .957) and time signature (.996) but partial for chords (F1 .561) (Table 3a, expert description).",
@@ -322,6 +322,72 @@
      "revision": 4,
      "redteam_note": "RP-179 agents-01",
      "music_domain": false
+    },
+    {
+     "work_key": "doi:10.1145/3839592.3839710",
+     "title": "Personalized Music Composition with Large Language Models: A Pilot Study of Profile-Conditioned Generation and Rule-Based Quality Evaluation",
+     "authors": "Kang Wu",
+     "year": 2026,
+     "venue": "Proceedings of the 2026 International Conference on Artificial Intelligence, Digital Media and Education, pp. 741-747",
+     "doi": "10.1145/3839592.3839710",
+     "arxiv": "",
+     "openalex": "W7220853014",
+     "url": "https://doi.org/10.1145/3839592.3839710",
+     "version": "published (conference paper)",
+     "access": "abstract_only",
+     "access_note": "Crossref record (no abstract) and OpenAlex abstract only; full text not read",
+     "locator": "Abstract (OpenAlex W7220853014); full text not read",
+     "finding": "In a pilot of 5 student profiles x 4 tasks with DeepSeek-V3, profile-conditioned prompting raised the first-attempt zero-violation rate from 35% to 45%; adding a bounded refine loop fed by music21 rule-check violations raised final pair-level acceptance to 85% (17/20) and cut mean hard-constraint violations from 2.25 to 0.45, at 1.81x latency. Failure modes named: bass-register bias, task-type non-adherence on multi-component tasks, and constraint smuggling through unchecked output channels.",
+     "entailment": "qualifies: a general LLM writing music directly, with rule checks and a refine loop and no plan layer, reached high acceptance on explicit constraints. C01 already concedes that checking can raise adherence without a plan.",
+     "bearing": "Direct-writing plus check-and-repair is a strong alternative to a plan layer; CS-3 must give its direct-notes arm the same check-and-repair allowance.",
+     "context": "K-12 composition education; slot-filling prompt from a six-field capability profile; music21 rule checks; LLM judge stage deferred.",
+     "limitations": "Single-author pilot, 20 pairs, one model; abstract only (full text not read); internal rule checks, no independent measure; no plan arm.",
+     "directness": "direct",
+     "directness_note": "REV-02 rule: tests explicit musical constraint satisfaction by a general LLM writing music directly (the exact property C01-R1 names), though without a plan arm.",
+     "music_domain": true,
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "verified": {
+      "identity": "Crossref 10.1145/3839592.3839710 (title exact; Kang Wu; proceedings pp. 741-747; issued 2026-05-22); OpenAlex W7220853014",
+      "hash_match": false,
+      "locator_read": "OpenAlex abstract only; Crossref has no abstract; full text not read",
+      "date": "2026-12-09",
+      "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
+     },
+     "revision": 4
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2608.03999",
+     "title": "Agogic: Performance-Timed Music Tokens for LLM-Native Text-to-Symbolic-Music Generation",
+     "authors": "Junhao Chen; Mingjin Chen; Jingjia Mao; Lin Chen; Saining Zhang; Minglin Chen; Ruocheng Wu; Liaoyuan Fan; Wenyi Li; Mingju Gao; Henghaofan Zhang; Zhihao Li; Hao Zhao; Yufei Wang; Ruqi Huang",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arxiv.2608.03999",
+     "arxiv": "2608.03999",
+     "openalex": "W7172514056",
+     "url": "https://arxiv.org/abs/2608.03999",
+     "version": "arXiv preprint (v1, 2026-08-04)",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v1) read in part (first third) through a text extraction; no PDF downloaded or cached",
+     "locator": "Abstract; Sec 1; Table 1 (main results: FMD by representation and backbone size); Scaling Behavior paragraph; Experiments, Limitations item 4; Implementation details (single-stage SFT)",
+     "finding": "With fine-tuned Qwen backbones, scaling 34x (0.8B to 27B) barely moved Frechet Music Distance, while switching the token representation roughly halved it (0.8B: 159 vs 285-286 for beat-grid arms; 27B: 156 vs 272-285); a decode-time constraint raised instrument F1 from 0.28 to 0.60 and correct key from 0.16 to 0.35 without retraining.",
+     "entailment": "qualifies: in fine-tuned direct-note generation the note representation and decoding constraints moved quality and adherence more than model size, so they confound any plan-vs-notes comparison that leaves them free. Outside C01's untrained-LLM scope.",
+     "bearing": "CS-3 must fix the representation and any decoding constraint of the direct-notes arm in advance; a plan-vs-notes gap could otherwise be a representation effect.",
+     "context": "Text-to-symbolic-music generation with fine-tuned LLM backbones (single SFT stage); compares token representations (PMT, PerTok, TSD, REMI, MIDI-Like, ABC), not a plan layer.",
+     "limitations": "Preprint; fine-tuned models, not general LLMs without music training; FMD comparable only within one protocol (ratio 1.6x-2.8x across protocols); 27B rows two-seed; machine-generated captions; HTML read in part.",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: symbolic music, but tests representation and decoding in fine-tuned generators, not plan vs direct writing by untrained LLMs.",
+     "music_domain": true,
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "verified": {
+      "identity": "arXiv API (2608.03999v1, 2026-08-04; 15 authors, first Junhao Chen); OpenAlex W7172514056 (preprint); screening-C01.csv already listed it (RP-040, excluded for C01-R3)",
+      "hash_match": false,
+      "locator_read": "Abstract, Sec 1, Table 1, Scaling Behavior, Limitations and Implementation details located in the first third of the HTML text",
+      "date": "2026-12-09",
+      "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
+     },
+     "revision": 4
     }
    ],
    "note": "Original reason asserted reduced ambiguity; no study measures ambiguity. Narrowed to measured attribute adherence. Indirect transfer: none of these use an LLM-written plan plus a deterministic compiler. Revision 2: only MuseCoco tests the 'versus direct LLM note generation' clause; FIGARO and Dai et al. 2021 support only 'explicit attributes act as followed targets' and are indirect. Round 3 (lead): FIGARO and Dai et al. 2021 relabelled direct under the music-claim rule (measured on symbolic music); they still do not compare with direct LLM output.",
@@ -956,7 +1022,7 @@
      "bearing": "partial: its deterministic verifiers show that explicit musical targets can be checked automatically, but the constraints are already explicit in the prompt, so it does not measure the prose-to-targets translation, and checking is C06's concern.",
      "context": "Symbolic music (ABC); RL with verifiable rewards.",
      "limitations": "Preprint; monophonic ABC; constraints are already explicit in the prompt, so it does not measure the prose-to-targets step; no plan layer; reranking needs 8-64 samples per item; training beats reranking (0.797 vs 0.393). Its own key verifier agrees with annotations at only 0.890 (0.750 content-only, PDF p.19), so 'checkable' means checkable with 11-25% disagreement.",
-     "directness": "direct",
+     "directness": "indirect",
      "counterevidence": "Same paper: verifier training reaches 0.797 without a plan (contrary entry); reranking needs 32-64 samples to match training (Fig. 5).",
      "cache_sha256": "85a7f5a5fd581037587c035f57b61ce1a77aad8b97bb2cb1cb53d555725c170d",
      "cache_file": "2609.23665.pdf",
@@ -1107,7 +1173,7 @@
      "bearing": "Checking with repair is one component of a harness whose gain over raw writing is not attributed to checking.",
      "context": "Symbolic music; generate-verify-repair harness with an LLM proposer.",
      "limitations": "Preprint; one rule system (serialism); checks are applied to notes, not to an intermediate plan; abstention counts as non-delivery; legal output can still be degenerate.",
-     "directness": "direct",
+     "directness": "indirect",
      "counterevidence": "51.9% abstention; superficially legal but degenerate scores (Abstract).",
      "cache_sha256": "55b8cfd140588f6313442a079733605ff20c327b92e1f912f21d7f263aa7d762",
      "cache_file": "2607.11334.pdf",
@@ -1957,6 +2023,72 @@
       "openalex_check": "2026-12-03 round 7: OpenAlex W7214058364 re-verified with the bearer header: 'Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation' (2026)"
      },
      "change": "2026-12-03 RP-041 round 6: added from redteam-C01-R3R4 missed_contrary (general-LLM per-family profile) after independent verification; the red team's 'meter <= 0.378' corrected to 0.248 for general LLMs; 2026-12-03 RP-041 round 7: scope wording for 0.378 and the gate-rejection rule added (review-round7-C01)"
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.14877367",
+     "title": "Composer's Assistant 2: Interactive Multi-Track MIDI Infilling with Fine-Grained User Control",
+     "authors": "Martin E. Malandro",
+     "year": 2024,
+     "venue": "Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024)",
+     "doi": "10.5281/zenodo.14877367",
+     "arxiv": "2407.14700",
+     "openalex": "W4406072155",
+     "url": "https://arxiv.org/abs/2407.14700",
+     "version": "published (ISMIR 2024 proceedings; DataCite DOI 10.5281/zenodo.14877367 is the version DOI of Zenodo record 14877367, ISMIR community, issued 2024-11-10, file 000047.pdf of 434,045 bytes, IsVersionOf the concept DOI 10.5281/zenodo.14877366. A second ISMIR-community record with the same title and issue date, version DOI 10.5281/zenodo.14877074 (concept 10.5281/zenodo.14877073), holds a 226-byte file of the same name and is not used. Neither DOI is indexed in OpenAlex or Crossref (DataCite-registered)). Edition read: arXiv 2407.14700v1 (19 Jul 2024, only version; comment 'To be published in ISMIR 2024'), OpenAlex W4406072155; the Zenodo proceedings PDF was not read.",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v1) read through a text extraction; no PDF downloaded or cached",
+     "context": "Multi-track MIDI infilling of selected track-measures inside the REAPER DAW; T5-like encoder-decoder trained on public-domain and permissively licensed MIDI; Lakh folders used only for validation and test.",
+     "music_domain": true,
+     "review_status": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
+     "verified": {
+      "identity": "DataCite 10.5281/zenodo.14877367 (ConferencePaper, Malandro, ISMIR 2024, issued 2024-11-10, cc-by-4.0, IsVersionOf 10.5281/zenodo.14877366) and Zenodo record 14877367 (ISMIR community, meeting ISMIR 2024, 000047.pdf 434,045 bytes); duplicate record 14877074 (226-byte file) noted, not used; arXiv/DataCite 10.48550/arxiv.2407.14700 (v1 2024-07-19, cc-by-4.0); OpenAlex W4406072155 (preprint)",
+      "hash_match": false,
+      "locator_read": "Sec 1, 3-5 with Table 1 and Table 2, Fig 2 caption and Sec 7 located in the HTML text (v1)",
+      "date": "2026-12-09",
+      "by": "research agent, R08 register integration (no PDF downloaded or cached)"
+     },
+     "source_note": "research-review-audit/r08-full-reads.md (full read 2026-12-09); identity rechecked 2026-12-09 against the arXiv API, DataCite, Crossref, OpenAlex and the Zenodo ISMIR community records (no key); no PDF downloaded",
+     "revision": 4,
+     "locator": "Sec 3-4 (new controls: onset density, pitch classes per onset, rhythmic interest, step/leap propensity, pitch range, rhythmic conditioning); Sec 5.1 and Table 1 (note F1); Sec 5.2 (control adherence per bin)",
+     "finding": "A learned infilling model given explicit per-measure controls (density, rhythmic interest, pitch step/leap propensity, pitch range and others) followed them imperfectly: for example, outputs hit the requested medium rhythmic-interest bin 42% of the time against 35.2% unconditioned (Sec 5.2), and the author notes the model occasionally fails to follow prompted rhythms (Sec 5.1). Note F1 rose to 77.01 / 70.74 / 78.34 from CA1's 52.59 / 31.65 / 53.74 (Table 1), with CA2 also receiving control information CA1 could not use.",
+     "entailment": "supports R4: a learned realiser given explicit attributes delivered them partially and unevenly by attribute.",
+     "limitations": "Single-author paper; learned model, not an LLM or a deterministic compiler; bins learned loosely; no comparison with a rule-based realiser on the same requests; the note-F1 gain over CA1 confounds model and control information.",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: measures attribute adherence of a trained symbolic generator, not an LLM pipeline or a deterministic compiler; consistent with R4's other indirect learned-realiser evidence.",
+     "counterevidence": "Note F1 rose sharply over CA1 with the added controls (Table 1), so explicit controls did help the learned realiser even though adherence stayed partial."
+    },
+    {
+     "work_key": "doi:10.1609/aaai.v39i2.32138",
+     "title": "MIDI-GPT: A Controllable Generative Model for Computer-Assisted Multitrack Music Composition",
+     "authors": "Philippe Pasquier; Jeff Ens; Nathan Fradet; Paul Triana; Davide Rizzotti; Jean-Baptiste Rolland; Maryam Safi",
+     "year": 2025,
+     "venue": "Proceedings of the AAAI Conference on Artificial Intelligence 39(2) (AAAI-25), pp. 1474-1482",
+     "doi": "10.1609/aaai.v39i2.32138",
+     "arxiv": "2501.17011",
+     "openalex": "W4409346471",
+     "url": "https://doi.org/10.1609/aaai.v39i2.32138",
+     "version": "published (AAAI-25; Crossref 10.1609/aaai.v39i2.32138, issued 2025-04-11, pp. 1474-1482). Edition read: arXiv 2501.17011v2 (4 Feb 2025; v1 28 Jan 2025; comment 'AAAI 25'); locators are v2 sections; the AAAI OJS page refused automated access on 2026-12-09, so differences from the version of record are unchecked.",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v2) read through a text extraction; no PDF downloaded or cached",
+     "locator": "Sec 2.2 and 3 (track- and bar-level infilling with past, current and future context); Sec 4 and 7.3 (attribute controls: instrument, style, note density, polyphony and duration ranges; control accuracy over 100 trials)",
+     "finding": "A GPT-2-style multitrack model (about 20M parameters, trained on GigaMIDI) given explicit attribute controls followed them unevenly: note-density control was mostly exact, while polyphony control was weaker than duration control (Sec 7.3, 100 trials). Infilled bars were judged stylistically equivalent to originals by StyleRank at temperature 1.0 (Sec 7.2).",
+     "entailment": "supports R4: a learned realiser delivered explicit attributes unevenly, with some fields followed closely and others only partly.",
+     "context": "Controllable multitrack symbolic generation and infilling for computer-assisted composition; event representation with track concatenation; hard polyphony limit by masked sampling.",
+     "limitations": "Learned model, not an LLM pipeline or a deterministic compiler; exact control accuracies and duplication rates are given in figures only; 8-16 bar context; heuristic originality search; dataset bias and unclear legal status (ethics statement); no user study of its own; read as arXiv v2, not the AAAI version of record.",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: attribute adherence of a trained symbolic generator; no LLM, no compiler, no same-brief comparison.",
+     "counterevidence": "Density control was mostly exact (Sec 7.3), so for some fields a learned realiser closes most of the gap.",
+     "music_domain": true,
+     "review_status": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
+     "verified": {
+      "identity": "Crossref 10.1609/aaai.v39i2.32138 (title, seven authors as listed, Proceedings of the AAAI Conference on Artificial Intelligence 39(2):1474-1482, issued 2025-04-11); OpenAlex W4409346471; arXiv/DataCite 10.48550/arxiv.2501.17011 (v1 2025-01-28, v2 2025-02-04, same title and authors)",
+      "hash_match": false,
+      "locator_read": "Sec 2.2, 3, 4, 5, 7.1-7.3 and the ethics statement located in the HTML text (arXiv v2)",
+      "date": "2026-12-09",
+      "by": "research agent, R08 register integration (no PDF downloaded or cached)"
+     },
+     "source_note": "research-review-audit/r08-full-reads.md (full read 2026-12-09); identity rechecked 2026-12-09 against the arXiv API, DataCite, Crossref, OpenAlex and the Zenodo ISMIR community records (no key); no PDF downloaded",
+     "revision": 4
     }
    ],
    "contrary": [
@@ -2623,7 +2755,15 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; parse rates 99.6/94.6/65.4 are in Sec 5.2.2 and Table 5; Table 6 is MMLU, Sec 5.2.3 is compression ratio (acl-2024.findings-acl.373.pdf PDF pp.8-9)): reasons[id=C01-R2].contrary[work_key=acl:2024.findings-acl.373].locator was: 'Sec 5.2.3, Table 6 (PDF p.9)'; now: 'Sec 5.2.2 Format Correctness Evaluation (PDF p.8), Table 5 (PDF p.9)'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; Table 4 text layout shifts dataset labels by one block (a trailing unlabelled OpenAI row; Gemini rows match Table 12 only with the shift): OpenAI GitHub Hard declared coverage is 0.09; 0.13 is Washington Post (arxiv-2501.10868.pdf PDF pp.9,19)): reasons[id=C01-R2].contrary[work_key=arxiv:2501.10868].finding was: '0.13 for OpenAI'; now: '0.09 for OpenAI'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; Table 4 is on PDF p.9; Sec 5.3.1 and Table 5 on PDF p.10 of arXiv v3): reasons[id=C01-R2].contrary[work_key=arxiv:2501.10868].locator was: 'Table 4 pp.8-9; Sec 5.3.1 and Table 5 p.9'; now: 'Table 4 p.9; Sec 5.3.1 and Table 5 p.10'",
-  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: Sec 1 covers rejection sampling vs constrained decoding only; nothing on repair or feedback (2405.21047.pdf PDF pp.1-2)): reasons[id=C01-R3].contrary[work_key=doi:10.52202/079017-0774].finding was: 'Only blind reject-and-resample keeps the model distribution; repair or feedback shifts it.'; now: 'Grammar-constrained decoding, and structured decoding in general, distorts the LLM's distribution; rejection sampling keeps it but is often intractable; repair or feedback loops are not studied.'"
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: Sec 1 covers rejection sampling vs constrained decoding only; nothing on repair or feedback (2405.21047.pdf PDF pp.1-2)): reasons[id=C01-R3].contrary[work_key=doi:10.52202/079017-0774].finding was: 'Only blind reject-and-resample keeps the model distribution; repair or feedback shifts it.'; now: 'Grammar-constrained decoding, and structured decoding in general, distorts the LLM's distribution; rejection sampling keeps it but is often intractable; repair or feedback loops are not studied.'",
+  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C01-R3] doi:10.48550/arxiv.2609.23665 directness was: 'direct'; now: 'indirect'",
+  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C01-R3] doi:10.48550/arxiv.2607.11334 directness was: 'direct'; now: 'indirect'",
+  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C01-R1].contrary added doi:10.1145/3839592.3839710 (Personalized Music Composition with Large Language Models: A Pilot Study of Profile-Conditioned Generation and Rule-Based Quality Evaluation; stance mixed, directness direct; contrary entry, never counted)",
+  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C01-R1].contrary added doi:10.48550/arxiv.2608.03999 (Agogic: Performance-Timed Music Tokens for LLM-Native Text-to-Symbolic-Music Generation; stance mixed, directness indirect; contrary entry, never counted)",
+  "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): reasons[id=C01-R1].links[work_key=arxiv:2201.10936].version was: 'published'; now: edition note (identity checked against arXiv, OpenReview, DataCite and OpenAlex; title and DOI unchanged)",
+  "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): displaced_reasons[former_id=C01-R4].links[work_key=doi:10.5281/zenodo.10265291].version was: 'published'; now: edition note (identity checked against arXiv, OpenReview, DataCite and OpenAlex; title and DOI unchanged)",
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C01-R4].links added doi:10.5281/zenodo.14877367 (Composer's Assistant 2: Interactive Multi-Track MIDI Infilling with Fine-Grained User Control; directness indirect; not counted: no independent review and no cached PDF hash)",
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C01-R4].links added doi:10.1609/aaai.v39i2.32138 (MIDI-GPT: A Controllable Generative Model for Computer-Assisted Multitrack Music Composition; directness indirect; not counted: no independent review and no cached PDF hash)"
  ],
  "displaced_reasons": [
   {
@@ -2995,7 +3135,7 @@
      "arxiv": "2301.12525",
      "openalex": "W4318752072",
      "url": "https://arxiv.org/abs/2301.12525",
-     "version": "published",
+     "version": "published (ISMIR 2023 proceedings; DataCite DOI 10.5281/zenodo.10265291 is the version DOI of Zenodo record 10265291, issued 2023-11-04, IsVersionOf the concept DOI 10.5281/zenodo.10265290; OpenAlex W6930077522 indexes the concept DOI and resolves both to it; Crossref has no record because the DOI is DataCite-registered). Edition read: arXiv 2301.12525v2 (14 Jul 2023), OpenAlex W4318752072; the Zenodo proceedings PDF was not read.",
      "access": "full_text",
      "locator": "Sec 1 (PDF p.1); Sec 6 and Table 1 (PDF pp.5-6); Sec 7 and Table 2 (PDF p.6) (arXiv v2 PDF)",
      "finding": "A T5-style model rewrites arbitrary deleted track-measures inside a slice of a MIDI file while all other track-measures stay as context; it beat MMM on 16 of 18 objective infilling comparisons (Wilcoxon, p<0.01). In a 25-listener ranking test its infills were preferred over MMM (p<0.05), but real music was preferred over both.",
@@ -3358,5 +3498,31 @@
  },
  "revised_claim_round5": "For general-purpose LLMs used without music training, writing an explicit typed plan and realising it deterministically should satisfy explicit musical constraints better than direct note writing, which misses constraints increasingly as they stack; the comparative evidence is two preprints whose mechanisms are not isolated, the compiler itself is untested, and checking or verifier training can raise adherence without a plan.",
  "counterargument_round5": "Strongest (red team RP-138): adherence comes from checking and training, not from planning and compilation. MusicConstraintBench (2,180 items) shows general LLMs fail stacked constraints (0.630 to 0.044), and the same paper raises a 4B general LLM from 0.160 to 0.393 by best-of-8 verifier reranking at inference and to 0.797 by training on the verifiers alone, with no plan layer; Text2midi, a single-stage caption-to-MIDI model, agrees with the reference key more often than two-stage MuseCoco (CK 33.60 vs 13.70%, p < 0.0001; tempo bin 39.70 vs 21.71%, p = 0.1102, not significant; Table 2, PDF p.7), NotaGen nears its classifier ceiling on explicit labels, and fine-tuned ChatMusician parses 99.6%. Conceded: adherence can come from checking plus training, and verification is equally available to a direct generator whose brief is explicit. What the typed plan still adds, only where evidence reaches: it is the step at which a prose brief becomes explicit, checkable targets (R3, rescoped in round 5: Text2Score's delivered key-signature match tracks planner quality, 97.41% with GPT-5.1 and 88.89% to 69.26% with weaker LLMs; the step is lossy, 75.88-78.11% for MuseCoco's extractor on musician-written text and 44.4-77.7% for untrained LLM prose-to-spec translation outside music; ComposerX, LLM-only, reads explicit key and metre as well); the gain from checking explicit targets belongs to C06 (edge C01 enables C06); the closest published test, a twelve-tone harness that compiles the brief, plans a blueprint, assigns pitch symbolically and verifies, beat raw LLM writing (13.3 to 48.1%, 40 briefs, four models) with components not isolated; and a deterministic compiler is designed to remove the learned realisation gap for the attributes it encodes (premise measured per field: chords 40.63% base and 65.27-78.33% trained, MuseBarControl; key 57.42% but tempo 92.71% and time signature 99.14%, MuseCoco realiser, so the gap is large for key and chords and small for tempo and metre; code-enforced 99.4% vs 58.3% for properties not controlled by code alone, twelve-tone Table 6, true by construction of its repair; compiler untested, X2 a tie at ceiling with no LLM). Also conceded: MuseCoco's comparison is 21 unmatched web-UI prompts (77.59 vs 57.64%); strict formats cost quality (Tam et al.; DCCD); decoding-time grammars distort the distribution (Grammar-Aligned Decoding); checking abstains (51.9%) and misses legal but degenerate output. [Round 7 correction: 40.63% is MuseCoco's musicality score, not chord accuracy; MuseCoco cannot take bar-level chord controls; bar-level fine-tuning reaches 65.27% and MuseBarControl 78.33% (Table 1, p.7).]",
- "revised_claim_round6": "For general-purpose LLMs used without music training, writing an explicit typed plan and realising it deterministically should satisfy explicit musical constraints better than direct note writing, mainly where direct writing goes structurally wrong (validity, metre, length, bar-level chords), which it misses increasingly as constraints stack; on explicit key and metre a plan-free LLM can read the brief as well. The plan's brief-to-target fidelity is lossy and unmeasured, the comparative evidence is two preprints whose mechanisms are not isolated, the compiler itself is untested, and checking or verifier training can raise adherence without a plan."
+ "revised_claim_round6": "For general-purpose LLMs used without music training, writing an explicit typed plan and realising it deterministically should satisfy explicit musical constraints better than direct note writing, mainly where direct writing goes structurally wrong (validity, metre, length, bar-level chords), which it misses increasingly as constraints stack; on explicit key and metre a plan-free LLM can read the brief as well. The plan's brief-to-target fidelity is lossy and unmeasured, the comparative evidence is two preprints whose mechanisms are not isolated, the compiler itself is untested, and checking or verifier training can raise adherence without a plan.",
+ "review_response": [
+  {
+   "round": "lit sweep 2026-12",
+   "date": "2026-12-09",
+   "id": "LS-01",
+   "finding": "PerMuCo (DOI 10.1145/3839592.3839710): direct writing with music21 checks and a bounded refine loop raised acceptance from 45% to 85% with no plan layer (20-pair pilot, DeepSeek-V3).",
+   "answer_type": "c",
+   "response": "Conceded; already in the claim ('checking or verifier training can raise adherence without a plan'). Abstract only, single-author pilot, internal checks. Consequence recorded for CS-3: the direct-notes arm gets the same check-and-repair allowance as the plan arm.",
+   "action": "C01-R1 contrary entry (direct, mixed); wording_log",
+   "evidence": [
+    "doi:10.1145/3839592.3839710"
+   ]
+  },
+  {
+   "round": "lit sweep 2026-12",
+   "date": "2026-12-09",
+   "id": "LS-02",
+   "finding": "Agogic (arXiv 2608.03999, preprint): representation moved FMD far more than a 34x model-size change; a decode-time constraint doubled instrument F1.",
+   "answer_type": "c",
+   "response": "Conceded as a confound, not a contradiction: the models are fine-tuned, outside C01's untrained scope, and no plan arm is compared. It shows representation and decoding constraints can outweigh model size, so a plan-vs-notes comparison must fix them. No wording change; recorded for CS-3.",
+   "action": "C01-R1 contrary entry (indirect, mixed); wording_log",
+   "evidence": [
+    "doi:10.48550/arxiv.2608.03999"
+   ]
+  }
+ ]
 }

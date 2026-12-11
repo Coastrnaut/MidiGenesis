@@ -1,0 +1,15 @@
+warning: in the working copy of 'docs/lab/history-words/engineering-joined-terms.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/lab/history-words/engineering-other-meanings.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/r7/a.cmake', LF will be replaced by CRLF the next time Git touches it
+== tests/r7
+tests/r7 paths=1 allowed=0
+  tests/r7/a.cmake:0: r7
+round wording: FAIL
+exit=1
+warning: in the working copy of 'docs/lab/history-words/engineering-joined-terms.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/lab/history-words/engineering-other-meanings.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/r9x/a.cmake', LF will be replaced by CRLF the next time Git touches it
+== tests/r9x
+0 live round matches
+round wording: OK
+exit=0

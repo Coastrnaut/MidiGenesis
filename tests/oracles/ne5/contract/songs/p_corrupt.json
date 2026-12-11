@@ -1,0 +1,3 @@
+{"schema": "ne5-song-v1", "song_id": "p_corrupt", "smf": "../../../fileformat/planted/corrupt_truncated_chunk.mid", "division": 480,
+ "windows": [{"id": "w01", "start_tick": 0, "end_tick": 1920}],
+ "role_map": {"Piano": "harmony"}}

@@ -187,8 +187,18 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
             ev.executed = true;
             ev.isError = !res.ok;
             ev.note = savedResult ? (res.ok ? "ok (saved)" : "error (saved)") : res.ok ? "ok" : "tool reported an error";
-            out.log.push_back(ev);
             if (!savedResult) ++out.toolCallsExecuted;  // handlers run by this call
+            if (opts.resultBoundBytes > 0 && res.content.size() > opts.resultBoundBytes) {  // MG-1145: refused, never clipped
+                ev.isError = true;
+                ev.note = "result_too_large";
+                out.log.push_back(ev);
+                results.toolResults.push_back({c.id,
+                                               "gen.result_too_large: " + std::to_string(res.content.size()) + " bytes > bound " +
+                                                   std::to_string(opts.resultBoundBytes),
+                                               true});
+                continue;
+            }
+            out.log.push_back(ev);
             results.toolResults.push_back({c.id, clipUtf8(res.content, opts.maxResultChars), !res.ok});
         }
         req.turns.push_back(assistant);

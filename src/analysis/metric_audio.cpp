@@ -12,6 +12,7 @@
 #include <cstring>
 
 #include "metric_families.h"
+#include "midigenesis/core/call_guard.h"
 
 namespace mg::analysis {
 
@@ -111,7 +112,10 @@ std::vector<MetricSpec> audioSpecs() {
     };
 }
 
-std::vector<MetricValue> computeAudioMetrics(const Composition& c) { return computeAudioPreviewDescriptors(c); }
+std::vector<MetricValue> computeAudioMetrics(const Composition& c) {
+    if (core::guardMetricFamily("audio")) return {};  // MG-1146: a denied family is never computed in a GEN tool call
+    return computeAudioPreviewDescriptors(c);
+}
 
 }  // namespace detail
 

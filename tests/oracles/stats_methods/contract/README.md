@@ -1,4 +1,4 @@
-# Contract cases of mg_oracle_stats_methods (MG-1047, MG-1048, MG-1083j, MG-1083k)
+# Contract cases of mg_oracle_stats_methods (MG-1047, MG-1048, MG-1083j, MG-1083k, MG-1129)
 
 - `goldens/<method>.json`: hand-worked cases (`{"method", "cases": [{"name", "args", "expect", "tol", "working",
   "published_anchor"}]}`), written before the oracle code. Each case shows its working: exact rational counting
@@ -33,6 +33,13 @@
   `newcombe_halfwidth`, `spearman_halfwidth`) show the working as exact counts (sign vectors enumerated on integer-scaled
   differences; rational sums of trinomial cells with the exact one-sided or two-sided McNemar p) or 50-digit decimal
   evaluations of the closed forms; tolerances `exact` (counts and the dyadic permutation p) and `rel:1e-12`.
+- MG-1129 goldens: `newcombe_paired_score` is Newcombe 1998 paired method 10 (corrected phi) on the rulings-36 Table III
+  rows plus n = 0; `newcombe_paired_score_m8` (plain phi) keeps the five former cases, relabelled method 8, plus three
+  Table III method-8 rows. Working: exact rationals for counts, proportions, the phi numerator and the margin product,
+  60-digit decimal square roots, z = 1.959963984540054; each case names its printed Table III limits. The method-8 zero-width
+  row (27, 0, 0, 27) is exactly 0 and uses `published:4` (double rounding of the Wilson limits leaves about 1e-17).
+  `planted/newcombe_high.json` plants the method-8 upper limit into the method-10 case (a method mix-up);
+  `planted/newcombe_m8_high.json` is the former planted file under the method-8 id.
 - `manifest.sha256`: sha256 of the LF-normalised text of every case file, sorted by path. After adding or editing a case
   (with the reason in the commit), rewrite it with
   `cmake -DDIR=tests/oracles/stats_methods/contract -DMODE=write-manifest -P tests/oracles/stats_methods/StatsMethodsContract.cmake`.

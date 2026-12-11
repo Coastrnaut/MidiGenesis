@@ -62,40 +62,6 @@ Result<Json> fail(std::string code, std::string message) { return Result<Json>::
 
 std::string hashOf(const Json& j) { return sha256Hex(j.dump()); }
 
-// The binary's own bytes (information only; never compared).
-Json binarySha256() {
-#ifdef _WIN32
-    wchar_t buf[32768];
-    const DWORD n = GetModuleFileNameW(nullptr, buf, static_cast<DWORD>(sizeof(buf) / sizeof(buf[0])));
-    if (n == 0 || n >= sizeof(buf) / sizeof(buf[0])) return Json();
-    std::ifstream f(std::filesystem::path(std::wstring(buf, n)), std::ios::binary);
-    if (!f) return Json();
-    std::ostringstream ss;
-    ss << f.rdbuf();
-    return Json(sha256Hex(ss.str()));
-#elif defined(__linux__)
-    // MG-991: /proc/self/exe opens the running image itself.
-    std::ifstream f("/proc/self/exe", std::ios::binary);
-    if (!f) return Json();
-    std::ostringstream ss;
-    ss << f.rdbuf();
-    return Json(sha256Hex(ss.str()));
-#elif defined(__APPLE__)
-    // MAC-RUN-005: dyld's path of the running image.
-    std::uint32_t size = 0;
-    _NSGetExecutablePath(nullptr, &size);
-    std::string image(size, '\0');
-    if (size == 0 || _NSGetExecutablePath(image.data(), &size) != 0) return Json();
-    std::ifstream f(std::filesystem::path(image.c_str()), std::ios::binary);
-    if (!f) return Json();
-    std::ostringstream ss;
-    ss << f.rdbuf();
-    return Json(sha256Hex(ss.str()));
-#else
-    return Json();
-#endif
-}
-
 Result<std::string> readFileText(const std::string& path, std::size_t limit, const char* what) {
     auto t = readText(path, limit + 1);
     if (!t.ok()) return Result<std::string>::fail("studio.io.input", std::string("cannot read the ") + what + ": " + t.error().message);
@@ -386,7 +352,7 @@ Json headerJson(const Invocation& inv, const std::string& scriptSha, std::size_t
     h["kind"] = "header";
     h["schema"] = kTranscriptSchema;
     h["build"] = thisBuild().toJson();
-    h["binary_sha256"] = binarySha256().asString();  // information only; "" when unreadable
+    h["binary_sha256"] = executableSha256();  // information only; "" when unreadable
     h["script_sha256"] = scriptSha;
     h["lines"] = Json(static_cast<std::uint64_t>(lines));
     h["atomic"] = atomic;
@@ -568,6 +534,41 @@ Json schemaOf(const std::string& text) {
 }
 
 }  // namespace
+
+// The binary's own bytes (information only; never compared).
+std::string executableSha256() {
+#ifdef _WIN32
+    wchar_t buf[32768];
+    const DWORD n = GetModuleFileNameW(nullptr, buf, static_cast<DWORD>(sizeof(buf) / sizeof(buf[0])));
+    if (n == 0 || n >= sizeof(buf) / sizeof(buf[0])) return std::string();
+    std::ifstream f(std::filesystem::path(std::wstring(buf, n)), std::ios::binary);
+    if (!f) return std::string();
+    std::ostringstream ss;
+    ss << f.rdbuf();
+    return sha256Hex(ss.str());
+#elif defined(__linux__)
+    // MG-991: /proc/self/exe opens the running image itself.
+    std::ifstream f("/proc/self/exe", std::ios::binary);
+    if (!f) return std::string();
+    std::ostringstream ss;
+    ss << f.rdbuf();
+    return sha256Hex(ss.str());
+#elif defined(__APPLE__)
+    // MAC-RUN-005: dyld's path of the running image.
+    std::uint32_t size = 0;
+    _NSGetExecutablePath(nullptr, &size);
+    std::string image(size, '\0');
+    if (size == 0 || _NSGetExecutablePath(image.data(), &size) != 0) return std::string();
+    std::ifstream f(std::filesystem::path(image.c_str()), std::ios::binary);
+    if (!f) return std::string();
+    std::ostringstream ss;
+    ss << f.rdbuf();
+    return sha256Hex(ss.str());
+#else
+    return std::string();
+#endif
+}
+
 
 void setScriptProbeForTest(std::function<void(std::string_view point, int line)> p) { probe() = std::move(p); }
 

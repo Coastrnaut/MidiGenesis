@@ -12,6 +12,7 @@
 #include <set>
 
 #include "metric_families.h"
+#include "midigenesis/core/call_guard.h"
 
 namespace mg::analysis {
 
@@ -198,6 +199,8 @@ std::vector<MetricSpec> rhythmSpecs() {
 }
 
 std::vector<MetricValue> computeRhythmMetrics(const Composition& c, const RhythmSettings& s) {
+    if (core::guardMetricFamily("rhythm.ext")) return {};  // MG-1146: a denied family is never computed in a GEN tool call
+
     std::vector<MetricValue> out;
     const auto specs = rhythmSpecs();
     if (std::none_of(c.tracks.begin(), c.tracks.end(), [](const Track& t) { return std::any_of(t.notes.begin(), t.notes.end(), [](const Note& n) { return n.duration > 0; }); })) {

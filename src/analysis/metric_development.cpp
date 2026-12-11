@@ -14,6 +14,7 @@
 #include <set>
 
 #include "metric_families.h"
+#include "midigenesis/core/call_guard.h"
 #include "midigenesis/analysis/development_detector.h"
 
 namespace mg::analysis {
@@ -125,6 +126,8 @@ std::vector<MetricSpec> developmentSpecs() {
 }
 
 std::vector<MetricValue> computeDevelopmentMetrics(const Composition& c) {
+    if (core::guardMetricFamily("development")) return {};  // MG-1146: a denied family is never computed in a GEN tool call
+
     std::vector<MetricValue> out;
     const auto specs = developmentSpecs();
     const Line l = lineOf(c);

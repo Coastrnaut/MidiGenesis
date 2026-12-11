@@ -2,7 +2,7 @@
 // `windows_only` label and a named reason (test property MG_SKIP_REASON), run unchanged on Windows and are disabled
 // (reported "Not Run (Disabled)", never passed) everywhere else. tests/windows_only.cmake is the one registry.
 //   mg_repo_check windows-only-labels --ctest-json FILE --registry FILE --platform windows|posix
-// FILE is the output of `ctest --show-only=json-v1` (tests/governance/r7/windows_only_labels_test.cmake writes it; this
+// FILE is the output of `ctest --show-only=json-v1` (tests/governance/portability/windows_only_labels_test.cmake writes it; this
 // program starts no process). The registry file is <build>/windows_only/registry.tsv (`<name>\t<reason>\t<present>`).
 // Defects (`DEFECT <file>:<line> <text>`, exit 1): the label without a reason, a reason without the label, a reason
 // shorter than 10 characters, a windows_only test disabled on Windows, a windows_only test not disabled off Windows,

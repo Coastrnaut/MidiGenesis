@@ -22,7 +22,7 @@ mg_add_oracle_target(mg_oracle_stats_methods SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family/json.cpp")
 
 add_test(NAME oracle.stats_methods_contract COMMAND ${CMAKE_COMMAND}
-    "-DORACLE=$<TARGET_FILE:mg_oracle_stats_methods>" "-DDIR=${MG_STATS_METHODS_DIR}/contract" -DMETHODS=32
+    "-DORACLE=$<TARGET_FILE:mg_oracle_stats_methods>" "-DDIR=${MG_STATS_METHODS_DIR}/contract" -DMETHODS=33
     -P "${MG_STATS_METHODS_DIR}/StatsMethodsContract.cmake")
 set_tests_properties(oracle.stats_methods_contract PROPERTIES TIMEOUT 300)
 

@@ -1,55 +1,224 @@
-# MidiGenesis paper: reader guide
+# MidiGenesis research: reader guide
 
-This folder holds the MidiGenesis research paper and the full record behind it: the argument, the sources, the experiments, the reviews and the rules fixed before the Round 6 evidence was run. Start here; every file below stays at its current path, because tools, tests and frozen records read them by name.
+> **Status: internal RC1 exploratory research. Not for submission.**
+> This folder records exploratory work on one release-candidate build (RC1) of MidiGenesis. The owner set this label
+> on 2026-12-09: RC1 is exploratory. The RC1 results are not yet filled in. This work is not peer reviewed and will
+> not be submitted. A later study, designed in [candidate-studies.md](candidate-studies.md), is the only route to a
+> peer-reviewed paper. That paper may cite this work as design rationale, never as evidence.
+> All reviews recorded here are simulated, AI-assisted review passes. None is an independent human review.
+> There is no human-participant study and no listening claim.
 
-**Status (2026-12-07).** `manuscript.md` is a draft preprint, not submitted and not peer reviewed. It describes the system at one pinned build (`f30c9b8d`, see manuscript section 3) and reports an offline audit on one machine. Paper v2 will add the Round 6 evidence (42 preregistered offline experiments). Their rules and pre-run notes are fixed in [v2/](v2/README.md); none of their results exists yet. There is no human-participant study and no listening claim. All reviews in this folder are simulated, AI-assisted review passes, not independent human peer review.
+## What this package is
 
-## Six ways in
+The paper package is a small set of plain Markdown files. Together they hold the internal RC1 paper, the claims and
+their literature, the run inventory, the disclosure log, the reviews, the findings handed to engineering and the
+design of the later study. The set has 11 files, listed below. Registered and frozen records sit beside them and
+are read-only.
 
-| You want to | Start with | Then |
+The folder is in transition. The consolidation plan (section 6 of
+[../research-review-audit/rev06-16-internal-paper-plan.md](../research-review-audit/rev06-16-internal-paper-plan.md),
+with [../research-review-audit/consolidation-map-addendum.md](../research-review-audit/consolidation-map-addendum.md))
+merges the older files into the 11 and then deletes them. Until that cut, the older files stay at their paths,
+because tests, scripts and frozen records read them by name. Do not move or rename any of them by hand.
+
+## How to read a claim: evidence labels
+
+Every paragraph of the manuscript carries one of these labels in its text.
+
+| Label | Meaning | It can say | It never says |
+|---|---|---|---|
+| **Observed** | A run record or log shows it happened, with a count and a denominator. | ran, produced, refused, matched, failed | that the design works |
+| **Product test** | A repository test, gate or by-construction check passes. | passes, enforces, rejects by construction | that it is evidence of benefit |
+| **Exploratory association** | A comparison or contrast in exploratory data, with an estimate and an interval. | was associated with, differed by, was higher in this sample | confirms, proves, causes, improves; "significant" without "exploratory, unadjusted" or "Holm-adjusted, exploratory" |
+| **Literature** | Another work's finding, with a locator and its directness (direct or indirect). | reports, found, in [setting] | that it supports MidiGenesis |
+| **Post-hoc explanation** | A reason offered after the result was seen. | may explain, is consistent with | "because" as a fact |
+| **Untested hypothesis** | A claim no run has tested. | we expect, is untested, would be tested by | any result verb |
+
+Registered entries keep their registered names, such as "primary" or "family". Those names are facts about the
+registration. Their RC1 results are still exploratory.
+
+## The 11 files
+
+| # | File | What it holds |
 |---|---|---|
-| Read the paper | [manuscript.md](manuscript.md) | [scope.md](scope.md), [researchquestions.md](researchquestions.md) |
-| Understand the argument | [argument-map.md](argument-map.md) (20 claims, 80 reasons) | one file per claim in [argument-nodes/](argument-nodes/); the full outline with every evidence slot in [assertionoutline.md](assertionoutline.md) |
-| Inspect the experiments and results | [experiments.md](experiments.md) | [preregistration.json](preregistration.json), [deviations.md](deviations.md), [artifact-manifest.json](artifact-manifest.json), scripts in [exp/](exp/) |
-| Check the sources | [SOURCES.md](SOURCES.md) (human-readable view of the source register) | [bibliography.bib](bibliography.bib), [sources.json](sources.json), [evidence-register.json](evidence-register.json), [claim-evidence-matrix.csv](claim-evidence-matrix.csv) |
-| Reproduce | [v2/reproduction-plan.md](v2/reproduction-plan.md) and [v2/reproduction-rules.md](v2/reproduction-rules.md) | tools in [tools/](tools/); experiment runners under `scripts/experiments/` |
-| See the criticism and the limits | [../research-review.md](../research-review.md) (advisory review, 2026-12-07) | the review history below; [counterarguments.md](counterarguments.md); [v2/limitations-prerun.md](v2/limitations-prerun.md) |
+| 1 | `README.md` | This guide: status, labels, file map, read-only records, data rules, rebuild steps, closeout record. |
+| 2 | [manuscript.md](manuscript.md) | The internal RC1 paper, main text only. |
+| 3 | [technical-report.md](technical-report.md) | Everything the main text points to: system and method detail, per-experiment detail, full related work, historical grades, verification notes. |
+| 4 | [assertionoutline.md](assertionoutline.md) | The claim appendix: 20 claims and 80 reasons, with their counted literature links, review verdicts, counterarguments and red-team dispositions. |
+| 5 | [experiments.md](experiments.md) | Run and coverage inventory: X1-X8 and every RC1 entry, with denominators, artifact paths and sha256, and the registration chronology. |
+| 6 | [deviations.md](deviations.md) | The disclosure log. Append-only. |
+| 7 | [SOURCES.md](SOURCES.md) | Source register view and literature method. It becomes `sources.md` at the cut (a rename). |
+| 8 | [reviews.md](reviews.md) | Every review wave and audit, with findings and their actual dispositions. |
+| 9 | [candidate-studies.md](candidate-studies.md) | Designs for the later study, kept and rejected, with reasons; reproduction principles. |
+| 10 | [findings-backlog.md](findings-backlog.md) | Findings handed to engineering, with evidence, acceptance tests and current disposition. |
+| 11 | [../songwriter-guide.md](../songwriter-guide.md) | How an AI makes songs and albums with MidiGenesis; measured engine notes. |
 
-## What is measured, what is design, what is not tested
+Files 8, 9 and 10 are marked as drafts for the consolidation. They become final at the cut.
 
-- **Measured** (with run records): the offline audit in `manuscript.md` (seven preregistered experiments and the replay of 183 recorded LLM plans), and the source audit (reread records and fixes per claim in `archive/reread-audit/`).
-- **Design rationale**: the 20 claims and their literature support (`argument-map.md`, `assertionoutline.md`). Literature support is not evidence about MidiGenesis itself.
-- **Fixed but not yet run**: the Round 6 experiments and their grading rules (`v2/decision-rules.md`, `v2/deviation-log.md`, `v2/regrade-worksheet.md`), and the paid supplement (`v2/paid-supplement-draft.md`).
-- **Not tested**: musical quality as judged by people, a matched live comparison of agents or models (limitation L17), general superiority over other systems, and reproduction on a second host (planned, `v2/reproduction-plan.md`).
+## Frozen and registered records (read-only)
 
-## Review history (oldest first; every wave is kept as written)
+These files are registration or frozen records. **Do not edit them.** The two deviation logs take appended rows
+only. None is deleted. Several are cited by sha256, so any byte change breaks a recorded hash.
 
-| Record | What it is |
+| File | Why it is read-only |
 |---|---|
-| [adversarial-review.md](adversarial-review.md), [validation-report.md](validation-report.md), [final-audit.md](final-audit.md) | first program-committee style review, validation pass and citation audit (2026-12-03) |
-| [manuscript-node-audit.md](manuscript-node-audit.md), [novelty-matrix.md](novelty-matrix.md) | alignment of the manuscript to the 20 claims; closest-work comparison |
-| [archive/review-wave1/](archive/review-wave1/) | first simulated referee wave (six reviewer roles), answers G1-G6 and grade decisions |
-| [archive/review-wave2/](archive/review-wave2/) | second simulated referee wave (five roles), fact audits A-E, citation health, answers H1-H6 |
-| [archive/reread-audit/](archive/reread-audit/) | per-claim reread and fix dossiers; `archive/reread-audit/manifest.json` records what was reread |
-| [evidence/literature/](evidence/literature/) | per-claim literature records, opposing (red-team) literature reviews and review rounds; the candidate searches are kept, including empty ones |
-| [redteam-register.md](redteam-register.md) | every red-team finding and its disposition |
-| [../research-review.md](../research-review.md) | adversarial review and full-text audit plan, 2026-12-07 (advisory) |
+| [../round6/experiments-r6.md](../round6/experiments-r6.md) | The experiment registration of 42 entries. Each entry is frozen by its sha256. |
+| [deviations.md](deviations.md) | The disclosure log (file 6). Append-only. |
+| [v2/deviation-log.md](v2/deviation-log.md) | The registered deviation log of the experiments. Append-only. |
+| [v2/decision-rules.md](v2/decision-rules.md) | Grading rules fixed before any result. Cited by sha256. |
+| [v2/rp031-protocol.md](v2/rp031-protocol.md) | RP-031 protocol, stage 1 of the paid supplement. Cited by sha256. |
+| [v2/paid-supplement-draft.md](v2/paid-supplement-draft.md) | Paid supplement protocol. Cited by sha256. |
+| [v2/paid-supplement-row-draft.md](v2/paid-supplement-row-draft.md) | Registration row text of the paid supplement, approved by the owner. |
+| [v2/rp031-stage1-commands.md](v2/rp031-stage1-commands.md) | RP-031 stage 1 commands, fixed before any paid call. |
 
-## Data, sources and privacy
+Engineering keeps its own frozen contracts under `../engineering/` (for example
+`../engineering/rounds/round6/contracts/*.frozen.json`). Research does not edit them.
 
-- The cached PDFs are not in this repository. `docs/lab/pdf/` is a local, gitignored cache, and a private copy is kept outside this repository. Public records cite DOIs, arXiv ids and official URLs.
-- Raw run outputs live in the gitignored `out/` tree. This repository keeps their paths and sha256 values only.
-- The sealed Round 6 holdout is never read, listed or copied for any paper work until its runs of record are done.
+## Data, privacy and the source cache
 
-## Which file is authoritative
+- **Source PDFs.** The PDF cache is private and is not distributed. `docs/lab/pdf` is a gitignored local folder; a
+  private copy is kept outside this repository. No PDF or text extract is committed. Records cite DOIs, arXiv ids and
+  official URLs. The `cache_file` names in the source register reveal no content.
+- **Paid-run results.** Outputs and logs of paid runs are kept in a private results repository, not here.
+- **Run outputs.** Raw outputs of offline runs stay in the gitignored `out/` tree. This repository keeps only their
+  paths and sha256 values.
+- **No prompt or answer text.** No prompt text or model answer text from any run is committed. Records hold counts,
+  hashes, costs and status codes.
+- **Holdout.** The experiments' holdout is sealed.
+- **Licence.** The repository is MIT. No copied music, corpora or source text is included.
 
-| Topic | Authoritative | Derived views (do not edit by hand) |
+## Rebuilding the generated files
+
+Two scripts write the generated files. Run both with `python -I` from `docs/lab/paper`. Do not edit their outputs by
+hand. A C++ port in the feature backlog replaces both scripts; update this section then.
+
+| Command | Reads | Writes |
 |---|---|---|
-| Evidence links and their review verdicts | `evidence/literature/C##.json` (worker records) and `evidence/literature/review-*.json` (independent reviews) | `evidence-register.json`, `claim-evidence-matrix.csv`, `bibliography.bib`, `assertionoutline.md`, `counterarguments.md`, `validation-report.md`, `redteam-register.*`, `search-log.jsonl`, `screening.csv`, all written by `tools/integrate.py` |
-| Source register | the same `evidence/literature/` records plus `novelty-matrix.md` | `sources.json`, `sources.csv`, `SOURCES.md`, written by `tools/build_sources.py` |
-| Argument | `argument-nodes/C01..C20.md` (per claim) and `argument-map.md` (combined thesis) | none; `assertionoutline.md` lists the evidence slots |
-| Experiment plan (paper v1) | `preregistration.json` | `experiments.md` narrative |
-| Round 6 grading rules and pre-run notes | `v2/decision-rules.md`, `v2/deviation-log.md`, `v2/regrade-worksheet.*` (all fixed before any result) | `v2/sections-5-7-draft.md` (placeholders) |
-| Research work items | `ledger.json` | none |
+| `python -I tools/integrate.py` | the per-claim literature records `evidence/literature/C##.json` and their independent reviews `evidence/literature/review-*.json` | `evidence-register.json`, `claim-evidence-matrix.csv`, `bibliography.bib`, `search-log.jsonl`, `screening.csv`, `counterarguments.md`, `validation-report.md`, `assertionoutline.md`, `redteam-register.md`, `redteam-register.json` |
+| `python -I tools/build_sources.py --offline` | the same records, `novelty-matrix.md`, `bibliography.bib`, `evidence-register.json` | `sources.json`, `sources.csv`, `SOURCES.md` |
 
-A file inventory of the whole lab, with sizes, content hashes, owners and reference counts, is kept in [../process/cleanup-2026-12/lab-inventory.csv](../process/cleanup-2026-12/lab-inventory.csv).
+Run `integrate.py` first. A link counts only if its independent reviewer verified it; unreviewed links never count.
+
+`--offline` forbids every network request. The script uses the resolution cache already stored in `sources.json`. It
+looks up cached PDFs in `docs/lab/pdf` and stops if that folder is missing. A reader without the private cache can
+read the register but cannot rerun this step.
+
+`assertionoutline.md` is still regenerated by `integrate.py` today. After the cut it is kept by hand until a C++ tool
+from the feature backlog renders it.
+
+## RC1 closeout record
+
+This section is a placeholder. It is filled at the X06 closeout and replaces the research work-item ledger
+(`ledger.json`).
+
+Two working files will merge into this section later:
+
+- [../research-review-audit/x06-research-closeout-checklist.md](../research-review-audit/x06-research-closeout-checklist.md):
+  the sign-off, counts and locators.
+- [../research-review-audit/doc-cut-decision-packet.md](../research-review-audit/doc-cut-decision-packet.md): the
+  owner's documentation-cut decisions and the history locator table (deleted path, last commit, where its content
+  now lives).
+
+Both are still in use. Their merge waits until X06 ends and the owner has ruled on the packet. Until then, read them
+at those paths.
+
+## Merged from docs/lab/paper/v2/README.md (RP-223 wave 2, 2026-12-10)
+
+This section holds the full text of `docs/lab/paper/v2/README.md` as it stood before RP-223 wave 2; that file now only points here. Headings are moved two levels down and relative links are rewritten for this folder; nothing else changed.
+
+### Paper v2 pre-build (RP-184, 2026-12-05)
+
+Built before the Round 6 evidence pack (R6-090) exists, so that the Paper v2 update after results land is
+substitution and branch selection, and so that the grading rules were fixed before any result was seen. Nothing here
+contains a Round 6 result. The manuscript (`../manuscript.md`, pinned to build f30c9b8d) is not changed by this
+pre-build.
+
+#### Contents
+
+| File | What it is |
+|---|---|
+| `decision-rules.md` | Preregistered rules: reason grade (G-1), claim aggregation (G-2), current flags (G-3), outcome rules for family reasons (O-1..O-6 with modifiers M-1..M-4), other entries (W, L, OPT, U-1), combination (C-1..C-4), round-level statement (RL-1), deviations (D-1), freeze (F-1). Frozen by sha256 in `specs/rp-184-paper-v2-prebuild/status.md`. |
+| `regrade-worksheet.csv` | 80 reasons: current links, flags and grades, mapped entries, family, support predicate, rule ids, grade per outcome branch, empty result columns. |
+| `regrade-worksheet.md` | The same, grouped by claim, with each claim's best and worst grade reachable by rule. |
+| `sections-5-7-draft.md` | Paper v2 results (5), claim regrade (6) and discussion (7); numbers only as placeholders; one conditional branch per outcome. |
+| `placeholders.md` | Every placeholder (486 tokens): schema source, field and producing entry or feature. |
+| `redteam-brief.md` | Blind red team (four lenses) on the filled sections. |
+| `factcheck-brief.md` | Two independent fact checks of every number and branch against the pack. |
+| `deviation-log.md` | Empty log for departures from the rules (D-1). |
+| `limitations-prerun.md` | Limitations known before the runs of record (design, named entries, run-dependent placeholders), for section 7.3 at fill time. |
+| `equivalence-checklist.md` | Per-entry acceptance for the Round 7 experiment-code migration before the freeze: allowed inputs (no-peek), required matches, methods to port, pinned behaviours. |
+| `rp031-protocol.md` | RP-031 exploratory paid pilot protocol (draft; frozen by a deviation-log row after MG-769 and the route items). |
+
+Mapping (from the 42 frozen entries): 16 reasons are the family of a contrast entry and can be strengthened (C13-R1
+has two members, E43 and E59); 49 reasons are listed by some entry but are the family of none and can only be weakened
+or stay; 15 reasons are mapped by no entry and are unmoved by Round 6 (C02-R2, C04-R1, C04-R2, C05-R4, C06-R2, C07-R4,
+C08-R3, C09-R3, C09-R4, C10-R2, C16-R2, C16-R4, C19-R1, C19-R3, C19-R4). The grade rules reproduce 20 of 20 round 2
+claim grades. Reachable range by rule: only C04 can rise (B to A, via E47 on C04-R3 with a robust, reproduced
+support); at worst, with every contrast contrary and every check failed but all narrowings applied, nine claims fall
+to C and none to D.
+
+#### Order of use after R6-090
+
+1. Confirm the pack is final: release-manifest.json present, reproduce outcome recorded, E26 and E39 results present
+   (missing E26 or E39 is allowed; M-2 and M-3 then apply). Record the pack commit in `deviation-log.md`'s header
+   note (not a deviation).
+2. Confirm the placeholder field paths against the implemented JSON (they follow the prompts' prose wording; see
+   ruling R-10). A renamed field is a mapping note, not a deviation.
+3. Fill the empty result columns of `regrade-worksheet.csv` from the claim table, family table, result directories
+   (deviations.md for fallback use), E39 and E26.
+4. Apply `decision-rules.md` C-1 per reason and G-2 per claim; write `effect`, `reason_grade_after`,
+   `claim_grade_after`. Any departure goes to `deviation-log.md` first.
+5. In `sections-5-7-draft.md`, keep one branch per entry, substitute placeholders, fill section 6 from the worksheet.
+6. Run `factcheck-brief.md` (two agents), correct to the pack, re-apply rules where a correction changes a branch.
+7. Strip branch labels and rule references into `redteam/input.md`; run `redteam-brief.md` (four agents); answer each
+   objection (a, b or c); an unanswered major objection sets its reason to D (C-4).
+8. Move the filled sections into the manuscript, update claim-strength.md with a round 3 table, the paper's Table A1
+   and `docs/lab/round6/paper-code-mismatches.md` as needed (outside this pre-build).
+
+#### Expected tail effort
+
+About one working day of research-lead time after R6-090: steps 1-5 about 2-3 h (mostly substitution and branch
+selection; 17 contrast and 25 other entries), step 6 about 1 h of agent time plus 30 min review, step 7 about 1-2 h of
+agent time plus answering (depends on objections), step 8 about 1-2 h. No new analysis, rule or wording design is
+expected in the tail.
+
+#### Conservative rulings for ambiguous frozen fields
+
+Where the frozen entries, Conventions or claim-table rules leave a choice open, the rule takes the outcome that cannot
+strengthen a claim:
+
+- **R-1 Fallback methods.** The frozen fields say a fallback is used only as a logged deviation but not whether its
+  result counts. A support reached through a fallback never adds a link (M-1); nulls and contraries still count.
+- **R-2 Specification-curve labels (E39).** E39 never moves a claim, but its labels qualify supports: only `robust`
+  gives a direct link, `mixed` or a missing label an indirect one, `fragile` none plus a concession (M-2).
+- **R-3 Failed checks, censuses, verification checks and re-analyses.** These weights never move a claim; when their
+  frozen contrary text narrows wording, the listed reasons are still flagged conceded (W-2), since a concession cannot
+  strengthen. The listing is applied to every reason the entry lists because most contrary texts name claims, not
+  reasons.
+- **R-4 Contrast entries on reasons outside their family.** Every contrast entry's moves field names only its
+  family, so other listed reasons can only be weakened (L-1, L-2).
+- **R-5 Raw support that fails after Holm.** The claim-table rules do not name a status for it; it counts as "holds"
+  (no link), never as support (O-2).
+- **R-6 Null outcomes whose frozen null text reads "n/a" or "claim unchanged"** (for example E05, E06, E08): the null
+  still flags the family reason conceded (O-3), with one sentence on the result at the stated MDE.
+- **R-7 E26 rerun differences.** Any differing content file, or E26 missing for an entry, blocks a link from that
+  entry (M-3).
+- **R-8 Concessions and claim caps.** No Round 6 outcome lifts an existing concession, design-property flag or claim
+  cap (G-5); only the research lead can, by a logged deviation.
+- **R-9 Within-family conflicts.** A contrary member makes the reason fall regardless of supporting members (C-2),
+  matching the claim-table rule that any contrary gives `measured: contrary`.
+- **R-10 Schema field names.** The prompts describe result files, the family table, the claim table and the manifest
+  in prose; the placeholder paths are named from that prose and must be confirmed against the implemented JSON
+  (step 2) before substitution.
+- **R-11 Reason grades.** claim-strength.md grades claims only; reason grades are derived with the same rubric and
+  the derivation is calibrated to reproduce all 20 claim grades (G-4).
+
+#### Commit ids after the 2026-12-05 history rewrite (RP-187)
+
+2026-12-05: engineering rewrote the repository history (owner-directed), so every commit has a new id; file content
+is identical at the new ids except `.autonomy/evidence`, `.autonomy/checkpoints` and `.autonomy/logs`, which left the
+history and are kept local only. RP-187 re-pointed the commit ids in research-owned files to the new ids at the same
+length. Later the same day the owner directed that the frozen files be re-pointed too and the map deleted:
+`docs/lab/paper/preregistration.json` and `docs/lab/paper/exp/x8-plan.md` changed only in their commit ids (one each;
+map-substituted old bytes equal the new bytes) and their hashes were updated in `artifact-manifest.json` and
+`exp/x8-results.json`. `decision-rules.md` cites no commit and keeps its sha256. Counts: `specs/rp-187-commit-repoint/status.md`.

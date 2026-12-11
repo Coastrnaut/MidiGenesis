@@ -630,6 +630,12 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
         r.message = "cannot start " + program + ": cannot start a reader thread";
         return r;
     }
+    if (options.onStarted) {
+        FILETIME created{}, exited{}, kernel{}, user{};
+        const std::string start =
+            GetProcessTimes(pi.hProcess, &created, &exited, &kernel, &user) ? std::to_string(fileTime(created)) : std::string();
+        options.onStarted(static_cast<long long>(pi.dwProcessId), start);
+    }
     ResumeThread(pi.hThread);
     CloseHandle(pi.hThread);
 
@@ -686,6 +692,41 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
     }
     r.kind = RunKind::Exited;
     return r;
+}
+
+// MG-1151: own-PID process control (contracts/ne6-restart.md of MG-1151).
+std::optional<std::string> processStartTime(long long pid) {
+    if (pid <= 0) return std::nullopt;
+    HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, static_cast<DWORD>(pid));
+    if (!h) return std::nullopt;
+    std::optional<std::string> out;
+    DWORD code = 0;
+    FILETIME created{}, exited{}, kernel{}, user{};
+    if (GetExitCodeProcess(h, &code) && code == STILL_ACTIVE && GetProcessTimes(h, &created, &exited, &kernel, &user))
+        out = std::to_string(fileTime(created));
+    CloseHandle(h);
+    return out;
+}
+
+StopOutcome stopRecordedProcess(long long pid, const std::string& startTime) {
+    if (pid <= 0) return StopOutcome::not_alive;
+    HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_TERMINATE | SYNCHRONIZE, FALSE, static_cast<DWORD>(pid));
+    if (!h) return processStartTime(pid) ? StopOutcome::failed : StopOutcome::not_alive;
+    DWORD code = 0;
+    FILETIME created{}, exited{}, kernel{}, user{};
+    StopOutcome result = StopOutcome::failed;
+    if (!GetExitCodeProcess(h, &code) || code != STILL_ACTIVE) {
+        result = StopOutcome::not_alive;
+    } else if (GetProcessTimes(h, &created, &exited, &kernel, &user)) {
+        // The same handle is compared and terminated, so the PID cannot be reused between the two steps.
+        if (std::to_string(fileTime(created)) != startTime) result = StopOutcome::pid_reused;
+        else if (TerminateProcess(h, 1)) {
+            WaitForSingleObject(h, 5000);
+            result = StopOutcome::stopped;
+        }
+    }
+    CloseHandle(h);
+    return result;
 }
 
 }  // namespace mg::platform

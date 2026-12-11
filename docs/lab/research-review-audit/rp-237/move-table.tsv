@@ -1,0 +1,541 @@
+# RP-237 move table: RP-189 records (walk commit 23c675bff) still tracked at research/paper aae322e60, 2026-12-10 EST; readers = tracked text files holding the full path (listings excluded); nothing moved; method in README.md
+path	rp189_class	doc_readers	eng_doc_readers	code_readers	spec_readers	ledger_readers	manifest_readers	verdict	reasons	proposed_path
+docs/lab/agents/steering/2026-12-06.md	dated-record	3	1	0	0	0	0	blocked: engineering doc readers		docs/lab/history/agents/steering/2026-12-06.md
+docs/lab/paper/archive/reread-audit/FIXER-BRIEF.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/FIXER-BRIEF.md
+docs/lab/paper/archive/reread-audit/READER-BRIEF.md	dated-record	0	0	0	1	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/README.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/README.md
+docs/lab/paper/archive/reread-audit/fixes-C01.md	dated-record	0	0	0	1	1	0	stays	cited by a spec folder (gated specs are not edited); cited by a ledger record	
+docs/lab/paper/archive/reread-audit/fixes-C02.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C02.md
+docs/lab/paper/archive/reread-audit/fixes-C03.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C03.md
+docs/lab/paper/archive/reread-audit/fixes-C04.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C04.md
+docs/lab/paper/archive/reread-audit/fixes-C05.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C05.md
+docs/lab/paper/archive/reread-audit/fixes-C06.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C06.md
+docs/lab/paper/archive/reread-audit/fixes-C07.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C07.md
+docs/lab/paper/archive/reread-audit/fixes-C08.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C08.md
+docs/lab/paper/archive/reread-audit/fixes-C09.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C09.md
+docs/lab/paper/archive/reread-audit/fixes-C10.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C10.md
+docs/lab/paper/archive/reread-audit/fixes-C11.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C11.md
+docs/lab/paper/archive/reread-audit/fixes-C12.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C12.md
+docs/lab/paper/archive/reread-audit/fixes-C13.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C13.md
+docs/lab/paper/archive/reread-audit/fixes-C14.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C14.md
+docs/lab/paper/archive/reread-audit/fixes-C15.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C15.md
+docs/lab/paper/archive/reread-audit/fixes-C16.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C16.md
+docs/lab/paper/archive/reread-audit/fixes-C17.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C17.md
+docs/lab/paper/archive/reread-audit/fixes-C18.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C18.md
+docs/lab/paper/archive/reread-audit/fixes-C19.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C19.md
+docs/lab/paper/archive/reread-audit/fixes-C20.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/reread-audit/fixes-C20.md
+docs/lab/paper/archive/reread-audit/manifest.json	frozen	8	0	1	11	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; code reader; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C01.json	frozen	2	0	0	3	1	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited); cited by a ledger record	
+docs/lab/paper/archive/reread-audit/reread-C02.json	frozen	1	0	0	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C03.json	frozen	1	0	0	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C04.json	frozen	1	0	0	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C05.json	frozen	1	0	1	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; code reader; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C06.json	frozen	1	0	0	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C07.json	frozen	1	0	0	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C08.json	frozen	0	0	0	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C09.json	frozen	1	0	0	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C10.json	frozen	1	0	0	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C11.json	frozen	1	0	0	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C12.json	frozen	1	0	0	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C13.json	frozen	1	0	0	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C14.json	frozen	1	0	0	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C15.json	frozen	1	0	0	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C16.json	frozen	1	0	0	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C17.json	frozen	1	0	0	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C18.json	frozen	1	0	0	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C19.json	frozen	1	0	0	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-C20.json	frozen	1	0	0	1	0	1	stays	hash-pinned: a9 Q14: _pin block with register_sha256; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/archive/reread-audit/reread-summary.md	dated-record	1	0	0	6	1	1	stays	named by a manifest or frozen file; cited by a spec folder (gated specs are not edited); cited by a ledger record	
+docs/lab/paper/archive/review-wave1/BRIEF-answer.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave1/BRIEF-answer.md
+docs/lab/paper/archive/review-wave1/BRIEF-reviewer.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave1/BRIEF-reviewer.md
+docs/lab/paper/archive/review-wave1/BRIEF-verifier.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave1/BRIEF-verifier.md
+docs/lab/paper/archive/review-wave1/README.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave1/README.md
+docs/lab/paper/archive/review-wave1/agents.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave1/agents.md
+docs/lab/paper/archive/review-wave1/answers-G1.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave1/answers-G1.md
+docs/lab/paper/archive/review-wave1/answers-G2.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave1/answers-G2.md
+docs/lab/paper/archive/review-wave1/answers-G3.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave1/answers-G3.md
+docs/lab/paper/archive/review-wave1/answers-G4.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave1/answers-G4.md
+docs/lab/paper/archive/review-wave1/answers-G5.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave1/answers-G5.md
+docs/lab/paper/archive/review-wave1/answers-G6.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave1/answers-G6.md
+docs/lab/paper/archive/review-wave1/claim-strength.md	dated-record	1	0	0	4	1	0	stays	cited by a spec folder (gated specs are not edited); cited by a ledger record	
+docs/lab/paper/archive/review-wave1/ethics.md	dated-record	0	0	1	0	0	0	stays	code reader	
+docs/lab/paper/archive/review-wave1/hci.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave1/hci.md
+docs/lab/paper/archive/review-wave1/mir.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave1/mir.md
+docs/lab/paper/archive/review-wave1/objections.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave1/objections.md
+docs/lab/paper/archive/review-wave1/stats.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave1/stats.md
+docs/lab/paper/archive/review-wave1/systems.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave1/systems.md
+docs/lab/paper/archive/review-wave2/BRIEF-answer.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/BRIEF-answer.md
+docs/lab/paper/archive/review-wave2/BRIEF-fact-audit.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/BRIEF-fact-audit.md
+docs/lab/paper/archive/review-wave2/BRIEF-referee.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/BRIEF-referee.md
+docs/lab/paper/archive/review-wave2/BRIEF-verifier.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/BRIEF-verifier.md
+docs/lab/paper/archive/review-wave2/README.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/README.md
+docs/lab/paper/archive/review-wave2/answers-H1.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/answers-H1.md
+docs/lab/paper/archive/review-wave2/answers-H2.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/answers-H2.md
+docs/lab/paper/archive/review-wave2/answers-H3.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/answers-H3.md
+docs/lab/paper/archive/review-wave2/answers-H4.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/answers-H4.md
+docs/lab/paper/archive/review-wave2/answers-H5.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/answers-H5.md
+docs/lab/paper/archive/review-wave2/answers-H6.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/answers-H6.md
+docs/lab/paper/archive/review-wave2/cc.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/cc.md
+docs/lab/paper/archive/review-wave2/citation-health-lead.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/citation-health-lead.md
+docs/lab/paper/archive/review-wave2/citation-health.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/citation-health.md
+docs/lab/paper/archive/review-wave2/daw.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/daw.md
+docs/lab/paper/archive/review-wave2/fact-fixes.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/fact-fixes.md
+docs/lab/paper/archive/review-wave2/law.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/law.md
+docs/lab/paper/archive/review-wave2/objections.md	dated-record	0	0	0	0	1	0	stays	cited by a ledger record	
+docs/lab/paper/archive/review-wave2/pl.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/pl.md
+docs/lab/paper/archive/review-wave2/rse.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/paper/archive/review-wave2/rse.md
+docs/lab/paper/artifact-manifest.json	frozen	6	0	2	4	1	1	stays	hash-pinned: a9 Q10: named by preregistration.json, holds sha256 pins; named by a manifest or frozen file; code reader; cited by a spec folder (gated specs are not edited); cited by a ledger record	
+docs/lab/paper/deviations.md	registered	50	7	5	9	1	1	stays	registration path; allow-list registration; named by a manifest or frozen file; code reader; cited by a spec folder (gated specs are not edited); cited by a ledger record	
+docs/lab/paper/exp/briefs.json	frozen	6	0	1	0	1	1	stays	hash-pinned: a9 Q12: sha256 in artifact-manifest.json; named by a manifest or frozen file; code reader; cited by a ledger record	
+docs/lab/paper/exp/briefs.py	frozen	0	1	0	0	0	1	stays	hash-pinned: a9 Q11: named by preregistration.json, sha256 in artifact-manifest.json; allow-list hash-pin; named by a manifest or frozen file	
+docs/lab/paper/exp/common.py	frozen	2	1	0	1	0	0	stays	hash-pinned: a9 Q12: sha256 in artifact-manifest.json; allow-list hash-pin; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/exp/posthoc_genre.py	frozen	6	1	0	0	0	0	stays	hash-pinned: a9 Q12: sha256 in artifact-manifest.json	
+docs/lab/paper/exp/posthoc_x3_levels.py	frozen	0	1	0	1	0	0	stays	hash-pinned: a9 Q12: sha256 in artifact-manifest.json; allow-list hash-pin; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/exp/posthoc_x5_losses.py	frozen	0	1	0	0	0	0	stays	hash-pinned: a9 Q12: sha256 in artifact-manifest.json	
+docs/lab/paper/exp/posthoc_x7_null.py	frozen	0	1	0	0	0	0	stays	hash-pinned: a9 Q12: sha256 in artifact-manifest.json	
+docs/lab/paper/exp/stats.py	frozen	1	1	2	3	1	0	stays	hash-pinned: a9 Q12: sha256 in artifact-manifest.json; allow-list hash-pin; code reader; cited by a spec folder (gated specs are not edited); cited by a ledger record	
+docs/lab/paper/exp/x12_analyze.py	frozen	0	1	0	0	0	1	stays	hash-pinned: a9 Q12: sha256 in artifact-manifest.json; named by a manifest or frozen file	
+docs/lab/paper/exp/x12_run.py	frozen	0	1	3	1	0	1	stays	hash-pinned: a9 Q12: sha256 in artifact-manifest.json; named by a manifest or frozen file; code reader; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/exp/x3_run.py	frozen	0	1	0	2	0	1	stays	hash-pinned: a9 Q12: sha256 in artifact-manifest.json; allow-list hash-pin; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/exp/x4_run.py	frozen	2	1	1	1	0	1	stays	hash-pinned: a9 Q12: sha256 in artifact-manifest.json; allow-list hash-pin; named by a manifest or frozen file; code reader; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/exp/x567_run.py	frozen	1	1	0	1	0	1	stays	hash-pinned: a9 Q12: sha256 in artifact-manifest.json; allow-list hash-pin; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/exp/x8-plan.md	frozen	1	0	0	7	0	1	stays	hash-pinned: a9 Q13: hash-pinned X8 plan and results; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/exp/x8-results.json	frozen	5	1	4	4	1	1	stays	hash-pinned: a9 Q13: hash-pinned X8 plan and results; named by a manifest or frozen file; code reader; cited by a spec folder (gated specs are not edited); cited by a ledger record	
+docs/lab/paper/exp/x8_analyze.py	frozen	1	1	0	2	0	0	stays	hash-pinned: a9 Q12: sha256 in artifact-manifest.json; allow-list hash-pin; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/exp/x8_run.py	frozen	3	1	0	7	0	0	stays	hash-pinned: a9 Q12: sha256 in artifact-manifest.json; allow-list hash-pin; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/preregistration.json	frozen	8	0	1	4	1	2	stays	hash-pinned: a9 Q8: record R8, frozen or pinned by sha256; named by a manifest or frozen file; code reader; cited by a spec folder (gated specs are not edited); cited by a ledger record	
+docs/lab/paper/v2/decision-rules.md	frozen	13	1	0	10	0	1	stays	hash-pinned: a9 Q3: record R3, frozen or pinned by sha256; allow-list hash-pin; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/v2/deviation-log.md	registered	24	4	6	35	2	2	stays	registration path; allow-list registration; named by a manifest or frozen file; code reader; cited by a spec folder (gated specs are not edited); cited by a ledger record	
+docs/lab/paper/v2/paid-supplement-draft.md	frozen	14	0	0	1	0	1	stays	hash-pinned: a9 Q5: record R5, frozen or pinned by sha256; allow-list hash-pin; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/v2/paid-supplement-row-draft.md	frozen	3	0	0	0	0	0	stays	hash-pinned: a9 Q6: record R6, frozen or pinned by sha256; allow-list hash-pin	
+docs/lab/paper/v2/reproduction-rules.md	frozen	16	3	18	7	0	0	stays	hash-pinned: a9 Q15: read and hashed by mg_evidence reproduce; allow-list hash-pin; code reader; cited by a spec folder (gated specs are not edited)	
+docs/lab/paper/v2/rp031-protocol.md	frozen	12	0	0	1	1	1	stays	hash-pinned: a9 Q4: record R4, frozen or pinned by sha256; allow-list hash-pin; named by a manifest or frozen file; cited by a spec folder (gated specs are not edited); cited by a ledger record	
+docs/lab/paper/v2/rp031-stage1-commands.md	frozen	10	0	0	3	1	0	stays	hash-pinned: a9 Q7: record R7, frozen or pinned by sha256; allow-list hash-pin; cited by a spec folder (gated specs are not edited); cited by a ledger record	
+docs/lab/process/cleanup-2026-12/docs-inventory.md	dated-record	2	0	0	0	0	0	can move		docs/lab/history/process/cleanup-2026-12/docs-inventory.md
+docs/lab/process/cleanup-2026-12/path-map.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/process/cleanup-2026-12/path-map.md
+docs/lab/process/cleanup-2026-12/scripts-inventory.md	dated-record	2	2	3	2	1	0	stays	code reader; cited by a spec folder (gated specs are not edited); cited by a ledger record	
+docs/lab/process/documentation-modernization.md	parked	2	2	0	3	0	0	stays	cited by a spec folder (gated specs are not edited); parked documentation-system record (owner: never deleted or archived in a restructure)	
+docs/lab/research-review-audit/agents-1210/a1-rc1-analysis-status.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210/a1-rc1-analysis-status.md
+docs/lab/research-review-audit/agents-1210/a2-xc04-05-reconciliation.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210/a2-xc04-05-reconciliation.md
+docs/lab/research-review-audit/agents-1210/a3-disclosure-addendum-draft.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210/a3-disclosure-addendum-draft.md
+docs/lab/research-review-audit/agents-1210/a4-offline-and-closeout-tracker.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210/a4-offline-and-closeout-tracker.md
+docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md
+docs/lab/research-review-audit/agents-1210/a6-r8-1102-1103-1083h-draft.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210/a6-r8-1102-1103-1083h-draft.md
+docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md
+docs/lab/research-review-audit/agents-1210/a8-study400-plan.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210/a8-study400-plan.md
+docs/lab/research-review-audit/agents-1210/a9-paper-merge-map.md	dated-record	2	0	0	2	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/b1-merge-map-outside-paper.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b1-merge-map-outside-paper.md
+docs/lab/research-review-audit/agents-1210b/b10-songwriter-guide-best-midi-draft.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b10-songwriter-guide-best-midi-draft.md
+docs/lab/research-review-audit/agents-1210b/b100-minors-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b100-minors-log.md
+docs/lab/research-review-audit/agents-1210b/b101-v5-redteam.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b101-v5-redteam.md
+docs/lab/research-review-audit/agents-1210b/b102-r10-research-input.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b102-r10-research-input.md
+docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b102/part-1-methods.md
+docs/lab/research-review-audit/agents-1210b/b102/part-2-coverage-receipts-funds.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b102/part-2-coverage-receipts-funds.md
+docs/lab/research-review-audit/agents-1210b/b103-r12-research-input.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b103-r12-research-input.md
+docs/lab/research-review-audit/agents-1210b/b103/part-1-b1-b2-rows.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b103/part-1-b1-b2-rows.md
+docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md	dated-record	2	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md
+docs/lab/research-review-audit/agents-1210b/b103/part-3-rounds-to-backlog.md	dated-record	0	0	0	2	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.1.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b105/part-1-design-v6.1.md
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.2.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b105/part-1-design-v6.2.md
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.3.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b105/part-1-design-v6.3.md
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.4.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b105/part-1-design-v6.4.md
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md	dated-record	1	0	0	1	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.6.md	dated-record	2	0	0	4	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.7.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b105/part-1-design-v6.7.md
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b105/part-1-design-v6.md
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6-changes.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b105/part-1-v6-changes.md
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.1-dispositions.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b105/part-1-v6.1-dispositions.md
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.2-dispositions.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b105/part-1-v6.2-dispositions.md
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.3-changes.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b105/part-1-v6.3-changes.md
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.4-changes.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b105/part-1-v6.4-changes.md
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.5-dispositions.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b105/part-1-v6.5-dispositions.md
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.6-changes.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b105/part-1-v6.6-changes.md
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.7-changes.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b105/part-1-v6.7-changes.md
+docs/lab/research-review-audit/agents-1210b/b106-rc1-draft-review.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b106-rc1-draft-review.md
+docs/lab/research-review-audit/agents-1210b/b107-terminology-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b107-terminology-log.md
+docs/lab/research-review-audit/agents-1210b/b108-q9-q11-receipt-plans.md	dated-record	0	0	0	3	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/b109-receipt1-refresh.md	dated-record	0	0	0	1	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/b11-newcombe-method10-check.md	dated-record	0	0	0	1	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/b110-v6-redteam.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b110-v6-redteam.md
+docs/lab/research-review-audit/agents-1210b/b111-rc1-fixes-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b111-rc1-fixes-log.md
+docs/lab/research-review-audit/agents-1210b/b113/st-check-v6.1.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b113/st-check-v6.1.md
+docs/lab/research-review-audit/agents-1210b/b114-v6.1-redteam.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b114-v6.1-redteam.md
+docs/lab/research-review-audit/agents-1210b/b115-tr-line-review.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b115-tr-line-review.md
+docs/lab/research-review-audit/agents-1210b/b117-tr-fixes-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b117-tr-fixes-log.md
+docs/lab/research-review-audit/agents-1210b/b118-ms-line-review.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b118-ms-line-review.md
+docs/lab/research-review-audit/agents-1210b/b119-listening-packet-protocol.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b119-listening-packet-protocol.md
+docs/lab/research-review-audit/agents-1210b/b12-o-stated-form-table.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b12-o-stated-form-table.md
+docs/lab/research-review-audit/agents-1210b/b120-v6-methods-citations.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b120-v6-methods-citations.md
+docs/lab/research-review-audit/agents-1210b/b121-v6.2-owner-packet.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b121-v6.2-owner-packet.md
+docs/lab/research-review-audit/agents-1210b/b123-ms-fixes-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b123-ms-fixes-log.md
+docs/lab/research-review-audit/agents-1210b/b124-ms-references-audit.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b124-ms-references-audit.md
+docs/lab/research-review-audit/agents-1210b/b125-listening-protocol-review.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b125-listening-protocol-review.md
+docs/lab/research-review-audit/agents-1210b/b126/st-check-v6.3.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b126/st-check-v6.3.md
+docs/lab/research-review-audit/agents-1210b/b127-references-fixes-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b127-references-fixes-log.md
+docs/lab/research-review-audit/agents-1210b/b128-fulltext-checks.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b128-fulltext-checks.md
+docs/lab/research-review-audit/agents-1210b/b13-t6-readiness-tracker.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b13-t6-readiness-tracker.md
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/README.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b130-draw-fixture/README.md
+docs/lab/research-review-audit/agents-1210b/b131-fulltext-fixes-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b131-fulltext-fixes-log.md
+docs/lab/research-review-audit/agents-1210b/b132-owner-packet-v6.4.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b132-owner-packet-v6.4.md
+docs/lab/research-review-audit/agents-1210b/b133-ms-tr-consistency.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b133-ms-tr-consistency.md
+docs/lab/research-review-audit/agents-1210b/b134-closeout-templates.md	dated-record	1	0	0	2	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/b135-frozen-addons.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b135-frozen-addons.md
+docs/lab/research-review-audit/agents-1210b/b136-h1-literals.md	dated-record	1	0	0	1	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/b137-consistency-fixes-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b137-consistency-fixes-log.md
+docs/lab/research-review-audit/agents-1210b/b138-open-items-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b138-open-items-log.md
+docs/lab/research-review-audit/agents-1210b/b139-tr-review.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b139-tr-review.md
+docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md
+docs/lab/research-review-audit/agents-1210b/b140-v6.4-redteam.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b140-v6.4-redteam.md
+docs/lab/research-review-audit/agents-1210b/b141-h1-registration-draft.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b141-h1-registration-draft.md
+docs/lab/research-review-audit/agents-1210b/b142-tr-fixes-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b142-tr-fixes-log.md
+docs/lab/research-review-audit/agents-1210b/b143-h1-registration-v2.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b143-h1-registration-v2.md
+docs/lab/research-review-audit/agents-1210b/b145-v6.5-closure-check.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b145-v6.5-closure-check.md
+docs/lab/research-review-audit/agents-1210b/b146-alloc-coverage.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b146-alloc-coverage.md
+docs/lab/research-review-audit/agents-1210b/b147-specify-inputs.md	dated-record	0	0	0	10	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b148-alloc-cross-review.md
+docs/lab/research-review-audit/agents-1210b/b149-effort-vs-U.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b149-effort-vs-U.md
+docs/lab/research-review-audit/agents-1210b/b15-redteam-study400-design.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b15-redteam-study400-design.md
+docs/lab/research-review-audit/agents-1210b/b151-h1-registration-v3.md	dated-record	0	0	0	2	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/b152-bind-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b152-bind-log.md
+docs/lab/research-review-audit/agents-1210b/b158-v6.6-h1-readiness.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b158-v6.6-h1-readiness.md
+docs/lab/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md
+docs/lab/research-review-audit/agents-1210b/b160-h1-registration-v4.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b160-h1-registration-v4.md
+docs/lab/research-review-audit/agents-1210b/b164-v6.7-h1-readiness.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b164-v6.7-h1-readiness.md
+docs/lab/research-review-audit/agents-1210b/b17-scorespeak-csymr-c05.md	dated-record	0	0	1	0	0	0	stays	code reader	
+docs/lab/research-review-audit/agents-1210b/b18-method10-callers.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b18-method10-callers.md
+docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b19-study400-design-v2.md
+docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md	dated-record	2	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b2-study400-tools-design.md
+docs/lab/research-review-audit/agents-1210b/b20-offline-entries-integrity.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b20-offline-entries-integrity.md
+docs/lab/research-review-audit/agents-1210b/b21-t6-paperwork.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b21-t6-paperwork.md
+docs/lab/research-review-audit/agents-1210b/b22-post-run-backlog.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b22-post-run-backlog.md
+docs/lab/research-review-audit/agents-1210b/b23-song-keeping-check.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b23-song-keeping-check.md
+docs/lab/research-review-audit/agents-1210b/b24-13r3-review-crib.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b24-13r3-review-crib.md
+docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b25-listening-literature.md
+docs/lab/research-review-audit/agents-1210b/b26-method10-text-fixes.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b26-method10-text-fixes.md
+docs/lab/research-review-audit/agents-1210b/b27/README.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b27/README.md
+docs/lab/research-review-audit/agents-1210b/b28-rp031-stage1-wire-sum.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b28-rp031-stage1-wire-sum.md
+docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b29-13r3-research-response.md
+docs/lab/research-review-audit/agents-1210b/b3-literature-tool-use-music.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b3-literature-tool-use-music.md
+docs/lab/research-review-audit/agents-1210b/b30-o-wrapper-review-checklist.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b30-o-wrapper-review-checklist.md
+docs/lab/research-review-audit/agents-1210b/b31/README.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b31/README.md
+docs/lab/research-review-audit/agents-1210b/b32-disclosure-items-35plus.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b32-disclosure-items-35plus.md
+docs/lab/research-review-audit/agents-1210b/b33-e31-notes-rulings-draft.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b33-e31-notes-rulings-draft.md
+docs/lab/research-review-audit/agents-1210b/b35-e32-exploratory-rerun-protocol-draft.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b35-e32-exploratory-rerun-protocol-draft.md
+docs/lab/research-review-audit/agents-1210b/b36-listening-spec-o8-delta.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b36-listening-spec-o8-delta.md
+docs/lab/research-review-audit/agents-1210b/b37-disclosure-addendum-final.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b37-disclosure-addendum-final.md
+docs/lab/research-review-audit/agents-1210b/b38-e31-paper-impact.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b38-e31-paper-impact.md
+docs/lab/research-review-audit/agents-1210b/b39/README.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b39/README.md
+docs/lab/research-review-audit/agents-1210b/b4-analysis-prep-t1b-t2-rr-o.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b4-analysis-prep-t1b-t2-rr-o.md
+docs/lab/research-review-audit/agents-1210b/b40-reuse-and-crosswalk.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b40-reuse-and-crosswalk.md
+docs/lab/research-review-audit/agents-1210b/b41/README.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b41/README.md
+docs/lab/research-review-audit/agents-1210b/b42-owner-decision-packet.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b42-owner-decision-packet.md
+docs/lab/research-review-audit/agents-1210b/b43-bs1770-primary-check.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b43-bs1770-primary-check.md
+docs/lab/research-review-audit/agents-1210b/b44-manuscript-patch-queue.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b44-manuscript-patch-queue.md
+docs/lab/research-review-audit/agents-1210b/b45/README.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b45/README.md
+docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md	dated-record	3	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b46-limitations-draft.md
+docs/lab/research-review-audit/agents-1210b/b47-study400-prereg-draft.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b47-study400-prereg-draft.md
+docs/lab/research-review-audit/agents-1210b/b49-t6-status-snapshot.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b49-t6-status-snapshot.md
+docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b5-listening-packet-spec.md
+docs/lab/research-review-audit/agents-1210b/b50-addendum-audit.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b50-addendum-audit.md
+docs/lab/research-review-audit/agents-1210b/b51-results-skeleton.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b51-results-skeleton.md
+docs/lab/research-review-audit/agents-1210b/b52/README.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b52/README.md
+docs/lab/research-review-audit/agents-1210b/b53-t6-paperwork-drafts.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b53-t6-paperwork-drafts.md
+docs/lab/research-review-audit/agents-1210b/b54-prereg-redteam.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b54-prereg-redteam.md
+docs/lab/research-review-audit/agents-1210b/b55-xc04-dry-merge.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b55-xc04-dry-merge.md
+docs/lab/research-review-audit/agents-1210b/b56/README-offline.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b56/README-offline.md
+docs/lab/research-review-audit/agents-1210b/b56/report.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b56/report.md
+docs/lab/research-review-audit/agents-1210b/b6-plan-token-failures.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b6-plan-token-failures.md
+docs/lab/research-review-audit/agents-1210b/b60-discussion-draft.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b60-discussion-draft.md
+docs/lab/research-review-audit/agents-1210b/b62-blk-record.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b62-blk-record.md
+docs/lab/research-review-audit/agents-1210b/b63-e31-round8-proposals.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b63-e31-round8-proposals.md
+docs/lab/research-review-audit/agents-1210b/b64/runbook.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b64/runbook.md
+docs/lab/research-review-audit/agents-1210b/b7-manuscript-exploratory-proposals.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b7-manuscript-exploratory-proposals.md
+docs/lab/research-review-audit/agents-1210b/b70-r4-research-input.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b70-r4-research-input.md
+docs/lab/research-review-audit/agents-1210b/b70/part-1-6-10.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b70/part-1-6-10.md
+docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b70/part-2-reuse.md
+docs/lab/research-review-audit/agents-1210b/b70/part-3-crosswalk.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b70/part-3-crosswalk.md
+docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md
+docs/lab/research-review-audit/agents-1210b/b70/part-5-7-8-9-11.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b70/part-5-7-8-9-11.md
+docs/lab/research-review-audit/agents-1210b/b71-patch-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b71-patch-log.md
+docs/lab/research-review-audit/agents-1210b/b72-not-run-records.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b72-not-run-records.md
+docs/lab/research-review-audit/agents-1210b/b73-rev-status.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b73-rev-status.md
+docs/lab/research-review-audit/agents-1210b/b74-b70-critique.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b74-b70-critique.md
+docs/lab/research-review-audit/agents-1210b/b75-study400-design-v3.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b75-study400-design-v3.md
+docs/lab/research-review-audit/agents-1210b/b76/README.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b76/README.md
+docs/lab/research-review-audit/agents-1210b/b76/r19-06-tool-route-inventory.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b76/r19-06-tool-route-inventory.md
+docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md
+docs/lab/research-review-audit/agents-1210b/b76/r19-17-limitations-register.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b76/r19-17-limitations-register.md
+docs/lab/research-review-audit/agents-1210b/b76/r19-28-preregistration-coverage.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b76/r19-28-preregistration-coverage.md
+docs/lab/research-review-audit/agents-1210b/b76/r19-32-readiness-register.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b76/r19-32-readiness-register.md
+docs/lab/research-review-audit/agents-1210b/b76/r19-36-rev-closeout.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b76/r19-36-rev-closeout.md
+docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md
+docs/lab/research-review-audit/agents-1210b/b80-t6-checklist.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b80-t6-checklist.md
+docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md	dated-record	2	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md
+docs/lab/research-review-audit/agents-1210b/b82-v3-redteam.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b82-v3-redteam.md
+docs/lab/research-review-audit/agents-1210b/b83-t6-ready-drafts.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b83-t6-ready-drafts.md
+docs/lab/research-review-audit/agents-1210b/b84-b70-fix-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b84-b70-fix-log.md
+docs/lab/research-review-audit/agents-1210b/b85-r6-research-input.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b85-r6-research-input.md
+docs/lab/research-review-audit/agents-1210b/b85r6/part-1-2.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b85r6/part-1-2.md
+docs/lab/research-review-audit/agents-1210b/b85r6/part-3.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b85r6/part-3.md
+docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b85r6/part-4-10.md
+docs/lab/research-review-audit/agents-1210b/b85r6/part-5-6-9.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b85r6/part-5-6-9.md
+docs/lab/research-review-audit/agents-1210b/b85r6/part-7-8.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b85r6/part-7-8.md
+docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b87-study400-design-v4.md
+docs/lab/research-review-audit/agents-1210b/b88-ms-fallback-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b88-ms-fallback-log.md
+docs/lab/research-review-audit/agents-1210b/b89-v4-vs-r5-conflicts.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b89-v4-vs-r5-conflicts.md
+docs/lab/research-review-audit/agents-1210b/b9-fullsong-route-handoff.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b9-fullsong-route-handoff.md
+docs/lab/research-review-audit/agents-1210b/b90-r19-17-apply-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b90-r19-17-apply-log.md
+docs/lab/research-review-audit/agents-1210b/b91-patch-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b91-patch-log.md
+docs/lab/research-review-audit/agents-1210b/b92-table11-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b92-table11-log.md
+docs/lab/research-review-audit/agents-1210b/b94-table11-37-41-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b94-table11-37-41-log.md
+docs/lab/research-review-audit/agents-1210b/b95/README.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b95/README.md
+docs/lab/research-review-audit/agents-1210b/b95/o-plan.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b95/o-plan.md
+docs/lab/research-review-audit/agents-1210b/b95/rr-plan.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b95/rr-plan.md
+docs/lab/research-review-audit/agents-1210b/b95/t1b-plan.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b95/t1b-plan.md
+docs/lab/research-review-audit/agents-1210b/b96-receipt1-process-inventory.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b96-receipt1-process-inventory.md
+docs/lab/research-review-audit/agents-1210b/b97-receipt2-review-packet.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b97-receipt2-review-packet.md
+docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b98-r8-research-input.md
+docs/lab/research-review-audit/agents-1210b/b98/part-1-design-v5.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b98/part-1-design-v5.md
+docs/lab/research-review-audit/agents-1210b/b98/part-2-stats.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b98/part-2-stats.md
+docs/lab/research-review-audit/agents-1210b/b98/part-3-money.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b98/part-3-money.md
+docs/lab/research-review-audit/agents-1210b/b98/part-4-endpoint.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b98/part-4-endpoint.md
+docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md
+docs/lab/research-review-audit/agents-1210b/b99-fix-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/b99-fix-log.md
+docs/lab/research-review-audit/agents-1210b/q9-q11/q10-cases.md	dated-record	0	0	0	1	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/q9-q11/q10-rule.md	dated-record	0	0	0	1	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/q9-q11/q11-cases.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/q9-q11/q11-cases.md
+docs/lab/research-review-audit/agents-1210b/q9-q11/q11-rule.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/q9-q11/q11-rule.md
+docs/lab/research-review-audit/agents-1210b/q9-q11/q11-variant-record.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/q9-q11/q11-variant-record.md
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases.md	dated-record	0	0	0	2	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-fallback-record.md	dated-record	0	0	0	1	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule.md	dated-record	0	0	0	2	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/rp188-disposition-register.md	dated-record	0	0	0	2	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/rp188-recheck.md	dated-record	0	0	0	1	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/rp192-rc1-closeout-record.md	dated-record	0	0	0	3	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/rp193-supplement-report.md	dated-record	0	0	0	4	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/agents-1210b/t2-result/t2-analysis.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/agents-1210b/t2-result/t2-analysis.md
+docs/lab/research-review-audit/c05-c20-manuscript-edits.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/c05-c20-manuscript-edits.md
+docs/lab/research-review-audit/consolidation-map-addendum.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/consolidation-map-addendum.md
+docs/lab/research-review-audit/continuity-oracle-proposal.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/continuity-oracle-proposal.md
+docs/lab/research-review-audit/design-gap-routes.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/design-gap-routes.md
+docs/lab/research-review-audit/directness-disagreements.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/directness-disagreements.md
+docs/lab/research-review-audit/discordance-yield.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/discordance-yield.md
+docs/lab/research-review-audit/doc-count-40.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/doc-count-40.md
+docs/lab/research-review-audit/doc-cut-decision-packet.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/doc-cut-decision-packet.md
+docs/lab/research-review-audit/experiments-discrepancies.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/experiments-discrepancies.md
+docs/lab/research-review-audit/experiments-inventory-draft.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/experiments-inventory-draft.md
+docs/lab/research-review-audit/experiments-merge-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/experiments-merge-log.md
+docs/lab/research-review-audit/g21d-key-profile.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/g21d-key-profile.md
+docs/lab/research-review-audit/goldens-second-pass.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/goldens-second-pass.md
+docs/lab/research-review-audit/h2-h3-power-check.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/h2-h3-power-check.md
+docs/lab/research-review-audit/h3-lock-literature.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/h3-lock-literature.md
+docs/lab/research-review-audit/lab-consolidation-map.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/lab-consolidation-map.md
+docs/lab/research-review-audit/lanes/exploratory-closeouts.md	dated-record	0	0	0	6	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/lanes/p1-scale-reference-fields.md	dated-record	0	0	0	6	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/lanes/p2-check-key5-release.md	dated-record	0	0	0	5	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/lanes/p5-check.md	dated-record	0	0	0	5	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/lanes/quiet-window-readiness.md	dated-record	0	0	0	5	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/ledger-audit-2026-12-09.md	dated-record	4	0	0	1	1	0	stays	cited by a spec folder (gated specs are not edited); cited by a ledger record	
+docs/lab/research-review-audit/listening-plan-owner-60min-draft.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/listening-plan-owner-60min-draft.md
+docs/lab/research-review-audit/lit-sweep-2026-12.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/lit-sweep-2026-12.md
+docs/lab/research-review-audit/lit-sweep-integration.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/lit-sweep-integration.md
+docs/lab/research-review-audit/manuscript-exploratory-study-fixes.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/manuscript-exploratory-study-fixes.md
+docs/lab/research-review-audit/manuscript-fix-pass-2026-12-09.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/manuscript-fix-pass-2026-12-09.md
+docs/lab/research-review-audit/manuscript-repro-order-fixes.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/manuscript-repro-order-fixes.md
+docs/lab/research-review-audit/manuscript-study400-consistency.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/manuscript-study400-consistency.md
+docs/lab/research-review-audit/manuscript-study400-fixes.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/manuscript-study400-fixes.md
+docs/lab/research-review-audit/manuscript-tonight-fixes.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/manuscript-tonight-fixes.md
+docs/lab/research-review-audit/manuscript-tonight-review.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/manuscript-tonight-review.md
+docs/lab/research-review-audit/mg1106-amendment-001.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/mg1106-amendment-001.md
+docs/lab/research-review-audit/mg1106-port-rules-goldens.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/mg1106-port-rules-goldens.md
+docs/lab/research-review-audit/midi-frozen-vs-optimised-draft.md	dated-record	7	0	0	0	0	0	can move		docs/lab/history/research-review-audit/midi-frozen-vs-optimised-draft.md
+docs/lab/research-review-audit/midi-lane-studies-protocol.md	dated-record	2	0	0	1	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/midi-tooluse-evidence.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/midi-tooluse-evidence.md
+docs/lab/research-review-audit/midi-tooluse-literature.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/midi-tooluse-literature.md
+docs/lab/research-review-audit/midi-tooluse-synthesis.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/midi-tooluse-synthesis.md
+docs/lab/research-review-audit/midi-tooluse-traces.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/midi-tooluse-traces.md
+docs/lab/research-review-audit/money-wording-pass.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/money-wording-pass.md
+docs/lab/research-review-audit/option3-400-proposal.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/option3-400-proposal.md
+docs/lab/research-review-audit/option3-400-redteam.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/option3-400-redteam.md
+docs/lab/research-review-audit/oracle-independence-criteria.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/oracle-independence-criteria.md
+docs/lab/research-review-audit/paper-package-manifest.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/paper-package-manifest.md
+docs/lab/research-review-audit/paper-readme-draft.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/paper-readme-draft.md
+docs/lab/research-review-audit/r05-design-memo.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/r05-design-memo.md
+docs/lab/research-review-audit/r08-full-reads.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/r08-full-reads.md
+docs/lab/research-review-audit/r08-novelty-prep.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/r08-novelty-prep.md
+docs/lab/research-review-audit/r08-register-integration.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/r08-register-integration.md
+docs/lab/research-review-audit/r14-audit-rules-redteam.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/r14-audit-rules-redteam.md
+docs/lab/research-review-audit/r14-audit-rules.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/r14-audit-rules.md
+docs/lab/research-review-audit/r14-brief-authoring.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/r14-brief-authoring.md
+docs/lab/research-review-audit/r14-corpus-licences.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/r14-corpus-licences.md
+docs/lab/research-review-audit/r14-corpus-procedure.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/r14-corpus-procedure.md
+docs/lab/research-review-audit/r14-example-validation.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/r14-example-validation.md
+docs/lab/research-review-audit/r8-key-profile-sources.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/r8-key-profile-sources.md
+docs/lab/research-review-audit/r8-oracle-coverage-ruling.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/r8-oracle-coverage-ruling.md
+docs/lab/research-review-audit/r8-oracle-protocol-review-2.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/r8-oracle-protocol-review-2.md
+docs/lab/research-review-audit/r8-oracle-protocol-review.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/r8-oracle-protocol-review.md
+docs/lab/research-review-audit/rc1-corpus-entries-ruling-draft.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rc1-corpus-entries-ruling-draft.md
+docs/lab/research-review-audit/rc1-disclosure-register.md	dated-record	11	0	0	2	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/rc1-fill-crosswalk.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rc1-fill-crosswalk.md
+docs/lab/research-review-audit/rc1-fill-fixes.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rc1-fill-fixes.md
+docs/lab/research-review-audit/rc1-supplement-block-checks.md	dated-record	5	0	0	1	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/rc1-supplement-spend-plan.md	dated-record	5	0	0	3	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/register-identity-fixes.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/register-identity-fixes.md
+docs/lab/research-review-audit/repro-order-wording.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/repro-order-wording.md
+docs/lab/research-review-audit/rev-integration-log-1.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev-integration-log-1.md
+docs/lab/research-review-audit/rev-integration-log-2.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev-integration-log-2.md
+docs/lab/research-review-audit/rev-integration-log-3.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev-integration-log-3.md
+docs/lab/research-review-audit/rev-redteam-fix-log-b.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev-redteam-fix-log-b.md
+docs/lab/research-review-audit/rev-redteam-fix-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev-redteam-fix-log.md
+docs/lab/research-review-audit/rev-status-2026-12-09.md	dated-record	2	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev-status-2026-12-09.md
+docs/lab/research-review-audit/rev-tonight-redteam.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev-tonight-redteam.md
+docs/lab/research-review-audit/rev01-archive-reconciliation.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev01-archive-reconciliation.md
+docs/lab/research-review-audit/rev02-fixes-C01.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C01.md
+docs/lab/research-review-audit/rev02-fixes-C02.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C02.md
+docs/lab/research-review-audit/rev02-fixes-C03.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C03.md
+docs/lab/research-review-audit/rev02-fixes-C04.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C04.md
+docs/lab/research-review-audit/rev02-fixes-C05.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C05.md
+docs/lab/research-review-audit/rev02-fixes-C06.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C06.md
+docs/lab/research-review-audit/rev02-fixes-C07.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C07.md
+docs/lab/research-review-audit/rev02-fixes-C08.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C08.md
+docs/lab/research-review-audit/rev02-fixes-C09.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C09.md
+docs/lab/research-review-audit/rev02-fixes-C10.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C10.md
+docs/lab/research-review-audit/rev02-fixes-C11.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C11.md
+docs/lab/research-review-audit/rev02-fixes-C12.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C12.md
+docs/lab/research-review-audit/rev02-fixes-C13.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C13.md
+docs/lab/research-review-audit/rev02-fixes-C14.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C14.md
+docs/lab/research-review-audit/rev02-fixes-C15.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C15.md
+docs/lab/research-review-audit/rev02-fixes-C16.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C16.md
+docs/lab/research-review-audit/rev02-fixes-C17.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C17.md
+docs/lab/research-review-audit/rev02-fixes-C18.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C18.md
+docs/lab/research-review-audit/rev02-fixes-C19.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C19.md
+docs/lab/research-review-audit/rev02-fixes-C20.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev02-fixes-C20.md
+docs/lab/research-review-audit/rev02-source-audit.md	dated-record	0	0	1	0	0	1	stays	named by a manifest or frozen file; code reader	
+docs/lab/research-review-audit/rev04-manuscript-proposals.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev04-manuscript-proposals.md
+docs/lab/research-review-audit/rev04-x8-disclosure.md	dated-record	2	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev04-x8-disclosure.md
+docs/lab/research-review-audit/rev06-16-internal-paper-plan.md	dated-record	1	0	0	1	0	1	stays	named by a manifest or frozen file; cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/rev06-leftovers-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev06-leftovers-log.md
+docs/lab/research-review-audit/rev06-manuscript-edits.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev06-manuscript-edits.md
+docs/lab/research-review-audit/rev09-evidence-separation.md	dated-record	2	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev09-evidence-separation.md
+docs/lab/research-review-audit/rev09-manuscript-proposals.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev09-manuscript-proposals.md
+docs/lab/research-review-audit/rev09-narrowings.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev09-narrowings.md
+docs/lab/research-review-audit/rev10-fidelity-and-oracles.md	dated-record	3	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev10-fidelity-and-oracles.md
+docs/lab/research-review-audit/rev10-round8-handoff.md	dated-record	2	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev10-round8-handoff.md
+docs/lab/research-review-audit/rev11-fill-sheets.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev11-fill-sheets.md
+docs/lab/research-review-audit/rev11-limitations-register.md	dated-record	2	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev11-limitations-register.md
+docs/lab/research-review-audit/rev11-manuscript-proposals.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev11-manuscript-proposals.md
+docs/lab/research-review-audit/rev12-construct-checks.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev12-construct-checks.md
+docs/lab/research-review-audit/rev12-manuscript-proposals.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev12-manuscript-proposals.md
+docs/lab/research-review-audit/rev12-metric-validity.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev12-metric-validity.md
+docs/lab/research-review-audit/rev13-reproduction-plan.md	dated-record	6	0	0	1	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/rev13-status-2026-12-09.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev13-status-2026-12-09.md
+docs/lab/research-review-audit/rev14-candidate-studies.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev14-candidate-studies.md
+docs/lab/research-review-audit/rev14-new-study-protocol-draft.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev14-new-study-protocol-draft.md
+docs/lab/research-review-audit/rev15-artifact-manifest.md	dated-record	0	0	0	0	0	1	stays	named by a manifest or frozen file	
+docs/lab/research-review-audit/rev15-fixture-scan.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev15-fixture-scan.md
+docs/lab/research-review-audit/rev16-factcheck-fixes.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev16-factcheck-fixes.md
+docs/lab/research-review-audit/rev16-factcheck-recheck.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev16-factcheck-recheck.md
+docs/lab/research-review-audit/rev16-finish-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev16-finish-log.md
+docs/lab/research-review-audit/rev16-new-text.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev16-new-text.md
+docs/lab/research-review-audit/rev16-pipeline-diagram.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev16-pipeline-diagram.md
+docs/lab/research-review-audit/rev16-placement-extra.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev16-placement-extra.md
+docs/lab/research-review-audit/rev16-placement-factcheck.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev16-placement-factcheck.md
+docs/lab/research-review-audit/rev16-placement-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev16-placement-log.md
+docs/lab/research-review-audit/rev16-split-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev16-split-log.md
+docs/lab/research-review-audit/rev16-split-map.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev16-split-map.md
+docs/lab/research-review-audit/rev17-delta-check.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev17-delta-check.md
+docs/lab/research-review-audit/rev17-doi-check.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev17-doi-check.md
+docs/lab/research-review-audit/rev17-leftover-fixes.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev17-leftover-fixes.md
+docs/lab/research-review-audit/rev17-leftovers.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev17-leftovers.md
+docs/lab/research-review-audit/rev17-narrowing-count.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev17-narrowing-count.md
+docs/lab/research-review-audit/rev17-remaining-checks.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev17-remaining-checks.md
+docs/lab/research-review-audit/rev17-tonight-recheck.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev17-tonight-recheck.md
+docs/lab/research-review-audit/rev18-reconciliation.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rev18-reconciliation.md
+docs/lab/research-review-audit/reviews-merge-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/reviews-merge-log.md
+docs/lab/research-review-audit/round8-amendments-study400.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/round8-amendments-study400.md
+docs/lab/research-review-audit/rp-031/fill-record.md	dated-record	0	0	0	5	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/rp-200/f0-receipt-review.md	dated-record	0	0	0	6	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/rp-201/b1-closure.md	dated-record	0	0	0	2	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/rp-201/st-dstar-rerun.md	dated-record	0	0	0	1	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/rp-202/fixture-review.md	dated-record	0	0	0	2	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/rp-202/st-money-proof.md	dated-record	0	0	0	4	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/rp-209/record.md	dated-record	0	0	0	5	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/rp196-redteam-50-lines.md	dated-record	0	0	0	4	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/rr-replication-protocol.md	dated-record	2	0	0	0	0	0	can move		docs/lab/history/research-review-audit/rr-replication-protocol.md
+docs/lab/research-review-audit/rulings-2026-12-10.md	dated-record	15	0	0	3	1	0	stays	cited by a spec folder (gated specs are not edited); cited by a ledger record	
+docs/lab/research-review-audit/s6-golden-cases.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/s6-golden-cases.md
+docs/lab/research-review-audit/s9-s11-protocol-clauses.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/s9-s11-protocol-clauses.md
+docs/lab/research-review-audit/songwriter-guide-edits.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/songwriter-guide-edits.md
+docs/lab/research-review-audit/songwriter-guide-review.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/songwriter-guide-review.md
+docs/lab/research-review-audit/sources-md-draft.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/sources-md-draft.md
+docs/lab/research-review-audit/steer12-6-research-input.md	dated-record	1	0	0	3	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/steer12-new-idea-proposals.md	dated-record	1	0	0	2	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/steer12-new-ideas.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer12-new-ideas.md
+docs/lab/research-review-audit/steer12-opp-01-09.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer12-opp-01-09.md
+docs/lab/research-review-audit/steer12-opp-10-18.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer12-opp-10-18.md
+docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer12-opp-19-27-and-sources.md
+docs/lab/research-review-audit/steer12-reaper-automation.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer12-reaper-automation.md
+docs/lab/research-review-audit/steer12-research-input.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer12-research-input.md
+docs/lab/research-review-audit/steer12-state-backlog-questions.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer12-state-backlog-questions.md
+docs/lab/research-review-audit/steer13/r2-research-answers.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer13/r2-research-answers.md
+docs/lab/research-review-audit/steer13/s0-engineering-input.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer13/s0-engineering-input.md
+docs/lab/research-review-audit/steer13/s1-rc1-evidence.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer13/s1-rc1-evidence.md
+docs/lab/research-review-audit/steer13/s13-claude-opening.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer13/s13-claude-opening.md
+docs/lab/research-review-audit/steer13/s2-midi-lane.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer13/s2-midi-lane.md
+docs/lab/research-review-audit/steer13/s3-optimised-build-O.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer13/s3-optimised-build-O.md
+docs/lab/research-review-audit/steer13/s4-round8-progress.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer13/s4-round8-progress.md
+docs/lab/research-review-audit/steer13/s5-methods-validity.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer13/s5-methods-validity.md
+docs/lab/research-review-audit/steer13/s6-product-direction.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer13/s6-product-direction.md
+docs/lab/research-review-audit/steer13/s7-process-governance.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer13/s7-process-governance.md
+docs/lab/research-review-audit/steer13/s8-next-studies-budget.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer13/s8-next-studies-budget.md
+docs/lab/research-review-audit/steer14/chatgpt-prompt-research-plan.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/steer14/chatgpt-prompt-research-plan.md
+docs/lab/research-review-audit/study400-brief-source-options-redteam.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/study400-brief-source-options-redteam.md
+docs/lab/research-review-audit/study400-brief-source-options-redteam2.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/study400-brief-source-options-redteam2.md
+docs/lab/research-review-audit/study400-brief-source-options.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/study400-brief-source-options.md
+docs/lab/research-review-audit/study400-exploratory-design-redteam.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/study400-exploratory-design-redteam.md
+docs/lab/research-review-audit/study400-exploratory-design.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/study400-exploratory-design.md
+docs/lab/research-review-audit/study400-floor-trigger-record.md	dated-record	0	0	0	4	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/study400-funding-triggers-amendment-001.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/study400-funding-triggers-amendment-001.md
+docs/lab/research-review-audit/study400-funding-triggers-amendment-002.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/study400-funding-triggers-amendment-002.md
+docs/lab/research-review-audit/study400-funding-triggers-amendment-003-draft.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/study400-funding-triggers-amendment-003-draft.md
+docs/lab/research-review-audit/study400-funding-triggers-amendment-003.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/study400-funding-triggers-amendment-003.md
+docs/lab/research-review-audit/study400-funding-triggers-amendment-004.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/study400-funding-triggers-amendment-004.md
+docs/lab/research-review-audit/study400-funding-triggers.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/study400-funding-triggers.md
+docs/lab/research-review-audit/study400-owner-packet-1.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/study400-owner-packet-1.md
+docs/lab/research-review-audit/study400-readiness.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/study400-readiness.md
+docs/lab/research-review-audit/surplus-options/README.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/surplus-options/README.md
+docs/lab/research-review-audit/surplus-options/lead-figures.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/surplus-options/lead-figures.md
+docs/lab/research-review-audit/surplus-options/p1-midi-production.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/surplus-options/p1-midi-production.md
+docs/lab/research-review-audit/surplus-options/p2-o-extension.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/surplus-options/p2-o-extension.md
+docs/lab/research-review-audit/surplus-options/p3-rr-more-seeds.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/surplus-options/p3-rr-more-seeds.md
+docs/lab/research-review-audit/surplus-options/p4-t1b-more.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/surplus-options/p4-t1b-more.md
+docs/lab/research-review-audit/t1-grid-redteam.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/t1-grid-redteam.md
+docs/lab/research-review-audit/t1-report.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/t1-report.md
+docs/lab/research-review-audit/t1b-protocol.md	dated-record	2	0	0	1	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/t4-refusal-code-check.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/t4-refusal-code-check.md
+docs/lab/research-review-audit/technical-report-assembly.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/technical-report-assembly.md
+docs/lab/research-review-audit/technical-report-pass.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/technical-report-pass.md
+docs/lab/research-review-audit/tool-use-pilot-feasibility.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/research-review-audit/tool-use-pilot-feasibility.md
+docs/lab/research-review-audit/tr-rev-sync-log.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/tr-rev-sync-log.md
+docs/lab/research-review-audit/tr-x2-hashscope-proposals.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/tr-x2-hashscope-proposals.md
+docs/lab/research-review-audit/track-c1-record-check.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/track-c1-record-check.md
+docs/lab/research-review-audit/trackA-commands-redteam.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/trackA-commands-redteam.md
+docs/lab/research-review-audit/trackA-commands.md	dated-record	6	0	0	0	0	0	can move		docs/lab/history/research-review-audit/trackA-commands.md
+docs/lab/research-review-audit/uncounted-direct-ratings.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/uncounted-direct-ratings.md
+docs/lab/research-review-audit/x06-research-closeout-checklist.md	dated-record	7	0	0	1	0	0	stays	cited by a spec folder (gated specs are not edited)	
+docs/lab/research-review-audit/x2-x4-x5-alignment.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/x2-x4-x5-alignment.md
+docs/lab/research-review-audit/xc28-literature-scope-question.md	dated-record	0	0	0	0	0	0	can move		docs/lab/history/research-review-audit/xc28-literature-scope-question.md
+docs/lab/research-review.md	dated-record	15	0	1	0	0	2	stays	named by a manifest or frozen file; code reader	
+docs/lab/round6/experiments-r6.md	registered	49	13	59	118	2	2	stays	registration path; allow-list registration; named by a manifest or frozen file; code reader; cited by a spec folder (gated specs are not edited); cited by a ledger record	
+docs/lab/round7/baseline-readiness-note.md	dated-record	5	0	0	0	0	0	can move		docs/lab/history/round7/baseline-readiness-note.md
+docs/lab/round7/certificate-b-checklist-2026-12-09.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/round7/certificate-b-checklist-2026-12-09.md
+docs/lab/round7/equivalence-review-2026-12-08.md	dated-record	5	1	0	0	0	0	blocked: engineering doc readers		docs/lab/history/round7/equivalence-review-2026-12-08.md
+docs/lab/round7/inventory-review.md	dated-record	1	1	0	0	0	0	blocked: engineering doc readers		docs/lab/history/round7/inventory-review.md
+docs/lab/round7/plan-v3-review.md	dated-record	0	2	1	2	1	0	stays	code reader; cited by a spec folder (gated specs are not edited); cited by a ledger record	
+docs/lab/round7/python-simplification-input.md	dated-record	2	1	0	0	0	0	blocked: engineering doc readers		docs/lab/history/round7/python-simplification-input.md
+docs/lab/round7/residual-python-baseline.md	dated-record	3	2	4	57	1	0	stays	code reader; cited by a spec folder (gated specs are not edited); cited by a ledger record	
+docs/lab/round7/run-readiness-matrix-2026-12-08.md	dated-record	11	0	0	0	0	0	can move		docs/lab/history/round7/run-readiness-matrix-2026-12-08.md
+docs/lab/round7/study-draft.md	dated-record	1	0	0	0	0	0	can move		docs/lab/history/round7/study-draft.md
+docs/lab/round7/x38-verification-2026-12-08.md	dated-record	3	0	0	0	0	0	can move		docs/lab/history/round7/x38-verification-2026-12-08.md
+docs/lab/round8/inventory-review.md	dated-record	0	2	0	0	0	0	blocked: engineering doc readers		docs/lab/history/round8/inventory-review.md
+docs/lab/round8/oracle-independence.md	dated-record	7	2	0	0	0	0	blocked: engineering doc readers		docs/lab/history/round8/oracle-independence.md

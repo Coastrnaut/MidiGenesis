@@ -1,0 +1,10 @@
+# T016 targeted run (slot-5, after T011-T015): ^((governance|docs)[.]|research[.]r7_), test pool, -j 4, --timeout 900
+99% tests passed, 2 tests failed out of 539
+The following tests FAILED:
+	1037 - governance.r6_evidence_build_record (Failed)      governance tier_fast tier_gate
+	1045 - research.r7_runner_slim (Failed)                  research tier_gate
+Errors while running CTest
+230/539 Test #1043: research.r7_recording_step ..................................   Passed   48.30 sec
+359/539 Test #1042: research.r7_helpers .........................................   Passed    2.81 sec
+governance.r6_evidence_build_record: known failure (not in this slice)
+research.r7_runner_slim: rerun alone passed (971.64 s); the known load-sensitive flake (post-experiments sweep item), not touched by this slice

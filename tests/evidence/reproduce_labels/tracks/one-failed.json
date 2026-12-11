@@ -1,0 +1,33 @@
+{
+  "entries": [
+    {
+      "causes": [],
+      "findings": [],
+      "id": "E01",
+      "label": "reproduced",
+      "mismatches": [],
+      "notes": [],
+      "out_of_scope": []
+    },
+    {
+      "causes": [],
+      "findings": [],
+      "id": "E02",
+      "label": "reproduced_within_tolerance",
+      "mismatches": [],
+      "notes": [],
+      "out_of_scope": []
+    },
+    {
+      "causes": [],
+      "findings": [],
+      "id": "E03",
+      "label": "failed",
+      "mismatches": [],
+      "notes": [],
+      "out_of_scope": []
+    }
+  ],
+  "schema": "midigenesis.r7.reproduce_track.v1",
+  "track": "B"
+}

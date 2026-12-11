@@ -1,0 +1,54 @@
+MATCH    n_G X60 r0 at U 1.00/1.10/1.25/1.50 = [150, 130, 120, 100] -> [150, 130, 120, 100]
+MATCH    n_G X60 r1 at U 1.00/1.10/1.25/1.50 = [140, 120, 110, 90] -> [140, 120, 110, 90]
+MATCH    n_G X60 r2 at U 1.00/1.10/1.25/1.50 = [130, 120, 100, 80] -> [130, 120, 100, 80]
+MATCH    n_G X60 r3 at U 1.00/1.10/1.25/1.50 = [120, 110, 90, 70] -> [120, 110, 90, 70]
+MATCH    n_G X40 r2 at U 1.00/1.10/1.25/1.50 = [140, 120, 110, 90] -> [140, 120, 110, 90]
+MATCH    n_G X80 r2 at U 1.00/1.10/1.25/1.50 = [120, 110, 90, 70] -> [120, 110, 90, 70]
+MATCH    floor edge X60 r0 = 1,500,000 -> 1500000
+MATCH      n_G at edge >= 100 and at edge+1 < 100 (X60 r0) -> (True, True)
+MATCH      g_max at edge = 3.00 -> 3.00
+MATCH    floor edge X60 r1 = 1,388,888 -> 1388888
+MATCH      n_G at edge >= 100 and at edge+1 < 100 (X60 r1) -> (True, True)
+MATCH      g_max at edge = 3.16 -> 3.16
+MATCH    floor edge X60 r2 = 1,293,103 -> 1293103
+MATCH      n_G at edge >= 100 and at edge+1 < 100 (X60 r2) -> (True, True)
+MATCH      g_max at edge = 3.32 -> 3.32
+MATCH    floor edge X60 r3 = 1,209,677 -> 1209677
+MATCH      n_G at edge >= 100 and at edge+1 < 100 (X60 r3) -> (True, True)
+MATCH      g_max at edge = 3.48 -> 3.48
+MATCH    floor edge X40 r2 = 1,379,310 -> 1379310
+MATCH      n_G at edge >= 100 and at edge+1 < 100 (X40 r2) -> (True, True)
+MATCH      g_max at edge = 2.45 -> 2.45
+MATCH    floor edge X80 r2 = 1,206,896 -> 1206896
+MATCH      n_G at edge >= 100 and at edge+1 < 100 (X80 r2) -> (True, True)
+MATCH      g_max at edge = 4.31 -> 4.31
+MATCH    r2 U1250000: D 40 USD, E_avail 260 USD -> (40000000, 260000000)
+MATCH    r2 U1500000: D 48 USD, E_avail 252 USD -> (48000000, 252000000)
+MATCH    sec 13.2 worst case 48U at U 1.50 = 72,000,000 -> 72000000
+MATCH    sec 12 pilot reserve at floor 16 x 1,293,103 = 20,689,648 -> 20689648
+MATCH    sec 13 g_max X60 at U 1,500,000 = 3 -> 3
+MATCH    worst-case dev spend 32 x 1,293,103 = 41,379,296 (41.38 USD) -> 41379296
+MATCH    no r>=1 (s8, X60) funds U 1.50 -> False
+MATCH    X60 r2 at U 1.25: n_G 120 unreachable -> True
+MISMATCH claim '120 needs U <= about 1.08' (X60 r2): largest U for 120 -> 1102941
+MATCH      n_G at U 1,100,000 (X60 r2) = 120 (table) -> 120
+MATCH    (a) X36 r1: 100 / 120, g_max 2.2 -> (100, 120, Fraction(11, 5))
+MATCH    (b) s4 r1 X48: 100 / 120, g_max 2.6 -> (100, 120, Fraction(13, 5))
+MATCH    (c) pilot 16U r1 X52: 100 / 120, g_max 2.73 -> (100, 120, '2.73')
+MATCH    (d) r2 X60: g_max 3.32 at edge -> 3.32
+MATCH      (a) edge = 1,500,000 exactly (zero margin), edge+1 fails -> (1500000, True)
+MATCH      (b) edge = 1,500,000 exactly (zero margin), edge+1 fails -> (1500000, True)
+MATCH      (c) edge = 348M/232 = 1,500,000 exactly, +1 fails -> (1500000, True)
+MATCH    packet 'U <= 1.293' (X60 r2) is feasible at 1,293,000 -> True
+MATCH    packet 'U <= 1.379' (X40 r2) is feasible at 1,379,000 -> True
+MISMATCH packet 'U <= 1.207' (X80 r2) is feasible at 1,207,000 -> False
+MISMATCH packet 'U <= 1.21' (X60 r3) is feasible at 1,210,000 -> False
+MATCH    packet X60 r2: n_G at 1.25/1.50 = (100, 80) -> (100, 80)
+MATCH    packet X40 r2: n_G at 1.25/1.50 = (110, 90) -> (110, 90)
+MATCH    packet X80 r2: n_G at 1.25/1.50 = (90, 70) -> (90, 70)
+MATCH    packet replaced D=0 line: X60 1.50 -> 100, 1.25 -> 120 -> (100, 120)
+MATCH    pots pilot + D + E_avail = 400M - X (operating cap) -> 340000000
+MATCH    rounds 1..r reserve 16U_dev each: 2 rounds = D exactly -> 41379296
+MATCH    E_avail >= n_G x 2U at the edge (core blocks fully reservable) -> True
+MATCH    dev-round exposure 16U_dev <= 20U only while U >= 0.8 U_dev (U >= 1,034,482) -> 1034482
+checks 53, match 50, mismatch 3

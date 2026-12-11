@@ -1,4 +1,4 @@
-# MG-856 (R6-281): install-time Qt third-party attribution page (owner decision OD-3, 2026-12-01). Formerly
+# MG-856: install-time Qt third-party attribution page (owner decision OD-3, 2026-12-01). Formerly
 # scripts/qt_attribution.py run by Python from install(CODE); now `mg_repo_check qt-attribution generate`.
 #
 # Inputs (set by the install(CODE) block of cmake/MidiGenesisInstall.cmake, or with -D for `cmake -P`):

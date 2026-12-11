@@ -1,4 +1,4 @@
-# Disposable candidate run without docs and Python (MG-1052, R8F42-AC02).
+# Disposable candidate run without docs and Python (MG-1052).
 #   cmake -DSOURCE=<checkout> -DWORK=<dir outside the checkout> -DREPO_CHECK=<mg_repo_check> [-DCOMMIT=HEAD]
 #         [-DCONFIG=Release] [-DGENERATOR=<generator>] [-DMAKE_PROGRAM=<path>] [-DCONFIGURE_ARGS=a;b]
 #         [-DTEST_REGEX=<regex>] [-DEXTRA_REMOVE=p;q] [-DBUILD=ON] [-DTEST=ON] [-DEVIDENCE=<dir>] [-DGIT=<git>]

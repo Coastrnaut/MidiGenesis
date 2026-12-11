@@ -186,6 +186,59 @@ Result<PreparedStimulus> prepareStimulus(const StimulusSource& src, const StudyD
     return p;
 }
 
+Result<ExcerptAudio> cutExcerpt(const audio::Buffer& whole, const ExcerptOptions& o) {
+    using R = Result<ExcerptAudio>;
+    if (whole.channels < 1 || whole.sampleRate <= 0 || !(o.startSeconds >= 0) || !(o.lengthSeconds > 0) ||
+        !(o.fadeInSeconds >= 0) || !(o.fadeOutSeconds >= 0) || o.fadeInSeconds + o.fadeOutSeconds > o.lengthSeconds)
+        return R::fail("listen.bad_excerpt", "excerpt options or buffer out of range");
+    const auto ch = static_cast<std::size_t>(whole.channels);
+    const double rate = whole.sampleRate;
+    ExcerptAudio e;
+    e.startFrame = static_cast<std::size_t>(std::llround(o.startSeconds * rate));
+    const auto frames = static_cast<std::size_t>(std::llround(o.lengthSeconds * rate));
+    e.fadeInFrames = static_cast<std::size_t>(std::llround(o.fadeInSeconds * rate));
+    e.fadeOutFrames = static_cast<std::size_t>(std::llround(o.fadeOutSeconds * rate));
+    audio::Buffer& b = e.audio;
+    b.sampleRate = whole.sampleRate;
+    b.channels = whole.channels;
+    b.samples.assign(frames * ch, 0.0f);
+    const std::size_t have = whole.frames() > e.startFrame ? std::min(frames, whole.frames() - e.startFrame) : 0;
+    std::copy_n(whole.samples.begin() + static_cast<std::ptrdiff_t>(std::min(e.startFrame, whole.frames()) * ch),
+                have * ch, b.samples.begin());
+    e.padFrames = frames - have;
+    e.padSeconds = static_cast<double>(e.padFrames) / rate;
+    for (std::size_t f = 0; f < e.fadeInFrames && f < frames; ++f) {
+        const double g = static_cast<double>(f) / static_cast<double>(e.fadeInFrames);
+        for (std::size_t c = 0; c < ch; ++c) b.samples[f * ch + c] = static_cast<float>(b.samples[f * ch + c] * g);
+    }
+    for (std::size_t f = 0; f < e.fadeOutFrames && f < frames; ++f) {  // MG-284's fade loop: last frame gain 0
+        const double g = static_cast<double>(f) / static_cast<double>(std::max<std::size_t>(1, e.fadeOutFrames));
+        const std::size_t frame = frames - 1 - f;
+        for (std::size_t c = 0; c < ch; ++c) b.samples[frame * ch + c] *= static_cast<float>(g);
+    }
+    e.rmsBeforeDbfs = rmsDbfs(b);
+    if (e.rmsBeforeDbfs <= o.silenceDbfs) {
+        e.silent = true;
+        e.rmsAfterDbfs = e.rmsBeforeDbfs;
+        e.peakAfterDbfs = toDb(peakOf(b));
+        return e;
+    }
+    double gainDb = o.targetRmsDbfs - e.rmsBeforeDbfs;
+    const double peakDb = toDb(peakOf(b));
+    if (peakDb + gainDb > o.peakCeilingDbfs) {
+        gainDb = o.peakCeilingDbfs - peakDb;
+        e.peakLimited = true;
+    }
+    const float g = static_cast<float>(std::pow(10.0, gainDb / 20.0));
+    for (auto& s : b.samples) s *= g;
+    e.gainDb = gainDb;
+    e.rmsAfterDbfs = rmsDbfs(b);
+    e.peakAfterDbfs = toDb(peakOf(b));
+    for (float s : b.samples)
+        if (std::abs(s) > 1.0f) return R::fail("listen.clipping", "a sample is beyond full scale after the gain");
+    return e;
+}
+
 Result<StudyPackage> buildStudy(const StudyDesign& d, std::vector<PreparedStimulus> stimuli) {
     using R = Result<StudyPackage>;
     if (auto st = validateDesign(d); !st) return st.error();

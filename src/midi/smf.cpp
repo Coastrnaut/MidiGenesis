@@ -1,4 +1,5 @@
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/core/call_guard.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/theory/theory.h"
@@ -775,6 +776,8 @@ Result<std::vector<std::uint8_t>> readFileBytes(const std::string& path, std::si
 }
 
 Status writeFileAtomic(const std::string& path, const std::vector<std::uint8_t>& bytes) {
+    // MG-1146: no file write inside a GEN tool call (SMF saves and every export writer pass here).
+    if (core::guardWrite("file.save")) return Status::fail("gen.not_read_only", "a GEN tool call may not write files");
     auto st = platform::saveAtomic(mg::pathFromUtf8(path),
                                    std::string_view(reinterpret_cast<const char*>(bytes.data()), bytes.size()));
     if (st.ok()) return st;

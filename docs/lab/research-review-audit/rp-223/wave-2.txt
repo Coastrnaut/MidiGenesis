@@ -1,0 +1,10 @@
+docs/lab/mg621-sentence/README.md -> docs/lab/paper/technical-report.md
+docs/lab/paper/baseline.md -> docs/lab/paper/technical-report.md
+docs/lab/paper/v2/regrade-worksheet.md -> docs/lab/paper/technical-report.md
+docs/lab/clean.md -> docs/lab/paper/reviews.md
+docs/lab/paper/final-audit.md -> docs/lab/paper/reviews.md
+docs/lab/paper/manuscript-node-audit.md -> docs/lab/paper/reviews.md
+docs/lab/paper/v2/factcheck-brief.md -> docs/lab/paper/reviews.md
+docs/lab/paper/v2/redteam-brief.md -> docs/lab/paper/reviews.md
+docs/lab/paper/handoff.md -> docs/lab/paper/findings-backlog.md
+docs/lab/paper/v2/README.md -> docs/lab/paper/README.md

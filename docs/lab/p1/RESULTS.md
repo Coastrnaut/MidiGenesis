@@ -1,6 +1,6 @@
 # Pilot P1a results: the product's AI song flow on the "Lantern Hours" briefs
 
-Research lead, 2026-12-03. Plan: [PLAN.md](PLAN.md). These are research runs of the existing harness
+Research lead, 2026-12-03. Plan: [the P1a plan](../paper/experiments.md#merged-from-docslabp1planmd-rp-223-wave-1-2026-12-10). These are research runs of the existing harness
 (`real_validation aisong`, scratch copy of the binary), with no product changes. MIDI and WAV renders are in
 `out/p1-2026-12-03/export/` (gitignored). They were exported with [extract.py](extract.py): head revision of `main`,
 then `.mgproj`, then CLI `midi-export`.

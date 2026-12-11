@@ -177,8 +177,10 @@ function(_mg1050_register_voice_checkers)
     elseif(Python3_EXECUTABLE)
         set(_args --python "${Python3_EXECUTABLE}" --reference "${PROJECT_SOURCE_DIR}/scripts/experiments/theory_reference/theory_reference.py")
     endif()
-    add_test(NAME core.r6_theory_voice_checkers COMMAND mg_core_tests r6_theory_voice_checkers_check
+    # MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+    mg_test_stamp_command(core.r6_theory_voice_checkers _mg_stamped_cmd mg_core_tests r6_theory_voice_checkers_check
              "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev" "${PROJECT_SOURCE_DIR}" ${_args})
+    add_test(NAME core.r6_theory_voice_checkers COMMAND ${_mg_stamped_cmd})
     set_tests_properties(core.r6_theory_voice_checkers PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_voice_checkers_check: OK .* oracle=ran" TIMEOUT 300)
 endfunction()
 cmake_language(DEFER CALL _mg1050_register_voice_checkers)
@@ -337,7 +339,9 @@ mg_test_program(mg_core_tests mcp_core_check core_standalone/mcp_check.cpp)
 target_link_libraries(mcp_core_check PRIVATE mg_mcp)
 target_compile_definitions(mcp_core_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
 mg_apply_flags(mcp_core_check)
-add_test(NAME core.mcp_standalone COMMAND mg_core_tests mcp_core_check)
+# MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+mg_test_stamp_command(core.mcp_standalone _mg_stamped_cmd mg_core_tests mcp_core_check)
+add_test(NAME core.mcp_standalone COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.mcp_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_check: OK")
 
 # MG-622: Qt-free anti-gaming melody guards (core table, measures, guarded ranking, evolve tools; every preset incl. core-only).
@@ -345,7 +349,9 @@ mg_test_program(mg_core_tests melody_guards_check core_standalone/melody_guards_
 target_link_libraries(melody_guards_check PRIVATE mg_mcp)
 target_compile_definitions(melody_guards_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
 mg_apply_flags(melody_guards_check)
-add_test(NAME core.melody_guards COMMAND mg_core_tests melody_guards_check)
+# MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+mg_test_stamp_command(core.melody_guards _mg_stamped_cmd mg_core_tests melody_guards_check)
+add_test(NAME core.melody_guards COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.melody_guards PROPERTIES PASS_REGULAR_EXPRESSION "melody_guards_check: OK")
 # MG-635: Qt-free genre presets check (pop, rock, lofi_hiphop, rnb, trap: sources, calibrated bands, weight profiles,
 # gate-passing compose and MGL fixtures; every preset incl. core-only).
@@ -776,7 +782,9 @@ set_tests_properties(core.r6_studio_branch PROPERTIES PASS_REGULAR_EXPRESSION "r
 mg_test_program(mg_core_tests r6_studio_plan_apply_check cli/studio/plan/studio_plan_core_check.cpp)
 target_link_libraries(r6_studio_plan_apply_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(r6_studio_plan_apply_check)
-add_test(NAME core.r6_studio_plan_apply COMMAND mg_core_tests r6_studio_plan_apply_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+# MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+mg_test_stamp_command(core.r6_studio_plan_apply _mg_stamped_cmd mg_core_tests r6_studio_plan_apply_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+add_test(NAME core.r6_studio_plan_apply COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.r6_studio_plan_apply PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_plan_apply_check: OK" TIMEOUT 300)
 # MG-696 (R6-064): studio song create / status on in-memory workspaces: the five --until steps for three briefs with
 # parity to the studio page's calls, refusals that save nothing, the sidecar path and genre block (flow); offline by
@@ -1240,6 +1248,14 @@ foreach(_r7seam r7_platform_seam_check r7_campaign_identity_check)
 endforeach()
 add_test(NAME core.r7_platform_seam COMMAND mg_core_tests r7_platform_seam_check)
 set_tests_properties(core.r7_platform_seam PROPERTIES PASS_REGULAR_EXPRESSION "r7_platform_seam_check: OK" TIMEOUT 300)
+# MG-1200 (FR-018): runCommand from 4 threads at once, each child with its own working directory and environment value;
+# this process's current directory and environment stay unchanged. Qt-free; every preset incl. core-only.
+mg_test_program(mg_core_tests platform_run_command_threads core_standalone/platform_run_command_threads.cpp)
+target_link_libraries(platform_run_command_threads PRIVATE mg_core)
+mg_apply_flags(platform_run_command_threads)
+add_test(NAME core.platform_run_command_threads COMMAND mg_core_tests platform_run_command_threads)
+set_tests_properties(core.platform_run_command_threads PROPERTIES
+    PASS_REGULAR_EXPRESSION "platform_run_command_threads: OK" TIMEOUT 300)
 add_test(NAME core.r7_campaign_identity COMMAND mg_core_tests r7_campaign_identity_check "${MG_FIXTURE_DIR}"
   "${CMAKE_CURRENT_BINARY_DIR}/r7_campaign_identity_work")
 set_tests_properties(core.r7_campaign_identity PROPERTIES PASS_REGULAR_EXPRESSION "r7_campaign_identity_check: OK" TIMEOUT 600)
@@ -1359,6 +1375,16 @@ foreach(_case exit timeout json cap start_failed args)
     set_tests_properties(core.util_run_bounded_${_case} PROPERTIES PASS_REGULAR_EXPRESSION "bounded_run_check: OK"
                          TIMEOUT 300)
 endforeach()
+# MG-1151: the own-PID seam (processStartTime, stopRecordedProcess, BoundedOptions::onStarted) on the MG-1027 test child.
+mg_test_program(mg_core_tests util_platform_process_check "${CMAKE_CURRENT_LIST_DIR}/util/platform_process_check.cpp")
+target_link_libraries(util_platform_process_check PRIVATE mg_core)
+mg_apply_flags(util_platform_process_check)
+add_test(NAME core.platform_process_start_time COMMAND mg_core_tests util_platform_process_check start_time
+                 $<TARGET_FILE:mg_test_bounded_child> "${CMAKE_CURRENT_BINARY_DIR}/util_platform_process/start_time")
+add_test(NAME core.platform_stop_recorded COMMAND mg_core_tests util_platform_process_check stop
+                 $<TARGET_FILE:mg_test_bounded_child> "${CMAKE_CURRENT_BINARY_DIR}/util_platform_process/stop")
+set_tests_properties(core.platform_process_start_time core.platform_stop_recorded PROPERTIES
+                     PASS_REGULAR_EXPRESSION "platform_process_check: OK" TIMEOUT 300)
 # MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
 mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
 target_link_libraries(final_turn_check PRIVATE mg_core)

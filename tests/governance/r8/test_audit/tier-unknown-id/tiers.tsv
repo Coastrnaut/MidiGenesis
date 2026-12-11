@@ -1,0 +1,4 @@
+test	tier	disposition
+governance.alpha	fast	-
+ai.beta	extended	AUDIT-00002
+core.gamma	release	R8-AUDIT-9999

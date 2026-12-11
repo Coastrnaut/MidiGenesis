@@ -188,3 +188,16 @@ tests/fixtures/r6/album-briefs/** -text
 tests/fixtures/scoped/** -text
 # CR-11 coverage index: research's byte-exact copy; its SHA-256 in docs/lab/engineering/backlog/README.md
 docs/lab/engineering/backlog/coverage-index.tsv -text
+tests/analysis/listening/fixtures/draw_codes/** -text
+# MG-1149 NE5' Q10 fixtures: research input copies, answer bytes and records are pinned by sha256 (byte-exact)
+tests/oracles/ne5/q10/** -text
+tests/evidence/ne6/fixtures/** -text
+tests/fixtures/ne6/** -text
+tests/evidence/token_bound/fixtures/** -text
+# MG-1143 planted start-label roots: expected outputs are compared byte for byte, and one label file keeps CRLF on purpose
+tests/ledger_cpp/start_labels/** -text
+tests/evidence/reproduce_labels/** -text
+tests/governance/r8/test_audit/** -text
+# study400 (400 USD study, H1 red team B2): scripts and committed records hashed as git blobs; LF in every checkout
+scripts/experiments/study400/** text eol=lf
+docs/lab/research-review-audit/agents-1210b/h1-record/** text eol=lf
