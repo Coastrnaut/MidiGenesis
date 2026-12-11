@@ -745,6 +745,10 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
                  "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_kill_census${_kc_sfx}" --songs ${_kc_songs})
         set_tests_properties(cli.r6_studio_script_kill_census${_kc_sfx} PROPERTIES
             PASS_REGULAR_EXPRESSION "r6_studio_script_kill_census: OK" TIMEOUT 1800 ENVIRONMENT "${_mg_script_env}")
+        # Ordering only: the new MG-1200 shards have no cost data yet, so ctest would start them last.
+        if(NOT _kc_sfx STREQUAL "")
+            set_tests_properties(cli.r6_studio_script_kill_census${_kc_sfx} PROPERTIES COST 70)
+        endif()
     endforeach()
 endif()
 # MG-716 (R6-142) cli.r6_brief_robustness: the brief-perturbation robustness harness on the plan path through

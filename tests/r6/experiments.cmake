@@ -336,6 +336,8 @@ add_test(NAME governance.r6_journal_reference COMMAND mg_core_tests r6_journal_r
          --work "${_mg_journal_fixture}")
 set_tests_properties(governance.r6_journal_reference PROPERTIES LABELS governance FIXTURES_SETUP r6_journal_reference
                      PASS_REGULAR_EXPRESSION "r6_journal_reference: OK" TIMEOUT 900)
+# Ordering only: start the reference run early (no cost data yet for this MG-1200 test).
+set_tests_properties(governance.r6_journal_reference PROPERTIES COST 300)
 foreach(_mg_jn IN ITEMS atomic resume torn_record)
     # MG-1199: governance.r6_journal_resume runs through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
     set(_mg_jn_args ${_mg_hb_args})
@@ -362,6 +364,10 @@ foreach(_mg_kps RANGE 1 ${MG_R6_JOURNAL_SHARDS})
              --shard ${_mg_kps}/${MG_R6_JOURNAL_SHARDS} --fixture "${_mg_journal_fixture}")
     set_tests_properties(${_mg_kpn} PROPERTIES LABELS governance PROCESSORS 2 FIXTURES_REQUIRED r6_journal_reference
                          PASS_REGULAR_EXPRESSION "r6_journal_kill_points: OK" TIMEOUT 3600)
+    # Ordering only: the shards new in MG-1200 have no cost data yet, so ctest would start them last (a long tail).
+    if(_mg_kps GREATER 4)
+        set_tests_properties(${_mg_kpn} PROPERTIES COST 150)
+    endif()
 endforeach()
 # Chore 2026-12-08 (test robustness, lead queue): shard 3 runs alone. Each kill is timed against the live process
 # tree (taskkill /F /T at a journal point) and this shard failed under parallel suite load; RUN_SERIAL removes the
