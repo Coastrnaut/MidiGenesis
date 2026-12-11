@@ -66,8 +66,7 @@ and 0 broken internal links, and every page shows the version and commit.
    build folder with 0 warnings and 0 broken internal links, and each page shows the version and source commit.
 2. **Given** a manual page with a broken internal link, **When** the release build runs, **Then** it fails naming the
    page and the link.
-3. **Given** the same commit and version built twice, **When** the outputs are compared, **Then** they are identical
-   apart from listed build-time fields (none by default).
+3. **Given** the same commit and version built twice, **When** the outputs are compared, **Then** they are byte-identical.
 
 ---
 
@@ -114,7 +113,8 @@ folder.
 
 - A release build started from a commit that has no passing MG-1181 final audit fails with a plain message; it does not
   build without the audit.
-- A version string that is not of the form used by the release record (for example `v0.1.0-rc.2`) is refused.
+- A version string that is not of the form `vMAJOR.MINOR.PATCH` with an optional `-rc.N` (for example `v0.1.0-rc.2`)
+  is refused.
 - An external (network) link is not checked by the required build; it is listed in a report for the separate link
   audit job and never followed.
 - A page excluded by the allowlist but linked from an allowlisted page: the link fails the build (no dangling public
@@ -129,23 +129,27 @@ folder.
   manual at the current commit as HTML in `build/manual/release/<version>/html/` (PDFs in `.../pdf/`), with the version
   and source commit on every page; nothing in the build folder is committed.
 - **FR-002**: The release build MUST treat every warning as an error and MUST fail on any broken internal link (AC-018,
-  AC-019), naming the page and the link.
+  AC-019), naming the page and the link. The build writes into a staging folder inside the build folder and moves it to
+  `build/manual/release/<version>/` only when it finishes with no findings, so a failed build leaves no partial release
+  output.
 - **FR-003**: The release build MUST include only pages and files listed on one redaction allowlist
   (`manual/release-allowlist.tsv`, rows `allow`, `cleared` and `blocked`; starting blocked paths as in Clarifications), and MUST fail
   before writing output when a page outside the allowlist is included or linked, or when an allowlisted page mentions a
-  blocked path from the allowlist's blocked-path list (AC-024).
+  blocked path from the allowlist's blocked-path list (the path's text appears in the page source or in any link target,
+  compared as plain text) (AC-024).
 - **FR-004**: Research originals MUST appear only as internal curated references unless the allowlist marks a summary
   as cleared for public release by a separate owner authorization (steer 11.10 Q9).
 - **FR-005**: A PDF MUST be built only when an explicit PDF option is given, one per manual, with version and commit on
   its title page (AC-020).
-- **FR-006**: The release build MUST NOT publish, upload, tag, release or commit anything, and MUST make no network
+- **FR-006**: The release build MUST read only `manual/`, `manual/release-allowlist.tsv`, the release audit file and the
+  release record, and MUST NOT publish, upload, tag, release or commit anything, and MUST make no network
   connection; external links are listed for the separate link audit job and not followed.
 - **FR-007**: The release build MUST refuse to run when the release commit has no passing MG-1181 final audit: the
   signed file `tests/fixtures/wave_audits/release-<version>.tsv` with the statement `0 unmapped obligations` and a
   release record line naming the gate where `governance.wave_loss_audit` passed for that commit. The docs environment
   only reads these files.
-- **FR-008**: The release build MUST be reproducible: two builds of the same commit and version give identical output
-  files.
+- **FR-008**: The release build MUST be reproducible: two builds of the same commit and version give byte-identical
+  output files, with no allowed differences; the build date shown is the release commit's time.
 - **FR-009**: The release build MUST run only in the locked docs environment (MG-1172) and the docs CI job (MG-1173);
   it is never a CMake target, build step, test-preset step or gate step, and no product build, test or runtime reads its
   output or `manual/`.
@@ -153,6 +157,8 @@ folder.
   feature does not perform it.
 - **FR-011**: A cold release HTML build MUST take at most 120 seconds for 2,000 needs and at most 2 GiB peak memory on
   the Windows machine of record (DV-03 budget); the PDF has no time bound.
+- **FR-012**: Every finding MUST carry one of the finding codes listed in `data-model.md` and name the page and the
+  path or link in plain words.
 
 ### Key Entities
 

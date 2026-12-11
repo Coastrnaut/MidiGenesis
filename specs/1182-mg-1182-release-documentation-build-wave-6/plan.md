@@ -14,7 +14,8 @@ Add a `release` step to the one local docs command of MG-1172 (`python -I manual
 file and release record line (FR-007), then reads `manual/release-allowlist.tsv` and refuses before writing output if
 any included page is not allowed, links an excluded page, or mentions a blocked path (FR-003, FR-004). It then builds
 HTML with warnings as errors and offline internal link checking into `build/manual/release/<version>/html/`, stamping
-version and commit on every page; with `--pdf` it also builds one PDF per manual. Output is reproducible (fixed build
+version and commit on every page; with `--pdf` it also builds one PDF per manual. It builds into a staging folder and
+moves it into place only when there are no findings. Output is reproducible (fixed build
 date from the commit time). Nothing is published, uploaded, tagged, released or committed.
 
 ## Technical Context
