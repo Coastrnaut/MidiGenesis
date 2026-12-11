@@ -323,3 +323,106 @@ The invariant, per pot: κ(S + H) + R ≤ Cap, and the sum over pots ≤ 400,000
 | Owner, later | Registration, the dated 400 cap, keys, publication; REAPER install and any licence purchase; the Lua wording; Wave 0; the archive tag and spec-folder retirement after X06 | owner |
 
 **Status categories:** steering and planning are closed by this document. Engineering implementation, independent verification, recording eligibility, research readiness, operational readiness and publication readiness each close only on their own evidence, never on this text.
+
+## 11. Idea inventory and discovery dialogue (owner 2026-12-11 ~11:30 EST)
+
+**Owner's direction**, PM session 2026-12-11, in brief:
+- Review every planning document from round 1 to round 8 in full, before any of them is deleted, so that no good idea is lost in the cleanup.
+- Inventory every idea that was never implemented and never reached the ledger.
+- Hold a 10-round steering dialogue between Claude and ChatGPT to flesh those ideas out, then a decision discussion with the owner, then turn every accepted item into Spec Kit features on the backlog.
+- After that, a further 15-round dialogue is planned.
+- This document stays the living roadmap for engineering and research. It is rewritten into one cohesive text after each dialogue series, keeping everything in it plus the new discoveries.
+
+### 11.1 Scope
+
+Every file in each of these folders is read in full:
+
+| Folder | Files | Size | Inventory owner |
+|---|---|---|---|
+| `docs/lab/engineering/rounds/` | 690 | 13.6 MB | lead (engineering-owned) |
+| `docs/lab/round6/` | 56 | 3.6 MB | research |
+| `docs/lab/round7/` | 10 | 85 KB | research |
+| `docs/lab/round8/` | 2 | 9 KB | research |
+
+The work runs in this order:
+1. **Round 8 planning first:** `docs/lab/engineering/rounds/round8/` and `docs/lab/round8/`.
+2. **Then round 7, round 6, and rounds 3-5.**
+3. **Then everything else** in those folders.
+
+Every round-number reference counts too. Grepped across the whole repo, the inventory includes ideas already named for the cleanup:
+- refactoring and simplification;
+- removing the r6/r7 test directions;
+- renaming "rounds" out of code, source, file names and tests;
+- the plain-English readability bar (CLAUDE.md 2026-12-10).
+
+### 11.2 Inventory method (agents; extra agents allowed, as for any steering round)
+
+**Coverage manifest:** one row per file, giving path, bytes, sha256 at the read commit, read in full (yes/no) and the number of ideas found. Every file in scope appears, so a missing row is a defect.
+
+**Idea rows:** one row per distinct idea:
+- id (`IDEA-NNNN`);
+- source `path:line`;
+- a one-line plain-English summary;
+- kind: feature, refactor, simplification, test, tooling, research, documentation or process;
+- status (see the table below);
+- evidence for that status: an MG/RP id, a file:line in code, or a commit.
+
+| Status | Meaning |
+|---|---|
+| implemented | in code or tests, with file:line |
+| ledgered | has an MG or RP id (open, parked or passed) |
+| partly done | some of it exists; the gap is stated |
+| missing | no code and no id |
+| rejected or superseded | with the decision that did it |
+
+Everything is checked against both ledgers (`.autonomy/ledger.json`, `docs/lab/paper/ledger.json`), `docs/lab/engineering/backlog.md`, the Round 8 allocation (MG-1143..1204, RP-188..238) and the code. Duplicates across rounds are merged into one row that lists every source.
+
+**Output:**
+- engineering: `docs/lab/engineering/idea-inventory/`;
+- research: `docs/lab/idea-inventory/`;
+- each side writes `coverage.tsv`, `ideas.tsv` and `missing.md`, the missing and partly-done items grouped by theme with a short rationale each.
+
+**Rules:**
+- No deletion, move or rewrite of any reviewed file.
+- Frozen records, the registration paths (tools/ledger/repath.cpp) and the holdout stay untouched, and searches prune `out/r6-holdout`.
+- No new MG or RP ids during the inventory; allocation comes only after the decision discussion (§11.4).
+
+### 11.3 Discovery dialogue, 10 rounds (PM drives; ChatGPT ↔ Claude)
+
+Each round runs the same way:
+1. The PM sends a packet: the next inventory batch plus questions.
+2. ChatGPT reviews it: what is missing, what should be merged, what is worth building, what is risky, and what it would add.
+3. Engineering and research each answer in writing.
+4. The PM consolidates the round into §11.6 below.
+
+| Round | Focus |
+|---|---|
+| 1 | Method, the idea taxonomy, and round 8 planning |
+| 2 | Round 7 (Linux/macOS, Python→C++, equivalence) |
+| 3 | Round 6 plan and experiments |
+| 4 | Round 6 metric cards, contracts and the research review audits |
+| 5 | Rounds 3-5 (Studio 2.0, UX, AI-first, research) |
+| 6 | Rounds 1-2 and the remaining folders |
+| 7 | Refactor, simplification and readability: rounds renaming, r6/r7 test directions, the Python→C++ remainder, the plain-English bar |
+| 8 | Cross-cutting gaps and duplicates; what the roadmap still lacks |
+| 9 | Shaping features: grouping into Spec Kit features, ordering, dependencies, size |
+| 10 | Final missing-items list, risks, and decision questions for the owner |
+
+### 11.4 After the 10 rounds
+
+1. **Decision discussion with the owner:** accept, park or reject each candidate.
+2. **Spec Kit features:** every accepted item becomes a Spec Kit feature through the normal procedure, with all eight skills and ids from the allocation window, on the engineering or research ledger. The steering result itself is written up as one Spec Kit feature, "missing items from the round 1-8 review", which lists them.
+3. **Rewrite:** this document is rewritten as one cohesive text: everything in it now, plus the discoveries and decisions.
+4. **Second dialogue:** a further 15-round dialogue follows (planned), with another rewrite after it.
+5. **Deletion:** the reviewed round documents are deleted only after both dialogues, after every idea has a disposition on a ledger or backlog, and only on a separate, explicit owner decision. Until then nothing in §11.1 is deleted.
+
+### 11.5 Status
+
+| Item | State |
+|---|---|
+| Inventory | Started 2026-12-11 (briefs to lead and research) |
+| Dialogue round 1 | Prompt given to the owner 2026-12-11 |
+
+### 11.6 Dialogue record
+
+(One subsection per round, added by the PM as it ends: the packet sent, ChatGPT's points, engineering's and research's answers, and the consolidated list.)
