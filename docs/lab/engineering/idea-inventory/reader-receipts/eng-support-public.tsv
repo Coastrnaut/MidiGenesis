@@ -1,0 +1,141 @@
+# Reader E receipts (engineering reader, branch inv/eng-reader-e). Pin f91f77541. Lines and blobs from the pinned blob.
+# Slice (exact path list, 121 paths): git ls-tree -r --name-only f91f77541 docs/lab/eng-support | sort; then git ls-tree -r --name-only f91f77541 docs | grep -v '^docs/lab/' | sort
+# path: docs/lab/eng-support/bug-audit/BRIEF.md
+# path: docs/lab/eng-support/bug-audit/area-1-first-run.md
+# path: docs/lab/eng-support/bug-audit/area-2-workspace.md
+# path: docs/lab/eng-support/bug-audit/area-3-midi-render.md
+# path: docs/lab/eng-support/bug-audit/area-4-mgl.md
+# path: docs/lab/eng-support/bug-audit/area-5-orchestration.md
+# path: docs/lab/eng-support/bug-audit/area-6-cli-mcp.md
+# path: docs/lab/eng-support/bug-audit/area-7-coverage.md
+# path: docs/lab/eng-support/bug-audit/area-8-docs.md
+# path: docs/lab/eng-support/bug-audit/summary.md
+# path: docs/lab/eng-support/bug-audit/verification.md
+# path: docs/lab/eng-support/claims-code-delta.md
+# path: docs/lab/eng-support/cli-scriptability.md
+# path: docs/lab/eng-support/gate-time-profile.md
+# path: docs/lab/eng-support/golden-churn.md
+# path: docs/lab/eng-support/opportunities-a.md
+# path: docs/lab/eng-support/opportunities-b.md
+# path: docs/lab/eng-support/opportunities-c.md
+# path: docs/lab/eng-support/opportunities-d.md
+# path: docs/lab/eng-support/opportunities.md
+# path: docs/lab/eng-support/process-friction.md
+# path: docs/lab/eng-support/python-check-profile.md
+# path: docs/lab/eng-support/r5-traceability.md
+# path: docs/lab/eng-support/redteam-verification.md
+# path: docs/lab/eng-support/rp167-data.json
+# path: docs/lab/eng-support/rp173-data.json
+# path: docs/lab/eng-support/source-register-validator-spec.md
+# path: docs/lab/eng-support/theory-definitions/README.md
+# path: docs/lab/eng-support/theory-definitions/definitions.md
+# path: docs/lab/eng-support/theory-definitions/fixture-cases.md
+# path: docs/lab/eng-support/tools/check_opportunities.py
+# path: docs/lab/eng-support/tools/rp166_gate_profile.py
+# path: docs/lab/eng-support/tools/rp167_check.py
+# path: docs/lab/eng-support/tools/rp167_mine.py
+# path: docs/lab/eng-support/tools/rp169_probe.py
+# path: docs/lab/eng-support/tools/rp169_report.py
+# path: docs/lab/eng-support/tools/rp170_golden_churn.py
+# path: docs/lab/eng-support/tools/rp172_hygiene_probe.py
+# path: docs/lab/eng-support/tools/rp172_report.py
+# path: docs/lab/eng-support/tools/rp172_run.py
+# path: docs/lab/eng-support/tools/rp172_trace.py
+# path: docs/lab/eng-support/tools/rp173_trace.py
+# path: docs/lab/eng-support/tools/rp174_layout.py
+# path: docs/lab/eng-support/tools/rp174_replay.py
+# path: docs/lab/eng-support/tools/rp174_validate.py
+# path: docs/README.md
+# path: docs/architecture/README.md
+# path: docs/architecture/dependency-rules.json
+# path: docs/catalog/fixtures.json
+# path: docs/cli/README.md
+# path: docs/cli/provider-state.md
+# path: docs/cli/schema/edit-ops.schema.json
+# path: docs/cli/schema/evidence-build-check.schema.json
+# path: docs/cli/schema/evidence-build-freeze.schema.json
+# path: docs/cli/schema/evidence-bundle.schema.json
+# path: docs/cli/schema/evidence-cards.schema.json
+# path: docs/cli/schema/evidence-claims.schema.json
+# path: docs/cli/schema/evidence-cleanroom.schema.json
+# path: docs/cli/schema/evidence-deviation-summary.schema.json
+# path: docs/cli/schema/evidence-deviations.schema.json
+# path: docs/cli/schema/evidence-envelope.schema.json
+# path: docs/cli/schema/evidence-equiv-causes.schema.json
+# path: docs/cli/schema/evidence-equiv-compare.schema.json
+# path: docs/cli/schema/evidence-equiv-report.schema.json
+# path: docs/cli/schema/evidence-equiv-run.schema.json
+# path: docs/cli/schema/evidence-export.schema.json
+# path: docs/cli/schema/evidence-freeze.schema.json
+# path: docs/cli/schema/evidence-help.schema.json
+# path: docs/cli/schema/evidence-poll.schema.json
+# path: docs/cli/schema/evidence-preflight.schema.json
+# path: docs/cli/schema/evidence-registry.schema.json
+# path: docs/cli/schema/evidence-release-check.schema.json
+# path: docs/cli/schema/evidence-release-manifest.schema.json
+# path: docs/cli/schema/evidence-reproduce-leg.schema.json
+# path: docs/cli/schema/evidence-reproduce-track.schema.json
+# path: docs/cli/schema/evidence-reproduce.schema.json
+# path: docs/cli/schema/evidence-result-check.schema.json
+# path: docs/cli/schema/evidence-results.schema.json
+# path: docs/cli/schema/evidence-run-all.schema.json
+# path: docs/cli/schema/evidence-run.schema.json
+# path: docs/cli/schema/evidence-selfcheck.schema.json
+# path: docs/cli/schema/evidence-transcript.schema.json
+# path: docs/cli/schema/evidence-wording.schema.json
+# path: docs/cli/schema/studio-catalog.schema.json
+# path: docs/cli/schema/studio-envelope.schema.json
+# path: docs/cli/schema/studio-script.schema.json
+# path: docs/guides/ai-composer.md
+# path: docs/guides/build.md
+# path: docs/guides/engines.md
+# path: docs/guides/images/native-20261201T215711Z/studio2-dialog-ExportAssistantDialog.png
+# path: docs/guides/images/native-20261201T215711Z/studio2-dock-dockComposer-tab-approvals.png
+# path: docs/guides/images/native-20261201T215711Z/studio2-dock-dockComposer-tab-brief.png
+# path: docs/guides/images/native-20261201T215711Z/studio2-dock-dockComposer-tab-plan_card.png
+# path: docs/guides/images/native-20261201T215711Z/studio2-window-edit-simple-dark.png
+# path: docs/guides/privacy-security.md
+# path: docs/guides/professional.md
+# path: docs/guides/quickstart.md
+# path: docs/guides/troubleshooting.md
+# path: docs/licenses/THIRD_PARTY_NOTICES.md
+# path: docs/licenses/dependencies.json
+# path: docs/licenses/texts/GFDL-1.3.txt
+# path: docs/licenses/texts/LGPL-3.0.txt
+# path: docs/mcp/README.md
+# path: docs/mcp/tool-catalog.md
+# path: docs/mcp/tool-registry.schema.json
+# path: docs/metrics/metric-registry.json
+# path: docs/metrics/metric-schema-v1.json
+# path: docs/mgl/README.md
+# path: docs/mgl/grammar.md
+# path: docs/mgl/grammar/mgl-1.ebnf
+# path: docs/mgl/grammar/mgl-1.grammar.json
+# path: docs/mgl/grammar/mgl-1.grammar.schema.json
+# path: docs/mgl/grammar/versioning.md
+# path: docs/mgl/mgl-1.schema.json
+# path: docs/samples/README.md
+# path: docs/samples/ambient_piano_sketch.mid
+# path: docs/samples/cool_jazz_sketch.mid
+# path: docs/samples/folk_waltz_sketch.mid
+# path: docs/samples/morning_canon.mgl
+# path: docs/samples/morning_canon.mid
+# path: docs/samples/samples.json
+# Rows: 16 of 121 files covered so far.
+pin	path	blob	bytes	physical_lines	line_ranges_read	credit	interpretation
+f91f77541	docs/lab/eng-support/bug-audit/BRIEF.md	4f9d293cfd37da7b48c5be62ce63721ecfac3b11	5544	76	1-76	full	RP-178 auditor brief: one research auditor per area audits the end-user experience offline with copied Release programs, scratch profiles, offscreen Qt and timeouts, and writes one area file in a fixed finding format (impact, reproduction, expected/actual, location, fix, acceptance test, dedup). Zero ideas: it is the audit procedure, not a product proposal.
+f91f77541	docs/lab/eng-support/bug-audit/area-1-first-run.md	3ff0d2c6ce92b562d3476ec7bb32d8d37ad781c5	22070	139	1-139	full	Area 1 audit of first run (start screen, connect flows, consent, offline fallback): 13 flows, 9 findings and 4 leads. Several fixed at origin/main by MG-828 (detection reason, cancel restore); others (screen-reader fallback, mnemonic clash, key prefix check, no-model wording, offline re-acceptance, profile option, wording) still visible in code.
+f91f77541	docs/lab/eng-support/bug-audit/area-2-workspace.md	56f64537f4ef68ad76c6b9b7ddea788fe6a9fe1c	24999	166	1-166	full	Area 2 audit of the song workspace (CLI and studio save/close, locks, exit codes, interrupted compose, export) with run reproductions: 22 flows, 10 findings, 4 leads. The close-loop blocker and unknown options are fixed at origin/main; CLI backup/restore, exit mapping, format/extension mismatch and lock messages remain.
+f91f77541	docs/lab/eng-support/bug-audit/area-3-midi-render.md	5fa2291a6ab5326b696ccf79ab9eb41b2e4dec0d	29666	213	1-213	full	Area 3 audit of MIDI import/export, render and file formats with 37 hand-made SMF edge files: 17 flows, 15 findings, 5 leads. MG-830 fixed markers, key changes, modal signatures and implausible-value warnings; the export report default, missing-EOT tolerance, render overwrite and SoundFont fingerprint cache remain.
+f91f77541	docs/lab/eng-support/bug-audit/area-4-mgl.md	8e448a5a72c2fd010598c4f763d26210e709a2ae	31153	223	1-223	full	Area 4 audit of MGL parse/compile/lint/format across CLI, MCP and ws import: 15 flows, 17 findings, 3 leads. MCP validate now shares checkPlan and carries hints (MG-831); format-in-place, import diagnostics, header-only plans, Unicode accidentals and duplicate diagnostics remain open in code.
+f91f77541	docs/lab/eng-support/bug-audit/area-5-orchestration.md	fc443bc49611dd9fdd5cffa9e967d51e661c5744	29682	317	1-317	full	Area 5 audit of AI orchestration (cancel, timeouts, budgets, journaling, promotion, provenance, compose rounds) by trace on mock routes: 16 flows, 13 findings, 2 leads. Most majors are fixed at origin/main by MG-832/833/834 (resetCancel, run-signal cancel, studioChainLimits, persistentBudget, merge-based promote).
+f91f77541	docs/lab/eng-support/bug-audit/area-6-cli-mcp.md	68a7a43f96825543646c3fee8bbc95d251f0193a	29097	247	1-247	full	Area 6 audit of the five programs' command lines and MCP hosts: 16 flows, 17 findings, 3 leads. Option tables now refuse unknown and value-less options; studio --help, tempo range mismatch (20..400 vs 40..200), loose number parsing and (root) duplicate MCP messages remain.
+f91f77541	docs/lab/eng-support/bug-audit/area-7-coverage.md	0957b4540b8c8d048e4df26a6e86c1a557bb0871	39443	275	1-275	full	Area 7 maps 118 end-user flows from the guides and menus to tests (99 covered, 15 partial, 4 none), with 2 suite-honesty findings (WILL_FAIL exit codes, QSKIP) and 4 leads (File > New empties main, close dialog wording, no open-folder path, pass regex ignores exit code).
+f91f77541	docs/lab/eng-support/bug-audit/area-8-docs.md	3073ff0e1ba3581c2ed612a8936f1868e3954c27	35594	281	1-281	full	Area 8 compares user docs and in-app help with behaviour: 18 flows, 20 findings, 3 leads and a first-run path table. Install rules and write-path refusal are fixed at origin/main; midi-export folder creation, Models panel naming, studio help and start-here guidance remain.
+f91f77541	docs/lab/eng-support/bug-audit/summary.md	ffd635ef05c4e6798b250567bc5ba58b55c72242	24412	217	1-217	full	RP-178 summary: 103 verified findings (1 blocker, 29 major), placements (chores, MG-828..835 groups A-H, minor batches), 28 unverified leads and the handoff record. Adds the observation that the full suite passed while all majors were present.
+f91f77541	docs/lab/eng-support/bug-audit/verification.md	72a3994c630fc483ddf88d713fbaa53f43c667ce	23032	128	1-128	full	Lead verification table for every blocker/major finding (29 confirmed, 1 merged, 1 downgraded) plus a coverage addendum of 117 walked flows (45 covered, 56 partial, 14 none). New ideas only for untested non-ASCII paths and CLI/MCP parity.
+f91f77541	docs/lab/eng-support/opportunities.md	4de81f18062845617a0a44aa2e08251286f82bc1	174467	1347	1-1347	full	RP-177 merged opportunity register: 26 ranked offline directions (OPP-01..26) from theme files A-D, each with sources read at locators, a code gap, a proposed change and an offline acceptance test, plus strengthens-Round-6 notes, dedup, source and rejected tables, the RP-176 triage of 60 notes and the top-8 engineering handoff. Ideas P-E-0144..0171; checked against origin/main (OPP-14 now done, OPP-15 sliders still unread, OPP-17 split unchanged, prechorus still Authentic).
+f91f77541	docs/lab/eng-support/opportunities-a.md	cb18b0cb3c1fa4966ed587cc0f810a313db3dd27	31762	294	1-31,32-33,74-75,115-116,153-154,196-197,239-240,283-294	partial	Theme A (symbolic generation, constraint solving, search) source file for RP-177: header with tree, queries and dedup base, side finding (prompt-kit DEVELOPMENT text), six directions A-01..A-06 and rejected candidates. Partial: header, headings and rejected table read; the direction bodies were merged unchanged into opportunities.md (OPP-10, 01, 20, 02, 11, 03), read in full there. One new idea (P-E-0173, side finding).
+f91f77541	docs/lab/eng-support/opportunities-b.md	48d19e8ef0bc11a24eebc3fb2fcdf3d47c52991e	26402	255	1-11,12-13,52-53,92-93,132-133,176-177,215-216,246-255	partial	Theme B (LLM agents, tool use, verification, cost) source file: header, B-01..B-06 and rejected candidates. Partial: header, headings and rejected table read; directions merged into opportunities.md as OPP-23, 16, 21, 04, 24, 26 and read there in full. Zero new ideas: every direction is already an idea from opportunities.md.
+f91f77541	docs/lab/eng-support/opportunities-c.md	ad5620230c0ed605d6aa389914048000688e6c55	30790	273	1-18,19-20,52-53,86-87,119-120,147-148,181-182,210-211,238-273	partial	Theme C (evaluation, metrics, statistics) source file: header, C-01..C-08 and rejected candidates. Partial: header, headings, C-08 in full (not ranked in the merge) and rejected table read; C-01..C-07 were merged as OPP-12, 06, 07, 22, 05, 17, 25 and read there. One new idea (P-E-0172, C-08).
+f91f77541	docs/lab/eng-support/opportunities-d.md	54974c5a97117c12255a1a08c7ba36b25f21e9dc	27027	122	1-12,13-14,30-31,46-47,63-64,80-81,97-98,113-122	partial	Theme D (HCI, DAW round trip, accessibility, provenance, privacy) source file: header, D-01..D-06 and rejected table. Partial: header, headings and rejected table read; D-01..D-06 merged as OPP-18, 13, 15, 08, 09, 19 and read there in full. Zero new ideas beyond those.
