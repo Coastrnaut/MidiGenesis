@@ -104,14 +104,14 @@ together equal the 60 points of T002; KPT/JAT ids unchanged.
   fails unless each saw its own and the parent's cwd and environment are unchanged; run it with
   `--repeat until-fail:20` and the existing runCommand callers' tests (core_standalone, reliability, r6 theory checks);
   record in EVD/catalog-notes.md
-- [ ] T021 [US3] In tests/cli/studio/catalog/catalog_check.cpp: a direct-start path (runCommand, stderr discarded) for
+- [x] T021 [US3] In tests/cli/studio/catalog/catalog_check.cpp: a direct-start path (runCommand, stderr discarded) for
   examples whose arguments contain none of `% ^ & | < > ! "` and are accepted as quotable, else the existing `_popen`
   path; print `shell examples: N` and their names
-- [ ] T022 [US3] In tests/cli/studio/catalog/catalog_check.cpp: first pass assigns example numbers and `exN`/`reqN`
+- [x] T022 [US3] In tests/cli/studio/catalog/catalog_check.cpp: first pass assigns example numbers and `exN`/`reqN`
   paths in catalog order; second pass dispatches to 4 workers, with every `keys` command example and every example
   naming the key-ring ledger on lane 0 in order; outputs printed in example order; `{project}` set up once from the
   catalog recipe into a template and copied per example
-- [ ] T023 [US3] Build; run the test; compare counts and EXPECT lines with T002 in EVD/catalog-notes.md; planted
+- [x] T023 [US3] Build; run the test; compare counts and EXPECT lines with T002 in EVD/catalog-notes.md; planted
   mutation (one EXPECT made false) recorded in EVD/planted.md; OD-R8-15 row added
 
 ## Phase 6b: Build engineer review items (lead message 2026-12-10)

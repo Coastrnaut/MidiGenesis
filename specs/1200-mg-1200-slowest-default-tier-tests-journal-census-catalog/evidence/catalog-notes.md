@@ -17,4 +17,8 @@ The keys examples (shared test key ring and its ledger) run on worker 0 in catal
 runCommand (FR-017/FR-018): core.platform_run_command_threads passes (5 rounds x 4 threads, each child saw its own
 working directory and MG_RC_THREAD_VALUE, parent unchanged); core.r7_platform_seam and the kill census (which starts
 children through runCommand with a working directory) pass.
-Planted mutation (T023): not run yet (the planted build was stopped while waiting on a test token behind the gate, 2026-12-11; open item).
+Planted mutation (T023), 2026-12-11 ~18:20 EST on 13f3b8d40 (branch + origin/main): `jobs.front().want += 1` inserted before
+the catalog-order judging, Release rebuilt, cli.r6_studio_catalog_sufficiency run alone through the test token. It failed
+as wanted (112.6 s): "FAIL good [info example on midigenesis_ws.exe exit 0 want 1]", "FAIL exRun > 0 && exOk == exRun
+[100% of examples]", "sufficiency (2 failures)"; the run still printed `shell examples: 28`. Reverted with git checkout and
+rebuilt; the unplanted run is in targeted-tests (T025).
