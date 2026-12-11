@@ -61,8 +61,9 @@ score readers bound to a harness-chosen base, `metrics_catalog` offered, `window
 
 - **Decision**: JSON `{"version":1,"families":[...]}` with sorted unique family names, each an existing
   `MetricSpec::family` value; options `--guard-families PATH` and `--guard-families-sha256 HEX` (64 lowercase hex), both
-  required whenever the GEN route is selected. Missing option, unreadable file, hash mismatch, bad JSON, unsorted or
-  duplicate or unknown family: exit 2, code `gen.guard_list_invalid`, nothing sent, no provider built. The path and
+  required whenever the GEN route is selected. Missing option: usage, exit 2. Missing or unreadable file, hash
+  mismatch, bad JSON, unsorted or duplicate or unknown family: exit 7 (MG-1023 table, lead decision 2026-12-10), code
+  `gen.guard_list_invalid`, nothing sent, no provider built. The path and
   hash are recorded in the run settings and the census header.
 - **Rationale**: spec clarification 3; strict validation so a typo cannot silently empty the deny set.
 - **Alternatives**: compiled-in list (research owns the list, so it lives in the protocol package).

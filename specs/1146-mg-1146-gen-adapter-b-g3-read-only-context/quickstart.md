@@ -19,7 +19,7 @@ Expected: both pass; the test log shows the transport spy at 0 sends.
 | read-only tool whose handler calls a write handler | `gen.not_read_only` naming both handlers; revision hash equal before and after | SC-002 |
 | read tool calling a guard-family metric via a helper, one per listed family | `gen.metric_leak` naming the family; result contains no metric value | SC-003 |
 | tool with a constraint absent from planted shared facts; real tool set | first fails `gen.hidden_constraint`; second passes | SC-004 |
-| guard list missing / wrong sha256 / unknown family | exit 2 `gen.guard_list_invalid`, no provider built | FR-005 |
+| guard list missing / wrong sha256 / unknown family | exit 7 `gen.guard_list_invalid`, no provider built | FR-005 |
 
 ## Regression (SC-005)
 

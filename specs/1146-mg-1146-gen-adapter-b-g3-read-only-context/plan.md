@@ -1,6 +1,6 @@
 # Implementation Plan: GEN adapter b, G3 read-only context and G4 refusals
 
-**Branch**: `round8/specs-w1146` (planning; implementation on the S1 group branch) | **Date**: 2026-12-10 |
+**Branch**: `round8/specs` (planning; implementation on the S1 group branch) | **Date**: 2026-12-10 |
 **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/1146-mg-1146-gen-adapter-b-g3-read-only-context/spec.md`
@@ -25,7 +25,8 @@ do not state. The approach:
    fails closed and no metric value reaches the model.
 3. **Guard-family list**: read once at route start from the frozen protocol package file named by
    `--guard-families PATH` and pinned by `--guard-families-sha256 HEX`; missing, unreadable, hash mismatch or an unknown
-   family stops the GEN route with exit 2 and `gen.guard_list_invalid` before any send.
+   family stops the GEN route with exit 7 and `gen.guard_list_invalid` before any send (a missing option is
+   usage, exit 2; MG-1023 table).
 4. **Census and hidden-constraint check (FR-006, FR-007)**: each GEN tool declares its snapshot read, its metric
    families and the ids of the constraints it enforces; MG-1145's census gains those three columns; a check compares
    each declared constraint with the constraint list in MG-1133's shared facts and fails with `gen.hidden_constraint`

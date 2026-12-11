@@ -9,8 +9,8 @@
 | `gen.context_hidden_state` | canonical facts hash of the snapshot differs from the validation record | same |
 | `gen.not_read_only` | tool declared other than `ReadOnly`, or any handler/entry reached during the call writes (workspace mutation, file write, registry call of a non-read-only tool) | same; message names the outer tool and the inner handler; song revision unchanged |
 | `gen.metric_leak` | a guard-family metric is computed during the call | same; message names the family; no metric value returned |
-| `gen.guard_list_invalid` | guard-family list missing, unreadable, hash mismatch, malformed, unsorted, duplicate or unknown family | GEN route stops before any provider is built: exit 2, 0 sends |
-| `gen.hidden_constraint` | a tool's declared constraint id is missing from the shared facts or its text differs | census check fails (exit 3 from `gen-census`, test failure); a run whose census fails does not start |
+| `gen.guard_list_invalid` | guard-family list missing, unreadable, hash mismatch, malformed, unsorted, duplicate or unknown family | GEN route stops before any provider is built: exit 7, 0 sends |
+| `gen.hidden_constraint` | a tool's declared constraint id is missing from the shared facts or its text differs | census check fails (exit 5 from `gen-census`, test failure); a run whose census fails does not start |
 | `gen.guard_nested` | a second guard scope is opened while one is active (programming error; never reached by the route) | the inner scope is refused; test-only |
 
 Check order before a call: other cell, stale, hidden state, declared side effect; then the handler runs under the
@@ -20,8 +20,8 @@ guard; violations are reported in the order recorded, the first one gives the co
 
 | Option | Value | Rule |
 |---|---|---|
-| `--guard-families` | path | required with the GEN route and with `gen-census`; strict (unknown or empty value: exit 2) |
-| `--guard-families-sha256` | 64 lowercase hex | required with `--guard-families`; mismatch: exit 2 `gen.guard_list_invalid` |
+| `--guard-families` | path | required with the GEN route and with `gen-census`; strict (option missing, unknown or empty value: exit 2 usage) |
+| `--guard-families-sha256` | 64 lowercase hex | required with `--guard-families`; mismatch: exit 7 `gen.guard_list_invalid` |
 
 Both values are recorded in the run settings and the census header. Outside the GEN route
 and `gen-census` the options are refused (exit 2), so no run silently carries an unused pin.

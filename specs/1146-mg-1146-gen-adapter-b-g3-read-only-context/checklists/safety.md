@@ -33,7 +33,7 @@ metric-leak enforcement, snapshot identity and refusals, test evidence.
 - [x] CHK012 - Is the "read-only only" scope consistent with b85 §6.3 condition 3 ("read or propose") and the reason for the narrower choice recorded? [Consistency, Spec §Clarifications]
 - [x] CHK013 - Do FR-002 (no optional schema property) and MG-1145's projected-schema digest requirements agree (context binding leaves digests unchanged)? [Consistency, Spec §FR-002]
 - [x] CHK014 - Do the census requirements here extend, rather than contradict, MG-1145's census fields? [Consistency, Spec §FR-006]
-- [x] CHK015 - Are the exit codes consistent with MG-1145 (exit 2 for bad input before send, exit 3 for a failed census condition)? [Consistency, Spec §FR-005]
+- [x] CHK015 - Are the exit codes consistent with MG-1145 (MG-1023 table: exit 2 usage, exit 7 for a refused input before send, exit 5 for a failed census condition)? [Consistency, Spec §FR-005]
 
 ## Acceptance Criteria Quality
 
@@ -74,3 +74,5 @@ metric-leak enforcement, snapshot identity and refusals, test evidence.
   (data-model GenContext check order and facts hash), CHK010 (research D3 entry points and residual), CHK011
   (data-model Refusal), CHK018 (quickstart regression run), CHK029/CHK030 (plan structure and test names), CHK031
   (contracts "Consumed from MG-1133" and plan divergence note).
+- Re-checked 2026-12-10 after the lead decision (MG-1023 exit table; quiet window owned by MG-1145's marker-file
+  guard): CHK015 reworded and met against the edited FR-005, contract and research; all items ticked.

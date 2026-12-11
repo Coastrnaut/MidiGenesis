@@ -1,6 +1,6 @@
 # Feature Specification: GEN adapter b, G3 read-only context and G4 refusals
 
-**Feature Branch**: `round8/specs-p0-batch1` (spec folder `specs/1146-mg-1146-gen-adapter-b-g3-read-only-context`)
+**Feature Branch**: `round8/specs` (spec folder `specs/1146-mg-1146-gen-adapter-b-g3-read-only-context`)
 
 **Created**: 2026-12-10
 
@@ -30,7 +30,13 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   and a research ruling.
 - Q: Where does the guard-family metric list come from, and what if it is missing? → A: From one versioned list file in
   the frozen protocol package, named by path and sha256 in the run settings; if it is missing or its hash differs, the
-  GEN route refuses to start (exit 2, nothing sent). Tests use a planted list.
+  GEN route refuses to start (exit 7, nothing sent; exit code per the lead decision below). Tests use a planted list.
+- Lead decision 2026-12-10 (reversible): exit codes follow the MG-1023 table, as in MG-1145: a missing guard-list
+  option is a usage error (exit 2); a guard list that is missing on disk, unreadable, mismatched, malformed or names an
+  unknown family is a refusal (exit 7, `gen.guard_list_invalid`); a census with a failed `gen.hidden_constraint`
+  check exits 5; 1 is only an internal error. This replaces the earlier exit 2 for list refusals and exit 3 for the
+  failed census check. Quiet windows and protected roots are MG-1145's guard (the machine-wide marker file
+  `.claude/worktrees/build-tokens/quiet-window` and `protected-roots.txt`); this feature adds none.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -132,7 +138,7 @@ text and fails on a planted constraint that appears only in a tool.
   closed: it replaces the outer tool's result even when the handler caught the inner refusal and returned normally.
 - **FR-005**: No tool and no handler reached from it MAY compute a guard-family scoring metric (the run-time guard
   checks it; the families come from the protocol's versioned list file, pinned by path and sha256, and a missing,
-  mismatched or malformed list, or one naming an unknown family, stops the GEN route before any send with exit 2 and
+  mismatched or malformed list, or one naming an unknown family, stops the GEN route before any send with exit 7 and
   `gen.guard_list_invalid`); such a call MUST be refused with `gen.metric_leak` naming the family; `metrics_catalog` and `evaluate_*` MUST never be offered.
 - **FR-006**: The census (MG-1145) MUST list per tool its snapshot read, the metric families its handler may call and the
   constraints it enforces.
