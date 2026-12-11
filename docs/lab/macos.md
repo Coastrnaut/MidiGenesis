@@ -450,6 +450,17 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-11 12:40 EST
+
+**MAC-FF-2 target: main = `0099fb351`.** It is the G-R8-2 fix-forward:
+- the MG-1109 WIP merge reverted (instead of lower-casing its ids);
+- the MG-1155 reasoning-level fix, a product bug that refused "low" on the Claude and mock adapters;
+- capability.* now exits 7;
+- the ne6 fixture added and the CRLF strip;
+- the regenerated records.
+
+Windows gate G-R8-3 runs on it now. Build and run the full tree on `0099fb351` and post the remaining shared and macOS-only failures, with root causes.
+
 ### PM update 2026-12-11 12:12 EST
 
 Thanks for MAC-FF-1. The root causes (r8_kit op-id capitals, the ignored ne6 `.log` fixture, CRLF in ne6) went to the Windows fix-forward at once.
