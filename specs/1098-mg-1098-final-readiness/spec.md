@@ -16,6 +16,29 @@ shared R8F02-AC04, delivered by MG-1003's spec-history verify), R8F45-AC06 (rese
 only), R8F42-AC03 (independent science review). Predecessors: MG-1002, MG-1097, and MG-1100 (later-id ordering: the
 final documents are written before final readiness). Files: release-readiness data; shared S1 (`tests/governance/r8/`).
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: Under which checklist kinds are the integration review and the spec-lineage verify bound, given that checklist
+  version 1 has no kind of their own? → A: The spec-lineage verify is the `trace_report` of the authority area; the
+  integration review log is bound with the final gate manifest as files of the integration area's `gate_manifest`
+  record (engineering recorder), whose status is the worse of the two. No kind is added.
+- Q: Which pin does the integration review use? → A: The pin recorded in MG-1002's review file for the merge into main
+  (the main commit the candidate was cut from); a missing pin makes the review refuse and the row `not_run`.
+- Q: Where are the readiness record and the handoff package kept? → A: In the gitignored
+  `.autonomy/evidence/MG-1098/<candidate-sha>/`, outside the candidate tree; the handoff package is also given to
+  research as a file, never pushed to a public place.
+- Q: Which roles sign which areas? → A: PM and QA sign `review_signoff` on authority, scoped_safety, speed_readability,
+  documentation and integration (at least one of them per area, as the checklist allows); research signs
+  `research_signoff` on independent_science and may sign `review_signoff`; the owner signs only the merge
+  authorization.
+- Q: What exactly is forbidden in the handoff package? → A: Any field or line named or containing result, outcome,
+  score, verdict of a study cell, response, transcript, token count, cost, spend or usd; the content check refuses on
+  any of them, case-insensitive.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are: the PM and QA, who assemble the final readiness record for the exact merge candidate; research, who
@@ -36,8 +59,8 @@ broken citation each make their area `blocker`.
 
 **Acceptance Scenarios**:
 
-1. **Given** an integration review ending `integration review: OK` on the candidate, **When** bound, **Then** the
-   integration area's gate-manifest-side evidence includes it as a pass for that SHA.
+1. **Given** an integration review ending `integration review: OK` on the candidate, **When** bound with the gate
+   manifest, **Then** the integration area's `gate_manifest` record includes the review log as a pass for that SHA.
 2. **Given** a review ending `BLOCKED` (drift or a path outside the allowed list), **When** bound, **Then** the
    integration area is `blocker` with the review's reason.
 3. **Given** a spec-lineage verify that reports an unresolved citation, **When** bound, **Then** the authority area is
@@ -106,24 +129,28 @@ fields; no outbound call during its creation); a planted package with an outcome
 ### Functional Requirements
 
 - **FR-001**: Final readiness MUST use the MG-1051 checklist, binder and evaluation unchanged, adding records only.
-- **FR-002**: The MG-1002 integration review MUST be run on the exact candidate against the recorded pin and bound
-  under the integration area; `BLOCKED` MUST give `blocker` with its reason.
-- **FR-003**: The MG-1003 spec-history verify MUST be run on the exact candidate and bound under the authority area;
+- **FR-002**: The MG-1002 integration review MUST be run on the exact candidate against the pin in its review file
+  and bound as a file of the integration area's `gate_manifest` record (status = worse of review and gate); `BLOCKED` MUST give `blocker` with its reason.
+- **FR-003**: The MG-1003 spec-history verify MUST be run on the exact candidate and bound as the authority area's
+  `trace_report`;
   any unresolved citation MUST give `blocker` naming the feature.
 - **FR-004**: The full gate manifest and the three CI runs (Windows, Linux, macOS) for the exact candidate MUST be
   bound under tests/build and integration; any from another SHA MUST be stale; a rerun-only pass MUST be
   `passed_on_rerun`.
-- **FR-005**: Signoffs from PM, QA and research MUST be bound as review records with their own recorder; a signoff
+- **FR-005**: Signoffs from PM, QA and research MUST be bound as `review_signoff` (and research's as
+  `research_signoff`) records with their own recorder, at least one per area that requires a signoff; a signoff
   bound under another recorder MUST be rejected.
 - **FR-006**: The independent-science row MUST be filled only by a research-recorded signoff.
 - **FR-007**: The owner's merge decision MUST be an owner authorization record naming the action merge and the exact
   candidate, with the owner's words and time; without it the decision MUST be HOLD and no merge happens automatically.
-- **FR-008**: A readiness record MUST list, for the candidate, every area status, the bound evidence, the decision and
+- **FR-008**: A readiness record, kept with the handoff package in `.autonomy/evidence/MG-1098/<candidate-sha>/`, MUST
+  list, for the candidate, every area status, the bound evidence, the decision and
   the reopen list after any source change.
 - **FR-009**: A protocol handoff package MUST contain only the candidate SHA, the binaries and kit commands the
   USD 400 protocol will use with their digests, and readiness check results; it MUST contain no provider call, no
   outcome, score or spend figure, and its creation MUST make no outbound connection.
-- **FR-010**: A content check MUST refuse a handoff package with any outcome, score, response or spend field.
+- **FR-010**: A content check MUST refuse, case-insensitively, a handoff package with any field or line naming result,
+  outcome, score, response, transcript, token count, cost, spend or usd.
 - **FR-011**: Planted sets in S1 MUST cover: drifted candidate, path outside the allowed list, broken citation, stale
   review, missing owner record, owner record for another SHA, research signoff by the wrong recorder, rerun-only gate,
   CI from another SHA, and a handoff package with an outcome; each with a hand-written expected result.
