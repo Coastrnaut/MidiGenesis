@@ -44,3 +44,9 @@ Resume each by SendMessage to the agent id in ROSTER.md. If an id is gone, start
   A fix agent works on local branch fix/ci-dd8ce6ac6, which is not pushed. Merge it when its report is in, then run the next gate.
 - The reader lane is COMPLETE: inv/eng-readers 9534301b0 covers all 668 re-read paths, slices 16-27, and 1128 idea rows. Nothing is left to read for engineering, apart from 9 binaries recorded "binary: not read".
 - The §163 per-key table for keys 1-5 was sent to research (C:/GIT/MidiGenesis-tmp/s163-per-key-table.md); research has started its closeout fill.
+
+## Update 2026-12-11 ~15:10 EST (review work moved off main)
+- The owner said "is all this review work off main? i dont want a bunch of extra artifacts and files on main to cleanup again", then "as recommended".
+- All review material now lives on branch **review/discovery**: the dialogue, the channel and both idea-inventory folders. Main 485b9585b removed them.
+- Engineering's receipts (inv/eng-readers) are folded here. The remote inv/eng-readers is deleted.
+- **Never merge review/discovery, inv/eng-* or anything under idea-inventory into main.** Fold future receipts and post channel entries on review/discovery only.
