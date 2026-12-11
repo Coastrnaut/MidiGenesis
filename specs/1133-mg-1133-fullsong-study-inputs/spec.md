@@ -17,6 +17,25 @@ prompts); route facts b9 R6, R7, R8, R11, R12. Predecessors: MG-1127 (FS-A: stri
 W, song cap; same branch), MG-1078, MG-1079. Followed by MG-1134 (FS-C records and resume), MG-1144 (FS-D one validation
 call, P+ arm) and the GEN route ids MG-1145..1147/1152, which use this feature's bound and prompt constants.
 
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: Which exit code does a bad brief file give, given that fullsong already uses 7 for the GEN cap refusal? → A: 4 (input
+  error, as aisong's unreadable prompt set); option errors stay 2. Every "exits 4" for a brief refusal reads "exits 4".
+- Q: How is `brief_hash` made comparable with the aisong arm? → A: it is the aisong brief hash of the brief's `prompt`,
+  `genre`, `tempo` and `duration_seconds` (optional brief field, 2..1200, default 300, the study length); the aisong arm
+  given the same prompt, genre, tempo and `--duration` records the same hash. The matched-prompt test compares the hash and
+  the prompt bytes inside each arm's requests, using the aisong dry-run request (no send).
+- Q: What does the brief's `genre` choose? → A: a known genre profile id (aisong's rule) that is also a preset; it replaces
+  the preset and clears its role, tempo and key defaults; with no `form` the preset form is used.
+- Q: What are the exact matched check sentences? → A: shared: "Before answering: draft the window, check the draft against
+  the rules above, fix the problems you find, then give the final answer." T only: "Tools are offered: window_check_draft
+  runs the same validation as the final answer and measures metrics; the evaluation and score tools show the song you are
+  writing against." Both frozen; a change is a new MG id.
+- Q: Does a brief run need its file to stay unchanged during the run? → A: the file is read once at start, hashed, and its
+  bytes copied to `--out/brief.json`; later changes to the source file have no effect.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the research lead, who must run the 400 USD tools study's fullsong arms on a set of briefs (not one fixed
@@ -36,7 +55,7 @@ It is read once, checked against its hash, and becomes the song the workflow com
 
 **Independent Test**: `fullsong.fsb_brief` (tests/qt/fs/fsb_inputs.cpp slot `brief`): two planted briefs give different
 skeletons and different system text naming the brief's key and tempo; the same brief and seed twice give identical
-skeleton and request hashes; every refusal case exits 7 with nothing written and spy 0; `result.json` records brief id,
+skeleton and request hashes; every refusal case exits 4 with nothing written and spy 0; `result.json` records brief id,
 sha256, brief hash and seed.
 
 **Acceptance Scenarios**:
@@ -47,7 +66,7 @@ sha256, brief hash and seed.
 2. **Given** the same brief and seed twice, **When** both mock runs end, **Then** the request hashes and the final song
    hash are equal; **Given** another seed, **Then** the skeleton differs.
 3. **Given** a missing file, a sha256 mismatch, an unknown key, a wrong type, a tempo outside 40..200, an unknown genre
-   or role, or a malformed key, **When** the run starts, **Then** it exits 7 before anything is written to `--out` and
+   or role, or a malformed key, **When** the run starts, **Then** it exits 4 before anything is written to `--out` and
    nothing is built or sent.
 4. **Given** `--brief-file` without `--brief-sha256`, `--brief-id` or `--seed` (or one of them without `--brief-file`),
    **When** the run starts, **Then** it exits 2.
@@ -134,9 +153,9 @@ with the same brief prompt carries the prompt bytes, and the fullsong requests c
   none, else exit 2); `--brief-id` follows aisong's rule (letters, digits, `_`, `-`, at most 64); `--seed` is decimal
   0..9007199254740991.
 - **FR-002**: The brief file MUST be one JSON object with schema `mg.fullsong.brief/1`, required `prompt` (1..4000 bytes,
-  the aisong brief prompt), optional `genre` (a known preset id), `tempo` (40..200), `key` (`NOTE[:scale]`), `form` (a
-  form template id or `label:bars,...`), `roles` (known role names) and `title` (1..120 bytes); any other key, a wrong
-  type, an out-of-range value, a missing file or a sha256 mismatch MUST exit 7 before anything is written to `--out`,
+  the aisong brief prompt), optional `genre` (a known genre profile id that is also a preset), `tempo` (40..200), `key` (`NOTE[:scale]`), `form` (a
+  form template id or `label:bars,...`), `roles` (known role names) and `title` (1..120 bytes) and `duration_seconds` (2..1200, default 300); any other key, a wrong
+  type, an out-of-range value, a missing file or a sha256 mismatch MUST exit 4 before anything is written to `--out`,
   built or sent.
 - **FR-003**: The song request MUST start from the MG-060 reference request and take each field the brief gives (genre
   replaces the preset and clears its role, tempo and key defaults, as the `song.compose_draft` tool does) plus the seed;
@@ -147,8 +166,8 @@ with the same brief prompt carries the prompt bytes, and the fullsong requests c
 - **FR-005**: `--tool-turns N` (1..32, default 8) MUST set the tool loop's per-attempt request bound on every `tool_use`
   run (GEN or not), MUST be refused (exit 2) with `plan_only` or `offline`, and MUST be recorded as `tool_turns` in
   `result.json` and as the dry run's `iteration_bound`.
-- **FR-006**: In study mode `--check-draft yes` MUST add the shared sentence (constant `kFullsongCheckShared`) to both
-  arms and the T-only sentence (constant `kFullsongCheckToolsOnly`) to T only; `result.json` MUST quote both
+- **FR-006**: In study mode `--check-draft yes` MUST add the shared check sentence (Clarifications) to both arms and the
+  T-only sentence to T only; `result.json` MUST quote both
   (`instruction_shared`, `instruction_tools_only`, empty when `--check-draft no`); without a brief `--check-draft` keeps
   today's texts.
 - **FR-007**: `result.json` MUST record `brief` {`id`, `sha256`, `brief_hash` (aisong's brief hash of the same prompt,
@@ -170,7 +189,7 @@ with the same brief prompt carries the prompt bytes, and the fullsong requests c
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of brief refusal cases exit 7 with nothing written and nothing sent (US1).
+- **SC-001**: 100% of brief refusal cases exit 4 with nothing written and nothing sent (US1).
 - **SC-002**: Same brief and seed: 2 of 2 runs give equal request and song hashes (US1).
 - **SC-003**: With bound N, 0 T attempts send more than N requests (US2).
 - **SC-004**: The three ladder briefs give their planned tracks, bars and sections with 0 notes outside a window (US3).
