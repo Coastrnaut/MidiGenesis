@@ -1,1 +1,1 @@
-last_fully_read docs/lab/paper/evidence/literature/screening-redteam-C18.csv:1396  next 2
+last_fully_read docs/lab/paper/evidence/literature/screening-redteam-C19.csv:722  next 3

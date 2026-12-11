@@ -3,3 +3,4 @@ docs/lab/paper/evidence/literature/search-log-redteam-C11.jsonl	22538	9f91e5a2a1
 	246	5d56a2459ef16feae4f3563583d3ccc5ad0e9c39dc07211572da7de08dd445f2	yes (JSONL, 1-100; 101-198 (file already multi-line JSON, 197 lines plus final newline) lines, every record read in consecutive ranges)	197
 	246	5d56a2459ef16feae4f3563583d3ccc5ad0e9c39dc07211572da7de08dd445f2	yes (JSONL, 1-125; 126-247 (file already multi-line JSON) lines, every record read in consecutive ranges)	247
 docs/lab/paper/evidence/literature/search-log-redteam-C12.jsonl	20567	da6676f02fec10805c175046910f5080c09e23c541fda3412afce1effcde10d2	yes (JSONL, 94 lines, every record read in consecutive ranges)	0
+	246	5d56a2459ef16feae4f3563583d3ccc5ad0e9c39dc07211572da7de08dd445f2	yes (JSONL, 1-100; 101-200; 201-303 (file already multi-line JSON, 302 lines plus final newline) lines, every record read in consecutive ranges)	302
