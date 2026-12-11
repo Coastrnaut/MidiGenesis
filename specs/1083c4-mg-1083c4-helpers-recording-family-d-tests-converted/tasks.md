@@ -10,22 +10,22 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write the assertion map draft (old line -> RS-nnn compiled or RR-nnn residual, expected-value source) in
+- [X] T002 Write the assertion map draft (old line -> RS-nnn compiled or RR-nnn residual, expected-value source) in
   specs/1083c4-mg-1083c4-helpers-recording-family-d-tests-converted/evidence/test_recording_step.assertion-map.md
 
 ## Phase 3: User Story 1 - Recording step checked by a compiled program (P1)
 
 **Independent test**: the new program passes on the real tree and fails with the old test on every runner mutant.
 
-- [ ] T003 [US1] Write tests/r6/r7/recording_harness.cpp: options per contracts/harness-cli.md, planted root through
+- [X] T003 [US1] Write tests/r6/r7/recording_harness.cpp: options per contracts/harness-cli.md, planted root through
   tests/harness/plant_root.h (bins on), planted_e93.py copied over e93/analysis.py and `freeze.py --write`, the E93 dry
   run (seed 7, clock 2000-01-01T00:00:00+00:00), part a checks RS-0nn with hand expected values
-- [ ] T004 [US1] Add part d to tests/r6/r7/recording_harness.cpp: `mg_evidence equiv run --entry E35 --old-rev
+- [X] T004 [US1] Add part d to tests/r6/r7/recording_harness.cpp: `mg_evidence equiv run --entry E35 --old-rev
   3b357b5b33b52809d97ad59ada783eecf16258c0 --inputs dev --seeds 7`, chore C37 single-difference rule, call lines without
   seq, new side recorded every call; pass line byte-equal to the old one
-- [ ] T005 [US1] Add a `--run DIR` mode to tests/r6/r7/test_recording_step.py (parts b and c only, `FAIL RR-nnn` lines,
+- [X] T005 [US1] Add a `--run DIR` mode to tests/r6/r7/test_recording_step.py (parts b and c only, `FAIL RR-nnn` lines,
   `recording_residual: OK (...)`) beside the old full mode, so the old test still runs unchanged for the proof
-- [ ] T006 [US1] Register r7_recording_harness with mg_r7_converted_test in tests/r6/experiments.cmake (beside the
+- [X] T006 [US1] Register r7_recording_harness with mg_r7_converted_test in tests/r6/experiments.cmake (beside the
   research.r7_recording_step block) and point the add_test command at `mg_core_tests r7_recording_harness` with the old
   options plus --python --git --repo; name, label, 1800 s timeout, environment and pass regex unchanged
 - [X] T007 [US1] Reconfigure and build through the build token; run old and new side by side on the real tree, log to
