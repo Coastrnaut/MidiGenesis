@@ -7,6 +7,22 @@
 single plan calls that ended at exactly 8192 output tokens with no repair. Research rulings section 35
 (research/paper 336942f6a) asks for aisong observability. Dependency: none. Not MG-1141 (role-loop truncation).
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: What plan limit applies when none is given? → A: 16000 output tokens for Claude and 8192 for the local model,
+  capped at the model's known output limit; the value used is written in the run record.
+- Q: How does the continuation carry what the model already wrote? → A: As the conversation so far: the first reply
+  is sent back as the model's own turn followed by one short user turn asking it to continue from the exact point it
+  stopped, without repeating; no new brief or plan text is added.
+- Q: Does the single-code rule change role-loop calls too? → A: No: it covers plan calls and the aisong run record;
+  role calls keep their codes (MG-1141 owns role truncation), but the run record still lists one code per stop.
+- Q: How is the new result.json content versioned? → A: The record's schema version goes up by one minor step; new
+  fields are added and no existing field is renamed or removed, so older readers keep working.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The plan call has its own output limit (Priority: P1)
@@ -25,8 +41,8 @@ separate plan limit.
 
 1. **Given** a plan limit P and a role limit R, **When** the song runs, **Then** every plan request (first, repair or
    continuation) carries P and every role request carries R.
-2. **Given** no plan limit is given, **When** the song runs, **Then** the plan uses the documented default (the
-   product's derived plan limit), and the default is written in the run's record.
+2. **Given** no plan limit is given, **When** the song runs, **Then** the plan uses the default (16000 for Claude,
+   8192 for the local model, capped at the model's known output limit), and the value is written in the run's record.
 3. **Given** a plan limit above the model's known output limit, **When** the run starts, **Then** it is refused
    before any send with the existing capability refusal.
 
@@ -108,13 +124,16 @@ window, budget refusal) each yield one code; the run's result.json carries the o
 - **FR-005**: An uncertain continuation (sent, no answer) MUST NOT be resent automatically, on the run or on resume.
 - **FR-006**: The joined plan (first reply text followed by the continuation text) MUST go through the same plan check
   as any plan; provenance MUST count the continuation separately from repair turns.
-- **FR-007**: Each stop reason MUST map to exactly one failure code: `provider.max_tokens` (with or without text; the
+- **FR-003a**: The continuation request MUST send the conversation so far (the cut-off reply as the model's turn)
+  plus one short user turn asking to continue from the exact stop without repeating; it adds no other content.
+- **FR-007**: For plan calls, each stop reason MUST map to exactly one failure code: `provider.max_tokens` (with or without text; the
   `response.truncated` code is no longer produced for plan calls), `provider.refusal`, `provider.pause_turn`,
   `provider.context_window_exceeded`, `budget.tokens` for a reserve refusal; the code MUST appear once in the outcome,
   the run record and the log.
 - **FR-008**: The aisong result.json MUST record: per role loop the turns used and the outcome (success included);
   the role on each `wire.results[]` entry (`plan` for plan calls); a `budget.tokens` refusal counter; the granted
-  max_tokens of every call; the `--plan-max-tokens` value; and the continuation count.
+  max_tokens of every call; the `--plan-max-tokens` value; and the continuation count. The record's schema version
+  goes up one minor step; existing fields are kept unchanged.
 - **FR-009**: The feature MUST NOT change role-loop truncation handling (MG-1141), provider selection, consent or
   key handling, and MUST NOT add any network use: mocks A1-A4 run offline; live L1-L2 run only under an owner-approved
   cap and are recorded as not run otherwise.
