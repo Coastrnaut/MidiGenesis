@@ -1,0 +1,5 @@
+packet.md sha256 54b63291b4cfc3badd1546d06ebbe046d63046f167e7fb800248c3882f142175
+locator table sha256 ea291cd524313fa0cdf9b60fc34190b44211afcdbb76d6488dc7cad9c6253623 (C:/GIT/MidiGenesis-tmp/sealed-keys/audit-calib-v2-locators.tsv, outside the repository)
+v1 key sha256 c189aff60bfd2fac1651cd66c328405557b9fa4d7d8a5e5fa2f2aad345287bf0 (C:/GIT/MidiGenesis-tmp/sealed-keys/audit-calib-key.tsv, outside the repository; unchanged)
+shuffle seed 20261217 (Python random.Random: one shuffle of the 45 blocks, then one shuffle of the candidates in each block, in new block order)
+The locator table and the key are sealed: never show either to a reviewer.
