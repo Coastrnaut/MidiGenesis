@@ -53,3 +53,9 @@ The ledger stays small, while each row stays visible in a reviewable table.
 1. Wait for the second pass of c-subtypes, then build one combined input table from the three readers.
 2. Group the rows, then allocate the RP ids in order from RP-239. Bind them as pending entries in the research ledger with spec paths specs/rp-NNN-<slug>. Each record later runs the eight Spec Kit skills before any analysis is recorded.
 3. Write the findings tables, then set the `r:` values and report the counts.
+
+## Placement (PM, accepted with one rule)
+
+- **To main,** when research/paper next merges: the RP entries in docs/lab/paper/ledger.json and their spec folders, as the normal flow requires.
+- **Stays on research/paper and review/discovery** until the owner's final cleanup: docs/lab/paper/findings/RP-NNN.tsv. Each RP entry's description names the branch path of its findings table, for example `research/paper:docs/lab/paper/findings/RP-239.tsv`.
+- Any merge of research/paper into main excludes docs/lab/paper/findings/, as it already excludes docs/lab/idea-inventory/.
