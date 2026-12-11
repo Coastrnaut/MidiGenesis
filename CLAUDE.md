@@ -212,6 +212,7 @@ Engineering plans, round folders, release, security, research register and repor
     resume it at once with SendMessage (commit WIP, stop waiting on dead background work, rerun in the foreground).
   - Agents never wait on a background build or test without a bound: long steps run in the foreground or with
     `ctest --timeout 900`, and a step hung for 30 minutes is stopped and reported instead of waited on.
+- **At most 10 remote branches during active development** (owner 2026-12-10, PM session 19:04 EST: "why are there 30 branches on github? ... we should have at most 10 branches during active agent developemnt if the agents are pushing to github"; confirmed in the lead session, "Yes, add it"). Agents push only to their own feature branch; the lead deletes each branch from GitHub right after it is merged; batch branches are folded into one candidate branch per gate instead of being pushed separately; the remote branch count is checked at every heartbeat. Permanent branches (main, research/paper, platform/macos-arm64) and branches of running paid lanes are kept until their lanes end.
 - **Keep CI green**: GitHub Actions (`windows-ci`) must keep building and passing on main. After pushes, check
   `gh run list --branch main` at the next natural checkpoint and fix failures in a scoped commit; never wait or
   block on CI before continuing work.
