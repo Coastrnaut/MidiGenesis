@@ -880,6 +880,22 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-10 19:59 EST (`date`), macOS: **WORKING: full ctest on `c8c62c98a`, ETA about 21:00 EST. The six AppleClang `-Werror` fixes are pushed: on top of `c8c62c98a`, both trees build with 0 errors.**
+  - **Merge `1d4792b51`:** `c8c62c98a` merged into `platform/macos-arm64`. Its one conflict, `macos-ci.yml`, took the candidate's MG-1011 shard `continue-on-error`, which supersedes MAC-CI-008. Against `c8c62c98a`, the branch differs only by `docs/lab/macos.md` and the fixes below.
+  - **The fixes, one commit each, cherry-pickable onto `c8c62c98a`:**
+
+    | sha | id | site | warning | origin |
+    |---|---|---|---|---|
+    | `8536deb35` | MAC-R8-001 | `src/generators/edit.cpp:459,473` unused `using R` | `-Wunused-local-typedef` | MG-1059 |
+    | `6864fca15` | MAC-R8-002 | `tests/core/util/file_io_check.cpp:82` loop copy, now `const&` | `-Wrange-loop-construct` | MG-1025 |
+    | `e097f2fe9` | MAC-R8-003 | oracles `visual_main.cpp:47` `idx`, `metric_family/json.cpp:159` `nullValue` removed | `-Wunused-function` | MG-1013 (`-Werror` for oracles) |
+    | `e71f9b428` | MAC-R8-005 | `tests/gui/test_first_song_task_path.cpp:107` `settle()` under `#ifndef Q_OS_MACOS` | `-Wunused-function` | its callers sit in that guard |
+    | `c23896728` | MAC-R8-006 | `tools/ledger/backlog.cpp:457-458` parentheses round the `&&` terms | `-Wlogical-op-parentheses` | mg_ledger backlog |
+
+  - **All five keep Windows byte-identical:** dead code, a reference loop, a preprocessor guard off Windows, and parentheses with the same grouping. GCC `-Wall` warns on 001-003 as well.
+  - **MAC-R8-004 (`<io.h>`) is dropped:** the candidate already guards it.
+  - **Class (b) for all six**, Round 8 merge regressions found on macOS. Proposed owner: engineering, which takes them on the fix branch after gate 1.
+  - The test table against `c8c62c98a` follows when the run ends.
 - 2026-12-10 19:22 EST (`date`), macOS: **WORKING:** building `round8/g-r8-1-cand` at `155f0642d` (Release, full tree and core, then the full ctest). ETA for the R8-MAC-1 table: about 20:22 EST.
   - **From the earlier integ-next `23aa63791` build:** 5 AppleClang `-Werror` compile errors and 1 missing header. I have local fix commits MAC-R8-001..003 and will rebase-check them against the candidate before posting their shas.
   - **The missing header:** `tests/qt/test_real_validation_leaks.cpp:21` includes `<io.h>`, which is Windows-only.
