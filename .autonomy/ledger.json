@@ -103501,9 +103501,677 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1201",
+      "name": "Core test step narrowed to Qt-free-sensitive tests",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1200"
+      ],
+      "slug": "mg-1201-core-test-step-narrow",
+      "spec_path": "specs/1201-mg-1201-core-test-step-narrow",
+      "scope": "Narrow the gate core-test step to tests whose result can differ on the Qt-free build (core., unit., regression., policy., perf.); duplicates keep running in test-release",
+      "acceptance": "A gate run lists the core-test inventory; only those prefixes run there, and each excluded test is present in test-release's inventory",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:52:32+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead plan gate-time-plan.md row 5b (build engineer). Needs the owner's yes: it narrows the 12-03 rule that core tests run on the Release core build. Not started until then."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1202",
+      "name": "Gate on Ninja + sccache presets",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1200"
+      ],
+      "slug": "mg-1202-gate-ninja-presets",
+      "spec_path": "specs/1202-mg-1202-gate-ninja-presets",
+      "scope": "Gate builds use the windows-msvc-ninja presets with sccache (GATE_PRESET_FAMILY, chore C38) after one VS gate passes with Ninja in place",
+      "acceptance": "A gate run with -DGATE_PRESET_FAMILY=windows-msvc-ninja passes all steps and its manifest names the preset family",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:52:38+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead plan gate-time-plan.md row 8 (build engineer)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1203",
+      "name": "Gate time budget check",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1200"
+      ],
+      "slug": "mg-1203-gate-time-budget",
+      "spec_path": "specs/1203-mg-1203-gate-time-budget",
+      "scope": "governance.gate_time_budget reads recorded manifests: median of the last 3 gates for default-tier test-release + core-test-release <= 20 min (total <= 25); one loaded run warns, three in a row fail; warns when the last extended-tier run is older than 24 h",
+      "acceptance": "Planted manifest sets: 3 under budget pass, 1 over warns, 3 over fail, stale extended-tier warns",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:52:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead plan gate-time-plan.md row G; MG-1200 research.md:65 names it."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1204",
+      "name": "Serial tests off the gate serial chain",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1200"
+      ],
+      "slug": "mg-1204-serial-tests-parallel",
+      "spec_path": "specs/1204-mg-1204-serial-tests-parallel",
+      "scope": "Move the three remaining RUN_SERIAL default-tier tests off the serial chain so a warm Windows gate takes 20-25 minutes",
+      "acceptance": "Per specs/1204-mg-1204-serial-tests-parallel (slot-3 branch feat/mg-1204-serial-parallel): the three tests run in parallel with summed shard counts equal to the unsharded run",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:52:50+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner request through the lead 2026-12-11 (build engineer's proposal); implemented on feat/mg-1204-serial-parallel in slot-3."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1205",
+      "name": "CLI fake executable and flag check",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1205-cli-fake-and-flags",
+      "spec_path": "specs/1205-mg-1205-cli-fake-and-flags",
+      "scope": "A fake claude executable for tests plus a check of the installed claude --help for every flag the backend uses (-p, --output-format stream-json, --max-turns, --model, --mcp-config, --allowedTools)",
+      "acceptance": "The fake replays recorded stream-json; the flag check fails when a used flag is missing from the help text",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group A."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1206",
+      "name": "CLI invoker",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1205"
+      ],
+      "slug": "mg-1206-cli-invoker",
+      "spec_path": "specs/1206-mg-1206-cli-invoker",
+      "scope": "Start claude -p as a bounded child process with explicit args, working folder, timeout and cancellation; never --bare",
+      "acceptance": "Against the fake: args recorded exactly, timeout kills the child and records timeout, cancel stops it, --bare never appears",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:13+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group A."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1207",
+      "name": "CLI stream-json parser",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1205"
+      ],
+      "slug": "mg-1207-cli-stream-parser",
+      "spec_path": "specs/1207-mg-1207-cli-stream-parser",
+      "scope": "Parse claude -p stream-json into the provider's message, tool-call, usage and stop events with a stop_reason equivalent",
+      "acceptance": "Recorded streams parse to the expected events; truncated or malformed streams give a typed parse failure",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:19+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group A."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1208",
+      "name": "CLI model provider",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1206",
+        "MG-1207"
+      ],
+      "slug": "mg-1208-cli-model-provider",
+      "spec_path": "specs/1208-mg-1208-cli-model-provider",
+      "scope": "A single-turn CLI provider behind the provider factory for plain requests, with model selection and output limits",
+      "acceptance": "A plain request through the fake returns text, usage estimate and stop reason; the record names backend=cli",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:24+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group A."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1209",
+      "name": "CLI auth preflight",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1206"
+      ],
+      "slug": "mg-1209-cli-auth-preflight",
+      "spec_path": "specs/1209-mg-1209-cli-auth-preflight",
+      "scope": "Before every CLI run refuse when ANTHROPIC_API_KEY or another API-key variable is set, log the auth mode, never read a credential file",
+      "acceptance": "With the variable set the run is refused before start; without it the log names the auth mode; no credential path is opened",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group A."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1210",
+      "name": "Tool bridge MCP server",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1205"
+      ],
+      "slug": "mg-1210-bridge-mcp-server",
+      "spec_path": "specs/1210-mg-1210-bridge-mcp-server",
+      "scope": "A small per-loop MCP server that exposes the cell's tool set and forwards each call to mg_real_run over a local pipe",
+      "acceptance": "A fake client lists exactly the cell's tools and a call round-trips through the pipe with the same result as in-process",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:34+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group B."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1211",
+      "name": "Tool bridge host",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1210"
+      ],
+      "slug": "mg-1211-bridge-host",
+      "spec_path": "specs/1211-mg-1211-bridge-host",
+      "scope": "The mg_real_run side of the bridge: serves forwarded tool calls with the same handlers, locks and limits as the API tool loop",
+      "acceptance": "Forwarded calls hit the same handlers; a locked track refuses as in-process; limits match",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group B."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1212",
+      "name": "CLI tool-loop runner",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1206",
+        "MG-1207",
+        "MG-1211"
+      ],
+      "slug": "mg-1212-cli-tool-loop-runner",
+      "spec_path": "specs/1212-mg-1212-cli-tool-loop-runner",
+      "scope": "Run one tool loop as a single claude -p --max-turns N call with the bridge, mapping turns, tool calls and stop to the loop record",
+      "acceptance": "A recorded multi-turn fake session gives the same loop record fields as the API loop, with backend=cli",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group B."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1213",
+      "name": "CLI tool census",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1210"
+      ],
+      "slug": "mg-1213-cli-tool-census",
+      "spec_path": "specs/1213-mg-1213-cli-tool-census",
+      "scope": "Record the tools offered and used per CLI cell and check they equal the API cell's tool set",
+      "acceptance": "Census of a fake run equals the expected set; an extra or missing tool fails the check",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group B."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1214",
+      "name": "API thinking blocks kept between turns",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1214-api-thinking-roundtrip",
+      "spec_path": "specs/1214-mg-1214-api-thinking-roundtrip",
+      "scope": "The shared tool loop keeps Opus thinking blocks (with signatures) in the turn history between tool turns",
+      "acceptance": "A recorded API exchange with thinking blocks is replayed with the blocks intact in the next request",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group B."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1215",
+      "name": "real_validation backend option",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1208"
+      ],
+      "slug": "mg-1215-rv-backend-option",
+      "spec_path": "specs/1215-mg-1215-rv-backend-option",
+      "scope": "real_validation and mg_real_run take --backend api|cli per cell; the choice is logged and written in every cell record",
+      "acceptance": "Dry plans with each value name the backend in the record; no value means api",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:55:58+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group C."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1216",
+      "name": "real_validation CLI dry run",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1215",
+        "MG-1212"
+      ],
+      "slug": "mg-1216-rv-cli-dry-run",
+      "spec_path": "specs/1216-mg-1216-rv-cli-dry-run",
+      "scope": "A no-send CLI dry run that builds the full claude -p command, bridge config and cell record without starting the CLI",
+      "acceptance": "Dry run output lists command, tools and limits and starts no process",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:56:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group C."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1217",
+      "name": "CLI caps and ledger",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1215"
+      ],
+      "slug": "mg-1217-rv-cli-caps-ledger",
+      "spec_path": "specs/1217-mg-1217-rv-cli-caps-ledger",
+      "scope": "Per-cell caps and timeouts for CLI cells; CLI cost recorded as an estimate on the subscription, never charged to the key ring",
+      "acceptance": "A cell over its time cap stops and records the cap; the spend ledger shows no key-ring charge and the estimate is labelled",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:56:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group C."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1218",
+      "name": "CLI checkpoint and resume",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1215"
+      ],
+      "slug": "mg-1218-rv-cli-checkpoint",
+      "spec_path": "specs/1218-mg-1218-rv-cli-checkpoint",
+      "scope": "Checkpoint and resume for CLI cells with no automatic resend of an uncertain request",
+      "acceptance": "A killed fake run resumes at the next cell; the uncertain cell is marked and not resent",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:56:13+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group C."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1219",
+      "name": "CLI MIDI and hash parity",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1215"
+      ],
+      "slug": "mg-1219-rv-midi-parity",
+      "spec_path": "specs/1219-mg-1219-rv-midi-parity",
+      "scope": "CLI cells write the same MIDI, index rows and sha256 records as API cells",
+      "acceptance": "A fake CLI cell's outputs pass the same index and hash checks as an API cell",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:56:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group C."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1220",
+      "name": "Announced backend switch",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1215"
+      ],
+      "slug": "mg-1220-lane-backend-switch",
+      "spec_path": "specs/1220-mg-1220-lane-backend-switch",
+      "scope": "After a spend refusal on a lane's last key, a lane may switch to CLI only when announced and recorded; the refused cell reruns as the same cell as attempt 2 with attempt 1 kept",
+      "acceptance": "Planted refusal: switch line logged, attempt 2 same cell with backend=cli, attempt 1 log kept; no switch without the flag",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:56:22+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group D."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1221",
+      "name": "Evidence backend field",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1221-evidence-backend-field",
+      "spec_path": "specs/1221-mg-1221-evidence-backend-field",
+      "scope": "mg_evidence and the experiment records carry backend and the cannot-match list per cell",
+      "acceptance": "Records from both backends parse with the field; a missing field is refused",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:56:27+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group D."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1222",
+      "name": "Evidence backend check",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1221"
+      ],
+      "slug": "mg-1222-evidence-backend-check",
+      "spec_path": "specs/1222-mg-1222-evidence-backend-check",
+      "scope": "An evidence check that refuses pooling API and CLI cells unless the analysis names the split",
+      "acceptance": "Pooled planted sets fail; split sets pass",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:56:32+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group D."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1223",
+      "name": "Repo check for CLI auth",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1223-repo-check-cli-auth",
+      "spec_path": "specs/1223-mg-1223-repo-check-cli-auth",
+      "scope": "A repo check that fails on --bare or API-key reads in CLI backend code",
+      "acceptance": "Planted --bare and key-read lines fail; clean tree passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:56:37+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group D."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1224",
+      "name": "CLI backend runbook",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1209"
+      ],
+      "slug": "mg-1224-cli-runbook",
+      "spec_path": "specs/1224-mg-1224-cli-runbook",
+      "scope": "A short runbook for running experiment cells on the CLI backend, with the preflight, switch and records",
+      "acceptance": "The runbook's commands match the help output of the built tools (docs check)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T21:56:41+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group D."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-11T21:20:29+00:00",
+  "updated_utc": "2026-12-11T21:56:41+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -103689,13 +104357,13 @@
   "round8": {
     "baseline_revision": "ceb5804e46eb5aff1e2a21d32af81c0daaaf23b0",
     "baseline_count": 993,
-    "new_count": 201,
+    "new_count": 225,
     "baseline_records_sha256": "2326fe64d55ce8f862c2b0c7209749c4a9219c7f43cad62dc9bdeaffdc4041a9",
     "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
     "historical_plan": "docs/lab/engineering/autocreator.md",
     "append_manifest": "docs/lab/engineering/rounds/round8/ledger-append.json",
     "owner_plan": "docs/lab/engineering/rounds/round8/round8-master-plan.md",
-    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 201 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
+    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 225 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
     "first_id": "MG-1000",
     "reserved_ids": "MG-994..MG-999"
   }
