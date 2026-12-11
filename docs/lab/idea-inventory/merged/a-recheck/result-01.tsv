@@ -1,0 +1,495 @@
+id	old	new	behaviours	reason	scope	impl
+R-IDEA-21932	a:MG-647	b:MG-647	3: report front size; cap objective count; weighted-sum wording	MG-647 reports front size and Chebyshev; limiting objective count and wording guidance not specified	b:MG-647	partial
+R-IDEA-21933	a:MG-647	a:MG-647	1: one unknown-value policy in ranking	MG-647 scope and acceptance require one unknown policy for every ranker	a:MG-647	yes
+R-IDEA-21942	a:MG-673	b:MG-673	2: follow user tension profile; report closeness to it	MG-673 realises declared TENSION; reporting fit to the person is not specified	b:MG-673	partial
+R-IDEA-21945	a:MG-689	a:MG-689	1: AI edits as bounded patches	MG-689 applies bounded note-patch edit ops atomically by note id	a:MG-689	yes
+R-IDEA-21955	a:MG-678	a:MG-678	1: check ended runs against requested form	MG-678 compares delivered sections and length with the brief after normal end	a:MG-678	yes
+R-IDEA-22007	a:MG-655	b:MG-655	2: declared edit scope; locks on tracks, notes, chords, regions	MG-655 covers declared scope and section locks; other lock types belong elsewhere	b:MG-655	partial
+R-IDEA-22011	a:MG-695	a:MG-695	1: selectable album order profile	MG-695 makes order profiles selectable instead of one hard-coded arc	a:MG-695	yes
+R-IDEA-22022	a:MG-647	b:MG-647	2: front size vs random expectation; objective conflict	MG-647 gives conflict and front size; random-expectation baseline sits in E11 (MG-782)	b:MG-647	partial
+R-IDEA-22023	a:MG-744	a:MG-744	1: parse all stated keys, announce defaults	MG-744 merges the key-parser fix reading all 30 prompts with announced defaults	a:MG-744	yes
+R-IDEA-22028	a:MG-816	a:MG-816	1: measure stale-refusal false-refusal trade-off	MG-816 E60 counts refusals per class including stale non-conflicting cases	a:MG-816	no (pending)
+R-IDEA-22032	a:MG-1153	a:MG-1153	1: measure overrun of estimate vs billed	MG-1153 reports estimated bound against billed per row and flags shortfalls	a:MG-1153	no (pending)
+R-IDEA-22052	a:MG-653	a:MG-653	1: integer round-and-warn, energy dead zone	MG-653 rounds or warns on fractions and removes or documents the energy dead zone	a:MG-653	yes
+R-IDEA-22111	a:MG-782	a:MG-782	1: E11 selection comparison with unknown rule	MG-782 runs E11 selection comparison and missingness audit covering all three checks	a:MG-782	no (pending)
+R-IDEA-22112	a:MG-775	a:MG-775	1: measure false refusals of edit protection	MG-775 E06 counts false refusals and lost changes across principals	a:MG-775	no (pending)
+R-IDEA-22120	a:MG-383	a:MG-383	1: element-level version diff	MG-383 compares notes, chords and metadata by identity between versions	a:MG-383	yes
+R-IDEA-22200	a:MG-682	a:MG-682	1: verify kept material unchanged after regeneration	MG-682 acceptance hash-checks nothing outside the located span changes	a:MG-682	yes
+R-IDEA-22201	a:RP-118	a:RP-118	1: narrow C01 no-distortion claim to blind resampling	RP-118 answers C01 findings in node and record; paper wording fix fits	a:RP-118	yes
+R-IDEA-22202	a:RP-118	a:RP-118	1: apply round-3 C01 review corrections	RP-118 requires every C01 finding answered in node and evidence record	a:RP-118	yes
+R-IDEA-22206	a:RP-119	a:RP-119	1: apply round-3 C02 review corrections	RP-119 requires every C02 finding answered in node and evidence record	a:RP-119	yes
+R-IDEA-22209	a:MG-653	b:MG-653	2: no density truncation; energy moves velocity	MG-653 covers integer truncation; energy-to-velocity ramp is MG-894	b:MG-653	partial
+R-IDEA-22211	a:RP-120	a:RP-120	1: apply round-3 C03 review corrections	RP-120 requires every C03 finding answered in node and evidence record	a:RP-120	yes
+R-IDEA-22215	a:RP-121	a:RP-121	1: apply round-3 C04 review corrections	RP-121 requires every C04 finding answered in node and evidence record	a:RP-121	yes
+R-IDEA-22220	a:RP-122	a:RP-122	1: apply round-3 C05 review corrections	RP-122 requires every C05 finding answered in node and evidence record	a:RP-122	yes
+R-IDEA-22221	a:MG-674	b:MG-674	3: round cap; keep-best; preserved-check re-check	MG-674 re-checks satisfied constraints; round cap and keep-best sit in MG-682/MG-670	b:MG-674	partial
+R-IDEA-22225	a:RP-123	a:RP-123	1: apply round-3 C06 review corrections	RP-123 requires every C06 finding answered in node and evidence record	a:RP-123	yes
+R-IDEA-22227	a:RP-124	a:RP-124	1: screen ABC editing preprint for C07	RP-124 C07 evidence and red-team answers include screening this candidate	a:RP-124	yes
+R-IDEA-22230	a:RP-125	a:RP-125	1: apply round-3 C08 review corrections	RP-125 requires every C08 finding answered in node and evidence record	a:RP-125	yes
+R-IDEA-22233	a:RP-126	a:RP-126	1: apply round-3 C09 review corrections	RP-126 requires every C09 finding answered in node and evidence record	a:RP-126	yes
+R-IDEA-22234	a:MG-660	a:MG-660	1: loopback-bind check with relay audit	MG-660 warns on non-loopback bind and audits allowlisted hosts for relays	a:MG-660	yes
+R-IDEA-22236	a:MG-779	a:MG-779	1: measure network disclosure offline	MG-779 E15 polls every studio process endpoint during offline runs with canaries	a:MG-779	no (pending)
+R-IDEA-22237	a:RP-127	a:RP-127	1: apply round-3 C10 review corrections	RP-127 requires every C10 finding answered in node and evidence record	a:RP-127	yes
+R-IDEA-22240	a:RP-128	a:RP-128	1: correct C11 latency claim with conditions	RP-128 C11 node answers findings; latency wording fix is part of it	a:RP-128	yes
+R-IDEA-22243	a:RP-128	a:RP-128	1: apply round-3 C11 review corrections	RP-128 requires every C11 finding answered in node and evidence record	a:RP-128	yes
+R-IDEA-22244	a:MG-678	a:MG-678	1: check completion against song state	MG-678 books normally ended plans missing requested form as incomplete	a:MG-678	yes
+R-IDEA-22245	a:MG-678	a:MG-678	1: no automatic resend after uncertain call	MG-678 adds the regression test pinning the hold-for-person retry policy	a:MG-678	yes
+R-IDEA-22246	a:MG-485	a:MG-485	1: host-side budget cap before each call	MG-485 durable reservations stop calls from overspending configured caps	a:MG-485	yes
+R-IDEA-22247	a:MG-761	a:MG-761	1: record how each bounded run ended	MG-761 records named stop rule, budget and anytime curve per run	a:MG-761	yes
+R-IDEA-22248	a:RP-129	a:RP-129	1: apply round-3 C12 review corrections	RP-129 requires every C12 finding answered in node and evidence record	a:RP-129	yes
+R-IDEA-22254	a:RP-130	a:RP-130	1: apply round-3 C13 review corrections	RP-130 requires every C13 finding answered in node and evidence record	a:RP-130	yes
+R-IDEA-22255	a:MG-782	a:MG-782	1: compare Pareto vs composite with weight variation	MG-782 E11 compares ranker top picks on the same pools	a:MG-782	no (pending)
+R-IDEA-22256	a:MG-647	b:MG-647	2: Chebyshev or weight-sweep rankers; audition trade-off set	MG-647 adds the rankers; audition of the candidate set is MG-596	b:MG-647	partial
+R-IDEA-22258	a:MG-647	a:MG-647	1: state unknown-value policy	MG-647 uses one documented unknown policy and reports missingness	a:MG-647	yes
+R-IDEA-22259	a:RP-131	a:RP-131	1: apply round-3 C14 review corrections	RP-131 requires every C14 finding answered in node and evidence record	a:RP-131	yes
+R-IDEA-22261	a:MG-783	a:MG-783	1: measure structure on realised notes	MG-783 E02 scores form on notes-only segmentation ignoring plan labels	a:MG-783	no (pending)
+R-IDEA-22264	a:RP-132	a:RP-132	1: apply round-3 C15 review corrections	RP-132 requires every C15 finding answered in node and evidence record	a:RP-132	yes
+R-IDEA-22268	a:MG-894	b:MG-894	2: energy controls velocity; reword dynamics-control claim	MG-894 fixes the energy ramp; rewording the paper claim is not in its scope	b:MG-894	partial
+R-IDEA-22269	a:RP-133	a:RP-133	1: apply round-3 C16 review corrections	RP-133 requires every C16 finding answered in node and evidence record	a:RP-133	yes
+R-IDEA-22272	a:MG-783	a:MG-783	1: test planned vs unplanned arms	MG-783 E02 compares full plan with flat plan on deterministic form checks	a:MG-783	no (pending)
+R-IDEA-22275	a:RP-134	a:RP-134	1: apply round-3 C17 review corrections	RP-134 requires every C17 finding answered in node and evidence record	a:RP-134	yes
+R-IDEA-22277	a:MG-702	a:MG-702	1: album order percentile under chosen profile	MG-702 reports percentile among all orders under a person-chosen profile	a:MG-702	yes
+R-IDEA-22278	a:MG-788	a:MG-788	1: measure cross-track motif reuse with diversity floor	MG-788 E31 compares album arms on cross-track motif links and diversity	a:MG-788	no (pending)
+R-IDEA-22280	a:RP-135	a:RP-135	1: apply round-3 C18 review corrections	RP-135 requires every C18 finding answered in node and evidence record	a:RP-135	yes
+R-IDEA-22300	a:MG-669	a:MG-669	1: screen as product command with provenance, detector, threshold	MG-669 report always carries detector, threshold and source provenance labels	a:MG-669	yes
+R-IDEA-22302	a:MG-770	a:MG-770	1: measure screen error rate on planted borrowings	MG-770 E04 scores the originality screen against planted labels	a:MG-770	no (pending)
+R-IDEA-22305	a:MG-670	a:MG-670	1: re-realise recorded LLM plans and compare hashes	MG-670 studio reproduce --mgl compares SMF hashes of stored plans	a:MG-670	yes
+R-IDEA-22306	a:MG-823	a:MG-823	1: outside rebuild of self-recorded trails	MG-823 rebuilds every reported number from a clean checkout and compares	a:MG-823	no (pending)
+R-IDEA-22319	a:MG-1196	a:MG-1196	1: harness-injected facts for local model	MG-1196 facts-text printer feeds the offline local-Qwen critic	a:MG-1196	no (pending)
+R-IDEA-22324	a:MG-1059	a:MG-1059	1: bounded edits fail visibly, no hidden replacement	MG-1059 removes the hidden whole replacement and checks scope and locks	a:MG-1059	no (pending)
+R-IDEA-22327	a:MG-787	b:MG-787	2: measure repair vs fresh; switch policy after 2-3 failures	MG-787 E29 measures repair vs resample; the switching loop policy is unspecified	b:MG-787	no (pending)
+R-IDEA-22328	a:MG-674	a:MG-674	1: re-check satisfied constraints before accepting	MG-674 refuses revisions that break a previously satisfied constraint	a:MG-674	yes
+R-IDEA-22329	a:MG-775	a:MG-775	1: measure over-refusal of edit checks	MG-775 E06 counts false refusals of valid proposals	a:MG-775	no (pending)
+R-IDEA-22330	a:MG-1059	b:MG-655	2: check declared scope on unlocked material; require scope	MG-655 checks declared scope; making it mandatory for agent proposals is unspecified; MG-1059 is regen path	b:MG-655	partial
+R-IDEA-22332	a:MG-745	a:MG-745	1: semantic merge interference check	MG-745 flags register collisions, parallels and chord-fit drops on merge	a:MG-745	yes
+R-IDEA-22333	a:MG-648	b:MG-648	2: list export drops; write tempo and key changes	MG-648 lists drops; writing later tempo and key changes is not specified	b:MG-648	partial
+R-IDEA-22334	a:MG-648	a:MG-648	1: structure check on package export	MG-648 scope says the structure check runs on bundles	a:MG-648	yes
+R-IDEA-22342	a:MG-677	a:MG-677	1: per-call latency with cache counts	MG-677 audit record carries latency and cache tokens and exports them	a:MG-677	yes
+R-IDEA-22404	a:MG-781	a:MG-781	1: probe composite exploitation with and without guards	MG-781 E10 composite exploitation probe	a:MG-781	no (pending)
+R-IDEA-22405	a:MG-780	b:MG-780	2: measure seed spread; print spread beside comparisons	MG-780 E09 measures seed variance; product comparison reporting is unspecified	b:MG-780	no (pending)
+R-IDEA-22408	a:MG-647	a:MG-647	1: offer Chebyshev beside weighted sum	MG-647 adds Chebyshev and weight-sweep rankers	a:MG-647	yes
+R-IDEA-22411	a:MG-647	a:MG-647	1: explicit unknown handling with rate	MG-647 one unknown policy and missingness rate printed	a:MG-647	yes
+R-IDEA-22414	a:MG-661	a:MG-661	1: soft style tempo ranges everywhere	MG-661 acceptance: genre specialist no longer treats ranges as hard	a:MG-661	yes
+R-IDEA-22415	a:MG-653	b:MG-653	3: density no truncation; energy moves velocity; velocity parameter	MG-653 covers truncation and velocity parameter; energy-to-velocity is MG-894	b:MG-653	partial
+R-IDEA-22418	a:MG-783	a:MG-783	1: test plan vs no plan on notes-only measures	MG-783 E02 full vs flat plan on notes-only form adherence	a:MG-783	no (pending)
+R-IDEA-22424	a:MG-669	a:MG-669	1: product caller for screen with report fields	MG-669 gives screenOriginality its product caller and full report	a:MG-669	yes
+R-IDEA-22426	a:MG-770	a:MG-770	1: measure screen error rate	MG-770 E04 originality screen recall and false positives	a:MG-770	no (pending)
+R-IDEA-22433	a:RP-120	a:RP-120	1: screen missed closest works for C03	RP-120 answers C03 findings with evidence; screening these works is part	a:RP-120	yes
+R-IDEA-22440	a:MG-803	a:MG-803	1: measure diagnosis-tool accuracy on planted faults	MG-803 E47 scores diagnosis-tool arm on planted-fault pairs	a:MG-803	no (pending)
+R-IDEA-22442	a:MG-767	a:MG-767	1: reach bounded multi-round revision from product	MG-767 studio auto run exposes bounded loop arms headlessly	a:MG-767	yes
+R-IDEA-22443	a:MG-787	b:MG-787	2: compare repair vs resample; keep checks hidden from reviser	MG-787 E29 compares repair and resample; hiding checks from the reviser is unspecified	b:MG-787	no (pending)
+R-IDEA-22444	a:MG-655	a:MG-655	1: protect locked section notes on every path	MG-655 section locks protect notes on whole-score, proposal and merge paths	a:MG-655	yes
+R-IDEA-22445	a:MG-775	a:MG-775	1: measure false refusals of edit checks	MG-775 E06 counts false refusals and lost changes	a:MG-775	no (pending)
+R-IDEA-22501	a:MG-648	a:MG-648	1: report same-pitch overlaps shortened per export	MG-648 drop report lists same-pitch overlaps for every export	a:MG-648	yes
+R-IDEA-22502	a:MG-648	a:MG-648	1: structure check on every export path	MG-648 runs the structure check on bundles and reports drops	a:MG-648	yes
+R-IDEA-22507	a:MG-660	b:MG-660	2: alias track names in tool results; test no name sent	MG-660 redacts tool results but acceptance tests only secrets, not track-name aliasing	b:MG-660	partial
+R-IDEA-22508	a:MG-660	a:MG-660	1: check local server bind, warn otherwise	MG-660 checks resolved bind address and warns on non-loopback	a:MG-660	yes
+R-IDEA-22518	a:MG-671	a:MG-671	1: melody guards on CLI and staged campaigns	MG-671 applies MCP evolution guards to campaign and staged campaign	a:MG-671	yes
+R-IDEA-22519	a:MG-667	b:MG-667	2: CLI analyze reports all metrics; state counts from pinned binary	MG-667 engine covers all metrics but leaves legacy analyze unchanged; count wording unspecified	b:MG-667	partial
+R-IDEA-22522	a:MG-647	a:MG-647	1: per-pair objective conflict over the pool	MG-647 reports pairwise Kendall tau before Pareto ranking	a:MG-647	yes
+R-IDEA-22524	a:MG-782	a:MG-782	1: count unknowns and compare handlings	MG-782 E11 missingness audit compares rankings under unknown handling	a:MG-782	no (pending)
+R-IDEA-22531	a:MG-783	a:MG-783	1: plan ablation on brief adherence	MG-783 E02 full vs flat plan on brief-level form adherence	a:MG-783	no (pending)
+R-IDEA-22532	a:MG-756	b:MG-756	2: seam metrics at section boundaries; at regenerated-bar edges	MG-756 measures section-boundary seams only; regenerated bar edges are unspecified	b:MG-756	partial
+R-IDEA-22533	a:MG-671	a:MG-671	1: recurrence ceiling from the plan	MG-671 implements the plan recurrence ceiling and flags exceedance	a:MG-671	yes
+R-IDEA-22535	a:MG-695	b:MG-695	2: palette check on realised tracks; baseline of independent songs	MG-695 checks palette on tracks; independent-song baseline is not specified (shuffle is arc only)	b:MG-695	partial
+R-IDEA-22536	a:MG-770	b:MG-770	2: measure motif discovery false positives; prefer known-motif search	MG-770 E04 calibrates motif finder; known-motif preference is MG-630 design	b:MG-770	no (pending)
+R-IDEA-22538	a:MG-669	a:MG-669	1: screen report stores threshold, detector, label	MG-669 report always contains detector, version, threshold and labels	a:MG-669	yes
+R-IDEA-22540	a:MG-645	a:MG-645	1: record compiler full version in manifests	MG-645 records compiler full version in every manifest and revision	a:MG-645	yes
+R-IDEA-22548	a:MG-655	a:MG-655	1: declared edit scope, refuse outside	MG-655 commits declare scope and are refused when outside notes change	a:MG-655	yes
+R-IDEA-22551	a:MG-763	a:MG-763	1: located findings from deterministic checks	MG-763 maps each failed check to track, bar and code	a:MG-763	yes
+R-IDEA-22609	a:MG-653	a:MG-653	1: warn on fractional density, report dead levels	MG-653 no silent truncation and reports parameter changes with no effect	a:MG-653	yes
+R-IDEA-22611	a:MG-673	a:MG-673	1: realise TENSION and CADENCE or label them	MG-673 realises both or flags declared-not-realised	a:MG-673	yes
+R-IDEA-22613	a:MG-695	a:MG-695	3: palette and signature check; order profiles; duplicate screen	MG-695 scope names all three: palette and signature, order profiles, duplication screen	a:MG-695	yes
+R-IDEA-22615	a:MG-788	a:MG-788	1: run offline album arms	MG-788 E31 runs album loop, shared bible and independent songs offline	a:MG-788	no (pending)
+R-IDEA-22616	a:MG-770	a:MG-770	1: screen recall and false positives per alteration	MG-770 E04 scores the screen on planted transforms with independent negatives	a:MG-770	no (pending)
+R-IDEA-22627	a:MG-677	a:MG-677	1: per-call latency in audit record	MG-677 audit record holds per-call latency beside tokens and cache counts	a:MG-677	yes
+R-IDEA-22727	a:MG-660	a:MG-660	1: warn on non-loopback local server	MG-660 warns when the local server binds beyond loopback	a:MG-660	yes
+R-IDEA-22736	a:MG-667	b:MG-667	3: intervals and seed spread; sample-size effect; missing-value rule	MG-667 gives seed variance and bootstrap intervals; sample-size and missing rule sit in MG-718	b:MG-667	partial
+R-IDEA-22738	a:MG-647	b:MG-647	2: Pareto with unknown rule; report scalarised ranking agreement	MG-647 covers rankers and unknown policy; ranking agreement report is E11 (MG-782)	b:MG-647	partial
+R-IDEA-22739	a:MG-647	a:MG-647	1: explicit reported rule for failed evaluations	MG-647 one documented unknown policy with missingness rate printed	a:MG-647	yes
+R-IDEA-22749	a:MG-1012	a:MG-1012	1: byte-reproducible release manifest	MG-1012 byte-equal release manifest from two build folders checked in CI	a:MG-1012	no (pending)
+R-IDEA-22751	a:MG-708	a:MG-708	1: equivalence tests and null wording guard	MG-708 TOST with declared margins and guard on 'no effect' wording	a:MG-708	yes
+R-IDEA-22806	a:MG-670	b:MG-670	2: reproduce from recorded plan; judge arms over several seeds	MG-670 replays stored plans; multi-seed arm judgement is MG-667 seed variance	b:MG-670	partial
+R-IDEA-23003	a:MG-648	a:MG-648	1: every export lists what it dropped	MG-648 sidecar drop report on every export	a:MG-648	yes
+R-IDEA-23204	a:MG-184	a:MG-184	1: MCP server stdio-only	MG-184 implements the stdio transport executable	a:MG-184	yes
+R-IDEA-23206	a:MG-491	a:MG-491	1: transcripts off by default	MG-491 acceptance: default off, encrypted at rest	a:MG-491	yes
+R-IDEA-23208	a:MG-179	a:MG-179	1: disclose provider retention terms in consent	MG-179 scope discloses provider retention terms	a:MG-179	yes
+R-IDEA-23400	a:MG-646	a:MG-646	1: label per-candidate metrics diagnostic	MG-646 MetricCard marks every metric diagnostic, not quality	a:MG-646	yes
+R-IDEA-23407	a:MG-647	b:MG-647	2: declared missing rule in rankings; and in every comparison	MG-647 covers rankers only; comparisons' missing-value policy sits in MG-718	b:MG-647	partial
+R-IDEA-23500	a:MG-647	b:MG-647	2: Pareto plus scalarised rankings; report their agreement	MG-647 offers the rankers; agreement between rankings is compared in E11 (MG-782)	b:MG-647	partial
+R-IDEA-23508	a:MG-770	a:MG-770	1: motif detection error on planted occurrences	MG-770 E04 scores the motif finder against planted labels	a:MG-770	no (pending)
+R-IDEA-23614	a:MG-783	a:MG-783	1: per-constraint adherence planned vs unplanned	MG-783 E02 compares full and flat plans on brief adherence	a:MG-783	no (pending)
+R-IDEA-23702	a:MG-702	a:MG-702	1: order as user profile vs shuffle baseline	MG-702 scores chosen profile as percentile; no profile means no arc test	a:MG-702	yes
+R-IDEA-23807	a:MG-787	a:MG-787	1: compare located repair with matched resampling	MG-787 E29 compares repair and resample at matched compute	a:MG-787	no (pending)
+R-IDEA-23809	a:MG-784	a:MG-784	1: measure parameter adherence	MG-784 E03 parameter adherence run	a:MG-784	no (pending)
+R-IDEA-23818	a:MG-774	b:MG-774	2: roundtrip notes, tempo, metre; controllers and categorised messages	MG-774 E07 compares notes, tempo and metre maps; controllers are not named	b:MG-774	no (pending)
+R-IDEA-23821	a:MG-660	a:MG-660	1: warn on non-loopback local server	MG-660 non-loopback bind warning	a:MG-660	yes
+R-IDEA-23901	a:MG-647	a:MG-647	1: one unknown rule in every ranker, never zero	MG-647 one documented unknown policy used by every ranker with rate reported	a:MG-647	yes
+R-IDEA-23902	a:MG-647	a:MG-647	1: conflict per pair and front size before Pareto	MG-647 pairwise tau and front size before ranking, plus Chebyshev and sweep	a:MG-647	yes
+R-IDEA-23903	a:MG-780	a:MG-780	1: measure seed variance of own metrics	MG-780 E09 seed variance run	a:MG-780	no (pending)
+R-IDEA-23906	a:MG-661	a:MG-661	1: human-referenced style bands	MG-661 stores bands from pre-listed human-reference sources	a:MG-661	yes
+R-IDEA-3000	a:MG-644	a:MG-644	1: R6-001 tooling bootstrap	One-to-one R6-001 to MG-644 mapping, same name and acceptance	a:MG-644	yes
+R-IDEA-3001	a:MG-666	a:MG-666	1: R6-002 experiment runner	One-to-one R6-002 to MG-666 mapping, same name and acceptance	a:MG-666	yes
+R-IDEA-3002	a:MG-645	a:MG-645	1: R6-003 build provenance	One-to-one R6-003 to MG-645 mapping, same name and acceptance	a:MG-645	yes
+R-IDEA-3003	a:MG-659	a:MG-659	1: R6-004 frozen briefs and fixtures	One-to-one R6-004 to MG-659 mapping, same name and acceptance	a:MG-659	yes
+R-IDEA-3004	a:MG-667	a:MG-667	1: R6-005 metric report engine	One-to-one R6-005 to MG-667 mapping, same name and acceptance	a:MG-667	yes
+R-IDEA-3005	a:MG-646	a:MG-646	1: R6-006 MetricCard	One-to-one R6-006 to MG-646 mapping, same name and acceptance	a:MG-646	yes
+R-IDEA-3006	a:MG-668	a:MG-668	1: R6-007 adherence instrument	One-to-one R6-007 to MG-668 mapping, same name and acceptance	a:MG-668	yes
+R-IDEA-3007	a:MG-669	a:MG-669	1: R6-008 originality screen command	One-to-one R6-008 to MG-669 mapping, same name and acceptance	a:MG-669	yes
+R-IDEA-3008	a:MG-670	a:MG-670	1: R6-009 plan replay	One-to-one R6-009 to MG-670 mapping, same name and acceptance	a:MG-670	yes
+R-IDEA-3009	a:MG-647	a:MG-647	1: R6-010 objective conflict and rankers	One-to-one R6-010 to MG-647 mapping, same name and acceptance	a:MG-647	yes
+R-IDEA-3010	a:MG-720	a:MG-720	1: R6-011 lab command surface	One-to-one R6-011 to MG-720 mapping, same name and acceptance	a:MG-720	yes
+R-IDEA-30105	a:MG-629	b:MG-629	2: album arc rules; every track states an album motif	MG-629 arc template check covers energy and tempo rules; motif-per-track check sits in MG-630	b:MG-629	partial
+R-IDEA-30106	a:MG-617	a:MG-617	1: melody metrics over merged lead tracks	MG-617 scores melody over all melody tracks merged	a:MG-617	yes
+R-IDEA-3011	a:MG-671	a:MG-671	1: R6-012 recurrence ceilings	One-to-one R6-012 to MG-671 mapping, same name and acceptance	a:MG-671	yes
+R-IDEA-3012	a:MG-673	a:MG-673	1: R6-013 TENSION and CADENCE	One-to-one R6-013 to MG-673 mapping, same name and acceptance	a:MG-673	yes
+R-IDEA-30127	a:MG-622	b:MG-622	2: rank by distance to target bands; blind-pair gaming check	MG-622 adds band guards; a blind listening pair for metric gaming is unspecified	b:MG-622	partial
+R-IDEA-30128	a:MG-634	a:MG-634	1: weight profile for every preset	MG-634 acceptance: every preset has analysis weights	a:MG-634	yes
+R-IDEA-3013	a:MG-756	a:MG-756	1: R6-014 seam metrics	One-to-one R6-014 to MG-756 mapping, same name and acceptance	a:MG-756	yes
+R-IDEA-30131	a:MG-691	a:MG-691	1: export branch head by command	MG-691 studio export writes mid and mgproj for a revision	a:MG-691	yes
+R-IDEA-3014	a:MG-653	a:MG-653	1: R6-015 parameter integrity	One-to-one R6-015 to MG-653 mapping, same name and acceptance	a:MG-653	yes
+R-IDEA-30142	a:MG-843	b:MG-843	2: independent metric oracles; independent MIDI parser and note checker	MG-843 is part 1 (metric families); the SMF reader and note checker are MG-861/MG-863	b:MG-843	partial
+R-IDEA-30143	a:RP-204	a:RP-204	1: no-send probe of real provider path	RP-204 probe protocol with a named no-send test log	a:RP-204	no (pending)
+R-IDEA-30148	a:MG-1017	a:MG-1017	1: native offline sources check	MG-1017 native mg_evidence sources check; retiring the Python tools is research work	a:MG-1017	no (pending)
+R-IDEA-3015	a:MG-680	a:MG-680	1: R6-016 development detector	One-to-one R6-016 to MG-680 mapping, same name and acceptance	a:MG-680	yes
+R-IDEA-3016	a:MG-674	a:MG-674	1: R6-017 re-check gate	One-to-one R6-017 to MG-674 mapping, same name and acceptance	a:MG-674	yes
+R-IDEA-3017	a:MG-675	a:MG-675	1: R6-018 planted-transform suite	One-to-one R6-018 to MG-675 mapping, same name and acceptance	a:MG-675	yes
+R-IDEA-3018	a:MG-687	a:MG-687	1: R6-019 all-voices fingerprints	One-to-one R6-019 to MG-687 mapping, same name and acceptance	a:MG-687	yes
+R-IDEA-3019	a:MG-770	a:MG-770	1: R6-020 E04 calibration	One-to-one R6-020 to MG-770 mapping, same name and acceptance	a:MG-770	no (pending)
+R-IDEA-3020	a:MG-771	a:MG-771	1: R6-021 E05 validator study	One-to-one R6-021 to MG-771 mapping, same name and acceptance	a:MG-771	no (pending)
+R-IDEA-30200	a:MG-634	a:MG-634	1: genre words to presets, announced fallback	MG-634 maps prompt words to presets with an announced fallback	a:MG-634	yes
+R-IDEA-30201	a:MG-665	a:MG-665	1: lossless decompile of same-pitch overlaps	MG-665 moves overlaps to overflow lanes so roundtrip keeps every note	a:MG-665	yes
+R-IDEA-30202	a:MG-653	a:MG-653	1: refuse or round-and-warn fractional integers	MG-653 no silent truncation and reports no-effect changes	a:MG-653	yes
+R-IDEA-30203	a:MG-784	a:MG-784	1: re-test parameter control with effect size	MG-784 E03 parameter adherence run	a:MG-784	no (pending)
+R-IDEA-30205	a:MG-774	b:MG-774	2: export-reimport tempo and metre compare; full categorised decompiler messages	MG-774 E07 compares maps; keeping full coded decompiler messages is not in its scope	b:MG-774	no (pending)
+R-IDEA-30206	a:MG-900	a:MG-900	1: Newcombe intervals for proportion differences	MG-900 studio stats proportion includes Newcombe intervals	a:MG-900	yes
+R-IDEA-30209	a:MG-818	a:MG-818	1: null control and graded perturbations	MG-818 E64 null control and three graded strengths with expected movers listed	a:MG-818	no (pending)
+R-IDEA-3021	a:MG-772	a:MG-772	1: R6-022 E01 determinism census	One-to-one R6-022 to MG-772 mapping, same name and acceptance	a:MG-772	no (pending)
+R-IDEA-30210	a:MG-782	a:MG-782	1: ranking comparison with nulls and weight variation	MG-782 E11 selection comparison covers the ranking design	a:MG-782	no (pending)
+R-IDEA-30213	a:MG-706	a:MG-706	1: state internal prereg, flag late harness commits	MG-706 states internal registry and flags scripts committed after first attempt	a:MG-706	yes
+R-IDEA-30215	a:MG-667	b:MG-667	2: every metric reachable from CLI; counts from pinned binary	MG-667 engine covers all metrics; CLI exposure is MG-691 and count wording unspecified	b:MG-667	partial
+R-IDEA-30216	a:RP-176	a:RP-176	1: full re-read audit of counted links	RP-176 re-reads all 373 links with exact fixes and audit files	a:RP-176	yes
+R-IDEA-30217	a:RP-177	a:RP-177	1: reader opportunities handed to engineering	RP-177 collects engineering directions from the corpus	a:RP-177	yes
+R-IDEA-3022	a:MG-676	a:MG-676	1: R6-023 archive data-only renders	One-to-one R6-023 to MG-676 mapping, same name and acceptance	a:MG-676	yes
+R-IDEA-3023	a:MG-654	a:MG-654	1: R6-025 CLI and MCP promote and merge	One-to-one R6-025 to MG-654 mapping, same name and acceptance	a:MG-654	yes
+R-IDEA-3024	a:MG-773	a:MG-773	1: R6-026 E08 kill-and-recover	One-to-one R6-026 to MG-773 mapping, same name and acceptance	a:MG-773	no (pending)
+R-IDEA-3025	a:MG-648	a:MG-648	1: R6-027 export fidelity report	One-to-one R6-027 to MG-648 mapping, same name and acceptance	a:MG-648	yes
+R-IDEA-3026	a:MG-774	a:MG-774	1: R6-028 E07 MIDI roundtrip	One-to-one R6-028 to MG-774 mapping, same name and acceptance	a:MG-774	no (pending)
+R-IDEA-3027	a:MG-655	a:MG-655	1: R6-029 section locks and scope	One-to-one R6-029 to MG-655 mapping, same name and acceptance	a:MG-655	yes
+R-IDEA-3028	a:MG-745	a:MG-745	1: R6-030 semantic merge check	One-to-one R6-030 to MG-745 mapping, same name and acceptance	a:MG-745	yes
+R-IDEA-3029	a:MG-775	a:MG-775	1: R6-031 E06 edit-contract experiment	One-to-one R6-031 to MG-775 mapping, same name and acceptance	a:MG-775	no (pending)
+R-IDEA-3030	a:MG-656	a:MG-656	1: R6-032 fault-injection decorator	One-to-one R6-032 to MG-656 mapping, same name and acceptance	a:MG-656	yes
+R-IDEA-30300	a:RP-177	a:RP-177	1: reader opportunities triaged by RP-177	RP-177 triages engineering directions from the re-read corpus	a:RP-177	yes
+R-IDEA-30301	a:MG-668	a:MG-668	1: per-field adherence report	MG-668 reports plan vs brief and score vs plan per field	a:MG-668	yes
+R-IDEA-30308	a:MG-655	a:MG-655	1: declared scopes with section locks over notes	MG-655 declared scope plus note-level section locks	a:MG-655	yes
+R-IDEA-3031	a:MG-777	a:MG-777	1: R6-033 E14 fault grid	One-to-one R6-033 to MG-777 mapping, same name and acceptance	a:MG-777	no (pending)
+R-IDEA-30310	a:MG-682	b:MG-682	3: located repair with round cap; keep-best; fresh-sample fallback	MG-682 gives located repair, resample and round limit; keep-best sits in MG-761	b:MG-682	partial
+R-IDEA-30311	a:MG-816	a:MG-816	1: measure stale-check false refusals	MG-816 E60 counts refusals per class including stale non-conflicting	a:MG-816	no (pending)
+R-IDEA-30312	a:MG-763	b:MG-763	2: typed failure codes; refusal codes by stage with rates	MG-763 gives taxonomy counts per code; stage refusal codes and completion rates sit elsewhere (MG-662)	b:MG-763	partial
+R-IDEA-30313	a:MG-774	a:MG-774	1: roundtrip report by category	MG-774 E07 compares notes, tempo and metre maps separately	a:MG-774	no (pending)
+R-IDEA-30319	a:MG-170	a:MG-170	1: host allowlist and redirect refusal	MG-170 rejects unapproved hosts and redirects	a:MG-170	yes
+R-IDEA-3032	a:MG-681	a:MG-681	1: R6-036 seeded-fault set	One-to-one R6-036 to MG-681 mapping, same name and acceptance	a:MG-681	yes
+R-IDEA-30324	a:MG-660	b:MG-660	2: cap retained tool returns; cap-truncation rate per model	MG-660 caps tool-result turns; per-model truncation counts are MG-678 cap-hit counters	b:MG-660	partial
+R-IDEA-30325	a:MG-661	a:MG-661	1: judge features against human reference bands	MG-661 diagnoses songs against human-referenced bands	a:MG-661	yes
+R-IDEA-30326	a:MG-764	a:MG-764	1: diversity guard on selection	MG-764 diversity-preserving archive with recurrence guard	a:MG-764	yes
+R-IDEA-30327	a:MG-647	b:MG-647	3: unknown policy; pair conflict report; one-elite-per-cell archive	MG-647 covers unknown policy and conflict; the QD archive is MG-279	b:MG-647	partial
+R-IDEA-30328	a:MG-261	a:MG-261	1: part-crossing and spacing metrics	MG-261 adds voice crossing and spacing descriptors	a:MG-261	yes
+R-IDEA-3033	a:MG-682	a:MG-682	1: R6-037 repair and resample strategies	One-to-one R6-037 to MG-682 mapping, same name and acceptance	a:MG-682	yes
+R-IDEA-30333	a:MG-695	a:MG-695	1: album palette check and order vs shuffle	MG-695 checks palette on tracks and reports arc against shuffle baseline	a:MG-695	yes
+R-IDEA-30334	a:MG-792	a:MG-792	1: duplication screen recall at fixed precision	MG-792 E32 calibrates the guard and measures recall and false flags	a:MG-792	no (pending)
+R-IDEA-30335	a:MG-666	b:MG-666	3: per-revision provenance; checksum fixture loading; environment manifest	MG-666 run manifests; per-revision provenance is MG-645 and fixture loading MG-664	b:MG-666	partial
+R-IDEA-3034	a:MG-677	a:MG-677	1: R6-043 audit telemetry and export	One-to-one R6-043 to MG-677 mapping, same name and acceptance	a:MG-677	yes
+R-IDEA-30341	a:MG-657	b:MG-657	2: pin dated model; check served model against requested	MG-657 records the pinned id; served-vs-requested comparison is not in its scope	b:MG-657	partial
+R-IDEA-30343	a:MG-761	b:MG-761	2: fixed-point stop rule; move budget to fresh samples	MG-761 has a patience stop; redirecting budget to fresh samples is unspecified	b:MG-761	partial
+R-IDEA-30344	a:MG-799	b:MG-799	2: rerun on held-out paraphrases; fix accidental and bare-tonic parsing	MG-799 E42 paraphrase robustness; the parser fix is MG-744	b:MG-799	no (pending)
+R-IDEA-3035	a:MG-657	a:MG-657	1: R6-044 pinned model id	One-to-one R6-044 to MG-657 mapping, same name and acceptance	a:MG-657	yes
+R-IDEA-30353	a:MG-365	a:MG-365	1: keep refused proposals recoverable	MG-365 stages conflicting proposals and rebases with read dependencies	a:MG-365	yes
+R-IDEA-30354	a:MG-702	a:MG-702	1: user-chosen album order profiles	MG-702 order-profile catalogue chosen by --order-profile	a:MG-702	yes
+R-IDEA-3036	a:MG-678	a:MG-678	1: R6-045 completion check and counters	One-to-one R6-045 to MG-678 mapping, same name and acceptance	a:MG-678	yes
+R-IDEA-30362	a:MG-648	b:MG-648	2: keep tempo, key and chord durations; report drops	MG-648 reports drops; writing tempo and key changes is not specified	b:MG-648	partial
+R-IDEA-30369	a:MG-637	a:MG-637	1: realise ENERGY ends, VARIATION, DEVELOPMENT	MG-637 realises these directives or warns no effect	a:MG-637	yes
+R-IDEA-3037	a:MG-778	a:MG-778	1: R6-046 E13 telemetry mining	One-to-one R6-046 to MG-778 mapping, same name and acceptance	a:MG-778	no (pending)
+R-IDEA-30376	a:MG-809	a:MG-809	1: key adherence from notes with stated accuracy	MG-809 E52 measures notes-only key estimation accuracy	a:MG-809	no (pending)
+R-IDEA-3038	a:MG-660	a:MG-660	1: R6-047 redaction and loopback check	One-to-one R6-047 to MG-660 mapping, same name and acceptance	a:MG-660	yes
+R-IDEA-30383	a:RP-179	b:RP-179	3: six-field panel; five-field panel; taxonomy and rubric	RP-179 runs the six-field panel and strength register; five-field panel is RP-180	b:RP-179	partial
+R-IDEA-30384	a:RP-180	a:RP-180	1: fact audit of manuscript numbers	RP-180 independent fact check of every number and code statement	a:RP-180	yes
+R-IDEA-30385	a:RP-180	a:RP-180	1: citation-health check	RP-180 citation-health data for every cited work	a:RP-180	yes
+R-IDEA-3039	a:MG-779	a:MG-779	1: R6-048 E15 canary egress	One-to-one R6-048 to MG-779 mapping, same name and acceptance	a:MG-779	no (pending)
+R-IDEA-3040	a:MG-661	a:MG-661	1: R6-049 human-referenced bands	One-to-one R6-049 to MG-661 mapping, same name and acceptance	a:MG-661	yes
+R-IDEA-30402	a:MG-724	a:MG-724	1: EBNF generated from parser	MG-724 generates EBNF from one production table with conformance test	a:MG-724	yes
+R-IDEA-30404	a:MG-637	b:MG-637	2: realise ENERGY, VARIATION, DEVELOPMENT; realise TENSION	MG-637 covers directives; section TENSION realisation is MG-673	b:MG-637	partial
+R-IDEA-3041	a:MG-780	a:MG-780	1: R6-050 E09 seed variance	One-to-one R6-050 to MG-780 mapping, same name and acceptance	a:MG-780	no (pending)
+R-IDEA-3042	a:MG-781	a:MG-781	1: R6-051 E10 exploitation probe	One-to-one R6-051 to MG-781 mapping, same name and acceptance	a:MG-781	no (pending)
+R-IDEA-3043	a:MG-782	a:MG-782	1: R6-052 E11 selection comparison	One-to-one R6-052 to MG-782 mapping, same name and acceptance	a:MG-782	no (pending)
+R-IDEA-3044	a:MG-783	a:MG-783	1: R6-053 E02 plan ablation	One-to-one R6-053 to MG-783 mapping, same name and acceptance	a:MG-783	no (pending)
+R-IDEA-30444	a:MG-803	a:MG-803	1: diagnosis accuracy on planted faults	MG-803 E47 planted-fault recall of the diagnosis arm	a:MG-803	no (pending)
+R-IDEA-3045	a:MG-784	a:MG-784	1: R6-054 E03 parameter adherence	One-to-one R6-054 to MG-784 mapping, same name and acceptance	a:MG-784	no (pending)
+R-IDEA-30456	a:RP-180	a:RP-180	1: second referee wave answered and regraded	RP-180 five referee lenses with answers, regrading and manuscript update	a:RP-180	yes
+R-IDEA-3046	a:MG-785	a:MG-785	1: R6-055 E17 seam baseline	One-to-one R6-055 to MG-785 mapping, same name and acceptance	a:MG-785	no (pending)
+R-IDEA-3047	a:MG-695	a:MG-695	1: R6-056 album checks	One-to-one R6-056 to MG-695 mapping, same name and acceptance	a:MG-695	yes
+R-IDEA-3048	a:MG-702	a:MG-702	1: R6-057 album arc command	One-to-one R6-057 to MG-702 mapping, same name and acceptance	a:MG-702	yes
+R-IDEA-3049	a:MG-679	a:MG-679	1: R6-058 evidence bridge	One-to-one R6-058 to MG-679 mapping, same name and acceptance	a:MG-679	yes
+R-IDEA-3050	a:MG-683	a:MG-683	1: R6-059 scripted journeys	One-to-one R6-059 to MG-683 mapping, same name and acceptance	a:MG-683	yes
+R-IDEA-30501	a:MG-674	b:MG-674	2: visible plan-vs-brief tempo conflict; score key from notes	MG-674 records the tempo and metre conflict; notes-only key scoring is MG-889	b:MG-674	partial
+R-IDEA-30506	a:MG-653	a:MG-653	1: state which parameter values give distinct output	MG-653 warns on truncation and documents or removes the energy step	a:MG-653	yes
+R-IDEA-30508	a:MG-783	a:MG-783	1: plan vs flat arm with deterministic checks	MG-783 E02 plan ablation with deterministic form adherence	a:MG-783	no (pending)
+R-IDEA-3051	a:MG-827	a:MG-827	1: R6-060 integration and reconciliation	One-to-one R6-060 to MG-827 mapping, same name and acceptance	a:MG-827	no (pending)
+R-IDEA-30516	a:MG-819	a:MG-819	1: adherence beyond the fallback preset	MG-819 E65 per non-default preset adherence and fallback counts	a:MG-819	no (pending)
+R-IDEA-30517	a:MG-621	a:MG-621	1: chord-aware lead engines	MG-621 adds strong-beat chord-tone snap to lead engines	a:MG-621	yes
+R-IDEA-3052	a:MG-662	a:MG-662	1: R6-061 studio CLI core	One-to-one R6-061 to MG-662 mapping, same name and acceptance	a:MG-662	yes
+R-IDEA-30522	a:MG-809	b:MG-809	2: independent key check; independent chord and section checks	MG-809 E52 covers key estimation and chord-map circularity; section checks unspecified	b:MG-809	no (pending)
+R-IDEA-30523	a:MG-618	a:MG-618	1: flag notes outside instrument range	MG-618 range check honours REGISTER and PROGRAM and names the range	a:MG-618	yes
+R-IDEA-3053	a:MG-684	a:MG-684	1: R6-062 command catalog	One-to-one R6-062 to MG-684 mapping, same name and acceptance	a:MG-684	yes
+R-IDEA-30538	a:MG-775	a:MG-775	1: false refusals of stale and lock checks	MG-775 E06 counts false refusals across principals	a:MG-775	no (pending)
+R-IDEA-3054	a:MG-685	a:MG-685	1: R6-063 provider, consent, budget commands	One-to-one R6-063 to MG-685 mapping, same name and acceptance	a:MG-685	yes
+R-IDEA-30540	a:MG-655	a:MG-655	1: protect locked section notes at commit	MG-655 refuses whole-score commits changing locked section notes	a:MG-655	yes
+R-IDEA-30543	a:MG-648	a:MG-648	1: report every export drop and run structure check	MG-648 lists every drop kind and runs the structure check on bundles	a:MG-648	yes
+R-IDEA-3055	a:MG-696	a:MG-696	1: R6-064 headless song flow	One-to-one R6-064 to MG-696 mapping, same name and acceptance	a:MG-696	yes
+R-IDEA-30552	a:MG-657	b:MG-657	2: record served model; compare with requested	MG-657 records the pinned id; served-model recording is MG-677	b:MG-657	partial
+R-IDEA-30553	a:MG-677	a:MG-677	1: per-call latency with cache counts	MG-677 audit record with latency and cache counts per configuration	a:MG-677	yes
+R-IDEA-30555	a:MG-716	b:MG-716	2: spread over wordings; spread over repeated runs	MG-716 measures paraphrase flips; repeated-run spread is not in its scope	b:MG-716	partial
+R-IDEA-30557	a:MG-1153	a:MG-1153	1: measure estimate vs billed overrun	MG-1153 reports estimate bound vs billed per row	a:MG-1153	no (pending)
+R-IDEA-30558	a:MG-678	a:MG-678	1: cap-hit counts, plan precheck, requested-form check	MG-678 scope names all three parts in one feature	a:MG-678	yes
+R-IDEA-3056	a:MG-688	a:MG-688	1: R6-065 role task and proposal commands	One-to-one R6-065 to MG-688 mapping, same name and acceptance	a:MG-688	yes
+R-IDEA-30561	a:MG-777	a:MG-777	1: failure rates under injected faults per retry policy	MG-777 E14 fault types by retry policy on the mock provider	a:MG-777	no (pending)
+R-IDEA-30562	a:MG-818	b:MG-818	2: per-metric equivalence bounds; null and graded controls	MG-818 adds null and graded controls; per-metric equivalence bounds are MG-708 TOST	b:MG-818	no (pending)
+R-IDEA-30563	a:MG-667	b:MG-667	2: intervals and seed variance; explicit missing-value treatment	MG-667 gives seed variance and intervals; missing-value policy sits in MG-718	b:MG-667	partial
+R-IDEA-30564	a:MG-671	a:MG-671	1: melody guards on CLI campaigns	MG-671 applies guards to campaign with --guard default on	a:MG-671	yes
+R-IDEA-30565	a:MG-661	a:MG-661	1: bands from human references	MG-661 bands from pre-listed human-reference sources	a:MG-661	yes
+R-IDEA-30567	a:MG-647	b:MG-647	2: conflict, front size, Chebyshev; state weights as value choices	MG-647 covers the diagnostic and rankers; stating weights as value choices is unspecified	b:MG-647	partial
+R-IDEA-3057	a:MG-686	a:MG-686	1: R6-066 plan edit and MGL apply	One-to-one R6-066 to MG-686 mapping, same name and acceptance	a:MG-686	yes
+R-IDEA-30570	a:MG-770	b:MG-770	2: varied motif detection error; album motif-link false positives	MG-770 E04 covers within-song detectors; album link false positives are not in E04	b:MG-770	no (pending)
+R-IDEA-30573	a:MG-653	a:MG-653	1: expose a velocity parameter	MG-653 scope: expose a velocity parameter	a:MG-653	yes
+R-IDEA-3058	a:MG-689	a:MG-689	1: R6-067 edit-op and lock commands	One-to-one R6-067 to MG-689 mapping, same name and acceptance	a:MG-689	yes
+R-IDEA-3059	a:MG-690	a:MG-690	1: R6-068 branch and history commands	One-to-one R6-068 to MG-690 mapping, same name and acceptance	a:MG-690	yes
+R-IDEA-3060	a:MG-691	a:MG-691	1: R6-069 album, export, analyze commands	One-to-one R6-069 to MG-691 mapping, same name and acceptance	a:MG-691	yes
+R-IDEA-30600	a:MG-1037	a:MG-1037	1: independent note-tuple SMF reader with flags	MG-1037 spec: tuples at 480 PPQ with ppq_not_integral and unclosed_note flags	a:MG-1037	no (pending)
+R-IDEA-30601	a:MG-1102	a:MG-1102	1: independent lock and edit-cost oracle	MG-1102 O2/O3 oracle with pinned goldens and perturbed runs	a:MG-1102	no (pending)
+R-IDEA-30602	a:MG-1045	a:MG-1045	1: product fields comparable with oracle	MG-1045 independent paired checks compare product and oracle fields	a:MG-1045	no (pending)
+R-IDEA-30604	a:MG-1047	a:MG-1047	1: exact McNemar in stats oracle	MG-1047 adds paired exact tests to the stats oracle	a:MG-1047	no (pending)
+R-IDEA-30606	a:MG-1044	a:MG-1044	1: per-attempt fidelity fields and checker	MG-1044 spec US7: fidelity checker, failure codes, per-arm table and 5% flag	a:MG-1044	no (pending)
+R-IDEA-30607	a:MG-1103	a:MG-1103	1: negative and positive control cases	MG-1103 N1-N4 and P1-P3 controls with prewritten expectations	a:MG-1103	no (pending)
+R-IDEA-3061	a:MG-697	a:MG-697	1: R6-070 batch and script mode	One-to-one R6-070 to MG-697 mapping, same name and acceptance	a:MG-697	yes
+R-IDEA-30610	a:MG-1059	a:MG-1059	1: scoped regeneration under locks	MG-1059 scoped regeneration with locks, crossing notes and stale refusal	a:MG-1059	no (pending)
+R-IDEA-30612	a:MG-1109	a:MG-1109	1: shared scoped request builder with S, S-nolock, W	MG-1109 builds S, W and S-nolock templates	a:MG-1109	no (pending)
+R-IDEA-30616	a:RP-190	a:RP-190	1: study S vs W and S-nolock	RP-190 400 USD study design covers these contrasts	a:RP-190	no (pending)
+R-IDEA-30618	a:RP-190	a:RP-190	1: study B vs C with pilot	RP-190 study design includes the F1 family and pilot	a:RP-190	no (pending)
+R-IDEA-3062	a:MG-732	a:MG-732	1: R6-071 CLI-GUI parity map	One-to-one R6-071 to MG-732 mapping, same name and acceptance	a:MG-732	yes
+R-IDEA-30626	a:MG-1058	a:MG-1058	1: fix declared metric relation errors	MG-1058 fixes accent_alignment relation and adds a declaration check	a:MG-1058	no (pending)
+R-IDEA-30627	a:MG-1107	a:MG-1107	1: one melody-line rule across families	MG-1107 makes all metric families read one melody line	a:MG-1107	no (pending)
+R-IDEA-3063	a:MG-738	a:MG-738	1: R6-072 studio CLI guide	One-to-one R6-072 to MG-738 mapping, same name and acceptance	a:MG-738	yes
+R-IDEA-30631	a:MG-788	a:MG-788	1: album study shared plan vs independent	MG-788 E31 compares shared bible, album loop and independent songs	a:MG-788	no (pending)
+R-IDEA-30632	a:RP-222	a:RP-222	1: reproduction tracks on other hosts	RP-222 records each reproduction leg with SHA, label and log	a:RP-222	no (pending)
+R-IDEA-30636	a:MG-784	a:MG-784	1: measure realised timing, density, velocity	MG-784 E03 parameter adherence	a:MG-784	no (pending)
+R-IDEA-30637	a:MG-783	a:MG-783	1: section plans vs flat on adherence	MG-783 E02 plan ablation on brief adherence	a:MG-783	no (pending)
+R-IDEA-3064	a:MG-786	a:MG-786	1: R6-076 pipeline orchestrator	One-to-one R6-076 to MG-786 mapping, same name and acceptance	a:MG-786	no (pending)
+R-IDEA-30641	a:MG-1110	a:MG-1110	1: brief overlap audit, counts only	MG-1110 mg_evidence audit reports counts only, never brief text	a:MG-1110	no (pending)
+R-IDEA-3065	a:MG-789	a:MG-789	1: R6-077 crash-resumable journal	One-to-one R6-077 to MG-789 mapping, same name and acceptance	a:MG-789	no (pending)
+R-IDEA-3066	a:MG-790	a:MG-790	1: R6-078 pipeline self-check	One-to-one R6-078 to MG-790 mapping, same name and acceptance	a:MG-790	no (pending)
+R-IDEA-3067	a:MG-791	a:MG-791	1: R6-079 hashed evidence bundle	One-to-one R6-079 to MG-791 mapping, same name and acceptance	a:MG-791	no (pending)
+R-IDEA-3068	a:MG-795	a:MG-795	1: R6-080 clean-room rebuild check	One-to-one R6-080 to MG-795 mapping, same name and acceptance	a:MG-795	no (pending)
+R-IDEA-3069	a:MG-796	a:MG-796	1: R6-081 lineage records	One-to-one R6-081 to MG-796 mapping, same name and acceptance	a:MG-796	no (pending)
+R-IDEA-3070	a:MG-821	a:MG-821	1: R6-082 Results v2 tables	One-to-one R6-082 to MG-821 mapping, same name and acceptance	a:MG-821	no (pending)
+R-IDEA-30704	a:MG-787	a:MG-787	1: compare loop with matched best-of-N	MG-787 E29 loop vs best-of-N at matched compute	a:MG-787	no (pending)
+R-IDEA-30706	a:MG-680	b:MG-680	2: controlled development operations; detect them	MG-680 detects developed occurrences; controlled transforms are MGL motif transforms (MG-153)	b:MG-680	partial
+R-IDEA-3071	a:MG-824	a:MG-824	1: R6-083 manuscript drift check	One-to-one R6-083 to MG-824 mapping, same name and acceptance	a:MG-824	no (pending)
+R-IDEA-30710	a:MG-1196	a:MG-1196	1: harness-computed facts for small local models	MG-1196 facts-text printer for the local-Qwen critic	a:MG-1196	no (pending)
+R-IDEA-30712	a:MG-443	a:MG-443	1: bound edits to units and preserve the rest	MG-443 region locks with AI respecting exact bounds	a:MG-443	yes
+R-IDEA-30716	a:MG-775	a:MG-775	1: false refusals of stale check and coarse locks	MG-775 E06 counts false refusals of valid proposals	a:MG-775	no (pending)
+R-IDEA-30718	a:MG-655	a:MG-655	1: protect locked section notes on every path	MG-655 section locks on commits, proposals and merges	a:MG-655	yes
+R-IDEA-3072	a:MG-663	a:MG-663	1: R6-086 citation integrity check	One-to-one R6-086 to MG-663 mapping, same name and acceptance	a:MG-663	yes
+R-IDEA-30720	a:MG-373	b:MG-373	2: transaction scope for agents; serialization across GUI, CLI, MCP	MG-373 covers single-writer merges for roles; cross-surface stale checks are MG-654	b:MG-373	partial
+R-IDEA-30722	a:MG-353	b:MG-676	1: archive readable in open formats without software	MG-353 archives a database snapshot; MIDI and JSON data-only renders are MG-676	b:MG-676	partial
+R-IDEA-30724	a:MG-660	b:MG-660	2: require loopback binding; warn on LM Studio plaintext log	MG-660 checks loopback bind; the prompt-log warning is not in its scope	b:MG-660	partial
+R-IDEA-30728	a:MG-1128	b:MG-1128	2: type output-limit stop distinctly; validate output not HTTP success	MG-1128 gives one code per stop reason; general output validation sits elsewhere (MG-1141)	b:MG-1128	no (pending)
+R-IDEA-3073	a:MG-825	a:MG-825	1: R6-087 E26 rerun reproducibility	One-to-one R6-087 to MG-825 mapping, same name and acceptance	a:MG-825	no (pending)
+R-IDEA-30737	a:MG-778	a:MG-778	1: measure cap-hit rate and uncertain work	MG-778 E13 telemetry census of recorded calls	a:MG-778	no (pending)
+R-IDEA-3074	a:MG-826	a:MG-826	1: R6-090 evidence pack assembly	One-to-one R6-090 to MG-826 mapping, same name and acceptance	a:MG-826	no (pending)
+R-IDEA-30740	a:MG-647	a:MG-647	1: sweep or Chebyshev, pair conflict, missing policy	MG-647 scope names all three	a:MG-647	yes
+R-IDEA-30742	a:MG-273	a:MG-273	1: style-relative target bands, no maxima	MG-273 genre target distributions with no maximize-everything objective	a:MG-273	yes
+R-IDEA-30743	a:MG-770	b:MG-770	2: motif and transform detection error; duplication check error	MG-770 E04 covers within-song detectors; duplication calibration is MG-792 E32	b:MG-770	no (pending)
+R-IDEA-30746	a:MG-653	b:MG-653	2: density truncation fix; energy moves velocity	MG-653 covers truncation; energy-to-velocity is MG-894	b:MG-653	partial
+R-IDEA-30749	a:MG-783	a:MG-783	1: plan vs no-plan ablation with deterministic checks	MG-783 E02 plan ablation with notes-only adherence	a:MG-783	no (pending)
+R-IDEA-3075	a:MG-758	a:MG-758	1: R6-091 autonomous loop controller	One-to-one R6-091 to MG-758 mapping, same name and acceptance	a:MG-758	yes
+R-IDEA-3076	a:MG-761	a:MG-761	1: R6-092 stop rules	One-to-one R6-092 to MG-761 mapping, same name and acceptance	a:MG-761	yes
+R-IDEA-30760	a:MG-774	a:MG-774	1: roundtrip validating events with two comparison methods	MG-774 E07 compares notes, tempo and metre with two methods	a:MG-774	no (pending)
+R-IDEA-3077	a:MG-762	a:MG-762	1: R6-093 decision log and promotion guard	One-to-one R6-093 to MG-762 mapping, same name and acceptance	a:MG-762	yes
+R-IDEA-3078	a:MG-763	a:MG-763	1: R6-094 fault locator	One-to-one R6-094 to MG-763 mapping, same name and acceptance	a:MG-763	yes
+R-IDEA-3079	a:MG-764	a:MG-764	1: R6-095 diversity selection	One-to-one R6-095 to MG-764 mapping, same name and acceptance	a:MG-764	yes
+R-IDEA-3080	a:MG-767	a:MG-767	1: R6-096 studio CLI for autonomous runs	One-to-one R6-096 to MG-767 mapping, same name and acceptance	a:MG-767	yes
+R-IDEA-30800	a:MG-667	b:MG-667	1: every metric measurable from the CLI	MG-667 builds the engine but leaves legacy analyze unchanged; CLI exposure is MG-691	b:MG-667	partial
+R-IDEA-30802	a:MG-634	a:MG-634	1: announce unrecognised genre fallback	MG-634 announces fallback instead of silent default	a:MG-634	yes
+R-IDEA-30803	a:MG-653	a:MG-653	1: warn on fractional integers; energy changes output	MG-653 no silent truncation and removes the energy dead zone	a:MG-653	yes
+R-IDEA-30804	a:MG-665	b:MG-665	2: lossless decompile; test MIDI export-reimport roundtrip	MG-665 covers decompile overlaps; MIDI roundtrip test is MG-774 E07	b:MG-665	partial
+R-IDEA-30805	a:MG-647	b:MG-647	2: composite names profile and weights; trade-off view	MG-647 offers rankers; naming the weight profile in the composite is MG-634	b:MG-647	partial
+R-IDEA-30807	a:MG-769	a:MG-769	1: compiler version in evidence build manifest	MG-769 evidence-build.json records compiler full version per configuration	a:MG-769	yes
+R-IDEA-3081	a:MG-787	a:MG-787	1: R6-097 E29 loop vs best-of-N	One-to-one R6-097 to MG-787 mapping, same name and acceptance	a:MG-787	no (pending)
+R-IDEA-30813	a:MG-1111	a:MG-1111	1: auto album records an album revision	MG-1111 stores an mg.album/1 revision readable by album duplicates	a:MG-1111	no (pending)
+R-IDEA-30814	a:MG-1078	a:MG-1078	1: real no-send dry run, unknown flags refused	MG-1078 fixes fullsong dry-run and refuses unknown keys with a transport spy	a:MG-1078	no (pending)
+R-IDEA-30815	a:MG-1079	a:MG-1079	1: deadlines and truncation handling for long songs	MG-1079 covers deadlines, truncation and no resend	a:MG-1079	no (pending)
+R-IDEA-3082	a:MG-703	a:MG-703	1: R6-099 album motif map	One-to-one R6-099 to MG-703 mapping, same name and acceptance	a:MG-703	yes
+R-IDEA-30824	a:MG-713	b:MG-713	2: catalog-drawn held-out briefs; paraphrased versions	MG-713 paraphrases the R6-004 briefs; a preset-catalog brief generator is not specified	b:MG-713	partial
+R-IDEA-30826	a:MG-772	a:MG-772	1: same seed gives identical MIDI across processes	MG-772 E01 determinism census compares SMF hashes across runs and builds	a:MG-772	no (pending)
+R-IDEA-30829	a:MG-798	a:MG-798	1: metamorphic checks of metrics	MG-798 E41 runs every declared relation over every metric	a:MG-798	no (pending)
+R-IDEA-3083	a:MG-759	a:MG-759	1: R6-100 song-to-song relations	One-to-one R6-100 to MG-759 mapping, same name and acceptance	a:MG-759	yes
+R-IDEA-30830	a:RP-164	a:RP-164	1: offline replay of recorded LLM plans	RP-164 replays the 183 recorded plans on the pinned build at 0 USD	a:RP-164	yes
+R-IDEA-30833	a:MG-720	a:MG-720	1: expose benchmark and critique arms	MG-720 studio lab arm and critique loop commands	a:MG-720	yes
+R-IDEA-30834	a:MG-744	a:MG-744	1: parse hyphenated accidentals and bare tonics	MG-744 merges the key-parser fix	a:MG-744	yes
+R-IDEA-30836	a:MG-637	a:MG-637	1: flag or realise unrealised constructs	MG-637 realises directives or emits a visible no-effect warning	a:MG-637	yes
+R-IDEA-30837	a:MG-1102	b:MG-1102	3: SMF tuple oracle; lock and edit-cost oracle; product field compare	MG-1102 is the lock oracle; tuple layer is MG-1037 and product compare MG-1045	b:MG-1102	no (pending)
+R-IDEA-30839	a:MG-1047	b:MG-1047	2: exact McNemar in oracle; adjust cross-checked with family table	MG-1047 adds paired exact tests; studio stats adjust is MG-902	b:MG-1047	no (pending)
+R-IDEA-3084	a:MG-765	a:MG-765	1: R6-101 album sequencing	One-to-one R6-101 to MG-765 mapping, same name and acceptance	a:MG-765	yes
+R-IDEA-30844	a:MG-1101	a:MG-1101	1: final tools-withheld turn at loop limit	MG-1101 sends exactly one tools-withheld request at the limit	a:MG-1101	no (pending)
+R-IDEA-30847	a:MG-1107	a:MG-1107	1: one melody-line rule	MG-1107 makes all families read one melody line	a:MG-1107	no (pending)
+R-IDEA-3085	a:MG-746	a:MG-746	1: R6-102 near-duplicate guard	One-to-one R6-102 to MG-746 mapping, same name and acceptance	a:MG-746	yes
+R-IDEA-30850	a:MG-1108	a:MG-1108	1: plan-to-MGL keeps declared minor mode	MG-1108 keeps the declared mode in viaMgl realisation	a:MG-1108	no (pending)
+R-IDEA-30855	a:MG-1104	a:MG-1104	1: distinct composite names and gaming case	MG-1104 renames both composites and adds the planted case	a:MG-1104	no (pending)
+R-IDEA-30856	a:MG-1109	a:MG-1109	1: scoped request builder on own route	MG-1109 builds S, W and S-nolock on a new route, bench unchanged	a:MG-1109	no (pending)
+R-IDEA-30858	a:MG-1110	a:MG-1110	1: brief overlap audit, counts only	MG-1110 audit tool reports counts only	a:MG-1110	no (pending)
+R-IDEA-3086	a:MG-768	a:MG-768	1: R6-103 autonomous album loop	One-to-one R6-103 to MG-768 mapping, same name and acceptance	a:MG-768	yes
+R-IDEA-3087	a:MG-788	a:MG-788	1: R6-104 E31 album coherence	One-to-one R6-104 to MG-788 mapping, same name and acceptance	a:MG-788	no (pending)
+R-IDEA-3088	a:MG-792	a:MG-792	1: R6-105 E32 duplicate guard calibration	One-to-one R6-105 to MG-792 mapping, same name and acceptance	a:MG-792	no (pending)
+R-IDEA-3089	a:MG-692	a:MG-692	1: R6-113 tool contract audit	One-to-one R6-113 to MG-692 mapping, same name and acceptance	a:MG-692	yes
+R-IDEA-3090	a:MG-698	a:MG-698	1: R6-114 schema fuzzing	One-to-one R6-114 to MG-698 mapping, same name and acceptance	a:MG-698	yes
+R-IDEA-30900	a:MG-634	a:MG-634	1: announce unknown-genre fallback	MG-634 announces fallback to the default preset	a:MG-634	yes
+R-IDEA-30901	a:MG-653	b:MG-653	3: no density truncation; no energy dead zone; energy moves velocity	MG-653 covers truncation and dead zone; energy-to-velocity is MG-894	b:MG-653	partial
+R-IDEA-30903	a:MG-637	b:MG-637	2: realise or flag directives; realise or flag section.tension	MG-637 covers ENERGY, VARIATION, DEVELOPMENT, VOICING, CADENCE; section TENSION is MG-673	b:MG-637	partial
+R-IDEA-30904	a:MG-744	a:MG-744	1: parse hyphenated accidentals and bare tonics	MG-744 key-parser fix merge	a:MG-744	yes
+R-IDEA-30907	a:MG-655	a:MG-655	1: protect locked section notes on every path	MG-655 note-level section locks on every commit path	a:MG-655	yes
+R-IDEA-30908	a:MG-689	a:MG-689	1: edit ops by note reference	MG-689 studio edit apply by note id	a:MG-689	yes
+R-IDEA-3091	a:MG-699	a:MG-699	1: R6-115 propose-only probes	One-to-one R6-115 to MG-699 mapping, same name and acceptance	a:MG-699	yes
+R-IDEA-30912	a:MG-660	a:MG-660	1: tool-result redaction and loopback check	MG-660 scope names both parts	a:MG-660	yes
+R-IDEA-30913	a:MG-1141	a:MG-1141	1: announce and record role fallback on truncation	MG-1141 per-role truncated-fallback count, flag and announcement	a:MG-1141	no (pending)
+R-IDEA-30915	a:MG-657	b:MG-657	2: pin model snapshot; check served id equals it	MG-657 pins and records the id; served-id comparison is not in its scope	b:MG-657	partial
+R-IDEA-30917	a:MG-647	b:MG-647	2: one unknown rule in rankers; same rule in composite and search	MG-647 covers rankers; composite and campaign search treatment is unspecified	b:MG-647	partial
+R-IDEA-3092	a:MG-700	a:MG-700	1: R6-116 injection probe suite	One-to-one R6-116 to MG-700 mapping, same name and acceptance	a:MG-700	yes
+R-IDEA-30920	a:MG-1058	a:MG-1058	1: fix accent_alignment velocity invariance	MG-1058 accent_alignment relation fix	a:MG-1058	no (pending)
+R-IDEA-30924	a:MG-783	b:MG-783	2: plan-field ablation; compare plan, seed and engine variance	MG-783 ablates plan elements; seed sensitivity split is RP-214	b:MG-783	no (pending)
+R-IDEA-30925	a:MG-1045	a:MG-1045	1: blind listening packet tool	MG-1045 blind listening packet with key outside the folder	a:MG-1045	no (pending)
+R-IDEA-30926	a:MG-1129	a:MG-1129	1: fix Newcombe method label and add method 10	MG-1129 relabels method 8 and adds a true method 10	a:MG-1129	no (pending)
+R-IDEA-30927	a:MG-1128	a:MG-1128	1: per-role turns, role per send, budget counter	MG-1128 observability part names all three fields	a:MG-1128	no (pending)
+R-IDEA-3093	a:MG-704	a:MG-704	1: R6-117 budget and loop-limit probes	One-to-one R6-117 to MG-704 mapping, same name and acceptance	a:MG-704	yes
+R-IDEA-30930	a:MG-1137	b:MG-1137	2: auto log reads album runs; album links command	MG-1137 covers auto log on album runs; an album links command is not in it	b:MG-1137	no (pending)
+R-IDEA-30932	a:MG-669	b:MG-669	2: CLI screen command; measure its error rates	MG-669 ships the command; error rates are MG-770 E04	b:MG-669	partial
+R-IDEA-30934	a:MG-803	a:MG-803	1: diagnosis accuracy on planted faults	MG-803 E47 planted-fault recall	a:MG-803	no (pending)
+R-IDEA-30935	a:MG-1101	a:MG-1101	1: fix tool-loop limit before tools study	MG-1101 final no-tools turn at the loop limit	a:MG-1101	no (pending)
+R-IDEA-3094	a:MG-793	a:MG-793	1: R6-118 E34 injection containment	One-to-one R6-118 to MG-793 mapping, same name and acceptance	a:MG-793	no (pending)
+R-IDEA-30943	a:MG-775	a:MG-775	1: false refusals under locks and concurrency	MG-775 E06 counts false refusals across principals	a:MG-775	no (pending)
+R-IDEA-30944	a:MG-775	a:MG-775	1: multi-actor lock test with AI actor	MG-775 E06 adjacent lock-touching proposals from several principals	a:MG-775	no (pending)
+R-IDEA-30947	a:MG-452	a:MG-452	1: inspect and override plan before generation	MG-452 visual plan editing before the task graph starts	a:MG-452	yes
+R-IDEA-3095	a:MG-794	a:MG-794	1: R6-119 E35 fuzz census	One-to-one R6-119 to MG-794 mapping, same name and acceptance	a:MG-794	no (pending)
+R-IDEA-30951	a:MG-629	a:MG-629	1: album layer with shared plan	MG-629 album object with bible, arc slots and sequencing	a:MG-629	yes
+R-IDEA-3096	a:MG-797	a:MG-797	1: R6-120 E36 tool-safety census	One-to-one R6-120 to MG-797 mapping, same name and acceptance	a:MG-797	no (pending)
+R-IDEA-3097	a:MG-705	a:MG-705	1: R6-121 power and MDE calculator	One-to-one R6-121 to MG-705 mapping, same name and acceptance	a:MG-705	yes
+R-IDEA-3098	a:MG-708	a:MG-708	1: R6-122 TOST and wording guard	One-to-one R6-122 to MG-708 mapping, same name and acceptance	a:MG-708	yes
+R-IDEA-3099	a:MG-709	a:MG-709	1: R6-123 multiplicity registry	One-to-one R6-123 to MG-709 mapping, same name and acceptance	a:MG-709	yes
+R-IDEA-3100	a:MG-710	a:MG-710	1: R6-124 effect sizes and intervals	One-to-one R6-124 to MG-710 mapping, same name and acceptance	a:MG-710	yes
+R-IDEA-31000	a:MG-1141	a:MG-1141	1: announce and count role offline fallback	MG-1141 per-role fallback count, flag and announcement	a:MG-1141	no (pending)
+R-IDEA-31002	a:MG-655	a:MG-655	1: protect locked section notes	MG-655 refuses commits changing locked section notes	a:MG-655	yes
+R-IDEA-31006	a:MG-648	a:MG-648	1: list every export loss	MG-648 sidecar report lists tempo, key, duplicate and overlap drops	a:MG-648	yes
+R-IDEA-3101	a:MG-714	a:MG-714	1: R6-125 multiverse engine	One-to-one R6-125 to MG-714 mapping, same name and acceptance	a:MG-714	yes
+R-IDEA-31012	a:MG-634	a:MG-634	1: announce genre fallback	MG-634 maps genre words and announces fallback	a:MG-634	yes
+R-IDEA-31014	a:MG-674	a:MG-674	1: compare plan tempo and metre with brief	MG-674 records a visible conflict and keeps the brief value	a:MG-674	yes
+R-IDEA-31018	a:MG-1101	a:MG-1101	1: final answer at tool-loop limit	MG-1101 final tools-withheld turn at the limit	a:MG-1101	no (pending)
+R-IDEA-3102	a:MG-706	a:MG-706	1: R6-126 deviation report	One-to-one R6-126 to MG-706 mapping, same name and acceptance	a:MG-706	yes
+R-IDEA-31025	a:MG-647	b:MG-647	2: one unknown rule in rankers; same rule in composite and campaign	MG-647 covers rankers; composite and campaign treatment is unspecified	b:MG-647	partial
+R-IDEA-31027	a:MG-660	a:MG-660	1: loopback bind check	MG-660 warns on non-loopback local bind	a:MG-660	yes
+R-IDEA-31028	a:MG-657	b:MG-657	2: honour pinned model; record served-id difference	MG-657 uses the pinned id; served-vs-requested recording is not in its scope	b:MG-657	partial
+R-IDEA-3103	a:MG-721	a:MG-721	1: R6-127 statistics validation	One-to-one R6-127 to MG-721 mapping, same name and acceptance	a:MG-721	yes
+R-IDEA-31032	a:MG-660	b:MG-660	2: redact and cap tool results; alias withheld track names	MG-660 redacts tool results; acceptance tests secrets only, not track-name aliasing	b:MG-660	partial
+R-IDEA-31038	a:MG-774	b:MG-774	2: MIDI roundtrip with map comparison; categorised decompiler messages	MG-774 E07 covers the roundtrip; categorised decompiler messages are not in its scope	b:MG-774	no (pending)
+R-IDEA-3104	a:MG-822	a:MG-822	1: R6-128 E39 specification curve	One-to-one R6-128 to MG-822 mapping, same name and acceptance	a:MG-822	no (pending)
+R-IDEA-31040	a:MG-668	b:MG-668	2: score sections and requested chords; free-form and paraphrased briefs	MG-668 scores sections and chord fit; requested progressions and free-form briefs are unspecified	b:MG-668	partial
+R-IDEA-31042	a:MG-626	a:MG-626	1: keep evolve_refine result	MG-626 keeps evolve_refine's best result as a candidate	a:MG-626	yes
+R-IDEA-3105	a:MG-707	a:MG-707	1: R6-136 metamorphic relation library	One-to-one R6-136 to MG-707 mapping, same name and acceptance	a:MG-707	yes
+R-IDEA-3106	a:MG-711	a:MG-711	1: R6-137 property-based harness	One-to-one R6-137 to MG-711 mapping, same name and acceptance	a:MG-711	yes
+R-IDEA-3107	a:MG-712	a:MG-712	1: R6-138 relation declarations	One-to-one R6-138 to MG-712 mapping, same name and acceptance	a:MG-712	yes
+R-IDEA-3108	a:MG-722	a:MG-722	1: R6-139 validity commands	One-to-one R6-139 to MG-722 mapping, same name and acceptance	a:MG-722	yes
+R-IDEA-3109	a:MG-715	a:MG-715	1: R6-140 engine and analyzer metamorphic suite	One-to-one R6-140 to MG-715 mapping, same name and acceptance	a:MG-715	yes
+R-IDEA-3110	a:MG-713	a:MG-713	1: R6-141 paraphrase templates	One-to-one R6-141 to MG-713 mapping, same name and acceptance	a:MG-713	yes
+R-IDEA-31101	a:MG-663	a:MG-663	1: counting rule applied in native check	MG-663 recounts with the integrate.py countable rule	a:MG-663	yes
+R-IDEA-31103	a:RP-180	a:RP-180	1: citation-health check	RP-180 citation-health data for every cited work	a:RP-180	yes
+R-IDEA-31105	a:RP-176	a:RP-176	1: machine-checked re-read audit	RP-176 re-reads every counted link with audit files	a:RP-176	yes
+R-IDEA-31107	a:RP-184	a:RP-184	1: frozen claim decision rules	RP-184 commits decision rules before any Round 6 result	a:RP-184	yes
+R-IDEA-3111	a:MG-716	a:MG-716	1: R6-142 brief-perturbation harness	One-to-one R6-142 to MG-716 mapping, same name and acceptance	a:MG-716	yes
+R-IDEA-31114	a:MG-668	a:MG-668	1: adherence judged on realised notes	MG-668 checks score vs plan and realised notes-only key per field	a:MG-668	yes
+R-IDEA-3112	a:MG-798	a:MG-798	1: R6-143 E41 metamorphic census	One-to-one R6-143 to MG-798 mapping, same name and acceptance	a:MG-798	no (pending)
+R-IDEA-31121	a:RP-185	b:RP-185	3: keep every song as .mid with index; all candidates; re-check hashes after copy and stop	RP-185 keeps .mid and index; post-copy hash re-check and stage stop are unspecified	b:RP-185	partial
+R-IDEA-3113	a:MG-799	a:MG-799	1: R6-144 E42 paraphrase robustness	One-to-one R6-144 to MG-799 mapping, same name and acceptance	a:MG-799	no (pending)
+R-IDEA-3114	a:MG-717	a:MG-717	1: R6-145 construct planting classes	One-to-one R6-145 to MG-717 mapping, same name and acceptance	a:MG-717	yes
+R-IDEA-3115	a:MG-718	a:MG-718	1: R6-146 construct-validity toolkit	One-to-one R6-146 to MG-718 mapping, same name and acceptance	a:MG-718	yes
+R-IDEA-3116	a:MG-733	a:MG-733	1: R6-147 metric documentation cards	One-to-one R6-147 to MG-733 mapping, same name and acceptance	a:MG-733	yes
+R-IDEA-3117	a:MG-800	a:MG-800	1: R6-148 E43 known-groups	One-to-one R6-148 to MG-800 mapping, same name and acceptance	a:MG-800	no (pending)
+R-IDEA-3118	a:MG-801	a:MG-801	1: R6-149 E44 effective number	One-to-one R6-149 to MG-801 mapping, same name and acceptance	a:MG-801	no (pending)
+R-IDEA-3119	a:MG-807	a:MG-807	1: R6-150 validity results into cards	One-to-one R6-150 to MG-807 mapping, same name and acceptance	a:MG-807	no (pending)
+R-IDEA-3120	a:MG-719	a:MG-719	1: R6-151 benchmark suite	One-to-one R6-151 to MG-719 mapping, same name and acceptance	a:MG-719	yes
+R-IDEA-31202	a:MG-1141	a:MG-1141	1: tell the person which parts were offline	MG-1141 announces and records per-role fallbacks	a:MG-1141	no (pending)
+R-IDEA-31206	a:MG-1054	a:MG-1054	1: key verdict not estimable on empty notes	MG-1054 actual-event checks include the key metadata trap on realised notes	a:MG-1054	no (pending)
+R-IDEA-31208	a:RP-222	a:RP-222	1: second-platform reproduction before cross-platform claim	RP-222 reproduction legs with SHA, label and log	a:RP-222	no (pending)
+R-IDEA-31209	a:RP-213	b:RP-213	9: run nine offline follow-ups RP-213..RP-221	RP-213 covers metamorphic residue only; the other follow-ups are RP-214..RP-221	b:RP-213	no (pending)
+R-IDEA-3121	a:MG-802	a:MG-802	1: R6-157 E46 performance census	One-to-one R6-157 to MG-802 mapping, same name and acceptance	a:MG-802	no (pending)
+R-IDEA-31218	a:MG-1012	a:MG-1012	1: byte-reproducible release builds	MG-1012 byte-equal release manifest from two build folders	a:MG-1012	no (pending)
+R-IDEA-3122	a:MG-723	a:MG-723	1: R6-158 critique splitter	One-to-one R6-158 to MG-723 mapping, same name and acceptance	a:MG-723	yes
+R-IDEA-31225	a:MG-624	a:MG-624	1: keep refused plan for repair	MG-624 stores refused MGL with reasons for the person to repair	a:MG-624	yes
+R-IDEA-3123	a:MG-747	a:MG-747	1: R6-159 critique check command	One-to-one R6-159 to MG-747 mapping, same name and acceptance	a:MG-747	yes
+R-IDEA-3124	a:MG-672	a:MG-672	1: R6-160 stored critique subset	One-to-one R6-160 to MG-672 mapping, same name and acceptance	a:MG-672	yes
+R-IDEA-3125	a:MG-748	a:MG-748	1: R6-161 counterfactual critique harness	One-to-one R6-161 to MG-748 mapping, same name and acceptance	a:MG-748	yes
+R-IDEA-3126	a:MG-749	a:MG-749	1: R6-162 explanation consistency	One-to-one R6-162 to MG-749 mapping, same name and acceptance	a:MG-749	yes
+R-IDEA-3127	a:MG-803	a:MG-803	1: R6-163 E47 fault recall	One-to-one R6-163 to MG-803 mapping, same name and acceptance	a:MG-803	no (pending)
+R-IDEA-3128	a:MG-804	a:MG-804	1: R6-164 E48 unsupported statements	One-to-one R6-164 to MG-804 mapping, same name and acceptance	a:MG-804	no (pending)
+R-IDEA-3129	a:MG-724	a:MG-724	1: R6-166 MGL grammar	One-to-one R6-166 to MG-724 mapping, same name and acceptance	a:MG-724	yes
+R-IDEA-3130	a:MG-726	a:MG-726	1: R6-167 grammar fuzz harness	One-to-one R6-167 to MG-726 mapping, same name and acceptance	a:MG-726	yes
+R-IDEA-31300	a:RP-186	a:RP-186	1: docs layout move to docs/lab	RP-186 moves non-standard docs into docs/lab by git mv	a:RP-186	yes
+R-IDEA-31309	a:MG-865	b:MG-865	2: REAPER and Ableton import runners; compare reports with independent SMF reader	MG-865 ports the runners; DAW report comparers on the SMF oracle are MG-862	b:MG-865	partial
+R-IDEA-3131	a:MG-734	a:MG-734	1: R6-168 formatter round-trip suite	One-to-one R6-168 to MG-734 mapping, same name and acceptance	a:MG-734	yes
+R-IDEA-31310	a:MG-867	a:MG-867	1: retire frozen round-specific checks	MG-867 retires round 3-5 audits and R1/R2 checks with records	a:MG-867	yes
+R-IDEA-3132	a:MG-735	a:MG-735	1: R6-169 diagnostic registry	One-to-one R6-169 to MG-735 mapping, same name and acceptance	a:MG-735	yes
+R-IDEA-31321	a:MG-869	b:MG-869	5: mg_repo_check; mg_ledger; gate preset; cmake -P drivers; close-out guard	MG-869 is the close-out guard; the other parts span MG-836..MG-868	b:MG-869	partial
+R-IDEA-31322	a:MG-861	b:MG-861	2: SMF and tempo oracles independent; metric, stats and DAW oracles independent	MG-861 ports SMF and tempo oracles; metric, stats and DAW comparers are MG-843, MG-862, MG-863	b:MG-861	partial
+R-IDEA-31323	a:MG-868	a:MG-868	1: tooling portability guard	MG-868 scans tooling for Windows-only calls with allowlist	a:MG-868	yes
+R-IDEA-31324	a:MG-860	a:MG-860	1: MusicXML XSD validation with libxml2	MG-860 validates with libxml2 and skips with a reason when absent	a:MG-860	yes
+R-IDEA-31325	a:MG-865	a:MG-865	1: DAW import runners as owner tools	MG-865 REAPER and Ableton runners as cmake -P owner scripts	a:MG-865	yes
+R-IDEA-31326	a:MG-838	b:MG-838	2: agents tick checklists before analyze; pass refuses unchecked items	MG-838 ports the set refusal; the agent review step is a process rule outside any item	b:MG-838	partial
+R-IDEA-31327	a:RP-181	a:RP-181	1: classify stale script lines as history or instruction	RP-181 classifies every listed line and names successors	a:RP-181	yes
+R-IDEA-31328	a:MG-629	b:MG-629	3: bible content; one Claude bible call; owner approval before tracks	MG-629 stores the bible; bible prompt is MG-625 and owner approval step is unspecified	b:MG-629	partial
+R-IDEA-3133	a:MG-750	a:MG-750	1: R6-170 machine-applicable fixes	One-to-one R6-170 to MG-750 mapping, same name and acceptance	a:MG-750	yes
+R-IDEA-31330	a:MG-629	a:MG-629	1: track list with arc slots sequenced by arc template	MG-629 track list with arc slots, arc template and key-flow tie-break	a:MG-629	yes
+R-IDEA-31331	a:MG-629	b:MG-629	2: arc recheck from measured readings; ENERGY ramps change notes	MG-629 arc check uses readings; ramp velocities are MG-894	b:MG-629	partial
+R-IDEA-31332	a:MG-633	b:MG-633	2: S0 song spec stage; spec content in words and numbers	MG-633 runs campaign stages; spec prompt contract is MG-625	b:MG-633	partial
+R-IDEA-31334	a:MG-634	a:MG-634	1: offline brief-to-preset mapping	MG-634 maps prompt words to presets with announced fallback	a:MG-634	yes
+R-IDEA-31335	a:MG-625	b:MG-625	3: avoid list in prompts and rejection; engine shortlist; engine limits	MG-625 covers the avoid list; engine limits are MG-636, shortlist unspecified	b:MG-625	partial
+R-IDEA-31336	a:MG-625	a:MG-625	1: plan stage lint and repair turn with full messages	MG-625 requires full lint messages in repair and REGISTER and loop rules	a:MG-625	yes
+R-IDEA-31338	a:MG-638	a:MG-638	1: whole-mix register checks and overlap warnings	MG-638 suggests bands and flags overlaps; acceptance lowers collisions	a:MG-638	yes
+R-IDEA-3134	a:MG-727	a:MG-727	1: R6-171 MGL versioning contract	One-to-one R6-171 to MG-727 mapping, same name and acceptance	a:MG-727	yes
+R-IDEA-31340	a:MG-633	b:MG-633	3: Claude and Qwen hook candidates; hook length and repetition rules; chord-per-beat facts	MG-633 splits providers; chord facts are MG-625 and themes MG-620	b:MG-633	partial
+R-IDEA-31342	a:MG-617	a:MG-617	1: melody metrics read every melody track	MG-617 whole-melody metrics	a:MG-617	yes
+R-IDEA-31343	a:MG-625	b:MG-625	2: critique as cited MGL diff; provider tool split	MG-625 critic diffs cite facts; per-role tool sets are MG-611	b:MG-625	partial
+R-IDEA-31344	a:MG-625	b:MG-625	2: numbered facts block; gate reasons and section activity facts	MG-625 cites facts; gate reasons are MG-618 and activity map MG-627	b:MG-625	partial
+R-IDEA-31347	a:MG-631	a:MG-631	1: two-order judge with flip rate	MG-631 runs both orders, ties on disagreement, flip rate per provider	a:MG-631	yes
+R-IDEA-31349	a:MG-143	a:MG-143	1: layered architecture with checked rules	MG-143 boundaries with architecture dependency tests	a:MG-143	yes
+R-IDEA-31350	a:MG-482	b:MG-482	2: one factory chain for every request; consent grants only at prompt sites	MG-482 routes every path through the factory; consent-site rule is MG-486	b:MG-482	partial
+R-IDEA-31351	a:MG-336	a:MG-336	1: single song-version authority	MG-336 verifies all edit paths, no duplicate authorities	a:MG-336	yes
+R-IDEA-31354	a:MG-256	b:MG-256	2: strategy lookup, filter, preview and use; measured limits fields	MG-256 exposes search, preview, role filter; measured limits are MG-636	b:MG-256	partial
+R-IDEA-31355	a:MG-636	a:MG-636	1: measured engine limits with announced fallback	MG-636 per-section fallback and catalogue limits	a:MG-636	yes
+R-IDEA-31357	a:MG-697	b:MG-697	4: atomic script and replay; region lock refusal; revision restore; dry run	MG-697 covers script and replay; locks, restore and dry run are other studio items	b:MG-697	partial
+R-IDEA-31358	a:MG-691	a:MG-691	1: album create, order, check from CLI	MG-691 studio album create, add-track, order and check	a:MG-691	yes
+R-IDEA-31359	a:MG-738	a:MG-738	1: runnable offline experiment recipes	MG-738 cookbook scripts per family executed by docs test	a:MG-738	yes
+R-IDEA-3135	a:MG-739	a:MG-739	1: R6-172 diagnostic taxonomy	One-to-one R6-172 to MG-739 mapping, same name and acceptance	a:MG-739	yes
+R-IDEA-3136	a:MG-751	a:MG-751	1: R6-173 agent MGL commands	One-to-one R6-173 to MG-751 mapping, same name and acceptance	a:MG-751	yes
+R-IDEA-3137	a:MG-805	a:MG-805	1: R6-174 E49 fuzz census	One-to-one R6-174 to MG-805 mapping, same name and acceptance	a:MG-805	no (pending)
+R-IDEA-3138	a:MG-806	a:MG-806	1: R6-175 E50 repair loop	One-to-one R6-175 to MG-806 mapping, same name and acceptance	a:MG-806	no (pending)
+R-IDEA-3139	a:MG-725	a:MG-725	1: R6-176 theory definitions and fixtures	One-to-one R6-176 to MG-725 mapping, same name and acceptance	a:MG-725	yes
+R-IDEA-3140	a:MG-736	a:MG-736	1: R6-177 key-estimate module	One-to-one R6-177 to MG-736 mapping, same name and acceptance	a:MG-736	yes
+R-IDEA-31402	a:MG-770	a:MG-770	1: screen threshold uncalibrated until E04	MG-770 is the E04 detector calibration run	a:MG-770	no (pending)
+R-IDEA-3141	a:MG-728	a:MG-728	1: R6-178 reference theory checkers	One-to-one R6-178 to MG-728 mapping, same name and acceptance	a:MG-728	yes
+R-IDEA-31414	a:MG-251	a:MG-251	1: arrangement form template catalogue	MG-251 adds at least 100 form templates with duration validation	a:MG-251	yes
+R-IDEA-3142	a:MG-808	a:MG-808	1: R6-179 E51 theory checker accuracy	One-to-one R6-179 to MG-808 mapping, same name and acceptance	a:MG-808	no (pending)
+R-IDEA-31420	a:MG-221	a:MG-221	1: composer session panel with staged changes	MG-221 shows plan, proposed edits and accept/reject	a:MG-221	yes
+R-IDEA-31421	a:MG-1091	a:MG-1091	1: DAW qualification and support claims	MG-1091 qualification evidence, export version 3 gate, support claims	a:MG-1091	no (pending)
+R-IDEA-3143	a:MG-809	a:MG-809	1: R6-180 E52 key estimation	One-to-one R6-180 to MG-809 mapping, same name and acceptance	a:MG-809	no (pending)
+R-IDEA-31435	a:MG-631	a:MG-631	1: two-order judge	MG-631 both orders, ties on flips, flip rate per provider	a:MG-631	yes
+R-IDEA-3144	a:MG-693	a:MG-693	1: R6-181 operator guide	One-to-one R6-181 to MG-693 mapping, same name and acceptance	a:MG-693	yes
+R-IDEA-3145	a:MG-729	a:MG-729	1: R6-182 operator wrapper	One-to-one R6-182 to MG-729 mapping, same name and acceptance	a:MG-729	yes
+R-IDEA-31459	a:MG-288	a:MG-288	1: musical regression library	MG-288 fixtures for contrasts with preserved intentional exceptions	a:MG-288	yes
+R-IDEA-3146	a:MG-737	a:MG-737	1: R6-184 hash-chained transcript	One-to-one R6-184 to MG-737 mapping, same name and acceptance	a:MG-737	yes
+R-IDEA-31464	a:MG-640	a:MG-640	1: song and album guide	MG-640 guide chapter with reachable commands	a:MG-640	yes
