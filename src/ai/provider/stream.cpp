@@ -142,7 +142,15 @@ bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
         } else if (b.type == "tool_use") {
             b.id = cb["id"].asString();
             b.name = cb["name"].asString();
+        } else if (b.type == "thinking") {  // MG-1214
+            b.text = cb["thinking"].asString();
+            b.signature = cb["signature"].asString();
+            thinkingBytes_ += b.text.size();
+        } else if (b.type == "redacted_thinking") {
+            b.data = cb["data"].asString();
+            thinkingBytes_ += b.data.size();
         }
+        if (thinkingBytes_ > lim_.maxTextBytes) return fail(FailureKind::MalformedResponse, "stream.too_large", "streamed thinking exceeds its bound");
         blocks_.push_back(std::move(b));
         return true;
     }
@@ -162,8 +170,16 @@ bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
             } else if (dt == "input_json_delta" && b.type == "tool_use") {
                 b.json += delta["partial_json"].asString();
                 if (b.json.size() > lim_.maxToolInputBytes) return fail(FailureKind::MalformedResponse, "stream.too_large", "tool input exceeds its bound");
+            } else if (dt == "thinking_delta" && b.type == "thinking") {  // MG-1214: kept opaque, never user-visible text
+                const std::string t = delta["thinking"].asString();
+                b.text += t;
+                thinkingBytes_ += t.size();
+                if (thinkingBytes_ > lim_.maxTextBytes) return fail(FailureKind::MalformedResponse, "stream.too_large", "streamed thinking exceeds its bound");
+            } else if (dt == "signature_delta" && b.type == "thinking") {
+                b.signature += delta["signature"].asString();
+                if (b.signature.size() > lim_.maxTextBytes) return fail(FailureKind::MalformedResponse, "stream.too_large", "streamed thinking exceeds its bound");
             }
-            // thinking_delta, signature_delta, citations_delta and future delta types are not user-visible text
+            // citations_delta and future delta types are not user-visible text
             return true;
         }
         b.open = false;
@@ -208,13 +224,34 @@ StructuredResponse MessageStreamAccumulator::result() const {
         r.failure = makeFailure(FailureKind::MalformedResponse, "stream.incomplete", "the stream ended before message_stop; partial output is discarded");
         return r;
     }
+    bool thinking = false;
+    std::vector<Json> kept;  // MG-1214: the same blocks the non-streamed parser keeps, in order
     for (const auto& b : blocks_) {
-        if (b.type == "text") r.text += b.text;
-        else if (b.type == "tool_use") r.toolCalls.push_back({b.id, b.name, b.input});
+        Json block = Json::object();
+        block["type"] = b.type;
+        if (b.type == "text") {
+            r.text += b.text;
+            block["text"] = b.text;
+        } else if (b.type == "tool_use") {
+            r.toolCalls.push_back({b.id, b.name, b.input});
+            block["id"] = b.id;
+            block["name"] = b.name;
+            block["input"] = b.input;
+        } else if (b.type == "thinking") {
+            thinking = true;
+            block["thinking"] = b.text;
+            block["signature"] = b.signature;
+        } else if (b.type == "redacted_thinking") {
+            thinking = true;
+            block["data"] = b.data;
+        } else continue;
+        kept.push_back(std::move(block));
     }
+    if (thinking) r.contentBlocks = std::move(kept);
     if (auto f = validateToolCalls(r.toolCalls)) {
         r.text.clear();
         r.toolCalls.clear();
+        r.contentBlocks.clear();
         r.failure = *f;
         return r;
     }
@@ -225,6 +262,7 @@ StructuredResponse MessageStreamAccumulator::result() const {
     if (r.stopReason == StopReason::Refusal) {
         r.text.clear();
         r.toolCalls.clear();
+        r.contentBlocks.clear();
         r.failure = makeFailure(FailureKind::Refusal, "claude.refusal",
                                 stopCategory_.empty() ? std::string("the model declined the request") : "the model declined the request (category: " + clip(stopCategory_, 64) + ")");
         return r;

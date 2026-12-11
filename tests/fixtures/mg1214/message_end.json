@@ -1,0 +1,1 @@
+{"id":"msg_synthetic_3","type":"message","role":"assistant","model":"claude-opus-5-5","content":[{"type":"thinking","thinking":"PLANTED-THINKING-7f3a: done.","signature":"c2lnbmF0dXJlLXN5bnRoZXRpYy0z"},{"type":"text","text":"The bass follows the roots."}],"stop_reason":"end_turn","usage":{"input_tokens":160,"output_tokens":20}}
