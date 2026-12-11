@@ -21,7 +21,7 @@ Nothing here is a CMake target, build, test-preset or gate step, and nothing und
 **Independent test**: 0 `orphan` and 0 `copied-acceptance` findings on the real pilot (SC-002, SC-003).
 
 - [ ] T005 [US1] Extend `manual/_env/rules.py` with `orphan` (system `req` without `derives_from`; `need` without link or "none yet") and `copied-acceptance` (equal after lower-casing and joining runs of spaces) (FR-006, FR-007)
-- [ ] T006 [US1] Write `manual/requirements/system-requirements.md` with system-level `req` records for the pilot, each with `derives_from` to a need, its own `acceptance`, a `verification` category, a `lifecycle` word and the aliases of the obligations it carries or merges (FR-001, FR-008)
+- [ ] T006 [US1] Write `manual/requirements/system-requirements.md` with system-level `req` records for the pilot, each with `derives_from` to a need, its own `acceptance`, a `verification` category, a `lifecycle` word and the aliases of the obligations it carries or merges; a `req` drawn only from the MG-1176 recovery inventory (no obligation asks for it) gets lifecycle "proposed" and is listed for owner or lead review in the commit message, never "current" on its own (FR-001, FR-008, Spec Edge Cases)
 
 ## Phase 4: User Story 2 - Every legacy obligation has a disposition (P1)
 
