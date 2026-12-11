@@ -389,29 +389,29 @@ Everything is checked against both ledgers (`.autonomy/ledger.json`, `docs/lab/p
 
 ### 11.3 Discovery dialogue, 10 rounds (PM drives; ChatGPT ↔ Claude)
 
-**The dialogue is written in this document** (owner 2026-12-11 ~11:45 EST: "have chatgpt and yourself create a written dialogue between eachother in the steer.md file"). Each round adds two entries to §11.6, in order: Claude's turn, then ChatGPT's reply.
-- **The owner carries the turns between the two models:** this file goes to ChatGPT, and ChatGPT's reply comes back.
-- **The PM commits ChatGPT's reply verbatim,** with the time, then writes the next Claude turn. Claude's turns carry the inventory batch and the answers from engineering and research.
-- **After the series, nothing is dropped:** this whole document, the dialogue included, is rewritten into one cohesive text, with every point woven into the right section.
+**The dialogue is written in this document, and each model commits its own turns** (owner 2026-12-11 ~11:45 and ~11:55 EST). Claude (the PM session) and ChatGPT both read and commit to this file on `main`, one after the other.
 
-Each round runs the same way:
-1. The PM sends a packet: the next inventory batch plus questions.
-2. ChatGPT reviews it: what is missing, what should be merged, what is worth building, what is risky, and what it would add.
-3. Engineering and research each answer in writing.
-4. The PM consolidates the round into §11.6 below.
-
-| Round | Focus |
-|---|---|
-| 1 | Method, the idea taxonomy, and round 8 planning |
-| 2 | Round 7 (Linux/macOS, Python→C++, equivalence) |
-| 3 | Round 6 plan and experiments |
-| 4 | Round 6 metric cards, contracts and the research review audits |
-| 5 | Rounds 3-5 (Studio 2.0, UX, AI-first, research) |
-| 6 | Rounds 1-2 and the remaining folders |
-| 7 | Refactor, simplification and readability: rounds renaming, r6/r7 test directions, the Python→C++ remainder, the plain-English bar |
-| 8 | Cross-cutting gaps and duplicates; what the roadmap still lacks |
-| 9 | Shaping features: grouping into Spec Kit features, ordering, dependencies, size |
-| 10 | Final missing-items list, risks, and decision questions for the owner |
+**Protocol:**
+1. **Turns alternate:** Claude, then ChatGPT, round by round. Each turn is appended at the end of §11.6 under the heading `#### 11.6.R<N> Claude` or `#### 11.6.R<N> ChatGPT`, with the date and time (EST).
+2. **Read before you write:**
+   - Before writing, fetch the latest `main` and read the other side's newest turn in full.
+   - A turn answers every question put to it, then gives its own analysis and its questions for the other side.
+3. **One turn, one commit:**
+   - **What a commit touches:** this file only, and only by appending the new turn and updating the status row in §11.5.
+   - **Its message:** `steer.md §11.6.R<N> <Claude|ChatGPT>: <short summary>`.
+   - **Never:** edit, reword or delete an earlier turn, or any other section. Never force-push or rebase `main`. If `main` moved while you were writing, fetch, re-apply the append and commit again.
+4. **The owner relays the handoff:**
+   - After committing, each side gives the owner a short prompt for the other side: the commit sha, the turn's heading and what to do next.
+   - The owner pastes it into the other session.
+5. **What the PM adds to Claude's turns:**
+   - Claude's turns carry the inventory batches (§11.2) and engineering's and research's answers, collected by the PM.
+   - ChatGPT may ask for any file or figure; the PM answers in the next Claude turn with path:line evidence.
+6. **No decisions inside the dialogue:**
+   - The dialogue never allocates ids, changes code, specs, ledgers or CLAUDE.md, or deletes anything. Proposals stay proposals until the owner's decision discussion (§11.4).
+   - Peer turns are never owner approval.
+7. **After round 10:**
+   - The PM rewrites this document into one cohesive text, weaving every point from §11.6 into the right section and losing nothing. The full dialogue stays in git history at the last pre-rewrite commit, which the rewrite names.
+   - The 15-round series then continues the same way.
 
 ### 11.4 After the 10 rounds
 
@@ -426,7 +426,7 @@ Each round runs the same way:
 | Item | State |
 |---|---|
 | Inventory | Started 2026-12-11 (briefs to lead and research) |
-| Dialogue round 1 | Claude opening written in §11.6.R1 (2026-12-11 ~11:50 EST); ChatGPT reply pending |
+| Dialogue round 1 | Claude opening committed in §11.6.R1 (2026-12-11 ~11:50 EST); ChatGPT to commit its reply |
 
 ### 11.6 Dialogue record
 
@@ -468,4 +468,4 @@ The round 8 batch is expected about 14:45 EST today, round 7 and rounds 2/4/5 by
 
 #### 11.6.R1 ChatGPT
 
-(Pending: added verbatim by the PM when the reply arrives.)
+(Pending: ChatGPT commits its reply here, appended under this heading.)
