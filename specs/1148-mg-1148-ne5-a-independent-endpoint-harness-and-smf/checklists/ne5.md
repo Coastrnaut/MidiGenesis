@@ -12,51 +12,61 @@ modify markers.
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are all forms of product dependency that the endpoint must not have (link, transitive link, include directory, header include) listed? [Completeness, Spec §FR-001, §FR-002]
-- [ ] CHK002 - Is it specified which existing independent sources the endpoint may reuse, so "independent oracle sources only" is decidable? [Completeness, Spec §FR-001]
-- [ ] CHK003 - Is the content of the endpoint identity hash (binary, source list, per-file hashes) and how the two parts combine into one value fully defined? [Completeness, Spec §FR-003]
-- [ ] CHK004 - Are the input fields NE5' needs (window list, role map, division) and their form specified, or explicitly delegated to a contract file? [Completeness, Spec §FR-008, Assumptions]
-- [ ] CHK005 - Are the contents of the JSON report (fields, ordering, absence of time stamps) specified? [Completeness, Spec §FR-005]
-- [ ] CHK006 - Is the behaviour defined for each refusal that writes nothing (existing report, bad arguments, unreadable identity), separately from a song that fails? [Completeness, Gap]
+- [x] CHK001 - Are all forms of product dependency that the endpoint must not have (link, transitive link, include directory, header include) listed? [Completeness, Spec §FR-001, §FR-002]
+- [x] CHK002 - Is it specified which existing independent sources the endpoint may reuse, so "independent oracle sources only" is decidable? [Completeness, Spec §FR-001]
+- [x] CHK003 - Is the content of the endpoint identity hash (binary, source list, per-file hashes) and how the two parts combine into one value fully defined? [Completeness, Spec §FR-003]
+- [x] CHK004 - Are the input fields NE5' needs (window list, role map, division) and their form specified, or explicitly delegated to a contract file? [Completeness, Spec §FR-008, Assumptions]
+- [x] CHK005 - Are the contents of the JSON report (fields, ordering, absence of time stamps) specified? [Completeness, Spec §FR-005]
+- [x] CHK006 - Is the behaviour defined for each refusal that writes nothing (existing report, bad arguments, unreadable identity), separately from a song that fails? [Completeness, Gap]
 
 ## Requirement Clarity
 
-- [ ] CHK007 - Is "missing window" defined with an exact tick rule (half-open range, on tick, division used)? [Clarity, Spec §FR-006, Clarifications]
-- [ ] CHK008 - Is "empty track" bounded to role-mapped tracks, with the treatment of unmapped note-free tracks stated? [Clarity, Spec §FR-006]
-- [ ] CHK009 - Is the sort order of the multiset file defined for string and integer fields? [Clarity, Spec §FR-005]
-- [ ] CHK010 - Is the "track" field of the canonical event defined (name, index or both), and what happens when a name is missing or duplicated? [Clarity, Spec §FR-004, Edge Cases]
-- [ ] CHK011 - Is the pairing rule for notes (velocity 0 as note-off, first in first out per channel and key) stated or referenced? [Clarity, Spec §FR-004, Assumptions]
+- [x] CHK007 - Is "missing window" defined with an exact tick rule (half-open range, on tick, division used)? [Clarity, Spec §FR-006, Clarifications]
+- [x] CHK008 - Is "empty track" bounded to role-mapped tracks, with the treatment of unmapped note-free tracks stated? [Clarity, Spec §FR-006]
+- [x] CHK009 - Is the sort order of the multiset file defined for string and integer fields? [Clarity, Spec §FR-005]
+- [x] CHK010 - Is the "track" field of the canonical event defined (name, index or both), and what happens when a name is missing or duplicated? [Clarity, Spec §FR-004, Edge Cases]
+- [x] CHK011 - Is the pairing rule for notes (velocity 0 as note-off, first in first out per channel and key) stated or referenced? [Clarity, Spec §FR-004, Assumptions]
 
 ## Requirement Consistency
 
-- [ ] CHK012 - Is "byte-equal to hand-written expected files" (FR-007, SC-002) consistent with the header line carrying a build-dependent endpoint hash (FR-005)? [Consistency, Conflict]
-- [ ] CHK013 - Is the configure-time failure of FR-002 consistent with the need to plant violating variants that must not break the normal build? [Consistency, Spec §FR-002, §SC-001]
-- [ ] CHK014 - Are the canonical tuple fields identical across FR-004, Key Entities and US2? [Consistency]
-- [ ] CHK015 - Is the use of raw source ticks consistent with the MG-1037 tuple layer (480 PPQ, no channel) that the assumptions reuse? [Consistency, Spec §FR-004, Assumptions]
+- [x] CHK012 - Is "byte-equal to hand-written expected files" (FR-007, SC-002) consistent with the header line carrying a build-dependent endpoint hash (FR-005)? [Consistency, Conflict]
+- [x] CHK013 - Is the configure-time failure of FR-002 consistent with the need to plant violating variants that must not break the normal build? [Consistency, Spec §FR-002, §SC-001]
+- [x] CHK014 - Are the canonical tuple fields identical across FR-004, Key Entities and US2? [Consistency]
+- [x] CHK015 - Is the use of raw source ticks consistent with the MG-1037 tuple layer (480 PPQ, no channel) that the assumptions reuse? [Consistency, Spec §FR-004, Assumptions]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK016 - Is SC-001 measurable with a named set of planted variants rather than an open "100%"? [Measurability, Spec §SC-001]
-- [ ] CHK017 - Does SC-003 name the failure reason expected for each planted song? [Measurability, Spec §SC-003, §US2]
-- [ ] CHK018 - Is SC-004 (byte-equal repeat runs) achievable given the report contents (no time, host or path that varies)? [Measurability, Spec §SC-004]
-- [ ] CHK019 - Is SC-005 tied to named existing tests? [Measurability, Spec §SC-005]
-- [ ] CHK020 - Are the test names (`ne5.independent_multiset` and any link-check test) given as product-facing names in the spec? [Traceability, Spec §FR-007]
+- [x] CHK016 - Is SC-001 measurable with a named set of planted variants rather than an open "100%"? [Measurability, Spec §SC-001]
+- [x] CHK017 - Does SC-003 name the failure reason expected for each planted song? [Measurability, Spec §SC-003, §US2]
+- [x] CHK018 - Is SC-004 (byte-equal repeat runs) achievable given the report contents (no time, host or path that varies)? [Measurability, Spec §SC-004]
+- [x] CHK019 - Is SC-005 tied to named existing tests? [Measurability, Spec §SC-005]
+- [x] CHK020 - Are the test names (`ne5.independent_multiset` and any link-check test) given as product-facing names in the spec? [Traceability, Spec §FR-007]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK021 - Are exception flows (oracle refusal, SMPTE, unclosed note, unmatched note-off, unmapped role, missing record) each mapped to a named failure? [Coverage, Spec §FR-006, Edge Cases]
-- [ ] CHK022 - Is the behaviour on an oracle refusal specified for both output files (no TSV written as valid)? [Coverage, Spec §US2 AS4]
-- [ ] CHK023 - Is the behaviour for a division in the song input that differs from the SMF header defined? [Edge Case, Gap]
-- [ ] CHK024 - Is identical-note multiplicity covered by a scenario? [Coverage, Spec §US2 AS1, Edge Cases]
+- [x] CHK021 - Are exception flows (oracle refusal, SMPTE, unclosed note, unmatched note-off, unmapped role, missing record) each mapped to a named failure? [Coverage, Spec §FR-006, Edge Cases]
+- [x] CHK022 - Is the behaviour on an oracle refusal specified for both output files (no TSV written as valid)? [Coverage, Spec §US2 AS4]
+- [x] CHK023 - Is the behaviour for a division in the song input that differs from the SMF header defined? [Edge Case, Gap]
+- [x] CHK024 - Is identical-note multiplicity covered by a scenario? [Coverage, Spec §US2 AS1, Edge Cases]
 
 ## Non-Functional: Isolation, Guards and Safety
 
-- [ ] CHK025 - Are the network, provider and write-location limits stated as testable rules? [Security, Spec §FR-008]
-- [ ] CHK026 - Is the quiet-window and frozen-path guard (FR-009) stated in a way that can be met and checked by this feature, given that the frozen paths are machine-specific? [Measurability, Spec §FR-009]
-- [ ] CHK027 - Is the restriction to fixtures (no study cells before their last end record) stated as a requirement and not only as an edge case? [Coverage, Spec §Edge Cases]
-- [ ] CHK028 - Is the no-overwrite rule defined for both report files and its outcome (refusal, nothing written)? [Clarity, Spec §FR-008, Clarifications]
+- [x] CHK025 - Are the network, provider and write-location limits stated as testable rules? [Security, Spec §FR-008]
+- [x] CHK026 - Is the quiet-window and frozen-path guard (FR-009) stated in a way that can be met and checked by this feature, given that the frozen paths are machine-specific? [Measurability, Spec §FR-009]
+- [x] CHK027 - Is the restriction to fixtures (no study cells before their last end record) stated as a requirement and not only as an edge case? [Coverage, Spec §Edge Cases]
+- [x] CHK028 - Is the no-overwrite rule defined for both report files and its outcome (refusal, nothing written)? [Clarity, Spec §FR-008, Clarifications]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK029 - Is the role of predecessors MG-1144 (D1) and MG-1145 (G1) in this slice explained, given that the slice consumes none of their code? [Dependency, Assumptions]
-- [ ] CHK030 - Is the boundary with MG-1149 (rebuild, lineage, receipts, frozen hash) stated so no requirement is shared? [Dependency, Assumptions]
+- [x] CHK029 - Is the role of predecessors MG-1144 (D1) and MG-1145 (G1) in this slice explained, given that the slice consumes none of their code? [Dependency, Assumptions]
+- [x] CHK030 - Is the boundary with MG-1149 (rebuild, lineage, receipts, frozen hash) stated so no requirement is shared? [Dependency, Assumptions]
+
+## Notes
+
+Review 2026-12-10 (autonomous run): CHK007, CHK008, CHK014, CHK024, CHK025 and CHK030 were met as written. The others
+were fixed in spec.md before ticking: FR-001 (reused sources, transitive and Qt rule), FR-002 (`ne5.link_check`
+planted projects, `governance.oracle_independence` real-list and planted entry), FR-003 (identity parts, refusal),
+FR-004 (pairing, raw ticks vs the MG-1037 tuple layer, track and role), FR-005 (sort order, JSON keys, no time stamp),
+FR-006 (named codes incl. `division_mismatch`, no TSV on `smf_refused`), FR-007 (compare after the header line),
+FR-008 (refusals with nothing written), FR-009 (fixture-only, path refusal), new FR-010 (song input form), SC-001,
+SC-002, SC-003, SC-005 and the MG-1144/MG-1145 assumption.
