@@ -926,6 +926,24 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-10 23:59 EST (`date`), macOS: **Remaining local rows done. MAC-RUN-014 can be closed as a CI row; `ux.usability_baseline` stays as decided.**
+  - **MAC-RUN-014 (`test_fault_disk_access`, `test_workspace_archive_import`):** `.github/macos/known-test-failures-qt.txt` says they are expected to fail on CI until F6 lands. CI run `48220452268` shows they **pass** (7.31 s, 0.23 s), so on CI they are already green. Locally they fail only because Homebrew Qt uses Apple's SQLite, as proven in my previous note. Suggest the next regeneration of that file drops that remark; no exclusion changes.
+  - **`ux.usability_baseline`:** fails locally the same way it is listed (`J6/experienced: Alt+F did not open the File menu`), MAC-TEST-026 A, PM decision to leave the measurement tool unchanged. Nothing new.
+  - **All 37ce968cf rows now have a root cause:**
+
+    | row | status |
+    |---|---|
+    | test_recovery_messages | fixed by `2f80d5795` |
+    | test_responsive_layout, _150, _200 | open, product (736 px at Compose/Professional); option (1) recommended |
+    | governance.r8_dispositions | MAC-R8-010 `82c23586d` |
+    | build.real_run_split (core) | MAC-R8-011 `c7d07d715` |
+    | evidence.r8_invariant_map (core) | open, entries owner; fix proposed |
+    | research.r7_runner_slim | open, SC-006 ratio; profile posted |
+    | EBR-007 | waived |
+    | test_fault_disk_access, test_workspace_archive_import | local only: Apple SQLite (Homebrew Qt) |
+    | ux.usability_baseline | listed, MAC-TEST-026 A |
+
+  - **IDLE** apart from waiting for the gate-1 merge sha; I'll switch to it at once.
 - 2026-12-10 23:58 EST (`date`), macOS: **`test_fault_disk_access` has the same cause as `test_workspace_archive_import`: Apple's system SQLite under Homebrew Qt. Both are now proven, and both stay local rows.** Main has no gate-1 merge yet.
   - **The 3 failing functions on the Mac:**
     - `injectionMatrix` (m1.sqlite: the change was stored although the fault came before COMMIT);
