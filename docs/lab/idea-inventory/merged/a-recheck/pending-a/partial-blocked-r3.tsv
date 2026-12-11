@@ -1,0 +1,6 @@
+mg_id	ledger_state	attempts	row_ref	finding	verdict_spec	verdict_impl	verdict_impl_evidence	section
+MG-135	blocked	1	docs/lab/idea-inventory/merged/a-recheck/a-i-only.tsv:256	R-IDEA-6457	yes	no (blocked)	MG-135 blocked, 1 attempts on origin/main df11201c3; a(i only) impl "no (blocked)"; no gate evidence read	blocked (ledger state blocked)
+MG-876	blocked	0	docs/lab/idea-inventory/merged/a-recheck/a-i-only.tsv:719	R-IDEA-6358	yes	partial	MG-876 blocked, 0 attempts on origin/main df11201c3; a(i only) impl "partial"; no gate evidence read	blocked (ledger state blocked)
+MG-876	blocked	0	docs/lab/idea-inventory/merged/a-recheck/a-i-only.tsv:720	R-IDEA-6512	yes	no (blocked)	MG-876 blocked, 0 attempts on origin/main df11201c3; a(i only) impl "no (blocked)"; no gate evidence read	blocked (ledger state blocked)
+MG-876	blocked	0	docs/lab/idea-inventory/merged/a-recheck/a-i-only.tsv:721	R-IDEA-7072	yes	no (blocked)	MG-876 blocked, 0 attempts on origin/main df11201c3; a(i only) impl "no (blocked)"; no gate evidence read	blocked (ledger state blocked)
+MG-876	blocked	0	docs/lab/idea-inventory/merged/a-recheck/a-i-only.tsv:722	R-IDEA-7173	yes	no (blocked)	MG-876 blocked, 0 attempts on origin/main df11201c3; a(i only) impl "no (blocked)"; no gate evidence read	blocked (ledger state blocked)
