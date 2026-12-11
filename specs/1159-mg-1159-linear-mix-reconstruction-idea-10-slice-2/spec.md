@@ -1,131 +1,123 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Linear-mix reconstruction (IDEA-10 slice 2)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/specs-s45` (spec folder `specs/1159-mg-1159-linear-mix-reconstruction-idea-10-slice-2`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1159 (engineering allocation draft alloc-eng.md, research table B11, origin IDEA-10 slice 2; priority
+P2; batch S5). Scope as drafted: the sum of the stems reconstructs the mix within a stated tolerance under the MG-1158
+policy. Acceptance as drafted: `daw.mix_reconstruction`: the residual is below tolerance on fixtures; a planted gain
+error fails. Predecessor: MG-1158 (REAPER stems render with an explicit policy: 48 kHz, 32-bit float, stereo, 0 dB gains,
+no master-bus effects, dither or normalisation, each stem rendered alone with the mix's exact settings, `stems.json`
+manifest beside the MG-1156 receipt). The comparison reads stem and mix audio files only; it measures, it never judges
+or claims anything about how the mix sounds. Without receipt evidence from a sandbox run the host part is NOT RUN
+(MG-1142 semantics). Owner rules: no manual DAW steps; REAPER is owner-gated (allocation table E).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are the lead and research, who need evidence that the stems MidiGenesis asks the host to render add up to
+the full mix (so a producer can rebuild the mix from them), and the reviewer who checks that the test catches gain or
+timing errors.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Stems add up to the mix (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+A reconstruction command reads a stems manifest, sums the stems sample by sample, subtracts the full mix and reports
+the residual (peak and RMS, in dBFS and relative to the mix) against the stated tolerance.
 
-[Describe this user journey in plain language]
+**Why this priority**: IDEA-10 slice 2; stems that do not add up to the mix are not usable for remixing.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: run the command on a synthetic stems set whose sum equals the mix exactly; residual is at the
+numerical floor and the verdict is `reconstructs`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a stems manifest whose stems sum to the mix, **When** the reconstruction runs, **Then** it reports the
+   residual and the verdict `reconstructs`.
+2. **Given** a planted stem with +1 dB gain error, **Then** the residual exceeds the tolerance and the verdict is
+   `does not reconstruct`, naming the largest contributing stem.
+3. **Given** a planted stem shifted by one sample, **Then** the verdict is `does not reconstruct`.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Policy checks before summing (Priority: P1)
 
-[Describe this user journey in plain language]
+Before summing, the command checks the manifest's policy: equal sample rate, channel count, length and start for all
+stems and the mix, floating-point format, no master-bus processing. Any difference stops the comparison with the reason.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: a sum under a broken policy is meaningless.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: planted manifests with mismatched sample rate or length stop with the reason.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a stem at 44.1 kHz in a 48 kHz set, **Then** the result is `not_run (policy: sample rate)`.
+2. **Given** a manifest whose policy says master effects were on, **Then** the result is `not_run (policy: master
+   processing)`.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - NOT RUN without host evidence (Priority: P2)
 
-[Describe this user journey in plain language]
+`daw.mix_reconstruction` runs the synthetic planted cases everywhere; its host part reads the latest MG-1158 render in a
+named operator evidence folder, and without one it is NOT RUN (skipped), never passed.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: same host-claim rule as MG-1156/1158.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: no evidence folder gives skipped for the host part; synthetic cases always run.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** no evidence folder, **Then** the host test prints NOT RUN, exits 77 and CTest shows skipped.
+2. **Given** an evidence folder with a valid MG-1158 render, **Then** the host test reports the residual and passes or
+   fails against the tolerance.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A silent stem (role with no notes): contributes zeros; never a reason to fail.
+- A mix longer than the stems by the tail: lengths must be equal under the MG-1158 policy; a difference is a policy stop.
+- Clipping in the mix file: impossible in floating point under the policy; if any sample exceeds full scale the result
+  is reported with a note, not hidden.
+- Stereo stems: summed per channel; the residual is reported per channel and as the maximum.
+- Host-added latency differences between stems: show up as a residual failure and are reported with the stem's
+  recorded latency.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: A reconstruction command MUST read a stems manifest, sum the stems per channel and sample, subtract the
+  mix and report peak and RMS residual in dBFS and relative to the mix's RMS.
+- **FR-002**: The verdict MUST be `reconstructs` when the residual is within the stated tolerance and
+  `does not reconstruct` otherwise, naming the stem whose removal most reduces the residual.
+- **FR-003**: The tolerance MUST be stated in the report and fixed before any host run; it MUST NOT be changed after a
+  run value is seen.
+- **FR-004**: Policy checks (sample rate, channels, length, start, floating-point format, no master processing) MUST run
+  before summing; a failed check MUST give `not_run (policy: <field>)`.
+- **FR-005**: Synthetic planted cases (exact sum, +1 dB gain error, one-sample shift, policy mismatch) MUST run on every
+  platform with no host.
+- **FR-006**: The host part MUST read the latest MG-1158 render in a named evidence folder; without one it MUST print
+  NOT RUN and exit 77.
+- **FR-007**: Reports MUST contain measurements only, with no listening or quality claims.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Reconstruction report**: manifest sha256, policy check results, residual per channel (peak, RMS), tolerance,
+  verdict, largest contributor.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The exact-sum synthetic case gives `reconstructs` in 100% of runs.
+- **SC-002**: The +1 dB gain and one-sample shift planted cases give `does not reconstruct` in 100% of runs.
+- **SC-003**: 100% of planted policy mismatches stop with the right reason.
+- **SC-004**: Without host evidence the host part is skipped in 100% of runs, never passed.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-1158's policy (floating point, no master processing, equal settings) makes the mix a plain sum of the stems in
+  principle; this feature measures how close the host gets.
+- The tolerance value is set in clarify and recorded before the first host run.
+- Audio files are read with the project's existing audio reading code; no new dependency is downloaded.
