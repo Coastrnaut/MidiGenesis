@@ -5,7 +5,7 @@ Usage (python -I):
   run_cell.py --bin DIR --brief B01 --cell 1 --run c1 --usage-start 14 --usage-now 14
 --bin is the lead's copied binary folder. Writes out/claude-code-arm/<run>/cell-NN/ under the main checkout.
 """
-import argparse, csv, hashlib, json, os, subprocess, sys, time
+import argparse, csv, platform, hashlib, json, os, subprocess, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -95,7 +95,9 @@ def main():
            "--settings", json.dumps({"disableAllHooks": True, "enabledPlugins": {b: False for b in BUILTIN_PLUGINS}}),
            "--permission-mode", "dontAsk", "--no-session-persistence", "--max-turns", str(MAX_TURNS),
            "--max-budget-usd", "3", "--output-format", "stream-json", "--verbose", "--include-hook-events"]
-    rec.update(auth="subscription", prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest(),
+    rec.update(host=platform.node(), isolation_flags=[c for c in cmd[3:] if c != prompt],
+               env_flags=["CLAUDE_CODE_DISABLE_CLAUDE_MDS", "CLAUDE_CODE_DISABLE_AUTO_MEMORY", "CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS"],
+               auth="subscription", prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest(),
                cli_version=subprocess.run(["claude", "--version"], capture_output=True, text=True).stdout.strip(),
                bin=str(o.bin), mcp_sha256=sha(o.bin / "midigenesis_ws_mcp.exe"), start=time.strftime("%Y-%m-%d %H:%M:%S"))
 

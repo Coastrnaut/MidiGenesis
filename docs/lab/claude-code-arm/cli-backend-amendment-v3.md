@@ -1,6 +1,6 @@
-# CLI backend: protocol amendment v2 (accepted in principle by the PM; no runs approved)
+# CLI backend: protocol amendment v3
 
-Status: v2, 2026-12-11. v1 (3a857ec7a, 7c877a613) was accepted in principle by the PM. v2 adds the full isolation set and the engineering-feature line. No line is eligible yet: the owner names the first one when the next runs are approved, and the 6-cell parity check comes before it. It replaces the exploratory-arm drafts (protocol-v1 d0661caee, protocol-v2), following the owner's correction, relayed verbatim by the PM (~17:00 EST): "no i want to be able to execute my experiments with either claude api like we have been, or add new support to execute them with claude code cli when we run out of spending credits. so i think you have it wrong".
+Status: v3, 2026-12-11. v3 follows the owner's approval of the lead's CLI defaults, relayed verbatim by the PM (~17:40 EST): "yea approved as recommended". **CLI cells form a separate arm and are never pooled with API cells**, which replaces v2's pool-after-parity rule. Owner, direct in the research session (~16:55 EST): "dont hold, i have decided its good, amended claude". The C1 parity check runs on the lead's 69bdf1c16 copy and only describes the differences between the backends.
 
 The CLI is therefore not a separate arm. The pipeline's backend selection (`backend=api|cli` in real_validation and the drivers) comes from engineering's Spec Kit features (ids to follow); this amendment sets only the research rules for using it. It is a second backend for running the same experiment cells: `backend=api|cli`, chosen explicitly per cell through real_validation and the drivers. Engineering builds the backend as Spec Kit features. Nothing runs until that backend exists, has passed its gate, and the PM gives a GO.
 
@@ -70,13 +70,20 @@ Known differences, stated in every write-up that includes CLI cells:
 - reruns are not reproducible.
 
 Analysis rules:
-- CLI cells are a separate stratum. They are not pooled with API cells unless the parity check (§6) shows no material difference on the line's own outcome measures, and the PM and research then approve pooling for that line in writing.
-- When not pooled, they are reported side by side, with `backend` as a named factor.
+- CLI cells are a separate arm and are never pooled with API cells. They are reported side by side, with `backend` named.
 - A line that changed backend mid-way reports the switch point and both counts.
+
+## 4a. Lead defaults approved by the owner (17:40 EST)
+
+- The CLI runs only on lanes started explicitly with `backend=cli`. Each cell logs the host and the auth mode (subscription).
+- There is no dollar cap on the CLI. The limits are the weekly stop (+5 points or 85%) and per-cell turn and time caps. The cost figure stays an estimate and is never booked.
+- Claude Code credentials are never read.
+- Transcripts stay only under out/. Only hashes are committed.
+- The v2 isolation flags are recorded per cell.
 
 ## 5. Switching (announced, never silent)
 
-- The switch from api to cli happens only after a provider spend refusal on the line's last approved key (per-lane key rule). It is announced in the lane log and the deviation register before the first CLI cell.
+- The last-key stop stays: a spend refusal on the line's last approved key stops the line. A switch to `cli` happens only if that line's protocol names the switch in advance. It is announced in the lane log and the deviation register before the first CLI cell.
 - The refused cell reruns as the same cell (row, brief, seed label, settings, order) on the CLI backend as the next attempt. The refused attempt's log is kept.
 - A 429 rate limit never triggers a switch, and no switch happens back and forth inside one cell.
 - Weekly-usage stop, read with get_usage before each CLI cell: the line stops if weekly use has risen more than 5 points since the CLI segment started, or reaches 85% in total, whichever comes first. Both readings are logged per cell.
@@ -95,7 +102,7 @@ Compared per cell:
 - turns and tool calls;
 - the line's own guard metrics.
 
-The parity check reports what differs. It does not test a hypothesis and is not H1. It runs only after the backend is gated and the PM gives a GO.
+The parity check only describes what differs. It never licenses pooling, tests no hypothesis and is not H1. It runs only after the backend is gated and the PM gives a GO.
 
 ## 7. Open items
 
