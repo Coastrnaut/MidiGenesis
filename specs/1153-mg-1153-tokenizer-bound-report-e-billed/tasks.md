@@ -67,7 +67,7 @@ freeze worktree, reserve-build binaries or MidiGenesis-out run folders. No provi
 
 ## Phase 6: Polish and cross-cutting
 
-- [ ] T016 Run the targeted tests (cycle-time rule 2) through the test token: `ctest --preset agent-ninja-release -R "^evidence\.r8_token_bound|^evidence\.r7_skeleton$|^governance\.r7_evidence_no_qt$" --timeout 900` and `-R "^(governance|docs)\."`; record logs for the gate; repeat the T001 column comparison against MG-1134 and stop for a spec edit if it now differs
+- [X] T016 Run the targeted tests (cycle-time rule 2) through the test token: `ctest --preset agent-ninja-release -R "^evidence\.r8_token_bound|^evidence\.r7_skeleton$|^governance\.r7_evidence_no_qt$" --timeout 900` and `-R "^(governance|docs)\."`; record logs for the gate; repeat the T001 column comparison against MG-1134 and stop for a spec edit if it now differs
 - [X] T017 Update specs/1153-mg-1153-tokenizer-bound-report-e-billed/quickstart.md if any fixture name or code changed during implementation
 
 ## Dependencies
@@ -95,3 +95,8 @@ group; the feature's own tests plus the targeted set before handing back.
 - The tests read error codes from the `--json` envelope (`"code": ...`). Without `--json`, the CLI prints only
   `error: <message>` (MG-906 output rules).
 - T017: quickstart.md needed no change.
+
+
+**Finish notes (2026-12-11):** targeted run after `git merge origin/main` (log build/s2_targeted.log in slot-1, 1587 tests, regex `^(core|cli|listen|studio|evidence|oracle|ne5|ne6|governance|docs|mcp)\.`): every test of this feature passed. The 8 failures were load timeouts (r6_ledger_cpp_record_diff, r6_repo_check_helpers, r7_tests_no_holdout_names; all pass on rerun), a stale README status count from round8/specs (fixed in 788ba6f8b), missing pin classes and test-honesty reasons for the S2 fixtures (fixed), the MG-1140 listen error rows not read by core.r6_exit_table_unified (one-line parse fix), and governance.r6_evidence_build_record (build inputs changed after the freeze by commits outside this group; not caused by S2).
+
+**T016 note:** MG-1134 is still not in the tree, so the T001 column comparison is unchanged (research.md D1); repeat it when MG-1134 lands.

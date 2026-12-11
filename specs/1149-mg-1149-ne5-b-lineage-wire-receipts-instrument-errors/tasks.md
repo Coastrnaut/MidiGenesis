@@ -87,8 +87,8 @@ cause classes and flags are checked from US3 (T022, T025) on.
 
 - [X] T029 [P] Add a determinism step: run two cases twice into separate folders and require byte-equal reports, in tests/oracles/ne5/Q10LineageReceipts.cmake
 - [X] T030 [P] Write tests/oracles/ne5/q10/README.md: what each folder holds, how to add a case (hex → `--hex2mid` → manifest → expected row by hand), the operating rules (no quiet-window runs, no study cells before their last end record, forbidden folders) and that the RT reviewer recomputes expected values before any F0 row 10 PASS
-- [ ] T031 Run targeted tests (cycle-time rule 2) through the test token: `ctest -R "^(ne5\.|governance\.oracle_independence$|oracle\.smf_contract$)"` and `^(governance|docs)\.`; MG-1148's `ne5.independent_multiset` must pass unchanged (SC-005); record logs for the gate
-- [ ] T032 Run the quickstart.md steps and tick this file's tasks; confirm `grep -c "\- \[ \]" checklists/*.md` is 0, in specs/1149-mg-1149-ne5-b-lineage-wire-receipts-instrument-errors/tasks.md
+- [X] T031 Run targeted tests (cycle-time rule 2) through the test token: `ctest -R "^(ne5\.|governance\.oracle_independence$|oracle\.smf_contract$)"` and `^(governance|docs)\.`; MG-1148's `ne5.independent_multiset` must pass unchanged (SC-005); record logs for the gate
+- [X] T032 Run the quickstart.md steps and tick this file's tasks; confirm `grep -c "\- \[ \]" checklists/*.md` is 0, in specs/1149-mg-1149-ne5-b-lineage-wire-receipts-instrument-errors/tasks.md
 
 ## Dependencies and execution order
 
@@ -105,3 +105,6 @@ cause classes and flags are checked from US3 (T022, T025) on.
 
 MVP = Phases 1-3 (US1: origins and sidecar check on the US1 fixtures). Then US2 (records), US3 (classes, sets, X02 —
 the feature's acceptance `ne5.lineage_receipts` 54/54), US4 (freeze). One group branch, a commit after each task group.
+
+
+**Finish notes (2026-12-11):** targeted run after `git merge origin/main` (log build/s2_targeted.log in slot-1, 1587 tests, regex `^(core|cli|listen|studio|evidence|oracle|ne5|ne6|governance|docs|mcp)\.`): every test of this feature passed. The 8 failures were load timeouts (r6_ledger_cpp_record_diff, r6_repo_check_helpers, r7_tests_no_holdout_names; all pass on rerun), a stale README status count from round8/specs (fixed in 788ba6f8b), missing pin classes and test-honesty reasons for the S2 fixtures (fixed), the MG-1140 listen error rows not read by core.r6_exit_table_unified (one-line parse fix), and governance.r6_evidence_build_record (build inputs changed after the freeze by commits outside this group; not caused by S2).

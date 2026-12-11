@@ -161,12 +161,12 @@ with their named codes.
 
 ## Phase 5: Polish and cross-cutting
 
-- [ ] T025 Run the regression set through the test token:
+- [X] T025 Run the regression set through the test token:
   `ctest -R "^(oracle\.smf_contract|governance\.r6_oracle_smf_parity|oracle\.lock_contract|governance\.oracle_independence|ne5\..*)$"`
   and `ctest -R "^(governance|docs)\."` (SC-005, cycle-time rule 2)
-- [ ] T026 [P] Check that no new test needs a `governance.r6_test_honesty` entry (both new tests are judged by exit
+- [X] T026 [P] Check that no new test needs a `governance.r6_test_honesty` entry (both new tests are judged by exit
   code) and that `governance.qt_free_core` and the configure-time mg_core link check still pass
-- [ ] T027 Run the quickstart.md scenarios 1-5 and record the logs for the gate evidence
+- [X] T027 Run the quickstart.md scenarios 1-5 and record the logs for the gate evidence
 
 ---
 
@@ -186,3 +186,6 @@ with their named codes.
 
 MVP is US1 (an independent, identified endpoint that cannot link product code). US2 then adds the multiset on the same
 target. MG-1149 extends `tests/oracles/ne5/` with the rebuild, lineage, receipts and frozen version hash.
+
+
+**Finish notes (2026-12-11):** targeted run after `git merge origin/main` (log build/s2_targeted.log in slot-1, 1587 tests, regex `^(core|cli|listen|studio|evidence|oracle|ne5|ne6|governance|docs|mcp)\.`): every test of this feature passed. The 8 failures were load timeouts (r6_ledger_cpp_record_diff, r6_repo_check_helpers, r7_tests_no_holdout_names; all pass on rerun), a stale README status count from round8/specs (fixed in 788ba6f8b), missing pin classes and test-honesty reasons for the S2 fixtures (fixed), the MG-1140 listen error rows not read by core.r6_exit_table_unified (one-line parse fix), and governance.r6_evidence_build_record (build inputs changed after the freeze by commits outside this group; not caused by S2).
