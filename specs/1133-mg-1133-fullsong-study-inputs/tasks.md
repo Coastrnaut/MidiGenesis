@@ -37,7 +37,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T015 Run `fullsong.fsb_`, `fullsong.fsa_` (golden), `^gen\.`, `test_real_validation`, `^(governance|docs)\.`, `^cli\.` through the test pool; fill quickstart Results in specs/1133-mg-1133-fullsong-study-inputs/quickstart.md
+- [X] T015 Run `fullsong.fsb_`, `fullsong.fsa_` (golden), `^gen\.`, `test_real_validation`, `^(governance|docs)\.`, `^cli\.` through the test pool; fill quickstart Results in specs/1133-mg-1133-fullsong-study-inputs/quickstart.md
 - [X] T016 Update the fullsong usage comment at the top of tests/tools/real_validation.cpp
 
 ## Dependencies

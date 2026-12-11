@@ -55,7 +55,7 @@ ctest runs one slot), `cm` = tests/qt/CMakeLists.txt, `fx` = tests/fixtures/mg11
 
 ## Phase 8: Polish
 
-- [ ] T019 Run the targeted tests (`fullsong.fsa_`, `test_real_validation`, `^gen\.`, `^(governance|docs)\.`, `^cli\.`) through the test pool; record results in quickstart.md
+- [X] T019 Run the targeted tests (`fullsong.fsa_`, `test_real_validation`, `^gen\.`, `^(governance|docs)\.`, `^cli\.`) through the test pool; record results in quickstart.md
 - [X] T020 [P] Update the `rv` header comment for fullsong (options, scripts, refusals) and contracts/fullsong-cli.md if anything moved
 
 ## Dependencies
