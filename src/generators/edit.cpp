@@ -456,7 +456,6 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
 
 Result<ScopedProposal> makeScopedProposal(const Composition& base, std::string baseToken, Composition result,
                                           RegenScope scope, std::vector<StableId> extraProtected) {
-    using R = Result<ScopedProposal>;
     if (auto st = checkScopedResult(base, result, scope, extraProtected); !st) return st.error();
     ScopedProposal p;
     p.baseToken = std::move(baseToken);
@@ -470,7 +469,6 @@ Result<ScopedProposal> makeScopedProposal(const Composition& base, std::string b
 }
 
 Result<ScopedProposal> proposeRegeneration(const Composition& base, std::string baseToken, const RegenSpec& spec) {
-    using R = Result<ScopedProposal>;
     Composition work = base;
     auto rep = regenerateRegion(work, spec);
     if (!rep) return rep.error();
