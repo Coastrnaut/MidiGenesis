@@ -1,1 +1,1 @@
-last_fully_read docs/lab/paper/evidence/literature/candidates/scout-llm/search-log.jsonl:46  next 12
+last_fully_read docs/lab/paper/evidence/literature/candidates/scout-music/C17-R1.json:28  next 21

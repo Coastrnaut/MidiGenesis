@@ -1,0 +1,4 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/evidence/literature/redteam-C03.json	63026	a9930d630f5c65f982f3ba2c1d851aa386a0531d7e7d7146915ed8e6aee99252	yes (multi-line JSON as committed, 1114 lines, every line read)	6
+docs/lab/paper/evidence/literature/redteam-C04.json	63625	25c34069e058b41ba56cf210c69ae1854cdfacd547e15406ee6d5f56079afb0e	yes (multi-line JSON as committed, 989 lines, every line read)	7
+docs/lab/paper/evidence/literature/redteam-C05.json	67220	67e3769ade6ac538879a74dbb2e4b32372748b0e7efaad261aff3c45db50794f	yes (multi-line JSON as committed, 951 lines, every line read)	10

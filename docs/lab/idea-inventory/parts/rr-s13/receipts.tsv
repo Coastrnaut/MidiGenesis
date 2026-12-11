@@ -1,1 +1,2 @@
 pin	path	blob	line_ranges_read	interpretation	ideas
+f91f77541	docs/lab/process/cleanup-2026-12/docs-inventory.md	f68996d3a03fb52dc769660dd06364abb62500d0	1-120, 121-200, 200-330, 331-500, 501-700, 701-900, 901-1100, 1101-1330, 1331-1567	Read-only 2026-12-04 inventory of tracked docs outside docs/lab: per-file verdicts, inbound references, proposed layout, missing standard docs, ten inconsistencies, and an appendix of every inbound reference line.	R-IDEA-31300 R-IDEA-31301 R-IDEA-31302 R-IDEA-31303 R-IDEA-31304 R-IDEA-31305 R-IDEA-31306 R-IDEA-31307
