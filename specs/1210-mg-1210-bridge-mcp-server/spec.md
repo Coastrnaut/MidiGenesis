@@ -1,131 +1,139 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Tool bridge MCP server (MG-1210)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1210-1214-cli-bridge` (spec folder `specs/1210-mg-1210-bridge-mcp-server`)
 
-**Created**: [DATE]
+**Created**: 2026-12-11
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1210 bridge-mcp-server. A small per-loop stdio MCP server (the tool bridge) that a Claude
+Code CLI cell starts through its MCP configuration; it exposes exactly the cell's tool set and forwards each tool call to
+the parent run over a local pipe, with no file, shell or network access of its own. Ledger MG-1210; gap analysis
+docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md feature B1."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are the experiment lanes that run a cell on the CLI backend (owner request 2026-12-11 ~17:00 EST: run
+experiments through the Claude API or, when credits run out, through Claude Code CLI) and the research session that must
+trust that a CLI cell was offered the same tools as an API cell.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - The CLI sees exactly the cell's tools (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+When a CLI cell starts, the CLI connects to the bridge and asks for its tools. The bridge answers with exactly the tools
+the parent run offers for this loop: the same names, descriptions and input schemas, byte for byte, and nothing else.
 
-[Describe this user journey in plain language]
+**Why this priority**: a CLI cell that sees a different tool set is not the same experiment cell; every comparison and
+the census (MG-1213) rest on this.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a scripted MCP client connects to the bridge, which is linked to a test parent; the listed tools
+are compared with the parent's definitions.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a parent offering three tools, **When** the client asks for the tool list, **Then** it receives exactly those
+   three tools, in the parent's order, with names, descriptions and input schemas whose serialized bytes equal the
+   parent's.
+2. **Given** the client sends the initialize handshake, **When** the bridge answers, **Then** it names itself `mgcell`,
+   declares only the tools capability and agrees a protocol version.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - A tool call round-trips through the pipe (Priority: P1)
 
-[Describe this user journey in plain language]
+The CLI calls a listed tool. The bridge forwards the call (tool name and input) to the parent over the local pipe and
+returns the parent's answer (text and error flag) to the CLI unchanged.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the tools only work if their calls reach the parent's handlers, which hold the snapshot, locks and
+limits (MG-1211).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the same call is made in process and through the bridge; the returned text and error flag are
+compared.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a listed tool, **When** the client calls it, **Then** the answer's text and error flag equal the in-process
+   handler's result for the same input.
+2. **Given** the parent answers a call as an error, **When** the bridge relays it, **Then** the client receives the same
+   text with the error flag set.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Nothing else is reachable (Priority: P1)
 
-[Describe this user journey in plain language]
+A call to a tool that was not listed is refused by the bridge without forwarding its input; every method other than
+initialize, ping, tools/list and tools/call is answered "method not found"; the bridge reads no file, starts no process
+and opens no network connection.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the experiment model must never get shell, file, network or code tools (CLAUDE.md; owner ruling
+Q2/Q8 below).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the scripted client calls an unlisted tool and asks for resources and prompts; the parent's log
+shows the unlisted name only as a refusal notice.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** an unlisted tool name, **When** the client calls it, **Then** the client gets a refusal, the parent receives
+   a refusal notice naming the tool (no input), and no handler runs.
+2. **Given** a request for resources, prompts or any other method, **When** the bridge answers, **Then** the answer is
+   "method not found".
+3. **Given** the pipe to the parent is closed or answers malformed data, **When** the client calls a tool, **Then** the
+   client gets an error answer and the bridge exits without retrying.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A line longer than the bound (1 MiB) on either side: refused as an error, the bridge exits.
+- A notification (a message without an id): no answer is sent.
+- Malformed JSON from the CLI: a parse-error answer; the bridge keeps serving.
+- tools/list before initialize: answered (the CLI controls the order); the list never changes during a loop.
+- Arguments that are not an object: refused with "invalid params" without forwarding.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The bridge MUST serve the MCP stdio protocol (one JSON-RPC message per line) for initialize, ping,
+  tools/list and tools/call, and MUST answer every other request with "method not found".
+- **FR-002**: The bridge MUST obtain its tool list from the parent over the local pipe once at start and MUST list
+  exactly those tools in the parent's order, with name, description and input schema serialized byte for byte as the
+  parent sent them.
+- **FR-003**: A call to a listed tool MUST be forwarded to the parent with its name and input object, and the parent's
+  answer (text, error flag) MUST be returned unchanged as one text content item.
+- **FR-004**: A call to an unlisted tool, or with input that is not an object, MUST be refused without forwarding its
+  input; for an unlisted name the parent MUST receive a refusal notice naming the tool.
+- **FR-005**: The bridge MUST have no file, shell, process or network access of its own: it talks only to its standard
+  input and output and to the one local pipe it was given on its command line.
+- **FR-006**: A closed, silent or malformed pipe MUST give the CLI an error answer and end the bridge; nothing is retried
+  or resent.
+- **FR-007**: Messages longer than 1 MiB on either side MUST be refused and end the bridge.
+- **FR-008**: The bridge MUST be startable both by a test program and by `mg_real_run tool-bridge --pipe NAME`; the
+  `mg_real_run` subcommand wiring belongs to MG-1215 (group C), which calls the same entry point.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Cell tool set**: the ordered tool definitions (name, description, input schema) the parent offers one loop.
+- **Pipe message**: one JSON object per line between bridge and parent: list request and answer, call request and
+  answer, refusal notice.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of the parent's tools are listed with byte-identical definitions, and 0 extra tools.
+- **SC-002**: For every scripted call, the bridged answer equals the in-process answer (0 differences in text or error
+  flag).
+- **SC-003**: 100% of calls to unlisted tools are refused with 0 handler runs; 100% of other methods get "method not
+  found".
+- **SC-004**: A broken pipe ends the bridge with an error answer in under 5 seconds, with 0 resends.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Owner ruling on the CLI defaults (relayed by the PM about 17:40 EST on 2026-12-11, verbatim "yea approved as
+  recommended"): the CLI is used only by experiment lanes started explicitly with `--backend cli` and never by the in-app
+  path (Q2); Claude Code's stored credentials are never touched (Q6, the bridge reads no file at all); research v2's
+  isolation flags are used and recorded on every cell (Q8, recorded by the runner MG-1212 and group C); CLI cells are a
+  separate arm, never pooled (Q5). Q3, Q4 and Q7 (usage stops, announced switches, transcripts) belong to group C and D.
+- The bridge is a child of the CLI; the CLI is a child of the parent run. The pipe name is unique per loop and known only
+  to the parent and the MCP configuration it writes.
+- No real `claude` executable is run by this feature's tests; a scripted MCP client stands in for the CLI.
+- MCP protocol versions accepted: 2025-06-18, 2025-03-26 and 2024-11-05; any other requested version is answered with
+  2025-06-18 (the client may then disconnect).
