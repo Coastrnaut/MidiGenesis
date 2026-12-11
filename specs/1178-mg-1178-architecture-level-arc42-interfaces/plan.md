@@ -1,113 +1,78 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Architecture level (arc42, interfaces)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `specs/r8-1171-1182` (spec folder `specs/1178-mg-1178-architecture-level-arc42-interfaces`) | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+**Input**: Feature specification from `specs/1178-mg-1178-architecture-level-arc42-interfaces/spec.md`
 
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Parked**: starts only after rc.2, the owner's unpark and MG-1177. Wave 1 covers the pilot; Wave 4 repeats per
+subsystem. Nothing here is implemented before then.
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Write one architecture page `manual/architecture/architecture.md` in arc42 section order with component `design`
+records (responsibility, code location, interfaces, risk), detailed-design records for high-risk components and
+`decision` records in ADR form, plus a hand-refreshed interface table `manual/architecture/interfaces.tsv`. Raise the
+metamodel to version 4 and extend the one rule check with `--interfaces` and the rules `req-unmapped`, `gap-stale`,
+`interface-unknown`, `risk-design`, `decision-fields` and `arc42-order`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: authored Markdown (MyST) and one tab-separated table; the MG-1171 rule check (Python 3.12
+standard library, docs exception)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-1171 (metamodel, rule check), MG-1172 (docs command), MG-1173 (docs job), MG-1177 (system
+requirements of the pilot), MG-1168 (`--list-commands` output used when refreshing the interface table by hand)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: `manual/architecture/{architecture.md, interfaces.tsv}`; metamodel version 4; fixtures
+`manual/metamodel/fixtures/arch-*/`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: the rule check over six planted fixtures and the real pilot; never registered in CTest
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: docs environment and docs CI job only
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: documentation content plus metamodel extension
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: rule check over the architecture page and table under 5 s
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: FR-009 (no product, test, build-file, `specs/` or ledger change; no product reader); the docs job never
+builds or runs the product; arc42 template text not copied
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: pilot about 5-15 components, 20-80 interfaces, a few decisions; Wave 4 grows per subsystem
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS (named exception) | docs exception only; no product tool added |
+| III Modular engines | PASS | describes existing component boundaries; Qt-free core boundary recorded as a constraint |
+| VI Honest quality | PASS | explicit gaps instead of invented mappings; stale interface table reported |
+| VII Licence | PASS | arc42 section names only, no template text |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1178-mg-1178-architecture-level-arc42-interfaces/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/architecture-rules.md
+└── tasks.md
+
+manual/architecture/architecture.md
+manual/architecture/interfaces.tsv
+manual/metamodel/metamodel.toml                       (version 4)
+manual/metamodel/fixtures/arch-unmapped/, arch-stale-gap/, arch-no-interface/, arch-unknown-interface/,
+  arch-high-risk/, arch-decision/
+manual/_env/rules.py                                  (--interfaces, six rules)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Phase outputs
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/architecture-rules.md](contracts/architecture-rules.md),
+[quickstart.md](quickstart.md)
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Post-design Constitution Check
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
