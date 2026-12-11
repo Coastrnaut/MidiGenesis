@@ -129,7 +129,9 @@ with "manual" as its method; the pack checklist text lists only `passed` hosts a
   host version, method (`scripted` or `manual`), SMF export version, run date, input file hashes, finding count,
   edit-roundtrip result, unreadable fields, and the sha256 of the local raw report bundle; profile paths are redacted.
 - **FR-002**: A generator MUST build the guide's support table (host x export version: `passed`, `failed`, `not run`,
-  with method, host version and date) from the tracked summaries only; the guide's table MUST equal the generated one.
+  with method, host version and date) from the tracked summaries only, using the newest summary per host and export
+  version; a row is `passed` only with 0 findings and, for a scripted run at the current export version, an edit
+  roundtrip that agrees; the guide's table MUST equal the generated one.
 - **FR-003**: A claim check MUST fail on any line outside the generated table, in the guide or the pack checklist
   text, that names a host together with a claim word ("supported", "supports", "works", "qualified", "compatible",
   "tested") while that host's current-version row is not `passed`, unless the same line says "not run", "pending" or
@@ -144,7 +146,7 @@ with "manual" as its method; the pack checklist text lists only `passed` hosts a
 - **FR-007**: The governance REAPER report check MUST read the tracked summaries so it has data on a clean clone, and
   MUST report "not run" (not pass) when no summary exists.
 - **FR-008**: Planted negatives MUST exist for FR-002 (table drift), FR-003 (unsupported claim), FR-004 (stale version,
-  findings, failed edit) and FR-001 (hash mismatch).
+  findings, failed edit), FR-006 (compiled-in host list differing from the table) and FR-001 (hash mismatch).
 - **FR-009**: No host run, purchase, install or download is done by an agent; host runs are owner/operator steps on
   the measurement host after the paid window; an agent never starts REAPER or Live during a quiet window.
 - **FR-010**: Existing exported bytes MUST NOT change; only the checklist text changes in the pack, and the change is
