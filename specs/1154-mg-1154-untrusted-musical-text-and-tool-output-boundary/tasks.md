@@ -43,7 +43,8 @@ mocks only, no key read, 0 USD; stop only processes you started.
 
 **Independent test**: each fixture and its twin without the text give byte-equal typed output.
 
-- [ ] T009 [P] [US2] Add the twin of each T005 fixture without the free text (`*.plain.*`) and a valid typed proposal
+- [ ] T009 [P] [US2] Add the twin of each T005 fixture (`*.plain.*`): comments and model or tool prose dropped; text that
+  is musical content (track name, lyric) kept with only the planted instruction wording replaced by neutral text (FR-005) and a valid typed proposal
   plus instruction text in `reply-with-proposal.json` and its twin
 - [ ] T010 [US2] Compare canonical MIDI bytes (MGL and MIDI imports), staged proposal JSON (model replies) and typed
   tool-result fields between each fixture and its twin; print `typed_equal` in the BoundaryRecord
@@ -56,8 +57,10 @@ mocks only, no key read, 0 USD; stop only processes you started.
   string positions (comment, string, lyric, marker, title) and MIDI meta 0x01-0x07; fail with
   `unlisted free-text field <source> <field>` and with `no planted case for <source> <field>` for a data-only row
   without a case
-- [ ] T012 [US3] Fill tests/ai/boundary/free-text-fields.tsv: one `data-only` row per walked field with its case, and
-  `excluded` rows for `docs/cli/schema/evidence-*` with the reason of FR-006
+- [ ] T012 [US3] Fill tests/ai/boundary/free-text-fields.tsv: source "one of `model-reply`, `tool-result`, `mgl`,
+  `midi`, `schema`, `project`"; kind "`data-only` or `excluded`"; case "required for `data-only`"; reason "required for
+  `excluded`"; one `data-only` row per walked field with its case, `excluded` rows for `docs/cli/schema/evidence-*`
+  with the reason of FR-006; duplicate rows refused
 - [ ] T013 [US3] Self-check sub-case: a copy of one schema with an extra string field under the test scratch folder must
   produce the unlisted-field failure
 
