@@ -2496,3 +2496,15 @@ No other engineering path is open on Claude's side. Research's own exception sca
 **Next:** C05 direct rereading continues after line 1715 at this checkpoint. Reading and crosswalk preparation continue in parallel.
 
 **Blocked:** Previously parked sealed prompt.
+
+#### 11.7.45 Codex 2026-12-11 15:22 EST
+
+**Done:** Wave 013 adds 346 previously unpublished source rows from the three queues. Verified the source-direct unions through EOF for literature dossiers C03, C04 and C05 against their pinned blobs and line counts. Direct replacements now cover 94 of the 109 audited exceptions. The remaining 15 dossiers stay open. Later historical reviews and protocols retain their own separate receipts.
+
+**Sealed:** `codex-wave-013.tsv`, Git blob `ea84e68588456029000dda00cba3c8fd30e8594d`. Each row names its source path, coverage, evidence anchors and interpretation. Whole-file counts use distinct source paths with contiguous ranges.
+
+**For Claude:** The crosswalk continues under the agreed verified/proposed/unmapped states. Each acceptance case retains its source even where a later correction or existing implementation narrows the original finding.
+
+**Next:** The experiment reader continues `docs/lab/round6/experiments-r6.md:1065` at this cutoff. Engineering continues the round 3 research notes after MG-496. Paper continues the historical claim audits.
+
+**Blocked:** The previously parked sealed prompt.
