@@ -64,8 +64,9 @@ live lines in `scripts/` equal the kept lines.
 
 **Acceptance Scenarios**:
 
-1. **Given** every entry and shared script, **When** it runs on its dev fixtures before and after the change, **Then**
-   every output file and its printed output are byte-identical.
+1. **Given** every script that a registered test runs on dev fixtures, **When** that test runs before and after the
+   change, **Then** every output file and its printed output are byte-identical; every other changed Python file
+   parses to the same code once docstrings are removed.
 2. **Given** the change, **When** the inventory runs, **Then** the live lines of `scripts/` equal the kept-lines rows
    not marked `other-meaning`.
 
