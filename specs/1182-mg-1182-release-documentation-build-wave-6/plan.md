@@ -1,113 +1,77 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Release documentation build (wave 6) (MG-1182)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `specs/r8-1171-1182` (implementation later on its own branch) | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+**Input**: Feature specification from `specs/1182-mg-1182-release-documentation-build-wave-6/spec.md`
 
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Status**: PARKED. Planned now; implemented only after rc.2, the owner's unpark and the subsystem waves (wave 6).
+Predecessors MG-1173 (docs CI job) and MG-1181 (loss audit) must be passed first.
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add a `release` step to the one local docs command of MG-1172 (`python -I manual/_env/docs.py release --version V
+[--pdf]`) and a matching manually started step in the docs CI job of MG-1173. The step first reads the release audit
+file and release record line (FR-007), then reads `manual/release-allowlist.tsv` and refuses before writing output if
+any included page is not allowed, links an excluded page, or mentions a blocked path (FR-003, FR-004). It then builds
+HTML with warnings as errors and offline internal link checking into `build/manual/release/<version>/html/`, stamping
+version and commit on every page; with `--pdf` it also builds one PDF per manual. Output is reproducible (fixed build
+date from the commit time). Nothing is published, uploaded, tagged, released or committed.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python, only inside the locked docs environment (CLAUDE.md docs exception); the step is a small
+addition to `manual/_env/docs.py` plus Sphinx configuration.
+**Primary Dependencies**: the MG-1172 lock (Sphinx, MyST, Sphinx-Needs); the PDF builder chosen and pinned at MG-1172's
+lock (a LaTeX-free option preferred); no new unpinned package.
+**Storage**: `manual/release-allowlist.tsv` (input), build output under `build/manual/release/<version>/` (ignored by
+git).
+**Testing**: planted fixtures under `manual/_env/fixtures/release/` run by the docs CI job: clean build, page outside
+the allowlist, blocked path mention, uncleared research link, broken internal link, missing audit, PDF on and off,
+two-build byte comparison. Never CTest.
+**Target Platform**: Windows x64 of record for timing; the docs CI runner for the job.
+**Project Type**: documentation build step (docs environment only).
+**Performance Goals**: cold HTML at most 120 s for 2,000 needs, at most 2 GiB peak memory (FR-011).
+**Constraints**: no network; no write outside the build folder; no product build, CTest, provider call or ledger write;
+plain string matching for blocked paths (no regular expressions); fixed build date for reproducibility.
+**Scale/Scope**: one manual tree; one release at a time.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Principle I (platforms): Windows of record; the docs job is separate from product CI. PASS.
+- Qt-free core and product untouched; documentation never a CMake target, build, test-preset or gate step. PASS.
+- Python only under the named docs exception, in the locked environment. PASS.
+- Offline default: no outbound connection; external links only listed. PASS.
+- Principle VII (privacy and provenance): allowlist and blocked paths stop private material; research originals only
+  as curated references unless cleared by the owner. PASS.
+- Release rule: no tag, release or publication without separate owner words. PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1182-mg-1182-release-documentation-build-wave-6/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/docs-release.md
+├── checklists/
+└── tasks.md
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+### Source (repository root)
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+manual/_env/docs.py                      # release step added (edited)
+manual/_env/conf_release.py              # release settings: version stamp, warnings as errors, fixed date (new)
+manual/release-allowlist.tsv             # allow, cleared and blocked rows (new)
+manual/_env/fixtures/release/<case>/     # planted fixtures (new)
+.github/workflows/docs-ci.yml             # manually started release step (edited)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the release step joins the one docs command and the one docs workflow instead of adding a
+second tool, as CLAUDE.md allows one local docs command.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.

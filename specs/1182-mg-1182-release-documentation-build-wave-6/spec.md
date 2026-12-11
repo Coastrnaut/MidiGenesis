@@ -39,8 +39,8 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   `tests/fixtures/wave_audits/release-<version>.tsv` (MG-1181 format) with its signature statement
   `0 unmapped obligations`, and a release record line naming the batch gate in which `governance.wave_loss_audit` passed
   for the same commit. The docs environment only reads these files; it runs no product tool and no CTest.
-- Q: Where does the output go? → A: `build/docs/release/<version>/html/` and, with the PDF option,
-  `build/docs/release/<version>/pdf/`; the build folder is ignored by git and nothing there is committed.
+- Q: Where does the output go? → A: `build/manual/release/<version>/html/` and, with the PDF option,
+  `build/manual/release/<version>/pdf/`; the build folder is ignored by git and nothing there is committed.
 - Q: How fast must the release HTML build be? → A: The DV-03 proposed budget applies: a cold HTML build of at most
   120 seconds for 2,000 needs and at most 2 GiB peak memory on the Windows machine of record; the PDF has no time bound.
 
@@ -126,10 +126,8 @@ folder.
 ### Functional Requirements
 
 - **FR-001**: The local docs command and the docs CI job MUST offer a release build that takes a version and builds the
-  manual at the current commit as HTML in `build/docs/release/<version>/html/` (PDFs in `.../pdf/`), with the version
+  manual at the current commit as HTML in `build/manual/release/<version>/html/` (PDFs in `.../pdf/`), with the version
   and source commit on every page; nothing in the build folder is committed.
-- **FR-011**: A cold release HTML build MUST take at most 120 seconds for 2,000 needs and at most 2 GiB peak memory on
-  the Windows machine of record (DV-03 budget); the PDF has no time bound.
 - **FR-002**: The release build MUST treat every warning as an error and MUST fail on any broken internal link (AC-018,
   AC-019), naming the page and the link.
 - **FR-003**: The release build MUST include only pages and files listed on one redaction allowlist
@@ -153,6 +151,8 @@ folder.
   output or `manual/`.
 - **FR-010**: Publication MUST be a separate owner action recorded with the owner's words, time (EST) and session; this
   feature does not perform it.
+- **FR-011**: A cold release HTML build MUST take at most 120 seconds for 2,000 needs and at most 2 GiB peak memory on
+  the Windows machine of record (DV-03 budget); the PDF has no time bound.
 
 ### Key Entities
 
