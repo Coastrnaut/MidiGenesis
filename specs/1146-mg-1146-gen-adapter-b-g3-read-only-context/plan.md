@@ -138,3 +138,18 @@ in `mg_mcp` beside MG-1145's adapter so the Qt test tool only wires options. If 
 ## Complexity Tracking
 
 No constitution violations.
+
+## Analyze findings (2026-12-10)
+
+- HIGH E1 (resolved): FR-008 (refusal counted, loop continues, turn bound) had no test; added to T008.
+- MEDIUM M1 (open): MG-1133 has no spec folder yet; the consumed interface is stated in the contract and tests use
+  planted snapshots and facts; a name mismatch is a divergence note.
+- MEDIUM M2 (resolved in T017): `computeMetrics` covers several baseline families at once; the guard is consulted once
+  per family so the refusal names the exact family.
+- MEDIUM M3 (open, documented): a handler that re-implements a metric formula or an undeclared constraint is not seen
+  at run time (research D3, D7); covered by the census declarations, the MG-1145 handler digest and research's
+  per-tool read; recorded in the census notes (T025).
+- LOW L1 (open): the process-wide guard assumes one GEN route per process (research D2); nesting is refused
+  (`gen.guard_nested`).
+- LOW L2 (open): the options are refused outside the GEN route and `gen-census` (contract), a rule stated in the
+  contract rather than the spec.
