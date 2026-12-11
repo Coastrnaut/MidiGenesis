@@ -34,6 +34,12 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
 - Q: Does the P+ feedback turn tell the model how many issues were cut? → A: No; the turn holds the frozen sentence and
   at most 20 lines, as the check tool does, so P+ and T see the same text; the full count is recorded in `result.json`
   only.
+- Q: Does `--variant offline` stay accepted? → A: Yes; it is the existing native variant (no provider, used by dry
+  runs), so FR-007 lists it beside the three study arms; it has no drafts and no validation calls.
+- Q: Do default runs gain the new `result.json` fields? → A: No; the `fsd` block is written only in study mode (P+ or a
+  new option given), so default results stay byte-identical (FR-010, FR-011). The only default-visible change is the
+  deterministic order of `window_check_draft` issue lines (FR-011 exception), because one shared formatter serves the
+  route, P+ and the tool (FR-003).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -150,17 +156,18 @@ validation result, the same information P+ gets.
   inputs; no arm-specific validator, and no second route or GEN tool performs it.
 - **FR-003**: The issue text MUST come from one shared formatter used by the route, the P+ feedback turn and the
   `window_check_draft` tool, so the same draft gives byte-equal issue lines everywhere.
-- **FR-004**: The issue-text format MUST have a frozen hash (D1) recorded in `result.json`; when the run pins the
-  expected hash with the strict `--issue-text-sha256 HEX` option and the build's format hash differs, the run MUST exit 2
-  before anything is sent.
+- **FR-004**: The issue-text format MUST have a frozen hash (D1): the lower-case SHA-256 of the shared formatter's
+  output for a fixed built-in canonical issue set, recorded in the `fsd` block of `result.json` (FR-010); when the run
+  pins the expected hash with the strict `--issue-text-sha256 HEX` option (64 lower-case hex digits, else exit 2) and
+  the build's format hash differs, the run MUST exit 2 before anything is sent.
 - **FR-005**: Each issue line MUST carry the full code, path and message; lines MUST be in a deterministic order (a stable
   byte-order sort by code, then path, then message, applied after the validator returns) and MUST be cut to the first
   20; the full issue count is recorded in `result.json` only.
 - **FR-006**: A new strict variant `plan_feedback` (P+) MUST send no tools; after a rejected draft it MUST send one
   plain user turn holding the frozen feedback sentence with the issue lines, up to the per-attempt request bound N
   (MG-1133), with the MG-1101 final turn counted inside N.
-- **FR-007**: `--variant` MUST accept only `plan_only`, `plan_feedback` and `tool_use`; any other value MUST exit 2
-  with a message before anything is read or sent.
+- **FR-007**: `--variant` MUST accept only `plan_only`, `plan_feedback`, `tool_use` and the existing native `offline`;
+  any other value MUST exit 2 with a message naming the allowed values before anything is read or sent.
 - **FR-008**: A strict `--check-draft-metric yes|no` option (default yes, today's behaviour) MUST turn off the metric
   part of `window_check_draft` when `no`; any other value exits 2.
 - **FR-009**: The three prompt constants (shared check sentence, T-only sentence, P+ feedback sentence) MUST be quoted in
@@ -168,9 +175,14 @@ validation result, the same information P+ gets.
   three arms once those differences are removed.
 - **FR-010**: `result.json` MUST record per window and arm the number of validation calls and drafts, which must be
   equal. A draft is an answer given as the window's result (the final text of a request in P and P+, of the tool loop
-  or the MG-1101 final turn in T); drafts passed to `window_check_draft` are tool calls and are not counted.
-- **FR-011**: Runs without the new options MUST be byte-identical to the build before this feature (requests, results,
-  recorded fixtures).
+  or the MG-1101 final turn in T); drafts passed to `window_check_draft` are tool calls and are not counted. These
+  fields, the issue-text hash (FR-004), the full issue counts (FR-005) and the quoted constants (FR-009) form one new
+  `fsd` block written only in study mode: when the variant is `plan_feedback` or any of `--issue-text-sha256` and
+  `--check-draft-metric` is given.
+- **FR-011**: Runs without the new options and with variant `plan_only`, `tool_use` or `offline` MUST be byte-identical
+  to the build before this feature (requests, results, recorded fixtures), with one stated exception: the
+  `window_check_draft` tool (only offered with `--rich-tools yes`) returns its issue lines in the shared deterministic
+  order of FR-005 instead of the validator's order. No recorded fixture holds those lines.
 - **FR-012**: All tests MUST use the mock adapter and the transport spy (0 real sends); no test reads a key file.
 
 ### Key Entities
@@ -190,7 +202,8 @@ validation result, the same information P+ gets.
 - **SC-003**: 3 of 3 planted negatives (arm-specific validator, changed format, changed feedback sentence) fail the test.
 - **SC-004**: The extended request-hash test passes for P, P+ and T on the 2-window mock form.
 - **SC-005**: Invalid `--variant` and `--check-draft-metric` values exit 2 with 0 sends (2 of 2 cases).
-- **SC-006**: Existing fullsong tests and recorded fixtures pass unchanged with no new options.
+- **SC-006**: Existing fullsong tests and recorded fixtures pass unchanged with no new options (FR-011, with its one
+  stated exception).
 
 ## Assumptions
 
