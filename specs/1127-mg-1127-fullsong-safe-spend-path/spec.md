@@ -173,7 +173,8 @@ on the build before this feature.
 1. **Given** a P or T mock run with `--checkpoint F` and `--mock-script window_uncertain`, **When** it is rerun with the
    same options, **Then** answered requests are replayed (adapter sends 0 for them), the uncertain request is not resent,
    and its window fails with `real.uncertain`.
-2. **Given** the default options (`--mock yes`, script `ok`, variants `plan_only` and `tool_use`, local provider),
+2. **Given** no new option (`--mock yes`, script `ok`, local provider, `--windows first-window-per-track`, `--repairs 1`,
+   `--critique 0`; variants `plan_only` and `tool_use`),
    **When** the run ends, **Then** the sha256 over the recorded requests and the final song hash equal the golden
    fixture.
 
