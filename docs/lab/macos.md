@@ -1039,6 +1039,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 12:30 EST (`date`), macOS: WORKING: MAC-FF-2 on `080a78040` (main `0099fb351` + Mac fixes). Both trees built with no errors; the full ctest is running. ETA for the failure table about 13:15 EST.
 - 2026-12-11 12:23 EST (`date`), macOS: **MAC-TT-3 committed and MAC-TT-4 posted. MAC-FF-2 is building `0099fb351`.**
   - **MAC-TT-3:** `c973b307b`, the POSIX exit-wait capped at 1 ms (`src/platform/platform_posix.cpp`, Windows untouched).
   - **MAC-FF-2:** main `0099fb351` is merged as `080a78040`. Both trees are building, then the full ctest. ETA about 14:15 EST.
