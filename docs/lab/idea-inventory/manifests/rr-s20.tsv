@@ -1,0 +1,9 @@
+1	docs/lab/round6/round6-plan.md	783f9adfb13f0abfc43a3835a935ab1eeb2c0c24
+2	docs/lab/round6/tools/blocks/__init__.py	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+3	docs/lab/round6/tools/blocks/a0_studio_cli.py	47ec6384d8fcae5817199759454e5ce1bce55804
+4	docs/lab/round6/tools/blocks/a10_recorded_llm.py	e0ab96bbf4f5fae1256e66dcd0e8729b8551693f
+5	docs/lab/round6/tools/blocks/a11_claims_alignment.py	c8c7e0c15056d0454600532ed3e89fdc8a7a7a39
+6	docs/lab/round6/tools/blocks/a12_end_user_fixes.py	3ce7c13373f6d7b80cdbb634b62bc21c686f1c4b
+7	docs/lab/round6/tools/blocks/a13_cpp_tooling.py	80f99d7901f40d2f270a30a0ccce794b5c6966c0
+8	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py	5af8c069f660ad958fde35f4bf57c71c94780c5a
+9	docs/lab/round6/tools/blocks/a2_autonomous_production.py	32f33e6c09d257cb54e4b21759a6d39c1db9ef79
