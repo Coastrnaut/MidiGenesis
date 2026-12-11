@@ -90,7 +90,7 @@ docs/lab/mg621-sentence/README.md	181	11fca0d786b016ec1673067d143870f7d14045a2c2
 docs/lab/mg621-sentence/reference_recurrence.json	31072	106d025296d812c58d9bc6b7ff93b2ef5255bacff48d33de064b0afe043cbcd3	deferred: outcome-bearing until fill	0
 docs/lab/mg621-sentence/reference_recurrence.py	6525	960a8c7b32529329aa955cb0eac0271b16f11003625e7ffef8045263e52acc02	yes	1
 docs/lab/mg621-sentence/results.json	226692	764a194fd902635b07d664d07790fe3fd1817633aafdd809b3b13bd625158b29	deferred: outcome-bearing until fill	0
-docs/lab/mg621-sentence/sentence_lab.py	30045	567461eeb2bea27508655972f17281b35c6532e11c971686afc0e4b8dc9eca00	no (docstrings, variant table, guard and summary functions read; note-placement internals skimmed)	2
+docs/lab/mg621-sentence/sentence_lab.py	30045	567461eeb2bea27508655972f17281b35c6532e11c971686afc0e4b8dc9eca00	yes	5
 docs/lab/owner/listening-loop.md	4237	57a8228f487619ccb85dbcd8a7f7784df267a7cb037717000d36894c4d593749	yes	2
 docs/lab/owner/owner-validation.md	7979	f2155073c1f987e36c93d9b9473fa899d1f6c0cc113d4c743ff4dfcd94ad33ea	yes	6
 docs/lab/p1/PLAN.md	157	2f5aaa9619d35202858168677af01c9b2db8c4721367ad2f50864c1411058e68	yes	1
