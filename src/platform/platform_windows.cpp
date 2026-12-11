@@ -382,6 +382,59 @@ int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes
     return 0;
 }
 
+int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, std::string& sys) {
+    DWORD err = 0;
+    const auto lastError = [&sys, &err]() {
+        err = GetLastError();
+        sys = std::system_category().message(static_cast<int>(err));
+    };
+    const auto full = [&err]() { return err == ERROR_DISK_FULL || err == ERROR_HANDLE_DISK_FULL; };
+    if (failAt == AppendFault::Open) return 1;
+    HANDLE h = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+                           OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) {
+        lastError();
+        return 1;
+    }
+    LARGE_INTEGER zero{};
+    if (!SetFilePointerEx(h, zero, nullptr, FILE_END)) {
+        lastError();
+        CloseHandle(h);
+        return 2;
+    }
+    if (failAt == AppendFault::DiskFull || failAt == AppendFault::Write) {
+        CloseHandle(h);
+        return failAt == AppendFault::DiskFull ? 4 : 2;
+    }
+    const std::size_t limit = failAt == AppendFault::ShortWrite ? bytes.size() / 2 : bytes.size();
+    std::size_t done = 0;
+    while (done < limit) {
+        const DWORD chunk = static_cast<DWORD>(std::min<std::size_t>(limit - done, std::size_t(1) << 30));
+        DWORD written = 0;
+        if (!WriteFile(h, bytes.data() + done, chunk, &written, nullptr) || written == 0) {
+            lastError();
+            CloseHandle(h);
+            return full() ? 4 : 2;
+        }
+        done += written;
+    }
+    if (failAt == AppendFault::ShortWrite) {
+        FlushFileBuffers(h);
+        CloseHandle(h);
+        return 2;
+    }
+    if (failAt == AppendFault::Flush || !FlushFileBuffers(h)) {
+        if (failAt != AppendFault::Flush) lastError();
+        CloseHandle(h);
+        return full() ? 4 : 3;
+    }
+    if (!CloseHandle(h)) {
+        lastError();
+        return 3;
+    }
+    return 0;
+}
+
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
     if (!MoveFileExW(tmp.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
         sys = std::system_category().message(static_cast<int>(GetLastError()));

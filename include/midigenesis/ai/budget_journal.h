@@ -1,0 +1,124 @@
+// MG-1079 amendment 003: one durable budget journal (specs/1079-mg-1079-share-cap-durable-reserve/amendments/003).
+//
+// One append-only JSON-lines file (`mg.budget_journal/1`) holds every reservation, dispatch, settlement and release of
+// its pots. Every mutating call takes one lock per canonical journal path (at most 30 s wait), replays the whole file,
+// checks, appends one line and flushes it to the device before it returns success; on any failure nothing new is
+// counted and the caller sends nothing. Qt-free, offline, never throws.
+//
+// Per pot: S settled spend, H held (sent or possibly sent, at worst case), R reserved not yet dispatched. kappa (a
+// rational >= 1) is fixed in the header. A reservation of m is granted iff, under the lock,
+//   pot:    Cap_p - [kappa(S_p + H_p) + R_p] >= m
+//   global: Cap_g - [kappa(S + H) + R]       >= m          (sums over all pots)
+//   block:  verified headroom >= m + kappa * H             (blocks only; H over all pots)
+#pragma once
+
+#include <chrono>
+#include <cstdint>
+#include <filesystem>
+#include <map>
+#include <string>
+#include <string_view>
+
+#include "midigenesis/core/platform.h"
+#include "midigenesis/core/result.h"
+
+namespace mg::ai {
+
+struct Rational {
+    std::int64_t num = 1;
+    std::int64_t den = 1;
+    std::string str() const { return std::to_string(num) + "/" + std::to_string(den); }
+};
+// "n/d" with n >= 0 and d > 0 (journal.invalid otherwise).
+Result<Rational> parseRational(std::string_view text);
+// ceil(tokens * price) in micro-USD, price in micro-USD per token; checked (journal.overflow, journal.invalid).
+Result<std::int64_t> ceilCostMicros(std::int64_t tokens, const Rational& microsPerToken);
+
+struct JournalHeader {
+    Rational kappa{1, 1};
+    std::int64_t globalCapMicros = 0;
+    std::map<std::string, std::int64_t> pots;  // name -> cap micros
+};
+
+struct PriceStamp {
+    std::string tableDate;    // e.g. 2026-12-01
+    std::string tableSha256;  // hash of the dated price table
+    std::map<std::string, Rational> prices;  // name -> micro-USD per token
+};
+
+enum class SettleOutcome { Charged, Uncertain, RateLimited, SpendRefused, NotSent };
+std::string settleOutcomeName(SettleOutcome o);
+
+struct JournalTotals {
+    std::int64_t settled = 0;   // S
+    std::int64_t held = 0;      // H
+    std::int64_t reserved = 0;  // R
+    std::int64_t cap = 0;
+    bool holds = true;  // kappa(S + H) + R <= cap
+};
+struct JournalReadOut {
+    std::map<std::string, JournalTotals> pots;
+    JournalTotals global;
+    int quarantined = 0;   // lines quarantined in this replay
+    int keysRefused = 0;   // settlements with outcome spend_refused
+    int uncertain = 0;     // dispatched requests whose cost is not known
+};
+
+struct JournalOptions {
+    // Test switch only (no product caller sets it): the next append fails at this step.
+    platform::AppendFault failNextAppend = platform::AppendFault::None;
+    std::chrono::milliseconds lockWait{30000};
+};
+
+class BudgetJournal {
+public:
+    // journal.exists, journal.header_invalid, journal.lock_timeout, journal.io_*.
+    static Result<BudgetJournal> create(const std::filesystem::path& path, const JournalHeader& header,
+                                        const std::map<std::string, std::int64_t>& openings = {},
+                                        const JournalOptions& options = {});
+    // journal.not_found, journal.header_invalid, journal.lock_timeout, journal.io_*. Corrupt lines are quarantined
+    // to `<path>.quarantine` and counted in quarantinedAtOpen().
+    static Result<BudgetJournal> open(const std::filesystem::path& path, const JournalOptions& options = {});
+    // Opens an existing journal (its header is kept) or creates it with `header` and `openings`.
+    static Result<BudgetJournal> openOrCreate(const std::filesystem::path& path, const JournalHeader& header,
+                                              const std::map<std::string, std::int64_t>& openings = {},
+                                              const JournalOptions& options = {});
+
+    // A request's worst case; returns the reservation id. journal.over_pot, journal.over_global, journal.overflow,
+    // journal.invalid (unknown pot, negative amount), lock and io codes.
+    Result<std::string> reserveRequest(const std::string& pot, std::int64_t worstMicros, const PriceStamp& stamp);
+    // A whole block's amount (MG-1150); as above plus journal.headroom.
+    Result<std::string> reserveBlock(const std::string& pot, const std::string& blockId, const std::string& blockKind,
+                                     std::int64_t amountMicros, std::int64_t verifiedHeadroomMicros,
+                                     const PriceStamp& stamp);
+    // Moves a request reservation's whole amount from R to H (before the send).
+    Status dispatch(const std::string& requestId);
+    // Moves `worstMicros` of a block's R to H as a new request inside the block; returns its id. journal.over_pot when
+    // the block has less R left.
+    Result<std::string> dispatchInBlock(const std::string& blockReservationId, std::int64_t worstMicros);
+    // Settles a request once (uncertain keeps it in H and may be followed by one final settlement).
+    // journal.unknown_id, journal.already_settled, journal.invalid.
+    Status settle(const std::string& requestId, SettleOutcome outcome, std::int64_t costMicros = 0);
+    // Releases a block's unspent R; returns the released micros.
+    Result<std::int64_t> releaseRemainder(const std::string& blockReservationId);
+    Result<JournalReadOut> readOut();
+
+    const std::filesystem::path& path() const { return path_; }
+    int quarantinedAtOpen() const { return quarantinedAtOpen_; }
+    JournalHeader header() const { return header_; }
+    void setOptions(const JournalOptions& options) { options_ = options; }
+
+private:
+    BudgetJournal() = default;
+    std::filesystem::path path_;
+    std::string lockName_;
+    JournalHeader header_;
+    JournalOptions options_;
+    int quarantinedAtOpen_ = 0;
+    friend struct JournalAccess;
+};
+
+// The lock name for a journal path: `mgjournal-` + 32 hex of sha256 of the canonical, lower-cased path.
+std::string journalLockName(const std::filesystem::path& path);
+
+}  // namespace mg::ai
