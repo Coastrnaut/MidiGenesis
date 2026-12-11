@@ -1,0 +1,55 @@
+{
+  "about": "RC1 lanes for the design v7.1 section 21 item 1 roots rule (b194-C1), read by roots_record.py. Writer: EL. Folders are relative to the MidiGenesis-out repository; a * matches inside one folder name only. Each lane lists every folder its driver writes request records to (note N-b), same-cell reruns (-a2 and later) included because they sit in the same folders.",
+  "classes": [
+    {
+      "class": "(a)",
+      "name": "key ring lane (frozen ring, key 3 then key 5 after its logged release, earlier keys 1-2)",
+      "lanes": [
+        {"lane": "RC1 supplement R-1..R-6, RR-1..RR-5, P3 lines and the add-on block", "folders": ["rc1-supp"],
+         "named_by": "C:/GIT/MidiGenesis-tmp/rlib2.sh (OS=C:/GIT/MidiGenesis-out/rc1-supp); rr2-5-chain.sh and p3-33-36-chain.sh (OS=.../rc1-supp, log rc1-supp/RR/RR-chain.log); addon-block2.sh"},
+        {"lane": "RP-031 stage 1 and stage 2", "folders": ["rp031"],
+         "named_by": "C:/GIT/MidiGenesis-tmp/rp031-s2.sh (O1=.../rp031/stage1; O2=.../rp031/stage2)"},
+        {"lane": "MIDI lane M0..M6", "folders": ["midi/M*"],
+         "named_by": "C:/GIT/MidiGenesis-tmp/m0.sh (midi/M0), chain2.sh (midi/M1), mrun7.sh and m2..m6 chain scripts (midi/M<n>)"},
+        {"lane": "MIDI lane T1, T1b and T2", "folders": ["midi/T*"],
+         "named_by": "C:/GIT/MidiGenesis-tmp/t1run.sh (midi/T1-s<n>), t1bseg580.sh (O=$M/T1b-L$LN), t2run.sh (midi/T2)"}
+      ]
+    },
+    {
+      "class": "(b)",
+      "name": "lane O",
+      "lanes": [
+        {"lane": "O", "folders": ["midi/O"],
+         "named_by": "C:/GIT/MidiGenesis-tmp/o-run.sh (O=C:/GIT/MidiGenesis-out/midi/O); docs/lab/engineering/runs/o-protocol.md"}
+      ]
+    },
+    {
+      "class": "(c)",
+      "name": "lane P1",
+      "lanes": [
+        {"lane": "P1 (p1, p1b, p1b2, p1b3, p1b4 driver copies)", "folders": ["midi-production/P1"],
+         "named_by": "C:/GIT/MidiGenesis-tmp/p1b4-run.sh (midi-production/P1); docs/lab/engineering/runs/p1-protocol.md"}
+      ]
+    },
+    {
+      "class": "(d)",
+      "name": "lane P2 (O-ext)",
+      "lanes": [
+        {"lane": "P2", "folders": ["midi/O-ext", "midi-production/P2"],
+         "named_by": "C:/GIT/MidiGenesis-tmp/p2-run.sh (P2=C:/GIT/MidiGenesis-out/midi/O-ext); docs/lab/engineering/runs/p2-protocol.md; midi-production/P2 holds the lead log"}
+      ]
+    },
+    {
+      "class": "(d)",
+      "name": "lane P5",
+      "lanes": [
+        {"lane": "P5", "folders": ["midi-production/P5"],
+         "named_by": "C:/GIT/MidiGenesis-tmp/p5-run.sh (P5=.../midi-production/P5); docs/lab/engineering/runs/p5-protocol.md"}
+      ]
+    }
+  ],
+  "outside": [
+    {"folders": ["x38"], "reason": "X38 corpus reruns of 2026-12-08, before the MG-769 freeze: not RC1"},
+    {"folders": ["evidence"], "reason": "feature evidence backups (.autonomy/evidence copies), not an RC1 lane"}
+  ]
+}
