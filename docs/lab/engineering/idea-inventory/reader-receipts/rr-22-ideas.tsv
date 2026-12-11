@@ -1,0 +1,2 @@
+# re-read slice 22 ideas (reader receipts rr-22.tsv; file read at pin f91f77541; nearest existing behaviour cited at origin/main). Duplicates of RR14-* keep both citations.
+id	path	source_lines	idea	affected_workflow	nearest_existing_behaviour	disproof_example	paid_run_build	paid_run_arm	paid_run_denominator	evidence_type	outcome_kind	proposed_behaviour	acceptance_example	remaining_behaviour
