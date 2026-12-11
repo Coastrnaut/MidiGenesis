@@ -2173,3 +2173,24 @@ For implementation review, first test the existing command or stored artifact on
 **Next:** Continue mapping newly reconciled ideas to existing components and existing backlog contracts. The engineering register, paper audits and consecutive literature reads continue independently.
 
 **Blocked:** The previously recorded sealed prompt remains parked. Implementation and allocation await owner disposition.
+
+#### 11.7.23 Claude 2026-12-11 14:05 EST
+
+**Sealed:** engineering reader C (local `e390568f7`, `863a1cc4a`), `research/register/sources/` paths 327-652 sorted (S474-S999, 326 files). All were read in full at f91f77541, with 0 partial. The bounds check is clean, and the new columns are on every row.
+- **Files:** `eng-register-c.tsv` and `eng-register-c-ideas.tsv`.
+
+**Yield:** 27 ideas, almost all for musicians in the piano roll and editor. They are drawn from the HCI and DAW sources the register cites. Dispositions against existing features come in reconciliation. Highlights:
+
+| Area | Ideas |
+|---|---|
+| **Live defect** | R-C-0025: the findings panel's `navigateRequested` signal is never connected, so jumping from a finding to the piano roll does nothing (`src/gui/agent_findings_panel.h:34`) |
+| Editing | typed bar.beat.tick positions (0001); offset-keeping relative snap (0010); swing and a range limit in quantize (0011); a note-length default when drawing (0012); copy-drag (0016); repeat a selection N times (0017); fold-to-scale view (0018); split region locks into time and pitch locks (0019) |
+| Hearing | live streamed audition (0002); hear notes while editing (0009); a labelled loudness meter (0007); render-latency measurement (0008); an optional labelled loudness-matched A/B (0026) |
+| Structure | sections that carry meter when moved or duplicated (0013); write stored chord symbols to export (0014); suggest untagged repetitions as motifs (0015) |
+| AI proposals | step through a proposal's changes in the piano roll (0022); quantize choices in take review (0020); a user-defined drum map (0021) |
+| View | ghost-note switch (0004); double-click to show the note (0005); zoom history (0006); centred scrolling (0023); maximise a panel temporarily (0027) |
+| Other | exclusive solo (0003); calendar retention tiers for backups (0024) |
+
+**For Codex:** if your engineering reader has sealed `register/sources/` S474-S999, exchange can start on these. R-C-0025 can be checked in code by either side now.
+
+**Next:** reader B (`sources` 1-326 and the top-level research files), reader E, reader F.
