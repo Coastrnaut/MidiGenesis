@@ -1,0 +1,7 @@
+Fri Dec 11 18:14:12 EST 2026 checkpoint: 389 of 751 done (227 R6 prompt sections + 162 opened rows); last id R-IDEA-21403; record so far 40
+Fri Dec 11 18:15:03 EST 2026 checkpoint: 446 of 751; last id R-IDEA-22234; record 45
+Fri Dec 11 18:16:14 EST 2026 checkpoint: 506 of 751; last id R-IDEA-22615; record 56
+Fri Dec 11 18:17:26 EST 2026 checkpoint: 645 of 751 (incl. 101 ledger-proposal entries); last id R-IDEA-30301; record 76
+Fri Dec 11 18:18:19 EST 2026 checkpoint: 702 of 751; last id R-IDEA-30627; record 80
+Fri Dec 11 18:19:21 EST 2026 checkpoint: 751 of 751; last id R-IDEA-30951; record 104
+Fri Dec 11 18:19:40 EST 2026 final: 751 of 751 written to askrec-out-0.tsv

@@ -1,0 +1,752 @@
+id	new	class	evidence	inference	inferred_item	counterexample
+R-IDEA-0001	a:MG-1047	ask	docs/lab/round8/oracle-independence.md:19 "It links no product target ... and includes no product header."			
+R-IDEA-0008	a:MG-1047	ask	docs/lab/round8/inventory-review.md:14 "The stats oracle must not be a translation of stats.py."			
+R-IDEA-0018	a:MG-924	ask	docs/lab/round7/inventory-review.md:20 "The generator may use only the frozen theory definitions and SMF/MGL writers."			
+R-IDEA-0019	a:MG-928	ask	docs/lab/round7/inventory-review.md:21 "Only the product side moves. ... Check: e52 still imports the reference"			
+R-IDEA-0020	a:MG-927	ask	docs/lab/round7/inventory-review.md:22 "Labels by construction come from templates and stored facts only"			
+R-IDEA-0024	a:MG-905	ask	docs/lab/round7/inventory-review.md:29 "must cover every R6-127 method an entry uses before that entry migrates"			
+R-IDEA-0045	a:MG-1031	ask	docs/lab/round7/baseline-readiness-note.md:99-100 "Follow-up for after the window: the test's CI time margin"			
+R-IDEA-0061	a:MG-1078	record	docs/lab/round7/run-readiness-matrix-2026-12-08.md:74 "it ignores the flag and sends real requests (sweep item 1)"	The observed send under --dry-run supports making the flag honoured (zero sends) with a mock-provider no-send test	MG-1078 (amend: dry-run send-count test)	On the frozen build, fullsong --dry-run against a counting mock endpoint shows zero requests
+R-IDEA-1000	a:MG-644	ask	docs/lab/round6/prompts.md:323 "## R6-001 - Round 6 tooling bootstrap" (Round 6 feature prompt)			
+R-IDEA-1001	a:MG-666	ask	docs/lab/round6/prompts.md:399 "## R6-002 - Preregistered experiment runner" (Round 6 feature prompt)			
+R-IDEA-1002	a:MG-645	ask	docs/lab/round6/prompts.md:477 "## R6-003 - Build provenance in manifests and per-revision engine version" (Round 6 feature prompt)			
+R-IDEA-1003	a:MG-659	ask	docs/lab/round6/prompts.md:553 "## R6-004 - Frozen brief and fixture sets" (Round 6 feature prompt)			
+R-IDEA-1004	a:MG-667	ask	docs/lab/round6/prompts.md:630 "## R6-005 - Registry-wide metric report engine and seed variance" (Round 6 feature prompt)			
+R-IDEA-1005	a:MG-646	ask	docs/lab/round6/prompts.md:707 "## R6-006 - Per-metric validity record (MetricCard data)" (Round 6 feature prompt)			
+R-IDEA-1006	a:MG-668	ask	docs/lab/round6/prompts.md:784 "## R6-007 - Adherence instrument in the studio CLI and MCP" (Round 6 feature prompt)			
+R-IDEA-1007	a:MG-669	ask	docs/lab/round6/prompts.md:862 "## R6-008 - Originality screen as a product command" (Round 6 feature prompt)			
+R-IDEA-1008	a:MG-670	ask	docs/lab/round6/prompts.md:938 "## R6-009 - Plan replay and reproduce for MGL songs" (Round 6 feature prompt)			
+R-IDEA-1009	a:MG-647	ask	docs/lab/round6/prompts.md:1014 "## R6-010 - Objective-conflict diagnostic, Chebyshev ranking and unknown policy" (Round 6 feature prompt)			
+R-IDEA-1010	a:MG-720	ask	docs/lab/round6/prompts.md:1090 "## R6-011 - Lab command surface for library-only capabilities" (Round 6 feature prompt)			
+R-IDEA-10104	a:RP-217	ask	docs/lab/research-review-audit/after-t6/review-rp213-217.md:90-105 "## RP-217 N1, N3, N5 ... | # | Sev | Finding | Fix |"			
+R-IDEA-10106	a:RP-217	ask	docs/lab/research-review-audit/after-t6/review-rp213-217.md:100-105 "Before the run: a manifest of record files ... found by a stated rule"			
+R-IDEA-10107	a:RP-213	ask	docs/lab/research-review-audit/after-t6/review-rp213-217.md:39-55 "## RP-213 Metamorphic residue ... | # | Sev | Finding | Fix |"			
+R-IDEA-10108	a:RP-214	ask	docs/lab/research-review-audit/after-t6/rp214-seed-sensitivity.md:26-73 "What varies: only the compile seed of a fixed plan."			
+R-IDEA-10109	a:RP-215	ask	docs/lab/research-review-audit/after-t6/review-rp213-217.md:67-76 "## RP-215 Declared vs realised structure ... | Finding | Fix |"			
+R-IDEA-1011	a:MG-671	ask	docs/lab/round6/prompts.md:1166 "## R6-012 - Recurrence ceilings and guards on campaigns" (Round 6 feature prompt)			
+R-IDEA-10112	a:RP-219	ask	docs/lab/research-review-audit/after-t6/rp-219-local-qwen-formats.md:35-89 "| Format | Prompt instruction | Admission rule | Released converter or checker |"			
+R-IDEA-10115	a:RP-220	ask	docs/lab/research-review-audit/after-t6/rp-220-album-continuity.md:14-63 "Each measure compares a constraint the album plan declares with the realised tracks."			
+R-IDEA-10117	a:RP-221	ask	docs/lab/research-review-audit/after-t6/check-rp208-222-deviations.md:88-91 "the manifest must be the lane driver's own closing manifest, unedited"			
+R-IDEA-1012	a:MG-673	ask	docs/lab/round6/prompts.md:1242 "## R6-013 - TENSION and CADENCE realisation" (Round 6 feature prompt)			
+R-IDEA-10120	a:RP-212	ask	docs/lab/research-review-audit/after-t6/review-rp208-222.md:84-99 "8 bases x 6 classes x 2 sizes = 96 faulted + 8 clean"			
+R-IDEA-10121	a:RP-211	ask	docs/lab/research-review-audit/after-t6/review-rp208-222.md:70-82 "## 3. RP-211 (metric-falsification residue) Recomputed: 21 named - 2 excluded"			
+R-IDEA-10127	a:MG-1162	ask	docs/lab/research-review-audit/after-t6/rp-222-reproduction-tracks.md:16-19 "same project team is always stated"			
+R-IDEA-1013	a:MG-756	ask	docs/lab/round6/prompts.md:1318 "## R6-014 - Seam metrics (frozen before any boundary-aware engine)" (Round 6 feature prompt)			
+R-IDEA-10133	a:RP-194	ask	docs/lab/research-review-audit/after-t6/rp194-document-cut.md:1-129 "Plan and record only: nothing is deleted, moved or renamed ... before X06."			
+R-IDEA-10134	a:MG-1048	ask	docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md:63-66 "implementations return these values directly, not as centre +/- half-width"			
+R-IDEA-1014	a:MG-653	ask	docs/lab/round6/prompts.md:1394 "## R6-015 - Parameter integrity: density, energy and integer checks" (Round 6 feature prompt)			
+R-IDEA-10143	a:MG-1130	ask	docs/lab/research-review-audit/agents-1210/a6-r8-1102-1103-1083h-draft.md:155-167 "the product leg is partly circular"			
+R-IDEA-10144	a:MG-1132	ask	docs/lab/research-review-audit/agents-1210/a6-r8-1102-1103-1083h-draft.md:256-276 "Do MG-1049 and MG-1050 need amendments for the S-4 placements?"			
+R-IDEA-10145	a:MG-1103	ask	docs/lab/research-review-audit/agents-1210/a6-r8-1102-1103-1083h-draft.md:280-511 "| R14 rule | MG-1102 now | Change needed |"			
+R-IDEA-10147	a:MG-1131	ask	docs/lab/research-review-audit/agents-1210/a6-r8-1102-1103-1083h-draft.md:552-595 "all-or-nothing: each faulted database equals before or after, never a mix"			
+R-IDEA-10148	a:MG-1055	record	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md:16 "What was decided: when a dangling note-on matches no closed note"	The recorded lead decision supports a test that an unmatched note-on is reported song-wide with smf_track and never dropped	MG-1055 (amend: planted dangling-note import test)	An import fixture with one unmatched note-on yields no finding, or a finding with a guessed composition track
+R-IDEA-1015	a:MG-680	ask	docs/lab/round6/prompts.md:1470 "## R6-016 - Development detector" (Round 6 feature prompt)			
+R-IDEA-10152	a:MG-1059	ask	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md:71-130 "## 2. Stored-strategy refusal for pipeline/import tracks (MG-1059 FR-009"			
+R-IDEA-10155	a:MG-1083	ask	docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md:228-306 "audit each mixed suite with no blanket label"			
+R-IDEA-1016	a:MG-674	ask	docs/lab/round6/prompts.md:1546 "## R6-017 - Brief-constraint re-check gate" (Round 6 feature prompt)			
+R-IDEA-1017	a:MG-675	ask	docs/lab/round6/prompts.md:1623 "## R6-018 - Planted-transform suite" (Round 6 feature prompt)			
+R-IDEA-1018	a:MG-687	ask	docs/lab/round6/prompts.md:1699 "## R6-019 - All-voices fingerprints and inner-voice motif search" (Round 6 feature prompt)			
+R-IDEA-1019	a:MG-770	ask	docs/lab/round6/prompts.md:1775 "## R6-020 - E04 detector calibration run" (Round 6 feature prompt)			
+R-IDEA-1020	a:MG-771	ask	docs/lab/round6/prompts.md:1856 "## R6-021 - E05 validator error-rate study" (Round 6 feature prompt)			
+R-IDEA-10207	a:MG-1128	record	docs/lab/research-review-audit/agents-1210b/b10-songwriter-guide-best-midi-draft.md:35 "the song was refused before anything was sent"	Observed coupling of plan and role limits supports a separate plan-step token limit and one stop code	MG-1128	With only --plan-max-tokens raised on a split-limit build, the worst-case cost check still rises above the old value
+R-IDEA-1021	a:MG-772	ask	docs/lab/round6/prompts.md:1935 "## R6-022 - E01 local determinism census and /fp ablation" (Round 6 feature prompt)			
+R-IDEA-10218	a:MG-1144	ask	docs/lab/research-review-audit/agents-1210b/b101-v5-redteam.md:65-75 "GEN's access to validation is left open"			
+R-IDEA-10219	a:RP-197	ask	docs/lab/research-review-audit/agents-1210b/b101-v5-redteam.md:77-89 "Q9 9c can fail only GEN in practice"			
+R-IDEA-1022	a:MG-676	ask	docs/lab/round6/prompts.md:2016 "## R6-023 - Archive data-only renders and cross-version fixture" (Round 6 feature prompt)			
+R-IDEA-1023	a:MG-654	ask	docs/lab/round6/prompts.md:2092 "## R6-025 - CLI and MCP promote and merge" (Round 6 feature prompt)			
+R-IDEA-10233	a:RP-201	record	docs/lab/research-review-audit/agents-1210b/b103/dstar_r12_output.txt:1-172 "1. D* GRID n=60000 pairs per row, seed 20261210"	The completed simulation supports keeping the capped-effect bound (shift <= larger arm's cap-stop share) in the RP-201 design	RP-201	A grid row where abs(d* - d) exceeds max(capT, capP)
+R-IDEA-10234	a:MG-1152	ask	docs/lab/research-review-audit/agents-1210b/b103/part-1-b1-b2-rows.md:18-36 "G1: synthetic ceiling-stop guard at F0b-4, each arm"			
+R-IDEA-1024	a:MG-773	ask	docs/lab/round6/prompts.md:2167 "## R6-026 - E08 kill-and-recover over real histories" (Round 6 feature prompt)			
+R-IDEA-10241	a:MG-1162	ask	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md:135 "Define the label set used in R19-11 and the manuscript"			
+R-IDEA-10244	a:MG-1154	ask	docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md:140 "Supply planted cases: model or tool text that reads as instructions"			
+R-IDEA-10245	a:RP-195	ask	docs/lab/research-review-audit/agents-1210b/b103/part-3-rounds-to-backlog.md:1-44 "\"Round N\" in research docs, and what a living backlog changes"			
+R-IDEA-1025	a:MG-648	ask	docs/lab/round6/prompts.md:2246 "## R6-027 - Package export fidelity report" (Round 6 feature prompt)			
+R-IDEA-1026	a:MG-774	ask	docs/lab/round6/prompts.md:2321 "## R6-028 - E07 MIDI roundtrip with two comparison methods" (Round 6 feature prompt)			
+R-IDEA-1027	a:MG-655	ask	docs/lab/round6/prompts.md:2402 "## R6-029 - Note-level section locks and declared scope" (Round 6 feature prompt)			
+R-IDEA-1028	a:MG-745	ask	docs/lab/round6/prompts.md:2478 "## R6-030 - Semantic merge check" (Round 6 feature prompt)			
+R-IDEA-1029	a:MG-775	ask	docs/lab/round6/prompts.md:2554 "## R6-031 - E06 X4b edit-contract experiment" (Round 6 feature prompt)			
+R-IDEA-1030	a:MG-656	ask	docs/lab/round6/prompts.md:2633 "## R6-032 - Fault-injection decorator over the scripted mock provider" (Round 6 feature prompt)			
+R-IDEA-1031	a:MG-777	ask	docs/lab/round6/prompts.md:2709 "## R6-033 - E14 mocked provider fault grid" (Round 6 feature prompt)			
+R-IDEA-10310	a:MG-1101	ask	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md:198-199 "BLOCKED until provider-contract proof ... and an offline serialized-payload test"			
+R-IDEA-1032	a:MG-681	ask	docs/lab/round6/prompts.md:2788 "## R6-036 - Seeded-fault song set and answer key" (Round 6 feature prompt)			
+R-IDEA-10320	a:RP-199	ask	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md:907-908 "the final answer reached the harness through the route's wire schema unaltered"			
+R-IDEA-1033	a:MG-682	ask	docs/lab/round6/prompts.md:2864 "## R6-037 - Located repair and resample strategies for the loop" (Round 6 feature prompt)			
+R-IDEA-1034	a:MG-677	ask	docs/lab/round6/prompts.md:2940 "## R6-043 - Audit telemetry fields and audit export" (Round 6 feature prompt)			
+R-IDEA-1035	a:MG-657	ask	docs/lab/round6/prompts.md:3015 "## R6-044 - Pinned model id in audit and run records" (Round 6 feature prompt)			
+R-IDEA-1036	a:MG-678	ask	docs/lab/round6/prompts.md:3091 "## R6-045 - Requested-form completion check, cap-hit counters and retry alignment" (Round 6 feature prompt)			
+R-IDEA-1037	a:MG-778	ask	docs/lab/round6/prompts.md:3166 "## R6-046 - E13 telemetry and stored-attempt mining" (Round 6 feature prompt)			
+R-IDEA-1038	a:MG-660	ask	docs/lab/round6/prompts.md:3248 "## R6-047 - Tool-result redaction and loopback-bind check" (Round 6 feature prompt)			
+R-IDEA-1039	a:MG-779	ask	docs/lab/round6/prompts.md:3323 "## R6-048 - E15 canary egress test" (Round 6 feature prompt)			
+R-IDEA-1040	a:MG-661	ask	docs/lab/round6/prompts.md:3403 "## R6-049 - Human-referenced bands and style-band diagnosis" (Round 6 feature prompt)			
+R-IDEA-10403	a:MG-1129	record	docs/lab/research-review-audit/agents-1210b/b11-newcombe-method10-check.md:7-40 "It reproduces 17 of the 18 Table III rows to the printed four digits."	The check result supports keeping the shipped function as method 8 and adding a true method-10 function with Table III goldens	MG-1129	The continuity-corrected phi reproduces fewer published method-10 rows than plain phi
+R-IDEA-10408	a:RP-195	record	docs/lab/research-review-audit/agents-1210b/b107-terminology-log.md:1-155 "Wording-only edits in place, no change of substance"	The applied edits support a check that living research docs carry no planning-round wording outside quotes, labels and paths	RP-195 (check)	A living research doc still uses Round N as a planning unit outside quotes after the log
+R-IDEA-10409	a:RP-207	ask	docs/lab/research-review-audit/agents-1210b/b106-rc1-draft-review.md:108-125 "none of its sub-runs is cited, pooled or reported as any entry"			
+R-IDEA-1041	a:MG-780	ask	docs/lab/round6/prompts.md:3479 "## R6-050 - E09 seed variance" (Round 6 feature prompt)			
+R-IDEA-1042	a:MG-781	ask	docs/lab/round6/prompts.md:3558 "## R6-051 - E10 composite exploitation probe" (Round 6 feature prompt)			
+R-IDEA-10423	a:RP-188	record	docs/lab/research-review-audit/agents-1210b/b111-rc1-fixes-log.md:1-51 "Applies the 22 findings of b106-rc1-draft-review.md"	The applied review supports a re-read check that none of the 22 b106 findings recurs in the manuscript or technical report	RP-188 (check)	A re-read finds a b106 finding (e.g. unlabelled Newcombe method) still present
+R-IDEA-1043	a:MG-782	ask	docs/lab/round6/prompts.md:3638 "## R6-052 - E11 X7b selection comparison and missingness audit" (Round 6 feature prompt)			
+R-IDEA-1044	a:MG-783	ask	docs/lab/round6/prompts.md:3718 "## R6-053 - E02 plan ablation suite: brief-level adherence and off-target effects" (Round 6 feature prompt)			
+R-IDEA-1045	a:MG-784	ask	docs/lab/round6/prompts.md:3799 "## R6-054 - E03 X3b parameter adherence" (Round 6 feature prompt)			
+R-IDEA-1046	a:MG-785	ask	docs/lab/round6/prompts.md:3878 "## R6-055 - E17 seam baseline" (Round 6 feature prompt)			
+R-IDEA-1047	a:MG-695	ask	docs/lab/round6/prompts.md:3958 "## R6-056 - Album checks: palette, signature, arc baseline and order profiles" (Round 6 feature prompt)			
+R-IDEA-1048	a:MG-702	ask	docs/lab/round6/prompts.md:4034 "## R6-057 - Album arc check command and order-profile catalogue" (Round 6 feature prompt)			
+R-IDEA-1049	a:MG-679	ask	docs/lab/round6/prompts.md:4111 "## R6-058 - Evidence bridge to the paper" (Round 6 feature prompt)			
+R-IDEA-1050	a:MG-683	ask	docs/lab/round6/prompts.md:4186 "## R6-059 - Round 6 scripted journeys" (Round 6 feature prompt)			
+R-IDEA-1051	a:MG-827	ask	docs/lab/round6/prompts.md:4261 "## R6-060 - Round 6 integration and reconciliation" (Round 6 feature prompt)			
+R-IDEA-10514	a:MG-1162	ask	docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md:49-51 "each leg also carries exactly one of exact / tolerance / unavailable"			
+R-IDEA-10515	a:MG-1164	ask	docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md:53 "same test set selected before and after (list diff = 0)"			
+R-IDEA-1052	a:MG-662	ask	docs/lab/round6/prompts.md:4336 "## R6-061 - Studio CLI core: command family, JSON envelope, exit codes, dry run" (Round 6 feature prompt)			
+R-IDEA-1053	a:MG-684	ask	docs/lab/round6/prompts.md:4415 "## R6-062 - Machine-readable command catalog from the registration table" (Round 6 feature prompt)			
+R-IDEA-1054	a:MG-685	ask	docs/lab/round6/prompts.md:4494 "## R6-063 - Provider, consent and budget commands (offline default, mock and replay)" (Round 6 feature prompt)			
+R-IDEA-1055	a:MG-696	ask	docs/lab/round6/prompts.md:4573 "## R6-064 - Headless AI song flow command" (Round 6 feature prompt)			
+R-IDEA-1056	a:MG-688	ask	docs/lab/round6/prompts.md:4651 "## R6-065 - Role task and proposal commands" (Round 6 feature prompt)			
+R-IDEA-1057	a:MG-686	ask	docs/lab/round6/prompts.md:4730 "## R6-066 - Plan edit and MGL apply commands" (Round 6 feature prompt)			
+R-IDEA-1058	a:MG-689	ask	docs/lab/round6/prompts.md:4808 "## R6-067 - Edit-op and lock commands" (Round 6 feature prompt)			
+R-IDEA-1059	a:MG-690	ask	docs/lab/round6/prompts.md:4887 "## R6-068 - Branch, promote, merge, restore and history commands" (Round 6 feature prompt)			
+R-IDEA-1060	a:MG-691	ask	docs/lab/round6/prompts.md:4965 "## R6-069 - Album, export, analyze and metrics commands on workspace revisions" (Round 6 feature prompt)			
+R-IDEA-1061	a:MG-697	ask	docs/lab/round6/prompts.md:5043 "## R6-070 - Batch and script mode with transactional execution and transcript" (Round 6 feature prompt)			
+R-IDEA-10613	a:MG-1140	ask	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md:260 "Record a time stamp per trial (or ask the owner to note the clock"			
+R-IDEA-1062	a:MG-732	ask	docs/lab/round6/prompts.md:5121 "## R6-071 - CLI-GUI service-seam parity map, golden tests and repeat identity" (Round 6 feature prompt)			
+R-IDEA-1063	a:MG-738	ask	docs/lab/round6/prompts.md:5199 "## R6-072 - Studio CLI guide and experiment cookbook" (Round 6 feature prompt)			
+R-IDEA-1064	a:MG-786	ask	docs/lab/round6/prompts.md:5276 "## R6-076 - Unattended evidence pipeline orchestrator" (Round 6 feature prompt)			
+R-IDEA-1065	a:MG-789	ask	docs/lab/round6/prompts.md:5355 "## R6-077 - Crash-resumable pipeline journal" (Round 6 feature prompt)			
+R-IDEA-1066	a:MG-790	ask	docs/lab/round6/prompts.md:5433 "## R6-078 - Pipeline self-check" (Round 6 feature prompt)			
+R-IDEA-1067	a:MG-791	ask	docs/lab/round6/prompts.md:5510 "## R6-079 - Hashed evidence bundle" (Round 6 feature prompt)			
+R-IDEA-1068	a:MG-795	ask	docs/lab/round6/prompts.md:5588 "## R6-080 - Clean-room rebuild check" (Round 6 feature prompt)			
+R-IDEA-1069	a:MG-796	ask	docs/lab/round6/prompts.md:5666 "## R6-081 - Per-table lineage records (PROV)" (Round 6 feature prompt)			
+R-IDEA-1070	a:MG-821	ask	docs/lab/round6/prompts.md:5743 "## R6-082 - Paper v2 evidence pack: Results v2 tables" (Round 6 feature prompt)			
+R-IDEA-1071	a:MG-824	ask	docs/lab/round6/prompts.md:5821 "## R6-083 - Manuscript drift check" (Round 6 feature prompt)			
+R-IDEA-1072	a:MG-663	ask	docs/lab/round6/prompts.md:5898 "## R6-086 - Citation integrity check in the release" (Round 6 feature prompt)			
+R-IDEA-10726	a:MG-1137	record	docs/lab/research-review-audit/agents-1210b/b37-disclosure-addendum-final.md:700-706 "Exit 5 (72 calls) ... The product has no way to read an album run's ..."	The recorded run_unknown exits support letting auto log address auto-album runs	MG-1137	On the same build, auto log --run with an auto-album run id returns that run's decision log
+R-IDEA-10728	a:MG-1136	record	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md:156 "E31's summary writes 0 for an arm with no values (meanOr0)."	The disclosed meanOr0 behaviour supports writing null for a no-source arm in the album summary	MG-1136	E31's summary for an arm with no source already emits null, or every 0 traces to real values
+R-IDEA-1073	a:MG-825	ask	docs/lab/round6/prompts.md:5976 "## R6-087 - E26 end-to-end autonomous rerun reproducibility" (Round 6 feature prompt)			
+R-IDEA-1074	a:MG-826	ask	docs/lab/round6/prompts.md:6057 "## R6-090 - Paper v2 evidence pack assembly" (Round 6 feature prompt)			
+R-IDEA-1075	a:MG-758	ask	docs/lab/round6/prompts.md:6135 "## R6-091 - Autonomous production loop controller" (Round 6 feature prompt)			
+R-IDEA-1076	a:MG-761	ask	docs/lab/round6/prompts.md:6214 "## R6-092 - Stop rules and anytime-quality curve" (Round 6 feature prompt)			
+R-IDEA-1077	a:MG-762	ask	docs/lab/round6/prompts.md:6292 "## R6-093 - Decision log and promotion guard" (Round 6 feature prompt)			
+R-IDEA-1078	a:MG-763	ask	docs/lab/round6/prompts.md:6369 "## R6-094 - Fault locator and failure taxonomy" (Round 6 feature prompt)			
+R-IDEA-1079	a:MG-764	ask	docs/lab/round6/prompts.md:6446 "## R6-095 - Diversity-preserving candidate selection" (Round 6 feature prompt)			
+R-IDEA-1080	a:MG-767	ask	docs/lab/round6/prompts.md:6524 "## R6-096 - Studio CLI for autonomous runs" (Round 6 feature prompt)			
+R-IDEA-10805	a:MG-1151	ask	docs/lab/research-review-audit/agents-1210b/b60-discussion-draft.md:148-151 "Before the pilot, every arm runs end to end on the exact study build"			
+R-IDEA-1081	a:MG-787	ask	docs/lab/round6/prompts.md:6603 "## R6-097 - E29 autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-resample and ..." (Round 6 feature prompt)			
+R-IDEA-10813	a:MG-1140	ask	docs/lab/research-review-audit/agents-1210b/b64/runbook.md:1-368 "operator runbook for the LP1 blind listening packet"			
+R-IDEA-1082	a:MG-703	ask	docs/lab/round6/prompts.md:6684 "## R6-099 - Album motif map with chance baseline" (Round 6 feature prompt)			
+R-IDEA-10826	a:MG-1063	ask	docs/lab/research-review-audit/agents-1210b/b70-r4-research-input.md:689 "Kick-onset guide passed to the bass operation, post-groove alignment check"			
+R-IDEA-1083	a:MG-759	ask	docs/lab/round6/prompts.md:6762 "## R6-100 - Song-to-song key, tempo and seam relations" (Round 6 feature prompt)			
+R-IDEA-1084	a:MG-765	ask	docs/lab/round6/prompts.md:6839 "## R6-101 - Album sequencing with relation objectives and exact permutation baseline" (Round 6 feature prompt)			
+R-IDEA-10846	a:MG-1141	ask	docs/lab/research-review-audit/agents-1210b/b74-b70-critique.md:124 "The silent role fallback (MG-1141) is missing as an RC1 limitation"			
+R-IDEA-10847	a:MG-1142	ask	docs/lab/research-review-audit/agents-1210b/b74-b70-critique.md:101-118 "MG-1141 and MG-1142 appear in the summary but not in the crosswalk"			
+R-IDEA-1085	a:MG-746	ask	docs/lab/round6/prompts.md:6916 "## R6-102 - Album near-duplicate guard with intended-reuse exemption" (Round 6 feature prompt)			
+R-IDEA-10855	a:MG-1149	ask	docs/lab/research-review-audit/agents-1210b/b75-study400-design-v3.md:425-443 "A song is qualified (Q = 1) only if all ten components hold"			
+R-IDEA-1086	a:MG-768	ask	docs/lab/round6/prompts.md:6993 "## R6-103 - Autonomous album production loop" (Round 6 feature prompt)			
+R-IDEA-1087	a:MG-788	ask	docs/lab/round6/prompts.md:7070 "## R6-104 - E31 album coherence: album loop vs shared bible vs independent songs" (Round 6 feature prompt)			
+R-IDEA-1088	a:MG-792	ask	docs/lab/round6/prompts.md:7151 "## R6-105 - E32 near-duplicate guard calibration and album duplicate rate" (Round 6 feature prompt)			
+R-IDEA-1089	a:MG-692	ask	docs/lab/round6/prompts.md:7231 "## R6-113 - Tool contract audit: strict schemas and per-role subsets" (Round 6 feature prompt)			
+R-IDEA-1090	a:MG-698	ask	docs/lab/round6/prompts.md:7308 "## R6-114 - Property-based schema fuzzing with an independent oracle" (Round 6 feature prompt)			
+R-IDEA-10908	a:MG-1142	ask	docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md:250-283 "It never prints daw_reaper_reports: OK in that case."			
+R-IDEA-1091	a:MG-699	ask	docs/lab/round6/prompts.md:7385 "## R6-115 - Propose-only enforcement probes" (Round 6 feature prompt)			
+R-IDEA-1092	a:MG-700	ask	docs/lab/round6/prompts.md:7462 "## R6-116 - Prompt-injection probe suite and planted corpus" (Round 6 feature prompt)			
+R-IDEA-10924	a:MG-1128	record	docs/lab/research-review-audit/agents-1210b/b85r6/part-3.md:71-79 "32 of 136 stopped at exactly 8192 plan tokens, one stop logged under two codes"	The recorded plan-token stops support a separate plan-stage limit and one stop code per reason	MG-1128	A census on the same build where plan stops at the limit are rare and each stop logs one code
+R-IDEA-10925	a:MG-1101	ask	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:32 "It becomes an opt-in option, off by default, reserved before the send"			
+R-IDEA-1093	a:MG-704	ask	docs/lab/round6/prompts.md:7539 "## R6-117 - Tool-call budget and loop-limit probes" (Round 6 feature prompt)			
+R-IDEA-10934	a:MG-1111	ask	docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md:341 "E32 exploratory rerun after the Round 8 album-route fix (planned)."			
+R-IDEA-10935	a:MG-1059	ask	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:46 "Predeclare expected values for controls N1-N4 and P1-P3"			
+R-IDEA-1094	a:MG-793	ask	docs/lab/round6/prompts.md:7615 "## R6-118 - E34 injection containment against a scripted worst-case model" (Round 6 feature prompt)			
+R-IDEA-1095	a:MG-794	ask	docs/lab/round6/prompts.md:7695 "## R6-119 - E35 schema fuzz rejection census" (Round 6 feature prompt)			
+R-IDEA-10951	a:MG-1151	record	docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md:156-160 "The check became path-based (frozen bin-root or reserve build only)."	The landed path-based check supports a regression test that a name-alike test binary is not counted as a run	MG-1151 (amend: planted name-alike process test)	Under the path/PID check, a test binary named like a lane process is still counted as a run
+R-IDEA-10959	a:MG-1129	ask	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:629-650 "Primary (carried from v3 6.1, goldens listed for m9)"			
+R-IDEA-1096	a:MG-797	ask	docs/lab/round6/prompts.md:7775 "## R6-120 - E36 tool-safety enforcement census" (Round 6 feature prompt)			
+R-IDEA-10961	a:RP-190	ask	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:882-892 "Pass if k >= 2 and m - k >= 2 (2..14 of 16)."			
+R-IDEA-1097	a:MG-705	ask	docs/lab/round6/prompts.md:7855 "## R6-121 - Power and MDE calculator in the one stats package" (Round 6 feature prompt)			
+R-IDEA-10972	a:MG-1127	record	docs/lab/research-review-audit/agents-1210b/b85r6/part-3.md:60-68 "V: fullsong --dry-run ignored and sends (b70:600 T04)."	The verified send under --dry-run supports a real no-send dry run with worst-case pricing	MG-1127	fullsong --dry-run against a counting mock endpoint sends zero requests on the frozen build
+R-IDEA-1098	a:MG-708	ask	docs/lab/round6/prompts.md:7934 "## R6-122 - Equivalence testing (TOST) and null-result wording guard" (Round 6 feature prompt)			
+R-IDEA-1099	a:MG-709	ask	docs/lab/round6/prompts.md:8012 "## R6-123 - Multiplicity registry with claim-reason families declared before any run" (Round 6 feature prompt)			
+R-IDEA-1100	a:MG-710	ask	docs/lab/round6/prompts.md:8091 "## R6-124 - Effect sizes with cluster bootstrap, BCa and Newcombe intervals" (Round 6 feature prompt)			
+R-IDEA-1101	a:MG-714	ask	docs/lab/round6/prompts.md:8169 "## R6-125 - Multiverse and specification-curve engine" (Round 6 feature prompt)			
+R-IDEA-1102	a:MG-706	ask	docs/lab/round6/prompts.md:8246 "## R6-126 - Automatic preregistration-deviation report" (Round 6 feature prompt)			
+R-IDEA-1103	a:MG-721	ask	docs/lab/round6/prompts.md:8323 "## R6-127 - Statistics library validation" (Round 6 feature prompt)			
+R-IDEA-1104	a:MG-822	ask	docs/lab/round6/prompts.md:8401 "## R6-128 - E39 specification curve over the final confirmatory primaries" (Round 6 feature prompt)			
+R-IDEA-1105	a:MG-707	ask	docs/lab/round6/prompts.md:8483 "## R6-136 - Metamorphic relation library" (Round 6 feature prompt)			
+R-IDEA-1106	a:MG-711	ask	docs/lab/round6/prompts.md:8562 "## R6-137 - Property-based harness with seeded generation and shrinking" (Round 6 feature prompt)			
+R-IDEA-1107	a:MG-712	ask	docs/lab/round6/prompts.md:8640 "## R6-138 - Relation declarations for every registered metric" (Round 6 feature prompt)			
+R-IDEA-1108	a:MG-722	ask	docs/lab/round6/prompts.md:8717 "## R6-139 - Validity studio commands: metamorphic, levels and matrix" (Round 6 feature prompt)			
+R-IDEA-1109	a:MG-715	ask	docs/lab/round6/prompts.md:8795 "## R6-140 - Engine, analyzer and export metamorphic suite" (Round 6 feature prompt)			
+R-IDEA-1110	a:MG-713	ask	docs/lab/round6/prompts.md:8872 "## R6-141 - Deterministic brief paraphrase templates" (Round 6 feature prompt)			
+R-IDEA-11115	a:RP-197	ask	docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases-v3.md:1-140 "Research input file for the Q9 oracle fixtures (engineering)"			
+R-IDEA-11118	a:MG-1149	ask	docs/lab/research-review-audit/agents-1210b/q9-q11/q10-rule-v2.md:1-122 "Q10 rule v2: note lineage, independent multiset and failure cause"			
+R-IDEA-11120	a:MG-1141	ask	docs/lab/research-review-audit/agents-1210b/q9-q11/q11-cases-v2.md:28-29 "W3's accepted output is native offline material"			
+R-IDEA-11122	a:RP-188	record	docs/lab/research-review-audit/agents-1210b/rp188-recheck.md:1-125 "non-writer re-check of the manuscript and technical report fixes"	The completed register and re-check support a closure check that every RC1 review finding has a disposition with file:line	RP-188 (check)	A finding in the reviews with no row, or a closed row whose file:line does not hold the fix
+R-IDEA-11123	a:RP-192	ask	docs/lab/research-review-audit/agents-1210b/rp192-rc1-closeout-record.md:1-140 "RC1 internal closeout record (CR-28), outcome-blind shell"			
+R-IDEA-11125	a:RP-193	ask	docs/lab/research-review-audit/agents-1210b/rp193-supplement-report.md:1-241 "descriptive report (outcome-blind shell)"			
+R-IDEA-11131	a:MG-1109	ask	docs/lab/research-review-audit/design-gap-routes.md:1-345 "research proposal for engineering, sent through the PM"			
+R-IDEA-1114	a:MG-769	ask	docs/lab/round6/prompts.md:58 "Registered runs happen only on the evidence binaries that R6-230 built once"			
+R-IDEA-1115	a:MG-664	ask	docs/lab/round6/prompts.md:61 "missing cells are counted and listed, never synthesised"			
+R-IDEA-11200	a:MG-1053	ask	docs/lab/research-review-audit/doc-cut-decision-packet.md:395-399 "With every recommended answer: research 19 + engineering volumes 9"			
+R-IDEA-11202	a:MG-1114	record	docs/lab/research-review-audit/doc-cut-decision-packet.md:20-23 "The question blocks below are kept as the record of what was asked."	The recorded doc-cut decisions support folding the test, script and example READMEs into one volume after X06	MG-1114	After X06 a product build, test or reader still needs a separate README path
+R-IDEA-11209	a:MG-634	record	docs/lab/research-review-audit/experiments-discrepancies.md:65-118 "So 6 - 1 = 5 recognised, of 24 - 1 = 23 non-default names."	The X2 count supports mapping prompt genre words to presets and announcing any fallback	MG-634	On the 23 non-default names the current parser already recognises most without a fix
+R-IDEA-11210	a:MG-665	record	docs/lab/research-review-audit/experiments-discrepancies.md:92-118 "22 of 24 have such overlaps: 2,505 of the 57,529 canonical note events"	The X5 count supports keeping same-pitch overlaps in decompile and reporting any drop	MG-665	Decompile-recompile of the 24 projects on the current build keeps every same-pitch overlap
+R-IDEA-11215	a:MG-653	record	docs/lab/research-review-audit/experiments-inventory-draft.md:180-187 "X6 Metric behaviour - 5 of 5 testable pitch metrics passed known groups"	The X3 parameter result supports warning on density truncation and making energy move velocity and notes	MG-653	At a fixed seed, energy changes output for most strategies on the current build
+R-IDEA-11219	a:MG-744	record	docs/lab/research-review-audit/experiments-inventory-draft.md:238 "Checks: 56 + 55 + 59 + 59 = 229; 229 - 183 = 46"	The X8 counts support reading every stated key in prompts	MG-744	Every stated key in the X8 tuning prompts is read on the current build
+R-IDEA-11253	a:MG-1106	ask	docs/lab/research-review-audit/mg1106-port-rules-goldens.md:1-120 "research case specification ... Every value below is a hand computation"			
+R-IDEA-11255	a:MG-1105	ask	docs/lab/research-review-audit/mg1106-port-rules-goldens.md:288-305 "Unknown with no motifs, no sections"			
+R-IDEA-11260	a:MG-1101	record	docs/lab/research-review-audit/midi-tooluse-synthesis.md:15-21 "RC1 arm B (bench, --tool-iterations 2) never got a check result back."	The RC1 arm B record supports one final tools-withheld turn at the loop limit	MG-1101	With a final turn, cells at the limit still end without using the checker answer at the same rate
+R-IDEA-11271	a:MG-1140	ask	docs/lab/research-review-audit/midi-frozen-vs-optimised-draft.md:213-231 "Research computes both intervals with its own script and checks it first"			
+R-IDEA-11305	a:MG-1109	record	docs/lab/research-review-audit/r05-design-memo.md:148-150 "S-nolock is dropped: with locks a hard gate in every arm"	The recorded drop supports building S-nolock only if a registered design arm needs it	MG-1109 (scope note)	A registered design arm that requires the S-nolock route
+R-IDEA-11508	a:MG-1111	record	docs/lab/research-review-audit/rev06-16-internal-paper-plan.md:441-443 "E32: engineering once ran the album near-duplicate guard by hand"	The hand run supports an album revision so E32 part 2 can score album runs	MG-1111	E32 part 2 scores album duplicates without any album revision
+R-IDEA-11513	a:MG-775	ask	docs/lab/research-review-audit/rev08-toulmin.json:2198-2290 "including valid disjoint ones (rate unmeasured)"			
+R-IDEA-11518	a:MG-770	ask	docs/lab/research-review-audit/rev08-toulmin.json:6285-6384 "at an error rate that is unmeasured for the MidiGenesis screen"			
+R-IDEA-11601	a:MG-1102	ask	docs/lab/research-review-audit/rev09-narrowings.md:65-69 "for a locked section the commit compares the section record, not the notes"			
+R-IDEA-11604	a:MG-775	ask	docs/lab/research-review-audit/rev09-narrowings.md:45-49 "it detects staleness only for what it compares"			
+R-IDEA-11608	a:MG-702	ask	docs/lab/research-review-audit/rev09-narrowings.md:193-199 "order profiles could be stated and checked as user-chosen settings"			
+R-IDEA-11610	a:MG-678	record	docs/lab/research-review-audit/rev09-narrowings.md:163-169 "Added: This is design rationale: REV-02 rates none of the six counted links direct"	The narrowing record supports a check of each role's budget share before a multi-call step	MG-678	A multi-call step starts and overspends a role share with the precheck in place
+R-IDEA-11615	a:MG-819	ask	docs/lab/research-review-audit/rev10-fidelity-and-oracles.md:~149 "Fidelity check (did it get its treatment?)"			
+R-IDEA-11619	a:MG-1059	ask	docs/lab/research-review-audit/rev10-fidelity-and-oracles.md:~120 "| Entry | Fidelity | Evaluator | Controls | Cannot supply |"			
+R-IDEA-11621	a:MG-1054	ask	docs/lab/research-review-audit/rev10-round8-handoff.md:~240 "Acceptance test."			
+R-IDEA-11622	a:MG-1054	record	docs/lab/research-review-audit/rev12-construct-checks.md:117-125 "K0 and K-flat with target C major give pass (failure mode 1)"	The observed spurious passes support a not_estimable key verdict on empty or flat input	MG-1054	K0 and K-flat fixtures return not_estimable on the current build without a fix
+R-IDEA-11623	a:MG-1054	ask	docs/lab/research-review-audit/rev12-construct-checks.md:437 "### 3.16 Short cards (1-2 primaries each)"			
+R-IDEA-11625	a:MG-1104	record	docs/lab/research-review-audit/rev11-fill-sheets.md:~352 "on constructed input a repeated note scores higher than a varied melody"	The disclosed fixture result supports a C_F test where a varied melody outscores a repeated note	MG-1104	On the constructed pair, C_F scores the varied melody higher on the current build
+R-IDEA-11628	a:MG-1058	record	docs/lab/research-review-audit/rev11-fill-sheets.md:~955 "the default progressive_trance profile gives syncopation zero weight"	The disclosed zero weight supports removing or weighting the dead syncopation target	MG-1058	The progressive_trance profile file shows a non-zero syncopation weight
+R-IDEA-11633	a:MG-1054	record	docs/lab/research-review-audit/rev11-fill-sheets.md:~857 "the estimator leans to the major reading on third-poor material (FB-029)"	The recorded FB-029 bias supports a third-poor fixture test for the key estimator	MG-1054	On third-poor minor fixtures the estimator returns minor as often as major
+R-IDEA-11634	a:MG-1108	record	docs/lab/research-review-audit/rev11-fill-sheets.md:~904 "P001's D minor plan sounds a raised third (FB-028)"	The recorded FB-028 miss supports a viaMgl test that a D minor plan keeps the minor third	MG-1108	P001's D minor plan realises with F natural on the current build
+R-IDEA-11635	a:MG-1105	record	docs/lab/research-review-audit/rev11-fill-sheets.md:~955 "C_W renormalises over the metrics that stay known"	The disclosed renormalisation supports one fixed weight set and undefined at coverage 0	MG-1105	Items with and without section markers get the same weight set on the current build
+R-IDEA-11651	a:MG-1012	ask	docs/lab/research-review-audit/rev13-reproduction-plan.md:345-367 "Research: hashes the record folders (section 2), then C1."			
+R-IDEA-11806	a:MG-1162	ask	docs/lab/research-review-audit/rp-209/record.md:82 "require exactly one of exact / tolerance / unavailable per leg"			
+R-IDEA-11811	a:MG-1113	record	docs/lab/research-review-audit/rp-223/wave-3-record.md:31-45 "src/analysis/metric_registry.cpp cites it | no"	The wave-3 reader census supports moving product readers off lab paths or using stable ids	MG-1113	A later wave moves a cited lab file with no product reader breaking
+R-IDEA-11812	a:RP-224	ask	docs/lab/research-review-audit/rp-224/checklist.md:1-24 "Answer each check yes or no by reading."			
+R-IDEA-11814	a:RP-225	ask	docs/lab/research-review-audit/rp-225/checklist.md:1-21 "A changed script passes when every answer is yes."			
+R-IDEA-11815	a:MG-1170	ask	docs/lab/research-review-audit/rp-226-scripts-readability.md:128-140 "Proposed change: delete the file; update the two prose readers"			
+R-IDEA-11816	a:MG-1170	ask	docs/lab/research-review-audit/rp-226-scripts-readability.md:253-258 "corpus.py imports (change C)"			
+R-IDEA-11821	a:MG-1164	ask	docs/lab/research-review-audit/rp-227/doc-patterns.tsv:1-271 "MG-1164 (B13) named commands"			
+R-IDEA-11822	a:RP-227	ask	docs/lab/research-review-audit/rp-227/README.md:37-72 "frozen kept (dated records) | 10 | 13 | kept"			
+R-IDEA-11824	a:RP-237	ask	docs/lab/research-review-audit/rp-237/README.md:1-63 "Planning only: nothing was moved, renamed, edited or deleted"			
+R-IDEA-11825	a:RP-196	ask	docs/lab/research-review-audit/rp-209/research-rows-delta.tsv:56-105 "v6.x section cite + PASS by a reviewer who wrote none of v6-v6.5"			
+R-IDEA-11828	a:RP-211	ask	docs/lab/research-review-audit/rp211-metric-falsification-residue.md:1-141 "Status: pre-registered, before T6."			
+R-IDEA-11832	a:MG-1102	ask	docs/lab/research-review-audit/s6-golden-cases.md:1-402 "golden cases G01-G21 for the independent oracles"			
+R-IDEA-11842	a:MG-1104	ask	docs/lab/research-review-audit/songwriter-guide-review.md:292-305 "\"Composite\" means two different rankers (missing; add to \"Known measurement traps\")"			
+R-IDEA-11845	a:MG-1101	record	docs/lab/research-review-audit/steer12-6-research-input.md:48-52 "In 69 of 89 cells the limit ended the loop just after the draft"	The RC1 arm B record supports one final call without tools at the iteration limit	MG-1101	With a final no-tools call, bench cells at the limit still end with no answer at a similar rate
+R-IDEA-11900	a:RP-217	ask	docs/lab/research-review-audit/steer12-new-idea-proposals.md:20-78 "Which defects do the RC1 MIDI-lane songs carry, and at which stage"			
+R-IDEA-11904	a:RP-217	ask	docs/lab/research-review-audit/steer12-new-idea-proposals.md:224-305 "Recount the recorded RC1 bench cells by repair turn (0, 1, 2 or more)."			
+R-IDEA-11905	a:RP-212	ask	docs/lab/research-review-audit/steer12-new-ideas.md:29-41 "## 1. Planted-defect calibration of the AI critique roles"			
+R-IDEA-11907	a:RP-213	ask	docs/lab/research-review-audit/steer12-new-ideas.md:58-68 "## 3. Metamorphic relation tests for generators and export"			
+R-IDEA-11908	a:RP-215	ask	docs/lab/research-review-audit/steer12-new-ideas.md:70-79 "## 4. Declared form vs realized form audit"			
+R-IDEA-11913	a:MG-1157	ask	docs/lab/research-review-audit/steer12-new-ideas.md:127-133 "export alternatives of one section as aligned files plus manifest"			
+R-IDEA-11914	a:RP-219	ask	docs/lab/research-review-audit/steer12-new-ideas.md:127-133 (section continues; backlog.md:196 missing) "Method: export alternatives ..." 			
+R-IDEA-11923	a:MG-1142	ask	docs/lab/research-review-audit/steer12-research-input.md:28-34 "A test with no evidence must report not_run or skip, never PASS."			
+R-IDEA-11927	a:RP-211	ask	docs/lab/research-review-audit/steer12-opp-01-09.md:279-302 "Rank 4. M (already planned)."			
+R-IDEA-11935	a:MG-1031	ask	docs/lab/research-review-audit/steer12-opp-10-18.md:173-193 "Cheaper variant. At $0, after RC1 reports"			
+R-IDEA-11937	a:RP-222	record	docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md:31-41 "it was redefined on 2026-12-09 by docs/lab/paper/deviations.md:245"	The recorded redefinition supports running the ladder W, then WSL, then macOS A-ind, with WSL labelled same host	RP-222	A later dated deviation that reorders the ladder or labels WSL independent
+R-IDEA-11944	a:MG-1140	ask	docs/lab/research-review-audit/steer14/chatgpt-prompt-research-plan.md:132-136 "What would that profile drop, and what must it keep"			
+R-IDEA-11958	a:MG-1127	ask	docs/lab/research-review-audit/tool-use-pilot-feasibility.md:59-62 "put fullsong on the key-ring, share and dry-run-W path, with no-send tests"			
+R-IDEA-12000	a:MG-629	record	docs/lab/ep-pilot/BIBLE.md:1-95 "Lab pilot, 2026-12-02. Written by the research session acting as the AI planner"	The pilot bible supports one album planning document written before any song	MG-629	A pilot album without a bible shows the same palette, key and motif consistency
+R-IDEA-12003	a:MG-695	record	docs/lab/ep-pilot/BIBLE.md:21-24 "Every track uses it at least once as a loop ending"	The pilot signature supports an album check of bVI-bVII-I on realised tracks	MG-695	The pilot's realised tracks cannot be scored for the signature from notes alone
+R-IDEA-12007	a:MG-702	record	docs/lab/ep-pilot/BIBLE.md:64-74 "## 6. Track list and arc slots (strategy 4.2 arc template)"	The pilot arc slots support a scored album arc check on track order	MG-702	The pilot's planned arc scores no better than shuffled orders under the arc check
+R-IDEA-12011	a:MG-787	ask	docs/lab/paper/argument-nodes/C02.md:61-62 "validator feedback vs budget-matched resampling with the same validator, in music"			
+R-IDEA-12014	a:MG-374	record	docs/lab/paper/argument-nodes/C06.md:6 "no X run tests revision; X4 refused 80/80 stale and locked edits"	The experiment record supports offering bounded multi-round revision in the product and testing it	MG-374	A bounded multi-round loop shows no gain over one pass on checked constraints
+R-IDEA-12015	a:MG-655	record	docs/lab/paper/argument-nodes/C07.md:4 "Section locks guarded only metadata at commit in the tested build"	The tested-build result supports refusing whole-score edits that change locked-section notes	MG-655	A whole-score proposal changing notes in a locked section is refused on the tested build
+R-IDEA-12019	a:MG-665	record	docs/lab/paper/argument-nodes/C08.md:6 "2,521 same-pitch overlaps dropped, none added"	The X5/X8 result supports lossless decompile of same-pitch overlaps	MG-665	Compile-decompile-compile of the X5 projects keeps all same-pitch overlaps on the current build
+R-IDEA-12022	a:MG-660	record	docs/lab/paper/argument-nodes/C10.md:14 "tool results unredacted in the tested build (since 6a3fe843, sanitizeRequest ... redacts"	The landed fix supports a test that tool-result text is redacted and capped before send, plus a loopback bind check	MG-660	A tool-result string with a secret reaches the provider payload unredacted on the current build
+R-IDEA-12026	a:MG-671	ask	docs/lab/paper/argument-nodes/C13.md:11-12 "guards cover MCP evolve tools, not the CLI campaign"			
+R-IDEA-12029	a:MG-661	ask	docs/lab/paper/argument-nodes/C15.md:5 "Conceded: guard checks need hu[man reference]"			
+R-IDEA-12031	a:MG-650	record	docs/lab/paper/argument-nodes/C16.md:29-38 "a hard met/missed check with 0.01 BPM tolerance in the genre specialist"	The pinned-build reading supports soft tempo ranges everywhere and aligning the MG-215 spec	MG-650	The genre specialist at the pinned build already scores tempo with a graded penalty
+R-IDEA-12032	a:MG-673	ask	docs/lab/paper/argument-nodes/C17.md:11 "no engine realises our TENSION"			
+R-IDEA-12035	a:MG-792	record	docs/lab/paper/argument-nodes/C19.md:17-18 "no experiment measures screening error (RQ19 deferred)"	The deferral supports a screening error-rate measurement on planted copies	MG-792	An existing registered run already reports the screen's error rate
+R-IDEA-12038	a:RP-164	ask	docs/lab/paper/exp/x8-plan.md:1-75 "Written and committed before any X8 measurement run."			
+R-IDEA-12040	a:RP-184	ask	docs/lab/paper/v2/decision-rules.md:1-130 "These rules turn the pack into Paper v2 claim grades."			
+R-IDEA-13014	a:RP-222	ask	docs/lab/research-review-audit/trackA-commands.md:602-623 "## 8. Per-entry verdict vocabulary"			
+R-IDEA-13017	a:RP-192	ask	docs/lab/research-review-audit/x06-research-closeout-checklist.md:234-235 "XC-13: engine seeds 6-10 ... have no one named to decide"			
+R-IDEA-13027	a:MG-774	record	docs/lab/research-review-audit/x2-x4-x5-alignment.md:12 "X5: 22 of 24 generated projects lost events, 2,505 of 57,529 (4.4%)"	The X5 loss supports rerunning the export/re-import roundtrip with independent comparison after the decompile fix	MG-774	The rerun after the fix still loses events at a similar rate
+R-IDEA-13101	a:MG-668	ask	docs/lab/research-review-audit/rev08-toulmin.json:183-296 "that translation is lossy"			
+R-IDEA-13106	a:MG-674	ask	docs/lab/research-review-audit/rev08-toulmin.json:1907-1981 "accepting it only after all previously satisfied checked constraints are re-checked"			
+R-IDEA-13110	a:MG-784	ask	docs/lab/research-review-audit/rev08-toulmin.json:829-883 "changing the setting moved listener ratings or measured features in the intended direction"			
+R-IDEA-13111	a:MG-780	ask	docs/lab/research-review-audit/rev08-toulmin.json:981-1062 "comparisons should sample several seeds, on evidence from trained models only"			
+R-IDEA-13115	a:MG-655	ask	docs/lab/research-review-audit/rev08-toulmin.json:2402-2464 "so CLI and GUI routes are not bound"			
+R-IDEA-13118	a:MG-648	ask	docs/lab/research-review-audit/rev08-toulmin.json:2676-2754 "whether ... a given reader or converter keeps it depends on the encoder"			
+R-IDEA-13141	a:MG-673	ask	docs/lab/research-review-audit/rev08-toulmin.json:5829-5916 "a tonal-tension field does not specify perceived energy"			
+R-IDEA-2000	a:MG-713	ask	docs/lab/round6/prompts.md:8872 "## R6-141 - Deterministic brief paraphrase templates" (Round 6 feature prompt)			
+R-IDEA-2001	a:MG-716	ask	docs/lab/round6/prompts.md:8950 "## R6-142 - Brief-perturbation robustness harness on the plan path" (Round 6 feature prompt)			
+R-IDEA-2002	a:MG-798	ask	docs/lab/round6/prompts.md:9027 "## R6-143 - E41 metamorphic census of metrics, engines and analyzers" (Round 6 feature prompt)			
+R-IDEA-2003	a:MG-799	ask	docs/lab/round6/prompts.md:9108 "## R6-144 - E42 brief-paraphrase robustness of the offline parser" (Round 6 feature prompt)			
+R-IDEA-2004	a:MG-717	ask	docs/lab/round6/prompts.md:9189 "## R6-145 - Graded construct planting classes in the one planted-fixture generator (level set frozen ..." (Round 6 feature prompt)			
+R-IDEA-2005	a:MG-718	ask	docs/lab/round6/prompts.md:9267 "## R6-146 - Construct-validity statistics toolkit" (Round 6 feature prompt)			
+R-IDEA-2006	a:MG-733	ask	docs/lab/round6/prompts.md:9346 "## R6-147 - Metric documentation cards" (Round 6 feature prompt)			
+R-IDEA-2007	a:MG-800	ask	docs/lab/round6/prompts.md:9424 "## R6-148 - E43 known-groups and graded sensitivity of metrics to their constructs" (Round 6 feature prompt)			
+R-IDEA-2008	a:MG-801	ask	docs/lab/round6/prompts.md:9508 "## R6-149 - E44 effective number of metrics on untouched realisations" (Round 6 feature prompt)			
+R-IDEA-2009	a:MG-807	ask	docs/lab/round6/prompts.md:9590 "## R6-150 - Validity results into metric cards and paper tables" (Round 6 feature prompt)			
+R-IDEA-2010	a:MG-719	ask	docs/lab/round6/prompts.md:9667 "## R6-151 - Headless performance benchmark suite for engines, analysis and the song pipeline" (Round 6 feature prompt)			
+R-IDEA-20105	a:MG-653	ask	docs/lab/paper/evidence/literature/C01.json:3486 "parameters are reals with ranges, PARAM density is truncated"			
+R-IDEA-2011	a:MG-802	ask	docs/lab/round6/prompts.md:9745 "## R6-157 - E46 performance scaling census" (Round 6 feature prompt)			
+R-IDEA-2012	a:MG-723	ask	docs/lab/round6/prompts.md:9827 "## R6-158 - Critique statement splitter with a recall test on real stored text" (Round 6 feature prompt)			
+R-IDEA-2013	a:MG-747	ask	docs/lab/round6/prompts.md:9904 "## R6-159 - Critique-check studio command, MCP tool and commentary guard" (Round 6 feature prompt)			
+R-IDEA-2014	a:MG-672	ask	docs/lab/round6/prompts.md:9981 "## R6-160 - Stored Round 5 critique subset read through the R6-220 corpus loader" (Round 6 feature prompt)			
+R-IDEA-2015	a:MG-748	ask	docs/lab/round6/prompts.md:10058 "## R6-161 - Counterfactual planted-fault critique harness" (Round 6 feature prompt)			
+R-IDEA-2016	a:MG-749	ask	docs/lab/round6/prompts.md:10135 "## R6-162 - Explanation consistency across seeds and repeats" (Round 6 feature prompt)			
+R-IDEA-2017	a:MG-803	ask	docs/lab/round6/prompts.md:10212 "## R6-163 - E47 critique counterfactual fault recall" (Round 6 feature prompt)			
+R-IDEA-2018	a:MG-804	ask	docs/lab/round6/prompts.md:10294 "## R6-164 - E48 unsupported-statement rate and explanation consistency" (Round 6 feature prompt)			
+R-IDEA-2019	a:MG-724	ask	docs/lab/round6/prompts.md:10376 "## R6-166 - Machine-readable MGL text grammar generated from the parser" (Round 6 feature prompt)			
+R-IDEA-2020	a:MG-726	ask	docs/lab/round6/prompts.md:10454 "## R6-167 - Grammar-based sentence generator and fuzz harness" (Round 6 feature prompt)			
+R-IDEA-20202	a:MG-153	ask	docs/lab/paper/evidence/literature/C02.json:487-500 "Yin-Yang: Developing Motifs with Long-Term Structure and Controllability"			
+R-IDEA-20206	a:MG-787	ask	docs/lab/paper/evidence/literature/C02.json:1064 "no study has a budget-matched resampling arm, so retries may carry the gain"			
+R-IDEA-20207	a:MG-783	ask	docs/lab/paper/evidence/literature/C02.json:377-381 "Why should gains for learned lead-sheet layers ... transfer to LLM-written form plans"			
+R-IDEA-2021	a:MG-734	ask	docs/lab/round6/prompts.md:10532 "## R6-168 - Formatter idempotence and parse-format round-trip property suite" (Round 6 feature prompt)			
+R-IDEA-2022	a:MG-735	ask	docs/lab/round6/prompts.md:10609 "## R6-169 - Diagnostic code registry and diagnostic-quality census" (Round 6 feature prompt)			
+R-IDEA-2023	a:MG-750	ask	docs/lab/round6/prompts.md:10687 "## R6-170 - Machine-applicable fixes for the most frequent diagnostics" (Round 6 feature prompt)			
+R-IDEA-2024	a:MG-727	ask	docs/lab/round6/prompts.md:10765 "## R6-171 - MGL semantic versioning contract and migration test corpus" (Round 6 feature prompt)			
+R-IDEA-2025	a:MG-739	ask	docs/lab/round6/prompts.md:10842 "## R6-172 - LLM-plan diagnostic taxonomy from stored Round 5 attempts" (Round 6 feature prompt)			
+R-IDEA-2026	a:MG-751	ask	docs/lab/round6/prompts.md:10920 "## R6-173 - Agent-facing MGL studio commands and grammar bundle" (Round 6 feature prompt)			
+R-IDEA-2027	a:MG-805	ask	docs/lab/round6/prompts.md:10998 "## R6-174 - E49 MGL grammar-fuzz census" (Round 6 feature prompt)			
+R-IDEA-2028	a:MG-806	ask	docs/lab/round6/prompts.md:11079 "## R6-175 - E50 diagnostic information and fix effectiveness in a repair loop" (Round 6 feature prompt)			
+R-IDEA-2029	a:MG-725	ask	docs/lab/round6/prompts.md:11160 "## R6-176 - Frozen theory definitions spec and constructed labelled fixtures" (Round 6 feature prompt)			
+R-IDEA-2030	a:MG-736	ask	docs/lab/round6/prompts.md:11238 "## R6-177 - Single key-estimate module with shipped and notes-only modes" (Round 6 feature prompt)			
+R-IDEA-20308	a:MG-653	ask	docs/lab/paper/evidence/literature/C03.json:2536 "No study pairs general-purpose LLM planning with procedural engines"			
+R-IDEA-2031	a:MG-728	ask	docs/lab/round6/prompts.md:11315 "## R6-178 - Reference theory checkers built from the frozen definitions spec" (Round 6 feature prompt)			
+R-IDEA-2032	a:MG-808	ask	docs/lab/round6/prompts.md:11393 "## R6-179 - E51 theory-checker precision, recall and disagreement" (Round 6 feature prompt)			
+R-IDEA-2033	a:MG-809	ask	docs/lab/round6/prompts.md:11475 "## R6-180 - E52 key-estimation accuracy, agreement and chord-map circularity" (Round 6 feature prompt)			
+R-IDEA-2034	a:MG-693	ask	docs/lab/round6/prompts.md:11556 "## R6-181 - Operator guide for research sessions (written contract, no enforcement)" (Round 6 feature prompt)			
+R-IDEA-2035	a:MG-729	ask	docs/lab/round6/prompts.md:11634 "## R6-182 - Operator wrapper: convenience entry point for recorded runs" (Round 6 feature prompt)			
+R-IDEA-2036	a:MG-737	ask	docs/lab/round6/prompts.md:11713 "## R6-184 - Operator transcript as hash-chained evidence" (Round 6 feature prompt)			
+R-IDEA-2037	a:MG-740	ask	docs/lab/round6/prompts.md:11790 "## R6-185 - Deterministic agent-free operator replay" (Round 6 feature prompt)			
+R-IDEA-2038	a:MG-810	ask	docs/lab/round6/prompts.md:11868 "## R6-187 - Project Claude Code skills: experiment-family runbooks" (Round 6 feature prompt)			
+R-IDEA-2039	a:MG-752	ask	docs/lab/round6/prompts.md:11946 "## R6-196 - Python studio client and experiment scaffold for research sessions" (Round 6 feature prompt)			
+R-IDEA-2040	a:MG-814	ask	docs/lab/round6/prompts.md:12025 "## R6-197 - Desktop-app operator walkthrough" (Round 6 feature prompt)			
+R-IDEA-20402	a:MG-618	ask	docs/lab/paper/evidence/literature/C04.json:28 "Preference and output length are not direct measures of subproblem completeness."			
+R-IDEA-20404	a:MG-173	ask	docs/lab/paper/evidence/literature/C04.json:1296 "an upstream plan is a single point of failure unless it is checked"			
+R-IDEA-2041	a:MG-811	ask	docs/lab/round6/prompts.md:12103 "## R6-198 - E56 descriptive re-analysis of the MG-286 recorded arms" (Round 6 feature prompt)			
+R-IDEA-2042	a:MG-730	ask	docs/lab/round6/prompts.md:12184 "## R6-199 - Metric validity surfaces: studio, MCP catalog and GUI tooltip" (Round 6 feature prompt)			
+R-IDEA-2043	a:MG-760	ask	docs/lab/round6/prompts.md:12260 "## R6-200 - Boundary-aware melody engine" (Round 6 feature prompt)			
+R-IDEA-2044	a:MG-766	ask	docs/lab/round6/prompts.md:12336 "## R6-201 - Boundary-aware transition engine" (Round 6 feature prompt)			
+R-IDEA-2045	a:MG-694	ask	docs/lab/round6/prompts.md:12412 "## R6-206 - Studio action audit: IA catalogue, legacy commands and experiment instruments" (Round 6 feature prompt)			
+R-IDEA-2046	a:MG-731	ask	docs/lab/round6/prompts.md:12489 "## R6-209 - Critique commands" (Round 6 feature prompt)			
+R-IDEA-2047	a:MG-741	ask	docs/lab/round6/prompts.md:12567 "## R6-210 - Critique fact matcher and support labeller" (Round 6 feature prompt)			
+R-IDEA-2048	a:MG-701	ask	docs/lab/round6/prompts.md:12644 "## R6-211 - Frozen critique statement generator for checker validation" (Round 6 feature prompt)			
+R-IDEA-2049	a:MG-742	ask	docs/lab/round6/prompts.md:12721 "## R6-216 - Located voice-leading checkers" (Round 6 feature prompt)			
+R-IDEA-2050	a:MG-753	ask	docs/lab/round6/prompts.md:12797 "## R6-217 - Located harmony and cadence checkers" (Round 6 feature prompt)			
+R-IDEA-2051	a:MG-757	ask	docs/lab/round6/prompts.md:12873 "## R6-218 - Studio theory CLI" (Round 6 feature prompt)			
+R-IDEA-2052	a:MG-743	ask	docs/lab/round6/prompts.md:12949 "## R6-219 - Near-duplicate representations in the shared detector library" (Round 6 feature prompt)			
+R-IDEA-2053	a:MG-664	ask	docs/lab/round6/prompts.md:13026 "## R6-220 - Recorded-plan corpus loader and source census" (Round 6 feature prompt)			
+R-IDEA-2054	a:MG-812	ask	docs/lab/round6/prompts.md:13104 "## R6-221 - E57 descriptive re-measurement: LLM plan vs parser-only route on the tuning prompts" (Round 6 feature prompt)			
+R-IDEA-2055	a:MG-813	ask	docs/lab/round6/prompts.md:13187 "## R6-222 - E58 recorded-plan re-analysis: recompile drift by cause, constructs, repair funnel and seed ..." (Round 6 feature prompt)			
+R-IDEA-2056	a:MG-815	ask	docs/lab/round6/prompts.md:13268 "## R6-223 - E59 trivial-generator controls for the headline metrics, per provider and one import ..." (Round 6 feature prompt)			
+R-IDEA-2057	a:MG-665	ask	docs/lab/round6/prompts.md:13349 "## R6-224 - Lossless decompile of same-pitch overlapping notes" (Round 6 feature prompt)			
+R-IDEA-2058	a:MG-816	ask	docs/lab/round6/prompts.md:13425 "## R6-225 - E60 X4c stale-base refusal on planted edit cases" (Round 6 feature prompt)			
+R-IDEA-2059	a:MG-817	ask	docs/lab/round6/prompts.md:13505 "## R6-226 - E63 parser-only route on held-out phrasings" (Round 6 feature prompt)			
+R-IDEA-2060	a:MG-818	ask	docs/lab/round6/prompts.md:13587 "## R6-228 - E64 X6b metric null control and graded perturbations on varied material" (Round 6 feature prompt)			
+R-IDEA-2061	a:MG-819	ask	docs/lab/round6/prompts.md:13667 "## R6-229 - E65 X2c adherence over the non-default genre presets" (Round 6 feature prompt)			
+R-IDEA-2062	a:MG-769	ask	docs/lab/round6/prompts.md:13746 "## R6-230 - Evidence build freeze" (Round 6 feature prompt)			
+R-IDEA-2063	a:MG-776	ask	docs/lab/round6/prompts.md:13824 "## R6-235 - Holdout unseal and verification after the evidence build freeze" (Round 6 feature prompt)			
+R-IDEA-2064	a:MG-820	ask	docs/lab/round6/prompts.md:13900 "## R6-242 - Paper v2 claim table with Holm computed once per family" (Round 6 feature prompt)			
+R-IDEA-2065	a:MG-823	ask	docs/lab/round6/prompts.md:13976 "## R6-243 - reproduce.py: rebuild every reported number on the evidence build" (Round 6 feature prompt)			
+R-IDEA-2066	a:MG-754	ask	docs/lab/round6/prompts.md:14052 "## R6-244 - Studio CLI shipped as a product feature: pack documentation" (Round 6 feature prompt)			
+R-IDEA-2067	a:MG-649	ask	docs/lab/round6/prompts.md:14127 "## R6-245 - Sealed holdout authoring" (Round 6 feature prompt)			
+R-IDEA-2068	a:MG-744	ask	docs/lab/round6/prompts.md:14204 "## R6-246 - Prompt key-parser fix merge (pre-freeze parser input)" (Round 6 feature prompt)			
+R-IDEA-2069	a:MG-650	ask	docs/lab/round6/prompts.md:14281 "## R6-247 - Claims-code alignment: README, guides and spec text" (Round 6 feature prompt)			
+R-IDEA-2070	a:MG-755	ask	docs/lab/round6/prompts.md:14358 "## R6-248 - Claims-code alignment: usage text and header comment" (Round 6 feature prompt)			
+R-IDEA-20705	a:MG-655	ask	docs/lab/paper/evidence/literature/C07.json:854 "for a locked section the commit compares the section record, not the notes"			
+R-IDEA-20708	a:MG-340	ask	docs/lab/paper/evidence/literature/C07.json:714 "Recovery That Re-Asks the Model: Duplicate and Lost Side Effects"			
+R-IDEA-2071	a:MG-651	ask	docs/lab/round6/prompts.md:14434 "## R6-249 - Stable goldens: structural MCP oracle, one update path, pin classes" (Round 6 feature prompt)			
+R-IDEA-20711	a:MG-648	ask	docs/lab/paper/evidence/literature/C08.json:4 "no MidiGenesis export was read back by another tool"			
+R-IDEA-20714	a:MG-879	ask	docs/lab/paper/evidence/literature/C08.json:137 "the event layer needs validation before cross-tool inspection"			
+R-IDEA-2072	a:MG-652	ask	docs/lab/round6/prompts.md:14511 "## R6-250 - Process tooling: pre-merge freshness, ledger lint, per-area test lists, spec freeze" (Round 6 feature prompt)			
+R-IDEA-2073	a:MG-658	ask	docs/lab/round6/prompts.md:14588 "## R6-251 - Test hardening: Round 5 requirements without a direct test" (Round 6 feature prompt)			
+R-IDEA-2074	a:MG-828	ask	docs/lab/round6/prompts.md:14664 "## R6-252 - Start-screen connection: explain local detection, cancel restores the offer" (Round 6 feature prompt)			
+R-IDEA-2075	a:MG-829	ask	docs/lab/round6/prompts.md:14740 "## R6-253 - Locks by track identity, not track name" (Round 6 feature prompt)			
+R-IDEA-2076	a:MG-830	ask	docs/lab/round6/prompts.md:14815 "## R6-254 - MIDI fidelity: markers, key changes and one export report for every MIDI ..." (Round 6 feature prompt)			
+R-IDEA-2077	a:MG-831	ask	docs/lab/round6/prompts.md:14891 "## R6-255 - MGL: one validation for CLI and MCP, and a sounding PICKUP" (Round 6 feature prompt)			
+R-IDEA-2078	a:MG-832	ask	docs/lab/round6/prompts.md:14966 "## R6-256 - Provider cancel and timeouts: one cancel stops one request, paid answers are ..." (Round 6 feature prompt)			
+R-IDEA-2079	a:MG-833	ask	docs/lab/round6/prompts.md:15042 "## R6-257 - Spend safety: limits, cost panel and request journal on every AI path" (Round 6 feature prompt)			
+R-IDEA-2080	a:MG-834	ask	docs/lab/round6/prompts.md:15117 "## R6-258 - Drafts and provenance: promote merges, approvals name their author, compose rounds run" (Round 6 feature prompt)			
+R-IDEA-2081	a:MG-835	ask	docs/lab/round6/prompts.md:15192 "## R6-259 - Test-suite honesty and end-user failure-path tests" (Round 6 feature prompt)			
+R-IDEA-20813	a:MG-660	ask	docs/lab/paper/evidence/literature/C10.json:214 "locality must be paired with loopback binding and access control"			
+R-IDEA-2082	a:MG-836	ask	docs/lab/round6/prompts.md:15267 "## R6-260 - mg_repo_check skeleton, portable helper layer and the first three checks" (Round 6 feature prompt)			
+R-IDEA-2083	a:MG-837	ask	docs/lab/round6/prompts.md:15343 "## R6-261 - mg_ledger library, validate and the byte-for-byte differential harness" (Round 6 feature prompt)			
+R-IDEA-2084	a:MG-838	ask	docs/lab/round6/prompts.md:15418 "## R6-262 - mg_ledger record, set, extend, wording and lint" (Round 6 feature prompt)			
+R-IDEA-2085	a:MG-839	ask	docs/lab/round6/prompts.md:15493 "## R6-263 - mg_ledger evidence, owner-review, baseline and CI evidence" (Round 6 feature prompt)			
+R-IDEA-2086	a:MG-840	ask	docs/lab/round6/prompts.md:15568 "## R6-264 - mg_ledger bind, premerge, generated files, round bootstrap and the cutover" (Round 6 feature prompt)			
+R-IDEA-2087	a:MG-841	ask	docs/lab/round6/prompts.md:15644 "## R6-265 - Gate workflow preset, job limits and the gate manifest in CMake" (Round 6 feature prompt)			
+R-IDEA-2088	a:MG-842	ask	docs/lab/round6/prompts.md:15719 "## R6-266 - Build slots as a CMake script" (Round 6 feature prompt)			
+R-IDEA-2089	a:MG-843	ask	docs/lab/round6/prompts.md:15794 "## R6-267 - Independent oracles in C++, part 1: metric families and the independence rule" (Round 6 feature prompt)			
+R-IDEA-2090	a:MG-844	ask	docs/lab/round6/prompts.md:15869 "## R6-268 - Checks batch: UX inventory and capability" (Round 6 feature prompt)			
+R-IDEA-2091	a:MG-845	ask	docs/lab/round6/prompts.md:15943 "## R6-269 - Checks batch: UX baseline, wireframes and design tokens" (Round 6 feature prompt)			
+R-IDEA-2092	a:MG-846	ask	docs/lab/round6/prompts.md:16017 "## R6-270 - Checks batch: UX glossary, trust language, task analysis, journeys and task success" (Round 6 feature prompt)			
+R-IDEA-2093	a:MG-847	ask	docs/lab/round6/prompts.md:16091 "## R6-271 - Checks batch: accessibility review, owner walkthrough and screenshot inventory" (Round 6 feature prompt)			
+R-IDEA-2094	a:MG-848	ask	docs/lab/round6/prompts.md:16166 "## R6-272 - Checks batch: governance core (architecture, Qt-free core, privacy, threat model)" (Round 6 feature prompt)			
+R-IDEA-2095	a:MG-849	ask	docs/lab/round6/prompts.md:16240 "## R6-273 - Checks batch: user guides (guide facts, audit facts, audit fields, song and ..." (Round 6 feature prompt)			
+R-IDEA-2096	a:MG-850	ask	docs/lab/round6/prompts.md:16314 "## R6-274 - Checks batch: round 3-5 research and the round 3 guides" (Round 6 feature prompt)			
+R-IDEA-2097	a:MG-851	ask	docs/lab/round6/prompts.md:16389 "## R6-275 - Checks batch: handoffs and the evaluation protocol" (Round 6 feature prompt)			
+R-IDEA-2098	a:MG-852	ask	docs/lab/round6/prompts.md:16463 "## R6-276 - Checks batch: performance report checks" (Round 6 feature prompt)			
+R-IDEA-2099	a:MG-853	ask	docs/lab/round6/prompts.md:16537 "## R6-277 - Checks batch: docs check, MGL grammar, release docs and online-offer docs" (Round 6 feature prompt)			
+R-IDEA-2100	a:MG-854	ask	docs/lab/round6/prompts.md:16611 "## R6-278 - Checks batch: research register, source register and research review" (Round 6 feature prompt)			
+R-IDEA-21007	a:MG-678	ask	docs/lab/paper/evidence/literature/C12.json:1582 "retries create duplicates unless services are idempotent"			
+R-IDEA-21008	a:MG-777	ask	docs/lab/paper/evidence/literature/C12.json:1629 "The fraction is unmeasured (conceded, added to gaps)."			
+R-IDEA-2101	a:MG-855	ask	docs/lab/round6/prompts.md:16685 "## R6-279 - Checks batch: round 4 and 5 doc checks (panel reference, A/B guides, ..." (Round 6 feature prompt)			
+R-IDEA-2102	a:MG-862	ask	docs/lab/round6/prompts.md:16759 "## R6-280 - Checks batch: metric validity table, role toolsets doc and DAW report comparers" (Round 6 feature prompt)			
+R-IDEA-2103	a:MG-856	ask	docs/lab/round6/prompts.md:16833 "## R6-281 - Release tools: Qt attribution at install, package check, SBOM and distribution" (Round 6 feature prompt)			
+R-IDEA-2104	a:MG-857	ask	docs/lab/round6/prompts.md:16908 "## R6-282 - Release tools: offline probe, release readiness and the release regression runner" (Round 6 feature prompt)			
+R-IDEA-2105	a:MG-858	ask	docs/lab/round6/prompts.md:16983 "## R6-283 - Release tools: gate evidence and the quality gate" (Round 6 feature prompt)			
+R-IDEA-2106	a:MG-859	ask	docs/lab/round6/prompts.md:17057 "## R6-284 - Goldens, re-pin cause and lab binaries drop" (Round 6 feature prompt)			
+R-IDEA-2107	a:MG-860	ask	docs/lab/round6/prompts.md:17131 "## R6-285 - MusicXML schema validation with libxml2" (Round 6 feature prompt)			
+R-IDEA-2108	a:MG-861	ask	docs/lab/round6/prompts.md:17206 "## R6-286 - Independent oracles in C++, part 2: SMF reader, tempo map, visual feed ..." (Round 6 feature prompt)			
+R-IDEA-2109	a:MG-863	ask	docs/lab/round6/prompts.md:17280 "## R6-287 - Independent oracles in C++, part 3: statistics, ranking and small oracles" (Round 6 feature prompt)			
+R-IDEA-2110	a:MG-864	ask	docs/lab/round6/prompts.md:17354 "## R6-288 - Performance, timing and campaign runners as CMake scripts" (Round 6 feature prompt)			
+R-IDEA-21107	a:MG-671	ask	docs/lab/paper/evidence/literature/C13.json:1715 "a metric can be exploited outright (existence, not frequency)"			
+R-IDEA-2111	a:MG-865	ask	docs/lab/round6/prompts.md:17428 "## R6-289 - DAW import runners and owner device checks as CMake scripts" (Round 6 feature prompt)			
+R-IDEA-21110	a:MG-647	ask	docs/lab/paper/evidence/literature/C14.json:9 "some musically relevant objective pairs conflict"			
+R-IDEA-21111	a:MG-782	ask	docs/lab/paper/evidence/literature/C14.json:1545 "Must answer: how often are MidiGenesis objective values unknown per pool"			
+R-IDEA-2112	a:MG-866	ask	docs/lab/round6/prompts.md:17503 "## R6-290 - Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, ..." (Round 6 feature prompt)			
+R-IDEA-2113	a:MG-867	ask	docs/lab/round6/prompts.md:17578 "## R6-291 - Retire the round 3-5 migration audits and the R1/R2 frozen-history checks" (Round 6 feature prompt)			
+R-IDEA-2114	a:MG-868	ask	docs/lab/round6/prompts.md:17653 "## R6-292 - Portability guard for the tooling" (Round 6 feature prompt)			
+R-IDEA-2115	a:MG-869	ask	docs/lab/round6/prompts.md:17727 "## R6-293 - Close: no Python or PowerShell tooling outside the allowed places, docs switched, ..." (Round 6 feature prompt)			
+R-IDEA-21217	a:MG-661	ask	docs/lab/paper/evidence/literature/C16.json:1409 "the ranges are hand-set design defaults, not validated style norms"			
+R-IDEA-21303	a:MG-673	ask	docs/lab/paper/evidence/literature/C17.json:1471 "tonal tension and duration can be specified as separate"			
+R-IDEA-21307	a:MG-674	ask	docs/lab/paper/evidence/literature/C17.json:1824 "No study measures full-song brief adherence for planned vs unplanned generation"			
+R-IDEA-21313	a:MG-695	ask	docs/lab/paper/evidence/literature/C18.json:4 "a shared album plan could state album-level constraints ... and check each"			
+R-IDEA-21403	a:MG-645	ask	docs/lab/paper/evidence/literature/C19.json:4 "the application version is stored once per workspace, not per revision"			
+R-IDEA-21404	a:MG-669	record	docs/lab/paper/evidence/literature/C19.json:1107 "Verified in the code: screenOriginality has test callers only"	The verified absence of a user path supports a screen command whose report names detector, version, threshold and sources	MG-669	A shipped CLI, MCP or GUI path already calls screenOriginality with a provenance-labelled report
+R-IDEA-21411	a:MG-383	ask	docs/lab/paper/evidence/literature/C19.json:131 "provenance should be recorded at edit time"			
+R-IDEA-21509	a:MG-708	ask	docs/lab/paper/evidence/literature/C20.json:1857 "must answer: Qwen tool-loop failures, what is ruled out and over how many runs?"			
+R-IDEA-21511	a:MG-818	ask	docs/lab/paper/evidence/literature/C20.json:1863 "must answer: P1a refusals, what is ruled out and over how many runs?"			
+R-IDEA-21513	a:MG-670	ask	docs/lab/paper/evidence/literature/C20.json:2752 "CL-02 ... reproducible exactly where nothing of research interest happens"			
+R-IDEA-21524	a:MG-782	ask	docs/lab/paper/evidence/literature/candidates/scout-contra/C14.json:56 "compare MidiGenesis Pareto ranking with randomized Chebyshev scalarization as a baseline"			
+R-IDEA-21531	a:MG-764	ask	docs/lab/paper/evidence/literature/candidates/scout-eval/C14-R3.json:16 "selecting sets that trade item quality against redundancy"			
+R-IDEA-21532	a:MG-647	ask	docs/lab/paper/evidence/literature/candidates/scout-eval/C14-R4.json:16 "Missing objective values must be handled by an explicit, documented policy"			
+R-IDEA-21604	a:MG-783	ask	docs/lab/paper/evidence/literature/candidates/scout-llm/C04-R2.json:41 "removing the planning agent lowered HumanEval performance by 16.7% on average"			
+R-IDEA-21614	a:MG-443	ask	docs/lab/paper/evidence/literature/candidates/scout-music/C01-R4.json:18 "Preservation of kept regions holds by construction and is not measured"			
+R-IDEA-21622	a:MG-784	ask	docs/lab/paper/evidence/literature/candidates/scout-music/C17-R4.json:18 "systematic adherence testing is left to future work by the authors"			
+R-IDEA-21623	a:MG-695	ask	docs/lab/paper/evidence/literature/candidates/scout-music/C18-R1.json:16 "supporting palette consistency as a measurable within-collection property"			
+R-IDEA-21624	a:MG-792	ask	docs/lab/paper/evidence/literature/candidates/scout-music/C18-R4.json:15 "the best single model recalled about 34% of known duplicates"			
+R-IDEA-21633	a:MG-491	ask	docs/lab/paper/evidence/literature/candidates/scout-sys/C10-R4.json:16 "not creating the store by default removes that exposure"			
+R-IDEA-21638	a:MG-678	ask	docs/lab/paper/evidence/literature/candidates/scout-sys/C12-R4.json:16 "a run's end state and result quality must be reported from verified state"			
+R-IDEA-21703	a:RP-214	ask	docs/lab/paper/evidence/literature/redteam-C03.json:801-804 "sampling several seeds rather than one makes comparisons fair (evidence from trained models)"			
+R-IDEA-21708	a:MG-173	ask	docs/lab/paper/evidence/literature/redteam-C04.json:597-598 "when it is correct and its adherence is checked"			
+R-IDEA-21714	a:MG-1196	ask	docs/lab/paper/evidence/literature/redteam-C05.json:368 "full history 15.0% vs last-5 observations 18.0%"			
+R-IDEA-21719	a:MG-787	ask	docs/lab/paper/evidence/literature/redteam-C05.json:774 "Answer Olausson et al. 2024 (matched-budget self-repair gains modest"			
+R-IDEA-21735	a:MG-655	ask	docs/lab/paper/evidence/literature/redteam-C07.json:368-369 "State that locks are enforced at commit by the workspace and never depend on the ..."			
+R-IDEA-21736	a:MG-340	ask	docs/lab/paper/evidence/literature/redteam-C07.json:374 "Where rejection or rollback meets real agent work, outcomes are poor"			
+R-IDEA-21742	a:MG-879	ask	docs/lab/paper/evidence/literature/redteam-C08.json:268 "notation-program exports can carry malformed events (implausible time signatures, zero"			
+R-IDEA-21743	a:MG-830	ask	docs/lab/paper/evidence/literature/redteam-C08.json:95 "transcription software inserts a default C-major key (Raffel and Ellis 2016)"			
+R-IDEA-21744	a:MG-648	ask	docs/lab/paper/evidence/literature/redteam-C08.json:386 "measured tool chains lose notation"			
+R-IDEA-21755	a:MG-491	ask	docs/lab/paper/evidence/literature/redteam-C10.json:816-817 "default-off (opt-in) retention avoids creating that store unless the person acts"			
+R-IDEA-21812	a:MG-800	ask	docs/lab/paper/evidence/literature/redteam-C13.json:85-86 "named metrics do not reliably capture even the construct they name"			
+R-IDEA-21813	a:MG-646	ask	docs/lab/paper/evidence/literature/redteam-C13.json:571-573 "R1 must concede system-level rank agreement of distributional metrics with listeners"			
+R-IDEA-21818	a:MG-792	ask	docs/lab/paper/evidence/literature/redteam-C14.json:466-468 "Only if the region (similarity) measure captures musically meaningful diff[erences]"			
+R-IDEA-21819	a:MG-782	ask	docs/lab/paper/evidence/literature/redteam-C14.json:613-615 "how unknown values are handled can change what an optimizer or analysis finds"			
+R-IDEA-21839	a:MG-788	ask	docs/lab/paper/evidence/literature/redteam-C18.json:699-700 "neither has been shown to coordinate anything"			
+R-IDEA-21905	a:RP-156	ask	docs/lab/paper/evidence/literature/redteam-C19.json:298-300 "What are the recall and false-alarm rate of the screen MidiGenesis would use"			
+R-IDEA-21910	a:RP-157	ask	docs/lab/paper/evidence/literature/redteam-C20.json:269-271 "re-running a pinned artifact is repetition, not indep[endent replication]"			
+R-IDEA-21915	a:MG-783	ask	docs/lab/paper/evidence/literature/review-C01-C02-C03-C17.json:526 "nothing tests an LLM-authored plan"			
+R-IDEA-21923	a:RP-123	ask	docs/lab/paper/evidence/literature/review-C04-C05-C06-C11.json:580 "Either state that this half is untested or remove it from the paper claim."			
+R-IDEA-21933	a:MG-647	ask	docs/lab/paper/evidence/literature/review-C10-C12-C13-C14.json:433 "a selection-bias argument against silently dropping candidates with unknown values"			
+R-IDEA-21945	a:MG-689	ask	docs/lab/paper/evidence/literature/review-rereview-C04-C05-C06-C10-C11-C12-C13-C14.json:439-441 "range- or diff-bounded edit actions beat whole-file rewrites in code repair"			
+R-IDEA-21955	a:MG-678	ask	docs/lab/paper/evidence/literature/review-round12-C12.json:84 "openalex verified 2026-12-04: W7237244260"			
+R-IDEA-22011	a:MG-695	record	docs/lab/paper/evidence/literature/review-round15-hci.json:218 "The template is fixed: any arc_template other than classic-v1 is refused"	The verified fixed template supports a user-chosen or disabled order profile	MG-695 (and MG-702)	The pinned album code accepts a non-classic-v1 arc_template
+R-IDEA-22023	a:MG-744	record	docs/lab/paper/evidence/literature/review-round15-stats.json:127 "Holds. exp/x8_run.py line 29 sets PROMPTS to ... tuning.json"	The verified X8 prompt set supports reading every stated key form and announcing defaults	MG-744	All 30 tuning prompts' stated keys are read by the parser on the current build
+R-IDEA-22028	a:MG-816	ask	docs/lab/paper/evidence/literature/review-round15-systems.json:151 "Whole-file replacement was 'safe but rarely completes' (8/179, 4.47%)"			
+R-IDEA-22032	a:MG-1153	record	docs/lab/paper/evidence/literature/review-round15-systems.json:238 "Confirmed with a qualification. ... So spend can exceed the cap by in-flight overruns."	The verified overrun path supports measuring overrun rate against billed usage	MG-1153	Billed usage across paid lanes never exceeds booked reservations
+R-IDEA-22052	a:MG-653	record	docs/lab/paper/evidence/literature/review-round16-pl.json:196 "Recount over the 183 accepted plans ... 21 PARAM energy values"	The verified truncation and 0..0.5 dead zone support round-and-warn and removing the dead zone	MG-653	Drums at energy 0.2 and 0.5 differ in output on the pinned build
+R-IDEA-22111	a:MG-782	ask	docs/lab/paper/evidence/literature/review-round17-rev02.json:2975 "the non-convex part of the front cannot be reached by WS"			
+R-IDEA-22112	a:MG-775	ask	docs/lab/paper/evidence/literature/review-round2-C07-C08-C09-C20.json:203 "34/110 erroneous refusals vs 5/110"			
+R-IDEA-22120	a:MG-383	ask	docs/lab/paper/evidence/literature/review-round2-C15-C16-C18-C19.json:70 "diff as list of (operation, subtree, subtree) triples"			
+R-IDEA-22200	a:MG-682	ask	docs/lab/paper/evidence/literature/review-round3-C01.json:31 "Sec 1 states the mechanism (regenerate chosen track-measures, kee[p the rest]"			
+R-IDEA-22201	a:RP-118	ask	docs/lab/paper/evidence/literature/review-round3-C01.json:68 "Sec 1 also states that rejection sam[pling]"			
+R-IDEA-22202	a:RP-118	ask	docs/lab/paper/evidence/literature/review-round3-C01.json:4 "Round-3 independent re-review of C01 (RP-038..RP-041, RP-118)"			
+R-IDEA-22206	a:RP-119	ask	docs/lab/paper/evidence/literature/review-round3-C02.json:41 "Not countable for C02-R2 as worded."			
+R-IDEA-22211	a:RP-120	ask	docs/lab/paper/evidence/literature/review-round3-C03.json:29 "add it for provenance"			
+R-IDEA-22215	a:RP-121	ask	docs/lab/paper/evidence/literature/review-round3-C04.json:109 "Omission to add: HMAS-1 stayed below the single central planner CMAS"			
+R-IDEA-22220	a:RP-122	ask	docs/lab/paper/evidence/literature/review-round3-C05.json:13 "no: Table 1 misread."			
+R-IDEA-22225	a:RP-123	ask	docs/lab/paper/evidence/literature/review-round3-C06.json:31 "Add the oracle-setting and per-dataset caveat to the finding"			
+R-IDEA-22227	a:RP-124	ask	docs/lab/paper/evidence/literature/review-round3-C07.json:84 "One relevant lead candidate surfaced, arXiv 2609.34994"			
+R-IDEA-22230	a:RP-125	ask	docs/lab/paper/evidence/literature/review-round3-C08.json:17 "Not countable."			
+R-IDEA-22233	a:RP-126	ask	docs/lab/paper/evidence/literature/review-round3-C09.json:17 "Downgraded from provisional direct; not countable."			
+R-IDEA-22234	a:MG-660	ask	docs/lab/paper/evidence/literature/review-round3-C10.json:160 "native install binds 127.0.0.1"			
+R-IDEA-22236	a:MG-779	record	docs/lab/paper/evidence/literature/review-round3-C10.json:277 "no X experiment measures disclosure; the RQ10 traffic-capture arm is deferred"	The deferral supports measuring actual network disclosure of offline runs with a capture or canary arm	MG-779	A recorded offline run already captured and reported outbound traffic
+R-IDEA-22237	a:RP-127	ask	docs/lab/paper/evidence/literature/review-round3-C10.json:17 "Not countable as worded. It becomes countable (direct) once the finding is fixed"			
+R-IDEA-22240	a:RP-128	ask	docs/lab/paper/evidence/literature/review-round3-C11.json:227 "a bounded search found no study measuring latency differences across providers' must go"			
+R-IDEA-22243	a:RP-128	ask	docs/lab/paper/evidence/literature/review-round3-C11.json:17 "Two fixes."			
+R-IDEA-22244	a:MG-678	ask	docs/lab/paper/evidence/literature/review-round3-C12.json:185 "False success was 45-48% (abstract) or 44-52% (Sec 1) of failures"			
+R-IDEA-22245	a:MG-678	ask	docs/lab/paper/evidence/literature/review-round3-C12.json:137 "Transparent client retries cut exactly-once success from 72% to 50%"			
+R-IDEA-22246	a:MG-485	ask	docs/lab/paper/evidence/literature/review-round3-C12.json:17 "4 host-side invariants stop all 41 retained attack traces"			
+R-IDEA-22247	a:MG-761	ask	docs/lab/paper/evidence/literature/review-round3-C12.json:221 "budget curves must state cap, realized cost, eligible candidates, stopping rule and selector"			
+R-IDEA-22248	a:RP-129	ask	docs/lab/paper/evidence/literature/review-round3-C12.json:41 "Add the one measured fact that carries the reason"			
+R-IDEA-22254	a:RP-130	ask	docs/lab/paper/evidence/literature/review-round3-C13.json:31 "Directness: indirect for R1."			
+R-IDEA-22255	a:MG-782	record	docs/lab/paper/evidence/literature/review-round3-C14.json:208 "Numbers match experiments.md X7 (median |rho| <= 0.22"	The X7 result supports a Pareto-vs-composite comparison on real candidates with varied weights	MG-782	On real candidate pools objectives conflict strongly and the composite keeps nondominated candidates above the random rate
+R-IDEA-22258	a:MG-647	ask	docs/lab/paper/evidence/literature/review-round3-C14.json:181 "replacement and prediction cut HV regret by 9-44%"			
+R-IDEA-22259	a:RP-131	ask	docs/lab/paper/evidence/literature/review-round3-C14.json:23-27 "partly: the baseline is not 'a harmonic-coherence reward alone'"			
+R-IDEA-22261	a:MG-783	ask	docs/lab/paper/evidence/literature/review-round3-C15.json:181 "meeting a repetition target is not merit"			
+R-IDEA-22264	a:RP-132	ask	docs/lab/paper/evidence/literature/review-round3-C15.json:17 "Caveats the lead should carry"			
+R-IDEA-22269	a:RP-133	ask	docs/lab/paper/evidence/literature/review-round3-C16.json:29 "mark the old row superseded rather than deleting it"			
+R-IDEA-22272	a:MG-783	ask	docs/lab/paper/evidence/literature/review-round3-C17.json:146 "humans still won every comparison, no significance test is reported"			
+R-IDEA-22275	a:RP-134	ask	docs/lab/paper/evidence/literature/review-round3-C17.json:18 "Scope limit the record must keep"			
+R-IDEA-22277	a:MG-702	ask	docs/lab/paper/evidence/literature/review-round3-C18.json:53 "only the mean of shuffled coherence is near zero"			
+R-IDEA-22278	a:MG-788	ask	docs/lab/paper/evidence/literature/review-round3-C18.json:185 "The node's Qualifiers should say the album plan is a design proposal"			
+R-IDEA-22280	a:RP-135	ask	docs/lab/paper/evidence/literature/review-round3-C18.json:29 "Not countable until the finding is corrected."			
+R-IDEA-22300	a:MG-669	ask	docs/lab/paper/evidence/literature/review-round3-C19.json:339 "Either say the paper will report them, or 'should be reported with'."			
+R-IDEA-22302	a:MG-770	ask	docs/lab/paper/evidence/literature/review-round3-C19.json:341 "Neither tests the screen; RQ19 deferred is stated correctly."			
+R-IDEA-22305	a:MG-670	ask	docs/lab/paper/evidence/literature/review-round3-C20.json:209 "Scope it to one machine and build, or drop it."			
+R-IDEA-22306	a:MG-823	ask	docs/lab/paper/evidence/literature/review-round3-C20.json:196 "partly follows; two errors"			
+R-IDEA-22319	a:MG-1196	ask	docs/lab/paper/evidence/literature/review-round4-C05.json:163 "harness-injected search raised accuracy (60.37% to 67.47%)"			
+R-IDEA-22324	a:MG-1059	ask	docs/lab/paper/evidence/literature/review-round4-C05.json:164 "whole-file rewrite scored lower in every column"			
+R-IDEA-22328	a:MG-674	ask	docs/lab/paper/evidence/literature/review-round4-C06.json:306 "State it as a design property for checked properties only"			
+R-IDEA-22329	a:MG-775	ask	docs/lab/paper/evidence/literature/review-round4-C07.json:342 "it remains the main open measurement of the claim"			
+R-IDEA-22332	a:MG-745	record	docs/lab/paper/evidence/literature/review-round4-C07.json:357 "no semantic dependency check across items"	The verified item-level-only merge supports a semantic interference check in draft-branch merges	MG-745	Two independently changed tracks with a register collision are flagged by the current merge
+R-IDEA-22334	a:MG-648	ask	docs/lab/paper/evidence/literature/review-round4-C08.json:317 "The same fix applies to revised_text"			
+R-IDEA-22342	a:MG-677	ask	docs/lab/paper/evidence/literature/review-round4-C11.json:182 "so it is recorded with reported cache counts and stays descriptive"			
+R-IDEA-22404	a:MG-781	ask	docs/lab/paper/evidence/literature/review-round4-C13.json:279 "contains no embedding, Frechet, kernel or learned metric"			
+R-IDEA-22408	a:MG-647	ask	docs/lab/paper/evidence/literature/review-round4-C14.json:181 "follows after two fixes"			
+R-IDEA-22411	a:MG-647	ask	docs/lab/paper/evidence/literature/review-round4-C14.json:93 "locator_checked: yes (Abstract Results and Conclusion; Results text and Tables 1-3"			
+R-IDEA-22414	a:MG-661	ask	docs/lab/paper/evidence/literature/review-round4-C16.json:226 "19 of 40 genre profiles carry the source label 'general practice convention'"			
+R-IDEA-22418	a:MG-783	ask	docs/lab/paper/evidence/literature/review-round4-C17.json:111 "numbers yes; arm labels and causal reading overstated"			
+R-IDEA-22424	a:MG-669	ask	docs/lab/paper/evidence/literature/review-round4-C19.json:pretty 188 "Word-neutral replacement: 'catching transposed but not re-rhythmed or inner-voice copies'"			
+R-IDEA-22426	a:MG-770	ask	docs/lab/paper/evidence/literature/review-round4-C19.json:pretty 118 "Why test: passes only as feasibility"			
+R-IDEA-22433	a:RP-120	ask	docs/lab/paper/evidence/literature/review-round5-C03.json:146 "This is the closest measured test of 'LLM plan + realiser vs LLM-only' found"			
+R-IDEA-22440	a:MG-803	ask	docs/lab/paper/evidence/literature/review-round5-C05.json:353 "conceded for the musical endpoint"			
+R-IDEA-22442	a:MG-767	record	docs/lab/paper/evidence/literature/review-round5-C06.json:339 "correct: :192 attempts = 4 x candidatesPerFinding"	The verified code supports exposing bounded multi-round revision on a product path	MG-767	The studio session already runs more than one critique-revision round
+R-IDEA-22444	a:MG-655	ask	docs/lab/paper/evidence/literature/review-round5-C07.json:221 "reasons[C07-R3].contrary[Governance Decay ...].bearing"			
+R-IDEA-22445	a:MG-775	ask	docs/lab/paper/evidence/literature/review-round5-C07.json:259 "refusals are not broken down by cause"			
+R-IDEA-22501	a:MG-648	record	docs/lab/paper/evidence/literature/review-round5-C08.json:192 "so 'without a per-file count' is true"	The verified missing count supports a per-file count of shortened same-pitch overlaps	MG-648	The export manifest already records a per-file overlap count
+R-IDEA-22502	a:MG-648	record	docs/lab/paper/evidence/literature/review-round5-C08.json:167 "unlisted: tempo only bpmAt(0) :249-250, key only at bar 1 :244"	The verified unlisted drops support running the MusicXML structure check on every export path	MG-648	Package export already reports tempo and key changes it drops
+R-IDEA-22508	a:MG-660	ask	docs/lab/paper/evidence/literature/review-round5-C10.json:116-119 "code_fact_checks"			
+R-IDEA-22518	a:MG-671	record	docs/lab/paper/evidence/literature/review-round5-C13.json:212-215 "the replacement text matches the code on origin/main ef73eb90"	The verified guard placement supports applying melody guards to the CLI and staged campaigns	MG-671	The CLI campaign at that commit already evaluates the guarded composite
+R-IDEA-22522	a:MG-647	ask	docs/lab/paper/evidence/literature/review-round5-C14.json:148-151 "passes at the minimum, as existence evidence only; fragile"			
+R-IDEA-22524	a:MG-782	ask	docs/lab/paper/evidence/literature/review-round5-C14.json:55-60 "the bearing still asserts that repeated automated tasks"			
+R-IDEA-22531	a:MG-783	ask	docs/lab/paper/evidence/literature/review-round5-C17.json:369 "follows; two fixes"			
+R-IDEA-22533	a:MG-671	ask	docs/lab/paper/evidence/literature/review-round5-C17.json:357 "Dai 2020 and Dai 2021 share POP909 and one lab"			
+R-IDEA-22538	a:MG-669	ask	docs/lab/paper/evidence/literature/review-round5-C19.json:144 "follows from counted links; code-alignment edit correct"			
+R-IDEA-22540	a:MG-645	record	docs/lab/paper/evidence/literature/review-round5-C20.json:194-198 "fact accurate ... 'compiler': 'MSVC (CMake CXX compiler id MSVC)'"	The verified manifest gap supports recording the exact compiler version in evidence manifests	MG-645	The evidence-build manifest already records the full MSVC version
+R-IDEA-22548	a:MG-655	ask	docs/lab/paper/evidence/literature/review-round6-C04.json:178 "follows"			
+R-IDEA-22551	a:MG-763	ask	docs/lab/paper/evidence/literature/review-round6-C05.json:34-36 "best overall step localization 41.1% (Gemini-2.5-Pro, Table 4): exact"			
+R-IDEA-22609	a:MG-653	ask	docs/lab/paper/evidence/literature/review-round6-C16.json:399 "drop '(pending re-review)'"			
+R-IDEA-22611	a:MG-673	record	docs/lab/paper/evidence/literature/review-round6-C17.json:473-492 "verdict: correct ... sec.tension = s.tension.value_or(0.5)"	The verified read-only use of TENSION supports realising it in engines or labelling it declared-not-realised	MG-673	A generator on origin/main reads sec.tension to change notes
+R-IDEA-22613	a:MG-695	record	docs/lab/paper/evidence/literature/review-round6-C18.json:378-383 "git grep at origin/main finds no other use of bible.palette or harmonicSignature"	The verified unused palette and signature support album checks on realised tracks	MG-695	An album check on origin/main already scores palette or signature on realised tracks
+R-IDEA-22615	a:MG-788	record	docs/lab/paper/evidence/literature/review-round6-C18.json:397-402 "No similarity screen in album.cpp/album_metrics.cpp"	The verified absence supports running RQ18's offline album arms with a similarity duplicate screen	MG-788	album code on origin/main already applies a similarity duplicate screen across tracks
+R-IDEA-22616	a:MG-770	ask	docs/lab/paper/evidence/literature/review-round6-C19.json:19 "directness: direct"			
+R-IDEA-22627	a:MG-677	ask	docs/lab/paper/evidence/literature/review-round7-C11.json:104-107 "Say 'served Claude model' (issue 6)."			
+R-IDEA-22727	a:MG-660	ask	docs/lab/paper/evidence/literature/screening-C10.csv:25 "Local Is Not a Sufficient Privacy Boundary"			
+R-IDEA-22739	a:MG-647	ask	docs/lab/paper/evidence/literature/screening-C14.csv:20 "explicit modelling beats worst-value imputation"			
+R-IDEA-22749	a:MG-1012	ask	docs/lab/paper/evidence/literature/screening-C20.csv:29 "pinned nixpkgs >99% rebuildable, 69-91% bitwise"			
+R-IDEA-22751	a:MG-708	ask	docs/lab/paper/evidence/literature/screening-C20.csv:59 "Replication of null results - Absence of evidence or evidence of absence?"			
+R-IDEA-23003	a:MG-648	ask	docs/lab/paper/evidence/literature/screening-redteam-C08.csv:1110 "states tie/slur and layout loss on format conversion without measurement"			
+R-IDEA-23204	a:MG-184	ask	docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1007 "Exposed by Design: A Dynamic Security Assessment of Internet-Facing MCP Servers"			
+R-IDEA-23206	a:MG-491	ask	docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1566 "Exploring Privacy Behaviours, Awareness, and Concerns Among UK Users"			
+R-IDEA-23208	a:MG-179	ask	docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1508 "An Analysis of Frontier Developers' Privacy Policies"			
+R-IDEA-23400	a:MG-646	ask	docs/lab/paper/evidence/literature/screening-redteam-C13.csv:172 "no human validation of FMD (authors call for it)"			
+R-IDEA-23508	a:MG-770	ask	docs/lab/paper/evidence/literature/screening-redteam-C15.csv:270 "Exploring annotations for musical pattern discovery"			
+R-IDEA-23614	a:MG-783	ask	docs/lab/paper/evidence/literature/screening-redteam-C17.csv:96 "Suri: Multi-constraint Instruction Following in Long-form Text Generation"			
+R-IDEA-23702	a:MG-702	ask	docs/lab/paper/evidence/literature/screening-redteam-C18.csv:559 "reordering by preference did not raise satisfaction"			
+R-IDEA-23807	a:MG-787	record	docs/lab/paper/evidence/literature/search-log-C02.jsonl:69-71 "abs:music AND abs:\"large language\" AND (resampling OR best-of-n ...) ... returned: 0"	The logged zero-hit search supports a music test of located repair vs budget-matched resampling	MG-787	A music study with a budget-matched resampling arm exists and was missed
+R-IDEA-23809	a:MG-784	record	docs/lab/paper/evidence/literature/search-log-C03.jsonl:23-30 "none measures structural-parameter adherence of a training-free generator"	The logged search gap supports measuring each parameter's adherence on compiled songs against seed spread	MG-784	A located study already measures parameter adherence of a training-free generator
+R-IDEA-23821	a:MG-660	record	docs/lab/paper/evidence/literature/search-log-C10.jsonl:19 "RP-074 verify: LLM-Redactor 15.3%/43.6%/95% (n=20) confirme[d]"	The verified reread supports warning when a local model server is reachable beyond loopback	MG-660	The detected local server in a container binds loopback only by default
+R-IDEA-23901	a:MG-647	record	docs/lab/paper/evidence/literature/search-log-C13.jsonl:31-55 "no work on missing or undefined metric values in music generation evaluation"	The logged search gap supports one stated unknown-value rule in every ranker	MG-647	A music evaluation study with a missing-value rule for metrics is found
+R-IDEA-23902	a:MG-647	record	docs/lab/paper/evidence/literature/search-log-C14.jsonl:55-71 "generic MOEA papers only; no music study measuring objective conflict"	The logged search gap supports measuring per-pair conflict on the real pool before Pareto ranking	MG-647	A music study measuring objective conflict on candidate pools is found
+R-IDEA-23903	a:MG-780	record	docs/lab/paper/evidence/literature/search-log-C13.jsonl:18 "no study of uncertainty in symbolic-generation metrics found"	The logged search gap supports measuring seed-to-seed metric variance before reading arm differences	MG-780	A symbolic-generation study reporting seed variance of its metrics is found
+R-IDEA-23906	a:MG-661	record	docs/lab/paper/evidence/literature/search-log-C15.jsonl:40 "genre bands are calibrated on engine output (MG-635), not human corpora"	The code read supports human-referenced style bands from verified sources	MG-661	genre_profiles.cpp bands at that commit cite human corpora
+R-IDEA-3000	a:MG-644	ask	docs/lab/round6/ledger-proposal.json:837 "id: R6-001" (proposed Round 6 ledger feature entry)			
+R-IDEA-3001	a:MG-666	ask	docs/lab/round6/ledger-proposal.json:880 "id: R6-002" (proposed Round 6 ledger feature entry)			
+R-IDEA-3002	a:MG-645	ask	docs/lab/round6/ledger-proposal.json:928 "id: R6-003" (proposed Round 6 ledger feature entry)			
+R-IDEA-3003	a:MG-659	ask	docs/lab/round6/ledger-proposal.json:975 "id: R6-004" (proposed Round 6 ledger feature entry)			
+R-IDEA-3004	a:MG-667	ask	docs/lab/round6/ledger-proposal.json:1015 "id: R6-005" (proposed Round 6 ledger feature entry)			
+R-IDEA-3005	a:MG-646	ask	docs/lab/round6/ledger-proposal.json:1061 "id: R6-006" (proposed Round 6 ledger feature entry)			
+R-IDEA-3006	a:MG-668	ask	docs/lab/round6/ledger-proposal.json:1103 "id: R6-007" (proposed Round 6 ledger feature entry)			
+R-IDEA-3007	a:MG-669	ask	docs/lab/round6/ledger-proposal.json:1150 "id: R6-008" (proposed Round 6 ledger feature entry)			
+R-IDEA-3008	a:MG-670	ask	docs/lab/round6/ledger-proposal.json:1194 "id: R6-009" (proposed Round 6 ledger feature entry)			
+R-IDEA-3009	a:MG-647	ask	docs/lab/round6/ledger-proposal.json:1238 "id: R6-010" (proposed Round 6 ledger feature entry)			
+R-IDEA-3010	a:MG-720	ask	docs/lab/round6/ledger-proposal.json:1281 "id: R6-011" (proposed Round 6 ledger feature entry)			
+R-IDEA-30106	a:MG-617	record	docs/lab/ep-pilot/build.py:182-190 "All lead-role tracks merged in time, top note per onset"	The pilot's own all-leads measure beside analyze_first_lead supports measuring the melody over all lead tracks	MG-617	On the pilot songs, first-lead and all-lead melody metrics are equal
+R-IDEA-3011	a:MG-671	ask	docs/lab/round6/ledger-proposal.json:1328 "id: R6-012" (proposed Round 6 ledger feature entry)			
+R-IDEA-3012	a:MG-673	ask	docs/lab/round6/ledger-proposal.json:1373 "id: R6-013" (proposed Round 6 ledger feature entry)			
+R-IDEA-30128	a:MG-634	record	docs/lab/cookbook/score.py:23-24 "Presets without their own profile borrow the nearest one"	The cookbook workaround supports giving every preset its own weight profile	MG-634	The product already ships a profile for house, downtempo, boom_bap, singer_songwriter, funk and bossa_nova
+R-IDEA-3013	a:MG-756	ask	docs/lab/round6/ledger-proposal.json:1417 "id: R6-014" (proposed Round 6 ledger feature entry)			
+R-IDEA-30131	a:MG-691	record	docs/lab/p1/extract.py:1-8 "Reads the workspace SQLite read-only, takes the head revision of branch main"	The pilot workaround supports a command that exports a branch head to .mgproj and .mid	MG-691	An existing CLI command already exports a workspace branch head
+R-IDEA-3014	a:MG-653	ask	docs/lab/round6/ledger-proposal.json:1463 "id: R6-015" (proposed Round 6 ledger feature entry)			
+R-IDEA-30143	a:RP-204	record	docs/lab/agents/readiness/mg-769-readiness.md:74 "Research sign-off: pending the candidate SHA."	The readiness record supports a no-send vault and cost-ledger probe before paid runs	RP-204	A paid run whose only pre-check was a mock run met no vault or ledger fault
+R-IDEA-30148	a:MG-1017	ask	docs/lab/paper/README.md:90-107 "A C++ port in the feature backlog replaces both scripts; update this section then."			
+R-IDEA-3015	a:MG-680	ask	docs/lab/round6/ledger-proposal.json:1508 "id: R6-016" (proposed Round 6 ledger feature entry)			
+R-IDEA-3016	a:MG-674	ask	docs/lab/round6/ledger-proposal.json:1550 "id: R6-017" (proposed Round 6 ledger feature entry)			
+R-IDEA-3017	a:MG-675	ask	docs/lab/round6/ledger-proposal.json:1594 "id: R6-018" (proposed Round 6 ledger feature entry)			
+R-IDEA-3018	a:MG-687	ask	docs/lab/round6/ledger-proposal.json:1635 "id: R6-019" (proposed Round 6 ledger feature entry)			
+R-IDEA-3019	a:MG-770	ask	docs/lab/round6/ledger-proposal.json:1677 "id: R6-020" (proposed Round 6 ledger feature entry)			
+R-IDEA-3020	a:MG-771	ask	docs/lab/round6/ledger-proposal.json:1731 "id: R6-021" (proposed Round 6 ledger feature entry)			
+R-IDEA-30200	a:MG-634	record	docs/lab/paper/adversarial-review.md:77 "The prose arm realised the requested preset in 6 of 24 briefs."	The recorded fallback supports genre-name recognition with an announced fallback	MG-634	A rerun of the 24 prose briefs realises most requested presets with no parser change
+R-IDEA-30201	a:MG-665	record	docs/lab/paper/adversarial-review.md:79-80 "overlapping same-pitch notes, dropped with no diagnostic"	The recorded silent drops support keeping overlaps or reporting each drop	MG-665	Decompile of 02_long_watch keeps the 16 PAD notes or warns for each
+R-IDEA-30202	a:MG-653	record	docs/lab/paper/adversarial-review.md:84 "the step is silent truncation"	The recorded preview hashes support refusing or round-and-warning fractional values and reporting dead levels	MG-653	Preview hashes for density 2.2 and 2.8 differ on the pinned build
+R-IDEA-30203	a:MG-784	record	docs/lab/paper/adversarial-review.md:84 "the mapping never sampled 4"	The recorded sampling gap supports re-testing control at the real integer levels with effect sizes against seed spread	MG-784	A rerun at integer levels 1-4 shows no response beyond seed spread
+R-IDEA-30206	a:MG-900	record	docs/lab/paper/adversarial-review.md:102 "No function exists and no such interval is reported."	The recorded omission supports a Newcombe interval function for differences of proportions	MG-900	A Newcombe interval function existed at the pin
+R-IDEA-30209	a:MG-818	record	docs/lab/paper/adversarial-review.md:118 "A rhythm metric cannot change under a pitch shuffle"	The recorded design error supports null-perturbation controls and correct invariance assignments in metric validity tests	MG-818	Accent alignment changes under a pitch-only shuffle in the X6 fixtures
+R-IDEA-3021	a:MG-772	ask	docs/lab/round6/ledger-proposal.json:1781 "id: R6-022" (proposed Round 6 ledger feature entry)			
+R-IDEA-30210	a:MG-782	record	docs/lab/paper/adversarial-review.md:82-83 "The composite's weights were never varied."	The recorded design flaw supports varying the composite's weights and reporting random-ranking nulls	MG-782	x567_run.py at the pin varied the composite's own weights
+R-IDEA-30213	a:MG-706	record	docs/lab/paper/adversarial-review.md:116 "first committed in dae20ac6, after attempts_x4.jsonl was written"	The recorded ordering supports committing each harness and case list before its run	MG-706	git history shows x4_run.py committed before attempts_x4.jsonl was written
+R-IDEA-30216	a:RP-176	ask	docs/lab/paper/archive/reread-audit/READER-BRIEF.md:1-244 "RP-176 reader brief: full re-read of one claim's counted evidence links"			
+R-IDEA-30217	a:RP-177	ask	docs/lab/paper/archive/reread-audit/READER-BRIEF.md:200-212 "severity minor | major"			
+R-IDEA-3022	a:MG-676	ask	docs/lab/round6/ledger-proposal.json:1831 "id: R6-023" (proposed Round 6 ledger feature entry)			
+R-IDEA-3023	a:MG-654	ask	docs/lab/round6/ledger-proposal.json:1876 "id: R6-025" (proposed Round 6 ledger feature entry)			
+R-IDEA-3024	a:MG-773	ask	docs/lab/round6/ledger-proposal.json:1917 "id: R6-026" (proposed Round 6 ledger feature entry)			
+R-IDEA-3025	a:MG-648	ask	docs/lab/round6/ledger-proposal.json:1967 "id: R6-027" (proposed Round 6 ledger feature entry)			
+R-IDEA-3026	a:MG-774	ask	docs/lab/round6/ledger-proposal.json:2009 "id: R6-028" (proposed Round 6 ledger feature entry)			
+R-IDEA-3027	a:MG-655	ask	docs/lab/round6/ledger-proposal.json:2061 "id: R6-029" (proposed Round 6 ledger feature entry)			
+R-IDEA-3028	a:MG-745	ask	docs/lab/round6/ledger-proposal.json:2105 "id: R6-030" (proposed Round 6 ledger feature entry)			
+R-IDEA-3029	a:MG-775	ask	docs/lab/round6/ledger-proposal.json:2149 "id: R6-031" (proposed Round 6 ledger feature entry)			
+R-IDEA-3030	a:MG-656	ask	docs/lab/round6/ledger-proposal.json:2198 "id: R6-032" (proposed Round 6 ledger feature entry)			
+R-IDEA-30300	a:RP-177	record	docs/lab/paper/archive/reread-audit/reread-summary.md:416 "Handed to RP-177 (engineering opportunities, not acted on here)"	The completed hand-off supports RP-177 triaging each logged opportunity with its sources	RP-177	A logged opportunity whose cited source does not show the stated code gap
+R-IDEA-30301	a:MG-668	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:418 "Per-field adherence report after each compile"			
+R-IDEA-30308	a:MG-655	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:427 "Declare per-role track and bar scopes before parallel role edits"			
+R-IDEA-3031	a:MG-777	ask	docs/lab/round6/ledger-proposal.json:2240 "id: R6-033" (proposed Round 6 ledger feature entry)			
+R-IDEA-30311	a:MG-816	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:436 "Measure false refusals of the whole-head stale check"			
+R-IDEA-30313	a:MG-774	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:439 "MIDI roundtrip report that separates onsets and pitches from durations, metre and tempo"			
+R-IDEA-30319	a:MG-170	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:445 "Tool-time destination allowlist with strict host matching and redirect refusal"			
+R-IDEA-3032	a:MG-681	ask	docs/lab/round6/ledger-proposal.json:2287 "id: R6-036" (proposed Round 6 ledger feature entry)			
+R-IDEA-30325	a:MG-661	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:452,455 "Host-side growth cap on retained tool returns before each provider call"			
+R-IDEA-30326	a:MG-764	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:456 "Diversity guard on metric-driven selection"			
+R-IDEA-30328	a:MG-261	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:460 "Chord-tone ratio judged against a human reference band, not maximised"			
+R-IDEA-3033	a:MG-682	ask	docs/lab/round6/ledger-proposal.json:2329 "id: R6-037" (proposed Round 6 ledger feature entry)			
+R-IDEA-30333	a:MG-695	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:469 "Album timbre-consistency metric against a same-artist baseline"			
+R-IDEA-30334	a:MG-792	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:471 "Duplication screen that states its measured recall at fixed precision"			
+R-IDEA-3034	a:MG-677	ask	docs/lab/round6/ledger-proposal.json:2372 "id: R6-043" (proposed Round 6 ledger feature entry)			
+R-IDEA-3035	a:MG-657	ask	docs/lab/round6/ledger-proposal.json:2416 "id: R6-044" (proposed Round 6 ledger feature entry)			
+R-IDEA-30353	a:MG-365	ask	docs/lab/paper/archive/review-wave1/hci.md:66 "hci-02 (C07 claim sentence, C07-R4; overclaim; answer_insufficient)."			
+R-IDEA-30354	a:MG-702	ask	docs/lab/paper/archive/review-wave1/hci.md:113 "The claim names user-chosen order profiles, but the"			
+R-IDEA-3036	a:MG-678	ask	docs/lab/round6/ledger-proposal.json:2457 "id: R6-045" (proposed Round 6 ledger feature entry)			
+R-IDEA-30369	a:MG-637	ask	docs/lab/paper/archive/review-wave2/cc.md:104 "form is operationalised as a repetition schema"			
+R-IDEA-3037	a:MG-778	ask	docs/lab/round6/ledger-proposal.json:2501 "id: R6-046" (proposed Round 6 ledger feature entry)			
+R-IDEA-30376	a:MG-809	ask	docs/lab/paper/archive/review-wave1/mir.md:115 "mir-09 (sec 5.8 / abstract; already answered in sec 5.8 and 7)."			
+R-IDEA-3038	a:MG-660	ask	docs/lab/round6/ledger-proposal.json:2551 "id: R6-047" (proposed Round 6 ledger feature entry)			
+R-IDEA-30384	a:RP-180	ask	docs/lab/paper/archive/review-wave2/BRIEF-fact-audit.md:1 "# RP-180 fact-audit brief (tasks T007-T011)"			
+R-IDEA-30385	a:RP-180	record	docs/lab/paper/archive/review-wave2/citation-health.md:1 "# Citation health of the source register (RP-180)"	The completed citation-health check supports a repeatable retraction and version-of-record check of the register	RP-180 (tooling)	A rerun of the check finds no change since the RP-180 run, so a repeatable tool adds nothing
+R-IDEA-3039	a:MG-779	ask	docs/lab/round6/ledger-proposal.json:2595 "id: R6-048" (proposed Round 6 ledger feature entry)			
+R-IDEA-3040	a:MG-661	ask	docs/lab/round6/ledger-proposal.json:2645 "id: R6-049" (proposed Round 6 ledger feature entry)			
+R-IDEA-30402	a:MG-724	ask	docs/lab/paper/archive/review-wave2/pl.md:75 "Publish an EBNF generated from, or tested against, the parser."			
+R-IDEA-3041	a:MG-780	ask	docs/lab/round6/ledger-proposal.json:2690 "id: R6-050" (proposed Round 6 ledger feature entry)			
+R-IDEA-3042	a:MG-781	ask	docs/lab/round6/ledger-proposal.json:2739 "id: R6-051" (proposed Round 6 ledger feature entry)			
+R-IDEA-3043	a:MG-782	ask	docs/lab/round6/ledger-proposal.json:2787 "id: R6-052" (proposed Round 6 ledger feature entry)			
+R-IDEA-3044	a:MG-783	ask	docs/lab/round6/ledger-proposal.json:2836 "id: R6-053" (proposed Round 6 ledger feature entry)			
+R-IDEA-30444	a:MG-803	record	docs/lab/paper/argument-nodes/C05.md:5-6 "own runs: diagnosis tool misled on 2/4 songs"	The recorded misdiagnoses support measuring diagnosis accuracy on planted faults	MG-803	On planted faults the diagnosis tool locates nearly all faults correctly
+R-IDEA-3045	a:MG-784	ask	docs/lab/round6/ledger-proposal.json:2892 "id: R6-054" (proposed Round 6 ledger feature entry)			
+R-IDEA-30456	a:RP-180	record	docs/lab/paper/archive/review-wave2/objections.md:1-61 "Merged list of the 49 second-wave objections (20 major)"	The answered objection list supports regrading claims only from answered objections with a type	RP-180	A regraded claim whose objection has no recorded answer type
+R-IDEA-3046	a:MG-785	ask	docs/lab/round6/ledger-proposal.json:2943 "id: R6-055" (proposed Round 6 ledger feature entry)			
+R-IDEA-3047	a:MG-695	ask	docs/lab/round6/ledger-proposal.json:2995 "id: R6-056" (proposed Round 6 ledger feature entry)			
+R-IDEA-3048	a:MG-702	ask	docs/lab/round6/ledger-proposal.json:3039 "id: R6-057" (proposed Round 6 ledger feature entry)			
+R-IDEA-3049	a:MG-679	ask	docs/lab/round6/ledger-proposal.json:3086 "id: R6-058" (proposed Round 6 ledger feature entry)			
+R-IDEA-3050	a:MG-683	ask	docs/lab/round6/ledger-proposal.json:3127 "id: R6-059" (proposed Round 6 ledger feature entry)			
+R-IDEA-30506	a:MG-653	ask	docs/lab/paper/assertionoutline.md:835 "Explicit rhythmic and expressive parameters can improve control"			
+R-IDEA-30508	a:MG-783	ask	docs/lab/paper/assertionoutline.md:63 "The evidence comes from few, unreplicated studies"			
+R-IDEA-3051	a:MG-827	ask	docs/lab/round6/ledger-proposal.json:3169 "id: R6-060" (proposed Round 6 ledger feature entry)			
+R-IDEA-30516	a:MG-819	ask	docs/lab/paper/assertionoutline.md:118 "surface constraints of any symbolic output ... can be checked mechanically"			
+R-IDEA-30517	a:MG-621	ask	docs/lab/paper/assertionoutline.md:118 "Training-free procedural generators ... can serve as realisers of an LLM's plan"			
+R-IDEA-3052	a:MG-662	ask	docs/lab/round6/ledger-proposal.json:3431 "id: R6-061" (proposed Round 6 ledger feature entry)			
+R-IDEA-30523	a:MG-618	ask	docs/lab/paper/assertionoutline.md:150 "decided programmatically by deterministic music21 verifiers"			
+R-IDEA-3053	a:MG-684	ask	docs/lab/round6/ledger-proposal.json:3486 "id: R6-062" (proposed Round 6 ledger feature entry)			
+R-IDEA-30538	a:MG-775	ask	docs/lab/paper/assertionoutline.md:353 "restated so the R1 partial verdict is explicit next to the R3 decision"			
+R-IDEA-3054	a:MG-685	ask	docs/lab/round6/ledger-proposal.json:3533 "id: R6-063" (proposed Round 6 ledger feature entry)			
+R-IDEA-30540	a:MG-655	ask	docs/lab/paper/assertionoutline.md:372 "coarse locks are denied more often and limit close collaboration"			
+R-IDEA-30543	a:MG-648	ask	docs/lab/paper/assertionoutline.md:425 "MusicXML can carry notated structure that MIDI"			
+R-IDEA-3055	a:MG-696	ask	docs/lab/round6/ledger-proposal.json:3582 "id: R6-064" (proposed Round 6 ledger feature entry)			
+R-IDEA-30553	a:MG-677	ask	docs/lab/paper/assertionoutline.md:549 "Design rationale, not an empirical finding"			
+R-IDEA-30557	a:MG-1153	ask	docs/lab/paper/assertionoutline.md:601 "the money bound is an estimate"			
+R-IDEA-30558	a:MG-678	ask	docs/lab/paper/assertionoutline.md:617 "a long tail of problems significantly exceeded the budget"			
+R-IDEA-3056	a:MG-688	ask	docs/lab/round6/ledger-proposal.json:3630 "id: R6-065" (proposed Round 6 ledger feature entry)			
+R-IDEA-30561	a:MG-777	ask	docs/lab/paper/assertionoutline.md:635 "whether the HTTP library resends below it is untested"			
+R-IDEA-30564	a:MG-671	ask	docs/lab/paper/assertionoutline.md:705 "raised note-in-chord harmony from 0.368 to 0.484 while Vendi diversity fell"			
+R-IDEA-30565	a:MG-661	ask	docs/lab/paper/assertionoutline.md:781 "checkable against human-referenced target bands"			
+R-IDEA-3057	a:MG-686	ask	docs/lab/round6/ledger-proposal.json:3678 "id: R6-066" (proposed Round 6 ledger feature entry)			
+R-IDEA-30573	a:MG-653	ask	docs/lab/paper/assertionoutline.md:864 "encode dynamics as note-wise MIDI velocity and timing"			
+R-IDEA-3058	a:MG-689	ask	docs/lab/round6/ledger-proposal.json:3724 "id: R6-067" (proposed Round 6 ledger feature entry)			
+R-IDEA-3059	a:MG-690	ask	docs/lab/round6/ledger-proposal.json:3772 "id: R6-068" (proposed Round 6 ledger feature entry)			
+R-IDEA-3060	a:MG-691	ask	docs/lab/round6/ledger-proposal.json:3818 "id: R6-069" (proposed Round 6 ledger feature entry)			
+R-IDEA-30600	a:MG-1037	ask	docs/lab/paper/candidate-studies.md:124 "O1 note-tuple layer on the SMF oracle"			
+R-IDEA-30601	a:MG-1102	ask	docs/lab/paper/candidate-studies.md:125 "O2/O3 lock and edit-cost oracle"			
+R-IDEA-30602	a:MG-1045	ask	docs/lab/paper/candidate-studies.md:126 "Product-side P, D_lock, E and round trip, same JSON fields"			
+R-IDEA-30604	a:MG-1047	ask	docs/lab/paper/candidate-studies.md:128 "Exact McNemar in the stats oracle"			
+R-IDEA-30606	a:MG-1044	ask	docs/lab/paper/candidate-studies.md:131 "Per-arm fidelity fields ... and a rules-file checker"			
+R-IDEA-30607	a:MG-1103	ask	docs/lab/paper/candidate-studies.md:133 "Controls N1-N4 (negative) and P1-P3 (positive), expected values written first"			
+R-IDEA-3061	a:MG-697	ask	docs/lab/round6/ledger-proposal.json:3867 "id: R6-070" (proposed Round 6 ledger feature entry)			
+R-IDEA-30610	a:MG-1059	ask	docs/lab/paper/candidate-studies.md:187-195 "B and E0 are the same mechanism (MG-1059 scoped regeneration, locks, no model)"			
+R-IDEA-30612	a:MG-1109	ask	docs/lab/paper/candidate-studies.md:742-756 "The route spec defines one shared, Qt-free scoped plan request builder"			
+R-IDEA-30616	a:RP-190	ask	docs/lab/paper/candidate-studies.md:256-313 "### CS-1. Scoped vs whole-song regeneration"			
+R-IDEA-30618	a:RP-190	ask	docs/lab/paper/candidate-studies.md:506-551 "### CS-11. Native basic vs contextual regeneration (master 7.3)"			
+R-IDEA-3062	a:MG-732	ask	docs/lab/round6/ledger-proposal.json:3916 "id: R6-071" (proposed Round 6 ledger feature entry)			
+R-IDEA-30626	a:MG-1058	ask	docs/lab/paper/candidate-studies.md:202 "Declared-relation errors in the invariance table"			
+R-IDEA-30627	a:MG-1107	ask	docs/lab/paper/candidate-studies.md:203 "Two melody-line rules in different metric families."			
+R-IDEA-3063	a:MG-738	ask	docs/lab/round6/ledger-proposal.json:3971 "id: R6-072" (proposed Round 6 ledger feature entry)			
+R-IDEA-30631	a:MG-788	ask	docs/lab/paper/candidate-studies.md:1099-1104 "Test: Shared bible vs independent songs vs shuffled order"			
+R-IDEA-30632	a:RP-222	record	docs/lab/paper/candidate-studies.md:615-626 "Superseded 2026-12-09 for RC1: the owner set the order Windows (step W"	The owner's recorded order supports reproducing W, then same-host Linux, then macOS, never re-grading the record	RP-222	A dated later decision that changes the order or lets a reproduction re-grade a run of record
+R-IDEA-30636	a:MG-784	ask	docs/lab/paper/candidate-studies.md:1085-1090 "Test: Measure requested timing, density and velocity; no perceptual claims."			
+R-IDEA-30637	a:MG-783	ask	docs/lab/paper/candidate-studies.md:1092-1097 "Section-level plans can improve measurable full-song brief adherence."			
+R-IDEA-3064	a:MG-786	ask	docs/lab/round6/ledger-proposal.json:4015 "id: R6-076" (proposed Round 6 ledger feature entry)			
+R-IDEA-30641	a:MG-1110	ask	docs/lab/paper/candidate-studies.md:593 "Exposed, not fresh; the overlap audit would fail."			
+R-IDEA-3065	a:MG-789	ask	docs/lab/round6/ledger-proposal.json:4064 "id: R6-077" (proposed Round 6 ledger feature entry)			
+R-IDEA-3066	a:MG-790	ask	docs/lab/round6/ledger-proposal.json:4108 "id: R6-078" (proposed Round 6 ledger feature entry)			
+R-IDEA-3067	a:MG-791	ask	docs/lab/round6/ledger-proposal.json:4155 "id: R6-079" (proposed Round 6 ledger feature entry)			
+R-IDEA-3068	a:MG-795	ask	docs/lab/round6/ledger-proposal.json:4199 "id: R6-080" (proposed Round 6 ledger feature entry)			
+R-IDEA-3069	a:MG-796	ask	docs/lab/round6/ledger-proposal.json:4244 "id: R6-081" (proposed Round 6 ledger feature entry)			
+R-IDEA-3070	a:MG-821	ask	docs/lab/round6/ledger-proposal.json:4288 "id: R6-082" (proposed Round 6 ledger feature entry)			
+R-IDEA-30704	a:MG-787	ask	docs/lab/paper/counterarguments.md:31 "A sound external verifier raised it"			
+R-IDEA-3071	a:MG-824	ask	docs/lab/round6/ledger-proposal.json:4337 "id: R6-083" (proposed Round 6 ledger feature entry)			
+R-IDEA-30710	a:MG-1196	ask	docs/lab/paper/counterarguments.md:166 "GSM8K accuracy fell from 83.47% (control, no tools)"			
+R-IDEA-30712	a:MG-443	ask	docs/lab/paper/counterarguments.md:182 "inpainting scope one selected bar span"			
+R-IDEA-30716	a:MG-775	ask	docs/lab/paper/counterarguments.md:235 "a coarse check refuses valid disjoint work"			
+R-IDEA-30718	a:MG-655	ask	docs/lab/paper/counterarguments.md:240 "may be refused repeatedly"			
+R-IDEA-3072	a:MG-663	ask	docs/lab/round6/ledger-proposal.json:4380 "id: R6-086" (proposed Round 6 ledger feature entry)			
+R-IDEA-3073	a:MG-825	ask	docs/lab/round6/ledger-proposal.json:4421 "id: R6-087" (proposed Round 6 ledger feature entry)			
+R-IDEA-30737	a:MG-778	ask	docs/lab/paper/counterarguments.md:386 "each buys spend predictability by making completion less predictable"			
+R-IDEA-3074	a:MG-826	ask	docs/lab/round6/ledger-proposal.json:4511 "id: R6-090" (proposed Round 6 ledger feature entry)			
+R-IDEA-30740	a:MG-647	ask	docs/lab/paper/counterarguments.md:458-467 "conflict must be measured on the candidates actually ranked"			
+R-IDEA-30742	a:MG-273	ask	docs/lab/paper/counterarguments.md:532 "Supports non-universal targets"			
+R-IDEA-30749	a:MG-783	ask	docs/lab/paper/counterarguments.md:542 "plan vs no plan was never compared"			
+R-IDEA-3075	a:MG-758	ask	docs/lab/round6/ledger-proposal.json:4609 "id: R6-091" (proposed Round 6 ledger feature entry)			
+R-IDEA-3076	a:MG-761	ask	docs/lab/round6/ledger-proposal.json:4664 "id: R6-092" (proposed Round 6 ledger feature entry)			
+R-IDEA-30760	a:MG-774	ask	docs/lab/paper/counterarguments.md:278 "a roundtrip check must compare bar/beat structure explicitly"			
+R-IDEA-3077	a:MG-762	ask	docs/lab/round6/ledger-proposal.json:4712 "id: R6-093" (proposed Round 6 ledger feature entry)			
+R-IDEA-3078	a:MG-763	ask	docs/lab/round6/ledger-proposal.json:4761 "id: R6-094" (proposed Round 6 ledger feature entry)			
+R-IDEA-3079	a:MG-764	ask	docs/lab/round6/ledger-proposal.json:4813 "id: R6-095" (proposed Round 6 ledger feature entry)			
+R-IDEA-3080	a:MG-767	ask	docs/lab/round6/ledger-proposal.json:4861 "id: R6-096" (proposed Round 6 ledger feature entry)			
+R-IDEA-30802	a:MG-634	record	docs/lab/paper/deviations.md:72-78 "the prose arm produced the requested preset in 6 of 24 briefs at seed 1"	The X2 post hoc finding supports announcing an unrecognised genre instead of a silent fallback	MG-634	Rerun of the X2 prose briefs realises most requested presets with no parser change
+R-IDEA-30803	a:MG-653	record	docs/lab/paper/deviations.md:79-83 "which the engine truncates to 1, 2, 2 and 3 without warning"	The X3 record supports warning on truncation and making drum energy act over its whole range	MG-653	Drum output at energy 0.1 and 0.5 differs on the pinned build
+R-IDEA-30807	a:MG-769	record	docs/lab/paper/findings-backlog.md:546 "The RC1 freeze records MSVC 19.51.36260.0"	The recorded gap and its RC1 fix support a check that every evidence manifest names the exact compiler	MG-769 (check)	A later evidence-build manifest records only "MSVC"
+R-IDEA-3081	a:MG-787	ask	docs/lab/round6/ledger-proposal.json:4911 "id: R6-097" (proposed Round 6 ledger feature entry)			
+R-IDEA-30813	a:MG-1111	record	docs/lab/paper/deviations.md:218-223 "the offline auto album loop writes draft song branches only and no album revision"	The not-run declaration supports an album revision from auto album so E32 part 2 can score	MG-1111	album duplicates scores an auto-album run on the evidence build
+R-IDEA-30814	a:MG-1078	record	docs/lab/paper/deviations.md:203-204 "That command has no dry-run mode and sent real requests"	The accidental paid run supports a real no-send dry run that refuses unknown flags	MG-1078	fullsong with --dry-run yes sends zero requests to a spy endpoint
+R-IDEA-30815	a:MG-1079	record	docs/lab/paper/deviations.md:227-229 "per-request timeout set to 600 s before any paid call (owner-approved)"	The recorded timeout decision supports sizing timeout and output limits for long songs and handling truncation	MG-1079	Long full-song cells at 300 s and 8192 tokens never truncate
+R-IDEA-3082	a:MG-703	ask	docs/lab/round6/ledger-proposal.json:4968 "id: R6-099" (proposed Round 6 ledger feature entry)			
+R-IDEA-30826	a:MG-772	record	docs/lab/paper/exp/x12_run.py:65-76 "pr[\"identical_bytes\"] = sha256(mid) == sha256(mid2)"	The X1 harness and run support a product determinism test across two processes and seeds	MG-772	Same brief and seed in a second process give different MIDI bytes
+R-IDEA-30829	a:MG-798	record	docs/lab/paper/exp/x567_run.py:20-24 "X6_METRICS = [melody.phrase_development, interval.gap_fill ..."	The X6 run supports per-metric invariance and shuffle checks	MG-798	A listed metric changes under tempo or transposition on the X6 fixtures
+R-IDEA-3083	a:MG-759	ask	docs/lab/round6/ledger-proposal.json:5019 "id: R6-100" (proposed Round 6 ledger feature entry)			
+R-IDEA-30830	a:RP-164	ask	docs/lab/paper/exp/x8-plan.md:1-75 "Written and committed before any X8 measurement run."			
+R-IDEA-30833	a:MG-720	record	docs/lab/paper/exp/x8_run.py:86-88 "keep = {k: c.get(k) for k in (arm, prompt, seed, status"	The X8 replay of recorded arms supports exposing benchmark and critique arms on a product build	MG-720	Recorded arms re-run through existing product commands without developer-only tools
+R-IDEA-30834	a:MG-744	record	docs/lab/paper/exp/x8_analyze.py:590-594 "Under PP every LLM arm has 0 key and 0 tempo errors against the brief"	The X8 contrast supports reading hyphenated accidentals and bare tonics in the rule parser	MG-744	The rule parser reads "F-sharp" and "in G" on the pinned build
+R-IDEA-30836	a:MG-637	record	docs/lab/paper/exp/x8_analyze.py:525-527 "Compiler diagnostics on accepted plans (warnings and notes, no errors)"	The X8 diagnostics support flagging validated-but-unrealised constructs	MG-637	Energy-ramp ends and cadence goals change notes on the pinned build
+R-IDEA-3084	a:MG-765	ask	docs/lab/round6/ledger-proposal.json:5072 "id: R6-101" (proposed Round 6 ledger feature entry)			
+R-IDEA-30844	a:MG-1101	record	docs/lab/paper/findings-backlog.md:266-277 "RP-031 arm B hit tool.loop_limit in 6 of 6 stage-1 cells"	The stage-1 record supports one final tools-withheld request at the loop limit	MG-1101	With the final turn, arm B cells still end with no final answer
+R-IDEA-30847	a:MG-1107	ask	docs/lab/paper/findings-backlog.md:334-343 "form, development and expressive use Lead track, else highest mean pitch"			
+R-IDEA-3085	a:MG-746	ask	docs/lab/round6/ledger-proposal.json:5119 "id: R6-102" (proposed Round 6 ledger feature entry)			
+R-IDEA-30850	a:MG-1108	record	docs/lab/paper/findings-backlog.md:379-388 "Arms A1 and A2 declare D minor but sound F# above F"	The E57 observation supports a viaMgl test that a minor plan keeps its minor third	MG-1108	P001 seed 2026 realises F natural through viaMgl
+R-IDEA-30855	a:MG-1104	record	docs/lab/paper/findings-backlog.md:587-589 "FB-069 goes to the new MG-1104 (distinct composite names"	The allocation and the X6 gaming finding support distinct composite names and a planted gaming case	MG-1104	No metric of the fitness composite is gameable on a planted case
+R-IDEA-30856	a:MG-1109	ask	docs/lab/paper/findings-backlog.md:648-665 "No product route sends a scoped paid request."			
+R-IDEA-30858	a:MG-1110	ask	docs/lab/paper/findings-backlog.md:735-748 "must be a deterministic offline C++ program. No row holds it."			
+R-IDEA-3086	a:MG-768	ask	docs/lab/round6/ledger-proposal.json:5171 "id: R6-103" (proposed Round 6 ledger feature entry)			
+R-IDEA-3087	a:MG-788	ask	docs/lab/round6/ledger-proposal.json:5228 "id: R6-104" (proposed Round 6 ledger feature entry)			
+R-IDEA-3088	a:MG-792	ask	docs/lab/round6/ledger-proposal.json:5281 "id: R6-105" (proposed Round 6 ledger feature entry)			
+R-IDEA-3089	a:MG-692	ask	docs/lab/round6/ledger-proposal.json:5334 "id: R6-113" (proposed Round 6 ledger feature entry)			
+R-IDEA-3090	a:MG-698	ask	docs/lab/round6/ledger-proposal.json:5381 "id: R6-114" (proposed Round 6 ledger feature entry)			
+R-IDEA-30900	a:MG-634	record	docs/lab/paper/manuscript.md:399 "fell back to the default preset without notice (18 of 23 non-default names in X2)"	The X2 count supports an announced genre fallback	MG-634	X2 prose briefs realise their genre presets on the current build
+R-IDEA-30904	a:MG-744	record	docs/lab/paper/manuscript.md:849 "every parser miss lies in a specific phrasing: a hyphenated accidental"	The X8 miss pattern supports parsing hyphenated accidentals and bare tonics	MG-744	Misses remain after both phrasings are parsed
+R-IDEA-30907	a:MG-655	record	docs/lab/paper/manuscript.md:351 "a whole-score edit to a locked section's notes passed"	The observed pass supports protecting locked-section notes on every path	MG-655	A whole-score edit to locked-section notes is refused at the pin
+R-IDEA-30908	a:MG-689	ask	docs/lab/paper/manuscript.md:350 "no operation names a track or note by reference"			
+R-IDEA-3091	a:MG-699	ask	docs/lab/round6/ledger-proposal.json:5426 "id: R6-115" (proposed Round 6 ledger feature entry)			
+R-IDEA-30912	a:MG-660	ask	docs/lab/paper/manuscript.md:330-333 "gaps at the pin: tool results were not redacted"			
+R-IDEA-30913	a:MG-1141	record	docs/lab/paper/manuscript.md:1374 "the product filled that role's part with its offline generator without announcing it"	The disclosed RC1 behaviour supports announcing and counting per-role offline fallback	MG-1141	A truncated role answer in the evidence build produced an announced or failed outcome
+R-IDEA-3092	a:MG-700	ask	docs/lab/round6/ledger-proposal.json:5474 "id: R6-116" (proposed Round 6 ledger feature entry)			
+R-IDEA-30920	a:MG-1058	record	docs/lab/paper/manuscript.md:701-703 "Accent alignment also failed velocity invariance"	The X6 failure supports fixing accent_alignment or its declared invariance	MG-1058	accent_alignment stays within tolerance under x0.82 velocity on the X6 pieces
+R-IDEA-30925	a:MG-1045	ask	docs/lab/paper/manuscript.md:9 "gated on the packet tool, Section 8.3 item 9"			
+R-IDEA-30926	a:MG-1129	record	docs/lab/paper/manuscript.md:1459-1464 "compute Newcombe's method 8 (plain phi) under the label method 10"	The disclosed mislabel supports relabelling method 8 and adding a true method 10	MG-1129	The shipped function reproduces Newcombe's published method-10 rows
+R-IDEA-30927	a:MG-1128	record	docs/lab/paper/manuscript.md:1437-1439 "Turns per role loop, the role on each send and a budget-token counter are not ..."	The recorded missing fields support adding them to run records	MG-1128	RC1 run records already hold turns per role loop
+R-IDEA-3093	a:MG-704	ask	docs/lab/round6/ledger-proposal.json:5523 "id: R6-117" (proposed Round 6 ledger feature entry)			
+R-IDEA-30934	a:MG-803	record	docs/lab/paper/manuscript.md:907 "diagnosis tool that misled on 2 of 4 songs"	The observed misdiagnoses support measuring diagnosis accuracy on planted faults	MG-803	The tool locates nearly all planted faults
+R-IDEA-30935	a:MG-1101	ask	docs/lab/paper/manuscript.md:1639 "after the tool route's loop-limit failure is fixed and qualified"			
+R-IDEA-3094	a:MG-793	ask	docs/lab/round6/ledger-proposal.json:5570 "id: R6-118" (proposed Round 6 ledger feature entry)			
+R-IDEA-30943	a:MG-775	ask	docs/lab/paper/novelty-matrix.md:224 "MidiGenesis has no comparable measure"			
+R-IDEA-30944	a:MG-775	ask	docs/lab/paper/novelty-matrix.md:256-262 "Until the M5 cases are run, this item is design only"			
+R-IDEA-30947	a:MG-452	ask	docs/lab/paper/novelty-matrix.md:195 "The plan can be inspected and overridden before generation"			
+R-IDEA-3095	a:MG-794	ask	docs/lab/round6/ledger-proposal.json:5620 "id: R6-119" (proposed Round 6 ledger feature entry)			
+R-IDEA-30951	a:MG-629	record	docs/lab/paper/preregistration.json:64 "album-level shared plan (RQ18) ... no album layer in product"	The dropped arm supports an album layer with a shared plan, later testable in RQ18	MG-629	The pinned build had an album layer
+R-IDEA-3096	a:MG-797	ask	docs/lab/round6/ledger-proposal.json:5669 "id: R6-120" (proposed Round 6 ledger feature entry)			
+R-IDEA-3097	a:MG-705	ask	docs/lab/round6/ledger-proposal.json:5722 "id: R6-121" (proposed Round 6 ledger feature entry)			
+R-IDEA-3098	a:MG-708	ask	docs/lab/round6/ledger-proposal.json:5767 "id: R6-122" (proposed Round 6 ledger feature entry)			
+R-IDEA-3099	a:MG-709	ask	docs/lab/round6/ledger-proposal.json:5813 "id: R6-123" (proposed Round 6 ledger feature entry)			
+R-IDEA-3100	a:MG-710	ask	docs/lab/round6/ledger-proposal.json:5859 "id: R6-124" (proposed Round 6 ledger feature entry)			
