@@ -39,3 +39,8 @@ P1 reference field list committed at 9aeddb55b: docs/lab/research-review-audit/l
 - P2: p2-protocol.md and p2-order.txt (main c58e70a8d, sha 8472403c).
 - O (febea772): to be committed unchanged as docs/lab/engineering/runs/o-protocol.md on main; commit owed.
 - RP-209: the lead is merging the delta (424 rows, RT family, RP 232, RT 50) on chore/cr19-living-backlog, reaching main with the G-R8-1 candidate.
+
+## Lead report (O protocol committed)
+
+- O protocol: main 2ae08d24d, docs/lab/engineering/runs/o-protocol.md, a byte copy of fed116b43 midi-frozen-vs-optimised-draft.md, sha febea772 (lead verified).
+- o-wrap.sh 56c45c59, o-run.sh 480fd08e, o-test.sh 7ba2a832 (equal to item 48), o-order.txt be395fc4: main 9ee3c0533. H3 is closed.

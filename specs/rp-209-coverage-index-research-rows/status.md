@@ -32,3 +32,7 @@ Date: 2026-12-10 ~21:15 EST. Base: research/paper 68ad87f43 working tree. Uncomm
 ## Analyze
 
 0 critical, 0 high, 0 medium; 1 low (FR order).
+
+## Lead merge (T011)
+
+The coverage index is 424 rows (R19 40, REG 102, RP 232, RT 50), sha 6571e5f8, on chore/cr19-living-backlog 5a1170902. The delta e25dac8e was merged by source id (3 replaced, 101 appended). governance.coverage_index_counts checks the RT family, with a planted RT miscount case. It reaches main through G-R8-1. T011 is done on the branch; it is confirmed on main at G-R8-1.
