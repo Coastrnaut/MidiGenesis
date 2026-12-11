@@ -1,1 +1,1 @@
-last_fully_read docs/lab/paper/archive/review-wave1/mir.json:345  next 10 (manifest complete)
+last_fully_read docs/lab/paper/archive/review-wave1/mir.json:345  next 10 (manifest complete; reread-C16..C19 fully read again after the reset)
