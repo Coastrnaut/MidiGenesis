@@ -13,8 +13,8 @@ Pin: f91f77541 (research-review-audit byte-identical to 456df5f31). Branch: rese
 ## Sealed so far (before 14:20 EST)
 - a-e, w1, w2, overlap-001, exchange 2, rejected-with-authority: sealed.
 - W3 (docs/lab/research-review-audit): slices 01-20 and w3-fix sealed; w3-fix2 (rev17-edits.json, rev17-findings.csv, rp-189/inventory.tsv in full) in progress.
-- W4 (docs/lab/paper/evidence, option C): s01-s06, s08, s09, s12 sealed; s07, s10, s11, s13-s20 running at 14:30 EST; s21-s40 not started.
-- Re-read (owner 14:12, 394 files credited "full" earlier): rr-s01..rr-s22 all running at 14:30 EST.
+- W4 (docs/lab/paper/evidence, option C): s01-s06, s08, s09, s12 sealed; s07, s10, s11, s13-s20 running at 14:22 EST; s21-s40 not started.
+- Re-read (owner 14:12, 394 files credited "full" earlier): rr-s01..rr-s22 all running at 14:22 EST.
 
 ## Restart after the Thu 2026-12-17 02:00 EST reset
 1. In C:/GIT/MidiGenesis/.claude/worktrees/research-paper: `git fetch origin && git status`; commit any uncommitted parts/ files (`git add docs/lab/idea-inventory/parts && git commit -m "idea inventory: checkpoint after reset" && git push origin research/paper`).
@@ -25,3 +25,11 @@ Pin: f91f77541 (research-review-audit byte-identical to 456df5f31). Branch: rese
 
 ## Agent ids
 Agent ids do not survive a logout, so the restart never depends on them: it relaunches each unfinished slice from its manifest and checkpoint. While this session lives, the research lead resumes its own readers through SendMessage. A checkpoint loop commits and pushes parts/ every 10 minutes (from 14:22 EST), so at most about 10 minutes of reading is lost at a cut.
+
+## Relaunch order after the reboot (owner 14:50 EST: reboot and reset the limit when it is hit)
+When the owner says "resume" in the research session:
+1. Read this file, then step 1-2 of the restart steps above (commit any leftovers, derive status from the manifests vs coverage.tsv).
+2. Relaunch first the re-read slices rr-s01..rr-s22 that are not DONE (owner order 14:12: re-read before W4), oldest checkpoint first.
+3. Then W4 slices not DONE, in number order (s15..s40), up to the agent count the window allows.
+4. The closeout fill (fill-runbook.md; lead's per-key table at C:/GIT/MidiGenesis-tmp/s163-per-key-table.md, sums checked 2026-12-11): if its outputs are not committed, relaunch it with the same brief (follow fill-runbook.md; key-4 0.008977 is the row-175 orphan, sourced; open: ring gaps k2 11.906370, k3 1.793488, k4 1.843424, k5 4.608128 and research's +0.590420).
+5. Restart the 10-minute checkpoint loop.

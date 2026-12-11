@@ -1,3 +1,4 @@
 path	bytes	sha256	read_in_full	ideas_found
 docs/lab/round6/tools/r6_experiments.py	48946	e6c1459d4ecead73d8741222ad32769bad7a27931a00de0f2864dd6018852a31	yes (365 lines, every line read)	17
 docs/lab/paper/evidence/literature/redteam-C12.json	68918	5ef3a82f23dc42b10e66e8ef5148fac752dbd7ff20c329db245c69e0ff76e2ab	yes (837 lines, every line read)	yes (multi-line JSON as committed, 837 lines; python -m json.tool gives the same 837 lines; every line read)
+docs/lab/paper/evidence/literature/redteam-C13.json	60366	c18728a6edb94ff26e6dd9ee289d0ffbfe6714ad69dd59c9289b5a8342cd6652	yes (714 lines, every line read)	yes (multi-line JSON as committed, 714 lines; python -m json.tool gives the same 714 lines; every line read)

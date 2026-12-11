@@ -1,3 +1,5 @@
 path	bytes	sha256	read_in_full	ideas_found
 docs/lab/paper/evidence/literature/review-round3-C01.json	19137	fe65675adb2e2209922b796e15ef19b7261fa32c0a83972eefdbcd9fd4b4d4e5	yes (one-line-per-record JSON pretty-printed with python -m json.tool to 176 lines, every line read)	3
 docs/lab/paper/evidence/literature/review-round3-C02.json	29620	f0dcce91633b19c25838ab4f4da9012586900c3e29486106192271ac734b6c42	yes (multi-line JSON as committed, 254 lines, every line read)	4
+docs/lab/paper/evidence/literature/review-round3-C03.json	21110	b7e8e208d0bf2e99847fae69cb801cf3a5c0dc28e8fdd66ca165fc16480422b2	yes (multi-line JSON as committed, 271 lines, every line read)	5
+docs/lab/paper/evidence/literature/review-round3-C04.json	32407	18327ea831fe183e4afb950a64e2a92d6db676d8e8b35489dcee1d4288c3359c	yes (multi-line JSON as committed, 359 lines, every line read)	4

@@ -1,2 +1,3 @@
 pin	path	blob	line_ranges_read	interpretation	ideas
 f91f77541	docs/lab/round6/tools/blocks/a3_replay_toolsafety.py	ea9075f1a3ee0e3b5ded75e5c31ece9e4807c209	1-180; 181-350	Round 6 plan-generator block A3 (Python data module): theme T21 agent tool-use safety, features R6-113..R6-120 and experiment entries E34..E36, plus the lead decision D4 cutting the record/replay cassette stack.	R-IDEA-32100..R-IDEA-32109
+f91f77541	docs/lab/round6/tools/blocks/a4_redteam_stats.py	884a2303f89ede527a43acf3047b1abaf36e2d33	1-150; 151-300; 301-441	Round 6 plan-generator block A4 (Python data module): theme T23 statistical honesty, features R6-121..R6-128 and entry E39, plus lead decision D4 cutting the red-team battery, joint entailment and E40.	R-IDEA-32110..R-IDEA-32119

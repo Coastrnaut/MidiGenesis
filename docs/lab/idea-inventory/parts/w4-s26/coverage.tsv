@@ -1,1 +1,4 @@
 path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/evidence/literature/review-round6-C13.json	4316	c9bfb3781402951bb18df4f045a37cc4fdeb0b0fa3299b08a2596289f8be6ac7	yes ()	R-IDEA-22412..R-IDEA-22413
+docs/lab/paper/evidence/literature/review-round6-C09.json	6754	91b97ecb2b21f68c548b7049a881c670edfb1860968d95bc29ff946e9b242cbc	yes (multi-line JSON as committed, 64 lines, every line read)	1
+docs/lab/paper/evidence/literature/review-round6-C11.json	23271	949b87be7d5a39dd8160c9a853f5e6e4dc28713eb2b76b5f5e408510d8ee3b39	yes (multi-line JSON as committed, 296 lines, every line read)	2

@@ -1,2 +1,3 @@
 path	bytes	sha256	read_in_full	ideas_found
 docs/lab/paper/evidence/literature/review-round15-ethics.json	28971	823802bd9c9e3303bd30fc802f2cd6b065b9a479185dfbd4b11e6dc9dac1dcd7	yes (multi-line JSON as committed, 311 lines, every line read)	7
+docs/lab/paper/evidence/literature/review-round15-hci.json	28412	97269012e1c59226f4004d9d6abe4ba83fd520cfeb6f2e15514dbb909870260b	yes (multi-line JSON as committed, 246 lines, every line read; full_text entries are one record per line)	8

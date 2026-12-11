@@ -1,1 +1,1 @@
-last_fully_read docs/lab/round6/tools/blocks/a3_replay_toolsafety.py:350  next 2
+last_fully_read docs/lab/round6/tools/blocks/a4_redteam_stats.py:441  next 3
