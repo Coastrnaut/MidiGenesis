@@ -1,0 +1,671 @@
+path	bytes	sha256_of_blob_bytes	read_in_full	ideas_found
+docs/lab/research-review-audit/after-t6/check-deviations-002.md	12256	65b0338a57be883733a85e9a1f7574363b800b172869199e90cae8a45eee7678	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/check-rp208-222-deviations.md	11603	c3d67b8504c1280277ee806b78f7d8aad9788b5185ed39975f1630e22bbe28f9	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/check-rp213-217-deviations.md	13266	43029dc2a43135ff0aae9e927a5197ef0473527d79548c72f21d90f8bbfe1ad0	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/review-rp208-222.md	21283	62b56bb57a5c0032edf1fd980910ae2166b31dfba363fefee313cd2e1acfcd76	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/review-rp213-217.md	18235	efbf2918e484ded2472c106c3b23b6c2eab2ba97df809a059bfb39a4df376e6f	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp-218-reaper-comparisons-deviation-001.md	7493	bf12723f11a389877c73f8489183fd056ee9512c0106bd276b07116aa0cedb57	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp-218-reaper-comparisons-deviation-002.md	3734	b54977d245d66dbe4d5fb94e09d34453e8f9b7c0bfcc6d494a5d9fbbe0af9778	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp-218-reaper-comparisons-deviation-003.md	572	1548d06ee67877f360c60fd0db5d7595739374a61b2248ba2bfbbd224fd26656	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp-218-reaper-comparisons.md	6136	e6366634e05b2818efe6ac7fedfc02cbcb897bec3bbdf80111824cc1ad7eb6c7	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp-219-local-qwen-formats-deviation-001.md	6833	b4c79f9f6c9f74ccd9e32a756eb71da81cbb958d650047389a918b1d9ebfe8b5	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp-219-local-qwen-formats-deviation-002.md	3586	6cc3a3fc66421599ff6d563799d1360601e52ce3fe214b64c76e2ae68903a14a	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp-219-local-qwen-formats.md	6021	e8061cd3e5b9bd6ef6d5669d2651c7c1bf67aba003c5fe51e600d805e9590692	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp-220-album-continuity-deviation-001.md	5616	15ff3125498ca77cfc19252ff8346e0b3f127b78a93b58019eb24f6f8141cf19	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp-220-album-continuity-deviation-002.md	6179	9a1e3125aab959b9700fddfe614cc6142e3909c55b8503d4f74cf5a6e583d00d	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp-220-album-continuity.md	5322	83d9a2395ca852164e98d80a4065f6e964ac614e1bd66ecf5b56025f184758dd	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp-221-symbolic-checks-deviation-001.md	5798	0c08d1476cb04da9e0b65e98a5a8381ea390e6ab58c5939a068ee6db5ad66853	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp-221-symbolic-checks-deviation-002.md	2281	e42479015ac0d1297202378d54eb995e5dc725c6570b56bc80c5eb731bb1b83b	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp-221-symbolic-checks.md	5909	f38b0293dfc0183de3e23c77086f602c5a75b60248416c75eb5bde3e8f62093d	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp-222-reproduction-tracks-deviation-001.md	5759	903f17b7a318d8d604ba846ee1788ef35f5f09d3f4c9533eadb84cdcc889de2a	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp-222-reproduction-tracks-deviation-002.md	2624	a0849a8eaf192a661757af1e2278e817faca9682f422636940c4439a3d03e45e	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp-222-reproduction-tracks.md	6781	b5c46ad928b0124987436780b37113b5e52cd9cc7c51c54194e08c87a5a8f60e	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp194-document-cut.md	8684	b7577ff49e17fee665ad6b791d15026dc6fc440c7047e5d32f58f33860081479	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp213-deviation-001.md	12339	f7998bb1c47b8bc3c5ce5ff594ba5c042076b7b69051688c886425eb57320e6d	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp213-deviation-002.md	8774	003955a00eab5e770ea1567d84ee3e852e81e7d5bf4283eceeaaf21fed4ebdea	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp213-deviation-003.md	775	95c7ed9f0ae4acabe2ded58d0f68f78ef88e1a5cae7af3e0affbbb5129794816	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp213-metamorphic-residue.md	8972	b2b49a69374f44d64896edb6965c607753a27dc71733fd3ca70c46cf2fb19625	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp214-deviation-001.md	2756	68b7e2ca4848f25f8d918e66dd8c1b0b9baae67d23f2a04740ffdadebf7bc7c1	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp214-seed-sensitivity.md	5863	8d10ce6aa4df4fb47c1916c3133b2830df406a214bf2f68435ae8ae256939793	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp215-declared-realised-structure.md	7394	1b76f388147dd438d3d7175faa227a90e9755e82ffe63ebe8ac6cc99e71d53d3	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp215-deviation-001.md	4184	23255029355f51b7bd20e20c47980a6b0ff015ba2df1204bed1a1a9c38fc455d	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp215-scope.tsv	647	b3b7841f14c3b2d5db3a9907ca381752ddd30b8da2e80ae354ae0053d55e9af2	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp216-context-aware-regeneration.md	6817	3d6f38aeb2b43e3755e1f21f1ef767e3ea62deef56dca7971e982c971aaae2da	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp216-deviation-001.md	5865	32aa3cfd4c167da181966c50d2ae48d49c207c1f117d32a71223e9ea785d03eb	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp217-deviation-001.md	10806	4feb760881e75376b2d5109aed7361708b57b96a510f8bc719acc2c4ed182aaf	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp217-deviation-002.md	10336	e6d1c664e673d6a36dd54bc9f687b8dc8bd16eb92bb32632c704f76e477a032f	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp217-deviation-003.md	1038	b6d36aa48723342391a20f4de09173e62d90b25860851737ba18735bf1997f23	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp217-n1-n3-n5.md	8530	c0211329f2b3f87f3e14661f4ae85190117bb9d10f3078333095ba3f3d82ff84	no (not yet read)	0
+docs/lab/research-review-audit/after-t6/rp238-rc1-cost-receipt.md	6092	cfee744a93f4ceb1eb6be190478db8019c7705ca3d2bc9712b28c66faefdbf27	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210/a1-rc1-analysis-status.md	24739	4e561abfff4377df254f74745181f4c194e5a2dda4e20ca50e341fff5b6de6cf	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210/a2-xc04-05-reconciliation.md	21447	694d5d562952dd98dd9b79977673a52ecfe6b4ccb8f70103ee6897e694347d6d	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210/a3-disclosure-addendum-draft.md	25667	b016925234eeaa1650ea96e408068338e6e96759025d943811c62c5ae131b259	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210/a4-offline-and-closeout-tracker.md	18907	8ecd017cb8f91000c67e88584e79db1aba66d8086c16525ab4c9e562c7950c2e	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md	31124	d06ce6f8fd381e01a66909375152cce8b6c162082af6ce0dcbe62bc3eb443136	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210/a6-r8-1102-1103-1083h-draft.md	44019	0d9c8504e938c9262017e785cb0b831f5a72adf63ce3598e89753c52ff625cde	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md	28933	cebd2e00f317e0a749509301aa162a0cd5a3e4034a58a316208ea8d75062ddb0	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210/a8-study400-plan.md	28111	fc2d9e855bdfe27c55d76ad9b143d2d451b62cbf00ea6816b9d547570c5b653e	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210/a9-paper-merge-map.md	29105	227f36eb35f206b674bd9411ef079568ac3bba97daeba36b9464194c7a5b2b88	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b1-merge-map-outside-paper.md	150351	be781cc61fab0bcb9625470c8b1e5b7598189b0bb4ade213780f8f6a245e1f03	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b10-songwriter-guide-best-midi-draft.md	11267	0b3df2482fe95835cf88fc8430017f92af9c1275cd5e81d9870cabb0b22b1965	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b100-minors-log.md	26004	910b7f7c0477e4406f79b17089fc949a0b65675e8d9899a97ea90ca317e08217	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b101-v5-redteam.md	23231	9802cdfac89152ba0b0b363c4949888958efb74163bba040b0816441aea4983e	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b102-r10-research-input.md	3952	8e681a676f0117a5dd6a87eb265d9b4b927a84ed1de840dfc434075c2c875aed	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md	26739	79e15c113ac530c1761a9c92724723446abcdaf41f337b6cd499d03a210ee0ca	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b102/part-2-coverage-receipts-funds.md	19966	1760affbed2902368ace31a96aa2da588f9aee8831a353bc4cc093eb6d1d0631	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b103-r12-research-input.md	5540	1dd20335d78787ea9e30679ac40944ad714593cdcf457eed4d2c6c5421c3838a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b103/dstar_r12.py	6252	462d71eb00a7be974f6f3c61b978fdcd1daa96bba672ecd1c2f48887dec96c37	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b103/dstar_r12_output.txt	16316	39fefd3f1923f5d32c146da8a6f929b0ff91e99ce3df3d5f14c6580713288d8d	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b103/part-1-b1-b2-rows.md	21506	2937cb390997e38b80df9ae068bf37737f2ec3032637c1616937ff1c96e3ed3e	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md	22665	db37a4656447a7c89f2fd311a05d335e75961b4be0b572e6f56468e456472acd	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b103/part-3-rounds-to-backlog.md	3950	630eb41e9d3bbcccc65832986faf3eace21f6d88df4513c86976cfcc833d9136	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b104-coverage-rows.tsv	80538	c1a75feab709cced0c8cc61d28046a0cff5d78158ed5716849a505097a48a63c	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	16996	b9661eb6f3bcf6d6e39855f2298c98b92f9f7b96793df924777f189ad487a549	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.1.md	44145	b0825340f528e978fe4768930420d960b9599d4af736f055a70e8b40109ee7c8	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.2.md	51931	44a2065359a5e2353641ec20cdaf59e7ec1c00524314662d411e586ae52a49d4	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.3.md	55693	adc26de6863a360e1e51ba5fe0fd59669f3f62841df7ddc27ac04aea83721de6	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.4.md	58323	c8389c2ea6deb6046ee6a9e1c653ac71d3bf2cc439f78119e7aa19be5f0376af	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md	91507	9e3ae18e12781be43c28a6d336f3f81ac118ebc1b0e7c9f74dacf6c7a429eafe	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.6.md	109054	34cedefc19922ee073cadb3242ef0ee0542445456c174715ae8b9c0ff82aefa3	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.7.md	122796	84698bd720339c889d53c21750783e7c3591e6a3426a110af508ca255eb8d6f3	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.8.md	129251	54b2525a72ded0fba291c3e92d02063f85ae845d40da83ad620a78fe535786a1	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md	131526	dd64a86bc3128d1fb2352dc2f73154f6042b77a06cb25e9ef6db2d8cbe8c58a1	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.md	37079	4afb3b34e6a5f7fca8addeddf4f4ee175a3eb3c6cc0bae555be3da5681ad8d53	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v7.0.md	137750	d1c6376353eecdcb4c847cc6dc7060d4cb121396d43df7994372aa32e2515d68	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v7.1.md	144136	4e378387e3a878bd21c35b83691baa3332775a2b2d4b592cc8352683f47b57c6	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6-changes.md	4990	89f44168af9a6e0945e0f83490fa20112453b20507563cbb7419d45378d9dc20	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.1-dispositions.md	7175	dfaa831f107d86e1c16849103393ab98e5e6579d08a3c98057b24c6c27908805	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.2-dispositions.md	6055	95a0b4c685f477029807b375beddd0e4c68ebd9ffc33e48e813b9ee60e1679f3	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.3-changes.md	4814	f1aebf8210159911b45fc8239b76f2fb880709f4046bc543f19f18dfad282611	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.4-changes.md	2057	90bd755c87c595b03ed0322225de087d06ca1ae0a0935d7e4f9549ce4f04517d	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.5-dispositions.md	6554	956963884cccb01250c182d196062ee8127bd0678c7d5a45bdb80bee525f79be	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.6-changes.md	5701	b41485017db3a95d75791ac84cfe5c30b30b561516c9fc022e0bd9742002fff0	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.7-changes.md	6096	3381fe666fe9f12b456b97b3508106535ea7c612b10fd2ff356351983e9ad58c	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.8-changes.md	6716	d547e03c62dc788e1badd17a1068c96747fb06529f119455eb094fbf0b2c0e6f	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.9-changes.md	7549	3a1b4668fe11b0464d83ef79785f8e9b448c85b06398381efb6b942eedef22f2	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v7.0-changes.md	8965	a5feb2a510eee03d4a3312ad141a682e46a9dc86144cdbe6d36719d79eb2be02	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v7.1-changes.md	8520	46a8d0dc3116264282c9e0dfb1ad75c11f02c220d2b79b485144adc28a81ef0a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b106-rc1-draft-review.md	17982	d783294c2cfbe05c5c63c365988c8ab584739243a084df07d600ea22e642c8c4	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b107-terminology-log.md	14313	5114de0c6f4d795ff9f147347ba0669db0e50442fa13b279470cf1599cb3f1d7	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b108-q9-q11-receipt-plans.md	12355	6d39a750f016b43efab3e5d961a4218128b55fb23066b9bcfd949388aa10c23b	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b109-receipt1-refresh.md	12855	a518565a06e3bb7ce18b5b56c257014d96d593066d03f6c706793442f289894a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b11-newcombe-method10-check.md	9859	3f54ff59a9f0fe01e8f2d8001b5575f79c2aa23a015196b4510f8680b48f1bda	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b110-v6-redteam.md	16227	f1a9bb70b11d0065522f44f47ebb23a41bc9c8d4ee9144864f88ebd70247c26a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b111-rc1-fixes-log.md	5905	42d02514feabcbb087d5a115e3730b1e3f29b7bb6f9d44ade90eb6594a106ec2	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b113/st-check-v6.1.md	10574	f44992eb585b982125951f3fed02eba7680f3d9f3a2e9c9ed28aac7bd164eee0	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b113/st_check.py	8594	22b7371814ce76ff57cc6a7db8e851daf84ee6e70e411ea97383d6c9192a6f9a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b113/st_check_output.txt	5333	85628dfddb06e5f85c2ac39f30fa6d4a7599ecae291b97dd40c0a2be96b74414	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b114-v6.1-redteam.md	16743	ca1b88e3ae47c3c8618d8942d1ff2fbd1f4f060b05501e43059031fd0e8b0479	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b115-tr-line-review.md	18084	aa930be5344e0a28840d6a4e4827cb24beb032dba40f94ede6d07e9c27d28092	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b117-tr-fixes-log.md	6009	95128888eff03352147b68697245f772beab60515a2f856e016d7d40fa403996	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b118-ms-line-review.md	17067	b44d930d459df3e3d4555c6f8b81af4448abb877fc5fbb219ae7c69e35409abe	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b119-listening-packet-protocol.md	17489	5f90e21ac0cc85b7ebe869f7b765b7993f114c6004bf308451d91d7d6c0ea37a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b12-o-stated-form-table.md	9392	eec92b97b2ce3fb5083d4bd61982ab7fdba4fa11db12792eb589cad7cef25bed	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b120-v6-methods-citations.md	12813	41b6a5f926686f97f61153cf0dc3700d8f64fbf4fc874ff75ab07b80d96f7224	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b121-v6.2-owner-packet.md	9304	8ac6382cd48129ec4638d98e57f8a9cca652d87c280be37d3cd70a9c0ddcadc3	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b123-ms-fixes-log.md	5185	bc38da8ac560f6d1d78ee770058cf163e6f8e41a000622850f0f29eb86c44819	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b124-ms-references-audit.md	14927	f90b2d17fb9160616b1dd4a5162c560f7530e1420cc01c2311fff237a6c09504	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b125-listening-protocol-review.md	10568	ed4072fb5a83a3243e9862013405f674d6f3f7097a5c94e378c2f05ec36eb5bb	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b126/st-check-v6.3.md	6542	198f6baceb9ff69de723649c0ae58af1fd0be45cda8e0f263d95ad8faca6c3cd	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b126/st_check63.out.txt	3643	f0dd0ed5996112d6b6468ed2cef51bc05fb93c57695e49a1831ecf7364b75756	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b126/st_check63.py	5441	60077bcc7ac88bcb1a75477ace582c7c40de81c1484a5d026498651655fe8e16	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b127-references-fixes-log.md	4501	8d07a1d8bb47227bfc09054547b54dc90c38862743634498d514be72edce7c85	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b128-fulltext-checks.md	9731	6b2d823e99cf8fc90339e458b7b47ba46fd02e296fad1a985647f6ccf614d878	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b13-t6-readiness-tracker.md	16391	f59a4bd1a6107fcd69f3690b8ab007ecdcea4e2566c67e5a9afdfd18000a2f01	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/A/key.json	12658	e2c9fa3fc409489811c9dcb5687e3e354db6d4880d248f670f04e4929f55995a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/A/pairs.csv	8622	5c416479329d6165c8f00e89af1d8e91a03016b334c69e26fcac2071b3196b28	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/A/pool.csv	8406	c2c274c686a35c420656c6e4b01e82870060fa6f25534f7bcbde8d2d2c00dedc	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/B/key.json	13646	1ba95aa57e8323265e21ca763835fe3ebd2eacc81cd24f153b6d490652a85172	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/B/pairs.csv	10770	ede967a197b423c5f3aaeab2f2b84b49ee56e558c0df9047c46634a6bb1f3c47	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/B/pool.csv	8406	c2c274c686a35c420656c6e4b01e82870060fa6f25534f7bcbde8d2d2c00dedc	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/C/key.json	12822	3d39d326faeb008dc2a4a93c4e40635f34d7e944c34fb3b9594e3b6725ba6c79	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/C/pairs.csv	8622	5c416479329d6165c8f00e89af1d8e91a03016b334c69e26fcac2071b3196b28	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/C/pool.csv	8498	cab03fe3cfae5e0cdd2def62dfae9300e217b25e101ec5bacf6ad01b0a875960	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/D/key.json	3886	ca71fee95eababaff02ae66b288c951cd62084b1c4f72c7b0ead16f1fe9a9d93	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/D/pairs.csv	1356	5f28d50bd653dfdbd36efdda8fdfb397e5174d22fb20bb6e2114e1907dfefbb2	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/D/pool.csv	1259	f80ddd2498e73f3ae963afee8cf4eb8cd2295027bb7a3921adbc25505cf6163c	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G3/key.json	12658	225d613d3ec9d5c66ddb1a3596f65a46cc4f9648fcdbac80e60c4725391953d1	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G3/pairs.csv	8622	5c416479329d6165c8f00e89af1d8e91a03016b334c69e26fcac2071b3196b28	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G3/pool.csv	8406	c2c274c686a35c420656c6e4b01e82870060fa6f25534f7bcbde8d2d2c00dedc	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G5/key.json	3171	bd75f0af679a78d8eb6bcdb637b36ea5c26df3d101b44888cdc8c4b67a0a904a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G5/pairs.csv	1775	0b6b4fb04c34552c49aed6085e655a773bac40cba0ccac0836d8509b9a663619	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G5/pool.csv	8406	c2c274c686a35c420656c6e4b01e82870060fa6f25534f7bcbde8d2d2c00dedc	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/README.md	4231	c60a4c036e2d9227a90f0cbccbac670a6904ce59956d5335910703d1e80778bd	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X5/pairs.csv	1356	55ba0a00ed913a636c954912895d004002865bc2ec2cd1f245531127781b80ad	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X5/pool.csv	1167	b1d14b28dea339088ab8e2c9eacd15f8214e88739607a4267d7f848dcbd61586	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X5L/pairs.csv	1356	5f28d50bd653dfdbd36efdda8fdfb397e5174d22fb20bb6e2114e1907dfefbb2	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X5L/pool.csv	1262	155cf06d663240bd0e3ca03f37f00f7334304def8a08c81e3ba55fa96162c8de	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X7/pairs.csv	1356	5f28d50bd653dfdbd36efdda8fdfb397e5174d22fb20bb6e2114e1907dfefbb2	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X7/pool.csv	1270	3a9546c08298f1eedfa7f6e2d3121b0c3346e1fe720a922584863b9392e47c17	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/manifest.json	2481	9034b56340847583c857ee82f69d47b0c62d405924bd950b458de606c1f749cc	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b131-fulltext-fixes-log.md	3074	afdd43065ad53c306be590e362ffceca9d4728bd6e044aa43830130769f936aa	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b132-owner-packet-v6.4.md	12602	9bfe582cd064a8c1d0da397de3c4c40beb11de3e0e1aa59ec4dda656447c777d	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b133-ms-tr-consistency.md	9493	b60285cc5479d854edb2a86bfb1789ebb645542da24824c1de383ec83d5c7b90	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b134-closeout-templates.md	13834	d2da9809781d0bf5079124764ad14fd16b2231aa942581450cc0c7c88d5bad16	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b135-frozen-addons.md	9930	c33399894eaa3cb8ee188a17387f1db2ac67c501204fd6562eb87db7d663ab95	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b136-h1-literals.md	5258	4dd1e9ac30cfa102f9ee398c6c05a0c7619641b1e188dd20a82e16f492d59ad0	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b137-consistency-fixes-log.md	4275	5c84501454d7724e6ff20d93c0abda7175865fc3a96af108888c963bd07f64f9	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b138-open-items-log.md	3965	979b5902ba93f6c543de1276a4379da52ec17aac356c82e1d2bcb4f53ea31dc7	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b139-tr-review.md	13891	625697e62cf28f76c80183f7be6e567bebfa0c621fa4e3a809fe14d5d10b1db4	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md	31646	c2ef4224ea0d27e3ececee4bf8b1258045b62b44b6b9f829433f51d8e15f6497	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b140-v6.4-redteam.md	15118	6a95f322746382375d71d18f7f04ac99f1400d0ec3a0254ceac870133fa5a441	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b141-h1-registration-draft.md	20091	9ae7715875226b5e50f8d390af9524604159c7c2da73befe25bc4b967d9dc923	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b142-tr-fixes-log.md	6616	7c5ee58799d83bea53ce21b26eb99e0a79606ae66e10f8da290e36e793fa62ef	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b143-h1-registration-v2.md	28666	4f364617a10ae42a1530568d7dbd003b937131b8c0743a7f26d7c667c6adab85	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b145-v6.5-closure-check.md	14319	0a8c10ea16214d1453ead5697aa63e9a8c6369bb170640efde76b35014879c50	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b146-alloc-coverage.md	10475	fe284446dd9108d883c0454343d37029905b3fd92e9517967815924645ddd610	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b147-specify-inputs.md	20325	04c6f5673d1c7cb297fa9778ea89e7cfdb0aa049a03ab4bc5fb99c0e8683558b	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md	10995	113153e751e8d67372c9e09b1d1ee6343c0bf9ecb8a3f9d202a87d4fd855b260	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b149-effort-vs-U.md	7515	e0b124f401c8d2893639a4bcf232044a1630f33865a3d98d4d46ba38ee92460e	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b15-redteam-study400-design.md	22330	d3cc323b2b98515ed781ffeb205aeeec26149f68e7a85da0e779893881b54213	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b151-h1-registration-v3.md	32854	16b9986eeff4981ada7b19b3a96afd30f57afb5e43792135df66c367d35693b6	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b152-bind-log.md	3897	968e9f5029e2a1391edc66864ab96bec0fc4805bdfa1e2cee22d969a50250846	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b158-v6.6-h1-readiness.md	12174	b3bda75c1ca2038e4c505df6f3b08691551d055581961f114163f95a7339073b	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md	23781	9bb03711b88336b9aad57530142a87de19c3bf084cd7ef6c734f56d274e69db8	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b160-h1-registration-v4.md	35617	db47264f8703c71ab53c1ae2f0cce75e37cc99ccf8b1612165723dc1706169e3	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b164-v6.7-h1-readiness.md	11591	7cc92a9263db915cfedb225408136a910c6f193313415525709b0a43ac7c4e4a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b165-h1-registration-v5.md	38096	c722d0c35efd74db7a745e418be0b66da234180191b17a98be2eaa2480b96ccb	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b169-v6.8-readiness.md	9244	5b0150898e5c16d1956b9e19a73ec681464aed4c06b53cc2813c47fbb8cea8bc	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b17-scorespeak-csymr-c05.md	16428	c5e01197c62c31c2fe7da4a3477f70d341adf0ef0be2d536199b6455b4b886fd	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b174-h1-registration-v6.md	38217	3259659d70e2ee53f3e7a864b010b620463a6b09e35446ab824853ba7be337dc	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b175-v6.9-readiness.md	6577	c580e83d3dc750fff024962d79d65a7a4ff03fd85e949d15671b2cf78b30992f	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b178/h1-lock-values-draft.md	9169	cd9d1887fe18e65adfd6d2caa90b6c8a0d6ea834ffaf20f2f8bf65d079f7763e	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b178/h1-lock-values-v2.md	13647	bfa6e03a07c51f42790abc9cb97de94cc972d1698ef18579c9a5c6f30b3d5996	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b178/q9r-calibration-prep-v2.md	15093	5d7061d8274dc51a8909fe37fdfdd0f27e3653ebdf461680ae115f7a32c7b0d2	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b178/q9r-calibration-prep.md	8532	53b3c11d453a3b4f8e34d750a3a3f746a9f0f61713cdee16437d2361e78326d0	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b18-method10-callers.md	12947	e93cc7ef948dd80a8e42dec4bd54219882a628585648060ae8b8fa34a276790a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b183-h1-worksheet-check.md	10015	822e8a194e8f51dfa64c991db1137c935d6e0c09f8312dfbbd559ebbc804a9a1	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md	24116	d805924428f314069903b29ec513940ff359f57e79fb681e24e7bfb9f3a21c55	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b191-h1-registration-v7.md	39633	18104949c57aee85760c87bf654e4f8b92464309e8771c2a57688ea483eca0d2	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b194-v7.0-readiness.md	8887	97c35b77693b3c24c5540b1b9e6fccff9d0134041c608d0492db9e040058bb5e	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b195-h1-registration-v8.md	40861	eefdb751562ce5307ff967c47486e8ef19a2b3f25ba4d8c93f1443ddcbab8eb9	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b197-v7.1-readiness.md	8119	02e936a276b239db523930bcd257d820f4a596dc9494009418c602ea8df7cdbd	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md	15120	ed1fe7be902d71565161c7744d4143ec623ee219161e838e5bb9f3eb72d4a07b	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b20-offline-entries-integrity.md	14530	96b6af50915c13d0f19f1d5d0066861c22b497af5eabf8c985ec13f4728fdfab	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b21-t6-paperwork.md	20322	52c32e1743f39bb3f469bac9d323bad79229782553b59a0b5d6c5af3880e7ae2	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b22-post-run-backlog.md	36658	3e47b79ab010908cad696a612b6bc6897b71d7f1587fb568674d7383b559b17c	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b23-song-keeping-check.md	5289	1149629b0857a6c1d69a0f4e29681f51803f73d4dd70b396299d097ba8e8cbda	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b24-13r3-review-crib.md	11253	b77bf00ffe063d0d573fc791fd7fd13365b19a2cd52d01582759946b4d3fa851	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md	26628	23857d8c4a7d67da4f5b0e898ac8295cf151b7f1d947f1b37fb7bcff4733cc8d	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b26-method10-text-fixes.md	18472	95fb14b89fca25c488c5634532a7925e12203873765147c4ae9a92787504e129	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b27/README.md	9029	40af1edb0faa841ea2c2528e74428b889a94f50ea7c2317f675e8a46ea562bfb	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b27/make_fixtures.py	6600	0b9933afc212e9718cc2a13a1c6cd023e75e4d00f6e2c28c3ff36c4ef70647ee	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b27/t2_analysis.py	22360	6dcd91c6270417581baf8424fbaa3984c51b82241e0e443529977cf536f4092a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b27/test_t2_analysis.py	7987	be91bcfb12c9f8401f885f441f8ec5b1bbafecb9acea58fafd6ef0775eced230	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b28-rp031-stage1-wire-sum.md	5766	230f3e6e5616e4903cc1f2066410f067250530a50bad17f909972ff3bde96c4e	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md	23004	641315c8104a7150e437fe69ed301782b2d52738c31d19bc9b3c2d953754a70e	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b3-literature-tool-use-music.md	32502	69be07db8f464d53f439e8874920fa35c227ed06c878f77c367a4957277188e9	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b30-o-wrapper-review-checklist.md	22790	f22e80b43f007feb9335124137c206ea233564b668e59b1cd9929cdaa52a45ba	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b31/README.md	9473	779d4962bc05a284908e8fb1ce7e162ccaebc88de5c50c6c4776aac0df89026b	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b31/newcombe.py	2088	9088cc4bb92339cfbdc5761a4355dd48032c15a71efbe65f7ad04953bba17c25	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b31/paired_analysis.py	25493	95e57cafe52f4047a60b1eb1ad93dbfabc8171d1ac091e6312b847c2bef801a3	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b31/test_newcombe.py	3858	2eeb4700c3075eb8bba4007742f8e58ebb2f7f4bea1e65412ab956526eff77bc	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b31/test_paired_analysis.py	14045	9c72c9f40f7e556742629de5c8776d9ea3318d2f74a8cae501321f494881c50f	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b32-disclosure-items-35plus.md	26490	90b4e838272157babba2d00879e93e8afdae7e19813beea0910e2eda93d141c9	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b33-e31-notes-rulings-draft.md	12483	f57a6180d51dc30a535c92e815932a2c63198ba52b0af0fc9a940dbf623901a7	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b35-e32-exploratory-rerun-protocol-draft.md	14888	5cdbeb3c9d606c35a66054474531ad6b3879e7ca58ad9540286336d12c4c1441	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b36-listening-spec-o8-delta.md	25056	bf580663d55196e9d1fbc685e4d746e1633d44c0bb6e1091dc2e81a3fe2016b2	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b37-disclosure-addendum-final.md	83639	26e6365b83c6204f668a49150ff2d150408831c8b27bdc7627b4c9a343e15718	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b38-e31-paper-impact.md	15614	a4bff1aa10bc705dcb774eefafd373e90bfddf9d527f40182d3b15ff1a5c3e29	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b39/README.md	13058	f318a1b424f61ab604a433c4edce8e527ee59053755f6000fdf9010fc36ccbc4	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b39/make_fixtures.py	11468	dd8e1c5acf81e6fee738d148d962729ef30bdf998ad8db2db86d1e39a842beca	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b39/o_analysis.py	31450	3b0d33a0a03c3c884e9c17cd1f3eaac19d6d0a01baef38694312b3c780da3ee2	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b39/test_o_analysis.py	12599	c39ac7de50134dff4fbf4d98194befa7f2449404922f87bd6b8eb3101c4b4fec	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b4-analysis-prep-t1b-t2-rr-o.md	31740	885d4f08d8649b606be82ac582003d8bdd41ed60f39d5b866dc8c57f849b4305	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b40-reuse-and-crosswalk.md	25680	1eddfd1b65fd56a6657ce507fce65869b37149d38a14c54412abd6addf8cab93	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b41/README.md	5356	48c6904901152d8c7118ab17bc4b580f0a67fa3de89576d57c57facef51ff135	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	8509	aaad2d99b9e2e4c0404cb97dbe837124bd3cb22e2a91a6316ba14e24ca301442	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b41/test_t2_runlog.py	5649	e87a6fabfcdeba83b5b44e948e2b567b5913da12149b1602253f1891290310cd	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b42-owner-decision-packet.md	25478	18bac7c62cdda015b61d325bc1eba59a3ac0c3f5e717ce998f9fae78a2bdb73a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b43-bs1770-primary-check.md	14798	2886c48b5b7f803c8c05f3e15410a758c9a24af83a126c8fb2ac017dfbe23119	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b44-manuscript-patch-queue.md	36616	6406871ba29d3cf26af0ddc11d7172df46471d813aecc8812d1ae58f274a4ff3	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b45/README.md	10801	a0f4a73717fa1a7813fa623c47ebb37b5b952a0715145a40463269e50e591644	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b45/make_fixtures.py	11226	67dc5df3ccd8925ee5b73264d2474ba4486f48e1cc3e23ec5d73356c68913965	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	28174	0bd4e3cb4d54886d04ca1bf2aa43518004a96baa49148ec08ab2309c1684a836	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b45/test_rr_samples.py	11139	a8267d24ce5052fb5656aac6faba3b50597093c15c44a8576233a2f429b5a0ac	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md	31229	1eb26154322da1057230d48d3bbca87eaca239dfc7d6134611137334c36d3466	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b47-study400-prereg-draft.md	69162	7315ad8d3871eb823b234ea5ec6bea9797d356bd884f4d206fe081336fc01700	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b49-t6-status-snapshot.md	17095	fa64555979fc4ce647e9750dfb3273cbcc028ed49541a749bbd75008738ce024	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	45922	4b20b178ab56b3f35b181078e94b73eb2376d12f2781649b260cc8852a8ce30f	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b50-addendum-audit.md	12532	38e4b189b250ba35d5f994edf450b8fe869866d96d63f9a893c84f991b434aa8	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b51-results-skeleton.md	52362	754d49c59d3dba33436b61b2f2a03ec3f7b7406cfa74e18d0aa7a6b38cbaf6f9	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b52/README.md	7565	a9b37aabc56bebea14ac6f6ae6a05c8d2a9f11bd516df2796476519881846144	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b52/sweep.py	8586	b323e43cf2efa242177cc9dfa27ef146c314fbc4cc0e33c6dfcc5f01a39d4831	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b52/test_sweep.sh	3875	13320a8f1e1c645cec925be484ccd366282f8f911811cbd0e715bcca06be4ea5	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b53-t6-paperwork-drafts.md	24172	04b7a009e7495b8576c339e72b97ee32bca9b8551b551b6989172fe085a823fb	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b54-prereg-redteam.md	15942	3b70f77ffa98e292f3c319b38bdfc415563ec015eee73b1af1e048d8b254f0ff	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b55-xc04-dry-merge.md	5569	989bbde273fb8295ba7211e42e8a155dd99add3f8f6caa0b46e264c684c6ad92	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b56/README-offline.md	7070	a97bd70fe79662854c183f04a9d52a2e1b3d13bdce920c37f5993d0a3097002a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b56/make_fixtures.py	5616	a172e9cd19a07c6f16a1dcbdea8aa0921574101a154c7e53e89e807e127059a3	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b56/report.md	1240	09f5a7735d6e2bec30c390c395a6302885a017eaf98165505906e6bb78c2ef30	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b56/test_offline.py	6757	eb4abfbb869be88baad4fe743473d01500cb0e8f6dac498f214a33d250851270	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b56/verify_index_hashes.py	23288	1e9b27afc2441ccb45fb18054764e4f30ba9dbc920381c7207d5a5b47816cf0f	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b6-plan-token-failures.md	11818	05575d281b9727659d23e379437d164263493eb00061d9ad47fd1b3f9e7cba3a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b60-discussion-draft.md	17076	42ea4c81bb9bf99624439a8ae655ee8e275759a1a35326cd53b40992ce8d53fb	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b62-blk-record.md	19716	8b7c49f85ab9a2047dbef01a857ddb0344bca2ce85b4d8160171196d1f72504e	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b63-e31-round8-proposals.md	11439	c063f4f1a5f099e483d5d57903e0dec86e9fbdbd663f209bd60aa27ddf90f975	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b64/draw_codes.py	12926	a58c07ce00520aa81f98dd31a31ee076efd48988aa97c642ba9a6bdcb98e3837	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b64/runbook.md	24864	9f9614b77ba8ccc2a812687ce0f3251e4a7fdf45c2a1e6f2ddab36672b334e12	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b64/test_draw_codes.py	11720	6d9cdc9a56587d8e3e8378381326f8a4bb09d70be5678e2647564dc758b6ff96	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b7-manuscript-exploratory-proposals.md	31350	d4d310f0c11300226c7274ee8743b2fe2a00afb103ad2bf9bd5a87c35252858e	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b70-r4-research-input.md	172405	d371fb4d5d88931abd90fa1719d80d0543be27ae695c6b432d7d65bbd87e2d11	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b70/part-1-6-10.md	24570	0e702cf858c460f3d9f205068b6fa9dcc5ebebcc42562054fc6f20befeb0f4b5	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	37555	7aab5e6baa0159c4d1a1f5760a5f98badf91417485dd1b6e5e7e5149df4ae3ae	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b70/part-3-crosswalk.md	38821	20b3285e294b1da725acd68a563844d9948facd487a248a0fb1545f6de8aba52	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md	30981	f8b1c760ad0dc73762ceabd7c37635551843669a765f9c8e2d23c7850fb8235a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b70/part-5-7-8-9-11.md	32739	8601d5a6eff8238abce70ecf67cbf6b453c25ad9d1b0b2f8f4b1577dede2a47a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b71-patch-log.md	8276	e8c48c37bcdcf9cb68e350b9e395671ffec208fe278f5dba2863e0786eb1e17b	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b72-not-run-records.md	19886	643c8f3c9b267b6e57bbc7225bf3e286f6030b35076079895669a33d8366d988	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b73-rev-status.md	16125	bf06bdbbfedfb2ab58ef916f158cf3ddaf7c049ec1edff0cb62b9cabbad5f405	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b74-b70-critique.md	21622	287b4e1359f7b6ef6136dc48ad0c61365daca6fbd914c80975ba9a211408c831	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b75-study400-design-v3.md	54964	05170be8f46db9810b128bdb5e3ccfc6bb687b5d8c84bf0370e6d0e8a4619982	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b76/README.md	4115	4fc2d230f785dd279b4d8e98060ebaca0ae061377c739fe1ff425af697158339	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b76/r19-06-tool-route-inventory.md	15114	3df81fb1c1bb49af2287172ba3c9aa1aeb9704b5be1e0d3ba17f3ff0cfa32807	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md	13168	e62bd8539211f182ab4809935f5f75398a89ccf9c7b91b7805e2c1a2da9f53e2	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b76/r19-17-limitations-register.md	20418	9e5e3873e32bac410e427ef1d6d6f0d23ce5b658dffc799228b2ba05cd923b2c	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b76/r19-28-preregistration-coverage.md	42413	262b256b1694d8288c579bc55fb02e44671462a2747fa5ee9c64bc89b1cd9d43	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b76/r19-32-readiness-register.md	42657	25f6bb6862f66c049ca7e7e73697fdbf0e0a2723eb18844abefa96920c7fdadd	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b76/r19-36-rev-closeout.md	14329	4999c8f0086701c381fc8e84904bb77f9b1c8141bcd2814df76079597f55ed3d	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md	46428	935e49c9809112d1609ba84bd278856b13dff243e22d4a166cef416f2aefb66e	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b80-t6-checklist.md	26462	06fecc1486c09d0c13847e5d991d7600890e0c37596de09a8260a674beb54ad0	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md	22306	1396e1a9cc1964cbf8fc388ecc51458dd443c2087fda8c85ee4e7ce922707ed1	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b82-v3-redteam.md	26107	df217db4b9a414d66cd565cd7c6e6a830b818f62dba608afb807371ec8b6d210	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b83-t6-ready-drafts.md	33658	c2d589db289e747f26121c32a6d9eccc4148fd88dfd2e0f98d4d16d4036c8547	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b84-b70-fix-log.md	5715	39760375896e4f219ce7ad996afc92f931559a4ccaabd5905d57f21fd501eea9	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b85-r6-research-input.md	129981	be91cc196e3f0eeb54d6ccd6e8b12f1e38730594b6d13037fc71328aa783b607	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b85r6/part-1-2.md	23301	3cf27327f15835cc856814b26ba469f46e6183d4b79766f356c84e55611f322e	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b85r6/part-3.md	14374	75cd42defc5dde4eec0bfe30a570be803d709ced1ff221e3309f2c11e8ba4f2e	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md	24361	243e1384cef9e288dbe523999140bd0b0c2788ccf5f01afbbab10ffd5af8817b	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b85r6/part-5-6-9.md	32503	2a7f029f6759919832d9ca308f275c9858b6279de516190cfc8a5a12c40c5488	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b85r6/part-7-8.md	27469	f1548ae8ae011aef1f0e33ff29a72f8c5db80bb3f49c5e6f736b7e0a189480da	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b85r6/stats_r6.py	5952	f4d7d69ec4ac274ca601d32b4c5d4682dae1a335ee14d2d59096182637ae9ec0	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b85r6/stats_r6_output.txt	9463	b4b493924c7da4dbcd41a7f916d6290f990156d14ce907550e97937862fdd163	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md	87949	3e498990b57018ad1c27d9a36342dc2feccb63cd426e670f4b7835d3c20e8c56	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b88-ms-fallback-log.md	4930	76adf6889bd157510e774e769e661f4a71f95fa52f3d81d896165e282c20aceb	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b89-v4-vs-r5-conflicts.md	17517	e5fc94f2da050d8f19e56792ed467b296083ded5d303ee3f7b0dc42270ada7ed	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b9-fullsong-route-handoff.md	26716	3a7be21c1dc29308be9b95af5ef2cf3dadba9800114d95e681f80444f3a2f860	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b90-r19-17-apply-log.md	11988	420f60a84df8d31841b246a38f40154d5ae640128fcce5bff1e4e717b7461c41	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b91-patch-log.md	6217	a6a1a727f1d5a37e8e546a53dccfbc2d50df40d9444d99091fad415d3923fdca	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b92-table11-log.md	7263	a7de9d79a7b3ec61e1d4be9db6c5f10a459bc98a52d02b0676c961b1b6f7a031	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b94-table11-37-41-log.md	5180	334d2a71f9fbc29200ec21c06729c78d0b2daf4ee0cbc5cf4c8c6a3e93d98ba9	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/README.md	4652	3816d3dd8a6b02f248ae494a4a6969fda022e83e99cd861ce6d9423f76afe902	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/check_o.py	6749	19b35a660cde10bf93911156c2469121d2cf76ca1211971d9b07c646f2e69a24	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/check_rr.py	6150	3ab9e5310576fa169dc3fc9df8583b7b3dd7bef1c33152c5dcb79324ed6b73e1	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/check_t1b.py	4456	57478a80fc36ca3ef86ca44834b58f825bd57271cb9b926aff966fcf81841b8d	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/f-rows.jsonl	5280	607dff056a528b932448fe772b0008e45fd31547d05b4f54b3a45cb1806bfec0	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-capprio.jsonl	13519	ef62e6226c6112ce815908560fbf2e1abf2a39982ed0190ac97e44ea9045f996	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-copy.jsonl	13481	a6668165dc16f34a205f68a46478acb40874c7d9c326927a2f51f64bff23b155	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-dup.jsonl	13635	6092f75373a2a0d9be7c9e18a671d77a409820a3ced6e5de04330d36fb18c30a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-good.jsonl	13471	7303d849cd049560bee255cd3d11687ae584fe2238689c43bfe7a99c8b1a157a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-lock.jsonl	13519	771804e1f939a743fa1e97da117d67cf5707061f49551ea82f84bf31486fb220	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-o-capprio.jsonl	13487	4a4509f69366dfe90d15fe5e5d3576cac6f24c1f99aaa22c2bb875c7aba70dda	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-samepos.jsonl	13470	b018d676e3379faf87e7d5c1fc809d555f1b4123b373c6af9a1cca66acbefae5	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1a/cells.jsonl	15930	0b3ff9135ab03ee29ccbb433dade85f12462101ff43d3e06299b9294198001ea	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1b-seg1-copy/cells.jsonl	15930	87a2341f382a439a7e5b6c5a3d6284db5967611859c4ebd9025375f1a66cab8c	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1b-short/cells.jsonl	15667	96d7729334864ad761847464033e187b74d960c2261b78384d26681ea5270d0b	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1b-short/notrun.jsonl	81	09fdd99c13bac2a5db76adf0f33530b0334528bed5e6be8f57d53398d8f3e262	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1b/cells.jsonl	15930	87a2341f382a439a7e5b6c5a3d6284db5967611859c4ebd9025375f1a66cab8c	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-2/cells.jsonl	15780	e298de7b64799c4aa5a5ee86c9672818e274b5a3fb00e8deb10b8e21c4539993	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-4-extra-arm/cells.jsonl	80663	2df5f14ecaa801bce2943dde19939d892ac598095ba75a94bda9f6ee3e258332	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-4/cells.jsonl	80400	303ae1f7b4e517b49e0d61053e1e4f425737b201c8cf732f7b43963da4bbdfe0	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-badfields/cells.jsonl	7845	5d53aa1b84b175b18fcf3775085ba9af4a9bf75449e2e48ff6705a58bcad4dd7	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-cut/cells.jsonl	5240	556a51e0cc64b246f922525872057bbe7b49e2a42abba0cb4a6f0d480fd2f3f7	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-cut/notrun-lock.jsonl	1020	8b066cb133e17835289ce72d88fac411aad3b670cf8189753f7fcae585637e08	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-cut/notrun.jsonl	830	4144dd91dc4f085c47255afef0a26460ea46350a160b1ab3bd20d313a898048b	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-dup/cells.jsonl	8122	988b486436625e4895aeb9f07eb5621739830d726774e24bc6204736fa641845	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-good/cells.jsonl	7860	7b3710d60e7ab5eb3c6c070822e989a2e252a392fadc7b6d31318973ff93044e	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-mock/cells.jsonl	7859	c246a94df1b75a4d0baf61e13d55c5ae4d8337c5196f500dcc3f3674143d0843	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-seg1-copy/cells.jsonl	2620	db9f8891619bfc6998bd93096da7292b0d7700b5b5ca88e778d53c8372790c93	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-wrongseed/cells.jsonl	7860	7dcd61a1a953e82373cc6b7a748f0e7ced17c79495c388b4b2059703cd8456ed	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b95/make_fixtures.py	4557	5633ccd9e5c13668054bfa54edf79e2602dc0f52d7f9967cea994692458a6c78	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/o-plan.md	10110	512e4821aaa6a1f10d0a99841c7699bf92e53815d1990294ca69e2884eaf9601	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/rr-plan.md	9842	06239836731e6225ebe3ab0dc75f98fd48a0b82198b096323c0bcf2db9128f5b	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/run_tests.py	4124	c61905be9af436e7046cf493bf982c06851248f7c0c425ae993c83168af9fe89	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b95/t1b-plan.md	11751	3471f9552eae60756caf844e95d9973cc8b9e4e38666bae114dd9658b190ab70	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b96-receipt1-process-inventory.md	23433	aea422de3962a6017f495eb6ee84d7bc98e851b70c1f469dde7402b1eea544e8	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b97-receipt2-review-packet.md	37348	72a7e58aa76f173438b953e3575dbdf1ff156d6e45e19ff3fd0287edc45c087c	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md	14895	8660dd49a5887f034d1d55d1902638b298c280de28d9683fa44cba52c10b53a7	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b98/part-1-design-v5.md	24174	ae77eacea9f391c59b4c1174e7e6af716c54daba251f7f90921a4eb8bc4dcfd6	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b98/part-2-stats.md	10341	12ecd66c95eef51afdb9ad075842c06c691d584e1d52ccad6c1b177d21a5eed0	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b98/part-3-money.md	10384	b14d6baf618340aca5d3082a92755621ce7b4fc414735c44d90ea4cd52dfd709	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b98/part-4-endpoint.md	17166	07cf47e58c0d67bcc70b56c8dd6384f4e255ed8485d86669c6e38aa7952af5b9	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md	8294	d595e78444b7ce70b83aa0af9fe6a500127ff76e2a3de6b62be074162a00de72	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b98/stats_r8.py	15248	f477e20c5e1d3251cde8fdd019403c2dfd33a230169b5dad5c6827bb241b2409	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b98/stats_r8_output.txt	19448	ed42245b6e8886fb2c570e0641c9db2d6adecbaae853e2d43748411dbcc88147	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/b99-fix-log.md	18860	ed4caa711ea42f7f37aa298bdde6c6370a5153840cd38ad4cc4adce367188498	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/check-h1-runbook-v2.md	14774	6ebc389a71a7ab63821f5823d6e33b4ae4127d79d49c459553e2a13ef9dbfaff	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/dry-run-checklist-v2.md	11685	50a920b90e3eba511707c6b2154992b4e2c36df1268068d9f987856b74d68db4	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/dry-run-checklist-v3.md	13985	195bb8db1b8fb057c521dbcc112b7dc04199e2b32be501c5c40ef86bcf98e252	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/dry-run-checklist.md	6449	9e86c1c682c5e48bf40c7fc0d3f89b51e3688a8b3c05d6e6cb6b1f4e41745b04	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/f16-table-v2.md	13596	749355c4c15761bdc2ef7699451767ada394848c43f6948e1cbcad5fc0b05a35	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/f16-table.md	11500	04e2a9dc5e8aa380756e93e4214560ee7eb0ad13042fbc0951ec3a1a8974187f	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/grammar-v2.md	15068	ee11f698292487dc0e5496d81a6ff3d3cba1672436e69711e189ca9265debcf5	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/grammar-v3.md	16582	6ae567c4efb322a88501e477e8ad2abf241af090e38b4fba807fdd59ad0feafb	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/grammar.md	11241	16914887d4ead402998cde000e557ec72d46e3d926c4d682e99a8b800536867f	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/h1-owner-card.md	7950	990ed005e5de2367b0f2f2c246d8e75e424ee84fb499b757743d505c01664dc1	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/h1-runbook-v2.md	47322	4452d186ade5b3eba82add91a3abdda3fa6166ebc7daba42a0c7bc028b0c9807	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/h1-runbook-v3-note-001.md	808	b0a7375caf141c8af3cdbfc44eadff749ac4fb689d48d68ec5c0ebfcf661b91a	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/h1-runbook-v3-note-002.md	1541	ae0fe15c9d8e1b158b5b743c54734079cf752efea3f3469c47fcf6dddb794ef2	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/h1-runbook-v3-note-003.md	19651	9a23af125638e2f8760f7d7f5fed7e77605004c857745dce196c7a00506a58c3	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/h1-runbook-v3.md	58653	c7e2eebade9a703918c48e3ecc2125fbb2a5618555f67636dfe8228794c654a7	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/h1-runbook.md	22418	ca297263f815abd7c47afcb0cca5c9118885025d2130af4ad36ca36e7196463b	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/redteam-h1-runbook.md	21242	b20e63a29521d6c3c73ddc389197c9f8b8731d9d72fa299676779d9c3929909b	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/rt-command-pack.md	58724	3efc9e1b46aa25b742be422ed5704d01e8bda67755f767bd467efcab896207c0	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/rt-grammar-check.md	5923	037acfcab9c96ddb806aeb0cb5d68a7b7b33315d3af3417cea0dbdf93bfbfca9	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/rt-recheck-0b56d5abd.md	14225	e9e4d00887b68a9d5b1f5413f963af638f5b89f0c3ae2423c15811db82b6b6b5	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/rt-rehearsal-grammar.md	13822	ea19334eaef00324c69ea6a7ede4d3815c4915040249be3356114c3a01048e49	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/rt-step-4f-wall_ms.md	5554	b120a244933347ff7d1194d4686b02e57f6b7d052cb13e37de330e211b819ea1	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/h1-staging/wall_ms-trace.md	5744	3c51e57bb962f1875bfe13c1e771c6121196b4258bc6f5bb4dc4bc7b4565d212	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/q9-q11/q10-cases-v2.md	10192	fdf8cb3a5a8de0cf87eca7506318e5df2fbd14e90db223363e20ce2da8107263	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/q9-q11/q10-cases.md	8684	3c9e94a691afb6529eddb299581cf8233da70149719279ccb594a6dfa59fb955	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/q9-q11/q10-rule-v2.md	9647	01ad3410ab8058f9ff618e9e42df12848422c3bb3e2080fc192f0a021609cdf3	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/q9-q11/q10-rule.md	8127	c9348eddadd706390a192686f0e6fc11d15bc1c8a4b0a2d61a78584b8fc1925f	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/q9-q11/q11-cases-v2.md	8435	3d8f29c9d6364c46ac1d249bfa8e1a868e4a54038b6f9e311cbe0a97bbd0b827	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/q9-q11/q11-cases.md	7245	7124ccb39ed8ff12b93f6aa72182d35f39e9afeccc6022733737159e199b8584	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/q9-q11/q11-rule-v2.md	11651	e11ad88baadd4e4548de24c03c923ef649cb4e0a7f51dbd7328e43658b8e15a5	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/q9-q11/q11-rule.md	10095	619e8ea04ce76bb9392a9888ffbf3ad3b3f59b48a22fbdf3ff51ec85587fe615	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/q9-q11/q11-variant-record.md	1872	94c38d34ca3265f205ca70436c3a387e5f176b51dbc34a83d5dbd1fdf7068694	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases-v2.md	15083	85333f01766bd15e57257514f822c3261c8e2256880988a20d6df12f57bfac93	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases-v3.md	15418	c0aea65edc92352080a52e90148402dfce2847aa35ed958142d98dbe1cb3d1fe	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases.md	12844	3bdcf1c033cd68ebb4eebf4d744903637559d8c83908fc3e91db3c616683cf6c	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-fallback-record.md	2083	4b333c203c42b7b4e04fbcd168ac369d5e69f6737e4372873794c494c2666332	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-q11-v2-changes.md	7785	f7762f488c4cba00aef99ab225f2ec0071bd44ee5a2c670777a403422a0e421f	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v2.md	14768	01474f7d74ff0771fa3d8e2bffc97dce049fadee3b6a03c34b1c42f71ff2405e	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v3.md	15836	473dfbe7a8e62ef252178e310012cee71a9fe051f857a3b504c3ad64f4c559e1	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule.md	13079	c222abda05aa008c514d1ae4ecd4e6a8101bae85e24ba7354ea27367368f3d95	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-v3-changes.md	9891	32c1080f90db61de55072a9a219410f14e439de846185f166b730441bfed95a9	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/rp188-disposition-register.md	5996	18ea46650499d366b6e361a946aff6f63db118ebd77df3f2722f606b45151cde	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/rp188-recheck.md	10868	c91217fdd613285a2ef018237584a53afe940985a81d594b8609628c79ac5693	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/rp192-rc1-closeout-record.md	30397	4451153d512b70741e525fdbfcb21e49e1de985e8d2dc656a77f00f8020c787d	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/rp193-supplement-report.md	13537	f79e98fc4ceed7001686ffa658fdacc06017cbdc7e20f52a6b335c621e393a38	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/t2-result/t2-analysis.json	46506	986c5954172b962c6ce1069fc5ac75e78d33de597149f2c0400bf6a74a8d3a29	no (not yet read)	0
+docs/lab/research-review-audit/agents-1210b/t2-result/t2-analysis.md	12497	0f2e67ac7a3857c35411cd9325504ed59a51ad87742ea658f2ae8c33cbdcff07	no (not yet read)	0
+docs/lab/research-review-audit/c05-c20-manuscript-edits.md	12286	14fb149d990635a3740212014f37dfccfd782d79fe0656657b952ecc7e8b8f76	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/consolidation-map-addendum.md	12821	9959229b220daf38b74bbd625409aa7c7977b13367d540d6d93f8ffe4a36488d	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/continuity-oracle-proposal.md	27749	31515ca2c0d7d51028e4a168df2c73ff05429b9851842f71a36f5b9925713521	no (scan only; full ranged read pending)	3
+docs/lab/research-review-audit/design-gap-routes.md	41393	d79d3a3ddc7171a7edb48143cdd7964f24faeaf952f702ad75dc337941228dbf	no (scan only; full ranged read pending)	5
+docs/lab/research-review-audit/directness-disagreements.md	6470	9a3745163feaf29d144261db4bec16a4333a0e296078153b8f1fcedfdad5db12	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/discordance-yield.md	16181	c792318f1592aaa47d1635089ea9d10f841b673d4336f78af7ad2efa8f1575eb	no (scan only; full ranged read pending)	0
+docs/lab/research-review-audit/doc-count-40.md	9655	7f487fd6f12ead1f1565958741b29263e0409b6462f9187a58b87ce2f0cb287b	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/doc-cut-decision-packet.md	26439	9530605e2bec954e667cb653cedce3df4d82f4073e201d2951eec5527a86debf	no (scan only; full ranged read pending)	2
+docs/lab/research-review-audit/experiments-discrepancies.md	9736	88cab9f41db12fd460c3fdaad464068deda9ebbb557cfefbfaae5c2502378e10	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/experiments-inventory-draft.md	44722	abef2ee105f3156ad7b30e980402ee9dbab98053e44f3e182c657d774115a390	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/experiments-merge-log.md	5535	0c68d5b92c35b5f85693a0aad69b6bc105b07a8cd5610df6c70c0be2fc51e594	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/g21d-key-profile.md	9567	d97e2c316852d6651b71618b3ae52f969314c416ea09a44fa354976cc0b84b22	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/goldens-second-pass.md	15363	704529a23d01cecf7b9e71d1af407fe526c5b41ebbdb53f6e15d0ca8165dd378	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/h2-h3-power-check.md	8226	863aa686e57f292083ecca30934efe6b9cdb17c33c2c2567fc1004ce9041d70e	no (scan only; full ranged read pending)	0
+docs/lab/research-review-audit/h3-lock-literature.md	15112	f61641f11b48791a6bbd35d2d5b9695da0b70d98294601c4ec9deb50311028d4	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/lab-consolidation-map.md	23381	8ae0b6369df4fad8d8c21a2d8e76a890df5f1abfed8f442c2b86aa0b885ec664	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/lanes/check-shell-fixes-001.md	15691	bde6c25d6cd112546d9066f793c68d6df55cbafaf3cea531f1a44785eeec1326	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/check-shell-fixes-002.md	10838	9f9e1b0d8fa883678ac504f9020732f133fa2ebb9548be9dee4566cc04c9eece	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/exploratory-closeouts-deviation-001.md	13524	009227f4e1b5e9f42bb2f8f26275bd5d5e924bf7616d833ef4e7e5d75d8b1c3a	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/exploratory-closeouts-deviation-002.md	9749	3b188e0a7c15de33266872e90d843ab854d9e0a350efae76e65fb06a9a45dfeb	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/exploratory-closeouts-deviation-003.md	1514	4e30c830cf99fed80f16cf9cecf9016c51fe68ee289c31d430a817702f2a00f6	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/exploratory-closeouts.md	15478	20a18cc9cb68267c1b2664a47fd16fa2faab9816403c5ca4bb0b16598b54950d	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/fill-runbook-check.md	21542	eca8925a3c16fbdcb80e0e86e225c207a39f27604c001945cd58b2feb543b0eb	no (not yet read)	0
+docs/lab/research-review-audit/lanes/fill-runbook.md	43690	5844b535eff7ec42604240dd1b6e204a5ca200d8837c78803ffb8da5b5899755	no (not yet read)	0
+docs/lab/research-review-audit/lanes/p1-scale-reference-fields-deviation-001.md	4484	4bdb548e41bbab3da6e959a27f142faa88f55ab3310b848019427990984e4490	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/p1-scale-reference-fields-deviation-002.md	3568	2a7c57a3f03d974e05afbb116fc79c89b07111969c4756c6da6c2ffee22450d9	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/p1-scale-reference-fields.md	2933	b1293e2edef4d50785f0c107e11f83cc2b030fe564444520ffd918efce91cce7	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/p2-check-key5-release.md	8100	24fad2c6eec124ace07aba5eddc8a8b3268e4f7406e8771cd0b751b68acf42ff	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/p5-check.md	7677	92c789a735c50ac437b424884317d77e58fa4ebca9cb6a042edc5ee1adbbe7d3	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/quiet-window-readiness.md	9389	9bb9b5da9b32e65ea1713752e3b37354e734195de9b6a3f47747ca9dceb25c97	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/review-closeout-shells.md	21826	7c4ce6e1a1e060b584430c10399c681b97bc6b3beb9e8c30dba50c4debe358d4	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/t1-t2-analysis-plan-deviation-001.md	8374	a0b3514750753e49f898b5a2b4f3dd5f72838a73a13e232e2551671642002adf	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/t1-t2-analysis-plan-deviation-002.md	7386	840974e1eaa7c91d2a765bd478b1f6139134c492d4e55125ea98c3f9ae5b89f0	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/t1-t2-analysis-plan-deviation-003.md	5003	073a41a13f4a33c6da4e14a2364ec686bc689991ad78e9c3e31ec786edad5a39	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/t1-t2-analysis-plan.md	15124	75715233d34f50b01175c146778bb9ca49fec62400c40a8fb755ca43e96eed37	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/t1-t2-reports-deviation-001.md	4175	af7754e8364f5d9f62a988694da1d00ec72668e84278bd857fbb903641b877d8	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/t1-t2-reports-deviation-002.md	3377	de8807166c2925149d3f16bcab36a60ac2aadac6feffd8bd85b17ab00ab379da	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/t1-t2-reports.md	7962	301b1c86879b88b117234f656ab8c713fa3e3998eb4032176ce5b5c6bd17f138	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/lanes/waiting-steps-2-5.md	19808	e178b0ce2b7d49c85a9b474918c4dcc20ddcfbaf8ed580f00e8777f4105a871d	no (not yet read)	0
+docs/lab/research-review-audit/lanes/waiting-steps-lead-confirmations.md	1887	2b2a4469881b5820e34744fac41ee2c46c4b7ba4fcef508e6a7f0de44a2eb43b	no (not yet read)	0
+docs/lab/research-review-audit/ledger-audit-2026-12-09.md	7688	b076f9f3adb2235829f130ceaeacc41702a5023ea853241dcfef86c9cd6ca11a	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/listening-plan-owner-60min-draft.md	3674	dc9f4f639e1ac5241bbc9407b15ac966e6d58bab129558966a60fdd15724476d	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/lit-sweep-2026-12.md	26312	d3977ab47dd62e2037fa4d760255af887010fe3439c0d03078ae7c4456a023ea	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/lit-sweep-integration.md	12147	dfce42b801df559022bd6cd64176d42dd5a9365a22638b7cfb1483ad9c336585	no (scan only; full ranged read pending)	2
+docs/lab/research-review-audit/lp1-copy-out-inputs.md	1628	578415031dd63e548b69f19b1422b6e69fc9bf8aba9b344b94a1c4fe67bbd6f9	yes	1
+docs/lab/research-review-audit/manuscript-exploratory-study-fixes.md	15778	62b446bbb7d697a90d51883c31027976099878283895287cdcef3a23a16bc755	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/manuscript-fix-pass-2026-12-09.md	11328	968f664bdfd64ebb267c4d0005eb7787646804fe5e780c7be0f9b7ea3497f04b	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/manuscript-repro-order-fixes.md	5648	4676889a942dbadfd03eabbf290a6c57bf4b03a54aeba09e00f15d9046e1f3e4	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/manuscript-study400-consistency.md	16279	d9b5088e95d2ce3c20ab2d97c2c17082454f14d68a4c6903df497e9b3b465042	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/manuscript-study400-fixes.md	14880	336f8e5f3856c927015af18e84f40c0a3fef0d7f9b32f207b6252e4464e3685f	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/manuscript-tonight-fixes.md	23556	cee15988577243887ea92226acea7cc8a6e90ea4c50041202cde7045d631311c	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/manuscript-tonight-review.md	14023	b9029723a4882ab1eff75e254e097c482fc23986ccf9ffa2892d32e30a989099	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/mg1106-amendment-001.md	5027	55cca955079bcbbaca42404dc5c0ee7e7bb1c3dc3bbd6218e1364d521ea4f08e	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/mg1106-port-rules-goldens.md	42012	05bfa312270a296dc88a4346e2ab620cd011ffb73fd0c5e4f699e5805b1b492d	no (scan only; full ranged read pending)	3
+docs/lab/research-review-audit/midi-frozen-vs-optimised-draft.md	19669	febea772db7773e2b74513e7fb69deaa048ae410841d01011144868ae2998ee9	no (scan only; full ranged read pending)	2
+docs/lab/research-review-audit/midi-lane-studies-protocol.md	24172	9c4900dd6ee236739f3c92391cf28d96c96c69369e1b3051eb0f4ac7170cb24f	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/midi-tooluse-evidence.md	19771	32bb895079a3586b880832baa361279ff574a4adc92f0bc78434f55fc1b36afd	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/midi-tooluse-literature.md	10967	06ae26950ab5fe6bf9f44b3ceb7e57b6aa425a03a5d3d207528092e991b20d4a	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/midi-tooluse-synthesis.md	7766	2312df6faebff1c94ee7270291684c51b04ebceaa3ba29e90ac57f9901559dc5	no (scan only; full ranged read pending)	4
+docs/lab/research-review-audit/midi-tooluse-traces.md	22000	f296d2245e67c3d63d3669537bb416d0f415077bb7eb9539b590aa48190e520e	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/money-wording-pass.md	2467	ef2914b280be2ce51df0b6a1b9229825b53df04b033a78827402621bb0f64e4d	yes	1
+docs/lab/research-review-audit/option3-400-proposal.md	52688	49721c84a3bee7c6ef96fb2a04d6d45eab35fc4e77514e34fada36374666a35e	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/option3-400-redteam.md	21595	18115f930d12f73d006dbcd98899bb1220fad7e4a4b5a6bea5c2cb3f6ef50bbe	no (scan only; full ranged read pending)	2
+docs/lab/research-review-audit/oracle-independence-criteria.md	15272	30b322f2f5821f6a84a9f4818ddf5a4509d0256ea8281bf58738886ce9097731	no (scan only; full ranged read pending)	2
+docs/lab/research-review-audit/paper-package-manifest.md	30285	59942d1f7240bdfbf90e672364aef68f1dbd5d1adbdec2467cbaef835818ecbb	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/paper-readme-draft.md	13049	0588dd59c8a536939aebd6ff88563a5f69ca660c70a27e9f96910e4494d232da	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/r05-design-memo.md	13728	ea6d63c92adf960ce0c6d5d306ba3bbdcdac2a91fe23adc5af1c74d0b31e92fb	no (scan only; full ranged read pending)	2
+docs/lab/research-review-audit/r08-full-reads.md	30590	0f23b1bde006d20d9b45d02fa223c69f8066a8b7a3ec0b84b4169bf0bac170cb	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/r08-novelty-prep.md	27882	426092591f25d8c347fb4776aeb47babf4671bd378cc65c53a4704bb2c0117f0	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/r08-register-integration.md	12398	629d6b72dde392a0092bf9ce5d8c148466f85382ab144f6fdbb6633de2f2a0a2	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/r14-audit-rules-redteam.md	20193	2fe89f3c8206793d92fc9a9b1f43c50503f40d87add758565ff4e5411bd4ff5a	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/r14-audit-rules.md	51798	ca10273367244cff3a0ec2a2bdb29c3c731287d1dfdf3fac2195fbb129202e74	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/r14-brief-authoring.md	42749	ce61a1cb18e6db7098c0fddc0e2fbc1a7958182006089cd29adffbd6af2da3b9	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/r14-corpus-licences.md	11519	60f61944e19d843774b74170c0b5ef028da9d8307a0da60462c850f989661e13	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/r14-corpus-procedure.md	17121	afe2ff2df17c6d290a4eb1a39f0b8de8e7be96a512b5416de6a96e15f43c7afb	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/r14-example-validation.md	9685	1cba521147070d816ecb342712e7be02c38c4601448530fbbfc4ea3d264568a3	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/r8-key-profile-sources.md	10899	5e727c29b76ce7a1674a3bc52e6ddea23315afd1e890ad234c67c18cc1ed5b7d	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/r8-oracle-coverage-ruling.md	10717	8924bdc4b0ebe37eece22b64afadef45297f6546c2e5e787d4f1a53bbf0e6a8e	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/r8-oracle-protocol-review-2.md	11234	5d5eb8706a082fc9a6e697dde9be87280642c5fc1cd0fe69df79b3c4abe7b99a	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/r8-oracle-protocol-review.md	15456	da45aa5db3f2b36e4d0ab0d9dd8f14b5ed7a5e51c9d78d03377a41304477e1e5	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rc1-corpus-entries-ruling-draft.md	18350	c3579b87f0fd0df21b007feaeb46539d8fdb4c2846c6682b9e29a996567289f9	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rc1-disclosure-register.md	163016	ef4c0e885ce1ec799baf532e62a513d0f0640b72e3e8057c0ad7c3a77fef8e5e	no (scan only; full ranged read pending)	2
+docs/lab/research-review-audit/rc1-fill-crosswalk.md	26116	34bec99511bcd8f7887fba6b82b97f26ff804990bf37ad0fd9c3316fbf849d4e	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rc1-fill-fixes.md	12345	e75ee6b4d11fbeff45c42d0f266df38be2367bf21efd4bdc9fb1c13700adce97	no (scan only; full ranged read pending)	2
+docs/lab/research-review-audit/rc1-supplement-block-checks.md	45905	8fa92bd67336a3be4d22c41fae94a1fe5dea57450cc633deb119fb589f0c8ecf	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rc1-supplement-spend-plan.md	16640	0802454d5c0908be43799b7a33c52a4121a757398ef99d519c87bdc109174205	no (scan only; full ranged read pending)	2
+docs/lab/research-review-audit/register-identity-fixes.md	6315	00829d5c0980ef5ff38ec4ac3b99fea7ffffe97305c3221dff2aa3bb0611f2be	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/repro-order-wording.md	3082	394eacc36c29ba8e5cf8889a7f6a23e6808391113243b0131d7c51c053f085ac	yes	1
+docs/lab/research-review-audit/rev-integration-log-1.md	4654	12849c3a00ac0a6afedd2997d5f0e160a653aa28461ba7ac0aaecdfc57d56103	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev-integration-log-2.md	3780	de26d7da57a9e005123abc32c31e2872084c77eef121dd86ffe87fa2da7efd9d	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev-integration-log-3.md	5285	b85e41faeb8fd0195147850b79fdca91fa93e345e35f1f737575da1edb0a449c	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev-redteam-fix-log-b.md	7243	203fa4eee7b439a813986baa16801226d72d636c21b7e084c4ea82079b579e82	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev-redteam-fix-log.md	4689	e127f03e297006c9b1f057a640dd7e3c349ff2480530f3332e64f1643e3bb7d6	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev-status-2026-12-09.md	30648	021fedc470ab9bc96e38cc204be174198476cf94932907089c6e99241ce20087	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev-tonight-redteam.md	16405	157b0345e5da9a6de534b3f711e3468634a28500d0088d3c3efc8a015158075e	no (scan only; full ranged read pending)	2
+docs/lab/research-review-audit/rev01-archive-reconciliation.md	8130	c052f73ffd9a38b8b290f39ece30f8b6ff34ccc3acaa6ca1d3cfb9fafcde9063	no (scan only; full ranged read pending)	2
+docs/lab/research-review-audit/rev01-link-ledger.csv	137397	fe788b53ae4e01b5fee73b61b2603ff49ad5719a5f043f1c890ad116b3d2826d	no (not yet read)	0
+docs/lab/research-review-audit/rev02-fixes-C01.md	3047	07a2a2f1f67107abecf495c11c761c72dce1b94c875e10854864edc800f0ab8d	yes	2
+docs/lab/research-review-audit/rev02-fixes-C02.md	3079	4b2af1ee3636e1aa3933b29f0a86fdf8fc64071bc07b766653f26b5ba4d20e6d	yes	2
+docs/lab/research-review-audit/rev02-fixes-C03.md	3487	cafb31d456f791d831ae66f6140877781e7c952262c1dd586d115f7539e72e11	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev02-fixes-C04.md	3148	46efc1351e43e1ae7bc2f3eb41c0c03f62c7f6859e38379cdc8fdf42e62eb1b2	yes	2
+docs/lab/research-review-audit/rev02-fixes-C05.md	2592	0617921108bb71b65addf084c82f64f7859d00407219f720cce4db8c1c37cb31	yes	2
+docs/lab/research-review-audit/rev02-fixes-C06.md	3216	172ca61497c07e7de8bbfb87f565d956cad25e8dc987bc09c03d5c2a13edd4c0	yes	2
+docs/lab/research-review-audit/rev02-fixes-C07.md	1599	b3d2e1c7b7080da0b129b5bd7240671b2c093daad9c84e22a5ebecec349e4458	yes	2
+docs/lab/research-review-audit/rev02-fixes-C08.md	2403	dfed2f096be2caf64e31e43aef8a876845817f6bd215865cea71a42b15602863	yes	1
+docs/lab/research-review-audit/rev02-fixes-C09.md	4105	d1a23877587f27376a95623886404ed28cfac4eec911fb0dd895fe0330aede5c	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev02-fixes-C10.md	5809	63424c7bc81c35a3320ba336dc026ece061b3682ff2ed1f164e5ae0811d73766	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev02-fixes-C11.md	4252	59f9e1786794ade30e2e711e7dc3d6b9b6f2663b047ff13461679a2be32f6489	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev02-fixes-C12.md	5425	2fe4a3b6463cf20dc2a5b73e1b3f27b3aea02375641bcd984ddf0d730f38029e	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev02-fixes-C13.md	3704	1ccce9281767a6dc9c0ea3d23536cdd80aff00389fd2e4a007e42d078e98dedd	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev02-fixes-C14.md	3267	449b68df068990847dc217b646fbc1e1699edc81d018ea0b38600e21dea55c95	yes	2
+docs/lab/research-review-audit/rev02-fixes-C15.md	2945	1a3d9f7a0739b037559c440d890305f709300f321d0fb69468a42b25b2b22cc8	yes	2
+docs/lab/research-review-audit/rev02-fixes-C16.md	2729	d3bb890808e98e8ce89fd1121d8e4ff7543e6186d95ee11821626285dafe4b83	yes	2
+docs/lab/research-review-audit/rev02-fixes-C17.md	4121	3b405cb969727b906bbe2ab46880f79a66a6223d48e17fc6e15e1ca101657dd8	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev02-fixes-C18.md	3678	65c59752216df28036c7e9cf4bc8b5231dcdff32b0d452f2aa83d12d44e8c733	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev02-fixes-C19.md	3363	089870b5cc52b6590b7abf25ae3c44e90b96665b589770e82e34ed6740e434d0	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev02-fixes-C20.md	4366	0ce98c4eadc64bd13b74668c04591efc4384be5894c9e491226723ca350f3972	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev02-link-verdicts.csv	321992	2bf71ae7023fcd3e4d781444bc07eb45497268eb3ae20cd7299480ef40872e19	no (not yet read)	0
+docs/lab/research-review-audit/rev02-source-audit.md	14410	80f6212dd43e0e2e84054110a73254132744263289261ced79e817b63e883d16	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev04-manuscript-proposals.md	11515	3278a82431f0a6774d56374df8347935ce460c2bfee56977f22a48d15232b8e9	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev04-x8-disclosure.md	25829	a896a715304e2f6e4a56421a11e25923e4dbdc57dafb8f03209ae582a4761b8f	no (scan only; full ranged read pending)	2
+docs/lab/research-review-audit/rev05-manuscript-edits.json	15099	2a03968d86831e1fec2f3bd775f7823174d9adc0a280619a40fb23d23ecc928d	no (not yet read)	0
+docs/lab/research-review-audit/rev06-16-internal-paper-plan.md	39682	ccf4691ce485bba62d2780e88226c8b045029ad5ccdb4dfb84dbea8ebb65b4a4	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev06-leftovers-log.md	4392	5c88f6e456ea3e5eacffe3a2b5325415e5dce41946f6f18f442ef578ea5cb4d4	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev06-manuscript-edits.md	31255	0657aea741adb20adf37dcb5d26505bfb5dfc1207406edcaefe722f9153205a1	no (scan only; full ranged read pending)	2
+docs/lab/research-review-audit/rev07-manuscript-edits.json	2159	9b242167b7f77e80a3005fffcb1d855907e20bf622296a0712ffd051305e9280	yes	1
+docs/lab/research-review-audit/rev07-matrix-check.csv	30548	ba4edcc4cc2a16a15a513f19812c87d53789c1663446e08c3572a8c115794614	no (not yet read)	0
+docs/lab/research-review-audit/rev08-manuscript-edits.json	4154	3028f5225c7af86a832c7b02532500ad82cabdceda076a830290f6ec641f065a	no (not yet read)	0
+docs/lab/research-review-audit/rev08-toulmin.json	469184	196b40299ab35703ac12ccfc86448e555da461cc859088414120072d2bf4a8ea	no (not yet read)	0
+docs/lab/research-review-audit/rev09-evidence-separation.csv	30007	39a0b8ef64c4c3179d836ad90152da78349c0574a9ec6b22fda1cc72e620ab3a	no (not yet read)	0
+docs/lab/research-review-audit/rev09-evidence-separation.md	56838	5b4345c2e332978f069949119fa82abdcbfa7a19ddc90bbd0a7fdcedf62225ad	no (scan only; full ranged read pending)	2
+docs/lab/research-review-audit/rev09-manuscript-proposals.md	5453	a1ff4ad12a52e60bc98dbb31093a125057105bfb24f9736ef47d0ac52990c50c	no (scan only; full ranged read pending)	2
+docs/lab/research-review-audit/rev09-narrowings.md	32405	2d5df1ca80eefe01014905ba3a1cfad6d6eb9ff46fa4e66ad03c47404b6b3912	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev10-fidelity-and-oracles.md	52641	41d447c71419385983f7006d807c0b77717934aeb94df35f47a5a769f5e9f232	no (scan only; full ranged read pending)	5
+docs/lab/research-review-audit/rev10-round8-handoff.md	29615	4173dc52702f567aab64cee5a40a2814bb33275de5fa332ebc7070356a1c4b31	no (scan only; full ranged read pending)	10
+docs/lab/research-review-audit/rev11-fill-sheets.md	95961	47ac11ea9de04b40e5816f08e7f53f91efbcacb89ccd22244025d1e15f790119	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev11-limitations-register.md	60771	5d442104613e9fc52dedeca7c22f9655671a0463faf6753bee29bf9b6f02f099	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev11-manuscript-proposals.md	15195	c97b757e41d80ec84b71a9a0a77134fa2a3c0f0dcb4213f5e1bd357f6f602d41	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev12-construct-checks.md	37454	83b20de5fdf5056f9a8c74fa3ff18ee6355440932e50681139d1ea5765fe92a4	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev12-manuscript-proposals.md	7524	aa5efb3ece77c770cf343246cd00432f70e39a14d98d39dbe70e4ceaa9f1111d	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev12-metric-validity.md	79916	47a235d57556043d2666f42c8c6c750a7d9e75be2a3e66148e7c26a550c8d288	no (scan only; full ranged read pending)	9
+docs/lab/research-review-audit/rev13-reproduction-plan.md	26684	e2d8eb6c5cd40254cb8e4c1aec76f3bd0d303277870da1e448b3e8bcecccd9c4	no (scan only; full ranged read pending)	2
+docs/lab/research-review-audit/rev13-status-2026-12-09.md	16414	e5ff419cc84dc6ebf77cb2be1bc45cfe28689c5523252510c6b7d5705da17147	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev14-candidate-studies.md	19055	4a794010abeb47145b3dc6d78f58f401cd265bf90788a1fb562481e8731165a1	no (scan only; full ranged read pending)	10
+docs/lab/research-review-audit/rev14-new-study-protocol-draft.md	91100	60f004aa2f149513da4fcd36f9d8bd4cb8efc7d4797228434cecab44bec5d672	no (scan only; full ranged read pending)	3
+docs/lab/research-review-audit/rev15-artifact-manifest.md	27776	f52b5475004430681d9d8094a34d2006383852275c6d316982e96c2cf2e76488	no (scan only; full ranged read pending)	3
+docs/lab/research-review-audit/rev15-fixture-scan.md	13444	a1ffb29877ff6650400e7d456e6343cd0f01124b6e7a6533bc428529582b4799	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev16-factcheck-fixes.md	8052	b1dd64305ed44efd630fd97ff077d59d6d7a8104b58344528876b055b4b7a47d	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev16-factcheck-recheck.md	8586	1ed4e4c73da8fdd98048d0cfdc60315745a15e8671a3311905af1622777b29cf	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev16-finish-log.md	8198	db486719174e37fcbed34eba5514e4a9f51a0a77d721aa5c07b4a8a9c7c90751	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev16-new-text.md	15139	fe9eec48792a0a7b7e7bf10554db8e6a9c15758a7a0ac541e6dce893f4b0cdd7	no (scan only; full ranged read pending)	1
+docs/lab/research-review-audit/rev16-pipeline-diagram.md	25027	45334427379ff581cfb39270d7a1c1c54510f3e9752758774f575a555424f595	no (not yet read)	0
+docs/lab/research-review-audit/rev16-placement-extra.md	10631	dbdd9db74e71da3e0918c0d40e7f40502f213193ff2bcc0fedb7844b5e50c86e	no (not yet read)	0
+docs/lab/research-review-audit/rev16-placement-factcheck.md	22190	c1b8aca7e6c7b4471e7380e934652da10949db035cfc0ebdd6929a6c1132fd41	no (not yet read)	0
+docs/lab/research-review-audit/rev16-placement-log.md	7857	f19ac2d5747edad5b8f2561b1b831e4ed03b0e71a333087d6c2f66903c19771a	no (not yet read)	0
+docs/lab/research-review-audit/rev16-split-log.md	15733	a891ae1066301cacad6bc43373c361d1be73373f86e3c929f9f648b739ad2afe	no (not yet read)	0
+docs/lab/research-review-audit/rev16-split-map.md	37492	4f68fd45a2e06f568e20b7773e16e94635e3a312ccabe187077e63d5fd110a6b	no (not yet read)	0
+docs/lab/research-review-audit/rev17-delta-check.md	17789	c768a5c3b0b4526a69d1a8a6f053f0cc8c7f7ffe998b594f689c342c884e4e99	no (not yet read)	0
+docs/lab/research-review-audit/rev17-doi-check.md	2607	ef6b61490a37a53ef00a9e4aebf787bf790f81714992231e1a4c33593374eaf4	yes	1
+docs/lab/research-review-audit/rev17-edits.json	26396	6e28d8be5c827aa7cc17b8ae36d6eeb12cb02d2acb3fc4844ab1f51358aaac56	no (not yet read)	0
+docs/lab/research-review-audit/rev17-findings.csv	59459	7ab99b87c4063fa6a9c4f3e66b2523abd569cbf917160a2501668a2c90d166d9	no (not yet read)	0
+docs/lab/research-review-audit/rev17-leftover-fixes.md	8055	cbc1eb06297e4b9c00538217a515d6b0823de477c6792ac6946c7fa0ab63ce53	no (not yet read)	0
+docs/lab/research-review-audit/rev17-leftovers.md	6434	e3552fe3cc7f55aa6b9918d8ea9c498b99a67468c31cd623ad6427cf05322d8c	no (not yet read)	0
+docs/lab/research-review-audit/rev17-narrowing-count.md	5334	4773577cde31681155981d52a0cd8972d01dcc8b3f884c9b01d8208bc4779f5a	no (not yet read)	0
+docs/lab/research-review-audit/rev17-remaining-checks.md	13072	33d1b4da508836f41575f9fd1d411b0db6870dbea031cf6b29039fb13408266e	no (not yet read)	0
+docs/lab/research-review-audit/rev17-tonight-recheck.md	12564	45120b4bd49ba7ace75c56032ffe16ef1abd1456147b5c415ff35d1a466c0d24	no (not yet read)	0
+docs/lab/research-review-audit/rev18-reconciliation.md	21504	acbbcb453d7f4dbc1f682e15d7f6e3beeb53d5dcabaf02e9871dd242a6c9a7e1	no (not yet read)	0
+docs/lab/research-review-audit/reviews-merge-log.md	3941	408b898c33108aa728a239bbeeb7a954308419de54fc23a211d7b79bc722d490	no (not yet read)	0
+docs/lab/research-review-audit/round8-amendments-study400.md	24162	140fef22b5f1d24955f79eedff957455f29fc5dd7bb421541cba5d590d0443ba	no (not yet read)	0
+docs/lab/research-review-audit/rp-031/fill-record-deviation-001.md	11678	ef97b6cd81d92e6be491c1d3ed1f6d34cf51d6f31c937bcc59ad026ee49b2cd1	no (not yet read)	0
+docs/lab/research-review-audit/rp-031/fill-record-deviation-002.md	5327	068b7d1386069023acc488a2976f336712ef297f7d8534476211933ecc38e91e	no (not yet read)	0
+docs/lab/research-review-audit/rp-031/fill-record-deviation-003.md	876	7874505f969ac6a5bcc88c125a2e5ce23305f2dafacb29ded671f1761ac68a9c	no (not yet read)	0
+docs/lab/research-review-audit/rp-031/fill-record.md	6651	93d51c12a0db56261b3f81099a1ea27a77c06c677251d58f6d5867bb1194f023	no (not yet read)	0
+docs/lab/research-review-audit/rp-031/skeleton-v2-record.md	4423	1d43d82198351a168b859465f503ae98b78ca8308ef2a250990fdfac986fd7b7	no (not yet read)	0
+docs/lab/research-review-audit/rp-189/inventory.tsv	197654	20779f8fc41af78b3aebc23fddf99c09444219d237dcd35cfb009eb1f1ad1e3f	no (not yet read)	0
+docs/lab/research-review-audit/rp-189/merge-map.md	10224	1750fbcf6710b6a8e039285f655067905ff0abf292049ed8d361d3c03ba9bec1	no (not yet read)	0
+docs/lab/research-review-audit/rp-189/registration-paths.txt	3628	b4acf77b05c1acb16b22cc93811f18f3a760d36881a16d043c1e1468abae8ae1	no (not yet read)	0
+docs/lab/research-review-audit/rp-200/f0-receipt-review.md	7656	ad02c979886a6bb99b0bbdb19dbbadd70f41c5981e0e04e88f9a3bb842dbb9f3	no (not yet read)	0
+docs/lab/research-review-audit/rp-201/b1-closure.md	2313	f01c3b956d8efd526cffdd3b2b2d2682bedd8fcb75f689a134ff12d389f93d09	no (not yet read)	0
+docs/lab/research-review-audit/rp-201/st-dstar-rerun.md	3797	9711a3cb0c19380bd9c44bc33da9a5483728fa4b809a49c1e14377f5b6672f0f	no (not yet read)	0
+docs/lab/research-review-audit/rp-201/st_dstar_exact.py	6325	b5b2a43f9757e5b4804538a2d8c254800b5d31087cdf5cf426ef41d8f1e48d88	no (not yet read)	0
+docs/lab/research-review-audit/rp-201/st_dstar_exact_output.txt	15915	b4834dee6f043241a8c9504d2cfbe9bb6e8366e4f47394601cec01e522a7dab6	no (not yet read)	0
+docs/lab/research-review-audit/rp-202/fixture-review.md	4497	ff74cdf0d695bc8c365455490ed70d60e5326d6f6065e3abca0f55fc978f4902	no (not yet read)	0
+docs/lab/research-review-audit/rp-202/st-money-proof.md	14601	2cfb615bfb48d51490723b2b2d0b7f693798b888c3df16caed25003a90ec808c	no (not yet read)	0
+docs/lab/research-review-audit/rp-209/record.md	8802	218156efd4fd8c5f93f026bc7c7081648b62938a34b2b279fb1087297d0efb3e	no (not yet read)	0
+docs/lab/research-review-audit/rp-209/research-rows-delta.tsv	29693	e25dac8e440e15a1d1f41510ba7450cc6898e3f0248f3eca0a1311c678ed29ca	no (not yet read)	0
+docs/lab/research-review-audit/rp-223/wave-1-record.md	4611	d5525a33b9b815332a67ae3f1cba8e494226c81cb0e091cb3796b073434fe9c6	no (not yet read)	0
+docs/lab/research-review-audit/rp-223/wave-1.txt	384	066da62c7ab834e5c2e4f37f81838b2e4861575d72383ecf273d64326d51c7d8	no (not yet read)	0
+docs/lab/research-review-audit/rp-223/wave-2-record.md	6100	f89fbbb7b0ad006fb94141bc12c5b2ae1da9162d71772fa9ded591124381ec70	no (not yet read)	0
+docs/lab/research-review-audit/rp-223/wave-2.txt	639	1610303311c12fe06033067d11e74b121ea028ad644e901a2f1bdd772508f149	no (not yet read)	0
+docs/lab/research-review-audit/rp-223/wave-3-record.md	6847	879108e4a5eb31d7ccb8403a4ab7d7f98dc667d9e552bb7e0853b4a1237c2f2c	no (not yet read)	0
+docs/lab/research-review-audit/rp-223/wave-3.txt	107	27b197f4934e460b2c645e24a03c66eaf0054a0316bdb6732a72d63d2b8555ee	no (not yet read)	0
+docs/lab/research-review-audit/rp-223/waves-1-2-review.md	5995	210f5bb74f96f6a00744ab462f6aa944f1b9041cec4b578d53d285f1aae5ff80	no (not yet read)	0
+docs/lab/research-review-audit/rp-224/README.md	4497	7a2c80b295e157e665b4aa77a0502110f5510ebd785adb4702f4b0dd18b1621c	no (not yet read)	0
+docs/lab/research-review-audit/rp-224/baseline.tsv	924	8dcda9efd2156fb3cc2db185e738e9f32cb0733a9c8945b1087bd5f0deae1b52	no (not yet read)	0
+docs/lab/research-review-audit/rp-224/checklist.md	1973	1841215e7457b0f0e346ad7d777ee87a5aeb0e323fb5026a66e9ab8621165f6d	no (not yet read)	0
+docs/lab/research-review-audit/rp-224/glossary-proposal.md	3804	4ca547666687fbf338b5f4ebcab25116dae29aec88cbdc9c600e8c245fd700e6	no (not yet read)	0
+docs/lab/research-review-audit/rp-224/review-form.md	1406	61561bc2001fcb6fcbca773696536acb359e157bde8103ea188af2d12cb4cda5	no (not yet read)	0
+docs/lab/research-review-audit/rp-225/README.md	7326	479c96b2efb46da40cb16a9beed938aecffd737f236c7c52140e2de8d6fafcbb	no (not yet read)	0
+docs/lab/research-review-audit/rp-225/census.tsv	24484	968df97a7b4e69abb68dfe83fc90892d9bd6f28ea75c2e5e4886a4d76413d5aa	no (not yet read)	0
+docs/lab/research-review-audit/rp-225/checklist.md	1646	d25db7a3950b03bc4a29fca61b0ba667e8f8100987e51c5556dee4abf46f7976	no (not yet read)	0
+docs/lab/research-review-audit/rp-226-scripts-readability.md	29038	d03b1f4b5f4a6f6562d0eb53737ea94ce5a0748b4bbf24dd9b29ab2fdb45f46d	no (not yet read)	0
+docs/lab/research-review-audit/rp-227/README.md	9977	58279756faccb65f14057aa675da2e497782c353fc52ff30fc79ba7b39e1109f	no (not yet read)	0
+docs/lab/research-review-audit/rp-227/doc-patterns.tsv	58768	6cb360638f7e6810a6d12ab9ae20043bce53e355d0e3e69cb37e7c9ead648ca7	no (not yet read)	0
+docs/lab/research-review-audit/rp-227/python-sites.tsv	63242	dc71a3f3de676bd8807d40cc6a0c596cfd1693fcacace4ca4b3ea049f2144f44	no (not yet read)	0
+docs/lab/research-review-audit/rp-233/README.md	9717	6778dfbc9fe669516bfd320f38545b996be4d46263e70f33bbb2b150bdbfc474	no (not yet read)	0
+docs/lab/research-review-audit/rp-233/allow-list.tsv	95	cd87d79553af6fb5b2c1779c6998a6653c9f1ff36aca1f4a4019c8e73cf1e9b0	no (not yet read)	0
+docs/lab/research-review-audit/rp-233/terms.txt	88	9df6dd71b556101dd11c5f5a8d10e56c79c2e75438524751f17af10d9ff5f300	no (not yet read)	0
+docs/lab/research-review-audit/rp-235/wave-1-record.md	9482	bee403f5fd22038427062cd3f9b9eae0db9df793b04f608cb48488d966170e74	no (not yet read)	0
+docs/lab/research-review-audit/rp-236/proposed-research-section.md	8806	7994f39558496b43e57bbc778b3f3790e65d6a40882352ef979fcfc5615afde8	no (not yet read)	0
+docs/lab/research-review-audit/rp-237/README.md	4100	a6e7bc07c068c3e4ed7189415e042f8fecd6e159a0f3fc3703e1528e077babc8	no (not yet read)	0
+docs/lab/research-review-audit/rp-237/history-readme-draft.md	2511	15ff849844350cb7ea2de0cef4af890cdff83566fabd9ed28ab319c7e5c31807	no (not yet read)	0
+docs/lab/research-review-audit/rp-237/move-table.tsv	90552	3f56a121813b0c26c315c1101a5c25af480dee01aebe371c78dd6faf27c0d418	no (not yet read)	0
+docs/lab/research-review-audit/rp196-redteam-50-lines.md	18362	b33430cd6f92544305956c8fe3efa81f941a8fe381076e41704646bcdd554cc0	no (not yet read)	0
+docs/lab/research-review-audit/rp208-method10-table3-check-deviation-001.md	3528	543672437e326c0e3898a7ff72c1792185b808f7ecb3b2e7ff99fdb08e471b13	no (not yet read)	0
+docs/lab/research-review-audit/rp208-method10-table3-check.md	11909	7f8916ebbda81b5e5deb901aed018c852c3df67f36248ae94a3e32d40f24304b	no (not yet read)	0
+docs/lab/research-review-audit/rp211-metric-falsification-residue-deviation-001.md	7069	2b65314527fb32aaa05b35385198e3da886e0458acef6e53351942430c9d42ff	no (not yet read)	0
+docs/lab/research-review-audit/rp211-metric-falsification-residue-deviation-002.md	3072	a91c209dd1e7b5e7b0059f013fd4af1251a0f15113164738eb225f642a77747a	yes	1
+docs/lab/research-review-audit/rp211-metric-falsification-residue.md	13242	1f355e5df3a2acdbb57972bc10dcf2993b4ff2a07755060a1f3eb582613fece7	no (not yet read)	0
+docs/lab/research-review-audit/rp212-qwen-critique-calibration-deviation-001.md	7157	8146bbac285ac18b234377168db53ced18d3871ebce8bf1ffac692548bbb4b73	no (not yet read)	0
+docs/lab/research-review-audit/rp212-qwen-critique-calibration.md	9861	631af69010520c562cf74709ef3ba321baffb10cd25eed7dc5ca74c2aeece7fb	no (not yet read)	0
+docs/lab/research-review-audit/rr-replication-protocol.md	8610	262284573a3d2e335c743b432a34d7d57c9c02065fd7f619473846d16c4972bd	no (not yet read)	0
+docs/lab/research-review-audit/rulings-2026-12-10.md	254069	553af7c4ab5c31ba5d556ad75a6f57496f98afde3fc8de7b520c1ced5b9c6fa1	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/s6-golden-cases.md	26773	9fad50fa81aa470d30534d5d94f85d395de802cd299e9d40206251d6fb65ff6c	no (not yet read)	0
+docs/lab/research-review-audit/s9-s11-protocol-clauses.md	32972	a65e156ed4f0e3f373364ca4b69ee4ded1dc7eeb36087e407b88abc4702b8d7c	no (not yet read)	0
+docs/lab/research-review-audit/songwriter-guide-edits.md	4463	5633e9f8f04e5d7aa40420c09af15a083a3cbaec94ac0ed53206e21b2e2febc3	no (not yet read)	0
+docs/lab/research-review-audit/songwriter-guide-review.md	23279	0b53c2735089645201a5c41b0232a2dc41fe94ead6ea2dc92d417b484a1db7e9	no (not yet read)	0
+docs/lab/research-review-audit/sources-md-draft.md	20457	946900421fbda20f409d7b4dcb29c8d75df8ea8eae5e8d2fd3ea108bf8729d36	no (not yet read)	0
+docs/lab/research-review-audit/steer12-6-research-input.md	16527	13d77a7e67d96f9dea122822e7a5f2bd08505b214435325fb931d5552dc94c48	no (not yet read)	0
+docs/lab/research-review-audit/steer12-new-idea-proposals.md	19503	3e395a1ed5980e098b37243366e605d9963eb8bf921244f700a8efe244894f92	no (not yet read)	0
+docs/lab/research-review-audit/steer12-new-ideas.md	11791	f8894d87cb2690b8fe50e057859022f42ab6d53e1fb8a8cf22fdade7d9e7bb2c	no (not yet read)	0
+docs/lab/research-review-audit/steer12-opp-01-09.md	22632	1c78dc7d75e9478a0e07d4ed5b2a9adeff9400ffdf3d0a7b9693ed4657e7086e	no (not yet read)	0
+docs/lab/research-review-audit/steer12-opp-10-18.md	18247	47b60d5e684494a7b82eb7fb26cd0d9fa93155ab4d4a3e0bdce06197804f3d29	no (not yet read)	0
+docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md	14988	d95f90a2f1d6547131706966d456da3096c7ed187b7affba86183f36c4b50537	no (not yet read)	0
+docs/lab/research-review-audit/steer12-reaper-automation.md	10688	7394a05151703e305ea0ce35441d90feb7781bacae77047cdf045186a2ed75da	no (not yet read)	0
+docs/lab/research-review-audit/steer12-research-input.md	11259	5399cd9997f6112c5ace793c166e4cea4a6dcace7d5003b01476a5dd2d73c746	no (not yet read)	0
+docs/lab/research-review-audit/steer12-state-backlog-questions.md	7905	903eac7f0fd29deb030d2e8c6db959140ae6f28968107b68142e2bf7d6dce99f	no (not yet read)	0
+docs/lab/research-review-audit/steer13/r2-research-answers.md	6933	ed2b710399e7cc468e7d8678cca37a46ce1670549d9d83916a85902484ac3afd	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/steer13/s0-engineering-input.md	2780	dcbf05c78551b559befbdc8f69ec30311ea13bc34e1e488c1654ba7bf82d0afd	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/steer13/s1-rc1-evidence.md	9674	d46227e2e3a56bce2b479d8b6f6df4443389df06edc4eb980bf9295e9c956166	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/steer13/s13-claude-opening.md	9827	90ff31e4cc55bbcedfafaab8e51e31794f92f3a851aff058d45af2295cc4a2a5	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/steer13/s2-midi-lane.md	7799	5e55d8103cc084ae04dc5d0b1c6e54d0819d4eaf0b0339e8d3ac5c7bcc88ffff	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/steer13/s3-optimised-build-O.md	9210	3440f591a30382f105f225a871c4c2fea1d3a06e1d9f2cf9d11bdb26b3d35b04	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/steer13/s4-round8-progress.md	9967	b0c8b21e72d62d0e0ad3a0a1a0866ebdd7e81bba478daee26eaf686d8daf881d	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/steer13/s5-methods-validity.md	10781	04f2d850839b1d9c0eda7b58f91c56577825fb1d7b78e6616d74df6aaf699a82	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/steer13/s6-product-direction.md	8958	2cbd700a72be2396ab2fe1a9c16da2d4769d705074862f84a567d53ecab1cf9f	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/steer13/s7-process-governance.md	9541	104081bb88e8a44a01fa37e9ed1caf38d98cdb01a7c6753e44ceecc6d383bec2	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/steer13/s8-next-studies-budget.md	11985	c2f2986b2ec160c55ed9e16105c3fd798e22c2fef7a04abe3d0baea2ae22544a	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/steer14/chatgpt-prompt-research-plan.md	14912	411380fac6a2b8da77cbe6eadf73c9b72ddb299f559c6ed3e53e6518d63c7d08	no (not yet read)	0
+docs/lab/research-review-audit/study400-brief-source-options-redteam.md	21670	392890278ae97d28db8f69064b936b0328ea0d3d5aa646579dd85992b6a0c6de	no (not yet read)	0
+docs/lab/research-review-audit/study400-brief-source-options-redteam2.md	20923	b56d5df5cf59e533dcfd61a1e08b3fd3428f06a4279ad96f80b29768b01ecec9	no (not yet read)	0
+docs/lab/research-review-audit/study400-brief-source-options.md	90264	f5e125d8d86820dfeb816a22c6eb057c184052455186a4df0f02a807ad353340	no (not yet read)	0
+docs/lab/research-review-audit/study400-exploratory-design-redteam.md	22299	4c9a5cd5da551f929fd1c241fdedf043930aecf0ae1fd2fcf60f1c6f0a137809	no (not yet read)	0
+docs/lab/research-review-audit/study400-exploratory-design.md	83741	e10d1504c6894d8cadd027cf6b491b3d1d60f97c08e74d68f06965bc83ab2647	no (not yet read)	0
+docs/lab/research-review-audit/study400-floor-trigger-record.md	11219	5c5062c09bd335f4fb6a172bca93b9d9605b7aaaa3e9733bdbb74ffc22510ae2	no (not yet read)	0
+docs/lab/research-review-audit/study400-funding-triggers-amendment-001.md	971	c0b6127e303f19c407bcff674a9b90863084d63085513c0d94206672757b30d8	yes	0
+docs/lab/research-review-audit/study400-funding-triggers-amendment-002.md	1426	7196e8805e41a6d12957ffd95bd8a3b41791c0baed785442d83a90bca63bee94	yes	0
+docs/lab/research-review-audit/study400-funding-triggers-amendment-003-draft.md	1486	2b8003391cf790364647abc111dd69087331fbb370857e1153cc9c5ab821c574	yes	0
+docs/lab/research-review-audit/study400-funding-triggers-amendment-003.md	1710	14075d15219c97142698271fa2ec9fa3d45cc1a6d3ca341cc6fe2f22f40e023d	yes	0
+docs/lab/research-review-audit/study400-funding-triggers-amendment-004.md	2063	8127b27854c0ead0a5e8b63bacd7380de2f085c6421777fa6d75413f3ad97176	yes	0
+docs/lab/research-review-audit/study400-funding-triggers.md	16799	2473eaf43e3e1dfbc513907f6d7c4702b04a907cab9a2a119f75d6e7dc171851	no (not yet read)	0
+docs/lab/research-review-audit/study400-owner-packet-1.md	24864	bedbe81c4d2c908f09d230d6cac34be211eae61a4f81bdcc55218cfa2fecfd6a	no (not yet read)	0
+docs/lab/research-review-audit/study400-readiness.md	55290	6d9aa6ba2d3ba53f2b93297dc0715dd375ebb657e64b30dade415974da396389	no (not yet read)	0
+docs/lab/research-review-audit/surplus-options/README.md	2455	9bef42e0b499d4a9aa4889124b57157f66ea3c1bc3cff4a49271d409045f9e09	no (not yet read)	0
+docs/lab/research-review-audit/surplus-options/lead-figures.md	2761	a072e31ae45dafeb0c894e4265504dbec796664604c0ca80eaa826025ad68870	no (not yet read)	0
+docs/lab/research-review-audit/surplus-options/p1-midi-production.md	1465	b7718ed6f9874d6345c7f8c62e143b657323646ed4c52ae4794dce01cefecdb5	no (not yet read)	0
+docs/lab/research-review-audit/surplus-options/p2-o-extension.md	797	4865875e49c92614989503181505ce40bf9ed20c347f4ba71284de8d60a53d55	no (not yet read)	0
+docs/lab/research-review-audit/surplus-options/p3-rr-more-seeds.md	744	199aee86a9228a59061d6ca0510732c3cb44f0d629559869a1665a49c1e2c5c9	no (not yet read)	0
+docs/lab/research-review-audit/surplus-options/p4-t1b-more.md	396	f48b9b9a9e6cae99f035bd0dd4d7ce387cd240f52c6316609c7bb7c1dfc91426	no (not yet read)	0
+docs/lab/research-review-audit/t1-grid-redteam.md	10673	1b60441d2dc78857c3be58c69789e29ab2f192b3ff179df11ab19f3290495a32	no (not yet read)	0
+docs/lab/research-review-audit/t1-report.md	5395	7c3aa71ef01e4a12e23e67fbf972c61b66861bd0d1c378a10500bf6878a5f325	no (not yet read)	0
+docs/lab/research-review-audit/t1b-protocol.md	7572	d63e947c6dd370d4641f4b7af51435263329e42c8294d67155620a71cf1d4b41	no (not yet read)	0
+docs/lab/research-review-audit/t2-order.txt	2352	7438a6cc8cdb2e293355d937fff78be914dda3b68165ba90aa46314733d46fe7	yes	1
+docs/lab/research-review-audit/t4-refusal-code-check.md	6830	1cd2b93898ce136569ca4c0719b47f72394afc1c741a79b342f1cd89a3f65721	no (not yet read)	0
+docs/lab/research-review-audit/technical-report-assembly.md	22464	9e882669c03a8766b21f4b40d97d49eb5fd37508dc319ad99c1971d20dd691a0	no (not yet read)	0
+docs/lab/research-review-audit/technical-report-pass.md	17573	b6a0871abc866c7d41c099d1abff1d06a93c85106fa9f46d00217a41f83a4118	no (not yet read)	0
+docs/lab/research-review-audit/tool-use-pilot-feasibility.md	4736	cbd45b5ae02430a2bf73e545efa5a9775bed661830abf5f926488e276a88c296	no (not yet read)	0
+docs/lab/research-review-audit/tr-rev-sync-log.md	5093	1a297a551bcd5416a0604ab9e0a065b14d6375b58180e41062dad92716524e79	no (not yet read)	0
+docs/lab/research-review-audit/tr-x2-hashscope-proposals.md	3227	6c7359e57f960936393e4da059613dcbc5c1ce0d61cb2ff39e22c72f9e9eb570	yes	2
+docs/lab/research-review-audit/track-c1-record-check.md	11939	c4e6acfc9f6f49cc455b1d667c40be7eb5e6a896f00323abec4bf7e8e21166fa	no (not yet read)	0
+docs/lab/research-review-audit/trackA-commands-redteam.md	22686	b24ce6ec280eadd05f5bad4c2a2161916f8f4cbff59ca90da97fa2dddad9b91d	no (not yet read)	0
+docs/lab/research-review-audit/trackA-commands.md	65561	4e413907be2d086bbb357a18124bfeabce23a9b5b195bf07167ee99d18bd895d	no (not yet read)	0
+docs/lab/research-review-audit/trackA-scripts/ta_files.py	11884	bcf522bcb307e79685e9d0aa886a452a532c26542044f55f2a642db197d1217e	no (not yet read)	0
+docs/lab/research-review-audit/trackA-scripts/ta_json.py	6646	745b7006f833817dc7ee4ff4b602a81b134fb3a21d17978d4b9b2e2693ad0eab	no (not yet read)	0
+docs/lab/research-review-audit/trackA-scripts/ta_paid.py	7255	93c662bb6bf2a38ee68a849d3d2e2036e1bf1f81cd97aaeba619f9cb08351b21	no (not yet read)	0
+docs/lab/research-review-audit/uncounted-direct-ratings.md	13016	1ba25ed2c37b9d3bfd2c6b7da6ffb92c65a37b41f20f49b58f02e91676dff91e	no (not yet read)	0
+docs/lab/research-review-audit/x06-research-closeout-checklist.md	40488	bfb42a447e3647be251c99586b815fdb786a8eebb8639d5ad56d2ce723260696	no (not yet read)	0
+docs/lab/research-review-audit/x2-x4-x5-alignment.md	4511	1ebb353b47083d77c34d6aab539a390afdf0a4b468d1de4f78c1d8f8c51d137d	no (not yet read)	0
+docs/lab/research-review-audit/xc28-literature-scope-question.md	3863	f03aced3c48136e775da50310d0e0b3723509cee76b8c41ef67136aa24008a58	no (not yet read)	0
