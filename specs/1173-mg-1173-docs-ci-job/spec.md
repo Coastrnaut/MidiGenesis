@@ -1,131 +1,173 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Docs CI job
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `specs/r8-1171-1182` (spec folder `specs/1173-mg-1173-docs-ci-job`)
 
-**Created**: [DATE]
+**Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Draft (PARKED: starts after rc.2; never deleted or archived; specified now, not implemented before then)
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1173 (allocated in 155f0642d from the engineering allocation draft alloc-eng.md; phase "Parked
+documentation (starts after rc.2; never deleted or archived)"; wave 0; research table DV-03; predecessors MG-1171 and
+MG-1172). Scope as drafted: "Separate docs CI: warnings as errors, needs checks, offline link check, input allowlist,
+negative independence test (no product build/test reads manual/), performance budget". Acceptance as drafted: "docs job
+green; planted product-side read of manual/ fails; no CMake target or gate step references docs". Sources:
+`docs/lab/engineering/backlog.md` DV-03 note 3 (no product build or gate step; the docs job never builds the product,
+invokes CTest, calls a provider, reads live run trees or writes the ledger; the required build checks offline internal
+references and the network link audit is a separate job; proposed budgets cold HTML at most 120 s for 2,000 needs and
+300 s for 10,000, warm edit at most 30 s, peak memory at most 2 GiB, measured and not assumed); steer.md 11.8.3
+"Artifact-only test and build contract" and performance paragraph (read at 3294afcef); CLAUDE.md docs Python exception
+and parking amendment; Round 8 amendment 002.
+
+**Core rule**: the docs CI job is separate from the product CI jobs. It never builds the product, runs CTest, calls a
+provider, reads live run trees or writes ledger status, and no product job, CMake target, test preset or gate step
+depends on it or reads `manual/`.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are documentation authors who push documentation changes, the engineering lead who keeps product CI and gates
+independent of documentation, and the owner who wants the manual to stay correct without slowing product delivery.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - A documentation change is checked on its own (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+When a change touches the manual, the docs job builds it with the locked docs environment (MG-1172), treats every
+warning as an error, runs the metamodel rule check (MG-1171) and checks every internal reference offline. The job is
+green only when all of these pass.
 
-[Describe this user journey in plain language]
+**Why this priority**: The drafted acceptance; broken records or references must be caught before they reach main.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: push a manual change with one broken internal reference; the job fails naming it; fix it; the job
+is green.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a clean manual, **When** the docs job runs, **Then** it is green with 0 warnings and 0 rule findings.
+2. **Given** a manual page with a broken internal reference, **When** the docs job runs, **Then** it fails naming the
+   page and the reference.
+3. **Given** a record that breaks the metamodel (for example a missing mandatory field), **When** the docs job runs,
+   **Then** it fails naming the record and the rule.
+4. **Given** any build warning, **When** the docs job runs, **Then** it fails (warnings are errors).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The product never depends on the manual (Priority: P1)
 
-[Describe this user journey in plain language]
+An independence check scans the product side (CMake files, presets, product CI workflows, the gate script, product
+sources and tests) and fails when any of them reads, names or depends on `manual/` or the docs environment, or when a
+CMake target, build step, test-preset step or gate step refers to documentation.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: The drafted acceptance; CLAUDE.md requires that no product build, test or runtime reads
+`manual/` and that documentation is never a build, test-preset or gate step.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: run the independence check on a planted product tree whose build file reads a file under
+`manual/`; it fails naming the file and line; the real tree passes.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted product build file that reads a file under `manual/`, **When** the independence check runs,
+   **Then** it fails naming the planted file and the line.
+2. **Given** a planted gate step or test preset that runs the docs command, **When** the check runs, **Then** it fails.
+3. **Given** the real repository, **When** the check runs, **Then** it passes with 0 findings.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Only allowed inputs are read (Priority: P2)
 
-[Describe this user journey in plain language]
+The docs job reads only an allowlist of inputs (the manual, the `specs/` folders read in place, the ledgers read-only,
+approved test and manifest artifacts) and fails when the build tries to include a file outside the allowlist.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: Keeps private or live data (holdout, run folders, credentials) out of the manual.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: plant a manual page that includes a file outside the allowlist; the job fails naming it.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted page that includes a file under `out/`, **When** the docs job runs, **Then** it fails naming
+   the page and the path.
+2. **Given** only allowlisted inputs, **When** the docs job runs, **Then** the input check passes.
 
 ---
 
-[Add more user stories as needed, each with an assigned priority]
+### User Story 4 - The build time and memory are measured against a budget (Priority: P3)
+
+Each docs job run records the cold build time, the warm (one-page edit) build time and the peak memory, with the number
+of records, and compares them with the budget. A run over budget is flagged for review, not silently passed and not
+silently failed.
+
+**Why this priority**: The budgets are proposals to be measured, not assumed; they guide whether the manual stays fast.
+
+**Independent Test**: run the job on the real manual and on a synthetic 2,000-record fixture; the job's summary shows
+the three measures and the budget verdict.
+
+**Acceptance Scenarios**:
+
+1. **Given** a synthetic fixture of 2,000 records, **When** the job runs, **Then** its summary shows the cold time, warm
+   time and peak memory with "within budget" or "over budget, review".
+2. **Given** a run over budget, **When** the job ends, **Then** the summary says "over budget, review" and the lead is
+   asked to review it.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A change that touches no documentation file: the docs job does not need to run; the product jobs are unaffected
+  either way.
+- A change that touches only product files: the docs job still runs its independence check when a product build file,
+  preset, product workflow or the gate script changes.
+- The network link audit (external links) runs as a separate, non-required job and never blocks the required docs job.
+- The job never reruns or schedules product CI and never downloads product build artifacts except approved test and
+  manifest artifacts named by an exact run (MG-1174).
+- The job never reads `out/r6-holdout`, run folders or credentials, and never writes the ledgers.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: There MUST be one docs CI job, separate from the Windows, Linux and macOS product jobs, that uses only the
+  locked docs environment and docs command of MG-1172.
+- **FR-002**: The docs job MUST build the manual with warnings treated as errors and fail on any warning.
+- **FR-003**: The docs job MUST run the MG-1171 metamodel rule check and fail on any finding.
+- **FR-004**: The docs job MUST check every internal reference (page, record id, anchor) offline and fail on any broken
+  one; external links are checked only by a separate, non-required link audit job.
+- **FR-005**: The docs job MUST read only allowlisted inputs and fail naming any page that includes a path outside the
+  allowlist.
+- **FR-006**: An independence check MUST fail when any product build file, preset, product CI workflow, gate script,
+  product source or product test reads, names or depends on `manual/` or the docs environment, or when any CMake target,
+  build step, test-preset step or gate step refers to documentation.
+- **FR-007**: The feature MUST ship planted fixtures: a product build file reading `manual/`, a gate step running the
+  docs command, a page including a path outside the allowlist, a broken internal reference and a metamodel break; each
+  MUST fail its check.
+- **FR-008**: Every docs job run MUST record the cold build time, warm build time, peak memory and record count and
+  compare them with the budget (cold at most 120 s for 2,000 records and 300 s for 10,000, warm at most 30 s, peak at
+  most 2 GiB); over budget MUST be reported as "over budget, review" for the lead, not hidden.
+- **FR-009**: The docs job MUST NOT build the product, run CTest, call a provider, read live run trees, read
+  `out/r6-holdout`, write the ledgers or schedule or rerun product CI.
+- **FR-010**: Product CI jobs and the gate MUST NOT require, wait for or read anything from the docs job.
+- **FR-011**: Every failure MUST name the file (and line or record id where one applies) and the broken rule in plain
+  words.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Docs job run**: commit, result, warnings, rule findings, reference findings, input findings, independence findings,
+  measures.
+- **Input allowlist**: the paths the docs build may read.
+- **Independence finding**: product file, line, what it refers to (manual, docs environment, docs command).
+- **Budget measure**: record count, cold time, warm time, peak memory, verdict.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The docs job is green on the delivery commit with 0 warnings, 0 rule findings, 0 broken internal references
+  and 0 input findings.
+- **SC-002**: Each of the 5 planted fixtures of FR-007 fails its check, naming the planted file.
+- **SC-003**: The independence check finds 0 product files, targets, presets or gate steps that refer to `manual/`, the
+  docs environment or documentation.
+- **SC-004**: Every docs job run reports the 3 measures and a budget verdict; the first 2,000-record measurement is
+  recorded in the feature's evidence.
+- **SC-005**: Product CI time on a change with no documentation file is unchanged by this feature (the docs job adds 0
+  steps to product jobs).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The feature is parked: it starts only after rc.2 and the owner's unpark.
+- MG-1171 (metamodel and rule check) and MG-1172 (locked environment and docs command) are in place first.
+- The budgets are the proposed thresholds of steer.md 11.8.3, to be reviewed, not falsified, if exceeded.
+- MG-1174 and MG-1175 add their adapters to the same docs job later; they do not change its separation rules.
