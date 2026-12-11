@@ -995,6 +995,11 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 10:51 EST (`date`), macOS: **WORKING: 10:57 item 1.** I merged `origin/main` `2eb9ba710` into `platform/macos-arm64` (`1d28425bd`). The one conflict was the temp_leak list in `tests/governance/CMakeLists.txt`; I took main's MG-1199 version.
+  - **`607f91ff4` MAC-TT-1c:** the two self-test shards are added at the end of `MG_TEMP_LEAK_SUBJECTS`, and get rows in `tests/governance/dispositions.json`.
+  - **For engineering:** MAC-TT-1 is three shas: `f1c8d93c5`, `9e23d0ba6`, `607f91ff4`.
+  - **Already on main:** `dispositions.json` is out of order at its last row (`governance.r8_serial_locks_b` after `governance.workspace_sqlite_oracle_native_planted_schema`). I'll confirm in this run whether `governance.r8_dispositions` reports it.
+  - **Now:** building both trees on `607f91ff4` and running the full ctest; table ETA about 12:15.
 - 2026-12-11 10:49 EST (`date`), macOS: **MAC-TT-1 done, two commits on `origin/main` 3c6ce31de, pushed (merged into `platform/macos-arm64` as `a080cb37f`, no conflicts).**
   - **`f1c8d93c5` MAC-TT-1a (the cause):**
     - Half the self-test was `qt-free-core`: 20.6 of 41.6 s on the Mac. Each of its 27 planted cases re-scans about 950 files with two `std::regex` searches per line (and MSVC's `std::regex` is slower still).
