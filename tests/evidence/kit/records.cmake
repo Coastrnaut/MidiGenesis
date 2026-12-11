@@ -326,7 +326,10 @@ elseif(MODE STREQUAL "sanitize")
         set(HOST "$ENV{HOSTNAME}")
     endif()
     if(HOST STREQUAL "")
+        # MAC-R8-007: macOS (and a Linux shell that does not export HOSTNAME) sets neither variable; the sanitizer
+        # redacts the host it reads from them, so hand the planted name to the tool through HOSTNAME.
         set(HOST "planted-host-name")
+        set(ENV{HOSTNAME} "${HOST}")
     endif()
     set(HOMEP "C:/Users/someone/AppData/planted.txt")
     set(raw "${WORK}/raw")
