@@ -10,51 +10,54 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all six product areas that need a technical record named? [Completeness, Spec §FR-002]
-- [ ] CHK002 Is each of the five owner tasks (R8F41-AC01..AC05) mapped to the checklist areas it binds under? [Completeness, Spec §FR-006]
-- [ ] CHK003 Are the fields of the owner task, host report and starter review records listed? [Completeness, Spec §Key Entities]
-- [ ] CHK004 Is the storage place of the records defined, and is it outside the candidate tree? [Completeness, Spec §FR-005a]
-- [ ] CHK005 Are all five sections of the qualification summary defined? [Completeness, Spec §FR-010]
+- [x] CHK001 Are all six product areas that need a technical record named? [Completeness, Spec §FR-002]
+- [x] CHK002 Is each of the five owner tasks (R8F41-AC01..AC05) mapped to the checklist areas it binds under? [Completeness, Spec §FR-006]
+- [x] CHK003 Are the fields of the owner task, host report and starter review records listed? [Completeness, Spec §Key Entities]
+- [x] CHK004 Is the storage place of the records defined, and is it outside the candidate tree? [Completeness, Spec §FR-005a]
+- [x] CHK005 Are all five sections of the qualification summary defined? [Completeness, Spec §FR-010]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "starter MIDI" defined by a concrete list rather than "files proposed to ship"? [Clarity, Spec §FR-008]
-- [ ] CHK007 Is the MG-1096 journey status to checklist status mapping stated? [Clarity, Spec §FR-003]
-- [ ] CHK008 Is the split between the automated REAPER run (engineering) and the owner host report stated? [Clarity, Spec §FR-007]
-- [ ] CHK009 Is "unsupported scope" given examples or a rule? [Clarity, Spec §US4]
+- [x] CHK006 Is "starter MIDI" defined by a concrete list rather than "files proposed to ship"? [Clarity, Spec §FR-008]
+- [x] CHK007 Is the MG-1096 journey status to checklist status mapping stated? [Clarity, Spec §FR-003]
+- [x] CHK008 Is the split between the automated REAPER run (engineering) and the owner host report stated? [Clarity, Spec §FR-007]
+- [x] CHK009 Is "unsupported scope" given examples or a rule? [Clarity, Spec §US4]
 
 ## Requirement Consistency
 
-- [ ] CHK010 Does the spec avoid any status logic outside the MG-1051 evaluation (no second verdict)? [Consistency, Spec §FR-001, §FR-010]
-- [ ] CHK011 Are owner-only kinds consistent with the MG-1051 checklist recorders (human_task, host_report, rights_review)? [Consistency, Spec §FR-006, §FR-007, §FR-008]
-- [ ] CHK012 Do the "no docs read" constraint and the starter list source agree? [Conflict, Spec §FR-008, Plan §Technical Context]
-- [ ] CHK013 Is the decision fixed at HOLD with final readiness left to MG-1098? [Consistency, Spec §FR-013]
+- [x] CHK010 Does the spec avoid any status logic outside the MG-1051 evaluation (no second verdict)? [Consistency, Spec §FR-001, §FR-010]
+- [x] CHK011 Are owner-only kinds consistent with the MG-1051 checklist recorders (human_task, host_report, rights_review)? [Consistency, Spec §FR-006, §FR-007, §FR-008]
+- [x] CHK012 Do the "no docs read" constraint and the starter list source agree? [Conflict, Spec §FR-008, Plan §Technical Context]
+- [x] CHK013 Is the decision fixed at HOLD with final readiness left to MG-1098? [Consistency, Spec §FR-013]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK014 Is each planted evidence set paired with a hand-written expected status? [Measurability, Spec §FR-012, §SC-003]
-- [ ] CHK015 Can "0 areas called qualified without all kinds" be checked from the summary and the evaluation alone? [Measurability, Spec §SC-005]
+- [x] CHK014 Is each planted evidence set paired with a hand-written expected status? [Measurability, Spec §FR-012, §SC-003]
+- [x] CHK015 Can "0 areas called qualified without all kinds" be checked from the summary and the evaluation alone? [Measurability, Spec §SC-005]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK016 Are stale SHA, dirty tree, rerun-only pass and wrong recorder each covered? [Coverage, Spec §FR-012]
-- [ ] CHK017 Are owner-declined, host-not-installed and missing-predecessor cases given an outcome? [Edge Case, Spec §Edge Cases]
-- [ ] CHK018 Is the reopen rule after a source change stated? [Recovery, Spec §FR-011]
-- [ ] CHK019 Is a REAPER report for SMF version 2 explicitly rejected for the version 3 row? [Edge Case, Spec §US2 scenario 4]
-- [ ] CHK020 Are starter digest mismatch and a missing review entry covered? [Edge Case, Spec §FR-008, §US3]
+- [x] CHK016 Are stale SHA, dirty tree, rerun-only pass and wrong recorder each covered? [Coverage, Spec §FR-012]
+- [x] CHK017 Are owner-declined, host-not-installed and missing-predecessor cases given an outcome? [Edge Case, Spec §Edge Cases]
+- [x] CHK018 Is the reopen rule after a source change stated? [Recovery, Spec §FR-011]
+- [x] CHK019 Is a REAPER report for SMF version 2 explicitly rejected for the version 3 row? [Edge Case, Spec §US2 scenario 4]
+- [x] CHK020 Are starter digest mismatch and a missing review entry covered? [Edge Case, Spec §FR-008, §US3]
 
 ## Rights and Provenance
 
-- [ ] CHK021 Does the review entry include version, seed and import steps, and the owner's verdict? [Completeness, Spec §FR-008]
-- [ ] CHK022 Is selecting starter MIDI from experiment output by score excluded? [Coverage, Spec §FR-009]
+- [x] CHK021 Does the review entry include version, seed and import steps, and the owner's verdict? [Completeness, Spec §FR-008]
+- [x] CHK022 Is selecting starter MIDI from experiment output by score excluded? [Coverage, Spec §FR-009]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK023 Are MG-1051, MG-1091 and MG-1096 named with what each supplies? [Dependency, Spec §Input]
-- [ ] CHK024 Is the shared S1 append order noted? [Dependency, Spec §Assumptions]
-- [ ] CHK025 Is 6B (Open in REAPER) declared out of scope? [Scope, Spec §Assumptions]
+- [x] CHK023 Are MG-1051, MG-1091 and MG-1096 named with what each supplies? [Dependency, Spec §Input]
+- [x] CHK024 Is the shared S1 append order noted? [Dependency, Spec §Assumptions]
+- [x] CHK025 Is 6B (Open in REAPER) declared out of scope? [Scope, Spec §Assumptions]
 
 ## Notes
+
+- Review 2026-12-11 (lead agent): 25/25 met. Fix made: CHK012 FR-008a and the contract pass the installed
+  sample list as an explicit input (-DSAMPLES), so no check reads docs/ by itself.
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation
