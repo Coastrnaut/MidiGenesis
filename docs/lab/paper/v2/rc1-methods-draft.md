@@ -27,12 +27,16 @@ the statement cites the research file that records it.
 
 - The owner ruled on 2026-12-09 that the RC1 freeze runs are exploratory. That covers RP-031 stage 1 and the paid
   supplement (stage 2). (`docs/lab/paper/v2/rp031-report.md`, section 1)
-- The other paid lines of the same window (the frozen ring, the MIDI lane, lane O, P1, P2, P5) were each set up under
-  their own protocol, fixed before its first send, with their own cap, order and label.
-  (`docs/lab/research-review-audit/surplus-options/README.md`; `docs/lab/research-review-audit/lanes/exploratory-closeouts.md`, "Protocols")
+- The other paid lines of the same window (the frozen ring, the MIDI lane, lane O, P1, P2, P5): each line was to run
+  under its own protocol, fixed before its first send, with its own cap, order and label (README rule). The O and P5
+  protocols are lead-owned; their shas are "lead to confirm" in the closeouts Protocols table. The P1 protocol file is
+  headed as a draft until the owner approves the cap.
+  (`docs/lab/research-review-audit/surplus-options/README.md`; `docs/lab/research-review-audit/lanes/exploratory-closeouts.md`, "Protocols";
+  `docs/lab/research-review-audit/surplus-options/p1-midi-production.md`, header;
+  `docs/lab/research-review-audit/midi-lane-studies-protocol.md`, header)
 - Results of every lane are read only after T6, the outcome-release point named by the research lead and the PM.
   Until then, only outcome-blind preparation is allowed.
-  (`specs/rp-031-rc1-stage2-report/spec.md`, Context and FR-009; `specs/rp-207-exploratory-lane-closeout-reports/spec.md`)
+  (`specs/rp-031-rc1-stage2-report/spec.md`, Context and FR-009; `docs/lab/research-review-audit/lanes/exploratory-closeouts-deviation-001.md`, L-3)
 - Hard stop for every paid line: Sat 2026-12-12 23:59 EST. Most lanes add an earlier last start of 22:30 EST (22:00 for
   T1 lines). (`docs/lab/paper/v2/rp031-report.md`, section 2; `docs/lab/research-review-audit/t1b-protocol.md`, section 7;
   `docs/lab/research-review-audit/midi-lane-studies-protocol.md`, section 1)
@@ -41,10 +45,21 @@ the statement cites the research file that records it.
 
 | Build | What it is | Used by (as designed) | Source |
 |---|---|---|---|
-| Frozen 3190b5597 | the MG-769 freeze commit; release-folder manifest cddd8b152, 46 files, re-hashed 46 of 46 before each line | RP-031 stage 2 and supplement, T1, T1b, RR-1..RR-5, P3, frozen-build MIDI batches, lane O's F arm (recorded, no new spend) | `docs/lab/paper/v2/rp031-report.md` section 2; `docs/lab/research-review-audit/t1b-protocol.md` section 2; `docs/lab/research-review-audit/rr-replication-protocol.md` section 2; `docs/lab/research-review-audit/agents-1210b/b95/o-plan.md` section 1 |
+| Frozen 3190b5597 | the MG-769 freeze commit; release-folder manifest cddd8b152, 46 files, to be re-hashed (all 46 files) before each line | RP-031 stage 2 and supplement, T1, T1b, RR-1..RR-5, P3, frozen-build MIDI batches, lane O's F arm (recorded, no new spend) | `docs/lab/paper/v2/rp031-report.md` section 2; `docs/lab/research-review-audit/t1b-protocol.md` section 2; `docs/lab/research-review-audit/rr-replication-protocol.md` section 2; `docs/lab/research-review-audit/agents-1210b/b95/o-plan.md` section 1 |
 | Reserve build 8555d5e46 | unfrozen build with the reserve-only options `--role-max-tokens`, `--role-tool-turns` and `--session-output-tokens`; defaults checked byte-identical when the options are absent | T2 | `docs/lab/research-review-audit/midi-lane-studies-protocol.md`, amendments A4, A7 |
 | Optimised build v2 65bcd68d7 | unfrozen optimised build | lane O (arms O and O-min), P2 (same commands as O), P5 | `docs/lab/research-review-audit/agents-1210b/b95/o-plan.md` section 1; `docs/lab/research-review-audit/surplus-options/p2-o-extension.md`; `docs/lab/research-review-audit/lanes/exploratory-closeouts.md` section 4 ("costs from the optimised build") |
-| 65bcd68d7 plus the p1-stream patch | the optimised build with a P1 stream patch | P1 | `docs/lab/research-review-audit/lanes/p1-scale-reference-fields.md` (label) |
+| frozen 3190b5597 or optimised 65bcd68d7 (owner's pick) | either build, chosen by the owner | P1 | `docs/lab/research-review-audit/surplus-options/p1-midi-production.md` |
+| Optimised-half production batches | build sha not named in any committed file; taken from the batch records at fill time | the optimised-build half of the MIDI production batches (role tokens 1500, turns k*) | `docs/lab/research-review-audit/midi-lane-studies-protocol.md`, section 4 |
+
+- P1's build: the P1 protocol allowed the frozen 3190b5597 or the optimised 65bcd68d7 at the owner's pick. The P1
+  field list, fixed during the line, labels every P1 number "65bcd68d7 + p1-stream patch". Two committed files describe
+  commit 0a05f7f21 as 65bcd68d7 plus a change that only adds "p1" as an allowed `--stream` lane name (a ledger folder
+  and mutex name, not HTTP streaming). No committed file read here defines the patch or gives its binary sha256. The
+  binary used is recorded in the lane's own records and is not restated here; the build of each segment is field 1,
+  taken from the lead's run record. (`docs/lab/research-review-audit/surplus-options/p1-midi-production.md`;
+  `docs/lab/research-review-audit/lanes/p1-scale-reference-fields.md`;
+  `docs/lab/research-review-audit/agents-1210b/h1-staging/wall_ms-trace.md`, "0a05f7f21";
+  `docs/lab/research-review-audit/agents-1210b/h1-staging/rt-step-4f-wall_ms.md`, "0a05f7f21")
 
 - Every output carries its build sha. Comparisons between builds are descriptive only, because the builds and settings
   differ. (`docs/lab/research-review-audit/midi-lane-studies-protocol.md`, sections 1 and 4)
@@ -53,7 +68,7 @@ the statement cites the research file that records it.
   `docs/lab/research-review-audit/lanes/p1-scale-reference-fields.md`)
 - Model on every Claude line: `claude-opus-5-5`, pinned by id, with no fallback to another model or to the offline
   route inside a Claude cell. (`docs/lab/paper/v2/rp031-report.md` section 2; `docs/lab/paper/v2/rp031-protocol.md`
-  section 4; `docs/lab/research-review-audit/t1b-protocol.md` section 3)
+  section 2; `docs/lab/research-review-audit/t1b-protocol.md` section 3)
 
 ## 3. Keys per lane (as designed)
 
@@ -63,16 +78,19 @@ the statement cites the research file that records it.
   (`CLAUDE.md`, "Paid key switching"; `docs/lab/research-review-audit/lanes/exploratory-closeouts.md`, common rules)
 - Key 5 reaches the frozen ring only after O, P5 and P2 have ended and been reconciled, shown by four facts the lead
   reports and research confirms. (`docs/lab/research-review-audit/lanes/p2-check-key5-release.md`, Part B)
-- Lines designed before the per-lane rule (RP-031, T1, T2) used the earlier automatic key-switching rule: a spend
-  refusal moves to the next key and the refused cell reruns as the same cell. (`docs/lab/research-review-audit/midi-lane-studies-protocol.md`,
-  section 1; `docs/lab/paper/v2/rp031-protocol.md`, section 4)
+- Lines designed before the per-lane rule (RP-031, T1, T2, T1b and RR) were designed under the earlier automatic
+  key-switching rule: a spend refusal moves to the next key and the refused cell reruns as the same cell. For the
+  frozen ring the per-lane rule above then applied. (`docs/lab/research-review-audit/midi-lane-studies-protocol.md`,
+  section 1; `docs/lab/paper/v2/rp031-protocol.md`, section 4; `docs/lab/research-review-audit/t1b-protocol.md`, section 4;
+  `docs/lab/research-review-audit/rr-replication-protocol.md`, section 2; `CLAUDE.md`, "Paid key switching")
 
 ## 4. The lanes, as designed
 
 ### 4.1 RP-031 stage 2 and the paid evidence supplement
 
 - **Question.** Does the product's plan-first song route (arm C) follow a brief's stated attributes better than simpler
-  ways of asking the same model? (`docs/lab/paper/v2/paid-supplement-draft.md`, section 2)
+  ways of asking the same model? (paraphrase of the arms and primary outcome in section 2 of
+  `docs/lab/paper/v2/paid-supplement-draft.md`)
 - **Arms.**
   - A: one-shot MGL plan, at most one repair.
   - B: plan with the two read-only MGL tools, at most one repair, `--tool-iterations 2` as registered.
@@ -87,13 +105,13 @@ the statement cites the research file that records it.
   mean over those seeds. Two extra blocks: C2 (a second arm C sample) and a variance block (arm A at seeds 2, 3, 4).
   (`docs/lab/paper/v2/rp031-report.md`, sections 2 and 5)
 - **Outcome.** Brief adherence by the E63 rule on realised notes, not on the plan's declarations. A failed, uncertain or
-  not-started cell counts 0 under intention to treat; per-protocol figures are shown beside it.
+  not-started cell counts 0 under intention to treat (ITT); per-protocol figures are shown beside it.
   (`docs/lab/paper/v2/rp031-report.md`, section 5 step 9)
 - **Analysis.** A registered Holm family of three one-sided exact Wilcoxon tests (C vs A, C vs B, C vs D, alternative
   "C greater"), with Hodges-Lehmann shifts, bootstrap intervals and the achieved MDE; reported as exploratory. Paired
   proportion intervals keep Newcombe's method 8 as printed by the frozen code; method 10 never enters this report.
   (`docs/lab/paper/v2/rp031-report.md`, sections 1 and 5 steps 12-13; `specs/rp-031-rc1-stage2-report/spec.md`, Context and FR-006)
-- **Cost and cap.** Stage 2 ran under `--cap 499.00` (the 500 USD share less a 1.00 USD margin). Arm C was admitted on
+- **Cost and cap.** Stage 2's registered cap is `--cap 499.00` (ruling R5; the 500 USD share less a 1.00 USD margin). Arm C was admitted on
   measured cost rather than the per-cell worst case, so a brief could be stopped by the room rule or the cap.
   (`docs/lab/paper/v2/rp031-report.md`, sections 2 and 8, items D33-D34)
 - **Pre-analysis rulings**, each committed before any adherence value was computed: plan refusal counts 0 under ITT and
@@ -179,7 +197,9 @@ line. (`docs/lab/research-review-audit/rr-replication-protocol.md`, section 2; `
 ### 4.6 P2 (O extension)
 
 - **Purpose.** More O vs O-min pairs under protocol O's exact commands and analysis; only the briefs are new.
-  (`docs/lab/research-review-audit/surplus-options/p2-o-extension.md`)
+  (`docs/lab/research-review-audit/lanes/exploratory-closeouts.md`, section 5; `docs/lab/research-review-audit/lanes/p2-check-key5-release.md`,
+  A1-A3) The earlier draft `surplus-options/p2-o-extension.md` said "F vs O"; the closeouts section 5 forbids that
+  wording (no F arm in P2).
 - **Design as committed.** Up to 75 pairs in three batches of 25 new briefs from an isolated writer, seed 1, in a fixed
   order file; a brief no-overlap check against other pools. Line of 90.00 USD over S0 (60.00 plus batch 03). Key 5
   only, first send after P5's ENDED mark. There is no F arm in P2.
@@ -195,8 +215,10 @@ line. (`docs/lab/research-review-audit/rr-replication-protocol.md`, section 2; `
   `aisong` at effort high, seed 1. Briefs are new and original, written by an isolated brief writer or the owner,
   imitation-checked, hashed and ordered before the first send, and taken from no tuning, holdout, RC1 or 400 USD pool.
   Cap 120.00 USD. (`docs/lab/research-review-audit/surplus-options/p1-midi-production.md`)
-- **Key and segments.** Key 4 only. The line has two segments, P1-a and P1-b, which differ in max_tokens; no rate,
-  mean, median or maximum is ever formed across them. (`docs/lab/research-review-audit/lanes/p1-scale-reference-fields.md`;
+- **Key and segments.** Key 4 only, under the per-lane amendment (`CLAUDE.md`, "Paid key switching", 2026-12-10 14:58
+  EST), which replaced the protocol's keys 3 and 4. Outside the design: the P1 field list, fixed during the line,
+  records two segments, P1-a and P1-b, that differ in max_tokens; no rate, mean, median or maximum is ever formed
+  across them. (`docs/lab/research-review-audit/lanes/p1-scale-reference-fields.md`;
   `docs/lab/research-review-audit/lanes/p1-scale-reference-fields-deviation-002.md`, M-1 applied)
 - **Use.** P1 is not a closeout. Its numbers may be cited only as a labelled scale reference from a fixed field list,
   never to tune a design. (`docs/lab/research-review-audit/lanes/p1-scale-reference-fields.md`)
@@ -219,7 +241,7 @@ as amended by `exploratory-closeouts-deviation-002.md` section 1 and `explorator
   6. stopped mid-cell: stopped after the first dispatch, or left uncertain; never resent;
   7. provider-side: refused before any answer, or answered by a model other than the pinned one.
 
-  Classes 3-7 are never imputed, replaced or pooled with class 1. (note 001, section 1.2; note 002, section 1.7)
+  Classes 3-7 are never imputed, replaced or pooled with class 1. (note 001, section 1.2)
 - **Balance line.** Each filled instance shows planned n = finished + not run (funds) + not run (cap) + not run (time) +
   stopped mid-cell + provider-side; a gap is written "unreconciled, under review", never 0. (note 001, L-6)
 - **Rounding.** Decisions use unrounded values. Shown values: proportions and differences to 3 decimals, p values to 4,
@@ -310,7 +332,36 @@ continuity (RP-220), symbolic checks (RP-221) and reproduction tracks (RP-222). 
    (`docs/lab/paper/v2/rp031-report.md`, section 9 items 3-4)
 9. **Added lines.** RR, P2 and P3 were added after the registered study or after their parent line started; they are
    labelled so and reported beside, never inside, the original analysis. (`docs/lab/research-review-audit/surplus-options/README.md`)
-10. **Lane contention.** Lane O shared the machine with frozen-ring lines; this is a disclosed limit.
-    (`docs/lab/research-review-audit/lanes/exploratory-closeouts.md`, section 2)
-11. **Unfrozen builds.** O, P1, P2, P5 and T2 ran on unfrozen builds; their costs are not frozen-build costs.
+10. **Lane contention.** Lane O was designed to run beside the frozen-ring lines (o-plan section 4); contention is a
+    disclosed limit. (`docs/lab/research-review-audit/agents-1210b/b95/o-plan.md`, section 4;
+    `docs/lab/research-review-audit/lanes/exploratory-closeouts.md`, section 2)
+11. **Unfrozen builds.** O, P2, P5 and T2 were designed for unfrozen builds; P1's protocol allowed either build (see
+    section 2). T2 runs only if the optimised build was GO by Thu 2026-12-10 20:00 EST (midi protocol section 4).
+    Costs from unfrozen builds are not frozen-build costs.
     (`docs/lab/research-review-audit/lanes/exploratory-closeouts.md`, section 4; `docs/lab/research-review-audit/midi-lane-studies-protocol.md`, section 3)
+
+## Fixes applied
+
+From `docs/lab/paper/v2/rc1-methods-draft-check.md`; line numbers are those of the checked file (28ab7a9d3).
+
+- Check 1, line 30-32: "fixed before its first send" rewritten as the README rule; O and P5 "lead to confirm"; P1 draft
+  header; `midi-lane-studies-protocol.md` header cited.
+- Check 1, line 35: RP-207 citation replaced by `exploratory-closeouts-deviation-001.md` L-3.
+- Check 1, line 55-56: `rp031-protocol.md` "section 4" changed to "section 2".
+- Check 1, line 66-68: T1b and RR added; frozen-ring per-lane sentence and `CLAUDE.md` "Paid key switching" cited.
+- Check 1, line 74-75: "Question" marked as a paraphrase of section 2.
+- Check 1, line 181-182: P2 purpose cited to closeouts section 5 and `p2-check-key5-release.md` A1-A3; the earlier
+  "F vs O" draft wording noted as forbidden.
+- Check 1, line 196-197: P1 "Key 4 only" cited to the per-lane amendment, replacing the protocol's keys 3 and 4.
+- Check 1, line 222: note 002 section 1.7 dropped; note 001 section 1.2 only.
+- Check 2, line 44: "re-hashed 46 of 46" changed to "to be re-hashed (all 46 files)".
+- Check 2, line 96: "ran under" changed to "registered cap is ... (ruling R5)".
+- Check 2, line 198-199: P1 segments moved out of the design, as recorded by the field list fixed during the line.
+- Check 2, line 313: lane contention reworded as design (o-plan section 4).
+- Check 2, line 315: unfrozen builds reworded as design; P1 either build; T2 GO condition.
+- Check 4, line 47: P1 row changed to "frozen 3190b5597 or optimised 65bcd68d7 (owner's pick)"; P1 build note added
+  under the table (field-list label, 0a05f7f21 as described in `wall_ms-trace.md` and `rt-step-4f-wall_ms.md`, binary
+  recorded in the lane's own records); optimised-half production batches row added (build sha not named in any
+  committed file).
+- Check 5, line 90: "(ITT)" added after "intention to treat".
+- Not applied: check 3's optional heading labels (optional, not a fix).
