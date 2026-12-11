@@ -9,7 +9,7 @@
 ## Phase 1: Setup
 
 - [ ] T001 Run the targeted tests of the four tools and the include/ areas before any change and save the result list to specs/1168-mg-1168-plain-english-comments-on-public-interfaces-from/evidence/tests-before.txt (FR-008)
-- [ ] T002 [P] Create tests/governance/header_comments/planted/ with: uncommented public function (fails), history-only comment "MG-123 added 2026-12-01" (fails), command without description (fails), grouped overloads on consecutive lines under one comment (passes), declaration in a `detail` namespace (passes), uncommented declaring macro use (fails) (FR-007)
+- [ ] T002 [P] Create tests/governance/header_comments/planted/ with: uncommented public function (fails), history-only comment "MG-123 added 2026-12-01" (fails), command without description as a row in planted/commands.tsv (fails), grouped overloads on consecutive lines under one comment (passes), declaration in a `detail` namespace (passes), uncommented declaring macro use (fails) (FR-007)
 
 ## Phase 2: Foundational
 
@@ -25,7 +25,7 @@
 - [ ] T007 [P] [US2] Same for mg_ledger in tools/ledger/commands.cpp
 - [ ] T008 [P] [US2] Same for mg_evidence in tools/evidence/cli.cpp
 - [ ] T009 [P] [US2] Same for job_run in tools/job_run/
-- [ ] T010 [US2] Make header_comments.cpp read each built tool's `--list-commands` (`--tools-dir`) and report commands without a description (FR-004, FR-005)
+- [ ] T010 [US2] Make header_comments.cpp read each built tool's `--list-commands` (`--tools-dir`), or saved rows (`--commands-file`, used by the negative test), and report commands without a description (FR-004, FR-005)
 
 ## Phase 4: User Story 1 - Every public declaration says what it does (P1)
 

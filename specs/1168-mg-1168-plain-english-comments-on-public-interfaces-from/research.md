@@ -12,7 +12,7 @@
 - A comment followed by contiguous declarations with no blank line between them covers the group.
 
 ## R3. History-only rule
-- Remove tokens that look like `MG-` / `RP-` / `R8F` ids followed by digits, dates (`YYYY-MM-DD`), paths (contain `/`
+- Remove feature ids (a capital-letter prefix, a hyphen and digits, such as MG-123 or RP-45, spec FR-011), dates (`YYYY-MM-DD`), paths (contain `/`
   or end in a known extension) and URLs; count the remaining words; fewer than three means history-only.
 
 ## R4. Tool command tables
