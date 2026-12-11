@@ -16,3 +16,4 @@
 
 ## View finding
 - source (record or ledger), kind (`unknown-ledger-item`, `unavailable`, `digest-changed`), plain message.
+- An unknown state word is a notice on the view, not a finding, and does not change the exit code.

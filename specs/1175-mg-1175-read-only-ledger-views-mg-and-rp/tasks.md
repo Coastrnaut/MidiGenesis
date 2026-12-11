@@ -40,8 +40,8 @@ fixtures run by the docs job, never CTest. No task writes either ledger.
 
 ## Phase 6: Polish
 
-- [ ] T013 Run the `ledgers` step on all 7 fixtures in the docs job and check the 20-second budget for both real ledgers, in .github/workflows/docs-ci.yml
-- [ ] T014 Run quickstart.md end to end and record ledger digests before and after (SC-002) in specs/1175-mg-1175-read-only-ledger-views-mg-and-rp/quickstart.md notes
+- [ ] T013 Run the `ledgers` step on all 7 fixtures in the docs job, check the 20-second budget for both real ledgers, and count that every MG and RP id appears exactly once in its own view (SC-003), in .github/workflows/docs-ci.yml
+- [ ] T014 Run quickstart.md end to end and record ledger digests before and after (SC-002) in the implementation commit message and the feature's evidence log (never by editing this spec folder after its gate)
 
 ## Dependencies
 
