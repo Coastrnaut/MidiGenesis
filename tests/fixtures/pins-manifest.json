@@ -8,6 +8,16 @@
   ],
   "rules": [
     {
+      "glob": "tests/analysis/listening/fixtures/draw_codes/*",
+      "class": "input",
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "glob": "tests/analysis/listening/fixtures/draw_codes/*/*",
+      "class": "input",
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
       "glob": "tests/oracles/fileformat/contract/*",
       "class": "input",
       "why": "MG-1037 (Round 8 F11-1) SMF oracle contract: manifest.sha256 pins the hand-typed fixture bytes (contract/mid) and the nine G17 corrupt files with the S6 values, and README.md cites the S6 source digest; provenance of test input checked by oracle.smf_contract, not an output pin"
@@ -1002,6 +1012,156 @@
       "class": "input",
       "count": 2,
       "why": "MG-742 located voice-leading checkers: the frozen theory-definitions.md sha256 each finding reports (provenance of the definitions read); MG-877 adds the theory-definitions-v2.md sha256 that version 2 findings report, not an output pin"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/A/key.json",
+      "class": "input",
+      "count": 50,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/A/pairs.csv",
+      "class": "input",
+      "count": 80,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/A/pool.csv",
+      "class": "input",
+      "count": 87,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/B/key.json",
+      "class": "input",
+      "count": 54,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/B/pairs.csv",
+      "class": "input",
+      "count": 100,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/B/pool.csv",
+      "class": "input",
+      "count": 87,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/C/key.json",
+      "class": "input",
+      "count": 51,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/C/pairs.csv",
+      "class": "input",
+      "count": 80,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/C/pool.csv",
+      "class": "input",
+      "count": 88,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/D/key.json",
+      "class": "input",
+      "count": 17,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/D/pairs.csv",
+      "class": "input",
+      "count": 12,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/D/pool.csv",
+      "class": "input",
+      "count": 13,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/G3/key.json",
+      "class": "input",
+      "count": 50,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/G3/pairs.csv",
+      "class": "input",
+      "count": 80,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/G3/pool.csv",
+      "class": "input",
+      "count": 87,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/G5/key.json",
+      "class": "input",
+      "count": 14,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/G5/pairs.csv",
+      "class": "input",
+      "count": 16,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/G5/pool.csv",
+      "class": "input",
+      "count": 87,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/X5/pairs.csv",
+      "class": "input",
+      "count": 12,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/X5/pool.csv",
+      "class": "input",
+      "count": 12,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/X5L/pairs.csv",
+      "class": "input",
+      "count": 12,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/X5L/pool.csv",
+      "class": "input",
+      "count": 13,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/X7/pairs.csv",
+      "class": "input",
+      "count": 12,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/X7/pool.csv",
+      "class": "input",
+      "count": 13,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
+    },
+    {
+      "path": "tests/analysis/listening/fixtures/draw_codes/manifest.json",
+      "class": "input",
+      "count": 7,
+      "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
     },
     {
       "path": "tests/cli/studio/album_export/r6_studio_analyze_composite.cmake",

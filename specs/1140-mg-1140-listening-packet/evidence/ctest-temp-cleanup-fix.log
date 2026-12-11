@@ -1,0 +1,34 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja
+      Start 1143: governance.temp_cleanup
+      Start 2013: listen.cli_check
+      Start 2011: listen.cli_packet
+      Start 2012: listen.cli_unblind
+      Start 2010: listen.cli_inputs
+      Start 1710: listen.excerpt_audio
+      Start 1711: listen.loudness_bs1770
+      Start 1144: governance.temp_cleanup_selftest
+ 1/12 Test #1711: listen.loudness_bs1770 .............   Passed    0.76 sec
+      Start 2014: listen.g7_render_paths
+ 2/12 Test #2014: listen.g7_render_paths .............   Passed    0.36 sec
+      Start 1708: listen.draw_oracle
+ 3/12 Test #1144: governance.temp_cleanup_selftest ...   Passed    1.14 sec
+      Start 1707: listen.draw_unit
+ 4/12 Test #1708: listen.draw_oracle .................   Passed    0.05 sec
+      Start 1709: listen.excerpt_start
+ 5/12 Test #1707: listen.draw_unit ...................   Passed    0.03 sec
+ 6/12 Test #1709: listen.excerpt_start ...............   Passed    0.03 sec
+ 7/12 Test #1710: listen.excerpt_audio ...............   Passed    1.34 sec
+ 8/12 Test #2010: listen.cli_inputs ..................   Passed    2.71 sec
+ 9/12 Test #1143: governance.temp_cleanup ............   Passed    4.38 sec
+10/12 Test #2012: listen.cli_unblind .................   Passed    6.02 sec
+11/12 Test #2011: listen.cli_packet ..................   Passed   19.14 sec
+12/12 Test #2013: listen.cli_check ...................   Passed   28.07 sec
+
+100% tests passed out of 12
+
+Label Time Summary:
+listen       =  58.50 sec*proc (10 tests)
+tier_fast    =   5.53 sec*proc (2 tests)
+tier_gate    =  64.02 sec*proc (12 tests)
+
+Total Test time (real) =  28.42 sec

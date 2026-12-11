@@ -1,0 +1,14 @@
+lane,file,sha256
+M,C:/synthetic/M/song-000.mid,d3b51b8a86a1937eba493d5845ce65e7a4423a0baf6804c969839acc63369959
+M,C:/synthetic/M/song-001.mid,2d214ca69b86c255be416d42cca977a59b34a7492873105522c35015fab806f0
+M,C:/synthetic/M/song-002.mid,0892a10ece1f933ee98f5d554601b28f8437801d1aa1b77799e4035ddcb6950c
+M,C:/synthetic/M/song-003.mid,67629a19d082ed3a6a50d4e4ff97d02f6208b8706aeef961e0d6a438604211df
+M,C:/synthetic/M/plan.json,e916c7a2253681218ceca6579408b9140d4089de2fd7653e4bf286d3d6574cbf
+T1,C:/synthetic/T1/plan.json,41e593f37d1fbef11653e94ec75ba6b819b80a7a287b2aef5726ec158504137a
+T1b,C:/synthetic/T1b/song-000.mid,f38e90743abdf231c3fb43175e1a5c9bdaaebc1a53d1d384885bb7bd59c4c811
+T1b,C:/synthetic/T1b/song-001.mid,f4ea449518cb1726ca78157b4251096068322ecc46776c8ce756a667f8449983
+T1b,C:/synthetic/T1b/plan.json,5383d85256cc7cbdc557e467f1a8fe18e5830274a3d275ec7ff15b3b2a02c957
+T2,C:/synthetic/T2/plan.json,a3809eae0faf659ee9b3858de6e3c227124b4415fbe4882a70efcb3a1724ad2a
+RR,C:/synthetic/RR/plan.json,eeaaac9ac1acc83a671fd471c3c20809d050b21679b0c5cd5dd11d4dc36eaedc
+O-prod,C:/synthetic/O-prod/plan.json,da2d00239277c7160e335f77a949174f0828f5a09beaaecf5004fc32274a19d4
+Z,C:/synthetic/Z/song-000.mid,f20bcb52cb2bd1d4ba673121838762ede07f68236f4a208319a830a226c22e2e

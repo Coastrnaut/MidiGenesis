@@ -1067,6 +1067,17 @@ class api:
         return client.call("lab seam-table", *words, **given(locals()))
 
     @staticmethod
+    def listen_packet(client, *words, bin_manifest: str = None, branch: str = None, build_branch: str = None,
+                      build_commit: str = None, config: str = None, key_dir: str = None, packet: str = None,
+                      renderer: str = None, **host) -> Result:
+        return client.call("listen packet", *words, **given(locals()))
+
+    @staticmethod
+    def listen_unblind(client, *words, branch: str = None, key_dir: str = None, locked_sha256: str = None,
+                       of_record: bool = None, packet_id: str = None, sheet: str = None, **host) -> Result:
+        return client.call("listen unblind", *words, **given(locals()))
+
+    @staticmethod
     def lock_add(client, *words, branch: str = None, chord: str = None, end_bar: str = None, kind: str = None,
                  lock: str = None, notes: str = None, reason: str = None, section: str = None, start_bar: str = None,
                  track: str = None, tracks: str = None, **host) -> Result:
