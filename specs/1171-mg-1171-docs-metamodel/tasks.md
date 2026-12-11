@@ -30,7 +30,7 @@ the rule check. Nothing here is a CMake target, build, test-preset or gate step 
 - [ ] T007 [P] [US2] Write `manual/metamodel/fixtures/cycle/` (three `req` records refining each other in a ring) with `expected.txt` naming the `cycle` finding
 - [ ] T008 [P] [US2] Write `manual/metamodel/fixtures/ledger-word/` (a `req` with `lifecycle = "pass"`) with `expected.txt` `fail lifecycle REQ-0001`
 - [ ] T009 [P] [US2] Write `manual/metamodel/fixtures/more-rules/` with one record each for unknown type, unknown link, link count, level, category, duplicate id, alias form and supersede target, and one `expected.txt` line per finding (FR-010)
-- [ ] T010 [US2] Write `manual/_env/rules.py` (standard library only, plain string steps, no regular expressions): read the metamodel, refuse a self-contradicting metamodel with exit 2, check every rule of FR-008 and the exploratory-only `unverified` notice, sort findings by file, record and rule, print `file: record: rule: message`, exit 0, 1 or 2 per FR-014, and support `--metamodel`, `--records DIR` and `--fixtures` per contracts/rules-check.md
+- [ ] T010 [US2] Write `manual/_env/rules.py` (standard library only, plain string steps, no regular expressions): read the metamodel, refuse a self-contradicting metamodel with exit 2, check every rule of FR-008 and the exploratory-only `unverified` notice, sort findings by file, record and rule, print `file: record: rule: message`, exit 0, 1 or 2 per FR-014, and support `--metamodel`, `--records DIR`, `--needs FILE` (the docs build's `build/manual/html/needs.json`) and `--fixtures` per contracts/rules-check.md
 - [ ] T011 [US2] Make `rules.py` read only the metamodel and the given folder: refuse any path under `out/`, any path holding `holdout`, the two ledgers and `specs/` (Spec Edge Cases)
 
 ## Phase 5: User Story 3 - Stable ids and old aliases (P2)
@@ -43,7 +43,7 @@ the rule check. Nothing here is a CMake target, build, test-preset or gate step 
 
 ## Phase 6: Polish
 
-- [ ] T015 Run `python -I manual/_env/rules.py --fixtures` and save its output and run time (under 5 s) in the feature's evidence log; quickstart steps 1-3 (SC-001, SC-002, FR-014)
+- [ ] T015 Run `python -I manual/_env/rules.py --fixtures` and record its output and run time (under 5 s) in the commit message and the gate evidence log, never by editing this spec folder; quickstart steps 1-3 (SC-001, SC-002, FR-014)
 - [ ] T016 Confirm by search that no `CMakeLists.txt`, `*.cmake`, `CMakePresets.json`, gate step or product workflow names `manual/metamodel` or `rules.py`, and that `git diff --name-status` shows no change under `specs/` other than this feature's folder, `.autonomy/` or `src/` (FR-011, FR-013, SC-004)
 - [ ] T017 Hand over to MG-1172 (`rules` step and derived Sphinx-Needs settings in `manual/conf.py`) and MG-1173 (docs job); record the first docs job run as this feature's acceptance (quickstart steps 4-5)
 

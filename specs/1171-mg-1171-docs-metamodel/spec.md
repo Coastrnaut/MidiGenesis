@@ -179,15 +179,17 @@ form, each fail; the positive fixture's aliases resolve to exactly one record ea
   duplicate id, alias form and supersede target). Each folder holds an `expected.txt` naming every finding it must
   produce.
 - **FR-011**: The rule check (`manual/_env/rules.py`, standard library only) MUST be run by the `rules` step of the
-  MG-1172 docs command and the MG-1173 docs job, and otherwise only by hand as a development aid;
+  MG-1172 docs command and the MG-1173 docs job, and otherwise only by hand as a development aid. It checks fixture
+  records (`records.toml`) and the real manual through the records export the docs build writes
+  (`build/manual/html/needs.json`), so manual pages are never parsed a second way;
   it MUST NOT be a CMake target, build step, test-preset step or gate step, and no product build, test or runtime may
   read the metamodel or the manual.
 - **FR-012**: The metamodel file MUST record, inside it, the reconciliation of DOCMOD with steer 11.10 (DM-002), the owner
   role of each record type (DM-003) and the manual structure the record types map to (DM-006).
+- **FR-013**: The feature MUST NOT delete, move or edit any `specs/` folder, ledger, test registration or product file.
 - **FR-014**: The rule check MUST exit 0 with no findings, 1 with findings (or a fixture that did not behave as
   expected) and 2 on a bad option or an unreadable or self-contradicting metamodel; it MUST print one line per finding
   (`file: record: rule: message`) and finish over all fixtures in under 5 seconds.
-- **FR-013**: The feature MUST NOT delete, move or edit any `specs/` folder, ledger, test registration or product file.
 
 ### Key Entities
 

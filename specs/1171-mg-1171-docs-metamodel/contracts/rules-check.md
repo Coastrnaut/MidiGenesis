@@ -1,12 +1,13 @@
 # Contract: metamodel rule check
 
 Called by the MG-1172 docs command as `python -I manual/_env/docs.py rules`, which runs
-`manual/_env/rules.py --records manual/` and `manual/_env/rules.py --fixtures`. The standalone call is a development
+`manual/_env/rules.py --needs build/manual/html/needs.json` (after the docs build) and `manual/_env/rules.py --fixtures`. The standalone call is a development
 aid only.
 
 ## Options
 - `--metamodel FILE` (default `manual/metamodel/metamodel.toml`)
-- `--records DIR`: check every record file under DIR.
+- `--records DIR`: check every `records.toml` file under DIR (fixtures).
+- `--needs FILE`: check the records export written by the docs build (the real manual).
 - `--fixtures`: check each folder under `manual/metamodel/fixtures/` against its `expected.txt`.
 
 ## Exit codes
