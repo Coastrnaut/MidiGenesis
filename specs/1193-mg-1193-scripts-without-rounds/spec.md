@@ -1,131 +1,121 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: scripts/ without rounds
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `specs/r8-1187-1196` (spec folder `specs/1193-mg-1193-scripts-without-rounds`)
 
-**Created**: [DATE]
+**Created**: 2026-12-11
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1193 (allocated from the engineering allocation draft, section F3 "remove rounds"; batch R1). Owner, PM
+session 2026-12-10 18:14/18:15 EST: remove round wording from all live files, frozen kept. Scope as drafted:
+"scripts/experiments and other live scripts (60 files); frozen entry scripts pinned by records stay. Research B29:
+round strings and names in scripts/experiments; frozen.json and registration entries untouched." Acceptance as
+drafted: "must match `governance.no_round_wording` = 0 in its area and `ctest -N` test count old = new; outputs
+byte-identical on dev fixtures." Predecessors: MG-1185 (the check and its ratchet) and MG-1083.
+
+Measured on `c034e1d7c` (read-only, plain case-blind word search; the inventory gives exact rows):
+
+- 65 tracked files under `scripts/`: `scripts/README.md`, 21 shared files in `scripts/experiments/` (Python helpers,
+  7 JSON data files, `theory_reference/`) and 43 entry folders `e01`..`e65`. No file or folder name carries a round
+  word.
+- 61 files and about 496 lines carry a round word: 236 plan ids such as `R6-211`, 127 `roundN` (mostly paths such as
+  `docs/lab/engineering/rounds/round6/...` and ledger keys), 89 "Round N" history phrases, test names such as
+  `r6_stats_parity` and `r7_stats_validate` (renamed by MG-1165), fixture paths `tests/fixtures/r6/...` (renamed by
+  MG-1187), the registered path `docs/lab/round6/experiments-r6.md`, and run folders `out/r6-operator` and
+  `out/r6-holdout`.
+- `scripts/experiments/frozen.json` hashes the experiment entries in `docs/lab/round6/experiments-r6.md` and the
+  claim-table rules, not script bytes. `frozen.json` and `multiplicity_registry.json` are registration paths. A sample
+  check found no committed record that pins `e01/analysis.py`, `stats.py` or `run_experiment.py` by blob or sha256.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are researchers and engineers who read and run the experiment scripts, and the tests and records that
+depend on their outputs.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Readable scripts with the same outputs (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+A person reads an experiment script and its comments and help text without round history or plan-id noise, and every
+script produces byte-identical outputs on the dev fixtures.
 
-[Describe this user journey in plain language]
+**Why this priority**: the experiment Python must stay short and easy to read (CLAUDE.md), and the evidence trail must
+not move.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: run each script's dev-fixture command before and after; outputs equal byte for byte; inventory
+live lines in `scripts/` equal the kept lines.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** every entry and shared script, **When** it runs on its dev fixtures before and after the change, **Then**
+   every output file and its printed output are byte-identical.
+2. **Given** the change, **When** the inventory runs, **Then** the live lines of `scripts/` equal the kept-lines rows
+   not marked `other-meaning`.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Pinned and registered files untouched (Priority: P1)
 
-[Describe this user journey in plain language]
+Scripts pinned by a record, the registration files and the data JSON files keep their bytes.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: changing a pinned or registered file would break a recorded run or a frozen check.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `mg_ledger registration-unchanged --base <before>` passes; the blob hash of every pinned file is
+unchanged.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** `frozen.json`, `multiplicity_registry.json` and every other pinned file, **When** the change lands,
+   **Then** their blob hashes are unchanged.
+2. **Given** the registration list, **When** it is compared with the base, **Then** it is byte-identical.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A script whose bytes or path are recorded in a committed record or in a run manifest: pinned, left byte for byte,
+  listed in kept lines with reason `hash-pinned`.
+- A round word inside a string that reaches an output file, a manifest, a hash or a report (for example a plan id
+  written into a result): kept (`persisted`), since outputs must stay byte-identical.
+- Paths to dated records (`docs/lab/engineering/rounds/...`, `docs/lab/round6/...`): kept (`dated-path`, owner
+  MG-1195; the registered path keeps reason `registration`).
+- Test names and fixture paths: kept here, owners MG-1165 and MG-1187.
+- Run folders under `out/` (`out/r6-operator`, `out/r6-holdout`): kept (`persisted`); the holdout folder is never read
+  or listed.
+- JSON data files: data, never reworded here.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The area MUST be every tracked file under `scripts/`.
+- **FR-002**: A file MUST count as pinned when its path with a hash, its blob hash or its sha256 appears in a
+  committed file outside `scripts/` or in `scripts/experiments/frozen.json`; pinned files and the registration files
+  MUST keep their bytes.
+- **FR-003**: In every other file, comments, docstrings and help text MUST follow MG-1189's comment rules: round
+  history dropped, MG ids kept, round-prefixed plan ids dropped beside an MG id, else kept as `plan-id`.
+- **FR-004**: Strings that reach an output, a manifest, a hash or a report MUST keep their bytes.
+- **FR-005**: Every script's outputs on its dev fixtures MUST be byte-identical before and after.
+- **FR-006**: The set of registered CTest names MUST be unchanged (sorted test-name lines of `ctest -N`).
+- **FR-007**: Kept lines MUST be listed with path, line, reason (`hash-pinned`, `registration`, `persisted`,
+  `dated-path`, `test-name`, `fixture-path`, `plan-id`, `other-meaning`) and owner (`MG-1165`, `MG-1187`, `MG-1195` or
+  `-`).
+- **FR-008**: After the change the live lines of `scripts/` MUST equal the kept-lines rows not marked
+  `other-meaning`, and the area's ratchet rows MUST be lowered with `--lower-ratchet`.
+- **FR-009**: No file under `out/r6-holdout` or any holdout path MUST be read, listed or run.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Kept line**: path, line, reason, owner.
+- **Output capture**: script, dev-fixture command, sha256 of each output file and of the printed output, before and
+  after.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of scripts give byte-identical outputs on dev fixtures (0 differing captures).
+- **SC-002**: 0 pinned or registered files changed.
+- **SC-003**: Test count and names identical.
+- **SC-004**: Area live lines equal the non-other-meaning kept-lines rows.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-1184's inventory, MG-1185's check and ratchet, and MG-1189's comment rules exist; MG-1083 is merged.
+- Every script has a dev-fixture command (from its tests or its README); the plan lists them.
+- Run manifests outside the repository are not changed; a script recorded only there is treated as pinned if the
+  plan's search finds it.
