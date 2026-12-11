@@ -1,0 +1,3 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/reference/cli/parity-map.json	62675	23f349a01796c87a561997d9054f10b2150760cda673315835d96a9434eb40e5	yes (2550 lines, every record read in consecutive ranges)	12
+docs/lab/reference/cli/studio-action-audit.json	63902	f974b80c0f85099c12481c69ad81fdd14cafbe31a36d012e82adbd1120ac58a3	yes (2075 lines, every record read in consecutive ranges)	2
