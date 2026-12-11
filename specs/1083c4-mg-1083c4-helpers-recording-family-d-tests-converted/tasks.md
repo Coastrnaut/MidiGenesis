@@ -36,7 +36,7 @@
 - [X] T009 [US1] Paired expected-value mutants for part d (verdict word, call order) in both sources, rebuild, run,
   restore; log to evidence/mutation-log-paired.txt
 - [X] T010 [US1] Fill the Reach section of the assertion map from the logs
-- [ ] T011 [US1] Reduce tests/r6/r7/test_recording_step.py to the residual (`--run DIR` only, parts b and c), update its
+- [X] T011 [US1] Reduce tests/r6/r7/test_recording_step.py to the residual (`--run DIR` only, parts b and c), update its
   docstring; the compiled program is the only caller
 
 ## Phase 4: User Story 2 - Helpers test keeps running until its subject retires (P2)
