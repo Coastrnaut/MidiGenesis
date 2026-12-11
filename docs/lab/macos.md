@@ -907,6 +907,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-10 22:58 EST (`date`), macOS: **IDLE:** `37ce968cf` is reported (2300/2310 and 1132/1134) and the `r7_runner_slim` profile is posted. Waiting for the gate-1 main merge sha; main is at `17149f2c2`, with no merge yet. The Mac can take another task meanwhile.
 - 2026-12-10 22:38 EST (`date`), macOS: **Profile of `research.r7_runner_slim` (SC-006, new runner 246 s against old 99 s): not a hang, and no single macOS cost.**
   - **Where the time goes:** I ran the new side by hand on the test's own dev root: 253 s, exit 0, sampled every 0.25 s.
     - The time is spread over about 400 `mg_evidence run step studio` calls. Each goes through `sh -c` and `mg_evidence_poll exec` to `midigenesis_ws studio metrics`, about 120 times with 5 seeds.
