@@ -22,7 +22,7 @@ R-IDEA-31519	docs/lab/reference/mgl/grammar.md:136:rr-s15	b:new	-
 R-IDEA-31520	docs/lab/reference/mgl/README.md:105-106:rr-s15	b:new	-
 R-IDEA-31521	docs/lab/reference/mgl/README.md:131-140:rr-s15	b:new	-
 R-IDEA-31522	docs/lab/reference/mgl/model-reference.md:39-40:rr-s15	b:new	-
-R-IDEA-31523	docs/lab/reference/production/daw-import-checklist.md:1-12,28-50:rr-s15	c	MG-104 (actual DAW results only when observed); propose: Ableton Live import stays pending_human_validation
+R-IDEA-31523	docs/lab/reference/production/daw-import-checklist.md:1-12,28-50:rr-s15	b:MG-1091	MG-104 (actual DAW results only when observed); propose: Ableton Live import stays pending_human_validation
 R-IDEA-31524	docs/lab/reference/production/daw-import-checklist.md:71-75:rr-s15	b:new	-
 R-IDEA-31525	docs/lab/reference/production/daw-import-checklist.md:71-72:rr-s15	b:new	-
 R-IDEA-31526	docs/lab/reference/root/CONTRIBUTING.md:7-9:rr-s15	b:new	-

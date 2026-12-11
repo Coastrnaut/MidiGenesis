@@ -1,0 +1,3 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.8.md	129251	54b2525a72ded0fba291c3e92d02063f85ae845d40da83ad620a78fe535786a1	yes (995 lines, direct read at f91f77541 in ranges 1-200, 201-420, 421-620, 621-800, 801-995)	32
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v7.0.md	137750	d1c6376353eecdcb4c847cc6dc7060d4cb121396d43df7994372aa32e2515d68	yes (1049 lines, direct read at f91f77541 in ranges 1-190, 191-420, 421-640, 641-850, 851-925, 926-940, 941-1049)	34

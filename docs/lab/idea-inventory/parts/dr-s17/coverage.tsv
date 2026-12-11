@@ -1,0 +1,3 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/exp/briefs.json	6065	3b1a61af473c1be0c3090b3daa37a0fc33b7ee4049acc3cdb88ad2ff5a124c72	yes (247 lines, direct read at f91f77541 in range 1-247, every record and field)	3
+docs/lab/paper/ledger.json	322717	80e02148e63aeca72a2ea9ef8ab4314f2ca0197caa76eb345e080198e26f4350	yes (5435 lines, direct read at f91f77541 in consecutive ranges 1-5435; no outcome-bearing values found)	57
