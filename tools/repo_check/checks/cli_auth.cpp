@@ -116,7 +116,10 @@ std::vector<Finding> scanText(std::string_view path, std::string_view text) {
                 out.push_back({lineNo, "api_key_read", "an API-key variable is read or set; only the C++ preflight checks names"});
             continue;
         }
-        if ((contains(line, "\"--bare\"") || contains(line, "\"--bare=")) &&
+        // A comparison against the literal (== "--bare", != "--bare") is a guard that refuses or filters the flag,
+        // not a pass (group B's fake CLI and tool loop on feat/mg-1210-1214-cli-bridge).
+        const bool comparesBare = containsAny(line, {"== \"--bare\"", "!= \"--bare\""});
+        if ((contains(line, "\"--bare\"") || contains(line, "\"--bare=")) && !comparesBare &&
             containsAny(line, {"push_back(", "emplace_back(", "append(", "<<", "+=", "insert(", "args.", "argv"}))
             out.push_back({lineNo, "bare_passed", "--bare is never passed: it forces API-key authentication"});
         if (hasApiKeyName(line) &&
@@ -176,6 +179,8 @@ void selfTest(Cases& cs, const Context&) {
         "    static const char* const named[] = {\"ANTHROPIC_API_KEY\", \"ANTHROPIC_AUTH_TOKEN\", \"ANTHROPIC_BASE_URL\",",
         "    args.push_back(\"--bare-metal\");",
         "    args.push_back(\"--bare\");  // cli-auth: allow planted refusal fixture for the adapter's own test",
+        "        if (std::string(argv[i]) == \"--bare\") return 9;  // the runner must never pass it",
+        "            if (a != \"--bare\") args.push_back(a);",
     };
     int i = 0;
     for (const auto& line : safe) cs.expect("safe_" + std::to_string(++i), scanText(cpp, line).empty());

@@ -104,7 +104,8 @@ CLI backend code never opens Claude Code's credential store (owner Q6).
   CLI backend scope: paths whose file name contains `claude_cli`, `cli_bridge`, `cli_lane`, `cli-lane` or `lane_switch`,
   or that lie under a `cli_bridge/` folder, excluding `tools/repo_check/` and `tests/repo_check/`.
 - **FR-002** (`--bare` passed): a C++ line is a defect when it holds the string literal `"--bare"` (or `"--bare=`) and
-  an argument-building call on the same line (`push_back(`, `emplace_back(`, `append(`, `<<`, `+=`, `insert(`, `args.`, `argv`); a shell line in
+  an argument-building call on the same line (`push_back(`, `emplace_back(`, `append(`, `<<`, `+=`, `insert(`, `args.`, `argv`), unless the line compares against the literal (`== "--bare"` or
+  `!= "--bare"`), which is a guard that refuses or filters the flag; a shell line in
   scope is a defect when it holds the word `--bare` outside a comment.
 - **FR-003** (API-key read or copy): a line is a defect when it names an API-key variable (`ANTHROPIC_API_KEY`,
   `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`, `AWS_BEARER_TOKEN_BEDROCK`, or any `ANTHROPIC_` name ending in `_KEY`

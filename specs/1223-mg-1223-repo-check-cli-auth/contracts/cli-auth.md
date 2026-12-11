@@ -10,7 +10,7 @@ Rules (per line, comment lines `//`, `#`, `*` and lines with `cli-auth: allow <r
 
 | Rule | C++ / header | Shell (`.sh`) |
 |---|---|---|
-| `bare_passed` | `"--bare"` or `"--bare=` with one of `push_back(`, `emplace_back(`, `append(`, `<<`, `+=`, `insert(`, `args.`, `argv` | the word `--bare` |
+| `bare_passed` | `"--bare"` or `"--bare=` with one of `push_back(`, `emplace_back(`, `append(`, `<<`, `+=`, `insert(`, `args.`, `argv`, unless the line holds `== "--bare"` or `!= "--bare"` (a guard) | the word `--bare` |
 | `api_key_read` | an API-key name with one of `getenv(`, `qgetenv(`, `qEnvironmentVariable(`, `.value(`, `insert(`, `setenv(`, `putenv(`, `env[`, `environment[` | an API-key name with `$`, `export ` or `=` |
 | `credential_file` | `.credentials.json` | same |
 | `allow_without_reason` | `cli-auth: allow` with no text after it | same |
