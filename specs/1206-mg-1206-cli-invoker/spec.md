@@ -32,6 +32,27 @@ Names used below:
   wall-clock limit, an idle limit or a cancel ended it, the elapsed time and the exact command line and environment
   names used.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (CLAUDE.md "never stop a run to ask"): recommended defaults taken as reversible lead decisions.
+
+- Q: How does the system prompt reach the child, given the installed CLI has no `--system-prompt-file`? → A: As the
+  `--system-prompt` argument. A system prompt longer than 24,000 bytes is refused before anything starts
+  (`cli.prompt_too_long`), because the Windows command line is limited to 32,767 characters.
+- Q: How does the user prompt reach the child? → A: On standard input (print mode reads it there), so its size is not
+  limited by the command line; standard input is closed after it is written.
+- Q: Which inherited variables may the child see? → A: Only an allow-list of operating-system variables the program
+  needs to run and to find its own sign-in (path, system folders, temp folders, the user's home and application-data
+  folders, user name, locale), plus the fixed isolation variables. Every credential-named variable is dropped even if a
+  caller asks to add it.
+- Q: Does a cancel or timeout stop the child's own children? → A: The invoker stops the child process it started (its
+  own PID only). MCP servers that the child starts over standard input and output end when their input closes; a
+  process-tree stop is recorded as a known limitation for group B to revisit.
+- Q: Where does the cell folder live? → A: Under the system temporary folder by default (or a caller-chosen work root);
+  a folder that lies inside a git repository (a `.git` entry in it or any parent) is refused (`cli.cwd_in_repo`).
+
 ## Owner rulings that apply (2026-12-11 ~17:40 EST via the PM, verbatim "yea approved as recommended")
 
 - **Q2**: only experiment lanes started explicitly with `--backend cli` use the CLI; the in-app path never does. The
@@ -158,6 +179,8 @@ collects its output until it ends.
 - **FR-010**: The argument and environment builders MUST be Qt-free (core library); only the process start lives in the
   Qt service layer. The invoker MUST read no credential file.
 - **FR-011**: A program that cannot be started gives `cli.start_failed` with no folder left behind.
+- **FR-012**: The user prompt MUST reach the child only on standard input (never as an argument); the system prompt only as
+  the `--system-prompt` argument (see Clarifications).
 
 ### Key Entities
 
