@@ -1,20 +1,21 @@
 # governance.coverage_index_counts (CR-11/CR-19, steer.md section 7): the living coverage index
 # docs/lab/engineering/backlog/coverage-index.tsv has the 11-column header, 11 fields on every row, unique non-empty
-# source ids, only the three source families (R19-, REG:, RP-) and exactly the expected counts per family. The
+# source ids, only the four source families (R19-, REG:, RP-, RT:) and exactly the expected counts per family. The
 # expected counts are the registration's arguments; a change to the index changes them in the same commit. A planted
-# self-test first proves that a missing row, a duplicate id, a short row and an unknown family are refused.
-#   -DINDEX=<tsv> -DSCRATCH=<dir> -DROWS=N -DR19=N -DREG=N -DRP=N
+# self-test first proves that a missing row, a duplicate id, a short row, an unknown family and a miscounted RT
+# (red-team) family are refused.
+#   -DINDEX=<tsv> -DSCRATCH=<dir> -DROWS=N -DR19=N -DREG=N -DRP=N -DRT=N
 # cmake -P; CMake only (portable rule, owner 2026-12-04). Read only on INDEX.
 cmake_minimum_required(VERSION 3.28)
-foreach(_v INDEX SCRATCH ROWS R19 REG RP)
+foreach(_v INDEX SCRATCH ROWS R19 REG RP RT)
     if(NOT DEFINED ${_v} OR "${${_v}}" STREQUAL "")
         message(FATAL_ERROR "coverage_index.cmake: -D${_v}= is required")
     endif()
 endforeach()
 set(_header "source_id\trequirement\tsplit_alias_of\tcanonical\tdisposition\tacceptance\trole\tevidence_status\tpredecessors\tstart_label\towner_approval")
 
-# _ci_check(file rows r19 reg rp out_problems): the problems found, empty when the index is good
-function(_ci_check file rows r19 reg rp out)
+# _ci_check(file rows r19 reg rp rt out_problems): the problems found, empty when the index is good
+function(_ci_check file rows r19 reg rp rt out)
     set(problems "")
     if(NOT EXISTS "${file}")
         set(${out} "missing ${file}" PARENT_SCOPE)
@@ -36,6 +37,7 @@ function(_ci_check file rows r19 reg rp out)
     set(n19 0)
     set(nreg 0)
     set(nrp 0)
+    set(nrt 0)
     set(seen "")
     foreach(line IN LISTS lines)
         math(EXPR n "${n} + 1")
@@ -58,11 +60,14 @@ function(_ci_check file rows r19 reg rp out)
             math(EXPR nreg "${nreg} + 1")
         elseif(id MATCHES "^RP-")
             math(EXPR nrp "${nrp} + 1")
+        elseif(id MATCHES "^RT:")
+            math(EXPR nrt "${nrt} + 1")
         else()
-            string(APPEND problems "row ${n} source id ${id} is in no known family (R19-, REG:, RP-); ")
+            string(APPEND problems "row ${n} source id ${id} is in no known family (R19-, REG:, RP-, RT:); ")
         endif()
     endforeach()
-    foreach(pair "rows;${n};${rows}" "R19;${n19};${r19}" "register;${nreg};${reg}" "RP;${nrp};${rp}")
+    foreach(pair "rows;${n};${rows}" "R19;${n19};${r19}" "register;${nreg};${reg}" "RP;${nrp};${rp}"
+            "RT;${nrt};${rt}")
         list(GET pair 0 what)
         list(GET pair 1 got)
         list(GET pair 2 want)
@@ -80,25 +85,29 @@ set(_r1 "R19-01\treq; with [brackets]\t-\tc\tB\ta\tresearch\tU\tT6\tafter T6\tn"
 set(_r1p "R19-01\treq\t-\tc\tB\ta\tresearch\tU\tT6\tafter T6\tn")
 set(_r2 "REG:E-01\treq\t-\tc\tA\ta\tlead\tU\t-\tnow\tn")
 set(_r3 "RP-001\treq\t-\tc\tVFY\ta\tlead\tU\t-\tnow\tn")
-set(_good "${_header}\n${_r1}\n${_r2}\n${_r3}\n")
+set(_r4 "RT:b101-B1\treq\t-\tc\tRT\ta\tRT\tU\t-\tnow\tn")
+set(_good "${_header}\n${_r1}\n${_r2}\n${_r3}\n${_r4}\n")
 set(_selftest_failures 0)
+set(_planted 1)
 file(WRITE "${SCRATCH}/good.tsv" "${_good}")
-_ci_check("${SCRATCH}/good.tsv" 3 1 1 1 p)
+_ci_check("${SCRATCH}/good.tsv" 4 1 1 1 1 p)
 if(NOT p STREQUAL "")
     message(STATUS "SELFTEST FAIL good fixture refused: ${p}")
     math(EXPR _selftest_failures "${_selftest_failures} + 1")
 endif()
 foreach(case
-        "missing row|${_header}\n${_r1p}\n${_r2}\n|count"
-        "duplicate id|${_header}\n${_r1p}\n${_r1p}\n${_r3}\n|duplicate source id"
-        "short row|${_header}\n${_r1p}\nREG:E-01\treq\n${_r3}\n|tabs"
-        "unknown family|${_header}\n${_r1p}\nXX-01\treq\t-\tc\tA\ta\tlead\tU\t-\tnow\tn\n${_r3}\n|no known family")
+        "missing row|${_header}\n${_r1p}\n${_r2}\n${_r4}\n|count"
+        "duplicate id|${_header}\n${_r1p}\n${_r1p}\n${_r3}\n${_r4}\n|duplicate source id"
+        "short row|${_header}\n${_r1p}\nREG:E-01\treq\n${_r3}\n${_r4}\n|tabs"
+        "unknown family|${_header}\n${_r1p}\nXX-01\treq\t-\tc\tA\ta\tlead\tU\t-\tnow\tn\n${_r3}\n${_r4}\n|no known family"
+        "RT miscounted|${_header}\n${_r1p}\n${_r2}\n${_r3}\nRP-002\treq\t-\tc\tVFY\ta\tlead\tU\t-\tnow\tn\n|RT count 0, want 1")
+    math(EXPR _planted "${_planted} + 1")
     string(REPLACE "|" ";" parts "${case}")
     list(GET parts 0 name)
     list(GET parts 1 body)
     list(GET parts 2 want)
     file(WRITE "${SCRATCH}/planted.tsv" "${body}")
-    _ci_check("${SCRATCH}/planted.tsv" 3 1 1 1 p)
+    _ci_check("${SCRATCH}/planted.tsv" 4 1 1 1 1 p)
     string(FIND "${p}" "${want}" at)
     if(at EQUAL -1)
         message(STATUS "SELFTEST FAIL planted '${name}' not refused (${p})")
@@ -110,8 +119,8 @@ if(_selftest_failures GREATER 0)
 endif()
 
 # ---- the live index
-_ci_check("${INDEX}" "${ROWS}" "${R19}" "${REG}" "${RP}" p)
+_ci_check("${INDEX}" "${ROWS}" "${R19}" "${REG}" "${RP}" "${RT}" p)
 if(NOT p STREQUAL "")
     message(FATAL_ERROR "coverage index: FAILED: ${p}")
 endif()
-message(STATUS "coverage index: OK (${ROWS} rows: R19 ${R19}, register ${REG}, RP ${RP}; 5 planted cases behave)")
+message(STATUS "coverage index: OK (${ROWS} rows: R19 ${R19}, register ${REG}, RP ${RP}, RT ${RT}; ${_planted} planted cases behave)")

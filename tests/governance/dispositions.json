@@ -190,7 +190,7 @@
     },
     {
       "test": "governance.coverage_index_counts",
-      "invariant": "governance.coverage_index_counts (CR-11/CR-19): docs/lab/engineering/backlog/coverage-index.tsv has the 11-column header, 11 fields per row, unique source ids, only the R19-, REG: and RP- families, and the registered counts (323 rows: R19 40, register 102, RP 181)",
+      "invariant": "governance.coverage_index_counts (CR-11/CR-19): docs/lab/engineering/backlog/coverage-index.tsv has the 11-column header, 11 fields per row, unique source ids, only the R19-, REG:, RP- and RT: families, and the registered counts (424 rows: R19 40, register 102, RP 232, RT 50)",
       "consumers": [
         "gate",
         "ci",
