@@ -1,1 +1,1 @@
-last_fully_read docs/lab/paper/evidence/literature/search-log-C19.jsonl:60  next 9
+last_fully_read docs/lab/paper/evidence/literature/search-log-C20.jsonl:87  next 10

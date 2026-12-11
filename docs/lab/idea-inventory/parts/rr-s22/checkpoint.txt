@@ -1,1 +1,1 @@
-last_fully_read docs/lab/songs/synthwave_night_drive_H.mgl:22  next 28
+last_fully_read docs/lab/songs2/boombap_corner_light_H.mgl:20  next 30

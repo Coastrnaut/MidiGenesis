@@ -14,3 +14,5 @@ docs/lab/paper/evidence/literature/search-log-redteam-C14.jsonl	119670	4e4ffe8b8
 docs/lab/paper/evidence/literature/search-log-redteam-C15.jsonl	27250	289a61da7557d4fe5ce233e60ed43ec1c476ebdb4a53f105463f6852e301c17f	yes (JSONL, 135 lines, every record read in consecutive ranges)	0
 docs/lab/paper/evidence/literature/search-log-redteam-C16-R2.jsonl	10351	dd73554089a96226a858e82cc92fd3b1428a1c9975bcf843cafe240914f8d4ca	yes (JSONL, 46 lines, every record read in consecutive ranges)	0
 	246	5d56a2459ef16feae4f3563583d3ccc5ad0e9c39dc07211572da7de08dd445f2	yes (JSONL, 1-120; 121-242 (file already multi-line JSON) lines, every record read in consecutive ranges)	242
+docs/lab/paper/evidence/literature/search-log-redteam-C16.jsonl	48125	7acccafbcb0f5feba8f81f3ea661161afd5880b303b4cdc3fb4d1d2fc0719167	yes (JSONL, 159 lines, every record read in consecutive ranges)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C17.jsonl	21974	c31a6b9f594932dfc0ee3ad30b4b64b9ddf5ac9c4a662691e7eab699fb05938a	yes (JSONL, 88 lines, every record read in consecutive ranges)	0

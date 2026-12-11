@@ -19,3 +19,10 @@ docs/lab/reference/guides/pairwise-judge.md	4212	5f7b786915371364f71a127a4bbf698
 docs/lab/reference/guides/privacy-security.md	26571	371dc578480ead805de2c9acf3f3a79c1525533ae498e4e2550e9ca7742477e1	yes (256 lines, every line read in consecutive ranges)	5
 docs/lab/reference/guides/professional.md	17364	77edd2ea5b4ca999f559c944cacfd38fa53177adaa88e1b9dd98dd29416ff14c	yes (288 lines, every line read in consecutive ranges)	4
 docs/lab/reference/guides/prompt-aliases.md	10454	e42a615d8f3137cfcf32f82d9daa4ce1fd66250b85b1c99cc133ade57a945f07	yes (226 lines, every line read in consecutive ranges)	2
+docs/lab/reference/guides/provider-operations.md	56276	10d54bf12a6654d1a62d88efeba195aadd32c662446f22f540f30db56d7c072e	yes (730 lines, every line read in consecutive ranges)	6
+docs/lab/reference/guides/provider-privacy-notice.md	10105	18981222d3748b91739fccdbe9451137d767a38bfafd4fcdcc7245d17f8e0820	yes (127 lines, every line read in consecutive ranges)	2
+docs/lab/reference/guides/quickstart.md	13400	9fe4ba376338341b0529381dc34a1f4316b49c88caa9bcdf10398c94b52f8109	yes (203 lines, every line read in consecutive ranges)	3
+docs/lab/reference/guides/regression-library.md	7136	bd1f8fdc2c5467213816ff02b9517a865f82ebc21ce23cbdf06cd9e711ac9a76	yes (104 lines, every line read in consecutive ranges)	2
+docs/lab/reference/guides/song-and-album.md	23872	e2ddc0176e74c15f935c4d35f706b4ed57d269508687b6f88c3b785e1c7ff92f	yes (320 lines, every line read in consecutive ranges)	4
+docs/lab/reference/guides/troubleshooting.md	7532	4d4df2a97e5d299dffe62c8979a538d1a97b1a0d500b1ffc2a2fde677d31aba3	yes (111 lines, every line read in consecutive ranges)	3
+docs/lab/reference/guides/tutorial.md	8922	6e337c483111486cab708796a5c0c067eb781e1b45d0051e9b770e36c9e82735	yes (155 lines, every line read in consecutive ranges)	2
