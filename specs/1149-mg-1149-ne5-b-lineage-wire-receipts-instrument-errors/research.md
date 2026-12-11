@@ -56,7 +56,11 @@ Every Technical Context unknown is resolved below. Each decision is a reversible
   record failures (instrument if the wire record is missing, or the wire record proves an intact answer, or label or
   identity is false; else ambiguous), rebuild failures (model; product-defect or route flags per the failure kind),
   sidecar failures (instrument, only when records are intact and rebuild passes). The class is model if any model
-  failure, else instrument if any, else ambiguous; every other failure is a flag. A record failure stops the rebuild of
+  failure, else instrument if any, else ambiguous; every other failure is a flag. A record failure removes the affected window from the
+  rebuild and from the multiset comparison: SMF notes with an on tick in that window's declared range [start, end) are
+  set aside (no origin failure for them), and a false run label or binary identity sets aside every window. Otherwise
+  B13, R7-3e, R7-6c..6h, X03, X05 and X06 would also show a model-caused multiset difference and be misclassed. A record
+  failure stops the rebuild of
   the affected window only; other windows are still rebuilt so model failures elsewhere are seen (X04).
 - **Rationale**: q10-rule-v2 §6-§7; X04 needs both a model failure and an instrument flag in one song.
 - **Note**: §6 decides stage 2 "with records intact" and stage 3 "with records intact and rebuild equal". Under §7

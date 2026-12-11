@@ -49,7 +49,8 @@ Invariant: `q10 = 1` iff `cause = none` iff `failures` is empty.
 sidecar failure; else `ambiguous` if any record failure; else `none`. Every failure not deciding the class becomes a
 flag (`instrument_flag` for record/sidecar failures under a model class; `ambiguous_flag` for an ambiguous record
 failure under an instrument class). The sidecar is checked only for notes of windows that passed the record check and
-whose rebuild matched (research.md R6).
+whose rebuild matched (research.md R6). Exported notes in the declared tick range of a window with a record failure
+(every window for a false run label or binary identity) are set aside from the rebuild comparison and origin check.
 
 **Flag vocabulary** (maps the case file's flag column 1:1): `product_defect` ("product defect"),
 `product_defect_exporter` ("product defect (exporter)"), `product_defect_silent_fallback` ("product defect (silent

@@ -51,7 +51,8 @@ MidiGenesis-out or out/r6-holdout; no network, no provider, no paid command.
 - [ ] T016 [US1] Implement the sidecar check per data-model.md (cause_ref, transform_chain, multiplicity_index, `current` state, binary_identity, run_label, cycles, missing parent, missing/truncated record), only for windows whose records and rebuild passed, in tests/oracles/ne5/q10_sidecar.cpp and .h
 - [ ] T017 [US1] Add the `q10` subcommand (contracts/ne5-q10-cli.md) writing `song-report.json` per contracts/q10-reports.md with sorted keys and the console line `ne5 q10 <song_id> written <path>` only, in tests/oracles/ne5/q10_set.cpp and the MG-1148 main dispatcher
 
-**Checkpoint**: US1 fixture rows match expected.tsv (classes for these rows need only rebuild/sidecar stages).
+**Checkpoint**: on the US1 fixture rows the per-note origins, unattributed reasons and Q10 values match expected.tsv;
+cause classes and flags are checked from US3 (T022, T025) on.
 
 ## Phase 4: User Story 2 - Wire receipts tie every accepted answer to the request record (P1)
 
@@ -60,7 +61,7 @@ MidiGenesis-out or out/r6-holdout; no network, no provider, no paid command.
 
 - [ ] T018 [P] [US2] Hand-build case directories for Q10-B13, R7-3e, R7-6a..6h, X03, X04, X05, X06 and add them to manifest.sha256, in tests/oracles/ne5/q10/cases/
 - [ ] T019 [US2] Implement the record check: one accepted answer per window, sha256(bytes) = `response_sha256` = wire `response_sha256`, wire record present, parseable, not duplicated; `run_label` and `binary_identity` true; a mock answer in a `real` run is `false_label`; record whether the wire record proves an intact answer (success + sha256), in tests/oracles/ne5/q10_classify.cpp and .h
-- [ ] T020 [US2] Skip the rebuild and sidecar check only for windows with a record failure; other windows are still rebuilt and checked (X04), in tests/oracles/ne5/q10_rebuild.cpp
+- [ ] T020 [US2] For each window with a record failure (every window when the run label or binary identity is false) skip its rebuild and sidecar check and set aside the SMF notes whose on tick lies in that window's declared range [start, end) from the multiset comparison and origin check; other windows are still rebuilt and checked (X04), in tests/oracles/ne5/q10_rebuild.cpp
 
 ## Phase 5: User Story 3 - One cause class per failure, reported per arm (P1)
 

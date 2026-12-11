@@ -171,7 +171,9 @@ in the binary (or in the rule file) is refused with a named reason.
   of the request is missing, when the wire record proves an intact accepted answer (successful, with a response
   sha256), or when a run label or binary identity is false, and ambiguous otherwise; a rebuild difference or a
   non-qualifying origin is model-caused; a sidecar failure (checked only for windows whose records and rebuild passed)
-  is instrument-caused. A song with failures in several windows or stages takes model if any model failure exists, else
+  is instrument-caused. Exported notes whose on tick lies in the declared tick range of a window with a record failure
+  (every window when the run label or binary identity is false) are excluded from the rebuild comparison and from the
+  origin check, so a record defect is never counted a second time as a model-caused difference. A song with failures in several windows or stages takes model if any model failure exists, else
   instrument if any, else ambiguous; every other failure is reported as a flag. Flags use one fixed vocabulary that
   maps each flag of q10-cases-v2.md to exactly one name (product defect, exporter, silent fallback, partial export,
   route configuration defect, instrument flag, ambiguous flag).
