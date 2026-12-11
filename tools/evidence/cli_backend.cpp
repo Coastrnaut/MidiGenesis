@@ -218,7 +218,7 @@ std::vector<Command> cliBackendCommands() {
     f.usage = "--in CELLS.jsonl [--out REPORT.json] [--json]";
     f.valueOptions = {"in", "out"};
     f.run = runFields;
-    return {f};
+    return {f, backendCheckCommand()};
 }
 
 }  // namespace mgevidence

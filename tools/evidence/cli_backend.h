@@ -49,3 +49,7 @@ struct CellSet {
 CellSet validateCellRecords(const std::string& text);
 
 }  // namespace mgevidence::clibackend
+
+namespace mgevidence {
+Command backendCheckCommand();  // MG-1222 (cli_backend_check.cpp)
+}  // namespace mgevidence

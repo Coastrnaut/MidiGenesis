@@ -1,0 +1,22 @@
+{
+  "schema": "mg.evidence.analysis_units/1",
+  "units": [
+    {
+      "arm": "A",
+      "backend": "api",
+      "cells": [
+        "p1|r001|b01|s1#1",
+        "p1|r003|b03|s3#1"
+      ],
+      "name": "api-main"
+    },
+    {
+      "arm": "A-cli",
+      "backend": "cli",
+      "cells": [
+        "p1|r002|b02|s2#1"
+      ],
+      "name": "cli-main"
+    }
+  ]
+}
