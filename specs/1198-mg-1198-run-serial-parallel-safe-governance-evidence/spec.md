@@ -126,7 +126,8 @@ evidence.r6_fz01_freeze_tools and evidence.r7_run_entry stay RUN_SERIAL with the
 - **FR-002**: Every changed registration MUST carry a comment with the reason it was serial and the resource now locked
   (or why none is needed).
 - **FR-003**: Test names, commands, labels, timeouts, environments, fixtures and pass/fail expressions MUST stay
-  unchanged; the registered list before and after MUST be identical by name.
+  unchanged; the registered list before and after MUST be identical by name, apart from the one added check
+  governance.r8_serial_locks_b (FR-007).
 - **FR-004**: No product source changes; Windows product outputs stay byte-identical.
 - **FR-005**: evidence.r6_fz01_freeze_tools and evidence.r7_run_entry MUST stay RUN_SERIAL with the written reason of
   User Story 3.
@@ -160,7 +161,8 @@ evidence.r6_fz01_freeze_tools and evidence.r7_run_entry stay RUN_SERIAL with the
 - **SC-001**: The default-tier serial count drops by the number of converted tests (up to 9) and the serial wall by their
   summed cost-data averages, recorded before and after.
 - **SC-002**: 20 of 20 repetitions of the converted tests pass at 24 parallel jobs; the neighbour run passes 100%.
-- **SC-003**: The registered test names before and after are identical (0 added, 0 removed).
+- **SC-003**: The registered test names before and after are identical apart from governance.r8_serial_locks_b
+  (1 added, 0 removed).
 - **SC-004**: The planted missing-lock listing fails the check 100% of the time; the real listing passes.
 
 ## Assumptions
