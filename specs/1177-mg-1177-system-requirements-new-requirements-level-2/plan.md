@@ -1,113 +1,79 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: System requirements (new requirements, level 2)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `specs/r8-1171-1182` (spec folder `specs/1177-mg-1177-system-requirements-new-requirements-level-2`) | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+**Input**: Feature specification from `specs/1177-mg-1177-system-requirements-new-requirements-level-2/spec.md`
 
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Parked**: starts only after rc.2, the owner's unpark and MG-1176. Nothing here is implemented before then.
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+List every FR and SC of the pilot subsystem's spec folders (read through git at one pinned commit by a read-only
+`obligations` step of the docs command), give each one disposition in `manual/requirements/obligation-dispositions.tsv`,
+and write system-level `req` records in `manual/requirements/system-requirements.md` that derive from MG-1176 needs and
+carry their own acceptance and planned verification category. The MG-1171 metamodel goes to version 3 and the one rule
+check gains `--obligations` and `--dispositions` with the rules `orphan`, `disposition-row` and `copied-acceptance`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: authored Markdown (MyST) and tab-separated tables; the docs command and rule check (Python 3.12
+standard library, docs exception)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-1171 (metamodel, rule check), MG-1172 (docs command; new `obligations` step), MG-1173 (docs
+job, `specs/` on its input allowlist read in place), MG-1176 (needs, pilot choice), RP-230 (research dispositions)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: `manual/requirements/{system-requirements.md, obligation-dispositions.tsv, pilot-folders.txt}`;
+`build/docs-inputs/obligations.tsv` (generated, never committed); fixtures `manual/metamodel/fixtures/sysreq-*/`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: the rule check over six planted fixtures and the real pilot; never registered in CTest
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: docs environment and docs CI job only
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: documentation content plus a read-only extraction step and metamodel extension
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: `obligations` step and rule check together under 10 s for the pilot (about 10-40 folders)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: FR-002 and FR-010 (specs/ read only through git, never written); FR-007 (acceptance written fresh); no
+regular expressions; holdout never read
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 10-40 pilot folders, about 200-800 obligations, about 30-120 system `req` records
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS (named exception) | docs exception only |
+| V Evidence | PASS | every obligation accounted for; planted fixtures |
+| VI Honest quality | PASS | retired items signed; recovered behaviour only `proposed`; no copy-pasted acceptance |
+| VII Provenance | PASS | pinned commit, folder and id per row; aliases resolve; specs/ unchanged |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1177-mg-1177-system-requirements-new-requirements-level-2/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/dispositions.md
+└── tasks.md
+
+manual/requirements/pilot-folders.txt
+manual/requirements/obligation-dispositions.tsv
+manual/requirements/system-requirements.md
+manual/metamodel/metamodel.toml                         (version 3)
+manual/metamodel/fixtures/sysreq-missing-row/, sysreq-bad-disposition/, sysreq-unsigned/, sysreq-bad-target/,
+  sysreq-orphan/, sysreq-copied/
+manual/_env/docs.py                                     (new read-only `obligations` step)
+manual/_env/rules.py                                    (--obligations, --dispositions, three rules)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Phase outputs
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/dispositions.md](contracts/dispositions.md),
+[quickstart.md](quickstart.md)
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Post-design Constitution Check
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
