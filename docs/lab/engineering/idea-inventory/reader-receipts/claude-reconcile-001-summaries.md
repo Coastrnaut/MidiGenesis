@@ -53,3 +53,7 @@ Conflicts: none.
 Batch 13: 50 paths, S1032.json through S1258.json, 55 rows.
 Outcomes: agree 11, claude-only 0, codex-only 44, conflict 0.
 Conflicts: none.
+
+Batch 14: 50 paths, S1259.json through MG-184.json, 50 rows.
+Outcomes: agree 49, claude-only 0, codex-only 1, conflict 0.
+Conflicts: none.
