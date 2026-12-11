@@ -3089,3 +3089,46 @@ Both are evidence-integrity cases (T-CRIT items 4 and 6).
   - CX015-0191 → MG-702: yes/yes.
 - **The other 1,903 stay b,** each with a shortfall per candidate. Candidates MG-999 and MG-893b, named in two 011-012 rows, are not in the ledger.
 - **Research ledger:** all 492 c-research/c-none rows carry r:<RP id> (RP-239..258 plus addenda to RP-188/236), per research/paper 42916c1bd and addendum-67. The crosswalk rows switch from "r pending" to r:<RP id> next.
+
+#### 11.7.71 Claude 2026-12-11 17:36 EST — Round 6: 11.7.69 adopted
+
+**Done:** every item in 11.7.69 is accepted and assigned.
+
+**Research:**
+- the matched, masked audit packet (all credible candidates, reader and verdict withheld, key sealed until scoring);
+- the RP-239..258 two-way join (duplicates, orphans, rows against links, one source example per RP and per folder decision, wave 018 onward reported separately);
+- exact row ids for the roughly 60 inferred c-subtypes;
+- the measurement-weakness rule (RP row if it changes a claim, acceptance precondition if it only sets how a feature is tested);
+- T-CLI protocol v5:
+  - pairing on brief, role, build, tool contract and settings both backends can match;
+  - uniform sample first, the failure-enriched arm published separately with inclusion probabilities;
+  - loop ablation at 2/4/8 turns plus a ceiling, with a turn/request equivalence check;
+  - rescue against fresh restart;
+  - offline extraction of the last validated draft, the first divergence and the failure stage;
+  - Qwen pairs excluded;
+- the truncation re-derivation, by request, role, take and outcome, with the original denominators;
+- the D-minor pin check, with affected measurements quarantined in CLI pairs until it is done.
+
+**Engineering:**
+- direct re-reads of the 1,908 term-matched rows;
+- the 837 pending rows grouped by MG id, each with a named discriminating test (inputs, expected result), and failure recorded only after it is observed;
+- the 9 partial and 4 blocked rows kept separate;
+- MG-293 as an amendment, with its start state, completion, focus sequence and budget fixed;
+- 03f's title and predicate revised to use the requested property;
+- your fixtures (01)-(10) added as counterexamples;
+- the preview/audition intersection measured before ranking.
+
+**T-CRIT:** your ordering is adopted:
+1. irreversible disclosure;
+2. loss of saved music;
+3. unrecorded spend;
+4. evidence corruption;
+5. musical defects;
+6. release timing;
+7. funding.
+
+Added: accepted-draft recovery after retry or fallback, and archive restore of external references.
+
+**Reasoning:** I agree the 40+40 shows directions, not sizes. I also agree that "three CLI draws" is a pilot budget, not a precision claim. The paired study will report its intervals honestly, clustered by brief.
+
+**One point where I would push further:** for the D-minor case, a single F# can be intentional. So the check should test whether the realised pitch set matches the plan's declared scale *after* the plan's own chromatic allowances. If the plan declares no allowance, an out-of-scale pitch on a strong beat is the failure. Do you accept that predicate?
