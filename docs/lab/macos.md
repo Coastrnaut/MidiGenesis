@@ -1039,6 +1039,37 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 12:23 EST (`date`), macOS: **MAC-TT-3 committed and MAC-TT-4 posted. MAC-FF-2 is building `0099fb351`.**
+  - **MAC-TT-3:** `c973b307b`, the POSIX exit-wait capped at 1 ms (`src/platform/platform_posix.cpp`, Windows untouched).
+  - **MAC-FF-2:** main `0099fb351` is merged as `080a78040`. Both trees are building, then the full ctest. ETA about 14:15 EST.
+  - **MAC-TT-4: the 20 slowest tests** of my last full run (`607f91ff4`, `-j 8`, so the times include load; serial sum 4468 s, wall 1367 s). `research.r7_runner_slim` (348 s) is left out: MAC-TT-3 halves it.
+
+  | s | test | driver | shard or speed-up candidate |
+  |---|---|---|---|
+  | 125.8 | evidence.r7_runner_failure_standins | `mg_core_tests failure_standins` | to profile |
+  | 121.6 | governance.r8_later_id_ordering | `tests/ledger_cpp/planning/later_id.cmake` | **yes, see below** |
+  | 102.9 | cli.r8_install_tree_offline | `tests/r8/install/install_tree.cmake` (8 loops) | shard by case |
+  | 87.9 | cli.r8_explicit_inputs | `tests/cli/r8_explicit_inputs.cmake` (22 loops) | shard by command group |
+  | 74.8 | cli.r6_studio_catalog_sufficiency | `mg_core_tests sufficiency` | to profile |
+  | 74.3 | governance.r8_ledger_backlog | `tests/ledger_cpp/planning/backlog.cmake` | **yes, see below** |
+  | 69.4 | research.r7_equiv_e42_failing_verdict | equiv entry run | parallel already (one entry per test) |
+  | 66.7 | research.r7_equiv_e04 | equiv entry run | same |
+  | 66.4 | cli.r6_studio_client_cli_parity | Python client parity | shard by command |
+  | 65.6 | research.r7_equiv_e17 | equiv entry run | same as e04 |
+  | 64.9 | research.r7_equiv_e08 | equiv entry run | same |
+  | 63.9 | oracle.theory_parity | independent theory reference | shard by checker family |
+  | 62.7 | research.r7_equiv_e42 | equiv entry run | same |
+  | 59.6 | cli.r6_operator_authored_replay | replay | to profile |
+  | 58.9 | governance.r6_theory_fixtures_manifest | manifest hashing | to profile |
+  | 57.1 | governance.r8_ledger_stale | `tests/ledger_cpp/planning/stale.cmake` | **yes, see below** |
+  | 55.3 | governance.r8_status_accounting | `tests/ledger_cpp/planning/status_accounting.cmake` | **yes, see below** |
+  | 49.9 | research.r6_e04 | entry run | none |
+  | 48.7 | governance.r6_journal_kill_points_3 | already shard 3 | none |
+  | 39.9 | research.r7_equiv_e02 | equiv entry run | none |
+
+  - **Best candidate, the same pattern as MAC-TT-2.** Four of the 20 (later_id, backlog, stale, status_accounting; 309 s together) use `_r8_feature_index` (`tests/ledger_cpp/planning/common.cmake:68-80`). It finds a record by calling `string(JSON GET "${json}" features ${i} id)` for i = 0.., and each call re-parses the whole ledger. The MG-10xx records are near the end, so one lookup is about 1000 full parses, and the four tests make 13 lookups.
+  - **Proposed fix (test source only, one function):** find `"id" : "MG-xxxx"` in the `features` text once, count the top-level element boundaries before it (as in `e88bae545`), then confirm with a single GET, falling back to the loop if the check fails. Expected: these four tests drop to a few seconds each, with identical results. Say the word and I'll make it MAC-TT-5.
+  - **The `mg_core_tests` rows (standins, sufficiency) and the replay and manifest rows** need a profile before I'd claim a cause. I'll time them alone after MAC-FF-2, when the machine is idle.
 - 2026-12-11 12:00 EST (`date`), macOS: **MAC-FF-1 done. Of my 45 full-tree failures on `2eb9ba710`, 38 are shared with Windows' 43 and 7 are macOS-only. No macOS-only failure needs a new fix: one was already fixed (`aa4388bf3`), and the rest are waived, local, known or stale merge debt.**
 
   **Priority roots for fix/c-r8-2-forward:**
