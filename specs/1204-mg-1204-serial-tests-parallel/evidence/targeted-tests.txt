@@ -1,0 +1,14 @@
+MG-1204 T012 targeted tests, 2026-12-11 16:20-16:35 EST, build 4c94ee193 (branch + origin/main a35166616), -j 8 via the test token.
+List: ^(governance|docs)\.|^build\.tier|^cli\.r6_(studio_client|operator)|^test_review_hub$ (477 tests, by --tests-from-file).
+99% tests passed, 2 tests failed out of 477
+The following tests FAILED:
+	1060 - governance.r6_evidence_build_record (Failed)      governance tier_fast tier_gate
+	1179 - governance.no_round_wording (Failed)              governance tier_fast tier_gate
+Errors while running CTest
+
+governance.r6_evidence_build_record: EBR-007 build_input_after_freeze, the known waived freeze-input check on main (not this feature).
+governance.no_round_wording: 'tests lines=1408 allowed=1402'. The six added lines are the new shard rows of the generated
+tests/test-audit.tsv (names cli.r6_..._2.._4, written by test-audit --write as governance.test_audit_complete requires).
+The ratchet (docs/lab/history-words/engineering-ratchet.tsv, values only go down) is not changed here: lead decision.
+
+test-audit --check on this build: test audit: OK rows=2397 (after --write added the 6 shard rows).
