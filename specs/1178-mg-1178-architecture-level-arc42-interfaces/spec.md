@@ -1,131 +1,145 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Architecture level (arc42, interfaces)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `specs/r8-1171-1182` (spec folder `specs/1178-mg-1178-architecture-level-arc42-interfaces`)
 
-**Created**: [DATE]
+**Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Draft (PARKED: starts after rc.2; never deleted or archived; specified now, not implemented before then)
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1178 (allocated in 155f0642d from the engineering allocation draft alloc-eng.md; phase "Parked
+documentation (starts after rc.2; never deleted or archived)"; waves 1 (pilot) and 4 (rolling subsystems); research
+table DV-08; predecessor MG-1177). Scope as drafted: "Component interfaces, arc42 skeleton, risk-based detailed design".
+Acceptance as drafted: "each system requirement in the pilot maps to a component or an explicit gap". Sources: steer.md
+11.8.3 (arc42, Diátaxis and ADR row; V-layer table), 11.8.2 DOC-V4 (risk-based depth), 11.10 Q3, read at 3294afcef;
+`docs/lab/engineering/backlog.md` DV-08.
+
+**Core rule**: the architecture describes the product as it is built and links it to the requirements; it changes no
+product code, test, build file or `specs/` folder, and no product build, test or runtime reads it.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are engineers and reviewers who need to know which part of the product meets each system requirement and
+through which interface, research when tracing a claim to code, and the docs CI job (MG-1173) that rejects unmapped
+requirements.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Every pilot system requirement maps to a component or an explicit gap (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+Each system `req` of the pilot is satisfied by at least one component `design` record, or carries an explicit gap with
+a reason. A requirement with neither fails.
 
-[Describe this user journey in plain language]
+**Why this priority**: this is the drafted acceptance; it closes the V between requirements and code.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: remove the `satisfies` link from a planted requirement's component; the check fails naming the
+requirement.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a pilot system `req` with a component that satisfies it, **When** the rule check runs, **Then** it passes.
+2. **Given** a pilot system `req` with no satisfying component and no gap, **When** the rule check runs, **Then** it fails
+   with `req-unmapped` naming the requirement.
+3. **Given** a pilot system `req` marked as a gap with a reason, **When** the rule check runs, **Then** it passes and the
+   gap is counted.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Components and their interfaces are described (Priority: P1)
 
-[Describe this user journey in plain language]
+Each component of the pilot has one `design` record at component/interface level naming its responsibility, the code
+location it lives in, and its interfaces (command-line commands, MCP tools, library entry points, file formats) by their
+product-facing names.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: interfaces are what requirements are verified through; naming them lets tests (MG-1174) be linked.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: a planted component with no interfaces fails; one naming an interface that does not exist in the
+recorded interface list fails.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a component record, **When** the rule check runs, **Then** it has a responsibility, a code location and at
+   least one interface.
+2. **Given** a component naming a command that is not in the product's recorded command list, **When** the rule check
+   runs, **Then** it fails with `interface-unknown`.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - An arc42 skeleton and risk-based detailed design (Priority: P2)
 
-[Describe this user journey in plain language]
+The architecture page follows the arc42 section order (context, constraints, solution strategy, building blocks,
+runtime, deployment, cross-cutting concepts, decisions, quality, risks, glossary). Architecture decisions are `decision`
+records with context, decision, consequences and status. Detailed design records exist only where a component is marked
+high risk.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: gives readers a familiar map and keeps detail where it pays off (DOC-V4), not everywhere.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: a component marked high risk with no detailed-design record fails; a low-risk component without one
+passes.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a component with risk `high`, **When** the rule check runs, **Then** at least one `design` record at level
+   detailed design refines it, otherwise the check fails with `risk-design`.
+2. **Given** the architecture page, **When** a reader opens it, **Then** all arc42 section headings are present in order,
+   and empty sections say "not yet written" rather than being left out.
+3. **Given** a `decision` record, **When** the rule check runs, **Then** it has context, decision, consequences and status.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A requirement met by two components: both have `satisfies` links; no gap.
+- A requirement that is a pure constraint (for example "core never links Qt"): mapped to the component it constrains, and
+  to the guard that enforces it as an interface of kind `check`.
+- A gap that is later closed: the gap mark is removed in the same change that adds the `satisfies` link (both at once
+  fail as stale).
+- Wave 4 adds more subsystems; each wave's requirements must map before that wave is accepted; earlier waves stay valid.
+- The arc42 template's own text is not copied; only its section names are used (its licence differs from authored
+  content, steer 11.8.3).
+- Nothing reads `out/r6-holdout` or run folders.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Every pilot system `req` MUST be satisfied by at least one component `design` record or carry an explicit
+  gap with a reason; neither MUST fail with `req-unmapped`, and both MUST fail as a stale gap.
+- **FR-002**: Every component `design` record MUST name its responsibility, its code location and at least one interface
+  by product-facing name and kind (command, MCP tool, library entry point, file format, check).
+- **FR-003**: An interface name MUST appear in the product's recorded interface list; otherwise the check fails with
+  `interface-unknown`.
+- **FR-004**: Every component MUST carry a risk level (`low`, `medium`, `high`); a `high` component MUST be refined by at
+  least one detailed-design record (`risk-design` otherwise); `low` and `medium` components need none.
+- **FR-005**: The architecture page MUST hold the arc42 section headings in order; an empty section MUST say "not yet
+  written".
+- **FR-006**: Architecture decisions MUST be `decision` records with context, decision, consequences and status
+  (`proposed`, `accepted`, `superseded`); a superseded decision keeps its id and is linked by `supersedes`.
+- **FR-007**: The rule check MUST report counts: pilot requirements, mapped, gaps, components, interfaces, high-risk
+  components, detailed-design records, decisions.
+- **FR-008**: Each wave (1 for the pilot, 4 for each later subsystem) MUST reach 0 `req-unmapped` findings for its
+  subsystem before that wave is accepted.
+- **FR-009**: The feature MUST NOT change product code, tests, build files, `specs/` or the ledgers, and no product build,
+  test or runtime reads the architecture.
+- **FR-010**: The feature MUST ship planted fixtures: an unmapped requirement, a stale gap, a component without
+  interfaces, an unknown interface, a high-risk component without detailed design, a decision missing consequences.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Component**: `design` record at component/interface level; responsibility, code location, interfaces, risk.
+- **Interface**: product-facing name and kind.
+- **Detailed design**: `design` record at detailed-design level refining a high-risk component.
+- **Decision**: `decision` record with context, decision, consequences, status.
+- **Gap**: a mark on a `req` with a reason.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of pilot system requirements map to a component or an explicit gap (0 `req-unmapped`).
+- **SC-002**: 100% of components name at least one known interface.
+- **SC-003**: 100% of high-risk components have a detailed-design record.
+- **SC-004**: All arc42 section headings are present in order.
+- **SC-005**: Each of the 6 planted fixtures fails with its named finding.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Parked: starts after rc.2, the owner's unpark and MG-1177.
+- The pilot is the MG-1176 subsystem (MIDI input and output by default); Wave 4 repeats the work per subsystem.
+- The product's recorded interface list comes from existing artifacts (command lists and the MCP tool registry output),
+  read as approved inputs; no new product command is added for it.
