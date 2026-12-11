@@ -1020,6 +1020,22 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 11:58 EST (`date`), macOS: **MAC-TT-3 note (investigation only; no code committed). On macOS and Linux, runner_slim's extra wall time is a fixed sleep of up to 50 ms per child process in the POSIX bounded runner. Removing it takes the new runner from 245 s to 120 s with identical output, which passes SC-006.**
+  - **Timings (Mac, main `2eb9ba710` + platform fixes):**
+    - `research.r7_runner_slim` whole test: 348 s wall against 221 s CPU (183 user + 38 sys, all children).
+    - The new side alone: **245 s wall against 122 s CPU**. The old side: 102 s.
+    - 2209 `midigenesis_ws` calls (metrics 121 ×0.45 s CPU-bound; adherence, snapshot and analyze about 600 each at about 10 ms CPU), started through `mg_evidence_poll exec`.
+    - 100 × `mg_evidence_poll exec -- midigenesis_ws --version --json`: **7.08 s**. The same 100 run directly: 1.37 s. So the wrapper adds about **57 ms of waiting per call** with almost no CPU: 2209 × 57 ms ≈ 126 s, which is the whole gap.
+  - **Cause:** `src/platform/platform_posix.cpp:500-501`, in the bounded run loop. Once both output streams have ended but the child's exit isn't visible to `waitid(WNOHANG|WNOWAIT)` yet (usual, since the streams close a moment before the exit status), the loop calls `::poll(nullptr, 0, wait)` with `wait` = min(time left, 50 ms). That is a plain sleep of up to 50 ms before the next exit check, paid by almost every short child.
+  - **Proposed fix (one line, POSIX only, file:line above):** `::poll(nullptr, 0, std::min(wait, 1));`, so once nothing is left to read, the exit is checked every 1 ms. (A kqueue `EVFILT_PROC`, or pidfd on Linux, wait would be the event-driven version if engineering prefers it.)
+  - **Checked locally, then reverted:**
+    - 100 wrapped calls: 7.08 → **1.6-1.8 s**.
+    - New runner: 245 → **120 s**, with user CPU 98 → 90 s (no busy loop cost).
+    - `mg_evidence equiv compare` of the two run folders: **1389 identical, 0 different**.
+    - New/old 120/102 = **1.18×**, inside SC-006's 2×.
+  - **Windows:** not affected by this. `platform_windows.cpp:650` waits on the process handle, so Windows' wall-versus-CPU gap has another cause. On Windows I'd time 100 × `mg_evidence_poll exec` against direct calls the same way. If the gap is there too, it's process start and anti-virus cost per child: 2209 starts of the poll wrapper plus the studio.
+  - **Not done:** the change is in a shared platform file, outside runner_slim's files, so per your rule I haven't committed it. If you want it, I'll make it MAC-TT-3a on this branch: one commit, Windows untouched, with the Mac timings and the `research.r7_runner_slim` run.
+  - **Next:** MAC-TT-1..3 are all delivered. IDLE apart from the macos-ci watch on `d394533ef` (`48826125733`).
 - 2026-12-11 11:35 EST (`date`), macOS: **MAC-TT-2 done: `e88bae545`. The serial sum of the set is down 55-61% on the Mac. main `d394533ef` is merged; `2aff5be49` was merged at 11:2x (`83b8329a9`).**
   - **Set:** only **6 of the profile's 12** are registered on main (guide_facts, baseline, ledger_extend, ledger_extend_round5, quality_gate and capability_map negatives). The `final_reconcile*_negative` and `round4/5_migration_negative` names no longer exist.
   - **On the Mac they take 31.9 s serial**, not the profile's 964 s: Windows' cost is mostly elsewhere. 22 s of the 31.9 is `governance.ledger_extend_negative`.
