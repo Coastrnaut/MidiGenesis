@@ -97,7 +97,9 @@ RecoveryMessage recoveryMessage(std::string_view code, const RecoveryFacts& f) {
         set(name.empty() ? "A folder with the song's name is already there, so nothing was replaced."
                          : "A folder named " + name + " is already there, so nothing was replaced.",
             "Choose another folder, or export again and confirm replacing it.");
-    else if (code == "production.io" || code == "bundle.io" || code == "bundle.injected")
+    // export.io: the export assistant (src/export/export_assistant.cpp) could not create its staging folder, for example
+    // in a read-only folder on a POSIX host; it is the same write failure, so it shows the same io sentences.
+    else if (code == "production.io" || code == "bundle.io" || code == "bundle.injected" || code == "export.io")
         set(io, ioAction);
     else if (code == "production.clip_range")
         set("A clip of the song lies outside the song's bars.", "Fix that clip and export again.");
