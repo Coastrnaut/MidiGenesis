@@ -1,0 +1,81 @@
+neutral_id	arm	finding	source_table	line	candidate_id	original_verdict
+A01	research	R-IDEA-41026	docs/lab/idea-inventory/merged/ideas.tsv	1458	RP-179	a:RP-179
+A02	codex	codex-wave-009:361	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-009-010.tsv	353	MG-335	b proposed: new item; owner decision pending
+A03	codex	codex-wave-009:302	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-009-010.tsv	294	MG-417	b proposed: new item; owner decision pending
+A04	codex	CX011-0594	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-011-012.tsv	105	MG-256	b proposed: new item; owner decision pending
+A05	research	R-IDEA-43907	docs/lab/idea-inventory/merged/ideas.tsv	984	MG-1078	a:MG-1078
+A06	codex	CX014-0154	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-013-014.tsv	497	MG-386	b proposed: new item; owner decision pending
+A07	research	R-IDEA-42238	docs/lab/idea-inventory/merged/ideas.tsv	1858	MG-765	a:MG-765
+A08	research	R-IDEA-42518	docs/lab/idea-inventory/merged/ideas.tsv	2017	RP-190	a:RP-190
+A09	codex	CX015-0226	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-015.tsv	224	MG-199	b proposed: new item; owner decision pending
+A10	codex	CX007-0194	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex.tsv	206	MG-1066	b proposed: new item; owner decision pending
+A11	research	R-IDEA-43201	docs/lab/idea-inventory/merged/ideas.tsv	757	MG-621	a:MG-621
+A12	research	R-IDEA-1110	docs/lab/idea-inventory/merged/ideas.tsv	186	MG-713	a:MG-713
+A13	codex	codex-wave-009:306	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-009-010.tsv	298	MG-419	b proposed: new item; owner decision pending
+A14	codex	CX008-0063	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex.tsv	317	MG-272	b proposed: new item; owner decision pending
+A15	research	R-IDEA-40102	docs/lab/idea-inventory/merged/ideas.tsv	1213	MG-762	a:MG-762
+A16	research	R-IDEA-43817	docs/lab/idea-inventory/merged/ideas.tsv	961	MG-1128	a:MG-1128
+A17	research	R-IDEA-41675	docs/lab/idea-inventory/merged/ideas.tsv	1677	MG-783	a:MG-783
+A18	codex	CX014-0097	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-013-014.tsv	441	MG-345	b proposed: new item; owner decision pending
+A19	codex	CX012-0127	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-011-012.tsv	255	MG-1076	b proposed: new item; owner decision pending
+A20	research	R-IDEA-44034	docs/lab/idea-inventory/merged/ideas.tsv	1071	MG-1101	a:MG-1101
+A21	codex	CX012-0109	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-011-012.tsv	237	MG-1072	b proposed: amend MG-1072; owner decision pending
+A22	research	R-IDEA-42109	docs/lab/idea-inventory/merged/ideas.tsv	1819	RP-025	a:RP-025
+A23	research	R-IDEA-43624	docs/lab/idea-inventory/merged/ideas.tsv	870	RP-031	a:RP-031
+A24	codex	CX007-0142	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex.tsv	186	MG-441	b proposed: new item; owner decision pending
+A25	codex	CX005-0002	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex.tsv	42	MG-917	b proposed: new item; owner decision pending
+A26	research	R-IDEA-43513	docs/lab/idea-inventory/merged/ideas.tsv	838	RP-206	a:RP-206
+A27	research	R-IDEA-41711	docs/lab/idea-inventory/merged/ideas.tsv	1707	RP-028	a:RP-028
+A28	codex	CX008-0097	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex.tsv	349	MG-366	b proposed: new item; owner decision pending
+A29	research	R-IDEA-41206	docs/lab/idea-inventory/merged/ideas.tsv	1513	RP-180	a:RP-180
+A30	research	R-IDEA-40829	docs/lab/idea-inventory/merged/ideas.tsv	1391	RP-176	a:RP-176
+A31	codex	CX015-0440	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-015.tsv	362	MG-445	b proposed: new item; owner decision pending
+A32	research	R-IDEA-44300	docs/lab/idea-inventory/merged/ideas.tsv	1183	MG-621	a:MG-621
+A33	codex	CX013-0157	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-013-014.tsv	158	MG-362	b proposed: new item; owner decision pending
+A34	codex	codex-wave-010:249	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-009-010.tsv	733	MG-092	b proposed: new item; owner decision pending
+A35	codex	codex-wave-010:135	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-009-010.tsv	619	MG-508	b proposed: new item; owner decision pending
+A36	codex	codex-wave-010:139	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-009-010.tsv	623	MG-510	b proposed: new item; owner decision pending
+A37	research	R-IDEA-40214	docs/lab/idea-inventory/merged/ideas.tsv	1243	MG-657	a:MG-657
+A38	codex	CX013-0329	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-013-014.tsv	327	MG-437	b proposed: new item; owner decision pending
+A39	codex	CX014-0045	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-013-014.tsv	389	MG-560	b proposed: new item; owner decision pending
+A40	research	R-IDEA-40301	docs/lab/idea-inventory/merged/ideas.tsv	1294	MG-1099	a:MG-1099
+A41	research	R-IDEA-42704	docs/lab/idea-inventory/merged/ideas.tsv	2068	MG-1145	a:MG-1145
+A42	codex	CX007-0093	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex.tsv	144	MG-702	b proposed: new item; owner decision pending
+A43	codex	CX012-0138	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-011-012.tsv	266	MG-1044	b proposed: new item; owner decision pending
+A44	research	R-IDEA-42435	docs/lab/idea-inventory/merged/ideas.tsv	1991	MG-1162	a:MG-1162
+A45	codex	CX013-0119	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-013-014.tsv	120	MG-1074	b proposed: amend MG-1074; owner decision pending
+A46	research	R-IDEA-42010	docs/lab/idea-inventory/merged/ideas.tsv	1783	MG-350	a:MG-350
+A47	research	R-IDEA-3120	docs/lab/idea-inventory/merged/ideas.tsv	455	MG-719	a:MG-719
+A48	research	R-IDEA-40509	docs/lab/idea-inventory/merged/ideas.tsv	1320	MG-100	a:MG-100
+A49	research	R-IDEA-42601	docs/lab/idea-inventory/merged/ideas.tsv	2031	MG-1144	a:MG-1144
+A50	research	R-IDEA-40401	docs/lab/idea-inventory/merged/ideas.tsv	1299	MG-252	a:MG-252
+A51	research	R-IDEA-41111	docs/lab/idea-inventory/merged/ideas.tsv	1489	MG-653	a:MG-653
+A52	research	R-IDEA-40709	docs/lab/idea-inventory/merged/ideas.tsv	1357	RP-176	a:RP-176
+A53	codex	CX015-0260	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-015.tsv	254	MG-028	b proposed: new item; owner decision pending
+A54	codex	CX011-0053	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-011-012.tsv	38	MG-334	b proposed: new item; owner decision pending
+A55	codex	CX015-0035	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-015.tsv	36	MG-725	b proposed: new item; owner decision pending
+A56	codex	CX013-0315	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-013-014.tsv	313	MG-260	b proposed: new item; owner decision pending
+A57	codex	CX007-0139	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex.tsv	183	MG-250	b proposed: new item; owner decision pending
+A58	research	R-IDEA-0018	docs/lab/idea-inventory/merged/ideas.tsv	19	MG-924	a:MG-924
+A59	codex	codex-wave-010:109	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-009-010.tsv	593	MG-474	b proposed: new item; owner decision pending
+A60	codex	CX015-0115	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-015.tsv	116	MG-597	b proposed: new item; owner decision pending
+A61	research	R-IDEA-44139	docs/lab/idea-inventory/merged/ideas.tsv	1114	MG-619	a:MG-619
+A62	codex	CX015-0272	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-015.tsv	265	MG-553	b proposed: new item; owner decision pending
+A63	codex	CX015-0036	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-015.tsv	37	MG-725	b proposed: new item; owner decision pending
+A64	codex	CX012-0215	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-011-012.tsv	342	MG-753	b proposed: new item; owner decision pending
+A65	research	R-IDEA-43300	docs/lab/idea-inventory/merged/ideas.tsv	765	MG-1128	a:MG-1128
+A66	codex	codex-wave-009:428	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-009-010.tsv	419	MG-382	b proposed: new item; owner decision pending
+A67	research	R-IDEA-40928	docs/lab/idea-inventory/merged/ideas.tsv	1423	MG-647	a:MG-647
+A68	research	R-IDEA-42323	docs/lab/idea-inventory/merged/ideas.tsv	1897	MG-1108	a:MG-1108
+A69	codex	CX012-0135	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-011-012.tsv	263	MG-389	b proposed: new item; owner decision pending
+A70	codex	CX008-0032	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex.tsv	287	MG-621	b proposed: new item; owner decision pending
+A71	research	R-IDEA-43409	docs/lab/idea-inventory/merged/ideas.tsv	814	MG-813	a:MG-813
+A72	codex	CX013-0265	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-013-014.tsv	265	MG-1149	b proposed: new item; owner decision pending
+A73	codex	CX012-0225	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-011-012.tsv	352	MG-078	b proposed: new item; owner decision pending
+A74	research	R-IDEA-43750	docs/lab/idea-inventory/merged/ideas.tsv	936	MG-1139	a:MG-1139
+A75	research	R-IDEA-44223	docs/lab/idea-inventory/merged/ideas.tsv	1140	MG-895	a:MG-895
+A76	research	R-IDEA-4047	docs/lab/idea-inventory/merged/ideas.tsv	618	MG-815	a:MG-815
+A77	research	R-IDEA-41422	docs/lab/idea-inventory/merged/ideas.tsv	1597	RP-180	a:RP-180
+A78	research	R-IDEA-41352	docs/lab/idea-inventory/merged/ideas.tsv	1567	MG-665	a:MG-665
+A79	research	R-IDEA-2023	docs/lab/idea-inventory/merged/ideas.tsv	231	MG-750	a:MG-750
+A80	codex	CX015-0393	docs/lab/engineering/idea-inventory/reader-receipts/claude-ledger-crosswalk-codex-015.tsv	323	MG-259	b proposed: new item; owner decision pending
