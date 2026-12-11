@@ -14,13 +14,19 @@ add_test(NAME build.autogen_guard
          COMMAND ${CMAKE_COMMAND} "-DFIXTURES=${MG_FIXTURE_DIR}/autogen_guard"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/autogen_guard_test.cmake")
 set_tests_properties(build.autogen_guard PROPERTIES PASS_REGULAR_EXPRESSION "autogen_guard: OK")
+# G-R8-3: registered in every tree so the test list (and tests/test-audit.tsv) is the same for the Visual Studio and
+# Ninja generators; a tree without a Visual Studio project file reports the test as skipped, never as passed.
 if(CMAKE_GENERATOR MATCHES "^Visual Studio")
-    add_test(NAME build.parallel_compile
-             COMMAND ${CMAKE_COMMAND} "-DPROJECT_FILE=$<TARGET_PROPERTY:mg_core,BINARY_DIR>/mg_core.vcxproj"
-                     "-DENABLED=${MIDIGENESIS_VS_PARALLEL_COMPILE}" "-DPROCESSES=${MIDIGENESIS_VS_COMPILE_PROCESSES}"
-                     -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/parallel_compile_test.cmake")
-    set_tests_properties(build.parallel_compile PROPERTIES PASS_REGULAR_EXPRESSION "parallel_compile: OK")
+    set(_mg_vs_project "$<TARGET_PROPERTY:mg_core,BINARY_DIR>/mg_core.vcxproj")
+else()
+    set(_mg_vs_project "")
 endif()
+add_test(NAME build.parallel_compile
+         COMMAND ${CMAKE_COMMAND} "-DPROJECT_FILE=${_mg_vs_project}"
+                 "-DENABLED=${MIDIGENESIS_VS_PARALLEL_COMPILE}" "-DPROCESSES=${MIDIGENESIS_VS_COMPILE_PROCESSES}"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/parallel_compile_test.cmake")
+set_tests_properties(build.parallel_compile PROPERTIES PASS_REGULAR_EXPRESSION "parallel_compile: OK"
+                     SKIP_REGULAR_EXPRESSION "parallel_compile: SKIP")
 # B6: the configure-time Qt-free core guard (cmake/MidiGenesisQtFreeGuard.cmake) fires for Qt and network links reached
 # directly, transitively, through imported targets, inside generator expressions and as library files.
 add_test(NAME build.qt_free_core_guard
