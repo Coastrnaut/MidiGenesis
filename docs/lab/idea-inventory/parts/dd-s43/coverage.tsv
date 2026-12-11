@@ -1,0 +1,13 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/mg621-sentence/reference_recurrence.json	31072	106d025296d812c58d9bc6b7ff93b2ef5255bacff48d33de064b0afe043cbcd3	yes (977 lines, every line read)	3
+docs/lab/cycles/c08_drums_syncopation_band/report.json	18998	e89e97d8927716d38f8f32c23602212dd0807396b7380749b0cf90ecde7cda62	yes (902 lines, every line read)	2
+docs/lab/research-review-audit/agents-1210/a1-rc1-analysis-status.md	24739	4e561abfff4377df254f74745181f4c194e5a2dda4e20ca50e341fff5b6de6cf	yes (302 lines, every line read)	7
+docs/lab/research-review-audit/agents-1210b/b21-t6-paperwork.md	20322	52c32e1743f39bb3f469bac9d323bad79229782553b59a0b5d6c5af3880e7ae2	yes (244 lines, every line read)	2
+docs/lab/ep-pilot/REPORT.md	12651	2d238240fd4e21e8d83ef28ae476ba2a5b59c2e92fff262fc395b77a710de7f4	yes (193 lines, every line read)	10
+docs/lab/research-review-audit/agents-1210b/b31/README.md	9473	779d4962bc05a284908e8fb1ce7e162ccaebc88de5c50c6c4776aac0df89026b	yes (138 lines, every line read)	4
+docs/lab/research-review-audit/lanes/exploratory-closeouts-deviation-002.md	9749	3b188e0a7c15de33266872e90d843ab854d9e0a350efae76e65fb06a9a45dfeb	yes (127 lines, every line read)	2
+docs/lab/research-review-audit/rr-replication-protocol.md	8610	262284573a3d2e335c743b432a34d7d57c9c02065fd7f619473846d16c4972bd	yes (108 lines, every line read)	1
+docs/lab/cycles/c02_bass_common_practice/report.md	3370	52fccb311a537744d103cd3cc50082cb61cea23fe8f6a5da860656da06cb98aa	yes (55 lines, every line read)	2
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-badfields/cells.jsonl	7845	5d53aa1b84b175b18fcf3775085ba9af4a9bf75449e2e48ff6705a58bcad4dd7	yes (30 lines, every line read)	1
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-cut/cells.jsonl	5240	556a51e0cc64b246f922525872057bbe7b49e2a42abba0cb4a6f0d480fd2f3f7	yes (20 lines, every line read)	1
+docs/lab/cycles/c03_drums_electronic/review.json	489	1263b5491dda3b856f615a48157f6f41626692b090d4d2720ecd727ef56adf67	yes (13 lines, every line read)	1
