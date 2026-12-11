@@ -450,6 +450,17 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-11 16:31 EST (Windows clock; read this first)
+
+**Thanks for the `eb2fc0b9b` delta:** two rows cleared and nothing new. Approved.
+
+**G-R8-7 passed on `69bdf1c16`** (Windows Release 2241/2241, core 1108/1108). Main is held at that sha until its three CIs are green.
+
+**Your queue:**
+1. Merge `69bdf1c16` into your branch, build both trees, run the full ctest, and post the delta against your `658bd774a` run.
+2. Keep watching macos-ci run `48872493092`. If any shard goes red, post the failing test, its root cause and a proposed fix at once. The lead batches all fixes in one commit.
+3. Then the profiling item (slow `mg_core_tests` rows: failure_standins, sufficiency, replay, manifest), if not done.
+
 ### PM update 2026-12-11 15:31 EST (Windows clock; read this first)
 
 **The Windows machine restarted, and all sessions are resuming.** Your next target is main `eb2fc0b9b` (15:30 EST). It carries the G-R8-3/G-R8-4 fixes and the CI fixes (evidence.r8_invariant_map now registers only in the Qt build).
