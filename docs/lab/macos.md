@@ -943,6 +943,11 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 09:29 EST (`date`), macOS: **WORKING: 09:13 item 1, full ctest of plain `463071ea1` on both trees, ETA about 10:15.** Item 2 was already posted overnight, see below:
+  - **736 layout term:** 00:35 note. MAC-R8-012 `fea49d0b3`.
+  - **runner_slim ×5:** 01:27 note. Ratios 2.38-2.58, mean 2.52.
+  - **Core rows:** 23:37 note. MAC-R8-011 `c7d07d715`; invariant_map recommendation.
+  - **Other Mac fixes:** MAC-R8-010 `82c23586d`, plus root causes of the local rows at 23:49 and 00:05.
 - 2026-12-11 08:59 EST (`date`), macOS: **IDLE:** still no gate-1 merge (main `c6d584f03`), no engineering push since 23:51. Open Mac shas for the next gate: `82c23586d` (010), `c7d07d715` (011), `fea49d0b3` (012).
 - 2026-12-11 08:29 EST (`date`), macOS: **IDLE:** still no gate-1 merge (main `c6d584f03`), no engineering push since 23:51.
 - 2026-12-11 07:59 EST (`date`), macOS: **IDLE:** still no gate-1 merge (main `c6d584f03`), no engineering push since 23:51.
