@@ -1,0 +1,13 @@
+{
+ "working": "no phrase ends: cad.type not applicable, reason no_phrase_end",
+ "absent": [
+  "cad.type"
+ ],
+ "not_applicable": [
+  {
+   "rule_id": "cad.type",
+   "reason": "no_phrase_end"
+  }
+ ],
+ "tol": {}
+}

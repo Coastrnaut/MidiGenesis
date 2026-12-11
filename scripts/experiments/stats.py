@@ -66,7 +66,8 @@ def wilson(k, n, z=1.959963984540054):
     d = 1 + z * z / n
     c = (p + z * z / (2 * n)) / d
     h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
-    return (max(0.0, c - h), min(1.0, c + h))
+    # MG-1048 PD-01/PD-01b: the limits at k = 0 and k = n are exactly 0 and 1 (no 1-ULP residue of c -/+ h)
+    return (0.0 if k == 0 else max(0.0, c - h), 1.0 if k == n else min(1.0, c + h))
 
 
 def mcnemar_exact(b, c, alternative="two-sided"):

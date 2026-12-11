@@ -4,7 +4,9 @@
 #include "mg_test_main.h"
 #include <QtTest>
 
+#include <algorithm>
 #include <cmath>
+#include <map>
 #include <numeric>
 
 #include "midigenesis/generators/math.h"
@@ -224,6 +226,73 @@ private slots:
         QVERIFY(droneCoversEnd);
         AmbienceSpec bad = s; bad.bars = 0;
         QVERIFY(!generateAmbience(bad, ctx, rng).ok());
+    }
+    // MG-1108 (FB-028): the swell third follows the sounding chord, else the key scale, else is omitted; a major chord
+    // or major key keeps the major tenth (0, 7, 16) of the earlier rule.
+    void ambienceKeepsMode() {
+        // Swells are the notes that start on a bar and last exactly four bars (drones last eight); grouped by start,
+        // each group lists its intervals above the lowest note.
+        auto swells = [](const Context& ctx, const std::vector<Note>& notes) {
+            std::map<Tick, std::vector<int>> g;
+            for (const auto& n : notes)
+                if (n.duration == ctx.barTick(4) - ctx.barTick(0) && ctx.timeMap.tickToBar(n.start).tickInBar == 0) g[n.start].push_back(n.pitch);
+            std::vector<std::vector<int>> out;
+            for (auto& [t, ps] : g) {
+                std::sort(ps.begin(), ps.end());
+                std::vector<int> iv;
+                for (int p : ps) iv.push_back(p - ps.front());
+                out.push_back(iv);
+            }
+            return out;
+        };
+        auto run = [&](Context ctx, std::uint64_t seed) {
+            RandomStream rng(seed);
+            AmbienceSpec s; s.bars = 64; s.swells = 1.0;
+            auto a = generateAmbience(s, ctx, rng);
+            if (!a.ok()) qFatal("generateAmbience failed");
+            return std::make_pair(a.value(), swells(ctx, a.value()));
+        };
+        const auto withChord = [](Context ctx, int root, std::vector<int> pcs, const std::string& sym) {
+            ChordEvent ch; ch.start = 0; ch.duration = ctx.barTick(64); ch.symbol = sym; ch.root = root; ch.pitchClasses = std::move(pcs);
+            ctx.chords = {ch};
+            return ctx;
+        };
+        // 1. D minor without chords: no F#, every swell third is F (15 semitones above the root).
+        {
+            const auto [notes, sw] = run(dminor(), 11);
+            QVERIFY(!sw.empty());
+            for (const auto& n : notes) QVERIFY2(n.pitch % 12 != 6, "F# in a D minor ambience without chords");
+            for (const auto& iv : sw) QCOMPARE(iv, (std::vector<int>{0, 7, 15}));
+        }
+        // 2. C major without chords: the earlier rule, root, fifth and major tenth.
+        {
+            Context c; c.key = {0, "major"};
+            const auto [notes, sw] = run(c, 11);
+            QVERIFY(!sw.empty());
+            for (const auto& iv : sw) QCOMPARE(iv, (std::vector<int>{0, 7, 16}));
+        }
+        // 3. D minor with a D major chord sounding: the plan asked for the raised third, so F# is kept.
+        {
+            const auto [notes, sw] = run(withChord(dminor(), 2, {2, 6, 9}, "D"), 11);
+            QVERIFY(!sw.empty());
+            for (const auto& iv : sw) QCOMPARE(iv, (std::vector<int>{0, 7, 16}));
+        }
+        // 4. A D5 power chord in D in_sen (no third above D in the scale): root and fifth only.
+        {
+            Context c; c.key = {2, "in_sen"};
+            const auto [notes, sw] = run(withChord(c, 2, {2, 9}, "D5"), 11);
+            QVERIFY(!sw.empty());
+            for (const auto& iv : sw) QCOMPARE(iv, (std::vector<int>{0, 7}));
+        }
+        // 5. D blues without chords (the scale has only the minor third above D): F.
+        {
+            Context c; c.key = {2, "blues"};
+            const auto [notes, sw] = run(c, 11);
+            QVERIFY(!sw.empty());
+            for (const auto& iv : sw) QCOMPARE(iv, (std::vector<int>{0, 7, 15}));
+        }
+        // Determinism: the same seed gives the same notes.
+        QVERIFY(run(dminor(), 5).first == run(dminor(), 5).first);
     }
 
 private:

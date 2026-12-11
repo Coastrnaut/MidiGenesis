@@ -1,0 +1,22 @@
+tools/repo_check/checks/accessibility_gate_report.cpp:153:             return pyt::replaceAll(t, "## Limitations", "The studio is fully accessible.\n\n## Limitations");
+tools/repo_check/checks/keyboard_journey.cpp:339:        {"missing section", [](const std::string& t) { return pyt::replaceAll(t, "## Limitations", "## Limits"); }},
+tools/repo_check/checks/keyboard_journey.cpp:340:        {"marker", [](const std::string& t) { return pyt::replaceAll(t, kMarker, "Nothing to add."); }},
+tools/repo_check/checks/panel_reference.cpp:62:std::string esc(const Value& v) { return pyt::replaceAll(pyt::join(py::split(py::str(v)), " "), "|", "\\|"); }
+tools/repo_check/checks/panel_reference.cpp:257:    for (const auto& u : it["users"].items()) users.push_back(pyt::replaceAll(u.str(), "_", " "));
+tools/repo_check/checks/panel_reference.cpp:339:    const std::vector<std::string> lines = pyt::split(pyt::replaceAll(text, "\r\n", "\n"), '\n');
+tools/repo_check/checks/panel_reference.cpp:519:        {"stale_crlf", nullptr, [](const std::string& d) { return std::optional<std::string>(pyt::replaceAll(d, "\n", "\r\n")); }, "",
+tools/repo_check/checks/prompt_kit_ab.cpp:106:        {"drop arm v1", [](const S& t) { return pyt::replaceAll(t, "plan.system v1", "plan.system vX"); }},
+tools/repo_check/checks/prompt_kit_ab.cpp:107:        {"drop Qwen", [](const S& t) { return pyt::replaceAll(t, "local Qwen", "local model"); }},
+tools/repo_check/checks/prompt_kit_ab.cpp:112:        {"no no-claim", [](const S& t) { return pyt::replaceAll(t, "No benefit is claimed", "Benefit pending"); }},
+tools/repo_check/checks/prompt_kit_ab.cpp:115:        {"status changed", [](const S& t) { return pyt::replaceAll(t, "defined, not run", "run"); }},
+tools/repo_check/checks/scripted_journeys.cpp:185:        const std::string body = pyt::replaceAll(*doc, kDisclaimer, "");
+tools/repo_check/checks/scripted_journeys.cpp:266:    out.push_back({"claim", rep, pyt::replaceAll(good, "## Limitations", "Participants liked it.\n\n## Limitations")});
+tools/repo_check/checks/songwriter_guide_ab.cpp:137:        {"drop arm B", [](const S& t) { return pyt::replaceAll(t, "plan.system v3", "plan.system v9"); }},
+tools/repo_check/checks/songwriter_guide_ab.cpp:138:        {"drop Qwen", [](const S& t) { return pyt::replaceAll(t, "local Qwen", "a local model"); }},
+tools/repo_check/checks/songwriter_guide_ab.cpp:139:        {"drop seed 3", [](const S& t) { return pyt::replaceAll(t, "Seeds 1, 2 and 3", "Seeds 1 and 2"); }},
+tools/repo_check/checks/songwriter_guide_ab.cpp:141:        {"status run", [](const S& t) { return pyt::replaceAll(t, "**Status**: defined, not run", "**Status**: run"); }},
+tools/repo_check/checks/songwriter_guide_ab.cpp:144:        {"no-claim removed", [](const S& t) { return pyt::replaceAll(t, "No benefit is claimed", "Benefit is expected"); }},
+tools/repo_check/checks/songwriter_guide_ab.cpp:145:        {"capped section removed", [](const S& t) { return pyt::replaceAll(t, "## Owner-capped real runs", "## Later runs"); }},
+tools/repo_check/checks/task_analysis.cpp:159:    const auto lines = pyt::split(pyt::replaceAll(text, "\r\n", "\n"), '\n');
+tools/repo_check/checks/task_success.cpp:457:    const auto shown = [](std::string s) { return pyt::replaceAll(s, "\n", "\\n"); };
+tools/repo_check/checks/ux_trust.cpp:289:                if (!pyt::writeText(docPath, pyt::replaceAll(*text, cur, gen))) throw InputError("cannot write trust-language.md");

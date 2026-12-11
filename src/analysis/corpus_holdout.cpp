@@ -1,13 +1,13 @@
 // MG-913: holdout seal verification of scripts/experiments/corpus.py (MG-776, R6-235), read-only. Reads
-// tests/fixtures/r6/holdout (sealed.sha256, the unsealed files, unseal.json), the evidence-build record and, once
+// tests/fixtures/r6/holdout (sealed.sha256, the unsealed files, unseal.json), the given evidence-build record and, once
 // unseal.json exists, three read-only git queries through GitQuery. Never the sealed holdout folder or its backup.
 #include <algorithm>
-#include <regex>
 #include <set>
 
 #include "corpus_util.h"
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/simple_id.h"
 
 namespace mg::analysis::corpus {
 
@@ -17,9 +17,31 @@ namespace {
 
 const std::string kHashes = std::string(kHoldoutDir) + "/sealed.sha256";
 const std::string kUnseal = std::string(kHoldoutDir) + "/unseal.json";
-constexpr const char* kEvidenceBuild = "docs/lab/engineering/rounds/round6/evidence-build.json";
 
 using Entries = std::vector<std::pair<std::string, std::string>>;  // (sha256, path)
+
+// MG-1032: `<64 lower hex>  <briefs|sidecars|songs>/<name>`, name of [A-Za-z0-9._-]+ and not "." or ".." (was a regex).
+bool parseHashLine(const std::string& line, std::string* sha, std::string* path) {
+    if (line.size() < 66 || !mg::ids::isLowerHex(std::string_view(line).substr(0, 64), 64) || line.compare(64, 2, "  ") != 0) return false;
+    const std::string rel = line.substr(66);
+    const auto slash = rel.find('/');
+    if (slash == std::string::npos) return false;
+    const std::string folder = rel.substr(0, slash), name = rel.substr(slash + 1);
+    if (folder != "briefs" && folder != "sidecars" && folder != "songs") return false;
+    if (name.empty() || name == "." || name == "..") return false;
+    for (const char c : name)
+        if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-')) return false;
+    *sha = line.substr(0, 64);
+    *path = rel;
+    return true;
+}
+
+// `set <64 lower hex>`.
+bool parseSetLine(const std::string& line, std::string* sha) {
+    if (line.size() != 68 || line.compare(0, 4, "set ") != 0 || !mg::ids::isLowerHex(std::string_view(line).substr(4), 64)) return false;
+    *sha = line.substr(4);
+    return true;
+}
 
 std::pair<Entries, std::string> holdoutHashes(const fs::path& root) {
     const fs::path p = (root / kHashes).lexically_normal();
@@ -37,18 +59,16 @@ std::pair<Entries, std::string> holdoutHashes(const fs::path& root) {
             lines.push_back(text.substr(start, i - start));
             start = i + 1;
         }
-    static const std::regex lineRe("^([0-9a-f]{64})  ((?:briefs|sidecars|songs)/[A-Za-z0-9._-]+)$");
-    static const std::regex setRe("^set ([0-9a-f]{64})$");
     const std::string malformed = kHashes + " malformed: expected '<sha256>  <path>' lines and a final 'set <sha256>'";
-    if (text.find('\r') != std::string::npos || lines.size() < 3 || !lines.back().empty() ||
-        !std::regex_match(lines[lines.size() - 2], setRe))
+    std::string setHash;
+    if (text.find('\r') != std::string::npos || lines.size() < 3 || !lines.back().empty() || !parseSetLine(lines[lines.size() - 2], &setHash))
         fail("corpus.holdout_record", malformed);
     Entries entries;
     std::string body;
     for (std::size_t n = 0; n + 2 < lines.size(); ++n) {
-        std::smatch m;
-        if (!std::regex_match(lines[n], m, lineRe)) fail("corpus.holdout_record", kHashes + " line " + std::to_string(n + 1) + " malformed");
-        entries.push_back({m[1].str(), m[2].str()});
+        std::string sha, path;
+        if (!parseHashLine(lines[n], &sha, &path)) fail("corpus.holdout_record", kHashes + " line " + std::to_string(n + 1) + " malformed");
+        entries.push_back({sha, path});
         body += (n ? "\n" : "") + lines[n];
     }
     std::vector<std::string> paths;
@@ -57,9 +77,6 @@ std::pair<Entries, std::string> holdoutHashes(const fs::path& root) {
     std::sort(sortedUnique.begin(), sortedUnique.end());
     sortedUnique.erase(std::unique(sortedUnique.begin(), sortedUnique.end()), sortedUnique.end());
     if (paths != sortedUnique) fail("corpus.holdout_record", kHashes + " paths not sorted or duplicated");
-    std::smatch sm;
-    std::regex_match(lines[lines.size() - 2], sm, setRe);
-    const std::string setHash = sm[1].str();
     if (sha256Hex(body) != setHash) fail("corpus.holdout_record", kHashes + " set hash does not recompute");
     return {entries, setHash};
 }
@@ -91,8 +108,7 @@ std::vector<std::string> extraFiles(const fs::path& root, const Entries& entries
     return out;
 }
 
-Json evidenceSourceCommit(const fs::path& root) {
-    const fs::path p = (root / kEvidenceBuild).lexically_normal();
+Json evidenceSourceCommit(const fs::path& p) {
     auto t = readText(utf8Of(p));
     if (!t.ok()) return Json();
     auto j = Json::parse(t.value());
@@ -116,10 +132,13 @@ Json summary(const std::string& outcome, const Entries& entries, const std::stri
 
 }  // namespace
 
-Result<Json> holdoutVerify(const std::string& rootText, GitQuery& git) {
+Result<Json> holdoutVerify(const std::string& rootText, const std::string& evidenceBuildPath, GitQuery& git) {
     try {
         const fs::path root = absoluteOf(rootText);
         guardPath(root);
+        if (evidenceBuildPath.empty()) fail("corpus.source", "the evidence-build record was not given");
+        const fs::path evidenceBuild = absoluteOf(evidenceBuildPath);
+        guardPath(evidenceBuild);
         const auto [entries, setHash] = holdoutHashes(root);
         const auto extra = extraFiles(root, entries);
         std::error_code ec;
@@ -144,7 +163,7 @@ Result<Json> holdoutVerify(const std::string& rootText, GitQuery& git) {
         if (!mismatched.empty() || !pyEqual(record["set_sha256"], Json(setHash)))
             return summary("holdout_hash_mismatch", entries, setHash, mismatched.empty() ? std::vector<std::string>{"set_sha256 in unseal.json"} : mismatched);
         if (!extra.empty()) return summary("holdout_files_unexpected", entries, setHash, extra);
-        const Json source = evidenceSourceCommit(root);
+        const Json source = evidenceSourceCommit(evidenceBuild);
         if (source.isNull() || !pyEqual(record["evidence_source_commit"], source))
             return summary("unseal_not_after_freeze", entries, setHash, {"evidence_source_commit differs from the evidence-build record"});
         auto added = git.addedCommits(kUnseal);

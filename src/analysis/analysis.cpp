@@ -651,7 +651,7 @@ const std::vector<WeightProfile>& genreWeightProfiles() {
         };
         const std::map<std::string, double> common = commonWeights();
         auto with = [&](std::map<std::string, double> extra) { auto w = common; for (auto& [k, x] : extra) w[k] = x; return w; };
-        make("progressive_trance", with({{"rhythm.groove_consistency", 2}, {"arrangement.section_contrast", 1}}), {{"rhythm.syncopation", 0.3}});
+        make("progressive_trance", with({{"rhythm.groove_consistency", 2}, {"arrangement.section_contrast", 1}}), {});  // MG-1058: the syncopation target had no weight and never contributed
         make("techno", with({{"rhythm.groove_consistency", 3}, {"longform.repetition_balance", 2}, {"melody.pitch_entropy", 1}}), {{"melody.pitch_entropy", 0.3}});
         make("ambient", with({{"harmony.dissonance_rate", 1}, {"arrangement.polyphony", 1}, {"rhythm.meter_coherence", 0.5}}), {{"harmony.dissonance_rate", 0.05}});
         make("synthwave", with({{"rhythm.groove_consistency", 1}, {"melody.contour_variety", 1}}), {});

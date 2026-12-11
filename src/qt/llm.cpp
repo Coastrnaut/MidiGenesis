@@ -554,7 +554,7 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
     if (token && !token->trimmed().isEmpty()) hr.headers.push_back({"authorization", "Bearer " + token->trimmed().toUtf8()});
     else token.reset();
     auto scrub = [&token](StructuredResponse r) {
-        if (token) r.failure.message = redactSecrets(QString::fromStdString(r.failure.message), {token->trimmed()}).toStdString();
+        r.failure.message = scrubFailureMessage(r.failure.message, token ? QStringList{token->trimmed()} : QStringList{});  // MG-1080
         return r;
     };
     hr.body = buildChatCompletionsBody(req, model, cfg_.temperature, cfg_.topP);  // MG-179: shared with the payload preview

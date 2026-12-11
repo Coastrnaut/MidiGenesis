@@ -8,6 +8,31 @@
   ],
   "rules": [
     {
+      "glob": "tests/oracles/fileformat/contract/*",
+      "class": "input",
+      "why": "MG-1037 (Round 8 F11-1) SMF oracle contract: manifest.sha256 pins the hand-typed fixture bytes (contract/mid) and the nine G17 corrupt files with the S6 values, and README.md cites the S6 source digest; provenance of test input checked by oracle.smf_contract, not an output pin"
+    },
+    {
+      "glob": "tests/daw/fixtures/*/inputs/manifest.json",
+      "class": "input",
+      "why": "MG-1088 (Round 8 F22-1) DAW report fixtures: each run directory's inputs/manifest.json names the SHA-256 of its hand-made odd_meter.mid, which mg_repo_check daw-reaper-reports verifies before comparing; provenance of test input, not an output pin"
+    },
+    {
+      "glob": "tests/oracles/stats_methods/contract/*",
+      "class": "input",
+      "why": "MG-1047 (Round 8 F34) independent statistics oracle contract: manifest.sha256 pins the hand-written goldens, planted and invalid case files; provenance of test input checked by oracle.stats_methods_contract, not an output pin"
+    },
+    {
+      "glob": "tests/oracles/theory/contract/*",
+      "class": "input",
+      "why": "MG-1049 (Round 8 F34) independent theory oracle contract: manifest.sha256 pins the hand-written notes, expected and planted files; provenance of test input checked by oracle.theory_contract, not an output pin"
+    },
+    {
+      "glob": "tests/oracles/lock/contract/*",
+      "class": "input",
+      "why": "MG-1102 (Round 8) independent lock and edit-cost oracle contract: manifest.sha256 pins the hand-typed hex listings, the derived mid fixtures and expected.json; provenance of test input checked by oracle.lock_contract, not an output pin"
+    },
+    {
       "glob": "tests/r6/*/fixtures/MANIFEST.json",
       "class": "input",
       "why": "MG-976..982 (Round 7 HD/HE) entry fixture manifests (mg.r7.entry_fixtures/1): the sha256 of each captured or planted fixture file, provenance of the test input, not an output pin; research.r6_eNN checks the files against them"
@@ -55,6 +80,96 @@
       "glob": "tests/evidence/entries/m4/fixtures/captures/manifest.json",
       "class": "input",
       "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "glob": "tests/evidence/sources/fixtures/*/evidence/literature/*.json",
+      "class": "input",
+      "why": "MG-1017 (Round 8 F36) sources check hand fixtures: cache_sha256 of a claim link is a planted recorded hash (repeated digits) that only decides the provenance gate (a hash is recorded or not), test input, not an output pin"
+    },
+    {
+      "glob": "tests/evidence/entries/crosswalk/entries.tsv",
+      "class": "input",
+      "why": "MG-1015 (Round 8 F31-A) 42-entry crosswalk: frozen_sha256 is the sha256 of each registered entry's frozen registration file, copied from the registration files as provenance and compared by evidence.r8_crosswalk against them; test input, not an output pin"
+    },
+    {
+      "glob": "tests/evidence/entries/crosswalk/crosswalk_selftest.cmake",
+      "class": "input",
+      "why": "MG-1015 (Round 8 F31-A) crosswalk self-test: the all-zero frozen_sha256 is a planted wrong registration hash written into a planted crosswalk so the check must refuse it; test input only"
+    },
+    {
+      "glob": "tests/fixtures/native/*_fixture_data.inc",
+      "class": "input",
+      "why": "MG-1035 (Round 8 F25) native fixture data: the exact bytes of the recorded entry files written by the native fixture writer, generated from the recorded archive; the sha256 literals are the recorded manifest and case-file hashes (provenance of the test input, checked by research.r8_e07_native against tests/r6/e07/recorded/manifest.json), not an output pin"
+    },
+    {
+      "glob": "tests/governance/gate_waiver_test.cmake",
+      "class": "input",
+      "why": "CR-01 gate waiver self-test: the all-zero sha256 is a planted wrong waiver hash that mg_ledger record must refuse; test input only"
+    },
+    {
+      "glob": "tests/governance/r8/recorded_history.cmake",
+      "class": "input",
+      "why": "MG-1035 (Round 8 F25) recorded-history self-test: the all-zero and all-one sha256 values are planted wrong archive hashes in a planted registry, which the check must refuse (HASH, MISSING); test input only"
+    },
+    {
+      "glob": "tests/evidence/kit/legacy/*.json",
+      "class": "input",
+      "why": "MG-1042 planted legacy registry copy (evidence_registry.json form): planted entry_sha256 and experiments_sha256 values (repeated a, b, c), test input only"
+    },
+    {
+      "glob": "tests/evidence/kit/catalogs/*.json",
+      "class": "input",
+      "why": "MG-1042 dev brief-set catalog: planted brief-set sha256 values (repeated 1, 2), test input only; MG-1043 brief-sets-run.json holds the LF sha256 of tests/evidence/kit/briefs/*.json, which kit plan checks (a changed briefs file is refused by evidence.r8_kit_ops_plan)"
+    },
+    {
+      "glob": "tests/evidence/kit/records/*.json",
+      "class": "input",
+      "why": "MG-1044 planted dev brief manifest and pins (lock-set, context, scope and record-pin hashes as repeated two-digit planted values), test input only"
+    },
+    {
+      "glob": "tests/evidence/kit/records/*/attempts.jsonl",
+      "class": "input",
+      "why": "MG-1044 planted attempt records of the fidelity families (planted lock, template, context, scope, request, base and output hashes, repeated two-digit values); the verdicts come from the hand-written expected.json beside each file"
+    },
+    {
+      "glob": "tests/evidence/kit/records.cmake",
+      "class": "input",
+      "why": "MG-1044 records driver: planted lock and first-request hashes written into the sanitize fixture to show the view keeps them"
+    },
+    {
+      "glob": "tests/evidence/kit/verify/midi.sha256",
+      "class": "input",
+      "why": "MG-1045 planted SMF fixtures: sha256 of the bytes mg_kit_hex2bin builds from each commented hex listing under tests/evidence/kit/verify (rev10 S-1/S-2 cases, round trip, faults, packet sources); evidence.r8_kit_ver_* refuses a built fixture that does not match"
+    },
+    {
+      "glob": "tests/evidence/kit/promote/*.json",
+      "class": "input",
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "glob": "tests/fixtures/scoped/*",
+      "class": "determinism",
+      "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
+    },
+    {
+      "glob": "tests/evidence/kit/goldens/generate.sha256",
+      "class": "determinism",
+      "why": "MG-1043 kit generate_strategy/1 golden: sha256 of song.mid for dev-gen brief 0 seed 5 (strategy motif_sequence_up, 2 bars, master seed 11); evidence.r8_kit_ops_generate runs the plan twice and compares both artifacts with it, so a change needs a new golden with a reason, never an edit in place"
+    },
+    {
+      "glob": "tests/evidence/kit/goldens/*.json",
+      "class": "input",
+      "why": "MG-1042 hand-written kit migrate and kit map goldens: the planted entry hashes, the planted registry copy's sha256 and the successor definition's sha256 copied as provenance; the files are compared byte for byte by evidence.r8_kit_def_migrate and _map, not pinned here"
+    },
+    {
+      "glob": "tests/evidence/audit/audit.cmake",
+      "class": "input",
+      "why": "MG-1110 brief overlap audit tests: two planted 32-byte HMAC keys written to key.hex and one planted 64-hex token for the key-leak scan; test input only, never an output pin"
+    },
+    {
+      "glob": "tests/evidence/audit/rules-*.json",
+      "class": "input",
+      "why": "MG-1110 audit rules files (mg.audit.rules/1): rules_doc_sha256 is the provenance hash of the research rules document the file was written from; test input, not an output pin"
     },
     {
       "glob": "tests/evidence/entries/e56/*.json",
@@ -306,6 +421,11 @@
       "why": "MusicXML output pins of scores without tempo/key changes: byte-exact output of fixed inputs"
     },
     {
+      "glob": "tests/core_standalone/rhythm_guide_check.cpp",
+      "class": "determinism",
+      "why": "MG-1063 (Round 8 F18-a) song engine parity pins: SMF sha256 of composeSong for 5 presets x seeds 1 and 7 taken before the coordinated kick-bass route and the MG-1066 shared role runner; the default output must stay byte-identical"
+    },
+    {
       "glob": "tests/core_standalone/stress_fixtures_check.cpp",
       "class": "determinism",
       "why": "seeded stress fixture generator output hashes: byte-exact generator determinism"
@@ -324,6 +444,11 @@
       "glob": "tests/scripts/test_workspace_schema.cpp",
       "class": "determinism",
       "why": "workspace schema migration digests (independent schema oracle, converted to C++ by MG-967): immutable migrations"
+    },
+    {
+      "glob": "tests/scripts/test_workspace_sqlite_oracle_native.cpp",
+      "class": "determinism",
+      "why": "MG-1083h native SQLite workspace oracle: hand-pinned digests of the ten shipped migrations and the planted all-zero digest; immutable migrations"
     },
     {
       "glob": "tests/unit/test_project.cpp",
@@ -513,6 +638,16 @@
       "glob": "tests/fixtures/records/*",
       "class": "input",
       "why": "owner 2026-12-05: byte copies of recorded reports from the local-only .autonomy/evidence/ (provenance hashes inside the records, read as test input)"
+    },
+    {
+      "glob": "tests/ledger_cpp/spec_history/citation.cmake",
+      "class": "input",
+      "why": "MG-1003 spec history citation driver: the all-zero sha256 is a planted wrong record digest written into a copied citation file (the verify negative case), test input only"
+    },
+    {
+      "glob": "tests/ledger_cpp/spec_lifecycle/refusal.cmake",
+      "class": "input",
+      "why": "MG-1086 spec lifecycle refusal driver: the all-zero sha256 is a planted wrong plan-file digest written into a plan that apply must refuse on the real tree (it never matches any file), test input only"
     },
     {
       "glob": "tests/ledger_cpp/fixtures/gate-manifest-*.json",
@@ -897,7 +1032,7 @@
     {
       "path": "tests/cli/studio/toolsafety/census.golden.json",
       "class": "behaviour",
-      "count": 194,
+      "count": 200,
       "property_check": {
         "test": "governance.r6_role_subset_census",
         "what": "rebuilds the census from the compiled-in registries, song tools and role tables and requires it to equal the golden byte for byte"
@@ -912,6 +1047,29 @@
         "e74a98253232debadec62c43a7bf52877571ebbbeac450d791937db04d6e498f"
       ],
       "why": "MG-830: SMF export version 3 bytes of clean_major.mgl seed 1 (pinned from main fed79d96): the export report never changes the MIDI writer"
+    },
+    {
+      "path": "tests/core/util/file_io_check.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "96b9f6459c75d4da775df463f308060982b4e83a315d06a52eedd613451624a6"
+      ],
+      "why": "MG-1025: SHA-256 of the test's own old-content text, typed by hand; core.util_save_atomic_faults and core.util_save_atomic_kill check that a failed or killed save leaves the old file with this hash; never change in place"
+    },
+    {
+      "path": "tests/core/util/hash_check.cpp",
+      "class": "determinism",
+      "count": 6,
+      "values": [
+        "17a88af83717f68b8bd97873ffcf022c8aed703416fe9b08e0fa9e3287692bf0",
+        "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1",
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0",
+        "cf5b16a778af8380036ce59e7b0492370b249b11e8f07a51afac45037afee9d1",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "why": "MG-1026: published FIPS 180-4 SHA-256 vectors (empty, abc, 448-bit, 896-bit, one million a) and the 300 MiB zero-byte golden computed with CPython hashlib; core.util_hash_vectors and core.util_hash_large_file check mg_core's SHA-256 against them; never change in place"
     },
     {
       "path": "tests/core_standalone/mgl_directives_check.cpp",
@@ -1187,6 +1345,24 @@
       "why": "MG-985: scored-notes and identity SHA-256 (metric seam rule) of the 5 genre dev fixtures (tests/fixtures/mgl/genres) x seeds 1 and 20261203 x engine arms default and boundary-aware, taken from the Windows x64 MSVC Release build after the MG-984 part 1 fixes and before any mg_core part 2 source edit; compared on every platform with no tolerance (reproduction-rules.md); a mismatch is fixed in its own feature (MG-994..MG-999), never by changing a pin"
     },
     {
+      "path": "tests/core_standalone/rhythm_guide_check.cpp",
+      "class": "determinism",
+      "count": 10,
+      "values": [
+        "105c8668d12efcb4b9b574634b75588765f13356da144724be38b67b33743878",
+        "6d46014568c3d1cce6faa6d96ef8b760304e42ff9663498cc5b59de1ce76c52f",
+        "73d9bb8b6b0c5f7897cd57212421145e4d3670bdafc95e532a1884b85697acb8",
+        "8490ad3d0eba573ca2173a72b89bd2bd23e40507aa7b77a9019fb408e491bc11",
+        "96a16abcb0ecafd2090f055b995f832b55ae61e8e3becf0569e4a6a3bdf716d2",
+        "c50e980fb64e0d0bf5098f5d52183d063d5f64c59eebc5d0f6ca64bf7bd764f0",
+        "d8ddcb2d7a0325bb11e9953506fb3d8e3a62f5db2a4b4c2f9a2fb712af347f39",
+        "e4359c2ef3f5d8da62424b65981c8939dadc65291eef2cd651f633c6eaf00869",
+        "ec6225cd8d59440a7178927db29d86609733a0c8e0c2513fa8d7904b3e8ec7ef",
+        "ed6db45b3db370c90c12ab55a144229c20cc36606c6ee775d7f9d087e6ec1452"
+      ],
+      "why": "MG-1063 song engine parity pins (5 presets x seeds 1 and 7), taken before the coordinated route; the default output must stay byte-identical"
+    },
+    {
       "path": "tests/core_standalone/songwriter_guide_check.cpp",
       "class": "behaviour",
       "count": 12,
@@ -1236,6 +1412,36 @@
       "why": "applied workspace schema migration hashes: a migration is immutable once shipped"
     },
     {
+      "path": "tests/daw/fixtures/odd_meter_schema1/inputs/manifest.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1088 (Round 8 F22-1) DAW report fixture: inputs/manifest.json names the SHA-256 of the hand-made odd_meter.mid, which mg_repo_check daw-reaper-reports verifies before comparing; provenance of test input, not an output pin"
+    },
+    {
+      "path": "tests/daw/fixtures/odd_meter_schema2/inputs/manifest.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1088 (Round 8 F22-1) DAW report fixture: inputs/manifest.json names the SHA-256 of the hand-made odd_meter.mid, which mg_repo_check daw-reaper-reports verifies before comparing; provenance of test input, not an output pin"
+    },
+    {
+      "path": "tests/evidence/audit/audit.cmake",
+      "class": "input",
+      "count": 3,
+      "why": "MG-1110 brief overlap audit tests: two planted 32-byte HMAC keys written to key.hex and one planted 64-hex token for the key-leak scan; test input only, never an output pin"
+    },
+    {
+      "path": "tests/evidence/audit/rules-88ef.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1110 audit rules files (mg.audit.rules/1): rules_doc_sha256 is the provenance hash of the research rules document the file was written from; test input, not an output pin"
+    },
+    {
+      "path": "tests/evidence/audit/rules-rev-b.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1110 audit rules files (mg.audit.rules/1): rules_doc_sha256 is the provenance hash of the research rules document the file was written from; test input, not an output pin"
+    },
+    {
       "path": "tests/evidence/build_record/build_record.cmake",
       "class": "input",
       "count": 1,
@@ -1246,6 +1452,18 @@
       "class": "input",
       "count": 10,
       "why": "MG-916 planted evidence-build record template: placeholder fixture, hash-file and binary digests (1111..., 3333..., 0000...); test input"
+    },
+    {
+      "path": "tests/evidence/entries/crosswalk/crosswalk_selftest.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1015 (Round 8 F31-A) crosswalk self-test: the all-zero frozen_sha256 is a planted wrong registration hash written into a planted crosswalk so the check must refuse it; test input only"
+    },
+    {
+      "path": "tests/evidence/entries/crosswalk/entries.tsv",
+      "class": "input",
+      "count": 42,
+      "why": "MG-1015 (Round 8 F31-A) 42-entry crosswalk: frozen_sha256 is the sha256 of each registered entry's frozen registration file, copied from the registration files as provenance and compared by evidence.r8_crosswalk against them; test input, not an output pin"
     },
     {
       "path": "tests/evidence/entries/e02/real/ablate.json",
@@ -2200,6 +2418,177 @@
       "why": "MG-914 freeze test: planted digests written into planted roots (changed hash, deviation entries), test input, not output pins"
     },
     {
+      "path": "tests/evidence/kit/catalogs/brief-sets-dev.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1042 dev brief-set catalog: planted brief-set sha256 values (repeated 1, 2), test input only; MG-1043 brief-sets-run.json holds the LF sha256 of tests/evidence/kit/briefs/*.json, which kit plan checks (a changed briefs file is refused by evidence.r8_kit_ops_plan)"
+    },
+    {
+      "path": "tests/evidence/kit/catalogs/brief-sets-run.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-1042 dev brief-set catalog: planted brief-set sha256 values (repeated 1, 2), test input only; MG-1043 brief-sets-run.json holds the LF sha256 of tests/evidence/kit/briefs/*.json, which kit plan checks (a changed briefs file is refused by evidence.r8_kit_ops_plan)"
+    },
+    {
+      "path": "tests/evidence/kit/goldens/e01-draft.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-1042 hand-written kit migrate and kit map goldens: the planted entry hashes, the planted registry copy's sha256 and the successor definition's sha256 copied as provenance; the files are compared byte for byte by evidence.r8_kit_def_migrate and _map, not pinned here"
+    },
+    {
+      "path": "tests/evidence/kit/goldens/e01-successor-record.json",
+      "class": "input",
+      "count": 4,
+      "why": "MG-1042 hand-written kit migrate and kit map goldens: the planted entry hashes, the planted registry copy's sha256 and the successor definition's sha256 copied as provenance; the files are compared byte for byte by evidence.r8_kit_def_migrate and _map, not pinned here"
+    },
+    {
+      "path": "tests/evidence/kit/goldens/e02-draft.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-1042 hand-written kit migrate and kit map goldens: the planted entry hashes, the planted registry copy's sha256 and the successor definition's sha256 copied as provenance; the files are compared byte for byte by evidence.r8_kit_def_migrate and _map, not pinned here"
+    },
+    {
+      "path": "tests/evidence/kit/goldens/generate.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "29ebfdad23dcd386e745c5fcb9f617bd72e9fe75e4044eaa826e934ae4e1a841"
+      ],
+      "why": "MG-1043 kit generate_strategy/1 golden: sha256 of song.mid for dev-gen brief 0 seed 5 (strategy motif_sequence_up, 2 bars, master seed 11); evidence.r8_kit_ops_generate runs the plan twice and compares both artifacts with it, so a change needs a new golden with a reason, never an edit in place"
+    },
+    {
+      "path": "tests/evidence/kit/legacy/registry-planted.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-1042 planted legacy registry copy (evidence_registry.json form): planted entry_sha256 and experiments_sha256 values (repeated a, b, c), test input only"
+    },
+    {
+      "path": "tests/evidence/kit/promote/brief-sets.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/kit-dev-v2.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-broad.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-notcompared.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-retire.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-score.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-stale.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-supersedes.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-uncited.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-v2.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-valid.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/records.cmake",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1044 records driver: planted lock and first-request hashes written into the sanitize fixture to show the view keeps them"
+    },
+    {
+      "path": "tests/evidence/kit/records/manifest.json",
+      "class": "input",
+      "count": 8,
+      "why": "MG-1044 planted dev brief manifest and pins (lock-set, context, scope and record-pin hashes as repeated two-digit planted values), test input only"
+    },
+    {
+      "path": "tests/evidence/kit/records/pins.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1044 planted dev brief manifest and pins (lock-set, context, scope and record-pin hashes as repeated two-digit planted values), test input only"
+    },
+    {
+      "path": "tests/evidence/kit/records/refusal/attempts.jsonl",
+      "class": "input",
+      "count": 81,
+      "why": "MG-1044 planted attempt records of the fidelity families (planted lock, template, context, scope, request, base and output hashes, repeated two-digit values); the verdicts come from the hand-written expected.json beside each file"
+    },
+    {
+      "path": "tests/evidence/kit/records/s8/attempts.jsonl",
+      "class": "input",
+      "count": 62,
+      "why": "MG-1044 planted attempt records of the fidelity families (planted lock, template, context, scope, request, base and output hashes, repeated two-digit values); the verdicts come from the hand-written expected.json beside each file"
+    },
+    {
+      "path": "tests/evidence/kit/records/s8rate/attempts.jsonl",
+      "class": "input",
+      "count": 240,
+      "why": "MG-1044 planted attempt records of the fidelity families (planted lock, template, context, scope, request, base and output hashes, repeated two-digit values); the verdicts come from the hand-written expected.json beside each file"
+    },
+    {
+      "path": "tests/evidence/kit/records/s9codes/attempts.jsonl",
+      "class": "input",
+      "count": 152,
+      "why": "MG-1044 planted attempt records of the fidelity families (planted lock, template, context, scope, request, base and output hashes, repeated two-digit values); the verdicts come from the hand-written expected.json beside each file"
+    },
+    {
+      "path": "tests/evidence/kit/records/s9mech/attempts.jsonl",
+      "class": "input",
+      "count": 130,
+      "why": "MG-1044 planted attempt records of the fidelity families (planted lock, template, context, scope, request, base and output hashes, repeated two-digit values); the verdicts come from the hand-written expected.json beside each file"
+    },
+    {
+      "path": "tests/evidence/kit/records/seedreq/attempts.jsonl",
+      "class": "input",
+      "count": 59,
+      "why": "MG-1044 planted attempt records of the fidelity families (planted lock, template, context, scope, request, base and output hashes, repeated two-digit values); the verdicts come from the hand-written expected.json beside each file"
+    },
+    {
+      "path": "tests/evidence/kit/verify/midi.sha256",
+      "class": "input",
+      "count": 45,
+      "why": "MG-1045 planted SMF fixtures: sha256 of the bytes mg_kit_hex2bin builds from each commented hex listing under tests/evidence/kit/verify (rev10 S-1/S-2 cases, round trip, faults, packet sources); evidence.r8_kit_ver_* refuses a built fixture that does not match"
+    },
+    {
       "path": "tests/evidence/registry/registry.cmake",
       "class": "input",
       "count": 1,
@@ -2562,10 +2951,23 @@
       "why": "MG-915 planted run folders: manifest entry and output digests the deviation report reads; test input"
     },
     {
+      "path": "tests/evidence/sources/fixtures/claims/evidence/literature/C01.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1017 (Round 8 F36) sources check hand fixtures: cache_sha256 of a claim link is a planted recorded hash (repeated digits) that only decides the provenance gate (a hash is recorded or not), test input, not an output pin"
+    },
+    {
+      "path": "tests/evidence/sources/fixtures/recount/evidence/literature/C02.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1017 (Round 8 F36) sources check hand fixtures: cache_sha256 of a claim link is a planted recorded hash (repeated digits) that only decides the provenance gate (a hash is recorded or not), test input, not an output pin"
+    },
+    {
       "path": "tests/fixtures/catalog_baseline_118.json",
       "class": "determinism",
-      "count": 118,
+      "count": 119,
       "values": [
+        "021a6489e5086fe0d2b239dbf24a4ca55f35640174d170413e9d9c4102c09539",
         "02ff394b058f5d7f92baf1a601b1ac0b7c857858c73863620d907af56a0c5ef8",
         "07954042aef308a5fbf078218c5c8dbdeabe83599c69c18975a42b2c80f98963",
         "09790f9b4d6fb6dc24635707414d362f1509efb1c90b871a1ad86a3a8992be7b",
@@ -2690,7 +3092,7 @@
     {
       "path": "tests/fixtures/mcp/interop/tools.catalog.txt",
       "class": "behaviour",
-      "count": 80,
+      "count": 83,
       "property_check": {
         "test": "mcp.stdio_modern",
         "what": "protocol shape (ids, jsonrpc, one of result/error, line count, stderr) and the shared tool catalogue"
@@ -2774,6 +3176,12 @@
       "class": "input",
       "count": 3,
       "why": "provenance: published SHA-256 of the vendored MusicXML XSD files"
+    },
+    {
+      "path": "tests/fixtures/native/e07_fixture_data.inc",
+      "class": "input",
+      "count": 75,
+      "why": "MG-1035 (Round 8 F25) native fixture data: the exact bytes of the recorded entry files written by the native fixture writer, generated from the recorded archive; the sha256 literals are the recorded manifest and case-file hashes (provenance of the test input, checked by research.r8_e07_native against tests/r6/e07/recorded/manifest.json), not an output pin"
     },
     {
       "path": "tests/fixtures/perf/baseline_bad_stats.json",
@@ -4950,6 +5358,42 @@
       "why": "chore C48-2 runtime pin sets: `studio stats` captures that differ on that C runtime from tests/r6/stats/r7/captures (floating point only), recorded by record.cmake; curve and SVG hashes are outputs"
     },
     {
+      "path": "tests/fixtures/scoped/T_S.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "4539a655d326b9173eeb068ccf282eaaa374dc605c57ac0cc8131531f31e229c"
+      ],
+      "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_S.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "fd5e7b0267e4ac2d2834706651aa0decfb3be9d9ac1ff1418ee0950157a544ed"
+      ],
+      "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "4539a655d326b9173eeb068ccf282eaaa374dc605c57ac0cc8131531f31e229c"
+      ],
+      "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "309f9ae854b01cf5609b401160c9e6b012df7a2c40fc105ab81c1a0ac969c8e9"
+      ],
+      "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
+    },
+    {
       "path": "tests/fixtures/workspace/schema/v1_negative.sql",
       "class": "input",
       "count": 20,
@@ -5328,6 +5772,50 @@
         "fe9d9051702afa9ef55fa28506197a2b89045ec3b357a99b54116cc02b6be1db"
       ],
       "why": "RP-180 #7 X1 census: input and SMF bytes of the paper's X1 compile/generate runs (regression.x1_census); a change is a new hashes_v(N+1).tsv with a reason (paper determinism pin)"
+    },
+    {
+      "path": "tests/governance/gate_waiver_test.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "CR-01 gate waiver self-test: the all-zero sha256 is a planted wrong waiver hash that mg_ledger record must refuse; test input only"
+    },
+    {
+      "path": "tests/governance/r8/mg965_reconciliation.tsv",
+      "class": "input",
+      "count": 5,
+      "why": "MG-1082 MG-965 reconciliation record: sha256 of the LF-normalised bytes of each reconciled Python file (provenance of the reconciled state, recomputed and compared by mg_repo_check python-census), not an output pin"
+    },
+    {
+      "path": "tests/governance/r8/recorded_history.cmake",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1035 (Round 8 F25) recorded-history self-test: the all-zero and all-one sha256 values are planted wrong archive hashes in a planted registry, which the check must refuse (HASH, MISSING); test input only"
+    },
+    {
+      "path": "tests/governance/r8/resources_digests.cmake",
+      "class": "determinism",
+      "count": 18,
+      "values": [
+        "13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53",
+        "2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e",
+        "36b37f3f5d6bccea52753a4b85a8aa7f0d2e36564c2974a20dd590970a34df81",
+        "53d48330593c5ee704b4c3b5ca951e022280949a2d23ec28f1dc95bdb0ae1f70",
+        "5d7066f11a5ad2ebb1824ff03282547503c0272c47f63e46f67207a8f9d47aa7",
+        "6c0a4248de316025df8084aff3812aff299e2b73b7c12d5c89f537818eb1a093",
+        "7b5af6da60dcaff995c3f50dfc0f6017ede29f1d03be1f34c7e42d1ba6e77d30",
+        "9d926eb0fbcc7fffcefd3fb61e0cb27635375df20736a052763b47dd1a8425c7",
+        "a555b0ff447e6e167c4b65ef477ca982dd931e3acfc6042a07f3b5ee16e9d9b6",
+        "b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb",
+        "b60c3a8bd252a1f07ec9479aff903d11fb6a96910fee2cc5b4399bb826e4160d",
+        "c4c29cd92e8c19eeb248fc05149941967415c5aa9278cc8105457cc40465e9f7",
+        "c55cdbe84e5e6c1773a82d7c2600e06557e1a73865a676a2a0a550d83e3b1f5e",
+        "ca974f346cf70c6369c1e6f093fa3061a31d68e76cb787a38429bdec140b4bb5",
+        "d6e896b49be766c912fab1e9734ca1b1f374e4ee9156ea706e9c502f7ac01e30",
+        "ede90d197759c9c6995e32bdfa5eef80809591b771a2cb9426a905d736f4edc2",
+        "efa64ca91e7b2fcc54050e790f451476198dab36db5c5967cf2e4f6be56966bd",
+        "f19bb2349f2da46c1a06197eafd12d21d91ecbe6b5f440e24b252d7a983dc819"
+      ],
+      "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place"
     },
     {
       "path": "tests/harness/selftest/harness_selftest.cpp",
@@ -6091,6 +6579,66 @@
       "class": "input",
       "count": 6,
       "why": "owner 2026-12-05: byte copies of recorded gate manifests (log SHA-256 per step), input of the mg_ledger record and validate cases"
+    },
+    {
+      "path": "tests/ledger_cpp/spec_history/citation.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1003 spec history citation driver: the all-zero sha256 is a planted wrong record digest written into a copied citation file (the verify negative case), test input only"
+    },
+    {
+      "path": "tests/ledger_cpp/spec_lifecycle/refusal.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1086 spec lifecycle refusal driver: the all-zero sha256 is a planted wrong plan-file digest written into a plan that apply must refuse on the real tree (it never matches any file), test input only"
+    },
+    {
+      "path": "tests/oracles/fileformat/contract/README.md",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1037 (Round 8 F11-1) SMF oracle contract: manifest.sha256 pins the hand-typed fixture bytes (contract/mid) and the nine G17 corrupt files with the S6 values, and README.md cites the S6 source digest; provenance of test input checked by oracle.smf_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/fileformat/contract/manifest.sha256",
+      "class": "input",
+      "count": 35,
+      "why": "MG-1037 (Round 8 F11-1) SMF oracle contract: manifest.sha256 pins the hand-typed fixture bytes (contract/mid) and the nine G17 corrupt files with the S6 values, and README.md cites the S6 source digest; provenance of test input checked by oracle.smf_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/lock/LockContract.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1102 (Round 8) independent lock and edit-cost oracle contract: the sha256 of the S-6 case file (docs/lab/research-review-audit/s6-golden-cases.md at 41942816c) that expected.json must name; an input identity checked by oracle.lock_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/lock/contract/expected.json",
+      "class": "input",
+      "count": 10,
+      "why": "MG-1102 (Round 8) independent lock and edit-cost oracle contract: the S-6 source digest and the nine G17 corrupt-file digests copied from S-6; input identities checked by oracle.lock_contract, not output pins"
+    },
+    {
+      "path": "tests/oracles/lock/contract/manifest.sha256",
+      "class": "input",
+      "count": 49,
+      "why": "MG-1102 (Round 8) independent lock and edit-cost oracle contract: manifest.sha256 pins the hand-typed hex listings, the derived mid fixtures and expected.json; provenance of test input checked by oracle.lock_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/stats_methods/contract/manifest.sha256",
+      "class": "input",
+      "count": 122,
+      "why": "MG-1047 (Round 8 F34) and MG-1048 independent statistics oracle contract: manifest.sha256 pins the hand-written goldens, planted, invalid and index-matrix case files and the PCG32 vector; provenance of test input checked by oracle.stats_methods_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/theory/contract/manifest.sha256",
+      "class": "input",
+      "count": 73,
+      "why": "MG-1049 (Round 8 F34) independent theory oracle contract: manifest.sha256 pins the hand-written notes, expected and planted files; provenance of test input checked by oracle.theory_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/theory/passage.cpp",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1049 (Round 8 F34) theory oracle: the sha256 of the theory definitions files (v1 and v2) that the Python reference reports in its output, reproduced as an input identity (provenance of the definitions read); checked byte for byte by oracle.theory_parity, not an output pin"
     },
     {
       "path": "tests/r6/album_arc/r6_studio_album_arc.cmake",
@@ -8596,6 +9144,12 @@
         "fc67862a0feaa1e1da1373d38f802ea99d3e6f0b1c2375eb2a62b534c361fd64"
       ],
       "why": "MG-717 construct level set: per (song, construct) output hashes of the planted level set (manifest.json) and its frozen sha256 with deviation entries (frozen.json); core.r6_construct_levels regenerates and compares, governance.r6_construct_levels_frozen checks the freeze; a change needs a deviation entry (paper determinism pin)"
+    },
+    {
+      "path": "tests/r6/metamorphic/relation_declarations_check.cpp",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1058 (Round 8 F13-d): kE41FrozenTableSha256 is the relation table sha256 the E41 entry froze (docs/lab/engineering/rounds/round6/metric-relations.md before MG-1058), printed beside the new hash for the E41 deviation note; a recorded provenance value, not an output pin"
     },
     {
       "path": "tests/r6/metric_cards/results/bad_verdict.json",
@@ -14420,6 +14974,17 @@
       "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
     },
     {
+      "path": "tests/r8/install/install_tree.cmake",
+      "class": "determinism",
+      "count": 3,
+      "values": [
+        "2b7681c5fe9d525ab8c4fdaab2f6f8e3d197ae1042db650b11ac04a4d6799b88",
+        "2eec7c9325b51b1b0ce98ecd73e9c1e69bb17f5c8442d0f94c790998027bbddb",
+        "b712500c012c739a89973c453a503ca010c6c9f5b255bcaeef93fe3b7922264a"
+      ],
+      "why": "MG-1020 DAW host scripts moved to tools/daw: SHA-256 (CRLF folded to LF) of the two scripts taken before the move; the moved and installed scripts must keep these bytes, a value never changes in place. MG-1088 appends the digest of reaper_import_check.lua with report schema 2 (a deliberate content change on shared file S10); the move digest stays"
+    },
+    {
       "path": "tests/repo_check/r6-281/golden/Qt-third-party-attributions.html",
       "class": "determinism",
       "count": 7,
@@ -14543,6 +15108,25 @@
         "6f45545a3a5176c0101f5c9083a0e4a8046c6b16442ab16ef5e3b20514184bc9"
       ],
       "why": "workspace schema migration digests (independent schema oracle, converted to C++ by MG-967): immutable migrations"
+    },
+    {
+      "path": "tests/scripts/test_workspace_sqlite_oracle_native.cpp",
+      "class": "determinism",
+      "count": 11,
+      "values": [
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "5aa27547ec9131a28f991029f591281ea94aff7c0631701848e95282fcb34595",
+        "5df1bd8e8227b0c185b3211564ee37a9fdb8c5a2f97e30de14ccd6506b0a2dc4",
+        "6706ef98b7844d57cd31a75254febf5a2344b06051caeb210bef46cede570e89",
+        "6f45545a3a5176c0101f5c9083a0e4a8046c6b16442ab16ef5e3b20514184bc9",
+        "708b3f77a1447332efc87de8b4ddcafcc5cd2b22e678e7f8814144ccf152ab9d",
+        "8ab533a5f8755f7d0d6354a76bb65df83ea64bbb6218a963d8c1a6dd8be33d19",
+        "a5d761cec59011a211133ec6a5551a8154c3d87288be13fd7195b99c616a0286",
+        "bbfc3fd60f435947e5a91fa46324de402f25d598a40bff345186e0e711dcf31b",
+        "dad1545f9d839f65723d0edf1b155763f12f165e512f58c20f90c71b82d528fc",
+        "e95805643ac5e1fa84f872ae57c22db08a7625cf0ec156a224db388a901f5d63"
+      ],
+      "why": "MG-1083h native SQLite workspace oracle: hand-pinned digests of the ten shipped migrations and the planted all-zero digest; immutable migrations"
     },
     {
       "path": "tests/unit/test_mcp_role_tools.cpp",

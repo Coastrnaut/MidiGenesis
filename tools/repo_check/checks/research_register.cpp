@@ -14,14 +14,14 @@
 #include <regex>
 #include <set>
 
-#include "checks/r6_278_util.h"
+#include "checks/register_util.h"
 
 namespace mg::repo_check {
 namespace {
 
-using r274::startsWith;
-using r278::Ordered;
-using r278::pad3;
+using notetext::startsWith;
+using regutil::Ordered;
+using regutil::pad3;
 
 const char* kResearchRel = "docs/lab/engineering/research";
 const char* kMarkdownRel = "docs/lab/engineering/research/source-register.md";
@@ -58,7 +58,7 @@ int round6PlannedLast(const fs::path& root) {
                     if (!h.isObj() || !h.find("name") || !h["name"].isStr()) continue;
                     const std::string s = py::str(h.get("first")) + ".." + py::str(h.get("last"));
                     std::smatch m;
-                    if (!r278::matchDollar(span, s) || !std::regex_search(s, m, span)) continue;
+                    if (!regutil::matchDollar(span, s) || !std::regex_search(s, m, span)) continue;
                     const long long a = std::stoll(m[1].str()), b = std::stoll(m[2].str());
                     for (long long n = a; n <= b; ++n) ids.insert(n);
                 }
@@ -105,7 +105,7 @@ Eval check(const py::Value& data, const Scope& sc) {
     const bool schemaOk = sv && sv->isNumber() && (py::eq(*sv, py::Value::integer(1)) || py::eq(*sv, py::Value::integer(2)));
     if (!schemaOk) errs.push_back("ERROR schema_version: must be 1 (legacy sources.json) or 2 (register/ layout)");
     const py::Value* ad = data.find("access_date");
-    if (!(ad && ad->isStr() && r278::matchDollar(dateRe, ad->str()))) errs.push_back("ERROR access_date: must be YYYY-MM-DD");
+    if (!(ad && ad->isStr() && regutil::matchDollar(dateRe, ad->str()))) errs.push_back("ERROR access_date: must be YYYY-MM-DD");
     const py::Value* sources = data.find("sources");
     if (!sources || !sources->isArr()) {
         errs.push_back("ERROR sources: must be a list");
@@ -130,7 +130,7 @@ Eval check(const py::Value& data, const Scope& sc) {
             if (!text(s.find(f))) errs.push_back("ERROR " + sid + "." + f + ": missing or empty");
         if (text(s.find("id"))) {
             ids[s["id"].str()] += 1;
-            if (!r278::matchDollar(idRe, s["id"].str())) errs.push_back("ERROR " + sid + ".id: must match S### or S#### ");
+            if (!regutil::matchDollar(idRe, s["id"].str())) errs.push_back("ERROR " + sid + ".id: must match S### or S#### ");
         }
         if (text(s.find("category")) && !kCategories.count(s["category"].str()))
             errs.push_back("ERROR " + sid + ".category: '" + s["category"].str() + "' not in allowed set");
@@ -138,12 +138,12 @@ Eval check(const py::Value& data, const Scope& sc) {
             errs.push_back("ERROR " + sid + ".verification_level: '" + s["verification_level"].str() + "' not in allowed set");
         const py::Value* doi = s.find("doi");
         if (text(doi) && doi->str() != "none") {
-            if (!r278::matchDollar(doiRe, doi->str())) errs.push_back("ERROR " + sid + ".doi: malformed '" + doi->str() + "'");
+            if (!regutil::matchDollar(doiRe, doi->str())) errs.push_back("ERROR " + sid + ".doi: malformed '" + doi->str() + "'");
             dois[py::lowerAscii(doi->str())] += 1;
         }
-        if (text(s.find("url")) && !r278::matchDollar(urlRe, s["url"].str()))
+        if (text(s.find("url")) && !regutil::matchDollar(urlRe, s["url"].str()))
             errs.push_back("ERROR " + sid + ".url: malformed '" + s["url"].str() + "'");
-        if (text(s.find("access_date")) && !r278::matchDollar(dateRe, s["access_date"].str()))
+        if (text(s.find("access_date")) && !regutil::matchDollar(dateRe, s["access_date"].str()))
             errs.push_back("ERROR " + sid + ".access_date: must be YYYY-MM-DD");
         std::vector<const py::Value*> inf;
         const py::Value* iv = s.find("informs");
@@ -256,14 +256,14 @@ std::vector<std::string> checkMarkdown(const py::Value& data, const std::string&
             if (e.isObj() && e.find("id") && e["id"].isStr()) known.insert(e["id"].str());
     static const std::regex entry(R"(\*\*(S\d{3,4})\*\*)");
     std::set<std::string> seen;
-    for (const auto& x : r274::findall(entry, md)) seen.insert(x);
+    for (const auto& x : notetext::findall(entry, md)) seen.insert(x);
     for (const auto& sid : known)
         if (!seen.count(sid)) errs.push_back("ERROR register.md: source " + sid + " missing from Markdown register");
     for (const auto& sid : seen)
         if (!known.count(sid)) errs.push_back("ERROR register.md: unknown source " + sid + " not in the JSON register");
-    static const std::regex row(R"(^\| (MG-\d{3}) \|)");
+    static const std::regex row(R"(^\| (MG-(?:\d{3}|[1-9]\d{3})) \|)");  // three- or four-digit ids (chore 2026-12-09)
     std::set<std::string> rows;
-    for (const auto& ln : r274::splitNl(md)) {
+    for (const auto& ln : notetext::splitNl(md)) {
         std::smatch m;
         if (std::regex_search(ln, m, row)) rows.insert(m[1].str());
     }
@@ -312,8 +312,8 @@ Result evaluate(const py::Value& data, const std::string* md, const Scope& sc) {
 }
 
 int runCheck(const Context& ctx) {
-    const auto fileOpt = r274::option(ctx.args, "--file");
-    auto mdOpt = r274::option(ctx.args, "--register");
+    const auto fileOpt = notetext::option(ctx.args, "--file");
+    auto mdOpt = notetext::option(ctx.args, "--register");
     fs::path file, md;
     if (fileOpt) {
         file = pathFromUtf8(*fileOpt);
@@ -334,7 +334,7 @@ int runCheck(const Context& ctx) {
     try {
         if (!md.empty()) {
             // The check runs first; an unreadable Markdown file then stops with exit 2 before anything is printed.
-            mdText = r274::readUtf8(md, &err);
+            mdText = notetext::readUtf8(md, &err);
             if (!mdText) {
                 (void)check(*data, sc);
                 std::cout << "ERROR cannot read " << sreg::nativeStr(md) << ": " << err << "\n";
@@ -519,7 +519,7 @@ std::vector<Case> cases(const py::Value& base, int round6Last) {
     {
         const std::string sid = base["sources"].items()[10]["id"].str();
         Case k{"register markdown missing source", [](py::Value&) {}, "register.md: source " + sid + " missing", true,
-               [sid](const std::string& md) { return r274::replaceAll(md, "**" + sid + "**", "**removed**"); }};
+               [sid](const std::string& md) { return notetext::replaceAll(md, "**" + sid + "**", "**removed**"); }};
         c.push_back(std::move(k));
     }
     {
@@ -529,7 +529,7 @@ std::vector<Case> cases(const py::Value& base, int round6Last) {
     }
     {
         Case k{"register markdown missing feature", [](py::Value&) {}, "MG-250", true,
-               [](const std::string& md) { return r274::replaceAll(md, "| MG-250 |", "| removed |"); }};
+               [](const std::string& md) { return notetext::replaceAll(md, "| MG-250 |", "| removed |"); }};
         c.push_back(std::move(k));
     }
     return c;
@@ -538,7 +538,7 @@ std::vector<Case> cases(const py::Value& base, int round6Last) {
 bool loadReal(const fs::path& root, py::Value* reg, std::string* md) {
     std::string err;
     auto r = sreg::loadRegister(root / pathFromUtf8(kResearchRel), &err);
-    auto t = r274::readUtf8(root / pathFromUtf8(kMarkdownRel), &err);
+    auto t = notetext::readUtf8(root / pathFromUtf8(kMarkdownRel), &err);
     if (!r || !t) return false;
     *reg = std::move(*r);
     *md = std::move(*t);
@@ -556,24 +556,24 @@ int plant(const Context& ctx, const fs::path& out) {
     for (auto& c : cases(reg, round6PlannedLast(ctx.root))) {
         py::Value d = reg;
         c.mutate(d);
-        const fs::path dir = out / r274::caseDir(c.name);
-        r274::writeFile(dir, "sources.json", py::dumps(d, 2, true));
-        if (c.withMd) r274::writeFile(dir, "register.md", c.md(md));
-        r274::writeFile(dir, "args.json",
+        const fs::path dir = out / notetext::caseDir(c.name);
+        notetext::writeFile(dir, "sources.json", py::dumps(d, 2, true));
+        if (c.withMd) notetext::writeFile(dir, "register.md", c.md(md));
+        notetext::writeFile(dir, "args.json",
                         c.withMd ? R"(["--file", "{case}/sources.json", "--register", "{case}/register.md"])" "\n"
                                  : R"(["--file", "{case}/sources.json"])" "\n");
         ++n;
     }
-    r274::writeFile(out / "invalid_json", "sources.json", "{not json");
-    r274::writeFile(out / "invalid_json", "args.json", R"(["--file", "{case}/sources.json"])" "\n");
-    r274::writeFile(out / "missing_file", "args.json", R"(["--file", "{case}/nope.json"])" "\n");
+    notetext::writeFile(out / "invalid_json", "sources.json", "{not json");
+    notetext::writeFile(out / "invalid_json", "args.json", R"(["--file", "{case}/sources.json"])" "\n");
+    notetext::writeFile(out / "missing_file", "args.json", R"(["--file", "{case}/nope.json"])" "\n");
     ++n;
     std::cout << "research register plant: " << (n + 1) << " cases written\n";
     return kExitOk;
 }
 
 int run(const Context& ctx) {
-    if (auto out = r274::option(ctx.args, "--plant")) return plant(ctx, pathFromUtf8(*out));
+    if (auto out = notetext::option(ctx.args, "--plant")) return plant(ctx, pathFromUtf8(*out));
     return runCheck(ctx);
 }
 
@@ -611,7 +611,7 @@ void selfTest(Cases& cs, const Context& ctx) {
             std::string mdText;
             if (c.withMd) mdText = c.md(md);
             const auto r = evaluate(d, c.withMd ? &mdText : nullptr, sc);
-            const bool has = r278::anyContains(r.lines, c.needle);
+            const bool has = regutil::anyContains(r.lines, c.needle);
             if (c.notIn) ok = !has;
             else if (c.needle.empty()) ok = r.exit == kExitOk;
             else ok = r.exit == kExitDefects && has;

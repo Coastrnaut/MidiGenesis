@@ -304,7 +304,10 @@ int body(const Ctx& x) {
     }
 
     {  // Sidecars.test_regenerates_and_pins
-        const r6t::Studio a = r6t::studio(x.studio, {"corpus", "attributes", "--root", r6t::text(x.repo)});
+        const r6t::Studio a = r6t::studio(x.studio, {"corpus", "attributes", "--root", r6t::text(x.repo), "--tuning-prompts",
+                                                     r6t::text(x.repo / kTuningPrompts), "--holdout-prompts",
+                                                     r6t::text(x.repo / kHoldoutPrompts), "--preregistration",
+                                                     r6t::text(x.repo / kPrereg)});
         c.check(a.ok() && a.proc.code == 0 && r6t::isStr(at(a.result(), "outcome"), "equal"), "LD-043",
                 "attributes regenerate and match the pins: " + a.proc.out + a.proc.err);
     }
@@ -316,7 +319,10 @@ int body(const Ctx& x) {
         }
         const fs::path p = tmp / kTuningSidecar;
         r6t::writeFile(p, r6t::replaceAll(r6t::lf(r6t::readFile(p)), "\"6/8\"", "\"3/4\""));
-        const r6t::Studio a = r6t::studio(x.studio, {"corpus", "attributes", "--root", r6t::text(tmp)});
+        const r6t::Studio a = r6t::studio(x.studio, {"corpus", "attributes", "--root", r6t::text(tmp), "--tuning-prompts",
+                                                     r6t::text(tmp / kTuningPrompts), "--holdout-prompts",
+                                                     r6t::text(tmp / kHoldoutPrompts), "--preregistration",
+                                                     r6t::text(tmp / kPrereg)});
         c.check(r6t::isStr(at(a.result(), "outcome"), "differs"), "LD-044", "a hand edit is reported: " + a.proc.out + a.proc.err);
         c.check(contains(a.proc.out + a.proc.err, "prompt_attributes.json"), "LD-045", "the edited sidecar is named");
     }

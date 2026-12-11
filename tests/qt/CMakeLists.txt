@@ -137,6 +137,36 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(governance.workspace_sqlite_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_sqlite_oracle: OK"
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
+    # MG-1083h: native form of the oracle above (D2 conditions a, b, d), registered beside it until research reviews it;
+    # the Python oracle stays until then. The planted runs pass only on the oracle's FAILED line.
+    if(TARGET Qt6::Sql)
+        mg_r7_converted_test(
+            NAME governance.workspace_sqlite_oracle_native
+            PROGRAM workspace_sqlite_oracle_native RUNNER mg_qt_tests
+            SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_sqlite_oracle_native.cpp"
+            SUBJECT_HEADERS midigenesis/workspace_qt/sqlite_store.h
+            SUBJECT_LIBS mg_workspace_qt mg_core
+            ALLOW_INCLUDES QByteArray QCoreApplication QJsonDocument QJsonObject QJsonValue QProcess QSqlDatabase QSqlQuery
+                           QSqlRecord QString QStringList QVariant
+            ALLOW_LINKS Qt6::Core Qt6::Sql
+            OLD_HARNESS tests/scripts/test_workspace_sqlite_oracle.py)
+        foreach(_wso_case IN ITEMS "" schema corrupt)
+            set(_wso_name governance.workspace_sqlite_oracle_native)
+            set(_wso_args)
+            set(_wso_pass "workspace_sqlite_oracle_native: OK")
+            if(_wso_case)
+                set(_wso_name ${_wso_name}_planted_${_wso_case})
+                set(_wso_args --plant ${_wso_case})
+                set(_wso_pass "workspace_sqlite_oracle_native: FAILED")
+            endif()
+            add_test(NAME ${_wso_name} COMMAND mg_qt_tests workspace_sqlite_oracle_native $<TARGET_FILE:mg_qt_tests>
+                     "${CMAKE_CURRENT_BINARY_DIR}/${_wso_name}" --program workspace_sqlite_fixture ${_wso_args})
+            set_tests_properties(${_wso_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_wso_pass}" TIMEOUT 300
+                ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        endforeach()
+        set_tests_properties(governance.workspace_sqlite_oracle_native_planted_schema PROPERTIES
+            PASS_REGULAR_EXPRESSION "FAIL WSO-080")
+    endif()
 
     # MG-128: hybrid composition harness. hybrid_run needs a live local server and an owner-chosen model, so it is
     # never run by CTest; its evidence writer/parser is covered by test_hybrid_run against the 127.0.0.1 mock.
@@ -164,15 +194,36 @@ if(MIDIGENESIS_BUILD_QT)
     add_library(mg_real_validation STATIC tools/real_validation.cpp tools/real_validation.h)
     target_link_libraries(mg_real_validation PUBLIC mg_provider_smoke mg_workspace_qt mg_mcp Qt6::Core Qt6::Network)
     mg_apply_flags(mg_real_validation)
-    mg_test_program(mg_qt_tests real_validation tools/real_validation_main.cpp)
-    target_link_libraries(real_validation PRIVATE mg_real_validation)
-    mg_apply_flags(real_validation)
+    # MG-1081: the paid-run client is its own executable (mg_real_run <command> ...), never a program of a test runner, so
+    # no test can start it (the tier check and the runner guard refuse it); no install rule.
+    if(MIDIGENESIS_BUILD_REAL_RUN)
+        add_executable(mg_real_run tools/real_validation_main.cpp)
+        set_target_properties(mg_real_run PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
+        target_include_directories(mg_real_run PRIVATE "${MG_TEST_SUPPORT_DIR}")
+        target_link_libraries(mg_real_run PRIVATE mg_real_validation)
+        mg_apply_flags(mg_real_run)
+    endif()
     target_link_libraries(test_real_validation_connect PRIVATE mg_real_validation)
     # Uses the real Windows Credential Manager (unique test target) and the shared tool code: serial.
     set_tests_properties(test_real_validation_connect PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
     # MG-642: the real song production mode of the same tool, mock adapters only (shares the tool code: serial).
     target_link_libraries(test_real_song_production PRIVATE mg_real_validation)
     set_tests_properties(test_real_song_production PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    # MG-1078: authorization record, dry runs and option refusal of the same tool, mocks and dry runs only (serial).
+    target_link_libraries(test_real_validation_authz PRIVATE mg_real_validation)
+    set_tests_properties(test_real_validation_authz PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    target_compile_definitions(test_real_validation_authz PRIVATE MG_RV_SOURCE="${CMAKE_CURRENT_SOURCE_DIR}/tools/real_validation.cpp")
+    # MG-1079: money limits (reservation, cumulative cap vs allowance, deadlines, truncation) of the same tool, mocks only.
+    target_link_libraries(test_real_validation_budget PRIVATE mg_real_validation)
+    set_tests_properties(test_real_validation_budget PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    # MG-1081 SC-004: usage and spend-total of the command library equal the base outputs (tests/fixtures/mg1081), on a
+    # temporary absent mock ledger, in process; never starts mg_real_run (serial: shares the tool code).
+    target_link_libraries(test_real_run_parity PRIVATE mg_real_validation)
+    target_compile_definitions(test_real_run_parity PRIVATE MG1081_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/mg1081")
+    set_tests_properties(test_real_run_parity PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
+    # MG-1080: payload minimisation and leak checks of the same tool (planted fake values, mocks only, serial).
+    target_link_libraries(test_real_validation_leaks PRIVATE mg_real_validation)
+    set_tests_properties(test_real_validation_leaks PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
     # RP-173 integrity (MG-642 FR-015): resuming a real song production run commits the selected song exactly once.
     # Same tool code with mock adapters only (serial, like test_real_song_production).
     mg_test_program(mg_qt_tests real_song_resume_commits_once integrity/real_song_resume_commits_once.cpp)
@@ -332,6 +383,16 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-568: drives the W7 keyboard-only journey in both shells and compares failures with the document's register.
     set_tests_properties(test_keyboard_journey PROPERTIES RUN_SERIAL TRUE TIMEOUT 400)
     target_compile_definitions(test_keyboard_journey PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+    # MG-1074: drives the first-song path (describe, create, Export MIDI) with key events only; compares the page and
+    # menu routes and checks the Professional surface against the recorded before-list.
+    set_tests_properties(test_first_song_task_path PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    target_compile_definitions(test_first_song_task_path PRIVATE MG_MG1074_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/r8/mg1074")
+    # MG-1075: imports an owned synthetic hook, locks it, adds bass and drums, accepts, undoes; stale accept refused.
+    set_tests_properties(test_develop_idea_task_path PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    # MG-1076: keyboard journeys of the G17 paths, focus recovery cases and 1280x720 layout cells at 100/150/200% text.
+    set_tests_properties(test_access_task_paths PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    # MG-1077: recovery messages for brief refusals and export faults (four routes x four faults), one catalogue.
+    set_tests_properties(test_recovery_messages PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 
     # MG-492: transcript controls dialog over a real SQLite workspace (tests/gui glob adds the target).
     target_link_libraries(test_transcript_controls PRIVATE mg_workspace_qt Qt6::Sql)

@@ -1,0 +1,169 @@
+{
+ "method": "permutation_test_exact",
+ "cases": [
+  {
+   "name": "mg721_exact_branch",
+   "args": {
+    "diffs": [
+     1.5,
+     -0.5,
+     2.0,
+     3.1,
+     0.7,
+     -1.2,
+     2.2,
+     1.1,
+     0.0,
+     0.9
+    ]
+   },
+   "expect": {
+    "p_two_sided": 0.046875,
+    "n": 10,
+    "nonzero": 9,
+    "mean": 0.98
+   },
+   "tol": {
+    "p_two_sided": "exact",
+    "n": "exact",
+    "nonzero": "exact",
+    "mean": "rel:1e-12"
+   },
+   "working": "S_obs = 9.8 of total |d| 13.2: a vector is at least as extreme when the negated subset of |d| sums to <= 1.7 or >= 11.5; subsets <= 1.7: {}, six singletons <= 1.7 (0.5, 0.7, 0.9, 1.1, 1.2, 1.5), {0.5,0.7}, {0.5,0.9}, {0.5,1.1}, {0.5,1.2} (= 1.7, a tie), {0.7,0.9} = 12; mirrored 12: 24 of 2^9 = 3/64 (the zero doubles both counts); MG-721 value 0.046875"
+  },
+  {
+   "name": "three_positive",
+   "args": {
+    "diffs": [
+     1,
+     2,
+     3
+    ]
+   },
+   "expect": {
+    "p_two_sided": 0.25,
+    "n": 3,
+    "nonzero": 3,
+    "mean": 2.0
+   },
+   "tol": {
+    "p_two_sided": "exact",
+    "n": "exact",
+    "nonzero": "exact",
+    "mean": "rel:1e-12"
+   },
+   "working": "S = 6; only +++ and --- reach |S*| >= 6: 2 / 8"
+  },
+  {
+   "name": "all_zero",
+   "args": {
+    "diffs": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "p_two_sided": 1.0,
+    "n": 3,
+    "nonzero": 0,
+    "mean": 0.0
+   },
+   "tol": {
+    "p_two_sided": "exact",
+    "n": "exact",
+    "nonzero": "exact",
+    "mean": "rel:1e-12"
+   },
+   "working": "m = 0: the single empty sign vector, S* = 0 >= 0: 1 / 1"
+  },
+  {
+   "name": "cancelling",
+   "args": {
+    "diffs": [
+     1,
+     -1,
+     2,
+     -2
+    ]
+   },
+   "expect": {
+    "p_two_sided": 1.0,
+    "n": 4,
+    "nonzero": 4,
+    "mean": 0.0
+   },
+   "tol": {
+    "p_two_sided": "exact",
+    "n": "exact",
+    "nonzero": "exact",
+    "mean": "rel:1e-12"
+   },
+   "working": "S = 0: every vector has |S*| >= 0: 16 / 16"
+  },
+  {
+   "name": "sixteen_nonzero",
+   "args": {
+    "diffs": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     -16
+    ]
+   },
+   "expect": {
+    "p_two_sided": 0.005157470703125,
+    "n": 16,
+    "nonzero": 16,
+    "mean": 6.5
+   },
+   "tol": {
+    "p_two_sided": "exact",
+    "n": "exact",
+    "nonzero": "exact",
+    "mean": "rel:1e-12"
+   },
+   "working": "S = 120 - 16 = 104 of total 136: negated subset of {1..16} sums to <= 16 or >= 120; integer enumeration of the 2^16 vectors gives 338 = 2 x 169: 169 / 32768"
+  },
+  {
+   "name": "mixed_decimals",
+   "args": {
+    "diffs": [
+     0.3,
+     -0.1,
+     -0.4,
+     -0.1,
+     -0.5,
+     0.9,
+     -0.2,
+     -0.6
+    ]
+   },
+   "expect": {
+    "p_two_sided": 0.6796875,
+    "n": 8,
+    "nonzero": 8,
+    "mean": -0.0875
+   },
+   "tol": {
+    "p_two_sided": "exact",
+    "n": "exact",
+    "nonzero": "exact",
+    "mean": "rel:1e-12"
+   },
+   "working": "x10 integers 3,-1,-4,-1,-5,9,-2,-6: S = -7 of total 31; enumeration of the 2^8 vectors with |S*| >= 7 gives 174: 87 / 128; mean -7 / 80"
+  }
+ ]
+}

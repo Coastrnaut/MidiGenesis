@@ -3748,6 +3748,10 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "findings": {
+      "description": "MG-1055: add located findings (midigenesis.findings/1)",
+      "type": "boolean"
+    },
     "plan": {
       "description": "the song's MGL plan (.mgl or MGL .json)",
       "maxLength": 4096,
@@ -3782,6 +3786,10 @@ Output schema (`result`):
         "type": "string"
       },
       "type": "array"
+    },
+    "findings": {
+      "description": "with --findings: midigenesis.findings/1 {schema, counts, findings}",
+      "type": "object"
     },
     "inputs": {
       "description": "plan and brief: {file, sha256}",
@@ -11084,7 +11092,7 @@ the MG-725 fixture manifest check from C++ (validity.py `theory check` problems;
 
 Examples:
 
-- `studio theory fixtures check --root {outdir}/missing --json` -> exit 3: a root without the committed fixtures is studio.io.inputs
+- `studio theory fixtures check --root {outdir}/missing --definitions {outdir}/definitions.md --json` -> exit 3: a root without the committed fixtures is studio.io.inputs
 
 Parameter schema:
 
@@ -11092,12 +11100,18 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "definitions": {
+      "description": "required (--definitions FILE): the frozen version 1 theory definitions",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "no_regenerate": {
       "description": "check the committed files only (no regeneration of the dev and test splits)",
       "type": "boolean"
     },
     "root": {
-      "description": "repository root holding tests/r6/theory/fixtures and the frozen definitions (default: the working directory)",
+      "description": "repository root holding tests/r6/theory/fixtures (default: the working directory)",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -11192,7 +11206,7 @@ the frozen theory definitions check from C++ (validity.py `theory check-definiti
 
 Examples:
 
-- `studio theory fixtures check-definitions --root {outdir}/missing --json` -> exit 3: a root without the frozen definitions is studio.io.inputs
+- `studio theory fixtures check-definitions --root {outdir}/missing --definitions {outdir}/definitions.md --json` -> exit 3: a root without the version 1 manifest is studio.io.inputs
 
 Parameter schema:
 
@@ -11200,8 +11214,14 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "definitions": {
+      "description": "required (--definitions FILE): the frozen version 1 theory definitions",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "root": {
-      "description": "repository root holding the frozen definitions and the version 1 manifest (default: the working directory)",
+      "description": "repository root holding the version 1 manifest (default: the working directory)",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -11296,7 +11316,7 @@ the MG-725 version 1 dev files and manifest from C++ under --out (validity.py `t
 
 Examples:
 
-- `studio theory fixtures write-manifest --root {outdir}/missing --out {outdir} --json` -> exit 3: a root without the existing manifest is studio.io.inputs
+- `studio theory fixtures write-manifest --root {outdir}/missing --definitions {outdir}/definitions.md --out {outdir} --json` -> exit 3: a root without the existing manifest is studio.io.inputs
 
 Parameter schema:
 
@@ -11304,6 +11324,12 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "definitions": {
+      "description": "required (--definitions FILE): the frozen version 1 theory definitions",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "out": {
       "description": "existing folder; dev files under <out>/dev/, the manifest as <out>/manifest.json",
       "maxLength": 4096,
@@ -11315,7 +11341,7 @@ Parameter schema:
       "type": "boolean"
     },
     "root": {
-      "description": "repository root holding the existing manifest and the frozen definitions (default: the working directory)",
+      "description": "repository root holding the existing manifest (default: the working directory)",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -16760,7 +16786,7 @@ regenerate the frozen prompt attribute sidecars by rule r6-attr-1 and compare th
 
 Examples:
 
-- `studio corpus attributes --root {outdir} --json` -> exit 3: a root without the prompt sets is studio.io.corpus
+- `studio corpus attributes --root {outdir} --json` -> exit 2: without --tuning-prompts, --holdout-prompts and --preregistration is studio.usage.input_missing
 - `studio corpus attributes --write --json` -> exit 2: --write is refused: the sidecars are frozen
 
 Parameter schema:
@@ -16777,6 +16803,18 @@ Parameter schema:
       "maxItems": 0,
       "type": "array"
     },
+    "holdout_prompts": {
+      "description": "required (--holdout-prompts FILE): the holdout prompt set",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "preregistration": {
+      "description": "required (--preregistration FILE): the preregistration record holding holdout_sha256",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "root": {
       "description": "the repository root the corpus paths are relative to (default .)",
       "maxLength": 4096,
@@ -16785,6 +16823,12 @@ Parameter schema:
     },
     "sources": {
       "description": "the source list (default <root>/scripts/experiments/corpus_sources.json)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tuning_prompts": {
+      "description": "required (--tuning-prompts FILE): the tuning prompt set",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -16863,7 +16907,7 @@ the MGL diagnostic taxonomy of the recorded attempts (MG-739): codes, locators a
 
 Examples:
 
-- `studio corpus taxonomy --root {outdir} --json` -> exit 5: a root without a source list is studio.validation.corpus.source
+- `studio corpus taxonomy --root {outdir} --p1 none --json` -> exit 5: a root without a source list is studio.validation.corpus.source
 - `studio corpus taxonomy --check --json` -> exit 2: --check without --json-out or --md is studio.usage.corpus
 
 Parameter schema:
@@ -16901,13 +16945,13 @@ Parameter schema:
       "type": "boolean"
     },
     "p1": {
-      "description": "the P1 results file (default <root>/docs/lab/p1/RESULTS.md) or none",
+      "description": "required (--p1 FILE|none): the P1 results file, or none for no P1 rows",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
     },
     "registry": {
-      "description": "the diagnostic registry (default <root>/docs/mgl/grammar/diagnostics.json)",
+      "description": "the diagnostic registry (default <root>/resources/mgl/diagnostics.json)",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -17012,7 +17056,7 @@ verify the unsealed holdout set in tests/fixtures/r6/holdout against sealed.sha2
 
 Examples:
 
-- `studio corpus holdout-verify --root {outdir} --json` -> exit 3: a root without sealed.sha256 is studio.io.corpus
+- `studio corpus holdout-verify --root {outdir} --evidence-build {outdir}/evidence-build.json --json` -> exit 3: a root without sealed.sha256 is studio.io.corpus
 
 Parameter schema:
 
@@ -17027,6 +17071,12 @@ Parameter schema:
       },
       "maxItems": 0,
       "type": "array"
+    },
+    "evidence_build": {
+      "description": "required (--evidence-build FILE): the evidence-build record whose source_commit the unseal record must name",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
     },
     "root": {
       "description": "the repository root the corpus paths are relative to (default .)",
@@ -18101,7 +18151,8 @@ Examples:
 - `studio stats power --params {"design": {"test": "retrodesign", "true_effect": 0.2, "se": 0.1}} --json` -> exit 0: Gelman-Carlin power, type S and type M of a design
 - `studio stats power --params {"units_text": "n = 24 songs, Wilcoxon signed-rank, one-sided alpha 0.05, d 0.6", "searches": false} --reps 2000 --json` -> exit 0: sizes an entry's units text as the freeze gate does
 - `studio stats power --params {"design": {"test": "ttest", "n": 3}} --json` -> exit 2: an unknown design test is refused
-- `studio stats power --entry E-x --json` -> exit 2: an entry id that is not E-NN is refused
+- `studio stats power --entry E-x --experiments {outdir}/experiments.md --json` -> exit 2: an entry id that is not E-NN is refused
+- `studio stats power --entry E02 --json` -> exit 2: the entry form without --experiments is studio.usage.input_missing
 
 Parameter schema:
 
@@ -18122,7 +18173,7 @@ Parameter schema:
       "type": "string"
     },
     "experiments": {
-      "description": "entry form only (--experiments): the experiments file, default docs/lab/round6/experiments-r6.md (read only)",
+      "description": "entry form only, required there (--experiments FILE): the experiments table (read only)",
       "type": "string"
     },
     "reps": {

@@ -13,6 +13,7 @@
 #include <set>
 #include <system_error>
 
+#include "midigenesis/core/file_names.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
@@ -60,20 +61,8 @@ bool validUtf8(std::string_view s) {
     return true;
 }
 
-bool deviceName(std::string_view component) {
-    std::string base = asciiLower(component.substr(0, component.find('.')));
-    while (!base.empty() && base.back() == ' ') base.pop_back();
-    static const std::array<const char*, 4> fixed = {"con", "prn", "aux", "nul"};
-    for (const char* f : fixed)
-        if (base == f) return true;
-    if (base.size() == 4 && (base.rfind("com", 0) == 0 || base.rfind("lpt", 0) == 0) && base[3] >= '0' && base[3] <= '9') return true;
-    // Superscript digits 1-3 (UTF-8 C2 B9 / C2 B2 / C2 B3) also form device names.
-    if (base.size() == 5 && (base.rfind("com", 0) == 0 || base.rfind("lpt", 0) == 0) && static_cast<unsigned char>(base[3]) == 0xc2) {
-        const auto d = static_cast<unsigned char>(base[4]);
-        if (d == 0xb9 || d == 0xb2 || d == 0xb3) return true;
-    }
-    return false;
-}
+// MG-1093b: the shared device-name rule of the export name rule (adds CONIN$ and CONOUT$).
+bool deviceName(std::string_view component) { return mg::isReservedDeviceName(component); }
 
 }  // namespace
 

@@ -15,7 +15,10 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <utility>
 #include <vector>
+
+#include "midigenesis/core/result.h"
 
 #if defined(_WIN32)
 #define MG_PLATFORM_WINDOWS 1
@@ -92,6 +95,30 @@ std::filesystem::path noFollowOpenPath(const std::filesystem::path& path, std::s
 // possible). Windows: nothing, returns empty (no mode bits; the read-only attribute is not copied to sidecars).
 std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::filesystem::path& database);
 
+// ---- atomic save and bounded read (MG-1025) ----------------------------------------------------------------------
+// One durable atomic writer. saveAtomic writes `bytes` to a new temporary file `.<target name>.<pid>-<counter>.tmp` in
+// the target's folder, flushes it to the device (Windows: FlushFileBuffers on the handle; POSIX: fsync), optionally
+// copies the old target to `<target>.bak` (overwriting an older one; nothing when the target does not exist), then
+// replaces the target (Windows: MoveFileExW REPLACE_EXISTING | WRITE_THROUGH; POSIX: rename, then fsync of the
+// folder). On every failure the temporary file is removed and the old target is left as it was. Codes: io.open (the
+// temporary file cannot be created), io.write (write or flush failed), io.backup, io.rename (replace failed; POSIX also
+// when the folder flush fails after the replace, message "replaced, but the folder could not be flushed: <path>").
+// Messages name the path; a system message, if any, follows ": ". Never throws.
+enum class SaveStep { None, Create, Write, Flush, Backup, Replace };
+struct SaveOptions {
+    bool keepBackup = false;
+    // Test switches only (no product caller sets them): fail at this step as if the system call had failed, or block
+    // forever just before the replace (the kill test's child).
+    SaveStep failAt = SaveStep::None;
+    bool pauseBeforeReplace = false;
+};
+mg::Status saveAtomic(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options = {});
+
+// Reads a whole regular file of at most maxBytes. io.not_found (missing, not a regular file or size unknown),
+// io.too_large (no content read), io.open, io.read (short read). An empty file is an empty success; a failure is never
+// returned as "".
+mg::Result<std::string> readLimited(const std::filesystem::path& path, std::size_t maxBytes);
+
 // ---- process start -------------------------------------------------------------------------------------------------
 // Quotes one argument for the platform shell the C runtime pipe uses; nullopt when that cannot be done safely
 // (NUL, CR, LF anywhere; on Windows also `"` and `%`).
@@ -119,6 +146,48 @@ struct CommandResult {
 // Starts `program args...`, waits for it and returns its exit code and output. Never throws, never falls back.
 CommandResult runCommand(const std::string& program, const std::vector<std::string>& args,
                          const CommandOptions& options = {});
+
+// ---- bounded child run (MG-1027, Round 8 F08-5, R8F08-AC04) -------------------------------------------------------
+// One run of `program args...` that always ends in one named outcome and never grows without bound. The child runs in
+// its own process tree (Windows: a kill-on-close job object, created suspended and resumed after assignment; POSIX:
+// its own process group). When the run ends, every process left in that tree is stopped (on timeout before the
+// result is read; after a normal exit as well, so a leftover descendant never keeps the pipes open). Both output
+// streams are read to the end in fixed 64 KiB blocks; at most maxOut / maxErr bytes are kept and the rest is
+// discarded, so the child never blocks on a full pipe and the caller keeps at most the limits. Standard input is
+// `stdinText` (written, then closed), or the file `stdinFile`, or empty and closed; giving both is StartFailed before
+// anything starts. `env` entries are added to the inherited environment (Windows: names compared case-insensitively)
+// and replace an inherited entry of the same name. A bare program name is searched as the system does (Windows
+// CreateProcess search; POSIX posix_spawnp on PATH). Never throws, never retries.
+//
+// Outcome precedence: Timeout > OutputCap > Exited. exitCode: the child's code for Exited and OutputCap (POSIX: the
+// signal number negated when a signal ended it, as Python's returncode); empty for Timeout and for a StartFailed that
+// never ran. A Windows loader failure (0xC0000142 or 0xC000012D with no output, seen under machine load) is
+// StartFailed with exitCode kept (the system's code, as a 32-bit value cast to int) and a message naming it, so a
+// caller that recorded the raw code can still do so.
+enum class RunKind { Exited, Timeout, StartFailed, OutputCap };
+const char* runKindName(RunKind kind);  // "exited", "timeout", "start_failed", "output_cap"
+
+struct BoundedOptions {
+    double timeoutSeconds = 120.0;
+    std::size_t maxOut = std::size_t{16} << 20;
+    std::size_t maxErr = std::size_t{16} << 20;
+    std::optional<std::filesystem::path> cwd;
+    std::optional<std::string> stdinText;
+    std::optional<std::filesystem::path> stdinFile;
+    std::vector<std::pair<std::string, std::string>> env;
+};
+
+struct BoundedResult {
+    RunKind kind = RunKind::StartFailed;
+    std::optional<int> exitCode;
+    std::string out;
+    std::string err;
+    bool truncated = false;  // some output was discarded (either stream)
+    std::string message;     // empty for Exited; otherwise what happened, naming the program
+};
+
+BoundedResult runBounded(const std::string& program, const std::vector<std::string>& args,
+                         const BoundedOptions& options = {});
 
 // Runs the command given after this program's name (argv[1..]) so that stopping it also ends every process it started,
 // and returns the command's exit code (MG-987; the body of mg_job_run, chores C6 and C23). Windows: suppresses error

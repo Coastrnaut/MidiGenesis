@@ -62,6 +62,14 @@ QString jobStateText(const mg::orch::VariantJobView& v) {
     return {};
 }
 
+// MG-1073 duplicate mark of a stored row ("" for rows without a stored result).
+QString duplicateText(const mg::orch::VariantRow& row) {
+    if (row.state != VariantRowState::Stored || !row.result) return {};
+    if (!row.result->distinctKey) return QObject::tr("distinctness unknown");
+    if (row.result->distinctAs) return QObject::tr("duplicate of variant %1").arg(*row.result->distinctAs + 1);
+    return QObject::tr("distinct");
+}
+
 void name(QWidget* w, const QString& accessible, const QString& description) {
     w->setAccessibleName(accessible);
     w->setAccessibleDescription(description);
@@ -152,9 +160,14 @@ VariantGenerationPanel::VariantGenerationPanel(mg::orch::VariantJobService& jobs
     cancel_ = new QPushButton(tr("&Cancel remaining"), this);
     cancel_->setObjectName(QStringLiteral("variantCancel"));
     name(cancel_, tr("Cancel remaining variants"), tr("Stop after the running variant; finished candidates are kept"));
+    offline_ = new QPushButton(tr("&Use offline engine"), this);
+    offline_->setObjectName(QStringLiteral("variantUseOffline"));
+    name(offline_, tr("Use the offline engine instead"),
+         tr("Switch to the offline native engine by your choice; it makes no provider request"));
     buttons->addWidget(generate_);
     buttons->addWidget(continue_);
     buttons->addWidget(cancel_);
+    buttons->addWidget(offline_);
     layout->addLayout(buttons);
 
     jobsBox_ = new QComboBox(this);
@@ -162,14 +175,25 @@ VariantGenerationPanel::VariantGenerationPanel(mg::orch::VariantJobService& jobs
     name(jobsBox_, tr("Variant jobs"), tr("Jobs of this task, oldest first"));
     jobsBox_->setFocusPolicy(Qt::StrongFocus);
     layout->addWidget(jobsBox_);
-    results_ = new QTableWidget(0, 4, this);
-    results_->setHorizontalHeaderLabels({tr("Variant"), tr("Seed"), tr("State"), tr("Candidate")});
+    results_ = new QTableWidget(0, 6, this);
+    results_->setHorizontalHeaderLabels({tr("Variant"), tr("Seed"), tr("State"), tr("Candidate"), tr("Duplicate"), tr("Difference")});
+    results_->horizontalHeaderItem(4)->setData(Qt::AccessibleDescriptionRole,
+                                               tr("Whether the variant has the same notes as an earlier variant of this job: distinct, "
+                                                  "duplicate of variant N, or distinctness unknown"));
+    results_->horizontalHeaderItem(5)->setData(Qt::AccessibleDescriptionRole,
+                                               tr("Notes added, removed and changed against the task's base version and the bars they "
+                                                  "fall in, from the stored candidate"));
     results_->horizontalHeader()->setStretchLastSection(true);
     results_->setEditTriggers(QAbstractItemView::NoEditTriggers);
     results_->setSelectionBehavior(QAbstractItemView::SelectRows);
     results_->setObjectName(QStringLiteral("variantResults"));
-    name(results_, tr("Variant results"), tr("One row per variant: seed, state in words and stored candidate"));
+    name(results_, tr("Variant results"),
+         tr("One row per variant: seed, state in words, stored candidate, duplicate mark and difference against the base"));
     layout->addWidget(results_);
+    summary_ = new QLabel(this);
+    summary_->setObjectName(QStringLiteral("variantSummary"));
+    name(summary_, tr("Distinct variants"), tr("How many stored variants have different notes"));
+    layout->addWidget(summary_);
     status_ = new QLabel(this);
     status_->setWordWrap(true);
     status_->setObjectName(QStringLiteral("variantStatus"));
@@ -185,7 +209,8 @@ VariantGenerationPanel::VariantGenerationPanel(mg::orch::VariantJobService& jobs
     setTabOrder(acknowledge_, generate_);
     setTabOrder(generate_, continue_);
     setTabOrder(continue_, cancel_);
-    setTabOrder(cancel_, jobsBox_);
+    setTabOrder(cancel_, offline_);
+    setTabOrder(offline_, jobsBox_);
     setTabOrder(jobsBox_, results_);
 
     watcher_ = new QFutureWatcher<mg::Result<mg::orch::VariantProduct>>(this);
@@ -193,6 +218,7 @@ VariantGenerationPanel::VariantGenerationPanel(mg::orch::VariantJobService& jobs
     connect(generate_, &QPushButton::clicked, this, [this] { generate(); });
     connect(continue_, &QPushButton::clicked, this, [this] { continueJob(); });
     connect(cancel_, &QPushButton::clicked, this, [this] { cancel(); });
+    connect(offline_, &QPushButton::clicked, this, [this] { useOfflineEngine(); });
     connect(jobsBox_, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int i) {
         if (i >= 0 && i < static_cast<int>(views_.size())) showJob(views_[static_cast<std::size_t>(i)]);
         updateEnabled();
@@ -238,6 +264,49 @@ void VariantGenerationPanel::setEngine(const QString& engine, const QString& pro
     updateLimits();
     updateEnabled();
 }
+
+bool VariantGenerationPanel::providerEngine() const { return engine_ != QLatin1String(mg::orch::kNativeVariantEngine); }
+
+QString VariantGenerationPanel::providerReason() const {
+    if (!providerEngine()) return {};
+    switch (providerState_) {
+        case ProviderState::Available: return {};
+        case ProviderState::Unavailable:
+            return tr("the provider is unavailable (%1)").arg(providerStateReason_.isEmpty() ? tr("no reason given") : providerStateReason_);
+        case ProviderState::ConsentDenied: return tr("consent denied");
+    }
+    return {};
+}
+
+bool VariantGenerationPanel::generationAllowed() const { return !readOnly_ && providerReason().isEmpty(); }
+
+void VariantGenerationPanel::setProviderState(ProviderState state, const QString& reason) {
+    providerState_ = state;
+    providerStateReason_ = reason;
+    if (busy_ && providerEngine() && state != ProviderState::Available) {
+        // Stop before the next variant; the running one finishes and is stored; nothing is sent again.
+        cancelRequested_ = true;
+        providerStop_ = providerReason();
+        setStatus(tr("Stopping before the next variant: %1. Nothing is sent again.").arg(providerStop_));
+    } else if (!busy_) {
+        refresh();  // states the reason (read-only first) and updates the buttons
+        if (!task_ && !providerReason().isEmpty())
+            setStatus(tr("Generation unavailable: %1. Nothing was sent. You can use the offline engine instead.").arg(providerReason()));
+    }
+    updateEnabled();
+}
+
+bool VariantGenerationPanel::useOfflineEngine() {
+    if (busy_ || !providerEngine()) return false;
+    setEngine(QString::fromLatin1(mg::orch::kNativeVariantEngine), QStringLiteral("offline"), QStringLiteral("native"), false, 0,
+              mg::orch::nativeVariantGenerator());
+    setStatus(tr("Switched to the offline native engine by your choice; no provider request will be made."));
+    return true;
+}
+
+QString VariantGenerationPanel::engineText() const { return engineLabel_->text(); }
+
+QString VariantGenerationPanel::summaryText() const { return summary_->text(); }
 
 void VariantGenerationPanel::setReadOnly(bool readOnly, const QString& reason) {
     readOnly_ = readOnly;
@@ -289,6 +358,7 @@ void VariantGenerationPanel::refresh() {
         showJob(views_[static_cast<std::size_t>(select)]);
     } else {
         results_->setRowCount(0);
+        summary_->clear();
     }
     if (!task_) {
         setStatus(tr("Choose a task to generate variants for."));
@@ -298,6 +368,8 @@ void VariantGenerationPanel::refresh() {
             const QString why = readOnly_ ? readOnlyReason_ : QString::fromStdString(allowed.ok() ? std::string() : allowed.error().message);
             if (!why.isEmpty()) setStatus(tr("Generation unavailable: %1").arg(why));
         }
+    } else if (!busy_ && !providerReason().isEmpty()) {  // MG-1073: the read-only reason above takes precedence
+        setStatus(tr("Generation unavailable: %1. Nothing was sent. You can use the offline engine instead.").arg(providerReason()));
     }
     updateLimits();
     updateEnabled();
@@ -313,7 +385,32 @@ void VariantGenerationPanel::showJob(const mg::orch::VariantJobView& job) {
         results_->setItem(r, 2, new QTableWidgetItem(rowStateText(row)));
         const QString cand = row.result && !row.result->candidate.empty() ? QString::fromStdString(row.result->candidate.substr(0, 12)) : QString();
         results_->setItem(r, 3, new QTableWidgetItem(cand));
+        // MG-1073: duplicate mark and factual difference (stored rows only).
+        auto* dup = new QTableWidgetItem(duplicateText(row));
+        dup->setData(Qt::AccessibleDescriptionRole, dup->text());
+        results_->setItem(r, 4, dup);
+        QString diffText, diffWords;
+        if (row.state == VariantRowState::Stored && row.result) {
+            if (auto d = jobs_.difference(*row.result); d.ok()) {
+                const auto& v = d.value();
+                diffText = tr("+%1 -%2 ~%3 notes").arg(v.added).arg(v.removed).arg(v.modified);
+                diffWords = tr("%1 notes added, %2 removed, %3 changed").arg(v.added).arg(v.removed).arg(v.modified);
+                if (v.fromBar > 0) {
+                    diffText += tr(", bars %1-%2").arg(v.fromBar).arg(v.toBar);
+                    diffWords += tr(", bars %1 to %2").arg(v.fromBar).arg(v.toBar);
+                }
+            } else {
+                diffText = diffWords = tr("difference unavailable (%1)").arg(QString::fromStdString(d.error().code));
+            }
+        }
+        auto* diff = new QTableWidgetItem(diffText);
+        diff->setData(Qt::AccessibleDescriptionRole, diffWords);
+        results_->setItem(r, 5, diff);
     }
+    QString summary = tr("%1 distinct of %2 stored").arg(job.distinctCount()).arg(job.stored());
+    if (job.unknownKeys() > 0) summary += tr(", %1 unknown").arg(job.unknownKeys());
+    summary_->setText(summary);
+    summary_->setAccessibleDescription(summary);
     if (!busy_) setStatus(tr("Job: %1. %2 of %3 variants stored.").arg(jobStateText(job)).arg(job.stored()).arg(job.spec.count));
     updateLimits();
 }
@@ -333,8 +430,9 @@ void VariantGenerationPanel::setStatus(const QString& text) {
 }
 
 void VariantGenerationPanel::updateEnabled() {
-    bool allowed = task_.has_value() && !readOnly_;
+    bool allowed = task_.has_value() && generationAllowed();
     if (allowed) allowed = jobs_.checkAllowed(*task_).ok();
+    offline_->setEnabled(!busy_ && providerEngine());
     generate_->setEnabled(allowed && !busy_ && generator_ != nullptr);
     const int i = jobsBox_->currentIndex();
     bool canContinue = false;
@@ -359,6 +457,11 @@ bool VariantGenerationPanel::generate() {
         setStatus(tr("Generation unavailable: %1").arg(readOnlyReason_));
         return false;
     }
+    if (const QString why = providerReason(); !why.isEmpty()) {  // MG-1073: no job record, no generator call
+        setStatus(tr("Generation unavailable: %1. Nothing was sent. You can use the offline engine instead.").arg(why));
+        return false;
+    }
+    providerStop_.clear();
     auto job = jobs_.request(currentSpec(), mg::orch::TaskActor::user());
     if (!job.ok()) {
         setStatus(tr("Nothing was generated: %1").arg(QString::fromStdString(job.error().message)));
@@ -372,7 +475,8 @@ bool VariantGenerationPanel::generate() {
 
 bool VariantGenerationPanel::continueJob() {
     const int i = jobsBox_->currentIndex();
-    if (busy_ || i < 0 || i >= static_cast<int>(views_.size()) || !continue_->isEnabled()) return false;
+    if (busy_ || i < 0 || i >= static_cast<int>(views_.size()) || !continue_->isEnabled() || !generationAllowed()) return false;
+    providerStop_.clear();
     startRun(views_[static_cast<std::size_t>(i)].id);
     return true;
 }
@@ -413,6 +517,9 @@ void VariantGenerationPanel::step() {
         const QString err = w.ok() ? QString() : QString::fromStdString(w.error().message);
         refresh();
         if (!err.isEmpty()) setStatus(tr("The job stopped: %1").arg(err));
+        else if (!providerStop_.isEmpty())
+            setStatus(statusText() + QLatin1Char(' ') +
+                      tr("Stopped: %1. Nothing was sent again; you can use the offline engine instead.").arg(providerStop_));
         running_.reset();
         emit jobsChanged();
         return;
@@ -439,6 +546,11 @@ void VariantGenerationPanel::onWorkFinished() {
         emit jobsChanged();
         return;
     }
+    // MG-1073: a provider error stops a provider-backed job before its next variant (no automatic resend).
+    if (providerEngine() && r.value().outcome == mg::orch::VariantOutcome::Failed) {
+        cancelRequested_ = true;
+        providerStop_ = tr("the provider returned an error (%1)").arg(QString::fromStdString(r.value().code));
+    }
     refresh();
     step();
 }
@@ -450,6 +562,10 @@ int VariantGenerationPanel::rowCount() const { return results_->rowCount(); }
 QString VariantGenerationPanel::rowText(int row, int column) const {
     auto* item = results_->item(row, column);
     return item ? item->text() : QString();
+}
+QString VariantGenerationPanel::rowDescription(int row, int column) const {
+    auto* item = results_->item(row, column);
+    return item ? item->data(Qt::AccessibleDescriptionRole).toString() : QString();
 }
 
 }  // namespace mg::gui

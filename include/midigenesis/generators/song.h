@@ -16,6 +16,8 @@ struct RoleSpec {
     std::string instrument;   // theory::instruments() name; empty = role default
     double minEnergy = 0.0;   // section energy below which the role rests
     std::string name;         // optional track name
+    // MG-1068: declared pitch range (recipes). -1 = unchanged (instrument range narrowed by the role's lane).
+    int low = -1, high = -1;
 };
 
 struct GenrePreset {
@@ -62,6 +64,14 @@ struct ComposeRequest {
     std::map<TrackRole, std::map<std::string, double>> roleParams;
     std::uint64_t seed = 1;
     bool humanize = true;
+    // MG-1063 (F18-a): opt-in coordinated route: Drums generated before Bass, each section's bass guided by that
+    // section's actual kick (bi_kick_guided/1), bass timing humanization off. false = the exact existing route.
+    bool coordinatedKickBass = false;
+    // MG-1068 opt-in recipe seam: explicit roles (strategy, instrument, declared range, minimum energy, track name).
+    // Empty = the preset roles path, unchanged. Non-empty: exactly these roles (`roles` must be empty, else
+    // song.bad_roles); a role with low/high >= 0 passes that range to its engine and, after arrangement, pitched notes
+    // outside it are moved by octaves into it (counted in ComposeReport::rangeMoves).
+    std::vector<RoleSpec> roleSpecs;
 };
 
 struct ComposeReport {
@@ -70,10 +80,25 @@ struct ComposeReport {
     // MG-636: sections written by a fallback engine (or left silent) because the requested engine failed there.
     struct Fallback { std::string track, section; EngineFallback detail; };
     std::vector<Fallback> fallbacks;
+    std::map<std::string, int> rangeMoves;  // MG-1068: track name -> notes moved into the declared range (roleSpecs only)
 };
 
 Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report = nullptr);
 // Notes per bar for a track inside a section (used by tests and analysis).
 double sectionDensity(const Composition& c, const Track& t, const Section& s);
+
+// MG-1066: the song engine's role runner steps, shared with arrange::songFromSource (one composer). composeSong calls
+// them in the same order as before, so its output bytes are unchanged (MG-1063 parity pins).
+struct RoleLane {
+    int low = 0, high = 127;  // instrument range narrowed by the orchestration lane when that leaves >= 12 semitones
+    int program = 0;          // GM program (0 for drums)
+};
+RoleLane roleLane(const RoleSpec& rs);
+// The strategy input of one role in one section: span, lane, and the engine's declared energy / energy_velocity /
+// density parameters from the section energy, then the role parameters (clamped to the engine's ranges).
+StrategyInput roleSectionInput(const RoleSpec& rs, const StrategyInfo& info, const Context& ctx, const Section& s, const RoleLane& lane,
+                               const std::map<TrackRole, std::map<std::string, double>>& roleParams);
+// Section energy velocity scaling: clamp(round(v x (0.75 + 0.35 x energy)), 1, 127).
+std::vector<Note> scaleSectionVelocity(const std::vector<Note>& notes, double energy);
 
 }  // namespace mg::gen

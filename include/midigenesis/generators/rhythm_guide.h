@@ -1,0 +1,107 @@
+#pragma once
+// MG-1063 (Round 8 F18-a): the opt-in cross-role rhythm seam. A RhythmGuide is an immutable value copy of the actual
+// kick onsets (GM 35/36) over a half-open absolute tick span [spanStart, spanEnd); the guided bass operation
+// bi_kick_guided version 1 reads only that guide and the normal strategy input (chords, key, register, span). It
+// places a chord-root bass note on every accented kick, keeps other kicks as shared onsets with probability
+// (1 - space) and adds round(energy x free) complementary notes per bar on off-beat eighths with no kick. swingNotes
+// delays the off-beat eighth of each pair to beat start + round(beat x ratio). Pure C++20, deterministic, Qt-free.
+// Contract: specs/1063-mg-1063-rhythm-guide-swing-accents/contracts/rhythm_guide.md.
+//
+// Provenance: general groove concepts (kick-bass lock, swing ratio); original rules, no transcribed part.
+#include <string>
+#include <vector>
+
+#include "midigenesis/generators/math.h"
+
+namespace mg::gen {
+
+inline constexpr const char* kGuidedBassId = "bi_kick_guided";
+inline constexpr int kGuidedBassVersion = 1;
+inline constexpr int kGuideAccentVelocity = 100;  // an onset at or above this velocity is an accent
+
+struct GuideOnset {
+    Tick tick = 0;
+    int velocity = 0;
+    bool accent = false;  // on a beat of the time map, or velocity >= kGuideAccentVelocity
+};
+
+struct RhythmGuide {
+    std::string role = "kick";
+    Tick spanStart = 0, spanEnd = 0;  // half-open
+    std::vector<GuideOnset> onsets;   // sorted, unique ticks (a duplicate tick keeps the loudest velocity)
+};
+
+// Refusals: rhythm_guide.bad_span (end <= start or start < 0), rhythm_guide.bad_tick (a note with a negative start),
+// rhythm_guide.empty (no kick note starting inside the span).
+Result<RhythmGuide> makeRhythmGuide(const std::vector<Note>& notes, const TimeMap& tm, Tick spanStart, Tick spanEnd);
+
+struct GuidedBassControls {
+    double energy = 0.5;  // 0..1: complementary density and velocity
+    double space = 0.25;  // 0..1: share of non-accented kicks left without a bass note
+};
+
+// bi_kick_guided/1. Refusals: rhythm_guide.bad_control, rhythm_guide.span_mismatch (guide span != input span),
+// bass_interaction.infeasible (fewer than 2 bars or a register under 15 semitones).
+Result<std::vector<Note>> guidedBass(const RhythmGuide& guide, const StrategyInput& in, const GuidedBassControls& controls,
+                                     RandomStream& rng);
+
+// Swing of eighth pairs: an onset exactly half a beat after a beat start moves to beat start + round(beat x ratio);
+// a moved note keeps its end when that end is after the new start, else keeps its duration. ratio in [0.5, 0.75].
+// Refusals: rhythm.swing_ratio, rhythm.bad_tick (negative start).
+Result<std::vector<Note>> swingNotes(const std::vector<Note>& notes, const TimeMap& tm, double ratio);
+
+// ---------------- MG-1064 (F18-b): dynamics curve and articulation ----------------
+// Copy-on-success: each returns a new composition; a refusal leaves the caller's composition untouched.
+// Contract: specs/1064-mg-1064-dynamics-curve-articulation/contracts/expression.md.
+struct VelocityCurvePoint {
+    Tick tick = 0;
+    double factor = 1.0;  // 0.25..2.0
+};
+struct VelocityCurve {
+    std::vector<VelocityCurvePoint> points;  // strictly increasing ticks; linear between, held before/after
+    Tick spanEnd = 0;                        // notes starting in [points.front().tick, spanEnd) are edited
+    std::vector<int> tracks;                 // indices of the target tracks (must be unlocked)
+};
+struct ExpressionReport {
+    int edited = 0;
+    int clamped = 0;
+    int lockedSkipped = 0;
+};
+// New velocity = clamp(round(old x factor(start)), 1, 127) for every unlocked note of the targets in the span.
+// Refusals: dynamics.bad_curve, dynamics.bad_track, dynamics.locked_track, dynamics.zero_velocity.
+Result<Composition> applyVelocityCurve(const Composition& c, const VelocityCurve& curve, ExpressionReport* report = nullptr);
+// The factor the curve gives at tick t.
+double velocityCurveFactor(const VelocityCurve& curve, Tick t);
+
+enum class ArticulationKind { Staccato, Legato };
+struct ArticulationRequest {
+    int track = -1;
+    Tick spanStart = 0, spanEnd = 0;  // notes starting in [spanStart, spanEnd) are edited
+    ArticulationKind kind = ArticulationKind::Staccato;
+    double ratio = 0.5;  // staccato: duration x ratio, (0, 1]
+    Tick overlap = 0;    // legato: ticks past the next onset, 0..60; never into the next same-pitch onset or past spanEnd
+};
+// Starts and pitches never change. Refusals: articulation.bad_track, articulation.locked_track, articulation.bad_span,
+// articulation.bad_ratio, articulation.bad_overlap.
+Result<Composition> applyArticulation(const Composition& c, const ArticulationRequest& r, ExpressionReport* report = nullptr);
+
+// ---------------- MG-1065 (F18-c): additive drum pattern unit and additive accents ----------------
+// Contract: specs/1065-mg-1065-seven-eight-additive-meter/contracts/additive.md. Deterministic; no random stream.
+struct AdditiveDrumSpec {
+    std::vector<int> groups{2, 2, 3};  // positive integers; group starts via additiveMeter
+    Tick unit = 240;                   // ticks > 0; sum(groups) x unit must equal every requested bar's length
+    int startBar = 0;                  // >= 0
+    int bars = 1;                      // >= 1
+};
+// Kick 36 on every group start (110 on the bar start, 96 others), snare 38 (100) on the last group start of each bar,
+// closed hat 42 on every unit (84 on group starts, 66 others); each hit lasts min(60, unit); sorted by start, then pitch.
+// Refusals (no output, no 4/4 fallback): gen.bad_meter (empty or non-positive groups, unit <= 0), rhythm.bad_span,
+// rhythm.meter_mismatch (names the first mismatching bar).
+Result<std::vector<Note>> additiveDrumPattern(const AdditiveDrumSpec& spec, const TimeMap& tm);
+// Adds `accent` (0..64) to every note starting exactly on a group start of its bar, clamped to 1..127; other notes,
+// onsets and durations unchanged; same meter check on every bar holding a note. Refusals: gen.bad_meter,
+// rhythm.meter_mismatch, rhythm.bad_accent, rhythm.bad_tick (a note before tick 0).
+Result<std::vector<Note>> applyAdditiveAccents(const std::vector<Note>& notes, const std::vector<int>& groups, Tick unit, const TimeMap& tm,
+                                               int accent = 24);
+
+}  // namespace mg::gen

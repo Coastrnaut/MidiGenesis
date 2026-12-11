@@ -1,0 +1,23 @@
+{
+  "schema": "mg.kit.definition/1",
+  "id": "dev-eight-arm",
+  "question": "Seeded per-brief order of the eight study arms (dev mock operations stand in for the real ones).",
+  "brief_set": {"id": "dev-three", "version": 1},
+  "seeds": [1],
+  "design": {"unit": "brief_seed", "pairing": "brief_seed"},
+  "arms": [
+    {"id": "b", "operation": "dev-arm-b", "version": 1, "params": {}},
+    {"id": "c", "operation": "dev-arm-c", "version": 1, "params": {}},
+    {"id": "a", "operation": "dev-arm-a", "version": 1, "params": {}},
+    {"id": "r0", "operation": "dev-arm-r0", "version": 1, "params": {}},
+    {"id": "s", "operation": "dev-arm-s", "version": 1, "params": {}},
+    {"id": "w", "operation": "dev-arm-w", "version": 1, "params": {}},
+    {"id": "s-nolock", "operation": "dev-arm-s-nolock", "version": 1, "params": {}},
+    {"id": "d", "operation": "dev-arm-d", "version": 1, "params": {}}
+  ],
+  "checks": ["pocket-score"],
+  "analysis": {"primary": "pocket-score", "method": "paired-difference"},
+  "outputs": {"midi": false, "blind_packet": false},
+  "requested_mode": "offline_development",
+  "requested_budget_usd": "0"
+}

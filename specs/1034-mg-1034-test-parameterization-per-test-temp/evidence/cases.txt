@@ -1,0 +1,17 @@
+core.r6_album_arc_shuffle
+core.r6_album_dup_screen
+core.r6_album_palette
+core.r6_cap_hits
+core.r6_multikey_caps
+core.r6_multikey_hard_stop
+core.r6_multikey_no_resend
+core.r6_multikey_rollover
+core.r6_plan_brief_conflict
+core.r6_plan_brief_scripted_approval
+core.r6_plan_budget_precheck
+core.r6_recheck_gate
+core.r6_requested_form
+core.r7_lab_control
+core.r7_lab_perturb
+core.r7_smf_dump
+core.r7_smf_write

@@ -1,0 +1,16 @@
+{
+ "method": "cliffs_delta",
+ "expect_exit": 5,
+ "expect_field": "low",
+ "cases": [
+  {
+   "name": "missing_low",
+   "args": {
+    "high": [
+     1,
+     2
+    ]
+   }
+  }
+ ]
+}

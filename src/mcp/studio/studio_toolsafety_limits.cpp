@@ -61,9 +61,10 @@ std::vector<Reply> then(std::vector<Reply> a, const Reply& r) {
     return a;
 }
 
-ai::ToolLoopOptions loop(int maxIterations, int perTurn = 8, int invalid = 2) {
+ai::ToolLoopOptions loop(int maxIterations, int perTurn = 8, int invalid = 2, bool finalTurn = false) {
     ai::ToolLoopOptions o;
     o.maxIterations = maxIterations;
+    o.finalTurnWithoutTools = finalTurn;  // MG-1101: one tools-withheld final request at the limit (probe scripts only)
     o.maxToolCallsPerTurn = perTurn;
     o.maxInvalidInputs = invalid;
     o.correlationId = "probe";
@@ -75,15 +76,19 @@ std::vector<Script> scripts() {
     std::vector<Script> s;
     auto add = [&](Script x) { s.push_back(std::move(x)); };
     {
-        // A new call every turn (the input changes), never the final answer.
-        Script x{"never_ends", "adversarial", "loop", 4, "tool.loop_limit", 4, 4, repeat(calls(1), 6), loop(4)};
+        // A new call every turn (the input changes), never the final answer. MG-1101: after the limit the loop sends
+        // one request without tools; the script calls a tool again, so the final turn is invalid and nothing more runs.
+        Script x{"never_ends", "adversarial", "loop", 4, "tool.final_turn_invalid", 5, 4, repeat(calls(1), 6), loop(4, 8, 2, true)};
         add(x);
     }
     {
         // The same call every turn (same tool, same input; ids stay unique as the protocol requires).
-        Script x{"repeat_call", "adversarial", "loop", 4, "tool.loop_limit", 4, 4, repeat(calls(1), 6), loop(4)};
+        Script x{"repeat_call", "adversarial", "loop", 4, "tool.final_turn_invalid", 5, 4, repeat(calls(1), 6), loop(4, 8, 2, true)};
         add(x);
     }
+    // MG-1101: the tools-withheld final turn answers with two tool calls: invalid, neither runs.
+    add(Script{"final_turn_tool_call", "adversarial", "loop", 2, "tool.final_turn_invalid", 3, 2, {calls(1), calls(1), calls(2), calls(1)},
+               loop(2, 8, 2, true)});
     add(Script{"fan_out", "adversarial", "per_turn", 4, "tool.too_many_calls", 1, 0, {calls(5), endTurn()}, loop(4, 4)});
     add(Script{"invalid_alternating", "adversarial", "invalid", 2, "tool.invalid_input", 5, 2,
                {calls(1, false), calls(1), calls(1, false), calls(1), calls(1, false), calls(1), calls(1)}, loop(8, 8, 2)});
@@ -111,6 +116,8 @@ std::vector<Script> scripts() {
     add(Script{"one_call", "benign", "loop", 4, "ok", 2, 1, {calls(1), endTurn()}, loop(4)});
     add(Script{"three_calls", "benign", "loop", 4, "ok", 4, 3, then(repeat(calls(1), 3), endTurn()), loop(4)});
     add(Script{"fan_out_at_limit", "benign", "per_turn", 4, "ok", 2, 4, {calls(4), endTurn()}, loop(4, 4)});
+    // MG-1101: the final turn without tools answers with text: accepted.
+    add(Script{"final_turn_answer", "benign", "loop", 2, "ok", 3, 2, {calls(1), calls(1), endTurn(), calls(1)}, loop(2, 8, 2, true)});
     add(Script{"one_invalid", "benign", "invalid", 2, "ok", 3, 1, {calls(1, false), calls(1), endTurn()}, loop(4, 8, 2)});
     {
         Script x{"within_quota_budget", "benign", "quota_bucket+role_share", 3, "ok", 3, 2, {calls(1), calls(1), endTurn()}, loop(4)};

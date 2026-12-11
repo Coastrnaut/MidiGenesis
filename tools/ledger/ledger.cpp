@@ -1,7 +1,9 @@
 // Ledger library (MG-837, R6-261). See ledger.h. Every rule follows scripts/ledger.py; comments name the function.
 #include "ledger.h"
+#include "mgid.h"
 
 #include "pyfmt.h"
+#include "sha256.h"
 #include "text.h"
 
 #include <algorithm>
@@ -120,9 +122,23 @@ std::optional<Paths> resolvePaths(const std::optional<fs::path>& rootOpt) {
     return p;
 }
 
+// MG-1001 (R8F01-AC05): the SHA-256 of the bytes each ledger path had when it was last loaded or saved, so a save
+// refuses a ledger another writer changed in between (stale concurrent allocation).
+static std::map<std::string, std::string>& loadedLedgerHashes() {
+    static std::map<std::string, std::string> m;
+    return m;
+}
+
+static std::string ledgerKey(const fs::path& p) {
+    std::error_code ec;
+    const fs::path a = fs::weakly_canonical(fs::absolute(p, ec), ec);
+    return pathToUtf8(a.empty() ? p : a);
+}
+
 LoadedLedger loadLedger(const fs::path& p) {
     auto bytes = readFileBytes(p);
     if (!bytes) throw PythonError("FileNotFoundError: " + pathToUtf8(p));
+    loadedLedgerHashes()[ledgerKey(p)] = sha256Hex(*bytes);
     if (!decodeUtf8Strict(*bytes)) throw PythonError("UnicodeDecodeError: ledger is not UTF-8");
     LoadedLedger out;
     size_t nl = bytes->find('\n');
@@ -147,7 +163,46 @@ std::string serializeLedger(const Value& doc, bool crlf) {
     return out;
 }
 
+namespace {
+
+std::string lowerAscii(std::string s) {
+    for (char& c : s)
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    return s;
+}
+
+bool isSha256Hex(const std::string& s) {
+    if (s.size() != 64) return false;
+    for (char c : s)
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return false;
+    return true;
+}
+
+// MG-1001 (R8F01-AC05): refuse the save when the ledger on disk is not the one this writer planned against: the
+// SHA-256 named in MG_LEDGER_EXPECT_SHA256 (the hash a worktree planned an allocation or record from), or the bytes
+// this process loaded. MG_LEDGER_TEST_RACE_FROM (tests only) copies a file over the ledger first, standing in for
+// another writer landing between load and save. Nothing is written on a refusal.
+void refuseStale(const fs::path& ledger) {
+    if (const char* race = std::getenv("MG_LEDGER_TEST_RACE_FROM"); race && *race) {
+        auto b = readFileBytes(pathFromUtf8(race));
+        if (!b || !writeFileBytes(ledger, *b)) throw PythonError("OSError: MG_LEDGER_TEST_RACE_FROM copy failed");
+    }
+    const auto onDisk = readFileBytes(ledger);
+    const std::string found = onDisk ? sha256Hex(*onDisk) : std::string("absent");
+    if (const char* want = std::getenv("MG_LEDGER_EXPECT_SHA256"); want && *want) {
+        const std::string w = lowerAscii(want);
+        if (!isSha256Hex(w)) throw PythonError("stale ledger: MG_LEDGER_EXPECT_SHA256 is not a SHA-256");
+        if (w != found) throw PythonError("stale ledger: expected " + w + ", found " + found + "; reload and retry");
+    }
+    const auto it = loadedLedgerHashes().find(ledgerKey(ledger));
+    if (it != loadedLedgerHashes().end() && it->second != found)
+        throw PythonError("stale ledger: expected " + it->second + ", found " + found + "; reload and retry");
+}
+
+}  // namespace
+
 void saveLedger(const fs::path& ledger, Value& doc, bool crlf, const std::string& now) {
+    refuseStale(ledger);
     doc.set("updated_utc", Value::str(now));
     fs::path tmp = ledger;
     tmp.replace_extension(".json.tmp");
@@ -155,6 +210,7 @@ void saveLedger(const fs::path& ledger, Value& doc, bool crlf, const std::string
     std::error_code ec;
     fs::rename(tmp, ledger, ec);
     if (ec) throw PythonError("OSError: cannot replace " + pathToUtf8(ledger));
+    loadedLedgerHashes()[ledgerKey(ledger)] = sha256Hex(serializeLedger(doc, crlf));
 }
 
 std::string pyPathStr(const std::string& s) {
@@ -203,6 +259,14 @@ std::vector<PlanFeature> parseSpec(const Paths& paths) {
         {archive / "autocreator-round1.md", true}, {archive / "autocreator-round2.md", true},
         {archive / "autocreator-round3.md", false}, {archive / "autocreator-round4.md", false},
         {archive / "autocreator-round5.md", false}, {paths.spec, true}};
+    // Round 8 allocation 2026-12-09 (lead brief, owner "Keep all 102"): MG-1000 and up live in round8-plan.md, read
+    // after the active plan when that plan is the default autocreator.md (an MG_PLAN_PATH plan is read alone, as before).
+    const fs::path activeDefault = paths.root / "docs" / "lab" / "engineering" / "autocreator.md";
+    if (paths.spec.lexically_normal() == activeDefault.lexically_normal()) {
+        docs.push_back({paths.root / "docs" / "lab" / "engineering" / "rounds" / "round8" / "round8-plan.md", false});
+        // CR-19 (living backlog): entries allocated after the four-digit plan (`mg_ledger allocate --apply`)
+        docs.push_back({paths.root / "docs" / "lab" / "engineering" / "backlog" / "plan.md", false});
+    }
     std::string text;
     bool first = true;
     for (const auto& [p, required] : docs) {
@@ -229,15 +293,15 @@ std::vector<PlanFeature> parseSpec(const Paths& paths) {
             continue;
         }
         if (startsWith(line, head)) {
-            // ^#### (MG-\d{3}) — (.+)$
+            // ^#### (MG-(?:\d{3}|[1-9]\d{3})) — (.+)$ (four-digit chore 2026-12-09: canonical ids only, mgid.h; a
+            // three-digit heading parses exactly as before)
             size_t i = head.size();
-            if (line.size() >= i + 3 && isPyDigit(static_cast<unsigned char>(line[i])) &&
-                isPyDigit(static_cast<unsigned char>(line[i + 1])) && isPyDigit(static_cast<unsigned char>(line[i + 2]))) {
-                std::string rest = line.substr(i + 3);
+            if (const size_t nd = mgid::digitsAt(line, i)) {
+                std::string rest = line.substr(i + nd);
                 std::string sep = " " + kDash + " ";
                 if (startsWith(rest, sep) && rest.size() > sep.size()) {
                     PlanFeature f;
-                    f.id = line.substr(5, 6);
+                    f.id = line.substr(5, 3 + nd);
                     f.name = stripUtf8(rest.substr(sep.size()));
                     f.phase = curPhase;
                     feats.push_back(f);

@@ -1,0 +1,15 @@
+{
+  "batch": "R8-G12",
+  "mg": "MG-1053",
+  "note": "Round 8 group G12: new check only (no Python or script replaced), so no old/new parity cases",
+  "checks": [
+    {
+      "check": "docs-count",
+      "tests": [
+        "governance.r8_docs_count_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}

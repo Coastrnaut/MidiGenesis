@@ -1,0 +1,534 @@
+// CR-19 (living backlog, steer.md section 4): `mg_ledger backlog` (a read-only view of the open features) and
+// `mg_ledger allocate` (the next free MG id; dry run by default). See backlog.h for the command forms.
+// Standard C++20 only (portable rule, owner 2026-12-04); no Qt, no mg_core.
+#include "backlog.h"
+
+#include "clock.h"
+#include "commands.h"
+#include "json.h"
+#include "mgid.h"
+#include "pyfmt.h"
+#include "text.h"
+#include "validate.h"
+
+#include <algorithm>
+#include <cstdio>
+#include <map>
+#include <optional>
+#include <set>
+#include <string>
+#include <vector>
+
+namespace mgledger {
+
+namespace {
+
+const std::string kEmDash = "\xE2\x80\x94";  // U+2014, the plan heading separator
+const char* const kBacklogPlanRel = "docs/lab/engineering/backlog/plan.md";
+const char* const kBacklogPlanHeader =
+    "# Backlog plan entries\n\n"
+    "Plan entries of the features allocated with `mg_ledger allocate --apply`, one per id, in id order. The ledger "
+    "parser and `mg_ledger bind` read them after the earlier plans. Allocated entries are never edited or removed; "
+    "later work gets a new id or an `amendments/NNN.md` file.\n\n";
+
+// Raw UTF-8 to stdout (the view carries ledger text as is, whatever the console code page).
+void out(const std::string& s) {
+    std::fwrite(s.data(), 1, s.size(), stdout);
+    std::fputc('\n', stdout);
+}
+
+int usageError(const std::string& cmd, const std::string& why) {
+    std::fprintf(stderr, "mg_ledger %s: %s\n", cmd.c_str(), why.c_str());
+    return 2;
+}
+
+struct Args {
+    std::map<std::string, std::string> opts;
+    std::set<std::string> flags;
+};
+
+// --opt VALUE, --opt=VALUE and flags; no positionals.
+std::optional<Args> parseArgs(const std::vector<std::string>& rest, const std::set<std::string>& valueOpts,
+                              const std::set<std::string>& flagOpts, std::string& why) {
+    Args a;
+    for (size_t i = 0; i < rest.size(); ++i) {
+        std::string name = rest[i], val;
+        const size_t eq = name.find('=');
+        const bool hasEq = name.rfind("--", 0) == 0 && eq != std::string::npos;
+        if (hasEq) {
+            val = name.substr(eq + 1);
+            name = name.substr(0, eq);
+        }
+        if (valueOpts.count(name)) {
+            if (!hasEq) {
+                if (i + 1 >= rest.size()) {
+                    why = "argument " + name + ": expected one argument";
+                    return std::nullopt;
+                }
+                val = rest[++i];
+            }
+            a.opts[name] = val;
+        } else if (flagOpts.count(name) && !hasEq) {
+            a.flags.insert(name);
+        } else {
+            why = "unrecognized argument " + rest[i];
+            return std::nullopt;
+        }
+    }
+    return a;
+}
+
+std::string str(const Value* v) { return v && v->isString() ? v->text : std::string(); }
+
+std::string trimmed(const std::string& s) {
+    size_t b = 0, e = s.size();
+    while (b < e && (s[b] == ' ' || s[b] == '\t')) ++b;
+    while (e > b && (s[e - 1] == ' ' || s[e - 1] == '\t')) --e;
+    return s.substr(b, e - b);
+}
+
+// "Group G20 (Wave 4)" -> "G20"
+std::string groupLabel(const std::string& scope) {
+    for (size_t p = scope.find("Group G"); p != std::string::npos; p = scope.find("Group G", p + 1)) {
+        size_t e = p + 7;
+        while (e < scope.size() && scope[e] >= '0' && scope[e] <= '9') ++e;
+        if (e == p + 7) continue;
+        while (e < scope.size() && scope[e] >= 'a' && scope[e] <= 'z') ++e;
+        return scope.substr(p + 6, e - (p + 6));
+    }
+    return {};
+}
+
+// "Start: after research's T6 verdict. Files: ..." -> "after research's T6 verdict"
+std::string startLabel(const std::string& scope) {
+    const size_t p = scope.find("Start: ");
+    if (p == std::string::npos) return {};
+    const size_t b = p + 7;
+    size_t e = scope.find(". ", b);
+    std::string s = scope.substr(b, e == std::string::npos ? std::string::npos : e - b);
+    while (!s.empty() && (s.back() == '.' || s.back() == ' ')) s.pop_back();
+    return s;
+}
+
+std::string orDash(const std::string& s) { return s.empty() ? std::string("-") : s; }
+
+// Tabs and line ends inside a field would break the row.
+std::string cell(std::string s) {
+    for (char& c : s)
+        if (c == '\t' || c == '\n' || c == '\r') c = ' ';
+    return orDash(s);
+}
+
+const Value& featuresOf(const Value& doc) {
+    const Value* f = doc.find("features");
+    if (!f || !f->isArray()) throw PythonError("TypeError: features is not a list");
+    return *f;
+}
+
+// The next free id after `highest`: highest + 1, past the reserved MG-994..MG-999.
+long long nextAfter(long long highest) {
+    long long n = highest + 1;
+    if (mgid::isReserved(n)) n = mgid::kReservedLast + 1;
+    return n;
+}
+
+long long highestId(const Value& feats, const std::vector<PlanFeature>& plan) {
+    long long hi = 0;
+    for (const Value& f : feats.arr)
+        if (auto n = mgid::number(str(f.find("id")))) hi = std::max(hi, *n);
+    for (const auto& e : plan)
+        if (auto n = mgid::number(e.id)) hi = std::max(hi, *n);
+    return hi;
+}
+
+std::string relShown(const Paths& P, const fs::path& p) {
+    std::error_code ec;
+    fs::path r = fs::relative(p, P.root, ec);
+    std::string s = (ec || r.empty() || r.native().rfind(fs::path("..").native(), 0) == 0) ? pathToUtf8(p)
+                                                                                             : pathToUtf8(r);
+    std::replace(s.begin(), s.end(), '\\', '/');
+    return s;
+}
+
+}  // namespace
+
+namespace {
+
+const char* const kViewRel = "docs/lab/engineering/backlog/backlog.md";
+
+struct Row {
+    std::string id, state, preds, open, group, start, name;
+};
+
+struct View {
+    std::vector<Row> rows;
+    std::map<std::string, long long> counts;
+    size_t total = 0;
+};
+
+View collect(const Value& doc, const std::optional<std::string>& stateOpt) {
+    const Value& feats = featuresOf(doc);
+    View v;
+    v.total = feats.arr.size();
+    std::map<std::string, std::string> stateOf;
+    for (const Value& f : feats.arr) stateOf[str(f.find("id"))] = str(f.find("state"));
+    std::vector<const Value*> sel;
+    for (const Value& f : feats.arr) {
+        const std::string st = str(f.find("state"));
+        if (stateOpt ? st == *stateOpt : st != "pass") sel.push_back(&f);
+    }
+    std::stable_sort(sel.begin(), sel.end(), [](const Value* x, const Value* y) {
+        return mgid::number(str(x->find("id"))).value_or(1LL << 40) < mgid::number(str(y->find("id"))).value_or(1LL << 40);
+    });
+    for (const Value* f : sel) {
+        Row r;
+        if (const Value* pv = f->find("predecessors"); pv && pv->isArray())
+            for (const Value& p : pv->arr) {
+                const std::string id = str(&p);
+                r.preds += (r.preds.empty() ? "" : ",") + id;
+                auto it = stateOf.find(id);
+                if (it == stateOf.end() || it->second != "pass") r.open += (r.open.empty() ? "" : ",") + id;
+            }
+        const std::string scope = str(f->find("scope"));
+        r.id = str(f->find("id"));
+        r.state = str(f->find("state"));
+        r.group = groupLabel(scope);
+        r.start = startLabel(scope);
+        r.name = str(f->find("name"));
+        ++v.counts[r.state];
+        v.rows.push_back(std::move(r));
+    }
+    return v;
+}
+
+std::string countsText(const View& v) {
+    std::string by;
+    for (const auto& [k, n] : v.counts) by += (by.empty() ? "" : ", ") + k + " " + std::to_string(n);
+    return by;
+}
+
+// Markdown table cell: one line, pipes escaped, "-" when empty.
+std::string mdCell(std::string s) {
+    std::string t;
+    for (char c : cell(std::move(s))) {
+        if (c == '|') t += "\\|";
+        else t.push_back(c);
+    }
+    return t;
+}
+
+std::string spaced(const std::string& list) {
+    std::string t;
+    for (char c : list) {
+        t.push_back(c);
+        if (c == ',') t.push_back(' ');
+    }
+    return t;
+}
+
+// The generated page (LF line ends, no time stamp, so it changes only when the ledger's open features do).
+std::string renderView(const View& v) {
+    std::string t;
+    t += "# Backlog\n\n";
+    t += "Generated by `mg_ledger backlog --write` from `.autonomy/ledger.json`, the only status record. Do not edit "
+         "it by hand: CTest `governance.backlog_view` (`mg_ledger backlog --check`) fails when it differs from the "
+         "ledger. Proposals that have no MG id yet stay in the unallocated section of "
+         "`docs/lab/engineering/backlog.md`; new ids come only from `mg_ledger allocate`.\n\n";
+    t += "**Open features:** " + std::to_string(v.rows.size()) + " of " + std::to_string(v.total) +
+         (v.counts.empty() ? "" : " (" + countsText(v) + ")") + ".\n\n";
+    t += "Open predecessors are the predecessors that have not passed. Group and start labels come from each "
+         "feature's scope text (\"Group Gnn\", \"Start: ...\").\n\n";
+    t += "| ID | State | Predecessors | Open predecessors | Group | Start | Name |\n";
+    t += "|---|---|---|---|---|---|---|\n";
+    for (const Row& r : v.rows)
+        t += "| " + mdCell(r.id) + " | " + mdCell(r.state) + " | " + mdCell(spaced(r.preds)) + " | " +
+             mdCell(spaced(r.open)) + " | " + mdCell(r.group) + " | " + mdCell(r.start) + " | " + mdCell(r.name) +
+             " |\n";
+    return t;
+}
+
+std::string lfOnly(const std::string& s) {
+    std::string t;
+    t.reserve(s.size());
+    for (size_t i = 0; i < s.size(); ++i)
+        if (!(s[i] == '\r' && i + 1 < s.size() && s[i + 1] == '\n')) t.push_back(s[i]);
+    return t;
+}
+
+}  // namespace
+
+int cmdBacklog(const Paths& P, const std::vector<std::string>& rest) {
+    std::string why;
+    auto a = parseArgs(rest, {"--state", "--out"}, {"--write", "--check"}, why);
+    if (!a) return usageError("backlog", why);
+    const bool write = a->flags.count("--write") > 0, check = a->flags.count("--check") > 0;
+    if (write && check) return usageError("backlog", "--write and --check exclude each other");
+    const auto stateOpt = a->opts.count("--state") ? std::optional<std::string>(a->opts.at("--state")) : std::nullopt;
+    if ((write || check) && stateOpt) return usageError("backlog", "--state lists only; the page holds every open feature");
+    if (a->opts.count("--out") && !write && !check) return usageError("backlog", "--out needs --write or --check");
+    LoadedLedger L = loadLedger(P.ledger);
+    if (write || check) {
+        const fs::path page = a->opts.count("--out") ? pathFromUtf8(a->opts.at("--out")) : P.root / pathFromUtf8(kViewRel);
+        const std::string text = renderView(collect(L.doc, std::nullopt));
+        if (write) {
+            std::error_code ec;
+            fs::create_directories(page.parent_path(), ec);
+            if (!writeFileBytes(page, text)) throw PythonError("OSError: cannot write " + pathToUtf8(page));
+            out("wrote " + relShown(P, page));
+            std::fflush(stdout);
+            return 0;
+        }
+        const auto cur = readFileBytes(page);
+        if (!cur || lfOnly(*cur) != text) {
+            out("STALE " + relShown(P, page) + " differs from the ledger; run mg_ledger backlog --write");
+            std::fflush(stdout);
+            return 1;
+        }
+        out("backlog view up to date");
+        std::fflush(stdout);
+        return 0;
+    }
+    const View v = collect(L.doc, stateOpt);
+    out("id\tstate\tpredecessors\topen_predecessors\tgroup\tstart\tname");
+    for (const Row& r : v.rows)
+        out(cell(r.id) + "\t" + cell(r.state) + "\t" + cell(r.preds) + "\t" + cell(r.open) + "\t" + cell(r.group) +
+            "\t" + cell(r.start) + "\t" + cell(r.name));
+    const std::string by = countsText(v);
+    out("# " + std::to_string(v.rows.size()) + (stateOpt ? " features in state " + *stateOpt : " open features") +
+        " of " + std::to_string(v.total) + (by.empty() ? "" : " (" + by + ")") + "; source " + relShown(P, P.ledger));
+    std::fflush(stdout);
+    return 0;
+}
+
+int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {
+    std::string why;
+    auto a = parseArgs(rest,
+                       {"--count", "--name", "--slug", "--deps", "--scope", "--acceptance", "--note", "--phase",
+                        "--manifest"},
+                       {"--apply", "--dry-run"}, why);
+    if (!a) return usageError("allocate", why);
+    auto opt = [&](const char* k) -> std::optional<std::string> {
+        auto it = a->opts.find(k);
+        return it == a->opts.end() ? std::nullopt : std::optional<std::string>(it->second);
+    };
+    const bool apply = a->flags.count("--apply") > 0;
+    if (apply && a->flags.count("--dry-run")) return usageError("allocate", "--apply and --dry-run exclude each other");
+    long long count = 1;
+    if (auto c = opt("--count")) {
+        try {
+            count = pyIntOfString(*c);
+        } catch (const PythonError&) {
+            return usageError("allocate", "argument --count: invalid int value");
+        }
+        if (count < 1 || count > 50) return usageError("allocate", "argument --count: 1..50");
+        if (apply && count != 1) return usageError("allocate", "--apply allocates exactly one id");
+    }
+    const std::vector<const char*> entryOpts = {"--name", "--slug", "--deps", "--scope", "--acceptance"};
+    const bool anyEntry = std::any_of(entryOpts.begin(), entryOpts.end(), [&](const char* k) { return opt(k).has_value(); });
+    if (apply || anyEntry) {
+        std::string missing;
+        for (const char* k : entryOpts)
+            if (!opt(k)) missing += std::string(missing.empty() ? "" : ", ") + k;
+        if (apply && !opt("--note")) missing += std::string(missing.empty() ? "" : ", ") + "--note";
+        if (!missing.empty()) return usageError("allocate", "the following arguments are required: " + missing);
+    }
+
+    LoadedLedger L = loadLedger(P.ledger);
+    const Value& feats = featuresOf(L.doc);
+    const std::vector<PlanFeature> planBefore = parseSpec(P);
+    const long long first = nextAfter(highestId(feats, planBefore));
+    if (first + count - 1 > mgid::kMaxId) {
+        out("allocate refused: no free four-digit id left");
+        return 1;
+    }
+    const std::string id = mgid::format(first);
+
+    if (!apply && !anyEntry) {
+        out(count == 1 ? "next free id: " + id
+                       : "next free ids: " + id + ".." + mgid::format(first + count - 1) + " (" +
+                             std::to_string(count) + ")");
+        out("dry run: nothing written; `mg_ledger allocate --apply --name T --slug S --deps LIST --scope T "
+            "--acceptance T --note T` appends the plan entry, the pending ledger record and the append manifest "
+            "for " + id);
+        std::fflush(stdout);
+        return 0;
+    }
+
+    // ---- the entry: checked the same way for the dry run and --apply
+    std::vector<std::string> errs;
+    auto oneLine = [&](const char* k, const std::string& v) {
+        if (trimmed(v).empty()) errs.push_back(std::string(k) + " is empty");
+        if (v.find('\n') != std::string::npos || v.find('\r') != std::string::npos)
+            errs.push_back(std::string(k) + " must be one line");
+        if (v.find("**") != std::string::npos) errs.push_back(std::string(k) + " must not contain **");
+    };
+    auto noPeriod = [](std::string s) {
+        s = trimmed(s);
+        while (!s.empty() && s.back() == '.') s.pop_back();
+        return trimmed(s);
+    };
+    const std::string name = trimmed(*opt("--name"));
+    const std::string scope = noPeriod(*opt("--scope"));
+    const std::string acceptance = noPeriod(*opt("--acceptance"));
+    const std::string phase = trimmed(opt("--phase").value_or("Backlog"));
+    oneLine("--name", name);
+    oneLine("--scope", scope);
+    oneLine("--acceptance", acceptance);
+    oneLine("--phase", phase);
+    if (name.find(" " + kEmDash + " ") != std::string::npos) errs.push_back("--name must not contain \" \xE2\x80\x94 \"");
+    if (apply) oneLine("--note", *opt("--note"));
+    // slug: [a-z0-9-]+, prefixed with the id ("mg-1143-") when it is not already
+    std::string slug = trimmed(*opt("--slug"));
+    std::string lowerId = id;
+    std::transform(lowerId.begin(), lowerId.end(), lowerId.begin(), [](char c) { return c >= 'A' && c <= 'Z' ? char(c - 'A' + 'a') : c; });
+    if (slug.rfind(lowerId + "-", 0) != 0) slug = lowerId + "-" + slug;
+    if (slug.size() <= lowerId.size() + 1 ||
+        !std::all_of(slug.begin(), slug.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'; }))
+        errs.push_back("--slug must be lower-case letters, digits and '-' (got " + slug + ")");
+    // deps: "none" or ids of existing ledger records, comma separated
+    std::vector<std::string> deps;
+    const std::string depText = trimmed(*opt("--deps"));
+    if (depText != "none") {
+        std::set<std::string> have;
+        for (const Value& f : feats.arr) have.insert(str(f.find("id")));
+        size_t s = 0;
+        for (;;) {
+            const size_t c = depText.find(',', s);
+            const std::string d = trimmed(depText.substr(s, c == std::string::npos ? std::string::npos : c - s));
+            if (!mgid::isCanonical(d)) errs.push_back("--deps: " + (d.empty() ? std::string("empty id") : d) + " is not an MG id");
+            else if (!have.count(d)) errs.push_back("--deps: " + d + " is not in the ledger");
+            else if (std::find(deps.begin(), deps.end(), d) != deps.end()) errs.push_back("--deps: " + d + " named twice");
+            else deps.push_back(d);
+            if (c == std::string::npos) break;
+            s = c + 1;
+        }
+    }
+    const Value* blk = L.doc.find("round8");
+    if (!blk || !blk->isObject())
+        errs.push_back("the ledger has no four-digit append declaration (round8); allocate needs it");
+    if (!errs.empty()) {
+        for (const auto& e : errs) out("REFUSED " + e);
+        out("allocate refused (" + std::to_string(errs.size()) + " problem(s)); nothing written");
+        return 1;
+    }
+    std::string depLine;
+    for (const auto& d : deps) depLine += (depLine.empty() ? "" : ", ") + d;
+    if (depLine.empty()) depLine = "none";
+
+    const auto cfg0 = extendRoundCfg(8, P);
+    if (!cfg0) throw PythonError("no four-digit append configuration");
+    const fs::path activeDefault = P.root / "docs" / "lab" / "engineering" / "autocreator.md";
+    // the backlog plan (read by parseSpec and bind after the four-digit plan); an MG_PLAN_PATH plan is written in place
+    const fs::path planFile = P.spec.lexically_normal() == activeDefault.lexically_normal()
+                                  ? P.root / pathFromUtf8(kBacklogPlanRel)
+                                  : P.spec;
+    std::error_code fec;
+    const bool planExisted = fs::is_regular_file(planFile, fec);
+    const auto planBytes = planExisted ? readFileBytes(planFile) : std::optional<std::string>(std::string(kBacklogPlanHeader));
+    if (!planBytes) throw PythonError("OSError: cannot read " + pathToUtf8(planFile));
+    const bool crlf = planBytes->find("\r\n") != std::string::npos;
+    std::string lastPhase;
+    {
+        const std::string tag = "### Phase " + kEmDash + " ";
+        for (size_t p = planBytes->find(tag); p != std::string::npos; p = planBytes->find(tag, p + 1)) {
+            if (p != 0 && (*planBytes)[p - 1] != '\n') continue;
+            size_t e = planBytes->find('\n', p);
+            lastPhase = trimmed(planBytes->substr(p + tag.size(), e == std::string::npos ? std::string::npos : e - p - tag.size()));
+            if (!lastPhase.empty() && lastPhase.back() == '\r') lastPhase.pop_back();
+        }
+    }
+    std::string entry;
+    if (lastPhase != phase) entry += "### Phase " + kEmDash + " " + phase + "\n\n";
+    entry += "#### " + id + " " + kEmDash + " " + name + "\n\n**Dependency:** " + depLine + ". **Spec slug:** " + slug +
+             ". **Scope:** " + scope + ". **Acceptance:** " + acceptance + ".\n";
+
+    if (!apply) {
+        out("dry run: " + id + " would be appended to " + relShown(P, planFile) + " as:");
+        out(entry);
+        out("dry run: nothing written; add --apply (and --note) to append the plan entry, the pending ledger record and "
+            "the append manifest");
+        std::fflush(stdout);
+        return 0;
+    }
+
+    // ---- apply: plan entry, record, manifest; restored on any refusal
+    const std::vector<std::string> before = validateLedger(L.doc, P);
+    std::string lead;
+    if (planBytes->empty() || (planBytes->size() >= 2 && planBytes->compare(planBytes->size() - 2, 2, "\n\n") == 0) ||
+        (planBytes->size() >= 4 && planBytes->compare(planBytes->size() - 4, 4, "\r\n\r\n") == 0))
+        lead = "";
+    else if (planBytes->back() == '\n')
+        lead = "\n";
+    else
+        lead = "\n\n";
+    std::string add = lead + entry;
+    if (crlf) {
+        std::string t;
+        for (char c : add) {
+            if (c == '\n') t += "\r\n";
+            else t.push_back(c);
+        }
+        add = t;
+    }
+    const fs::path manPath = opt("--manifest") ? pathFromUtf8(*opt("--manifest")) : P.root / pathFromUtf8(cfg0->manifest);
+    const auto manBytes = readFileBytes(manPath);
+    auto restore = [&]() {
+        if (planExisted) writeFileBytes(planFile, *planBytes);
+        else fs::remove(planFile, fec);
+        if (manBytes) writeFileBytes(manPath, *manBytes);
+    };
+    auto refuse = [&](const std::vector<std::string>& why) {
+        restore();
+        for (const auto& e : why) out("REFUSED " + e);
+        out("allocate refused (" + std::to_string(why.size()) + " problem(s)); nothing written");
+        std::fflush(stdout);
+        return 1;
+    };
+    if (!writeFileBytes(planFile, *planBytes + add)) return refuse({"cannot write " + relShown(P, planFile)});
+    try {
+        const std::vector<PlanFeature> plan = parseSpec(P);
+        const auto cfg = extendRoundCfg(8, P);
+        std::vector<Value> prior;
+        for (const Value& f : feats.arr)
+            if (auto n = mgid::number(str(f.find("id"))); n && *n < mgid::kFourDigitFirst) prior.push_back(*f.find("id"));
+        auto [records, rerrs] = extendRoundRecords(plan, prior, *cfg, P);
+        if (!rerrs.empty()) return refuse(rerrs);
+        if (records.empty() || str(records.back().find("id")) != id)
+            return refuse({"the plan entry for " + id + " did not parse as the last four-digit entry"});
+        Value rec = records.back();
+        const std::string now = nowIso();
+        rec.set("updated_utc", Value::str(now));
+        Value notes;
+        notes.kind = Value::Kind::Array;
+        notes.arr.push_back(Value::str(trimmed(*opt("--note"))));
+        rec.set("notes", std::move(notes));
+        Value doc = L.doc;
+        doc.find("features")->arr.push_back(std::move(rec));
+        Value* b = doc.find("round8");
+        b->set("new_count", Value::integer(static_cast<long long>(records.size())));
+        b->set("scope_note", Value::str(cfg->scopeNote));
+        const std::string manText = dumpIndent2(extendBuildManifest(records, *cfg)) + "\n";
+        if (!writeFileBytes(manPath, manText)) return refuse({"cannot write " + relShown(P, manPath)});
+        std::multiset<std::string> old(before.begin(), before.end());
+        std::vector<std::string> added;
+        for (const auto& e : validateLedger(doc, P)) {
+            auto it = old.find(e);
+            if (it != old.end()) old.erase(it);
+            else added.push_back("validator: " + e);
+        }
+        if (!added.empty()) return refuse(added);
+        saveLedger(P.ledger, doc, L.crlf, now);
+        out("allocated " + id + " (" + slug + "): plan entry in " + relShown(P, planFile) + ", pending record in " +
+            relShown(P, P.ledger) + "; append manifest updated (" + std::to_string(records.size()) +
+            " four-digit records)");
+        out("next: mg_ledger validate; mg_ledger evidence; mg_ledger owner-review --write; mg_ledger backlog --write; "
+            "mg_ledger bind " + id);
+        std::fflush(stdout);
+        return 0;
+    } catch (...) {
+        restore();
+        throw;
+    }
+}
+
+}  // namespace mgledger

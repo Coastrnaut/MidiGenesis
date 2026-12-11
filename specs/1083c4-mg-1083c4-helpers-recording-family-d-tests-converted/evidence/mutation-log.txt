@@ -1,0 +1,10 @@
+# T008 mutation-run.cmake (slot-5, head ce72219c5, test pool): each tree a scratch clone; old test_recording_step.py and new r7_recording_harness on each
+tree base old=pass(0 failed) new=pass(0 failed) agree=yes new_fail_ids=
+tree m_listing_path old=pass(0 failed) new=pass(0 failed) agree=yes new_fail_ids=
+tree m_listing_hash old=pass(0 failed) new=pass(0 failed) agree=yes new_fail_ids=
+tree m_index_hash old=pass(0 failed) new=pass(0 failed) agree=yes new_fail_ids=
+tree m_argv old=pass(0 failed) new=pass(0 failed) agree=yes new_fail_ids=
+tree m_hash_refusal old=fail(0 failed) new=fail(0 failed) agree=yes new_fail_ids=RR-001;RR-002;RS-019
+tree m_tf_source old=fail(0 failed) new=fail(0 failed) agree=yes new_fail_ids=RR-002;RS-019
+tree m_reordered old=fail(0 failed) new=fail(0 failed) agree=yes new_fail_ids=RR-006;RS-019
+disagreements=0

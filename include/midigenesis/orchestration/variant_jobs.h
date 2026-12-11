@@ -88,6 +88,11 @@ struct VariantResult {
     std::optional<std::int64_t> tokens;  // reported; nullopt = unknown
     std::int64_t countedTokens = 0;      // counted against the limit
     std::int64_t elapsedMs = 0;
+    // MG-1072: canonical-event distinctness key of the stored candidate (work scope, stable track ids; JSON "distinct")
+    // and the earliest earlier stored index of the job with the same key (JSON "distinctAs"). Written only for new
+    // stored results; absent members keep older records byte-identical. Unset key = unknown, never distinct.
+    std::optional<std::string> distinctKey;
+    std::optional<int> distinctAs;
     bool operator==(const VariantResult&) const = default;
 };
 
@@ -105,6 +110,12 @@ struct VariantUsage {
     int unknownTokenVariants = 0;
 };
 
+// MG-1072: stored results sharing one distinctness key; members ascending, the first is the representative.
+struct DistinctGroup {
+    std::string key;
+    std::vector<int> members;
+};
+
 struct VariantJobView {
     ws::EventId id;
     VariantJobSpec spec;
@@ -116,6 +127,29 @@ struct VariantJobView {
     std::string stopCode;  // the not-run reason when stopped
     int stored() const;
     int remaining() const;  // rows without a result (not run yet or interrupted)
+    // MG-1072: groups of stored rows by key (first appearance order); rows without a key are not grouped.
+    std::vector<DistinctGroup> distinctGroups() const;
+    int distinctCount() const;  // distinctGroups().size()
+    int unknownKeys() const;    // stored rows without a key
+};
+
+// MG-1072 reject-all result. Skip reasons: approved | revise | rejected (a reject patch decision) | already_rejected.
+struct RejectAllSkip {
+    std::string candidate;  // MG-363 record hash
+    std::string reason;
+};
+struct RejectAllResult {
+    std::vector<std::string> rejected;  // record hashes, storage order
+    std::vector<RejectAllSkip> skipped;
+    bool nothingToReject() const { return rejected.empty(); }
+};
+
+// MG-1072 (input of MG-1073): the factual difference of one stored variant against its base, from stored data only:
+// counts from the record's evaluation and the first and last 1-based bar touched by the stored patch (added and
+// modified notes at their position in the candidate version, removed notes at their position in the base version).
+struct VariantDifference {
+    std::size_t added = 0, removed = 0, modified = 0;
+    int fromBar = 0, toBar = 0;  // 0/0 when the patch is empty
 };
 
 // Every limit with its value and the actual use; unknown token usage is named, never shown as zero.
@@ -148,6 +182,14 @@ using VariantGenerator = std::function<Result<VariantProduct>(const VariantWork&
 // Offline engine: MG-113 selective regeneration of the work's tracks over the task bars with the variant seed on a copy
 // of the base score; the exact difference as a role result. 0 requests, 0 tokens (known).
 VariantGenerator nativeVariantGenerator();
+// MG-1062: the same engine with the context arm (MG-1061) and its motif and hard register options (MG-1062). Default
+// options give the basic arm, identical to nativeVariantGenerator().
+struct NativeVariantOptions {
+    bool contextAware = false;
+    bool motif = false;
+    std::optional<int> registerLow, registerHigh;
+};
+VariantGenerator nativeVariantGenerator(const NativeVariantOptions& options);
 
 struct VariantRunOptions {
     bool acknowledgeCharged = false;  // provider-backed: rerun interrupted variants although they may have been charged
@@ -179,6 +221,13 @@ public:
     // From records only; never runs anything. Errors: orch.variant.unknown_job, orch.variant.record, ws.store.*.
     Result<VariantJobView> load(const ws::EventId& job);
     Result<std::vector<VariantJobView>> list(const ws::TaskId& task);  // oldest first
+    // MG-1072: the person's reject-all of the undecided candidates (no current rejection, no patch decision; a stale
+    // candidate counts as undecided) of `job` when given, else of the task, in one transaction. Never writes a version,
+    // branch, name, lock or head. Errors: orch.variant.unknown_job, rejectCandidatesAtomically errors, cand.*, ws.*.
+    Result<RejectAllResult> rejectAll(const ws::TaskId& task, const std::optional<ws::EventId>& job, const std::string& rationale,
+                                      const ws::Actor& caller);
+    // MG-1072: see VariantDifference. Errors: orch.variant.not_stored, cand.*, ws.*.
+    Result<VariantDifference> difference(const VariantResult& stored);
 
 private:
     ws::UtcTime now() const;

@@ -1,0 +1,336 @@
+// MG-1025 (Round 8 F08-4, AC02): the shared atomic writer (fault at every step, a child killed before the replace, two
+// writers racing), the bounded reader, the path helpers and the forwards' unchanged codes and messages.
+//   util_file_io_check faults <work> | kill <work> | kill_child <work> | race <work> | read <work> | paths <work>
+#include <atomic>
+#include <chrono>
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <iterator>
+#include <string>
+#include <system_error>
+#include <thread>
+#include <vector>
+
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/hash.h"
+#include "midigenesis/core/paths.h"
+#include "midigenesis/core/platform.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/midi/smf.h"
+#include "mg_test_main.h"
+#include "subprocess.h"
+
+namespace {
+
+namespace fs = std::filesystem;
+namespace pf = mg::platform;
+int g_failures = 0;
+void expect(bool ok, const std::string& what) {
+    if (!ok) {
+        ++g_failures;
+        std::cerr << "FAIL: " << what << "\n";
+    }
+}
+
+// SHA-256 of "old contents\n", typed by hand (recorded with coreutils sha256sum, 2026-12-09).
+const std::string kOld = "old contents\n";
+const std::string kOldSha = "96b9f6459c75d4da775df463f308060982b4e83a315d06a52eedd613451624a6";
+
+fs::path workDir(int argc, char** argv) {
+    fs::path d = argc > 2 ? fs::path(argv[2]) : fs::temp_directory_path() / "mg_util_file_io";
+    std::error_code ec;
+    fs::create_directories(d, ec);
+    return fs::absolute(d, ec);
+}
+
+void writeFile(const fs::path& p, const std::string& bytes) {
+    std::ofstream o(p, std::ios::binary | std::ios::trunc);
+    o.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+}
+
+std::string readFile(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+}
+
+// Temporary files of `target` left in its folder (".<name>.<pid>-<n>.tmp").
+std::vector<fs::path> leftovers(const fs::path& target) {
+    std::vector<fs::path> out;
+    const std::string prefix = "." + mg::pathToUtf8(target.filename()) + ".";
+    std::error_code ec;
+    for (const auto& e : fs::directory_iterator(target.parent_path(), ec)) {
+        const std::string n = mg::pathToUtf8(e.path().filename());
+        if (n.rfind(prefix, 0) == 0 && n.size() > 4 && n.compare(n.size() - 4, 4, ".tmp") == 0) out.push_back(e.path());
+    }
+    return out;
+}
+
+void faultsCase(const fs::path& dir) {
+    const fs::path target = dir / "song.mgproj";
+    const fs::path bak = dir / "song.mgproj.bak";
+    const struct {
+        pf::SaveStep step;
+        const char* code;
+    } rows[] = {{pf::SaveStep::Create, "io.open"},
+                {pf::SaveStep::Write, "io.write"},
+                {pf::SaveStep::Flush, "io.write"},
+                {pf::SaveStep::Backup, "io.backup"},
+                {pf::SaveStep::Replace, "io.rename"}};
+    for (const auto& r : rows) {
+        for (const std::string& content : {std::string("new contents\n"), std::string()}) {
+            writeFile(target, kOld);
+            std::error_code ec;
+            fs::remove(bak, ec);
+            pf::SaveOptions o;
+            o.keepBackup = true;
+            o.failAt = r.step;
+            const auto st = pf::saveAtomic(target, content, o);
+            const std::string what = std::string(r.code) + (content.empty() ? " (empty content)" : "");
+            expect(!st.ok() && st.error().code == r.code, "fault code " + what);
+            expect(!st.ok() && st.error().message.find(mg::pathToUtf8(target)) != std::string::npos,
+                   "fault message names the path " + what);
+            expect(mg::sha256Hex(readFile(target)) == kOldSha, "old target intact after fault " + what);
+            expect(leftovers(target).empty(), "no temporary file after fault " + what);
+            if (r.step != pf::SaveStep::Replace) expect(!fs::exists(bak), "no backup before the backup step " + what);
+        }
+    }
+    // Success, with and without a backup.
+    writeFile(target, kOld);
+    writeFile(bak, "stale backup");
+    auto st = pf::saveAtomic(target, "new contents\n", {true});
+    expect(st.ok() && readFile(target) == "new contents\n", "save replaces the target");
+    expect(readFile(bak) == kOld, "backup holds the old bytes and overwrote the stale one");
+    expect(leftovers(target).empty(), "no temporary file after success");
+    st = pf::saveAtomic(target, "again", {});
+    expect(st.ok() && readFile(target) == "again" && readFile(bak) == kOld, "no backup unless asked");
+
+    const fs::path fresh = dir / "fresh.mid";
+    std::error_code ec;
+    fs::remove(fresh, ec);
+    fs::remove(dir / "fresh.mid.bak", ec);
+    expect(pf::saveAtomic(fresh, "x", {true}).ok() && !fs::exists(dir / "fresh.mid.bak"), "no .bak for a new file");
+    expect(pf::saveAtomic(fresh, "", {}).ok() && fs::file_size(fresh, ec) == 0, "zero-byte content");
+
+    const fs::path wide = dir / mg::pathFromUtf8("canci\xC3\xB3n-\xE9\x9F\xB3.mid");
+    expect(pf::saveAtomic(wide, "wide", {}).ok() && readFile(wide) == "wide", "non-ASCII file name");
+
+    const fs::path noFolder = dir / "no-such-folder" / "x.mid";
+    st = pf::saveAtomic(noFolder, "x", {});
+    expect(!st.ok() && st.error().code == "io.open" && !fs::exists(noFolder.parent_path()), "missing folder: io.open");
+
+    const fs::path folder = dir / "a-folder";
+    fs::create_directories(folder, ec);
+    st = pf::saveAtomic(folder, "x", {});
+    expect(!st.ok() && (st.error().code == "io.open" || st.error().code == "io.rename"), "target is a folder");
+    expect(fs::is_directory(folder) && leftovers(folder).empty(), "folder target: nothing left behind");
+}
+
+void killChildCase(const fs::path& dir) {
+    writeFile(dir / "marker", "started");
+    pf::SaveOptions o;
+    o.pauseBeforeReplace = true;
+    (void)pf::saveAtomic(dir / "k.txt", "child contents that must never land\n", o);  // blocks until killed
+}
+
+void killCase(const fs::path& dir, const fs::path& runner) {
+    const fs::path target = dir / "k.txt";
+    const fs::path marker = dir / "marker";
+    std::error_code ec;
+    fs::remove(marker, ec);
+    for (const auto& p : leftovers(target)) fs::remove(p, ec);
+    writeFile(target, kOld);
+    mgh::RunSpec spec;
+    spec.program = mg::pathToUtf8(runner);
+    spec.args = {"util_file_io_check", "kill_child", mg::pathToUtf8(dir)};
+    spec.timeoutSeconds = 60.0;
+    {
+        mgh::Session child(spec);
+        expect(child.started(), "child started");
+        const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+        while (!fs::exists(marker) && std::chrono::steady_clock::now() < until)
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        expect(fs::exists(marker), "child reached the save within 30 s");
+        // Give the child time to write and flush its temporary file, then kill it before the replace.
+        const auto tmpUntil = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+        while (leftovers(target).empty() && std::chrono::steady_clock::now() < tmpUntil)
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        std::this_thread::sleep_for(std::chrono::milliseconds(300));
+        (void)child.wait(0.1);  // times out and kills the child tree
+        expect(child.timedOut(), "child killed while paused");
+    }
+    expect(mg::sha256Hex(readFile(target)) == kOldSha, "target intact after the writer was killed");
+    const auto left = leftovers(target);
+    expect(left.size() == 1, "the killed child's temporary file is left beside the target");
+    expect(pf::saveAtomic(target, "after\n", {}).ok() && readFile(target) == "after\n", "next save succeeds");
+    for (const auto& p : left) fs::remove(p, ec);
+}
+
+void raceCase(const fs::path& dir) {
+    const fs::path target = dir / "race.bin";
+    const std::string a(64 * 1024, 'a'), b(64 * 1024, 'b');
+    for (int round = 0; round < 20; ++round) {
+        std::atomic<bool> go{false};
+        bool okA = false, okB = false;
+        std::thread ta([&] {
+            while (!go) std::this_thread::yield();
+            okA = pf::saveAtomic(target, a, {}).ok();
+        });
+        std::thread tb([&] {
+            while (!go) std::this_thread::yield();
+            okB = pf::saveAtomic(target, b, {}).ok();
+        });
+        go = true;
+        ta.join();
+        tb.join();
+        const std::string now = readFile(target);
+        expect(okA || okB, "round " + std::to_string(round) + ": at least one writer succeeded");
+        expect((okA && now == a) || (okB && now == b), "round " + std::to_string(round) + ": target is one whole content");
+        expect(leftovers(target).empty(), "round " + std::to_string(round) + ": no temporary file left");
+    }
+}
+
+void readCase(const fs::path& dir) {
+    const fs::path missing = dir / "missing.txt";
+    auto r = pf::readLimited(missing, 100);
+    expect(!r.ok() && r.error().code == "io.not_found" &&
+               r.error().message.find(mg::pathToUtf8(missing)) != std::string::npos,
+           "missing file: io.not_found naming the path");
+    std::error_code ec;
+    fs::create_directories(dir / "sub", ec);
+    r = pf::readLimited(dir / "sub", 100);
+    expect(!r.ok() && r.error().code == "io.not_found", "folder: io.not_found");
+    writeFile(dir / "ten.txt", "0123456789");
+    r = pf::readLimited(dir / "ten.txt", 5);
+    expect(!r.ok() && r.error().code == "io.too_large", "over the limit: io.too_large");
+    r = pf::readLimited(dir / "ten.txt", 10);
+    expect(r.ok() && r.value() == "0123456789", "file at the limit is read");
+    writeFile(dir / "empty.txt", "");
+    r = pf::readLimited(dir / "empty.txt", 10);
+    expect(r.ok() && r.value().empty(), "empty file: empty success");
+
+    // The forwards keep the codes and messages recorded from the pre-MG-1025 code (src/core/project.cpp,
+    // src/midi/smf.cpp at e688885ba).
+    const std::string m = mg::pathToUtf8(missing);
+    const auto t = mg::readText(m);
+    expect(!t.ok() && t.error().code == "io.not_found" && t.error().message == "cannot read '" + m + "'",
+           "readText missing message");
+    const auto t2 = mg::readText(mg::pathToUtf8(dir / "ten.txt"), 5);
+    expect(!t2.ok() && t2.error().code == "io.too_large" && t2.error().message == "file exceeds size limit",
+           "readText too large message");
+    expect(mg::readText(mg::pathToUtf8(dir / "ten.txt")).value() == "0123456789", "readText bytes");
+    const auto b = mg::midi::readFileBytes(m);
+    expect(!b.ok() && b.error().code == "io.not_found" && b.error().message.rfind("cannot stat '" + m + "': ", 0) == 0,
+           "readFileBytes missing message");
+    const auto b2 = mg::midi::readFileBytes(mg::pathToUtf8(dir / "ten.txt"), 5);
+    expect(!b2.ok() && b2.error().code == "io.too_large" && b2.error().message == "file exceeds size limit",
+           "readFileBytes too large message");
+    expect(mg::midi::readFileBytes(mg::pathToUtf8(dir / "ten.txt")).value().size() == 10, "readFileBytes bytes");
+    // A folder (T025): the forwards keep their pre-MG-1025 results (MSVC: file_size of a folder succeeds with 0, so
+    // readText gave an empty success and readFileBytes failed to open; libstdc++/libc++ refuse the size).
+    const std::string sub = mg::pathToUtf8(dir / "sub");
+    const auto tf = mg::readText(sub);
+    const auto bf = mg::midi::readFileBytes(sub);
+    if constexpr (pf::kWindows) {
+        expect(tf.ok() && tf.value().empty(), "readText folder: empty success as before");
+        expect(!bf.ok() && bf.error().code == "io.open" && bf.error().message == "cannot open '" + sub + "'",
+               "readFileBytes folder: io.open as before");
+    } else {
+        expect(!tf.ok() && tf.error().code == "io.not_found", "readText folder: io.not_found as before");
+        expect(!bf.ok() && bf.error().code == "io.not_found" && bf.error().message.rfind("cannot stat '", 0) == 0,
+               "readFileBytes folder: io.not_found as before");
+    }
+
+    const std::string nf = mg::pathToUtf8(dir / "no-such-folder" / "x.mgproj");
+    const auto w = mg::writeTextAtomic(nf, "x");
+    expect(!w.ok() && w.error().code == "io.open" && w.error().message == "cannot create temporary file for '" + nf + "'",
+           "writeTextAtomic open message");
+    const auto w2 = mg::midi::writeFileAtomic(nf, {1, 2, 3});
+    expect(!w2.ok() && w2.error().code == "io.open" &&
+               w2.error().message == "cannot write temporary file for '" + nf + "'",
+           "writeFileAtomic open message");
+    const std::string ok = mg::pathToUtf8(dir / "fwd.mgproj");
+    expect(mg::writeTextAtomic(ok, "one").ok() && mg::writeTextAtomic(ok, "two").ok() &&
+               readFile(dir / "fwd.mgproj") == "two" && readFile(dir / "fwd.mgproj.bak") == "one",
+           "writeTextAtomic writes and keeps the backup by default");
+    expect(mg::midi::writeFileAtomic(mg::pathToUtf8(dir / "fwd.mid"), {0x4d, 0x54}).ok() &&
+               readFile(dir / "fwd.mid") == "MT" && !fs::exists(dir / "fwd.mid.bak"),
+           "writeFileAtomic writes without a backup");
+}
+
+void pathsCase(const fs::path& base) {
+    using mg::CaseRule;
+    const fs::path ab = base / "a" / "b";
+    // Ten or more rows (component prefix, never a string prefix).
+    expect(!mg::isInsideDir(base / "a" / "bc" / "x", ab, CaseRule::Exact), "a/bc/x is outside a/b");
+    expect(!mg::isInsideDir(ab / ".." / "c", ab, CaseRule::Exact), "a/b/../c is outside a/b");
+    expect(mg::isInsideDir(ab, ab, CaseRule::Exact), "the folder itself is inside");
+    expect(mg::isInsideDir(ab / "x" / "y", ab, CaseRule::Exact), "a nested file is inside");
+    expect(mg::isInsideDir(base / "CASE" / "q" / "x", base / "case" / "Q", CaseRule::Insensitive),
+           "Insensitive: other letter case inside");
+    expect(!mg::isInsideDir(base / "CASE" / "q" / "x", base / "case" / "Q", CaseRule::Exact),
+           "Exact: other letter case outside");
+    std::error_code ec;
+    const fs::path before = fs::current_path(ec);
+    fs::current_path(base, ec);
+    expect(mg::isInsideDir(fs::path("rel") / "x", base / "rel", CaseRule::Exact), "relative target resolved");
+    expect(!mg::isInsideDir(fs::path("..") / "x", base, CaseRule::Exact), "relative target above the folder");
+    fs::current_path(before, ec);
+    fs::path trailing = ab;
+    trailing += fs::path::preferred_separator;
+    expect(mg::isInsideDir(ab / "x", trailing, CaseRule::Exact), "trailing separator on the folder");
+    const fs::path uml = base / mg::pathFromUtf8("\xC3\xBC");
+    expect(mg::isInsideDir(uml / "x", uml, CaseRule::Exact), "non-ASCII folder");
+    expect(!mg::isInsideDir(base / mg::pathFromUtf8("\xC3\xBC" "2") / "x", uml, CaseRule::Exact),
+           "non-ASCII prefix is not containment");
+
+    fs::create_directories(base / "home", ec);
+    fs::create_directories(base / "outside", ec);
+    writeFile(base / "outside" / "f.txt", "f");
+    fs::remove(base / "home" / "l", ec);
+    fs::create_directory_symlink(base / "outside", base / "home" / "l", ec);
+    if (ec) {
+        std::cout << "note: directory links unavailable here (" << ec.message() << "); link row skipped\n";
+    } else {
+        expect(!mg::isInsideDir(base / "home" / "l" / "f.txt", base / "home", CaseRule::Exact),
+               "a link inside the folder pointing outside is outside");
+    }
+    expect(mg::pathToGenericUtf8(fs::path("a") / "b" / "c.mid") == "a/b/c.mid", "pathToGenericUtf8 uses /");
+
+    // Repository-root finder.
+    fs::create_directories(base / "root" / "x" / "y", ec);
+    writeFile(base / "root" / "m.marker", "");
+    const auto found = mg::findRepoRoot(base / "root" / "x" / "y", "m.marker");
+    expect(found.ok() && found.value() == fs::absolute(base / "root").lexically_normal(), "marker two levels up");
+    const auto none = mg::findRepoRoot(base / "root" / "x", "mg-1025-no-such-marker.none");
+    expect(!none.ok() && none.error().code == "io.not_found", "no marker: io.not_found");
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
+    const std::string mode = argc > 1 ? argv[1] : "";
+    const fs::path dir = workDir(argc, argv);
+    if (mode == "faults")
+        faultsCase(dir);
+    else if (mode == "kill") {
+        std::error_code ec;
+        killCase(dir, fs::absolute(fs::path(argv[0]), ec));
+    } else if (mode == "kill_child") {
+        killChildCase(dir);
+        return 3;  // reached only if the pause returned
+    } else if (mode == "race")
+        raceCase(dir);
+    else if (mode == "read")
+        readCase(dir);
+    else if (mode == "paths")
+        pathsCase(dir);
+    else {
+        std::cerr << "usage: util_file_io_check faults|kill|kill_child|race|read|paths <work>\n";
+        return 2;
+    }
+    if (g_failures) return 1;
+    std::cout << "file_io_check: OK\n";
+    return 0;
+}

@@ -1,0 +1,120 @@
+{
+ "method": "newcombe_paired_score",
+ "cases": [
+  {
+   "name": "no_discordant",
+   "args": {
+    "a": 7,
+    "b": 0,
+    "c": 0,
+    "d": 3
+   },
+   "expect": {
+    "diff": 0.0,
+    "low": -0.11101311994515568,
+    "high": 0.11101311994515568,
+    "phi": 1.0
+   },
+   "tol": {
+    "diff": "exact",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "phi": "rel:1e-12"
+   },
+   "working": "Newcombe 1998 method 10: n = 10, theta = (b - c)/n = 0; p1 = 0.70000000000000000000 Wilson (0.39677814746114535211, 0.89220873259369896608); p2 = 0.70000000000000000000 Wilson (0.39677814746114535211, 0.89220873259369896608); phi = (ad - bc)/sqrt(441) = 1.00000000000000000000 (b = c = 0: p1 = p2, phi = 1, so delta = epsilon = |(p - l) - (u - p)|, the asymmetry of one Wilson interval); delta = 0.11101311994515568181; epsilon = 0.11101311994515568181; low = theta - delta, high = theta + epsilon (50 digits)",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "one_sided_c0",
+   "args": {
+    "a": 3,
+    "b": 4,
+    "c": 0,
+    "d": 3
+   },
+   "expect": {
+    "diff": 0.4,
+    "low": 0.07584220446191878,
+    "high": 0.6054797783176202,
+    "phi": 0.42857142857142855
+   },
+   "tol": {
+    "diff": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "phi": "rel:1e-12"
+   },
+   "working": "Newcombe 1998 method 10: n = 10, theta = (b - c)/n = 0.4; p1 = 0.70000000000000000000 Wilson (0.39677814746114535211, 0.89220873259369896608); p2 = 0.30000000000000000000 Wilson (0.10779126740630103392, 0.60322185253885464789); phi = (ad - bc)/sqrt(441) = 0.42857142857142857143; delta = 0.32415779553808122456; epsilon = 0.20547977831762027610; low = theta - delta, high = theta + epsilon (50 digits)",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "zero_marginal",
+   "args": {
+    "a": 0,
+    "b": 0,
+    "c": 3,
+    "d": 7
+   },
+   "expect": {
+    "diff": -0.3,
+    "low": -0.6032218525388546,
+    "high": 0.03759243457905064,
+    "phi": 0.0
+   },
+   "tol": {
+    "diff": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "phi": "exact"
+   },
+   "working": "Newcombe 1998 method 10: n = 10, theta = (b - c)/n = -0.3; p1 = 0.00000000000000000000 Wilson (0.00000000000000000000, 0.27753279986288920453); p2 = 0.30000000000000000000 Wilson (0.10779126740630103392, 0.60322185253885464789); phi = (ad - bc)/sqrt(0) = 0.00000000000000000000 (product 0: phi = 0); delta = 0.30322185253885464789; epsilon = 0.33759243457905064454; low = theta - delta, high = theta + epsilon (50 digits)",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "general",
+   "args": {
+    "a": 10,
+    "b": 7,
+    "c": 2,
+    "d": 11
+   },
+   "expect": {
+    "diff": 0.16666666666666666,
+    "low": -0.019434504291916208,
+    "high": 0.3327911708079221,
+    "phi": 0.4393880291048718
+   },
+   "tol": {
+    "diff": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "phi": "rel:1e-12"
+   },
+   "working": "Newcombe 1998 method 10: n = 30, theta = (b - c)/n = 0.16666666666666666666666666666666666666666666666667; p1 = 0.56666666666666666667 Wilson (0.39197307000813607605, 0.72622514423533475729); p2 = 0.40000000000000000000 Wilson (0.24590628116801853540, 0.57679639746677521459); phi = (ad - bc)/sqrt(47736) = 0.43938802910487177959; delta = 0.18610117095858287657; epsilon = 0.16612450414125543333; low = theta - delta, high = theta + epsilon (50 digits)",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "n_zero",
+   "args": {
+    "a": 0,
+    "b": 0,
+    "c": 0,
+    "d": 0
+   },
+   "expect": {
+    "diff": null,
+    "low": null,
+    "high": null,
+    "phi": null
+   },
+   "tol": {
+    "diff": "exact",
+    "low": "exact",
+    "high": "exact",
+    "phi": "exact"
+   },
+   "working": "n = 0: undefined, null with reason \"n is 0\"",
+   "published_anchor": "not reached"
+  }
+ ]
+}

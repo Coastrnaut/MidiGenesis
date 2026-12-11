@@ -23,9 +23,9 @@ set(_allowed
     src/analysis/corpus_holdout.cpp
     src/analysis/corpus_taxonomy.cpp
     src/analysis/corpus_util.h
-    src/cli/studio_corpus.cpp
-    tests/r7/corpus/corpus_check.cpp
-    tests/r7/corpus/corpus_cli.cmake
+    src/cli/studio/studio_corpus.cpp
+    tests/cli/studio/corpus/corpus_check.cpp
+    tests/cli/studio/corpus/corpus_cli.cmake
     tests/governance/r7/corpus_single_reader_test.cmake
     # Round 6 experiment tests that name the source list only to skip when the local recorded sources are absent.
     tests/r6/e02/test_e02.py
@@ -62,7 +62,10 @@ set(_allowed
     tests/r6/e44/test_e44_dry_run.cpp
     tests/r6/e56/test_e56_dry_run.cpp
     tests/r6/e57/test_e57_dry_run.cpp
-    tests/r6/e58/test_e58_dry_run.cpp)
+    tests/r6/e58/test_e58_dry_run.cpp
+    # MG-1022 (Round 8 F07-4) explicit-input test: copies the planted fixture's source list into two synthetic roots;
+    # it never reads the recorded sources.
+    tests/cli/r8_explicit_inputs.cmake)
 
 # scan(<root> <out var>): the repository-relative files that break the rule.
 function(scan root out)

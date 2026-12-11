@@ -1,0 +1,20 @@
+{
+ "working": "C4/C3 (h = 12, class 0) -> D4/D3 (h = 12): both +2: parallel octaves at 480 (section 4)",
+ "findings": [
+  {
+   "rule_id": "vl.parallel_octaves_unisons",
+   "tick": 480,
+   "voices": [
+    "S",
+    "B"
+   ],
+   "evidence": {
+    "intervals_semitones": [
+     12,
+     12
+    ]
+   }
+  }
+ ],
+ "tol": {}
+}

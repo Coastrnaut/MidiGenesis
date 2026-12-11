@@ -1,0 +1,19 @@
+# <fixture relative to tests/oracles/fileformat> <product code or ok> <offset or -> , hand-written from the reader
+# rule (FR-007, Clarifications answer 4) and the MG-1037 oracle offsets. Unless offsets.txt lists the fixture, the
+# product offset must also equal the oracle's.
+contract/mid/ac01_oversize_chunk.mid midi.truncated 14
+contract/mid/ac01_truncated_chunk.mid midi.truncated 14
+contract/mid/ac05_data_high_bit.mid midi.bad_data 25
+contract/mid/ac05_running_after_meta.mid midi.running_status 32
+contract/mid/ac05_vlq_past_chunk.mid midi.truncated 28
+contract/mid/ac05_vlq_too_long.mid midi.bad_vlq 26
+planted/corrupt_bad_magic.mid midi.bad_header 0
+planted/corrupt_data_after_eot.mid ok -
+planted/corrupt_five_byte_vlq.mid midi.bad_vlq 26
+planted/corrupt_missing_data_byte.mid midi.truncated 25
+planted/corrupt_no_end_of_track.mid midi.missing_eot 26
+planted/corrupt_no_running_status.mid midi.running_status 23
+planted/corrupt_smpte.mid midi.smpte_division 12
+planted/corrupt_track_count.mid midi.truncated 26
+planted/corrupt_truncated_chunk.mid midi.truncated 94
+contract/mid/ac01_format1_three_tracks.mid ok -

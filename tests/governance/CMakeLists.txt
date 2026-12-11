@@ -193,14 +193,14 @@ if(Python3_FOUND)
         set(_mg_r6_git git)
     endif()
     mg_r7_converted_test(
-        NAME governance.r6_{runner*,claim_table_rules_frozen}
+        NAME governance.r6_{runner*,claim_table_rules_frozen,deviation_*}
         PROGRAM r6_runner_harness RUNNER mg_core_tests
         SOURCES "${PROJECT_SOURCE_DIR}/tests/r6/runner/runner_harness.cpp"
         SUBJECT_HEADERS
         SUBJECT_LIBS
         ALLOW_INCLUDES
         ALLOW_LINKS
-        FIXTURES "${PROJECT_SOURCE_DIR}/tests/r6/runner/fixtures"
+        FIXTURES "${PROJECT_SOURCE_DIR}/tests/r6/runner/fixtures" "${PROJECT_SOURCE_DIR}/tests/r6/runner/planted_deviations"
         OLD_HARNESS tests/r6/runner/test_runner.py
         SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py)
     set(_mg_r6_runner_bins --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
@@ -224,6 +224,16 @@ if(Python3_FOUND)
     # Chore C48-2: on a CPython other than the pins' (crt.json "python") the oracle parity is Not Run (skipped), never passed.
     set_tests_properties(governance.r6_stats_parity PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_parity: OK" TIMEOUT 300
         SKIP_REGULAR_EXPRESSION "r6_stats_parity: Not Run")
+    # MG-1048 (R8F33-AC06): three-way parity product / stats.py / native oracle mg_oracle_stats_methods on every case of
+    # tests/oracles/stats_methods/parity/cases.json; the Python leg is Not Run on an unpinned CPython and the test still
+    # fails on any product-versus-native difference. Judged by exit code; group logs in the build tree.
+    add_test(NAME governance.r6_stats_parity_native COMMAND ${CMAKE_COMMAND}
+             "-DSTUDIO=$<TARGET_FILE:midigenesis_studio_core>" "-DORACLE=$<TARGET_FILE:mg_oracle_stats_methods>"
+             "-DROOT=${PROJECT_SOURCE_DIR}" "-DPYTHON=${Python3_EXECUTABLE}"
+             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_stats_parity_native"
+             "-DEVIDENCE=${CMAKE_CURRENT_BINARY_DIR}/r6_stats_parity_native_logs"
+             -P "${PROJECT_SOURCE_DIR}/tests/oracles/stats_methods/parity/ThreeWayParity.cmake")
+    set_tests_properties(governance.r6_stats_parity_native PROPERTIES LABELS governance TIMEOUT 900)
     # MG-898 (Round 7): the stats.py C++ port uses no standard-library distribution or engine (planted case included)
     add_test(NAME governance.r7_stats_no_std_distributions COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
              "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_no_std_distributions" -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/no_std_distributions.cmake")
@@ -232,9 +242,12 @@ if(Python3_FOUND)
     # MG-706 (R6-126): automatic preregistration-deviation report in scripts/experiments/run_experiment.py; planted runs
     # for the Round 5 classes D1-D10 and the plan items X1-X6 (tests/r6/runner/planted_deviations), and the runner
     # integration (generated section, hand notes kept, round summary, exit codes) on a planted root
+    # MG-1083b (Round 8): converted from tests/r6/runner/test_deviation.py to the r6_runner_harness cases
+    # deviation_planted (subject `mg_evidence deviations`, the native report the runner forwards to) and deviation_report;
+    # assertion maps in specs/1083b-mg-1083b-runner-family-d-tests-converted/evidence/.
     foreach(_mg_r6_dev IN ITEMS planted report)
-        add_test(NAME governance.r6_deviation_${_mg_r6_dev} COMMAND ${Python3_EXECUTABLE} -I
-                 "${PROJECT_SOURCE_DIR}/tests/r6/runner/test_deviation.py" ${_mg_r6_dev})
+        add_test(NAME governance.r6_deviation_${_mg_r6_dev} COMMAND mg_core_tests r6_runner_harness deviation_${_mg_r6_dev}
+                 --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${_mg_r6_git}" ${_mg_r6_runner_bins})
         set_tests_properties(governance.r6_deviation_${_mg_r6_dev} PROPERTIES LABELS governance
                              PASS_REGULAR_EXPRESSION "r6_deviation_${_mg_r6_dev}: OK" TIMEOUT 600)
     endforeach()
@@ -322,8 +335,10 @@ if(Python3_FOUND)
                              PASS_REGULAR_EXPRESSION "r6_${_mg_r6_sv_name}: OK" TIMEOUT 900
                              SKIP_REGULAR_EXPRESSION "r6_${_mg_r6_sv_name}: Not Run")  # chore C48-2: test_power.py Not Run
     endforeach()
-    add_test(NAME governance.r6_runner_refuses_unvalidated_method COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/test_unvalidated_method.py"
+    # MG-1083b (Round 8): converted from tests/r6/runner/test_unvalidated_method.py to the r6_runner_harness case
+    # unvalidated_method (same evidence record).
+    add_test(NAME governance.r6_runner_refuses_unvalidated_method COMMAND mg_core_tests r6_runner_harness unvalidated_method
+             --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${_mg_r6_git}" ${_mg_r6_runner_bins}
              --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-721/runner-refusal.json")
     set_tests_properties(governance.r6_runner_refuses_unvalidated_method PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_runner_refuses_unvalidated_method: OK" TIMEOUT 900)
@@ -507,7 +522,7 @@ if(Python3_FOUND)
         SCRIPT tests/r6/process/test_lists_per_area.cmake
         SUBJECT_HEADERS
         SUBJECT_LIBS
-        ALLOW_INCLUDES
+        ALLOW_INCLUDES tests/r6/process/retired_names.cmake
         ALLOW_LINKS
         OLD_HARNESS tests/r6/process/test_test_lists_per_area.py)
     add_test(NAME governance.r6_test_lists_per_area COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
@@ -537,6 +552,13 @@ add_test(NAME governance.r6_gate_workflow_resume
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/gate_workflow/resume_test.cmake")
 set_tests_properties(governance.r6_gate_workflow_resume PROPERTIES TIMEOUT 600
                      PASS_REGULAR_EXPRESSION "r6_gate_workflow_resume: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
+# Chore CR-01 (EBR-007 one-gate waiver): cmake/gate.cmake excludes exactly the one test of a committed waiver file and
+# `mg_ledger record` re-checks it; planted refusals on a private repository and a compiler-free CTest project.
+add_test(NAME governance.gate_waiver
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/gate_waiver"
+                 "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" -P "${CMAKE_CURRENT_LIST_DIR}/gate_waiver_test.cmake")
+set_tests_properties(governance.gate_waiver PROPERTIES TIMEOUT 600
+                     PASS_REGULAR_EXPRESSION "gate_waiver: OK [(]20 checks[)]" FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL ")
 # Gate step logs are committed evidence: cmake/gate.cmake redacts the home folder to %USERPROFILE% (lead chore 2026-12-05,
 # after gate AQ's configure logs carried it).
 add_test(NAME governance.r6_gate_redact_home
@@ -585,7 +607,7 @@ add_test(NAME governance.generated_staleness_labels
          COMMAND "${CMAKE_COMMAND}" -DACTION=check-labels "-DBUILD_DIR=${PROJECT_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
                  -P "${PROJECT_SOURCE_DIR}/cmake/regen_generated.cmake")
 set_tests_properties(governance.generated_staleness_labels PROPERTIES TIMEOUT 120
-                     PASS_REGULAR_EXPRESSION "generated-staleness labels: OK [(]5 tests[)]")
+                     PASS_REGULAR_EXPRESSION "generated-staleness labels: OK [(]6 tests[)]")
 add_test(NAME governance.build_token
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token"
                  ${_mg_token_runner} -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
@@ -744,8 +766,7 @@ endforeach()
 # temp_leak defer below, so temp_leak inherits the fixture.
 set_property(GLOBAL PROPERTY MG963_ORACLE_RUNNER_TESTS research.r6_e02 research.r6_e03 research.r6_e17 research.r6_e32
              research.r6_e34 research.r6_e36 research.r6_e39 research.r6_e41 research.r6_e44 research.r6_e50
-             research.r6_e52 research.r6_e63 research.r7_runner_context governance.r6_deviation_planted
-             governance.r6_deviation_report governance.r6_null_wording)
+             research.r6_e52 research.r6_e63 research.r7_runner_context governance.r6_null_wording)
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
     set_property(GLOBAL PROPERTY MG963_ORACLE_RUNNER_DIR "${CMAKE_BINARY_DIR}/evidence/r7-oracle/runner")
     function(_mg963_oracle_runner_dir dir)
@@ -837,3 +858,48 @@ else()  # no cross-directory test properties before CMake 3.28: run alone as bef
     set_tests_properties(governance.temp_leak PROPERTIES LABELS governance RUN_SERIAL TRUE TIMEOUT 1800
                          PASS_REGULAR_EXPRESSION "temp_leak: OK")
 endif()
+
+# MG-1004 (Round 8 F03-a, R8F03): the disposition table tests/governance/dispositions.json covers every registered
+# governance.* test (the list comes from this build's CTest registry each run, MG-1005's planned json-v1 contract);
+# R8F03-AC05 oracle isolation by a negative configure of a disposable project (tests/governance/r8/oracle_project);
+# R8F03-AC06 test honesty by planted runners checked with mg_repo_check run-honesty. The two self-tests are in
+# tests/repo_check/batches/r8-g1.cmake.
+add_test(NAME governance.r8_dispositions COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
+    "-DREPO=${PROJECT_SOURCE_DIR}" "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
+    "-DWORK=${CMAKE_BINARY_DIR}/governance/r8_dispositions"
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/dispositions_list.cmake")
+set_tests_properties(governance.r8_dispositions PROPERTIES LABELS governance TIMEOUT 600
+    PASS_REGULAR_EXPRESSION "dispositions: OK \\(")
+add_test(NAME governance.r8_oracle_isolation COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
+    "-DWORK=${CMAKE_BINARY_DIR}/governance/r8_oracle_isolation" "-DREAL=${CMAKE_BINARY_DIR}/oracles/oracles.targets"
+    "-DGEN=${CMAKE_GENERATOR}" "-DMAKE=${CMAKE_MAKE_PROGRAM}" "-DCXX=${CMAKE_CXX_COMPILER}"
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/oracle_isolation.cmake")
+set_tests_properties(governance.r8_oracle_isolation PROPERTIES LABELS governance TIMEOUT 600
+    PASS_REGULAR_EXPRESSION "oracle isolation: OK \\(3/3 contaminated refused, 1/1 clean accepted, real list clean\\)")
+add_test(NAME governance.r8_run_honesty COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
+    "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_BINARY_DIR}/governance/r8_run_honesty"
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/run_honesty.cmake")
+set_tests_properties(governance.r8_run_honesty PROPERTIES LABELS governance TIMEOUT 600
+    PASS_REGULAR_EXPRESSION "run_honesty.cmake: all [0-9]+ cases ok")
+
+# MG-1018 (Round 8 F07-1, R8F07-AC01/AC06): the canonical resources tree. r8_resources_digests compares the moved files
+# with hand-entered digests and the configure-generated sources with the file bytes; r8_resources_manifest runs the
+# manifest validation of cmake/MidiGenesisResources.cmake on 11 planted malformed manifests and one valid one.
+add_test(NAME governance.r8_resources_digests COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
+    "-DGEN=${CMAKE_BINARY_DIR}/src/generated" -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/resources_digests.cmake")
+set_tests_properties(governance.r8_resources_digests PROPERTIES LABELS governance TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "r8_resources_digests: OK \\(18/18 digests equal, 18/18 embedded byte-for-byte\\)")
+add_test(NAME governance.r8_resources_manifest COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
+    "-DWORK=${CMAKE_BINARY_DIR}/governance/r8_resources_manifest"
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/resources_manifest.cmake")
+set_tests_properties(governance.r8_resources_manifest PROPERTIES LABELS governance TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "r8_resources_manifest: OK \\(11/11 malformed manifests refused with nothing written, 1/1 valid manifest passed\\)")
+
+# CR-11/CR-19 (steer.md section 7): the coverage index's header, row shape, unique source ids and per-family counts
+# (planted self-test first). The expected counts change in the same commit as the index.
+add_test(NAME governance.coverage_index_counts COMMAND ${CMAKE_COMMAND}
+    "-DINDEX=${PROJECT_SOURCE_DIR}/docs/lab/engineering/backlog/coverage-index.tsv"
+    "-DSCRATCH=${CMAKE_BINARY_DIR}/governance/coverage_index" -DROWS=424 -DR19=40 -DREG=102 -DRP=232 -DRT=50
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/coverage_index.cmake")
+set_tests_properties(governance.coverage_index_counts PROPERTIES LABELS governance TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "coverage index: OK \\(")

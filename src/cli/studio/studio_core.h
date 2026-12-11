@@ -1,0 +1,322 @@
+#pragma once
+// Studio command family `mg.studio.cli/1` (MG-662, R6-061). Contract: docs/cli/README.md (full original docs/lab/reference/cli/studio-cli.md) and
+// specs/662-mg-662-studio-cli-core-command-family-json-envelope-exi/contracts/studio-cli.md.
+//
+// One Qt-free command core shared by two hosts: midigenesis_ws (persistent SQLite store, injected by
+// src/cli_ws/studio_host.cpp) and midigenesis_studio_core (in-memory store only). A request envelope
+// {command, params, base_revision?} is answered by one response envelope {schema, command, ok, result|error, revision,
+// content_hash, warnings, dry_run}. Exit codes come from ONE table (exitTable()); verdicts of checks that ran are
+// reported in result.outcome with exit 0. Offline: no provider, no network, no process launches.
+#include <cstdint>
+#include <functional>
+#include <initializer_list>
+#include <iosfwd>
+#include <memory>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/exit_codes.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/generators/math.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/workspace/backup.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::ai {
+class KeyVault;
+}
+
+namespace mg::studio {
+
+inline constexpr const char* kEnvelopeSchema = "mg.studio.cli/1";
+inline constexpr std::size_t kMaxRequestBytes = 1024u * 1024u;
+
+// The one exit-code table of Round 6 (0 and 2-7 keep their midigenesis_ws meaning); values from the canonical table
+// in midigenesis/core/exit_codes.h (MG-1023).
+enum ExitCode : int {
+    kExitOk = mg::exitcode::kOk,
+    kExitInternal = mg::exitcode::kInternal,
+    kExitUsage = mg::exitcode::kUsage,
+    kExitIo = mg::exitcode::kIo,
+    kExitParse = mg::exitcode::kParse,
+    kExitValidation = mg::exitcode::kValidation,
+    kExitExport = mg::exitcode::kExport,
+    kExitRefused = mg::exitcode::kRefused,
+    kExitConsent = mg::exitcode::kConsentRequired,
+    kExitBudget = mg::exitcode::kBudget,
+    kExitProvider = mg::exitcode::kProviderFailure,
+};
+
+struct ExitRow {
+    int code;
+    std::string_view key;      // meaning key; the same number must carry the same key in every binary
+    std::string_view meaning;  // one-line description
+};
+
+const std::vector<ExitRow>& exitTable();           // studio family: 0-10
+const std::vector<ExitRow>& legacyExitTable();     // midigenesis: 0, 2-6
+const std::vector<ExitRow>& workspaceExitTable();  // midigenesis_ws: 0, 2-7
+bool inExitTable(int code);
+
+// Exit code for an error code (total: every string maps to exactly one code of exitTable()). The workspace codes keep
+// the numbers midigenesis_ws always gave them (mg::wscli::exitCodeFor delegates here).
+int exitCodeFor(std::string_view errorCode);
+
+// Studio error codes (exact codes and `prefix.*` families) with their documented exit code.
+struct ErrorCodeRow {
+    std::string_view code;
+    int exit;
+};
+const std::vector<ErrorCodeRow>& studioErrorCodes();
+
+// ---------------- hosts ----------------
+struct ProjectAccess {
+    std::shared_ptr<void> hold;  // lock, guard, scratch folder: declared first, so it is released after the store
+    std::shared_ptr<ws::WorkspaceStore> store;
+};
+
+// MG-872: the Claude key ring of a host (`studio keys ...`). The vault stores keys by label in secure storage; the
+// default ledger is the studio's machine-wide key-ring ledger; readClipboard returns the clipboard text (empty: not
+// supported). Key text never leaves these ports except into the vault.
+struct KeyRingAccess {
+    std::shared_ptr<ai::KeyVault> vault;
+    std::string defaultLedger;
+    std::function<Result<std::string>()> readClipboard;
+};
+
+struct Host {
+    std::string program;  // shown in usage text
+    // Opens a persistent project directory. Empty: this host has no persistent store (studio.host.no_persistent_store).
+    // `write`: the command may write; `dryRun`: return a scratch copy, never the project itself.
+    std::function<Result<ProjectAccess>(const std::string& dir, bool write, bool dryRun)> openProject;
+    // MG-691: opens a database file as a store (the portable archive snapshots the project through it). Empty: this host
+    // cannot write archives (studio.host.no_persistent_store). Trailing, so existing initialisers stay valid.
+    ws::StoreOpener storeOpener;
+    // MG-872: the key ring. Empty: this host has no secure key store (studio.host.no_key_store).
+    std::function<Result<KeyRingAccess>()> keyRing;
+};
+
+// ---------------- commands ----------------
+class Invocation;
+using Handler = std::function<Result<Json>(Invocation&)>;
+
+// Catalog record of a command (MG-684, R6-062): what `studio --help --json` prints for it. Contract:
+// docs/lab/reference/cli/command-catalog.md and specs/684-mg-684-machine-readable-command-catalog-from-the-regist/contracts/.
+// Every command fills it in its own registration row; a row without it is listed as incomplete and fails
+// core.r6_studio_catalog_schema. Schemas use the draft 2020-12 subset of mg::mcp::checkSchema.
+struct CatalogExample {
+    std::vector<std::string> args;  // "studio", the command words, options; placeholders {song}, {outdir}, {project}
+    int exit = 0;                   // documented exit code
+    std::string description;        // one line
+};
+
+struct CatalogInfo {
+    Json params;                        // parameter schema (closed object with bounds); null = missing
+    Json output;                        // schema of the envelope `result`; null = missing
+    std::vector<std::string> outcomes;  // result.outcome values (empty: the command reports no verdict)
+    std::string sideEffect;             // read | propose | write | provider; empty = missing
+    bool needsConsent = false;
+    bool needsBudget = false;
+    std::string baseRevision = "optional";  // none | optional | required
+    std::vector<CatalogExample> examples;   // at least one
+    std::string deprecated;                 // non-empty: deprecation entry (kept listed, never removed)
+};
+
+struct CommandRow {
+    std::string name;     // command words joined by one space: "info", "snapshot", "do", later "group verb"
+    std::string summary;  // one line
+    std::function<bool(const Json& params)> writes;  // may write the workspace (null: never)
+    bool needsPersistentStore = false;
+    std::vector<int> exitCodes;  // declared exit codes; every one must be in exitTable() and 0, 1, 2 are required
+    Handler handler;
+    CatalogInfo catalog;  // MG-684: trailing, so positional rows without it still compile (then listed incomplete)
+    // MG-677: the command needs no song; without --project/--input it runs on an empty in-memory workspace and the
+    // envelope's revision and content_hash are null. Trailing member, so existing row initialisers stay valid.
+    bool songOptional = false;
+    // MG-917 (Round 7 G3): options that take no value for this command only (smf dump --notes --maps, plan set --probe);
+    // each given one is passed as params.<name> = true. Trailing, so existing row initialisers stay valid.
+    std::vector<std::string> flags;
+    // MG-917: --input FILE is the command's own file (params.input), not a song to open; the command runs songless.
+    bool inputIsFile = false;
+};
+
+class Registry {
+public:
+    void add(CommandRow row);
+    const std::vector<CommandRow>& rows() const { return rows_; }
+    // Longest registered name that is a prefix of `words` (word-wise); nullptr when none.
+    const CommandRow* match(const std::vector<std::string>& words, std::size_t* consumed = nullptr) const;
+    const CommandRow* find(std::string_view name) const;
+    // Errors: studio.registry.name (empty or duplicate), studio.registry.exit_code (code outside the table or 0/1/2
+    // missing), studio.registry.handler (no handler).
+    Status validate() const;
+
+private:
+    std::vector<CommandRow> rows_;
+};
+
+// info, snapshot, do (src/cli/studio/studio_commands.cpp).
+void addBuiltinCommands(Registry& r);
+// MG-667 (R6-005): analyze seeds (src/cli/studio/studio_analyze_seeds.cpp).
+void addAnalyzeSeedsCommand(Registry& r);
+void addAuditCommands(Registry& r);  // MG-677 (R6-043): audit export (src/cli/studio/studio_audit.cpp)
+void addProviderCommands(Registry& r);  // MG-685 (R6-063): provider, consent, budget (src/cli/studio/studio_provider.cpp)
+void addAdherenceCommand(Registry& r);  // MG-668 (R6-007): adherence (src/cli/studio/studio_adherence.cpp)
+void addToolSafetyCommands(Registry& r);  // MG-692 (R6-113): toolsafety group (src/mcp/studio/studio_toolsafety*.cpp)
+void addToolSafetyLimitsCommand(Registry& r);  // MG-704 (R6-117): toolsafety limits (src/mcp/studio/studio_toolsafety_limits.cpp)
+void addToolSafetyProposeOnlyCommand(Registry& r);  // MG-699 (R6-115): toolsafety propose-only (src/mcp/studio/studio_toolsafety_propose.cpp)
+void addToolSafetyFuzzCommand(Registry& r);  // MG-698 (R6-114): toolsafety fuzz (src/mcp/studio/studio_toolsafety_fuzz.cpp)
+void addToolSafetyInjectCommand(Registry& r);  // MG-700 (R6-116): toolsafety inject (src/cli/studio/studio_toolsafety_inject.cpp)
+// MG-691 (R6-069): export, analyze, metrics, album create|add-track|order|check|export (src/cli/studio/studio_album_export.cpp).
+void addAlbumExportCommands(Registry& r);
+void addAlbumRelationsCommand(Registry& r);  // MG-759 (R6-100): album relations (src/cli/studio/studio_album_relations.cpp)
+void addBenchCommand(Registry& r);  // MG-719 (R6-151): bench run (src/cli/studio/studio_bench.cpp)
+void addMetricCardCommand(Registry& r);  // MG-730 (R6-199): metrics card (src/cli/studio/studio_metric_cards.cpp)
+void addScreenCommand(Registry& r);  // MG-669 (R6-008): screen (src/cli/studio/studio_screen.cpp)
+// MG-690 (R6-068): branch list|create|switch|promote|merge|diff, revision restore|show, history list|search
+// (src/cli/studio/studio_branch.cpp).
+void addBranchCommands(Registry& r);
+// MG-686 (R6-066): plan show|lint|diff|apply (src/cli/studio/studio_plan.cpp).
+void addPlanCommands(Registry& r);
+void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
+void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
+// MG-720 (R6-011): lab arm|plant|detect|rank|critic-ablation|critique-loop|qd|retry (src/cli/studio/studio_lab.cpp).
+void addLabCommand(Registry& r);
+void addTheoryCommands(Registry& r);  // MG-757: theory check|key|export-notes (studio_theory.cpp)
+void addTheoryFixturesCommands(Registry& r);  // MG-924..926: theory fixtures ... (studio_theory_fixtures.cpp)
+void addScriptCommands(Registry& r);    // MG-697: run, replay (studio_script.cpp)
+void addSongCommands(Registry& r);      // MG-696: song create, song status (studio_song.cpp)
+void addValidityCommands(Registry& r);  // MG-722: validity metamorphic|levels|matrix (studio_validity.cpp)
+void addAlbumArcCommand(Registry& r);   // MG-702: album arc (studio_album_arc.cpp)
+void addAlbumMotifMapCommand(Registry& r);  // MG-703: album motif-map (studio_album_motifs.cpp)
+void addAlbumDuplicatesCommand(Registry& r);  // MG-746: album duplicates (studio_album_duplicates.cpp)
+void addAlbumSequenceCommand(Registry& r);  // MG-765: album sequence (studio_album_sequence.cpp)
+void addKeysCommands(Registry& r);  // MG-872: keys list|add|remove|caps (studio_keys.cpp)
+void addRoleCommands(Registry& r);  // MG-688: role list|show|run (src/mcp/studio/studio_roles.cpp)
+void addProposalCommands(Registry& r);  // MG-688: proposals list|show|accept|reject (studio_proposals.cpp)
+void addCritiqueCommands(Registry& r);  // MG-731: critique run|list|show (studio_critique.cpp)
+void addCritiqueCheckCommand(Registry& r);  // MG-747: critique check (studio_critique_check.cpp)
+void addCritiqueCounterfactualCommand(Registry& r);  // MG-748: critique counterfactual (studio_critique_counterfactual.cpp)
+void addCritiqueConsistencyCommand(Registry& r);  // MG-749: critique consistency (studio_critique_consistency.cpp)
+void addMglCommands(Registry& r);       // MG-751: mgl grammar|diagnostics|fuzz|roundtrip|validate|repair (studio_mgl.cpp)
+void addAutoCommands(Registry& r);      // MG-767: auto run|status|log|curve|faults|stop (studio_auto.cpp)
+void addAnalyzeFormScoreCommand(Registry& r);  // MG-920: analyze form-score (studio_analyze_form_score.cpp)
+void addLabAttributesCommand(Registry& r);  // MG-923: lab attributes (studio_lab_attributes.cpp)
+void addLabSeamTableCommand(Registry& r);  // MG-921: lab seam-table (studio_lab_seam_table.cpp)
+void addLabLockCasesCommand(Registry& r);  // MG-922: lab lock-cases (studio_lab_lock_cases.cpp)
+void addValiditySetCommands(Registry& r);  // MG-927..929: validity critique-set|paraphrase-audit|plan-fields, lab check-set (studio_validity_sets.cpp)
+// MG-929: `validity levels --summary rho --recorded LIST` (studio_validity_sets.cpp); cmdLevels dispatches to it.
+Result<Json> cmdLevelsSummary(Invocation& inv);
+// MG-917..919 (Round 7 G3): smf dump|diff|write, mgl ablate, plan set, lab control|perturb (studio_music_inputs.cpp).
+void addMusicInputCommands(Registry& r);
+void addCorpusCommands(Registry& r);    // MG-913: corpus census|read|attributes|taxonomy|holdout-verify (studio_corpus.cpp)
+void addStatsCommands(Registry& r);     // MG-898..MG-902: stats describe|paired|proportion|association|adjust|bootstrap (studio_stats.cpp)
+void addStatsPowerCommand(Registry& r);      // MG-903: stats power (studio_stats_power.cpp), called by addStatsCommands
+void addStatsMultiverseCommand(Registry& r); // MG-904: stats multiverse (studio_stats_multiverse.cpp)
+void addStatsValidateCommand(Registry& r);   // MG-905: stats validate (studio_stats_validate.cpp)
+const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
+const Registry& builtinRegistry();
+
+// What a handler sees: the opened song, its params and the run options.
+class Invocation {
+public:
+    ws::WorkspaceService& service;
+    const Json& params;
+    bool dryRun = false;
+    bool allowLockOverride = false;  // RP-179 C07-R3: --allow-lock-override (a workspace command may clear a lock)
+    std::string projectDir;  // empty in --input mode
+    std::vector<std::string> warnings;
+    // MG-685: the run's id generator and clock (--seed, --clock), for records a command writes outside a commit.
+    ws::IdGenerator* ids = nullptr;
+    std::function<ws::UtcTime()> now;
+    // MG-690: the --base-revision (request base_revision) that run() already checked against the head of branch(); a
+    // command that needs the reviewed base (merge, promote) reads it here.
+    std::optional<std::string> baseRevision;
+    // MG-690: a result object printed beside the error when the handler fails (the merge conflict report).
+    std::optional<Json> errorResult;
+    // MG-686: the --seed that run() parsed (null when not given); plan commands compile with it (default 1).
+    std::optional<std::uint64_t> seed;
+    // MG-697: what the script commands record and need: the command table run() used, the --clock text as given, and
+    // the --input/--score/--spec file the song was read from (empty with --project or without a song).
+    const Registry* registry = nullptr;
+    std::optional<std::string> clock;
+    std::string inputPath;
+    // MG-891: analyze and snapshot of an MGL plan: the realisation mode (--engine-mode) and whether the song is the
+    // realisation of an MGL plan (so the output reports `realisation`).
+    gen::EngineMode engineMode = gen::EngineMode::Default;
+    bool mglRealisation = false;
+    // MG-691: the opened store (persistent project or in-memory song) and the host; trailing, set by run().
+    ws::WorkspaceStore* store = nullptr;
+    const Host* host = nullptr;
+    // MG-872: the standard input (keys add --key-from stdin).
+    std::istream* in = nullptr;
+    // MG-688: the diagnostics stream (role run --events writes one JSON line per tool-loop event here).
+    std::ostream* err = nullptr;
+    // MG-897: the --engine-family the --input MGL plan was realised with (unset without the option) and its cell counts.
+    std::optional<std::string> inputEngineFamily;
+    mgl::FamilyCounts inputFamilyCounts;
+
+    Invocation(ws::WorkspaceService& s, const Json& p) : service(s), params(p) {}
+    // Branch the command addresses: params.branch, else "main".
+    std::string branch() const;
+    // Writes an output file: refused inside the project directory (studio.output.inside_project, 7), when it exists
+    // without params.overwrite (studio.output.exists, 7) or the parent folder is missing (studio.io.output, 3). In a
+    // dry run every check runs and nothing is written. Returns {format, bytes, sha256, written} (never the path).
+    Result<Json> writeOutput(const std::string& path, const std::string& bytes, const std::string& format);
+};
+
+// MG-1022 (Round 8 F07-4): a research input the caller must name (no docs default). `key` is the params key
+// (`tuning_prompts` for --tuning-prompts), `what` its description in the refusal.
+struct RequiredInput {
+    const char* key;
+    const char* what;
+};
+// The refusal for every required input that is absent or empty in `params`, in the given order: code
+// studio.usage.input_missing (exit 2), one line `missing input --<option> (<what>)` per missing input. nullopt when all
+// are given. Callers check it before opening any file.
+std::optional<Error> missingInputs(const Json& params, std::initializer_list<RequiredInput> inputs);
+
+// MG-891: how analyze --all and snapshot realised an MGL plan: source mgl_plan, the seed (1 when --seed is absent),
+// the engine mode, humanize off and groove 0 (the MGL compiler never humanises and applies no groove), and the
+// notes_sha256 of the realised score by the scored-notes rule (per track, notes in onset order (stable); sha256 of
+// "start:duration:pitch:velocity" lines; then sha256 of the per-track hashes, one per line), so a runner can check
+// that analyze measured the notes snapshot wrote.
+Json realisationJson(const Invocation& inv, const Composition& score);
+
+// MG-697 (R6-070): executes ONE request envelope {command, params?, base_revision?} against an already opened song,
+// exactly as run() does after opening it: catalog parameter check, base-revision check against the head of the
+// addressed branch, handler, head. No song is opened and nothing is printed. Returns the response envelope (the keys
+// run() prints with --json) and its exit code.
+struct RequestOptions {
+    bool dryRun = false;
+    bool allowLockOverride = false;
+    std::string projectDir;
+    std::optional<std::uint64_t> seed;
+    std::optional<std::string> clock;
+    std::string inputPath;
+    const Registry* registry = nullptr;
+    // MG-767: the running host's store, ids and clock, so script lines of store-backed commands (studio auto) see the
+    // same project as `studio <command>`; trailing, so existing initialisers stay valid.
+    ws::WorkspaceStore* store = nullptr;
+    ws::IdGenerator* ids = nullptr;
+    std::function<ws::UtcTime()> now;
+};
+struct Executed {
+    Json envelope;
+    int exit = 0;
+};
+Executed executeRequest(const Registry& registry, ws::WorkspaceService& service, const Json& request, const RequestOptions& options);
+
+// MG-697 test only (cli.r6_studio_script_kill_census): called by `studio run` after each executed line ("line", its
+// number) and right before the atomic commit ("commit", 0). Pass an empty function to remove.
+void setScriptProbeForTest(std::function<void(std::string_view point, int line)> probe);
+
+// Runs `studio <command words> [options]` (args[0] must be "studio"). One envelope on `out` with --json; diagnostics
+// on `err`; `in` is read only by `--request -`. Returns the exit code.
+int run(const std::vector<std::string>& args, const Host& host, std::ostream& out, std::ostream& err, std::istream& in,
+        const Registry& registry = builtinRegistry());
+
+}  // namespace mg::studio

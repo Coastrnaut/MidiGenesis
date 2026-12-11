@@ -1,0 +1,21 @@
+{
+ "method": "spearman",
+ "expect_exit": 5,
+ "expect_field": "y",
+ "cases": [
+  {
+   "name": "length_mismatch",
+   "args": {
+    "x": [
+     1,
+     2,
+     3
+    ],
+    "y": [
+     1,
+     2
+    ]
+   }
+  }
+ ]
+}

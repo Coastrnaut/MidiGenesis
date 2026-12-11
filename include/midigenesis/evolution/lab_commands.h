@@ -1,5 +1,5 @@
 #pragma once
-// MG-720 (R6-011): the lab command facade behind `midigenesis_ws studio lab <capability>` (src/cli/studio_lab.cpp).
+// MG-720 (R6-011): the lab command facade behind `midigenesis_ws studio lab <capability>` (src/cli/studio/studio_lab.cpp).
 // Experimental research commands that make library-only capabilities reachable without a test binary: the MG-286
 // offline arms A0-A3 and the X8 parser-only stand-ins P-text / P-hint (`arm`, plus the A0 replay of a recorded
 // report), R6-018 planting (`plant`), the R6-019 all-voices motif finder and the R6-016 development detector

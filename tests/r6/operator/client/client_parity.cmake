@@ -13,10 +13,12 @@ mg_cl_need_ws(r6_studio_client_cli_parity)
 mg_cl_py(s client_parity.py "${MG_CL_HEAD}
 import subprocess
 work, bin_dir, ws, songs, mocks = sys.argv[1:6]
-sessions = work + '/sessions'
-c = Client(session='parity', bin=bin_dir, root=work, sessions=sessions)
+# short session folder names: the client scratch path plus the archive export's staging and render names
+# stays under the Windows 260-character path limit in deep build folders (e057 export failed with ws.archive.io)
+sessions = work + '/s'
+c = Client(session='p', bin=bin_dir, root=work, sessions=sessions)
 api.provider_list(c)  # opens the session and keeps its catalog
-sdir = Path(sessions) / 'parity'
+sdir = Path(sessions) / 'p'
 catalog = json.loads((sdir / 'catalog.json').read_text(encoding='utf-8'))
 roots = {'client': sdir / 'scratch', 'direct': Path(work) / 'direct'}
 env = studio.qt_env(Path(bin_dir))

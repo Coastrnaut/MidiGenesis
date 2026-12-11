@@ -244,7 +244,7 @@ struct Run {
         if (lg.refused.empty() && lg.code.isInt() && lg.code.asInt() == 0) {
             const Json& recs = needArray(needObject(*lg.env, "result", "", lg.path), "records", "result", lg.path);
             for (const auto& rc : recs.asArray()) {
-                const Json step = get(rc, "step");  // optional per record kind (src/cli/studio_auto.cpp:502)
+                const Json step = get(rc, "step");  // optional per record kind (src/cli/studio/studio_auto.cpp:502)
                 if (get(step, "kind").isString() && get(step, "kind").asString() == "album_check") {
                     const Json ev = get(step, "evaluation");
                     if (ev.isObject() && ev.contains("sequence_percentile")) pct = ev["sequence_percentile"];
@@ -276,7 +276,7 @@ struct Run {
                                            "percentile", "result.arc", arc.path);
         Call rel = call(a["relations"]);
         std::vector<bool> passes;
-        if (rel.refused.empty() && rel.code.isInt() && rel.code.asInt() == 0)  // src/analysis/album_relations.cpp:416
+        if (rel.refused.empty() && rel.code.isInt() && rel.code.asInt() == 0)  // src/analysis/album/album_relations.cpp:416
             for (const auto& p : needArray(needObject(*rel.env, "result", "", rel.path), "pairs", "result", rel.path).asArray())
                 for (const char* f : {"key", "tempo"}) {
                     const Json o = get(get(p, f), "outcome");  // per-pair fields optional (old default {})
@@ -285,7 +285,7 @@ struct Run {
         res["relations_pass"] = share(passes);
         Call dup = call(a["duplicates"]);
         std::int64_t flags = 0;
-        if (dup.refused.empty() && dup.code.isInt() && dup.code.asInt() == 0) {  // src/analysis/album_duplicates.cpp:401
+        if (dup.refused.empty() && dup.code.isInt() && dup.code.asInt() == 0) {  // src/analysis/album/album_duplicates.cpp:401
             const Json& rep = needObject(needObject(*dup.env, "result", "", dup.path), "report", "result", dup.path);
             for (const auto& p : needArray(rep, "pairs", "result.report", dup.path).asArray())
                 flags += get(p, "verdict").isString() && get(p, "verdict").asString() == "flagged";

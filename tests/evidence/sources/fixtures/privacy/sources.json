@@ -1,0 +1,8 @@
+{
+ "note": "MG-1017 privacy fixture (synthetic): an absolute path and a MidiGenesis-out locator as cache files, an sk- key in a limitation",
+ "summary": {"links_total": 1, "contrary_entries": 0, "counted_links": 0, "verdicts": {"unreviewed": 1}},
+ "works": [
+  {"work_key": "doi:10.4000/p1", "doi": "10.4000/p1", "cache_file": "C:/Users/someone/private/p1.pdf"},
+  {"work_key": "doi:10.4000/p2", "doi": "10.4000/p2", "cache_file": "../MidiGenesis-out/runs/r1/p2.pdf"}
+ ]
+}

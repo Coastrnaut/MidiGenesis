@@ -93,6 +93,10 @@ set_tests_properties(governance.r6_ledger_cpp_validate_diff governance.r6_ledger
 add_test(NAME governance.owner_review COMMAND mg_ledger --root "${PROJECT_SOURCE_DIR}" owner-review --check)
 set_tests_properties(governance.owner_review PROPERTIES PASS_REGULAR_EXPRESSION "owner review up to date" TIMEOUT 120
     LABELS "governance;ledger_cpp")
+# CR-19 (living backlog): the generated page docs/lab/engineering/backlog/backlog.md matches the ledger
+add_test(NAME governance.backlog_view COMMAND mg_ledger --root "${PROJECT_SOURCE_DIR}" backlog --check)
+set_tests_properties(governance.backlog_view PROPERTIES PASS_REGULAR_EXPRESSION "backlog view up to date" TIMEOUT 120
+    LABELS "governance;ledger_cpp")
 add_test(NAME governance.baseline_integrity COMMAND mg_ledger --root "${PROJECT_SOURCE_DIR}" baseline check)
 set_tests_properties(governance.baseline_integrity PROPERTIES
     PASS_REGULAR_EXPRESSION "136/136 historical records unchanged; evidence [0-9]+ checked, [0-9]+ not available locally, 0 mismatched"
@@ -155,3 +159,57 @@ add_test(NAME ledger_cpp.r7_portable
             -P "${_mg_ledger_dir}/r7_portable.cmake")
 set_tests_properties(ledger_cpp.r7_portable PROPERTIES TIMEOUT 120 LABELS "governance;ledger_cpp"
     PASS_REGULAR_EXPRESSION "r7_portable: OK")
+
+# Lead chore 2026-12-09 (four-digit MG ids; owner "Authorize the chore (Recommended)", round8-master-plan.md 12.1
+# item 1): planted cases for the shared id form tools/ledger/mgid.h and the plan heading parser (three and four
+# digits, MG-999 -> MG-1000, numeric order, MG-1000 vs MG-01000, five digits and non-digits refused, the Round 7
+# reservation MG-994..MG-999), and the Round 8 append path end to end on copies of the ledger and plan (manifest, dry
+# run with the baseline digest, append, validate, reserved/duplicate/leading-zero/five-digit/gap refusals, record-id
+# collisions, evidence rounds table, bind of a four-digit plan entry). The repository ledger is never written.
+add_executable(mg_mgid_test "${_mg_ledger_dir}/mgid_test.cpp")
+target_link_libraries(mg_mgid_test PRIVATE mg_ledger_lib)
+mg_apply_flags(mg_mgid_test)
+add_test(NAME governance.r8_mgid_unit
+    COMMAND mg_mgid_test "${CMAKE_BINARY_DIR}/ledger_cpp/mgid_unit")
+set_tests_properties(governance.r8_mgid_unit PROPERTIES PASS_REGULAR_EXPRESSION "mgid_test: all [0-9]+ cases pass"
+    TIMEOUT 120 LABELS "governance;ledger_cpp")
+# MG-1001 (R8F01-AC01/AC05/AC06, research QA items 1-3): ledger roundtrip, stale writes, status accounting and later-id
+# ordering, each on copies under the build tree (the repository ledger is never written); CR-19 adds ledger_backlog
+# (mg_ledger backlog and allocate, r8/backlog.cmake)
+foreach(_r8 "ledger_roundtrip;roundtrip_old" "ledger_stale;stale" "status_accounting;status_accounting"
+        "later_id_ordering;later_id" "ledger_backlog;backlog")
+    list(GET _r8 0 _r8_test)
+    list(GET _r8 1 _r8_driver)
+    add_test(NAME governance.r8_${_r8_test}
+        COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/r8_${_r8_test}" -P "${_mg_ledger_dir}/r8/${_r8_driver}.cmake")
+    set_tests_properties(governance.r8_${_r8_test} PROPERTIES
+        PASS_REGULAR_EXPRESSION "${_r8_driver}.cmake: all [0-9]+ cases ok" TIMEOUT 1800 LABELS "governance;ledger_cpp")
+endforeach()
+# MG-1003 (R8F02-AC01 citation, AC02 squash, AC03 shallow, AC05 missing): reachable spec history on disposable
+# repositories under the build tree (the shallow driver copies the live ledger and reads the live plan, never writes them)
+foreach(_sh citation squash shallow missing)
+    add_test(NAME governance.r8_spec_history_${_sh}
+        COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DSOURCE_ROOT=${PROJECT_SOURCE_DIR}"
+                "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/r8_spec_history_${_sh}"
+                -P "${_mg_ledger_dir}/spec_history/${_sh}.cmake")
+    set_tests_properties(governance.r8_spec_history_${_sh} PROPERTIES
+        PASS_REGULAR_EXPRESSION "${_sh}.cmake: all [0-9]+ cases ok" TIMEOUT 600 LABELS "governance;ledger_cpp")
+endforeach()
+# MG-1086 (R8F02-AC04 lifecycle, AC06 staged deletion, owner rule refusal): spec-lifecycle on disposable repositories
+# under the build tree; the refusal driver also runs apply against the real source tree, which must refuse and leave it
+# unchanged (no authorization record exists in this repository)
+foreach(_sl merge delete refusal)
+    add_test(NAME governance.r8_spec_lifecycle_${_sl}
+        COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DSOURCE_ROOT=${PROJECT_SOURCE_DIR}"
+                "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/r8_spec_lifecycle_${_sl}"
+                -P "${_mg_ledger_dir}/spec_lifecycle/${_sl}.cmake")
+    set_tests_properties(governance.r8_spec_lifecycle_${_sl} PROPERTIES
+        PASS_REGULAR_EXPRESSION "${_sl}.cmake: all [0-9]+ cases ok" TIMEOUT 600 LABELS "governance;ledger_cpp")
+endforeach()
+add_test(NAME governance.r8_ledger_four_digit
+    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DPYTHON=${Python3_EXECUTABLE}"
+            "-DREPO=${PROJECT_SOURCE_DIR}" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/four_digit"
+            -P "${_mg_ledger_dir}/four_digit.cmake")
+set_tests_properties(governance.r8_ledger_four_digit PROPERTIES PASS_REGULAR_EXPRESSION "four_digit.cmake: all [0-9]+ cases ok"
+    TIMEOUT 1800 LABELS "governance;ledger_cpp" RESOURCE_LOCK mg_ledger_checkout_cases)

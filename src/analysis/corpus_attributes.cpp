@@ -15,9 +15,6 @@ namespace {
 
 constexpr const char* kTuningSidecar = "scripts/experiments/prompt_attributes.json";
 constexpr const char* kHoldoutSidecar = "scripts/experiments/holdout_attributes.json";
-constexpr const char* kTuningPrompts = "docs/lab/engineering/protocol/prompts/tuning.json";
-constexpr const char* kHoldoutPrompts = "docs/lab/engineering/protocol/prompts/holdout.json";
-constexpr const char* kPrereg = "docs/lab/engineering/protocol/preregistration-v1.json";
 constexpr const char* kSidecarSchema = "midigenesis.r6.prompt_attributes.v1";
 constexpr const char* kRuleVersion = "r6-attr-1";
 const char* const kModes[] = {"major", "minor", "ionian", "dorian", "phrygian", "lydian", "mixolydian", "aeolian", "locrian"};
@@ -66,14 +63,21 @@ std::string regexEscape(const std::string& s) {
     return out;
 }
 
-std::string sidecarText(const fs::path& root, const char* promptsRel, const std::string& setName) {
-    const fs::path promptsPath = (root / promptsRel).lexically_normal();
+// The source_file text of an input: relative to root in POSIX form, or the absolute POSIX form outside root.
+std::string sourceFileText(const fs::path& root, const fs::path& p) {
+    const std::string rel = relOf(root, p);
+    if (rel == ".." || rel.rfind("../", 0) == 0) return utf8Of(fs::path(p.generic_u8string()));
+    return rel;
+}
+
+std::string sidecarText(const fs::path& root, const fs::path& promptsPath, const std::string& setName,
+                        const fs::path& holdoutPrompts, const fs::path& prereg) {
     Json side = Json::object();
     side["schema"] = kSidecarSchema;
     side["rule_version"] = kRuleVersion;
     side["rule"] = ruleText();
     side["prompt_set"] = setName;
-    side["source_file"] = promptsRel;
+    side["source_file"] = sourceFileText(root, promptsPath);
     side["source_sha256_lf"] = sha256LfOf(promptsPath);
     side["written_by"] = kWrittenBy;
     Json rows = Json::array();
@@ -82,8 +86,7 @@ std::string sidecarText(const fs::path& root, const char* promptsRel, const std:
         for (const auto& p : prompts.asArray()) rows.push(promptAttributes(p));
     side["prompts"] = rows;
     if (setName == "holdout") {
-        side["holdout_hash_ok"] = pyEqual(Json(sha256LfOf((root / kHoldoutPrompts).lexically_normal())),
-                                          readJson((root / kPrereg).lexically_normal())["holdout_sha256"]);
+        side["holdout_hash_ok"] = pyEqual(Json(sha256LfOf(holdoutPrompts)), readJson(prereg)["holdout_sha256"]);
         side["note"] = "P031..P040 are committed and visible: new units, not sealed ones; no MG-286 cell used them (see the source census)";
     }
     return fileText(side);
@@ -137,15 +140,21 @@ Json promptAttributes(const Json& p) {
     return out;
 }
 
-Result<AttributesCheck> checkAttributes(const std::string& rootText, const std::string& sourcesPath) {
+Result<AttributesCheck> checkAttributes(const std::string& rootText, const AttributeInputs& inputs, const std::string& sourcesPath) {
     try {
         const fs::path root = absoluteOf(rootText);
         guardPath(root);
         const fs::path sp = sourcesPath.empty() ? (root / kSourcesFile).lexically_normal() : absoluteOf(sourcesPath);
         guardPath(sp);
+        for (const auto* given : {&inputs.tuningPrompts, &inputs.holdoutPrompts, &inputs.preregistration})
+            if (given->empty()) fail("corpus.source", "a prompt attribute input was not given");
+        const fs::path tuning = absoluteOf(inputs.tuningPrompts), holdout = absoluteOf(inputs.holdoutPrompts),
+                       prereg = absoluteOf(inputs.preregistration);
+        for (const auto& p : {tuning, holdout, prereg}) guardPath(p);
         AttributesCheck out;
         const std::vector<std::pair<std::string, std::string>> texts = {
-            {kTuningSidecar, sidecarText(root, kTuningPrompts, "tuning")}, {kHoldoutSidecar, sidecarText(root, kHoldoutPrompts, "holdout")}};
+            {kTuningSidecar, sidecarText(root, tuning, "tuning", holdout, prereg)},
+            {kHoldoutSidecar, sidecarText(root, holdout, "holdout", holdout, prereg)}};
         const Json cfg = readJson(sp);
         for (const auto& [relPath, t] : texts) {
             out.texts[relPath] = t;

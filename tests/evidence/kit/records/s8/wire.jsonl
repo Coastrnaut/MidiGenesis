@@ -1,0 +1,7 @@
+{"attempt_id":"s8-01-s","host":"api.anthropic.com","key_label":"k1","logged_at":"2026-12-10T00:00:02Z","model_served":"claude-opus-dev-pinned","seq":1}
+{"attempt_id":"s8-02-s","host":"api.anthropic.com","key_label":"k1","logged_at":"2026-12-10T00:00:02Z","model_served":"claude-opus-dev-pinned","seq":1}
+{"attempt_id":"s8-03-s-nolock","host":"api.anthropic.com","key_label":"k1","logged_at":"2026-12-10T00:00:02Z","model_served":"claude-opus-dev-pinned","seq":1}
+{"attempt_id":"s8-04-w","host":"api.anthropic.com","key_label":"k1","logged_at":"2026-12-10T00:00:02Z","model_served":"claude-opus-dev-pinned","seq":1}
+{"attempt_id":"s8-06-e0","host":"api.anthropic.com","key_label":"k1","logged_at":"2026-12-10T00:00:02Z","model_served":"claude-opus-dev-pinned","seq":1}
+{"attempt_id":"s8-07-q-s","host":"192.168.1.5","key_label":"k1","logged_at":"2026-12-10T00:00:02Z","model_served":"qwen-dev-pinned","seq":1}
+{"attempt_id":"s8-08-s","host":"api.anthropic.com","key_label":"k1","logged_at":"2026-12-10T00:00:02Z","model_served":"claude-other","seq":1}

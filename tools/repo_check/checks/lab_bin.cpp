@@ -26,17 +26,17 @@
 #include <sstream>
 #include <thread>
 
-#include "checks/r6_284_util.h"
+#include "checks/golden_util.h"
 
 namespace mg::repo_check {
 namespace {
 
-using r284::join;
-using r284::nativePath;
-using r284::opt;
-using r284::flag;
+using goldenutil::join;
+using goldenutil::nativePath;
+using goldenutil::opt;
+using goldenutil::flag;
 
-const std::vector<std::string> kExes = {"midigenesis", "midigenesis_ws", "midigenesis_mcp", "mg_qt_tests"};
+const std::vector<std::string> kExes = {"midigenesis", "midigenesis_ws", "midigenesis_mcp", "mg_qt_tests", "mg_real_run"};  // MG-1081: the paid-run client
 struct Capture {
     std::string exe;
     std::vector<std::string> args;
@@ -88,7 +88,7 @@ std::vector<std::string> dirtyPaths(const std::string& status) {
         std::string q = p;
         for (auto& c : q)
             if (c == '\\') c = '/';
-        if (!r284::startsWith(q, kDirtyExclude)) out.push_back(p);
+        if (!goldenutil::startsWith(q, kDirtyExclude)) out.push_back(p);
     }
     return out;
 }
@@ -165,7 +165,7 @@ std::optional<std::vector<std::string>> peImports(const fs::path& path) {
     }
 }
 
-bool isQtDll(const std::string& name) { return r284::startsWith(lower(name), "qt6"); }
+bool isQtDll(const std::string& name) { return goldenutil::startsWith(lower(name), "qt6"); }
 
 // Non-Qt DLLs from the build directory the executables import (transitively); every non-Qt DLL when an executable
 // cannot be parsed (conservative). Second: whether Qt is needed.
@@ -220,10 +220,10 @@ std::optional<fs::path> findQtBin(const fs::path& buildDir, const std::optional<
         return fs::is_directory(p, ec) ? std::optional<fs::path>(p) : std::nullopt;
     }
     for (const auto& cache : {buildDir.parent_path() / "CMakeCache.txt", buildDir / "CMakeCache.txt"}) {
-        const auto text = r284::readBytes(cache);
+        const auto text = goldenutil::readBytes(cache);
         if (!text) continue;
         for (const auto& line : splitLines(*text)) {
-            if (!r284::startsWith(line, "Qt6_DIR:")) continue;
+            if (!goldenutil::startsWith(line, "Qt6_DIR:")) continue;
             const auto eq = line.find('=');
             const fs::path qt6 = pathFromUtf8(py::strip(eq == std::string::npos ? "" : line.substr(eq + 1)));
             const fs::path cand = fs::weakly_canonical(qt6 / ".." / ".." / ".." / "bin", ec);
@@ -317,7 +317,7 @@ std::vector<std::pair<std::string, fs::path>> existingDrops(const fs::path& out)
         if (!e.is_directory(ec) || !std::regex_match(name, kDropName) || !fs::is_regular_file(e.path() / "manifest.json", ec))
             continue;
         std::string created;
-        if (const auto text = r284::readBytes(e.path() / "manifest.json"))
+        if (const auto text = goldenutil::readBytes(e.path() / "manifest.json"))
             if (const auto v = py::loads(*text); v && v->isObj())
                 if (const auto c = v->get("created_utc"); c.isStr()) created = c.str();
         drops.emplace_back(created, e.path());
@@ -407,7 +407,7 @@ int prepare(const Context& ctx) {
     const fs::path out = fs::absolute(pathFromUtf8(*opt(a, "--out")), ec);
     const std::string sha = *opt(a, "--sha"), shortSha = *opt(a, "--short");
     const long long commitTime = toInt(*opt(a, "--commit-time"), 0);
-    const auto dirty = dirtyPaths(r284::readBytes(pathFromUtf8(*opt(a, "--status"))).value_or(""));
+    const auto dirty = dirtyPaths(goldenutil::readBytes(pathFromUtf8(*opt(a, "--status"))).value_or(""));
     const std::string preset = opt(a, "--preset").value_or("windows-msvc-release");
     const long long keep = toInt(opt(a, "--keep").value_or("10"), 10);
     const bool dryRun = flag(a, "--dry-run"), allowStale = flag(a, "--allow-stale"), noDeploy = flag(a, "--no-windeployqt");
@@ -515,16 +515,16 @@ int prepare(const Context& ctx) {
         plan.emplace_back("capture" + n + "_run", pe ? "1" : "0");
         plan.emplace_back("capture" + n + "_note", err);
     }
-    if (!r284::writePlan(pathFromUtf8(*planPath), plan)) throw Error{"cannot write the plan " + *planPath};
+    if (!goldenutil::writePlan(pathFromUtf8(*planPath), plan)) throw Error{"cannot write the plan " + *planPath};
     std::cout << "lab_bin_drop: staged " << nativePath(stage) << "\n";
     return kExitOk;
 }
 
 // ---------------------------------------------------------------------------------------------------- finish
-std::vector<std::string> bars(const std::string& s) { return s.empty() ? std::vector<std::string>{} : r284::splitOn(s, '|'); }
+std::vector<std::string> bars(const std::string& s) { return s.empty() ? std::vector<std::string>{} : goldenutil::splitOn(s, '|'); }
 
 // One captured command's record from the front end's files <i>.rc (exit code or CMake's result text), <i>.out, <i>.err.
-py::Value captureRecord(const r284::Plan& plan, const fs::path& dir, std::size_t i, const std::string& timeout) {
+py::Value captureRecord(const goldenutil::Plan& plan, const fs::path& dir, std::size_t i, const std::string& timeout) {
     const std::string n = std::to_string(i);
     py::Value rec = py::Value::object();
     const auto get = [&](const std::string& k) {
@@ -536,9 +536,9 @@ py::Value captureRecord(const r284::Plan& plan, const fs::path& dir, std::size_t
         rec.set("error", py::Value::string(get("note")));
         return rec;
     }
-    const std::string rcText = py::strip(r284::readBytes(dir / (n + ".rc")).value_or("missing result"));
-    const std::string out = r284::readBytes(dir / (n + ".out")).value_or("");
-    const std::string err = r284::readBytes(dir / (n + ".err")).value_or("");
+    const std::string rcText = py::strip(goldenutil::readBytes(dir / (n + ".rc")).value_or("missing result"));
+    const std::string out = goldenutil::readBytes(dir / (n + ".out")).value_or("");
+    const std::string err = goldenutil::readBytes(dir / (n + ".err")).value_or("");
     const long long rc = toInt(rcText, -9999);
     if (rc == 0 && rcText == "0") {
         rec.set("status", py::Value::string("ok"));
@@ -568,7 +568,7 @@ void writeEnvScripts(const fs::path& stage, const std::string& qtBin, const std:
 int finish(const Context& ctx) {
     const auto planPath = opt(ctx.args, "--plan");
     if (!planPath) throw Error{"lab-bin finish: --plan is required"};
-    const auto planOpt = r284::readPlan(pathFromUtf8(*planPath));
+    const auto planOpt = goldenutil::readPlan(pathFromUtf8(*planPath));
     if (!planOpt) throw Error{"cannot read the plan " + *planPath};
     const auto& plan = *planOpt;
     const auto P = [&](const std::string& k) {
@@ -586,11 +586,11 @@ int finish(const Context& ctx) {
             deploy.set("method", py::Value::string("not-needed"));
         } else {
             deploy.set("qt_bin", P("qt_bin").empty() ? py::Value::null() : py::Value::string(P("qt_bin")));
-            deploy.set("targets", r284::strList(targets));
+            deploy.set("targets", goldenutil::strList(targets));
             bool done = false;
             if (P("run_tool") == "1") {
                 const std::string rcText = py::strip(opt(ctx.args, "--tool-rc").value_or("not run"));
-                const std::string toolOut = opt(ctx.args, "--tool-out") ? r284::readBytes(pathFromUtf8(*opt(ctx.args, "--tool-out"))).value_or("") : "";
+                const std::string toolOut = opt(ctx.args, "--tool-out") ? goldenutil::readBytes(pathFromUtf8(*opt(ctx.args, "--tool-out"))).value_or("") : "";
                 if (rcText == "0") {
                     deploy.set("method", py::Value::string("windeployqt"));
                     done = true;
@@ -608,7 +608,7 @@ int finish(const Context& ctx) {
             if (!done) {
                 std::vector<std::string> written;
                 writeEnvScripts(stage, P("qt_bin"), P("qt_plugins"), written);
-                deploy.set("env_scripts", r284::strList(written));
+                deploy.set("env_scripts", goldenutil::strList(written));
                 deploy.set("method", py::Value::string(written.empty() ? "none" : "env-script"));
             }
         }
@@ -633,27 +633,27 @@ int finish(const Context& ctx) {
             std::string rel = utf8(fs::relative(e.path(), stage));
             for (auto& c : rel)
                 if (c == '\\') c = '/';
-            hashes.set(rel, py::Value::string(r284::sha(*data)));
+            hashes.set(rel, py::Value::string(goldenutil::sha(*data)));
             ++files;
         }
-        const auto dirty = dirtyPaths(r284::readBytes(pathFromUtf8(P("status"))).value_or(""));
+        const auto dirty = dirtyPaths(goldenutil::readBytes(pathFromUtf8(P("status"))).value_or(""));
         std::vector<std::string> dirtyHead(dirty.begin(), dirty.begin() + std::min<std::size_t>(dirty.size(), 200));
         py::Value m = py::Value::object();
         m.set("schema", py::Value::string("mg-lab-bin-drop/1"));
         m.set("commit", py::Value::string(P("sha")));
         m.set("short_sha", py::Value::string(P("short")));
         m.set("dirty", py::Value::boolean(!dirty.empty()));
-        m.set("dirty_paths", r284::strList(dirtyHead));
-        m.set("dirty_excludes", r284::strList({kDirtyExclude}));
+        m.set("dirty_paths", goldenutil::strList(dirtyHead));
+        m.set("dirty_excludes", goldenutil::strList({kDirtyExclude}));
         m.set("build_preset", py::Value::string(P("preset")));
         m.set("created_utc", py::Value::string(utcText(std::chrono::system_clock::now(), true)));
-        m.set("stale_executables", r284::strList(bars(P("stale"))));
-        m.set("executables", r284::strList(bars(P("executables"))));
-        m.set("build_dlls", r284::strList(bars(P("build_dlls"))));
+        m.set("stale_executables", goldenutil::strList(bars(P("stale"))));
+        m.set("executables", goldenutil::strList(bars(P("executables"))));
+        m.set("build_dlls", goldenutil::strList(bars(P("build_dlls"))));
         m.set("qt_deploy", deploy);
         m.set("sha256", hashes);
         m.set("captures", captures);
-        if (!writeText(stage / "manifest.json", py::dumps(r284::sortedKeys(m), 1, true) + "\n"))
+        if (!writeText(stage / "manifest.json", py::dumps(goldenutil::sortedKeys(m), 1, true) + "\n"))
             throw Error{"cannot write " + nativePath(stage / "manifest.json")};
         replaceDir(stage, target);
         writeAtomic(out / "LATEST.txt", P("short") + "\n");
@@ -710,7 +710,7 @@ void selfTest(Cases& cs, const Context&) {
                               "2026-01-01T00:00:00Z");
     cs.expect("g_text", gText(10) == "10" && gText(2.5) == "2.5");
     // capture records: ok, exit failure, timeout, not started
-    r284::Plan plan = {{"capture0_run", "1"}, {"capture1_run", "1"}, {"capture2_run", "1"}, {"capture3_run", "0"},
+    goldenutil::Plan plan = {{"capture0_run", "1"}, {"capture1_run", "1"}, {"capture2_run", "1"}, {"capture3_run", "0"},
                        {"capture3_note", "not a Windows executable (no MZ header); not started"}};
     t.write("c/0.rc", "0\n");
     t.write("c/0.out", "out of catalog\n");

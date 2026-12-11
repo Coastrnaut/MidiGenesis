@@ -84,6 +84,12 @@ target_link_libraries(shell_responsive_check PRIVATE mg_core)
 mg_apply_flags(shell_responsive_check)
 add_test(NAME core.shell_responsive COMMAND mg_core_tests shell_responsive_check)
 set_tests_properties(core.shell_responsive PROPERTIES PASS_REGULAR_EXPRESSION "shell_responsive_check: OK" TIMEOUT 300)
+# MG-1077: recovery catalogue (one cause and action sentence per brief and export code; generic fallback).
+mg_test_program(mg_core_tests shell_recovery_check core_standalone/shell_recovery_check.cpp)
+target_link_libraries(shell_recovery_check PRIVATE mg_core)
+mg_apply_flags(shell_recovery_check)
+add_test(NAME core.shell_recovery COMMAND mg_core_tests shell_recovery_check)
+set_tests_properties(core.shell_recovery PROPERTIES PASS_REGULAR_EXPRESSION "shell_recovery_check: OK" TIMEOUT 300)
 
 # MG-403: semantic icons (16 embedded MG-312 drawings, subset parser, distinct shapes, status words) and theme choice.
 mg_test_program(mg_core_tests shell_icons_check core_standalone/shell_icons_check.cpp)
@@ -174,3 +180,10 @@ if(MIDIGENESIS_BUILD_QT AND TARGET test_panel_help)
     target_compile_definitions(test_panel_help PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
     set_tests_properties(test_panel_help PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 endif()
+
+# MG-1075: develop-idea helper (hook bars, accompaniment tracks, scope words, stale refusal).
+mg_test_program(mg_core_tests develop_idea_check core_standalone/develop_idea_check.cpp)
+target_link_libraries(develop_idea_check PRIVATE mg_core)
+mg_apply_flags(develop_idea_check)
+add_test(NAME core.develop_idea COMMAND mg_core_tests develop_idea_check)
+set_tests_properties(core.develop_idea PROPERTIES PASS_REGULAR_EXPRESSION "develop_idea_check: OK" TIMEOUT 300)

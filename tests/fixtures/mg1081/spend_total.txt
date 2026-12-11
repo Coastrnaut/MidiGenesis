@@ -1,0 +1,8 @@
+opening balance: 91.711733 USD (worst-case seed: Round 5 cap, spend file absent, not yet recorded: seeded on the first key-ring run; outside the combined cap)
+share research: spent 0.000000 USD of 500.000000 USD, remaining 500.000000 USD
+share engineering: spent 0.000000 USD of 400.000000 USD, remaining 400.000000 USD
+share reserve: 100.000000 USD (owner-only; no flag selects it)
+key ring: 0 live key(s), active '', spent 0.000000 USD, reserved 0.000000 USD
+combined: 0.000000 USD of 1000.000000 USD (key ring spent + reserved; the opening balance is outside this cap), remaining 1000.000000 USD
+hard stop: 2026-12-12 23:59 EST (every key-ring dispatch is refused from then on)
+exit 0

@@ -1417,10 +1417,11 @@ FREEZE_CONFIGS = {
 # release: every analysis step (Context.evidence), run-all and the poller run from the release folder and nowhere else
 # (F2-F4); core-release and fp-fast-probe are reached only through the studio CLIs. They answer no version fields
 # (mg_evidence --version --json names only its tool version), so they are matched by presence and sha256, not version.
-# mg_repo_check is run-all's self-check observer (outbound probe), started from the same folder. mg_qt_tests hosts
-# real_validation (the paid runs' client: `<bin-root>/release/mg_qt_tests real_validation <command> ...`), built at the
-# freeze commit and hashed here so paid runs use the frozen build too (owner 2026-12-09, "New candidate with both fixes").
-FREEZE_TOOLS = {"release": ("mg_evidence", "mg_evidence_poll", "mg_repo_check", "mg_qt_tests")}
+# mg_repo_check is run-all's self-check observer (outbound probe), started from the same folder. mg_real_run is the
+# paid runs' client (`<bin-root>/release/mg_real_run <command> ...`; MG-1081, before it the program real_validation of
+# mg_qt_tests), built at the freeze commit and hashed here so paid runs use the frozen build too (owner 2026-12-09, "New
+# candidate with both fixes").
+FREEZE_TOOLS = {"release": ("mg_evidence", "mg_evidence_poll", "mg_repo_check", "mg_real_run")}
 
 
 def cache_value(tree: Path, key: str) -> str:

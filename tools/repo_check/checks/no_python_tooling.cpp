@@ -67,8 +67,8 @@ const std::vector<Entry>& realAllowlist() {
             // Owner request 2026-12-05 (MG-869): the DAW and Hyper-V owner tools moved from scripts/daw and
             // scripts/owner to the engineering-owned docs/lab/engineering/owner-tools/; named before docs/lab/ (first
             // match wins) so each keeps its own reason and a missing Hyper-V script is still a stale entry.
-            {"docs/lab/engineering/owner-tools/daw/ableton/", Kind::Permanent, "",
-             "Ableton Live Remote Script (Live runs Python)"},
+            // MG-1020 (Round 8 F07-5): the Ableton control surface moved to tools/daw/ableton/ (host-required Python).
+            {"tools/daw/ableton/", Kind::Permanent, "", "Ableton Live Remote Script (Live runs Python)"},
             {"docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1", Kind::Permanent, "",
              "owner-only Hyper-V clean-VM check (Hyper-V has no portable interface)"},
             {"docs/lab/", Kind::Permanent, "", "research and experiments (research-owned)"},
@@ -162,7 +162,7 @@ const std::vector<Entry>& realAllowlist() {
              "research-owned Spec Kit features (specs/rp-*/), never run by the build or CTest"},
         };
         for (const char* f : {"tests/scripts/test_workspace_fault_oracle.py",
-                              "tests/scripts/test_workspace_sqlite_oracle.py", "tests/r6/process/planted.py"})
+                              "tests/scripts/test_workspace_sqlite_oracle.py"})  // MG-1083d: tests/r6/process/planted.py retired
             l.push_back({f, Kind::Temporary, "MG-869c (port)", kPending869c});
         return l;
     }();
@@ -374,7 +374,7 @@ void selfTest(Cases& c, const Context&) {
         const auto o = runTree({{"docs/lab/x/tool.py", ""},
                                 {"scripts/experiments/x.py", ""},
                                 {".specify/scripts/python/x.py", ""},
-                                {"docs/lab/engineering/owner-tools/daw/ableton/x/__init__.py", ""},
+                                {"tools/daw/ableton/x/__init__.py", ""},
                                 {"tests/r6/runner/x.py", ""},
                                 {"tests/r6/corpus/x.py", ""},
                                 {"tests/r6/paper/x/y.py", ""},

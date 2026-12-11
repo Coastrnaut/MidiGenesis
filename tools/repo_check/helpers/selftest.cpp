@@ -202,6 +202,43 @@ void jsonCases(Cases& c) {
 
 }  // namespace
 
+// MG-1005: shared CTest listing reader (backtrace chain, missing command, kind refusal, program keys).
+static void ctestCases(Cases& c) {
+    TempTree t("ctest_json");
+    t.write("ok.json", R"({"kind": "ctestInfo", "version": {"major": 1, "minor": 0},
+      "backtraceGraph": {"commands": ["add_test", "include"], "files": ["C:/s/tests/a.cmake", "C:/s/tests/CMakeLists.txt"],
+        "nodes": [{"file": 1}, {"file": 1, "line": 14, "command": 1, "parent": 0}, {"file": 0, "line": 7, "command": 0, "parent": 1}]},
+      "tests": [{"name": "core.a", "backtrace": 2, "command": ["C:/b/mg_core_tests.exe", "a"],
+                 "properties": [{"name": "LABELS", "value": ["x"]}]},
+                {"name": "core.b", "backtrace": 9}]})");
+    t.write("bad.json", R"({"kind": "other", "tests": []})");
+    std::string err;
+    const auto ok = readCtestListing(t.root() / "ok.json", &err);
+    const auto bad = readCtestListing(t.root() / "bad.json", &err);
+    c.expect("ctest-listing-kind", ok.has_value() && !bad.has_value(), "a non-ctestInfo listing is refused");
+    if (!ok) return;
+    const auto& tests = (*ok)["tests"].asArray();
+    bool r1 = false, r2 = true;
+    const auto chain = ctestBacktrace(*ok, tests[0], &r1);
+    const auto none = ctestBacktrace(*ok, tests[1], &r2);
+    c.expect("ctest-backtrace-chain",
+             r1 && chain.size() == 2 && chain[0] == "C:/s/tests/a.cmake:7" && chain[1] == "C:/s/tests/CMakeLists.txt:14",
+             "innermost first, file:line per node with a line");
+    c.expect("ctest-backtrace-out-of-range", !r2 && none.empty());
+    c.expect("ctest-missing-command", ctestProgramKey(tests[1]["command"]).empty() && ctestProperty(tests[1], "LABELS") == nullptr);
+    c.expect("ctest-property", ctestProperty(tests[0], "LABELS") && ctestProperty(tests[0], "LABELS")->isArray());
+    const auto cmd = [](std::initializer_list<const char*> a) {
+        Json j = Json::array();
+        for (const char* s : a) j.push(s);
+        return j;
+    };
+    c.expect("ctest-program-keys",
+             ctestProgramKey(cmd({"C:/b/MG_CORE_TESTS.exe", "a"})) == "mg_core_tests.exe" &&
+                 ctestProgramKey(cmd({"/usr/bin/cmake", "-DX=1", "-P", "/s/x_check.cmake"})) == "x_check.cmake" &&
+                 ctestProgramKey(cmd({"python3", "-I", "/s/y.py", "--all"})) == "y.py",
+             "cmake -P script, python script, else the executable name");
+}
+
 void helperSelfTest(Cases& cases) {
     rootCases(cases);
     textCases(cases);
@@ -209,6 +246,7 @@ void helperSelfTest(Cases& cases) {
     fileCases(cases);
     reporterCases(cases);
     jsonCases(cases);
+    ctestCases(cases);
 }
 
 }  // namespace mg::repo_check

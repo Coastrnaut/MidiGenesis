@@ -99,6 +99,13 @@ ContextInspectorPanel::ContextInspectorPanel(StudioDocument* doc, mg::tl::Shared
     form->addRow(tr("Instrument"), pRow);
     lockTrack_ = inspectorButton(this, tr("Lock track"), "inspectorLockTrack", tr("Lock the active track"));
     unlockTrack_ = inspectorButton(this, tr("Unlock track"), "inspectorUnlockTrack", tr("Unlock the active track"));
+    // MG-1076 FR-006: reachable by Tab from the track selection; the accessible name is the visible text and the longer
+    // phrase moves to the description.
+    for (QPushButton* b : {lockTrack_, unlockTrack_}) {
+        b->setFocusPolicy(Qt::StrongFocus);
+        b->setAccessibleDescription(b->accessibleName());
+        b->setAccessibleName(b->text());
+    }
     auto* ltRow = new QHBoxLayout();
     ltRow->addWidget(lockTrack_);
     ltRow->addWidget(unlockTrack_);

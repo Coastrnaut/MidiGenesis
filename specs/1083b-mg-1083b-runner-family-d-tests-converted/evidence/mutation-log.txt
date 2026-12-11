@@ -1,0 +1,18 @@
+case base r6_deviation_planted want=pass old=pass new=pass agree=yes new_fail_ids=
+case m_dp_expect r6_deviation_planted want=fail old=fail new=fail agree=yes new_fail_ids=DP-001;DP-004
+case m_dp_commit r6_deviation_planted want=fail old=fail new=fail agree=yes new_fail_ids=DP-001;DP-002
+case m_dp_missing r6_deviation_planted want=fail old=fail new=fail agree=yes new_fail_ids=DP-004;DP-005
+case base r6_deviation_report want=pass old=pass new=pass agree=yes new_fail_ids=
+case m_dr_depth r6_deviation_report want=fail old=fail new=fail agree=yes new_fail_ids=DR-001
+case m_dr_network r6_deviation_report want=fail old=fail new=fail agree=yes new_fail_ids=DR-015
+case m_dr_forward r6_deviation_report want=fail old=fail new=fail agree=yes new_fail_ids=DR-009;DR-010;DR-011;DR-012;DR-013;DR-014
+case m_outcome r6_deviation_report want=fail old=fail new=fail agree=yes new_fail_ids=DR-002;DR-007;DR-013
+case m_dr_stats r6_deviation_report want=fail old=fail new=fail agree=yes new_fail_ids=DR-001;DR-004
+case m_dr_e90 r6_deviation_report want=fail old=fail new=fail agree=yes new_fail_ids=DR-006
+case m_dr_achieved r6_deviation_report want=fail old=fail new=fail agree=yes new_fail_ids=DR-008;DR-010;DR-013
+case base r6_runner_refuses_unvalidated_method want=pass old=pass new=pass agree=yes new_fail_ids=
+case m_um_bca r6_runner_refuses_unvalidated_method want=fail old=fail new=fail agree=yes new_fail_ids=UM-001;UM-004
+case m_um_min r6_runner_refuses_unvalidated_method want=fail old=fail new=fail agree=yes new_fail_ids=UM-005
+case m_um_counts r6_runner_refuses_unvalidated_method want=fail old=fail new=fail agree=yes new_fail_ids=UM-003;UM-006;UM-007
+case m_outcome r6_runner_refuses_unvalidated_method want=fail old=fail new=fail agree=yes new_fail_ids=UM-008
+mutation run: OK

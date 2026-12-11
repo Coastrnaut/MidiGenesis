@@ -328,7 +328,7 @@ struct E44 {
             r.skipped.push_back(s.asString());
         }
         r.manifest = needObject(*res, "manifest", "result", c.path);
-        if (family.isString()) {  // chore C29: required with --engine-family (src/cli/studio_validity.cpp familyJson)
+        if (family.isString()) {  // chore C29: required with --engine-family (src/cli/studio/studio_validity.cpp familyJson)
             const Json& fam = needObject(*res, "engine_family", "result", c.path);
             r.counts = Json::object();
             for (const char* k : kCounts) r.counts[k] = need(fam, k, "result.engine_family", c.path);
