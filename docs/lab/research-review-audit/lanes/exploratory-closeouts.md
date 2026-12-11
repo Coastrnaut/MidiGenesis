@@ -111,7 +111,7 @@ Balance: RR-2 planned 60 = 60 finished + 0 + 0 + 0 + 0 + 0.
 
 Item R-A (closed 2026-12-11): RR-1a attempt 1 sent nothing and the cells were rerun on the same key; the lead's fix
 note (RR-run.log:3, 12:41:40) reached MidiGenesis-out in commit f7d57f79a at 12:46:10 EST, after the rerun start.
-Owner ruling, relayed verbatim by the PM (asked about 15:50 EST 2026-12-11): "yes, count it as the same run". A
+Owner ruling, relayed verbatim by the PM (asked about 15:50 EST 2026-12-11; `specs/rp-207-exploratory-lane-closeout-reports/handoff.md:958`, decision log): "yes, count it as the same run". A
 same-key restart after a first attempt that sent nothing counts as the same run under note 002 §1.7, so the 60 RR-1a
 cells keep their class (finished), not class 4.
 
@@ -145,7 +145,7 @@ T1b L1, L3, L4, L5, L6, exploratory, not evidence (L2 in section 6)
 | Line / segment id; protocol sha; driver sha; wrapper sha | L1, one segment; `t1b-protocol.md` cc00354b1 (d63e947c6dd370d4); wrapper mw5 fa944a6c8f01447047db954daed743351083b6c2f6e8706c728be8c7d9f7ce09 (T1b-run.log:5); driver unknown (lead: no checkable citation) | seg1-seg3 (P001-P010, P011-P020, P021-P030; T1b-run.log:54); wrapper mw5.3 c14bdabc3aa73ac1c2acdb65354c246b747987764b7042a88213ae75e4029ada; driver t1bseg.sh 0266fca5 via chain t1b-l3-l6.sh 8b17ad4f0a8b336fd232648df3ac853335a134ae0cd2219f6dea2f744b5c63f6 (T1b-run.log:53, :58) | as L3 (T1b-run.log:83, :87) | as L3 (T1b-run.log:112, :116) | L6 seg1-seg2 (P001-P020; T1b-run.log:141); as L3 (:145, :157) | L6 seg3 (P021-P030; :141), its own line under rules file §6: driver t1bseg580.sh 2006ccd735340ff06841bea21569d58b47c1cbc07d4c07b418e67748dfd3bcbc via t1b-chain580.sh 5b3b9bfe42c64ca5d200b215e7f3b21b90944d4539a0a68026e2ff3f105fd278 (T1b-run.log:165); wrapper mw5.3 c14bdabc (:171) |
 | Binary sha256 and re-hash result | 379ee276; re-hash result not logged in the T1b lines read | same | same | same | same | same |
 | Key used; key-switch events | key 2 (lead table, key-2 row); none | key 3 (lead table); none | key 3; none | key 3; none | key 3; none | key 3; none |
-| Start / end EST; pauses | 09:47 to 10:13 (T1b-run.log:5, :6) | 17:42 to 18:08 (:58, :77) | 18:08 to 18:32 (:87, :106) | 18:32 to 19:05 (:116, :135) | 19:06 to 19:30 (:145, :159); PAUSE marker T1b-PAUSED set 19:18 during seg2, chain stopped at the seg2/seg3 boundary 19:30 (:158, :163) | 19:30 to 19:41 (:171, :172); started by the handover chain (:164-171); operational pause: PAUSE marker (chain handover) 19:30 to 19:30 EST |
+| Start / end EST; pauses | 09:47 to 10:13 (T1b-run.log:5, :6) | 17:42 to 18:08 (:58, :77) | 18:08 to 18:32 (:87, :106) | 18:32 to 19:05 (:116, :135) | 19:06 to 19:30 (:145, :159); PAUSE marker T1b-PAUSED set 19:18 during seg2, chain stopped at the seg2/seg3 boundary 19:30 (:158, :164) | 19:30 to 19:41 (:171, :172); started by the handover chain (:164-171); operational pause: PAUSE marker (chain handover) 19:30 to 19:30 EST |
 | Dry-run W; S at line start; C logged; formula | W 189.551220, S 104.100844, C 224.100844 (T1b-run.log:1, :4); §74+§88 T1b, C = S + min(W, 120.00 - study spend) | W 214.841400 / 214.841520 / 214.840320; S 141.387104; C 224.100844 each segment (:57, :66, :75) | W 63.183900 / 63.183960 / 63.183360; S 152.579476; C 215.763376 / 218.909660 / 222.759092 (:86, :95, :104) | W 63.183900 / 63.183960 / 63.183360; S 162.874868; C 224.100844 each (:115, :124, :133) | W 214.841400 / 214.841520; S 176.544640; C 224.100844 each (:142, :144, :154, :156) | W 214.840320; S 187.530828; C 224.100844 with key room 84.382244 (:167, :170); booking cap 400.00 to 580.00 (:166) |
 | Cells planned / sent / reached the model | 30 / 30 / 30 | 30 / 30 / 30 | 30 / 30 / 30 | 30 / 30 / 30 | 20 / 20 / 20 | 10 / 10 / 10 |
 | rc classes | rc 0 (:6) | rc 0 each segment (:59, :68, :77) | rc 0 each (:88, :97, :106) | rc 0 each (:117, :126, :135) | rc 0 each (:148, :159) | rc 0 (:172) |
@@ -389,8 +389,8 @@ stop_reason end_turn or tool_use only, plan.offline_fallback_used false and fall
 by the filler on all 6 files).
 
 Item P5-A (closed 2026-12-11): lane attempt 1 sent nothing and the rows were started again on the same key with a
-changed driver (P5-lead.log:2, 18:34:44). Owner ruling, relayed verbatim by the PM (asked about 15:50 EST 2026-12-11):
-"yes, count it as the same run". A same-key restart after a first attempt that sent nothing counts as the same run
+changed driver (P5-lead.log:2, 18:34:44). Owner ruling, relayed verbatim by the PM (asked about 15:50 EST 2026-12-11;
+`specs/rp-207-exploratory-lane-closeout-reports/handoff.md:958`, decision log): "yes, count it as the same run". A same-key restart after a first attempt that sent nothing counts as the same run
 under note 002 §1.7, so the 6 rows keep their class (finished), not class 4.
 
 Results of this lane's registered analysis: none. P5 has no separate analysis file; its section reports counts and USD
@@ -505,4 +505,4 @@ Every lead fact used above is either a lead log line cited by path:line at MidiG
 | Key 5 optimised (O, P5, P2) | | reconciliation | ledger 124.024200 vs wire 128.632328: 4.608128 unreconciled, under review | lead table 5a (handoff) |
 | Key 3 (ring lines on key 3) | | reconciliation | 1.793488 of ledger-vs-wire gap unexplained, unreconciled, under review | lead table, key 3; lead message ~15:00 EST |
 | Frozen ring, O, P5, P2 | | binary, driver and wrapper shas; RR-6B and P42@6 joins and rc layers; P2 batch 03 words and line counts; P5 retries, outcomes, fallbacks; result.json failure and truncation fields | as filled above; X38/dry2 binary and rr.sh at RR-1a time unsourced | lead facts file `C:/GIT/MidiGenesis-tmp/s163-closeout-facts.md` sha256 c8f39c8322c77ebd7247295b88c2681fcb400e285367daf96a09daa14b3ac789 (2026-12-11 ~15:20 EST; every cited line read by the filler, trace in the handoff) |
-| RR-1 (R-A), P5 (P5-A) | | class of a same-key restart after a first attempt that sent nothing | same run (note 002 §1.7); RR-1a 60 cells and P5 6 rows keep their class | owner ruling relayed verbatim by the PM, asked about 15:50 EST 2026-12-11: "yes, count it as the same run" (copied into the handoff) |
+| RR-1 (R-A), P5 (P5-A) | | class of a same-key restart after a first attempt that sent nothing | same run (note 002 §1.7); RR-1a 60 cells and P5 6 rows keep their class | owner ruling relayed verbatim by the PM, asked about 15:50 EST 2026-12-11: "yes, count it as the same run" (`specs/rp-207-exploratory-lane-closeout-reports/handoff.md:958`, decision log) |

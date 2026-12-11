@@ -864,9 +864,9 @@ EST (room.log:655), planned host reboot (cancelled) 09:48 to 09:58 EST (room.log
 (T1b-run.log:158, :164).
 
 Items for the PM, the research lead or the engineering lead:
-1. R-A and P5-A (closeouts §1a and §4): whether the lead's same-key restart notes count as dated fix notes under note
-   002 §1.7 (RR-1a: note committed 12:46:10 after the 12:44:07 rerun; research ruling §75 commit time not checked;
-   P5: P5-lead.log:2 commit time not checked). If not, RR-1a's 60 cells and P5's 6 rows become class 4.
+1. R-A and P5-A (closeouts §1a and §4): these were left for the research lead (whether the lead's same-key restart
+   notes count as dated fix notes under note 002 §1.7). They are now closed by the owner ruling in the decision log
+   at the end of this file: RR-1a's 60 cells and P5's 6 rows keep their class, not class 4.
 2. S4 in RND RR-6B (wire 84 vs checkpoint 85 dispatch rows) and T1b-ext P42@6 (103 vs 105): a lead fact is needed
    before the cell join is used; the extra RR-6B row is followed by a `before_sending` `budget.cost` checkpoint row.
 3. rc mismatches between lead logs: RR-6B rc=3 (room.log:725) vs "rc=9 or not clean" (addon-block.log:26); P42@6 seg3
@@ -886,7 +886,8 @@ lead (T1b "status ok", "loop_limit" and pair counts, RR "plan.status"), none of 
 
 Received through the coordinator: `C:/GIT/MidiGenesis-tmp/s163-closeout-facts.md` (sha256
 c8f39c8322c77ebd7247295b88c2681fcb400e285367daf96a09daa14b3ac789, 140 lines). Instruction relayed with it: apply only what
-the cited lines support; the class-4 question (R-A, P5-A) stays open for the research lead. Every cited line was read
+the cited lines support; the class-4 question (R-A, P5-A) was left for the research lead and is now closed by the
+owner ruling (decision log at the end of this file; the research lead confirms the ruling replaces that step). Every cited line was read
 by the filler before use; the files read, with their sha256 at first sight (MidiGenesis-out at 25b624862 unless TMP or
 a repository commit is named; phase P1-P3; for slots in closeout sections 1, 4, 5 and 6):
 
@@ -951,3 +952,7 @@ P5-A (6 P5 rows) closed with their current class.
 
 Still unsourced or unknown: X38/dry2 binary sha; rr.sh at RR-1a time; RR-6B protocol; P3 wrappers; T1b L1 driver;
 P2 effort and 5-brief re-read; P5 binary path; L2 GO file names.
+
+### Decision log
+
+- 2026-12-11 ~15:50 EST, owner ruling relayed by the PM to the research lead, verbatim: "yes, count it as the same run". A same-key restart after a first attempt that sent nothing counts as the same run under note 002 §1.7 (closes R-A and P5-A).
