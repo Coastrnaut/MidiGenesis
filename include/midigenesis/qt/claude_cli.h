@@ -15,6 +15,8 @@
 
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/qt/netpolicy.h"
 
 namespace mg::qt {
 
@@ -59,5 +61,47 @@ mg::ai::EnvMap processEnvironmentMap();
 // One bounded run. `cancel` may be null; it is polled every 50 ms. Never throws; the child is stopped before return.
 CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const mg::ai::CliInvocation& inv, const std::string& stdinText,
                           const std::atomic<bool>* cancel = nullptr);
+
+// ---------------- MG-1208: the CLI model provider ----------------
+
+// Configuration of one CLI provider (spec 1208 data-model.md). Built only by experiment lanes started with
+// --backend cli, through the provider factory's experiment_cli entry point (owner Q2).
+struct ClaudeCodeCliConfig {
+    ClaudeCliConfig run;                  // MG-1206 run settings (program, limits, transcript folder)
+    QString model;                        // pinned full id, claude-...
+    int maxTokens = 4096;                 // > 0: passed as CLAUDE_CODE_MAX_OUTPUT_TOKENS
+    int maxTurns = 0;                     // per-cell turn cap (owner Q3); 0 = none
+    QString effort;                       // "" or low | medium | high | xhigh | max
+    mg::ai::CliOptionalSupport support;   // from the MG-1205 flag report
+    ConsentCheck consent;                 // empty or false -> consent.required, nothing started
+    bool fake = false;                    // the fake claude: every response and record is a mock
+    std::string authMode;                 // MG-1209 preflight label, e.g. "subscription (no API-key variables set)"
+    std::string cliVersion;               // `claude --version` text, recorded per cell (owner Q5)
+    std::string binarySha256;             // SHA-256 of the claude executable (MG-1209)
+};
+
+class ClaudeCodeCliProvider : public mg::ai::ModelProvider {
+public:
+    explicit ClaudeCodeCliProvider(ClaudeCodeCliConfig cfg);
+    std::string name() const override { return "claude-code-cli"; }
+    bool isMock() const override { return cfg_.fake; }
+    mg::ai::ProviderCapabilities capabilities() const override;
+    // Single-turn only; checks shape, model, consent and a pending cancel before starting (spec 1208 FR-013); one bounded
+    // run; never retries or resends. Never throws.
+    mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;
+    void cancel() override { cancel_ = true; }
+    void resetCancel() override { cancel_ = false; }
+    // Schema mg.claude_cli.cell_record/1 of the last started run; null Json before any run.
+    const Json& lastCellRecord() const { return lastRecord_; }
+    const ClaudeCodeCliConfig& config() const { return cfg_; }
+
+private:
+    ClaudeCodeCliConfig cfg_;
+    std::atomic<bool> cancel_{false};
+    Json lastRecord_;
+};
+
+// The cell record of one run (spec 1208 FR-007). No prompt, reply or credential text.
+Json cliCellRecordJson(const ClaudeCodeCliConfig& cfg, const CliRunResult& run, const mg::ai::CliStreamRecord& stream);
 
 }  // namespace mg::qt
