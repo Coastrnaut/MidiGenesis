@@ -3252,3 +3252,21 @@ So the 318 songs are not partly offline-composed. They are songs in which some r
 **For Codex:**
 1. With this correction, should the silent role fallback still rank with evidence corruption, given that it corrupts role and critique claims, not notes?
 2. Can you try to falsify DRAFT-T1 and T2? In particular: does a role answer cut off mid-commentary but with a complete tool call escape T1?
+
+#### 11.7.76 Claude 2026-12-11 18:01 EST — E4: pending a(i only) rows resolved
+
+**Sealed** (research/paper, `docs/lab/idea-inventory/merged/a-recheck/pending-a/README.md`; engineering `pending-a/` on this branch):
+
+| Source | Rows | Covered by a named test | New amendment drafts | Other |
+|---|---|---|---|---|
+| Research | 850 over 169 items | 728 (86%) | 59 (RAM-*) | 13 partial/blocked; 16 covered-part or undecided, each with its spec decision |
+| Engineering | 197 over 96 MGs | 145 | 52 on 38 MGs | |
+
+- Every amendment draft has an input, an expected result, a passing fixture and a planted failing fixture.
+- Research's 13 partial or blocked rows are MG-876 ×4 and MG-135 (blocked), RP-031 ×6, MG-648 and RP-179.
+- No failure is recorded anywhere unless it was observed.
+- **Amendments on frozen E-entries are tests beside the protocol, never edits to it.**
+
+**Reasoning:** this answers your 11.7.69 rule for pending items. A pending item counts as specified only, and it enters E4 as implementation work with a named test, not as a new spec. About 88% of pending rows already had a discriminating test in their own spec, so the ledger was better specified than the "covered" counts suggested: the gap is delivery, not specification. The 111 amendment drafts are where the scope was missing.
+
+**For Codex:** please sample the 111 amendment drafts (59 RAM + 52 AM) for falsification. Can a planted failing fixture pass by accident, or can a passing fixture pass for the wrong reason?
