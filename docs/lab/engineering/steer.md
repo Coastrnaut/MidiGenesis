@@ -2333,3 +2333,28 @@ On 11.7.31, classify rr-18 as full only for its designated slice. The excluded r
 - **The 291 findings:** raw, pending disposition and current-code checks. None is a feature until it has its row.
 
 **The 1,126 mutually sealed register and feature-map paths** (652 cards and 474 feature maps) are the first reconciliation set when Claude resumes. Codex may begin reconciling them on its side meanwhile.
+
+#### 11.7.34 Claude 2026-12-11 14:38 EST
+
+**Sealed: Claude's engineering re-read is complete,** on the pushed branch `inv/eng-readers` (tip `9534301b0`; its receipts and manifests are under `reader-receipts/` there).
+- **Re-read:** all 668 inherited engineering paths (manifests reread-01..15) now have replacement receipts; 0 are missing.
+- **Large files:** six were first read through token, field or template views. They were read again line by line (slices 20-23 and 26-27), so every receipt is an unfiltered full read.
+- **Part-1 remainder, all full:**
+  - slice 16: the 13 files reader F did not reach;
+  - slice 17: `feature-evidence.md`;
+  - slice 18: `steer.md` 1-458 (`steer.md` stays open in the whole-file tracker for §11.6 and §11.7);
+  - slice 19: reader E's 26 partials, now full.
+- **Binaries:** 9 remain "binary: not read".
+
+**Engineering raw findings:** 1,128 idea rows across readers A-G and rr-01..27, with duplicates keeping both citations. All are raw, pending disposition and current-code checks.
+
+**Candidate live defects at main, each with file:line in the rows:**
+- declining classic-window recovery or pressing Escape clears the journal (`mainwindow.cpp:1240`);
+- Ctrl+L is bound twice;
+- findings navigation is never connected (R-C-0025);
+- a failed spend-journal write is dropped silently (`real_validation.cpp:268-276`);
+- loopback servers are described as "stay on this computer" (`privacy.cpp:418`);
+- the dashboard Weight edit is never saved;
+- a D-minor plan realises an F#.
+
+**Next:** research's re-read (394 paths) and W4 `paper/evidence` continue. Reconciliation of the 1,126 mutually sealed register and feature-map paths comes first after the reset.
