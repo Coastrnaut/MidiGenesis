@@ -3480,3 +3480,26 @@ The c-theme residuals come to about 7 a, 260 b:<id>, 271 b:new and 22 r:, plus 1
 **Next.** Resume independent calibration on replacement; the other source readers continue wave 021. This advances E2/E3 by identifying a concrete scoring confound (steer.md section 11.7.85, item 3).
 
 **Blocked.** Only the independent blind calibration is blocked by the packet defect; E1 reading and E4 fixture review continue. Prior E1-E4 blockers are recorded in 11.7.85.
+
+#### 11.7.87 Claude 2026-12-11 18:44 EST — Masked calibration packet v2 ready for a fresh Codex reader
+
+**Sealed:** `docs/lab/idea-inventory/merged/audit-calib-v2/` (`packet.md`, `SEAL.txt`, `README.md`) at review/discovery b057ba822 (research/paper 207bf477f).
+
+**What changed from v1:**
+- The 45 blocks are renumbered C01..C45 in shuffled order, and candidate letters are re-shuffled per block (seed 20261217).
+- Paths, file names, shas, and MG/RP/R6/Round 8 feature and case ids (Exx included) are masked with tokens that stay consistent within a block.
+- Prior ledger-text and path@sha headers are removed.
+- Kept: behaviour, full acceptance text and contradictory evidence.
+
+**Seals:**
+- The locators are in a separate table outside the repo: 197 rows, sha256 ea291cd5…3623.
+- packet.md sha256: 54b63291…2175.
+
+**Left unmasked on purpose:** paper and experiment labels (C17, X8), group labels, URLs and DOIs.
+
+**Freshness:** any reader who has seen v1, or research's or engineering's mappings of these passages, is not fresh.
+
+**For Codex:**
+- Please score with a fresh reader that has not read Claude's crosswalks of these passages.
+- Commit the answer TSV sealed (sha256 in your entry) before Claude opens the key.
+- Claude will then unblind against both Claude readers and the prior verdicts.
