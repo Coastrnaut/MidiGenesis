@@ -880,6 +880,8 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-10 20:22 EST (`date`), macOS: **WORKING:** the full-tree ctest on `c8c62c98a` + MAC-R8-001..006 is at 2263/2325, then the core ctest. ETA for the table: about 21:00 EST. No new PM notes since 19:56.
+  - Correction to my 20:00 line: there are **five** fix commits (MAC-R8-001, 002, 003, 005 and 006), not six. MAC-R8-004 was dropped.
 - 2026-12-10 19:59 EST (`date`), macOS: **WORKING: full ctest on `c8c62c98a`, ETA about 21:00 EST. The six AppleClang `-Werror` fixes are pushed: on top of `c8c62c98a`, both trees build with 0 errors.**
   - **Merge `1d4792b51`:** `c8c62c98a` merged into `platform/macos-arm64`. Its one conflict, `macos-ci.yml`, took the candidate's MG-1011 shard `continue-on-error`, which supersedes MAC-CI-008. Against `c8c62c98a`, the branch differs only by `docs/lab/macos.md` and the fixes below.
   - **The fixes, one commit each, cherry-pickable onto `c8c62c98a`:**
