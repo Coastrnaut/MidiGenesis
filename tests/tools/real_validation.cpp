@@ -86,6 +86,8 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <filesystem>
+#include <limits>
 #include <set>
 #include <sstream>
 #include <cmath>
@@ -103,6 +105,7 @@
 #include "../core_standalone/session_mode_fixture.h"
 #include "midigenesis/ai/authorization.h"
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/ai/budget_profile.h"
 #include "midigenesis/ai/record_text.h"
 #include "midigenesis/ai/secret_scan.h"
@@ -542,6 +545,59 @@ bool pinRefuses(const std::string& runProvider, const std::string& runModel, ai:
     return !kindOk || (!reqModel.empty() && !runModel.empty() && reqModel != runModel);
 }
 
+// MG-1079 amendment 003: the durable budget journal beside the spend file (`<spend file>.journal`, one pot "share").
+// The spend-file checks of the wire guard stay in force (FR-013b); the journal adds the cross-process check under its
+// own lock and the reservation flushed to disk before the send. The journal's header caps are open (the cumulative
+// --cap is passed per request); its opening line holds the spend file's total when the journal is created.
+struct JournalTicket {
+    std::string id;
+    std::string code, why;  // set when the journal refused or failed
+};
+JournalTicket journalReserve(const QString& spendFile, std::int64_t worstMicros, std::int64_t capMicros, const std::string& model) {
+    JournalTicket t;
+    if (spendFile.isEmpty()) return t;  // no spend file, nothing to journal (behaviour unchanged)
+    std::filesystem::path path(spendFile.toStdWString());
+    path += ".journal";
+    ai::JournalHeader h;
+    h.globalCapMicros = std::numeric_limits<std::int64_t>::max() / 4;
+    h.pots["share"] = std::numeric_limits<std::int64_t>::max() / 4;
+    auto j = ai::BudgetJournal::openOrCreate(path, h, {{"share", spendTotalMicros(spendFile)}});
+    if (!j) {
+        t.code = j.error().code;
+        t.why = j.error().message + "; nothing was sent";
+        return t;
+    }
+    ai::PriceStamp stamp;
+    stamp.tableDate = "2026-12-01";
+    stamp.tableSha256 = sha256Hex(std::string(kPriceSource) + " " + model);
+    auto r = j.value().reserveRequest("share", worstMicros, stamp, capMicros);
+    if (r) r = j.value().dispatch(r.value()).ok() ? r : Result<std::string>::fail("journal.io_write", "the dispatch line could not be written");
+    if (!r) {
+        t.code = r.error().code == "journal.over_pot" ? "budget.over_share" : r.error().code == "journal.over_global" ? "budget.over_combined" : r.error().code;
+        t.why = r.error().message + "; nothing was sent";
+        return t;
+    }
+    t.id = r.value();
+    return t;
+}
+void journalSettle(const QString& spendFile, const std::string& id, const ai::StructuredResponse& r, std::int64_t chargedMicros) {
+    if (spendFile.isEmpty() || id.empty()) return;
+    std::filesystem::path path(spendFile.toStdWString());
+    path += ".journal";
+    auto j = ai::BudgetJournal::open(path);
+    if (!j) return;  // the run's records stay; the open request stays held at its worst case (the safe direction)
+    ai::SettleOutcome o = ai::SettleOutcome::Charged;
+    if (!r.ok && ai::failedBeforeSending(r.failure)) o = ai::SettleOutcome::NotSent;
+    else if (!r.ok && r.failure.kind == ai::FailureKind::RateLimited) o = ai::SettleOutcome::RateLimited;  // never a spend refusal
+    else if (!r.ok && r.failure.kind == ai::FailureKind::SpendLimit) o = ai::SettleOutcome::SpendRefused;
+    else if (!r.usage.reported) o = ai::SettleOutcome::Uncertain;  // sent without a known cost: held at its worst case
+    if (o == ai::SettleOutcome::NotSent) {
+        // a dispatched reservation cannot be settled not_sent before the dispatch line; it is charged 0 as rate-limited
+        o = ai::SettleOutcome::RateLimited;
+    }
+    (void)j.value().settle(id, o, o == ai::SettleOutcome::Charged ? chargedMicros : 0);
+}
+
 class WireGuard : public ai::ModelProvider {
 public:
     WireGuard(ai::ModelProvider& inner, std::shared_ptr<WireState> s) : inner_(inner), s_(std::move(s)) {}
@@ -556,6 +612,7 @@ public:
         std::int64_t worstMicros = 0;
         int index = 0;
         std::string id;
+        std::string journalId;  // MG-1079 amendment 003
         {
             std::lock_guard<std::mutex> lk(s_->m);
             std::optional<SpendLock> spendLock;
@@ -672,6 +729,21 @@ public:
                 }
                 s_->inflightMicros += worstMicros;
                 s_->inflight += worst;
+                // MG-1079 amendment 003: the durable journal reservation, flushed before the send; a refusal or a
+                // journal failure halts the run and nothing is sent.
+                const JournalTicket jt = journalReserve(s_->spendFile, worstMicros, usdMicros(s_->cap), s_->model);
+                if (!jt.code.empty()) {
+                    {
+                        std::lock_guard<std::mutex> rl(g_runSpend.m);
+                        g_runSpend.reservedMicros -= worstMicros;
+                    }
+                    s_->inflightMicros -= worstMicros;
+                    s_->inflight -= worst;
+                    s_->halted = true;
+                    s_->haltReason = jt.code;
+                    return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, jt.code, jt.why));
+                }
+                journalId = jt.id;
             }
             index = ++s_->sends;
             id = s_->target + "#" + std::to_string(index) + "@" + nowUtc();
@@ -709,6 +781,7 @@ public:
                 charged = worst;  // sent without reported usage: charged at the worst case
             }
             s_->chargedThisRun += charged;
+            journalSettle(s_->spendFile, journalId, r, worstMicrosOf(charged));  // MG-1079 amendment 003
             std::lock_guard<std::mutex> rl(g_runSpend.m);
             g_runSpend.reservedMicros -= worstMicros;
             g_runSpend.spentMicros += worstMicrosOf(charged);

@@ -3,6 +3,7 @@
 // and the remainder release at block end. No money state is kept here (FR-005).
 #include "ne6.h"
 
+#include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/core/json.h"
 
 #include <cctype>
@@ -15,10 +16,45 @@ namespace fs = std::filesystem;
 
 namespace mgevidence::ne6 {
 
-// The MG-1079 block-reservation surface (research D2 (a)-(d)) is not in the tree yet: amendment 003 is a draft and no
-// journal header offers a block-tagged reservation. Until it lands every non-dry run stops before its first block with
-// ne6.journal_unavailable; MG-1150 adds no bookkeeping of its own to make up for it (FR-005, tasks.md T002).
-std::unique_ptr<BlockJournal> openBlockJournal(const Params&) { return nullptr; }
+// The applied MG-1079 block-reservation surface (amendment 003, research D2 (a)-(d)): the durable budget journal at
+// params.journalPath decides every block start under its lock; its refusal codes pass through unchanged. A journal that
+// cannot be opened (missing, bad header, lock or I/O failure) gives nullptr, so the run stops before its first block
+// with ne6.journal_unavailable and creates nothing. MG-1150 keeps no bookkeeping of its own (FR-005).
+namespace {
+
+class AppliedJournal : public BlockJournal {
+public:
+    explicit AppliedJournal(mg::ai::BudgetJournal j) : j_(std::move(j)) {}
+    Reservation reserveBlock(const std::string& pot, const std::string& blockId, const std::string& kind,
+                             std::int64_t amountMicros, std::int64_t verifiedHeadroomMicros) override {
+        Reservation r;
+        auto res = j_.reserveBlock(pot, blockId, kind, amountMicros, verifiedHeadroomMicros, mg::ai::PriceStamp{});
+        if (res) {
+            r.started = true;
+            r.reservationId = res.value();
+        } else {
+            r.refusalCode = res.error().code;
+        }
+        return r;
+    }
+    void releaseRemainder(const std::string& reservationId) override {
+        auto res = j_.releaseRemainder(reservationId);
+        // A failed release leaves the remainder reserved (the safe direction) and stops the run with the journal's code.
+        if (!res) throw Refusal("ne6.release_failed", "journal_code=" + res.error().code + " reservation " + reservationId);
+    }
+
+private:
+    mg::ai::BudgetJournal j_;
+};
+
+}  // namespace
+
+std::unique_ptr<BlockJournal> openBlockJournal(const Params& params) {
+    if (params.journalPath.empty()) return nullptr;
+    auto j = mg::ai::BudgetJournal::open(fs::path(params.journalPath));
+    if (!j) return nullptr;
+    return std::make_unique<AppliedJournal>(std::move(j).take());
+}
 
 namespace {
 
@@ -217,7 +253,7 @@ int runDriver(const std::vector<std::string>& words, std::string& out) {
     std::unique_ptr<BlockJournal> journal = openBlockJournal(params);
     if (!journal)
         throw Refusal("ne6.journal_unavailable",
-                      "the MG-1079 block-reservation surface is not in this build (research D2); no block started");
+                      "no usable MG-1079 journal at " + params.journalPath + " (missing, bad header, lock or I/O failure); no block started");
     std::error_code ec;
     fs::create_directories(o.record, ec);
     if (ec) throw Refusal("ne6.record_create_failed", "cannot create " + o.record.generic_string());

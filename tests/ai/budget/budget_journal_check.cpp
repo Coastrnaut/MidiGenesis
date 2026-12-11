@@ -73,7 +73,7 @@ BudgetJournal mustCreate(const fs::path& p, const JournalHeader& h, const std::m
         std::cout << "  create failed: " << j.error().code << " " << j.error().message << std::endl;
         std::exit(3);
     }
-    return j.take();
+    return std::move(j).take();
 }
 
 mg::ai::JournalReadOut readOut(BudgetJournal& j) {

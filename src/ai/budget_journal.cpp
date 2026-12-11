@@ -484,18 +484,21 @@ namespace {
 // Shared body of reserveRequest/reserveBlock (lock held by the caller).
 Result<std::string> reserveLocked(const fs::path& path, JournalOptions& options, const std::string& pot, const std::string& kind,
                                   const std::string& blockId, const std::string& blockKind, I64 amount,
-                                  const std::optional<I64>& headroom, const PriceStamp& stamp) {
+                                  const std::optional<I64>& headroom, const PriceStamp& stamp,
+                                  const std::optional<I64>& potCapOverride = std::nullopt) {
     using R = Result<std::string>;
     auto st = replay(path);
     if (!st) return R::fail(st.error().code, st.error().message);
     const State& s = st.value();
     if (!s.header.pots.count(pot)) return R::fail("journal.invalid", "unknown pot '" + pot + "'");
     if (amount < 0) return R::fail("journal.invalid", "a reservation amount must be >= 0");
+    if (potCapOverride && *potCapOverride < 0) return R::fail("journal.invalid", "a pot cap must be >= 0");
+    const I64 potCap = potCapOverride ? std::min(*potCapOverride, s.header.pots.at(pot)) : s.header.pots.at(pot);
     if (kind == "block" && !validName(blockId)) return R::fail("journal.invalid", "a block needs a valid block id");
     const Rational& k = s.header.kappa;
     I64 need = 0, roomP = 0, roomG = 0;
     const Sums p = potSums(s, pot), g = globalSums(s);
-    if (!mulOk(amount, k.den, need) || !roomTimesDen(k, p, s.header.pots.at(pot), roomP) || !roomTimesDen(k, g, s.header.globalCapMicros, roomG))
+    if (!mulOk(amount, k.den, need) || !roomTimesDen(k, p, potCap, roomP) || !roomTimesDen(k, g, s.header.globalCapMicros, roomG))
         return R::fail("journal.overflow", "the reservation does not fit in 64-bit micro-USD arithmetic");
     if (roomP < need) return R::fail("journal.over_pot", "pot '" + pot + "' has no room for " + std::to_string(amount) + " micro-USD");
     if (roomG < need) return R::fail("journal.over_global", "the global operating cap has no room for " + std::to_string(amount) + " micro-USD");
@@ -526,10 +529,11 @@ Result<std::string> reserveLocked(const fs::path& path, JournalOptions& options,
 
 }  // namespace
 
-Result<std::string> BudgetJournal::reserveRequest(const std::string& pot, I64 worstMicros, const PriceStamp& stamp) {
+Result<std::string> BudgetJournal::reserveRequest(const std::string& pot, I64 worstMicros, const PriceStamp& stamp,
+                                                  std::optional<I64> potCapMicros) {
     LockGuard g(lockName_, options_.lockWait);
     if (!g.held()) return Result<std::string>(lockTimeout(path_).error());
-    return reserveLocked(path_, options_, pot, "request", {}, {}, worstMicros, std::nullopt, stamp);
+    return reserveLocked(path_, options_, pot, "request", {}, {}, worstMicros, std::nullopt, stamp, potCapMicros);
 }
 
 Result<std::string> BudgetJournal::reserveBlock(const std::string& pot, const std::string& blockId, const std::string& blockKind,

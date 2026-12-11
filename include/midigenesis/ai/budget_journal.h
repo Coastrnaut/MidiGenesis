@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <map>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -86,7 +87,10 @@ public:
 
     // A request's worst case; returns the reservation id. journal.over_pot, journal.over_global, journal.overflow,
     // journal.invalid (unknown pot, negative amount), lock and io codes.
-    Result<std::string> reserveRequest(const std::string& pot, std::int64_t worstMicros, const PriceStamp& stamp);
+    // `potCapMicros`, when given, is the caller's current cap for this pot; the stricter of it and the header cap
+    // applies (the validation tool's cumulative --cap can differ between runs on one journal).
+    Result<std::string> reserveRequest(const std::string& pot, std::int64_t worstMicros, const PriceStamp& stamp,
+                                       std::optional<std::int64_t> potCapMicros = std::nullopt);
     // A whole block's amount (MG-1150); as above plus journal.headroom.
     Result<std::string> reserveBlock(const std::string& pot, const std::string& blockId, const std::string& blockKind,
                                      std::int64_t amountMicros, std::int64_t verifiedHeadroomMicros,

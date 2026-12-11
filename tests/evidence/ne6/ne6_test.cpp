@@ -1,15 +1,17 @@
 // MG-1150 test driver (contracts/ne6-cli.md CTest table). One case per run:
 //   ne6_test <case> --exe <mg_evidence> --stub <mg_ne6_cell_stub> --fixtures <dir> --work <dir> [--repo <dir>]
-// Cases: order_resume, block_kinds, cell_workspace, guards, no_second_journal (MG-1150); kill_restart_hold (MG-1151). Temporary folders only, mock adapter,
+// Cases: order_resume, block_kinds, cell_workspace, guards, no_second_journal, reserve_last_2u (MG-1150); kill_restart_hold (MG-1151). Temporary folders only, mock adapter,
 // no key file, no network. Prints "ne6_test <case>: OK" when every check holds, else each failure and exit 1.
-// ne6.reserve_last_2u (the two-driver race) is registered once the MG-1079 block-reservation surface is in the tree
-// (tasks.md T002 gap note); its tamper and planted-candidate parts run here in order_resume and cell_workspace.
+// ne6.reserve_last_2u runs on the applied MG-1079 journal (amendment 003); the tamper and planted-candidate parts run
+// in order_resume and cell_workspace.
 #include "../../../tools/evidence/ne6/ne6.h"
 
+#include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdlib>
@@ -20,6 +22,7 @@
 #include <sstream>
 #include <string>
 #include <thread>
+#include <tuple>
 #include <vector>
 
 namespace fs = std::filesystem;
@@ -368,9 +371,96 @@ void caseGuards() {
     }
 }
 
+// MG-1150 T016/T017/T020 with the applied MG-1079 journal (amendment 003): a block start reserves the block's mU under
+// the journal lock and the remainder is released at block end; a refusal stops the run with the journal's code before
+// any cell; two drivers racing on one journal never hold more than the pot together (5 repetitions).
+fs::path journalRun(const std::string& name, std::int64_t potCap, std::int64_t headroom) {
+    const fs::path dir = work / name;
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir);
+    std::string pj = readAll(fixtures / "params.json");
+    pj.replace(pj.find("100000000"), 9, std::to_string(headroom));
+    writeAll(dir / "params.json", pj);
+    mg::ai::JournalHeader h;
+    h.globalCapMicros = potCap;
+    h.pots["study"] = potCap;
+    auto j = mg::ai::BudgetJournal::create(dir / "journal.jsonl", h);
+    check(j.ok(), "journal created for " + name);
+    return dir;
+}
+
+std::int64_t maxReservedDuringReplay(const fs::path& journal, int& reserves, int& releases) {
+    std::istringstream in(readAll(journal));
+    std::string line;
+    std::int64_t r = 0, peak = 0;
+    reserves = releases = 0;
+    std::getline(in, line);  // header
+    while (std::getline(in, line)) {
+        auto j = mg::Json::parse(line);
+        if (!j) continue;
+        const std::string ev = j.value()["event"].asString();
+        if (ev == "reserve") {
+            r += j.value()["amount_micros"].asInt();
+            ++reserves;
+        }
+        if (ev == "release") {
+            r -= j.value()["amount_micros"].asInt();
+            ++releases;
+        }
+        peak = std::max(peak, r);
+    }
+    return peak;
+}
+
+void caseReserveLast2u() {
+    const fs::path pilot = fixtures / "order-pilot.txt";
+    {  // block start and release (pilot 16U = 4000000)
+        const fs::path dir = journalRun("j-ok", 4000000, 100000000);
+        const Run r = runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec", {"--cell-command", stub});
+        check(r.exit == 0, "pilot block with the journal: " + r.err);
+        int reserves = 0, releases = 0;
+        const auto peak = maxReservedDuringReplay(dir / "journal.jsonl", reserves, releases);
+        const std::string jt = readAll(dir / "journal.jsonl");
+        check(reserves == 1 && releases == 1 && peak == 4000000 && jt.find("\"block_kind\":\"pilot\"") != std::string::npos,
+              "one pilot block of 16U reserved and released");
+        auto jo = mg::ai::BudgetJournal::open(dir / "journal.jsonl");
+        auto ro = jo ? jo.value().readOut() : mg::Result<mg::ai::JournalReadOut>::fail("x", "x");
+        check(ro.ok() && ro.value().pots["study"].reserved == 0 && ro.value().global.holds, "nothing left reserved");
+    }
+    for (const auto& [name, cap, headroom, code] :
+         {std::tuple<const char*, std::int64_t, std::int64_t, const char*>{"j-pot", 3999999, 100000000, "journal.over_pot"},
+          std::tuple<const char*, std::int64_t, std::int64_t, const char*>{"j-head", 4000000, 3999999, "journal.headroom"}}) {
+        const fs::path dir = journalRun(name, cap, headroom);
+        const Run r = runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec", {"--cell-command", stub});
+        check(r.exit == 7 && r.err.find("error ne6.block_refused: journal_code=" + std::string(code)) != std::string::npos &&
+                  !fs::exists(dir / "rec" / "cells"),
+              std::string("refused block ") + name + ": " + r.err);
+    }
+    int clean = 0;
+    for (int i = 0; i < 5; ++i) {
+        const fs::path dir = journalRun("j-race-" + std::to_string(i), 4000000, 100000000);
+        Run a, b;
+        std::thread ta([&] { a = runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec-a", {"--cell-command", stub, "--sleep-ms", "20"}); });
+        std::thread tb([&] { b = runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec-b", {"--cell-command", stub, "--sleep-ms", "20"}); });
+        ta.join();
+        tb.join();
+        int reserves = 0, releases = 0;
+        const auto peak = maxReservedDuringReplay(dir / "journal.jsonl", reserves, releases);
+        const bool oneRefused = (a.exit == 7) != (b.exit == 7);
+        const bool okRuns = (a.exit == 0 || a.err.find("journal_code=journal.over_pot") != std::string::npos) &&
+                            (b.exit == 0 || b.err.find("journal_code=journal.over_pot") != std::string::npos);
+        if (peak <= 4000000 && okRuns && reserves >= 1 && (oneRefused || reserves == 2)) ++clean;
+        else std::cout << "  race " << i << ": peak " << peak << " exits " << a.exit << "/" << b.exit << " " << a.err << b.err << std::endl;
+    }
+    check(clean == 5, "two drivers never hold more than the pot together (" + std::to_string(clean) + " of 5)");
+}
+
 void caseNoSecondJournal() {
     const fs::path dir = repo / "tools" / "evidence" / "ne6";
+    // MG-1079 amendment 003: the applied journal header is the only allowed budget include (MG-1150 T026).
     const std::set<std::string> allowedIncludes = {"\"ne6.h\"", "\"../cli.h\"", "\"../commands.h\"",
+                                                   "\"midigenesis/ai/budget_journal.h\"",
                                                    "\"midigenesis/core/json.h\"", "\"midigenesis/core/platform.h\"",
                                                    "\"midigenesis/core/project.h\""};
     int files = 0;
@@ -540,6 +630,7 @@ int main(int argc, char** argv) {
         else if (which == "cell_workspace") caseCellWorkspace();
         else if (which == "guards") caseGuards();
         else if (which == "no_second_journal") caseNoSecondJournal();
+        else if (which == "reserve_last_2u") caseReserveLast2u();
         else if (which == "kill_restart_hold") {
             if (quietWindow()) {
                 std::cout << "ne6_test kill_restart_hold: skipped (quiet window)\n";
