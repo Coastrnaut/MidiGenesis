@@ -1,0 +1,4 @@
+# MG-1149 Q10-S03: main song, only failing check Q10, class model by an exporter defect (as R7-1b)
+# cell <cell_id> <arm> <case> <role pilot|main> <other failing checks>
+set Q10-S03
+cell m01 GEN Q10-R7-1b main none

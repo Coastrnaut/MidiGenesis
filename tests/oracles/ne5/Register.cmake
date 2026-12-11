@@ -6,6 +6,13 @@ set(MG_NE5_DIR "${CMAKE_CURRENT_LIST_DIR}")
 set(MG_NE5_SOURCES
     "${MG_NE5_DIR}/main.cpp"
     "${MG_NE5_DIR}/ne5.cpp"
+    "${MG_NE5_DIR}/q10_records.cpp"
+    "${MG_NE5_DIR}/q10_answer_reader.cpp"
+    "${MG_NE5_DIR}/q10_rebuild.cpp"
+    "${MG_NE5_DIR}/q10_sidecar.cpp"
+    "${MG_NE5_DIR}/q10_classify.cpp"
+    "${MG_NE5_DIR}/q10_set.cpp"
+    "${MG_NE5_DIR}/q10_version.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/oracles/fileformat/smf.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/oracles/fileformat/tuples.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/oracles/fileformat/sha256.cpp"
@@ -16,6 +23,7 @@ mg_add_oracle_target(mg_oracle_ne5 SOURCES ${MG_NE5_SOURCES})
 # written after every build so the identity never goes stale (CMAKE_SUPPRESS_REGENERATION is ON in the presets).
 set(MG_NE5_HASHED ${MG_NE5_SOURCES}
     "${MG_NE5_DIR}/ne5.h"
+    "${MG_NE5_DIR}/q10.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/oracles/fileformat/smf.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/oracles/fileformat/tuples.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/oracles/fileformat/sha256.h"
@@ -49,3 +57,11 @@ add_test(NAME ne5.independent_multiset COMMAND ${CMAKE_COMMAND}
     "-DROOT=${CMAKE_CURRENT_SOURCE_DIR}/oracles" "-DWORK=${CMAKE_BINARY_DIR}/oracles/ne5"
     -P "${MG_NE5_DIR}/Ne5Multiset.cmake")
 set_tests_properties(ne5.independent_multiset PROPERTIES TIMEOUT 300)
+
+# MG-1149: ne5.lineage_receipts: the 45 song rows, 5 pilot and 4 sensitivity dry runs of q10-cases-v2.md against the
+# hand-written expectation file (54/54), the planted swap file Q10-X02 (2 mismatches), the changed-binary, rule and case
+# refusals (3/3) and the path refusals. Judged by exit code (FATAL_ERROR on any failure, no pass pattern).
+add_test(NAME ne5.lineage_receipts COMMAND ${CMAKE_COMMAND}
+    "-DNE5=$<TARGET_FILE:mg_oracle_ne5>" "-DSMF=$<TARGET_FILE:mg_oracle_smf>" "-DQ=${MG_NE5_DIR}/q10"
+    "-DWORK=${CMAKE_BINARY_DIR}/oracles/ne5_q10" -P "${MG_NE5_DIR}/Q10LineageReceipts.cmake")
+set_tests_properties(ne5.lineage_receipts PROPERTIES TIMEOUT 900)
