@@ -1,0 +1,13 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/evidence/literature/screening-redteam-C20.csv	188099	56165ead4714989e8bb138e464205a7b94d5a577fa1c8731d61073471992946a	yes (lines 1-945, every record)	R-IDEA-23800..R-IDEA-23804
+docs/lab/paper/evidence/literature/search-log-C01.jsonl	43076	75ee45fe42501a1b73ac2483217c0dbbd7f2f5b1806bc4d18338f8f13519b09b	yes (lines 1-136, every record)	R-IDEA-23802, R-IDEA-23805, R-IDEA-23806, R-IDEA-23825
+docs/lab/paper/evidence/literature/search-log-C02.jsonl	26102	fc6b80ebd1d1384a601486fadfb91b6007789bbd18b46d1e836b69e40886f57e	yes (lines 1-76, every record)	R-IDEA-23807, R-IDEA-23808
+docs/lab/paper/evidence/literature/search-log-C03.jsonl	42955	e18dc34b0dfd9584f47db9bbfe34c3a8268fc0d87eb17941f6b34c943786eb3d	yes (lines 1-109, every record)	R-IDEA-23802, R-IDEA-23809, R-IDEA-23825
+docs/lab/paper/evidence/literature/search-log-C04.jsonl	26503	8bd47b439093862f9c5d7ec6587b1f685138d46b28d47c87cd8804352a7e723e	yes (lines 1-66, every record)	R-IDEA-23810..R-IDEA-23813
+docs/lab/paper/evidence/literature/search-log-C05.jsonl	24514	8b867bf2fe5d424d1dc537bd390323970349704d491bc2081ceaead51c784131	yes (lines 1-54, every record)	R-IDEA-23807, R-IDEA-23812, R-IDEA-23814
+docs/lab/paper/evidence/literature/search-log-C06.jsonl	24126	2f83cfe9544c923eaa7b6a2b8cccb817b463fe526cd765c23c0008aa8c5e8564	yes (lines 1-77, every record)	R-IDEA-23807, R-IDEA-23814..R-IDEA-23816
+docs/lab/paper/evidence/literature/search-log-C07.jsonl	22405	444081875ebf7ea1020cfda6eeabacecb269cc5c9bb55c5ad9e129b818b3a342	yes (lines 1-70, every record)	R-IDEA-23811, R-IDEA-23817, R-IDEA-23825
+docs/lab/paper/evidence/literature/search-log-C08.jsonl	11506	f7d26c2d57751bfc4b62f4f9ee55e077a6d54031540b272fb0320a795ecee074	yes (lines 1-38, every record)	R-IDEA-23818, R-IDEA-23825
+docs/lab/paper/evidence/literature/search-log-C09.jsonl	45637	e276bf3e81a3ea6eeb00a9e888ea60164e048d4d6c57e39e6863edd15d024a16	yes (lines 1-98, every record)	R-IDEA-23811, R-IDEA-23817, R-IDEA-23819, R-IDEA-23820
+docs/lab/paper/evidence/literature/search-log-C10.jsonl	16916	bd2f5d6ef02883d3135fee74ce115f1da7697ae32c5a0adeb374a6838157c034	yes (lines 1-46, every record)	R-IDEA-23821..R-IDEA-23823
+docs/lab/paper/evidence/literature/search-log-C11.jsonl	25047	c124ea704c45c26aded93d822ebe540c6847d1f2cc6cb4bbac5d79e3cf7f571e	yes (lines 1-76, every record)	R-IDEA-23804, R-IDEA-23824, R-IDEA-23825

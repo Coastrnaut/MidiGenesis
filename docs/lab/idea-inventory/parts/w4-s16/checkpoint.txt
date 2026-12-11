@@ -1,1 +1,1 @@
-last_fully_read docs/lab/paper/evidence/literature/redteam-C01.json:685  next 60
+last_fully_read docs/lab/paper/evidence/literature/redteam-C02.json:509  next 61
