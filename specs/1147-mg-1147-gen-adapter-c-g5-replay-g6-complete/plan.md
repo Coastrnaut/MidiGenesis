@@ -32,7 +32,7 @@ Two CTest names carry the acceptance: `gen.replay_no_cache` (US1, census replay 
 |---|---|
 | `gen.replay_no_cache` | FR-001, FR-002, FR-003, FR-004 (census replay), FR-012, SC-001, SC-004 |
 | `gen.mock_f16_complete` | FR-005, FR-006, FR-007, FR-008, FR-009, FR-011, FR-013, SC-002, SC-003 |
-| MG-1145 guard tests (reused, not duplicated) + the two entry points calling the guard | FR-010 |
+| guard cases of both tests (planted quiet-window state and bin-root path at both entry points); the guard itself is MG-1145's | FR-010 |
 | existing fullsong, tool-loop and toolsafety suites unchanged | SC-005 |
 
 ## Technical Context
