@@ -1,113 +1,71 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Plain identifiers in include/ and the Qt-free core
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `specs/r8-1187-1196` (spec folder `specs/1189-mg-1189-plain-identifiers-in-include-and-qt-free`) | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1189-mg-1189-plain-identifiers-in-include-and-qt-free/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Research R1 finds no C++ identifier in the area whose name carries a round word except the rounding helpers
+`pyRound6`/`round6` (other meaning, kept). The work is therefore: reword history comments in `include/` and the seven
+core folders (drop "Round N" next to feature ids and redundant round-prefixed plan ids), add the rounding phrases to
+the other-meaning list, list every kept line (persisted or generated-output strings, test names, dated record paths,
+lone plan ids) in `evidence/kept-lines.tsv`, and lower the touched ratchet rows. No persisted key changes, so no
+migration is needed; the old-project load tests and every golden and frozen-output test are the proof.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 comments and string literals in headers and core sources; no logic change
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-1184 inventory, word lists and other-meaning list; MG-1185 check and ratchet; MG-1029 module units (unchanged)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: `docs/lab/history-words/engineering-other-meanings.txt` (rounding phrases added), `engineering-ratchet.tsv` (`include` and `src` rows lowered)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: Release build (warning-free as before), `ctest -N` lists identical, targeted core, CLI and governance tests, golden and frozen-output tests, old-project load tests, `governance.qt_free_core`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS CI build the same sources
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: wording cleanup in a C++ library
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: N/A (no logic change)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: object behaviour and all written bytes unchanged; Qt-free core; no edit to registration paths, gated specs or dated records
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 248 header lines in 164 files and 167 source lines in 65 files before the kept lines are taken out (spec Input)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Qt-free core | PASS | comments and literals only; no include or link added |
+| II Deterministic | PASS | generated and persisted strings kept byte for byte |
+| V Test-first evidence | PASS | test list and kept-lines list captured before edits |
+| VII Provenance | PASS | feature ids kept in every reworded comment |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1189-mg-1189-plain-identifiers-in-include-and-qt-free/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/comment-rules.md
+├── evidence/ (written at implement)
+└── tasks.md
+
+include/midigenesis/**.h                       (comments)
+src/{core,midi,theory,generators,analysis,evolution,export}/**  (comments)
+docs/lab/history-words/engineering-other-meanings.txt, engineering-ratchet.tsv
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: no file moves; edits in place.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Phase outputs
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/comment-rules.md](contracts/comment-rules.md), [quickstart.md](quickstart.md)
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Post-design Constitution Check
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
