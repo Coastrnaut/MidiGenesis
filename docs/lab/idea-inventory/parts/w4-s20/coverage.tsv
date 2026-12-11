@@ -1,0 +1,5 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/evidence/literature/review-round15-ethics.json	28971	823802bd9c9e3303bd30fc802f2cd6b065b9a479185dfbd4b11e6dc9dac1dcd7	yes (multi-line JSON as committed, 311 lines, every line read)	7
+docs/lab/paper/evidence/literature/review-round15-hci.json	28412	97269012e1c59226f4004d9d6abe4ba83fd520cfeb6f2e15514dbb909870260b	yes (multi-line JSON as committed, 246 lines, every line read; full_text entries are one record per line)	8
+docs/lab/paper/evidence/literature/review-round15-mir.json	22127	e6fbc2b9890544fbd77cb65f4a9a7be459cad5e66b8cb4cfb3c2505cac59100e	yes (multi-line JSON as committed, 232 lines, every line read)	6
+docs/lab/paper/evidence/literature/review-round15-stats.json	19033	2dd6433f11769c42358e5548bd1f61e309fcd963612b9f26eb5a96ea30fd3746	yes (multi-line JSON as committed, 175 lines, every line read)	7

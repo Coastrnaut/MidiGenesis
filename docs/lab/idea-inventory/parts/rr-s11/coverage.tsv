@@ -1,0 +1,9 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/tools/build_sources.py	41184	e34543a27b8981038bdfd20e2aaa505512da7cd558403ec1a2050efdb2061b7d	yes	1
+docs/lab/paper/tools/citation_health.py	17229	21b484bda8619e93cc118d5d43d9e97318b4d56244f935ca08bf83b2705df9d8	yes	1
+docs/lab/paper/tools/downloads.py	14428	0ab8a268e330393ad56cdca5e1ddaaf85a1cb7c0903a6c4daa636c846778bb4c	yes	1
+docs/lab/paper/tools/integrate.py	26403	55365dd8a7b1392d167f5c78ec2f735af95db91b66040be34bcb1dc4d0343386	yes	3
+docs/lab/paper/tools/oa.py	13464	9bc2875415517622181554befefe66ed3d8ade0c7a02764bcba61606cf38c77c	yes	0
+docs/lab/paper/tools/reread_audit.py	25661	86a38638f8e48cc1439c9d997a7cc4c84a8833a908a4d8bea309bc34c65e35eb	yes	1
+docs/lab/paper/tools/test_integrate_redteam.py	2096	483066909eba4beb470458cbb0f34a1119d570f17c86e23ef8a084614d316863	yes	1
+docs/lab/paper/v2/README.md	148	e94d5c1aa4e16a2e8ad9a39581334dbd58edfefc24475dfae4d6e89d9676435e	yes	0

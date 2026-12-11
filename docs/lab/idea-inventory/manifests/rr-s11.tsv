@@ -1,0 +1,17 @@
+1	docs/lab/paper/tools/build_sources.py	5d887d9327d8b16d9411a3431a688e5586667646
+2	docs/lab/paper/tools/citation_health.py	29162a31b98bd7d4050a14e567f72bb4656c94d3
+3	docs/lab/paper/tools/downloads.py	28ff2c4cd0ac55ecb49b0b8e18d26507f24523d7
+4	docs/lab/paper/tools/integrate.py	35e074c337d61443b26da062152282f0494325f1
+5	docs/lab/paper/tools/oa.py	58214fea0821a03d55996724be2096458c257a9d
+6	docs/lab/paper/tools/reread_audit.py	525cbc3ad908e288cb56c6a2d98b942b87f502ad
+7	docs/lab/paper/tools/test_integrate_redteam.py	362487a73ca504a535ef3f7f8736dd2565187a47
+8	docs/lab/paper/v2/README.md	b8df6960de5376f90b52d0a5e24b2f302e5e7db3
+9	docs/lab/paper/v2/decision-rules.md	f6ae6f505c76800745efdf592e4ea86e76b68f57
+10	docs/lab/paper/v2/deviation-log.md	6e612e92228b4e4608f918731b751c51eeeba0ec
+11	docs/lab/paper/v2/equivalence-checklist.md	a6068749fd6980f28cdfef3c77fb6c4f2bfc4a9f
+12	docs/lab/paper/v2/factcheck-brief.md	dccf4a5daacf05b5c08a8f7bbc64c1000e459495
+13	docs/lab/paper/v2/how-to-read-the-rc1-reports.md	74d2fe71855401aa4bdfdbf0bef796e60df146df
+14	docs/lab/paper/v2/limitations-prerun.md	61f40df167d056b1ae98d5a0a53165b54e7df716
+15	docs/lab/paper/v2/narrative-plan.md	30d4de64adec93a9e31b5cf8b8279a71f6419066
+16	docs/lab/paper/v2/paid-supplement-draft.md	efc3ae7f60cf36c194c1dd5617638296fdcb52d4
+17	docs/lab/paper/v2/paid-supplement-row-draft.md	d64f597f4707ffe69756b0fc9e9ea587fb6fc751

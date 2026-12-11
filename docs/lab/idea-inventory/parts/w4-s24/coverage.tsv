@@ -1,0 +1,4 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/evidence/literature/review-round4-C12.json	26720	3fa58d6dbf9b9b2a2e3b838d6761b60aad8d96702d9f69efc8d3640746d4dd7e	yes (multi-line JSON, 233 lines, every line read in consecutive ranges: 1-120; 121-233)	4
+docs/lab/paper/evidence/literature/review-round4-C13.json	34514	d2241a9cd9ca6cc330ea57ea81e9e359d25801cde1f3b11a11edf11568385542	yes (multi-line JSON, 381 lines, every line read in consecutive ranges: 1-130; 131-260; 261-381)	4
+docs/lab/paper/evidence/literature/review-round4-C14.json	34642	12d22ad677e3ec003e2b9c38faaf7966e7cac2424beb3961bb4e01e53afa38ad	yes (multi-line JSON, 264 lines, every line read in consecutive ranges: 1-90; 91-180; 181-264)	4

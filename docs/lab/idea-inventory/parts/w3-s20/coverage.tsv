@@ -1,0 +1,9 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/research-review-audit/trackA-commands.md	65561	4e413907be2d086bbb357a18124bfeabce23a9b5b195bf07167ee99d18bd895d	yes	16
+docs/lab/research-review-audit/trackA-scripts/ta_files.py	11884	bcf522bcb307e79685e9d0aa886a452a532c26542044f55f2a642db197d1217e	yes	5
+docs/lab/research-review-audit/trackA-scripts/ta_json.py	6646	745b7006f833817dc7ee4ff4b602a81b134fb3a21d17978d4b9b2e2693ad0eab	yes	5
+docs/lab/research-review-audit/trackA-scripts/ta_paid.py	7255	93c662bb6bf2a38ee68a849d3d2e2036e1bf1f81cd97aaeba619f9cb08351b21	yes	3
+docs/lab/research-review-audit/uncounted-direct-ratings.md	13016	1ba25ed2c37b9d3bfd2c6b7da6ffb92c65a37b41f20f49b58f02e91676dff91e	yes	1
+docs/lab/research-review-audit/x06-research-closeout-checklist.md	40488	bfb42a447e3647be251c99586b815fdb786a8eebb8639d5ad56d2ce723260696	yes	10
+docs/lab/research-review-audit/x2-x4-x5-alignment.md	4511	1ebb353b47083d77c34d6aab539a390afdf0a4b468d1de4f78c1d8f8c51d137d	yes (holds earlier published X4/X5 figures, no RC1 outcome; no value copied)	2
+docs/lab/research-review-audit/xc28-literature-scope-question.md	3863	f03aced3c48136e775da50310d0e0b3723509cee76b8c41ef67136aa24008a58	yes	1

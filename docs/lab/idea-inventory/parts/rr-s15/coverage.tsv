@@ -1,0 +1,17 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/reference/guides/visual-bridge.md	10805	120b2ed3a67f1da7f191a84a58c362ae1fd8f085e8d1b12fb2f19a563b5ba9d9	yes	2
+docs/lab/reference/guides/workspace-cli.md	19083	c05063426ff08eeb1090bec616bfedbe12471546fd01225280d45b5af27a72a4	yes	3
+docs/lab/reference/guides/workspace-format.md	16392	62e17045d2c144eb2b00a949bb6f81b7cd5fd53679b78cdd86f30764f4e72f9c	yes	4
+docs/lab/reference/mcp/end-to-end.md	5875	7ee9f4dfd7ed6e8a3afa54aa767cb7b1389fc03c5c827a5cf30daa13dd59f2bd	yes	2
+docs/lab/reference/mcp/host-configuration.md	8697	da6766f2e7e3011ec0dcbc8f55d0a263434ba072f849d9c50dff52e918259d75	yes	1
+docs/lab/reference/mcp/protocol.md	56473	46176640a389c3be7e8963e072d1a50cf65ff48217eb7a227d5c2751c34ba021	yes	5
+docs/lab/reference/metrics/README.md	2541	ea197e4906834b9bc73d5867ba68fb75ee6902b501dc8a48c1e27c15d414634d	yes	0
+docs/lab/reference/metrics/calibration.md	4308	c167bde9c8cd5477138ab1b70221014607eb9705759406d36ff89260927c9f22	yes	3
+docs/lab/reference/metrics/evaluation-view.md	2663	fdf5033d7c2db9c2b2355f9e6d57a133f709da81262623953458568a29a56cc6	yes	1
+docs/lab/reference/metrics/preferences.md	3173	642b71121e5a60fa860fadac919c2692cb2eb5a58158f4abfb3516ec0bbd5558	yes	1
+docs/lab/reference/metrics/ranking.md	6805	d9ad9ac87aa236a13edb08d87a50f4999e25e4119e9ee5df75063e96653bd94d	yes	4
+docs/lab/reference/mgl/README.md	12689	52cf89e43c3b66248cfe2d6df0250df1b48f42047e8f44c36c29095d4a1ed9b7	yes	2
+docs/lab/reference/mgl/grammar.md	17832	7c662c7130e2a694b7ed1b22424c65eb0142f6e97ea4d8ca454d96acdfb2bdbf	yes	2
+docs/lab/reference/mgl/model-reference.md	7376	15eb37c4fa8000a5f3076562d7780bacbe5a57d391af957c77376fbe75b7385f	yes	2
+docs/lab/reference/production/daw-import-checklist.md	4517	59ac1015dd42987ad86c0ba648eaabd9c0da6c68451a9e9700d19785648529b6	yes	3
+docs/lab/reference/production/midi-production-export.md	4222	a0b3fde2cab66cc500683465a0607104a430c9ca5533d6d49ec65f924554bf42	yes	1

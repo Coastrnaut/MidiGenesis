@@ -1,0 +1,20 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/research-review-audit/agents-1210b/b1-merge-map-outside-paper.md	150351	be781cc61fab0bcb9625470c8b1e5b7598189b0bb4ade213780f8f6a245e1f03	yes	6
+docs/lab/research-review-audit/agents-1210b/b10-songwriter-guide-best-midi-draft.md	11267	0b3df2482fe95835cf88fc8430017f92af9c1275cd5e81d9870cabb0b22b1965	yes	6
+docs/lab/research-review-audit/agents-1210b/b100-minors-log.md	26004	910b7f7c0477e4406f79b17089fc949a0b65675e8d9899a97ea90ca317e08217	yes	5
+docs/lab/research-review-audit/agents-1210b/b101-v5-redteam.md	23231	9802cdfac89152ba0b0b363c4949888958efb74163bba040b0816441aea4983e	yes	11
+docs/lab/research-review-audit/agents-1210b/b102-r10-research-input.md	3952	8e681a676f0117a5dd6a87eb265d9b4b927a84ed1de840dfc434075c2c875aed	yes	4
+docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md	26739	79e15c113ac530c1761a9c92724723446abcdaf41f337b6cd499d03a210ee0ca	yes	12
+docs/lab/research-review-audit/agents-1210b/b102/part-2-coverage-receipts-funds.md	19966	1760affbed2902368ace31a96aa2da588f9aee8831a353bc4cc093eb6d1d0631	yes	4
+docs/lab/research-review-audit/agents-1210b/b103-r12-research-input.md	5540	1dd20335d78787ea9e30679ac40944ad714593cdcf457eed4d2c6c5421c3838a	yes	2
+docs/lab/research-review-audit/agents-1210b/b103/dstar_r12.py	6252	462d71eb00a7be974f6f3c61b978fdcd1daa96bba672ecd1c2f48887dec96c37	yes	1
+docs/lab/research-review-audit/agents-1210b/b103/dstar_r12_output.txt	16316	39fefd3f1923f5d32c146da8a6f929b0ff91e99ce3df3d5f14c6580713288d8d	yes	1
+docs/lab/research-review-audit/agents-1210b/b103/part-1-b1-b2-rows.md	21506	2937cb390997e38b80df9ae068bf37737f2ec3032637c1616937ff1c96e3ed3e	yes	2
+docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md	22665	db37a4656447a7c89f2fd311a05d335e75961b4be0b572e6f56468e456472acd	yes	17
+docs/lab/research-review-audit/agents-1210b/b103/part-3-rounds-to-backlog.md	3950	630eb41e9d3bbcccc65832986faf3eace21f6d88df4513c86976cfcc833d9136	yes	1
+docs/lab/research-review-audit/agents-1210b/b104-coverage-rows.tsv	80538	c1a75feab709cced0c8cc61d28046a0cff5d78158ed5716849a505097a48a63c	yes (data file, read by row ranges)	6
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	16996	b9661eb6f3bcf6d6e39855f2298c98b92f9f7b96793df924777f189ad487a549	yes	2
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.1.md	44145	b0825340f528e978fe4768930420d960b9599d4af736f055a70e8b40109ee7c8	yes	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.2.md	51931	44a2065359a5e2353641ec20cdaf59e7ec1c00524314662d411e586ae52a49d4	yes	1
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.3.md	55693	adc26de6863a360e1e51ba5fe0fd59669f3f62841df7ddc27ac04aea83721de6	yes	0
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.4.md	58323	c8389c2ea6deb6046ee6a9e1c653ac71d3bf2cc439f78119e7aa19be5f0376af	yes	0

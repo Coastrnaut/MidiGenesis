@@ -1,0 +1,29 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/research-review-audit/paper-package-manifest.md	30285	59942d1f7240bdfbf90e672364aef68f1dbd5d1adbdec2467cbaef835818ecbb	yes	1
+docs/lab/research-review-audit/paper-readme-draft.md	13049	0588dd59c8a536939aebd6ff88563a5f69ca660c70a27e9f96910e4494d232da	yes	2
+docs/lab/research-review-audit/r05-design-memo.md	13728	ea6d63c92adf960ce0c6d5d306ba3bbdcdac2a91fe23adc5af1c74d0b31e92fb	yes	3
+docs/lab/research-review-audit/r08-full-reads.md	30590	0f23b1bde006d20d9b45d02fa223c69f8066a8b7a3ec0b84b4169bf0bac170cb	yes	2
+docs/lab/research-review-audit/r08-novelty-prep.md	27882	426092591f25d8c347fb4776aeb47babf4671bd378cc65c53a4704bb2c0117f0	yes	2
+docs/lab/research-review-audit/r08-register-integration.md	12398	629d6b72dde392a0092bf9ce5d8c148466f85382ab144f6fdbb6633de2f2a0a2	yes	1
+docs/lab/research-review-audit/r14-audit-rules-redteam.md	20193	2fe89f3c8206793d92fc9a9b1f43c50503f40d87add758565ff4e5411bd4ff5a	yes	0
+docs/lab/research-review-audit/r14-audit-rules.md	51798	ca10273367244cff3a0ec2a2bdb29c3c731287d1dfdf3fac2195fbb129202e74	yes	1
+docs/lab/research-review-audit/r14-brief-authoring.md	42749	ce61a1cb18e6db7098c0fddc0e2fbc1a7958182006089cd29adffbd6af2da3b9	yes	5
+docs/lab/research-review-audit/r14-corpus-licences.md	11519	60f61944e19d843774b74170c0b5ef028da9d8307a0da60462c850f989661e13	yes	0
+docs/lab/research-review-audit/r14-corpus-procedure.md	17121	afe2ff2df17c6d290a4eb1a39f0b8de8e7be96a512b5416de6a96e15f43c7afb	yes	0
+docs/lab/research-review-audit/r14-example-validation.md	9685	1cba521147070d816ecb342712e7be02c38c4601448530fbbfc4ea3d264568a3	yes	2
+docs/lab/research-review-audit/r8-key-profile-sources.md	10899	5e727c29b76ce7a1674a3bc52e6ddea23315afd1e890ad234c67c18cc1ed5b7d	yes	0
+docs/lab/research-review-audit/r8-oracle-coverage-ruling.md	10717	8924bdc4b0ebe37eece22b64afadef45297f6546c2e5e787d4f1a53bbf0e6a8e	yes	2
+docs/lab/research-review-audit/r8-oracle-protocol-review-2.md	11234	5d5eb8706a082fc9a6e697dde9be87280642c5fc1cd0fe69df79b3c4abe7b99a	yes	4
+docs/lab/research-review-audit/r8-oracle-protocol-review.md	15456	da45aa5db3f2b36e4d0ab0d9dd8f14b5ed7a5e51c9d78d03377a41304477e1e5	yes	2
+docs/lab/research-review-audit/rc1-corpus-entries-ruling-draft.md	18350	c3579b87f0fd0df21b007feaeb46539d8fdb4c2846c6682b9e29a996567289f9	yes	2
+docs/lab/research-review-audit/rc1-disclosure-register.md	163016	ef4c0e885ce1ec799baf532e62a513d0f0640b72e3e8057c0ad7c3a77fef8e5e	partial: lines 1-468 read in full; 469-1525 deferred: outcome-bearing until fill	7
+docs/lab/research-review-audit/rc1-fill-crosswalk.md	26116	34bec99511bcd8f7887fba6b82b97f26ff804990bf37ad0fd9c3316fbf849d4e	yes	0
+docs/lab/research-review-audit/rc1-fill-fixes.md	12345	e75ee6b4d11fbeff45c42d0f266df38be2367bf21efd4bdc9fb1c13700adce97	yes	0
+docs/lab/research-review-audit/rc1-supplement-block-checks.md	45905	8fa92bd67336a3be4d22c41fae94a1fe5dea57450cc633deb119fb589f0c8ecf	partial: lines 1-433 read in full; 434-492 deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/rc1-supplement-spend-plan.md	16640	0802454d5c0908be43799b7a33c52a4121a757398ef99d519c87bdc109174205	yes	0
+docs/lab/research-review-audit/register-identity-fixes.md	6315	00829d5c0980ef5ff38ec4ac3b99fea7ffffe97305c3221dff2aa3bb0611f2be	yes	0
+docs/lab/research-review-audit/rev-integration-log-1.md	4654	12849c3a00ac0a6afedd2997d5f0e160a653aa28461ba7ac0aaecdfc57d56103	yes	0
+docs/lab/research-review-audit/rev-integration-log-2.md	3780	de26d7da57a9e005123abc32c31e2872084c77eef121dd86ffe87fa2da7efd9d	yes	0
+docs/lab/research-review-audit/rev-integration-log-3.md	5285	b85e41faeb8fd0195147850b79fdca91fa93e345e35f1f737575da1edb0a449c	yes	0
+docs/lab/research-review-audit/rev-redteam-fix-log-b.md	7243	203fa4eee7b439a813986baa16801226d72d636c21b7e084c4ea82079b579e82	yes	0
+docs/lab/research-review-audit/rev-redteam-fix-log.md	4689	e127f03e297006c9b1f057a640dd7e3c349ff2480530f3332e64f1643e3bb7d6	yes	0

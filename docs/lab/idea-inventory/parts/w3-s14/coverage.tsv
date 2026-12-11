@@ -1,0 +1,20 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/research-review-audit/rev-status-2026-12-09.md	30648	021fedc470ab9bc96e38cc204be174198476cf94932907089c6e99241ce20087	yes	8
+docs/lab/research-review-audit/rev-tonight-redteam.md	16405	157b0345e5da9a6de534b3f711e3468634a28500d0088d3c3efc8a015158075e	yes	6
+docs/lab/research-review-audit/rev01-archive-reconciliation.md	8130	c052f73ffd9a38b8b290f39ece30f8b6ff34ccc3acaa6ca1d3cfb9fafcde9063	yes	1
+docs/lab/research-review-audit/rev01-link-ledger.csv	137397	fe788b53ae4e01b5fee73b61b2603ff49ad5719a5f043f1c890ad116b3d2826d	yes	0
+docs/lab/research-review-audit/rev02-fixes-C03.md	3487	cafb31d456f791d831ae66f6140877781e7c952262c1dd586d115f7539e72e11	yes	3
+docs/lab/research-review-audit/rev02-fixes-C09.md	4105	d1a23877587f27376a95623886404ed28cfac4eec911fb0dd895fe0330aede5c	yes	4
+docs/lab/research-review-audit/rev02-fixes-C10.md	5809	63424c7bc81c35a3320ba336dc026ece061b3682ff2ed1f164e5ae0811d73766	yes	5
+docs/lab/research-review-audit/rev02-fixes-C11.md	4252	59f9e1786794ade30e2e711e7dc3d6b9b6f2663b047ff13461679a2be32f6489	yes	5
+docs/lab/research-review-audit/rev02-fixes-C12.md	5425	2fe4a3b6463cf20dc2a5b73e1b3f27b3aea02375641bcd984ddf0d730f38029e	yes	5
+docs/lab/research-review-audit/rev02-fixes-C13.md	3704	1ccce9281767a6dc9c0ea3d23536cdd80aff00389fd2e4a007e42d078e98dedd	yes	2
+docs/lab/research-review-audit/rev02-fixes-C17.md	4121	3b405cb969727b906bbe2ab46880f79a66a6223d48e17fc6e15e1ca101657dd8	yes	2
+docs/lab/research-review-audit/rev02-fixes-C18.md	3678	65c59752216df28036c7e9cf4bc8b5231dcdff32b0d452f2aa83d12d44e8c733	yes	2
+docs/lab/research-review-audit/rev02-fixes-C19.md	3363	089870b5cc52b6590b7abf25ae3c44e90b96665b589770e82e34ed6740e434d0	yes	2
+docs/lab/research-review-audit/rev02-fixes-C20.md	4366	0ce98c4eadc64bd13b74668c04591efc4384be5894c9e491226723ca350f3972	yes	3
+docs/lab/research-review-audit/rev02-link-verdicts.csv	321992	2bf71ae7023fcd3e4d781444bc07eb45497268eb3ae20cd7299480ef40872e19	yes	2
+docs/lab/research-review-audit/rev02-source-audit.md	14410	80f6212dd43e0e2e84054110a73254132744263289261ced79e817b63e883d16	yes	5
+docs/lab/research-review-audit/rev04-manuscript-proposals.md	11515	3278a82431f0a6774d56374df8347935ce460c2bfee56977f22a48d15232b8e9	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/rev04-x8-disclosure.md	25829	a896a715304e2f6e4a56421a11e25923e4dbdc57dafb8f03209ae582a4761b8f	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/rev05-manuscript-edits.json	15099	2a03968d86831e1fec2f3bd775f7823174d9adc0a280619a40fb23d23ecc928d	yes	5

@@ -1,0 +1,2 @@
+pin	path	blob	line_ranges_read	interpretation	ideas
+f91f77541	docs/lab/paper/evidence/literature/screening-redteam-C02.csv	9ea10f2f7c234e82cbd1c684f1a6a6b40e3c6f0c	1-120; 121-300; 301-440; 441-482	Blind red-team screening table for claim C02 (hierarchy and form plans): 481 screened works over reasons R1-R4 with stance, include/exclude decision and a templated exclusion reason (15 included, mostly opposing or mixed).	R-IDEA-22800..R-IDEA-22802

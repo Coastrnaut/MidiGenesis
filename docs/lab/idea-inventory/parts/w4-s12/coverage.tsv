@@ -1,0 +1,3 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/evidence/literature/C15.json	204255	5b73505aa1dba644ec2a9ba1fdc4ef3765f9966f7a73afdea3c6404f9ba10043	yes (multi-line JSON as committed, 1679 lines, every line read)	11
+docs/lab/paper/evidence/literature/C16.json	228029	cf8eb6fae44b197af76605bed904ee449f50416d7212130073a8d818a39b5e98	yes (multi-line JSON as committed, 1965 lines, every line read)	10

@@ -1,0 +1,2 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/evidence/literature/C05.json	337902	9087af00dcedc827c32d496c435da436d210d5b2ff76d48ea22bf9a5d6584511	yes (multi-line JSON as committed, 2791 lines, every line read; no reformat needed)	17

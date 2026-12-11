@@ -1,0 +1,57 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/research-review-audit/agents-1210b/b13-t6-readiness-tracker.md	16391	f59a4bd1a6107fcd69f3690b8ab007ecdcea4e2566c67e5a9afdfd18000a2f01	yes	5
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/A/key.json	12658	e2c9fa3fc409489811c9dcb5687e3e354db6d4880d248f670f04e4929f55995a	yes	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/A/pairs.csv	8622	5c416479329d6165c8f00e89af1d8e91a03016b334c69e26fcac2071b3196b28	yes	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/A/pool.csv	8406	c2c274c686a35c420656c6e4b01e82870060fa6f25534f7bcbde8d2d2c00dedc	yes	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/B/key.json	13646	1ba95aa57e8323265e21ca763835fe3ebd2eacc81cd24f153b6d490652a85172	yes	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/B/pairs.csv	10770	ede967a197b423c5f3aaeab2f2b84b49ee56e558c0df9047c46634a6bb1f3c47	yes	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/B/pool.csv	8406	c2c274c686a35c420656c6e4b01e82870060fa6f25534f7bcbde8d2d2c00dedc	yes (same blob read once)	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/C/key.json	12822	3d39d326faeb008dc2a4a93c4e40635f34d7e944c34fb3b9594e3b6725ba6c79	yes	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/C/pairs.csv	8622	5c416479329d6165c8f00e89af1d8e91a03016b334c69e26fcac2071b3196b28	yes (same blob read once)	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/C/pool.csv	8498	cab03fe3cfae5e0cdd2def62dfae9300e217b25e101ec5bacf6ad01b0a875960	yes (line-by-line diff against A/pool.csv)	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/D/key.json	3886	ca71fee95eababaff02ae66b288c951cd62084b1c4f72c7b0ead16f1fe9a9d93	yes	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/D/pairs.csv	1356	5f28d50bd653dfdbd36efdda8fdfb397e5174d22fb20bb6e2114e1907dfefbb2	yes	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/D/pool.csv	1259	f80ddd2498e73f3ae963afee8cf4eb8cd2295027bb7a3921adbc25505cf6163c	yes	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G3/key.json	12658	225d613d3ec9d5c66ddb1a3596f65a46cc4f9648fcdbac80e60c4725391953d1	yes	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G3/pairs.csv	8622	5c416479329d6165c8f00e89af1d8e91a03016b334c69e26fcac2071b3196b28	yes (same blob read once)	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G3/pool.csv	8406	c2c274c686a35c420656c6e4b01e82870060fa6f25534f7bcbde8d2d2c00dedc	yes (same blob read once)	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G5/key.json	3171	bd75f0af679a78d8eb6bcdb637b36ea5c26df3d101b44888cdc8c4b67a0a904a	yes	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G5/pairs.csv	1775	0b6b4fb04c34552c49aed6085e655a773bac40cba0ccac0836d8509b9a663619	yes	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G5/pool.csv	8406	c2c274c686a35c420656c6e4b01e82870060fa6f25534f7bcbde8d2d2c00dedc	yes (same blob read once)	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/README.md	4231	c60a4c036e2d9227a90f0cbccbac670a6904ce59956d5335910703d1e80778bd	yes	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X5/pairs.csv	1356	55ba0a00ed913a636c954912895d004002865bc2ec2cd1f245531127781b80ad	yes	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X5/pool.csv	1167	b1d14b28dea339088ab8e2c9eacd15f8214e88739607a4267d7f848dcbd61586	yes	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X5L/pairs.csv	1356	5f28d50bd653dfdbd36efdda8fdfb397e5174d22fb20bb6e2114e1907dfefbb2	yes (same blob read once)	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X5L/pool.csv	1262	155cf06d663240bd0e3ca03f37f00f7334304def8a08c81e3ba55fa96162c8de	yes	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X7/pairs.csv	1356	5f28d50bd653dfdbd36efdda8fdfb397e5174d22fb20bb6e2114e1907dfefbb2	yes (same blob read once)	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X7/pool.csv	1270	3a9546c08298f1eedfa7f6e2d3121b0c3346e1fe720a922584863b9392e47c17	yes	1
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/manifest.json	2481	9034b56340847583c857ee82f69d47b0c62d405924bd950b458de606c1f749cc	yes	1
+docs/lab/research-review-audit/agents-1210b/b131-fulltext-fixes-log.md	3074	afdd43065ad53c306be590e362ffceca9d4728bd6e044aa43830130769f936aa	yes	1
+docs/lab/research-review-audit/agents-1210b/b132-owner-packet-v6.4.md	12602	9bfe582cd064a8c1d0da397de3c4c40beb11de3e0e1aa59ec4dda656447c777d	yes	0
+docs/lab/research-review-audit/agents-1210b/b133-ms-tr-consistency.md	9493	b60285cc5479d854edb2a86bfb1789ebb645542da24824c1de383ec83d5c7b90	yes	2
+docs/lab/research-review-audit/agents-1210b/b134-closeout-templates.md	13834	d2da9809781d0bf5079124764ad14fd16b2231aa942581450cc0c7c88d5bad16	yes	0
+docs/lab/research-review-audit/agents-1210b/b135-frozen-addons.md	9930	c33399894eaa3cb8ee188a17387f1db2ac67c501204fd6562eb87db7d663ab95	yes	0
+docs/lab/research-review-audit/agents-1210b/b136-h1-literals.md	5258	4dd1e9ac30cfa102f9ee398c6c05a0c7619641b1e188dd20a82e16f492d59ad0	yes	0
+docs/lab/research-review-audit/agents-1210b/b137-consistency-fixes-log.md	4275	5c84501454d7724e6ff20d93c0abda7175865fc3a96af108888c963bd07f64f9	yes	2
+docs/lab/research-review-audit/agents-1210b/b138-open-items-log.md	3965	979b5902ba93f6c543de1276a4379da52ec17aac356c82e1d2bcb4f53ea31dc7	yes	1
+docs/lab/research-review-audit/agents-1210b/b139-tr-review.md	13891	625697e62cf28f76c80183f7be6e567bebfa0c621fa4e3a809fe14d5d10b1db4	yes	1
+docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md	31646	c2ef4224ea0d27e3ececee4bf8b1258045b62b44b6b9f829433f51d8e15f6497	yes	3
+docs/lab/research-review-audit/agents-1210b/b140-v6.4-redteam.md	15118	6a95f322746382375d71d18f7f04ac99f1400d0ec3a0254ceac870133fa5a441	yes	0
+docs/lab/research-review-audit/agents-1210b/b141-h1-registration-draft.md	20091	9ae7715875226b5e50f8d390af9524604159c7c2da73befe25bc4b967d9dc923	yes (line-by-line diff against the next version, read in full)	0
+docs/lab/research-review-audit/agents-1210b/b142-tr-fixes-log.md	6616	7c5ee58799d83bea53ce21b26eb99e0a79606ae66e10f8da290e36e793fa62ef	yes	1
+docs/lab/research-review-audit/agents-1210b/b143-h1-registration-v2.md	28666	4f364617a10ae42a1530568d7dbd003b937131b8c0743a7f26d7c667c6adab85	yes (line-by-line diff against the next version, read in full)	0
+docs/lab/research-review-audit/agents-1210b/b145-v6.5-closure-check.md	14319	0a8c10ea16214d1453ead5697aa63e9a8c6369bb170640efde76b35014879c50	yes	0
+docs/lab/research-review-audit/agents-1210b/b146-alloc-coverage.md	10475	fe284446dd9108d883c0454343d37029905b3fd92e9517967815924645ddd610	yes	1
+docs/lab/research-review-audit/agents-1210b/b147-specify-inputs.md	20325	04c6f5673d1c7cb297fa9778ea89e7cfdb0aa049a03ab4bc5fb99c0e8683558b	yes	0
+docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md	10995	113153e751e8d67372c9e09b1d1ee6343c0bf9ecb8a3f9d202a87d4fd855b260	yes	2
+docs/lab/research-review-audit/agents-1210b/b149-effort-vs-U.md	7515	e0b124f401c8d2893639a4bcf232044a1630f33865a3d98d4d46ba38ee92460e	yes	0
+docs/lab/research-review-audit/agents-1210b/b15-redteam-study400-design.md	22330	d3cc323b2b98515ed781ffeb205aeeec26149f68e7a85da0e779893881b54213	yes	4
+docs/lab/research-review-audit/agents-1210b/b151-h1-registration-v3.md	32854	16b9986eeff4981ada7b19b3a96afd30f57afb5e43792135df66c367d35693b6	yes (line-by-line diff against the next version, read in full)	0
+docs/lab/research-review-audit/agents-1210b/b152-bind-log.md	3897	968e9f5029e2a1391edc66864ab96bec0fc4805bdfa1e2cee22d969a50250846	yes	2
+docs/lab/research-review-audit/agents-1210b/b158-v6.6-h1-readiness.md	12174	b3bda75c1ca2038e4c505df6f3b08691551d055581961f114163f95a7339073b	yes	0
+docs/lab/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md	23781	9bb03711b88336b9aad57530142a87de19c3bf084cd7ef6c734f56d274e69db8	yes	5
+docs/lab/research-review-audit/agents-1210b/b160-h1-registration-v4.md	35617	db47264f8703c71ab53c1ae2f0cce75e37cc99ccf8b1612165723dc1706169e3	yes (line-by-line diff against the next version, read in full)	0
+docs/lab/research-review-audit/agents-1210b/b164-v6.7-h1-readiness.md	11591	7cc92a9263db915cfedb225408136a910c6f193313415525709b0a43ac7c4e4a	yes	0
+docs/lab/research-review-audit/agents-1210b/b165-h1-registration-v5.md	38096	c722d0c35efd74db7a745e418be0b66da234180191b17a98be2eaa2480b96ccb	yes	1
+docs/lab/research-review-audit/agents-1210b/b169-v6.8-readiness.md	9244	5b0150898e5c16d1956b9e19a73ec681464aed4c06b53cc2813c47fbb8cea8bc	yes	0
+docs/lab/research-review-audit/agents-1210b/b17-scorespeak-csymr-c05.md	16428	c5e01197c62c31c2fe7da4a3477f70d341adf0ef0be2d536199b6455b4b886fd	yes	1

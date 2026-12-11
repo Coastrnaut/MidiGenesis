@@ -1,0 +1,36 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/research-review-audit/doc-cut-decision-packet.md	26439	9530605e2bec954e667cb653cedce3df4d82f4073e201d2951eec5527a86debf	yes	8
+docs/lab/research-review-audit/experiments-discrepancies.md	9736	88cab9f41db12fd460c3fdaad464068deda9ebbb557cfefbfaae5c2502378e10	yes	6
+docs/lab/research-review-audit/experiments-inventory-draft.md	44722	abef2ee105f3156ad7b30e980402ee9dbab98053e44f3e182c657d774115a390	yes	11
+docs/lab/research-review-audit/experiments-merge-log.md	5535	0c68d5b92c35b5f85693a0aad69b6bc105b07a8cd5610df6c70c0be2fc51e594	yes	1
+docs/lab/research-review-audit/g21d-key-profile.md	9567	d97e2c316852d6651b71618b3ae52f969314c416ea09a44fa354976cc0b84b22	yes	3
+docs/lab/research-review-audit/goldens-second-pass.md	15363	704529a23d01cecf7b9e71d1af407fe526c5b41ebbdb53f6e15d0ca8165dd378	yes	6
+docs/lab/research-review-audit/h2-h3-power-check.md	8226	863aa686e57f292083ecca30934efe6b9cdb17c33c2c2567fc1004ce9041d70e	yes	2
+docs/lab/research-review-audit/h3-lock-literature.md	15112	f61641f11b48791a6bbd35d2d5b9695da0b70d98294601c4ec9deb50311028d4	yes	3
+docs/lab/research-review-audit/lab-consolidation-map.md	23381	8ae0b6369df4fad8d8c21a2d8e76a890df5f1abfed8f442c2b86aa0b885ec664	yes	3
+docs/lab/research-review-audit/lanes/fill-runbook-check.md	21542	eca8925a3c16fbdcb80e0e86e225c207a39f27604c001945cd58b2feb543b0eb	yes	2
+docs/lab/research-review-audit/lanes/fill-runbook.md	43690	5844b535eff7ec42604240dd1b6e204a5ca200d8837c78803ffb8da5b5899755	yes	3
+docs/lab/research-review-audit/lanes/waiting-steps-2-5.md	19808	e178b0ce2b7d49c85a9b474918c4dcc20ddcfbaf8ed580f00e8777f4105a871d	yes	2
+docs/lab/research-review-audit/lanes/waiting-steps-lead-confirmations.md	1887	2b2a4469881b5820e34744fac41ee2c46c4b7ba4fcef508e6a7f0de44a2eb43b	yes	1
+docs/lab/research-review-audit/ledger-audit-2026-12-09.md	7688	b076f9f3adb2235829f130ceaeacc41702a5023ea853241dcfef86c9cd6ca11a	yes	2
+docs/lab/research-review-audit/listening-plan-owner-60min-draft.md	3674	dc9f4f639e1ac5241bbc9407b15ac966e6d58bab129558966a60fdd15724476d	yes	1
+docs/lab/research-review-audit/lit-sweep-2026-12.md	26312	d3977ab47dd62e2037fa4d760255af887010fe3439c0d03078ae7c4456a023ea	yes	4
+docs/lab/research-review-audit/lit-sweep-integration.md	12147	dfce42b801df559022bd6cd64176d42dd5a9365a22638b7cfb1483ad9c336585	yes	5
+docs/lab/research-review-audit/manuscript-exploratory-study-fixes.md	15778	62b446bbb7d697a90d51883c31027976099878283895287cdcef3a23a16bc755	yes	2
+docs/lab/research-review-audit/manuscript-fix-pass-2026-12-09.md	11328	968f664bdfd64ebb267c4d0005eb7787646804fe5e780c7be0f9b7ea3497f04b	yes	1
+docs/lab/research-review-audit/manuscript-repro-order-fixes.md	5648	4676889a942dbadfd03eabbf290a6c57bf4b03a54aeba09e00f15d9046e1f3e4	yes	2
+docs/lab/research-review-audit/manuscript-study400-consistency.md	16279	d9b5088e95d2ce3c20ab2d97c2c17082454f14d68a4c6903df497e9b3b465042	yes	3
+docs/lab/research-review-audit/manuscript-study400-fixes.md	14880	336f8e5f3856c927015af18e84f40c0a3fef0d7f9b32f207b6252e4464e3685f	yes	1
+docs/lab/research-review-audit/manuscript-tonight-fixes.md	23556	cee15988577243887ea92226acea7cc8a6e90ea4c50041202cde7045d631311c	yes	4
+docs/lab/research-review-audit/manuscript-tonight-review.md	14023	b9029723a4882ab1eff75e254e097c482fc23986ccf9ffa2892d32e30a989099	yes	2
+docs/lab/research-review-audit/mg1106-amendment-001.md	5027	55cca955079bcbbaca42404dc5c0ee7e7bb1c3dc3bbd6218e1364d521ea4f08e	yes	4
+docs/lab/research-review-audit/mg1106-port-rules-goldens.md	42012	05bfa312270a296dc88a4346e2ab620cd011ffb73fd0c5e4f699e5805b1b492d	yes	5
+docs/lab/research-review-audit/midi-frozen-vs-optimised-draft.md	19669	febea772db7773e2b74513e7fb69deaa048ae410841d01011144868ae2998ee9	yes	3
+docs/lab/research-review-audit/midi-lane-studies-protocol.md	24172	9c4900dd6ee236739f3c92391cf28d96c96c69369e1b3051eb0f4ac7170cb24f	yes	3
+docs/lab/research-review-audit/midi-tooluse-evidence.md	19771	32bb895079a3586b880832baa361279ff574a4adc92f0bc78434f55fc1b36afd	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/midi-tooluse-literature.md	10967	06ae26950ab5fe6bf9f44b3ceb7e57b6aa425a03a5d3d207528092e991b20d4a	yes	2
+docs/lab/research-review-audit/midi-tooluse-synthesis.md	7766	2312df6faebff1c94ee7270291684c51b04ebceaa3ba29e90ac57f9901559dc5	yes	4
+docs/lab/research-review-audit/midi-tooluse-traces.md	22000	f296d2245e67c3d63d3669537bb416d0f415077bb7eb9539b590aa48190e520e	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/option3-400-proposal.md	52688	49721c84a3bee7c6ef96fb2a04d6d45eab35fc4e77514e34fada36374666a35e	yes	2
+docs/lab/research-review-audit/option3-400-redteam.md	21595	18115f930d12f73d006dbcd98899bb1220fad7e4a4b5a6bea5c2cb3f6ef50bbe	yes	1
+docs/lab/research-review-audit/oracle-independence-criteria.md	15272	30b322f2f5821f6a84a9f4818ddf5a4509d0256ea8281bf58738886ce9097731	yes	4
