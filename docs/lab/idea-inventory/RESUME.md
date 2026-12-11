@@ -33,3 +33,8 @@ When the owner says "resume" in the research session:
 3. Then W4 slices not DONE, in number order (s15..s40), up to the agent count the window allows.
 4. The closeout fill (fill-runbook.md; lead's per-key table at C:/GIT/MidiGenesis-tmp/s163-per-key-table.md, sums checked 2026-12-11): if its outputs are not committed, relaunch it with the same brief (follow fill-runbook.md; key-4 0.008977 is the row-175 orphan, sourced; open: ring gaps k2 11.906370, k3 1.793488, k4 1.843424, k5 4.608128 and research's +0.590420).
 5. Restart the 10-minute checkpoint loop.
+
+## Branch rule (owner, relayed by PM 2026-12-11 ~15:00 EST: "is all this review work off main? i dont want a bunch of extra artifacts and files on main to cleanup again", then "as recommended")
+- The inventory stays on research/paper and is never merged into main. Main 485b9585b removed docs/lab/idea-inventory/ and docs/lab/engineering/idea-inventory/.
+- Any merge of research/paper into main must exclude docs/lab/idea-inventory/ (after the merge: `git rm -r --cached docs/lab/idea-inventory` in the merge commit, or merge from a temp branch with the folder removed).
+- Sealed batches for Codex go to branch review/discovery (the channel branch, which also holds the dialogue and both inventory folders), never to main. Sync: temp worktree on origin/review/discovery, `git checkout origin/research/paper -- docs/lab/idea-inventory`, commit, push, remove the worktree.
