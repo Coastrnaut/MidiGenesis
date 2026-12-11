@@ -20,6 +20,30 @@ most 10 folders).
 byte for byte, from history. Frozen records are never rewritten, and the registration paths in
 `tools/ledger/repath.cpp` stay unchanged.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where do the two catalogs live and in what format? → A: Two plain tab-separated text files beside the ledger
+  tool's data: `tools/ledger/data/retirement-catalog.tsv` (one row per retired file, header row naming the FR-001
+  fields) and `tools/ledger/data/protected-catalog.tsv` (one row per protected path). Plain text keeps them readable and
+  diffable; they are machine inputs, so they do not count as documents.
+- Q: How does the check know an earlier catalog row was changed or removed? → A: It compares the catalog at the
+  working tree with the catalog at a base revision (`--base REV`, default the merge base with main): every base row
+  must appear unchanged and in the same order at the start of the new file; only new rows at the end are allowed.
+- Q: Where is an owner tag authorization written? → A: As a row in `tools/ledger/data/tag-authorizations.tsv` (tag,
+  commit, owner words verbatim, time in EST, session); the file starts empty. Only tags whose names start with
+  `archive/` are covered by the policy; release tags keep their own owner rule.
+- Q: Which frozen records are in the protected catalog? → A: Every file under `.autonomy/evidence/` named by a passed
+  ledger record, every frozen run record named in the MG-769 freeze record, the parked sources of MG-1183's
+  `protected.tsv`, and the registration paths read from `tools/ledger/repath.cpp`. A path joins by appending a row;
+  rows are never removed.
+- Q: How do the commands report results and how fast must they be? → A: Exit 0 with no findings, 1 with findings, 2 on
+  a bad option or unreadable input; resolving one record and checking a 1,000-row catalog each finish in under 10
+  seconds on the Windows machine of record.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead who will run the signed retirement waves (MG-1086 with DV-11 folded in) after X06,
@@ -106,21 +130,24 @@ resolution still succeeds. Run the tag policy check with a planted tag that has 
 
 ### Functional Requirements
 
-- **FR-001**: The repository MUST hold one append-only retirement catalog keyed by the original MG id and file, with
-  for each entry: MG id, file, revision, old path, blob id, SHA-256, size, disposition, successor ids, reader mapping,
+- **FR-001**: The repository MUST hold one append-only retirement catalog (`tools/ledger/data/retirement-catalog.tsv`)
+  keyed by the original MG id and file, with for each entry: MG id, file, revision, old path, blob id, SHA-256, size, disposition, successor ids, reader mapping,
   approvals and rollback commit.
-- **FR-002**: The repository MUST hold one protected path and byte catalog (path, blob id, SHA-256, size, reason) that
-  covers at least the parked sources protected by MG-1183, the frozen evidence records and the registration paths of
-  `tools/ledger/repath.cpp`.
-- **FR-003**: A catalog check MUST fail when an earlier catalog entry is changed or removed, when an entry misses a
+- **FR-002**: The repository MUST hold one protected path and byte catalog (`tools/ledger/data/protected-catalog.tsv`:
+  path, blob id, SHA-256, size, reason) that covers at least the parked sources of MG-1183's `protected.tsv`, every
+  `.autonomy/evidence/` file named by a passed ledger record, every run record named in the MG-769 freeze record, and
+  the registration paths of `tools/ledger/repath.cpp`; rows are only appended.
+- **FR-003**: A catalog check MUST compare each catalog with its copy at a base revision (`--base REV`, default the
+  merge base with main) and MUST fail when an earlier catalog entry is changed, removed or reordered, when an entry misses a
   field, when a key is duplicated, or when a retirement entry names a protected path.
 - **FR-004**: The ledger validators MUST gain an archived mode that resolves a retired record from its catalog entry by
   commit and old path, and returns its bytes only when SHA-256 and size match.
 - **FR-005**: Resolution MUST fail closed with a plain finding (feature id, path, commit, reason) when the commit is
   missing, the path is missing at that commit, or the bytes do not match; it MUST NOT fetch, pull or clone, and MUST NOT
   read the working tree for a retired record.
-- **FR-006**: Resolution MUST NOT depend on any tag. A tag policy check MUST fail on any archive tag without a written
-  owner authorization row naming the tag and its commit, or pointing at a different commit.
+- **FR-006**: Resolution MUST NOT depend on any tag. A tag policy check MUST fail on any archive tag (a tag whose name
+  starts with `archive/`) without a row in `tools/ledger/data/tag-authorizations.tsv` (tag, commit, owner words
+  verbatim, time in EST, session), or pointing at a different commit than its row.
 - **FR-007**: The feature MUST include a migration test: on a disposable repository, retire planted folders through the
   catalog, then show that every reader previously reading those paths reads the same bytes through the resolver.
 - **FR-008**: The feature MUST include negative tests for: missing commit, missing path, byte mismatch, edited catalog
@@ -133,6 +160,9 @@ resolution still succeeds. Run the tag policy check with a planted tag that has 
   a full batch gate before its record.
 - **FR-012**: Every finding MUST be in plain words and every check MUST use plain string steps (no regular
   expressions).
+- **FR-013**: Every command MUST exit 0 with no findings, 1 with findings and 2 on a bad option or unreadable input;
+  resolving one record and checking a 1,000-row catalog MUST each finish in under 10 seconds on the Windows machine of
+  record.
 
 ### Key Entities
 
