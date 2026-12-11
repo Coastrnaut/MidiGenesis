@@ -19,6 +19,20 @@ stay held at w_ue); RP-202 fixture review rows 3 (crashes) and 7 (killed child);
 survives crashes). Project lesson (CLAUDE.md, 2026-12-07): processes are stopped only by their own recorded PIDs, never
 by command-line matching. Steer §9: NE6' stays blocked for any send until B2 closes; this feature is zero-send only.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: After a restart, may a cell that has a held (uncertain) request keep sending later requests? → A: No (the
+  conservative choice under the no-resend and no-retry rules). A cell with a held request resumes only to close as
+  "stopped: held request" with no further send; a cell killed with nothing held (before dispatch or after settlement)
+  continues from its last checkpoint.
+- Q: What exactly does the operator-output scan look for, and where? → A: A pinned list file of Q field names (Q1..Q11,
+  the composite Q and the per-arm Q count fields), matched as whole names in JSON keys and in `name=value` or
+  `name: value` text, over every file in the run's operator folder and the captured console output.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead, who must be able to stop and restart the pair driver safely during a run, the ST/RT
@@ -112,10 +126,13 @@ output finds 0 Q fields; a planted operator line with a Q field makes the scan f
 - **FR-004**: On restart the driver MUST confirm and log that the recorded lock holder is dead, replay the journal from
   its last flushed entry, and only then check, dispatch or start a block; an inconsistent replay MUST halt with no send.
 - **FR-005**: A restart MUST resume the same cell (same cell id and order position) and MUST NOT resend any held or
-  uncertain request.
+  uncertain request; a cell with a held request MUST close as "stopped: held request" with no further send, and a cell
+  with nothing held MUST continue from its last checkpoint.
 - **FR-006**: Operator-facing outputs (console, operator log, status file) MUST NOT contain any Q field, Q value or
   per-arm Q count; they MUST show pooled cost, progress and stop classes only.
-- **FR-007**: A scan of operator-facing outputs for the Q field names MUST be part of `ne6.kill_restart_hold` and MUST
+- **FR-007**: A scan of every file in the run's operator folder and the captured console output, for the whole field
+  names in a pinned Q field list (Q1..Q11, composite Q, per-arm Q counts) as JSON keys or `name=value` / `name: value`
+  text, MUST be part of `ne6.kill_restart_hold` and MUST
   fail on a planted Q line, naming the file and line.
 - **FR-008**: All tests MUST use the mock adapter and the transport spy (0 sends), read no key file, and MUST NOT start
   during a quiet window or touch the frozen bin-root, freeze worktree, reserve-build binaries or MidiGenesis-out run
@@ -143,5 +160,5 @@ output finds 0 Q fields; a planted operator line with a Q field makes the scan f
 - The journal, its lock, replay and the four crash points come from MG-1079; sealed order, workspaces and block
   reservation from MG-1150; child launching and bounds from MG-1027; the mock adapter and spy from MG-1127.
 - The Q field names come from the study design (Q1..Q11 and the composite Q); the list is a pinned input of the scan.
-- Whether a resumed cell may continue sending after a held request, or ends as stopped, follows the MG-1134 resume rule
-  and the study design; this feature guarantees only that the held request is not resent.
+- A resumed cell with a held request ends as stopped (Clarifications); the cell-level stop accounting follows the study
+  design and MG-1134's records.
