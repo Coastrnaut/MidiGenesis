@@ -489,6 +489,15 @@
         "serial_locks_b.cmake"
       ],
       "reason": "MG-1198: governance.r8_serial_locks_b counts its failures and ends with message(FATAL_ERROR) (non-zero exit, no OK line) when a converted test lacks its lock, none is registered or a planted listing is not judged as expected; the OK line, printed last, carries the checked and skipped counts, so the pattern only adds those values to the exit-code check."
+    },
+    {
+      "id": "r8-s2-ne6-token-bound",
+      "programs": [
+        "mg_ne6_test.exe",
+        "check.cmake",
+        "refusals.cmake"
+      ],
+      "reason": "Round 8 group S2 (MG-1150/1151 ne6 driver cases; MG-1153 token-bound check and refusals). mg_ne6_test runs one named case, counts failed checks and returns non-zero when any check failed (77 when the case is skipped in a quiet window); its pass line is printed only after every check passed. The token_bound drivers compare each case's exit code and output and end with message(FATAL_ERROR) when any case differs; only a fully passing run prints the summary line that is the pass pattern."
     }
   ]
 }

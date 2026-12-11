@@ -1,0 +1,3 @@
+exit=5
+verdict=fail
+failure=track_id_ambiguous duplicate 0,1

@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <ctime>
 #include <filesystem>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -180,6 +181,11 @@ struct BoundedOptions {
     std::optional<std::string> stdinText;
     std::optional<std::filesystem::path> stdinFile;
     std::vector<std::pair<std::string, std::string>> env;
+    // MG-1151: called once with the child's PID and start time (processStartTime) after it is created. Windows: while
+    // it is still suspended, after job assignment, before it runs any of its own code. POSIX: right after
+    // posix_spawnp returns (posix_spawn offers no suspended start; the child may already be running). Empty (the
+    // default): behaviour byte-identical to MG-1027.
+    std::function<void(long long pid, const std::string& startTime)> onStarted;
 };
 
 struct BoundedResult {
@@ -193,6 +199,16 @@ struct BoundedResult {
 
 BoundedResult runBounded(const std::string& program, const std::vector<std::string>& args,
                          const BoundedOptions& options = {});
+
+// MG-1151: own-PID process control. A process is named only by its PID and the start time recorded when it was
+// started; nothing here looks a process up by name or command line.
+// The start time of a live process as a decimal string (Windows: creation FILETIME; Linux: /proc/<pid>/stat field 22;
+// macOS: proc_pidinfo start seconds and microseconds), or nullopt when it is not alive or not readable.
+std::optional<std::string> processStartTime(long long pid);
+enum class StopOutcome { stopped, not_alive, pid_reused, failed };
+const char* stopOutcomeName(StopOutcome outcome);  // "stopped", "not_alive", "pid_reused", "failed"
+// Stops the process only when its live start time equals startTime (Windows: that one process, nothing else).
+StopOutcome stopRecordedProcess(long long pid, const std::string& startTime);
 
 // Runs the command given after this program's name (argv[1..]) so that stopping it also ends every process it started,
 // and returns the command's exit code (MG-987; the body of mg_job_run, chores C6 and C23). Windows: suppresses error

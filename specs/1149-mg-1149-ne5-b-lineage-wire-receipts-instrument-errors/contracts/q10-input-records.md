@@ -42,3 +42,27 @@ MG-1134's record field list is not yet fixed. When it is, any field whose name d
 here as `MG-1134 name -> NE5' name` (read-only rename, no product code read). Until then this contract is the source of
 truth for the fixtures. If MG-1134 lacks a field named here, that is raised to MG-1134 (its sidecar AC) before
 MG-1149 implement starts.
+
+T003 (implement, 2026-12-10, divergence note): MG-1134 has no spec folder and no fixed field list on round8/specs at
+this date, so there is nothing to map yet. Under the lead's brief ("where MG-1127/1133/1134 field names are assumed,
+verify them in T001/T002 with a divergence note") implement proceeds on this contract as the source of truth; the field
+map is filled when MG-1134 fixes its list, and the gap list below goes to MG-1134 as its sidecar acceptance input. Open
+item for the lead: re-compare before the MG-1149 gate.
+
+Fields and files NE5' reads beyond the first table (implement, 2026-12-10; each is a field MG-1134 must provide or map):
+
+| File / field | Use |
+|---|---|
+| `song.json`: `windows` [{`window`, `start_tick`, `end_tick`, `route` provider or offline}], `roles` {role: {`track`, `channel`}}, `end_tick`, `tick_rounding`, `division` | replaces `windows.json`; an offline-route window needs no answer |
+| `ne5-song.json` | the MG-1148 song input (`ne5-song-v1`) for the same SMF; the `q10` step writes the MG-1148 multiset files from it |
+| `wire.jsonl`: `window` | ties a wire record to its window when the answer record is missing (B13, R7-6c, X05) |
+| `merged.jsonl`: {`note` [role, on, off, pitch, vel], `transforms` []} | the product's merged score before export; only used to place a rebuild difference before or after export (flag `product_defect` vs `product_defect_exporter`), never to give an origin |
+| `native.jsonl`: {`kind` offline_window, native_fill, critique_revision, unselected_suggestion or fallback, `announced`, `window`, `notes` []} | engine output records; a matching exported note is `native_autonomous` (or `silent_fallback` for an unannounced fallback) |
+| `snapshot.jsonl`: {`note` [role, on, off, pitch, vel]} | declared skeleton notes (`native_autonomous`) |
+| `run.json`: `actual_run_label`, `actual_binary_identity`, `events` ["crash_merge_export"] | the run's facts for the label and identity check; a crash between merge and export marks a partial export |
+| `sidecar.jsonl`: `tuple` [role, channel, track, on, off, pitch, vel] | ties a sidecar record to an exported event (private note ids need not survive export) |
+
+Answer subset as implemented: `note <role> <on> <dur> <pitch> <vel> [id=<x>]` (track and channel come from the
+song's role map, so the statement carries no channel), `repeat <times> <every> {`, `loop <until> <every> {`,
+`pattern <name> <offset>... {`, `merge {`, `}`, `tickconv <from> <to>`, `clamp_end`, `tool_ref <result_id>`,
+`tool_copy <result_id> <index>`. A repeat or loop needs its step in ticks, which the first table left implicit.

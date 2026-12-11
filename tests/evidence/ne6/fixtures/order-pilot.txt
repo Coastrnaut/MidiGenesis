@@ -1,0 +1,9 @@
+# mg.ne6_order/1 stream=pilot
+1 brief_pilot_01 AB
+2 brief_pilot_02 BA
+3 brief_pilot_03 AB
+4 brief_pilot_04 BA
+5 brief_pilot_05 AB
+6 brief_pilot_06 BA
+7 brief_pilot_07 AB
+8 brief_pilot_08 BA

@@ -1,0 +1,89 @@
+{
+  "bound_versions": [
+    "v1",
+    "v2"
+  ],
+  "counts": {
+    "compared": 4,
+    "excluded_no_usage": 0,
+    "failed": 0,
+    "passed": 4,
+    "rows": 4
+  },
+  "field_list": [
+    "request_id",
+    "lane",
+    "bound_version",
+    "e_micro_usd",
+    "input",
+    "cache_read",
+    "cache_write_5m",
+    "cache_write_1h",
+    "output",
+    "size_tier",
+    "service_tier",
+    "priority_tier",
+    "batch_tier",
+    "fees"
+  ],
+  "inputs": {
+    "ended_lanes": {
+      "name": "ended-lanes.tsv",
+      "sha256": "ac2239bc82a13513dba437dc1a43a3a4eef98747a3966df5167c3ffbf1e78962"
+    },
+    "prices": {
+      "name": "prices.json",
+      "sha256": "c42d9649f05953edd34d0eb877dd9eaddab7a10c88a393d0cd1d5d7aecba97df"
+    },
+    "usage": {
+      "name": "pass.tsv",
+      "sha256": "cfdf9fe9cf94d54630922ad42589a6180976c7b82cee29eeef5f836508d781f4"
+    }
+  },
+  "label": "scale reference, not tuning",
+  "min_margin": {
+    "margin_micro_usd": 895,
+    "request_id": "r04"
+  },
+  "prices_dated": "2026-12-01",
+  "result": "pass",
+  "rows": [
+    {
+      "b_ue_micro_usd": 30000,
+      "e_micro_usd": 100000,
+      "lane": "L1",
+      "margin_micro_usd": 70000,
+      "reasons": [],
+      "request_id": "r01",
+      "status": "pass"
+    },
+    {
+      "b_ue_micro_usd": 45000,
+      "e_micro_usd": 50000,
+      "lane": "L1",
+      "margin_micro_usd": 5000,
+      "reasons": [],
+      "request_id": "r02",
+      "status": "pass"
+    },
+    {
+      "b_ue_micro_usd": 5520,
+      "e_micro_usd": 20000,
+      "lane": "L1",
+      "margin_micro_usd": 14480,
+      "reasons": [],
+      "request_id": "r03",
+      "status": "pass"
+    },
+    {
+      "b_ue_micro_usd": 105,
+      "e_micro_usd": 1000,
+      "lane": "L2",
+      "margin_micro_usd": 895,
+      "reasons": [],
+      "request_id": "r04",
+      "status": "pass"
+    }
+  ],
+  "schema": "mg.token_bound.report/1"
+}

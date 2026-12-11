@@ -1,0 +1,8 @@
+# mg.ne6_order/1 stream=core
+1 brief_core_01 AB
+2 brief_core_02 BA
+3 brief_core_03 AB
+4 brief_core_04 BA
+5 brief_core_05 AB
+6 brief_core_06 BA
+7 brief_core_07 AB
