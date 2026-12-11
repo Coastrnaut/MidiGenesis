@@ -15,6 +15,22 @@ unknown keys refused, transport spy). MG-1080 (payload minimisation and leak che
 different concern: it controls what leaves the machine; this feature controls what text coming in from a model, a tool
 or a musical file is allowed to do.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: How does the test find a free-text field that is missing from the list? → A: The list is compared with every
+  string-valued field of the published record and tool schemas (docs/cli/schema) and the string positions of the MGL
+  grammar (comments, quoted strings, lyric and marker values) and of MIDI text meta events; any such field not on the
+  list fails the test by name.
+- Q: Does the user see a warning when free text looks like an instruction? → A: No. The text is kept and shown as text
+  as today; there is no keyword detection and no warning, so behaviour never depends on wording.
+- Q: Are MCP and CLI inputs covered? → A: Yes for the free text they carry (for example an MGL comment passed to
+  `mgl_validate`, or a lyric in an imported file); the typed MCP tool call itself, made by the person's own client, is
+  outside this boundary and keeps its existing checks.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a musician running AI generation or critique in the studio, CLI or MCP, and the engineering lead, who must
@@ -107,8 +123,8 @@ naming it.
   transport spy (0 sends) are unchanged by the text.
 - **FR-005**: The test MUST also show that the typed parts of the same fixtures give the same result as fixtures without
   the free text.
-- **FR-006**: A free-text field that is not on the list MUST make the test fail naming it.
-- **FR-007**: This feature MUST NOT change redaction or payload minimisation (MG-1080) and MUST NOT add network access.
+- **FR-006**: The test MUST compare the list with every string-valued field of the published record and tool schemas,
+  the string positions of the MGL grammar and MIDI text meta events; a field not on the list MUST fail the test by name.
 
 ### Key Entities
 
