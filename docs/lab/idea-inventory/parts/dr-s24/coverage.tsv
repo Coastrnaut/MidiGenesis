@@ -1,0 +1,6 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/research-review-audit/agents-1210b/b1-merge-map-outside-paper.md	150351	be781cc61fab0bcb9625470c8b1e5b7598189b0bb4ade213780f8f6a245e1f03	yes (lines 1-849 of 849, every line read in context)	5
+docs/lab/research-review-audit/agents-1210b/b100-minors-log.md	26004	910b7f7c0477e4406f79b17089fc949a0b65675e8d9899a97ea90ca317e08217	yes (lines 1-862 of 862, every line read in context)	10
+docs/lab/research-review-audit/agents-1210b/b104-coverage-rows.tsv	80538	c1a75feab709cced0c8cc61d28046a0cff5d78158ed5716849a505097a48a63c	yes (lines 1-324 of 324, every line read in context)	28
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.2.md	51931	44a2065359a5e2353641ec20cdaf59e7ec1c00524314662d411e586ae52a49d4	yes (lines 1-460 of 460, every line read in context)	14
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.3.md	55693	adc26de6863a360e1e51ba5fe0fd59669f3f62841df7ddc27ac04aea83721de6	yes (lines 1-480 of 480, every line read in context)	12
