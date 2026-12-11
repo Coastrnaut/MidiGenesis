@@ -1,131 +1,140 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: NE5' a, independent endpoint harness and SMF multiset
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/specs-batch2` (spec folder `specs/1148-mg-1148-ne5-a-independent-endpoint-harness-and-smf`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1148 (allocated in 155f0642d from the engineering allocation draft, steer.md 844e3741f §6 "NE5'", slices
+E1 and E2; research table row B3; priority P1; batch S2). Scope as drafted: "E1 harness + endpoint hash; E2 SMF note
+multiset through the independent parser (tests/oracles). Never links mg_core product code." Acceptance as drafted:
+`ne5.independent_multiset` plus a configure-time link check: the endpoint target has no mg_core dependency; planted
+missing-window and empty-track songs fail; the multiset equals hand fixtures. Predecessors: MG-1037 (SMF oracle contract
+byte fixtures and error offsets), MG-1038 (product/oracle overlap compare), MG-1045 (independent paired checks), MG-1145
+(G1 census), MG-1144 (D1 shared validator). Research inputs (research/paper, input files, not ledger edges):
+`docs/lab/research-review-audit/agents-1210b/q9-q11/q10-rule-v2.md` §4 (the canonical event tuple and multiset rule) and
+`q10-cases-v2.md` (planted cases); F0 receipt row 10 in `docs/lab/research-review-audit/rp-200/f0-receipt-review.md`
+("checker links no mg_core product code"). MG-1149 (NE5' b: lineage, wire receipts, instrument-error classes, frozen
+version) builds on this harness.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are the research lead, who decides Q10 for each initiated song from raw records with a checker that shares no
+code with the product, and the oracle-independence reviewer, who must be able to see that the checker cannot inherit a
+product bug.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - An independent endpoint that cannot link product code (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+NE5' is a separate endpoint program, built from the independent oracle sources only. A configure-time check refuses
+the build if the endpoint target depends on mg_core or includes a product header, and every NE5' report names the
+endpoint's identity hash so a reader knows exactly which checker produced it.
 
-[Describe this user journey in plain language]
+**Why this priority**: E1; steer §6 "an independent endpoint that never links mg_core product code"; without it, a
+product defect could hide in both the product and its checker (F0 receipt row 10).
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: the configure-time link check passes on the real endpoint and fails on a planted variant that
+links mg_core or includes a product header, naming the offending dependency.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the endpoint target as built, **When** the configure-time link check runs, **Then** it reports no mg_core
+   dependency and no product include path, and configuration continues.
+2. **Given** a planted endpoint variant that links mg_core (or includes a product header), **Then** the check fails and
+   names the dependency or header.
+3. **Given** any NE5' report, **Then** it carries the endpoint identity hash (sha256 of the endpoint binary and of its
+   sorted source list), and two reports from the same build carry the same hash.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The final SMF becomes a canonical note multiset through the independent parser (Priority: P1)
 
-[Describe this user journey in plain language]
+NE5' reads a song's exported Standard MIDI File with the independent oracle parser and writes its notes as a multiset of
+canonical events (role, channel, track, on tick, off tick, pitch, velocity) with multiplicity, in a stable order, so
+MG-1149 and research can compare it with the rebuild from raw records.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: E2; q10-rule-v2 §4 step 3 compares canonical events with multiplicity; the multiset is the base
+of every Q10 verdict.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `ne5.independent_multiset`: on hand-typed fixture files, the multiset output equals the
+hand-written expected multiset byte for byte; planted missing-window and empty-track songs fail with a named reason.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a hand fixture SMF with known notes (including two identical notes and a note-on with velocity 0 used as
+   note-off), **When** NE5' builds the multiset, **Then** the output equals the hand-written expected file, with
+   multiplicity 2 for the identical pair.
+2. **Given** a song whose window list (from its run records) declares 16 windows but whose SMF has no note inside one
+   declared window, **Then** NE5' reports "missing window" naming the window, and the song fails.
+3. **Given** a song whose role map names a track that has no notes in the SMF, **Then** NE5' reports "empty track" naming
+   the track and role, and the song fails.
+4. **Given** a malformed SMF (one of the existing corrupt planted files), **Then** NE5' reports the oracle refusal with
+   its byte offset and the song fails; no partial multiset is written as valid.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- An unclosed note (note-on without note-off) or an unmatched note-off: reported through the oracle's reporting pairing
+  mode (MG-1037) as a failure; never silently closed at the song end.
+- An SMPTE time division: refused (Q3 already fails such a file).
+- Two notes identical in every canonical field: kept with multiplicity 2, never merged.
+- A track name missing from the role map: the note's role is `unmapped`, and the song fails (no guessed role).
+- A quiet window is active: NE5' runs do not start; the frozen bin-root, the freeze worktree and the reserve-build
+  binaries are never read as inputs or written.
+- Q sealing (design v6.9 §11): this feature produces the harness and runs on fixtures only; it is never run on study
+  core or extension cells before their last end record.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: NE5' MUST be its own endpoint program built only from independent oracle sources (tests/oracles); it MUST
+  NOT link mg_core or any product library and MUST NOT include product headers.
+- **FR-002**: A configure-time link check MUST fail configuration when the endpoint target depends on mg_core, any
+  product library or a product include path, naming the dependency; the endpoint MUST be listed in the oracle list so
+  the existing `governance.oracle_independence` check covers it, and a planted violating variant MUST make that check
+  fail.
+- **FR-003**: Every NE5' report MUST record the endpoint identity hash (sha256 of the endpoint binary and of its sorted
+  source file list with each file's sha256).
+- **FR-004**: NE5' MUST parse the exported SMF with the independent oracle parser and build the multiset of canonical
+  events (role, channel, track, on tick, off tick, pitch, velocity) with multiplicity, using raw ticks and the SMF
+  header division (no quantisation).
+- **FR-005**: The multiset output MUST be deterministic: a stable sort order over all tuple fields, one line per event
+  with its multiplicity, and byte-equal output for byte-equal inputs.
+- **FR-006**: NE5' MUST fail a song with a named reason when a declared window has no exported note ("missing window"),
+  when a role-mapped track has no notes ("empty track"), when a note is unclosed or a note-off unmatched, when a
+  track's role is unmapped, or when the oracle refuses the file (with its byte offset).
+- **FR-007**: `ne5.independent_multiset` MUST compare the multiset output on hand-typed fixtures with hand-written
+  expected multisets byte for byte, and MUST include the planted missing-window, empty-track and corrupt-file cases.
+- **FR-008**: NE5' MUST read only its named inputs (SMF, the song's declared window list and role map) and MUST make no
+  network connection, no provider call and no write outside its output folder; it MUST refuse to overwrite an existing
+  report.
+- **FR-009**: NE5' runs MUST NOT start during a quiet window and MUST NOT read or write the frozen bin-root, the freeze
+  worktree, the reserve-build binaries or the MidiGenesis-out run folders.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **NE5' endpoint**: the independent checker program and its identity hash.
+- **Canonical event**: (role, channel, track, on tick, off tick, pitch, velocity).
+- **Multiset report**: the sorted canonical events with multiplicity, the failures found and the endpoint hash.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The link check passes on the real endpoint and fails on 100% of planted violating variants (mg_core link,
+  product header include), naming the dependency.
+- **SC-002**: The multiset of every hand fixture equals its expected file byte for byte.
+- **SC-003**: The planted missing-window, empty-track and corrupt-file songs all fail with their named reasons (3 of 3).
+- **SC-004**: Two runs on the same inputs and build give byte-equal reports, including the endpoint hash.
+- **SC-005**: Existing oracle and SMF contract tests pass unchanged.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The independent SMF parser, its error offsets and its reporting pairing mode come from MG-1037; the overlap rules
+  (velocity 0, channel) agree with MG-1038; the independence pattern follows MG-1045.
+- The declared window list and role map are read from the run records of MG-1133/MG-1134 (and the GEN census of
+  MG-1145); this feature reads them as data and does not define them.
+- The rebuild from raw records, the lineage check, wire receipts, instrument-error classes and the frozen version hash
+  are MG-1149; this feature delivers only the harness, endpoint hash and SMF multiset.
+- The q10-rule-v2 and q10-cases-v2 files are research input files, not ledger edges; this feature uses their tuple
+  definition and does not edit them.
