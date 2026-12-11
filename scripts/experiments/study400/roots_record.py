@@ -13,7 +13,9 @@ Rules, in order:
      time (committer time of the first commit that added the path, as in manifest.py) is before T_cut count.
   2. A record's run folder is the folder that holds it. Its lane is the first lane in rc1_lanes.json with a folder
      pattern that matches ("midi/M*": * matches inside one folder name). Only the "outside" entries (made before the
-     freeze) are left out; a run in no lane is classed as an unlisted lane (rule 4) and flagged.
+     freeze) are left out; a run in no lane is classed as an unlisted lane (rule 4) and flagged. An outside entry
+     with "only_if_records_before" (research ruling 144 item 3) leaves a run out only when every line of its request
+     records carries a "utc" time before that instant; otherwise the run joins the entry's "else_lane" and is flagged.
   3. Each run's records give (rulings 137 and 139):
        binary: the lane's "binary_record" line if the lane names one, else the last line of any committed
                operator-binary.log whose `--out` is the run folder or the nearest folder above it (field binary_sha256);
@@ -158,6 +160,23 @@ def find_key(run, committed, src):
     return None, "searched " + ", ".join(candidates)
 
 
+def records_predate(src, files, instant):
+    """(True, newest time) when every line of the files carries a "utc" time before instant, else (False, reason)."""
+    newest = None
+    for path in files:
+        for raw in src.text(path).splitlines():
+            if not raw.strip():
+                continue
+            try:
+                stamp = datetime.datetime.fromisoformat(json.loads(raw)["utc"].replace("Z", "+00:00"))
+            except (ValueError, KeyError, TypeError, AttributeError):
+                return False, "a line of %s has no utc time" % path
+            if stamp >= instant:
+                return False, "%s has a line at %s" % (path, stamp.isoformat())
+            newest = stamp if newest is None or stamp > newest else newest
+    return True, newest.isoformat() if newest else "no lines"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", required=True, help="the output repository")
@@ -180,7 +199,7 @@ def main():
     log_lines = operator_log_lines(src, committed)
     ring = cfg["ring_rule"]
 
-    runs, late, problems = {}, 0, []  # run folder -> record count
+    runs, run_files, late, problems = {}, {}, 0, []  # run folder -> record count, record paths
     for path in committed:
         parts = path.split("/")
         if "holdout" in parts[:-1] or "r6-holdout" in parts[:-1] or not is_request_record(parts[-1]):
@@ -190,6 +209,7 @@ def main():
         elif datetime.datetime.fromtimestamp(times[path], datetime.timezone.utc) < t_cut:
             run = "/".join(parts[:-1])
             runs[run] = runs.get(run, 0) + 1
+            run_files.setdefault(run, []).append(path)
         else:
             late += 1
 
@@ -197,12 +217,22 @@ def main():
     classes = {}  # (class, name) -> {run folder: citation}
     for c in order[:1]:
         classes[(c, ring["name"])] = {}
-    flags = []
+    flags, outside_notes = [], []
     for run in sorted(runs):
         lane = next((l for l in cfg["lanes"] if any(match_folder(run, p) for p in l["folders"])), None)
         if lane is None:
-            if any(match_folder(run, p) for o in cfg["outside"] for p in o["folders"]):
+            entry = next((o for o in cfg["outside"] if any(match_folder(run, p) for p in o["folders"])), None)
+            if entry is not None and "only_if_records_before" not in entry:
                 continue
+            if entry is not None:
+                before = datetime.datetime.fromisoformat(entry["only_if_records_before"])
+                predates, detail = records_predate(src, run_files[run], before)
+                if predates:
+                    outside_notes.append("  outside: %s (every record line before %s; newest %s)" % (run, entry["only_if_records_before"], detail))
+                    continue
+                lane = entry["else_lane"]
+                flags.append("OUTSIDE ENTRY NOT SHOWN BEFORE THE FREEZE: %s (%s) -> %s" % (run, detail, lane["name"]))
+        if lane is None:
             lane = {"lane": "unlisted " + "/".join(run.split("/")[:2]), "class": "ring"}
             flags.append("UNLISTED LANE: %s (classed by its binary)" % run)
         binary, binary_src = find_binary(run, lane, log_lines, src)
@@ -225,7 +255,7 @@ def main():
         else:
             target = ("(d)", "lane %s (not the frozen ring)" % lane["lane"])
         classes.setdefault(target, {})[run] = "%s [%d records; %s]" % (run, runs[run], cite)
-    for lane in cfg["lanes"]:  # every fixed-class lane gets its line, "none" when empty
+    for lane in cfg["lanes"] + [o["else_lane"] for o in cfg["outside"] if "else_lane" in o]:  # fixed-class lanes: "none" when empty
         if lane["class"] != "ring":
             classes.setdefault((lane["class"], lane["name"]), {})
 
@@ -246,6 +276,7 @@ def main():
         lines.append("  %s (%s): %s -> %s" % (lane["lane"], lane["class"], ", ".join(lane["folders"]), lane["named_by"]))
     for o in cfg["outside"]:
         lines.append("  outside every class: %s (%s)" % (", ".join(o["folders"]), o["reason"]))
+    lines += outside_notes
     lines.append("Run manifest field cited for each run folder:")
     for k in keys:
         for run in sorted(classes[k]):

@@ -11,7 +11,14 @@ ruling 139 item 4), with ONE named mapping (research ruling 143, trace C:/GIT/Mi
   Excluded from latency_ms: result rows with failed_before_sending true, result rows whose failure_kind is "timeout"
   or "cancelled", and every other wall_ms field (song, window or run totals; any row that is not event:"result").
   These exclusions read "failed_before_sending" and "failure_kind" of result rows for latency only; the request still
-  counts in n, in effort and in output_tokens.
+  counts in n, in effort and in output_tokens. Timeouts and cancels are not dropped silently (research ruling 145):
+  their count is published beside n and the percentiles, and with r = that count / (latency rows + that count), p99 is
+  labelled "lower bound (timeouts excluded)" when r > 1% and p90 the same way when r > 10%.
+"event", "id" and "model" are read only to select the study model's records; they are never published or computed
+with (research ruling 144 item 2).
+Time cut (research ruling 144 item 2): only lines whose own "utc" timestamp is at or before the manifest's T_cut are
+used. A line without a readable timestamp cuts its file there: it and every later line of that file are left out. The
+log prints the number of lines left out and the files affected.
 
 Which lines form one request: a dispatch line whose "model" is the study's model id opens a request; the next result
 line with the same "id" in the same file belongs to it. "event", "id" and "model" are read only for that.
@@ -33,6 +40,7 @@ Exit: 0 profile written; 1 the manifest is INVALID or a listed file does not mat
 script that differs from its committed blob.
 """
 import argparse
+import datetime
 import hashlib
 import json
 import math
@@ -66,6 +74,15 @@ def is_number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
+def line_time(raw):
+    """The line's own "utc" timestamp, or None when the line has none that can be read."""
+    try:
+        line = json.loads(raw)
+        return datetime.datetime.fromisoformat(line["utc"].replace("Z", "+00:00")), line
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None, None
+
+
 def nearest_rank(values, p):
     ordered = sorted(values)
     return ordered[max(1, math.ceil(p / 100 * len(ordered))) - 1]
@@ -88,6 +105,9 @@ def main():
         return 1
     rev = re.search(r"^# output repository: .* at pinned commit ([0-9a-f]{40})$", text, re.MULTILINE).group(1)
     listed = [line.split("  ", 2) for line in text.splitlines()[1:] if line and not line.startswith("#")]
+    t_cut = datetime.datetime.fromisoformat(re.search(r"^# T_cut: (\S+)$", text, re.MULTILINE).group(1))
+    left_out, affected = 0, []
+    timeouts_and_cancels = 0
 
     values = {"output_tokens": [], "latency_ms": []}
     effort, n = {}, 0
@@ -97,12 +117,17 @@ def main():
             print("listed file does not match the manifest sha256: " + path)
             return 1
         open_requests = {}  # id -> effort of a dispatch of the study's model still waiting for its result line
-        for raw in data.decode("utf-8", errors="replace").splitlines():
-            try:
-                line = json.loads(raw)
-            except ValueError:
-                continue
-            if not isinstance(line, dict):
+        rows = [raw for raw in data.decode("utf-8", errors="replace").splitlines() if raw.strip()]
+        for i, raw in enumerate(rows):
+            stamp, line = line_time(raw)
+            if stamp is None:  # no timestamp: the file is cut here
+                left_out += len(rows) - i
+                affected.append(path)
+                break
+            if stamp > t_cut:
+                left_out += 1
+                if path not in affected:
+                    affected.append(path)
                 continue
             if line.get("event") == "dispatch" and line.get("model") == a.model:
                 n += 1
@@ -113,6 +138,8 @@ def main():
                 if is_number(line.get("output_tokens")):
                     values["output_tokens"].append(line["output_tokens"])
                 latency_excluded = line.get("failed_before_sending") is True or line.get("failure_kind") in LATENCY_EXCLUDED_KINDS
+                if line.get("failed_before_sending") is not True and line.get("failure_kind") in LATENCY_EXCLUDED_KINDS:
+                    timeouts_and_cancels += 1
                 if is_number(line.get("wall_ms")) and not latency_excluded:
                     values["latency_ms"].append(line["wall_ms"])
 
@@ -124,6 +151,7 @@ def main():
             "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
             "model": a.model,
             "fields_read": list(FIELDS),
+            "time_cut": {"t_cut": t_cut.isoformat(), "lines_left_out": left_out, "files_affected": affected},
             "latency_ms_mapping": {
                 "latency_ms": "wall_ms of wire.jsonl event:result rows only (research ruling 143)",
                 "source_and_definition": LATENCY_SOURCE,
@@ -132,10 +160,20 @@ def main():
             },
         },
         "n": n,
+        "latency_timeouts_and_cancels_excluded": timeouts_and_cancels,
         "effort_counts": dict(sorted(effort.items())),
     }
     for name, found in values.items():
         profile[name] = {"p%d" % p: nearest_rank(found, p) for p in (50, 90, 99)} if found else "absent"
+    share = timeouts_and_cancels / (len(values["latency_ms"]) + timeouts_and_cancels) if timeouts_and_cancels else 0.0
+    if isinstance(profile["latency_ms"], dict):
+        labels = {}
+        if share > 0.01:
+            labels["p99"] = "lower bound (timeouts excluded)"
+        if share > 0.10:
+            labels["p90"] = "lower bound (timeouts excluded)"
+        if labels:
+            profile["latency_ms"]["labels"] = labels
     profile["fallback_used"] = n == 0
     if n == 0:
         profile["fallback"] = {"output_tokens": 3000, "latency_ms_p99": 120000}
@@ -143,7 +181,9 @@ def main():
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(profile, f, indent=2)
         f.write("\n")
-    print(json.dumps({k: profile[k] for k in ("n", "output_tokens", "latency_ms", "effort_counts", "fallback_used")}))
+    print(json.dumps({k: profile[k] for k in ("n", "latency_timeouts_and_cancels_excluded", "output_tokens", "latency_ms",
+                                              "effort_counts", "fallback_used")}))
+    print("time cut: %d lines left out; files affected: %s" % (left_out, ", ".join(affected) or "none"))
     return 0
 
 

@@ -1,5 +1,5 @@
 """Planted-fixture test of roots_record.py, manifest.py and extract_profile.py (design v7.1 section 21 item 1,
-research rulings 137-141, red team of the H1 step B1, B2, B3, B5). It builds a small git repository shaped like MidiGenesis-out under --root, runs the three
+research rulings 137-145, red team of the H1 step B1, B2, B3, B5). It builds a small git repository shaped like MidiGenesis-out under --root, runs the three
 scripts on it and compares the results with the planted answer. Nothing is sent and the real output repository is
 never read.
 
@@ -21,9 +21,10 @@ OUT = "C:/GIT/MidiGenesis-out/"
 MODEL = "claude-opus-5-5"
 OLD, LATE = 1796922000, 1797008400  # 2026-12-10 12:00 EST and 2026-12-11 12:00 EST
 T_CUT = "2026-12-11T00:00:00-05:00"
+UTC = "2026-12-10T17:00:00Z"  # wire rows' own time, before T_cut and after the freeze
 failures = []
 # ruling 143 exclusions: these requests count in n, effort and output_tokens, never in latency_ms
-LATENCY_EXCLUSIONS = "".join(json.dumps(x) + "\n" for x in (
+LATENCY_EXCLUSIONS = "".join(json.dumps(dict(x, utc=UTC)) + "\n" for x in (
     {"event": "dispatch", "id": 2, "model": MODEL},
     {"event": "result", "id": 2, "ok": False, "output_tokens": 0, "wall_ms": 1, "failure_kind": "consent_required", "failed_before_sending": True},
     {"event": "dispatch", "id": 3, "model": MODEL},
@@ -48,13 +49,16 @@ def write(root, path, text):
         f.write(text)
 
 
-def wire(i, out_tokens, wall_ms, effort=None, model=MODEL, result=True):
-    dispatch = {"event": "dispatch", "id": i, "model": model, "provider": "claude", "max_tokens": 3000}
+def wire(i, out_tokens, wall_ms, effort=None, model=MODEL, result=True, utc=UTC, kind=None):
+    dispatch = {"utc": utc, "event": "dispatch", "id": i, "model": model, "provider": "claude", "max_tokens": 3000}
     if effort:
         dispatch["effort"] = effort
     lines = [json.dumps(dispatch)]
     if result:
-        lines.append(json.dumps({"event": "result", "id": i, "output_tokens": out_tokens, "wall_ms": wall_ms, "ok": True}))
+        row = {"utc": utc, "event": "result", "id": i, "output_tokens": out_tokens, "wall_ms": wall_ms, "ok": kind is None}
+        if kind:
+            row.update(failure_kind=kind, failed_before_sending=False)
+        lines.append(json.dumps(row))
     return "\n".join(lines) + "\n"
 
 
@@ -106,7 +110,8 @@ def build(root, negative):
             % (FROZEN, FROZEN, OUT),
         # outside, skipped or not a request record
         "x38/MG-286/run/wire.jsonl": wire(1, 9999, 99999),
-        "evidence/MG-286/regen-20261208T183354Z/seed-7/wire.jsonl": wire(1, 9999, 99999),
+        # ruling 144 item 3: records before the freeze -> outside
+        "evidence/MG-286/regen-20261208T183354Z/seed-7/wire.jsonl": wire(1, 9999, 99999, utc="2026-12-08T18:33:54Z"),
         "holdout/sealed/wire.jsonl": wire(1, 9999, 99999),
         "midi/O/p01_lofi-1_s1_O/checkpoint.jsonl": "not a request record\n",
     }
@@ -114,6 +119,7 @@ def build(root, negative):
         files["midi/M0/s4/wire.jsonl"] = wire(1, 1, 1)  # frozen binary, no key snapshot
         files["evidence/MG-1000/20261211T003829Z/wire.jsonl"] = wire(1, 1, 1)  # after the freeze, in no lane
         files["midi/M1/y/wire.jsonl"] = wire(1, 1, 1)  # ring lane, no binary in any record
+        files["evidence/MG-375/regen-20261210T170000Z/wire.jsonl"] = wire(1, 1, 1)  # ruling 144 item 3: after the freeze -> (d)
     for path, text in files.items():
         write(root, path, text)
     write(root, ".gitattributes", "* -text\n")
@@ -160,6 +166,43 @@ def commit_record(records, src, name):
     return git_out(records, "rev-parse", "HEAD").strip() + ":" + name
 
 
+def extraction_cases(root, results):
+    """Ruling 144 item 2 (time cut) and ruling 145 (p99-only label) on a small repository with a hand-written manifest."""
+    repo = root + "/repo-extract"
+    fresh(repo)
+    files = {
+        # 20 answered + 1 timeout: 1/21 = 4.8% -> p99 labelled, p90 not
+        "a/wire.jsonl": "".join(wire(i, 100 * i, 1000 * i) for i in range(1, 21)) + wire(21, 0, 999999, kind="timeout"),
+        # a line after T_cut is left out; the rest of the file is used
+        "b/wire.jsonl": wire(1, 55555, 555555, utc="2026-12-11T06:00:00Z") + wire(2, 2100, 21000),
+        # a line with no timestamp cuts the file there: it and the 2 rows after it are left out
+        "c/wire.jsonl": wire(1, 2200, 22000) + '{"event": "note"}\n' + wire(2, 44444, 444444),
+    }
+    for path, text in files.items():
+        write(repo, path, text)
+    write(repo, ".gitattributes", "* -text\n")
+    commit(repo, OLD, "extraction cases")
+    rev = git_out(repo, "rev-parse", "HEAD").strip()
+    rows = ["%s  2026-12-10T17:00:00Z  %s" % (hashlib.sha256(text.encode("utf-8")).hexdigest(), path) for path, text in sorted(files.items())]
+    with open(results + "/manifest-extract.txt", "w", encoding="utf-8", newline="\n") as f:
+        f.write("Manifest (fixture, hand-written for the extraction cases)\n# output repository: %s at pinned commit %s\n# T_cut: %s\n%s\n"
+                % (repo, rev, T_CUT, "\n".join(rows)))
+    rc, out = run("extract_profile.py", "--repo", repo, "--manifest", results + "/manifest-extract.txt", "--model", MODEL, "--out", results + "/profile-extract.json")
+    prof = json.load(open(results + "/profile-extract.json", encoding="utf-8"))
+    cut = prof["log"]["time_cut"]
+    check("extraction cases exit 0, n = 23 (21 + b's 1 + c's 1)", rc == 0 and prof["n"] == 23)
+    check("ruling 144 item 2: a line after T_cut is left out (its values unused)",
+          55555 not in prof["output_tokens"].values() and 555555 not in prof["latency_ms"].values())
+    check("ruling 144 item 2: no timestamp cuts the file at that line (later rows unused)",
+          44444 not in prof["output_tokens"].values() and 444444 not in prof["latency_ms"].values())
+    check("ruling 144 item 2: the log and the printout give lines left out (2 + 3) and files affected",
+          cut == {"t_cut": "2026-12-11T00:00:00-05:00", "lines_left_out": 5, "files_affected": ["b/wire.jsonl", "c/wire.jsonl"]}
+          and "time cut: 5 lines left out; files affected: b/wire.jsonl, c/wire.jsonl" in out)
+    check("ruling 145: 1 timeout of 22 latency rows (4.5%): p99 labelled lower bound, p90 not",
+          prof["latency_timeouts_and_cancels_excluded"] == 1
+          and prof["latency_ms"]["labels"] == {"p99": "lower bound (timeouts excluded)"})
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", required=True)
@@ -185,6 +228,7 @@ def main():
         "(d) lane P2 (O-ext): midi/O-ext/p01_p2-001_s1_O",
         "(d) lane P5: midi-production/P5/r01",
         "(d) lane T2 (reserve build 8555d5e46; research ruling 139): midi/T2/house-1_s1",
+        "(d) lane evidence MG-286/MG-375/MG-642 (records not before the freeze): none",
         "(d) lane reserve-build 8555d5e46 (defaults-identity, local dispatch included): reserve-build/8555d5e46/defaults-identity/absent/out",
         "(d) lane reserve-build v2-evidence: reserve-build/v2-evidence/ref-8555/s1/out",
     ]
@@ -205,6 +249,9 @@ def main():
     check("(d) key not recorded is flagged with the files searched",
           "flag: KEY NOT RECORDED: midi-production/P5/r01 (searched midi-production/P5/r01-spend-before.json," in record)
     check("x38 outside with the ruling's reason", "outside every class: x38 (ran 2026-12-08, before the freeze)" in record)
+    check("ruling 144 item 3: MG-286 records before the freeze stay outside, cited",
+          "  outside: evidence/MG-286/regen-20261208T183354Z/seed-7 (every record line before 2026-12-09T16:05:58-05:00; newest 2026-12-08T18:33:54+00:00)" in record
+          and "evidence/MG-286" not in record.split("\n\n")[0])
     check("B5: pinned commit, first-add times: counted 17, 1 late, the post-pin file unseen",
           "at pinned commit %s" % pinned in record and "counted 17 in 17 run folders, at or after T_cut 1" in record
           and "wire-extra" not in record)
@@ -235,13 +282,20 @@ def main():
     rc, out = run("extract_profile.py", "--repo", repo, "--manifest", results + "/manifest.txt", "--model", MODEL, "--out", results + "/profile.json")
     profile = json.load(open(results + "/profile.json", encoding="utf-8"))
     check("extraction exit 0", rc == 0)
-    check("B3: published values are section 21's only",
-          sorted(profile) == ["effort_counts", "fallback_used", "latency_ms", "log", "n", "output_tokens", "schema"]
+    check("B3: published values are section 21's only, with the ruling 145 count",
+          sorted(profile) == ["effort_counts", "fallback_used", "latency_ms", "latency_timeouts_and_cancels_excluded", "log", "n", "output_tokens", "schema"]
           and profile["log"]["fields_read"] == ["output_tokens", "latency_ms", "effort"])
+    published = json.dumps({k: v for k, v in profile.items() if k != "log"})
+    check("ruling 144 item 2: event, id and model only select; never published",
+          not any('"%s"' % f in published for f in ("event", "id", "model")) and MODEL not in published)
+    check("ruling 145: timeouts and cancels counted beside n (2 of 17 latency rows): p90 and p99 labelled lower bound",
+          profile["latency_timeouts_and_cancels_excluded"] == 2
+          and profile["latency_ms"]["labels"] == {"p99": "lower bound (timeouts excluded)", "p90": "lower bound (timeouts excluded)"})
     check("extraction n = 18 requests of the model (local model left out; excluded-latency requests still counted)", profile["n"] == 18)
     check("extraction nearest-rank percentiles (output_tokens, failed requests included)",
           profile["output_tokens"] == {"p50": 1000, "p90": 2000, "p99": 3000})
-    check("ruling 143: latency_ms := wall_ms of answered result rows", profile["latency_ms"] == {"p50": 21000, "p90": 30000, "p99": 40000})
+    check("ruling 143: latency_ms := wall_ms of answered result rows",
+          {k: profile["latency_ms"][k] for k in ("p50", "p90", "p99")} == {"p50": 21000, "p90": 30000, "p99": 40000})
     check("ruling 143 exclusion: failed_before_sending row (wall_ms 1) left out of latency", profile["latency_ms"]["p50"] != 1 and 1 not in profile["latency_ms"].values())
     check("ruling 143 exclusion: timeout row (wall_ms 999999) left out of latency", 999999 not in profile["latency_ms"].values())
     check("ruling 143 exclusion: cancelled row (wall_ms 888888) left out of latency", 888888 not in profile["latency_ms"].values())
@@ -295,6 +349,10 @@ def main():
     check("post-freeze file in no lane is classed (d), not outside",
           "(d) lane unlisted evidence/MG-1000 (binary not recorded): evidence/MG-1000/20261211T003829Z" in negative_pairs
           and "flag: UNLISTED LANE: evidence/MG-1000/20261211T003829Z" in neg)
+    check("ruling 144 item 3: MG-375 records after the freeze -> (d), flagged",
+          "(d) lane evidence MG-286/MG-375/MG-642 (records not before the freeze): evidence/MG-375/regen-20261210T170000Z" in negative_pairs
+          and "flag: OUTSIDE ENTRY NOT SHOWN BEFORE THE FREEZE: evidence/MG-375/regen-20261210T170000Z" in neg)
+    extraction_cases(root, results)
     print("%d checks failed" % len(failures))
     return 1 if failures else 0
 
