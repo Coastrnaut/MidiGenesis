@@ -28,7 +28,7 @@
 
 ## Requirement Consistency
 
-- [x] CHK013 - Is the exit-1-on-failure rule consistent with the mg_evidence exit table, or is the deviation recorded? [Consistency, Spec §FR-002]
+- [x] CHK013 - Are the row-failure exit (5) and the refusal exit (7) consistent with the MG-1023 mg_evidence exit table? [Consistency, Spec §FR-002]
 - [x] CHK014 - Do the fixture list (FR-007) and the success criteria (SC-001, SC-002) cover the same planted cases? [Consistency]
 - [x] CHK015 - Is a file whose rows are all excluded treated consistently with "never treated as a pass"? [Consistency, Spec §Edge Cases, FR-002]
 - [x] CHK016 - Are User Story 2 refusals and FR-003/FR-006 consistent about refusing before any computation? [Consistency, Spec §US2]
@@ -57,8 +57,9 @@
 
 - Review 2026-12-10 (feature agent, before analyze): all 27 items met after spec edits. Fixed in spec.md: When clauses
   in every acceptance scenario (CHK017); FR-001 per-class rounding, signed margin and format references (CHK002-005);
-  FR-002 all-excluded file exits 1 and refusal exit codes (CHK011, CHK013, CHK015); FR-003 bound version and the pinned
+  FR-002 all-excluded file exits 5 and refusal exit codes (CHK011, CHK013, CHK015); FR-003 bound version and the pinned
   14-column list (CHK007); FR-003a "appears" = non-zero count (CHK008); FR-004 partial usage, duplicate id, field count
-  and forbidden paths (CHK009, CHK012, CHK020); FR-007 no-usage and empty fixtures (CHK014). Exit-1 deviation from the
-  mg_evidence exit table is recorded in research.md D2.
+  and forbidden paths (CHK009, CHK012, CHK020); FR-007 no-usage and empty fixtures (CHK014). Lead decision 2026-12-10:
+  exit codes moved to the MG-1023 table (5 fail, 7 every refusal), recorded in spec Clarifications and research.md D2;
+  CHK011, CHK013, CHK015 and CHK017 re-checked against the edited FR-002, SC-001, scenarios and contract.
 - `/speckit-implement` reads checklist state but does not modify markers.

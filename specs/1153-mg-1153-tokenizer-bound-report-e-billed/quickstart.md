@@ -16,16 +16,16 @@ Manual spot checks (from `tests/evidence/token_bound/fixtures/`, see [contracts/
 | Usage fixture | Expected exit | Expected code / output |
 |---|---|---|
 | `pass.tsv` | 0 | report equals `expected-pass.json`; min margin row named |
-| `one-fail.tsv` | 1 | `token_bound.row_fail`, names `r03` with a negative margin |
+| `one-fail.tsv` | 5 | `token_bound.row_fail`, names `r03` with a negative margin |
 | `tie.tsv` | 0 | margin 0 |
-| `cache-write-1h.tsv` | 1 | `token_bound.class_unpriced`, `cache_write_1h` |
-| `size-tier.tsv` | 1 | `token_bound.class_unpriced`, `size_tier=long_context` |
+| `cache-write-1h.tsv` | 5 | `token_bound.class_unpriced`, `cache_write_1h` |
+| `size-tier.tsv` | 5 | `token_bound.class_unpriced`, `size_tier=long_context` |
 | `fee.tsv` | 0 | B_ue includes the fee |
 | `no-usage.tsv` | 0 | one row `no_reported_usage`, counted, not passed |
-| `extra-q10.tsv` | 5 | `token_bound.extra_column`, `q10` |
-| `missing-column.tsv` | 5 | `token_bound.missing_column` |
+| `extra-q10.tsv` | 7 | `token_bound.extra_column`, `q10` |
+| `missing-column.tsv` | 7 | `token_bound.missing_column` |
 | `unended-lane.tsv` | 7 | `token_bound.lane_not_ended` |
-| `overflow.tsv` | 5 | `token_bound.overflow` |
-| `empty.tsv` | 5 | `token_bound.no_rows` |
+| `overflow.tsv` | 7 | `token_bound.overflow` |
+| `empty.tsv` | 7 | `token_bound.no_rows` |
 
 Running the same `pass.tsv` twice gives byte-equal reports.

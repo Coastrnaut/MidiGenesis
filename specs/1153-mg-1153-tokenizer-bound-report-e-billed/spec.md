@@ -1,6 +1,6 @@
 # Feature Specification: Tokenizer bound report, E >= billed (compared as B_ue)
 
-**Feature Branch**: `round8/specs-batch2` (spec folder `specs/1153-mg-1153-tokenizer-bound-report-e-billed`)
+**Feature Branch**: `round8/specs` (spec folder `specs/1153-mg-1153-tokenizer-bound-report-e-billed`)
 
 **Created**: 2026-12-10
 
@@ -36,6 +36,10 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
 - Q: How does the command know a lane has ended? → A: From an ended-lanes list given by `--ended-lanes FILE` (lane id
   and the sha256 of its end record per line); a row whose lane is not on the list refuses the input. Fixtures use a
   planted list.
+- Lead decision 2026-12-10 (reversible): exit codes follow the MG-1023 table: 0 pass; 5 fail (a row fails the bound
+  or check (i), and an all-excluded file); 7 every input refusal (column, value, overflow, empty, price table,
+  ended-lanes list, unended lane, forbidden path), told apart by the error code; 2 usage; 3 io; 1 only for an internal
+  error. This replaces the earlier exit 1 for row failures and the 5 validation / 7 policy split of refusals.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -54,18 +58,18 @@ tier maps to an allowed priced class and E >= B_ue on every row.
 **Why this priority**: F0 row 9; a bound that can be exceeded would let a request cost more than its reservation.
 
 **Independent Test**: on planted fixtures, a file where every row has E >= B_ue returns 0 with the margins listed; a
-file with one planted row where E < B_ue returns 1 and names that row; a planted cache-write class outside the allowed
+file with one planted row where E < B_ue returns 5 and names that row; a planted cache-write class outside the allowed
 list fails check (i).
 
 **Acceptance Scenarios**:
 
 1. **Given** a planted usage file where E >= B_ue on every row, **When** the check runs, **Then** it exits 0 and
    reports per-row margins plus the minimum margin and its row.
-2. **Given** a planted file with one row where E < B_ue, **When** the check runs, **Then** it exits 1 and names the row (request id) with E,
+2. **Given** a planted file with one row where E < B_ue, **When** the check runs, **Then** it exits 5 and names the row (request id) with E,
    B_ue and the negative margin.
 3. **Given** a file with an exact tie (E = B_ue), **When** the check runs, **Then** the row passes with margin 0.
 4. **Given** a row with a usage field, cache-write duration or tier marker that maps to no allowed priced class in the
-   dated table (the F0 planted cache-write premium), **When** the check runs, **Then** the row fails check (i), the command exits 1 and names the
+   dated table (the F0 planted cache-write premium), **When** the check runs, **Then** the row fails check (i), the command exits 5 and names the
    row and the class.
 5. **Given** a row with a planted fee, **When** the check runs, **Then** F_r is inside B_ue and the margin accounts for it.
 
@@ -126,11 +130,11 @@ command has no option that writes any bound, price or setting.
   plus F_r (every per-request, tool or other non-token fee at its dated price), in integer micro-USD rounded up once per usage class, and
   report E, B_ue and margin (E - B_ue, signed) for every row. The usage file, price table and ended-lanes formats are
   fixed in [contracts/token-bound.md](contracts/token-bound.md) and [data-model.md](data-model.md).
-- **FR-002**: The command MUST exit 0 only when check (i) passes and E >= B_ue on every compared row, and exit 1
-  otherwise, naming every failing row by request id and reason. A file in which no row is compared (every row
-  excluded) MUST exit 1 (never a pass). Input refusals MUST use the refusal exit codes of
-  [contracts/token-bound.md](contracts/token-bound.md) (5 validation, 7 policy) and write no report; exit 1 is kept for
-  row failures as allocated, and the envelope's error code separates it from an internal error.
+- **FR-002**: The command MUST use the MG-1023 exit table: exit 0 only when check (i) passes and E >= B_ue on every
+  compared row, and exit 5 (fail) otherwise, naming every failing row by request id and reason. A file in which no row
+  is compared (every row excluded) MUST exit 5 (never a pass). Every input refusal MUST exit 7 with the error code of
+  [contracts/token-bound.md](contracts/token-bound.md) that names the reason, and write no report; usage errors exit 2,
+  io failures exit 3, and exit 1 is reserved for an internal error.
 - **FR-003**: The command MUST read only a pre-fixed field list (request id, lane, E, input, cache-read, cache-write per
   cache duration, output, size/service/priority/batch tier markers, fee items; the exact 14 names and their order
   are pinned in [data-model.md](data-model.md)); any other column MUST refuse the input
@@ -162,10 +166,10 @@ command has no option that writes any bound, price or setting.
 
 ### Measurable Outcomes
 
-- **SC-001**: The all-pass fixture exits 0; the one-row-fail fixture exits 1 naming exactly that row; the planted
+- **SC-001**: The all-pass fixture exits 0; the one-row-fail fixture exits 5 naming exactly that row; the planted
   cache-write premium outside the allowed list fails check (i) naming the class.
 - **SC-002**: 100% of planted invalid inputs (extra outcome column, missing column, unended lane, overflow, empty) are
-  refused with a named reason and the refusal exit code of the contract.
+  refused with a named reason (error code) and exit 7.
 - **SC-003**: Two runs on the same input give byte-equal reports.
 - **SC-004**: The report always carries the field list, input hashes and the "scale reference, not tuning" label.
 

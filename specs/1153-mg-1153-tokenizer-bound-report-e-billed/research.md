@@ -16,16 +16,16 @@ All decisions are documented reversible defaults (autonomous run, no blocking qu
 
 ## D2 Exit codes
 
-- **Decision**: 0 = every compared row passes check (i) and E >= B_ue; 1 = at least one row fails (report written,
-  every failing row named in the envelope); 2 = usage (missing option, no `--check`); 3 = I/O (cannot read or write);
-  5 = validation refusal of the input (column, value, overflow, empty, price table); 7 = policy refusal (lane not on the
-  ended list, forbidden path). Refusals write no report.
-- **Rationale**: rc 0/1 is the allocated acceptance (`mg_evidence token-bound --check`: rc 0 / rc 1 naming the row).
-  In the mg_evidence exit table 1 is otherwise "internal"; the envelope's error code (`token_bound.row_fail` or
-  `token_bound.class_unpriced`) separates a check failure from an internal error, and the tests assert the code, not
-  only the number.
-- **Alternatives**: exit 5 for row failures (the `listening-check` convention; rejected because it contradicts the
-  allocated acceptance and the spec FR-002).
+- **Decision** (lead decision 2026-12-10, reversible): the MG-1023 table. 0 = every compared row passes check (i) and
+  E >= B_ue; 5 = fail: at least one row fails, or every row is excluded (report written, every failing row named in
+  the envelope); 7 = every input refusal (column, value, overflow, empty, price table, ended-lanes list, lane not on
+  the ended list, forbidden path), told apart by the error code; 2 = usage (missing option, no `--check`); 3 = I/O
+  (cannot read or write); 1 = internal error only. Refusals write no report.
+- **Rationale**: one exit table across the Round 8 commands; the envelope's error code (`token_bound.row_fail`,
+  `token_bound.class_unpriced`, `token_bound.none_compared` or the refusal code) names the reason, and the tests
+  assert the code, not only the number.
+- **Alternatives**: rc 0/1 as first allocated (rejected by the lead decision: 1 means internal error in the table);
+  separate 5 validation / 7 policy refusal codes (rejected: every refusal exits 7, the error code separates them).
 
 ## D3 Price table format
 
@@ -55,7 +55,7 @@ All decisions are documented reversible defaults (autonomous run, no blocking qu
 ## D6 Rows without reported usage
 
 - **Decision**: a row whose nine usage and tier columns are all `-` and whose `fees` is `-` is "no reported usage":
-  excluded, counted in `counts.excluded_no_usage`, never a pass. A row with only some `-` values is refused (5,
+  excluded, counted in `counts.excluded_no_usage`, never a pass. A row with only some `-` values is refused (7,
   `token_bound.partial_usage`). An empty `fees` value meaning "no fees" is written `none`.
 
 ## D7 Ended lanes

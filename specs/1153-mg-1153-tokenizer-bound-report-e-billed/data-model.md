@@ -18,7 +18,7 @@ refuses the whole input.
 ## Dated price table (`mg.token_bound.prices/1`, JSON)
 
 `schema`, `dated`, `input_micro_usd_per_mtok`, `output_micro_usd_per_mtok`, `allowed_usage_classes`, `allowed_tiers`,
-`fees`. Strict: unknown or missing keys refuse (5, `token_bound.prices_invalid`).
+`fees`. Strict: unknown or missing keys refuse (7, `token_bound.prices_invalid`).
 
 ## Ended-lanes list (tab-separated)
 

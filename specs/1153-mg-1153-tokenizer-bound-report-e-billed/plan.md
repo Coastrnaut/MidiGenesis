@@ -1,6 +1,6 @@
 # Implementation Plan: Tokenizer bound report, E >= billed (compared as B_ue)
 
-**Branch**: `round8/specs-w1153` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
+**Branch**: `round8/specs` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/1153-mg-1153-tokenizer-bound-report-e-billed/spec.md`
 
@@ -11,8 +11,8 @@ One new read-only `mg_evidence` command, `token-bound --check`, in one new sourc
 usage file, the dated price table, the ended-lanes list), refuses any input outside the pre-fixed column list, computes
 B_ue per row in integer micro-USD with checked arithmetic, applies check (i) (every non-zero usage class, tier marker and
 fee must be an allowed priced class) and the bound check (E >= B_ue), writes one canonical JSON report labelled "scale
-reference, not tuning", and exits 0 (all rows pass), 1 (a row fails, named) or a refusal code (input refused, nothing
-computed, no report written). Tests are CMake-script CTests on planted fixtures with a committed expected report.
+reference, not tuning", and exits 0 (all rows pass), 5 (a row fails, named) or 7 (input refused, nothing
+computed, no report written), per the MG-1023 table. Tests are CMake-script CTests on planted fixtures with a committed expected report.
 
 Formats, codes and the report schema: [contracts/token-bound.md](contracts/token-bound.md). Entities and validation:
 [data-model.md](data-model.md). Decisions: [research.md](research.md).
@@ -63,8 +63,8 @@ worktree or the reserve-build binaries; never writes a bound, price or setting; 
 
 No violations; Complexity Tracking is empty.
 
-Post-design re-check (after Phase 1): unchanged, PASS. The exit-1 choice for row failures (research.md D2) is a
-documented reversible decision, not a constitution deviation.
+Post-design re-check (after Phase 1): unchanged, PASS. Exit codes follow the MG-1023 table (research.md D2,
+lead decision 2026-12-10).
 
 ## Project Structure
 
