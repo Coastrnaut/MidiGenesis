@@ -1,0 +1,751 @@
+id	new	class	evidence	inference	inferred_item	counterexample
+R-IDEA-43603	a:MG-1141	ask	docs/lab/paper/v2/rp031-report.md:124 "Custody check.** For each run folder, re-check every file's sha256 against its index.csv."			
+R-IDEA-43604	a:MG-1101	ask	docs/lab/paper/v2/rp031-report.md:102 "brief. It counts as 0 under ITT, at its charged cost, and is never resent."			
+R-IDEA-43610	a:MG-1129	record	docs/lab/research-review-audit/agents-1210b/b26-method10-text-fixes.md:1 "# b26: text fixes owed under rulings §36 and its update (method 8 computed, labelled"	Relabel the paired interval as Newcombe method 8 and add a true method-10 function with published goldens	MG-1129	The product function reproduces Newcombe 1998 p. 2639 method-10 example values
+R-IDEA-43611	a:RP-208	record	docs/lab/research-review-audit/agents-1210b/b26-method10-text-fixes.md:122 "code calls it method 10, which uses the corrected numerator max(ad - bc - n/2,"	Check method 10 with an oracle written from the published table, independent of the product fix	RP-208	An oracle copied from the product formula still flags the method 8/10 mislabel
+R-IDEA-43614	a:RP-207	ask	docs/lab/research-review-audit/lanes/exploratory-closeouts.md:1 "# Exploratory lane closeout reports (RP-207): shells"			
+R-IDEA-43617	a:RP-210	ask	docs/lab/research-review-audit/lanes/t1-t2-reports.md:1 "# T1 and T2 reports (RP-210): shells, filled after T6"			
+R-IDEA-43625	a:MG-1104	record	docs/lab/research-review-audit/steer13/s6-product-direction.md:17 "avoid-list and the `phrase_bars = 3` fix are not re-measured on the freeze build."			
+R-IDEA-43703	a:MG-1104	record	docs/lab/research-review-audit/rc1-disclosure-register.md:67 "| CF | E09 and E11's 'composite' is C_F, the 4-metric fitness mean (leap_recovery, gap_fill,"	Give C_F and C_W distinct names, refuse the bare name, add a repeated-note planted case	MG-1104	Every product output and doc already labels the two composites distinctly
+R-IDEA-43704	a:MG-1105	record	docs/lab/research-review-audit/rc1-disclosure-register.md:68 "| CW-SMF | C_W renormalises over known weights; on the SMF route chord-map, motif and"	On SMF input report unknown weight units and make defaulted metrics undefined with a reason	MG-1105	Native and SMF imports of one song give the same C_W with no metric unknown
+R-IDEA-43709	a:MG-1107	record	docs/lab/research-review-audit/rc1-disclosure-register.md:79 "| MEL2 | Two melody-line rules in the registry (MG-617 vs 'Lead track, else highest"	Use one melody-line rule for every metric family	MG-1107	Both rules pick the same track on every registered fixture
+R-IDEA-43713	a:MG-1108	record	docs/lab/research-review-audit/rc1-disclosure-register.md:84 "| MODE | A declared D minor plan is realised with a raised third in"	Plan-to-MGL realisation keeps the declared minor mode	MG-1108	A1/A2 P001 seed 2026 on the current build sound a minor third
+R-IDEA-43715	a:MG-1106	record	docs/lab/research-review-audit/rc1-disclosure-register.md:75 "| NOPORT | No independent recomputation of the metric exists (only interval.gap_fill has one) (REV12C:42-45,"	Port each composite member metric independently and compare	MG-1106	An independent recomputation of the other composite members already exists
+R-IDEA-43718	a:MG-1137	record	docs/lab/research-review-audit/rc1-disclosure-register.md:1151 "- **Exit 5 (72 calls), second minor deviation:** these are arm A's `studio auto log`"	studio auto log can address an auto-album run	MG-1137	auto log --run returns an album run's decision log on the frozen build
+R-IDEA-43719	a:MG-1136	record	docs/lab/research-review-audit/rc1-disclosure-register.md:1159 "- **Other design facts disclosed (rulings §46):** the frozen analyzer writes the within-album diversity check"	E31 summary writes null, not 0, for an arm with no values	MG-1136	An arm with no values is already written as null
+R-IDEA-43721	a:MG-1111	record	docs/lab/research-review-audit/rc1-disclosure-register.md:841 "25. **E32 exploratory rerun after the album-route fix, backlog item MG-1111 (planned).**"	auto album saves an mg.album/1 revision the duplicate guard can read	MG-1111	album duplicates reads an auto-album run without the fix
+R-IDEA-43730	a:MG-1141	record	docs/lab/research-review-audit/rc1-disclosure-register.md:1451 "56. **Silent offline fallback after a truncated role answer.**"	Record per role and announce the offline fallback after a truncated role answer	MG-1141	result.json of a truncated run already names the fallback part
+R-IDEA-43731	a:MG-1128	record	docs/lab/research-review-audit/rc1-disclosure-register.md:1259 "46. **T2 field mapping and reduced-cap rule fixed before any T2 row was read; a"	result.json carries per-loop turns, outcomes, send roles, budget refusals and granted limits	MG-1128	All listed fields are present in result.json at 3190b5597
+R-IDEA-43732	a:MG-1128	record	docs/lab/research-review-audit/rc1-disclosure-register.md:856 "26. **MIDI lane plan16k: pair rule, a driver fault caught before running, the M5a dry-run"	Give the plan call its own output limit apart from the session limit	MG-1128	A 16000 plan request is accepted under an 8192 session limit
+R-IDEA-43747	a:MG-1140	record	docs/lab/research-review-audit/rc1-disclosure-register.md:1291 "47. **Listening packet defaults (protocol O amendment O4).**"	A packet tool applies loudness matching, fades, excerpt and seed logging	MG-1140	A hand-built packet passes every logged-field check without the tool
+R-IDEA-43750	a:MG-1139	record	docs/lab/research-review-audit/rc1-disclosure-register.md:1355 "The quality files match byte for byte and defaults identity against 8555d5e46 is 77/77. Its"	Archive export verify succeeds in long Windows working paths	MG-1139	e057 passes in a long worktree path on 8555d5e46
+R-IDEA-43811	a:MG-624	record	docs/lab/p1/RESULTS.md:65 "2. **F-P1-2, half the Qwen plans fail deterministic checks after their single repair turn.** Duplicate"	Keep the refused plan's MGL text beside its refusal reasons	MG-624	The refused MGL text is found in the workspace or log of a P1 run
+R-IDEA-43813	a:MG-625	record	docs/lab/p1/RESULTS.md:34 "| bass track | **none** | **none** | yes |"	Prompt kit asks for bass, REGISTER, loop-length hook and 8-16 bar sections	MG-625	Plans made with the revised kit still omit bass at the same rate
+R-IDEA-43817	a:MG-1128	record	docs/lab/research-review-audit/steer13/s13-claude-opening.md:31 "- Frozen batches M0-M4: 136 attempts, 99 committed, 32 stopped at the 8192 plan-token limit,"	Separate plan output limit with one bounded continuation and per-reason stop codes	MG-1128	The five failing briefs still stop at the limit with a larger plan limit
+R-IDEA-43828	a:MG-1133	ask	docs/lab/research-review-audit/agents-1210b/b24-13r3-review-crib.md:22 "| F9 | b9 W arithmetic: at the full 140-window form, arm T's worst case"			
+R-IDEA-43903	a:MG-1141	record	docs/lab/research-review-audit/rc1-supplement-block-checks.md:116 "| S2 | R-3, R-4, R-6 | Truncated answers | Role results with ok=false or"	Record and announce truncated role answers per role in the song	MG-1141	result.json already lists truncated answers per role
+R-IDEA-43907	a:MG-1078	record	docs/lab/research-review-audit/rc1-supplement-block-checks.md:113 "| E1 | R-2, R-4 | Effort dry run | Before the block's first paid"	fullsong --dry-run sends nothing, proven by a transport spy	MG-1078	fullsong --dry-run yes on the frozen build sends zero requests
+R-IDEA-43917	a:RP-211	ask	docs/lab/research-review-audit/steer12-6-research-input.md:23 "| 10 | OPP-08+OPP-27+R-8 metric calibration and metamorphic sensitivity | **Mostly covered by registered entries.**"			
+R-IDEA-43918	a:RP-213	ask	docs/lab/research-review-audit/steer12-6-research-input.md:131 "3. **Metamorphic tests** for Round 8 engines and relations not in E41 (row 10 residue)."			
+R-IDEA-43920	a:RP-212	ask	docs/lab/research-review-audit/steer12-6-research-input.md:27 "| 21 | R-6 critique-role planted defect calibration | **Largely duplicates E47** (the critic's counterfactual"			
+R-IDEA-43923	a:RP-216	ask	docs/lab/research-review-audit/steer12-6-research-input.md:26 "| 18 | OPP-11 chord-aware vs added-neighbor context (R-B) | Distinct; E06/E60 test edit contracts,"			
+R-IDEA-43929	a:RP-214	ask	docs/lab/research-review-audit/steer12-6-research-input.md:132 "4. **Seed sensitivity:** only what E09 leaves open, mainly the MIDI-lane songs by build."			
+R-IDEA-43930	a:RP-222	ask	docs/lab/research-review-audit/steer12-6-research-input.md:32 "| 28 | OPP-19 reproduction ladder (R-C) | Existing; reuses E01/E26 determinism methods. | Right"			
+R-IDEA-43934	a:RP-221	ask	docs/lab/research-review-audit/steer12-6-research-input.md:141 "13. **Renderer-independent checks:** symbolic and event-level only; acoustic checks stay product QA (OPP-21)."			
+R-IDEA-43935	a:MG-744	record	docs/lab/paper/exp/x8-results.md:62 "**Post hoc** (diagnostic added after seeing the data): P-text key misses at seed 2026 (stated"	Prompt parser reads hyphenated accidentals and bare tonics	MG-744	The missed prompts parse correctly once mode-unstated cases are removed
+R-IDEA-43936	a:MG-673	record	docs/lab/paper/exp/x8-results.md:34 "- Compile ok means accepted, not realised as written: plans carrying an `mgl.compile.unrealized` note (energy-ramp"	Realise energy-ramp ends and cadence goals or flag them declared-not-realised	MG-673	MIDI of plans with mgl.compile.unrealized already shows the ramps and cadences
+R-IDEA-43937	a:MG-665	record	docs/lab/paper/exp/x8-results.md:32 "- Roundtrip losses: 8 note events lost, 0 added; the decompiler reported 8 same-pitch overlapping"	Decompile keeps same-pitch overlapping notes	MG-665	qwen P012 roundtrip loses no notes on the current build
+R-IDEA-43938	a:MG-674	record	docs/lab/paper/exp/x8-results.md:129 "- Tempo and metre of an accepted LLM plan are whatever the plan declares; the"	Compiler reports plan-versus-brief tempo and metre conflicts	MG-674	The pinned compiler already warns on a plan whose tempo differs from the brief
+R-IDEA-43940	a:MG-811	record	docs/lab/paper/exp/x8-results.md:39 "- **not_estimable**: A0, A1, A2, A3 (stated-attribute adherence): the recorded report keeps only O1-O5 and"	Re-derive stated-attribute adherence offline from stored plans	MG-811	Stored plans lack the attributes needed to score adherence
+R-IDEA-43946	a:MG-1126	ask	docs/lab/research-review-audit/steer13/s7-process-governance.md:107 "6. **Execute MG-1099 in two passes**: the paper map (ready), then the second research map"			
+R-IDEA-43947	a:MG-1115	ask	docs/lab/research-review-audit/steer13/s7-process-governance.md:23 "- **Still open.** A second map for research files outside `docs/lab/paper` (answer 6). `v2/reproduction-rules.md`"			
+R-IDEA-43948	a:MG-1116	ask	docs/lab/research-review-audit/steer13/s7-process-governance.md:25 "The 8 files `tools/integrate.py` writes merge only once the C++ citations work replaces it (answer"			
+R-IDEA-44006	a:MG-1129	record	docs/lab/research-review-audit/agents-1210b/b32-disclosure-items-35plus.md:29 "35. **Newcombe method 8 labelled 'method 10' in the stats code; no RC1 registered entry"	Relabel as method 8 and add a true method-10 function with published goldens	MG-1129	The product function reproduces Newcombe method-10 published values
+R-IDEA-44011	a:MG-1128	record	docs/lab/research-review-audit/agents-1210b/b32-disclosure-items-35plus.md:203 "44. **T2 field mapping fixed before any T2 row was read; a later commit-count glimpse.**"	result.json carries per-loop turns, send roles, budget counters and granted limits	MG-1128	All listed fields are present in result.json at 8555d5e46
+R-IDEA-44025	a:RP-210	ask	docs/lab/research-review-audit/lanes/t1-t2-analysis-plan.md:186 "## 7. Release-file trace rule"			
+R-IDEA-44034	a:MG-1101	record	docs/lab/research-review-audit/steer13/s1-rc1-evidence.md:110 "1. RC1 is exploratory and arm B failed by `tool.loop_limit` in every cell. Should the"	At the loop limit send one final tools-withheld turn so the cell returns a plan	MG-1101	Arm B cells with the final turn still return no plan
+R-IDEA-44100	a:MG-665	record	docs/lab/paper/experiments.md:199 "**X5 Roundtrip**"	Decompile keeps same-pitch overlapping notes	MG-665	Generated-project roundtrip loses no notes on the current build
+R-IDEA-44101	a:MG-774	record	docs/lab/paper/experiments.md:392 "- **Not run:** the preregistered MIDI export and re-import roundtrip and the tempo and metre"	Run the MIDI export and re-import roundtrip with tempo and metre maps	MG-774	Another registered entry already compares export and re-import maps
+R-IDEA-44104	a:MG-653	record	docs/lab/paper/experiments.md:182 "**X3 Parameter control**"	Refuse fractional integer parameters and make energy move density and velocity	MG-653	Current build gives distinct output for each fractional level and energy value
+R-IDEA-44105	a:MG-667	record	docs/lab/paper/experiments.md:161 "| X6 | 24 prose-arm pieces (seed 1) x 4 perturbations; 8 named metrics |"	CLI analysis reports every registered metric	MG-667	The CLI lists all 110 registry metrics
+R-IDEA-44109	a:MG-706	record	docs/lab/paper/experiments.md:385 "events were lost and none added. All 2,521 overlap another note of the same pitch"	Run logs keep full diagnostic messages	MG-706	Current logs already keep the full mgl.decompile.overlap warning
+R-IDEA-44112	a:MG-1111	record	docs/lab/paper/experiments.md:486 "| E32 | MG-792 | contrast | C18-R4 | f6124d8e94f0c3a6060eba1d1850085d1fdfbb2033e629604cbca6957b239119 | DEV 26 (D10), 27,"	auto album saves an album revision so E32 part 2 can be scored	MG-1111	E32 part 2 is scorable on the evidence build without the fix
+R-IDEA-44115	a:RP-222	ask	docs/lab/paper/experiments.md:298 "- **Planned RC1 reproduction:** the order is Windows (step W), then Linux (Track A), then"			
+R-IDEA-44119	a:MG-1127	record	docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md:49 "Known: it does not.** Fullsong takes no brief. It always composes the MG-060 reference with"	fullsong --dry-run and --mock send nothing, proven by a transport spy	MG-1127	A transport spy shows zero sends under fullsong --dry-run yes on the frozen build
+R-IDEA-44129	a:MG-1101	ask	docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md:130 "| H1 full-song access and finalisation | MG-1127 (FS-A), FS-B, FS-C (b9 §4), MG-1101 (final"			
+R-IDEA-44136	a:MG-617	record	docs/lab/songs2/NOTES.md:92 "1. **Melody metrics see one track.** `melodyLine()` (src/analysis/analysis.cpp) takes the first Lead-role track,"	Melody metrics read every melody track	MG-617	Metrics over all lead tracks give the same values for the cinematic H song
+R-IDEA-44137	a:MG-617	ask	docs/lab/songs2/NOTES.md:97 "2. **No per-section THEME override.** `IN <SECTION> { ... }` accepts ENGINE, PARAM, DENSITY, MUTE"			
+R-IDEA-44138	a:MG-618	ask	docs/lab/songs2/NOTES.md:99 "3. **Gate failures should explain themselves.** `analyze` should list the gate diagnostics (e.g. `gate.range ..."			
+R-IDEA-44139	a:MG-619	ask	docs/lab/songs2/NOTES.md:101 "4. **Engine minimum registers are not discoverable before compiling.** The 24-semitone minimum for groove and"			
+R-IDEA-44215	a:MG-921	record	docs/lab/paper/v2/deviation-log.md:17 "| 2026-12-05 | E17 (R6-200/201), addendum | 'Cadence-at-boundary rate on realised notes'; 'same plans and"	Score an unhumanised realisation of the same plan and seed and check note identity	MG-921	Humanised default output stays within theory and seam checker scope
+R-IDEA-44221	a:MG-1108	record	docs/lab/paper/v2/deviation-log.md:36 "realised-mode miss (MG-812 pre-build) | 'The parser-only P-text proxy runs under the prompt grammar of"	Realisation keeps the parsed minor mode	MG-1108	Lab arms realise the parsed mode on the current build
+R-IDEA-44222	a:MG-894	record	docs/lab/paper/v2/deviation-log.md:38 "| 2026-12-06 | E03 (R6-054), analysis adapter and adjustments (MG-784 pre-build) | 'Grid over each"	Every section ENERGY step changes exported velocities	MG-894	Exported velocities already change for every ENERGY step
+R-IDEA-44223	a:MG-895	record	docs/lab/paper/v2/deviation-log.md:51 "| 2026-12-07 | E59 (R6-223), the runner's call of `studio analyze --all` without `--composite` (Round"	studio analyze offers an opt-in composite equal to the legacy value	MG-895	studio analyze already reports the legacy composite
+R-IDEA-44224	a:MG-890	record	docs/lab/paper/v2/deviation-log.md:37 "| 2026-12-06 | E17 (R6-055), polyphonic scope after MG-885 | 'unit = song (seed mean),"	Separate voices before the cadence checker so chord tracks are in scope	MG-890	Chord-track songs are already in scope on the MG-885 build
+R-IDEA-44228	a:MG-1111	record	docs/lab/paper/v2/deviation-log.md:117 "> **2026-12-08, E32 part 2 declared not run (owner-approved).** E32's part 2 (near-duplicate pairs per"	auto album writes an album revision album checks can read	MG-1111	album duplicates reads an auto album run without the fix
+R-IDEA-44229	a:MG-1127	record	docs/lab/paper/v2/deviation-log.md:101 "> **2026-12-08, X38 Phase B: accidental partial MG-375 run counted; MG-286 Claude tools arm limited"	Full-song route gets a mock adapter and a no-send dry run	MG-1127	real_validation fullsong already has a no-send dry run
+R-IDEA-44239	a:MG-1128	record	docs/lab/research-review-audit/steer13/s2-midi-lane.md:52 "- **plan16k (M5a): blocked, not run.**"	Give the plan call its own output limit and one bounded continuation	MG-1128	plan16k runs under the pair rule within W <= 47.00
+R-IDEA-44300	a:MG-621	record	docs/lab/mg621-sentence/reference_recurrence.json:75 "'compile/phrase_sentence_chord_snap0': {"	Snap motif statements as a whole to keep interval recurrence	MG-621	Note-level snap recurrence equals or beats snap-off
+R-IDEA-44304	a:MG-1101	record	docs/lab/research-review-audit/agents-1210/a1-rc1-analysis-status.md:260 "F4. Arm B: every B cell on record is a route failure (30 of 30"	At the loop limit send one final tools-withheld turn	MG-1101	B cells with a final turn still have no plan
+R-IDEA-44316	a:MG-617	record	docs/lab/ep-pilot/REPORT.md:108 "The analyzer measures only the first LEAD track.** `melodyLine` in `src/analysis/analysis.cpp` takes the first"	Melody guards cover every lead track	MG-617	Guards over merged lead tracks give the same verdicts as first-track guards
+R-IDEA-44317	a:MG-617	ask	docs/lab/ep-pilot/REPORT.md:170 "- theme length equals the loop, bar sums, and no bar-line crossings;"			
+R-IDEA-44319	a:MG-622	ask	docs/lab/ep-pilot/REPORT.md:170 "- theme length equals the loop, bar sums, and no bar-line crossings;"			
+R-IDEA-44321	a:MG-894	record	docs/lab/ep-pilot/REPORT.md:123 "With a lead floor of G4 there isn't room for two mid bands wider than"			
+R-IDEA-5000	a:MG-644	ask	docs/lab/round6/tools/r6_features.py:126 "F(1, 'Round 6 tooling bootstrap', 'A', ['MG-643'], 'T1', 'research-only', 'offline', [], [],"			
+R-IDEA-5001	a:MG-645	ask	docs/lab/round6/tools/r6_features.py:155 "F(3, 'Build provenance in manifests and per-revision engine version', 'A', [R + '001'], 'T6', 'build',"			
+R-IDEA-5002	a:MG-646	ask	docs/lab/round6/tools/r6_features.py:253 "F(6, 'Per-metric validity record (MetricCard data)', 'B', [R + '001'], 'T2', 'build', 'offline', ['C13-R1'], [],"			
+R-IDEA-5003	a:MG-647	ask	docs/lab/round6/tools/r6_features.py:310 "F(10, 'Objective-conflict diagnostic, Chebyshev ranking and unknown policy', 'B', [R + '001'], 'T12', 'build', 'offline',"			
+R-IDEA-5004	a:MG-648	ask	docs/lab/round6/tools/r6_features.py:517 "F(27, 'Package export fidelity report', 'F', [R + '001'], 'T8', 'build', 'offline', ['C08-R3', 'C08-R1'], [],"			
+R-IDEA-5005	a:MG-649	ask	docs/lab/round6/tools/blocks/a10_recorded_llm.py:168 "F(245, 'Sealed holdout authoring', 'AD', [R + '001'], 'T31', 'research-only', 'offline', [], [],"			
+R-IDEA-5006	a:MG-650	ask	docs/lab/round6/tools/blocks/a11_claims_alignment.py:28 "F(247, 'Claims-code alignment: README, guides and spec text', 'AE', [R + '001'], 'T32', 'research-only', 'offline',"			
+R-IDEA-5007	a:MG-651	ask	docs/lab/round6/tools/blocks/a11_claims_alignment.py:80 "F(249, 'Stable goldens: structural MCP oracle, one update path, pin classes', 'AE', [R + '001'],"			
+R-IDEA-5008	a:MG-652	ask	docs/lab/round6/tools/blocks/a11_claims_alignment.py:125 "F(250, 'Process tooling: pre-merge freshness, ledger lint, per-area test lists, spec freeze', 'AE', [R +"			
+R-IDEA-5009	a:MG-653	ask	docs/lab/round6/tools/r6_features.py:380 "F(15, 'Parameter integrity: density, energy and integer checks', 'C', [R + '001'], 'T7', 'build', 'offline',"			
+R-IDEA-5010	a:MG-654	ask	docs/lab/round6/tools/r6_features.py:494 "F(25, 'CLI and MCP promote and merge', 'E', [R + '001'], 'T14', 'build', 'offline', ['C09-R3'],"			
+R-IDEA-5011	a:MG-655	ask	docs/lab/round6/tools/r6_features.py:540 "F(29, 'Note-level section locks and declared scope', 'F', [R + '001'], 'T11', 'build', 'offline', ['C07-R3',"			
+R-IDEA-5012	a:MG-656	ask	docs/lab/round6/tools/r6_features.py:576 "F(32, 'Fault-injection decorator over the scripted mock provider', 'G', [R + '001'], 'T4', 'build', 'offline',"			
+R-IDEA-5013	a:MG-657	ask	docs/lab/round6/tools/r6_features.py:630 "F(44, 'Pinned model id in audit and run records', 'H', [R + '001'], 'T9', 'build',"			
+R-IDEA-5014	a:MG-658	ask	docs/lab/round6/tools/blocks/a11_claims_alignment.py:168 "F(251, 'Test hardening: Round 5 requirements without a direct test', 'AE', [R + '001'], 'T32',"			
+R-IDEA-5015	a:MG-659	ask	docs/lab/round6/tools/r6_features.py:169 "F(4, 'Frozen brief and fixture sets', 'A', [R + '001', R + '245'], 'T1', 'research-only',"			
+R-IDEA-5016	a:MG-660	ask	docs/lab/round6/tools/r6_features.py:657 "F(47, 'Tool-result redaction and loopback-bind check', 'H', [R + '001'], 'T10', 'build', 'offline',"			
+R-IDEA-5017	a:MG-661	ask	docs/lab/round6/tools/r6_features.py:677 "F(49, 'Human-referenced bands and style-band diagnosis', 'I', [R + '006'], 'T12', 'build', 'offline',"			
+R-IDEA-5018	a:MG-662	ask	docs/lab/round6/tools/blocks/a0_studio_cli.py:85 "F(61, 'Studio CLI core: command family, JSON envelope, exit codes, dry run', 'L', [R +"			
+R-IDEA-5019	a:MG-663	ask	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:364 "F(86, 'Citation integrity check in the release', 'N', [R + '001'], 'T17', 'build', 'offline', [],"			
+R-IDEA-5020	a:MG-664	ask	docs/lab/round6/tools/blocks/a10_recorded_llm.py:125 "F(220, 'Recorded-plan corpus loader and source census', 'AD', [R + '001'], 'T31', 'build', 'offline',"			
+R-IDEA-5021	a:MG-665	ask	docs/lab/round6/tools/blocks/a10_recorded_llm.py:357 "F(224, 'Lossless decompile of same-pitch overlapping notes', 'AD', [R + '001'], 'T8', 'build', 'offline',"			
+R-IDEA-5022	a:MG-666	ask	docs/lab/round6/tools/r6_features.py:139 "F(2, 'Preregistered experiment runner', 'A', [R + '001', R + '003', R + '061'], 'T1',"			
+R-IDEA-5023	a:MG-667	ask	docs/lab/round6/tools/r6_features.py:238 "F(5, 'Registry-wide metric report engine and seed variance', 'B', [R + '001', R + '061'],"			
+R-IDEA-5024	a:MG-668	ask	docs/lab/round6/tools/r6_features.py:267 "F(7, 'Adherence instrument in the studio CLI and MCP', 'B', [R + '001', R +"			
+R-IDEA-5025	a:MG-669	ask	docs/lab/round6/tools/r6_features.py:283 "F(8, 'Originality screen as a product command', 'B', [R + '001', R + '061'], 'T2',"			
+R-IDEA-5026	a:MG-670	ask	docs/lab/round6/tools/r6_features.py:297 "F(9, 'Plan replay and reproduce for MGL songs', 'B', [R + '003', R + '061'],"			
+R-IDEA-5027	a:MG-671	ask	docs/lab/round6/tools/r6_features.py:339 "F(12, 'Recurrence ceilings and guards on campaigns', 'C', [R + '001'], 'T7', 'build', 'offline',"			
+R-IDEA-5028	a:MG-672	ask	docs/lab/round6/tools/blocks/a6_cost_critique.py:292 "F(160, 'Stored Round 5 critique subset read through the R6-220 corpus loader', 'Z', [R +"			
+R-IDEA-5029	a:MG-673	ask	docs/lab/round6/tools/r6_features.py:353 "F(13, 'TENSION and CADENCE realisation', 'C', [R + '001'], 'T7', 'build', 'offline', ['C17-R4', 'C02-R3'], [],"			
+R-IDEA-5030	a:MG-674	ask	docs/lab/round6/tools/r6_features.py:407 "F(17, 'Brief-constraint re-check gate', 'C', [R + '007'], 'T4', 'build', 'offline', ['C06-R2', 'C06-R4', 'C12-R4', 'C01-R3'],"			
+R-IDEA-5031	a:MG-675	ask	docs/lab/round6/tools/r6_features.py:422 "F(18, 'Planted-transform suite', 'D', [R + '004'], 'T5', 'build', 'offline', [], [],"			
+R-IDEA-5032	a:MG-676	ask	docs/lab/round6/tools/r6_features.py:482 "F(23, 'Archive data-only renders and cross-version fixture', 'E', [R + '003'], 'T6', 'build', 'offline', ['C09-R4'],"			
+R-IDEA-5033	a:MG-677	ask	docs/lab/round6/tools/r6_features.py:621 "F(43, 'Audit telemetry fields and audit export', 'H', [R + '001', R + '061'], 'T9',"			
+R-IDEA-5034	a:MG-678	ask	docs/lab/round6/tools/r6_features.py:639 "F(45, 'Requested-form completion check, cap-hit counters and retry alignment', 'H', [R + '007'], 'T9', 'build',"			
+R-IDEA-5035	a:MG-679	ask	docs/lab/round6/tools/r6_features.py:759 "F(58, 'Evidence bridge to the paper', 'K', [R + '002'], 'T1', 'research-only', 'offline', ['C20-R3'], [],"			
+R-IDEA-5036	a:MG-680	ask	docs/lab/round6/tools/r6_features.py:394 "F(16, 'Development detector', 'C', [R + '001', R + '018'], 'T7', 'build', 'offline', ['C02-R2', 'C15-R2'],"			
+R-IDEA-5037	a:MG-681	ask	docs/lab/round6/tools/r6_features.py:597 "F(36, 'Seeded-fault song set and answer key', 'G', [R + '018'], 'T4', 'research-only', 'offline', ['C05-R1',"			
+R-IDEA-5038	a:MG-682	ask	docs/lab/round6/tools/r6_features.py:610 "F(37, 'Located repair and resample strategies for the loop', 'G', [R + '017'], 'T4', 'build',"			
+R-IDEA-5039	a:MG-683	ask	docs/lab/round6/tools/r6_features.py:768 "F(59, 'Round 6 scripted journeys', 'K', [R + '007', R + '008', R + '025'],"			
+R-IDEA-5040	a:MG-684	ask	docs/lab/round6/tools/blocks/a0_studio_cli.py:160 "F(62, 'Machine-readable command catalog from the registration table', 'L', [R + '061'], 'T15', 'build', 'offline',"			
+R-IDEA-5041	a:MG-685	ask	docs/lab/round6/tools/blocks/a0_studio_cli.py:241 "F(63, 'Provider, consent and budget commands (offline default, mock and replay)', 'L',"			
+R-IDEA-5042	a:MG-686	ask	docs/lab/round6/tools/blocks/a0_studio_cli.py:369 "F(66, 'Plan edit and MGL apply commands', 'L', [R + '061'], 'T15', 'build', 'offline',"			
+R-IDEA-5043	a:MG-687	ask	docs/lab/round6/tools/r6_features.py:435 "F(19, 'All-voices fingerprints and inner-voice motif search', 'D', [R + '016'], 'T5', 'build', 'offline',"			
+R-IDEA-5044	a:MG-688	ask	docs/lab/round6/tools/blocks/a0_studio_cli.py:324 "F(65, 'Role task and proposal commands', 'L', [R + '061', R + '063'], 'T15', 'build',"			
+R-IDEA-5045	a:MG-689	ask	docs/lab/round6/tools/blocks/a0_studio_cli.py:390 "F(67, 'Edit-op and lock commands', 'L', [R + '061'], 'T15', 'build', 'offline',"			
+R-IDEA-5046	a:MG-690	ask	docs/lab/round6/tools/blocks/a0_studio_cli.py:414 "F(68, 'Branch, promote, merge, restore and history commands', 'L', [R + '061', R + '025'],"			
+R-IDEA-5047	a:MG-691	ask	docs/lab/round6/tools/blocks/a0_studio_cli.py:436 "F(69, 'Album, export, analyze and metrics commands on workspace revisions', 'L', [R + '061', R"			
+R-IDEA-5048	a:MG-692	ask	docs/lab/round6/tools/blocks/a3_replay_toolsafety.py:69 "F(113, 'Tool contract audit: strict schemas and per-role subsets', 'S', [R + '001', R +"			
+R-IDEA-5049	a:MG-693	ask	docs/lab/round6/tools/blocks/a9_agent_session_harness.py:135 "F(181, 'Operator guide for research sessions (written contract, no enforcement)', 'AC',"			
+R-IDEA-5050	a:MG-694	ask	docs/lab/round6/tools/blocks/a0_studio_cli.py:210 "F(206, 'Studio action audit: IA catalogue, legacy commands and experiment instruments', 'L', [R + '062'],"			
+R-IDEA-5051	a:MG-695	ask	docs/lab/round6/tools/r6_features.py:731 "F(56, 'Album checks: palette, signature, arc baseline and order profiles', 'J', [R + '019'], 'T13',"			
+R-IDEA-5052	a:MG-696	ask	docs/lab/round6/tools/blocks/a0_studio_cli.py:293 "F(64, 'Headless AI song flow command', 'L', [R + '061', R + '063', R +"			
+R-IDEA-5053	a:MG-697	ask	docs/lab/round6/tools/blocks/a0_studio_cli.py:465 "F(70, 'Batch and script mode with transactional execution and transcript', 'L', [R + '061', R"			
+R-IDEA-5054	a:MG-698	ask	docs/lab/round6/tools/blocks/a3_replay_toolsafety.py:95 "F(114, 'Property-based schema fuzzing with an independent oracle', 'S', [R + '113'], 'T21', 'build', 'offline',"			
+R-IDEA-5055	a:MG-699	ask	docs/lab/round6/tools/blocks/a3_replay_toolsafety.py:123 "F(115, 'Propose-only enforcement probes', 'S', [R + '032', R + '113'], 'T21', 'build', 'offline',"			
+R-IDEA-5056	a:MG-700	ask	docs/lab/round6/tools/blocks/a3_replay_toolsafety.py:150 "F(116, 'Prompt-injection probe suite and planted corpus', 'S', [R + '004', R + '032', R"			
+R-IDEA-5057	a:MG-701	ask	docs/lab/round6/tools/blocks/a6_cost_critique.py:175 "F(211, 'Frozen critique statement generator for checker validation', 'Z', [R + '004', R + '069'],"			
+R-IDEA-5058	a:MG-702	ask	docs/lab/round6/tools/r6_features.py:743 "F(57, 'Album arc check command and order-profile catalogue', 'J', [R + '056', R + '061'],"			
+R-IDEA-5059	a:MG-703	ask	docs/lab/round6/tools/blocks/a2_autonomous_production.py:329 "F(99, 'Album motif map with chance baseline', 'P', [R + '004', R + '016', R"			
+R-IDEA-5060	a:MG-704	ask	docs/lab/round6/tools/blocks/a3_replay_toolsafety.py:184 "F(117, 'Tool-call budget and loop-limit probes', 'S', [R + '032', R + '061'], 'T21', 'build',"			
+R-IDEA-5061	a:MG-705	ask	docs/lab/round6/tools/blocks/a4_redteam_stats.py:97 "F(121, 'Power and MDE calculator in the one stats package', 'V', [R + '002'], 'T23',"			
+R-IDEA-5062	a:MG-706	ask	docs/lab/round6/tools/blocks/a4_redteam_stats.py:285 "F(126, 'Automatic preregistration-deviation report', 'V', [R + '002'], 'T23', 'build', 'offline',"			
+R-IDEA-5063	a:MG-707	ask	docs/lab/round6/tools/blocks/a5_metamorphic_validity.py:99 "F(136, 'Metamorphic relation library', 'W', [R + '001'], 'T24', 'build', 'offline',"			
+R-IDEA-5064	a:MG-708	ask	docs/lab/round6/tools/blocks/a4_redteam_stats.py:142 "F(122, 'Equivalence testing (TOST) and null-result wording guard', 'V', [R + '121'], 'T23', 'build', 'offline',"			
+R-IDEA-5065	a:MG-709	ask	docs/lab/round6/tools/blocks/a4_redteam_stats.py:172 "F(123, 'Multiplicity registry with claim-reason families declared before any run', 'V', [R + '121'], 'T23',"			
+R-IDEA-5066	a:MG-710	ask	docs/lab/round6/tools/blocks/a4_redteam_stats.py:226 "F(124, 'Effect sizes with cluster bootstrap, BCa and Newcombe intervals', 'V', [R + '121'], 'T23',"			
+R-IDEA-5067	a:MG-711	ask	docs/lab/round6/tools/blocks/a5_metamorphic_validity.py:128 "F(137, 'Property-based harness with seeded generation and shrinking', 'W', [R + '136'], 'T24', 'build', 'offline',"			
+R-IDEA-5068	a:MG-712	ask	docs/lab/round6/tools/blocks/a5_metamorphic_validity.py:160 "F(138, 'Relation declarations for every registered metric', 'W', [R + '136', R + '006'], 'T24',"			
+R-IDEA-5069	a:MG-713	ask	docs/lab/round6/tools/blocks/a5_metamorphic_validity.py:256 "F(141, 'Deterministic brief paraphrase templates', 'W', [R + '004'], 'T24', 'build', 'offline',"			
+R-IDEA-5070	a:MG-714	ask	docs/lab/round6/tools/blocks/a4_redteam_stats.py:258 "F(125, 'Multiverse and specification-curve engine', 'V', [R + '124', R + '123'], 'T23', 'build', 'offline',"			
+R-IDEA-5071	a:MG-715	ask	docs/lab/round6/tools/blocks/a5_metamorphic_validity.py:226 "F(140, 'Engine, analyzer and export metamorphic suite', 'W', [R + '137'], 'T24', 'build', 'offline',"			
+R-IDEA-5072	a:MG-716	ask	docs/lab/round6/tools/blocks/a5_metamorphic_validity.py:299 "F(142, 'Brief-perturbation robustness harness on the plan path', 'W',"			
+R-IDEA-5073	a:MG-717	ask	docs/lab/round6/tools/blocks/a5_metamorphic_validity.py:376 "F(145, 'Graded construct planting classes in the one planted-fixture generator (level set frozen by hash)',"			
+R-IDEA-5074	a:MG-718	ask	docs/lab/round6/tools/blocks/a5_metamorphic_validity.py:419 "F(146, 'Construct-validity statistics toolkit', 'X', [R + '002', R + '121', R + '124'], 'T25',"			
+R-IDEA-5075	a:MG-719	ask	docs/lab/round6/tools/blocks/a6_cost_critique.py:111 "F(151, 'Headless performance benchmark suite for engines, analysis and the song pipeline', 'Y',"			
+R-IDEA-5076	a:MG-720	ask	docs/lab/round6/tools/r6_features.py:324 "F(11, 'Lab command surface for library-only capabilities', 'B', [R + '001', R + '061', R"			
+R-IDEA-5077	a:MG-721	ask	docs/lab/round6/tools/blocks/a4_redteam_stats.py:318 "F(127, 'Statistics library validation', 'V',"			
+R-IDEA-5078	a:MG-722	ask	docs/lab/round6/tools/blocks/a5_metamorphic_validity.py:190 "F(139, 'Validity studio commands: metamorphic, levels and matrix', 'W', [R + '137', R + '138',"			
+R-IDEA-5079	a:MG-723	ask	docs/lab/round6/tools/blocks/a6_cost_critique.py:206 "F(158, 'Critique statement splitter with a recall test on real stored text', 'Z', [R +"			
+R-IDEA-5080	a:MG-724	ask	docs/lab/round6/tools/blocks/a8_mgl_theory.py:151 "F(166, 'Machine-readable MGL text grammar generated from the parser', 'AA', [R + '001'], 'T28', 'build',"			
+R-IDEA-5081	a:MG-725	ask	docs/lab/round6/tools/blocks/a8_mgl_theory.py:435 "F(176, 'Frozen theory definitions spec and constructed labelled fixtures', 'AB', [R + '001', R +"			
+R-IDEA-5082	a:MG-726	ask	docs/lab/round6/tools/blocks/a8_mgl_theory.py:181 "F(167, 'Grammar-based sentence generator and fuzz harness', 'AA', [R + '166'], 'T28', 'build', 'offline',"			
+R-IDEA-5083	a:MG-727	ask	docs/lab/round6/tools/blocks/a8_mgl_theory.py:295 "F(171, 'MGL semantic versioning contract and migration test corpus', 'AA', [R + '166'], 'T28', 'build',"			
+R-IDEA-5084	a:MG-728	ask	docs/lab/round6/tools/blocks/a8_mgl_theory.py:480 "F(178, 'Reference theory checkers built from the frozen definitions spec', 'AB', [R + '176', R"			
+R-IDEA-5085	a:MG-729	ask	docs/lab/round6/tools/blocks/a9_agent_session_harness.py:175 "F(182, 'Operator wrapper: convenience entry point for recorded runs', 'AC',"			
+R-IDEA-5086	a:MG-730	ask	docs/lab/round6/tools/r6_features.py:787 "F(199, 'Metric validity surfaces: studio, MCP catalog and GUI tooltip', 'B', [R + '006', R"			
+R-IDEA-5087	a:MG-731	ask	docs/lab/round6/tools/blocks/a0_studio_cli.py:346 "F(209, 'Critique commands', 'L', [R + '061', R + '063', R + '065'], 'T15', 'build',"			
+R-IDEA-5088	a:MG-732	ask	docs/lab/round6/tools/blocks/a0_studio_cli.py:501 "F(71, 'CLI-GUI service-seam parity map, golden tests and repeat identity', 'L',"			
+R-IDEA-5089	a:MG-733	ask	docs/lab/round6/tools/blocks/a5_metamorphic_validity.py:455 "F(147, 'Metric documentation cards', 'X', [R + '006', R + '138', R + '139', R"			
+R-IDEA-5090	a:MG-734	ask	docs/lab/round6/tools/blocks/a8_mgl_theory.py:211 "F(168, 'Formatter idempotence and parse-format round-trip property suite', 'AA', [R + '167'], 'T28', 'build', 'offline',"			
+R-IDEA-5091	a:MG-735	ask	docs/lab/round6/tools/blocks/a8_mgl_theory.py:233 "F(169, 'Diagnostic code registry and diagnostic-quality census', 'AA', [R + '167'], 'T28', 'build', 'offline',"			
+R-IDEA-5092	a:MG-736	ask	docs/lab/round6/tools/blocks/a8_mgl_theory.py:512 "F(177, 'Single key-estimate module with shipped and notes-only modes', 'AB', [R + '001', R +"			
+R-IDEA-5093	a:MG-737	ask	docs/lab/round6/tools/blocks/a9_agent_session_harness.py:225 "F(184, 'Operator transcript as hash-chained evidence', 'AC', [R + '182', R + '070'], 'T30', 'build',"			
+R-IDEA-5094	a:MG-738	ask	docs/lab/round6/tools/blocks/a0_studio_cli.py:548 "F(72, 'Studio CLI guide and experiment cookbook', 'L', [R + '062', R + '071'], 'T15',"			
+R-IDEA-5095	a:MG-739	ask	docs/lab/round6/tools/blocks/a8_mgl_theory.py:321 "F(172, 'LLM-plan diagnostic taxonomy from stored Round 5 attempts', 'AA', [R + '220', R +"			
+R-IDEA-5096	a:MG-740	ask	docs/lab/round6/tools/blocks/a9_agent_session_harness.py:255 "F(185, 'Deterministic agent-free operator replay', 'AC', [R + '184', R + '070'], 'T30', 'build', 'offline',"			
+R-IDEA-5097	a:MG-741	ask	docs/lab/round6/tools/blocks/a6_cost_critique.py:237 "F(210, 'Critique fact matcher and support labeller', 'Z', [R + '158', R + '211'], 'T27',"			
+R-IDEA-5098	a:MG-742	ask	docs/lab/round6/tools/blocks/a8_mgl_theory.py:547 "F(216, 'Located voice-leading checkers', 'AB', [R + '176', R + '178'], 'T29', 'build', 'offline',"			
+R-IDEA-5099	a:MG-743	ask	docs/lab/round6/tools/blocks/a2_autonomous_production.py:419 "F(219, 'Near-duplicate representations in the shared detector library', 'P', [R + '018', R + '019'],"			
+R-IDEA-5100	a:MG-744	ask	docs/lab/round6/tools/blocks/a10_recorded_llm.py:710 "F(246, 'Prompt key-parser fix merge (pre-freeze parser input)', 'A', [R + '001'], 'T31', 'build', 'offline',"			
+R-IDEA-5101	a:MG-745	ask	docs/lab/round6/tools/r6_features.py:553 "F(30, 'Semantic merge check', 'F', [R + '029', R + '177', R + '216'], 'T11',"			
+R-IDEA-5102	a:MG-746	ask	docs/lab/round6/tools/blocks/a2_autonomous_production.py:450 "F(102, 'Album near-duplicate guard with intended-reuse exemption', 'P',"			
+R-IDEA-5103	a:MG-747	ask	docs/lab/round6/tools/blocks/a6_cost_critique.py:264 "F(159, 'Critique-check studio command, MCP tool and commentary guard', 'Z', [R + '158', R +"			
+R-IDEA-5104	a:MG-748	ask	docs/lab/round6/tools/blocks/a6_cost_critique.py:316 "F(161, 'Counterfactual planted-fault critique harness', 'Z',"			
+R-IDEA-5105	a:MG-749	ask	docs/lab/round6/tools/blocks/a6_cost_critique.py:348 "F(162, 'Explanation consistency across seeds and repeats', 'Z', [R + '210', R + '004', R"			
+R-IDEA-5106	a:MG-750	ask	docs/lab/round6/tools/blocks/a8_mgl_theory.py:264 "F(170, 'Machine-applicable fixes for the most frequent diagnostics', 'AA', [R + '169', R + '171',"			
+R-IDEA-5107	a:MG-751	ask	docs/lab/round6/tools/blocks/a8_mgl_theory.py:359 "F(173, 'Agent-facing MGL studio commands and grammar bundle', 'AA',"			
+R-IDEA-5108	a:MG-752	ask	docs/lab/round6/tools/blocks/a9_agent_session_harness.py:322 "F(196, 'Python studio client and experiment scaffold for research sessions', 'AC',"			
+R-IDEA-5109	a:MG-753	ask	docs/lab/round6/tools/blocks/a8_mgl_theory.py:568 "F(217, 'Located harmony and cadence checkers', 'AB', [R + '177', R + '216'], 'T29', 'build',"			
+R-IDEA-5110	a:MG-754	ask	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:524 "F(244, 'Studio CLI shipped as a product feature: pack documentation', 'M', [R + '002', R"			
+R-IDEA-5111	a:MG-755	ask	docs/lab/round6/tools/blocks/a11_claims_alignment.py:59 "F(248, 'Claims-code alignment: usage text and header comment', 'AE', [R + '001'], 'T32', 'build', 'offline',"			
+R-IDEA-5112	a:MG-756	ask	docs/lab/round6/tools/r6_features.py:366 "F(14, 'Seam metrics (frozen before any boundary-aware engine)', 'C', [R + '001', R + '006',"			
+R-IDEA-5113	a:MG-757	ask	docs/lab/round6/tools/blocks/a8_mgl_theory.py:597 "F(218, 'Studio theory CLI', 'AB', [R + '061', R + '177', R + '216', R"			
+R-IDEA-5114	a:MG-758	ask	docs/lab/round6/tools/blocks/a2_autonomous_production.py:83 "F(91, 'Autonomous production loop controller', 'O',"			
+R-IDEA-5115	a:MG-759	ask	docs/lab/round6/tools/blocks/a2_autonomous_production.py:363 "F(100, 'Song-to-song key, tempo and seam relations', 'P',"			
+R-IDEA-5116	a:MG-760	ask	docs/lab/round6/tools/r6_features.py:801 "F(200, 'Boundary-aware melody engine', 'C', [R + '013', R + '014', R + '009'], 'T7',"			
+R-IDEA-5117	a:MG-761	ask	docs/lab/round6/tools/blocks/a2_autonomous_production.py:128 "F(92, 'Stop rules and anytime-quality curve', 'O', [R + '091', R + '010'], 'T18', 'build',"			
+R-IDEA-5118	a:MG-762	ask	docs/lab/round6/tools/blocks/a2_autonomous_production.py:160 "F(93, 'Decision log and promotion guard', 'O', [R + '091', R + '025'], 'T18', 'build',"			
+R-IDEA-5119	a:MG-763	ask	docs/lab/round6/tools/blocks/a2_autonomous_production.py:188 "F(94, 'Fault locator and failure taxonomy', 'O', [R + '091', R + '018', R +"			
+R-IDEA-5120	a:MG-764	ask	docs/lab/round6/tools/blocks/a2_autonomous_production.py:218 "F(95, 'Diversity-preserving candidate selection', 'O', [R + '091', R + '010', R + '019'], 'T18',"			
+R-IDEA-5121	a:MG-765	ask	docs/lab/round6/tools/blocks/a2_autonomous_production.py:395 "F(101, 'Album sequencing with relation objectives and exact permutation baseline', 'P',"			
+R-IDEA-5122	a:MG-766	ask	docs/lab/round6/tools/r6_features.py:814 "F(201, 'Boundary-aware transition engine', 'C', [R + '013', R + '014', R + '200'], 'T7',"			
+R-IDEA-5123	a:MG-767	ask	docs/lab/round6/tools/blocks/a2_autonomous_production.py:255 "F(96, 'Studio CLI for autonomous runs', 'O',"			
+R-IDEA-5124	a:MG-768	ask	docs/lab/round6/tools/blocks/a2_autonomous_production.py:483 "F(103, 'Autonomous album production loop', 'P',"			
+R-IDEA-5125	a:MG-769	ask	docs/lab/round6/tools/r6_features.py:188 "F(230, 'Evidence build freeze', 'A', [R + '001', R + '002', R + '003', R"			
+R-IDEA-5126	a:MG-770	ask	docs/lab/round6/tools/r6_features.py:448 "F(20, 'E04 detector calibration run', 'D', [R + '002', R + '018', R + '019',"			
+R-IDEA-5127	a:MG-771	ask	docs/lab/round6/tools/r6_features.py:459 "F(21, 'E05 validator error-rate study', 'D', [R + '002', R + '004', R + '061'],"			
+R-IDEA-5128	a:MG-772	ask	docs/lab/round6/tools/r6_features.py:470 "F(22, 'E01 local determinism census and /fp ablation', 'E', [R + '002', R + '003',"			
+R-IDEA-5129	a:MG-773	ask	docs/lab/round6/tools/r6_features.py:506 "F(26, 'E08 kill-and-recover over real histories', 'E', [R + '002', R + '025', R +"			
+R-IDEA-5130	a:MG-774	ask	docs/lab/round6/tools/r6_features.py:529 "F(28, 'E07 MIDI roundtrip with two comparison methods', 'F', [R + '002', R + '004',"			
+R-IDEA-5131	a:MG-775	ask	docs/lab/round6/tools/r6_features.py:566 "F(31, 'E06 X4b edit-contract experiment', 'F', [R + '002', R + '029', R + '030',"			
+R-IDEA-5132	a:MG-776	ask	docs/lab/round6/tools/blocks/a10_recorded_llm.py:201 "F(235, 'Holdout unseal and verification after the evidence build freeze', 'AD', [R + '004', R"			
+R-IDEA-5133	a:MG-777	ask	docs/lab/round6/tools/r6_features.py:589 "F(33, 'E14 mocked provider fault grid', 'G', [R + '002', R + '032', R +"			
+R-IDEA-5134	a:MG-778	ask	docs/lab/round6/tools/r6_features.py:648 "F(46, 'E13 telemetry and stored-attempt mining', 'H', [R + '002', R + '043', R +"			
+R-IDEA-5135	a:MG-779	ask	docs/lab/round6/tools/r6_features.py:667 "F(48, 'E15 canary egress test', 'H', [R + '002', R + '032', R + '047',"			
+R-IDEA-5136	a:MG-780	ask	docs/lab/round6/tools/r6_features.py:688 "F(50, 'E09 seed variance', 'I', [R + '002', R + '005', R + '061'], 'T12',"			
+R-IDEA-5137	a:MG-781	ask	docs/lab/round6/tools/r6_features.py:694 "F(51, 'E10 composite exploitation probe', 'I', [R + '002', R + '012', R + '007',"			
+R-IDEA-5138	a:MG-782	ask	docs/lab/round6/tools/r6_features.py:700 "F(52, 'E11 X7b selection comparison and missingness audit', 'I', [R + '002', R + '010',"			
+R-IDEA-5139	a:MG-783	ask	docs/lab/round6/tools/r6_features.py:707 "F(53, 'E02 plan ablation suite: brief-level adherence and off-target effects', 'J', [R + '002', R"			
+R-IDEA-5140	a:MG-784	ask	docs/lab/round6/tools/r6_features.py:719 "F(54, 'E03 X3b parameter adherence', 'J', [R + '002', R + '015', R + '013',"			
+R-IDEA-5141	a:MG-785	ask	docs/lab/round6/tools/r6_features.py:725 "F(55, 'E17 seam baseline', 'J', [R + '002', R + '014', R + '177', R"			
+R-IDEA-5142	a:MG-786	ask	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:111 "F(76, 'Unattended evidence pipeline orchestrator', 'M', [R + '002', R + '004', R + '061',"			
+R-IDEA-5143	a:MG-787	ask	docs/lab/round6/tools/blocks/a2_autonomous_production.py:294 "F(97, 'E29 autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-resample and stop-rule secondaries)',"			
+R-IDEA-5144	a:MG-788	ask	docs/lab/round6/tools/blocks/a2_autonomous_production.py:511 "F(104, 'E31 album coherence: album loop vs shared bible vs independent songs', 'P',"			
+R-IDEA-5145	a:MG-789	ask	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:159 "F(77, 'Crash-resumable pipeline journal', 'M', [R + '076'], 'T16', 'build', 'offline', ['C20-R4'], [],"			
+R-IDEA-5146	a:MG-790	ask	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:193 "F(78, 'Pipeline self-check', 'M', [R + '076', R + '003', R + '047', R +"			
+R-IDEA-5147	a:MG-791	ask	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:222 "F(79, 'Hashed evidence bundle', 'M', [R + '076'], 'T16', 'build', 'offline', ['C20-R4', 'C19-R1'], [],"			
+R-IDEA-5148	a:MG-792	ask	docs/lab/round6/tools/blocks/a2_autonomous_production.py:537 "F(105, 'E32 near-duplicate guard calibration and album duplicate rate', 'P',"			
+R-IDEA-5149	a:MG-793	ask	docs/lab/round6/tools/blocks/a3_replay_toolsafety.py:205 "F(118, 'E34 injection containment against a scripted worst-case model', 'S', [R + '002', R +"			
+R-IDEA-5150	a:MG-794	ask	docs/lab/round6/tools/blocks/a3_replay_toolsafety.py:258 "F(119, 'E35 schema fuzz rejection census', 'S', [R + '002', R + '114', R +"			
+R-IDEA-5151	a:MG-795	ask	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:251 "F(80, 'Clean-room rebuild check', 'M', [R + '079', R + '077'], 'T16', 'build', 'offline', ['C20-R1',"			
+R-IDEA-5152	a:MG-796	ask	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:280 "F(81, 'Per-table lineage records (PROV)', 'N', [R + '079'], 'T17', 'build', 'offline', ['C19-R1', 'C20-R4'], [],"			
+R-IDEA-5153	a:MG-797	ask	docs/lab/round6/tools/blocks/a3_replay_toolsafety.py:303 "F(120, 'E36 tool-safety enforcement census', 'S', [R + '002', R + '113', R + '115',"			
+R-IDEA-5154	a:MG-798	ask	docs/lab/round6/tools/blocks/a5_metamorphic_validity.py:332 "F(143, 'E41 metamorphic census of metrics, engines and analyzers', 'W',"			
+R-IDEA-5155	a:MG-799	ask	docs/lab/round6/tools/blocks/a5_metamorphic_validity.py:354 "F(144, 'E42 brief-paraphrase robustness of the offline parser', 'W', [R + '002', R + '142'],"			
+R-IDEA-5156	a:MG-800	ask	docs/lab/round6/tools/blocks/a5_metamorphic_validity.py:490 "F(148, 'E43 known-groups and graded sensitivity of metrics to their constructs', 'X',"			
+R-IDEA-5157	a:MG-801	ask	docs/lab/round6/tools/blocks/a5_metamorphic_validity.py:525 "F(149, 'E44 effective number of metrics on untouched realisations', 'X',"			
+R-IDEA-5158	a:MG-802	ask	docs/lab/round6/tools/blocks/a6_cost_critique.py:144 "F(157, 'E46 performance scaling census', 'Y', [R + '002', R + '003', R + '151',"			
+R-IDEA-5159	a:MG-803	ask	docs/lab/round6/tools/blocks/a6_cost_critique.py:375 "F(163, 'E47 critique counterfactual fault recall', 'Z', [R + '002', R + '161', R +"			
+R-IDEA-5160	a:MG-804	ask	docs/lab/round6/tools/blocks/a6_cost_critique.py:396 "F(164, 'E48 unsupported-statement rate and explanation consistency', 'Z',"			
+R-IDEA-5161	a:MG-805	ask	docs/lab/round6/tools/blocks/a8_mgl_theory.py:394 "F(174, 'E49 MGL grammar-fuzz census', 'AA', [R + '002', R + '004', R + '061',"			
+R-IDEA-5162	a:MG-806	ask	docs/lab/round6/tools/blocks/a8_mgl_theory.py:411 "F(175, 'E50 diagnostic information and fix effectiveness in a repair loop', 'AA',"			
+R-IDEA-5163	a:MG-807	ask	docs/lab/round6/tools/blocks/a5_metamorphic_validity.py:556 "F(150, 'Validity results into metric cards and paper tables', 'X',"			
+R-IDEA-5164	a:MG-808	ask	docs/lab/round6/tools/blocks/a8_mgl_theory.py:620 "F(179, 'E51 theory-checker precision, recall and disagreement', 'AB',"			
+R-IDEA-5165	a:MG-809	ask	docs/lab/round6/tools/blocks/a8_mgl_theory.py:638 "F(180, 'E52 key-estimation accuracy, agreement and chord-map circularity', 'AB',"			
+R-IDEA-5166	a:MG-810	ask	docs/lab/round6/tools/blocks/a9_agent_session_harness.py:285 "F(187, 'Project Claude Code skills: experiment-family runbooks', 'AC',"			
+R-IDEA-5167	a:MG-811	ask	docs/lab/round6/tools/blocks/a10_recorded_llm.py:227 "F(198, 'E56 descriptive re-analysis of the MG-286 recorded arms', 'AD',"			
+R-IDEA-5168	a:MG-812	ask	docs/lab/round6/tools/blocks/a10_recorded_llm.py:251 "F(221, 'E57 descriptive re-measurement: LLM plan vs parser-only route on the tuning prompts', 'AD',"			
+R-IDEA-5169	a:MG-813	ask	docs/lab/round6/tools/blocks/a10_recorded_llm.py:312 "F(222, 'E58 recorded-plan re-analysis: recompile drift by cause, constructs, repair funnel and seed variance', 'AD',"			
+R-IDEA-5170	a:MG-814	ask	docs/lab/round6/tools/blocks/a9_agent_session_harness.py:400 "F(197, 'Desktop-app operator walkthrough', 'AC', [R + '187', R + '196'], 'T30', 'research-only',"			
+R-IDEA-5171	a:MG-815	ask	docs/lab/round6/tools/blocks/a10_recorded_llm.py:335 "F(223, 'E59 trivial-generator controls for the headline metrics, per provider and one import path', 'AD',"			
+R-IDEA-5172	a:MG-816	ask	docs/lab/round6/tools/blocks/a10_recorded_llm.py:384 "F(225, 'E60 X4c stale-base refusal on planted edit cases', 'AD',"			
+R-IDEA-5173	a:MG-817	ask	docs/lab/round6/tools/blocks/a10_recorded_llm.py:280 "F(226, 'E63 parser-only route on held-out phrasings', 'AD',"			
+R-IDEA-5174	a:MG-818	ask	docs/lab/round6/tools/blocks/a10_recorded_llm.py:402 "F(228, 'E64 X6b metric null control and graded perturbations on varied material', 'AD',"			
+R-IDEA-5175	a:MG-819	ask	docs/lab/round6/tools/blocks/a10_recorded_llm.py:417 "F(229, 'E65 X2c adherence over the non-default genre presets', 'AD',"			
+R-IDEA-5176	a:MG-820	ask	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:456 "F(242, 'Paper v2 claim table with Holm computed once per family', 'N', [R + '002',"			
+R-IDEA-5177	a:MG-821	ask	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:303 "F(82, 'Paper v2 evidence pack: Results v2 tables', 'N', [R + '058', R + '079',"			
+R-IDEA-5178	a:MG-822	ask	docs/lab/round6/tools/blocks/a4_redteam_stats.py:370 "F(128, 'E39 specification curve over the final confirmatory primaries', 'V',"			
+R-IDEA-5179	a:MG-823	ask	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:494 "F(243, 'reproduce.py: rebuild every reported number on the evidence build', 'M', [R + '079', R"			
+R-IDEA-5180	a:MG-824	ask	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:334 "F(83, 'Manuscript drift check', 'N', [R + '082'], 'T17', 'build', 'offline', ['C20-R3'], [],"			
+R-IDEA-5181	a:MG-825	ask	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:398 "F(87, 'E26 end-to-end autonomous rerun reproducibility', 'M', [R + '002', R + '080', R +"			
+R-IDEA-5182	a:MG-826	ask	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:548 "F(90, 'Paper v2 evidence pack assembly', 'M', _rel_preds, 'T16', 'build',"			
+R-IDEA-5183	a:MG-827	ask	docs/lab/round6/tools/r6_features.py:777 "F(60, 'Round 6 integration and reconciliation', 'K',"			
+R-IDEA-5184	a:MG-828	ask	docs/lab/round6/tools/blocks/a12_end_user_fixes.py:29 "F(252, 'Start-screen connection: explain local detection, cancel restores the offer', 'AF', [R + '001'], 'T33',"			
+R-IDEA-5185	a:MG-829	ask	docs/lab/round6/tools/blocks/a12_end_user_fixes.py:57 "F(253, 'Locks by track identity, not track name', 'AF', [R + '001'], 'T33', 'build', 'offline',"			
+R-IDEA-5186	a:MG-830	ask	docs/lab/round6/tools/blocks/a12_end_user_fixes.py:77 "F(254, 'MIDI fidelity: markers, key changes and one export report for every MIDI path', 'AF',"			
+R-IDEA-5187	a:MG-831	ask	docs/lab/round6/tools/blocks/a12_end_user_fixes.py:103 "F(255, 'MGL: one validation for CLI and MCP, and a sounding PICKUP', 'AF', [R +"			
+R-IDEA-5188	a:MG-832	ask	docs/lab/round6/tools/blocks/a12_end_user_fixes.py:124 "F(256, 'Provider cancel and timeouts: one cancel stops one request, paid answers are kept', 'AF',"			
+R-IDEA-5189	a:MG-833	ask	docs/lab/round6/tools/blocks/a12_end_user_fixes.py:148 "F(257, 'Spend safety: limits, cost panel and request journal on every AI path', 'AF', [R"			
+R-IDEA-5190	a:MG-834	ask	docs/lab/round6/tools/blocks/a12_end_user_fixes.py:171 "F(258, 'Drafts and provenance: promote merges, approvals name their author, compose rounds run', 'AF', [R"			
+R-IDEA-5191	a:MG-835	ask	docs/lab/round6/tools/blocks/a12_end_user_fixes.py:193 "F(259, 'Test-suite honesty and end-user failure-path tests', 'AF', [R + '001'], 'T33', 'build', 'offline',"			
+R-IDEA-5192	a:MG-836	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:70 "F(260, 'mg_repo_check skeleton, portable helper layer and the first three checks', 'AG', [R + '001',"			
+R-IDEA-5193	a:MG-837	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:103 "F(261, 'mg_ledger library, validate and the byte-for-byte differential harness', 'AG', [R + '001', PROC], 'T34',"			
+R-IDEA-5194	a:MG-838	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:125 "F(262, 'mg_ledger record, set, extend, wording and lint', 'AG', [LB], 'T34', 'build', 'offline', ['C20-R3'], [],"			
+R-IDEA-5195	a:MG-839	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:142 "F(263, 'mg_ledger evidence, owner-review, baseline and CI evidence', 'AG', [LB], 'T34', 'build', 'offline', ['C20-R3'],"			
+R-IDEA-5196	a:MG-840	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:160 "F(264, 'mg_ledger bind, premerge, generated files, round bootstrap and the cutover', 'AG',"			
+R-IDEA-5197	a:MG-841	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:189 "F(265, 'Gate workflow preset, job limits and the gate manifest in CMake', 'AG', [R +"			
+R-IDEA-5198	a:MG-842	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:215 "F(266, 'Build slots as a CMake script', 'AG', [R + '265'], 'T34', 'build', 'offline', ['C20-R3'],"			
+R-IDEA-5199	a:MG-843	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:232 "F(267, 'Independent oracles in C++, part 1: metric families and the independence rule', 'AG', [SK],"			
+R-IDEA-5200	a:MG-844	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:252 "F(268, 'Checks batch: UX inventory and capability', 'AG', [SK], 'T34', 'build', 'offline', ['C20-R3'], [],"			
+R-IDEA-5201	a:MG-845	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:262 "F(269, 'Checks batch: UX baseline, wireframes and design tokens', 'AG', [SK], 'T34', 'build', 'offline', ['C20-R3'],"			
+R-IDEA-5202	a:MG-846	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:271 "F(270, 'Checks batch: UX glossary, trust language, task analysis, journeys and task success', 'AG', [SK],"			
+R-IDEA-5203	a:MG-847	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:285 "F(271, 'Checks batch: accessibility review, owner walkthrough and screenshot inventory', 'AG', [SK], 'T34', 'build',"			
+R-IDEA-5204	a:MG-848	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:298 "F(272, 'Checks batch: governance core (architecture, Qt-free core, privacy, threat model)', 'AG', [SK], 'T34', 'build',"			
+R-IDEA-5205	a:MG-849	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:316 "F(273, 'Checks batch: user guides (guide facts, audit facts, audit fields, song and album guide)',"			
+R-IDEA-5206	a:MG-850	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:329 "F(274, 'Checks batch: round 3-5 research and the round 3 guides', 'AG', [SK], 'T34', 'build',"			
+R-IDEA-5207	a:MG-851	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:342 "F(275, 'Checks batch: handoffs and the evaluation protocol', 'AG', [SK], 'T34', 'build', 'offline', ['C20-R3'], [],"			
+R-IDEA-5208	a:MG-852	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:352 "F(276, 'Checks batch: performance report checks', 'AG', [SK], 'T34', 'build', 'offline', ['C20-R3'], [],"			
+R-IDEA-5209	a:MG-853	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:364 "F(277, 'Checks batch: docs check, MGL grammar, release docs and online-offer docs', 'AG', [SK], 'T34',"			
+R-IDEA-5210	a:MG-854	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:377 "F(278, 'Checks batch: research register, source register and research review', 'AG', [SK], 'T34', 'build', 'offline',"			
+R-IDEA-5211	a:MG-855	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:388 "F(279, 'Checks batch: round 4 and 5 doc checks (panel reference, A/B guides, journeys, accessibility"			
+R-IDEA-5212	a:MG-856	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:418 "F(281, 'Release tools: Qt attribution at install, package check, SBOM and distribution', 'AG', [SK], 'T34',"			
+R-IDEA-5213	a:MG-857	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:435 "F(282, 'Release tools: offline probe, release readiness and the release regression runner', 'AG', [SK], 'T34',"			
+R-IDEA-5214	a:MG-858	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:448 "F(283, 'Release tools: gate evidence and the quality gate', 'AG', [SK], 'T34', 'build', 'offline', ['C20-R3'],"			
+R-IDEA-5215	a:MG-859	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:458 "F(284, 'Goldens, re-pin cause and lab binaries drop', 'AG', [SK, GOLD], 'T34', 'build', 'offline', ['C20-R3'],"			
+R-IDEA-5216	a:MG-860	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:469 "F(285, 'MusicXML schema validation with libxml2', 'AG', [SK], 'T34', 'build', 'offline', ['C20-R3'], [],"			
+R-IDEA-5217	a:MG-861	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:486 "F(286, 'Independent oracles in C++, part 2: SMF reader, tempo map, visual feed and bundle',"			
+R-IDEA-5218	a:MG-862	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:402 "F(280, 'Checks batch: metric validity table, role toolsets doc and DAW report comparers', 'AG', [SK,"			
+R-IDEA-5219	a:MG-863	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:499 "F(287, 'Independent oracles in C++, part 3: statistics, ranking and small oracles', 'AG', [R +"			
+R-IDEA-5220	a:MG-864	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:516 "F(288, 'Performance, timing and campaign runners as CMake scripts', 'AG', [R + '276'], 'T34', 'build',"			
+R-IDEA-5221	a:MG-865	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:531 "F(289, 'DAW import runners and owner device checks as CMake scripts', 'AG', [R + '280'],"			
+R-IDEA-5222	a:MG-866	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:562 "F(290, 'Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest,"			
+R-IDEA-5223	a:MG-867	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:581 "F(291, 'Retire the round 3-5 migration audits and the R1/R2 frozen-history checks', 'AG', [SK], 'T34',"			
+R-IDEA-5224	a:MG-868	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:612 "F(292, 'Portability guard for the tooling', 'AG', [SK, LB], 'T34', 'build', 'offline', ['C20-R3'], [],"			
+R-IDEA-5225	a:MG-869	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:626 "F(293, 'Close: no Python or PowerShell tooling outside the allowed places, docs switched, wrappers removed',"			
+R-IDEA-5228	a:MG-783	ask	docs/lab/round6/tools/r6_themes.py:23 "th('T3', 'C02-R1, C17-R1, C15-R4, C15-R3, C20-R4',"			
+R-IDEA-5261	a:MG-721	record	docs/lab/round6/tools/blocks/a4_redteam_stats.py:12 "Former E40 (calibration by simulation of textbook"	Calibration by simulation of textbook methods still gates confirmatory entries inside the stats-validation feature	MG-721	MG-721 acceptance has no simulation-calibration check
+R-IDEA-5268	a:MG-752	record	docs/lab/round6/tools/blocks/a9_agent_session_harness.py:16 "R6-189), the operator evidence acceptance check (former R6-190), the pinned environment (former R6-192), the replay"	Replay and CLI-vs-MCP parity censuses run as registered experiments under the harness item	MG-752	No registered entry covers the replay or parity census after the fold
+R-IDEA-5273	a:MG-787	record	docs/lab/round6/tools/blocks/a2_autonomous_production.py:5 "Rework 2026-12-03 (lead D4): E21 (repair vs"	Repair-vs-resample and stop-rule ablations stay testable inside the merged stop-rule feature	MG-787	No registered entry measures repair vs resample after the rework
+R-IDEA-5274	a:MG-788	record	docs/lab/round6/tools/blocks/a2_autonomous_production.py:518 "'contrast (shared bible vs independent songs; the former E12 entry is removed) and analyses it"	Shared bible vs independent songs is measured once, inside E31	MG-788	E31's registered analysis has no shared-bible contrast
+R-IDEA-5276	a:MG-783	record	docs/lab/round6/tools/r6_experiments.py:6 "and E16 are removed (E16 is folded into E02 as its recorded-plan stratum); the recorded-LLM"	Recorded plans are analysed as the E02 stratum, not a separate entry	MG-783	E02's registration has no recorded-plan stratum
+R-IDEA-5277	a:MG-774	record	docs/lab/round6/tools/blocks/a10_recorded_llm.py:20 "R6-228, R6-229); the X5 rerun after R6-224 (former E66, R6-236) is merged into E07 as"	The X5 MIDI-export rerun is measured as E07 secondaries after the decompile fix	MG-774	E07's registration lists no X5 export secondaries
+R-IDEA-5295	a:MG-820	ask	docs/lab/round6/tools/r6_features.py:98 "BACKING_RULE = ('A claim reason counts as newly backed only through a `contrast` entry with"			
+R-IDEA-5296	a:MG-820	ask	docs/lab/round6/tools/r6_features.py:103 "ROUND_THRESHOLD = ('at least six reasons newly backed (RP-175 expects about 6-8 non-trivial primaries to"			
+R-IDEA-5297	a:MG-786	ask	docs/lab/round6/tools/r6_features.py:107 "REUSE_KEY = ('entry sha256, evidence source commit, preset, compiler full version, seeds, fixture-set hash, the"			
+R-IDEA-5298	a:MG-769	ask	docs/lab/round6/tools/r6_features.py:86 "CONFIGS = {"			
+R-IDEA-5301	a:RP-175	ask	docs/lab/round6/tools/power_recheck.py:1 "'''RP-175 Round 6 power recheck (standalone research script)."			
+R-IDEA-5302	a:MG-840	ask	docs/lab/round6/tools/blocks/a13_cpp_tooling.py:9 "with amend-round6 (MG-836 onward, no renumbering)."			
+R-IDEA-5305	a:MG-1191	ask	docs/lab/round6/tools/build_proposal.py:1 "'''Render the Round 6 proposal artefacts from one table (RP-160, RP-161, RP-162)."			
+R-IDEA-5320	a:MG-1012	ask	docs/lab/round6/tools/blocks/a1_evidence_pipeline.py:276 "'(/Brepro, path mapping) is outside this block and would be a separate product feature.')],"			
+R-IDEA-6004	a:MG-841	ask	docs/lab/process/scripts-consolidation-plan.md:89 "1. **Workflow presets.** Add the `gate` workflow preset and job-limit settings; switch CLAUDE.md, briefs and"			
+R-IDEA-6006	a:MG-842	ask	docs/lab/process/scripts-consolidation-plan.md:63 "| Build slots | `agent_slot.ps1` | `cmake -P cmake/agent_slot.cmake` (git worktree and configure through `execute_process`)"			
+R-IDEA-6011	a:MG-865	ask	docs/lab/process/scripts-consolidation-plan.md:67 "| DAW import runners | `.ps1` driving REAPER and Ableton windows | owner tools outside"			
+R-IDEA-6012	a:MG-860	ask	docs/lab/process/scripts-consolidation-plan.md:68 "| MusicXML XSD validation | `validate_musicxml.ps1` (MSXML/.NET) | C++ against libxml2 (MIT), found with `find_package(LibXml2)`"			
+R-IDEA-6013	a:MG-865	ask	docs/lab/process/scripts-consolidation-plan.md:69 "| Clean-VM check | `owner/hyperv-clean-vm.ps1` (Hyper-V module, PowerShell Direct) | stays PowerShell: the Hyper-V management"			
+R-IDEA-6014	a:MG-867	ask	docs/lab/process/scripts-consolidation-plan.md:101 "7. **Retire** the round 3-5 migration audits and frozen-history checks (owner agreed 2026-12-04), and move"			
+R-IDEA-6015	a:MG-869	ask	docs/lab/process/scripts-consolidation-plan.md:71 "| One-off measurements with no callers | `register_layout_measure.py`, `source_register_replay.py` | move to `docs/lab/eng-support/tools/` (experiments may"			
+R-IDEA-6016	a:MG-868	ask	docs/lab/process/scripts-consolidation-plan.md:103 "8. **Portability guard.** A governance test checks that `mg_repo_check`, `mg_ledger`, the oracles and the `cmake/*.cmake`"			
+R-IDEA-6017	a:MG-869	ask	docs/lab/process/scripts-consolidation-plan.md:106 "9. **Close.** `git ls-files '*.py' '*.ps1'` outside `docs/lab/` and `.specify/` lists only the Ableton Remote"			
+R-IDEA-6021	a:RP-181	ask	docs/lab/process/stale-script-refs-rp181.md:36 "- A run-instruction is text written as a step for a future reader: an imperative"			
+R-IDEA-6023	a:RP-186	record	docs/lab/process/rp186-engineering-followup.md:3 "Research hand-off for the docs layout change on branch `research/doc-layout` (RP-186, owner decision 2026-12-05)."	Code and test references are repointed to the moved docs/lab/reference pages	RP-186	No code or test reference names a moved docs path
+R-IDEA-6026	a:RP-186	ask	docs/lab/process/cleanup-2026-12/docs-inventory.md:147 "## 1. Proposed final layout"			
+R-IDEA-6101	a:RP-186	ask	docs/lab/reference/README.md:6 "| Folder | Contents |"			
+R-IDEA-6102	a:MG-143	ask	docs/lab/reference/architecture/adr/0001-qt-free-network-free-core.md:12 "`mg_core` (core, midi, theory, generators, ai, analysis, evolution, export, mgl, orchestration) includes no Qt headers,"			
+R-IDEA-6103	a:MG-143	ask	docs/lab/reference/architecture/adr/0002-mgl-in-core.md:10 "MGL is part of `mg_core` (`src/mgl`, `include/midigenesis/mgl`). It may use core modules (score, time, theory,"			
+R-IDEA-6104	a:MG-143	ask	docs/lab/reference/architecture/adr/0003-orchestration-state-in-core.md:10 "State, role contracts, typed proposals and conflict resolution are Qt-free core code. Model calls happen"			
+R-IDEA-6105	a:MG-143	ask	docs/lab/reference/architecture/adr/0004-provider-transport-in-service-layer.md:12 "`mg_qtsupport` owns provider transport, credentials, network policy, workers, playback and the library. It may depend"			
+R-IDEA-6106	a:MG-143	ask	docs/lab/reference/architecture/adr/0005-mcp-tool-service-process.md:12 "`midigenesis_mcp` is a separate executable linking the core and, where needed, the service layer; it"			
+R-IDEA-6107	a:MG-143	ask	docs/lab/reference/architecture/adr/0006-cli-and-studio-composition.md:12 "The `midigenesis` CLI links and includes only the core. The studio (`mg_gui`, `midigenesis_studio`) may depend"			
+R-IDEA-6109	a:MG-336	ask	docs/lab/reference/architecture/adr/0008-workspace-single-authority.md:16 "- The Qt-free core layer also covers src/workspace, src/pianoroll and src/timeline (and their headers), so"			
+R-IDEA-6111	a:MG-132	record	docs/lab/reference/architecture/portability.md:3 "Audit snapshot of 2026-11-29 (MG-132); spot-checked against the code 2026-12-04: line numbers and the core"	Re-audit the non-core Windows-specific sites not re-checked since 2026-11-29	MG-132	A fresh audit finds no site missing from the 2026-11-29 list
+R-IDEA-6119	a:MG-273	ask	docs/lab/reference/metrics/calibration.md:3 "API: `include/midigenesis/analysis/calibration.h` (Qt-free). Report: `metric_tool calibrate` (JSON)."			
+R-IDEA-6121	a:MG-276	ask	docs/lab/reference/metrics/evaluation-view.md:3 "Computation: `include/midigenesis/analysis/evaluation_view.h` (Qt-free, mg_core). Presentation: studio dock"			
+R-IDEA-6122	a:MG-283	ask	docs/lab/reference/metrics/preferences.md:3 "Qt-free API: `include/midigenesis/analysis/preference.h` (namespace `mg::pref`). Tests:"			
+R-IDEA-6123	a:MG-274	ask	docs/lab/reference/metrics/ranking.md:3 "API: `include/midigenesis/analysis/ranking.h` (Qt-free). Independent oracle: `mg_oracle_stats check ranking` (`tests/oracles/stats/`, C++ since MG-863)"			
+R-IDEA-6124	a:MG-647	ask	docs/lab/reference/metrics/ranking.md:49 "**One unknown policy.** Every ranker and the diagnostic obtain the value they use for an"			
+R-IDEA-6130	a:MG-484	ask	docs/lab/reference/guides/ai-composer.md:81 "Each of the 20 composer roles can run offline or use a provider profile (a"			
+R-IDEA-6131	a:MG-611	ask	docs/lab/reference/guides/ai-composer.md:95 "**Tools a model may call.** When a role uses Claude or a local Qwen model,"			
+R-IDEA-6132	a:MG-358	ask	docs/lab/reference/guides/ai-composer.md:136 "A song session's plan is a dependency graph of tasks, not 20 separate chats. Each"			
+R-IDEA-6151	a:MG-639	ask	docs/lab/reference/guides/build.md:84 "All three are on by default, change no compiled output and can be turned off"			
+R-IDEA-6161	a:MG-671	ask	docs/lab/reference/guides/campaigns.md:34 "- `theme` (optional, campaign or job; MG-671): `{'recurrenceCeiling': 0..1}`, the plan's upper bound on exact"			
+R-IDEA-6164	a:MG-221	ask	docs/lab/reference/guides/composer-session.md:40 "- **Approve**: select a staged or re-staged row and press Approve. The change is applied"			
+R-IDEA-6166	a:MG-861	ask	docs/lab/reference/guides/daw-compatibility.md:4 "`oracle.export_bundle` (the C++ oracle `mg_oracle_bundle`, tests/oracles/fileformat, MG-861) parses each exported"			
+R-IDEA-6171	a:MG-830	ask	docs/lab/reference/guides/daw-compatibility.md:44 "- Import (MG-830): markers become song sections (label from the marker text, start at the"			
+R-IDEA-6173	a:MG-1142	ask	docs/lab/reference/guides/daw-compatibility.md:75 "4. Compare with `mg_repo_check daw-ableton-reports <run dir> --write` (CTest `governance.daw_ableton_reports`)."			
+R-IDEA-6176	a:MG-336	ask	docs/lab/reference/guides/developer-architecture.md:49 "**No competing authority.** Two construct rules keep it that way: `workspace-writes-service-only` (only the service and"			
+R-IDEA-6190	a:MG-256	ask	docs/lab/reference/guides/generator-browser.md:1 "# Generator browser (MG-256)"			
+R-IDEA-6191	a:MG-256	ask	docs/lab/reference/guides/generator-browser.md:52 "## Command line"			
+R-IDEA-6192	a:MG-653	ask	docs/lab/reference/guides/generator-browser.md:64 "MG-653 parameter integrity: every `--param` value and the `--seed`, `--start-bar` and `--bars` options must be"			
+R-IDEA-6193	a:MG-254	ask	docs/lab/reference/guides/generator-pipelines.md:1 "# Generator pipelines (MG-254)"			
+R-IDEA-6194	a:MG-254	ask	docs/lab/reference/guides/generator-pipelines.md:62 "## Types, determinism and provenance"			
+R-IDEA-6196	a:MG-635	ask	docs/lab/reference/guides/genre-profiles.md:89 "## Popular-song profiles (MG-635)"			
+R-IDEA-6203	a:MG-631	ask	docs/lab/reference/guides/pairwise-judge.md:1 "# Two-order pairwise judge (MG-631)"			
+R-IDEA-6204	a:MG-631	ask	docs/lab/reference/guides/pairwise-judge.md:19 "## Flip rate per provider"			
+R-IDEA-6205	a:MG-631	ask	docs/lab/reference/guides/pairwise-judge.md:43 "## Real judges (Claude, local Qwen)"			
+R-IDEA-6207	a:MG-585	ask	docs/lab/reference/guides/privacy-security.md:15 "### AI offered first, nothing sent before you accept (MG-585)"			
+R-IDEA-6208	a:MG-341	ask	docs/lab/reference/guides/privacy-security.md:31 "- **No automatic resend of uncertain requests.** A request whose outcome is unknown is never"			
+R-IDEA-6211	a:MG-489	ask	docs/lab/reference/guides/privacy-security.md:64 "Everything a model returns is untrusted. Before musical code sees it, an answer that calls"			
+R-IDEA-6212	a:MG-488	ask	docs/lab/reference/guides/privacy-security.md:68 "## What is sent and what is not"			
+R-IDEA-6220	a:MG-576	ask	docs/lab/reference/guides/privacy-security.md:213 "## Source facts"			
+R-IDEA-6231	a:MG-596	ask	docs/lab/reference/guides/professional.md:250 "### Panels added to the pages in Round 4"			
+R-IDEA-6235	a:MG-634	ask	docs/lab/reference/guides/prompt-aliases.md:1 "# Prompt aliases: which words choose a preset"			
+R-IDEA-6238	a:MG-064	ask	docs/lab/reference/guides/prompt-aliases.md:54 "## How the tempo is read"			
+R-IDEA-6240	a:MG-634	ask	docs/lab/reference/guides/prompt-aliases.md:74 "## Analysis profile"			
+R-IDEA-6241	a:MG-495	ask	docs/lab/reference/guides/provider-privacy-notice.md:1 "# Provider privacy notice"			
+R-IDEA-6244	a:MG-179	ask	docs/lab/reference/guides/provider-privacy-notice.md:53 "**Recipient:** whatever program listens at the endpoint you configured, by default `http://127.0.0.1:1234/v1`"			
+R-IDEA-6247	a:MG-179	ask	docs/lab/reference/guides/provider-privacy-notice.md:109 "## Offline native algorithms"			
+R-IDEA-6248	a:MG-482	ask	docs/lab/reference/guides/provider-operations.md:13 "## One provider pipeline for every request (MG-482)"			
+R-IDEA-6249	a:MG-585	ask	docs/lab/reference/guides/provider-operations.md:38 "### Online-offer default (MG-585)"			
+R-IDEA-6252	a:MG-486	ask	docs/lab/reference/guides/provider-operations.md:71 "### Consent on every path (MG-486)"			
+R-IDEA-6253	a:MG-587	ask	docs/lab/reference/guides/provider-operations.md:93 "## Connect Claude in one step (MG-587)"			
+R-IDEA-6254	a:MG-588	ask	docs/lab/reference/guides/provider-operations.md:144 "## Automatic parameters (MG-588)"			
+R-IDEA-6256	a:MG-176	ask	docs/lab/reference/guides/provider-operations.md:245 "## Cost and rate budget (MG-176)"			
+R-IDEA-6258	a:MG-485	ask	docs/lab/reference/guides/provider-operations.md:299 "### Workspace budget ledger (MG-485)"			
+R-IDEA-6262	a:MG-181	ask	docs/lab/reference/guides/provider-operations.md:455 "### Real provider smoke: one approved Claude request and the local model (MG-181)"			
+R-IDEA-6265	a:MG-180	ask	docs/lab/reference/guides/provider-operations.md:578 "## Session audit and replay (MG-180)"			
+R-IDEA-6268	a:MG-493	ask	docs/lab/reference/guides/provider-operations.md:659 "### Provider failover policy (MG-493)"			
+R-IDEA-6269	a:MG-590	ask	docs/lab/reference/guides/provider-operations.md:678 "### Connection status and offline fallback (MG-590)"			
+R-IDEA-6270	a:MG-591	ask	docs/lab/reference/guides/provider-operations.md:695 "### AI settings page: key, local model, what is sent (MG-591)"			
+R-IDEA-6271	a:MG-494	ask	docs/lab/reference/guides/provider-operations.md:715 "## Resume after an interruption (MG-494)"			
+R-IDEA-6272	a:MG-604	ask	docs/lab/reference/guides/quickstart.md:8 "Every step names commands as they appear in the current studio. CTest `docs.round4_guide_mg604` (and"			
+R-IDEA-6277	a:MG-611	ask	docs/lab/reference/guides/quickstart.md:100 "### Step 7: Generate the song"			
+R-IDEA-6278	a:MG-454	ask	docs/lab/reference/guides/quickstart.md:123 "### Step 8: Approve the changes"			
+R-IDEA-6279	a:MG-594	ask	docs/lab/reference/guides/quickstart.md:135 "### Step 9: Edit notes and chords"			
+R-IDEA-6283	a:MG-288	ask	docs/lab/reference/guides/regression-library.md:1 "# Musical regression library (MG-288)"			
+R-IDEA-6285	a:MG-288	ask	docs/lab/reference/guides/regression-library.md:45 "## Contrasts (14, not re-pinnable)"			
+R-IDEA-6286	a:MG-288	ask	docs/lab/reference/guides/regression-library.md:68 "## Intentional exceptions (3, not re-pinnable)"			
+R-IDEA-6289	a:MG-640	ask	docs/lab/reference/guides/song-and-album.md:1 "# Making a full song and an album (MG-640)"			
+R-IDEA-6290	a:MG-640	ask	docs/lab/reference/guides/song-and-album.md:10 "Three rules run through the whole chapter:"			
+R-IDEA-6292	a:MG-619	ask	docs/lab/reference/guides/song-and-album.md:84 "### S1.5 Lint before compiling"			
+R-IDEA-6301	a:MG-642	record	docs/lab/reference/guides/song-and-album.md:243 "One full song has been made with real providers (the real song production check, run"	Budget guidance is scaled from measured real-song runs, with an EP before an album	MG-642	A second measured song costs within the scaled estimate of the earlier research figures
+R-IDEA-6304	a:MG-731	ask	docs/lab/reference/guides/song-and-album.md:264 "Two prompt-kit requests exist in the core but no command runs them yet: the album"			
+R-IDEA-6305	a:MG-121	ask	docs/lab/reference/guides/troubleshooting.md:3 "## CLI exit codes"			
+R-IDEA-6307	a:MG-856	ask	docs/lab/reference/guides/troubleshooting.md:36 "## Studio does not start: missing DLLs or platform plugin"			
+R-IDEA-6312	a:MG-404	ask	docs/lab/reference/guides/troubleshooting.md:96 "## Layout and settings"			
+R-IDEA-6317	a:MG-668	ask	docs/lab/reference/guides/tutorial.md:70 "`midigenesis adherence ref.mgproj --brief brief.json` checks the piece against a brief and prints one JSON"			
+R-IDEA-6323	a:MG-130	ask	docs/lab/reference/guides/visual-bridge.md:21 "## API"			
+R-IDEA-6324	a:MG-131	ask	docs/lab/reference/guides/visual-bridge.md:55 "## Audiovisual export"			
+R-IDEA-6325	a:MG-861	ask	docs/lab/reference/guides/visual-bridge.md:70 "## Sample adapter"			
+R-IDEA-6326	a:MG-296	ask	docs/lab/reference/guides/visual-bridge.md:78 "## Visual feed `midigenesis.visual-feed`, version 1 (MG-296)"			
+R-IDEA-6327	a:MG-296	ask	docs/lab/reference/guides/visual-bridge.md:7 "> **Integration status.**"			
+R-IDEA-6335	a:MG-334	ask	docs/lab/reference/guides/workspace-cli.md:76 "## Song library (MG-334)"			
+R-IDEA-6336	a:MG-335	ask	docs/lab/reference/guides/workspace-cli.md:101 "## Workspace health (MG-335)"			
+R-IDEA-6339	a:MG-878	ask	docs/lab/reference/guides/workspace-cli.md:169 "`--title` the song keeps the reference study's title ('Five-minute seven-track study'), so pass one. `compose`"			
+R-IDEA-6341	a:MG-654	ask	docs/lab/reference/guides/workspace-cli.md:185 "## Merging and promoting from the command line"			
+R-IDEA-6344	a:MG-572	ask	docs/lab/reference/guides/workspace-format.md:8 "Every `mg-verify` example below is run by CTest `docs.check` against the built `midigenesis_ws` in an"			
+R-IDEA-6347	a:MG-645	ask	docs/lab/reference/guides/workspace-format.md:57 "| 0009 | `0009_revision_engine_version.sql` | `revisions.engine_version` | The engine version (`midigenesis <version>`) that produced each"			
+R-IDEA-6353	a:MG-352	ask	docs/lab/reference/guides/workspace-format.md:133 "## Schema upgrades"			
+R-IDEA-6355	a:MG-572	ask	docs/lab/reference/guides/workspace-format.md:144 "## Restore procedure"			
+R-IDEA-6357	a:MG-684	ask	docs/lab/reference/cli/command-catalog.md:1 "# Studio command catalog"			
+R-IDEA-6358	a:MG-876	ask	docs/lab/reference/cli/command-catalog.md:10715 "'counts': {"			
+R-IDEA-6360	a:MG-738	ask	docs/lab/reference/cli/cookbook-experiments.md:1 "# Studio CLI experiment cookbook"			
+R-IDEA-6361	a:MG-720	ask	docs/lab/reference/cli/cookbook-experiments.md:24 "### ablation"			
+R-IDEA-6362	a:MG-720	ask	docs/lab/reference/cli/cookbook-experiments.md:37 "### calibration"			
+R-IDEA-6363	a:MG-697	ask	docs/lab/reference/cli/cookbook-experiments.md:55 "### persistence"			
+R-IDEA-6365	a:MG-720	ask	docs/lab/reference/cli/cookbook-experiments.md:123 "### provider-fault-grid"			
+R-IDEA-6367	a:MG-691	ask	docs/lab/reference/cli/cookbook-experiments.md:141 "### album"			
+R-IDEA-6368	a:MG-662	ask	docs/lab/reference/cli/studio-cli.md:1 "# Studio command line (`studio` command family, `mg.studio.cli/1`)"			
+R-IDEA-6369	a:MG-662	ask	docs/lab/reference/cli/studio-cli.md:28 "Run options:"			
+R-IDEA-6370	a:MG-668	ask	docs/lab/reference/cli/studio-cli.md:78 "| `adherence --plan PLAN [--brief BRIEF.json] --score FILE` | MG-668: per-field adherence of the plan"			
+R-IDEA-6371	a:MG-667	ask	docs/lab/reference/cli/studio-cli.md:80 "| `analyze seeds --spec PLAN --n N` | MG-667: realises the MGL plan PLAN (`.mgl`/`.json`)"			
+R-IDEA-6372	a:MG-677	ask	docs/lab/reference/cli/studio-cli.md:81 "| `audit export <audit file> --out FILE [--overwrite] [--params '{'prices':[...]}']` | needs no song (`--project`/`--input`"			
+R-IDEA-6373	a:MG-685	ask	docs/lab/reference/cli/studio-cli.md:82 "| `provider list`, `provider show <class>`, `provider select --provider SPEC` | MG-685: provider classes (offline"			
+R-IDEA-6375	a:MG-1101	ask	docs/lab/reference/cli/studio-cli.md:87 "| `toolsafety limits` | MG-704: report `mg.toolsafety.limits` of 13 scripted mock runs (8 adversarial: never_ends,"			
+R-IDEA-6377	a:MG-662	ask	docs/lab/reference/cli/studio-cli.md:107 "## Exit codes"			
+R-IDEA-6378	a:MG-732	ask	docs/lab/reference/cli/parity-report.md:1 "# CLI-GUI service-seam parity report (MG-732)"			
+R-IDEA-6380	a:MG-896	ask	docs/lab/reference/cli/parity-report.md:28 "| `studio:consent record` | `consent record` | `src/gui/ai_connection.cpp`: `consentStore().grant(` | `src/cli/studio_provider.cpp`: `setViewPreference(` | the CLI"			
+R-IDEA-6383	a:MG-893	ask	docs/lab/reference/cli/parity-report.md:19 "| `export` | exporter::exportBundle with the studio window's BundleOptions (originalityScreen, no reference sources; src/export/package.cpp) |"			
+R-IDEA-6384	a:MG-893	ask	docs/lab/reference/cli/parity-report.md:63 "## Studio action audit rows the parity map disagrees with"			
+R-IDEA-6385	a:MG-694	ask	docs/lab/reference/cli/studio-action-audit.md:1 "# Studio action audit"			
+R-IDEA-6387	a:MG-805	ask	docs/lab/reference/cli/studio-action-audit.md:318 "| E59 | `studio analyze` | analyze | studio | analyze |"			
+R-IDEA-6388	a:MG-201	ask	docs/lab/reference/mcp/end-to-end.md:5 "## Two kinds of evidence, kept apart"			
+R-IDEA-6389	a:MG-201	record	docs/lab/reference/mcp/end-to-end.md:10 "| Real Claude client | A real host connects to the installed server, sees the"	Keep a pinned-hash repeat recipe for the real Claude Code session and repeat it on new builds	MG-201	The repeat recipe on the current installed server fails to list the six tools
+R-IDEA-6391	a:MG-198	ask	docs/lab/reference/mcp/host-configuration.md:1 "# Registering the MidiGenesis MCP server with Claude Code and Claude Desktop"			
+R-IDEA-6392	a:MG-198	record	docs/lab/reference/mcp/host-configuration.md:27 "for a directly registered server it was observed on 2026-11-30 (an allow-list with dotted names"	The printed allow-list is generated from the registry with dots replaced by underscores	MG-198	A host shows dotted tool names for a directly registered server
+R-IDEA-6393	a:MG-198	ask	docs/lab/reference/mcp/host-configuration.md:32 "## 1. Install a copy outside the build tree"			
+R-IDEA-6394	a:MG-182	ask	docs/lab/reference/mcp/protocol.md:1 "# MidiGenesis MCP protocol pin and compatibility matrix"			
+R-IDEA-6395	a:MG-182	ask	docs/lab/reference/mcp/protocol.md:58 "## Compatibility matrix"			
+R-IDEA-6396	a:MG-184	ask	docs/lab/reference/mcp/protocol.md:91 "## Running the server (MG-184)"			
+R-IDEA-6397	a:MG-183	ask	docs/lab/reference/mcp/protocol.md:99 "## Tools (MG-183)"			
+R-IDEA-6398	a:MG-185	ask	docs/lab/reference/mcp/protocol.md:129 "## Workspace sessions (MG-185)"			
+R-IDEA-6399	a:MG-186	ask	docs/lab/reference/mcp/protocol.md:152 "## Inspection tools (MG-186)"			
+R-IDEA-6400	a:MG-187	ask	docs/lab/reference/mcp/protocol.md:170 "## Generator tools (MG-187)"			
+R-IDEA-6401	a:MG-188	ask	docs/lab/reference/mcp/protocol.md:195 "## Harmony tools (MG-188)"			
+R-IDEA-6402	a:MG-189	ask	docs/lab/reference/mcp/protocol.md:215 "## Melody tools (MG-189)"			
+R-IDEA-6403	a:MG-190	ask	docs/lab/reference/mcp/protocol.md:234 "## Rhythm tools (MG-190)"			
+R-IDEA-6404	a:MG-191	ask	docs/lab/reference/mcp/protocol.md:254 "## Arrangement tools (MG-191)"			
+R-IDEA-6406	a:MG-193	ask	docs/lab/reference/mcp/protocol.md:301 "## Evolution tools (MG-193)"			
+R-IDEA-6407	a:MG-194	ask	docs/lab/reference/mcp/protocol.md:320 "## Transactional edit tools (MG-194)"			
+R-IDEA-6408	a:MG-195	ask	docs/lab/reference/mcp/protocol.md:343 "## Audio and export tools (MG-195)"			
+R-IDEA-6409	a:MG-196	ask	docs/lab/reference/mcp/protocol.md:364 "## Permissions (MG-196)"			
+R-IDEA-6410	a:MG-197	ask	docs/lab/reference/mcp/protocol.md:387 "## Resources and prompts (MG-197)"			
+R-IDEA-6413	a:MG-199	ask	docs/lab/reference/mcp/protocol.md:414 "## Bounds, quotas and fuzzing (MG-199)"			
+R-IDEA-6414	a:MG-651	ask	docs/lab/reference/mcp/protocol.md:454 "Goldens (MG-651): the stdio goldens are structural. Protocol shape stays exact; a `tools/list` reply stores"			
+R-IDEA-6415	a:MG-200	ask	docs/lab/reference/mcp/protocol.md:461 "## Tool catalog and count target (MG-200)"			
+R-IDEA-6416	a:MG-626	ask	docs/lab/reference/mcp/protocol.md:476 "## Authoring and keeping work (MG-626)"			
+R-IDEA-6417	a:MG-627	ask	docs/lab/reference/mcp/protocol.md:501 "## Usability (MG-627)"			
+R-IDEA-6422	a:MG-724	ask	docs/lab/reference/mgl/grammar.md:10 "The machine-readable grammar generated from the parser's production table is `docs/mgl/grammar/mgl-1.ebnf`"			
+R-IDEA-6423	a:MG-163	ask	docs/lab/reference/mgl/model-reference.md:1 "# MGL 1 quick reference"			
+R-IDEA-6424	a:MG-164	ask	docs/lab/reference/mgl/coverage-matrix.md:1 "# MGL 1 construct coverage matrix"			
+R-IDEA-6427	a:MG-619	ask	docs/lab/reference/mgl/README.md:45 "`validate --lint` (MG-619) also runs the plan lint before any compile: role gate ranges and"			
+R-IDEA-6428	a:MG-638	ask	docs/lab/reference/mgl/README.md:52 "`registers` (MG-638) plans registers for the whole mix: it suggests a REGISTER band per pitched"			
+R-IDEA-6429	a:MG-158	ask	docs/lab/reference/mgl/README.md:62 "## A plan from start to finish"			
+R-IDEA-6430	a:MG-617	ask	docs/lab/reference/mgl/README.md:103 "## Section overrides and per-section themes"			
+R-IDEA-6434	a:MG-894	ask	docs/lab/reference/mgl/grammar.md:105 "`BRIDGE`, `OUTRO` ...). `ENERGY a TO b` ramps note velocities across the section. `TENSION` (0..1)"			
+R-IDEA-6435	a:MG-152	ask	docs/lab/reference/mgl/grammar.md:146 "- `MODULATE` (repeatable) changes the key from the given bar on, so later roman numerals"			
+R-IDEA-6437	a:MG-295	ask	docs/lab/reference/production/midi-production-export.md:1 "# Production MIDI export (MG-295)"			
+R-IDEA-6438	a:MG-295	ask	docs/lab/reference/production/midi-production-export.md:17 "## Articulation maps"			
+R-IDEA-6439	a:MG-295	ask	docs/lab/reference/production/midi-production-export.md:41 "## Controller lanes"			
+R-IDEA-6440	a:MG-861	ask	docs/lab/reference/production/midi-production-export.md:68 "## Verification"			
+R-IDEA-6441	a:MG-1091	ask	docs/lab/reference/production/daw-import-checklist.md:1 "# DAW import checklist (MG-295)"			
+R-IDEA-6457	a:MG-135	ask	docs/lab/reference/root/README.md:51 "**Research preview**, version 0.1.0, native Windows x64. **No release has been published: distribution is on"			
+R-IDEA-6459	a:MG-104	record	docs/lab/reference/root/README.md:74 "| DAW import | REAPER 7.86 import observed (MG-104, MG-295); other DAWs are not checked."	Check production-export import in a DAW other than REAPER, by script	MG-104	An import check in a second DAW is already recorded
+R-IDEA-6461	a:MG-138	record	docs/lab/reference/root/README.md:77 "| Removed scope | Specialized neural music models were removed in round 2 (MG-138); none"	A guard keeps specialized neural model paths out of the build and runtime	MG-138	A repository scan finds a bundled or downloaded neural model path
+R-IDEA-6464	a:MG-277	ask	docs/lab/reference/evolution/mutation-catalog.md:1 "# Mutation catalog (MG-277, `mg.mutations.v1`)"			
+R-IDEA-6466	a:MG-278	ask	docs/lab/reference/evolution/mutation-catalog.md:72 "# Crossover catalog (MG-278, `mg.crossover.v1`)"			
+R-IDEA-6467	a:MG-279	ask	docs/lab/reference/evolution/mutation-catalog.md:104 "# Diversity search (MG-279, research candidates)"			
+R-IDEA-6468	a:MG-280	ask	docs/lab/reference/evolution/mutation-catalog.md:134 "# Local refinement (MG-280)"			
+R-IDEA-6469	a:MG-281	ask	docs/lab/reference/evolution/mutation-catalog.md:159 "# Critic-guided evolution (MG-281)"			
+R-IDEA-6471	a:MG-282	ask	docs/lab/reference/evolution/mutation-catalog.md:193 "# Staged campaigns (MG-282)"			
+R-IDEA-6472	a:MG-636	ask	docs/lab/reference/catalog/engine-limits.md:1 "# Engine limits (MG-636)"			
+R-IDEA-6473	a:MG-636	ask	docs/lab/reference/catalog/engine-limits.md:16 "## Per-section fallback"			
+R-IDEA-6476	a:MG-059	ask	docs/lab/reference/catalog/strategies.md:1 "# Algorithm catalog (MG-059)"			
+R-IDEA-6478	a:MG-275	ask	docs/lab/reference/metrics/metric-catalog.md:1 "# Metric catalog (mg.metrics.v1)"			
+R-IDEA-6479	a:MG-275	ask	docs/lab/reference/metrics/metric-catalog.md:136 "## Catalog target (MG-275)"			
+R-IDEA-6480	a:MG-273	ask	docs/lab/reference/metrics/metric-catalog.md:5 "Metric values are explained estimates of measurable properties, not measures of musical taste or quality."			
+R-IDEA-6492	a:MG-1011	ask	docs/lab/agents/build-engineer.md:87 "(cited line is blank)"			
+R-IDEA-6512	a:MG-876	record	docs/lab/agents/research-lead.md:58 "the experiment work, so E52 runs without the `as` arm; E64's format-loss rule and card"	Once MG-876 verifies the as profile, run E52's as arm as a labelled exploratory addendum	MG-876	The verified as profile gives the same E52 result as the registered arms
+R-IDEA-6516	a:RP-031	ask	docs/lab/agents/research-lead.md:89 "- After the freeze: RP-031 (exploratory, 40 USD, newest Opus, protocol frozen first, mock and"			
+R-IDEA-6553	a:MG-218	ask	docs/lab/design/orchestration/agent-coordination.md:5 "## Role contracts"			
+R-IDEA-6555	a:MG-218	ask	docs/lab/design/orchestration/agent-coordination.md:64 "## Merge rules (reviewer)"			
+R-IDEA-6556	a:MG-218	ask	docs/lab/design/orchestration/agent-coordination.md:91 "## Budgets"			
+R-IDEA-6558	a:MG-202	ask	docs/lab/design/orchestration/composition-state.md:1 "# Composition state (MG-202)"			
+R-IDEA-6559	a:MG-202	ask	docs/lab/design/orchestration/composition-state.md:47 "## History and bounds"			
+R-IDEA-6560	a:MG-220	ask	docs/lab/design/orchestration/context-compression.md:1 "# Context compression (MG-220)"			
+R-IDEA-6561	a:MG-220	ask	docs/lab/design/orchestration/context-compression.md:58 "## Exact-note retrieval"			
+R-IDEA-6562	a:MG-208	ask	docs/lab/design/orchestration/bass-specialist.md:5 "## Review (`analyseBass`)"			
+R-IDEA-6563	a:MG-208	ask	docs/lab/design/orchestration/bass-specialist.md:34 "## Candidates (`proposeBassLines`)"			
+R-IDEA-6564	a:MG-210	ask	docs/lab/design/orchestration/counterpoint-specialist.md:5 "## Voice pairs"			
+R-IDEA-6565	a:MG-210	ask	docs/lab/design/orchestration/counterpoint-specialist.md:53 "## Two-voice passages (`proposeCounterpoint`)"			
+R-IDEA-6567	a:MG-219	ask	docs/lab/design/orchestration/critique-iteration.md:1 "# Critique iteration (MG-219)"			
+R-IDEA-6568	a:MG-219	ask	docs/lab/design/orchestration/critique-iteration.md:54 "## Traceability and rollback"			
+R-IDEA-6569	a:MG-212	ask	docs/lab/design/orchestration/expression-specialist.md:5 "## Review (`analyseExpression`)"			
+R-IDEA-6570	a:MG-212	ask	docs/lab/design/orchestration/expression-specialist.md:43 "## Shapes (`proposeExpression`)"			
+R-IDEA-6572	a:MG-214	ask	docs/lab/design/orchestration/form-specialist.md:5 "## Measurement"			
+R-IDEA-6573	a:MG-214	ask	docs/lab/design/orchestration/form-specialist.md:45 "## Devices (`proposeForm`)"			
+R-IDEA-6574	a:MG-215	ask	docs/lab/design/orchestration/genre-specialist.md:1 "# Genre specialist (MG-215)"			
+R-IDEA-6575	a:MG-215	ask	docs/lab/design/orchestration/genre-specialist.md:44 "## Transparent exceptions"			
+R-IDEA-6576	a:MG-215	ask	docs/lab/design/orchestration/genre-specialist.md:72 "## No imitation"			
+R-IDEA-6577	a:MG-206	ask	docs/lab/design/orchestration/harmony-specialist.md:5 "## Review"			
+R-IDEA-6578	a:MG-206	ask	docs/lab/design/orchestration/harmony-specialist.md:39 "## Progression candidates"			
+R-IDEA-6579	a:MG-216	ask	docs/lab/design/orchestration/independent-critic.md:1 "# Independent critic (MG-216)"			
+R-IDEA-6582	a:MG-203	ask	docs/lab/design/orchestration/lead-composer.md:1 "# Lead composer role (MG-203)"			
+R-IDEA-6584	a:MG-205	ask	docs/lab/design/orchestration/melody-specialist.md:1 "# Melody specialist role (MG-205)"			
+R-IDEA-6585	a:MG-205	ask	docs/lab/design/orchestration/melody-specialist.md:28 "## Constrained revision"			
+R-IDEA-6586	a:MG-204	ask	docs/lab/design/orchestration/music-theorist.md:1 "# Music theorist role (MG-204)"			
+R-IDEA-6587	a:MG-204	ask	docs/lab/design/orchestration/music-theorist.md:38 "## Proposal"			
+R-IDEA-6588	a:MG-211	ask	docs/lab/design/orchestration/orchestrator.md:5 "## Instruments and layers"			
+R-IDEA-6589	a:MG-211	ask	docs/lab/design/orchestration/orchestrator.md:46 "## Candidates (`proposeOrchestration`)"			
+R-IDEA-6591	a:MG-209	ask	docs/lab/design/orchestration/percussion-specialist.md:5 "## Playability review (`analysePercussion`)"			
+R-IDEA-6592	a:MG-209	ask	docs/lab/design/orchestration/percussion-specialist.md:27 "## Grooves (`proposeGrooves`)"			
+R-IDEA-6595	a:MG-217	ask	docs/lab/design/orchestration/revision-specialist.md:1 "# Revision specialist (MG-217)"			
+R-IDEA-6597	a:MG-207	ask	docs/lab/design/orchestration/rhythm-specialist.md:1 "# Rhythm specialist (MG-207)"			
+R-IDEA-6598	a:MG-207	ask	docs/lab/design/orchestration/rhythm-specialist.md:63 "## Candidates (`proposeRhythms`)"			
+R-IDEA-6599	a:MG-213	ask	docs/lab/design/orchestration/transition-specialist.md:1 "# Transition specialist (MG-213)"			
+R-IDEA-6600	a:MG-213	ask	docs/lab/design/orchestration/transition-specialist.md:39 "## Window bridges (`proposeTransitions`)"			
+R-IDEA-6606	a:MG-630	ask	docs/lab/prompt-kit/02-tracklist-arc.md:58 "4. Later (after S3): the same arc checks recomputed from measured per-track density/tempo (EP-9); the"			
+R-IDEA-6610	a:MG-625	ask	docs/lab/prompt-kit/04-s1-mgl-plan.md:58 "## Repair (max 1; product currently sends codes only)"			
+R-IDEA-6613	a:MG-703	ask	docs/lab/prompt-kit/05-s2-hook-themes.md:74 "| originality | no 4+ bar exact copy of another theme in the song except"			
+R-IDEA-6616	a:MG-622	ask	docs/lab/prompt-kit/06-s5-critique-diff.md:80 "5. Accept the candidate only if a failing fact improves and no other fact leaves"			
+R-IDEA-6617	a:MG-631	ask	docs/lab/prompt-kit/07-pairwise-judge.md:1 "# K7 Pairwise judge (both orders)"			
+R-IDEA-6618	a:RP-223	record	docs/lab/prompt-kit/README.md:1 "Merged into [songwriter-guide.md](../songwriter-guide.md#merged-from-docslabprompt-kitreadmemd-rp-223-wave-1-2026-12-10) on 2026-12-10 (RP-223 wave 1); history is in git."			
+R-IDEA-6619	a:MG-632	ask	docs/lab/owner/listening-loop.md:1 "# Owner preference loop: blind A/B listening sheets (MG-632)"			
+R-IDEA-6620	a:MG-632	ask	docs/lab/owner/listening-loop.md:55 "## 4. Into the song (optional)"			
+R-IDEA-6621	a:MG-865	ask	docs/lab/owner/owner-validation.md:1 "# Owner validation scripts"			
+R-IDEA-6624	a:MG-865	ask	docs/lab/owner/owner-validation.md:79 "## cmake/owner/midi_device_check.cmake (MG-521, MG-523)"			
+R-IDEA-6625	a:MG-865	ask	docs/lab/owner/owner-validation.md:108 "## DAW import runners (MG-104, MG-295, MG-526)"			
+R-IDEA-6627	a:MG-252	ask	docs/lab/catalog/integration.md:1 "# Catalog integration report (MG-252)"			
+R-IDEA-6629	a:MG-253	ask	docs/lab/catalog/semantic-diversity.md:1 "# Multi-seed semantic diversity (MG-253)"			
+R-IDEA-6630	a:MG-253	ask	docs/lab/catalog/semantic-diversity.md:254 "- Procedure if one is ever found: disable it in the builtin registry (`GeneratorRegistry::setEnabled(id, false)`"			
+R-IDEA-6634	a:MG-623	ask	docs/lab/songs/fit.py:1 "'''Lab helper: melody-chord fit per track of a compiled .mgproj (prototype of an R5-E style"			
+R-IDEA-6635	a:MG-617	ask	docs/lab/songs2/melody.py:1 "'''Lab helper: song-level melody metrics over ALL melody tracks merged (lab prototype; product analysis reads"			
+R-IDEA-6636	a:MG-638	ask	docs/lab/songs2/collide.py:1 "'''Lab helper: which track pairs cause arrangement.register_collisions (notes overlapping in time within 2 semitones"			
+R-IDEA-6637	a:MG-619	ask	docs/lab/songs2/build.py:132 "# ---------------------------------------------------------------- offline theme checker"			
+R-IDEA-6647	a:RP-223	record	docs/lab/mg621-sentence/README.md:1 "Merged into [technical-report.md](../paper/technical-report.md#merged-from-docslabmg621-sentencereadmemd-rp-223-wave-2-2026-12-10) on 2026-12-10 (RP-223 wave 2); history is in git."			
+R-IDEA-6648	a:MG-691	ask	docs/lab/p1/extract.py:1 "'''Research tool (pilot P1): export the head score of an aisong workspace to .mgproj and"			
+R-IDEA-6649	a:MG-255	ask	docs/lab/cycles/c01_lead_pop_bands/brief.json:1 "{"			
+R-IDEA-6652	a:MG-1184	ask	docs/lab/history-words/engineering-allow-list.tsv:1 "# MG-1184 engineering allow-list (same three columns as research-allow-list.tsv; the allow-list in force is the"			
+R-IDEA-6653	a:MG-1185	ask	docs/lab/history-words/engineering-ratchet.tsv:1 "# MG-1185 no-growth ratchet: allowed live lines and live paths per area (MG-1184 areas). Values"			
+R-IDEA-6655	a:RP-235	record	docs/lab/history-words/wave-1-record.md:1 "# RP-233 wave 1: round words in live research docs"			
+R-IDEA-7000	a:RP-004	ask	docs/lab/paper/protocol.md:4 "Use OpenAlex Works search (https://help.openalex.org/api/ and https://help.openalex.org/api/authentication/), Crossref, Semantic Scholar, arXiv, ACL Anthology, ISMIR, ACM"			
+R-IDEA-7002	a:RP-180	ask	docs/lab/paper/search-design.md:31 "- Retracted works, checked via Crossref `update-to` / relation fields when the work is a"			
+R-IDEA-7004	a:RP-027	ask	docs/lab/paper/protocol.md:14 "evidence-register.json: each work has id, title, authors, year, venue, DOI, OpenAlex ID if available, canonical"			
+R-IDEA-7012	a:RP-187	record	docs/lab/paper/README.md:218 "2026-12-05: engineering rewrote the repository history (owner-directed), so every commit has a new id; file"	A check confirms re-pointed commit ids and refreshed hashes in frozen files resolve	RP-187	A frozen research file still names a pre-rewrite commit id that does not resolve
+R-IDEA-7023	a:MG-769	record	docs/lab/paper/deviations.md:52 "8. **Preregistration is internal, and the X4 harness was committed after the X4 run.**"	Harness and analysis scripts are committed before the first logged run, checked at the freeze	MG-769	A registered entry's freeze record shows its script committed after its first logged run
+R-IDEA-7024	a:MG-653	record	docs/lab/paper/deviations.md:79 "13. **X3 levels were truncated to integers.** `density` is an integer parameter (catalog: min 1,"	Integer parameters warn on or refuse fractional values, and energy acts over its full range	MG-653	preview --param density=2.2 on the current build neither refuses nor echoes 2
+R-IDEA-7029	a:MG-769	record	docs/lab/paper/deviations.md:112 "18. **Compiler version not recorded.** `preregistration.json` promised the compiler version in the artifact manifest,"	The artifact manifest records the full compiler version	MG-769	The RC1 freeze manifest has no full compiler version
+R-IDEA-7036	a:MG-1078	record	docs/lab/paper/deviations.md:203 "25. **2026-12-08, X38 Phase B: an accidental partial MG-375 run, and the MG-286 Claude tools"	real_validation fullsong gets a real no-send dry run checked by a transport spy	MG-1078	fullsong --dry-run yes sends zero requests on the current build
+R-IDEA-7053	a:MG-1102	ask	docs/lab/paper/findings-backlog.md:91 "### FB-002 Lock and edit-cost oracle, pinned goldens and mutation log (S-2 + S-7)"			
+R-IDEA-7055	a:MG-1047	ask	docs/lab/paper/findings-backlog.md:125 "### FB-005 Exact McNemar in the C++ stats oracle (S-5)"			
+R-IDEA-7057	a:MG-1103	ask	docs/lab/paper/findings-backlog.md:147 "### FB-007 Negative and positive controls (S-10)"			
+R-IDEA-7062	a:MG-1101	ask	docs/lab/paper/findings-backlog.md:266 "### FB-018 Final turn without tools at the tool-loop limit"			
+R-IDEA-7064	a:MG-1031	ask	docs/lab/paper/findings-backlog.md:289 "### FB-020 `core.redaction_long_input` near the CI time limit"			
+R-IDEA-7067	a:MG-1107	ask	docs/lab/paper/findings-backlog.md:334 "### FB-024 Two melody-line rules"			
+R-IDEA-7071	a:MG-1108	ask	docs/lab/paper/findings-backlog.md:379 "### FB-028 Minor-key plan realised with a raised third (E57, P001, seed 2026)"			
+R-IDEA-7072	a:MG-876	ask	docs/lab/paper/findings-backlog.md:411 "### FB-031 Verified third key profile (`as`) and estimator accuracy"			
+R-IDEA-7073	a:MG-634	ask	docs/lab/paper/findings-backlog.md:421 "### FB-032 Prose genre followed or announced (X2)"			
+R-IDEA-7079	a:MG-1109	ask	docs/lab/paper/findings-backlog.md:648 "### FB-071 No paid scoped route; one builder with S, W and S-nolock modes"			
+R-IDEA-7081	a:MG-1110	ask	docs/lab/paper/findings-backlog.md:735 "### FB-076 Home of the brief overlap-audit tool (R14 D9)"			
+R-IDEA-7082	a:MG-902	ask	docs/lab/paper/findings-backlog.md:750 "### FB-077 Holm fill step uses `studio stats adjust`"			
+R-IDEA-7086	a:MG-653	record	docs/lab/paper/adversarial-review.md:318 "**M4. X3: the step function is truncation.**"	Integer-only engine parameters refuse or warn on fractional values	MG-653	preview --param density=2.2 is refused or echoes 2 on the frozen build
+R-IDEA-7087	a:MG-665	record	docs/lab/paper/adversarial-review.md:300 "**M2. X5: the losses are silent.**"	Decompile keeps overlapping same-pitch notes or reports each drop as a diagnostic	MG-665	The X5 generated-project roundtrip loses no notes on the current build
+R-IDEA-7088	a:MG-634	ask	docs/lab/paper/adversarial-review.md:291 "**M1. X2 and material: report the genre failure; correct 'fully reads' and '24 genre presets'.**"			
+R-IDEA-7089	a:MG-819	ask	docs/lab/paper/adversarial-review.md:385 "- **S12.** §7.2: name the preregistration design flaw in X2. The brief metre equals the"			
+R-IDEA-7092	a:MG-710	record	docs/lab/paper/adversarial-review.md:113 "| D3 | Effect sizes for proportions: difference with Newcombe interval | Not implemented or"	Compute Newcombe intervals for preregistered differences of proportions	MG-710	The stats package already reports Newcombe intervals for these differences
+R-IDEA-7095	a:MG-775	record	docs/lab/research-review-audit/rev02-link-verdicts.csv:134 "168,C07,C07-R4,doi:10.1016/j.softx.2026.103158,'R1 manuscript Sec 2.2 (each patch declares a target scope, a protected scope and exclusions);"	Report false refusals of valid edits beside leakage outside the edit target	MG-775	The registered edit-pipeline entry already counts false refusals
+R-IDEA-7098	a:MG-1058	record	docs/lab/paper/adversarial-review.md:118 "| D8 | X6 'should drop' list includes accent alignment | A rhythm metric cannot"	Declare accent alignment invariant under a pitch shuffle and fix its relation	MG-1058	Accent alignment changes under a pitch shuffle on a fixture
+R-IDEA-7099	a:MG-818	ask	docs/lab/paper/adversarial-review.md:388 "- **S13.** Table 6: report zero differences next to r. Phrase development's r = −1.00"			
+R-IDEA-7105	a:RP-165	ask	docs/lab/paper/adversarial-review.md:291 "**M1. X2 and material: report the genre failure; correct 'fully reads' and '24 genre presets'.**"			
+R-IDEA-7107	a:RP-025	ask	docs/lab/paper/adversarial-review.md:348 "**M7. Close the novelty gaps before submission.**"			
+R-IDEA-7110	a:MG-779	ask	docs/lab/paper/candidate-studies.md:1046 "Test: Synthetic canary tests, traffic inspection, threat model; no privacy guarantee. Define null, alternative, unit,"			
+R-IDEA-7114	a:MG-787	ask	docs/lab/paper/candidate-studies.md:385 "### CS-5. Located repair vs equal-budget resampling"			
+R-IDEA-7115	a:MG-788	ask	docs/lab/paper/candidate-studies.md:1102 "Test: Shared bible vs independent songs vs shuffled order; no perceived coherence claims. Define null,"			
+R-IDEA-7122	a:MG-1102	ask	docs/lab/paper/candidate-studies.md:125 "| S-2 | O2/O3 lock and edit-cost oracle: L, O, P, D_lock, R_scope, E, E_max,"			
+R-IDEA-7125	a:MG-1047	ask	docs/lab/paper/candidate-studies.md:128 "| S-5 | Exact McNemar in the stats oracle | MG-1047, if its spec names"			
+R-IDEA-7128	a:MG-1103	ask	docs/lab/paper/candidate-studies.md:133 "| S-10 | Controls N1-N4 (negative) and P1-P3 (positive), expected values written first | new;"			
+R-IDEA-7131	a:MG-1110	ask	docs/lab/paper/candidate-studies.md:760 "rev14-new-study-protocol-draft.md section 9.3); MG-1111 continuity oracle, only if A5 picks candidate (2). Amendment notes for"			
+R-IDEA-7135	a:MG-1107	record	docs/lab/paper/candidate-studies.md:203 "5. Two melody-line rules in different metric families."	One melody-line rule across metric families	MG-1107	Both rules choose the same track on every registered song
+R-IDEA-7145	a:RP-184	ask	docs/lab/paper/v2/decision-rules.md:1 "# Paper v2 decision rules (RP-184, preregistered 2026-12-05)"			
+R-IDEA-7146	a:RP-184	ask	docs/lab/paper/v2/decision-rules.md:121 "## 6. Deviations and freeze"			
+R-IDEA-7159	a:MG-975	ask	docs/lab/paper/v2/equivalence-checklist.md:122 "| O8 | `release assemble\|check`, lineage, claims tables and drift | the release manifest, README,"			
+R-IDEA-7160	a:MG-953	ask	docs/lab/paper/v2/equivalence-checklist.md:104 "- the root is a temporary folder the test creates under its own build or"			
+R-IDEA-7161	a:MG-966	ask	docs/lab/paper/v2/equivalence-checklist.md:148 "A converted test is an oracle for some product function. It must not compute its"			
+R-IDEA-7162	a:MG-967	ask	docs/lab/paper/v2/equivalence-checklist.md:157 "2. The expected schema (tables, columns, types, indexes, `user_version`) and the expected fault outcomes are"			
+R-IDEA-7163	a:MG-966	ask	docs/lab/paper/v2/equivalence-checklist.md:167 "2. **The same verdict today.** Old and new pass on the current tree."			
+R-IDEA-7166	a:MG-975	ask	docs/lab/paper/v2/equivalence-checklist.md:201 "(cited line is blank)"			
+R-IDEA-7173	a:MG-876	record	docs/lab/paper/v2/deviation-log.md:14 "| 2026-12-05 | E52 (R6-177) | 'notes_only with Temperley 1999 and Albrecht-Shanahan 2013 profiles' |"	Verify the 24 AS profile values against the published appendix, then run the as arm	MG-876	The verified values differ from the Albrecht-Shanahan 2013 appendix
+R-IDEA-7188	a:MG-783	record	docs/lab/paper/v2/deviation-log.md:34 "| 2026-12-06 | E02 (C02-R1), findings from the MG-783 pre-build | 'FOLLOW HARMONY is not"	E02 states the FOLLOW HARMONY count, reads a null only at the MDE and reports zero-zero pairs	MG-783	E02's report omits the FOLLOW HARMONY count or zero-zero pairs
+R-IDEA-7189	a:MG-949	record	docs/lab/paper/v2/deviation-log.md:35 "| 2026-12-06 | E35, coverage of `song.propose_change` on the in-app path (MG-783 pre-build) | 'two"	E35 lists every (tool, path) cell and scopes the false-accept rate to fuzzed cells	MG-949	E35's run of record pools an unfuzzed cell into the false-accept rate
+R-IDEA-7191	a:MG-890	record	docs/lab/paper/v2/deviation-log.md:37 "| 2026-12-06 | E17 (R6-055), polyphonic scope after MG-885 | 'unit = song (seed mean),"	Voice separation lets the realised-notes cadence checker keep chord-track songs in scope	MG-890	Chord-track songs stay out of scope with sep/1 in place
+R-IDEA-7197	a:MG-897	record	docs/lab/paper/v2/deviation-log.md:43 "| 2026-12-06 | E44 (R6-149/MG-801), engine-family factor (owner decision 'Want 480', 2026-12-06 ~7:45 PM EST,"	Engine families come from registry facts, with a fallback-cell census and a no-duplicate sensitivity	MG-897	A recomputed family table differs from the contract table
+R-IDEA-7201	a:MG-946	record	docs/lab/paper/v2/deviation-log.md:50 "| 2026-12-07 | E11 (R6-052), candidate pools and the discordant count (C21 findings, merge edd176914;"	lab rank ranks a pool of one plan realised at listed seeds	MG-946	lab rank already ranks seed pools on the frozen build
+R-IDEA-7206	a:MG-1111	record	docs/lab/paper/v2/deviation-log.md:117 "> **2026-12-08, E32 part 2 declared not run (owner-approved).** E32's part 2 (near-duplicate pairs per"	Offline auto album records an album revision so E32 part 2 can be scored	MG-1111	album duplicates scores an auto album run without the fix
+R-IDEA-7215	a:RP-184	ask	docs/lab/paper/v2/placeholders.md:1 "# Paper v2 placeholder register (RP-184, 2026-12-05)"			
+R-IDEA-7218	a:MG-822	ask	docs/lab/paper/v2/placeholders.md:174 "| `{{E39.result.labels.E02}}` | R6-002 result of E39 | robustness label of this primary (robust, mixed,"			
+R-IDEA-7219	a:MG-826	ask	docs/lab/paper/v2/placeholders.md:491 "| `{{release.content_root_hash}}` | R6-090 release-manifest.json | content root hash of the bundle | R6-090 |"			
+R-IDEA-7246	a:RP-031	ask	docs/lab/paper/v2/rc1-methods-draft.md:99 "### 4.1 RP-031 and the paid evidence supplement (stage 2)"			
+R-IDEA-7261	a:MG-820	ask	docs/lab/paper/v2/sections-5-7-draft.md:21 "Holm was computed once per claim family over its preregistered members (a not_run or not_estimable"			
+R-IDEA-7262	a:MG-823	ask	docs/lab/paper/v2/sections-5-7-draft.md:19 "Independent reproduction with `python -I scripts/experiments/evidence.py reproduce` on a build of the evidence commit gave"			
+R-IDEA-7263	a:MG-825	ask	docs/lab/paper/v2/sections-5-7-draft.md:17 "- [E26 not run or incomplete] End-to-end reproducibility is not claimed; no contrast support strengthens"			
+R-IDEA-7289	a:MG-907	ask	docs/lab/paper/v2/reproduction-rules.md:12 "## 1. Units of comparison"			
+R-IDEA-7309	a:RP-216	ask	docs/lab/paper/manuscript.md:1652 "compares engine-only (no model) basic regeneration (B) with the same generator given declared context (C),"			
+R-IDEA-7321	a:MG-784	ask	docs/lab/paper/manuscript.md:883 "| X3 | Fractional levels truncated to three integer levels; ρ ignores magnitude | Levels"			
+R-IDEA-7324	a:MG-782	ask	docs/lab/paper/manuscript.md:887 "| X7 | Random-ranking expectation 0.70 next to a floor of 0.59; pools of 10"			
+R-IDEA-7327	a:MG-653	record	docs/lab/paper/manuscript.md:302 "an integer such as PARAM density is truncated), and an"	Integer parameters are typed and fractional values are refused or warned	MG-653	preview --param density=2.2 on the current build refuses or echoes 2
+R-IDEA-7329	a:MG-674	record	docs/lab/paper/manuscript.md:850 "parser read the stated key in 18 of 30 prompts (its 20 scored hits include"	The compiler checks the plan's tempo, metre and key against the brief and reports conflicts	MG-674	An accepted plan whose tempo differs from the brief already gets a conflict diagnostic
+R-IDEA-7335	a:MG-667	ask	docs/lab/paper/manuscript.md:1619 "4. Add an in-process metric harness for all metrics in the current registry (124 in"			
+R-IDEA-7346	a:MG-1129	record	docs/lab/paper/manuscript.md:1076 "method-8 interval under the method-10 label; it is re-reported under its true label, method 8,"	Relabel the product interval as method 8 and add a true method-10 function with an independent check	MG-1129	The product function reproduces Newcombe's published method-10 values
+R-IDEA-7350	a:RP-222	ask	docs/lab/paper/manuscript.md:549 "appended on main on 2026-12-09. Items 38-40 fix the planned reproduction route and order: step"			
+R-IDEA-7363	a:MG-660	record	docs/lab/paper/technical-report.md:432 "duration, pitch and velocity, up to 200 notes per call. Nothing checks that the local"	Warn when the local model server binds a non-loopback address	MG-660	The current build already warns on a non-loopback bind
+R-IDEA-7365	a:MG-657	record	docs/lab/paper/technical-report.md:658 "| 2, 3, 19: resend, model pinning, capabilities | A durable retry policy, called only"	Record the requested model beside the served id and fail when a pinned model is unavailable	MG-657	A served id that differs from the requested one is already recorded and refused
+R-IDEA-7371	a:MG-647	record	docs/lab/paper/technical-report.md:652 "| 6: ranking order | Score-first order inside a front, crowding only for ties (manuscript"	Use one unknown-value rule across ranking, composite and diversity search	MG-647	The four code paths already apply the same unknown rule
+R-IDEA-7378	a:MG-784	ask	docs/lab/paper/technical-report.md:1803 "5. Re-run X3 at the declared integer levels as a test fixed in a plan"			
+R-IDEA-7380	a:MG-818	ask	docs/lab/paper/technical-report.md:1806 "7. Add a null-perturbation control and graded degradations to X6, and environment perturbations (working directory,"			
+R-IDEA-7383	a:MG-782	ask	docs/lab/paper/technical-report.md:1869 "candidates are expected by chance, which X7 observed (manuscript Section 5.7); the rerun's secondary endpoint"			
+R-IDEA-7385	a:MG-798	ask	docs/lab/paper/technical-report.md:1797 "3. Add an in-process metric harness so all 110 metrics (the registry at the pin"			
+R-IDEA-7387	a:MG-809	record	docs/lab/paper/technical-report.md:655 "| 11 (in part), 22: key estimate | `estimateKey` weighted the chord map's final root"	Measure the notes-only key estimate's accuracy and chord-map circularity before scoring key adherence	MG-809	A recorded accuracy measurement on a labelled key set already exists
+R-IDEA-7390	a:MG-1141	ask	docs/lab/paper/technical-report.md:1714 "reported for repair (MG-1141). Any later study will count fallback parts per role and treat"			
+R-IDEA-7393	a:RP-222	ask	docs/lab/paper/technical-report.md:2017 "Planned RC1 reproduction (order set by the owner on 2026-12-09: Windows, then Linux, then macOS)."			
+R-IDEA-7410	a:MG-783	record	docs/lab/paper/assertionoutline.md:63 "**Claim (revised):** In trained symbolic generators, an explicit upper layer (a whole-song lead sheet, structure"	Test an LLM-written form plan against a flat plan on measured whole-song structure	MG-783	E02 finds no structure difference between plan and flat at the stated MDE
+R-IDEA-7413	a:MG-787	record	docs/lab/paper/assertionoutline.md:101 "Because a sound validator used as an acceptance test, with retries, raises the share of"	Compare validator-gated repair with budget-matched resampling against the same check	MG-787	Equal-budget resampling matches the repair pass rate
+R-IDEA-7418	a:MG-819	record	docs/lab/paper/assertionoutline.md:118 "**Claim (revised):** Training-free procedural generators (the engines need no training; the planner is a pretrained"	Measure adherence on non-default genre briefs beyond the fallback preset	MG-819	The parser yields the requested preset in at least 66 of 72 X2 prose cases
+R-IDEA-7419	a:MG-621	record	docs/lab/paper/assertionoutline.md:118 "**Claim (revised):** Training-free procedural generators (the engines need no training; the planner is a pretrained"	Make melody engines consult the sounding chord when placing degrees	MG-621	Lead engine strong-beat chord-tone share already equals a chord-aware baseline
+R-IDEA-7420	a:MG-634	record	docs/lab/paper/assertionoutline.md:123 "Because rules and constraints written into a procedural engine as hard constraints hold in its"	Refuse or announce an unknown genre instead of silent fallback	MG-634	Unknown genre names already print a fallback notice on the current build
+R-IDEA-7424	a:MG-804	record	docs/lab/paper/assertionoutline.md:229 "**Claim (revised):** In text and code agents, tools that return observable facts and validators that"	Measure the unsupported revision-diagnosis rate with and without musical tools	MG-804	Tool and no-tool arms show equal unsupported-statement rates
+R-IDEA-7431	a:MG-775	record	docs/lab/paper/assertionoutline.md:347 "Because a commit-time check against the revision a proposal was based on refuses proposals prepared"	Measure false refusals of the whole-head stale check and locks on valid disjoint proposals	MG-775	No valid disjoint proposal is refused in the registered measurement
+R-IDEA-7434	a:MG-655	record	docs/lab/paper/assertionoutline.md:342 "**Claim (revised):** Workspace-enforced edit contracts (a base-revision check, all-or-nothing commit and commit-time lock checks on"	Protect out-of-target material and locked-section notes at commit time	MG-655	A commit touching a locked-section note is already refused at commit
+R-IDEA-7437	a:MG-648	record	docs/lab/paper/assertionoutline.md:395 "**Claim (revised):** Symbolic outputs in standard formats (MIDI, MusicXML) use formats that named tools read"	MusicXML and MIDI export report every dropped or rewritten element	MG-648	The export fidelity report already lists dropped tempos, keys and overlaps
+R-IDEA-7440	a:MG-779	record	docs/lab/paper/assertionoutline.md:494 "**Claim (revised):** Explicit offline and remote execution boundaries can, by design, reduce unnecessary network disclosure"	Capture network traffic of real generation runs	MG-779	A traffic capture of a real run is already on record
+R-IDEA-7441	a:MG-660	record	docs/lab/paper/assertionoutline.md:494 "**Claim (revised):** Explicit offline and remote execution boundaries can, by design, reduce unnecessary network disclosure"	Redact song.notes tool results and check the local server binds to loopback	MG-660	The current build redacts song.notes and warns on a non-loopback bind
+R-IDEA-7445	a:MG-657	record	docs/lab/paper/assertionoutline.md:567 "Because providers and model versions differ in which structured-output and parameter features they actually support"	Compare the requested model with the served id and record the served version	MG-657	The served version is already recorded beside the requested model
+R-IDEA-7446	a:MG-677	record	docs/lab/paper/assertionoutline.md:578 "Because cost records expose cost-quality trade-offs between models and providers within a stated configuration, and"	Record per-call latency with cache read and write counts	MG-677	Audit export already carries per-call latency and cache counts
+R-IDEA-7452	a:MG-678	record	docs/lab/paper/assertionoutline.md:606 "Because LLM call costs are large, heterogeneous and not reliably bounded by the model itself,"	Count cap hits per call class and check a multi-call plan against the role share up front	MG-678	Cap-hit counters per call class already exist in result records
+R-IDEA-7455	a:MG-777	record	docs/lab/paper/assertionoutline.md:663 "Counterargument: Red team RP-149: the four mechanisms make spend predictable by construction, so the claim"	Measure post-execution failure and uncertain-work fraction under injected faults per retry policy	MG-777	A registered entry already reports both rates per retry policy
+R-IDEA-7458	a:MG-667	record	docs/lab/paper/assertionoutline.md:710 "Because metric values carry sampling and seed uncertainty of a measurable size (seed-to-seed FID variation"	Report metric values with intervals, seed variance and sample budgets	MG-667	studio analyze seeds already reports bootstrap intervals per metric
+R-IDEA-7459	a:MG-671	record	docs/lab/paper/assertionoutline.md:707 "*Argument:* Gao et al. show best-of-n and RL against a learned proxy raising and then"	Apply the melody guards to CLI campaign evolves	MG-671	CLI campaign evolves already run the guards
+R-IDEA-7460	a:MG-647	record	docs/lab/paper/assertionoutline.md:727 "**Claim (revised):** When objectives genuinely conflict, are few, and the candidate pool is large enough"	Measure per-pair objective conflict and front size and offer Chebyshev ranking	MG-647	Ranking reports already give pair conflict and front size
+R-IDEA-7463	a:MG-661	record	docs/lab/paper/assertionoutline.md:781 "**Claim (revised):** Explicit harmonic context and motif/theme plans make defined melody-structure measures (chord-tone and consonance"	Set genre target bands from human corpora per style	MG-661	Bands calibrated on MidiGenesis output equal human-corpus bands per style
+R-IDEA-7465	a:MG-809	record	docs/lab/paper/assertionoutline.md:786 "Because explicit chord context defines chord-relative pitch measures (chord-tone, consonance and tonal-distance ratios) that can"	Test whether generator-made chord labels make chord-relative measures circular	MG-809	Scores with generator labels equal scores with independent labels
+R-IDEA-7470	a:MG-774	record	docs/lab/paper/assertionoutline.md:833 "**Claim (revised):** Explicit timing, density and velocity parameters make these attributes settable and measurable. In"	Measure MIDI export and re-import fidelity	MG-774	A registered entry already compares export and re-import
+R-IDEA-7474	a:MG-783	record	docs/lab/paper/assertionoutline.md:881 "**Claim (revised):** Explicit section plans state schematic full-song targets (section sequence, recurrence within bounds, boundary"	Compare LLM section plans with an unplanned arm on adherence using deterministic checks	MG-783	Plan and unplanned arms show equal deterministic adherence at the MDE
+R-IDEA-7476	a:MG-695	record	docs/lab/paper/assertionoutline.md:938 "**Claim (revised):** Design proposal, not a supported finding: a shared album plan could state album-level"	Check album palette and harmonic signature on realised tracks with user-chosen order profiles	MG-695	Album checks already read realised tracks and offer order profiles
+R-IDEA-7484	a:MG-787	record	docs/lab/paper/counterarguments.md:200 "- **Strongest counterargument:** Red team RP-143: in a check-driven loop the gain is bounded by"	Use equal-budget best-of-N resampling as the baseline every revision loop must beat	MG-787	Repair beats equal-budget resampling in every registered family
+R-IDEA-7485	a:MG-682	record	docs/lab/paper/counterarguments.md:216 "- C06-R3 contrary: Improving Factuality and Reasoning in Language Models through Multiagent Debate (Sec 3.3,"	Make the revision round limit a configurable per-family setting	MG-682	One fixed round limit is best across constraint families and models
+R-IDEA-7498	a:MG-775	record	docs/lab/paper/counterarguments.md:235 "- **Strongest counterargument:** Strongest (red team RP-144): revision checks see only what they compare, and"	Measure false refusals of the whole-head stale check and coarse locks	MG-775	No valid disjoint proposal is refused in a measured run
+R-IDEA-7500	a:MG-655	record	docs/lab/paper/counterarguments.md:260 "- C07-R3 contrary: Governance Decay: How Context Compaction Silently Erases Safety Constraints in Long-Horizon LLM"	Protect locked-section notes on every edit path	MG-655	A whole-score edit to a locked section's notes is already refused at commit
+R-IDEA-7501	a:MG-655	record	docs/lab/paper/counterarguments.md:182 "- C05-R2 contrary: From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM"	A post-commit preservation check refuses changes outside the edit target	MG-655	Commits already refuse any change outside the declared target
+R-IDEA-7504	a:MG-389	record	docs/lab/paper/counterarguments.md:305 "- C09-R2 contrary: The Transaction Concept: Virtues and Limitations (TR pp.7-8): Dependency bookkeeping for compensation"	Measure the storage cost of keeping every version	MG-389	Storage growth per version is already reported
+R-IDEA-7509	a:MG-774	record	docs/lab/paper/counterarguments.md:269 "- **Strongest counterargument:** Deterministic roundtrip is a property of a specific exporter/importer pair, not of"	Name the comparison tool and metric for each roundtrip loss count and check a second one	MG-774	Two comparison tools give identical loss counts on X5
+R-IDEA-7512	a:MG-660	record	docs/lab/paper/counterarguments.md:329 "- C10-R1 contrary: Mapping the Landscape of LLM Deployment in the Wild: Prevalence, Patterns, and"	Pair local inference with a loopback-bind and access-control check	MG-660	The product already refuses or warns on a non-loopback local server
+R-IDEA-7518	a:MG-452	record	docs/lab/paper/counterarguments.md:49 "- Missed by worker (reviewer): {'reason': 'C01-R3', 'claim': 'C01', 'work_key': 'arxiv:2605.13431 (missed support)', 'locator': 'Limitations"	Let the person inspect and override the plan and validate it before downstream roles	MG-452	Plan approval before generation already exists with validation
+R-IDEA-7519	a:MG-673	record	docs/lab/paper/counterarguments.md:70 "- C02-R3 contrary: What is missing in deep music generation? A study of repetition and"	Make content generators respond to section position	MG-673	Boundary bars already differ idiomatically from mid-section bars
+R-IDEA-7522	a:MG-170	record	docs/lab/paper/counterarguments.md:345 "- C10-R3 contrary: EchoLeak: The First Real-World Zero-Click Prompt Injection Exploit in a Production LLM"	Refuse provider endpoints that relay or redirect to other hosts	MG-170	No allowlisted host exposes a relay or redirect endpoint
+R-IDEA-7525	a:MG-677	record	docs/lab/paper/counterarguments.md:357 "per-call latency claimed but not recorded in code; 'empirical probes' not implemented; R4 'provider failure'"	Record per-call latency for provider calls	MG-677	Per-call latency is already in the audit records
+R-IDEA-7541	a:MG-778	record	docs/lab/paper/counterarguments.md:386 "- **Strongest counterargument:** Red team RP-149: the four mechanisms make spend predictable by construction, so"	Measure cap-hit rate, completion cost and uncertain-work fraction caused by spend caps	MG-778	A registered entry already reports all three
+R-IDEA-7543	a:MG-708	record	docs/lab/paper/counterarguments.md:434 "- C13-R1 contrary: Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses (Lakens,"	Use per-metric TOST equivalence tests in X6 or label the tolerance a screen	MG-708	X6 already uses per-metric equivalence bounds
+R-IDEA-7546	a:MG-647	record	docs/lab/paper/counterarguments.md:459 "- C14-R1 contrary: MidiGenesis X7 (manuscript Sec 5.7) (manuscript Sec 5.7 and Appendix G.7): Within"	Check objective conflict on the real pool, report front size, state the unknown policy	MG-647	Ranking reports already give conflict, front size and the unknown policy
+R-IDEA-7547	a:MG-647	record	docs/lab/paper/counterarguments.md:465 "- C14-R2 contrary: Random Hypervolume Scalarizations for Provable Multi-Objective Black Box Optimization (Abstract; Sec 1):"	Offer a weight sweep or Chebyshev scalarisation beside Pareto	MG-647	Chebyshev and weight-sweep rankers already exist on the product path
+R-IDEA-7549	a:MG-661	record	docs/lab/paper/counterarguments.md:483 "- C15-R1 contrary: Automatic melody harmonization with triad chords: A comparative study (Sec 5.2, Table"	Use human-referenced style-relative bands with tolerance, never maxima	MG-661	Current bands are already human-referenced with tolerance
+R-IDEA-7551	a:MG-770	record	docs/lab/paper/counterarguments.md:492 "- C15-R2 contrary: SIARCT-CFP: Improving Precision and the Discovery of Inexact Musical Patterns in Point-Set"	Report motif detection error measured on planted cases	MG-770	Motif checks already report recall and false positives on planted cases
+R-IDEA-7555	a:MG-783	record	docs/lab/paper/counterarguments.md:542 "- **Strongest counterargument:** Strongest (RP-154, corrected in review round 4): plan-shaped metrics make measurable brief"	Run a plan-versus-no-plan ablation	MG-783	E02 already compares plan and no-plan arms
+R-IDEA-7556	a:MG-668	record	docs/lab/paper/counterarguments.md:550 "- C17-R1 contrary: Suri: Multi-constraint Instruction Following in Long-form Text Generation (Sec 4 text (p.1728),"	Check brief adherence with deterministic checks, not an LLM judge	MG-668	Adherence is already scored only by deterministic checks
+R-IDEA-7559	a:MG-629	record	docs/lab/paper/counterarguments.md:584 "- C18-R3 contrary: An album is a story: Feature arcs in sequences of tracks (Sec"	Treat album arcs and key flow as user-set soft settings	MG-629	Album checks already treat arcs and key flow as user settings
+R-IDEA-7561	a:MG-669	record	docs/lab/paper/counterarguments.md:598 "- **Strongest counterargument:** Strongest (red team RP-156): in an LLM-assisted pipeline the most plausible route"	Run the reference originality screen from CLI and MCP	MG-669	The screen already runs on CLI and MCP export paths
+R-IDEA-7565	a:MG-645	record	docs/lab/paper/counterarguments.md:641 "- C20-R1 contrary: The Devil Is in the Command Line: Associating the Compiler Flags With"	Record the compiler version and toolchain in the run manifest	MG-645	Run manifests already record the full compiler version
+R-IDEA-7569	a:MG-663	ask	docs/lab/paper/SOURCES.md:17 "Verdicts per use: counted (independent review verified, counts toward the reason), not_counted (review said supports"			
+R-IDEA-7570	a:MG-663	record	docs/lab/paper/SOURCES.md:8 "- Links: 501 plus 540 contrary entries; counted links: 392 (with a PDF URL: 374;"	An offline release check recounts links, re-hashes caches and resolves citation keys	MG-663	The release check already recounts and re-hashes every cached copy
+R-IDEA-7581	a:RP-192	ask	docs/lab/paper/reviews.md:543 "| 1 | Fill all 42 entries with outcome, effective n, shrink counts and not_run"			
+R-IDEA-7586	a:RP-222	ask	docs/lab/paper/reviews.md:548 "| 6 | Tracks A1 and B2 after the window | REV-13; XR-18, XR-19 |"			
+R-IDEA-7590	a:RP-031	ask	docs/lab/paper/reviews.md:552 "| 10 | RP-031 report pins and the two open analysis rules (MG-923 'met' fields,"			
+R-IDEA-7594	a:MG-1102	ask	docs/lab/paper/reviews.md:556 "| 14 | Independent oracles and controls: MG-1102 (S-2, S-7), MG-1103 (S-10); placements in MG-1037,"			
+R-IDEA-7595	a:MG-1103	ask	docs/lab/paper/reviews.md:556 "| 14 | Independent oracles and controls: MG-1102 (S-2, S-7), MG-1103 (S-10); placements in MG-1037,"			
+R-IDEA-7597	a:MG-1102	record	docs/lab/paper/reviews.md:243 "Fixed: S-6 goldens G01-G21 (a3e01b71a). Rejected: S-12 option A (owner chose B: no export change;"	The MG-1102 oracle is checked against the hand goldens G01-G21	MG-1102	G01-G21 hand values disagree with an independent recount
+R-IDEA-7633	a:RP-223	ask	docs/lab/paper/reviews.md:810 "| CLEAN-12 | Later | Regression/governance/link checks | Current tests, stable refs, identical evidence semantics"			
+R-IDEA-7643	a:MG-775	ask	docs/lab/paper/reviews.md:953 "| l.1036 (future work 10) | Replaced by: check SeraEdit numbers against the SoftwareX version"			
+R-IDEA-7645	a:MG-818	record	docs/lab/paper/reviews.md:1124 "| S3 accent alignment misassignment; null control; graded degradation | Partly: misassignment and '5 of"	Add a null-perturbation control and graded degradations to X6	MG-818	A null control already runs in the X6 rerun
+R-IDEA-7647	a:MG-774	record	docs/lab/paper/reviews.md:1110 "| M2 X5 losses | Done, with a correction to the review: the losses are"	Run the X5 MIDI re-import and tempo/metre map comparison	MG-774	A registered entry already re-imports decompiled output
+R-IDEA-7653	a:MG-655	record	docs/lab/paper/reviews.md:1251 "| 22 | C07 | §3.6 refusal leaves state unchanged | added | only at"	Section locks protect a locked section's notes at commit	MG-655	An edit to a locked section's notes is refused on the current build
+R-IDEA-7667	a:MG-773	record	docs/lab/paper/preregistration.json:65 "{'arm': 'persistence crash injection beyond existing tests (RQ09)', 'reason': 'deferred: existing CTests cited as tests,"	Run a persistence crash-injection experiment beyond existing tests	MG-773	Existing CTests already inject crashes at every commit step
+R-IDEA-7684	a:MG-812	record	docs/lab/paper/argument-nodes/C01.md:5 "Plan fidelity is lossy and unmeasured, mechanisms"	Score how faithfully an LLM plan encodes the brief	MG-812	An existing entry already scores brief-to-plan fidelity
+R-IDEA-7686	a:MG-674	record	docs/lab/paper/argument-nodes/C01.md:33 "plan TEMPO/METER unchecked)."	Check a plan's TEMPO and METER against the brief	MG-674	The compiler already reports plan-versus-brief tempo conflicts
+R-IDEA-7688	a:MG-787	record	docs/lab/paper/argument-nodes/C02.md:62 "feedback vs budget-matched resampling with the same validator, in music."	Compare multi-round validator feedback with budget-matched resampling in music	MG-787	Resampling at equal budget matches feedback revision in music
+R-IDEA-7690	a:MG-775	record	docs/lab/paper/argument-nodes/C04.md:6 "- **Experiments:** No X1-X7 run uses an LLM (RQ04 blocked). X4 refused 80/80 stale and"	Test concurrent principals and semantic clashes and measure false refusals	MG-775	A registered run already tests concurrent agents and over-refusal
+R-IDEA-7692	a:MG-655	record	docs/lab/paper/argument-nodes/C07.md:4 "Section locks guarded only metadata at commit in the tested build (whole-score edits to their"	Section locks refuse whole-score edits to their notes	MG-655	A whole-score edit to a locked section's notes is refused on the current build
+R-IDEA-7694	a:MG-803	record	docs/lab/paper/argument-nodes/C05.md:5 "- **Strongest counterargument:** no study measures musical-tool diagnoses; LLMs locate score errors poorly (ABC-Eval macro-F1"	Measure the accuracy of musical-tool diagnoses on labelled songs	MG-803	Diagnosis accuracy is already measured on a labelled set
+R-IDEA-7697	a:MG-648	record	docs/lab/paper/argument-nodes/C08.md:4 "exports can be malformed; readers differ (MusPy skips most expression text); MusicXML duration fields conflicted"	MusicXML export reports what it drops	MG-648	The export fidelity report already lists dropped tempo and key changes
+R-IDEA-7698	a:MG-665	record	docs/lab/paper/exp/x8_analyze.py:237 "# Pinned build: the decompiler dropped same-pitch overlaps (warning). From main f75e3cb3 (MG-665) the"	Confirm lossless decompile of same-pitch overlaps on a post-fix build	MG-665	An X5 rerun on a build after f75e3cb3 still loses notes
+R-IDEA-7701	a:MG-660	record	docs/lab/paper/argument-nodes/C10.md:14 "policies allowlisted one); servers loopback-only (POMACS; unchecked); tool results unredacted in the tested build (since"	Check that local model servers bind loopback only	MG-660	The current build already checks the loopback bind
+R-IDEA-7705	a:MG-671	record	docs/lab/paper/argument-nodes/C13.md:12 "selection: exploitation a live risk (guards cover MCP evolve tools, not the CLI campaign);"	Apply the melody guards to CLI campaign evolves	MG-671	CLI campaign evolves already run the guards
+R-IDEA-7706	a:MG-647	record	docs/lab/paper/argument-nodes/C14.md:6 "- **Experiments:** X7: median 8/10 nondominated; nearly unrelated objectives (median |rho| <= 0.22; chord-tone vs"	Report objective conflict before Pareto ranking and offer weight sweeps or Chebyshev	MG-647	Ranking output already reports conflict and offers Chebyshev
+R-IDEA-7707	a:MG-661	record	docs/lab/paper/argument-nodes/C15.md:5 "- **Strongest counterargument:** Red team: measures are not monotone in merit. DeepChoir moved chord-tone measures"	Replace self-calibrated guard bands with human-referenced bands	MG-661	Self-calibrated bands equal human-referenced bands
+R-IDEA-7708	a:MG-653	record	docs/lab/paper/argument-nodes/C16.md:17 "Measurement informs: X3 density 0.4, 0.6 truncated identically. Microtiming conceded (Senn;"	Refuse fractional density levels and expose a real velocity parameter	MG-653	Fractional density is refused and energy moves velocity on the current build
+R-IDEA-7709	a:MG-661	record	docs/lab/paper/argument-nodes/C16.md:37 "The MG-215 spec still says hard ranges (engineering"	Update the MG-215 spec wording from hard tempo ranges to soft ranges	MG-661	The MG-215 spec already says soft ranges
+R-IDEA-7713	a:MG-695	record	docs/lab/paper/argument-nodes/C18.md:5 "- **Strongest counterargument:** palette and motif constraints raise similarity, while screens catch only near-verbatim copies,"	Album checks cover palette and near-duplicates	MG-695	Album checks already report palette and near-duplicates
+R-IDEA-7715	a:MG-669	record	docs/lab/paper/argument-nodes/C19.md:12 "No shipped GUI, CLI or MCP path runs the screen; it flags top lines sharing"	Ship the near-literal screen through CLI, MCP and GUI	MG-669	A shipped CLI, MCP or GUI path already runs the screen
+R-IDEA-7725	a:MG-744	record	docs/lab/paper/exp/x8_analyze.py:570 "f'Scored: {nmiss} of 30 misses. The parser fails on every bare-tonic prompt ({len(bt)}: {', '.join(bt)});"	The prompt parser reads hyphenated accidentals and bare tonics	MG-744	Bare-tonic prompts parse correctly on the current build
+R-IDEA-7726	a:MG-637	record	docs/lab/paper/exp/x8_analyze.py:542 "'- Compile ok means accepted, not realised as written: plans carrying an `mgl.compile.unrealized` note '"	Realise validated-but-ungenerated plan constructs or flag them	MG-637	Plans with mgl.compile.unrealized already realise those constructs
+R-IDEA-7727	a:RP-176	ask	docs/lab/paper/archive/reread-audit/READER-BRIEF.md:1 "# RP-176 reader brief: full re-read of one claim's counted evidence links"			
+R-IDEA-7728	a:RP-176	ask	docs/lab/paper/archive/reread-audit/READER-BRIEF.md:46 "## 3. Per link: hash first (FR-003)"			
+R-IDEA-7729	a:RP-176	ask	docs/lab/paper/archive/reread-audit/READER-BRIEF.md:122 "- **Exact-fix rule (FR-006)**: every defect has `field`, `current` (the exact current text, or '(missing)'),"			
+R-IDEA-7733	a:RP-176	ask	docs/lab/paper/archive/reread-audit/FIXER-BRIEF.md:20 "## How to apply each defect whose field is a link-record field"			
+R-IDEA-7746	a:RP-180	ask	docs/lab/paper/tools/citation_health.py:1 "'''RP-180 citation-health builder (research tool, standard library only)."			
+R-IDEA-7747	a:MG-668	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:418 "- Per-field adherence report after each compile (C01; sources: {'work_key': 'arxiv:2306.00110', 'locator': 'App. B.4, Table"			
+R-IDEA-7755	a:MG-655	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:427 "- Declare per-role track and bar scopes before parallel role edits (C04; sources: {'work_key': 'arxiv:2601.13295',"			
+R-IDEA-7757	a:MG-816	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:436 "- Measure false refusals of the whole-head stale check (C07; sources: {'work_key': 'doi:10.1016/j.softx.2026.103158', 'locator': 'R1"			
+R-IDEA-7759	a:MG-774	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:439 "- MIDI roundtrip report that separates onsets and pitches from durations, metre and tempo level"			
+R-IDEA-7770	a:MG-661	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:455 "- Corpus-matched reference bands per genre preset (C13; sources: {'work_key': 'arxiv:2304.08953', 'locator': 'Sec. 5.2, Tables"			
+R-IDEA-7771	a:MG-764	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:456 "- Diversity guard on metric-driven selection (C13; sources: {'work_key': 'arxiv:2511.17879', 'locator': 'Tables 1-2 (p. 15);"			
+R-IDEA-7773	a:MG-261	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:461 "- Score-computed part-crossing and inter-part pitch-distance metrics (C15; sources: {'work_key': 'doi:10.1525/mp.2021.38.5.473', 'locator': 'Appendix C, Average"			
+R-IDEA-7779	a:MG-695	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:469 "- Album timbre-consistency metric against a same-artist baseline (C18; sources: {'work_key': 'ismir:2005-mandel', 'locator': 'Sec 3.3,"			
+R-IDEA-7780	a:MG-792	ask	docs/lab/paper/archive/reread-audit/reread-summary.md:471 "- Duplication screen that states its measured recall at fixed precision (C18; sources: {'work_key': 'arxiv:2509.16662',"			
+R-IDEA-7814	a:MG-673	record	docs/lab/paper/archive/review-wave2/objections.md:15 "| cc-03 | major | C17 | new | b | H3 | C17: narrow"	Realise declared section TENSION or flag it declared-not-realised	MG-673	A generator already reads section.tension on the current build
+R-IDEA-7815	a:MG-637	record	docs/lab/paper/archive/review-wave2/cc.md:113 "At the pin, development, variation and energy ramps change no notes, and section.tension is read"	Realise ENERGY ramp ends, VARIATION and DEVELOPMENT, with no-effect warnings for the rest	MG-637	These constructs already change notes on the current build
+R-IDEA-7826	a:RP-180	record	docs/lab/paper/archive/review-wave2/README.md:1 "# Second simulated referee wave (RP-180, 2026-12-05): historical record"			
+R-IDEA-7827	a:RP-180	ask	docs/lab/paper/archive/review-wave2/BRIEF-fact-audit.md:1 "# RP-180 fact-audit brief (tasks T007-T011)"			
+R-IDEA-7829	a:RP-179	record	docs/lab/paper/archive/review-wave1/README.md:5 "**What it is.** Six simulated, AI-assisted referees, one per field: MIR (`mir`), LLM agents (`agents`),"			
+R-IDEA-7830	a:RP-179	ask	docs/lab/paper/archive/review-wave1/BRIEF-reviewer.md:27 "## Search (metered; use the allowance wisely)"			
+R-IDEA-7842	a:MG-657	record	docs/lab/paper/archive/review-wave1/agents.md:61 "C11 declares itself design rationale with no evaluation, and no counted study evaluates such a"	Pin a dated model snapshot and check requested versus served	MG-657	Run records already hold a dated snapshot and a served-model check
+R-IDEA-7855	a:MG-634	record	docs/lab/paper/archive/review-wave1/ethics.md:37 "The paper never states which musical cultures the system can represent. At the pin the"			
+R-IDEA-7857	a:MG-179	record	docs/lab/paper/archive/review-wave1/ethics.md:59 "### ethics-05 (major; ethics; target C10 (claim text), C10-R2; sec 3.4)"	The consent dialog states provider retention and training terms for material sent	MG-179	The consent dialog text already states retention and training terms
+R-IDEA-7858	a:MG-660	record	docs/lab/paper/archive/review-wave1/ethics.md:61 "For creators the sensitive payload is the unreleased work itself, not only personal data. C10's"	Redact or alias track names and minimise note content in tool results	MG-660	Tool results already alias track names on the current build
+R-IDEA-7873	a:MG-744	record	docs/lab/paper/archive/review-wave1/agents.md:95 "X8's 30 prompts are the benchmark's tuning prompts (Appendix A row on 1fe09d72: after the"	The rule parser reads hyphenated accidentals and bare tonics on prompts outside the tuning set	MG-744	The parser misses those phrasings on new prompts
+R-IDEA-8001	a:RP-188	ask	docs/lab/research-review-audit/rev02-fixes-C01.md:27 "## Reason wording for the lead"			
+R-IDEA-8001	a:RP-188	ask	docs/lab/research-review-audit/rev02-fixes-C01.md:27 "## Reason wording for the lead"			
+R-IDEA-8012	a:MG-1109	ask	docs/lab/research-review-audit/design-gap-routes.md:27 "Both routes rest on one missing piece: **a scoped plan request**. No product route and"			
+R-IDEA-8027	a:MG-1106	ask	docs/lab/research-review-audit/mg1106-port-rules-goldens.md:1 "# MG-1106: port rules and golden cases for the independent baseline-metric port"			
+R-IDEA-8035	a:RP-190	ask	docs/lab/research-review-audit/option3-400-proposal.md:1 "# Option 3 at 400 USD: native B vs C plus paid S vs W,"			
+R-IDEA-8050	a:RP-192	ask	docs/lab/research-review-audit/rc1-disclosure-register.md:1 "# RC1 per-entry disclosure register (written before any result exists)"			
+R-IDEA-8053	a:RP-193	ask	docs/lab/research-review-audit/rc1-supplement-spend-plan.md:1 "# RC1 supplement spend plan, about 370 USD (research draft, 2026-12-09)"			
+R-IDEA-8068	a:MG-1109	ask	docs/lab/research-review-audit/rev10-fidelity-and-oracles.md:454 "| NS-10-4 | Pre-send template check in MG-1109: the sha256 of the T_S, T_W and"			
+R-IDEA-8070	a:MG-1037	ask	docs/lab/research-review-audit/rev10-round8-handoff.md:50 "## 2. S-1: O1 note-tuple layer on the SMF oracle"			
+R-IDEA-8071	a:MG-1102	ask	docs/lab/research-review-audit/rev10-round8-handoff.md:101 "## 3. S-2: O2 and O3, locked-material and edit-cost oracle"			
+R-IDEA-8072	a:MG-1045	ask	docs/lab/research-review-audit/rev10-round8-handoff.md:156 "## 4. S-3: Product-side P, D_lock, E and round-trip"			
+R-IDEA-8074	a:MG-1047	ask	docs/lab/research-review-audit/rev10-round8-handoff.md:227 "## 6. S-5: Exact McNemar in the stats oracle"			
+R-IDEA-8076	a:MG-1103	ask	docs/lab/research-review-audit/rev10-round8-handoff.md:355 "## 11. S-10: Negative and positive controls"			
+R-IDEA-8089	a:MG-1012	ask	docs/lab/research-review-audit/rev13-reproduction-plan.md:354 "## 8. What the Round 8 byte-reproducible build (the byte-reproducible build item (F27 notes; no"			
+R-IDEA-8099	a:MG-1044	ask	docs/lab/research-review-audit/rev14-new-study-protocol-draft.md:310 "## 7. Attempt ledger, failures and missing data"			

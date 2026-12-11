@@ -1,0 +1,9 @@
+rows done: 750 / 750
+checkpoint 100: last id R-IDEA-5027
+checkpoint 200: last id R-IDEA-5127
+checkpoint 300: last id R-IDEA-5261
+checkpoint 400: last id R-IDEA-6323
+checkpoint 500: last id R-IDEA-6562
+checkpoint 600: last id R-IDEA-7173
+checkpoint 700: last id R-IDEA-7698
+last id: R-IDEA-8099
