@@ -1,0 +1,38 @@
+id	old_anchor	new_anchor	evidence	class
+R-IDEA-31012	docs/lab/paper/technical-report.md:903	docs/lab/paper/technical-report.md:896-900	parser recognised only 5 of the 23 non-default genre names; 18 fell back	record
+R-IDEA-31342	docs/lab/prompt-kit/05-s2-hook-themes.md:94	docs/lab/prompt-kit/05-s2-hook-themes.md:94 (anchor right; ideas.tsv 82-89 wrong)	Editing a chorus theme moved no product metric (only first LEAD track read)	record
+R-IDEA-31825	docs/lab/round6/paper-code-mismatches.md:239	docs/lab/round6/paper-code-mismatches.md:239-243	decompiler dropped same-pitch overlaps; fixed at f75e3cb3, notes go to overflow lanes	record
+R-IDEA-31535	docs/lab/round6/experiments-path-map.md:18	docs/lab/round6/experiments-path-map.md:18,78	grammar_diff.py becomes an mg_repo_check check behind CTest governance.r6_mgl_grammar_diff	ask
+R-IDEA-41729	docs/lab/paper/ledger.json:3484	docs/lab/paper/ledger.json:5307; docs/lab/round6/paper-code-mismatches.md:254-260	engineering merged RP-180 #1 (eol=lf) and #7 (regression.x1_census) at abe6b4e4	record
+R-IDEA-41732	docs/lab/paper/ledger.json:5362	docs/lab/eng-support/theory-definitions/definitions.md:504-511; docs/lab/eng-support/theory-definitions/README.md:23	MG-736 must verify the values against the paper before entering them	ask
+R-IDEA-42621	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.8.md:548	docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.8.md:550-571	G1: n_syn = 40 paths per arm; PASS iff stops <= 4 of 40	ask
+R-IDEA-42109	docs/lab/paper/sources.csv:3	docs/lab/paper/novelty-matrix.md:206; docs/lab/paper/tools/build_sources.py:141-144,444	The comparison set is the 16 works in section 1; build_sources sets compared_system	record
+R-IDEA-31114	docs/lab/paper/v2/how-to-read-the-rc1-reports.md:148	docs/lab/paper/v2/how-to-read-the-rc1-reports.md:179-180	attributes a brief states are checked on the realised notes, not plan declarations	ask
+R-IDEA-31831	docs/lab/round6/power-recheck.md:33	docs/lab/round6/power-recheck.md:30	E02 Fix: score form adherence with a notes-only segmentation of the realised song	ask
+R-IDEA-43603	docs/lab/paper/v2/rp031-report.md:124	docs/lab/paper/v2/rp031-report.md:119-121,351-352 (partial: per-role count and announced fallback not in source)	role result with stop_reason max_tokens does not stop the run; T7 counts them	record
+R-IDEA-43604	docs/lab/paper/v2/rp031-report.md:102	docs/lab/paper/v2/rp031-report.md:105-106,334-336 (ask half only at docs/lab/paper/findings-backlog.md:266-273)	arm B reached its tool-loop limit in 6 of 6 stage 1 cells	record
+R-IDEA-43625	docs/lab/research-review-audit/steer13/s6-product-direction.md:17	docs/lab/research-review-audit/steer13/s6-product-direction.md:16	guide documents trap: 'composite' names two different rankers (C_W and C_F)	record
+R-IDEA-44317	docs/lab/ep-pilot/REPORT.md:170	docs/lab/ep-pilot/REPORT.md:107-109,172-173	MGL has no IN <SECTION> { THEME ... }; fix analyzer or add it	ask
+R-IDEA-44319	docs/lab/ep-pilot/REPORT.md:170	docs/lab/ep-pilot/REPORT.md:172-173	Treat the stepwise ceiling as soft.	ask
+R-IDEA-44321	docs/lab/ep-pilot/REPORT.md:123	docs/lab/ep-pilot/REPORT.md:127	Plan ENERGY is stored but not realized in the notes.	record
+R-IDEA-5305	docs/lab/round6/tools/build_proposal.py:1	docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md:26 (partial; B28 text not found in readable files)	B28 unmapped: backlog view chore misses the round6 plan generator and round-plan glob	ask
+R-IDEA-6358	docs/lab/reference/cli/command-catalog.md:10715	docs/lab/reference/cli/command-catalog.md:10654,10656	--profile as -> exit 2: as profile not verified (MG-876), refused	record
+R-IDEA-6375	docs/lab/reference/cli/studio-cli.md:87	unsupported in studio-cli.md; docs/lab/paper/findings-backlog.md:266-273 (FB-018)	At the limit, send one request with tools withheld, cost reserved first	ask
+R-IDEA-6387	docs/lab/reference/cli/studio-action-audit.md:318	docs/lab/reference/cli/studio-action-audit.md:313	E49 | midigenesis_ws studio mgl | mgl | planned | R6-174 (audit status row)	record
+R-IDEA-6492	docs/lab/agents/build-engineer.md:87	docs/lab/agents/build-engineer.md:82	Sweep item 10 adds a 'runner vs pin set' record step after the runs	ask
+R-IDEA-7166	docs/lab/paper/v2/equivalence-checklist.md:201	docs/lab/paper/v2/equivalence-checklist.md:197	A regeneration test rebuilds them from the current build and compares	ask
+R-IDEA-7855	docs/lab/paper/archive/review-wave1/ethics.md:37	docs/lab/paper/archive/review-wave1/ethics.md:37 (later clause); answers-G3.md:60-63	warn rather than generate for unrepresented genres (Mehta et al.; Holzapfel et al.)	ask
+R-IDEA-40200	docs/lab/round6/ledger-proposal.json:607	docs/lab/round6/ledger-proposal.json:8-834 (MG-644 start is in id-map.json, not here)	32 themes (9-42), 56 batches (43-606), 226-id mg_order (607-834)	ask
+R-IDEA-40202	docs/lab/round6/ledger-proposal.json:3170	docs/lab/round6/ledger-proposal.json:3168-3429	every Round 6 record passed or not_applicable with reason; no record blocked	ask
+R-IDEA-40203	docs/lab/round6/ledger-proposal.json:9412	docs/lab/round6/ledger-proposal.json:9410-9576 (scope 9542)	build ONCE from a detached worktree; evidence-build.json lists compiler full version	ask
+R-IDEA-40209	docs/lab/round6/ledger-proposal.json:1782	docs/lab/round6/ledger-proposal.json:1780-1829	Run E01 ... realise the frozen census and compare SMF sha256	ask
+R-IDEA-40213	docs/lab/round6/ledger-proposal.json:2010	docs/lab/round6/ledger-proposal.json:2008-2059	compare notes, tempo and metre maps with two in-house comparison methods	ask
+R-IDEA-40217	docs/lab/round6/ledger-proposal.json:2150	docs/lab/round6/ledger-proposal.json:2148-2196	Run E06: count false refusals and lost accepted changes	ask
+R-IDEA-40218	docs/lab/round6/ledger-proposal.json:1877	docs/lab/round6/ledger-proposal.json:1875-1915	Script draft-branch promotion and merge from midigenesis_ws and MCP	ask
+R-IDEA-40219	docs/lab/round6/ledger-proposal.json:1918	docs/lab/round6/ledger-proposal.json:1916-1965	Run E08: kill the workspace process at random points and recover	ask
+R-IDEA-40229	docs/lab/round6/ledger-proposal.json:4912	docs/lab/round6/ledger-proposal.json:4910-4966	loop vs best-of-N vs single pass ... offline engines only	ask
+R-IDEA-40235	docs/lab/round6/ledger-proposal.json:6051	docs/lab/round6/ledger-proposal.json:6049-6118	descriptive specification curves for the final confirmatory primaries; no p-value	ask
+R-IDEA-40240	docs/lab/round6/ledger-proposal.json:6846	docs/lab/round6/ledger-proposal.json:6844-6889	Ship studio bench run ... times each registered engine headless	ask
+R-IDEA-40241	docs/lab/round6/ledger-proposal.json:6892	docs/lab/round6/ledger-proposal.json:6890-6936	Run E46: descriptive single-process timings over bars x tracks	ask
+R-IDEA-40252	docs/lab/round6/ledger-proposal.json:9579	docs/lab/round6/ledger-proposal.json:9577-9618	unseal after R6-230 records the evidence build; verify every file against sealed.sha256	ask
+R-IDEA-40259	docs/lab/round6/ledger-proposal.json:11657	docs/lab/round6/ledger-proposal.json:11655-11701	libxml2 absent: tests skipped with a stated reason, never passed	ask
