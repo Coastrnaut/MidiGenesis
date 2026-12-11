@@ -17,6 +17,7 @@ folder	docs/lab/engineering/rounds/	dated-record
 folder	docs/lab/history-words/	this-inventory
 folder	specs/	gated-spec
 folder	tests/governance/r8/round_wording/	this-inventory
+folder	tests/governance/r8/round_wording_check/	this-inventory
 name	no_round_wording	check-name
 name	round-wording	check-name
 name	round_wording	check-name

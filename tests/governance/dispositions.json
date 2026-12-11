@@ -487,6 +487,30 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.no_round_wording",
+      "invariant": "MG-1185: no area of the tracked tree has more live round wording (lines, paths) than docs/lab/history-words/engineering-ratchet.tsv allows, and no ratchet value rose against the base revision",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "governance.no_round_wording_planted",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.no_round_wording_planted",
+      "invariant": "MG-1185: planted trees: a live round9 fails, allow-listed and other-meaning copies pass, a raised or added non-zero ratchet value fails, --lower-ratchet lowers only, bad ratchet files exit 2",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "governance.no_round_wording_planted",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.offline_probe_negative",
       "invariant": "The former tests/scripts/test_offline_probe.py: classification, scrubbing and verdict cases, the seeded and quiet children under watch, exit-code expectations and the proxy sink (tests/repo_check/r6-282/offline_probe_driver.cmake).",
       "consumers": [

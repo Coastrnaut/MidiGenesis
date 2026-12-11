@@ -396,7 +396,7 @@ int buildInventory(const Context& ctx, const Options& o, Inventory& inv) {
         for (const auto& h : findHits(lowPath, t)) {
             auto [cls, reason] = keptReason.empty() ? classify(lowPath, h.span, t, names)
                                                     : std::pair<std::string, std::string>{"kept", keptReason};
-            if (!keptReason.empty() && best && keptReason == best->reason) best->used = true;
+            if (!keptReason.empty() && best) best->used = true;
             const size_t slash = path.rfind('/');
             const std::string kind =
                 (slash != std::string::npos && h.span.begin <= slash) ? "folder" : "file-name";
@@ -434,7 +434,7 @@ int buildInventory(const Context& ctx, const Options& o, Inventory& inv) {
             for (const auto& h : findHits(low, t)) {
                 auto [cls, reason] = keptReason.empty() ? classify(low, h.span, t, names)
                                                         : std::pair<std::string, std::string>{"kept", keptReason};
-                if (!keptReason.empty() && best && keptReason == best->reason) best->used = true;
+                if (!keptReason.empty() && best) best->used = true;
                 auto it = lineRows.find(h.term);
                 if (it == lineRows.end())
                     lineRows[h.term] = Row{ar, path, n, lineKind(path, line), h.term, cls, reason};
