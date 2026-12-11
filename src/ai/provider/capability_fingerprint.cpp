@@ -50,8 +50,11 @@ CapabilityFacts capabilityFactsFor(const std::string& providerName, const Provid
         Json a = Json::array();
         for (const auto& x : v) a.push(Json(x));
         f.effortLevels = a;
-    } else if (caps.kind == ProviderKind::LocalCompatible) {
-        // MG-625: the local adapter's declared reasoning control
+    } else if (caps.kind == ProviderKind::LocalCompatible || caps.kind == ProviderKind::Claude || caps.kind == ProviderKind::Mock) {
+        // MG-625: the local adapter's declared reasoning control. Fix-forward c-r8-2 (lead decision): the Claude and mock
+        // adapters accept the same request values (validReasoningSetting); the Claude adapter applies its own effort
+        // setting. Without this every plan request (kDefaultPlanReasoning "low") was refused capability.unknown, since
+        // nothing in the product sets CapabilityHints.
         Json a = Json::array();
         for (const char* x : {"high", "low", "medium", "off"}) a.push(Json(x));
         f.effortLevels = a;

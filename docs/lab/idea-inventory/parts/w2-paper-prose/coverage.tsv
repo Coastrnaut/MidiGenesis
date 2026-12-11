@@ -1,0 +1,217 @@
+path	bytes	sha256_of_blob_bytes	read_in_full	ideas_found
+docs/lab/paper/README.md	17454	1286fec37744e8d02b2f7f814b8202a1d92b6e5d2a76dd1a563d60aba3ecbae6	yes	9
+docs/lab/paper/SOURCES.md	272426	2edf98b5ba7551ff5ae28044784f0e4ccce9f460a79460d408d90ca22d5dd3d6	yes (generated register; prose, summary and lists read line by line, claim tables scanned row by row: citation data only, no free-text note column)	10
+docs/lab/paper/access-probes.jsonl	2136	b5c3ba520f8fb3475612caeda89401d285eb9d950028992a2d02e3d623e6294c	yes	2
+docs/lab/paper/adversarial-review.md	41171	5b761c6a91f3290a2439848c8e836ab5a0d32264142835b0490ebb5be9390a1f	yes	21
+docs/lab/paper/archive/reread-audit/FIXER-BRIEF.md	4250	a238f64c9985441bcaf7386c4d0fbd3406d67547c3c4d4fb957aaf9186957ae2	yes	3
+docs/lab/paper/archive/reread-audit/READER-BRIEF.md	16294	7d5b7c6cf074ffdc256a6eddaaec9f7554495589ceb44a822eae96bf41317890	yes	7
+docs/lab/paper/archive/reread-audit/README.md	1316	6fc5f34cfcf845ef1415990057cafdfdfef0784e84ed6058bcbeceb826cf8394	yes	2
+docs/lab/paper/archive/reread-audit/fixes-C01.md	5320	3f8f48f990fecaa60e613409186765fe0b149095040d7aa88b73e8414559133f	yes	1
+docs/lab/paper/archive/reread-audit/fixes-C02.md	4055	a0ce5d28cbe81491f1d18af8828d646e0665cfc284152d1c88faa172446772a9	yes	2
+docs/lab/paper/archive/reread-audit/fixes-C03.md	1795	4cfda9d4ec439d23b47e76c13be22f10ed1327b5d0db2bce3ce254f01eb786e3	yes	1
+docs/lab/paper/archive/reread-audit/fixes-C04.md	4012	4fc17c8d0205951c135674b92573f186fa82db407e896721a7eeb278742e1651	yes	2
+docs/lab/paper/archive/reread-audit/fixes-C05.md	3287	d71f0936cd0eab5591fe3352b4e6db7d3946ad10dd7e096b087bf7ed99138ab5	yes	2
+docs/lab/paper/archive/reread-audit/fixes-C06.md	3445	df1271b6fe5c74ad3cd0ad26beae956b4c65937325d0ed90afca280a5aa996c6	yes	1
+docs/lab/paper/archive/reread-audit/fixes-C07.md	4703	9d2ad6d00bba415db883acdfed2c286eb203b4ef051fe486eee423662f3659f8	yes	2
+docs/lab/paper/archive/reread-audit/fixes-C08.md	4045	7f67827b87f7c2afd1af7b4c318208df151e4682e1594db19b31c5fde855c8d5	yes	1
+docs/lab/paper/archive/reread-audit/fixes-C09.md	2884	310515d6f069cdf09984828d0a2be2e4ad9f5c39a37520dd9823d94a6cb2ffd4	yes	1
+docs/lab/paper/archive/reread-audit/fixes-C10.md	2604	8d25998b182a4dae5ea7494e88e83304b777275aa50beba8b9471ef2489a1840	yes	1
+docs/lab/paper/archive/reread-audit/fixes-C11.md	4529	b29e088101aac5105a43c9fcf9a39a9bfe71ce85c828abe40f7b07fcc39c04ad	yes	1
+docs/lab/paper/archive/reread-audit/fixes-C12.md	4845	93f1ca6c2f118f0baa912c7755ac7a77fa11ba6cd6295090edb88bd64a655b13	yes	1
+docs/lab/paper/archive/reread-audit/fixes-C13.md	3796	85cf857c977144ce03fc33dbd57f490d0e9db569476338adbb8addd5e41fe67a	yes	1
+docs/lab/paper/archive/reread-audit/fixes-C14.md	1809	21fcfaad8337b6ef32d20a4378884030f2af7e21449e9524f8cde4f04a343e7c	yes	1
+docs/lab/paper/archive/reread-audit/fixes-C15.md	3003	ed135b824f4fee36fca76fc3b195c4a7ac87dc7e230ed6a9969d3b1d158cad20	yes	2
+docs/lab/paper/archive/reread-audit/fixes-C16.md	3608	ee7a1d728049ce0ea76c502243ead23f7b0f4d2e22b5aedd04c7962a931b9ae5	yes	1
+docs/lab/paper/archive/reread-audit/fixes-C17.md	3330	efa54fa291620e3f1e32979a1a18814d61bb3356fb64c79622d258f5b56338f8	yes	1
+docs/lab/paper/archive/reread-audit/fixes-C18.md	2361	8bde5c13cbde272eb7096e74d6d477ed457cca0169563a14113b87441e3cea1f	yes	1
+docs/lab/paper/archive/reread-audit/fixes-C19.md	2885	a58f85e92cb28a3e7b6c52e178225374514cfb40911c6d7d73f7b63e39f6b54f	yes	1
+docs/lab/paper/archive/reread-audit/fixes-C20.md	4381	90bdd30f0baba00fd2168fafa008d2e0781b1d7c517e0afb9c49787586196db2	yes	1
+docs/lab/paper/archive/reread-audit/manifest.json	171781	e56ae04940e28fdfa9ae23e4565996d56e10cab0cde5900e37e34f8fa8824cab	schema + free text	0
+docs/lab/paper/archive/reread-audit/reread-C01.json	104567	5fec0c0f59ac82b010b53a0305cbc40f75f6412a47580b6960037c89c503b322	schema + free text	2
+docs/lab/paper/archive/reread-audit/reread-C02.json	72183	660303e28407f725b12bdb3d024ed10607c18f16e612081f6606a9e1b7fdcc8a	schema + free text	2
+docs/lab/paper/archive/reread-audit/reread-C03.json	57326	e509a55f44beaded05b175765d6c4e2f589f2067dc01ccd8f287463cbab9d41e	schema + free text	2
+docs/lab/paper/archive/reread-audit/reread-C04.json	70491	aa5db287898d951e1338883384f4078783af1757fb100e8fa7d260463e8152ea	schema + free text	2
+docs/lab/paper/archive/reread-audit/reread-C05.json	62635	39ace8b5b5f1c3129c6f06b075a2fe23ee1f5b100aad336ac77f5657c32d9d84	schema + free text	3
+docs/lab/paper/archive/reread-audit/reread-C06.json	82759	0e7f4bb3ea405f05e658f2da1c03f9cd250b08475bfbcb8dc2ebf0a453063655	schema + free text	2
+docs/lab/paper/archive/reread-audit/reread-C07.json	57313	d6098580c6b871653d13b366f1f3bed6d671be82ed4055efde61fdc677d0944d	schema + free text	2
+docs/lab/paper/archive/reread-audit/reread-C08.json	48452	cb0c5a1853810c996d88da50fe7872f1a19d29f7f9d393d4a1772e2cbba563b0	schema + free text	3
+docs/lab/paper/archive/reread-audit/reread-C09.json	40757	fdc498d82c3b73aed2201350e3e4202c52528e7dab7b6dcc172cd009d07fbede	schema + free text	2
+docs/lab/paper/archive/reread-audit/reread-C10.json	50612	0a876447d3c8bf90cbf5a996332447987ffd0c849269ce8661c42af1dc48accc	schema + free text	2
+docs/lab/paper/archive/reread-audit/reread-C11.json	49305	a367b8c5d0b43830adc8f35f5eecd752469e0ebb78b53e373dbe231955d97444	schema + free text	3
+docs/lab/paper/archive/reread-audit/reread-C12.json	71014	825b6db413fbd773895e6d349ded1de6871c4aa03a09af5682d153fc27c40ef0	schema + free text	2
+docs/lab/paper/archive/reread-audit/reread-C13.json	70066	46d5b6c2e51fd4bd92089f947339e4628347e974c4bd2ab9f481757c5d061bed	schema + free text	4
+docs/lab/paper/archive/reread-audit/reread-C14.json	32364	68d698464ee56cf60b4baacfd03d0e27d9ff4983232aac15f7ed7d250fa2cf79	schema + free text	0
+docs/lab/paper/archive/reread-audit/reread-C15.json	45815	20852437cd2d842b14c69c8d1c49f21864f3dcdb095eb3eebc9d5b8401b27ff3	schema + free text	2
+docs/lab/paper/archive/reread-audit/reread-C16.json	63779	6cdea837041c0ccf127df383a120d8d2d0765e84c353b444307e33812453abe7	schema + free text	3
+docs/lab/paper/archive/reread-audit/reread-C17.json	56696	0068b8956fc9f074641dd06febdf86c2a6270726cfe36cb45a8cb6ec23319914	schema + free text	2
+docs/lab/paper/archive/reread-audit/reread-C18.json	50863	412974b075a4fb88882b200dfbee8812d3e01bc4a99639e8846d4ce33dd469e4	schema + free text	0
+docs/lab/paper/archive/reread-audit/reread-C19.json	39632	401bddff8ff96331be495b4834b2c0753324926c925c5ba9d4e6c52d439b5042	schema + free text	2
+docs/lab/paper/archive/reread-audit/reread-C20.json	46311	c7964797b3832b1d49a136a95ab34b33aa72a23441b52e0f75fe0e0ab55d21b5	schema + free text	3
+docs/lab/paper/archive/reread-audit/reread-summary.md	46717	4de83d0125ff3358294a2df049082dc2fa9b3e2033649478856591756624aecf	yes	43
+docs/lab/paper/archive/review-wave1/BRIEF-answer.md	4926	66dc67beff1ed7f9bc38aea8e82fa492e957320f49e01b8b8a3692ec947cd7c5	yes	3
+docs/lab/paper/archive/review-wave1/BRIEF-reviewer.md	6796	343dfc22a0142ff98ba559ff9922a9a1caf9f68f595ab6ac4434d75e0f659f62	yes	2
+docs/lab/paper/archive/review-wave1/BRIEF-verifier.md	3110	3d7f677280a23c42dcc6d0539f2edabce31eace0bb8ce91a9b7698e68e292ced	yes	1
+docs/lab/paper/archive/review-wave1/README.md	1717	ef546d71e1e3f8f220b44071ee6353baac6ec57a7b366a8fb78087d4ebe77141	yes	1
+docs/lab/paper/archive/review-wave1/agents.json	37022	5c79191eefc45110dcfe3d42ed885a535fdc332e4b714a6abda92a8d83599368	schema + free text (mirrors .md twin; only json-only ideas recorded)	0
+docs/lab/paper/archive/review-wave1/agents.md	27126	a3ec286ae970bfa1dda335385dab503120dd630df282f71394642a561a6b9766	yes	12
+docs/lab/paper/archive/review-wave1/answers-G1.md	6940	2adb45b6d0003f2cfe541f29c58fe9f1355495529ff6d5d667c1389a6f313a3f	yes	0
+docs/lab/paper/archive/review-wave1/answers-G2.md	7928	3929754f0e82dc7984c69da0c3f169e9e8679c46a0417012b2fae31d338d062f	yes	3
+docs/lab/paper/archive/review-wave1/answers-G3.md	9268	fe2d7c1b6415046d5c0b8b1d6e398116ab8894ac7e7fa5cd242887e61552229e	yes	4
+docs/lab/paper/archive/review-wave1/answers-G4.md	7156	135a0d90fdb4adcd25c253341161d6ce683495c3c8b0913b7a0baaedb5370ca7	yes	2
+docs/lab/paper/archive/review-wave1/answers-G5.md	9527	208d9df138bd44c815d15e3186ad00af2ebdd3cfff373c19c4d1ee617e41ce89	yes	5
+docs/lab/paper/archive/review-wave1/answers-G6.md	10676	4314550afcf5f6e5a3e18ddebca34478e5ecf291b43344cd652db81220295fb0	yes	9
+docs/lab/paper/archive/review-wave1/claim-strength.md	16266	5fd922bfc4bbe53db491c76f65b82e322fabb143aa9f149236ec3bd6932316a4	yes	6
+docs/lab/paper/archive/review-wave1/decisions.py	12030	a925a909c1f26800c054919d388ca5a31a81214ae5c1d58ca15407e94acfbef6	yes	24
+docs/lab/paper/archive/review-wave1/ethics.json	32847	9a3f393dfb83a57c170cd0c77f1d1c728adf30a3ba0af0402635bcb9f748640f	schema + free text (mirrors .md twin; only json-only ideas recorded)	0
+docs/lab/paper/archive/review-wave1/ethics.md	30033	1120c1347a473d4a3ecdf84394ecf41d1da136bc317aa6ecf0444d3bb224a644	yes	10
+docs/lab/paper/archive/review-wave1/hci.json	32425	43e2aa0a00a18644664e9d0101f2919fb79e4eee960e78b2b22c22dada1164ca	schema + free text (mirrors .md twin; only json-only ideas recorded)	0
+docs/lab/paper/archive/review-wave1/hci.md	13883	038a7a7ba85d92180dde6b9d0a9745e36a2e7228c8b6120c1b72722ad00e507c	yes	5
+docs/lab/paper/archive/review-wave1/mir.json	33043	f1747297a7cbae03594ca155c3ec45bc05b94c757946f224c129e041f546e284	schema + free text (mirrors .md twin; only json-only ideas recorded)	0
+docs/lab/paper/archive/review-wave1/mir.md	13096	50d67edfc743f1181907be060f18c989d381d6fb183428593b476f265f74b6ce	yes	6
+docs/lab/paper/archive/review-wave1/oa-calls.jsonl	75915	3018cb263f536f7f452ea7179f96c6da00350540f1849b7be978498ddea7429d	schema + free text	0
+docs/lab/paper/archive/review-wave1/objections.md	17361	6976b1d152c167b2b8d249bc8091b578bcd745e466fdffd249ac0d0e528dc20d	yes	24
+docs/lab/paper/archive/review-wave1/stats.json	27804	1705ffe3195c6ed5d325b1ebbd1ba157e30a76d9da21ad51920ba01987949b78	schema + free text (mirrors .md twin; only json-only ideas recorded)	0
+docs/lab/paper/archive/review-wave1/stats.md	27665	b03859edbde0b59282e5b4a6fadada35f8040a4050c0d2a950acc50c1e21d800	yes	8
+docs/lab/paper/archive/review-wave1/systems.json	32799	d82ace902db3cbb423878cb0e29ee45b7f12aae165e8ca32e8693842ccdde92c	schema + free text (mirrors .md twin; only json-only ideas recorded)	0
+docs/lab/paper/archive/review-wave1/systems.md	14597	8f7afdbabd9250f561ef4e410639cd649b349c777f4547155e44c0a151f60495	yes	10
+docs/lab/paper/archive/review-wave2/BRIEF-answer.md	5368	5ebff3afb9a5fd6487d5b5a5540f273b9b82957afef4544e72a3892487406279	yes	1
+docs/lab/paper/archive/review-wave2/BRIEF-fact-audit.md	5419	59e6ac56aff1b94d4d21e2df94115ab30c90600aa9204bec3d64962a7b16991a	yes	1
+docs/lab/paper/archive/review-wave2/BRIEF-referee.md	9148	07fa87806de7b10c4a9ef52b070b3c5cc80296869d3a45d6fe3bdee6f9c2cbae	yes	2
+docs/lab/paper/archive/review-wave2/BRIEF-verifier.md	3643	3c2731cb6bf9f5b371b90a7b4852150ba242cab1890982ee44c58736539f4835	yes	1
+docs/lab/paper/archive/review-wave2/README.md	1795	bcb1e7fd3fd105915448f71c5466ba06e89d90144f616c1c14501ae5fa8a22ba	yes	1
+docs/lab/paper/archive/review-wave2/answers-H1.md	6924	e5dfb4f809832efb94828ef35a21316ebea3197c02c47be4ae5a32cc2cf13bae	yes	3
+docs/lab/paper/archive/review-wave2/answers-H2.md	9187	805e09fe89d6c487077ee5c391f625b4c23c1ce6cf0a23dd33876ffecb135a65	yes	5
+docs/lab/paper/archive/review-wave2/answers-H3.md	8383	ebd44ea9d9c1563b077d97772bcdb461b97e8481b5f61821493a23f05302b874	yes	6
+docs/lab/paper/archive/review-wave2/answers-H4.md	6848	29e462f9e7c47620582c15363ccd69ac07d521bcfbbfc089ddc50fc488e5e267	yes	6
+docs/lab/paper/archive/review-wave2/answers-H5.md	5400	6210c4f689f6e5f6095f1746820d452acbb4fc5c2c5f9ce3b7022a572626f857	yes	5
+docs/lab/paper/archive/review-wave2/answers-H6.md	8417	c26aa194663388475f41b786bb5d139d6b6110e0379f4c351bf8db4c01f08d08	yes	12
+docs/lab/paper/archive/review-wave2/cc.json	37010	070dc4722182e76c05534730f92b13be360db3763a9b1999656082570837bb62	schema + free text (mirrors .md twin; only json-only ideas recorded)	0
+docs/lab/paper/archive/review-wave2/cc.md	19845	4377bb6b340a5d7f48e2da14983c3e777f688826b16de52c9cbdaf3bbd735a82	yes	6
+docs/lab/paper/archive/review-wave2/citation-health-lead.md	1508	34f8827b55d76f8fce1eca23e433142ecae5b292d96e4944b5a4cb3232e9699a	yes	1
+docs/lab/paper/archive/review-wave2/citation-health.json	985890	1fa424e79bca6408beeeed36e2482249844f84640f1be296b9c03713c2ae5729	schema + free text	2
+docs/lab/paper/archive/review-wave2/citation-health.md	22419	bd513f9ccfca3df40e5e66b738ed524507f8eb08c5f5165183ee605f5acb0a65	yes	1
+docs/lab/paper/archive/review-wave2/daw.json	28155	94d4d005b43157749179b8a209859fe52de69c47eee35b4d1b37db9379729101	schema + free text (mirrors .md twin; only json-only ideas recorded)	0
+docs/lab/paper/archive/review-wave2/daw.md	17770	f266110dd103d3cd9ccdd094c47ef6e039a5d03e9f232e505995b3e4bd6dde78	yes	11
+docs/lab/paper/archive/review-wave2/fact-audit-A.json	45612	aaf856a6441356c83ca4acb0f876e25d284f6e5083ed28eff8f874863d19ac33	schema + free text	0
+docs/lab/paper/archive/review-wave2/fact-audit-B.json	41215	fc4605dea0caf10f2119996f0edb1072e33ae8c4c9fb166a5fb5db85ab880e3f	schema + free text	1
+docs/lab/paper/archive/review-wave2/fact-audit-C.json	52985	619c4bfa54abe17625149d65aa7b57c6396b18f5a1716896d9553f77e143ee86	schema + free text	0
+docs/lab/paper/archive/review-wave2/fact-audit-D.json	55160	ab179744b1fece9b685bc468c72f8a7a3f4e9e7a8ccdb07d557bb620c0711bda	schema + free text	0
+docs/lab/paper/archive/review-wave2/fact-audit-E.json	46574	eb110628e395b84b24a846e5404f4deaa6ea311bf48f923a42b564251feb923c	schema + free text	0
+docs/lab/paper/archive/review-wave2/fact-fixes.md	4952	5bd57bcffa7d98eb505f405c570456ac46faf8abbd97fa6095e619225dcd9670	yes	1
+docs/lab/paper/archive/review-wave2/law.json	33721	1306510ee19278c59e58761e89ebe8a600a4cd24962b52456d9e606900b75092	schema + free text (mirrors .md twin; only json-only ideas recorded)	0
+docs/lab/paper/archive/review-wave2/law.md	16403	5c34c94a9857d03787be0285a1763bf188b783868927b52d38d0d49ee98e7fa2	yes	7
+docs/lab/paper/archive/review-wave2/oa-calls.jsonl	287511	563c36ee477d124f00eeb905fed51b3dedfbab8c7649d240c1e1e984354a3aa2	schema + free text	0
+docs/lab/paper/archive/review-wave2/objections.md	16964	f53a129307de46857df7249f7f22a26e9095ab4908f850eefd647a17495c1e31	yes	38
+docs/lab/paper/archive/review-wave2/pl.json	28724	3b7cb08ea6f71e1cd7db8cdcbac6b92e7c512bbd6b839735a493b51eded9f502	schema + free text (mirrors .md twin; only json-only ideas recorded)	0
+docs/lab/paper/archive/review-wave2/pl.md	21511	a82e0b0caeff2e3db1ce6d928e410ec8180d73a1ec0557d1084e8498e396e26e	yes	11
+docs/lab/paper/archive/review-wave2/rse.json	35478	17e6bede9eafefe7ebad6e96a53d61a2b440d4f2a0a329a55efefa57f354b2fe	schema + free text (mirrors .md twin; only json-only ideas recorded)	0
+docs/lab/paper/archive/review-wave2/rse.md	17464	f99c2e491dca901d0010ed6dbaf0cefa9a865cd6374388ee961cb629477fed61	yes	11
+docs/lab/paper/argument-map.md	17384	7103f5ab12454cc6033a250d53ed8062ecc9115ec0c1639019054aba7fed7ad6	yes	11
+docs/lab/paper/argument-nodes/C01.md	4426	f664845275cb4571fe58469833861240963eb75ed1e84b4cf0db73fed45d3317	yes	5
+docs/lab/paper/argument-nodes/C02.md	5928	0481171a8659c1149c68408899f8b5b5c86db1e02492aaaf73a4e3a7a16bf949	yes	3
+docs/lab/paper/argument-nodes/C03.md	2155	a088f09d198da5c1458d958bbf96cd662a5f93e2b2957561ebdf01ca92780256	yes	0
+docs/lab/paper/argument-nodes/C04.md	2024	e91721969d61c75014e5b987bf1d68ee13f1d88b084a55e94c6b37ccef3558dc	yes	2
+docs/lab/paper/argument-nodes/C05.md	2341	55043459da5f0fdcffb261b4483a3f2404c21bd3ceb627e43184ea45ae0770e1	yes	2
+docs/lab/paper/argument-nodes/C06.md	2035	3e829c3405409ed236d195439bf5a04b6596a2f28db8a69e0d77c5cbb859eae0	yes	1
+docs/lab/paper/argument-nodes/C07.md	2315	fb4ab886e465f504783444192d1915b428c981e5811e0436cf4d7b9b8522f4f4	yes	4
+docs/lab/paper/argument-nodes/C08.md	2274	4828615355b331cf3727535087f78388027d9b58cebf891f3646433a4500570e	yes	3
+docs/lab/paper/argument-nodes/C09.md	2301	f54c53a14bbae35deedf7eb298bc5343c7b6d481f03611bfe11188398ea83a17	yes	1
+docs/lab/paper/argument-nodes/C10.md	4216	1b5df29750e2bb8e85311405eb55a347ca1480f6ea14601cb7f19f0621a766a8	yes	3
+docs/lab/paper/argument-nodes/C11.md	3110	6cdeb57d82aad4f75d9b01959cd448b7ab1ab8c74faef2e56c30b2dca06bf8a2	yes	2
+docs/lab/paper/argument-nodes/C12.md	2245	0a11930e64ec3d1746790231e06ee1bcf6a3d6554c55ee66a51974d3ba5bf8ae	yes	1
+docs/lab/paper/argument-nodes/C13.md	2222	c8c6d0e09e9649717de6ed94470e840f5030657a8554f83cea15294ef93ae43b	yes	1
+docs/lab/paper/argument-nodes/C14.md	2088	202ee1ca699c05a9ed80ac91c87bfc27ff17db3f5c16f638ca5b16de08ffee14	yes	1
+docs/lab/paper/argument-nodes/C15.md	2260	ae2db5dd6ff6e623123bd4f1e4399c410364d274f3e65c56219e9dd0f8b2b031	yes	1
+docs/lab/paper/argument-nodes/C16.md	5507	9b5e796772f1dfcaa6b3e58088a65b45502bad119763fbf0c322f3eb2786598f	yes	2
+docs/lab/paper/argument-nodes/C17.md	3414	843671195ad83bf88d95ad837fe23576544fcc8d0e001e87ca60bc7d5cdb7d3f	yes	4
+docs/lab/paper/argument-nodes/C18.md	2607	2372d6d464b98cb1ca50ef82a6bf19d77279fc77e9e911004612125eb07b4285	yes	2
+docs/lab/paper/argument-nodes/C19.md	2166	4cbd2ef8902e87e1ca640c7dd3edac7daa552b5d5965d0534c85ecc2fb50773b	yes	2
+docs/lab/paper/argument-nodes/C20.md	2446	c4abd107bdf21869ee7d121a2adfb3efacaf8addeb648644329b99aa39382dc5	yes	2
+docs/lab/paper/artifact-manifest.json	6030	91f94b2d8840ecea3d7dca66dbaeb96891cad308b0b6d31c2c82a887758d2699	yes	2
+docs/lab/paper/assertionoutline.md	546750	a0171701d8f14b85923eeacc610188a0768a1fa2eeba05bd66d12745d5156326	yes	80
+docs/lab/paper/baseline.md	165	0de703cf7e165dbb1a1a06f3b9a357190854d16780928eaca0a1797965a5556c	yes (1-line pointer stub to merged file)	0
+docs/lab/paper/bibliography.bib	137313	50e9546f8532c1837de03d17261c151429d051455e2b4091e0d4822eba441379	schema + free text (317 entries; every howpublished, booktitle and journal free-text note read; no note or comment fields exist)	4
+docs/lab/paper/candidate-studies.md	93426	b660d28eef6d937bb6a9a8af454d8078d280e15731da42d7dfd09c254713dccc	yes	42
+docs/lab/paper/claim-evidence-matrix.csv	96662	7ca53fe5d342d5561df9f5e3b83d385d80664cf33139cfbcd393ac3631ee4ed8	schema + free text	0
+docs/lab/paper/counterarguments.md	428384	7f39394cd08f3703be93ed5e1fbd2ff3d5271f13b2ab1413313e6ea695d67343	yes	83
+docs/lab/paper/deviations.md	98565	e831df9aada9ef19f130733b572732529ac5028e81952f8de7ed9fb22a4f68fd	yes	35
+docs/lab/paper/evidence-register.json	1461742	d31b110cd29aa77cfa2bb7311326cc4b3694f57528e200c71e0b02af44b80316	schema + free text	3
+docs/lab/paper/exp/briefs.json	6065	3b1a61af473c1be0c3090b3daa37a0fc33b7ee4049acc3cdb88ad2ff5a124c72	schema + free text	0
+docs/lab/paper/exp/briefs.py	1982	96b6fa836c74057a1d8ebb14f45c20e69a7473469a8b1e0c324b700cdff21906	yes	1
+docs/lab/paper/exp/common.py	3203	bf1b876d9c198cbde19ed9dec408f48e11a54a5085df9e7ab570a703196f8719	yes	1
+docs/lab/paper/exp/posthoc_genre.py	5407	9775001367e374f8ae4e763ee3eee2b78bd3f916f4ce74bfb92c3d2d8c2d8d43	yes	1
+docs/lab/paper/exp/posthoc_x3_levels.py	5419	cc01afe68fe68c1c9107bc203d08ace41455e45d2f1532b5a9286ecd73298326	yes	2
+docs/lab/paper/exp/posthoc_x5_losses.py	5409	e49b9eb1269f97212b838ff5e05b4c8cd02b44edf2fd2c2f579dc31813b407e6	yes	2
+docs/lab/paper/exp/posthoc_x7_null.py	5861	a82705d56961bf4935db28bfeb4286256c123ee6703a4b56a869410279a9d39f	yes	1
+docs/lab/paper/exp/stats.py	4621	1b924fc97b0ed661fa45735186d7a7e13becb7b5b8717274e85e4e3ddf71d095	yes	1
+docs/lab/paper/exp/x12_analyze.py	4467	909c6c018ea436f074d6c8533731b2952e59044058f12ee61574f922bd2d87d8	yes	1
+docs/lab/paper/exp/x12_run.py	5298	09a8c178e0b0c7702888f0576cc67bf7a100c1160afe9a4c6667f3a2bf495a00	yes	2
+docs/lab/paper/exp/x3_run.py	5655	a42bed0cfc30c4ae5982de4cddddb277a9399f1cc6918de56a81540dcf31f5d6	yes	1
+docs/lab/paper/exp/x4_run.py	15160	232453de0f0bf7599a993cb171b0dc9a94e15033b0811c85fda07c384f5b2ef0	yes	1
+docs/lab/paper/exp/x567_run.py	12032	b232068c50f93cdd0c9c67af1c2803fd855b429930252c3344470554f21b0b1e	yes	1
+docs/lab/paper/exp/x8-plan.md	5753	f52ae393ead60c6afdb5feeacb75cf9cdc5f8bc818bf827fdf77609bbc8133cf	yes	2
+docs/lab/paper/exp/x8-results.json	88341	187e59fdacd5c819f786f6bb2e8103f4e2bccd76ae3c9c0d89f9c256f0b1cce9	deferred: outcome-bearing until fill	0
+docs/lab/paper/exp/x8-results.md	14378	d98ac5e87318cb57dbdc282a801761ab4831a0822af3c92c61dda60881d5a355	deferred: outcome-bearing until fill	0
+docs/lab/paper/exp/x8_analyze.py	42912	6bf4849f9b6554a1dc0a84dfe0d88aa6cf4c56afbe2ceb2f65788767d4e99f03	yes	6
+docs/lab/paper/exp/x8_run.py	11090	bbea64240d5977fa9c7875383dc799e09faece5a079a967f4e96073c512f9f6d	yes	2
+docs/lab/paper/experiments.md	84175	193d6980fd5dc8c8d47edc0b8f905a42fab347d74a4feba69120266d970bf7c3	deferred: outcome-bearing until fill	0
+docs/lab/paper/final-audit.md	150	9c9168111bdbc2737816119c7ca1fcda243fef3900d94a07cf5d18ff94e28870	yes (1-line pointer stub to merged file)	0
+docs/lab/paper/findings-backlog.md	71085	c74a0388b627668128915d4cd440b0748693f51a5d79e220d2ec89b4cf404de5	yes	49
+docs/lab/paper/handoff.md	164	5119ffd75cb5b8836638608416c433c3415759c82446fbf28651491ed4782974	yes (1-line pointer stub to merged file)	0
+docs/lab/paper/ledger.json	322717	80e02148e63aeca72a2ea9ef8ab4314f2ca0197caa76eb345e080198e26f4350	schema + free text	2
+docs/lab/paper/manuscript-node-audit.md	160	4c5cbf68ef1d2d14b12e989986c000a5998451af22fc5f3813549d11c0c16fef	yes (1-line pointer stub to merged file)	0
+docs/lab/paper/manuscript.md	209929	f65c090a94a67ebd6a4c9177be41656432e7b400436ff9a08b0231373a142b36	yes	49
+docs/lab/paper/novelty-matrix.md	49690	b08eeb625ac4f8aefe8243de56caa20fcdb0c16eef3877f349e4c04d81e4b8e3	yes	9
+docs/lab/paper/preregistration.json	9177	b7d7ebb9e5d4dd1f1e9c97df80d78f39e35f61443a95b6096e408a0589d4c711	yes	10
+docs/lab/paper/protocol.md	5313	7399a33b5cc297ad08e11ffabb713f3281a6aea2762b631969838b978a3bf9e1	yes	11
+docs/lab/paper/redteam-register.json	202492	a8e6eaf87b0c3afaacd319685e6d5359329adef9409ff5b13916b4f437426363	schema + free text	1
+docs/lab/paper/redteam-register.md	113002	f08d69e5b47458949a5ca2a1288175edc370c82ce03810a679bcd4cf184149ba	yes	7
+docs/lab/paper/researchquestions.md	176	c7d51a5d989a6cf5decd0858f513f83cb06df22e7807ccbe41bd5f3805331c7a	yes (1-line pointer stub to merged file)	0
+docs/lab/paper/reviews.md	141489	a79eed8c9d04d47b76b1910bf2d7020a34dafe31d73649b46c0a0b5a66eda407	yes	75
+docs/lab/paper/scope.md	3384	0025b979222e7f4c1fefbd426663c255766895fe3589042a707ce36689685533	yes	3
+docs/lab/paper/screening.csv	278313	ce753d783a91488ff62edcf41c198de4f20ae219c804ee2d900471434bb1ee0b	schema + free text	3
+docs/lab/paper/search-design.md	2818	768046823f02272d7ecedd98bc8c326ea3ac053ece0a4f0fd7dbfe62c3b92c14	yes	3
+docs/lab/paper/search-log.jsonl	523976	af59cdca593e1b3958fa7556b3c345cf27a9ffe1ca114b64ee6358be2a926f28	schema + free text	1
+docs/lab/paper/seed-literature.md	1150	17b5d95c01e405c3d368e8cf66f1446248f539d18145a047fee45a3888b9c254	yes	1
+docs/lab/paper/sources.csv	389183	ea8b13b3c98492bd6be2105bd8d4e4c78c3d3d11131fb9240e3b7ad5776f0bba	schema + free text	0
+docs/lab/paper/sources.json	1831663	95730b1696393533f0d7712b580903b3f07c9c08828592138402bc54fdaeda8e	schema + free text	1
+docs/lab/paper/technical-report.md	276495	1f604034924aaae4b4595b6fe19579f0c33cd86ac12d668748eea9d5f3a0d0ee	yes	50
+docs/lab/paper/tools/build_sources.py	41184	e34543a27b8981038bdfd20e2aaa505512da7cd558403ec1a2050efdb2061b7d	yes	2
+docs/lab/paper/tools/citation_health.py	17229	21b484bda8619e93cc118d5d43d9e97318b4d56244f935ca08bf83b2705df9d8	yes	1
+docs/lab/paper/tools/downloads.py	14428	0ab8a268e330393ad56cdca5e1ddaaf85a1cb7c0903a6c4daa636c846778bb4c	yes	1
+docs/lab/paper/tools/integrate.py	26403	55365dd8a7b1392d167f5c78ec2f735af95db91b66040be34bcb1dc4d0343386	yes	3
+docs/lab/paper/tools/oa.py	13464	9bc2875415517622181554befefe66ed3d8ade0c7a02764bcba61606cf38c77c	yes	1
+docs/lab/paper/tools/reread_audit.py	25661	86a38638f8e48cc1439c9d997a7cc4c84a8833a908a4d8bea309bc34c65e35eb	yes	4
+docs/lab/paper/tools/test_integrate_redteam.py	2096	483066909eba4beb470458cbb0f34a1119d570f17c86e23ef8a084614d316863	yes	1
+docs/lab/paper/v2/README.md	148	e94d5c1aa4e16a2e8ad9a39581334dbd58edfefc24475dfae4d6e89d9676435e	yes	0
+docs/lab/paper/v2/decision-rules.md	10109	0167073dc26c1ef423de0ee4e58a86adcf638d8fa4daf4c8d3d44017880babcd	yes	6
+docs/lab/paper/v2/deviation-log.md	153157	6cb194f67ff752df401ead4918ab0b76310874755b641f6d7c6ee448fbd2c29c	yes	49
+docs/lab/paper/v2/equivalence-checklist.md	36394	f12dc807cca63d1e1801867910a24bbbfac0e85b17f624196b6dd2b30ccd80da	yes	18
+docs/lab/paper/v2/factcheck-brief.md	159	aa5f5a42aa6cf838e03334bfc7334e519670ea72c9d631335702a6ae2fa0d282	yes	1
+docs/lab/paper/v2/how-to-read-the-rc1-reports.md	22221	2d9841f18400e3a75327b9c813b7ea543e0695bf921027ab7476c7528cfcc5c9	yes	7
+docs/lab/paper/v2/limitations-prerun.md	6355	02f3cb0ec16eb157da2174c4a566f1a052c858208211226a9ce524a649527d6a	yes	4
+docs/lab/paper/v2/narrative-plan.md	8883	23ebbd43ccbabd84f4405de1c6382ec8b9bbca36927ae93b20f0370ff3150297	yes	4
+docs/lab/paper/v2/paid-supplement-draft.md	11805	cbab5b650109fbd698444259269b3ab53cec83192a3435de0a36e3321a57138b	yes	8
+docs/lab/paper/v2/paid-supplement-row-draft.md	3510	1ba8f5cc4cb12e1a913197b2d543bcd5162efc6bd704e590e67a8d668dbaffe8	yes	1
+docs/lab/paper/v2/placeholders.md	67220	f6081d35481357fa008d59f2570d2c4acadbb1598a79ec8eae60c3d0480c6c98	yes (486 token rows scanned by producer and field; table is a token register, no result values)	5
+docs/lab/paper/v2/rc1-discussion-rules.md	38627	16bcdfb13af1c43c7aba6b4ece464c5703fc54b5625759713d3b05cfa77f0315	yes	8
+docs/lab/paper/v2/rc1-introduction-draft.md	8092	37f5f6091e538572bca04dc7c6d6aee40708ae247e98ec37fc3a837fcf888341	yes	1
+docs/lab/paper/v2/rc1-limitations-draft-check.md	6757	00b2372f51cb042a37e35dc9fbb36208a8516ea1b75b77145cba64c4455e4b74	yes	2
+docs/lab/paper/v2/rc1-limitations-draft.md	30254	87e27f2da4d2ed664c25982c06854a5d3bf71add8f6d280e61a42b4c9f4ea406	yes	15
+docs/lab/paper/v2/rc1-methods-draft-check.md	8905	df0424b5ff79bc2b74ae714dbbccc647085fe460e024f56dac0a0cf0afaf3a6a	yes	3
+docs/lab/paper/v2/rc1-methods-draft.md	38524	39fef6d8fbcbc186eba321441715cf54d1b9bc3d9dc9fd3387d3eba4210f35f9	yes	16
+docs/lab/paper/v2/rc1-operational-rules.md	4059	322db9572b267b715b1dc61d52f78ccf12c185405058be7a1a34dd5fe814c715	yes	5
+docs/lab/paper/v2/rc1-related-work-draft.md	9924	0e1deca5ed97995de8a6853ad5875f4f73ac1dcc59daf3a71c0b0a916ba6917f	yes	2
+docs/lab/paper/v2/rc1-sections-consistency-check.md	26061	dfbf595ef028eb504c25b0bbe63a9a8b4caa5c3f481bd4ff8ab8a635e2169f27	yes	4
+docs/lab/paper/v2/redteam-brief.md	157	68a4393369e7ee1eac1ff2b585dfe27b5653e40ad59a7ea4c8e5cd9c854286a9	yes	1
+docs/lab/paper/v2/regrade-worksheet.csv	16291	d72ab6666a4b375791f440ae7ae906ef7fb8ab07e86c4e1b33b9cacaa0d4cdbf	deferred: outcome-bearing until fill	0
+docs/lab/paper/v2/regrade-worksheet.md	179	44bd993a8357263943e4c69f34da40ea53f5a5f071e46deb10314fd46a419661	yes	0
+docs/lab/paper/v2/reproduction-C.md	166	a7f5bc37dd02542b4f1bda95c63c8a0f2c330cd1715a2e82f9f27d9cb905033e	yes	0
+docs/lab/paper/v2/reproduction-plan.md	9192	aaae838e49ec35d867841753fbfbd9ed2bf2d6226281343b9b2588a773f70ef2	yes	4
+docs/lab/paper/v2/reproduction-rules.md	11279	5291a33caf105082dac02b1cc24dc08fd134a3f3464ad32731d7a0bddb6e9a6a	yes	5
+docs/lab/paper/v2/rp031-protocol.md	9433	f84834c571e35f10b14fccb6f9ede7e549fdb60eb8f540718ebd0c3b01ddd80c	yes	7
+docs/lab/paper/v2/rp031-report-v2.md	26671	9f65d7524fa9ee6be18ab203e6f3832f9577f2d6e7ccddccd5c3ee56e24f5eb7	deferred: outcome-bearing until fill	0
+docs/lab/paper/v2/rp031-report.md	24463	3f1b638f50cbd42c8ebe5d200991db7023031c3586d696184bd1d82f21145682	deferred: outcome-bearing until fill	0
+docs/lab/paper/v2/rp031-stage1-commands.md	26029	855b28945dde40f51c7fb82e22b8dbf8d764619877c8fb4e9e24c9e007953991	yes	16
+docs/lab/paper/v2/sections-5-7-draft.md	61464	c76c2a2a5f59c789ab2d219eb5afa974d613c1bd338a7040e60589e3a1e6ec03	yes	6
+docs/lab/paper/validation-report.md	2690	668dbc4651423d13bfb0d0324cb20bc9401c04798101362577a593c04d9b8e42	yes	2

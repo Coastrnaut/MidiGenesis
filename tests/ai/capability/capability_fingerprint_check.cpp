@@ -203,10 +203,14 @@ MG_TEST_MAIN_ARGS(capability_fingerprint_check, int argc, char** argv) {
         check(req.reasoning == "xhigh", "the request is not altered");
     }
     {
+        // effort asked while the levels are unknown (facts from metadata that did not report them); the mock adapter
+        // declares its levels, so this case reads the facts directly (fix-forward c-r8-2)
+        auto f = *factsFromFile(dir / "variant-structured-output.json");
+        f.effortLevels = Json(std::string(kCapabilityUnknown));
         StructuredRequest req = request();
         req.reasoning = "high";
-        const auto s = sendThrough(mockCaps(true), {}, req);
-        check(refused(s, "capability.unknown", "effort"), "effort asked with unknown levels: capability.unknown effort, spy " + std::to_string(s.spy));
+        const auto r = checkRequestAgainstFacts(f, req);
+        check(r && r->code == "capability.unknown" && r->setting == "effort", "effort asked with unknown levels: capability.unknown effort");
     }
     {
         // structured output asked while the fact is unknown (facts from metadata that did not report it)
