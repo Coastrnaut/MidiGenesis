@@ -186,6 +186,8 @@ on the build before this feature.
 - A song-cap refusal is a cap stop, not a provider failure: `stop_reason` = `song_cap`, `failure_code` absent from the
   wire result, the window's error `real.song_cap`.
 - Two concurrent mock runs on the same share: MG-1079's reservation still serializes them (unchanged; reuse its test).
+- More than one limit would refuse the same request: the first in the FR-004 order names `stop_reason`; the run halts
+  there, so no later limit is reached for it.
 - The credit gate is checked only on the key-ring route (the legacy mock spend-file route has no ring).
 - `--mock-script window_*` without `--mock yes`: exit 2 (test seams exist only in mock mode, as today).
 - The GEN route (MG-1145..1147, `--tool-subset gen-t`) keeps its own checks; the song cap and credit gate also apply.
@@ -212,6 +214,10 @@ on the build before this feature.
   and MUST be checked before every send: charged + in-flight + worst case of this run > X refuses with
   `real.song_cap` and halts the run ("charged" is this process's charged amount; replayed answers charge nothing); with a
   local provider or the offline variant it exits 2; on the legacy mock spend-file route and on dry runs it is optional.
+  The wire checks run in this fixed order, and the first that refuses names the stop: halted, provider pin, price,
+  deadline, share cap, **song cap**, profile cap, ring combined cap, **credit gate**, run allowance; a refusal before the
+  allowance step reserves nothing for the run. A song-cap or credit-gate refusal appends one `refused` line to the wire
+  log (target, worst, committed, in-flight, cap or gate, the code, UTC), as the share-cap refusal does.
 - **FR-005**: On the key-ring route a fullsong run MUST refuse a send whose worst case would bring the ring's spent plus
   reserved amount above the credit gate (a fixed 800.000000 USD, no option, `budget.credit_gate`), and its dry run MUST report the gate as a cap
   row with a refused verdict when the run's W does not fit.
