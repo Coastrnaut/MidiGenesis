@@ -114,6 +114,16 @@ together equal the 60 points of T002; KPT/JAT ids unchanged.
 - [ ] T023 [US3] Build; run the test; compare counts and EXPECT lines with T002 in EVD/catalog-notes.md; planted
   mutation (one EXPECT made false) recorded in EVD/planted.md; OD-R8-15 row added
 
+## Phase 6b: Build engineer review items (lead message 2026-12-10)
+
+- [ ] T027 In tests/r6/operator/client/client.cmake give cli.r6_studio_client_cli_parity and
+  cli.r6_operator_authored_replay their own TEMP/TMP/TMPDIR roots under the build folder and drop RUN_SERIAL (FR-019)
+- [ ] T028 Cherry-pick 37ce968cf; in tests/round4_workspace.cmake move test_review_hub to RESOURCE_LOCK qt-offscreen (FR-020)
+- [ ] T029 Build; `ctest -R "^(cli\.r6_studio_client_cli_parity|cli\.r6_operator_authored_replay|test_review_hub|test_levels|test_role_views_dock)$" --repeat until-fail:20 -j 24`
+  beside a parallel batch and a build; EVD/repeat-20-serial.md; revert any test that fails to RUN_SERIAL with the
+  observed reason
+- [ ] T030 OD-R8-15 rows for the three tests in EVD/od-r8-15-rows.md
+
 ## Phase 7: Polish & Cross-Cutting
 
 - [ ] T024 `ctest --show-only=json-v1` to EVD/listing-after.txt; diff with the before listing: only the added names of
