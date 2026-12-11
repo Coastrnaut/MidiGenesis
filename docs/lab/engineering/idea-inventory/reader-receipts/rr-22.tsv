@@ -1,3 +1,3 @@
 # re-read slice 22: manifests/part1-rest-22.txt on inv/eng-readers (1 path). Read from git show f91f77541:<path> in consecutive ranges, every line in context (no field views, no filtered reads), status fields included. Ideas file: rr-22-ideas.tsv.
 pin	path	blob	bytes	physical_lines	line_ranges_read	credit	interpretation	ideas
-f91f77541	docs/lab/engineering/rounds/round8/ledger-append.json	d5dcbe8860932df5f30d1080597d66abbc6d7635	267550	5366	1-400,401-1000,1001-1700,1701-2400	partial (in progress)	WIP	WIP
+f91f77541	docs/lab/engineering/rounds/round8/ledger-append.json	d5dcbe8860932df5f30d1080597d66abbc6d7635	267550	5366	1-400,401-1000,1001-1700,1701-2400,2401-3100	partial (in progress)	WIP	WIP
