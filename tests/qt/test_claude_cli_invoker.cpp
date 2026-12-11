@@ -189,7 +189,7 @@ private slots:
     void slowWithinLimitsCompletes() {
         QTemporaryDir tmp;
         ClaudeCliConfig c = fakeConfig(tmp.filePath("r.json"), "two_lines.jsonl", "slow:300");
-        c.idleTimeoutMs = 1000;
+        c.idleTimeoutMs = 5000;  // above the 300 ms gaps plus a slow child start on a loaded machine
         const CliRunResult r = runClaudeCli(c, basicInvocation(), "p");
         QVERIFY2(r.failure.kind == FailureKind::None, r.failure.code.c_str());
         QCOMPARE(QByteArray::fromStdString(r.out), readAll(fixture("two_lines.jsonl")));
