@@ -23,7 +23,7 @@ WIN (after Sat Dec 12 23:59 EST). The S1 test folder is appended in merge order.
 - [ ] T006 [US1] Add planted sets stale_sha, dirty_tree, rerun_only, midi_failure under tests/governance/r8/qualification/ (run logs plus an MG-1096 record)
 - [ ] T007 [US1] Write tests/governance/r8/qualification.cmake: build a planted git repository like tests/governance/repo_structure/release_candidate.cmake, run each set through cmake/qualification.cmake and compare `area` lines with expected_status.tsv; print `qualification_fixture: OK`
 - [ ] T008 [US1] Implement `-DMODE=bind-technical` in cmake/qualification.cmake: refuse unknown area or a log with no result line; offline_first_song reads `journey.status` from the MG-1096 record (`passed` -> technical_pass); call release_candidate.cmake -DMODE=bind with KIND product_run and the log/record as FILES (FR-002, FR-003, FR-004)
-- [ ] T009 [US1] Register `governance.r8_qualification` in tests/governance/r8 registration (S1 order; SKIPPED without git; TIMEOUT 300)
+- [ ] T009 [US1] Register `governance.r8_qualification` in tests/governance/CMakeLists.txt beside the other tests/governance/r8/*.cmake tests (S1 order; `-DREPO_CHECK=$<TARGET_FILE:mg_repo_check> -DSOURCE=${PROJECT_SOURCE_DIR}`; SKIPPED without git; TIMEOUT 300)
 
 ## Phase 4: User Story 2 - Owner pop tasks and host records (P2)
 
@@ -39,13 +39,13 @@ WIN (after Sat Dec 12 23:59 EST). The S1 test folder is appended in merge order.
 **Independent test**: sets starter_missing and starter_digest give blocker and stale.
 
 - [ ] T014 [US3] Add planted sets starter_missing, starter_digest with a planted sample list under tests/governance/r8/qualification/
-- [ ] T015 [US3] Implement bind-owner for starter_review with required `-DSAMPLES=<installed sample list>`: entries must equal the list by path; digest mismatch -> stale; missing or rejected entry -> blocker naming the file; bind `rights_review` under starter_midi (FR-008, FR-008a, FR-009)
+- [ ] T015 [US3] Implement bind-owner for starter_review with required `-DSAMPLES=<installed sample list>`: entries must equal the list by path; digest mismatch -> stale; missing or rejected entry -> blocker naming the file; a duplicate entry for one path is refused (SC-004); bind `rights_review` under starter_midi (FR-008, FR-008a, FR-009)
 
 ## Phase 6: User Story 4 - Honest scope summary (P3)
 
 **Independent test**: a mixed set gives a summary whose sections match the evaluation lines exactly.
 
-- [ ] T016 [US4] Implement `-DMODE=summary`: run release_candidate.cmake -DMODE=evaluate, sort `area <id> <status>` lines into qualified / technical only / missing human or host / unsupported scope / blocker, write `<EVIDENCE>/summary.txt` with the candidate SHA; exit 1 when any evaluation area line is missing (FR-010, FR-011)
+- [ ] T016 [US4] Implement `-DMODE=summary`: run release_candidate.cmake -DMODE=evaluate, sort `area <id> <status>` lines into qualified / technical only / missing human or host / unsupported scope / blocker, write `<EVIDENCE>/summary.txt` with the candidate SHA; stale records are listed under "missing human or host" or "technical only" with "re-run on <sha>" (FR-011); exit 1 when any evaluation area line is missing (FR-010, FR-011)
 - [ ] T017 [US4] Add a mixed planted set and its expected summary sections to expected_status.tsv; assert no area appears under "qualified" unless all its kinds pass (SC-005)
 
 ## Phase 7: Polish
