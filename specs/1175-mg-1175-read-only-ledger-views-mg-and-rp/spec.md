@@ -18,6 +18,29 @@ unverified explicitly, with no write-back); steer.md 11.8.2 DOC-V9 row and 11.10
 **Core rule**: the ledgers are the only writers of feature status. The views only read them; they never write, fix,
 reformat or re-save either ledger, and they never merge the two.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Which program builds the views, and how does it read the ledgers without any chance of writing them? → A: A
+  read-only `ledgers` step of the MG-1172 docs command (`python -I manual/_env/docs.py ledgers`). It reads each ledger
+  through git at the built commit (the stored file content, not an open working-tree file) and records the file's
+  digest before and after the build.
+- Q: What is a "snapshot", and when is a view stale? → A: A snapshot is a ledger file copied with its commit into
+  `manual/ledgers/snapshots/` and named with `--snapshot <file>`. The view is stale when the snapshot's commit is not the
+  built commit; without `--snapshot` the view reads the built commit and is current.
+- Q: Which copy of the RP ledger is read? → A: The copy in the built commit (`docs/lab/paper/ledger.json`, merged in
+  from `research/paper` by research). The view also shows the commit that last changed that file, so readers can see
+  how old research's merged copy is; the `research/paper` branch itself is never read.
+- Q: How is the coverage verdict decided when a requirement has several links? → A: covered when at least one
+  `verifies` link reaches a current passed test result or a `satisfies` link reaches an item in state `pass` in a
+  current view; otherwise stale when such evidence exists only through a stale view or stale result; otherwise
+  unverified when links exist but none reach passed evidence; otherwise missing (no `verifies` or `satisfies` link).
+- Q: How long may the view build take? → A: Under 20 seconds for both ledgers on the docs runner, inside the MG-1173
+  build budget.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are readers of the manual (owner, PM, lead, research) who want to see which features and research items
@@ -100,19 +123,21 @@ links only to a pending item; each shows its verdict.
 - **FR-001**: The feature MUST provide two separate read-only views, one for the MG ledger and one for the RP ledger;
   they MUST NOT be merged into one table or one status list.
 - **FR-002**: Each view MUST show, for every item, its id, name and state exactly as in its ledger, and for the view
-  its provenance: ledger path, the commit it was read at and the file digest.
+  its provenance: ledger path, the commit it was read at, the commit that last changed the file and the file digest.
 - **FR-003**: Each view MUST be marked "current" when read at the commit being built, "stale" (showing both commits)
-  when read from a snapshot recorded at another commit, and "unavailable" (with the reason) when the ledger cannot be
+  when read from a snapshot in `manual/ledgers/snapshots/` recorded at another commit, and "unavailable" (with the reason) when the ledger cannot be
   read or parsed.
 - **FR-004**: The views MUST NOT write, re-save, reformat or lock either ledger file; the ledger files' digests MUST be
   equal before and after the build.
-- **FR-005**: The coverage verdict per requirement MUST be one of covered, missing, stale or unverified, MUST be shown
+- **FR-005**: The coverage verdict per requirement MUST be one of covered, missing, stale or unverified, decided in
+  that order of precedence by the rule in the clarifications, MUST be shown
   separately from ledger status, and MUST NOT be written to any ledger.
 - **FR-006**: A manual record that names a ledger item absent from its ledger MUST be reported as a finding naming the
   record and the id.
 - **FR-007**: The feature MUST ship planted fixtures: a stale ledger snapshot, an unreadable ledger, a record naming an
   unknown ledger item, and requirements with missing, unverified and stale coverage.
-- **FR-008**: The views MUST run only in the docs environment and the docs CI job, and MUST read only the two ledger
+- **FR-008**: The views (`docs.py ledgers`, under 20 seconds for both ledgers) MUST run only in the docs environment
+  and the docs CI job, and MUST read only the two ledger
   files at the built commit or a named snapshot on the MG-1173 input allowlist.
 
 ### Key Entities
