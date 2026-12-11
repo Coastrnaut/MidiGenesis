@@ -1,1 +1,2 @@
 rr-s20 xw-16 done: 75 rows a=64 b=7 c=4
+recheck (strict single-item coverage, coordinator rule as xw-11):      28 a      43 b       4 c 

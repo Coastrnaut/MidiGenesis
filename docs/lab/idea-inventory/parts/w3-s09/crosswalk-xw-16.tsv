@@ -3,7 +3,7 @@ R-IDEA-10900	docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubr
 R-IDEA-10901	docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md:1-116:w3-s09	b:MG-1149	-
 R-IDEA-10902	docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md:1-116; docs/lab/research-review-audit/agents-1210b/b85r6/part-5-6-9.md:40-109:w3-s09	b:RP-197	-
 R-IDEA-10903	docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md:1-116; docs/lab/research-review-audit/agents-1210b/b85r6/part-5-6-9.md:111-151; docs/lab/research-review-audit/agents-1210b/b82-v3-redteam.md:206-219:w3-s09	b:MG-1149	-
-R-IDEA-10904	docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md:155-174; docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:550-579; docs/lab/research-review-audit/agents-1210b/b82-v3-redteam.md:221-246:w3-s09	a:RP-199	-
+R-IDEA-10904	docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md:155-174; docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:550-579; docs/lab/research-review-audit/agents-1210b/b82-v3-redteam.md:221-246:w3-s09	b:RP-199	-
 R-IDEA-10905	docs/lab/research-review-audit/agents-1210b/b76/r19-17-limitations-register.md:1-173; docs/lab/research-review-audit/agents-1210b/b85r6/part-1-2.md:179-187:w3-s09	b:RP-192	-
 R-IDEA-10906	docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md:54-128; docs/lab/research-review-audit/agents-1210b/b76/r19-17-limitations-register.md:1-173:w3-s09	b:MG-1141	-
 R-IDEA-10907	docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md:45-46; docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md:120-124; docs/lab/research-review-audit/agents-1210b/b76/r19-17-limitations-register.md:1-173:w3-s09	b:MG-1134	-
@@ -32,7 +32,7 @@ R-IDEA-10929	docs/lab/research-review-audit/agents-1210b/b85r6/part-3.md:22:w3-s
 R-IDEA-10930	docs/lab/research-review-audit/agents-1210b/b85r6/part-3.md:32; docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:47:w3-s09	b:new	-
 R-IDEA-10931	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:35:w3-s09	b:new	-
 R-IDEA-10932	docs/lab/research-review-audit/agents-1210b/b85r6/part-3.md:104-112; docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:43:w3-s09	b:MG-1090	-
-R-IDEA-10933	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:50; docs/lab/research-review-audit/agents-1210b/b76/r19-32-readiness-register.md:1-289:w3-s09	a:MG-1137	-
+R-IDEA-10933	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:50; docs/lab/research-review-audit/agents-1210b/b76/r19-32-readiness-register.md:1-289:w3-s09	b:MG-1137	-
 R-IDEA-10934	docs/lab/research-review-audit/agents-1210b/b85r6/part-1-2.md:167; docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md:341:w3-s09	a:MG-1111	-
 R-IDEA-10935	docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md:46:w3-s09	a:MG-1059	-
 R-IDEA-10936	docs/lab/research-review-audit/agents-1210b/b85r6/part-3.md:49-57:w3-s09	b:new	-
@@ -63,7 +63,7 @@ R-IDEA-10960	docs/lab/research-review-audit/agents-1210b/b76/r19-36-rev-closeout
 R-IDEA-10961	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:678-695; docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:882-892; docs/lab/research-review-audit/agents-1210b/b82-v3-redteam.md:63-86:w3-s09	a:RP-190	-
 R-IDEA-10962	docs/lab/research-review-audit/agents-1210b/b76/r19-28-preregistration-coverage.md:1-324; docs/lab/research-review-audit/agents-1210b/b85-r6-research-input.md:26-66; docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:858-863:w3-s09	b:MG-1152	-
 R-IDEA-10963	docs/lab/research-review-audit/agents-1210b/b82-v3-redteam.md:1-362; docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:900-911:w3-s09	b:RP-190	-
-R-IDEA-10964	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:900-906; docs/lab/research-review-audit/agents-1210b/b76/r19-32-readiness-register.md:1-289:w3-s09	a:MG-1151	-
+R-IDEA-10964	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:900-906; docs/lab/research-review-audit/agents-1210b/b76/r19-32-readiness-register.md:1-289:w3-s09	b:MG-1151	-
 R-IDEA-10965	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:805-818:w3-s09	b:MG-1149	-
 R-IDEA-10966	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:805-818:w3-s09	b:new	-
 R-IDEA-10967	docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md:915-921:w3-s09	b:MG-1134	-
