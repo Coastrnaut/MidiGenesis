@@ -1,131 +1,153 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Glossary and jargon check for maintained docs and READMEs
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/specs-s6` (spec folder `specs/1169-mg-1169-glossary-and-jargon-check-for-maintained-docs`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1169 (allocated in 155f0642d from the engineering allocation draft alloc-eng.md, section F2; priority P2;
+kind new; batch S6; no predecessors). Scope as drafted: "One plain glossary (X06, T6, EBR, gate, slot, token, ...);
+maintained docs and remaining READMEs define every abbreviation on first use or link the glossary; each README opens with
+'what this is / how to run it' without regex. 'Maintained docs' means engineering-owned docs only; research docs join
+through RP-224; one shared glossary, owner: the lead." Acceptance as drafted: `docs.jargon_check`: every abbreviation (2+
+capitals) in the maintained-doc list resolves to the glossary or a first-use definition; planted undefined term fails;
+README first section has no regex. Owner basis (PM relay 2026-12-10 18:11 EST): the repository must be readable with
+plain English and basic programming skills, with no regex knowledge needed. Related: the MG-1114 amendment (README fold)
+keeps the opening section this feature defines; MG-1164 supplies the named test groups READMEs point to.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are a new contributor or reviewer who knows English and basic programming but none of the project's history,
+the engineering lead who owns the glossary and the doc list, and the docs test suite, which must keep the docs readable
+after every change.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Look up any project term in one place (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+A reader meets an abbreviation or project word (X06, T6, EBR, gate, slot, token, MGL, ...) in a maintained doc or a
+README. Either the doc defines it the first time it is used, or the reader finds it in the one shared glossary, which
+gives a plain definition of at most 40 words and, where useful, a link to the doc that explains it in full.
 
-[Describe this user journey in plain language]
+**Why this priority**: Without the glossary every other rule has nothing to resolve against.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: pick any abbreviation from the maintained-doc list; it is either defined on first use in that doc
+or has a glossary entry.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the glossary and the maintained-doc list, **When** the check runs, **Then** every abbreviation of two or
+   more capital letters found in a listed doc resolves to a glossary entry or to a first-use definition in that doc,
+   and the check passes.
+2. **Given** a planted doc in the list that uses an abbreviation with no glossary entry and no first-use definition,
+   **When** the check runs, **Then** it fails and names the doc, the line and the term.
+3. **Given** a glossary entry, **When** a reader opens it, **Then** it has the term, a plain definition with no regex and
+   no undefined abbreviation, and optionally one "see" link.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Every README opens with what it is and how to run it (Priority: P1)
 
-[Describe this user journey in plain language]
+Each remaining README (outside `specs/` and the research-owned part of `docs/lab/`) starts with a short opening section
+that says, in plain words, what the folder is and how to run or use it, naming commands and named test groups rather
+than patterns.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: The README is the first thing a new reader opens; the owner's bar applies there first.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: read the first section of each README in the list; it has both parts and no regex.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a README in the list, **When** the check runs, **Then** its first section (text before the second heading)
+   contains a "what this is" sentence and a "how to run it" part, and contains no regular-expression pattern.
+2. **Given** a planted README whose first section tells the reader to select tests with a pattern, **When** the check
+   runs, **Then** it fails and names the file and line.
+3. **Given** a README folded into another doc by MG-1114, **When** the fold lands, **Then** the target keeps the opening
+   section and the check still passes.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - The lead keeps the doc list and glossary current (Priority: P2)
 
-[Describe this user journey in plain language]
+The lead owns one maintained-doc list (engineering-owned docs and READMEs) and the glossary. Adding a doc to the list,
+or adding a term, is a one-line change. Research docs are added later through RP-224 without changing the rules.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: Keeps the check cheap to maintain; not needed for the first passing run.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: add one doc to the list; the check covers it on the next run with no other change.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a new doc added to the list, **When** the check runs, **Then** the new doc is checked under the same rules.
+2. **Given** a listed path that does not exist, **When** the check runs, **Then** it fails and names the missing path
+   (a stale list is an error, not a silent skip).
+3. **Given** a glossary entry that no listed doc uses, **When** the check runs, **Then** it reports the entry as unused
+   but does not fail.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Words in capitals that are not abbreviations (headings in capitals, "README", "TODO", file names, code identifiers,
+  test names, command names, hashes, ids such as MG-1169 or RP-224): text inside inline code or code blocks, link
+  targets and ids of the form `XX-NNN` are not checked; a short fixed list of ordinary capitalised words is allowed.
+- A term defined later in a doc than its first use: counts as undefined at the first use.
+- Plural or possessive forms (`EBRs`, `EBR's`): resolve to the base term.
+- Frozen or dated records (registration-list files, deviations, rulings, preregistration text, experiments records)
+  are never on the list and never edited by this feature.
+- Research-owned docs under `docs/lab/` (outside `docs/lab/engineering/`) are out of scope until RP-224 adds them.
+- CLAUDE.md is not in the list (its wording changes need the owner's words).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The repository MUST have exactly one shared glossary of project terms, owned by the lead, with one entry
+  per term: the term, a plain definition of at most 40 words, and an optional link.
+- **FR-002**: The glossary MUST cover at least X06, T6, EBR, gate, batch gate, slot, build token, test token, ledger,
+  MGL, MCP, round, Spec Kit and every other abbreviation found by the check in the listed docs at delivery.
+- **FR-003**: Glossary definitions MUST contain no regular-expression pattern and no abbreviation that is not itself in
+  the glossary.
+- **FR-004**: The repository MUST have one maintained-doc list naming every engineering-owned doc and README the check
+  covers; paths are plain repository paths, one per line, no wildcard patterns.
+- **FR-005**: The check `docs.jargon_check` MUST find every abbreviation of two or more capital letters in the prose of
+  each listed doc and fail unless it is defined at or before its first use in that doc or has a glossary entry.
+- **FR-006**: The check MUST skip inline code, code blocks, link targets, ids of the form letters-dash-digits, and a
+  fixed short allow-list of ordinary capitalised words kept beside the glossary.
+- **FR-007**: The check MUST fail when the first section of any listed README lacks a "what this is" statement or a
+  "how to run it" part, or contains a regular-expression pattern.
+- **FR-008**: The check MUST fail on a listed path that does not exist.
+- **FR-009**: Every failure MUST name the file, the line and the term or rule, in plain words.
+- **FR-010**: The check MUST include planted negative cases (an undefined abbreviation, a README opening with a pattern,
+  a missing listed path) that are expected to fail, so the check proves it can fail.
+- **FR-011**: The feature MUST NOT edit research-owned docs, CLAUDE.md, frozen or dated records, any file named in the
+  registration list or any `*frozen.json`; it edits only engineering-owned docs and READMEs to add definitions,
+  glossary links and opening sections.
+- **FR-012**: The check MUST be readable with basic programming skills: its rules are plain string steps, with no
+  regular expressions in the check itself.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Glossary entry**: term, plain definition (at most 40 words), optional "see" link.
+- **Maintained-doc list**: ordered list of repository paths covered by the check; owner: the lead.
+- **Allow-list**: ordinary capitalised words that are not abbreviations (for example README, TODO, OK).
+- **Finding**: file, line, term or rule, plain message.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of abbreviations in the listed docs resolve to the glossary or a first-use definition (0 findings on
+  the delivery commit).
+- **SC-002**: 100% of listed READMEs open with "what this is / how to run it" and 0 regex patterns in their first
+  section.
+- **SC-003**: Each of the 3 planted negative cases makes the check fail with a message naming the planted file and line.
+- **SC-004**: A reader with basic programming skills can answer "what does this folder do and how do I run it" from
+  the first section of any listed README in under 2 minutes (checked by the MG-1094 beginner walkthrough).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- "Maintained docs" means engineering-owned docs: `docs/` outside `docs/lab/`, `docs/lab/engineering/` living docs that
+  are not dated records, and READMEs outside `specs/` and research-owned folders. Research docs join through RP-224.
+- The existing Studio UX glossary (`docs/lab/engineering/rounds/round3/ux/glossary.md`, MG-310) is a product-word
+  design artifact and stays as is; the new glossary may link to it but does not replace it.
+- The check runs in the existing docs suite (build-independent), so it runs in the Release suite like other `docs.*`
+  checks.
+- Engineering doc edits that the check requires land in the same feature; research docs and CLAUDE.md are untouched.
