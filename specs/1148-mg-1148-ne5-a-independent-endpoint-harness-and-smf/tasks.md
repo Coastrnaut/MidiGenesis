@@ -58,7 +58,7 @@ three lines twice.
   links an INTERFACE stand-in named `mg_core`; include_product sets INTERFACE_INCLUDE_DIRECTORIES to
   `${NE5_ROOT}/include`; each calls `mg_ne5_assert_independent(mg_oracle_ne5_planted)`)
 - [ ] T007 [US1] Write `tests/oracles/ne5/LinkCheck.cmake` (`-DCHECK= -DROOT= -DPLANTED= -DWORK=`): configure each
-  planted project into a fresh `WORK/<name>` with `${CMAKE_COMMAND} -S -B`; require clean exit 0, link_core non-zero
+  planted project with `-DNE5_CHECK=<CHECK> -DNE5_ROOT=<ROOT>` into a fresh `WORK/<name>` with `${CMAKE_COMMAND} -S -B`; require clean exit 0, link_core non-zero
   with `links product library mg_core`, include_product non-zero with `product include directory`; print
   `ne5 link check: 2/2 planted detected, clean ok`; FATAL_ERROR on any miss
 - [ ] T008 [P] [US1] Write the planted endpoint variant `tests/oracles/planted/ne5_link/planted_ne5.cpp` (a `main`
@@ -143,7 +143,9 @@ with their named codes.
   component) to every input and output path
 - [ ] T022 [US2] In `tests/oracles/ne5/ne5.cpp` build the multiset: `oracle::parseSmf` (refusal -> `smf_refused` with
   reason, offset, track, status; no TSV), `division_mismatch`, per track `oracle::pairNotes` (flags ->
-  `unclosed_note`/`unmatched_off`; a pair with `closedAtEnd` is `unclosed_note`, never kept as closed), track name =
+  `unclosed_note`/`unmatched_off`, each reported once from the pairing flag; a pair with `closedAtEnd` is left out
+  of the multiset, never kept as closed; notes of a track missing from the role map stay in the multiset with role
+  `unmapped` and add one `unmapped_role` failure per track, data-model.md "Unpaired notes"), track name =
   first FF 03 text, `track_id_ambiguous`, `unmapped_role`, `empty_track` (role-mapped names with no notes or no such
   track), `ignored_tracks`, `missing_window` (no on tick in [start, end)); canonical events in raw ticks with counts
 - [ ] T023 [US2] In `tests/oracles/ne5/ne5.cpp` write the reports (contracts/ne5-reports.md): TSV header line with

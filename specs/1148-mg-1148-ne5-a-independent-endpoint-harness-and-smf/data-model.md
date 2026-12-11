@@ -32,6 +32,11 @@ first FF 03 name, on and off in raw source ticks (off > on, or off = on for a ze
 1-127 (the note-on velocity). Pairing per track and per (channel, key), first in first out; velocity-0 note-on is a
 note-off.
 
+Unpaired notes: a note that the reporting pairing closes at the end of the track (`closedAtEnd`) is NOT a canonical
+event; it is reported once, as `unclosed_note`, from the pairing flag. An unmatched note-off creates no event and is
+reported once as `unmatched_off`. Notes on a track missing from the role map ARE canonical events with role
+`unmapped` (they appear in the TSV) and the song fails with `unmapped_role` once per such track.
+
 ## Multiset
 
 Map canonical event -> count (>= 1), serialized in ascending tuple order (role, track byte-wise; others numeric).
