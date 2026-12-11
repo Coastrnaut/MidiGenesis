@@ -41,18 +41,18 @@
 
 ## Phase 4: User Story 2 - Helpers test keeps running until its subject retires (P2)
 
-- [ ] T012 [US2] tests/governance/r8/python_census.tsv: tests/r6/r7/test_helpers.py and test_recording_step.py pending
+- [X] T012 [US2] tests/governance/r8/python_census.tsv: tests/r6/r7/test_helpers.py and test_recording_step.py pending
   MG-1084 (in-process tests of run_experiment.py, retired with it); planted_e93.py and residual_template.py pending
   MG-1085
 
 ## Phase 5: User Story 3 - Census and family D map stay accurate (P1)
 
-- [ ] T013 [US3] tests/governance/r8/family_d.tsv: drop the four rows reclassified in T012; plant.py and
+- [X] T013 [US3] tests/governance/r8/family_d.tsv: drop the four rows reclassified in T012; plant.py and
   oracle_runner.py rows move to slice extended-after-audit with their importer reasons (no c4 file imports them any more)
-- [ ] T014 [US3] tests/governance/r8/family_d_slices.tsv: drop the MG-1083c4 row, add a completion comment;
+- [X] T014 [US3] tests/governance/r8/family_d_slices.tsv: drop the MG-1083c4 row, add a completion comment;
   tests/governance/r8/mg965_reconciliation.tsv consumers equal to the tree; tests/r6/end_user_paths/honesty-reasons.json
   unchanged unless a name changed
-- [ ] T015 [US3] Run governance.r8_python_census, governance.r6_no_python_tooling and governance.r6_test_honesty through
+- [X] T015 [US3] Run governance.r8_python_census, governance.r6_no_python_tooling and governance.r6_test_honesty through
   the test token
 
 ## Phase 6: Polish
