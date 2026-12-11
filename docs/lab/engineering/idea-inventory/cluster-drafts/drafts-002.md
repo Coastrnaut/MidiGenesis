@@ -1,45 +1,45 @@
 # Cluster drafts 002 (E4), drafts-001 revised under steer.md 11.7.69
 
-34 MG feature drafts with 92 acceptance rows, labelled DRAFT-NN or DRAFT-NNx (the number is the first-pass draft it was split from). No ids allocated and no ledger edits. Rows come from reader-receipts/claude-ledger-crosswalk-eng.tsv, claude-ledger-crosswalk-codex*.tsv and claude-reconcile-001.tsv; ledger text from origin/main .autonomy/ledger.json and docs/lab/engineering/backlog.md Part B. The row-to-draft map is in drafts-002-index.tsv.
+34 MG feature drafts with 103 acceptance rows, labelled DRAFT-NN or DRAFT-NNx (the number is the first-pass draft it was split from). No ids allocated and no ledger edits. Rows come from reader-receipts/claude-ledger-crosswalk-eng.tsv, claude-ledger-crosswalk-codex*.tsv and claude-reconcile-001.tsv; ledger text from origin/main .autonomy/ledger.json and docs/lab/engineering/backlog.md Part B. The row-to-draft map is in drafts-002-index.tsv.
 
 **Merge key (steer.md 11.7.57 item 3, adopted in 11.7.59 item 2).** Rows merge into one draft only when the musician action, the preconditions, the artifact and the observable acceptance all coincide. Every example that can fail independently has its own acceptance row with one passing fixture and one failing fixture; the failing fixture is a planted wrong behaviour the test must reject, so each row discriminates. The draft count follows the tests: the first pass had 10 drafts; this pass has 34. Every acceptance row is meant to run offline on dev or synthetic fixtures, with no provider contact and no holdout.
 
 | draft | split from | title | rows | AC rows |
 |---|---|---|---|---|
-| DRAFT-01 | DRAFT-01 | Track-attributed seam rows | 27+0 RC | 5 |
+| DRAFT-01 | DRAFT-01 | Track-attributed seam rows | 27+0 RC | 6 |
 | DRAFT-02a | DRAFT-02 | Brief read-back with field sources before generation | 14+0 RC | 5 |
 | DRAFT-02b | DRAFT-02 | Missing or unmatched genre names the fallback preset | 9+0 RC | 3 |
 | DRAFT-02c | DRAFT-02 | Bare tonic keeps the mode unspecified | 3+0 RC | 3 |
 | DRAFT-02d | DRAFT-02 | Tempo keeps its beat unit | 2+0 RC | 2 |
-| DRAFT-02e | DRAFT-02 | Explicit metre or length overrides a preset default | 3+0 RC | 3 |
+| DRAFT-02e | DRAFT-02 | Explicit metre or length overrides a preset default | 3+0 RC | 4 |
 | DRAFT-03a | DRAFT-03 | Per-construct realisation map with a reason when unrealised | 8+1 RC | 3 |
 | DRAFT-03b | DRAFT-03 | Key, tempo and metre: parse-stage versus realisation-stage findings | 3+0 RC | 3 |
 | DRAFT-03c | DRAFT-03 | Section length and track presence planned versus realised | 2+1 RC | 2 |
 | DRAFT-03d | DRAFT-03 | Hook and theme return realised | 3+0 RC | 2 |
 | DRAFT-03e | DRAFT-03 | Instrument request realised or fallback named | 2+0 RC | 2 |
 | DRAFT-03f | DRAFT-03 | Each edit turn is judged on the property it requested | 1+0 RC | 3 |
-| DRAFT-04a | DRAFT-04 | Round-trip diff located on events and tracks | 9+0 RC | 4 |
-| DRAFT-04b | DRAFT-04 | Metadata-only changes kept apart from sounding changes | 3+0 RC | 3 |
+| DRAFT-04a | DRAFT-04 | Round-trip diff located on events and tracks | 9+0 RC | 5 |
+| DRAFT-04b | DRAFT-04 | Metadata-only changes kept apart from sounding changes | 3+0 RC | 4 |
 | DRAFT-04c | DRAFT-04 | First divergent event and cumulative drift | 2+0 RC | 2 |
 | DRAFT-04d | DRAFT-04 | Pre-export warning of events at risk | 3+0 RC | 3 |
-| DRAFT-05a | DRAFT-05 | Control response at a fixed seed | 9+0 RC | 4 |
+| DRAFT-05a | DRAFT-05 | Control response at a fixed seed | 9+0 RC | 5 |
 | DRAFT-05b | DRAFT-05 | Control-to-metric sweep with a planted inert control | 2+0 RC | 3 |
 | DRAFT-05c | DRAFT-05 | Preview outcomes: identical, changed, unavailable, silent | 5+0 RC | 4 |
-| DRAFT-06a | DRAFT-06 | Metric value unknown with reason, never zero | 5+0 RC | 3 |
-| DRAFT-06b | DRAFT-06 | Comparison verdict undefined, never a tie | 7+1 RC | 4 |
+| DRAFT-06a | DRAFT-06 | Metric value unknown with reason, never zero | 5+0 RC | 4 |
+| DRAFT-06b | DRAFT-06 | Comparison verdict undefined, never a tie | 7+1 RC | 5 |
 | DRAFT-06c | DRAFT-06 | Request usage unknown when not reported | 1+0 RC | 1 |
 | DRAFT-07a | DRAFT-07 | Similarity alert shows matched passages, reference set and threshold | 7+2 RC | 3 |
 | DRAFT-07b | DRAFT-07 | Mark an intended reprise | 4+1 RC | 2 |
-| DRAFT-07c | DRAFT-07 | Local and transformed copies detected under the global threshold | 2+0 RC | 2 |
+| DRAFT-07c | DRAFT-07 | Local and transformed copies detected under the global threshold | 2+0 RC | 3 |
 | DRAFT-07d | DRAFT-07 | Common idioms labelled common, apart from near-copies | 2+0 RC | 2 |
 | DRAFT-08a | DRAFT-08 | Output or tool limit keeps the last verified draft | 4+0 RC | 2 |
-| DRAFT-08b | DRAFT-08 | Per-stage completion statuses | 3+0 RC | 2 |
+| DRAFT-08b | DRAFT-08 | Per-stage completion statuses | 3+0 RC | 3 |
 | DRAFT-08c | DRAFT-08 | Interrupted archive write keeps the last export | 1+0 RC | 1 |
 | DRAFT-08d | DRAFT-08 | Restart recognises incomplete and completed takes | 2+0 RC | 2 |
-| DRAFT-09a | DRAFT-09 | Take lineage kind: replay, re-render, fresh draw, selection | 7+0 RC | 3 |
+| DRAFT-09a | DRAFT-09 | Take lineage kind: replay, re-render, fresh draw, selection | 7+0 RC | 4 |
 | DRAFT-09b | DRAFT-09 | Re-render drift against the saved version | 2+0 RC | 2 |
 | DRAFT-10a | DRAFT-10 | Chord fit split at chord boundaries by sounding duration | 4+0 RC | 2 |
-| DRAFT-10b | DRAFT-10 | Non-chord tones classified by position and resolution | 4+0 RC | 2 |
+| DRAFT-10b | DRAFT-10 | Non-chord tones classified by position and resolution | 4+0 RC | 3 |
 
 ## DRAFT-01: Track-attributed seam rows
 
@@ -62,6 +62,7 @@ Split from: DRAFT-01. Rows: 27 crosswalk rows plus 0 reconcile rows.
 | AC-3 | A velocity-only boundary is a velocity-only transition with its track. | Bar 17 changes only velocity on track 2: kind velocity-only, track 2. | The same fixture reported as "no change": the test fails. |
 | AC-4 | Each row gives the range and track to audition; muting the named track changes the row, muting another does not. | Mute track 3 over bars 8-9: the pitch-jump value changes; mute track 5: unchanged. | A row naming the wrong track: muting it leaves the row unchanged and the test fails. |
 | AC-5 | Seam values stay byte-identical to MG-921 output; only attribution fields are added. | All 24 e17-transition-variants plans equal the MG-921 baseline values. | Any changed value against the baseline fails the test. |
+| AC-6 | [11.7.69 case 01] A note sustained across a boundary on another track is reported as sustained, not as a seam event of that track. | Boundary at bar 9 moved on track 2 while track 4 holds a pad note from bar 8 into bar 10: the pad is listed "sustained across", and the pitch-jump and density rows name only tracks with new onsets at bar 9. | The sustained pad counted as a new onset or named as the source of the density step: the test fails. |
 
 **Amendment target.** None: new item. Nearest: MG-921 (pass), MG-756 (pass); passed MGs are not reopened.
 
@@ -263,6 +264,7 @@ Split from: DRAFT-02. Rows: 3 crosswalk rows plus 0 reconcile rows.
 | AC-1 | Explicit 4/4 on a waltz preset gives 4/4. | "waltz in 4/4": plan metre 4/4, source explicit. | Plan metre 3/4 from the preset: the test fails. |
 | AC-2 | Omitted metre inherits the preset and is labelled inherited. | "waltz": plan metre 3/4, source preset. | 3/4 labelled explicit: the test fails. |
 | AC-3 | An explicit length in prose sets the length. | "two-minute waltz": plan length from the text, source explicit. | Preset length used with source explicit: the test fails. |
+| AC-4 | [11.7.69 case 02] Explicit 4/4 and the same 4/4 supplied by a 4/4 preset default keep different sources. | "pop song in 4/4" and "pop song" on a 4/4-default preset: both plans 4/4; sources explicit and preset. | Both reported explicit, or both preset, because the values are equal: the test fails. |
 
 **Amendment target.** None: new item.
 
@@ -488,6 +490,7 @@ Split from: DRAFT-04. Rows: 9 crosswalk rows plus 0 reconcile rows.
 | AC-2 | An unsupported element is named in dropped[]. | MusicXML with an unsupported element: dropped[] names it. | Empty dropped[] beside a changed event: the test fails. |
 | AC-3 | Same-pitch overlaps are paired and each loss listed. | Two overlapping same-pitch notes: both survive or each loss is listed. | "No overlaps lost" beside a shortened note: the test fails. |
 | AC-4 | A no-loss file reports an empty list. | Round trip of a supported score: empty list. | Any spurious entry fails the test. |
+| AC-5 | [11.7.69 case 04] The round-trip event list includes controller events. | Round trip that drops a CC64 off event at bar 12: listed with track, bar and controller number. | Empty list because notes are unchanged: the test fails. |
 
 **Amendment target.** None: new item. Anchors: MG-648 (pass), MG-665 (pass), MG-917 (pass).
 
@@ -526,6 +529,7 @@ Split from: DRAFT-04. Rows: 3 crosswalk rows plus 0 reconcile rows.
 | AC-1 | A metadata-only change shows zero sounding changes. | Writer name and track order changed: metadata-only, 0 sounding. | "Changed" with no layer: the test fails. |
 | AC-2 | A sounding change is not hidden by equal metadata. | One pitch changed, metadata equal: 1 sounding change. | "Identical": the test fails. |
 | AC-3 | Lost section markers are structure loss with notes intact. | Round trip dropping only markers: structure loss, 0 sounding. | "Lossless": the test fails. |
+| AC-4 | [11.7.69 case 04] A CC64-only change with identical note tuples is a sounding change in the controller layer. | Sustain pedal (CC64) moved from bar 5 to bar 6, note tuples identical: sounding change, controller layer, bar 5-6, 0 note changes. | Reported metadata-only or identical because the note tuples match: the test fails. |
 
 **Amendment target.** None: new item.
 
@@ -619,12 +623,13 @@ Split from: DRAFT-05. Rows: 9 crosswalk rows plus 0 reconcile rows.
 |---|---|---|---|
 | AC-1 | Energy 0.1 versus 0.4 shows per-bar note and velocity differences. | Same seed, energy 0.1 and 0.4: per-bar diff listed. | A report with no per-bar data: the test fails. |
 | AC-2 | A control the engine ignores is inactive for that engine. | Swing on an engine without swing: "inactive", engine named. | Reported as a small change: the test fails. |
-| AC-3 | An energy change separates note count from attack velocity. | Energy raise adding no notes but raising velocity: notes 0, velocity +. | A single scalar "changed": the test fails. |
-| AC-4 | A clamped value shows requested and effective value and the clamping step. | Density 1.4 clamped to 1.0: both values and the step named. | The requested value shown as applied: the test fails. |
+| AC-3 | [11.7.69 case 05] A knob upstream of an explicit override at the same seed is reported as overridden, naming the override, distinct from inactive. | Energy knob 0.2 vs 0.8 at seed 7 with an explicit section ENERGY 0.5 override: identical notes, status "overridden by section ENERGY 0.5". | Reported "inactive for this engine" or "no change": the test fails. |
+| AC-4 | An energy change separates note count from attack velocity. | Energy raise adding no notes but raising velocity: notes 0, velocity +. | A single scalar "changed": the test fails. |
+| AC-5 | A clamped value shows requested and effective value and the clamping step. | Density 1.4 clamped to 1.0: both values and the step named. | The requested value shown as applied: the test fails. |
 
 **Amendment target.** None: new item. Anchors: MG-653 (pass), MG-919 (pass), MG-894 (pass).
 
-**Merge rationale.** Same action (move a control), precondition (fixed seed), artifact (response report) and observable.
+**Merge rationale.** Same action (move a control), precondition (fixed seed), artifact (response report) and observable. Case 05 (11.7.69) splits "inactive for the engine" and "overridden downstream" into separate AC rows: one implementation can pass either and fail the other.
 
 **Sources.**
 
@@ -725,6 +730,7 @@ Split from: DRAFT-06. Rows: 5 crosswalk rows plus 0 reconcile rows.
 | AC-1 | No lead gives phrase_development unknown. | P005 MGL piece with no lead: unknown, reason "no lead". | Value 0: the test fails. |
 | AC-2 | An empty or pitch-class-flat score gives undefined tonal evidence. | Empty score: key undefined. | A C major pass: the test fails. |
 | AC-3 | Missing optional data gives unknown overlap. | Reference absent: overlap unknown. | Overlap 0: the test fails. |
+| AC-4 | [11.7.69 case 06] A genuine measured zero stays 0, distinct from unknown. | Strictly stepwise melody: leap rate 0, status measured; a piece with no lead: unknown. | Both shown as unknown, or both as 0: the test fails. |
 
 **Amendment target.** None: new item. Anchor: MG-667 (pass, registry report unknown never zero).
 
@@ -760,6 +766,7 @@ Split from: DRAFT-06. Rows: 7 crosswalk rows plus 1 reconcile rows.
 | AC-2 | Both arms with zero accepted songs give undefined. | Two empty arms: undefined. | Verdict "tie": the test fails. |
 | AC-3 | Ten tied pairs versus two changed pairs show the effective n. | Effective n 2 shown. | n 12 shown: the test fails. |
 | AC-4 | An absent requested lead is reported missing. | Arm missing its lead: "missing". | Counted as an improvement: the test fails. |
+| AC-5 | [11.7.69 case 06] A fully missing pair is excluded and listed missing, distinct from a pair of two zeros (a tie) and from an unavailable metric. | Three pairs: (0, 0) tie counted; (value, unavailable) undefined with reason; one pair absent: listed missing, n excludes it. | The missing pair counted as a tie or the unavailable value as 0: the test fails. |
 
 **Amendment target.** None: new item. Related pending: MG-1136 (research summary only).
 
@@ -895,6 +902,7 @@ Split from: DRAFT-07. Rows: 2 crosswalk rows plus 0 reconcile rows.
 |---|---|---|---|
 | AC-1 | A shared 2-bar motif is reported with its run. | Global similarity under threshold, shared motif: local entry with run length. | No entry: the test fails. |
 | AC-2 | A tempo-changed nonadjacent copy is detected. | Copy at 0.8x tempo two songs apart: detected. | Not detected: the test fails. |
+| AC-3 | [11.7.69 case 07] Eight disjoint eight-note matches and one contiguous 64-note match are reported differently. | Both fixtures match 64 notes: the contiguous one reports maximum run 64; the disjoint one reports maximum run 8 in 8 places, total 64. | Both reported only as "64 matched notes" or with the same score: the test fails. |
 
 **Amendment target.** None: new item.
 
@@ -987,6 +995,7 @@ Split from: DRAFT-08. Rows: 3 crosswalk rows plus 0 reconcile rows.
 |---|---|---|---|
 | AC-1 | Zero exit without MIDI is not success. | Exit 0, no MIDI: "render failed". | Status success: the test fails. |
 | AC-2 | A valid plan with a failed render is offered for offline realisation. | Plan valid, render failed: plan offered. | Plan not offered: the test fails. |
+| AC-3 | [11.7.69 case 08] A failure after a valid draft is saved but before export keeps the saved draft and reports export failed. | Draft saved (hash H) then export fails on a planted write error: reopen shows draft H as saved and stage export failed. | Song marked failed with the draft hidden, or export marked done: the test fails. |
 
 **Amendment target.** None: new item.
 
@@ -1077,6 +1086,7 @@ Split from: DRAFT-09. Rows: 7 crosswalk rows plus 0 reconcile rows.
 | AC-1 | Same plan and seed on the same build: byte-identical MIDI, labelled replay. | Replay: identical, "replay". | Labelled fresh draw: the test fails. |
 | AC-2 | A different engine seed is labelled re-render with the seed change. | Seed 1 to 2: "re-render". | Labelled replay: the test fails. |
 | AC-3 | An identical prompt under two trial labels gives two fresh draws. | Two trials: two "fresh draw". | Labelled replay: the test fails. |
+| AC-4 | [11.7.69 case 09] A captured plan replayed and then re-rendered with a new engine seed keeps the plan hash and is labelled re-render, with no provider send. | Captured plan P: replay seed 1 byte-identical ("replay"); seed 2: "re-render", plan hash P, 0 sends on the mock transport. | Seed 2 take labelled fresh draw, or a send counted: the test fails. |
 
 **Amendment target.** None: new item. Anchors: MG-670 (pass), MG-892 (pass).
 
@@ -1174,10 +1184,11 @@ Split from: DRAFT-10. Rows: 4 crosswalk rows plus 0 reconcile rows.
 |---|---|---|---|
 | AC-1 | A resolving suspension is advisory; an unresolved wrong pitch is flagged. | Resolving suspension: advisory; wrong pitch: flagged. | Both flagged: the test fails. |
 | AC-2 | Walking-bass passing tones are classified. | Walking versus root-fifth bass over the same harmony: passing tones classified. | Counted as failures: the test fails. |
+| AC-3 | [11.7.69 case 10] A suspension sustained across the chord boundary and resolving after it is classified as a suspension on the first chord and fits the second. | C held from a C major bar into a G major bar (a fourth over G) and resolving down to B inside the G bar: the C-chord segment fits; the G-chord segment is "suspension, resolves to B"; no clash flag. | The split segment flagged as a clash, or the resolution missed because only the onset is checked: the test fails. |
 
 **Amendment target.** None: new item. Related pending: MG-1054 (R8F13-AC06 key-level chromaticism).
 
-**Merge rationale.** Different observable (classification) from 10a.
+**Merge rationale.** Different observable (classification) from 10a. Case 10 (11.7.69) needs the duration split of 10a and the classification of 10b together; it is kept in 10b and depends on 10a.
 
 **Sources.**
 
