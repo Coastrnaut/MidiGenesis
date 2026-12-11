@@ -18,6 +18,25 @@ items C1 (W cells), C2, C3 and C9; its route facts R1-R16 are cited as b9 R<n>. 
 adapters for `ok`/`local_fail`), MG-1079 slice A (share cap, durable reserve, run allowance, deadlines). Followed by
 MG-1133 (FS-B study inputs: brief, form, tool-turn bound, matched prompts), MG-1134 (FS-C records and resume) and MG-1144.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Is the 800 USD credit gate a fixed value or an option? → A: A fixed constant (800.000000 USD of ring spent +
+  reserved), with no option to raise it; a lane that needs a lower ceiling uses `--song-cap-usd`, the share cap or the
+  run allowance. Raising it needs an owner amendment.
+- Q: Is `--song-cap-usd` required on a mock key-ring run too? → A: Yes. It is required on every Claude key-ring run that
+  is not a dry run, mock or real, so the mock tests prove the same refusal the paid route has; the legacy mock
+  spend-file route (no ring) and dry runs take it optionally.
+- Q: What counts against the song cap on a resumed run? → A: Only this process's charged amount plus in-flight worst
+  cases; a replayed answer charges nothing, and spend of earlier processes of the same song is not re-counted (the share
+  cap and the reservation still count it). MG-1134's settings line binds a resume to the same cap.
+- Q: Which request does `window_uncertain` make uncertain? → A: The second request the scripted adapter receives in the
+  run: it returns a timeout failure after the dispatch line (not a before-sending failure), so the wire guard halts and
+  the checkpoint holds a dispatch without an answer.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the research lead, who must run the 400 USD tools study's two fullsong arms (P = `plan_only`, T =
@@ -177,7 +196,8 @@ on the build before this feature.
 
 - **FR-001**: `fullsong --mock yes` MUST build its provider chains only over the scripted adapters; the scripts
   `window_ok`, `window_repair`, `window_tools`, `window_loop` and `window_uncertain` MUST answer each window request
-  from the window named in its request (track and tick range), as listed in US1; `ok` and `local_fail` keep their
+  from the window named in its request (track and tick range), as listed in US1 (`window_uncertain`: valid answers,
+  except that the run's second adapter request returns a timeout failure after its dispatch line); `ok` and `local_fail` keep their
   current behaviour; any other script name exits 2.
 - **FR-002**: A Claude `fullsong` run MUST use the key ring or the legacy mock spend file only; `--key-file` is not a
   fullsong option (exit 2, `real.unknown_option`); a Claude mock run that is not a dry run MUST give
@@ -190,9 +210,10 @@ on the build before this feature.
 - **FR-004**: `--song-cap-usd X` (a USD decimal > 0 with at most 6 fraction digits) MUST be required on a Claude
   key-ring run that is not a dry run, MUST NOT exceed the share's room at start (`budget.song_cap_over_room`, exit 3),
   and MUST be checked before every send: charged + in-flight + worst case of this run > X refuses with
-  `real.song_cap` and halts the run; with a local provider or the offline variant it exits 2.
+  `real.song_cap` and halts the run ("charged" is this process's charged amount; replayed answers charge nothing); with a
+  local provider or the offline variant it exits 2; on the legacy mock spend-file route and on dry runs it is optional.
 - **FR-005**: On the key-ring route a fullsong run MUST refuse a send whose worst case would bring the ring's spent plus
-  reserved amount above the credit gate (800 USD, `budget.credit_gate`), and its dry run MUST report the gate as a cap
+  reserved amount above the credit gate (a fixed 800.000000 USD, no option, `budget.credit_gate`), and its dry run MUST report the gate as a cap
   row with a refused verdict when the run's W does not fit.
 - **FR-006**: Every fullsong option value MUST be strict: repairs 0..4, critique 0..3, workers 1..16, max tokens
   1..128000, timeout 1..3600 s; `--check-draft`, `--rich-tools`, `--no-think`, `--mock`, `--dry-run` yes|no;
