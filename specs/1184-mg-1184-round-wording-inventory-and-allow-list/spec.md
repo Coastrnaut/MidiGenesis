@@ -27,11 +27,12 @@ Successors: MG-1185 (the check and its ratchet) and MG-1186..1195 (the renames b
 Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
 
 - Q: Where does the one allow-list shared with research live, and who edits which rows? → A: One folder
-  `docs/lab/history-words/` holds the shared files: `allow-list.tsv` (RP-233 format), `terms.txt` (research's 27
-  whole words; research moves its RP-233 file and rows there itself, and until it does the check reads them from
-  `docs/lab/research-review-audit/rp-233/`; engineering never edits research's record folder), `joined-terms.txt`, `other-meanings.txt` and MG-1185's
-  `ratchet.tsv`. Rows whose value lies under docs/lab outside docs/lab/engineering belong to research's walks (a new
-  research walk replaces only those rows); all other rows are engineering's. The folder name carries no round word.
+  `docs/lab/history-words/` holds the shared files (on research/paper d797758c1). Research owns `README.md`,
+  `research-terms.txt` (its 27 whole words) and `research-allow-list.tsv` (RP-233 format, rows for docs/lab outside
+  docs/lab/engineering; a new research walk replaces that file). Engineering owns the files named `engineering-*`:
+  `engineering-allow-list.tsv` (same format, every other row), `engineering-joined-terms.txt`,
+  `engineering-other-meanings.txt` and MG-1185's `engineering-ratchet.tsv`. Neither side edits the other's files. The
+  allow-list in force is the union of the two allow-list files. The folder name carries no round word.
 - Q: How does a `name` row (a bare string, not a path) still name a path and a reason? → A: A `name` row is valid only
   when its value is the last part of the path of a `file` or `folder` row in the same file; the inventory checks this
   and refuses a `name` row with no such path. The format stays RP-233's three columns.
@@ -123,24 +124,37 @@ ratchet start. The first baseline is the one recorded in this spec (section Base
 
 - **FR-001**: `mg_repo_check round-wording --inventory` MUST read every tracked text file of the checkout (the list
   from git, not a folder walk) and print a tab-separated table with header `area path line kind term class reason`,
-  one row per (file, line, matched word) and one row per matching path (line `0`).
+  one row per (file, line, matched word) and one row per (path, matched word) where the path string itself matches
+  either word list by the FR-002 rules (line `0`). Rows MUST be sorted by path, then line, then term.
 - **FR-002**: A match MUST be found by plain string comparison only, ignoring upper and lower case, using two plain
-  word lists and no regular expressions: (a) the whole words of research's `terms.txt` (`round`, `rounds`,
+  word lists and no regular expressions: (a) the whole words of `docs/lab/history-words/research-terms.txt` (`round`, `rounds`,
   `round0`..`round20`, `r5`..`r8`), where "whole word" means the characters just before and after are not letters,
-  digits or underscores; (b) the joined prefixes of a second list (`r5_`, `r6_`, `r7_`, `r8_`, `round_`, `rounds_`, `round3_`..`round8_`,
+  digits or underscores; (b) the joined prefixes of `docs/lab/history-words/engineering-joined-terms.txt` (`r5_`, `r6_`, `r7_`, `r8_`, `round_`, `rounds_`, `round3_`..`round8_`,
   `r8f`), matched where the character before is not a letter or digit.
 - **FR-003**: Each row MUST carry an area (first path folder, or the file name for a top-level file, with `tests`
-  split into its second folder) and a kind from: `test-name`, `label`, `folder`, `file-name`, `identifier`, `cmake`,
-  `preset`, `script`, `workflow`, `doc`, `data`.
+  split into its second folder as `tests/<folder>`; a file directly under `tests/` has area `tests`) and a kind from: `test-name`, `label`, `folder`, `file-name`, `identifier`, `cmake`,
+  `preset`, `script`, `workflow`, `doc`, `data`. Kind rules, first match wins: path rows are `folder` when the match lies
+  in a folder part and `file-name` when it lies in the last part; a line with `add_test(` or `NAME` inside a test
+  registration is `test-name`; a line with `LABELS` is `label`; `CMakePresets.json` is `preset`; files under
+  `.github/workflows/` are `workflow`; `.cmake` files and `CMakeLists.txt` are `cmake`; `.py`, `.ps1`, `.sh` are
+  `script`; `.md` is `doc`; `.json`, `.tsv`, `.csv`, `.txt` are `data`; every other text file is `identifier`.
 - **FR-004**: Each row MUST carry a class: `kept` when an allow-list row or a registration path covers it,
-  `other-meaning` when one of the listed other-meaning phrases covers the matched word, else `live`.
-- **FR-005**: There MUST be one allow-list file shared with research RP-233, `docs/lab/history-words/allow-list.tsv`,
-  in RP-233's format (`kind value reason`, kinds `file`, `folder`, `name`); a `name` row MUST be the last path part of
-  a `file` or `folder` row in the same file; every row MUST have a non-empty value and a reason from the published reason list;
+  `other-meaning` when the matched word lies inside an occurrence, on the same line, of a phrase from
+  `docs/lab/history-words/engineering-other-meanings.txt` (one plain phrase per line, at least those of Edge Cases),
+  else `live`.
+- **FR-005**: The allow-list in force MUST be the union of `docs/lab/history-words/research-allow-list.tsv` (research
+  RP-233) and `docs/lab/history-words/engineering-allow-list.tsv`, both in RP-233's format (`kind value reason`, kinds
+  `file`, `folder`, `name`; `#` lines and the header skipped); a `name` row MUST be the last path part of a `file` or
+  `folder` row in the same file; every row MUST have a non-empty value and a reason from the published reason list,
+  which is the reasons named in the folder's README plus the spellings research's allow-list already uses
+  (`literature-review-round`, `dated-record`, `registration`, `kept-name`, `frozen-name`, `hash-pinned`, `hash-pin`,
+  `gated-spec-path`, `gated-spec`, `this-inventory`, `parked`, `dated-block`, `frozen-record`, `check-name`);
   rows lacking either, unknown reasons, unknown kinds and duplicate rows MUST stop the command with exit code 2 and one
   message per problem.
-- **FR-006**: The 23 registration paths MUST be read at run time from mg_ledger's registration list, never copied into
-  the allow-list and never edited; they are always `kept` with reason `registration`.
+- **FR-006**: The 23 registration paths MUST be read at run time from mg_ledger's registration list through a new
+  read-only `mg_ledger registration-paths` command (one path per line), never copied into the allow-list and never
+  edited; they are always `kept` with reason `registration`. If that command fails or prints no path, the inventory
+  MUST stop with exit code 2.
 - **FR-007**: The allow-list MUST keep, at least: the registration paths (FR-006), the ledger's dated round blocks
   (`.autonomy/ledger.json`, reason `dated-block`), spec folders (`specs/`, reason `gated-spec`), frozen run and freeze
   records and every tracked `*frozen.json` (reason `frozen-record`), the literature review-round files and the
@@ -149,12 +163,16 @@ ratchet start. The first baseline is the one recorded in this spec (section Base
   (`round-wording`, `no_round_wording`; kind `name`, reason `check-name`), and research's RP-233 rows unchanged.
 - **FR-008**: `--summary` MUST print per area the live line count, live file count and live path count, and totals;
   `--write-baseline FILE` MUST write that summary as a tab-separated file for MG-1185.
-- **FR-009**: The inventory MUST be read-only: it renames, rewrites and deletes nothing, and the same checkout gives
-  byte-identical output.
-- **FR-010**: The spec folder's quickstart MUST give the plain `git grep` recount (in words as well as the command)
-  whose line count equals the inventory's distinct line rows and whose path count equals its path rows.
-- **FR-011**: Exit codes MUST be 0 when the run completes, whatever the live count, and 2 on a bad allow-list, term
-  file or option; `--root DIR` and `--allow-list FILE` MUST let tests run on planted trees.
+- **FR-009**: The inventory MUST be read-only: it renames, rewrites and deletes nothing, writes only the `--out` or
+  `--write-baseline` file when given, and the same checkout gives byte-identical output (FR-001 sort order).
+- **FR-010**: The spec folder's quickstart MUST give the plain `git grep` recount (in words as well as the command,
+  using only fixed-string options) whose line count equals the inventory's distinct line rows (all classes), and a
+  plain path recount (`git ls-files` filtered by the same two word lists with fixed strings) whose count equals the
+  inventory's distinct path rows.
+- **FR-011**: Exit codes MUST be 0 when the run completes, whatever the live count, and 2 on a bad, missing or
+  unreadable allow-list or term file, a failed registration-path read (FR-006) or a bad option; `--root DIR` and
+  `--allow-list FILE` (repeatable, replacing the two defaults) MUST let tests run on planted trees.
+- **FR-012**: A full-tree run on the Windows machine of record MUST finish in under 30 seconds.
 
 ### Key Entities
 
@@ -208,8 +226,8 @@ re-measured with `ctest -N` at implement time.
 ## Assumptions
 
 - Research's RP-233 terms and reasons are adopted as published; engineering adds the joined-prefix list and the
-  reasons `dated-block`, `gated-spec`, `frozen-record` and `check-name` (research's contract already lists `gated-spec`), and asks
-  research to accept them in the shared file.
+  reasons `dated-block`, `frozen-record` and `check-name`, which research accepted in the folder's README on
+  2026-12-10 (`gated-spec` is research's own spelling).
 - CTest names carrying a round marker (allocation: 862) are counted from `ctest -N` at implement time on a configured
   build; this spec records only file counts, because doc-only work runs no build.
 - docs/lab outside docs/lab/engineering is research's scope (RP-233/RP-235); its counts are research's.

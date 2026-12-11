@@ -10,10 +10,10 @@
   `engineering-allow-list.tsv`; the allow-list in force is the union of both allow-list files; engineering never edits
   `research-*` files. The spec's earlier names (`allow-list.tsv`, `terms.txt`, `joined-terms.txt`,
   `other-meanings.txt`) are replaced by these.
-- **Reason spellings**: specs folders use research's `gated-spec-path` (the spec's `gated-spec` is replaced); the
-  inventory's own data files use `check-name` (the spec's `this-inventory` is replaced). research-allow-list.tsv writes
-  `hash-pin` while the README writes `hash-pinned`: the reader accepts both until research settles one (reported to
-  research through the lead).
+- **Reason spellings**: research-allow-list.tsv uses `gated-spec`, `hash-pin`, `frozen-name` and `this-inventory`,
+  while the README writes `gated-spec-path`, `hash-pinned` and `kept-name`. The reader accepts the union of both
+  spellings (spec FR-005); engineering's own rows use research's file spellings (`gated-spec`, `this-inventory`) and
+  the accepted engineering reasons.
 
 ## R2. Matching without regex
 
