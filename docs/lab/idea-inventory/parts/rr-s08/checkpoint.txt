@@ -1,1 +1,1 @@
-last_fully_read docs/lab/paper/exp/x8_run.py:191  next 17
+last_fully_read docs/lab/paper/manuscript-node-audit.md:1  next 21 (slice complete)

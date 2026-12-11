@@ -10,3 +10,12 @@ docs/lab/reference/guides/campaigns.md	8150	c9f7eda55ee6f1b8455cd8a5c66069697fe9
 docs/lab/reference/guides/composer-session.md	3488	28ae13a1ac371f88395249f44c082779c5b23bf410ea41e1871e0d7ba601066b	yes (71 lines, every line read in consecutive ranges)	2
 docs/lab/reference/guides/daw-compatibility.md	7389	0b509c41744d147458107c3ad14f0088101ac0609999f965d5af2d5e18f1709e	yes (85 lines, every line read in consecutive ranges)	2
 docs/lab/reference/guides/developer-architecture.md	20804	de6f2c134ca55819ccdc338ac75a83a4c2a062e4e4e08a750b946a9841c672a6	yes (217 lines, every line read in consecutive ranges)	3
+docs/lab/reference/guides/engines.md	10540	cac0cdb50f0167ba6df337df14fc5012a8d6e4fb289565b29596de78d36dbd19	yes (145 lines, every line read in consecutive ranges)	2
+docs/lab/reference/guides/generator-browser.md	4697	7248cf46bbab1694a92e197cce73e481b051f43d57bbbc893cba26cb7191d053	yes (75 lines, every line read in consecutive ranges)	2
+docs/lab/reference/guides/generator-pipelines.md	6907	9bb60e03ed127c632045fb0d40fc65c3d00760123220094f5bee7f32d797fef1	yes (105 lines, every line read in consecutive ranges)	2
+docs/lab/reference/guides/genre-profiles.md	23803	29c9836dc827d0ee88d36f9779c0b2a50534a2a510441a8f48fa0d065ecc2688	yes (103 lines, every line read in consecutive ranges)	3
+docs/lab/reference/guides/instrument-preview.md	4374	2d2b9db6515aa46243f92ed2a90448dca4c032d66429dd819450ee5c8db45107	yes (68 lines, every line read in consecutive ranges)	2
+docs/lab/reference/guides/pairwise-judge.md	4212	5f7b786915371364f71a127a4bbf6982bde6a82d481758744088767f0b335e84	yes (60 lines, every line read in consecutive ranges)	2
+docs/lab/reference/guides/privacy-security.md	26571	371dc578480ead805de2c9acf3f3a79c1525533ae498e4e2550e9ca7742477e1	yes (256 lines, every line read in consecutive ranges)	5
+docs/lab/reference/guides/professional.md	17364	77edd2ea5b4ca999f559c944cacfd38fa53177adaa88e1b9dd98dd29416ff14c	yes (288 lines, every line read in consecutive ranges)	4
+docs/lab/reference/guides/prompt-aliases.md	10454	e42a615d8f3137cfcf32f82d9daa4ce1fd66250b85b1c99cc133ade57a945f07	yes (226 lines, every line read in consecutive ranges)	2

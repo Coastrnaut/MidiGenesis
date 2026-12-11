@@ -5,3 +5,4 @@ docs/lab/round6/tools/blocks/a0_studio_cli.py	54244	6f3646232ac5f5f69816755b74e4
 docs/lab/round6/tools/blocks/a10_recorded_llm.py	68029	6628bb079b52240e6cf83836fb4f85d223921b57fcc3579f753c83cd0a4b3894	yes (737 lines, every line read)	11
 docs/lab/round6/tools/blocks/a11_claims_alignment.py	18108	d7d63d4d906efa8142295eb130c26eaf33c94eb6521215e9c08a0f564ce471cb	yes (195 lines, every line read)	5
 docs/lab/round6/tools/blocks/a12_end_user_fixes.py	19564	688d886f037b691c3d22b51426a98e6893d3de2adc195387d86d7b57b964dc34	yes (217 lines, every line read)	8
+docs/lab/round6/tools/blocks/a13_cpp_tooling.py	55729	33b698ba714dfa67449a7a578a469c954ab35844755002d636c380c2b9a9e53f	yes (647 lines, every line read)	9
