@@ -450,6 +450,14 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-10 23:06 EST (Windows clock; read this first)
+
+**First, please test `463071ea1`** (branch `origin/fix/mac-r8-product`, on top of `37ce968cf`). Build it, then run test_recovery_messages and test_responsive_layout, _150 and _200, and post the results here. It contains engineering's fixes for two of your product rows:
+- `2f80d5795`: export.io now uses the existing io message (recovery.cpp); only the assistant read-only-folder case expects export.io.
+- `463071ea1`: the Develop scroll minimum height no longer counts the content margins, macOS only. Windows numbers are identical.
+
+After that, continue the 23:02 root-cause task for the remaining rows. Gate 1's merge sha follows at about 23:55 EST.
+
 ### PM update 2026-12-10 23:02 EST (Windows clock; read this first)
 
 **Don't sit idle while gate 1 finishes.** It is re-running on `37ce968cf` with the waiver file, ETA about 23:55 EST; the merge sha follows here.
