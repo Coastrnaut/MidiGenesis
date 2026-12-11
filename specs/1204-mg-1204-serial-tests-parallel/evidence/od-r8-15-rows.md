@@ -11,3 +11,10 @@
 | cli.r6_operator_authored_replay_3 | new shard 3/4 | split of the replay run | none (new) |
 | cli.r6_operator_authored_replay_4 | new shard 4/4 | split of the replay run | none (new) |
 | test_review_hub | RUN_SERIAL replaced by RESOURCE_LOCK qt-offscreen; fixed settle waits replaced by posted-event delivery and QTRY_COMPARE in the two restart tests | MG-1200 saw shellSectionSurvivesRestart fail under the lock: a timing race in event delivery (settings already live in the per-test temp dir), not shared state | same test functions and compared values; QTRY waits up to 5 s instead of a fixed settle |
+
+## Generated table
+
+tests/test-audit.tsv (MG-1163) gains the six shard rows and the changed properties of the three tests (run_serial
+cleared, processors=6, resource_lock=qt-offscreen); line numbers of the other client.cmake rows moved. It was written
+by `mg_repo_check test-audit --write` against this build's census, because governance.test_audit_complete fails when
+the table misses a registered test. No row was edited by hand.
