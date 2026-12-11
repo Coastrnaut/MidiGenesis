@@ -1,0 +1,1 @@
+last_fully_read docs/lab/round6/inventory.md:982  next 3 (end of manifest)

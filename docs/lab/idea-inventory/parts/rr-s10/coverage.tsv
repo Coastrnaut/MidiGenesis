@@ -1,0 +1,6 @@
+path	bytes	sha256_of_blob_bytes	read_in_full	ideas_found
+docs/lab/paper/reviews.md	141489	a79eed8c9d04d47b76b1910bf2d7020a34dafe31d73649b46c0a0b5a66eda407	yes	12
+docs/lab/paper/scope.md	3384	0025b979222e7f4c1fefbd426663c255766895fe3589042a707ce36689685533	yes	2
+docs/lab/paper/search-design.md	2818	768046823f02272d7ecedd98bc8c326ea3ac053ece0a4f0fd7dbfe62c3b92c14	yes	1
+docs/lab/paper/seed-literature.md	1150	17b5d95c01e405c3d368e8cf66f1446248f539d18145a047fee45a3888b9c254	yes	1
+docs/lab/paper/technical-report.md	276495	1f604034924aaae4b4595b6fe19579f0c33cd86ac12d668748eea9d5f3a0d0ee	yes	58

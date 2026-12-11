@@ -19,3 +19,44 @@ docs/lab/paper/evidence/literature/candidates/scout-music/C03-R4.json	2986	deffe
 docs/lab/paper/evidence/literature/candidates/scout-music/C16-R1.json	1919	cb085a339593ad264be122ea16bde7df22bdfb62ec33443072002c37b6593287	yes (lines 1-28 of 28, every line read in context)	0
 docs/lab/paper/evidence/literature/candidates/scout-music/C16-R2.json	1804	76c77e6104a7cb428759d70fd71e729be0f3ca63d7c7b2b1718c02dff2f303af	yes (lines 1-28 of 28, every line read in context)	1
 docs/lab/paper/evidence/literature/candidates/scout-music/C17-R1.json	1644	8c0a4c72ad3f11863df5e7d001f1e8954115619ddb166a4ee77aa175d6bd78f3	yes (lines 1-28 of 28, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-music/C17-R2.json	5165	77d9fbd3b5c45b3d684bd473e2fbe455d73a10f18eb57c50bb1890c5f3199f5c	yes (lines 1-80 of 80, every line read in context)	2
+docs/lab/paper/evidence/literature/candidates/scout-music/C17-R3.json	7521	a012249bef1164f34c6a01281f77f86bc95eccee8fbf4a5621d3129615f591de	yes (lines 1-132 of 132, every line read in context)	2
+docs/lab/paper/evidence/literature/candidates/scout-music/C17-R4.json	1635	b5c0334e7541b72b5e44a22ffb0926d7fa6663ae9b42a30560f4c110ecccc331	yes (lines 1-28 of 28, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-music/C18-R1.json	1709	0e03935e25a983cec9581d84c88ff894693f6b000d8483b2b11f6482e8e3409a	yes (lines 1-28 of 28, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-music/C18-R4.json	3323	38bc4def85b77153117213c1dbeff95b6631a8a32b4e3c15cdf43642ddaa2b80	yes (lines 1-54 of 54, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-music/search-log.jsonl	10006	7cfb02fd04648d3d6cae6a03667d729521f1aceab9c89d19bf8a659f4c6f0333	yes (lines 1-43 of 43, every line read in context)	0
+docs/lab/paper/evidence/literature/candidates/scout-repro/C08-R1.json	1541	64ee65d43b2e83b8d7a93dc569c2faf714ca6cd760ea4a2e4c9999c7157c0c86	yes (lines 1-28 of 28, every line read in context)	0
+docs/lab/paper/evidence/literature/candidates/scout-repro/C08-R2.json	1646	507d0a40fc6708872ffb0a803e14bf14ecb9fb6030b2b3e7f02e7f47b7cf31ca	yes (lines 1-28 of 28, every line read in context)	0
+docs/lab/paper/evidence/literature/candidates/scout-repro/C08-R3.json	1771	8ea049b6e743bc78039ebb6c8b3b884f877e05491b47a0fd39c816e2e9141092	yes (lines 1-28 of 28, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-repro/C08-R4.json	5398	db6b14df5bda6d674996cc9b69a55ed811d05877e5a1cff72fada9b6826479c3	yes (lines 1-80 of 80, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-repro/C09-R1.json	2065	514026648adc796733d43f2f829e4d7a0132e306ab476aa0ce24e65906c99b58	yes (lines 1-28 of 28, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-repro/C09-R4.json	5665	dab6764a25c926e4f8f1ac28ad25b7a42a8772fce364908b1e1aedf0fc923731	yes (lines 1-80 of 80, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R1.json	6847	f876bd3ac4e0a6a36705fea80464c1cdddf0cd6c263ecea7ffe20f03d321fb23	yes (lines 1-106 of 106, every line read in context)	2
+docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R2.json	3073	fe66789cea366bd751bc2e60f478c2d3509a37437505a7bef49bd9cc13b56176	yes (lines 1-54 of 54, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R3.json	1464	46cc2a42f7fdcb1010dbfea5548abc2c42c16d81b087644289926ca8dc9e6deb	yes (lines 1-28 of 28, every line read in context)	0
+docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R4.json	5845	2502e5ce00c99ac4d376d8027996eb4cd5a9dbe9a8eb772fe4faf7ca3ed9cfc8	yes (lines 1-106 of 106, every line read in context)	0
+docs/lab/paper/evidence/literature/candidates/scout-repro/search-log.jsonl	11366	ba8e90f5c07351903993feb72b01a2d2bfa8bd8ae890c72624a1c7a66145d884	yes (lines 1-45 of 45, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-sys/C10-R1.json	6584	f85a22baef8c3ef6a4c8633677086fc17f78217711ffe3633f41fcadd82d4910	yes (lines 1-106 of 106, every line read in context)	2
+docs/lab/paper/evidence/literature/candidates/scout-sys/C10-R2.json	6246	892d8eda5952cf40f11a210c17d7bc091cd2d5ad7ddf1db555ba27d2296fe273	yes (lines 1-106 of 106, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-sys/C10-R3.json	7774	7d4ab45f532613d2dc5c99d3a23b6e71961bacafcf24fec07ac4a583e94bbbff	yes (lines 1-132 of 132, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-sys/C10-R4.json	4422	ddf67780eb05b398be54592485a407e3b413520a402197b3bd37da54b5430d52	yes (lines 1-80 of 80, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-sys/C12-R1.json	8728	0f32658d0da813fc34b130e3249ad21779287b6fc1c6c6eea2cc9938672dc9ad	yes (lines 1-158 of 158, every line read in context)	3
+docs/lab/paper/evidence/literature/candidates/scout-sys/C12-R2.json	4203	4568fecc152cfcf39e3494f4cfa0e00e467103b95cedc0d9961335af22ad7a8b	yes (lines 1-80 of 80, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-sys/C12-R3.json	9118	4a61c9970b87f199211d43a995fadc3c9953f6b449f35503f469fed981db63f7	yes (lines 1-158 of 158, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-sys/C12-R4.json	5549	136bd2dd36b699ee19b5aeaab67be5fb1295e10df279f7a97c6b4f7ab5095002	yes (lines 1-106 of 106, every line read in context)	2
+docs/lab/paper/evidence/literature/candidates/scout-sys/search-log.jsonl	8251	b77616dd5850eedd624d18b2792c9ede80493236bd49b37bc16db16f3093c298	yes (lines 1-39 of 39, every line read in context)	0
+docs/lab/paper/evidence/literature/candidates/scout-theory/C02-R3.json	3652	b48862a4b36bc5250ffc4f48855f947c06cf6354a27eb868df510d80420e93bc	yes (lines 1-54 of 54, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-theory/C15-R1.json	5266	84961bf6ce92ebefd4bb827476bc498d840e66dad53e4a93820e4c526c6ca631	yes (lines 1-73 of 73, every line read in context)	2
+docs/lab/paper/evidence/literature/candidates/scout-theory/C15-R2.json	1815	88feb3d96aa55b306fadd648ccf2b7b5dd4de98a0c7903c2b7619b2289c1349b	yes (lines 1-28 of 28, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-theory/C15-R3.json	3662	0a1c267e75107ee60a8479b7600c8286557b695c8b77000fbab875bd4dd8b4ac	yes (lines 1-54 of 54, every line read in context)	2
+docs/lab/paper/evidence/literature/candidates/scout-theory/C15-R4.json	3499	b5beb9068f870c0647f18e4a1f4b071b48329a681a49e0a6ed83a7846999f235	yes (lines 1-54 of 54, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-theory/C16-R3.json	4067	27d65c7e2698a363ab3a59a6d1a46e24810047af48f73d17c5ac3c20ec91deee	yes (lines 1-66 of 66, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-theory/C16-R4.json	4707	5d86987b46ebd1c2a9702e7b78086d227dc182175889c96ec1ed78c2b4e9a56f	yes (lines 1-80 of 80, every line read in context)	2
+docs/lab/paper/evidence/literature/candidates/scout-theory/C17-R2.json	3661	6f3fb4f9464010d3d39738237629580e01782e1cb4df97b4a737586963c8e996	yes (lines 1-54 of 54, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-theory/C18-R2.json	3395	29efe04698eb65dfe3c5f3e279ca315eb3a721e746fa4be7d54245db4418c18e	yes (lines 1-54 of 54, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-theory/C18-R3.json	3129	8116337d21a3e2671ac5aa06e01ce82769629a6ea9d6b5755c03a9c0703838a3	yes (lines 1-47 of 47, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-theory/search-log.jsonl	8622	d22d27dc171a157d399c900ace9abbabe85ff0caf294df9021cc64a21125e484	yes (lines 1-41 of 41, every line read in context)	0
+docs/lab/paper/evidence/literature/redteam-C01-R3R4.json	50061	4722c05217ca5383832da2df4175cbae61597c291de409c81f8af448d7fc68cd	yes (lines 1-110; 111-230; 231-330; 331-440; 441-505 (multi-line JSON as committed; long lines 59-60, 284-293, 494-503 read in full) of 505, every line read in context)	7
+docs/lab/paper/evidence/literature/redteam-C01.json	48341	80c5405bba86ec0a673688739f8eb0731f7a8a299352c75dbca45abc4438868d	yes (lines 1-90; 91-200; 201-320; 321-440; 441-560; 561-685 of 685, every line read in context)	5
+docs/lab/paper/evidence/literature/redteam-C02.json	45245	6193cceda3b670eb841a09e72111606623ca1fb5391c33ccd79bc9d0e28d47f0	yes (lines 1-110; 111-230; 231-370; 371-509 of 509, every line read in context)	5
+docs/lab/paper/evidence/literature/redteam-C03-R3.json	32162	ec4e504bb81fe6c982736ae9ff9b54aef64f317134c2bd7964ca17eaef854db2	yes (lines 1-120; 121-240; 241-357 of 357, every line read in context)	2

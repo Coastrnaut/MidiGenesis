@@ -1,4 +1,39 @@
 path	bytes	sha256	read_in_full	ideas_found
 docs/lab/round6/tools/r6_experiments.py	48946	e6c1459d4ecead73d8741222ad32769bad7a27931a00de0f2864dd6018852a31	yes (365 lines, every line read)	17
-docs/lab/paper/evidence/literature/redteam-C12.json	68918	5ef3a82f23dc42b10e66e8ef5148fac752dbd7ff20c329db245c69e0ff76e2ab	yes (837 lines, every line read)	yes (multi-line JSON as committed, 837 lines; python -m json.tool gives the same 837 lines; every line read)
-docs/lab/paper/evidence/literature/redteam-C13.json	60366	c18728a6edb94ff26e6dd9ee289d0ffbfe6714ad69dd59c9289b5a8342cd6652	yes (714 lines, every line read)	yes (multi-line JSON as committed, 714 lines; python -m json.tool gives the same 714 lines; every line read)
+docs/lab/round6/tools/r6_features.py	121724	a9205926ef4336e95f0376055ef2932b1e60523af87cb229a8c0078ff0f26140	yes (826 lines, every line read)	38
+docs/lab/round6/tools/r6_themes.py	11350	7d0de23dbb52514f9223639e6168377da6786f06142468ae884d198e275d26ed	yes (98 lines, every line read)	0
+docs/lab/round6/tools/validate_round6.py	55978	4ff60dc11dfacb72388fe9d0833ad7f9625bc78c2d4fc5f7dadbcc9dc3e241c4	yes (954 lines, every line read)	3
+docs/lab/round7/baseline-readiness-note.md	15007	106ccf96a2fba6345e36ea6807cc79be23753760a8724dc3584f632fb8f914bd	yes (161 lines, every line read)	6
+docs/lab/round7/certificate-b-checklist-2026-12-09.md	8033	33a7d5d9e47ea8eb2a8b4f22d414da30831fa08d34a79dc60bc39e076ca52339	yes (108 lines, every line read)	3
+docs/lab/round7/equivalence-review-2026-12-08.md	10654	055db97139ece885fa15d6c4a39bf6fbb04154fff42a262d8c5782e8a96cd875	yes (125 lines, every line read)	5
+docs/lab/round7/inventory-review.md	4580	23fa6fb0c48e99683c8194537ba5b4bcc17030918ff67cc54bede1bb7914bcf4	yes (33 lines, every line read)	3
+docs/lab/round7/plan-v3-review.md	5204	c2dbf8a4e0529cd7005124524a31d904031808edb9fc703f7777f29e6847f2c8	yes (46 lines, every line read)	2
+docs/lab/round7/python-simplification-input.md	5177	296810ef5deabf91e9c091e56e4d64fffbc2fe8f9db5dd040c81990737f800b0	yes (42 lines, every line read)	2
+docs/lab/round7/residual-python-baseline.md	4178	a7990e9c9349100629c490fab975c683ad9a3cadab225fcadb80d8c77fe2123d	yes (53 lines, every line read)	1
+docs/lab/round7/run-readiness-matrix-2026-12-08.md	16970	7467ab38c38206820cbab40dbda842deed5fb071b42a2721319ca431f191b47c	yes (93 lines, every line read)	4
+docs/lab/round7/study-draft.md	10894	e25da4af70b8b770fb744bedaa239e56c8a76def16669e90d93331fb7773e727	yes (115 lines, every line read)	8
+docs/lab/round7/x38-verification-2026-12-08.md	3870	16920088e5bc683d55d4f0f8fc95d54bc6ed9b2d196b72580be327ce16d88984	yes (69 lines, every line read)	2
+docs/lab/round8/inventory-review.md	3779	1440bcd7b628af249c34cfcd105e2ca9a9ded21cc0eae00438a5cfef4dbdaab4	yes (35 lines, every line read)	4
+docs/lab/round8/oracle-independence.md	5076	f52a938820f54c685775ea95a21444f970fa5cc22f8f37ea51ddc2208fe38825	yes (44 lines, every line read)	1
+docs/lab/songs/TRIAL.md	165	0c9a9698982cae5c9ee0c8e9617b78e5caa37281c703dde163bb7ea1baf4e8b1	yes (1 lines, every line read)	0
+docs/lab/songs/build.py	10929	121ae1f9ccbb7f2fbbca1ebf5de40b64ccdec19b8f4f39e548ccdcae2c7d2516	yes (165 lines, every line read)	3
+docs/lab/songs/folk_hill_road_E.mgl	709	f3f6d5e47ce0d7460cec4516a3fca685f1773be4b28710c561129c6a83a5712c	yes (15 lines, every line read)	0
+docs/lab/songs/folk_hill_road_H.mgl	1098	c4d03469e8173f1fbf7c65ced5de1f8f5e3caa0b96cc0d9e68f74a242df28fa1	yes (18 lines, every line read)	0
+docs/lab/songs/lofi_window_seat_E.mgl	839	4634cd2ee3c808700a43ed1d7dd08b77089c0b5e36741ba48524e57604708c0e	yes (17 lines, every line read)	0
+docs/lab/songs/lofi_window_seat_H.mgl	1265	4e394b7d7e2a3a3939667b6dbeea6ab60d85a668157abb06810b04e2395e9e0a	yes (20 lines, every line read)	0
+docs/lab/songs/pop_paper_planes_E.mgl	1425	762509eb3c2a8658ec23143d2128684cc12ea1d658189b136f04c115bd022240	yes (24 lines, every line read)	0
+docs/lab/songs/pop_paper_planes_H.mgl	2191	a3c9d98838f751689d67eb466ce7437bbd8a677e1850bc1a391a50c3c531b27f	yes (30 lines, every line read)	0
+docs/lab/songs/synthwave_night_drive_E.mgl	1058	2eb242168ebdacb50c649deb3fbed1405194792d4aca0a301236359deec2bba6	yes (19 lines, every line read)	0
+docs/lab/songs/synthwave_night_drive_H.mgl	1363	ccb112ea1d4ccccb542a481aac3074bce71f71aab504f6602b66e16cb9862c05	yes (22 lines, every line read)	0
+docs/lab/songs2/boombap_corner_light_E.mgl	1037	68f6adc92d3fe951bfa5142555ac63e70ecd485a5d1a6090c8f382422ebac75f	yes (17 lines, every line read)	0
+docs/lab/songs2/boombap_corner_light_H.mgl	1481	fb100d6c795e8ee565a5f645565e73154ddd62d4391eedd0d69dfd9db6708009	yes (20 lines, every line read)	0
+docs/lab/songs2/build.py	15151	4bb8c76503f9168cff0f2b84204fb63ceda55c62d6408760e92134a85091935c	yes (257 lines, every line read)	3
+docs/lab/songs2/cinematic_first_light_E.mgl	1003	382dd396c3a570ec7238e254f6fabd1602e8d56e85cc428a47be97e2bc5ce56f	yes (18 lines, every line read)	0
+docs/lab/songs2/cinematic_first_light_H.mgl	1630	adba102f7d2d1c386c6898f595633c5812721253ee128681423619ab15c2427e	yes (23 lines, every line read)	0
+docs/lab/songs2/collide.py	1269	8b710d17343c36ca6cc7c165ee591d9e0896fd5b8dd824963e33055ca1da3f2c	yes (30 lines, every line read)	1
+docs/lab/songs2/deephouse_after_hours_E.mgl	1041	ad4408fb05ae0190badeb652329946948f5183a1d22cb6a8a397195938ab06ca	yes (18 lines, every line read)	0
+docs/lab/songs2/deephouse_after_hours_H.mgl	1370	c06bfef0f571f84932e4edbd5b9f943261961e05dfe0f311eeffe74b68d3abdd	yes (21 lines, every line read)	0
+docs/lab/songs2/melody.py	1647	643c123b9656a7d84773931c2b6696a6438b80210863d5cf72afd6ddf803bcc6	yes (33 lines, every line read)	1
+docs/lab/songs2/neosoul_slow_hours_E.mgl	1050	f12af98afc7fcc0078ecf2e021d3cd7999b1d4e6bdf29cc42c7855dd8a5986dc	yes (18 lines, every line read)	0
+docs/lab/songs2/neosoul_slow_hours_H.mgl	1431	371fc733d02d93e348541dd4bd57e29649a4535c3ee943b3f9eef072bf0fcdeb	yes (21 lines, every line read)	0
+docs/lab/songs/fit.py	2641	07d34f9a83fc5666bb66bd88ef069c8c3298bf6333f9c9047053393b44766ef4	yes (60 lines, every line read)	1

@@ -1,1 +1,1 @@
-last_fully_read docs/lab/round6/tools/blocks/a0_studio_cli.py:572  next 4
+last_fully_read docs/lab/round6/tools/blocks/a2_autonomous_production.py:700  next 10 (manifest complete)

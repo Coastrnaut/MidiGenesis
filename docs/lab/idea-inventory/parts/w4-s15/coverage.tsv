@@ -1,1 +1,48 @@
 path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/evidence/literature/C20.json	308579	5ff00e505d9d09a4193d0a8ad631695b5a74976ffcd40d8ece4feadb629e9fdd	yes (multi-line JSON as committed, 2943 lines, every line read)	14
+docs/lab/paper/evidence/literature/README.md	1853	c970cbb33ce23093fefcccca60d9bcd67ef5157f21570038e70735a47403de3b	yes	0
+docs/lab/paper/evidence/literature/WORKER-BRIEF.md	7465	01d0b0da21740e0bad2b0d3887809b61d8db6b7801df78c1ebda539930064c6d	yes	0
+docs/lab/paper/evidence/literature/candidates/scout-contra/C01.json	5034	cff4aff121530c8f633b031760b35b58a77d891bf22d13520fd5e8a4bad8ab97	yes (60 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C02.json	2	4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945	yes (one line, '[]')	0
+docs/lab/paper/evidence/literature/candidates/scout-contra/C03.json	2478	e619e3cb565fb49cb3a6d3388f3f869e93b36b53c0efed6f5de17ec5ba98db5a	yes (31 lines, every line read)	0
+docs/lab/paper/evidence/literature/candidates/scout-contra/C04.json	4760	dfb3c589a4cf4defce980d3955b9cbac126d8bd93de8c806df402625743272fd	yes (60 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C05.json	4426	fbad75d2b017710d0ae5ed26f299abbaf9c4cfb3fb8299b79d291bb7c85df6be	yes (60 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C06.json	4550	e960238ceb0b76c21b5b735efe6c185c2cd55723b8f952f468d80a040590f1b4	yes (60 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C07.json	2246	1493f369f721c09a857ac997e25b5dfb4255d8ab12358d1504999a2a269b0479	yes (31 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C08.json	2	4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945	yes (one line, '[]')	0
+docs/lab/paper/evidence/literature/candidates/scout-contra/C09.json	2235	f84aea5d83471ed209ed0095dd80d43c7d3ecb7615bd77e0f9f2ac8fe4cadd5c	yes (31 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C10.json	2283	2b80b7a737e608d019fb8967f5b7123379af9265b785551eb7c3b5368bef77ee	yes (31 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C11.json	4475	0511b03e5b355b782742e914e825d1e1492388429fe507e4bafbfc458f552408	yes (60 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C12.json	2024	1c914e6e51a8ce60082ad1345f3bb6511926847d9391e4827df8da05fe239a60	yes (31 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C13.json	2329	bfe105cfb1f055daf916c39f6045f523a28af3451f5dd49af96eedfce14b870c	yes (31 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C14.json	4188	7e18338d80685f48aeace32329311b897ae61a11a6ef2452bdbe0368115afa85	yes (60 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C15.json	2	4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945	yes (one line, '[]')	0
+docs/lab/paper/evidence/literature/candidates/scout-contra/C16.json	2178	fb1aeb6e2a433f83862ad1203251e22697c7733afef0b35bf2c5dd4d3c343a41	yes (31 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C17.json	2436	c5525eb5693d6d876b4dcd9c266978f9baafb135f1602f7b71065c02405cc5e9	yes (31 lines, every line read)	0
+docs/lab/paper/evidence/literature/candidates/scout-contra/C18.json	2191	1128de774586e806ad8587a8c62e097337ddf77d85899312397869f5e20f7512	yes (31 lines, every line read)	0
+docs/lab/paper/evidence/literature/candidates/scout-contra/C19.json	4090	26db12fff6f737c6cfeb2d04d1f3563a2e74aec9bb184f95e3834c99b92dedfd	yes (60 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C20.json	4002	8a848ece6eafd2418bb068a6b06ed573b2aa568d0b2e4adf2a5f13cbed7e050e	yes (60 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/search-log.jsonl	16501	1154f034f99e915f4172d1900f55661f6a758809ed76a5f182ab9bbd03cef584	yes (47 records, every line read)	0
+docs/lab/paper/evidence/literature/candidates/scout-eval/C13-R1.json	5826	fd022523d835508b17100a76656a1502d1bafa1f7fdac0c850495ef00215a833	yes (83 lines, every line read)	0
+docs/lab/paper/evidence/literature/candidates/scout-eval/C13-R2.json	3822	a01e933cde426227a67e2c3c05c21a6518a90b43cb8d768fb7fb9ea851096ac1	yes (57 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-eval/C13-R3.json	7053	9838f3b154bc523789b57a1d880cba0818c2e8bdd9dbcca05423107061655eb3	yes (110 lines, every line read)	2
+docs/lab/paper/evidence/literature/candidates/scout-eval/C13-R4.json	4925	5f94a0b44e5055928e525c88035ba4ae099958f291c2c112848c510dbf922b05	yes (83 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-eval/C14-R1.json	5232	c4e169f1a77841d8b891103e2ee59537084e9b7d2ef71c97ae1a23b7db4af57c	yes (83 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-eval/C14-R3.json	3300	ccfa4f343ab5a68ce244ddba3d92ba393cee744782ec5fbfd5d82a37e624112f	yes (56 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-eval/C14-R4.json	4984	408b30fced4d984978d0021cb80313a9e895cb55f24b3248f20fd16dfc7984ba	yes (83 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-eval/C14-X7-context.json	3639	3e2c8293269a9230db28d88c66f629e811368ba910a6161c3a58412e0802552d	yes (58 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R1.json	3454	87c8849634ebd1f1be8f1cfd0f044a50a271f6f5790d097199ea961d3b2aa3b2	yes (57 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R2-offscope.json	1678	3f5cd4a20a636dc4b3fad5d38ca494ce129c553caef1de7e949a482f70b0ca14	yes (29 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R3.json	3158	a24b47e2656a4452ffb59d1c1519127288ff4f4eba22f5e683c8f9437ad98f00	yes (56 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R4.json	4713	e9ac0d334432da624bed21ab8233e6f065e051351413f1a543b86b4c2d28f3b5	yes (83 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-eval/search-log.jsonl	9656	4c1f2f1e7699bd7257b2c5d696c3f877e1ad17fd49c51f1d5a33c20bdeede067	yes (39 records, every line read)	0
+docs/lab/paper/evidence/literature/candidates/scout-hci/C02-R3.json	2520	12935c281965e69b7736058b8811f4633ebd56a810a175be6eeb7daa21a1d773	yes (36 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-hci/C04-R1.json	5488	d28129058775a727089b70c4a9c433b3b2a25f24a0b19b259aaa521f46d088cd	yes (88 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-hci/C04-R3.json	4983	b55308fde1d204c5123aa5a4c49ccf0f6fbc6a2bee1f5eb97587c1972e857d9c	yes (76 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-hci/C05-R1.json	4419	b6a49566da81f9e584673c13912499f17b883f523cfed67b26ef88a065b9b8aa	yes (62 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-hci/C05-R3.json	4854	ad192d2bb2b74e5dbf939f4cad51e1f6db45287e1cd282be2c840dee81190241	yes (76 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-hci/C05-R4.json	7725	5f122e7444a31499e32a5612280d94a42cf659facdb943561f96412b0a0618f4	yes (114 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-hci/C06-R1.json	2454	8ab981b4d3de6d5c4408e54eb28bca692b5fcd8c175d955a703cfc8ad67b7421	yes (36 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-hci/C06-R2.json	3672	9b732a397cb08793214ac85b2db498891ca4a4490fe01bec1d3a11370cc76933	yes (62 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-hci/C06-R4.json	4211	5f1d53d2d48687f3a12641115877b8d04b38c5aeee06ab96bab455a3d1de54ab	yes (76 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-hci/C17-R3.json	3736	2d552a0c2796c67e1bb6659e6cea55aa9ea231532135801e9558f0110853c090	yes (62 lines, every line read)	1

@@ -1,0 +1,111 @@
+path	part	wording	file_lines_at_pin	status
+docs/lab/paper/v2/deviation-log.md	rr-s11	deferred: outcome-bearing until fill; 1-30 (boundary check, first 700 characters of each line); line-length and first...	249	deferred: outcome-bearing until fill
+docs/lab/cycles/c01_lead_pop_bands/report.json	w1-small-folders	deferred: outcome-bearing until fill	1615	deferred: outcome-bearing until fill
+docs/lab/cycles/c01_lead_pop_bands/report.md	w1-small-folders	deferred: outcome-bearing until fill	55	deferred: outcome-bearing until fill
+docs/lab/cycles/c01_lead_pop_bands/review.json	w1-small-folders	deferred: outcome-bearing until fill	13	deferred: outcome-bearing until fill
+docs/lab/cycles/c02_bass_common_practice/report.json	w1-small-folders	deferred: outcome-bearing until fill	621	deferred: outcome-bearing until fill
+docs/lab/cycles/c02_bass_common_practice/report.md	w1-small-folders	deferred: outcome-bearing until fill	55	deferred: outcome-bearing until fill
+docs/lab/cycles/c02_bass_common_practice/review.json	w1-small-folders	deferred: outcome-bearing until fill	13	deferred: outcome-bearing until fill
+docs/lab/cycles/c03_drums_electronic/report.json	w1-small-folders	deferred: outcome-bearing until fill	989	deferred: outcome-bearing until fill
+docs/lab/cycles/c03_drums_electronic/report.md	w1-small-folders	deferred: outcome-bearing until fill	55	deferred: outcome-bearing until fill
+docs/lab/cycles/c03_drums_electronic/review.json	w1-small-folders	deferred: outcome-bearing until fill	13	deferred: outcome-bearing until fill
+docs/lab/cycles/c04_sequence_stepwise/report.json	w1-small-folders	deferred: outcome-bearing until fill	1105	deferred: outcome-bearing until fill
+docs/lab/cycles/c04_sequence_stepwise/report.md	w1-small-folders	deferred: outcome-bearing until fill	55	deferred: outcome-bearing until fill
+docs/lab/cycles/c04_sequence_stepwise/review.json	w1-small-folders	deferred: outcome-bearing until fill	18	deferred: outcome-bearing until fill
+docs/lab/cycles/c05_arpeggio_register/report.json	w1-small-folders	deferred: outcome-bearing until fill	1465	deferred: outcome-bearing until fill
+docs/lab/cycles/c05_arpeggio_register/report.md	w1-small-folders	deferred: outcome-bearing until fill	55	deferred: outcome-bearing until fill
+docs/lab/cycles/c05_arpeggio_register/review.json	w1-small-folders	deferred: outcome-bearing until fill	18	deferred: outcome-bearing until fill
+docs/lab/cycles/c06_lead_leap_band/report.json	w1-small-folders	deferred: outcome-bearing until fill	1482	deferred: outcome-bearing until fill
+docs/lab/cycles/c06_lead_leap_band/report.md	w1-small-folders	deferred: outcome-bearing until fill	54	deferred: outcome-bearing until fill
+docs/lab/cycles/c06_lead_leap_band/review.json	w1-small-folders	deferred: outcome-bearing until fill	18	deferred: outcome-bearing until fill
+docs/lab/cycles/c07_bass_interval_band/report.json	w1-small-folders	deferred: outcome-bearing until fill	562	deferred: outcome-bearing until fill
+docs/lab/cycles/c07_bass_interval_band/report.md	w1-small-folders	deferred: outcome-bearing until fill	54	deferred: outcome-bearing until fill
+docs/lab/cycles/c07_bass_interval_band/review.json	w1-small-folders	deferred: outcome-bearing until fill	18	deferred: outcome-bearing until fill
+docs/lab/cycles/c08_drums_syncopation_band/report.json	w1-small-folders	deferred: outcome-bearing until fill	902	deferred: outcome-bearing until fill
+docs/lab/cycles/c08_drums_syncopation_band/report.md	w1-small-folders	deferred: outcome-bearing until fill	54	deferred: outcome-bearing until fill
+docs/lab/cycles/c08_drums_syncopation_band/review.json	w1-small-folders	deferred: outcome-bearing until fill	18	deferred: outcome-bearing until fill
+docs/lab/ep-pilot/REPORT.md	w1-small-folders	deferred: outcome-bearing until fill	193	deferred: outcome-bearing until fill
+docs/lab/mg621-sentence/reference_recurrence.json	w1-small-folders	deferred: outcome-bearing until fill	977	deferred: outcome-bearing until fill
+docs/lab/mg621-sentence/results.json	w1-small-folders	deferred: outcome-bearing until fill	7783	deferred: outcome-bearing until fill
+docs/lab/p1/RESULTS.md	w1-small-folders	deferred: outcome-bearing until fill	185	deferred: outcome-bearing until fill
+docs/lab/params/REPORT.md	w1-small-folders	deferred: outcome-bearing until fill	145	deferred: outcome-bearing until fill
+docs/lab/songs2/NOTES.md	w1-small-folders	deferred: outcome-bearing until fill	130	deferred: outcome-bearing until fill
+docs/lab/paper/exp/x8-results.json	w2-paper-prose	deferred: outcome-bearing until fill	2951	deferred: outcome-bearing until fill
+docs/lab/paper/exp/x8-results.md	w2-paper-prose	deferred: outcome-bearing until fill	135	deferred: outcome-bearing until fill
+docs/lab/paper/experiments.md	w2-paper-prose	deferred: outcome-bearing until fill	1022	deferred: outcome-bearing until fill
+docs/lab/paper/v2/regrade-worksheet.csv	w2-paper-prose	deferred: outcome-bearing until fill	81	deferred: outcome-bearing until fill
+docs/lab/paper/v2/rp031-report-v2.md	w2-paper-prose	deferred: outcome-bearing until fill	386	deferred: outcome-bearing until fill
+docs/lab/paper/v2/rp031-report.md	w2-paper-prose	deferred: outcome-bearing until fill	358	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b51-results-skeleton.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	717	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1a/cells.jsonl	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	60	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1b-seg1-copy/cells.jsonl	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	60	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1b-short/cells.jsonl	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	59	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1b/cells.jsonl	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	60	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-2/cells.jsonl	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	60	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-4-extra-arm/cells.jsonl	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	301	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-4/cells.jsonl	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	300	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-badfields/cells.jsonl	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	30	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-cut/cells.jsonl	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	20	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-dup/cells.jsonl	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	31	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-good/cells.jsonl	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	30	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-mock/cells.jsonl	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	30	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-seg1-copy/cells.jsonl	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	10	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-wrongseed/cells.jsonl	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	30	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/check-shell-fixes-001.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	193	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/check-shell-fixes-002.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	133	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/exploratory-closeouts-deviation-001.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	196	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/exploratory-closeouts-deviation-002.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	127	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/exploratory-closeouts-deviation-003.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	16	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/exploratory-closeouts.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	219	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/p1-scale-reference-fields-deviation-001.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	73	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/p1-scale-reference-fields-deviation-002.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	54	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/p1-scale-reference-fields.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	41	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/p2-check-key5-release.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	100	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/p5-check.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	108	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/quiet-window-readiness.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	129	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/review-closeout-shells.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	287	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/t1-t2-analysis-plan-deviation-001.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	135	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/t1-t2-analysis-plan-deviation-002.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	108	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/t1-t2-analysis-plan-deviation-003.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	70	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/t1-t2-analysis-plan.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	209	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/t1-t2-reports-deviation-001.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	64	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/t1-t2-reports-deviation-002.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	52	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/lanes/t1-t2-reports.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	161	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/rulings-2026-12-10.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	2994	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/steer13/r2-research-answers.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	88	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/steer13/s0-engineering-input.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	29	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/steer13/s1-rc1-evidence.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	119	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/steer13/s13-claude-opening.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	130	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/steer13/s2-midi-lane.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	114	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/steer13/s3-optimised-build-O.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	119	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/steer13/s4-round8-progress.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	133	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/steer13/s5-methods-validity.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	138	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/steer13/s6-product-direction.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	121	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/steer13/s7-process-governance.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	122	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/steer13/s8-next-studies-budget.md	w3-review-audit	deferred: outcome-bearing until fill; none (deferred, not opened)	187	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210/a1-rc1-analysis-status.md	w3-s01	deferred: outcome-bearing until fill; 1-30 (stopped: outcome-bearing)	302	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210/a2-xc04-05-reconciliation.md	w3-s01	deferred: outcome-bearing until fill; 1-30 (stopped: outcome-bearing)	240	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210/a3-disclosure-addendum-draft.md	w3-s01	deferred: outcome-bearing until fill; 1-30 (stopped: outcome-bearing)	242	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210/a4-offline-and-closeout-tracker.md	w3-s01	deferred: outcome-bearing until fill; 1-30 (stopped: outcome-bearing)	187	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b21-t6-paperwork.md	w3-s06	deferred: outcome-bearing until fill; 1-244 read before the cell-outcome lines were recognised (plan-refused cells of...	244	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b23-song-keeping-check.md	w3-s06	deferred: outcome-bearing until fill; 1-94 read before the per-batch committed counts were recognised as cell outcome...	94	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b24-13r3-review-crib.md	w3-s06	deferred: outcome-bearing until fill; 1-113 read; it quotes one T1 interval value (F2), so it is deferred; no value c...	113	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b26-method10-text-fixes.md	w3-s06	deferred: outcome-bearing until fill; 1-140 read; it recomputes the T1 2x2 table and interval, so it is deferred; no ...	289	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md	w3-s06	deferred: outcome-bearing until fill; 1-110 read of 213; it quotes T1 interval values in correction C1, so it is defe...	213	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b30-o-wrapper-review-checklist.md	w3-s06	deferred: outcome-bearing until fill; 1-120, 120-240, 240-356 read; it states F-arm stop counts and dry-run cost valu...	356	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b31/README.md	w3-s06	deferred: outcome-bearing until fill; 1-138 read; it prints the T1 table and interval, recognised only after reading,...	138	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b31/paired_analysis.py	w3-s06	deferred: outcome-bearing until fill; not opened: a count-only search for the T1 table strings hit 3 lines, so it is ...	458	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b31/test_newcombe.py	w3-s06	deferred: outcome-bearing until fill; not opened: a count-only search for the T1 table strings hit 4 lines, so it is ...	84	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b31/test_paired_analysis.py	w3-s06	deferred: outcome-bearing until fill; not opened: a count-only search for the T1 table strings hit 4 lines, so it is ...	267	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/b32-disclosure-items-35plus.md	w3-s06	deferred: outcome-bearing until fill; 1-30, 30-175, 175-321 read; item 47 states an F-arm stop count and items 36/38 ...	321	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/t2-result/t2-analysis.json	w3-s11	deferred: outcome-bearing until fill; 1-30 (screen only)	2345	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/agents-1210b/t2-result/t2-analysis.md	w3-s11	deferred: outcome-bearing until fill; 1-30 (screen only)	156	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/midi-tooluse-evidence.md	w3-s12	deferred: outcome-bearing until fill; 1-30	233	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/midi-tooluse-traces.md	w3-s12	deferred: outcome-bearing until fill; 1-30	293	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/rc1-disclosure-register.md	w3-s13	partial: lines 1-468 read in full; 469-1525 deferred: outcome-bearing until fill; 1-30, 30-110, 111-128, 129-149, 150...	1525	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/rc1-supplement-block-checks.md	w3-s13	partial: lines 1-433 read in full; 434-492 deferred: outcome-bearing until fill; 1-30, 30-215, 216-433 (every line of...	492	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/rev04-manuscript-proposals.md	w3-s14	deferred: outcome-bearing until fill; 1-30 only (first-30-line check)	194	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/rev04-x8-disclosure.md	w3-s14	deferred: outcome-bearing until fill; 1-30 only (first-30-line check)	321	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/rr-replication-protocol.md	w3-s18	deferred: outcome-bearing until fill; 1-30 (stopped: line 24 quotes a seen T1 result value)	108	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/steer12-6-research-input.md	w3-s18	no: lines 1-90 read, rest deferred as outcome-bearing; 1-90 (stopped: lines 48-90 hold RC1 run counts)	158	deferred: outcome-bearing until fill
+docs/lab/research-review-audit/t1-report.md	w3-s19	deferred: outcome-bearing until fill; 1-30	79	deferred: outcome-bearing until fill

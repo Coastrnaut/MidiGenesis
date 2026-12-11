@@ -1,0 +1,12 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/evidence/literature/search-log-redteam-C11.jsonl	22538	9f91e5a2a1694e7379089186c0e3f65506d030228b2e4aee6f673afb37a2aa7a	yes (JSONL, 120 lines, every record read in consecutive ranges)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C12.jsonl	20567	da6676f02fec10805c175046910f5080c09e23c541fda3412afce1effcde10d2	yes (JSONL, 94 lines, every record read in consecutive ranges)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C13.jsonl	74308	2236fb33cfe122f31fd6b0a85f3ab607d95b50d268176966e1bf464db5334c2e	yes (JSONL, 236 lines, every record read in consecutive ranges)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C14.jsonl	119670	4e4ffe8b80ea1c5e260a183f78e3203ece5b64b6739bd75c1cd52fe40053f8d5	yes (JSONL, 198 lines, every record read in consecutive ranges)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C15.jsonl	27250	289a61da7557d4fe5ce233e60ed43ec1c476ebdb4a53f105463f6852e301c17f	yes (JSONL, 135 lines, every record read in consecutive ranges)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C16-R2.jsonl	10351	dd73554089a96226a858e82cc92fd3b1428a1c9975bcf843cafe240914f8d4ca	yes (JSONL, 46 lines, every record read in consecutive ranges)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C16.jsonl	48125	7acccafbcb0f5feba8f81f3ea661161afd5880b303b4cdc3fb4d1d2fc0719167	yes (JSONL, 159 lines, every record read in consecutive ranges)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C17.jsonl	21974	c31a6b9f594932dfc0ee3ad30b4b64b9ddf5ac9c4a662691e7eab699fb05938a	yes (JSONL, 88 lines, every record read in consecutive ranges)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C18.jsonl	88987	9aec9247913f79c520c1a8d3141cb50ae8bc4602900273fa5a18f03a7ae38115	yes (JSONL, 252 lines, every record read in consecutive ranges)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C19.jsonl	26248	63a60ee6ae550c1720316bb436ef70069c2ad8ae839eb8ba6f51b6214d79d945	yes (JSONL, 84 lines, every record read in consecutive ranges)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C20.jsonl	36091	a98b6a0ae943cb3e939b64ba27fa4ed3a3b05c9218db451fc8d4a264827b1b2c	yes (JSONL, 188 lines, every record read in consecutive ranges)	0

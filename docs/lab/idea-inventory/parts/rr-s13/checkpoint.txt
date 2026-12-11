@@ -1,1 +1,1 @@
-last_fully_read docs/lab/process/cleanup-2026-12/docs-inventory.md:1567  next 2
+last_fully_read docs/lab/reference/catalog/README.md:63  next 31

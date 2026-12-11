@@ -1,0 +1,2 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/evidence/literature/screening-redteam-C09.csv	187678	2c826e1dbcd2d3206cf84b6a8ad4bf339d3ebcd705b675da6ac9099c1ab4d076	yes (847 lines, every record read in consecutive ranges)	7

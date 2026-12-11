@@ -1,0 +1,2 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/reference/catalog/strategies.md	98011	dfd9bc045bf4568196915253157eace1f75b97c8973943547cd9350fadb5e4f0	yes (633 lines, every row read in consecutive ranges)	13

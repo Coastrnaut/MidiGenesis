@@ -1,1 +1,1 @@
-last_fully_read docs/lab/paper/deviations.md:333  next 2
+last_fully_read docs/lab/paper/manuscript-node-audit.md:1  next 21 (slice complete)

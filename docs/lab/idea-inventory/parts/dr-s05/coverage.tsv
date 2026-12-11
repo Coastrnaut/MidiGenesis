@@ -1,0 +1,2 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/reference/cli/command-catalog.md	409429	f5b97132a2484fd4902876d6bf94804b1eb6a9b221464ac9e2fb79655a3bbddd	yes (lines 1-18715, consecutive ranges, every command section and every parameter/output schema line)	R-IDEA-40500..R-IDEA-40513

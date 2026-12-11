@@ -1,0 +1,21 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/evidence/literature/search-log-C12.jsonl	19766	d1d28c5069c68bfb239b4126e891aa03cc0cf51af190fc2cdd1ba1757a22e1ca	yes (lines 1-63, every record)	R-IDEA-23900
+docs/lab/paper/evidence/literature/search-log-C13.jsonl	21074	27f726e9a5dbfed818f60d2db79ec86272a171eaf34ff4f04d9ffb693e6dd04c	yes (lines 1-62, every record)	R-IDEA-23900, R-IDEA-23901, R-IDEA-23903
+docs/lab/paper/evidence/literature/search-log-C14.jsonl	23361	9f5c2bb4d4520d34e7a6bfea18bda63436ee0051ec50b3fdbb3e909864ae5851	yes (lines 1-72, every record)	R-IDEA-23900, R-IDEA-23901, R-IDEA-23902
+docs/lab/paper/evidence/literature/search-log-C15.jsonl	14587	cd7ff0899baa1e71d2468e9c24ab57c9183b8d3a4b369e4babd1faa7694a5d46	yes (lines 1-46, every record)	R-IDEA-23900, R-IDEA-23904, R-IDEA-23905, R-IDEA-23906
+docs/lab/paper/evidence/literature/search-log-C16.jsonl	14749	72554b90a467885c2ef8b4c0c55add5eb87823a1962b5d6b0d754cc6c352ec48	yes (lines 1-52, every record)	R-IDEA-23900, R-IDEA-23907
+docs/lab/paper/evidence/literature/search-log-C17.jsonl	16743	d80ddb104e01fb1ab0c797366403b6dd15a9dbea6b3642986137de15cab5bb0b	yes (lines 1-50, every record)	R-IDEA-23900, R-IDEA-23908
+docs/lab/paper/evidence/literature/search-log-C18.jsonl	17653	3a7050546292b7a9001e9f291fa1eb41fe0a8e806704a42762a3a9423f936279	yes (lines 1-60, every record)	R-IDEA-23900, R-IDEA-23909
+docs/lab/paper/evidence/literature/search-log-C19.jsonl	19597	5083e43813bbcf7a152e6164b413739c310f79aeabb2a85f20d7bbd8e30bde73	yes (lines 1-60, every record)	R-IDEA-23900, R-IDEA-23910
+docs/lab/paper/evidence/literature/search-log-C20.jsonl	22923	2afceafe2ef73ac063459b25c64777cfd510a7796cc5b7b7788b72807dac66da	yes (lines 1-87, every record)	R-IDEA-23900, R-IDEA-23911
+docs/lab/paper/evidence/literature/search-log-redteam-C01-R3R4.jsonl	16004	79a71abfa937a624576de2e7755f6ee36c969c8a87bfb23901dd70f3ef01be10	yes (lines 1-45, every record)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C01.jsonl	7540	e0533d69acf37c7a76f0259df3b1d7bcf3b1f1cced9cb05735aee8bebb13b074	yes (lines 1-42, every record)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C02.jsonl	8455	51187edaf963e4edf4fd0d56dcce93d156713ff73f35e2eddbf302872aef3d9c	yes (lines 1-50, every record)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C03-R3.jsonl	19233	0311a04fafce32086fcaf6be9c1c14f4985a56b8c5bf871861ba1ccce75915d2	yes (lines 1-68, every record)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C03.jsonl	9731	715c88720ce05bfce2c382d21df95c6b7dd11b9498c7de1624a686c286c890bc	yes (lines 1-54, every record)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C04.jsonl	8559	ae0a1d768bff9e7dbeb47a8ff38cd50037d29bda583b955a38fe9f5ed4b8e68f	yes (lines 1-47, every record)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C05.jsonl	8257	a23fd4b89b94a4c469138527a25d96393f4498627fabaa5866f1341b8bd6bc4f	yes (lines 1-44, every record)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C06.jsonl	11126	ccec809e63c57acbff355fc21469e6e41f952e744fa52dc21c99032d40a9fd7f	yes (lines 1-58, every record)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C07.jsonl	11361	201b4d542c53d20198ebcd6637862583ab9bdc08ef706842444fdefeab4dea65	yes (lines 1-64, every record)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C08.jsonl	78253	906dca1382b697fafeb0d84e66e566bc04037b7377652d57d1e00cd1e18dd3ef	yes (lines 1-253, every record)	0
+docs/lab/paper/evidence/literature/search-log-redteam-C09.jsonl	45708	f14d753aa682ffbf1926e91d5cef4c24fe6340460619240471d2ef295ce4b165	yes (lines 1-149, every record)	0

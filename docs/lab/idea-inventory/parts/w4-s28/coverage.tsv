@@ -1,2 +1,5 @@
 path	bytes	sha256	read_in_full	ideas_found
 docs/lab/paper/evidence/literature/screening-redteam-C02.csv	84236	8eac652fcd27e14b4029c12159a8cae2484ac2ab3e0c3b74dfa6aed53b51b9b7	yes (CSV, 482 lines, every line read in consecutive ranges)	3
+docs/lab/paper/evidence/literature/screening-redteam-C03-R3.csv	99488	a7ddee413563038f0919fd312933e6aa3ffacf6540f134071b435f70ca009305	yes (CSV, 576 lines, every line read in consecutive ranges, one 4 KB free-text title read in full)	5
+docs/lab/paper/evidence/literature/screening-redteam-C03.csv	110321	a388c2db193799b1d5cab0a4dddb366b4496ac0c94bb0080f89cc2ff78724374	yes (CSV, 730 lines, every line read in consecutive ranges)	2
+docs/lab/paper/evidence/literature/screening-redteam-C04.csv	135660	e730bfda6acbfa66ed0e79a818f5148c94764a4032c06693dcb254520ef3e5b5	yes (CSV, 674 lines, every line read in consecutive ranges; the two templated exclusion reasons were abbreviated in display only)	6
