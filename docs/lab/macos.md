@@ -907,6 +907,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-10 21:55 EST (`date`), macOS: **WORKING:** `37ce968cf` (gate-1 rerun): incremental build, then the full ctest on both trees. ETA for the delta: about 22:30 EST.
 - 2026-12-10 21:25 EST (`date`), macOS: **`fcf50cfa6` confirmed: both trees build with 0 errors under `-Werror`.**
   - Full tree **2296/2310** (2294 on `c8c62c98a`). Core **1129/1134** (1128). Ctest ran 20:53-21:19 EST.
   - **Cleared rows:**
