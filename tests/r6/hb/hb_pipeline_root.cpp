@@ -139,7 +139,103 @@ PipelineRoot::PipelineRoot(const Bins& bins, std::vector<std::string> ids, Deps 
     }
 }
 
+PipelineRoot::PipelineRoot(const Bins& bins, AdoptTag) : bins_(bins) {
+    dir_ = std::make_unique<mgtest::ScopedTempDir>("mg970-");
+    if (!dir_->ok()) {
+        error_ = "cannot create a temporary folder";
+        return;
+    }
+    tmp_ = dir_->path();
+    root_ = tmp_ / "root";
+}
+
 PipelineRoot::~PipelineRoot() = default;
+
+namespace {
+
+// Copies the tree `from` into `to` (created), every file with the source's last-write time, as CMake file(COPY) does.
+bool copyTreeKeepTimes(const fs::path& from, const fs::path& to, std::string& error) {
+    std::error_code ec;
+    fs::create_directories(to, ec);
+    if (ec) {
+        error = "cannot create " + to.generic_string() + ": " + ec.message();
+        return false;
+    }
+    for (auto it = fs::recursive_directory_iterator(from, ec); !ec && it != fs::recursive_directory_iterator();
+         it.increment(ec)) {
+        const fs::path rel = it->path().lexically_relative(from);
+        const fs::path dst = to / rel;
+        if (it->is_symlink(ec)) {
+            error = "the template holds a link: " + rel.generic_string();
+            return false;
+        }
+        if (it->is_directory(ec)) {
+            fs::create_directories(dst, ec);
+        } else {
+            fs::copy_file(it->path(), dst, fs::copy_options::overwrite_existing, ec);
+            if (!ec) fs::last_write_time(dst, fs::last_write_time(it->path(), ec), ec);
+        }
+        if (ec) {
+            error = "copy " + rel.generic_string() + ": " + ec.message();
+            return false;
+        }
+    }
+    if (ec) error = "cannot read " + from.generic_string() + ": " + ec.message();
+    return !ec;
+}
+
+}  // namespace
+
+std::string PipelineRoot::freezeManifestHash(const fs::path& root) {
+    std::error_code ec;
+    const fs::path f = root / "scripts/experiments/frozen.json";
+    return fs::is_regular_file(f, ec) ? mgh::sha256Hex(mgh::readBytes(f)) : std::string();
+}
+
+bool PipelineRoot::copyRootTo(const fs::path& to, std::string& error) const {
+    return copyTreeKeepTimes(root_, to, error);
+}
+
+std::unique_ptr<PipelineRoot> PipelineRoot::adoptCopy(const Bins& bins, const fs::path& templateRoot) {
+    std::unique_ptr<PipelineRoot> p(new PipelineRoot(bins, AdoptTag{}));
+    if (!p->ok()) return p;
+    std::error_code ec;
+    // A worktree `.git` file or an alternates file points to an absolute path: a copy would share it.
+    if (!fs::is_directory(templateRoot / ".git", ec)) {
+        p->error_ = "template " + templateRoot.generic_string() + " has no .git folder (a worktree .git file or none)";
+        return p;
+    }
+    if (fs::exists(templateRoot / ".git" / "objects" / "info" / "alternates", ec)) {
+        p->error_ = "template .git has objects/info/alternates (an absolute path)";
+        return p;
+    }
+    std::string err;
+    if (!copyTreeKeepTimes(templateRoot, p->root_, err)) {
+        p->error_ = "template copy: " + err;
+        return p;
+    }
+    const std::string want = freezeManifestHash(templateRoot), got = freezeManifestHash(p->root_);
+    if (want.empty() || want != got) {
+        p->error_ = "copy differs from the template: freeze manifest hash " + (got.empty() ? "(none)" : got) +
+                    ", template " + (want.empty() ? "(none)" : want);
+        return p;
+    }
+    auto head = [&](const fs::path& r) {
+        mgh::RunSpec s;
+        s.program = "git";
+        s.args = {"-C", r.string(), "rev-parse", "HEAD"};
+        s.timeoutSeconds = 60;
+        const auto res = mgh::run(s);
+        return res.exitCode == 0 ? rstripNl(lf(res.out)) : std::string();
+    };
+    const std::string hw = head(templateRoot), hg = head(p->root_);
+    if (hw.empty() || hw != hg) {
+        p->error_ = "copy differs from the template: git rev-parse HEAD " + (hg.empty() ? "(failed)" : hg) +
+                    ", template " + (hw.empty() ? "(failed)" : hw);
+        return p;
+    }
+    return p;
+}
 
 fs::path PipelineRoot::devBin() const {
     std::error_code ec;
