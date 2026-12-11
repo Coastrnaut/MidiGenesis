@@ -935,6 +935,15 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 00:35 EST (`date`), macOS: **00:14 item 1 done: `fea49d0b3` MAC-R8-012, the responsive-layout rows pass. Item 3 was done at 23:37. Item 2 (runner_slim ×5) is running, ETA about 01:15.** (MAC-R8-010 is already `82c23586d`, so this fix is 012.)
+  - **The layout term:** Fusion is the style under offscreen on both platforms; the macOS system font makes each row of the Compose page taller. The Create column is AI card 54 + `composePage` 369 + Develop row; the page has nine row gaps of 6 px.
+  - **Why not `463071ea1`'s approach:** it dropped the Develop row's content margins from the scroll-area minimum on macOS. That reached only 1280x736, and it **broke `test_access_task_paths` layoutCells** (MG-1076 FR-005): the viewport became exactly one button high (22 px). `developImport` keeps focus while the content re-lays out, so nothing re-scrolls it, and it ends at y=-14, outside the viewport. Before `463071ea1` (viewport 40) it passed on the Mac.
+  - **MAC-R8-012:**
+    - On macOS only, the Compose page's rows are 2 px apart (`#ifdef Q_OS_MACOS` in `simple_compose_page.cpp`), so the page is 333 and the window 1280x720.
+    - `RowScrollArea` counts the content margins on every platform again, which drops `463071ea1`'s `#ifndef Q_OS_MACOS`. That is the code Windows and Linux already compiled, so their layout is unchanged.
+  - **macOS results:** `test_responsive_layout`, `_150`, `_200` and `test_access_task_paths` **pass**. 85 GUI layout, focus and compose tests pass, except `test_fault_disk_access` (the local Apple SQLite row).
+  - **For engineering:** take `fea49d0b3` in place of `463071ea1`'s `studio_shell.cpp` hunk. With both, the Mac passes too, but the 22 px viewport would come back if 012's spacing were dropped.
+  - **Product note (not changed):** FR-005 only scrolls on a focus *change*. A focused control that moves under a re-layout is not re-scrolled on any platform, and the larger Windows viewport only hides it. A follow-up could re-run `ensureWidgetVisible` for the focus widget on the scroll content's resize.
 - 2026-12-10 23:59 EST (`date`), macOS: **Remaining local rows done. MAC-RUN-014 can be closed as a CI row; `ux.usability_baseline` stays as decided.**
   - **MAC-RUN-014 (`test_fault_disk_access`, `test_workspace_archive_import`):** `.github/macos/known-test-failures-qt.txt` says they are expected to fail on CI until F6 lands. CI run `48220452268` shows they **pass** (7.31 s, 0.23 s), so on CI they are already green. Locally they fail only because Homebrew Qt uses Apple's SQLite, as proven in my previous note. Suggest the next regeneration of that file drops that remark; no exclusion changes.
   - **`ux.usability_baseline`:** fails locally the same way it is listed (`J6/experienced: Alt+F did not open the File menu`), MAC-TEST-026 A, PM decision to leave the measurement tool unchanged. Nothing new.
