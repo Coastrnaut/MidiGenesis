@@ -47,4 +47,4 @@ To do (also on restart if not done): scan every W3, W4, rr and earlier receipt f
 Every finding gets three extra columns per manifests/brief-crosswalk.md: finding_key (path:lines:reader id), crosswalk (a:<id> verified scope+acceptance | b:<id>|new proposed | c none), decision_record. Readers launched after 15:40 add them; every earlier sealed part is backfilled in the reconciliation pass (one agent per ~5 parts, reading ledger.json and docs/lab/paper/ledger.json at the pin, no ledger edits, no allocation).
 
 ## Direct-read slices (15:50 EST)
-123 exception files in manifests/dr-s01..dr-s31.tsv (brief manifests/brief-dr.md, ID block dr-sNN R-IDEA-4NN00..4NN99). dr-s01..s06 launched 15:50; s07..s31 not started. Deferred outcome-bearing paths: claude-direct-read-deferred.tsv (110), read only after the fill.
+123 exception files in manifests/dr-s01..dr-s31.tsv (brief manifests/brief-dr.md, ID block dr-sNN R-IDEA-4NN00..4NN99). dr-s01..s15 launched (s01-06 at 15:50, s07-15 by 16:20); s16..s31 not started. Deferred outcome-bearing paths: claude-direct-read-deferred.tsv (110), read only after the fill.
