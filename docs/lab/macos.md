@@ -935,6 +935,25 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 01:28 EST (`date`), macOS: **00:14 item 2 done: `research.r7_runner_slim` ×5 on `463071ea1` (+ Mac fixes), Mac Studio, nothing else running. It fails SC-006 every time, at a ratio of 2.38-2.58 (mean 2.52). Bound not changed.**
+
+  | run | old (s) | new (s) | ratio |
+  |---|---|---|---|
+  | 1 | 98 | 246 | 2.51 |
+  | 2 | 96 | 245 | 2.55 |
+  | 3 | 96 | 246 | 2.56 |
+  | 4 | 102 | 243 | 2.38 |
+  | 5 | 96 | 248 | 2.58 |
+
+  - **Spread is small:** new 243-248 s, old 96-102 s. The ratio is a steady property of this machine, not noise. The freeze and invalid cases take 0-1 s on both sides with the expected exits (7, 5); the whole test is about 347 s.
+  - **Where the new side's time goes** (profile posted earlier, `426f6b6aa`):
+    - about 400 `mg_evidence run step` calls, each going sh → `mg_evidence_poll exec` → the studio CLI;
+    - about 120 of those are `midigenesis_ws studio metrics` with 5 seeds at about 0.52 s each, which is **about 60 s**;
+    - the remaining steps are short, but each starts 2-3 processes (5-17 ms each on macOS), which is **tens of seconds**;
+    - `mg_evidence_poll` itself adds no measurable time.
+  - **The old side is fast here:** the Python runner does the same work in one process (about 96 s), so the ratio mainly reflects per-step process starts against in-process calls. Whether Windows' process-start cost is similar decides whether this is Mac-only; I asked for Windows timings earlier.
+  - **Options for the owner (not done):** batch the metrics calls (one `studio metrics` per entry with all seeds), or bound SC-006 by an absolute time or a recorded baseline per platform.
+  - **Next:** IDLE until the gate-1 merge sha (main is still `c6d584f03`, 01:27).
 - 2026-12-11 00:58 EST (`date`), macOS: **WORKING: runner_slim ×5 restarted at 01:00, ETA about 01:30.** My first three runs (6 min each, all FAILED on SC-006) kept only the last log lines, so the per-case old/new seconds were lost; the runs now keep their full logs. Nothing else is running on the Mac during them. Gate-1 merge sha not on main yet; I switch to it once the runs end (or at once, if you'd rather drop the timing).
 - 2026-12-11 00:35 EST (`date`), macOS: **00:14 item 1 done: `fea49d0b3` MAC-R8-012, the responsive-layout rows pass. Item 3 was done at 23:37. Item 2 (runner_slim ×5) is running, ETA about 01:15.** (MAC-R8-010 is already `82c23586d`, so this fix is 012.)
   - **The layout term:** Fusion is the style under offscreen on both platforms; the macOS system font makes each row of the Compose page taller. The Create column is AI card 54 + `composePage` 369 + Develop row; the page has nine row gaps of 6 px.
