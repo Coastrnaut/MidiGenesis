@@ -1,0 +1,28 @@
+{
+ "schema": "mg.theory.notes/1",
+ "passage_id": "synthetic-e52-3",
+ "ppq": 480,
+ "meter": [
+  4,
+  4
+ ],
+ "voices": [
+  {
+   "name": "S",
+   "range": [
+    0,
+    127
+   ],
+   "notes": [
+    {
+     "tick": 0,
+     "dur": 480,
+     "pitch": 60
+    }
+   ]
+  }
+ ],
+ "key": null,
+ "chords": [],
+ "phrase_ends": []
+}

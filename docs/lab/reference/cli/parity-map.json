@@ -18,7 +18,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_commands.cpp",
+          "file": "src/cli/studio/studio_commands.cpp",
           "calls": [
             "snapshot("
           ]
@@ -29,7 +29,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_commands.cpp",
+          "file": "src/cli/studio/studio_commands.cpp",
           "calls": [
             "snapshot("
           ]
@@ -40,7 +40,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_commands.cpp",
+          "file": "src/cli/studio/studio_commands.cpp",
           "calls": [
             "executeCommand("
           ]
@@ -51,7 +51,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_analyze_seeds.cpp",
+          "file": "src/cli/studio/studio_analyze_seeds.cpp",
           "calls": [
             "analysis::seedVariance("
           ]
@@ -62,7 +62,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_analyze_form_score.cpp",
+          "file": "src/cli/studio/studio_analyze_form_score.cpp",
           "calls": [
             "analysis::formSegment"
           ]
@@ -73,7 +73,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_audit.cpp",
+          "file": "src/cli/studio/studio_audit.cpp",
           "calls": [
             "ai::exportAudit("
           ]
@@ -84,7 +84,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_provider.cpp",
+          "file": "src/cli/studio/studio_provider.cpp",
           "calls": [
             "resolveProvider("
           ]
@@ -95,7 +95,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_provider.cpp",
+          "file": "src/cli/studio/studio_provider.cpp",
           "calls": [
             "resolveProvider("
           ]
@@ -106,7 +106,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_provider.cpp",
+          "file": "src/cli/studio/studio_provider.cpp",
           "calls": [
             "resolveProvider("
           ]
@@ -117,7 +117,7 @@
       "kind": "divergent",
       "cli": [
         {
-          "file": "src/cli/studio_provider.cpp",
+          "file": "src/cli/studio/studio_provider.cpp",
           "calls": [
             "provider->send("
           ]
@@ -137,7 +137,7 @@
       "kind": "divergent",
       "cli": [
         {
-          "file": "src/cli/studio_provider.cpp",
+          "file": "src/cli/studio/studio_provider.cpp",
           "calls": [
             "viewPreference("
           ]
@@ -157,7 +157,7 @@
       "kind": "divergent",
       "cli": [
         {
-          "file": "src/cli/studio_provider.cpp",
+          "file": "src/cli/studio/studio_provider.cpp",
           "calls": [
             "setViewPreference("
           ]
@@ -177,7 +177,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_provider.cpp",
+          "file": "src/cli/studio/studio_provider.cpp",
           "calls": [
             "ws::ProviderBudgetLedger"
           ]
@@ -188,7 +188,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_provider.cpp",
+          "file": "src/cli/studio/studio_provider.cpp",
           "calls": [
             "ws::ProviderBudgetLedger"
           ]
@@ -199,7 +199,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_provider.cpp",
+          "file": "src/cli/studio/studio_provider.cpp",
           "calls": [
             "ws::ProviderBudgetLedger"
           ]
@@ -210,7 +210,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_keys.cpp",
+          "file": "src/cli/studio/studio_keys.cpp",
           "calls": [
             "ai::loadKeyRingLedger("
           ]
@@ -221,7 +221,7 @@
       "kind": "divergent",
       "cli": [
         {
-          "file": "src/cli/studio_keys.cpp",
+          "file": "src/cli/studio/studio_keys.cpp",
           "calls": [
             "ai::saveKeyRingLedger("
           ]
@@ -241,7 +241,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_keys.cpp",
+          "file": "src/cli/studio/studio_keys.cpp",
           "calls": [
             "ai::saveKeyRingLedger("
           ]
@@ -252,7 +252,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_keys.cpp",
+          "file": "src/cli/studio/studio_keys.cpp",
           "calls": [
             "ai::saveKeyRingLedger("
           ]
@@ -263,7 +263,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_keys.cpp",
+          "file": "src/cli/studio/studio_keys.cpp",
           "calls": [
             "ai::saveKeyRingLedger("
           ]
@@ -318,7 +318,7 @@
       "kind": "divergent",
       "cli": [
         {
-          "file": "src/cli/studio_proposals.cpp",
+          "file": "src/cli/studio/studio_proposals.cpp",
           "calls": [
             "loadProposals("
           ]
@@ -338,7 +338,7 @@
       "kind": "divergent",
       "cli": [
         {
-          "file": "src/cli/studio_proposals.cpp",
+          "file": "src/cli/studio/studio_proposals.cpp",
           "calls": [
             "loadProposals("
           ]
@@ -358,7 +358,7 @@
       "kind": "divergent",
       "cli": [
         {
-          "file": "src/cli/studio_proposals.cpp",
+          "file": "src/cli/studio/studio_proposals.cpp",
           "calls": [
             "ws::runMergeAction("
           ]
@@ -378,7 +378,7 @@
       "kind": "divergent",
       "cli": [
         {
-          "file": "src/cli/studio_proposals.cpp",
+          "file": "src/cli/studio/studio_proposals.cpp",
           "calls": [
             "appendProposalEvent("
           ]
@@ -398,7 +398,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_critique.cpp",
+          "file": "src/cli/studio/studio_critique.cpp",
           "calls": [
             "orch::critique("
           ]
@@ -409,7 +409,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_critique_check.cpp",
+          "file": "src/cli/studio/studio_critique_check.cpp",
           "calls": [
             "orch::checkCritique("
           ]
@@ -420,7 +420,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_critique_counterfactual.cpp",
+          "file": "src/cli/studio/studio_critique_counterfactual.cpp",
           "calls": [
             "orch::runCounterfactual("
           ]
@@ -431,7 +431,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_critique_consistency.cpp",
+          "file": "src/cli/studio/studio_critique_consistency.cpp",
           "calls": [
             "orch::compareScores("
           ]
@@ -442,7 +442,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_critique.cpp",
+          "file": "src/cli/studio/studio_critique.cpp",
           "calls": [
             "loadCritiques("
           ]
@@ -453,7 +453,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_critique.cpp",
+          "file": "src/cli/studio/studio_critique.cpp",
           "calls": [
             "loadCritiques("
           ]
@@ -464,7 +464,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_adherence.cpp",
+          "file": "src/cli/studio/studio_adherence.cpp",
           "calls": [
             "analysis::adherenceInstrumentJson("
           ]
@@ -497,7 +497,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_toolsafety_inject.cpp",
+          "file": "src/cli/studio/studio_toolsafety_inject.cpp",
           "calls": [
             "ai::runToolLoop("
           ]
@@ -531,7 +531,7 @@
       "seam": "exporter::exportBundle with the studio window's BundleOptions (originalityScreen, no reference sources; src/export/package.cpp)",
       "cli": [
         {
-          "file": "src/cli/studio_album_export.cpp",
+          "file": "src/cli/studio/studio_album_export.cpp",
           "calls": [
             "exporter::exportBundle(",
             "opt.originalityScreen = originalityScreen"
@@ -553,7 +553,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_album_export.cpp",
+          "file": "src/cli/studio/studio_album_export.cpp",
           "calls": [
             "analysis::registryReport(",
             "analysis::chooseCompositeProfile(",
@@ -566,7 +566,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_album_export.cpp",
+          "file": "src/cli/studio/studio_album_export.cpp",
           "calls": [
             "analysis::registryReport("
           ]
@@ -577,7 +577,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_album_export.cpp",
+          "file": "src/cli/studio/studio_album_export.cpp",
           "calls": [
             "exportInputs("
           ]
@@ -588,7 +588,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_album_export.cpp",
+          "file": "src/cli/studio/studio_album_export.cpp",
           "calls": [
             "exportInputs("
           ]
@@ -599,7 +599,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_album_export.cpp",
+          "file": "src/cli/studio/studio_album_export.cpp",
           "calls": [
             "exportInputs("
           ]
@@ -610,7 +610,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_album_export.cpp",
+          "file": "src/cli/studio/studio_album_export.cpp",
           "calls": [
             "exportInputs("
           ]
@@ -621,7 +621,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_album_export.cpp",
+          "file": "src/cli/studio/studio_album_export.cpp",
           "calls": [
             "album::exportBundle("
           ]
@@ -632,7 +632,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_album_arc.cpp",
+          "file": "src/cli/studio/studio_album_arc.cpp",
           "calls": [
             "album::arcBaseline("
           ]
@@ -643,7 +643,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_album_motifs.cpp",
+          "file": "src/cli/studio/studio_album_motifs.cpp",
           "calls": [
             "analysis::albumMotifMap("
           ]
@@ -654,7 +654,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_album_duplicates.cpp",
+          "file": "src/cli/studio/studio_album_duplicates.cpp",
           "calls": [
             "analysis::albumDuplicates("
           ]
@@ -665,7 +665,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_album_sequence.cpp",
+          "file": "src/cli/studio/studio_album_sequence.cpp",
           "calls": [
             "analysis::albumSequence("
           ]
@@ -676,7 +676,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_auto.cpp",
+          "file": "src/cli/studio/studio_auto.cpp",
           "calls": [
             "S.loop->run("
           ]
@@ -687,7 +687,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_auto.cpp",
+          "file": "src/cli/studio/studio_auto.cpp",
           "calls": [
             "sessionOfRun("
           ]
@@ -698,7 +698,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_auto.cpp",
+          "file": "src/cli/studio/studio_auto.cpp",
           "calls": [
             "S.log->read("
           ]
@@ -709,7 +709,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_auto.cpp",
+          "file": "src/cli/studio/studio_auto.cpp",
           "calls": [
             "curveJson("
           ]
@@ -720,7 +720,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_auto.cpp",
+          "file": "src/cli/studio/studio_auto.cpp",
           "calls": [
             "countFaults("
           ]
@@ -731,7 +731,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_auto.cpp",
+          "file": "src/cli/studio/studio_auto.cpp",
           "calls": [
             "sessions->cancel("
           ]
@@ -742,7 +742,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_auto.cpp",
+          "file": "src/cli/studio/studio_auto.cpp",
           "calls": [
             "album.run("
           ]
@@ -753,7 +753,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_bench.cpp",
+          "file": "src/cli/studio/studio_bench.cpp",
           "calls": [
             "orch::critique("
           ]
@@ -764,7 +764,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_metric_cards.cpp",
+          "file": "src/cli/studio/studio_metric_cards.cpp",
           "calls": [
             "analysis::metricCardFullJson("
           ]
@@ -775,7 +775,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_screen.cpp",
+          "file": "src/cli/studio/studio_screen.cpp",
           "calls": [
             "analysis::originalityScreenJson("
           ]
@@ -786,7 +786,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_branch.cpp",
+          "file": "src/cli/studio/studio_branch.cpp",
           "calls": [
             "inv.service.branches("
           ]
@@ -797,7 +797,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_branch.cpp",
+          "file": "src/cli/studio/studio_branch.cpp",
           "calls": [
             "createBranch("
           ]
@@ -809,7 +809,7 @@
       "seam": "ws::resolveSwitchTarget (src/workspace/branch_switch.cpp)",
       "cli": [
         {
-          "file": "src/cli/studio_branch.cpp",
+          "file": "src/cli/studio/studio_branch.cpp",
           "calls": [
             "resolveSwitchTarget("
           ]
@@ -829,7 +829,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_branch.cpp",
+          "file": "src/cli/studio/studio_branch.cpp",
           "calls": [
             "diffVersions("
           ]
@@ -841,7 +841,7 @@
       "seam": "ws::stageMerge + ws::commitMerge (src/workspace/selective_merge.cpp)",
       "cli": [
         {
-          "file": "src/cli/studio_branch.cpp",
+          "file": "src/cli/studio/studio_branch.cpp",
           "calls": [
             "runMergeAction("
           ]
@@ -877,7 +877,7 @@
       "seam": "ws::stagePromotion + ws::commitPromotion (src/workspace/candidate_promotion.cpp)",
       "cli": [
         {
-          "file": "src/cli/studio_branch.cpp",
+          "file": "src/cli/studio/studio_branch.cpp",
           "calls": [
             "runMergeAction("
           ]
@@ -913,7 +913,7 @@
       "seam": "ws::previewRestore + ws::restoreVersion (src/workspace/revision_restore.cpp)",
       "cli": [
         {
-          "file": "src/cli/studio_branch.cpp",
+          "file": "src/cli/studio/studio_branch.cpp",
           "calls": [
             "previewRestore(",
             "restoreVersion("
@@ -935,7 +935,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_branch.cpp",
+          "file": "src/cli/studio/studio_branch.cpp",
           "calls": [
             "revisionMetadata("
           ]
@@ -946,7 +946,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_branch.cpp",
+          "file": "src/cli/studio/studio_branch.cpp",
           "calls": [
             "inv.service.history("
           ]
@@ -958,7 +958,7 @@
       "seam": "ws::HistoryIndex::build + query (src/workspace/history_search.cpp)",
       "cli": [
         {
-          "file": "src/cli/studio_branch.cpp",
+          "file": "src/cli/studio/studio_branch.cpp",
           "calls": [
             "HistoryIndex::build(",
             "index->query("
@@ -980,7 +980,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_plan.cpp",
+          "file": "src/cli/studio/studio_plan.cpp",
           "calls": [
             "ws::planViewOf("
           ]
@@ -991,7 +991,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_plan.cpp",
+          "file": "src/cli/studio/studio_plan.cpp",
           "calls": [
             "ws::planViewOf("
           ]
@@ -1002,7 +1002,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_plan.cpp",
+          "file": "src/cli/studio/studio_plan.cpp",
           "calls": [
             "ws::diffEnvelopes("
           ]
@@ -1014,7 +1014,7 @@
       "seam": "ws::compilePlan (src/workspace/plan_bridge)",
       "cli": [
         {
-          "file": "src/cli/studio_plan.cpp",
+          "file": "src/cli/studio/studio_plan.cpp",
           "calls": [
             "ws::compilePlan("
           ]
@@ -1034,7 +1034,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_edit.cpp",
+          "file": "src/cli/studio/studio_edit.cpp",
           "calls": [
             "inv.service.commit("
           ]
@@ -1045,7 +1045,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_edit.cpp",
+          "file": "src/cli/studio/studio_edit.cpp",
           "calls": [
             "arrange::regionLockFor("
           ]
@@ -1056,7 +1056,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_edit.cpp",
+          "file": "src/cli/studio/studio_edit.cpp",
           "calls": [
             "arrange::addRegionLock("
           ]
@@ -1067,7 +1067,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_edit.cpp",
+          "file": "src/cli/studio/studio_edit.cpp",
           "calls": [
             "arrange::removeRegionLock("
           ]
@@ -1078,7 +1078,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_reproduce.cpp",
+          "file": "src/cli/studio/studio_reproduce.cpp",
           "calls": [
             "ws::revisionProvenance("
           ]
@@ -1089,7 +1089,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_lab.cpp",
+          "file": "src/cli/studio/studio_lab.cpp",
           "calls": [
             "labcmd::"
           ]
@@ -1100,7 +1100,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_lab.cpp",
+          "file": "src/cli/studio/studio_lab.cpp",
           "calls": [
             "labcmd::"
           ]
@@ -1111,7 +1111,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_lab.cpp",
+          "file": "src/cli/studio/studio_lab.cpp",
           "calls": [
             "labcmd::"
           ]
@@ -1122,7 +1122,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_lab.cpp",
+          "file": "src/cli/studio/studio_lab.cpp",
           "calls": [
             "labcmd::"
           ]
@@ -1133,7 +1133,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_lab.cpp",
+          "file": "src/cli/studio/studio_lab.cpp",
           "calls": [
             "labcmd::"
           ]
@@ -1144,7 +1144,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_lab.cpp",
+          "file": "src/cli/studio/studio_lab.cpp",
           "calls": [
             "labcmd::"
           ]
@@ -1155,7 +1155,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_lab.cpp",
+          "file": "src/cli/studio/studio_lab.cpp",
           "calls": [
             "labcmd::"
           ]
@@ -1166,7 +1166,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_lab.cpp",
+          "file": "src/cli/studio/studio_lab.cpp",
           "calls": [
             "labcmd::"
           ]
@@ -1177,7 +1177,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_lab_attributes.cpp",
+          "file": "src/cli/studio/studio_lab_attributes.cpp",
           "calls": [
             "analysis::labAttributeVerdicts"
           ]
@@ -1188,7 +1188,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_lab_lock_cases.cpp",
+          "file": "src/cli/studio/studio_lab_lock_cases.cpp",
           "calls": [
             "analysis::e06Cases"
           ]
@@ -1199,7 +1199,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_lab_seam_table.cpp",
+          "file": "src/cli/studio/studio_lab_seam_table.cpp",
           "calls": [
             "analysis::seamTableRecord"
           ]
@@ -1210,7 +1210,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_theory.cpp",
+          "file": "src/cli/studio/studio_theory.cpp",
           "calls": [
             "theory::"
           ]
@@ -1221,7 +1221,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_theory.cpp",
+          "file": "src/cli/studio/studio_theory.cpp",
           "calls": [
             "theory::"
           ]
@@ -1232,7 +1232,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_theory.cpp",
+          "file": "src/cli/studio/studio_theory.cpp",
           "calls": [
             "theory::"
           ]
@@ -1243,7 +1243,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_script.cpp",
+          "file": "src/cli/studio/studio_script.cpp",
           "calls": [
             "executeRequest("
           ]
@@ -1254,7 +1254,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_script.cpp",
+          "file": "src/cli/studio/studio_script.cpp",
           "calls": [
             "executeRequest("
           ]
@@ -1265,7 +1265,7 @@
       "kind": "divergent",
       "cli": [
         {
-          "file": "src/cli/studio_song.cpp",
+          "file": "src/cli/studio/studio_song.cpp",
           "calls": [
             "planner.planOffline(",
             "ws::compilePlan("
@@ -1287,7 +1287,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_song.cpp",
+          "file": "src/cli/studio/studio_song.cpp",
           "calls": [
             "composer::flowSnapshot("
           ]
@@ -1298,7 +1298,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_validity.cpp",
+          "file": "src/cli/studio/studio_validity.cpp",
           "calls": [
             "analysis::"
           ]
@@ -1309,7 +1309,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_validity.cpp",
+          "file": "src/cli/studio/studio_validity.cpp",
           "calls": [
             "analysis::"
           ]
@@ -1320,7 +1320,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_validity.cpp",
+          "file": "src/cli/studio/studio_validity.cpp",
           "calls": [
             "analysis::"
           ]
@@ -1331,7 +1331,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_validity_sets.cpp",
+          "file": "src/cli/studio/studio_validity_sets.cpp",
           "calls": [
             "analysis::"
           ]
@@ -1342,7 +1342,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_validity_sets.cpp",
+          "file": "src/cli/studio/studio_validity_sets.cpp",
           "calls": [
             "analysis::"
           ]
@@ -1353,7 +1353,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_validity_sets.cpp",
+          "file": "src/cli/studio/studio_validity_sets.cpp",
           "calls": [
             "analysis::"
           ]
@@ -1364,7 +1364,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_validity_sets.cpp",
+          "file": "src/cli/studio/studio_validity_sets.cpp",
           "calls": [
             "analysis::"
           ]
@@ -1375,7 +1375,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_validity_sets.cpp",
+          "file": "src/cli/studio/studio_validity_sets.cpp",
           "calls": [
             "analysis::"
           ]
@@ -1386,7 +1386,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_album_relations.cpp",
+          "file": "src/cli/studio/studio_album_relations.cpp",
           "calls": [
             "relationsReport("
           ]
@@ -1397,7 +1397,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_mgl.cpp",
+          "file": "src/cli/studio/studio_mgl.cpp",
           "calls": [
             "mglGrammarEbnf("
           ]
@@ -1408,7 +1408,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_mgl.cpp",
+          "file": "src/cli/studio/studio_mgl.cpp",
           "calls": [
             "diagnosticRegistryJson("
           ]
@@ -1419,7 +1419,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_mgl.cpp",
+          "file": "src/cli/studio/studio_mgl.cpp",
           "calls": [
             "fuzzInputs("
           ]
@@ -1430,7 +1430,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_mgl.cpp",
+          "file": "src/cli/studio/studio_mgl.cpp",
           "calls": [
             "checkDocument("
           ]
@@ -1441,7 +1441,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_mgl.cpp",
+          "file": "src/cli/studio/studio_mgl.cpp",
           "calls": [
             "checkPlan("
           ]
@@ -1452,7 +1452,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_mgl.cpp",
+          "file": "src/cli/studio/studio_mgl.cpp",
           "calls": [
             "mechanicalRepair("
           ]
@@ -1463,7 +1463,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_theory_fixtures.cpp",
+          "file": "src/cli/studio/studio_theory_fixtures.cpp",
           "calls": [
             "fx::generateV1",
             "fx::generateV2"
@@ -1475,7 +1475,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_theory_fixtures.cpp",
+          "file": "src/cli/studio/studio_theory_fixtures.cpp",
           "calls": [
             "fx::checkV1",
             "fx::selfTestCheck"
@@ -1487,7 +1487,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_theory_fixtures.cpp",
+          "file": "src/cli/studio/studio_theory_fixtures.cpp",
           "calls": [
             "fx::definitionsProblems",
             "fx::selfTestDefinitions"
@@ -1499,7 +1499,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_theory_fixtures.cpp",
+          "file": "src/cli/studio/studio_theory_fixtures.cpp",
           "calls": [
             "fx::writeManifestV1"
           ]
@@ -1510,7 +1510,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_stats.cpp",
+          "file": "src/cli/studio/studio_stats.cpp",
           "calls": [
             "xstats::registeredConstants(",
             "xstats::validatedMethods("
@@ -1522,7 +1522,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_stats.cpp",
+          "file": "src/cli/studio/studio_stats.cpp",
           "calls": [
             "xstats::wilcoxonSignedRank(",
             "xstats::signTest(",
@@ -1535,7 +1535,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_stats.cpp",
+          "file": "src/cli/studio/studio_stats.cpp",
           "calls": [
             "xstats::binomialExact(",
             "xstats::mcnemarExact(",
@@ -1548,7 +1548,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_stats.cpp",
+          "file": "src/cli/studio/studio_stats.cpp",
           "calls": [
             "xstats::spearman(",
             "xstats::correlationMatrix(",
@@ -1561,7 +1561,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_stats.cpp",
+          "file": "src/cli/studio/studio_stats.cpp",
           "calls": [
             "xstats::adjustFamilies(",
             "xstats::holm(",
@@ -1574,7 +1574,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_stats.cpp",
+          "file": "src/cli/studio/studio_stats.cpp",
           "calls": [
             "xstats::percentileBootstrapCi(",
             "xstats::clusterBootstrapCi(",
@@ -1587,7 +1587,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_stats_power.cpp",
+          "file": "src/cli/studio/studio_stats_power.cpp",
           "calls": [
             "xstats::sizeEntry(",
             "xstats::freezeProblem(",
@@ -1600,7 +1600,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_stats_multiverse.cpp",
+          "file": "src/cli/studio/studio_stats_multiverse.cpp",
           "calls": [
             "xstats::validateMultiverse(",
             "xstats::specificationCurve(",
@@ -1613,7 +1613,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_stats_validate.cpp",
+          "file": "src/cli/studio/studio_stats_validate.cpp",
           "calls": [
             "xstats::runSimulation(",
             "xstats::validatedMethodsDocument("
@@ -1625,7 +1625,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_corpus.cpp",
+          "file": "src/cli/studio/studio_corpus.cpp",
           "calls": [
             "co::load(",
             "co::census("
@@ -1637,7 +1637,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_corpus.cpp",
+          "file": "src/cli/studio/studio_corpus.cpp",
           "calls": [
             "co::recordsOf("
           ]
@@ -1648,7 +1648,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_corpus.cpp",
+          "file": "src/cli/studio/studio_corpus.cpp",
           "calls": [
             "co::checkAttributes("
           ]
@@ -1659,7 +1659,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_corpus.cpp",
+          "file": "src/cli/studio/studio_corpus.cpp",
           "calls": [
             "co::taxonomy(",
             "co::taxonomyMarkdown("
@@ -1671,7 +1671,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_corpus.cpp",
+          "file": "src/cli/studio/studio_corpus.cpp",
           "calls": [
             "co::holdoutVerify("
           ]
@@ -1682,7 +1682,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_music_inputs.cpp",
+          "file": "src/cli/studio/studio_music_inputs.cpp",
           "calls": [
             "sd::toJson("
           ]
@@ -1693,7 +1693,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_music_inputs.cpp",
+          "file": "src/cli/studio/studio_music_inputs.cpp",
           "calls": [
             "sd::firstDifference(",
             "sd::compareNotes("
@@ -1705,7 +1705,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_music_inputs.cpp",
+          "file": "src/cli/studio/studio_music_inputs.cpp",
           "calls": [
             "sd::write("
           ]
@@ -1716,7 +1716,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_music_inputs.cpp",
+          "file": "src/cli/studio/studio_music_inputs.cpp",
           "calls": [
             "rw::ablate("
           ]
@@ -1727,7 +1727,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_music_inputs.cpp",
+          "file": "src/cli/studio/studio_music_inputs.cpp",
           "calls": [
             "rw::planSet("
           ]
@@ -1738,7 +1738,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_music_inputs.cpp",
+          "file": "src/cli/studio/studio_music_inputs.cpp",
           "calls": [
             "lab::controlNotes("
           ]
@@ -1749,7 +1749,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_music_inputs.cpp",
+          "file": "src/cli/studio/studio_music_inputs.cpp",
           "calls": [
             "lab::perturb(",
             "lab::swapNotes("
@@ -1907,6 +1907,10 @@
       "class": "help"
     },
     "action:actionImportArchive": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "action:actionImportMidi": {
       "kind": "exempt",
       "class": "storage"
     },
@@ -2318,6 +2322,10 @@
       "class": "storage"
     },
     "dialog:QFileDialog:Folder for the recovery copy": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QFileDialog:Import MIDI": {
       "kind": "exempt",
       "class": "storage"
     },

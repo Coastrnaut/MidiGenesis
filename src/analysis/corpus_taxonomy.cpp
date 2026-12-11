@@ -282,6 +282,7 @@ Result<Json> taxonomy(const std::string& rootText, const std::string& sourcesPat
     try {
         const fs::path root = absoluteOf(rootText);
         guardPath(root);
+        if (p1Path.empty()) fail("corpus.source", "the P1 results file was not given (a path or none)");
         const fs::path sources = sourcesPath.empty() ? (root / kSourcesFile).lexically_normal() : absoluteOf(sourcesPath);
         guardPath(sources);
         std::error_code ec;
@@ -300,16 +301,27 @@ Result<Json> taxonomy(const std::string& rootText, const std::string& sourcesPat
         const fs::path regPath = registryPath.empty() ? (root / kRegistryFile).lexically_normal() : absoluteOf(registryPath);
         guardPath(regPath);
         if (!fs::is_regular_file(regPath, ec)) fail("corpus.source", "registry " + utf8Of(regPath.filename()) + " not found");
+        // MG-1019: a malformed registry is refused (corpus.registry, the file and the reason) instead of giving a
+        // taxonomy with every code unknown.
         std::map<std::string, Json> reg;
-        const Json regDoc = readJson(regPath);
-        if (regDoc["codes"].isArray())
-            for (const auto& code : regDoc["codes"].asArray()) reg[pyStr(code["code"])] = code;
+        const std::string regName = utf8Of(regPath.filename());
+        auto regParsed = Json::parse(readTextLf(regPath));
+        if (!regParsed.ok()) fail("corpus.registry", regName + ": not valid JSON");
+        const Json regDoc = regParsed.value();
+        if (!regDoc.isObject() || !regDoc["codes"].isArray()) fail("corpus.registry", regName + ": no codes array");
+        std::size_t regIndex = 0;
+        for (const auto& code : regDoc["codes"].asArray()) {
+            ++regIndex;
+            if (!code.isObject() || !code["code"].isString())
+                fail("corpus.registry", regName + ": codes[" + std::to_string(regIndex) + "] has no string code");
+            reg[code["code"].asString()] = code;
+        }
         auto loaded = load(rootText, sourcesPath.empty() ? utf8Of(sources) : sourcesPath);
         if (!loaded.ok()) fail(loaded.error().code, loaded.error().message);
         const Corpus& corpus = loaded.value();
         std::vector<Json> attempts = attemptsOf(corpus);
         const bool noP1 = p1Path == "none";
-        const fs::path p1 = noP1 ? fs::path() : p1Path.empty() ? (root / kP1File).lexically_normal() : absoluteOf(p1Path);
+        const fs::path p1 = noP1 ? fs::path() : absoluteOf(p1Path);
         if (!noP1) {
             guardPath(p1);
             if (!fs::is_regular_file(p1, ec)) fail("corpus.source", "P1 results " + utf8Of(p1.filename()) + " not found");

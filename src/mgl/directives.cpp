@@ -146,15 +146,25 @@ void applyVariation(std::vector<Note>& notes, double amount, bool percussive, co
 }
 
 std::vector<ThemeItem> developStatement(const std::vector<ThemeItem>& items, std::string_view development, int statement, const KeySignature& key) {
+    return developStatement(items, development, statement, key, nullptr);
+}
+
+std::vector<ThemeItem> developStatement(const std::vector<ThemeItem>& items, std::string_view development, int statement,
+                                        const KeySignature& key, int* folded) {
+    const auto fold = [folded](int p) {
+        const int q = foldMidi(p);
+        if (folded && q != p) ++*folded;
+        return q;
+    };
     if (items.empty() || statement < 0) return items;
     theory::Scale holder;
     const std::vector<int>* iv = scaleOf(key, holder);
     const int tonic = ((key.tonic % 12) + 12) % 12;
     const auto shift = [&](int p, int steps) {
-        if (!iv) return foldMidi(p + 2 * steps);
+        if (!iv) return fold(p + 2 * steps);
         const int deg = absoluteDegree(p, tonic, *iv);
         const int chromatic = p - degreePitch(deg, tonic, *iv);
-        return foldMidi(degreePitch(deg + steps, tonic, *iv) + chromatic);
+        return fold(degreePitch(deg + steps, tonic, *iv) + chromatic);
     };
     std::vector<ThemeItem> out = items;
     if (development == "sequential") {
@@ -172,10 +182,10 @@ std::vector<ThemeItem> developStatement(const std::vector<ThemeItem>& items, std
         if (!axis) return;
         for (auto& [p, len] : out) {
             if (!p) continue;
-            if (!iv) { p = foldMidi(2 * *axis - *p); continue; }
+            if (!iv) { p = fold(2 * *axis - *p); continue; }
             const int da = absoluteDegree(*axis, tonic, *iv), dp = absoluteDegree(*p, tonic, *iv);
             const int chromatic = *p - degreePitch(dp, tonic, *iv);
-            p = foldMidi(degreePitch(2 * da - dp, tonic, *iv) - chromatic);
+            p = fold(degreePitch(2 * da - dp, tonic, *iv) - chromatic);
         }
     };
     if (development == "inversion") invert();

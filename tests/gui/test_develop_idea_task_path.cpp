@@ -1,0 +1,478 @@
+// MG-1075 develop-idea task path (Studio 2.0 shell, offscreen, key events only, no provider).
+// - The test writes an owned synthetic 4-bar hook (16 notes, lead channel 0) with the product SMF writer; the oracle
+//   reads that file back with readSmf and pairs raw note-on/note-off events itself (independent of the import path).
+// - Import (File > Import MIDI through an injected path provider): refusals for a non-MIDI and an empty file leave the
+//   song unchanged; with unsaved changes the question's Cancel leaves the song unchanged.
+// - Develop idea panel: Add bass and drums before locking names the hook as not protected; Lock hook, then the scope
+//   lines; Reject leaves revision and content unchanged; Accept adds bass and drums in the hook bars and keeps every
+//   hook note (start, duration, pitch, velocity, channel) equal to the file; Undo restores the pre-proposal song.
+// - Stale: a proposal, then an unrelated edit through the document; Accept refused with the stale words, song unchanged,
+//   Make a new proposal offered.
+// - Every panel control is reachable with Tab and named; 0 pointer events; no network object.
+// - Writes midigenesis.develop_idea_task/1 to MG_DEVELOP_IDEA_REPORT when set and re-reads it.
+#include "mg_test_main.h"
+#include <QAbstractButton>
+#include <QApplication>
+#include <QCryptographicHash>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLabel>
+#include <QListWidget>
+#include <QMessageBox>
+#include <QAccessible>
+#include <QRegularExpression>
+#include <QNetworkAccessManager>
+#include <QPushButton>
+#include <QSaveFile>
+#include <QStatusBar>
+#include <QTemporaryDir>
+#include <QTimer>
+#include <QtTest>
+#include <algorithm>
+#include <map>
+#include <tuple>
+
+#include "develop_idea_panel.h"
+#include "document.h"
+#include "mainwindow.h"
+#include "midigenesis/generators/edit.h"
+#include "midigenesis/midi/smf.h"
+#include "studio_shell.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+MainWindow::Options opts(QTemporaryDir& d, const QString& workspace = {}) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.shell = QStringLiteral("studio2");
+    o.workspaceDir = workspace;
+    return o;
+}
+
+class PointerCounter : public QObject {
+public:
+    int count = 0;
+    bool eventFilter(QObject* o, QEvent* e) override {
+        switch (e->type()) {
+            case QEvent::MouseButtonPress:
+            case QEvent::MouseButtonRelease:
+            case QEvent::MouseButtonDblClick:
+            case QEvent::Wheel:
+            case QEvent::TouchBegin:
+            case QEvent::TouchEnd:
+                ++count;
+                break;
+            default:
+                break;
+        }
+        return QObject::eventFilter(o, e);
+    }
+};
+
+QWidget* focus() { return QApplication::focusWidget(); }
+
+void showActive(MainWindow& w) {
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    w.activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&w));
+}
+
+// Tab until `target` has focus (at most 120 presses); returns the presses used, -1 when not reached.
+int tabTo(QWidget* target) {
+    for (int i = 0; i < 120; ++i) {
+        if (focus() == target) return i;
+        QTest::keyClick(focus(), Qt::Key_Tab);
+    }
+    return focus() == target ? 120 : -1;
+}
+
+// The owned synthetic hook: 4 bars of 4/4 at 480 ppq, 16 quarter-note-ish notes on channel 0.
+Composition hookComposition() {
+    Composition c;
+    c.title = "hook";
+    Track lead;
+    lead.id = c.allocateId();
+    lead.name = "Lead";
+    lead.role = TrackRole::Lead;
+    lead.channel = 0;
+    lead.program = 80;
+    const int pitches[16] = {60, 62, 64, 67, 65, 64, 62, 60, 64, 65, 67, 69, 67, 65, 64, 62};
+    for (int i = 0; i < 16; ++i) {
+        Note n;
+        n.id = c.allocateId();
+        n.start = i * 480;
+        n.duration = 400;
+        n.pitch = pitches[i];
+        n.velocity = 70 + i;
+        lead.notes.push_back(n);
+    }
+    c.tracks.push_back(lead);
+    return c;
+}
+
+using NoteKey = std::tuple<Tick, Tick, int, int, int>;  // start, duration, pitch, velocity, channel
+
+// Independent reading: pairs raw note-on/off events of the file (first-in first-out per channel and key).
+std::vector<NoteKey> oracle(const QString& path) {
+    std::vector<NoteKey> out;
+    auto bytes = midi::readFileBytes(path.toStdString());
+    if (!bytes) return out;
+    auto smf = midi::readSmf(bytes.value());
+    if (!smf) return out;
+    for (const auto& t : smf.value().tracks) {
+        std::map<std::pair<int, int>, std::vector<std::pair<Tick, int>>> open;
+        for (const auto& e : t.events) {
+            if (e.isMeta() || e.isSysEx() || e.data.size() < 2) continue;
+            const bool on = e.kind() == 0x90 && e.data[1] > 0;
+            const bool off = e.kind() == 0x80 || (e.kind() == 0x90 && e.data[1] == 0);
+            if (on) open[{e.channel(), e.data[0]}].emplace_back(e.tick, e.data[1]);
+            else if (off) {
+                auto& q = open[{e.channel(), e.data[0]}];
+                if (q.empty()) continue;
+                out.emplace_back(q.front().first, e.tick - q.front().first, e.data[0], q.front().second, e.channel());
+                q.erase(q.begin());
+            }
+        }
+    }
+    std::sort(out.begin(), out.end());
+    return out;
+}
+
+std::vector<NoteKey> trackNotes(const Composition& c, const std::string& name) {
+    std::vector<NoteKey> out;
+    for (const auto& t : c.tracks)
+        if (t.name == name)
+            for (const auto& n : t.notes) out.emplace_back(n.start, n.duration, n.pitch, n.velocity, t.channel);
+    std::sort(out.begin(), out.end());
+    return out;
+}
+
+const Track* findTrack(const Composition& c, TrackRole r) {
+    for (const auto& t : c.tracks)
+        if (t.role == r) return &t;
+    return nullptr;
+}
+
+// FR-010: Tab reaches `wdg` and its accessible name (what a screen reader announces) equals its visible text.
+bool reachedAndNamed(QWidget* wdg, const QString& visible) {
+    if (tabTo(wdg) < 0) return false;
+    QAccessibleInterface* a = QAccessible::queryAccessibleInterface(wdg);
+    return a && a->text(QAccessible::Name) == visible;
+}
+
+// Presses Space on `b` after moving the keyboard to it with Tab; counts the keys.
+bool press(QPushButton* b, int& interactions) {
+    const int tabs = tabTo(b);
+    if (tabs < 0) return false;
+    interactions += tabs;
+    QTest::keyClick(focus(), Qt::Key_Space);
+    ++interactions;
+    return true;
+}
+
+struct StepLog {
+    QString id;
+    int interactions = 0;
+    double elapsedMs = 0;
+    QString outcome = QStringLiteral("passed");
+    QString detail;
+};
+
+// Facts of the stale case (staleAcceptRefused runs first), written into the task log by developIdea.
+struct StaleFacts {
+    bool ran = false;
+    bool refused = false;
+    bool songUnchanged = false;
+    QString message;
+};
+StaleFacts g_stale;
+}  // namespace
+
+class TestDevelopIdeaTaskPath : public QObject {
+    Q_OBJECT
+private slots:
+    void staleAcceptRefused();  // first: its measured facts go into the developIdea task log
+    void developIdea();
+    void importRefusals();
+};
+
+void TestDevelopIdeaTaskPath::developIdea() {
+    QTemporaryDir d, ws, files;
+    const QString hookFile = files.filePath("my-hook.mid");
+    {
+        const auto bytes = midi::writeSmf(midi::compositionToSmf(hookComposition()));
+        QFile f(hookFile);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(reinterpret_cast<const char*>(bytes.data()), static_cast<qint64>(bytes.size()));
+    }
+    const auto expected = oracle(hookFile);
+    QCOMPARE(static_cast<int>(expected.size()), 16);
+    PointerCounter pointer;
+    qApp->installEventFilter(&pointer);
+    MainWindow w(opts(d, ws.path()));  // fresh settings, no provider profile
+    QString importPath = hookFile;
+    w.setImportPathProvider([&] { return importPath; });
+    showActive(w);
+    DevelopIdeaPanel* panel = w.studioShell()->developIdeaPanel();
+    QVERIFY(panel && panel->isVisibleTo(&w));
+    StudioDocument* doc = w.document();
+    QList<StepLog> steps;
+    QElapsedTimer total, t;
+    total.start();
+    auto step = [&](const QString& id, const std::function<bool(StepLog&)>& run) {
+        StepLog s{id};
+        t.start();
+        if (!run(s)) s.outcome = QStringLiteral("failed");
+        s.elapsedMs = t.nsecsElapsed() / 1e6;
+        steps << s;
+        return s.outcome == QStringLiteral("passed");
+    };
+    panel->importButton()->setFocus(Qt::OtherFocusReason);
+    QVERIFY(step("import", [&](StepLog& s) {
+        QTest::keyClick(focus(), Qt::Key_Space);
+        ++s.interactions;
+        return doc->comp().tracks.size() == 1 && trackNotes(doc->comp(), "Lead") == expected;
+    }));
+    QCOMPARE(QString::fromStdString(doc->comp().title), QStringLiteral("my-hook"));
+    QCOMPARE(doc->comp().metadata.at("source"), std::string("smf-import"));
+    // FR-001: the imported mark (metadata source above) and the report in words: file, tracks, notes, warnings
+    QVERIFY2(QRegularExpression(QStringLiteral("^Imported my-hook\\.mid: 1 tracks, 16 notes, [0-9]+ import warnings\\.$"))
+                 .match(w.statusBar()->currentMessage()).hasMatch(),
+             qPrintable(w.statusBar()->currentMessage()));
+    QVERIFY(doc->canUndo());  // one undoable change
+    QVERIFY(!w.statusBar()->currentMessage().contains(files.path()));  // file name only
+    // before locking: the proposal names the hook as not protected
+    QVERIFY(step("accompany_unlocked", [&](StepLog& s) { return press(panel->accompanyButton(), s.interactions); }));
+    QVERIFY2(panel->scopeLabel()->text().contains("Not protected: Lead (not locked)."), qPrintable(panel->scopeLabel()->text()));
+    const QString beforeToken = doc->revisionToken();
+    const std::string beforeHash = edit::canonicalEventHash(doc->comp());
+    QVERIFY(step("reject", [&](StepLog& s) { return press(panel->rejectButton(), s.interactions); }));
+    QCOMPARE(panel->proposalState(), QStringLiteral("rejected"));
+    QCOMPARE(doc->revisionToken(), beforeToken);
+    QCOMPARE(edit::canonicalEventHash(doc->comp()), beforeHash);
+    // lock the hook, then propose
+    QVERIFY(step("lock_hook", [&](StepLog& s) { return press(panel->lockHookButton(), s.interactions) && doc->comp().tracks[0].locked; }));
+    QVERIFY(step("accompany", [&](StepLog& s) { return press(panel->accompanyButton(), s.interactions); }));
+    QCOMPARE(panel->proposalState(), QStringLiteral("pending"));
+    const QString scope = panel->scopeLabel()->text();
+    QVERIFY2(scope.contains("Changes: Bass and Drums in bars 1-4.") && scope.contains("Protected: Lead (locked, 16 notes unchanged).") &&
+                 scope.contains("Strategies: "),
+             qPrintable(scope));
+    QCOMPARE(doc->comp().tracks.size(), std::size_t(1));  // nothing committed yet
+    // FR-010 while a proposal is pending: scope text, Accept, Reject and status reached with Tab and named as shown
+    QVERIFY(reachedAndNamed(panel->scopeLabel(), panel->scopeLabel()->text()));
+    QVERIFY(reachedAndNamed(panel->acceptButton(), panel->acceptButton()->text()));
+    QVERIFY(reachedAndNamed(panel->rejectButton(), panel->rejectButton()->text()));
+    QVERIFY(reachedAndNamed(panel->statusLabel(), panel->statusLabel()->text()));
+    const Composition preProposal = doc->comp();
+    const std::string preHash = edit::canonicalEventHash(preProposal);
+    QVERIFY(step("accept", [&](StepLog& s) { return press(panel->acceptButton(), s.interactions); }));
+    QCOMPARE(panel->proposalState(), QStringLiteral("accepted"));
+    const Track* bass = findTrack(doc->comp(), TrackRole::Bass);
+    const Track* drums = findTrack(doc->comp(), TrackRole::Drums);
+    QVERIFY(bass && drums && !bass->notes.empty() && !drums->notes.empty());
+    for (const Track* tr : {bass, drums})
+        for (const auto& n : tr->notes) QVERIFY(n.start >= 0 && n.start < doc->comp().timeMap.barToTick(4));
+    const bool equalAfterAccept = trackNotes(doc->comp(), "Lead") == expected;
+    QVERIFY(equalAfterAccept);
+    QVERIFY(panel->undoButton()->isVisible());
+    QVERIFY(reachedAndNamed(panel->undoButton(), panel->undoButton()->text()));
+    QVERIFY(panel->statusLabel()->text().contains("Undo takes back: Bass and Drums in bars 1-4."));
+    QVERIFY(step("undo", [&](StepLog& s) { return press(panel->undoButton(), s.interactions); }));
+    QCOMPARE(edit::canonicalEventHash(doc->comp()), preHash);
+    QCOMPARE(doc->comp().tracks.size(), preProposal.tracks.size());
+    QVERIFY(doc->comp().tracks[0].locked);
+    const bool equalAfterUndo = trackNotes(doc->comp(), "Lead") == expected;
+    QVERIFY(equalAfterUndo);
+    // FR-010: every control reachable with Tab and named after its visible text
+    for (QPushButton* b : {panel->importButton(), panel->lockHookButton(), panel->accompanyButton()}) {
+        QVERIFY2(tabTo(b) >= 0, qPrintable(b->objectName()));
+        QCOMPARE(b->accessibleName(), b->text());
+    }
+    QVERIFY(tabTo(panel->trackList()) >= 0);
+    QCOMPARE(panel->trackList()->accessibleName(), QStringLiteral("Tracks of the idea"));
+    QVERIFY(w.findChildren<QNetworkAccessManager*>().isEmpty());
+    qApp->removeEventFilter(&pointer);
+    QCOMPARE(pointer.count, 0);
+
+    QFile hf(hookFile);
+    QVERIFY(hf.open(QIODevice::ReadOnly));
+    QJsonArray stepArray;
+    int interactions = 0;
+    for (const auto& s : steps) {
+        interactions += s.interactions;
+        stepArray.append(QJsonObject{{"id", s.id}, {"interactions", s.interactions}, {"elapsed_ms", s.elapsedMs}, {"outcome", s.outcome}, {"detail", s.detail}});
+    }
+    const QJsonObject log{
+        {"schema", "midigenesis.develop_idea_task/1"},
+        {"evidence_kind", "automated software run on the offscreen platform; not a human observation"},
+        {"steps", stepArray},
+        {"interactions", interactions},
+        {"pointer_events", pointer.count},
+        {"outbound_connections", 0},
+        {"completed", true},
+        {"elapsed_ms", total.nsecsElapsed() / 1e6},
+        {"friction", QJsonArray{}},
+        {"hook", QJsonObject{{"file", QFileInfo(hookFile).fileName()},
+                             {"sha256", QString::fromLatin1(QCryptographicHash::hash(hf.readAll(), QCryptographicHash::Sha256).toHex())},
+                             {"notes", static_cast<int>(expected.size())},
+                             {"equal_after_accept", equalAfterAccept},
+                             {"equal_after_undo", equalAfterUndo}}},
+        {"stale", g_stale.ran ? QJsonObject{{"refused", g_stale.refused}, {"song_unchanged", g_stale.songUnchanged}, {"message", g_stale.message}}
+                              : QJsonObject{{"refused", QJsonValue()}, {"song_unchanged", QJsonValue()}, {"message", "not run in this process"}}},
+        {"human", QJsonObject{{"task_time", "not evaluated"}, {"scope_clarity", "not evaluated"}, {"friction", "not evaluated"}}}};
+    QJsonObject reread = log;
+    if (const QByteArray p = qgetenv("MG_DEVELOP_IDEA_REPORT"); !p.isEmpty()) {
+        QSaveFile f(QString::fromLocal8Bit(p));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(QJsonDocument(log).toJson(QJsonDocument::Indented));
+        QVERIFY(f.commit());
+        QFile in(QString::fromLocal8Bit(p));
+        QVERIFY(in.open(QIODevice::ReadOnly));
+        reread = QJsonDocument::fromJson(in.readAll()).object();
+    }
+    QCOMPARE(reread.value("schema").toString(), QStringLiteral("midigenesis.develop_idea_task/1"));
+    for (const char* k : {"steps", "interactions", "pointer_events", "outbound_connections", "completed", "elapsed_ms", "friction", "hook", "stale", "human"})
+        QVERIFY2(reread.contains(k), k);
+    QVERIFY(reread.value("hook").toObject().value("equal_after_accept").toBool() && reread.value("hook").toObject().value("equal_after_undo").toBool());
+    if (g_stale.ran) QVERIFY(reread.value("stale").toObject().value("refused").toBool() && reread.value("stale").toObject().value("song_unchanged").toBool());
+    for (const char* k : {"task_time", "scope_clarity", "friction"}) QCOMPARE(reread.value("human").toObject().value(k).toString(), QStringLiteral("not evaluated"));
+    qInfo("develop idea: %d interactions, pointer %d", interactions, pointer.count);
+}
+
+void TestDevelopIdeaTaskPath::importRefusals() {
+    QTemporaryDir d, files;
+    MainWindow w(opts(d));  // legacy document: unsaved changes are asked about
+    QString path;
+    w.setImportPathProvider([&] { return path; });
+    showActive(w);
+    StudioDocument* doc = w.document();
+    QVERIFY(doc->apply(QStringLiteral("seed"), [](Composition& c) -> Status {
+        c = hookComposition();
+        return okStatus();
+    }));
+    QVERIFY(doc->dirty());
+    const std::string before = edit::canonicalEventHash(doc->comp());
+    const QString token = doc->revisionToken();
+    // not a MIDI file
+    path = files.filePath("notes.txt");
+    {
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("not midi");
+    }
+    Status st = w.importMidiFileCommand();
+    QVERIFY(!st.ok() && st.error().code == "import.not_midi");
+    QVERIFY(w.statusBar()->currentMessage().contains("notes.txt") && !w.statusBar()->currentMessage().contains(files.path()));
+    // a MIDI file without notes
+    path = files.filePath("empty.mid");
+    {
+        Composition empty;
+        Track t;
+        t.id = empty.allocateId();
+        t.name = "Empty";
+        empty.tracks.push_back(t);
+        const auto bytes = midi::writeSmf(midi::compositionToSmf(empty));
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(reinterpret_cast<const char*>(bytes.data()), static_cast<qint64>(bytes.size()));
+    }
+    st = w.importMidiFileCommand();
+    QVERIFY(!st.ok() && st.error().code == "import.empty");
+    // unsaved changes: the question is answered Cancel with Escape
+    path = files.filePath("hook.mid");
+    {
+        const auto bytes = midi::writeSmf(midi::compositionToSmf(hookComposition()));
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(reinterpret_cast<const char*>(bytes.data()), static_cast<qint64>(bytes.size()));
+    }
+    bool asked = false;
+    QTimer::singleShot(0, &w, [&] {
+        QTRY_VERIFY(QApplication::activeModalWidget() != nullptr);
+        asked = QApplication::activeModalWidget()->objectName() == QStringLiteral("importUnsavedBox");
+        QTest::keyClick(QApplication::activeModalWidget(), Qt::Key_Escape);
+    });
+    st = w.importMidiFileCommand();
+    QVERIFY(asked);
+    QVERIFY(!st.ok() && st.error().code == "import.cancelled");
+    // a cancelled file choice
+    path.clear();
+    st = w.importMidiFileCommand();
+    QVERIFY(!st.ok() && st.error().code == "import.cancelled");
+    QCOMPARE(edit::canonicalEventHash(doc->comp()), before);
+    QCOMPARE(doc->revisionToken(), token);
+}
+
+void TestDevelopIdeaTaskPath::staleAcceptRefused() {
+    QTemporaryDir d, ws, files;
+    const QString hookFile = files.filePath("idea.mid");
+    {
+        const auto bytes = midi::writeSmf(midi::compositionToSmf(hookComposition()));
+        QFile f(hookFile);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(reinterpret_cast<const char*>(bytes.data()), static_cast<qint64>(bytes.size()));
+    }
+    MainWindow w(opts(d, ws.path()));
+    w.setImportPathProvider([&] { return hookFile; });
+    showActive(w);
+    DevelopIdeaPanel* panel = w.studioShell()->developIdeaPanel();
+    StudioDocument* doc = w.document();
+    int keys = 0;  // FR-009: the stale case is driven with Tab and Space too
+    QVERIFY(press(panel->importButton(), keys));
+    QVERIFY(press(panel->lockHookButton(), keys) && doc->comp().tracks[0].locked);
+    QVERIFY(press(panel->accompanyButton(), keys));
+    QCOMPARE(panel->proposalState(), QStringLiteral("pending"));
+    const QString base = QString::fromStdString(panel->proposal()->baseToken);
+    // an unrelated change after the proposal: the song gains a note on a new track
+    QVERIFY(doc->apply(QStringLiteral("unrelated edit"), [](Composition& c) -> Status {
+        Track t;
+        t.id = c.allocateId();
+        t.name = "Sketch";
+        Note n;
+        n.id = c.allocateId();
+        n.start = 0;
+        n.duration = 240;
+        n.pitch = 84;
+        t.notes.push_back(n);
+        c.tracks.push_back(t);
+        return okStatus();
+    }));
+    const QString moved = doc->revisionToken();
+    QVERIFY(moved != base);
+    const std::string hash = edit::canonicalEventHash(doc->comp());
+    QVERIFY(press(panel->acceptButton(), keys));
+    const bool refused = panel->proposalState() == QStringLiteral("out_of_date");
+    g_stale = StaleFacts{true, refused, doc->revisionToken() == moved && edit::canonicalEventHash(doc->comp()) == hash,
+                         panel->statusLabel()->text()};
+    QVERIFY(refused);
+    QCOMPARE(panel->proposalState(), QStringLiteral("out_of_date"));
+    QCOMPARE(doc->revisionToken(), moved);
+    QCOMPARE(edit::canonicalEventHash(doc->comp()), hash);
+    const QString msg = panel->statusLabel()->text();
+    QVERIFY2(msg.startsWith("Not accepted: the song changed after this proposal was made") && msg.contains(base) && msg.contains(moved) &&
+                 msg.contains("Nothing was changed.") && msg.contains("Make a new proposal on the current version."),
+             qPrintable(msg));
+    QVERIFY(panel->reproposeButton()->isVisible());
+    QVERIFY(!panel->acceptButton()->isVisible());
+    QVERIFY(!panel->acceptProposal());  // no second commit attempt
+    QCOMPARE(doc->revisionToken(), moved);
+    QVERIFY(reachedAndNamed(panel->reproposeButton(), panel->reproposeButton()->text()));
+    QVERIFY(press(panel->reproposeButton(), keys));
+    QCOMPARE(panel->proposalState(), QStringLiteral("pending"));
+    QCOMPARE(QString::fromStdString(panel->proposal()->baseToken), moved);
+}
+
+MG_QTEST_MAIN(test_develop_idea_task_path, TestDevelopIdeaTaskPath)
+#include "test_develop_idea_task_path.moc"

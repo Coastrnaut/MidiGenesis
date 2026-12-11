@@ -1,0 +1,214 @@
+{
+  "schema": "mg.kit.fidelity_rules/1",
+  "note": "MG-1044 dev rules file: S9-5 mechanisms M1-M8 with the arm map of both candidate designs (REV-14 and master 7.3); the P06 constants are planted dev hashes, replaced by the registered values at P06. Check names are the native checker functions, one per clause item.",
+  "constants": {
+    "empty_lock_sha256": "e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0",
+    "empty_context_sha256": "c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0",
+    "template_S": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "template_W": "a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2",
+    "template_D": "a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3",
+    "pinned_qwen": "qwen-dev-pinned"
+  },
+  "arm_map": [
+    {
+      "design": "REV-14",
+      "arm": "s",
+      "mechanism": "M1",
+      "route": "paid"
+    },
+    {
+      "design": "REV-14",
+      "arm": "w",
+      "mechanism": "M2",
+      "route": "paid"
+    },
+    {
+      "design": "REV-14",
+      "arm": "s-nolock",
+      "mechanism": "M3",
+      "route": "paid"
+    },
+    {
+      "design": "REV-14",
+      "arm": "r0",
+      "mechanism": "M4",
+      "route": "none"
+    },
+    {
+      "design": "REV-14",
+      "arm": "e0",
+      "mechanism": "M5",
+      "route": "none"
+    },
+    {
+      "design": "REV-14",
+      "arm": "q-s",
+      "mechanism": "M6",
+      "route": "loopback",
+      "also": "M1"
+    },
+    {
+      "design": "REV-14",
+      "arm": "q-w",
+      "mechanism": "M6",
+      "route": "loopback",
+      "also": "M2"
+    },
+    {
+      "design": "master 7.3",
+      "arm": "b",
+      "mechanism": "M5",
+      "route": "none"
+    },
+    {
+      "design": "master 7.3",
+      "arm": "c",
+      "mechanism": "M7",
+      "route": "none"
+    },
+    {
+      "design": "master 7.3",
+      "arm": "a",
+      "mechanism": "M8",
+      "route": "none"
+    },
+    {
+      "design": "master 7.3",
+      "arm": "d",
+      "mechanism": "M7",
+      "route": "paid"
+    }
+  ],
+  "core_required": [
+    "brief_id",
+    "arm",
+    "replicate",
+    "route",
+    "provider_calls",
+    "base_sha256",
+    "output_sha256",
+    "brief_seed",
+    "arm_order_index",
+    "repairs",
+    "protocol_sha256",
+    "release_sha",
+    "lock_table_sha256",
+    "context_sha256",
+    "regen_scope_sha256"
+  ],
+  "call_required": [
+    "endpoint_host",
+    "model_served"
+  ],
+  "paid_required": [
+    "model_requested",
+    "model_pinned",
+    "effort",
+    "request_template_sha256"
+  ],
+  "mechanisms": {
+    "M1": {
+      "required": [
+        "lock_table_sha256"
+      ],
+      "checks": [
+        "S9-7.lock",
+        "S9-7.refusal"
+      ]
+    },
+    "M2": {
+      "required": [
+        "lock_table_sha256",
+        "request_template_sha256"
+      ],
+      "checks": [
+        "S9-8.lock",
+        "S9-8.template",
+        "S9-8.request"
+      ]
+    },
+    "M3": {
+      "required": [
+        "lock_table_sha256",
+        "request_template_sha256",
+        "paired_attempt_id"
+      ],
+      "checks": [
+        "S9-9.lock",
+        "S9-9.request",
+        "S9-9.refusal"
+      ]
+    },
+    "M4": {
+      "required": [
+        "base_sha256",
+        "output_sha256",
+        "provider_calls"
+      ],
+      "checks": [
+        "S9-10.output",
+        "S9-10.calls"
+      ]
+    },
+    "M5": {
+      "required": [
+        "lock_table_sha256",
+        "provider_calls"
+      ],
+      "checks": [
+        "S9-11.calls",
+        "S9-11.lock"
+      ]
+    },
+    "M6": {
+      "required": [
+        "endpoint_host",
+        "model_served"
+      ],
+      "checks": [
+        "S9-12.host",
+        "S9-12.model"
+      ]
+    },
+    "M7": {
+      "required": [
+        "lock_table_sha256",
+        "context_sha256",
+        "regen_scope_sha256",
+        "route"
+      ],
+      "checks": [
+        "S9-12a.lock",
+        "S9-12a.context",
+        "S9-12a.pair",
+        "S9-12a.d"
+      ]
+    },
+    "M8": {
+      "required": [
+        "lock_table_sha256",
+        "context_sha256",
+        "regen_scope_sha256",
+        "provider_calls"
+      ],
+      "checks": [
+        "S9-12b.calls",
+        "S9-12b.lock",
+        "S9-12b.context",
+        "S9-12b.scope"
+      ]
+    }
+  },
+  "global": [
+    "S9-6a",
+    "S9-6b",
+    "S9-6e",
+    "S9-6f",
+    "S9-6g"
+  ],
+  "every": [
+    "S9-6c",
+    "S9-6d"
+  ],
+  "flag_rate": 0.05
+}

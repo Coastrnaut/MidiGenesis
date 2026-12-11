@@ -2,7 +2,16 @@
 #include "midigenesis/generators/edit.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <iterator>
+
+#include "midigenesis/analysis/findings.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/core/region_locks.h"
+#include "midigenesis/core/time.h"
+#include "midigenesis/generators/motif_context.h"
+#include "midigenesis/generators/region_context.h"
 
 namespace mg::edit {
 
@@ -124,25 +133,249 @@ Status setTrackChannel(Composition& c, StableId tid, int ch) {
     return okStatus();
 }
 
+// ---------------- MG-1059 scoped regeneration ----------------
+
+std::string regenScopeText(const RegenScope& s) {
+    std::string o = "regen T";
+    for (std::size_t i = 0; i < s.tracks.size(); ++i) o += (i ? "," : "") + std::to_string(s.tracks[i]);
+    return o + " [" + std::to_string(s.begin) + "," + std::to_string(s.end) + ")";
+}
+
+const char* strategyOriginName(StrategyOrigin o) {
+    switch (o) {
+        case StrategyOrigin::Explicit: return "explicit";
+        case StrategyOrigin::Recorded: return "recorded";
+        case StrategyOrigin::RoleDefault: return "role_default";
+    }
+    return "explicit";
+}
+
+std::string ResolvedStrategy::text() const {
+    switch (origin) {
+        case StrategyOrigin::Explicit: return id + " (explicit)";
+        case StrategyOrigin::Recorded: return id + " (recorded engine)";
+        case StrategyOrigin::RoleDefault:
+            return trackOrigin.empty() ? id + " (role default (no recorded engine))"
+                                       : id + " (role default (track origin: " + trackOrigin + "))";
+    }
+    return id;
+}
+
+bool isEngineSentinel(const std::string& engine) { return engine == "import" || engine == "pipeline"; }
+
+Result<ResolvedStrategy> resolveStoredStrategy(const Track& t, const std::string& explicitStrategy,
+                                               const gen::GeneratorRegistry& reg) {
+    using R = Result<ResolvedStrategy>;
+    if (!explicitStrategy.empty()) {
+        if (!reg.contains(explicitStrategy)) return R::fail("regen.unknown_strategy", "unknown strategy '" + explicitStrategy + "'");
+        return ResolvedStrategy{explicitStrategy, StrategyOrigin::Explicit};
+    }
+    if (!t.engine.empty() && !isEngineSentinel(t.engine)) {
+        if (!reg.contains(t.engine))
+            return R::fail("regen.unknown_stored_strategy", "track '" + t.name + "' records engine '" + t.engine +
+                                                                "', which this build does not know; choose a strategy explicitly");
+        return ResolvedStrategy{t.engine, StrategyOrigin::Recorded};
+    }
+    std::string role = t.role == TrackRole::Drums ? "drums_rock" : t.role == TrackRole::Bass ? "bass_root_fifth" : "contour_arch";
+    // MG-1059 FR-009a: the role-default table (Drums -> drums_rock, Bass -> bass_root_fifth, every other role ->
+    // contour_arch) is named in the spec; an engine sentinel is reported as the track origin.
+    return ResolvedStrategy{role, StrategyOrigin::RoleDefault, t.engine};
+}
+
+namespace {
+
+int trackIndex(const Composition& c, StableId id) {
+    for (std::size_t i = 0; i < c.tracks.size(); ++i)
+        if (c.tracks[i].id == id) return static_cast<int>(i);
+    return -1;
+}
+const Track* findTrackC(const Composition& c, StableId id) {
+    int i = trackIndex(c, id);
+    return i < 0 ? nullptr : &c.tracks[static_cast<std::size_t>(i)];
+}
+
+// MG-1059 FR-011: the MG-1054 location text, "T<track>:<bar.beat.tick> [<start>,<end>)" (or "song:...").
+std::string regenLocation(const Composition& c, int track, Tick start, Tick end, std::vector<StableId> ids = {}) {
+    return analysis::locationText(analysis::locateNotes(c, track, std::move(ids), start, end));
+}
+std::string noteLocation(const Composition& c, int track, const Note& n) {
+    return regenLocation(c, track, n.start, n.start + std::max<Tick>(n.duration, 1), {n.id});
+}
+
+struct Protection {
+    std::vector<RegionLock> regions;   // notes-kind region locks
+    std::vector<RegionLock> sections;  // locked sections (all tracks)
+    bool protects(StableId track, const Note& n) const {
+        for (const auto& l : regions)
+            if ((l.kinds & kRegionNotes) && regionLockCovers(l, track) && noteSoundsIn(n, l)) return true;
+        for (const auto& l : sections)
+            if (noteSoundsIn(n, l)) return true;
+        return false;
+    }
+};
+
+Result<Protection> protectionOf(const Composition& c) {
+    auto rl = regionLocksOf(c);
+    if (!rl) return Result<Protection>::fail("regen.locked", "the song's region locks cannot be read (" + rl.error().message +
+                                                                 "); nothing was regenerated");
+    Protection p;
+    p.regions = rl.value();
+    p.sections = lockedSectionRegions(c);
+    return p;
+}
+
+bool contains(const std::vector<StableId>& v, StableId id) { return std::find(v.begin(), v.end(), id) != v.end(); }
+
+}  // namespace
+
+std::vector<Note> resolveFreshNotes(const std::vector<Note>& retained, std::vector<Note> fresh, Tick a, Tick b,
+                                    RegenReport& rep) {
+    std::stable_sort(fresh.begin(), fresh.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
+    std::vector<Note> kept;
+    for (auto n : fresh) {
+        if (n.start < a || n.start >= b) continue;
+        if (n.start + n.duration > b) { n.duration = b - n.start; ++rep.clippedAtEnd; }
+        bool leftOut = false, shortened = false;
+        auto against = [&](const Note& o) {
+            if (leftOut || o.pitch != n.pitch) return;
+            Tick oEnd = o.start + std::max<Tick>(o.duration, 1);
+            Tick nEnd = n.start + std::max<Tick>(n.duration, 1);
+            if (!(n.start < oEnd && o.start < nEnd)) return;  // no overlap
+            if (n.start < o.start && o.start - n.start >= kMinCollisionRemainder) {
+                n.duration = o.start - n.start;
+                shortened = true;
+            } else {
+                leftOut = true;
+            }
+        };
+        // Retained notes first (never changed), then earlier fresh notes (the later onset yields).
+        for (const auto& o : retained) against(o);
+        for (const auto& o : kept) against(o);
+        if (leftOut) { ++rep.leftOutForCollision; continue; }
+        if (shortened) ++rep.shortenedForCollision;
+        kept.push_back(n);
+    }
+    return kept;
+}
+
+std::string canonicalEventHash(const Composition& c, const std::vector<StableId>& tracks) {
+    std::vector<const Track*> ts;
+    for (const auto& t : c.tracks)
+        if (tracks.empty() || contains(tracks, t.id)) ts.push_back(&t);
+    std::sort(ts.begin(), ts.end(), [](const Track* x, const Track* y) { return x->id < y->id; });
+    std::string text;
+    for (const Track* t : ts) {
+        text += "track " + std::to_string(t->id) + "\n";
+        std::vector<std::array<long long, 4>> rows;
+        for (const auto& n : t->notes) rows.push_back({static_cast<long long>(n.start), static_cast<long long>(n.duration), n.pitch, n.velocity});
+        std::sort(rows.begin(), rows.end());
+        for (const auto& r : rows)
+            text += std::to_string(r[0]) + " " + std::to_string(r[1]) + " " + std::to_string(r[2]) + " " + std::to_string(r[3]) + "\n";
+    }
+    return sha256Hex(text);
+}
+
+Status checkScopedResult(const Composition& before, const Composition& after, const RegenScope& scope,
+                         const std::vector<StableId>& extraProtected) {
+    auto prot = protectionOf(before);
+    if (!prot) return prot.error();
+    const Protection& p = prot.value();
+    auto fail = [](const char* code, const std::string& what, const std::string& where) {
+        return Status::fail(code, what + " at " + where + "; nothing was changed");
+    };
+    // Song fields and tracks outside the scope: compare everything except the selected tracks' notes and nextId.
+    {
+        Composition x = after;
+        x.nextId = before.nextId;
+        for (auto& t : x.tracks)
+            if (contains(scope.tracks, t.id))
+                if (const Track* bt = findTrackC(before, t.id)) t.notes = bt->notes;
+        if (projectText(x) != projectText(before)) {
+            // Name the first differing note of an unselected track when there is one.
+            for (std::size_t i = 0; i < before.tracks.size(); ++i) {
+                const Track& bt = before.tracks[i];
+                if (contains(scope.tracks, bt.id)) continue;
+                const Track* at = findTrackC(after, bt.id);
+                if (!at) return fail("regen.outside_scope", "track '" + bt.name + "' outside the scope was removed", regenLocation(before, static_cast<int>(i), 0, 0));
+                for (const auto& n : bt.notes)
+                    if (std::find(at->notes.begin(), at->notes.end(), n) == at->notes.end())
+                        return fail("regen.outside_scope", "a note of track '" + bt.name + "' outside the scope changed", noteLocation(before, static_cast<int>(i), n));
+                for (const auto& n : at->notes)
+                    if (std::find(bt.notes.begin(), bt.notes.end(), n) == bt.notes.end())
+                        return fail("regen.outside_scope", "a note was added to track '" + bt.name + "' outside the scope", noteLocation(before, static_cast<int>(i), n));
+            }
+            return fail("regen.outside_scope", "song data outside the regenerated notes changed", regenLocation(before, -1, 0, 0));
+        }
+    }
+    for (StableId id : scope.tracks) {
+        const Track* bt = findTrackC(before, id);
+        const Track* at = findTrackC(after, id);
+        int ti = trackIndex(before, id);
+        if (!bt || !at) return Status::fail("regen.no_track", "unknown track");
+        // Every protected note of `before` must be present unchanged.
+        for (const auto& n : bt->notes) {
+            bool outside = n.start < scope.begin || n.start >= scope.end;
+            bool locked = n.locked || p.protects(id, n) || contains(extraProtected, n.id);
+            if (!outside && !locked) continue;
+            if (std::find(at->notes.begin(), at->notes.end(), n) != at->notes.end()) continue;
+            if (outside) return fail("regen.outside_scope", "a note outside the scope on track '" + bt->name + "' changed", noteLocation(before, ti, n));
+            return fail("regen.lock_violation", "a protected note on track '" + bt->name + "' changed", noteLocation(before, ti, n));
+        }
+        // Every new or changed note must start in the scope and must not sound inside a protected range.
+        for (const auto& n : at->notes) {
+            if (std::find(bt->notes.begin(), bt->notes.end(), n) != bt->notes.end()) continue;
+            if (n.start < scope.begin || n.start >= scope.end)
+                return fail("regen.outside_scope", "a new note on track '" + bt->name + "' starts outside the scope", noteLocation(after, ti, n));
+            if (p.protects(id, n))
+                return fail("regen.lock_violation", "a new note on track '" + bt->name + "' sounds inside a locked range", noteLocation(after, ti, n));
+        }
+    }
+    if (auto v = regionLockViolations(before, after); !v.empty())
+        return fail("regen.lock_violation", "locked material changed (" + describeLockViolations(before, v) + ")", regenLocation(before, -1, scope.begin, scope.end));
+    return okStatus();
+}
+
 Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec) {
+    return regenerateRegion(c, spec, gen::GeneratorRegistry::builtin());
+}
+
+Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, const gen::GeneratorRegistry& reg) {
     using R = Result<RegenReport>;
     if (spec.startBar < 0 || spec.endBar <= spec.startBar) return R::fail("regen.bad_region", "region must satisfy 0 <= start < end");
     if (spec.tracks.empty()) return R::fail("regen.no_tracks", "select at least one track");
+    const bool hasRegister = spec.registerLow.has_value() || spec.registerHigh.has_value();
+    if ((spec.motif || hasRegister) && !spec.contextAware)  // MG-1062: context-only options
+        return R::fail("regen.context_required", "the motif option and a hard register need the context arm");
+    if (hasRegister && (!spec.registerLow || !spec.registerHigh || *spec.registerLow < 0 || *spec.registerHigh > 127 ||
+                        *spec.registerLow > *spec.registerHigh))
+        return R::fail("regen.bad_register", "a hard register needs 0 <= low <= high <= 127");
+    RegenReport rep;
     for (StableId id : spec.tracks) {
-        Track* t = c.findTrack(id);
+        const Track* t = findTrackC(c, id);
         if (!t) return R::fail("regen.no_track", "unknown track");
         if (t->locked) return R::fail("regen.locked", "track '" + t->name + "' is locked");
     }
+    auto prot = protectionOf(c);
+    if (!prot) return prot.error();
+    for (StableId id : spec.tracks) {
+        auto rs = resolveStoredStrategy(*findTrackC(c, id), spec.strategy, reg);
+        if (!rs) return rs.error();
+        rep.strategies.emplace_back(id, rs.value());
+    }
     Tick a = c.timeMap.barToTick(spec.startBar), b = c.timeMap.barToTick(spec.endBar);
-    RegenReport rep;
+    rep.scope.tracks = spec.tracks;
+    std::sort(rep.scope.tracks.begin(), rep.scope.tracks.end());
+    rep.scope.tracks.erase(std::unique(rep.scope.tracks.begin(), rep.scope.tracks.end()), rep.scope.tracks.end());
+    rep.scope.begin = a;
+    rep.scope.end = b;
     gen::Context ctx;
     ctx.timeMap = c.timeMap; ctx.key = c.key; ctx.chords = c.chords;
     RandomStream root(spec.seed);
-    const auto& reg = gen::GeneratorRegistry::builtin();
-    for (StableId id : spec.tracks) {
-        Track& t = *c.findTrack(id);
-        std::string strategy = !spec.strategy.empty() ? spec.strategy : (reg.contains(t.engine) ? t.engine : std::string(t.role == TrackRole::Drums ? "drums_rock" : t.role == TrackRole::Bass ? "bass_root_fifth" : "contour_arch"));
-        if (!reg.contains(strategy)) return R::fail("regen.unknown_strategy", "unknown strategy '" + strategy + "'");
+    Composition next = c;  // FR-005: built on a copy, assigned only after the post-check
+    for (std::size_t k = 0; k < spec.tracks.size(); ++k) {
+        StableId id = spec.tracks[k];
+        Track& t = *next.findTrack(id);
+        const std::string& strategy = rep.strategies[k].second.id;
         const auto& inst = theory::defaultInstrumentFor(t.role);
         int lo = 127, hi = 0;
         for (auto& n : t.notes) { lo = std::min(lo, n.pitch); hi = std::max(hi, n.pitch); }
@@ -158,21 +391,172 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec) {
         if (!fresh) return fresh.error();
         std::vector<Note> kept;
         for (const auto& n : t.notes) {
-            if (!n.locked && n.start >= a && n.start < b) { ++rep.notesRemoved; continue; }
+            bool inScope = n.start >= a && n.start < b;
+            if (inScope && !n.locked && !prot.value().protects(id, n)) { ++rep.notesRemoved; continue; }
             kept.push_back(n);
         }
+        std::vector<Note> candidates;
         for (auto n : fresh.value()) {
             if (n.start < a || n.start >= b) continue;
-            n.duration = std::min(n.duration, b - n.start);  // boundary repair: never spill past the region
-            n.id = c.allocateId();
+            Note probe = n;
+            probe.duration = std::min(n.duration, b - n.start);
+            if (prot.value().protects(id, probe)) { ++rep.leftOutProtected; continue; }
+            candidates.push_back(n);
+        }
+        if (spec.contextAware) {  // MG-1061: the context step on the basic fresh notes, then the same protection
+            const RegionContext region = buildRegionContext(c, rep.scope, id);
+            const int ctxLow = hasRegister ? std::max(in.low, *spec.registerLow) : in.low;
+            const int ctxHigh = hasRegister ? std::min(in.high, *spec.registerHigh) : in.high;
+            const ContextApplication app = applyContext(candidates, region, ctxLow, ctxHigh, kept);
+            rep.delayed += app.delayed;
+            rep.dropped += app.dropped;
+            rep.targetSkipped += app.targetSkipped;
+            if (app.unavailable) rep.contextUnavailable = true;
+            else rep.contextApplied = true;
+            if (spec.motif || hasRegister) {  // MG-1062: motif step and hard register (refusal leaves `c` unchanged)
+                MotifRequest mreq;
+                mreq.motif = spec.motif;
+                mreq.registerLow = spec.registerLow;
+                mreq.registerHigh = spec.registerHigh;
+                auto mo = applyMotifAndRegister(candidates, motifHook(c, region), region, mreq, c.timeMap);
+                if (!mo) return mo.error();
+                rep.motifPlaced += mo.value().placed;
+                if (!mo.value().unavailable.empty()) rep.motifUnavailable = mo.value().unavailable;
+                if (mo.value().octaveShift != 0) rep.motifOctaveShift = mo.value().octaveShift;
+                rep.registerFolded += mo.value().folded;
+                rep.leftOutRegister += mo.value().leftOut;
+            }
+            std::erase_if(candidates, [&](const Note& n) {
+                Note probe = n;
+                probe.duration = std::min(n.duration, b - n.start);
+                if (!prot.value().protects(id, probe)) return false;
+                ++rep.leftOutProtected;
+                return true;
+            });
+        }
+        for (auto n : resolveFreshNotes(kept, std::move(candidates), a, b, rep)) {
+            n.id = next.allocateId();
             kept.push_back(n);
             ++rep.notesAdded;
         }
         t.notes = std::move(kept);
         t.sortEvents();
-        rep.log.push_back("regenerated " + t.name + " bars " + std::to_string(spec.startBar) + "-" + std::to_string(spec.endBar) + " with " + strategy);
+        rep.log.push_back("regenerated " + t.name + " bars " + std::to_string(spec.startBar) + "-" + std::to_string(spec.endBar) +
+                          " with " + rep.strategies[k].second.text());
     }
+    if (auto st = checkScopedResult(c, next, rep.scope); !st) return st.error();
+    rep.eventHash = canonicalEventHash(next, rep.scope.tracks);
+    // Commit into the caller's track storage so pointers and references to its tracks stay valid (as before MG-1059).
+    std::vector<Track> storage = std::move(c.tracks);
+    for (std::size_t i = 0; i < storage.size(); ++i) storage[i] = std::move(next.tracks[i]);
+    next.tracks = std::move(storage);
+    c = std::move(next);
     return rep;
+}
+
+Result<ScopedProposal> makeScopedProposal(const Composition& base, std::string baseToken, Composition result,
+                                          RegenScope scope, std::vector<StableId> extraProtected) {
+    using R = Result<ScopedProposal>;
+    if (auto st = checkScopedResult(base, result, scope, extraProtected); !st) return st.error();
+    ScopedProposal p;
+    p.baseToken = std::move(baseToken);
+    p.base = base;
+    p.report.scope = scope;
+    p.report.eventHash = canonicalEventHash(result, scope.tracks);
+    p.scope = std::move(scope);
+    p.result = std::move(result);
+    p.extraProtected = std::move(extraProtected);
+    return p;
+}
+
+Result<ScopedProposal> proposeRegeneration(const Composition& base, std::string baseToken, const RegenSpec& spec) {
+    using R = Result<ScopedProposal>;
+    Composition work = base;
+    auto rep = regenerateRegion(work, spec);
+    if (!rep) return rep.error();
+    ScopedProposal p;
+    p.baseToken = std::move(baseToken);
+    p.base = base;
+    p.scope = rep.value().scope;
+    p.report = std::move(rep.value());
+    p.result = std::move(work);
+    return p;
+}
+
+std::size_t inScopeDifference(const ScopedProposal& a, const ScopedProposal& b) {
+    if (!(a.scope == b.scope) || canonicalEventHash(a.base) != canonicalEventHash(b.base)) return 0;
+    auto rows = [&](const ScopedProposal& p) {
+        std::vector<std::array<long long, 5>> r;
+        for (const auto& t : p.result.tracks) {
+            if (!contains(p.scope.tracks, t.id)) continue;
+            for (const auto& n : t.notes)
+                if (n.start >= p.scope.begin && n.start < p.scope.end)
+                    r.push_back({static_cast<long long>(t.id), static_cast<long long>(n.start), static_cast<long long>(n.duration), n.pitch, n.velocity});
+        }
+        std::sort(r.begin(), r.end());
+        return r;
+    };
+    auto x = rows(a), y = rows(b);
+    std::vector<std::array<long long, 5>> d;
+    std::set_symmetric_difference(x.begin(), x.end(), y.begin(), y.end(), std::back_inserter(d));
+    return d.size();
+}
+
+// ---------------- MG-1060 proposal set ----------------
+
+const char* proposalStateName(ProposalState s) {
+    switch (s) {
+        case ProposalState::Pending: return "pending";
+        case ProposalState::Rejected: return "rejected";
+        case ProposalState::Accepted: return "accepted";
+        case ProposalState::Stale: return "stale";
+    }
+    return "pending";
+}
+
+ProposalId ProposalSet::add(ScopedProposal proposal, std::uint64_t seed) {
+    members_.push_back(Member{std::move(proposal), seed, ProposalState::Pending});
+    return static_cast<ProposalId>(members_.size());
+}
+
+const ScopedProposal* ProposalSet::get(ProposalId id) const {
+    return id >= 1 && id <= members_.size() ? &members_[id - 1].proposal : nullptr;
+}
+
+std::optional<ProposalState> ProposalSet::state(ProposalId id) const {
+    if (id < 1 || id > members_.size()) return std::nullopt;
+    return members_[id - 1].state;
+}
+
+std::optional<std::uint64_t> ProposalSet::seed(ProposalId id) const {
+    if (id < 1 || id > members_.size()) return std::nullopt;
+    return members_[id - 1].seed;
+}
+
+Status ProposalSet::reject(ProposalId id) {
+    if (id < 1 || id > members_.size()) return Status::fail("regen.proposal_unknown", "no proposal " + std::to_string(id));
+    auto& m = members_[id - 1];
+    if (m.state != ProposalState::Pending)
+        return Status::fail("regen.proposal_state", "proposal " + std::to_string(id) + " is " + proposalStateName(m.state) + ", not pending");
+    m.state = ProposalState::Rejected;
+    return okStatus();
+}
+
+std::size_t ProposalSet::rejectAll() {
+    std::size_t n = 0;
+    for (auto& m : members_)
+        if (m.state == ProposalState::Pending) { m.state = ProposalState::Rejected; ++n; }
+    return n;
+}
+
+Status ProposalSet::markAccepted(ProposalId id) {
+    if (id < 1 || id > members_.size()) return Status::fail("regen.proposal_unknown", "no proposal " + std::to_string(id));
+    if (members_[id - 1].state != ProposalState::Pending)
+        return Status::fail("regen.proposal_state", "proposal " + std::to_string(id) + " is " + proposalStateName(members_[id - 1].state) + ", not pending");
+    for (auto& m : members_)
+        if (m.state == ProposalState::Pending) m.state = ProposalState::Stale;
+    members_[id - 1].state = ProposalState::Accepted;
+    return okStatus();
 }
 
 }  // namespace mg::edit

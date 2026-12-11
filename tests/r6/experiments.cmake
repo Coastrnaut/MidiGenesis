@@ -539,6 +539,42 @@ foreach(_mg_r6x IN ITEMS rebuilds planted_difference timing_tolerated wrong_buil
 endforeach()
 endif()
 
+# MG-1083c3 (Round 8): evidence.r7_reproduce, evidence.r7_reproduce_tracks and evidence.r7_release (registered in
+# tests/evidence/CMakeLists.txt) converted from tests/r6/r7/reproduce_check.py and release_check.py (and the helpers
+# test_reproduce.py and test_release.py they imported) to the C++ program r7_repro_harness. The old evidence.py
+# (tests/r6/runner/oracle_evidence.py prints its launcher) stays the old side; `mg_evidence reproduce|release` the new.
+# Assertion maps: specs/1083c3-mg-1083c3-reproduce-release-family-d-tests-converted/evidence/.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME "evidence.r7_reproduce;evidence.r7_reproduce_tracks;evidence.r7_release"
+    PROGRAM r7_repro_harness RUNNER mg_core_tests
+    SOURCES "${PROJECT_SOURCE_DIR}/tests/r6/r7/repro_harness.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/r7/reproduce_check.py
+    SUBPROCESS_SCRIPTS tests/r6/runner/oracle_evidence.py scripts/experiments/run_experiment.py)
+# MG-1083c5 (Round 8): evidence.r7_cleanroom and evidence.r7_run_all (tests/evidence/CMakeLists.txt) converted from
+# tests/r6/r7/cleanroom_check.py and run_all_check.py (and the helpers cleanroom_common.py and
+# test_cleanroom_planted_diff.py they imported) to the C++ program r7_pipeline_harness; the old evidence.py stays the old
+# side. Assertion maps: specs/1083c5-mg-1083c5-cleanroom-run-all-family-d-tests-converted/evidence/.
+mg_r7_converted_test(
+    NAME "evidence.r7_cleanroom;evidence.r7_run_all"
+    PROGRAM r7_pipeline_harness RUNNER mg_core_tests
+    SOURCES "${PROJECT_SOURCE_DIR}/tests/r6/r7/pipeline_harness.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/hb_zip.h cleanroom_common.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures tests/r6/pipeline/bundle/fixture-run
+    OLD_HARNESS tests/r6/r7/cleanroom_check.py
+    SUBPROCESS_SCRIPTS tests/r6/runner/oracle_evidence.py scripts/experiments/run_experiment.py)
+# the shared clean-room steps (cleanroom::run/replace/rewrite) live beside the MG-970 conversions
+target_include_directories(r7_pipeline_harness PRIVATE "${CMAKE_CURRENT_LIST_DIR}/pipeline/cleanroom")
+endif()
+
 # MG-824 (R6-083): manuscript drift check (evidence.py drift-check) on fixture manuscripts built from a read-only copy
 # of docs/lab/paper/manuscript.md plus the synthetic MG-821 fragments of tests/r6/paper/drift/fixtures/tables/; the
 # planted case is the former E27 study (8 x 40 edits, 4 x 40 benign, report-golden.json); offline, never of record.
@@ -1563,15 +1599,33 @@ if(TARGET mg_evidence AND TARGET midigenesis_ws)
     set_tests_properties(research.r7_helpers PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r7_helpers: OK"
                          SKIP_REGULAR_EXPRESSION "r7_helpers: Not Run"
                          TIMEOUT 900 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
-    add_test(NAME research.r7_recording_step COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/r7/test_recording_step.py" ${_mg_r6x_bins} --evidence "$<TARGET_FILE:mg_evidence>")
+    # MG-1083c4 (Round 8): research.r7_recording_step converted from tests/r6/r7/test_recording_step.py to the C++ program
+    # r7_recording_harness (same name, label, timeout, environment and pass line); the in-process refusal and call-log
+    # parts stay in tests/r6/r7/test_recording_step.py --run (census pending MG-1084, retired with run_experiment.py).
+    # Assertion map: specs/1083c4-mg-1083c4-helpers-recording-family-d-tests-converted/evidence/.
+    mg_r7_converted_test(
+        NAME research.r7_recording_step
+        PROGRAM r7_recording_harness RUNNER mg_core_tests
+        SOURCES "${PROJECT_SOURCE_DIR}/tests/r6/r7/recording_harness.cpp"
+        SUBJECT_HEADERS
+        SUBJECT_LIBS
+        ALLOW_INCLUDES
+        ALLOW_LINKS
+        FIXTURES "${PROJECT_SOURCE_DIR}/tests/r6/runner/fixtures" "${PROJECT_SOURCE_DIR}/tests/r6/r7/planted_e93.py"
+        OLD_HARNESS tests/r6/r7/test_recording_step.py
+        SUBPROCESS_SCRIPTS scripts/experiments/freeze.py scripts/experiments/run_experiment.py
+                           tests/r6/r7/test_recording_step.py)
+    add_test(NAME research.r7_recording_step COMMAND mg_core_tests r7_recording_harness ${_mg_r6x_bins}
+             --evidence "$<TARGET_FILE:mg_evidence>" --python "${Python3_EXECUTABLE}" --git "${GIT_EXECUTABLE}"
+             --repo "${PROJECT_SOURCE_DIR}")
     set_tests_properties(research.r7_recording_step PROPERTIES LABELS research PASS_REGULAR_EXPRESSION
                          "r7_recording_step: OK" TIMEOUT 1800 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     # MG-951: the analysis step's ForwardingContext against Context (attributes, exception types, analysis_error)
     if(TARGET midigenesis_studio_core)
-        add_test(NAME research.r7_runner_context COMMAND ${Python3_EXECUTABLE} -I
-                 "${CMAKE_CURRENT_SOURCE_DIR}/r6/r7/test_runner_context.py" --mg-evidence "$<TARGET_FILE:mg_evidence>"
-                 --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>")
+        # MG-1083c2 (Round 8): converted to the C++ program r7_run_harness (tests/evidence/CMakeLists.txt)
+        add_test(NAME research.r7_runner_context COMMAND mg_core_tests r7_run_harness --case runner_context
+                 --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
+                 --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${GIT_EXECUTABLE}")
         set_tests_properties(research.r7_runner_context PROPERTIES LABELS research PASS_REGULAR_EXPRESSION
                              "r7_runner_context: OK" FAIL_REGULAR_EXPRESSION "r7_runner_context: FAILED" TIMEOUT 1800
                              ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

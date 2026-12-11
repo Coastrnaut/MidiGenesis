@@ -1,0 +1,11 @@
+MG-1083c2 baseline 2026-12-10 (old Python tests, slot-5 at 9484ff3fd's tree, test token, -j 4, -V):
+1616: -- r7_oracle_runner: OK (65 file(s) at ddee2c6819c0bd89e13cfe4b8dde32efe57697d6)
+1/4 Test #1616: evidence.r7_oracle_runner ........   Passed    0.26 sec
+1623: r7_run_entry: OK (137 checks)
+2/4 Test #1623: evidence.r7_run_entry ............   Passed   25.10 sec
+1009: r7_runner_context: OK (16 checks)
+3/4 Test #1009: research.r7_runner_context .......   Passed    2.65 sec
+1624: r7_run_rendering: OK (95 checks)
+4/4 Test #1624: evidence.r7_run_rendering ........   Passed   19.31 sec
+The following tests passed:
+100% tests passed out of 4

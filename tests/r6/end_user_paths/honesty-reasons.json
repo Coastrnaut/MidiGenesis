@@ -15,6 +15,7 @@
       "id": "oracle-and-ledger-programs",
       "programs": [
         "mg_ledger.exe",
+        "mg_mgid_test.exe",
         "mg_oracle_smf.exe",
         "mg_oracle_stats.exe",
         "mg_oracle_tempo_map.exe",
@@ -61,9 +62,18 @@
         "auto_trace_cli.cmake",
         "autogen_guard_test.cmake",
         "av_package_test.cmake",
+        "ci_signal_policy_test.cmake",
+        "repro_manifest_test.cmake",
+        "core_only_test.cmake",
+        "oracle_warnings_test.cmake",
+        "incremental_graph_test.cmake",
+        "option_split_fp_test.cmake",
+        "tiers_test.cmake",
+        "tier_gate_test.cmake",
         "baseline_negative.cmake",
         "bind_diff.cmake",
         "bind_start_failure.cmake",
+        "four_digit.cmake",
         "build_token_test.cmake",
         "regen_generated.cmake",
         "no_std_distributions.cmake",
@@ -90,6 +100,7 @@
         "frozen_check.cmake",
         "gateevidence.cmake",
         "guides_driver.cmake",
+        "gate_waiver_test.cmake",
         "interaction_latency_smoke.cmake",
         "journeys.cmake",
         "known_flaky_test.cmake",
@@ -139,6 +150,7 @@
         "r6_energy_velocity_export.cmake",
         "r6_export_report_every_path.cmake",
         "r6_lab_arm_key_report.cmake",
+        "r6_lab_arm_minor_mode.cmake",
         "r6_metric_cards_results.cmake",
         "r6_param_integrity.cmake",
         "r6_studio_adherence.cmake",
@@ -223,7 +235,10 @@
         "evidence_slim.cmake",
         "no_duplicate_checks_test.cmake",
         "experiment_scripts_test.cmake",
-        "cli_reference_check.cmake"
+        "cli_reference_check.cmake",
+        "regenscopeoracle.cmake",
+        "regenimportoracle.cmake",
+        "motifimportoracle.cmake"
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },
@@ -282,14 +297,6 @@
         "test_null_wording.py",
         "test_power.py",
         "test_recording_step.py",
-        "test_runner_context.py",
-        "run_entry_check.py",
-        "run_rendering_check.py",
-        "run_all_check.py",
-        "cleanroom_check.py",
-        "reproduce_check.py",
-        "release_check.py",
-        "op_check.py",
         "test_stats_parity.py",
         "test_theory_reference.py",
         "test_tost.py",
@@ -359,7 +366,7 @@
         "plan_cli.cmake",
         "lab_cli.cmake"
       ],
-      "reason": "MG-917..919 CLI equivalence scripts (tests/r7/smf, plan, lab): every case counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_<name>_cli: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
+      "reason": "MG-917..919 CLI equivalence scripts (tests/cli/studio/smf, plan/check, lab/check): every case counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_<name>_cli: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
     },
     {
       "id": "evidence-r7-equiv-wave4",
@@ -386,7 +393,14 @@
         "corpus_cli.cmake",
         "corpus_single_reader_test.cmake"
       ],
-      "reason": "MG-913 corpus scripts (tests/r7/corpus/corpus_cli.cmake and tests/governance/r7/corpus_single_reader_test.cmake): every case or planted self-test counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_corpus_cli: OK` or `r7_corpus_single_reader: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
+      "reason": "MG-913 corpus scripts (tests/cli/studio/corpus/corpus_cli.cmake and tests/governance/r7/corpus_single_reader_test.cmake): every case or planted self-test counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_corpus_cli: OK` or `r7_corpus_single_reader: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
+    },
+    {
+      "id": "r8-explicit-inputs",
+      "programs": [
+        "r8_explicit_inputs.cmake"
+      ],
+      "reason": "MG-1022 explicit-input script (tests/cli/r8_explicit_inputs.cmake): every equal-output, missing-input and docs-default case counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted, and prints `r8_explicit_inputs: OK` with its counts only as the last step after every case passed, so the pattern cannot match a failing run."
     },
     {
       "id": "evidence-r7-runner-build",
@@ -417,6 +431,49 @@
         "mg_evidence_poll.exe"
       ],
       "reason": "MG-915 endpoint poller self-test: it opens a loopback listener and a loopback connection, polls for each, and sets the top-level outcome to failed when any expected endpoint was not seen; passed needs every case seen and not_supported is reported only when the host has no TCP tables, so the pass pattern names exactly the two honest outcomes and a failed run prints \"outcome\": \"failed\"."
+    },
+    {
+      "id": "r8-g1-drivers",
+      "programs": [
+        "backlog.cmake",
+        "citation.cmake",
+        "coverage_index.cmake",
+        "dispositions_list.cmake",
+        "integration_allowed_paths.cmake",
+        "integration_cherry_picks.cmake",
+        "integration_ref_drift.cmake",
+        "later_id.cmake",
+        "missing.cmake",
+        "oracle_isolation.cmake",
+        "roundtrip_old.cmake",
+        "run_honesty.cmake",
+        "shallow.cmake",
+        "squash.cmake",
+        "stale.cmake",
+        "status_accounting.cmake"
+      ],
+      "reason": "Round 8 group G1 drivers (MG-1001 ledger roundtrip, stale writes, status accounting and later-id ordering; MG-1002 integration review; MG-1003 spec history; MG-1004 dispositions, oracle isolation and run honesty; CR-19 backlog and allocate; CR-11 coverage_index.cmake, whose summary `coverage index: OK (...)` is printed only after its planted self-test and every count check passed). Each counts its cases or checks and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any failed; only a run where every case passed prints its summary as the last line (`<driver>.cmake: all N cases ok`, `dispositions: OK (...)` from mg_repo_check after a successful json-v1 listing, `oracle isolation: OK (...)`), which is the pass pattern."
+    },
+    {
+      "id": "r8-g19-drivers",
+      "programs": [
+        "delete.cmake",
+        "merge.cmake",
+        "refusal.cmake",
+        "retirement_list.cmake",
+        "retirement_tl009.cmake"
+      ],
+      "reason": "Round 8 group G19 drivers (MG-1086 spec lifecycle merge, delete and refusal on throwaway git repositories; MG-1087 retirement record against the live CTest list and the TL-009 helper on planted tables). Each counts its cases and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any case fails or the checked program exits non-zero; the pattern is the closing `all N cases ok` or `retirement: OK (` line printed only after every case passed."
+    },
+    {
+      "id": "r8-g5-drivers",
+      "programs": [
+        "install_tree.cmake",
+        "registry_refusal.cmake",
+        "resources_digests.cmake",
+        "resources_manifest.cmake"
+      ],
+      "reason": "Round 8 group G5 drivers (MG-1018 resources digests and manifest refusals; MG-1019 corpus registry refusal; MG-1020 installed-tree run). Each counts its cases or checks, collects every problem and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any failed; only a run where every case passed prints its summary as the last line (`<driver>: OK (...)` with the counts), which is the pass pattern."
     }
   ]
 }

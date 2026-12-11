@@ -1,0 +1,21 @@
+{
+ "working": "key null: the three tonal rules are not applicable, reason no_key",
+ "absent": [
+  "cad.type"
+ ],
+ "not_applicable": [
+  {
+   "rule_id": "cad.type",
+   "reason": "no_key"
+  },
+  {
+   "rule_id": "vl.unresolved_leading_tone",
+   "reason": "no_key"
+  },
+  {
+   "rule_id": "vl.unresolved_seventh",
+   "reason": "no_key"
+  }
+ ],
+ "tol": {}
+}

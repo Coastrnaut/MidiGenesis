@@ -23,14 +23,14 @@
 #include <sstream>
 
 #include "../helpers/py_json.h"
-#include "r6_283_util.h"
+#include "gate_text.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {
 namespace {
 
 using py::Value;
-namespace u = r6_283;
+namespace u = gatetext;
 
 const std::regex kShaRe("^[0-9a-f]{40}$");
 const std::regex kRunRe("^\\d{8}T\\d{6}Z$");

@@ -109,4 +109,32 @@ Result<LoadedCandidate> loadCandidate(ws::WorkspaceService& service, std::string
 Result<ws::CommitResult> approveCandidate(ws::DocumentBridge& person, const CandidateRecord& record, std::string label,
                                           const ws::TransactionHook& alsoInTransaction = {});
 
+// MG-1072 distinctness key. Contract: specs/1072-mg-1072-variant-distinctness-reject-all-aligned/contracts/
+// distinctness-and-reject-all.md. Canonical event lines, sorted bytewise and LF-joined (no trailing newline):
+//   n|<track>|<channel>|<start>|<duration>|<pitch>|<velocity>   one per note
+//   t|<tick>|<micros per quarter>                              one per tempo change
+//   m|<bar>|<numerator>/<denominator>                          one per meter change
+// <track> = stable track id (StableId) or 0-based track position (Order). With a scope: only the scope's tracks (by
+// name; all when the list is empty) and, unless wholeSong, notes whose onset lies in bars fromBar..toBar (1-based,
+// inclusive); tempo and meter lines always whole. Names, colours, note ids, programs, controls and metadata are ignored.
+enum class TrackKeying { StableId, Order };
+std::string canonicalEventLines(const Composition& c, const std::optional<IngestScope>& scope = std::nullopt,
+                                TrackKeying keying = TrackKeying::StableId);
+inline constexpr const char* kDistinctKeyPrefix = "ev1:";
+// "ev1:" + lowercase hex SHA-256 of canonicalEventLines.
+std::string distinctKey(const Composition& c, const std::optional<IngestScope>& scope = std::nullopt,
+                        TrackKeying keying = TrackKeying::StableId);
+
+// MG-1072 reject-all write: one write transaction with one MG-509 candidate.rejected event (schema mg.rejection/1:
+// candidate, candidate_hash, record, actor, rationale) per target, one commit; all or none. The current disposition of
+// each target is re-read inside the transaction. Errors: ws.service.read_only, ws.service.not_permitted,
+// cand.reject.text, cand.reject.already, ws.store.*.
+struct RejectionTarget {
+    ws::RevisionId candidate;   // the candidate version
+    std::string candidateHash;  // its envelope content hash
+    std::string recordHash;     // MG-363 record hash ("" when unknown)
+};
+Status rejectCandidatesAtomically(ws::WorkspaceService& service, ws::IdGenerator& ids, const std::vector<RejectionTarget>& targets,
+                                  const std::string& rationale, const ws::Actor& caller, ws::UtcTime at);
+
 }  // namespace mg::orch

@@ -1,0 +1,16 @@
+{
+  "batch": "R8-MG1083e",
+  "mg": "MG-1083e",
+  "note": "new Round 8 check (MG-1083e stats-oracle-coverage: which stats.py functions governance.r6_stats_parity_native covers), no old tool replaced",
+  "checks": [
+    {
+      "check": "stats-oracle-coverage",
+      "tests": [
+        "governance.r8_stats_oracle_coverage",
+        "governance.r8_stats_oracle_coverage_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}

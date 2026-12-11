@@ -1,0 +1,52 @@
+# T019 deleted-name searches after MG-1028 (tools/repo_check, *.cpp *.h *.cmake CMakeLists.txt)
+# pattern<TAB>hits
+namespace r274	0
+namespace r277	0
+namespace r278	0
+r6_280	0
+r6_283	0
+namespace r284	0
+r274::	0
+r277::	0
+r278::	0
+r284::	0
+# old file names as files: 0
+# remaining textual round<N>_ hits are kept by design (FR: subcommand and CTest names unchanged; fixture paths, former script names in provenance comments, planted self-test data written to a temp root):
+tools/repo_check/checks/accessibility_gate_report.cpp:1
+tools/repo_check/checks/accessibility_gate_report.cpp:5
+tools/repo_check/checks/accessibility_gate_report.cpp:22
+tools/repo_check/checks/goldens.cpp:8
+tools/repo_check/checks/goldens.cpp:336
+tools/repo_check/checks/goldens.cpp:337
+tools/repo_check/checks/handoff_record.cpp:1
+tools/repo_check/checks/handoff_record.cpp:251
+tools/repo_check/checks/handoff_record.cpp:271
+tools/repo_check/checks/handoff_record.cpp:301
+tools/repo_check/checks/handoff_record.cpp:359
+tools/repo_check/checks/handoff_text.h:2
+tools/repo_check/checks/human_factors_notes.cpp:802
+tools/repo_check/checks/journey_hygiene.cpp:11
+tools/repo_check/checks/journey_hygiene.cpp:13
+tools/repo_check/checks/journey_hygiene.cpp:227
+tools/repo_check/checks/journey_hygiene.cpp:245
+tools/repo_check/checks/migration_audit.cpp:1
+tools/repo_check/checks/migration_audit.cpp:1680
+tools/repo_check/checks/note_text.h:82
+tools/repo_check/checks/onboarding_research.cpp:1
+tools/repo_check/checks/onboarding_research.cpp:236
+tools/repo_check/checks/scripted_journeys.cpp:66
+tools/repo_check/checks/song_craft_register.cpp:1
+tools/repo_check/checks/user_guides.cpp:1
+tools/repo_check/checks/user_guides.cpp:801
+# deleted-definition searches (T019, tools/ tests/ src/ include/ cmake/ .github/)
+std::string asciiLower(	defs-in-tools/repo_check=0
+std::string trim(	defs-in-tools/repo_check=0
+uint32_t crc32(	defs-in-tools/repo_check=0
+std::string sha256Hex(	defs-in-tools/repo_check=4
+doc_jobs.h	local join/split/replaceAll definitions=0
+golden_util.h	local join/split/replaceAll definitions=0
+note_text.h	local join/split/replaceAll definitions=0
+py_values.h	local join/split/replaceAll definitions=0
+pystyle.h	local join/split/replaceAll definitions=0
+../helpers/py_json.h	local join/split/replaceAll definitions=1
+# the 4 sha256Hex(std::string_view) hits are the kept adapters of caller-map.tsv row 12; py_json.h split is Python str.split() with no separator (whitespace runs), a different behaviour from mg::text::split, not a duplicate (kept)

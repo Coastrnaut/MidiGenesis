@@ -34,6 +34,27 @@ QString providerText(const std::optional<ws::ProviderRef>& p) {
 }
 }  // namespace
 
+std::optional<orch::StoredCandidate> earlierSameNotes(ws::WorkspaceService& song, const orch::CandidateRecord& record, const std::string& recordHash) {
+    auto listed = orch::listCandidates(song, record.task);
+    if (!listed.ok()) return std::nullopt;
+    auto keyOf = [&song](const ws::RevisionId& revision) -> std::optional<std::string> {
+        auto snap = song.snapshotAt(revision.str());
+        if (!snap.ok()) return std::nullopt;
+        return orch::distinctKey(snap.value().envelope.score);
+    };
+    std::optional<std::string> own;
+    for (const auto& other : listed.value()) {
+        if (other.recordHash == recordHash) break;  // only candidates stored before this one
+        if (other.record.baseRevision != record.baseRevision) continue;
+        if (!own) {
+            own = keyOf(record.candidateRevision);
+            if (!own) return std::nullopt;
+        }
+        if (keyOf(other.record.candidateRevision) == own) return other;
+    }
+    return std::nullopt;
+}
+
 CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(parent), song_(&song) {
     setObjectName("candidateDecisionsPanel");
     setAccessibleName(tr("Candidate decisions"));
@@ -196,6 +217,11 @@ void CandidateDecisionsPanel::refresh() {
         auto kept = orch::alternativesOfCandidate(*song_, c.revision);
         QString status = kept.ok() && !kept->empty() ? tr("kept as %1 alternative(s)").arg(kept->size()) : tr("open");
         if (auto d = orch::candidateDisposition(*song_, c.revision); d.ok() && d->rejected) status = tr("rejected; music kept");  // MG-509
+        // MG-1073: a duplicate of an earlier candidate of the same task and base version is named in words.
+        if (auto sel = orch::resolveSelection(*song_, {c.revision.str(), c.hash}); sel.ok() && sel->record) {
+            if (auto same = earlierSameNotes(*song_, *sel->record, sel->recordHash))
+                status += tr("; same notes as candidate %1").arg(shortHash(same->record.candidateHash));
+        }
         auto* row = new QTreeWidgetItem(list_, {q(c.branch), q(c.role), providerText(c.provider), status, shortHash(c.hash)});
         const QString spoken = tr("Candidate %1 by %2, %3, %4, content %5").arg(q(c.branch), q(c.role), providerText(c.provider), status, shortHash(c.hash));
         for (int col = 0; col < 5; ++col) row->setData(col, Qt::AccessibleTextRole, spoken);

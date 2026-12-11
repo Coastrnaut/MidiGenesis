@@ -1,0 +1,145 @@
+# MG-1030 T007: data-model move map minus blocked clusters (blockers.tsv); every moved cluster keeps 2 or more files
+# Correction at T010: role_ingestion.cpp matched the role_ prefix of the mcp/tools pattern but is on the data-model root list; it stays (70 files move).
+old	new	folder	blocker
+src/generators/algorithmic_form.cpp	src/generators/engines/algorithmic_form.cpp	generators/engines	-
+src/generators/canonic_forms.cpp	src/generators/engines/canonic_forms.cpp	generators/engines	-
+src/generators/dynamical_systems.cpp	src/generators/engines/dynamical_systems.cpp	generators/engines	-
+src/generators/graph_composition.cpp	src/generators/engines/graph_composition.cpp	generators/engines	-
+src/generators/integer_sequences.cpp	src/generators/engines/integer_sequences.cpp	generators/engines	-
+src/generators/math_engines.cpp	src/generators/engines/math_engines.cpp	generators/engines	-
+src/generators/minimalism_phase.cpp	src/generators/engines/minimalism_phase.cpp	generators/engines	-
+src/generators/reaction_automata.cpp	src/generators/engines/reaction_automata.cpp	generators/engines	-
+src/generators/spectral_mappings.cpp	src/generators/engines/spectral_mappings.cpp	generators/engines	-
+src/generators/stochastic_phrases.cpp	src/generators/engines/stochastic_phrases.cpp	generators/engines	-
+src/generators/accompaniment_textures.cpp	src/generators/textures/accompaniment_textures.cpp	generators/textures	-
+src/generators/arpeggio_extensions.cpp	src/generators/textures/arpeggio_extensions.cpp	generators/textures	-
+src/generators/bass_interaction.cpp	src/generators/textures/bass_interaction.cpp	generators/textures	-
+src/generators/expression_generation.cpp	src/generators/textures/expression_generation.cpp	generators/textures	-
+src/generators/groove_algorithms.cpp	src/generators/textures/groove_algorithms.cpp	generators/textures	-
+src/generators/instrument_idioms.cpp	src/generators/textures/instrument_idioms.cpp	generators/textures	-
+src/generators/orchestration_textures.cpp	src/generators/textures/orchestration_textures.cpp	generators/textures	-
+src/generators/percussion_composition.cpp	src/generators/textures/percussion_composition.cpp	generators/textures	-
+src/orchestration/bass_specialist.cpp	src/orchestration/specialists/bass_specialist.cpp	orchestration/specialists	-
+src/orchestration/counterpoint_specialist.cpp	src/orchestration/specialists/counterpoint_specialist.cpp	orchestration/specialists	-
+src/orchestration/expression_specialist.cpp	src/orchestration/specialists/expression_specialist.cpp	orchestration/specialists	-
+src/orchestration/form_specialist.cpp	src/orchestration/specialists/form_specialist.cpp	orchestration/specialists	-
+src/orchestration/genre_specialist.cpp	src/orchestration/specialists/genre_specialist.cpp	orchestration/specialists	-
+src/orchestration/harmony_specialist.cpp	src/orchestration/specialists/harmony_specialist.cpp	orchestration/specialists	-
+src/orchestration/melody_specialist.cpp	src/orchestration/specialists/melody_specialist.cpp	orchestration/specialists	-
+src/orchestration/percussion_specialist.cpp	src/orchestration/specialists/percussion_specialist.cpp	orchestration/specialists	-
+src/orchestration/revision_specialist.cpp	src/orchestration/specialists/revision_specialist.cpp	orchestration/specialists	-
+src/orchestration/rhythm_specialist.cpp	src/orchestration/specialists/rhythm_specialist.cpp	orchestration/specialists	-
+src/orchestration/transition_specialist.cpp	src/orchestration/specialists/transition_specialist.cpp	orchestration/specialists	-
+src/orchestration/specialist_stage.cpp	src/orchestration/specialists/specialist_stage.cpp	orchestration/specialists	-
+src/orchestration/specialist_util.cpp	src/orchestration/specialists/specialist_util.cpp	orchestration/specialists	-
+src/orchestration/specialist_util.h	src/orchestration/specialists/specialist_util.h	orchestration/specialists	-
+src/orchestration/lead_composer.cpp	src/orchestration/specialists/lead_composer.cpp	orchestration/specialists	-
+src/orchestration/theorist.cpp	src/orchestration/specialists/theorist.cpp	orchestration/specialists	-
+src/orchestration/autonomous_mode.cpp	src/orchestration/autonomy/autonomous_mode.cpp	orchestration/autonomy	-
+src/orchestration/autonomy_faults.cpp	src/orchestration/autonomy/autonomy_faults.cpp	orchestration/autonomy	-
+src/orchestration/autonomy_log.cpp	src/orchestration/autonomy/autonomy_log.cpp	orchestration/autonomy	-
+src/orchestration/autonomy_loop.cpp	src/orchestration/autonomy/autonomy_loop.cpp	orchestration/autonomy	-
+src/orchestration/autonomy_select.cpp	src/orchestration/autonomy/autonomy_select.cpp	orchestration/autonomy	-
+src/orchestration/autonomy_stop.cpp	src/orchestration/autonomy/autonomy_stop.cpp	orchestration/autonomy	-
+src/orchestration/candidate_annotations.cpp	src/orchestration/candidates/candidate_annotations.cpp	orchestration/candidates	-
+src/orchestration/candidate_branch.cpp	src/orchestration/candidates/candidate_branch.cpp	orchestration/candidates	-
+src/orchestration/candidate_browser.cpp	src/orchestration/candidates/candidate_browser.cpp	orchestration/candidates	-
+src/orchestration/candidate_export.cpp	src/orchestration/candidates/candidate_export.cpp	orchestration/candidates	-
+src/orchestration/candidate_note_diff.cpp	src/orchestration/candidates/candidate_note_diff.cpp	orchestration/candidates	-
+src/orchestration/candidate_rejection.cpp	src/orchestration/candidates/candidate_rejection.cpp	orchestration/candidates	-
+src/orchestration/candidate_store.cpp	src/orchestration/candidates/candidate_store.cpp	orchestration/candidates	-
+src/orchestration/task_assignment.cpp	src/orchestration/tasks/task_assignment.cpp	orchestration/tasks	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/task_conflicts.cpp	src/orchestration/tasks/task_conflicts.cpp	orchestration/tasks	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/task_dag.cpp	src/orchestration/tasks/task_dag.cpp	orchestration/tasks	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/task_lifecycle.cpp	src/orchestration/tasks/task_lifecycle.cpp	orchestration/tasks	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/task_timeline_events.cpp	src/orchestration/tasks/task_timeline_events.cpp	orchestration/tasks	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/role.cpp	src/orchestration/roles/role.cpp	orchestration/roles	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/role_catalog_view.cpp	src/orchestration/roles/role_catalog_view.cpp	orchestration/roles	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/role_configuration.cpp	src/orchestration/roles/role_configuration.cpp	orchestration/roles	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/role_context.cpp	src/orchestration/roles/role_context.cpp	orchestration/roles	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/role_task_cards.cpp	src/orchestration/roles/role_task_cards.cpp	orchestration/roles	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/role_tool_session.cpp	src/orchestration/roles/role_tool_session.cpp	orchestration/roles	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/role_tools.cpp	src/orchestration/roles/role_tools.cpp	orchestration/roles	- (moved 2026-12-10, research rulings 2026-12-10 section 21 (a7 item 4): guide cells updated in the same commit)
+src/orchestration/variant_jobs.cpp	src/orchestration/variants/variant_jobs.cpp	orchestration/variants	-
+src/orchestration/variant_ranking.cpp	src/orchestration/variants/variant_ranking.cpp	orchestration/variants	-
+src/cli/studio_adherence.cpp	src/cli/studio/studio_adherence.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_album_arc.cpp	src/cli/studio/studio_album_arc.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_album_common.h	src/cli/studio/studio_album_common.h	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_album_duplicates.cpp	src/cli/studio/studio_album_duplicates.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_album_export.cpp	src/cli/studio/studio_album_export.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_album_motifs.cpp	src/cli/studio/studio_album_motifs.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_album_relations.cpp	src/cli/studio/studio_album_relations.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_album_sequence.cpp	src/cli/studio/studio_album_sequence.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_analyze_form_score.cpp	src/cli/studio/studio_analyze_form_score.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_analyze_seams.cpp	src/cli/studio/studio_analyze_seams.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_analyze_seeds.cpp	src/cli/studio/studio_analyze_seeds.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_audit.cpp	src/cli/studio/studio_audit.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_audit_file.h	src/cli/studio/studio_audit_file.h	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_auto.cpp	src/cli/studio/studio_auto.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_bench.cpp	src/cli/studio/studio_bench.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_branch.cpp	src/cli/studio/studio_branch.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_catalog.cpp	src/cli/studio/studio_catalog.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_catalog.h	src/cli/studio/studio_catalog.h	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_cli_reference.cpp	src/cli/studio/studio_cli_reference.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_commands.cpp	src/cli/studio/studio_commands.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_core.cpp	src/cli/studio/studio_core.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_core.h	src/cli/studio/studio_core.h	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_core_host_main.cpp	src/cli/studio/studio_core_host_main.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_corpus.cpp	src/cli/studio/studio_corpus.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_critique.cpp	src/cli/studio/studio_critique.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_critique_check.cpp	src/cli/studio/studio_critique_check.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_critique_consistency.cpp	src/cli/studio/studio_critique_consistency.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_critique_counterfactual.cpp	src/cli/studio/studio_critique_counterfactual.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_edit.cpp	src/cli/studio/studio_edit.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_keys.cpp	src/cli/studio/studio_keys.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_lab.cpp	src/cli/studio/studio_lab.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_lab_attributes.cpp	src/cli/studio/studio_lab_attributes.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_lab_lock_cases.cpp	src/cli/studio/studio_lab_lock_cases.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_lab_seam_table.cpp	src/cli/studio/studio_lab_seam_table.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_metric_cards.cpp	src/cli/studio/studio_metric_cards.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_mgl.cpp	src/cli/studio/studio_mgl.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_music_inputs.cpp	src/cli/studio/studio_music_inputs.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_plan.cpp	src/cli/studio/studio_plan.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_proposal_records.h	src/cli/studio/studio_proposal_records.h	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_proposals.cpp	src/cli/studio/studio_proposals.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_provider.cpp	src/cli/studio/studio_provider.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_provider.h	src/cli/studio/studio_provider.h	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_reproduce.cpp	src/cli/studio/studio_reproduce.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_screen.cpp	src/cli/studio/studio_screen.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_script.cpp	src/cli/studio/studio_script.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_song.cpp	src/cli/studio/studio_song.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_sources.cmake	src/cli/studio/studio_sources.cmake	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_stats.cpp	src/cli/studio/studio_stats.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_stats_multiverse.cpp	src/cli/studio/studio_stats_multiverse.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_stats_power.cpp	src/cli/studio/studio_stats_power.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_stats_shared.h	src/cli/studio/studio_stats_shared.h	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_stats_validate.cpp	src/cli/studio/studio_stats_validate.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_theory.cpp	src/cli/studio/studio_theory.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_theory_fixtures.cpp	src/cli/studio/studio_theory_fixtures.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_toolsafety.h	src/cli/studio/studio_toolsafety.h	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_toolsafety_corpus.cpp	src/cli/studio/studio_toolsafety_corpus.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_toolsafety_inject.cpp	src/cli/studio/studio_toolsafety_inject.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_validity.cpp	src/cli/studio/studio_validity.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/cli/studio_validity_sets.cpp	src/cli/studio/studio_validity_sets.cpp	cli/studio	- (moved 2026-12-10, research rulings section 21 (a7 item 4): parity-map.json path-only in the same commit)
+src/mcp/arrangement_tools.cpp	src/mcp/tools/arrangement_tools.cpp	mcp/tools	-
+src/mcp/authoring_tools.cpp	src/mcp/tools/authoring_tools.cpp	mcp/tools	-
+src/mcp/critique_check_tools.cpp	src/mcp/tools/critique_check_tools.cpp	mcp/tools	-
+src/mcp/edit_tools.cpp	src/mcp/tools/edit_tools.cpp	mcp/tools	-
+src/mcp/evaluation_tools.cpp	src/mcp/tools/evaluation_tools.cpp	mcp/tools	-
+src/mcp/evolution_tools.cpp	src/mcp/tools/evolution_tools.cpp	mcp/tools	-
+src/mcp/export_tools.cpp	src/mcp/tools/export_tools.cpp	mcp/tools	-
+src/mcp/generator_tools.cpp	src/mcp/tools/generator_tools.cpp	mcp/tools	-
+src/mcp/harmony_tools.cpp	src/mcp/tools/harmony_tools.cpp	mcp/tools	-
+src/mcp/inspection_tools.cpp	src/mcp/tools/inspection_tools.cpp	mcp/tools	-
+src/mcp/melody_tools.cpp	src/mcp/tools/melody_tools.cpp	mcp/tools	-
+src/mcp/mgl_tools.cpp	src/mcp/tools/mgl_tools.cpp	mcp/tools	-
+src/mcp/rhythm_tools.cpp	src/mcp/tools/rhythm_tools.cpp	mcp/tools	-
+src/mcp/role_ingestion.cpp	src/mcp/role_ingestion.cpp	stays (data-model: mcp root list; not a tool module)	data-model-root
+src/mcp/role_tools.cpp	src/mcp/tools/role_tools.cpp	mcp/tools	-
+src/mcp/song_workspace_tools.cpp	src/mcp/tools/song_workspace_tools.cpp	mcp/tools	-
+src/mcp/tool_support.h	src/mcp/tools/tool_support.h	mcp/tools	-
+src/mcp/workspace_tools.cpp	src/mcp/tools/workspace_tools.cpp	mcp/tools	-
+src/mcp/protocol.cpp	src/mcp/protocol/protocol.cpp	mcp/protocol	-
+src/mcp/server.cpp	src/mcp/protocol/server.cpp	mcp/protocol	-
+src/mcp/schema_pattern.cpp	src/mcp/protocol/schema_pattern.cpp	mcp/protocol	-
+src/mcp/schema_validator.cpp	src/mcp/protocol/schema_validator.cpp	mcp/protocol	-

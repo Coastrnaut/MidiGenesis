@@ -24,7 +24,7 @@ Level minimumLevel(const ItemFacts& f) {
 
 bool visibleAt(const ItemFacts& f, Level l) { return l == Level::Professional || minimumLevel(f) == Level::Simple; }
 
-// Generated from docs/lab/engineering/rounds/round4/ux/ia-catalogue.json by the rule above (retired items left out); core.shell_levels
+// Generated from resources/ux/ia-catalogue.json by the rule above (retired items left out); core.shell_levels
 // compares both tables with the catalogue, so a catalogue change fails CTest until they are updated.
 const std::vector<std::string_view>& simpleItems() {
     static const std::vector<std::string_view> s = {
@@ -38,7 +38,7 @@ const std::vector<std::string_view>& simpleItems() {
         "tab:dockCompare/browser", "tab:dockRoles/settings", "menu:File", "menu:Edit", "menu:Generate", "menu:Tools",
         "menu:Transport", "menu:View", "menu:Help", "menu:View/Text size", "menu:View/Undocked views",
         "menu:View/Panel areas", "action:actionNew", "action:actionNewSong", "action:actionOpen",
-        "action:actionSave", "action:actionExportAssistant", "action:actionQuit", "action:actionUndo",
+        "action:actionSave", "action:actionImportMidi", "action:actionExportAssistant", "action:actionQuit", "action:actionUndo",
         "action:actionRedo", "action:actionRetrySave", "action:actionSaveRecoveryCopy", "action:actionExtensions",
         "action:actionTranscriptControls", "action:actionStorageCleanup", "action:actionCommandPalette",
         "action:actionKeyboardShortcuts", "action:actionPlay", "action:actionStop", "action:actionReturnToStart",
@@ -50,7 +50,8 @@ const std::vector<std::string_view>& simpleItems() {
         "dialog:KeyboardShortcutsDialog", "dialog:MidiDevicesDialog", "dialog:PayloadInspectorDialog",
         "dialog:QFileDialog:Export into", "dialog:QFileDialog:Export song", "dialog:QFileDialog:FluidSynth library",
         "dialog:QFileDialog:Folder for the new song", "dialog:QFileDialog:Folder for the recovery copy",
-        "dialog:QFileDialog:Load key file", "dialog:QFileDialog:Open project", "dialog:QFileDialog:Save project",
+        "dialog:QFileDialog:Import MIDI", "dialog:QFileDialog:Load key file", "dialog:QFileDialog:Open project",
+        "dialog:QFileDialog:Save project",
         "dialog:QFileDialog:SoundFont", "dialog:QMessageBox", "dialog:QMessageBox:About MidiGenesis",
         "dialog:QMessageBox:Cancel run", "dialog:QMessageBox:Consent needed",
         "dialog:QMessageBox:Delete composition", "dialog:QMessageBox:Delete transcripts",
@@ -90,7 +91,7 @@ const std::vector<std::string_view>& catalogueItems() {
         "menu:View/Panel areas", "action:actionNew", "action:actionNewSong", "action:actionOpen",
         "action:actionSave", "action:actionExportAssistant", "action:actionExportProductionMidi",
         "action:actionExportBundle", "action:actionBackupNow", "action:actionBackupNamed",
-        "action:actionRestoreBackup", "action:actionExportArchive", "action:actionImportArchive",
+        "action:actionRestoreBackup", "action:actionExportArchive", "action:actionImportArchive", "action:actionImportMidi",
         "action:actionBackupStatus", "action:actionQuit", "action:actionUndo", "action:actionRedo",
         "action:actionRetrySave", "action:actionSaveRecoveryCopy", "action:actionSwitchBranch",
         "action:actionRestoreVersion", "action:actionMergeFromBranch", "action:actionPromoteCandidate",
@@ -117,7 +118,7 @@ const std::vector<std::string_view>& catalogueItems() {
         "dialog:QFileDialog:Export preview as MIDI", "dialog:QFileDialog:Export production MIDI into",
         "dialog:QFileDialog:Export production bundle into", "dialog:QFileDialog:Export song",
         "dialog:QFileDialog:FluidSynth library", "dialog:QFileDialog:Folder for the new song",
-        "dialog:QFileDialog:Folder for the recovery copy", "dialog:QFileDialog:Load key file",
+        "dialog:QFileDialog:Folder for the recovery copy", "dialog:QFileDialog:Import MIDI", "dialog:QFileDialog:Load key file",
         "dialog:QFileDialog:New song workspace folder", "dialog:QFileDialog:Open project",
         "dialog:QFileDialog:Save alternative as new song", "dialog:QFileDialog:Save project",
         "dialog:QFileDialog:SoundFont", "dialog:QInputDialog:Generate with extension",

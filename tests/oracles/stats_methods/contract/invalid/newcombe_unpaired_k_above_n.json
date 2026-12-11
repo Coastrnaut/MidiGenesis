@@ -1,0 +1,16 @@
+{
+ "method": "newcombe_unpaired_score",
+ "expect_exit": 5,
+ "expect_field": "k2",
+ "cases": [
+  {
+   "name": "k2_above_n2",
+   "args": {
+    "k1": 1,
+    "n1": 5,
+    "k2": 7,
+    "n2": 6
+   }
+  }
+ ]
+}

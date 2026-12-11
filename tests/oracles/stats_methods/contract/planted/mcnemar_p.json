@@ -1,0 +1,86 @@
+{
+ "method": "exact_mcnemar",
+ "cases": [
+  {
+   "name": "no_discordant",
+   "args": {
+    "b": 0,
+    "c": 0,
+    "alternative": "two-sided"
+   },
+   "expect": {
+    "p": 1.0
+   },
+   "tol": {
+    "p": "exact"
+   },
+   "working": "b = c = 0: p = 1",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "one_vs_six_two_sided",
+   "args": {
+    "b": 1,
+    "c": 6,
+    "alternative": "two-sided"
+   },
+   "expect": {
+    "p": 0.0625
+   },
+   "tol": {
+    "p": "exact"
+   },
+   "working": "b = 1 of b + c = 7 ~ Bin(7, 1/2): P(X >= 1) = 127/2^7, P(X <= 1) = 8/2^7; two-sided: 1/8",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "one_vs_six_greater",
+   "args": {
+    "b": 1,
+    "c": 6,
+    "alternative": "greater"
+   },
+   "expect": {
+    "p": 0.9921875
+   },
+   "tol": {
+    "p": "exact"
+   },
+   "working": "b = 1 of b + c = 7 ~ Bin(7, 1/2): P(X >= 1) = 127/2^7, P(X <= 1) = 8/2^7; greater: 127/128",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "one_vs_six_less",
+   "args": {
+    "b": 1,
+    "c": 6,
+    "alternative": "less"
+   },
+   "expect": {
+    "p": 0.0625
+   },
+   "tol": {
+    "p": "exact"
+   },
+   "working": "b = 1 of b + c = 7 ~ Bin(7, 1/2): P(X >= 1) = 127/2^7, P(X <= 1) = 8/2^7; less: 1/16",
+   "published_anchor": "not reached"
+  },
+  {
+   "name": "zero_vs_five",
+   "args": {
+    "b": 0,
+    "c": 5,
+    "alternative": "two-sided"
+   },
+   "expect": {
+    "p": 0.0625
+   },
+   "tol": {
+    "p": "exact"
+   },
+   "working": "b = 0 of b + c = 5 ~ Bin(5, 1/2): P(X >= 0) = 32/2^5, P(X <= 0) = 1/2^5; two-sided: 1/16",
+   "published_anchor": "not reached"
+  }
+ ],
+ "planted_field": "one_vs_six_two_sided.p"
+}

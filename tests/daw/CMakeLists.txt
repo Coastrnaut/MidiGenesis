@@ -1,0 +1,38 @@
+# MG-1088 (Round 8 F22-1): REAPER report schema 2 and the exact comparator (mg_repo_check daw-reaper-reports) on
+# committed fixtures; no DAW and no Lua interpreter needed. Included from tests/CMakeLists.txt (CMAKE_CURRENT_SOURCE_DIR
+# is tests/). Both tests are judged by the driver's exit code (FATAL_ERROR on any mismatch).
+set(MG_DAW_TESTS "${CMAKE_CURRENT_SOURCE_DIR}/daw")
+add_test(NAME daw.reaper_schema2_exact COMMAND "${CMAKE_COMMAND}"
+    "-DRC=$<TARGET_FILE:mg_repo_check>" "-DFIXTURES=${MG_DAW_TESTS}/fixtures" "-DPLANTED=${MG_DAW_TESTS}/planted.txt"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/daw_reaper_schema2_exact" -DMODE=schema2
+    -P "${MG_DAW_TESTS}/ReaperSchema2Exact.cmake")
+add_test(NAME daw.reaper_schema1_unchanged COMMAND "${CMAKE_COMMAND}"
+    "-DRC=$<TARGET_FILE:mg_repo_check>" "-DFIXTURES=${MG_DAW_TESTS}/fixtures"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/daw_reaper_schema1_unchanged" -DMODE=schema1
+    -P "${MG_DAW_TESTS}/ReaperSchema2Exact.cmake")
+set_tests_properties(daw.reaper_schema2_exact daw.reaper_schema1_unchanged PROPERTIES TIMEOUT 120 LABELS daw)
+
+# MG-1089 (Round 8 F22-2): pack and clip placement check. mg_oracle_daw_pack is an oracle-family program (oracle SMF and
+# JSON readers only), so governance.oracle_independence lists it. MidiGenesisOracles has an include guard.
+include(MidiGenesisOracles)
+mg_add_oracle_target(mg_oracle_daw_pack SOURCES
+    "${MG_DAW_TESTS}/pack_check.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/fileformat/smf.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family/json.cpp")
+add_test(NAME daw.pack_placement COMMAND "${CMAKE_COMMAND}"
+    "-DPROG=$<TARGET_FILE:mg_oracle_daw_pack>" "-DPACK=${MG_DAW_TESTS}/fixtures/pack"
+    "-DPLANTED=${MG_DAW_TESTS}/pack_planted.txt" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/daw_pack_placement"
+    -P "${MG_DAW_TESTS}/PackPlacement.cmake")
+set_tests_properties(daw.pack_placement PROPERTIES TIMEOUT 120 LABELS daw)
+
+# MG-1090 (Round 8 F22-3) Part A: host-free edit delta check (oracle family, oracle JSON reader only). The host roundtrip
+# (Part B) is an owner step and has no test here.
+mg_add_oracle_target(mg_oracle_daw_delta SOURCES
+    "${MG_DAW_TESTS}/delta_check.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family/json.cpp")
+add_test(NAME daw.edit_delta COMMAND "${CMAKE_COMMAND}"
+    "-DPROG=$<TARGET_FILE:mg_oracle_daw_delta>"
+    "-DODD=${MG_DAW_TESTS}/fixtures/odd_meter_schema2/reports/odd_meter.json"
+    "-DAFTER=${MG_DAW_TESTS}/fixtures/delta/after.json" "-DPLANTED=${MG_DAW_TESTS}/delta_planted.txt"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/daw_edit_delta" -P "${MG_DAW_TESTS}/EditDelta.cmake")
+set_tests_properties(daw.edit_delta PROPERTIES TIMEOUT 120 LABELS daw)

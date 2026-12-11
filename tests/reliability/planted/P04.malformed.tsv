@@ -1,0 +1,2 @@
+id	fault	component	acceptance	tests	status	reason	review
+P04	only six columns	planted	R8F40-AC01	core.r8_reliability_crash_loop	covered

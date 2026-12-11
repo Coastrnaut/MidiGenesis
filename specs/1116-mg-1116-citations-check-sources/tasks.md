@@ -1,0 +1,45 @@
+# Tasks: MG-1116 Citations check sources (F43-D2)
+
+**Input**: specs/1116-mg-1116-citations-check-sources/ (spec, plan, research, data-model, quickstart)
+**Tests**: requested (spec test map). Start: after the experiments end; MG-1099 and MG-1017 recorded.
+
+## Phase 1: Setup
+
+- [ ] T001 Confirm the start conditions (experiments ended, MG-1099 and MG-1017 recorded); note the base SHA
+- [ ] T002 On the base commit, save the current recount output to tests/r6/paper/citations/baseline-recount.json (`{ "base", "perReason", "countedLinks", "provenanceGated", "sourcesJson", "sourcesMdLine" }`, base = 40-hex SHA); record sha256 of the 10 paths `integrate.py` writes
+
+## Phase 2: Foundational
+
+- [ ] T003 Tests first: add `governance.r8_citations_rule_parity` in tests/r6/paper/citations/citations.cmake (C++ rule vs baseline-recount.json and every planted fixture under tests/r6/paper/citations/fixtures/, "key order ignored"; hashes the 10 written paths before and after) and `governance.r8_citations_readers` (no hit of `docs/lab/paper/tools/integrate.py` or `docs/lab/paper/SOURCES.md` in tests, tools, scripts, cmake, .github); both fail before the port
+
+## Phase 3: User Story 2 - Counting rule in C++ (P1)
+
+- [ ] T004 [US2] Port `countable`, `review_order` and the revision >= 3 provenance gate from docs/lab/paper/tools/integrate.py (read, never run) into tools/evidence/sources.cpp and tools/evidence/sources.h as `mg_evidence sources recount --paper <dir> [--pin <commit>]`
+- [ ] T005 [US2] Run `governance.r8_citations_rule_parity` -> 0 differences; on any difference stop and report the reason id to research (feature does not land)
+
+## Phase 4: User Story 1 - Same counted links from new sources (P1)
+
+- [ ] T006 [US1] Inputs: read `sources.md`/`assertionoutline.md` when the merged topic files exist, else the old paths by `git show <commit>:<path>` with sha256 check (source pins `{ path, commit, sha256 }`), in tools/evidence/sources.cpp
+- [ ] T007 [US1] Switch `governance.r6_citations_recount` in tests/r6/paper/citations/citations.cmake to the C++ recount compared with baseline-recount.json; make `recount` in scripts/experiments/citations.py a thin call with no import of integrate.py
+- [ ] T008 [US1] Run `governance.r6_citations_(recount|keys|cache_hashes|source_pins)` -> pass
+
+## Phase 5: User Story 3 - SOURCES.md to sources.md (P2)
+
+- [ ] T009 [US3] `git mv docs/lab/paper/SOURCES.md docs/lab/paper/sources.tmp.md`, then `git mv docs/lab/paper/sources.tmp.md docs/lab/paper/sources.md` (bytes unchanged); change every reader in the same change; rename test fixture copies only if the new reader expects `sources.md`, bytes unchanged
+- [ ] T010 [US3] Run `governance.r8_citations_readers` -> pass
+
+## Phase 6: User Story 4 - integrate.py writes nothing (P2)
+
+- [ ] T011 [US4] Compare the 10 written paths' sha256 with T002's record after all tests -> unchanged (assertionoutline.md included)
+
+## Phase 7: Polish
+
+- [ ] T012 Targeted tests: feature tests, `^(governance|docs)\.`, tests/r6/paper/citations and tests/evidence/sources suites; hand-back note to research (rename done, readers moved, integrate.py untouched)
+
+## Dependencies
+
+T001 -> T002 -> T003 -> US2 (T004-T005) -> US1 (T006-T008) -> US3 (T009-T010) -> US4 (T011) -> T012.
+
+## Implementation strategy
+
+MVP: US2 + US1 (rule parity and the recount switched); the rename follows in the same change.

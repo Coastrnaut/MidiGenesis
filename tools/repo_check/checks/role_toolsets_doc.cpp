@@ -9,13 +9,13 @@
 #include <iostream>
 #include <set>
 
-#include "r6_280_py.h"
+#include "py_values.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {
 namespace {
 
-using namespace r6_280;
+using namespace pyvalues;
 
 const std::vector<std::pair<std::string, std::string>> kKindText = {
     {"planning",

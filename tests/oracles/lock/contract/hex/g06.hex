@@ -1,0 +1,43 @@
+# MG-1102 G06 output: B0 without p4 (docs/lab/research-review-audit/s6-golden-cases.md at 41942816c).
+# S-6 plain encoding: status byte on every event, no running status, note-off 0x8n velocity 64, events in
+# S-6's listed order. Each line: delta-time VLQ and event bytes; the comment gives the absolute tick.
+4D 54 68 64 00 00 00 06 00 01 00 04 01 E0                   # MThd, format 1, 4 tracks, division 480
+4D 54 72 6B 00 00 00 21                                     # chunk 0 Conductor, length 33
+00 FF 03 09 43 6F 6E 64 75 63 74 6F 72                      # t0 name "Conductor"
+00 FF 51 03 07 A1 20                                        # t0 tempo 500000
+00 FF 58 04 04 02 18 08                                     # t0 time signature 4/4
+9E 00 FF 2F 00                                              # t3840 end of track
+4D 54 72 6B 00 00 00 2C                                     # chunk 1 Piano, length 44
+00 FF 03 05 50 69 61 6E 6F                                  # t0 name "Piano"
+00 C0 00                                                    # t0 program 0 ch 0
+00 90 3C 64                                                 # t0 on ch 0 key 60 vel 100
+87 40 80 3C 40                                              # t960 off ch 0 key 60
+00 90 40 64                                                 # t960 on ch 0 key 64 vel 100
+87 40 80 40 40                                              # t1920 off ch 0 key 64
+00 90 43 64                                                 # t1920 on ch 0 key 67 vel 100
+87 40 80 43 40                                              # t2880 off ch 0 key 67
+87 40 FF 2F 00                                              # t3840 end of track
+4D 54 72 6B 00 00 00 34                                     # chunk 2 Strings, length 52
+00 FF 03 07 53 74 72 69 6E 67 73                            # t0 name "Strings"
+00 C2 30                                                    # t0 program 48 ch 2
+00 92 30 50                                                 # t0 on ch 2 key 48 vel 80
+00 92 37 50                                                 # t0 on ch 2 key 55 vel 80
+8F 00 82 30 40                                              # t1920 off ch 2 key 48
+00 82 37 40                                                 # t1920 off ch 2 key 55
+00 92 35 50                                                 # t1920 on ch 2 key 53 vel 80
+00 92 39 50                                                 # t1920 on ch 2 key 57 vel 80
+8F 00 82 35 40                                              # t3840 off ch 2 key 53
+00 82 39 40                                                 # t3840 off ch 2 key 57
+00 FF 2F 00                                                 # t3840 end of track
+4D 54 72 6B 00 00 00 33                                     # chunk 3 Bass, length 51
+00 FF 03 04 42 61 73 73                                     # t0 name "Bass"
+00 C1 21                                                    # t0 program 33 ch 1
+00 91 24 5A                                                 # t0 on ch 1 key 36 vel 90
+87 40 81 24 40                                              # t960 off ch 1 key 36
+00 91 2B 5A                                                 # t960 on ch 1 key 43 vel 90
+87 40 81 2B 40                                              # t1920 off ch 1 key 43
+00 91 29 5A                                                 # t1920 on ch 1 key 41 vel 90
+87 40 81 29 40                                              # t2880 off ch 1 key 41
+00 91 2B 5A                                                 # t2880 on ch 1 key 43 vel 90
+87 40 81 2B 40                                              # t3840 off ch 1 key 43
+00 FF 2F 00                                                 # t3840 end of track

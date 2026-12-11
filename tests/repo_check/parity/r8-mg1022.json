@@ -1,0 +1,16 @@
+{
+ "batch": "R8-MG1022",
+ "mg": "MG-1022",
+ "note": "new Round 8 check (MG-1022 docs-reads: the studio research readers name no docs/ path, R8F07-AC04 part), no old tool replaced",
+ "checks": [
+  {
+   "check": "docs-reads",
+   "tests": [
+    "governance.r8_reader_docs_reads",
+    "governance.r8_reader_docs_reads_selftest"
+   ],
+   "replaces": [],
+   "cases": []
+  }
+ ]
+}

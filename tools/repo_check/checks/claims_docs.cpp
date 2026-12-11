@@ -11,6 +11,7 @@
 // The evidence mode reads the HEAD revision from the .git folder or file (worktrees) and its refs or packed-refs, since
 // mg_repo_check starts no process; durations come from std::chrono::steady_clock.
 #include <algorithm>
+#include <iterator>
 #include <cctype>
 #include <chrono>
 #include <cmath>
@@ -22,7 +23,7 @@
 #include <set>
 #include <sstream>
 
-#include "../../../tests/oracles/fileformat/sha256.h"
+#include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
 #include "helpers/py_json.h"
 #include "repo_check.h"
 
@@ -151,8 +152,13 @@ Expectation ledgerExpectation(const py::Value& ledger) {
         e.breakdown[1] = e.records;
         return e;
     }
+    // Round 8 allocation 2026-12-09: a round with no ledger block (Round 7 ran as the Round 6 amendment round7pre1206)
+    // counts with the round before it; a declared block without baseline_count is still RS5.
+    std::sort(rounds.begin(), rounds.end());
+    rounds.erase(std::unique(rounds.begin(), rounds.end()), rounds.end());
     std::map<int, long long> base;
-    for (int k = 2; k <= e.latest; ++k) {
+    for (int k : rounds) {
+        if (k < 2) continue;
         const py::Value* sec = ledger.find("round" + std::to_string(k));
         const py::Value* bc = sec && sec->isObj() ? sec->find("baseline_count") : nullptr;
         if (!bc || !bc->isInt()) {
@@ -163,9 +169,16 @@ Expectation ledgerExpectation(const py::Value& ledger) {
         }
         base[k] = bc->integer();
     }
-    e.breakdown[1] = base[2];
-    for (int k = 2; k < e.latest; ++k) e.breakdown[k] = base[k + 1] - base[k];
-    e.breakdown[e.latest] = e.records - base[e.latest];
+    if (base.empty() || base.begin()->first != 2) {
+        e.errs.push_back("ERROR RS5: ledger round2 has no baseline_count; the per-round breakdown cannot be derived");
+        e.breakdown.clear();
+        return e;
+    }
+    e.breakdown[1] = base.begin()->second;
+    for (auto it = base.begin(); it != base.end(); ++it) {
+        auto next = std::next(it);
+        e.breakdown[it->first] = (next == base.end() ? e.records : next->second) - it->second;
+    }
     return e;
 }
 
@@ -358,7 +371,8 @@ Result checkEngines(const fs::path& guide, const fs::path& generators) {
     static const std::regex rxLibm(
         R"(std::(sin|cos|tan|asin|acos|atan2?|exp2?|expm1|pow|log|log2|log10|log1p|sqrt|cbrt|hypot)\s*\()");
     std::vector<std::string> libm;
-    for (const auto& entry : fs::directory_iterator(generators, ec)) {
+    // MG-1030: recursive, so the engines in src/generators/engines and textures stay covered.
+    for (const auto& entry : fs::recursive_directory_iterator(generators, ec)) {
         if (entry.path().extension() != ".cpp") continue;
         if (std::regex_search(readFile(entry.path()), rxLibm)) libm.push_back(utf8(entry.path().filename()));
     }
@@ -842,7 +856,7 @@ int runEvidence(const fs::path& root, const std::string& outArg) {
         c.set("exit_code", py::Value::integer(exit));
         c.set("duration_s", py::Value::real(dur));
         c.set("log", py::Value::string(rel.rfind("..", 0) == 0 ? utf8(lp) : rel));
-        c.set("log_sha256", py::Value::string(oracle::sha256Hex(log)));
+        c.set("log_sha256", py::Value::string(mg::sha256Hex(std::string(log))));
         c.set("result_line", py::Value::string(result));
         checks.items().push_back(c);
         allPassed = allPassed && exit == 0;

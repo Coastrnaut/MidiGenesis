@@ -1,5 +1,9 @@
 #include "export_assistant_dialog.h"
 
+#include <QDebug>
+
+#include "midigenesis/shell/recovery.h"
+
 #include <QAccessible>
 #include <QCheckBox>
 #include <QDialogButtonBox>
@@ -151,7 +155,7 @@ void ExportAssistantDialog::refreshPlan() {
     }
     auto plan = exporter::planAssistantExport(doc_->comp(), QDir::fromNativeSeparators(folder_->text().trimmed()).toStdString(), c);
     if (!plan) {
-        setStatus(plan.error().code == "production.no_parent" ? tr("The folder must exist.") : QString::fromStdString(plan.error().message));
+        setStatus(recoveryStatus(plan.error().code, plan.error().message, QDir::fromNativeSeparators(folder_->text().trimmed())));
         run_->setEnabled(false);
         return;
     }
@@ -183,17 +187,33 @@ bool ExportAssistantDialog::askReplace(const std::vector<std::string>& existing)
     return box.clickedButton() == replace;
 }
 
+// MG-1077: the recovery catalogue's cause and action (folder or file names only); the code and full message go to
+// the status tooltip, its accessible description and the log.
+QString ExportAssistantDialog::recoveryStatus(const std::string& code, const std::string& message, const QString& folder) {
+    mg::shell::RecoveryFacts facts;
+    if (code == "production.no_parent" || code == "bundle.no_parent") facts.name = folder.toStdString();
+    const QString text = QString::fromStdString(mg::shell::recoveryText(mg::shell::recoveryMessage(code, facts)));
+    const QString detail = QStringLiteral("%1 (%2: %3)").arg(text, QString::fromStdString(code), QString::fromStdString(message));
+    status_->setToolTip(detail);
+    status_->setAccessibleDescription(detail);
+    qInfo().noquote() << "Export assistant:" << detail;
+    return text;
+}
+
 Result<exporter::AssistantResult> ExportAssistantDialog::run() {
     const QString folder = QDir::fromNativeSeparators(folder_->text().trimmed());
-    auto r = exporter::runAssistantExport(doc_->comp(), folder.toStdString(), choice(),
+    if (counted_) counted_();  // MG-1077: one attempt per run, never retried
+    exporter::AssistantChoice ch = choice();
+    if (failAfterFile_) ch.failAfterFile = failAfterFile_();
+    auto r = exporter::runAssistantExport(doc_->comp(), folder.toStdString(), ch,
                                           [this](const std::vector<std::string>& existing) { return askReplace(existing); },
                                           backend_ ? backend_() : nullptr);
     if (!r) {
-        status_->setText(tr("Export failed: %1").arg(QString::fromStdString(r.error().message)));
+        status_->setText(recoveryStatus(r.error().code, r.error().message, folder));
         return r;
     }
     if (r.value().cancelled) {
-        status_->setText(tr("Export cancelled: nothing was written."));
+        status_->setText(recoveryStatus("bundle.cancelled", "the person kept the existing files", folder));
         return r;
     }
     auto s = openSettings(settingsPath_ ? settingsPath_() : QString());
@@ -203,6 +223,7 @@ Result<exporter::AssistantResult> ExportAssistantDialog::run() {
     s->setValue("export/assistant/stemMetadata", stemMetadata_->isChecked());
     s->setValue("export/assistant/audioPreviews", audioPreviews_->isChecked());
     refreshPlan();
+    status_->setToolTip(QString());
     status_->setText(tr("Exported %1 files to %2 (%3 replaced)%4")
                          .arg(r.value().written.size())
                          .arg(QDir::toNativeSeparators(QString::fromStdString(r.value().plan.directory)))

@@ -34,6 +34,16 @@ Engineering plans, round folders, release, security, research register and repor
   steps calling those commands (about 50-120 lines). Python stays only for those scripts, the stats parity oracle until
   `governance.r6_stats_parity` covers every method, the independent theory reference, and citations.py. Every move is
   proven equivalent on dev, synthetic and planted inputs only before the old Python is removed (round7-plan.md).
+  Owner amendment 2026-12-09 (steer.md 11.10 Q2 "A Narrow Python (Rec.)"; confirmed in the lead session, "Yes, add it",
+  then "Align to 11.10 (Recommended)"): the documentation system is a second named Python exception, replacing DOCMOD-05.
+  Sphinx, MyST and Sphinx-Needs (Sphinx-Test-Reports only if its fixture pilot passes, 11.10 Q1) run only in one locked
+  docs environment (pinned versions and wheel hashes, licences recorded, no automatic downloads) used by a separate docs CI
+  job and one local docs command. It holds only Sphinx configuration and small read-only adapters (ledger JSON, existing
+  JUnit and manifest artifacts, and the versioned test-to-requirement mapping file of 11.10 Q4). It never builds the
+  product, runs CTest, calls a provider or writes ledger status. Documentation is never a CMake target, build step,
+  test-preset step or gate step, and no product build, test or runtime reads `manual/`. It applies from the owner's Wave 0
+  activation after the evidence lane; no other Python is added under it. Owner amendment 2026-12-10 (PM session 18:11 EST: "i want to add sphinx and new requiresments and spec kit retirement after the next release candidate. so the code is stabler and more amtrure, then we can add documentation. so its parked in the backlog. not to be delted during the documentation restructure"; confirmed in the lead session, "Yes, add it"): the documentation system (Sphinx, MyST, Sphinx-Needs, the V-model and traceability work, the new requirements and Spec Kit retirement) is parked in the backlog and starts only after the next release candidate, once the code is more stable. Its planned features are allocated and specified now but not implemented before then, and they are never deleted or archived during any documentation restructure. Before then the repository is made easier to read: plain English and basic programming skills are enough, with no regex knowledge needed to understand or run anything documented.
+  Spec files have one home: `specs/NNN-…` (until an owner-approved pilot moves them into the manual). The manual reads them in place at build time; rendered output stays in the build folder and is never committed, and no spec file is copied or mirrored elsewhere (owner 2026-12-10, PM session 15:14 EST "Yes, make it explicit": "i dont want to copy spec kit files into two places, that seems redundant"; confirmed in the lead session, "Yes, add it").
 - Offline default: zero outbound connections unless user explicitly enables a provider. Permit configured Claude HTTPS and approved compatible HTTPS LLM endpoints, and localhost HTTP (LM Studio/Qwen). Enforce TLS, host/redirect allowlists, consent, minimized payload, secure Windows credential storage, redacted logs, rate/time/token/cost limits and cancellation. No silent remote fallback, telemetry, automatic downloads, unauthorized spending or unsupported consumer-account automation. Mocks never count as real models.
   Owner amendment 2026-12-01 (Round 4, MG-585): the studio offers AI generation first (start screen) and falls back to
   offline. Still: zero outbound connections until the person accepts; cloud consent recorded; the offline fallback is
@@ -223,11 +233,81 @@ Engineering plans, round folders, release, security, research register and repor
   earlier cap of 3 Round 8 build agents; the build/test token pools and gate.lock still cap concurrent builds), Round 8 on round8/* branches only with no merge into main, no full gates,
   and quiet windows for E46/E41/E49. Owner 2026-12-09 (lead session, "Yes, apply both"): until the X06 closeout, Round 8
   ledger allocations, binds and records live only on `round8/integ` (a branch-local pending ledger); main's
-  `.autonomy/ledger.json` gets no Round 8 change, and Round 8 passes are recorded only after the merge into main. Stages: last gate, candidate reconciliation (the 12 Round 7 ids, the 97 predecessors,
+  `.autonomy/ledger.json` gets no Round 8 change, and Round 8 passes are recorded only after the merge into main.
+  Owner amendment 2026-12-09 (~20:45 EST, PM session; confirmed in the lead session, "Yes, amend it"): "round8 can merge
+  into main after the experiments are done, while the midi run is happening. so focus on finishing the epxeriments plan and
+  completing those runs first, so we can merge ronud8 into main and start gating again". The paid lane runs all evidence
+  first (RP-031 stage 2, then the supplement blocks R-1..R-6 back to back, the 35 non-quiet offline entries beside them,
+  then one quiet window for E06/E29/E41/E46/E49 with nothing else on the machine) and the MIDI lane after it. Once the
+  experiments are done (RP-031 stage 2, R-1..R-6 and all 40 offline entries recorded, E43/E63 not_run holdout_sealed,
+  with research's verdict that its last evidence line has ended), Round 8 merges into main through batch gates while the
+  MIDI lane runs: the round8/integ pending ledger moves into main's ledger and Round 8 passes are recorded from main
+  gates. From that point this replaces the "no merge into main", "no full gates" and "main's ledger gets no Round 8
+  change until X06" rules above. Gates and builds never touch the frozen bin-root, the freeze worktree, the reserve-build
+  binary or the MidiGenesis-out run folders; the MIDI lane uses the bin-root binaries only.
+  Owner amendment 2026-12-10 (~13:20 EST, PM session: "use key 5 to run a five dollar pilot, we need the steering get
+  development and all branches consolidated so we start gaating again", then "Now, beside the runs (Rec.)"; confirmed in
+  the lead session, "Yes, amend and start"): Round 8 consolidation into main starts now, beside the paid runs, instead of
+  after the experiments. round8/integ, integ-next and the other round8/* branches merge into main through batch gates; the
+  round8/integ pending ledger moves into main's ledger and Round 8 passes are recorded from main gates. Gates and builds
+  never touch the frozen bin-root, the freeze worktree, the reserve-build binaries or the MidiGenesis-out run folders, and
+  they pause during quiet windows (E13, E06, E29, E41, E46, E49). The paid runs keep priority on the machine.
+  Stages: last gate, candidate reconciliation (the 12 Round 7 ids, the 97 predecessors,
   MG-890/891/894/895/897 and all MG-898..993, three CIs green on the candidate), measurement containment (steer
   FZ-01..03), certificates A/B/C on one candidate, then one detached MG-769 freeze only on the PM's GO, then per-entry
   release. The gate result, candidate SHA, freeze record, MG-769 pass and first registered run are separate facts.
   Never use real_validation fullsong --dry-run as a no-send probe.
+- **Paid key switching (owner 2026-12-09 and 2026-12-10, lesson from the 12-10 key-2 stop)**: owner, PM session ~10:56
+  EST: "learn the lesson from this stop and commit it to memor and claude, next time we run into our spending limit for
+  key 3, automatically switch to key 4 and repeat the runs to not lose any work"; confirmed in the lead session 11:01 EST
+  ("Yes, add it (Recommended)"). Any provider spend refusal ('reached your specified API usage limits', 'Your credit
+  balance is too low' or another billing/credit refusal) switches to the next key automatically (2->3->4->5) with no
+  owner or PM ask. The driver stops at the first spend refusal, never continues later rows on a dead key, and reruns the
+  refused song as the same cell (row, brief, seed, settings, order) on the next key as attempt 2, keeping the attempt-1
+  log. Zero-token refusals are operational, not study failures; their worst-case bookings are corrected in the
+  reconciliation. Ledger caps are not account balances. The lane stops and reports only when every remaining key refuses.
+  Owner amendment 2026-12-10 (PM session 14:58 EST, "7A per-lane keys (Rec.)"; confirmed in the lead session, "Yes, amend
+  it"): keys are mapped per lane, replacing the 2->3->4->5 ring switch above. The frozen ring uses key 3, then key 5 only
+  after its logged release; P1 uses key 4 only; O, P5 and P2 use key 5. A spend refusal on a lane's last key stops that
+  lane: the refused cell is kept and reruns only as the same cell on a later approved key. A 429 rate limit never switches
+  keys. No lane writes to another lane's key or ledger. Owner, PM session 2026-12-10 17:56 EST ("learn the lesson, remember the lesson and commit it to claude, keep the keys and pai runs moving when they are queued"; confirmed in the lead session, "Yes, add both"): no paid key sits idle while its lane has approved, queued work. Each lane's next line (protocol, package, GO, deviation item) is prepared while the current line runs, and drivers chain lines automatically under standing GOs. At every heartbeat the lead and the PM check each key's lane log; a key with queued work and no send for 20 minutes is restarted at once, or the blocker goes to the owner at once. Deliberate pauses are short and logged with a restart time. Lesson: on 12-10 key 3 sat idle about 3 h (14:37-17:42) under an existing standing GO and key 5 about 2 h after lane O ended, because the next line was prepared only after the previous one ended.
+- **Token budget (owner 2026-12-10, lesson from the 12-10 pace)**: owner, PM session 12:19 EST: "learn the lesson, remember
+  the lesson and commit it to memory so we dont hit 5 hour session limits"; 12:21 "yea update claude too"; confirmed in the
+  lead session 12:22 EST ("Yes, add it"). The 5-hour plan window is shared by every session. At every heartbeat and before any
+  large task, the PM and the lead check usage with `mcp__ccd_session_mgmt__get_usage` and compare the percent used with the
+  time elapsed in the window (about 20% per hour is sustainable). If the projected use reaches 100% before the reset, cut
+  agents in both sessions at once (on 12-10: 3 engineering and 2 research agents, the paid-run and T6 critical path keeping
+  priority) and tell the owner the numbers. This overrides the 6-8 agent rule while the budget is short. Briefs and reports
+  stay short and point to files rather than pasting them.
+  Owner amendment (lead session 12:24 EST): "the rule should try to target 100% usage, not just make cuts, it also needs to
+  keep agents working to maintain full usage". The aim is to use the whole window, reaching about 100% at the reset, not
+  to stay under it: when the projected use at the reset is clearly below 100%, add agents back (resume paused ones from
+  ROSTER.md first, then the ready queue) until the projection is near 100%; when it is above, cut. Re-check at every
+  heartbeat and adjust both ways, so agents keep working and no usage is left unspent at the reset.
+  Owner, PM session 12:26 EST (confirmed in the lead session 12:34 EST, "Yes, extend it"): "use agents effiencinty and
+  intelligently to achieve 100% usage on the 5 hour windows. dont just cut agents, also make sure we are working on things
+  and backlog to keep the system progressing and research flowing with the 100% usage target". So: spend the window on
+  the highest-value ready work (paid-run and T6 path first, then the ready backlog: paused agents, queued ids, open
+  research asks); match the work to the budget rather than idling, and keep research's requests answered so its lane
+  never stalls on engineering.
+  Owner, PM session 12:58 EST (confirmed in the lead session, "Yes, add it"): "if we are at 40% usage with 4 hours left,
+  why did research just add new agents, that will make us hit the session usage limit early. learn the lesson, remember it
+  and commit it claude". Pacing decisions use the required pace = (100 - used%) / hours left, from `get_usage`, against
+  the slope of the last 30 minutes or more; never a window of 15 minutes or less, and never the whole-window average.
+  Add agents only when that slope is clearly under the required pace (at least 3 points per hour), one agent at a time,
+  waiting a heartbeat to see the effect. Cut at once when over. Count the PM's own heavy drafting as load: while it
+  runs, no session adds agents. When unsure, hold.
+  Owner, lead session 2026-12-10 ~13:35 EST ("remember this, learn the lesson and commit it to claude"): "the tokens
+  pace needs to consider the total usage already used. adding a new agent now is not a good idea bc we have already used
+  so much. we need to pace". Lesson: at 13:32 the lead added an agent from a 34-minute slope of ~10.6%/h under the
+  ~17%/h required, with 44% already used and 3h18m left; it was stopped. The total already used comes first: add an agent
+  only when the used percent is clearly behind the elapsed share of the window (for example under 35% used at the
+  half-way point), never from a quiet slope alone. Once a large share is spent, hold the agent count and pace the rest;
+  a new task goes to an existing agent or the lead, not a new agent.
+  Owner, PM session 13:38 EST (confirmed in the lead session, "Yes, add it"): "the only exception for extra agents is
+  for the fsteering rounds, that is slloerd, remember this snd learn the lesson and commit to claude". Exception: steering
+  rounds (the steer.md §13 exchanges) may use extra agents in engineering and research to prepare their inputs, even
+  when the total used is ahead of the window's share. The count returns to the paced level when the round is committed. Owner, PM session 2026-12-10 15:17 EST ("are we working hard enough? looks like we might be under utilizing the usage. learn the lesson, remember it and commit it claude"; confirmed in the lead session, "Yes, add it"): the pacing check is two-sided at every heartbeat. When the total used is clearly behind the elapsed share and the 30-minute slope is under the required pace, add agents in both sessions at once, several in one step when the gap is large. After a steering round or other burst, re-plan the count against the window right away: the paced level is what the window needs, not a minimum.
 
 ## Round 3 Studio 2.0 rules
 - Single durable Song Workspace Service for manual edits, MGL, agents, workbench, CLI and MCP. Persistent revision and branches, atomic validated commits, lock checks and stale revision refusal. No competing mutable scores. Preserve old .mgproj import/export and support a project directory plus portable archive.
@@ -255,6 +335,12 @@ Spec Kit 1.2.4, Claude integration, Python scripts (`.specify/scripts/python`). 
 **Run the full Spec Kit skill workflow for every feature**: bind it (`mg_ledger bind MG-XXX`),
 then invoke all eight skills in order — specify, clarify, plan, checklist, tasks, analyze, implement,
 converge — before gating. Never substitute scripts that write spec artifacts directly.
+Owner amendment 2026-12-09 (steer.md 11.10 Q5/Q6, owner: "Align to 11.10 (Recommended)"): the eight skills and the
+canonical `specs/NNN-…` folders stay unchanged. The manual holds a read-only shadow projection of them. Any change to Spec
+Kit output (for example writing needs pages or temporary spec folders) needs a pilot and a separate owner amendment, and
+the constitution's canonical-folder rule is reviewed then. Spec files have one home: `specs/NNN-…` (until an owner-approved pilot moves them into the manual). The manual reads them in place at build time; rendered output stays in the build folder and is never committed, and no spec file is copied or mirrored elsewhere (owner 2026-12-10, PM session 15:14 EST "Yes, make it explicit": "i dont want to copy spec kit files into two places, that seems redundant"; confirmed in the lead session, "Yes, add it"). Historical spec folders are retired only after X06 and an
+explicit amendment: readers are migrated first, each record's exact commit, path and bytes stay preserved and verifiable,
+an archive tag is authorized separately, and eligible folders retire in signed waves. Unresolved or live-pinned folders stay.
 **Review checklists before implement, not after the gate (lesson 2026-12-03)**: Round 5 agents generated checklists
 but left every item `[ ]`. `mg_ledger set ... pass` refuses unchecked items, and editing spec.md/plan.md after the gated
 revision makes the evidence stale, so 23 of 27 gated features needed spec fixes and a second gate. Every feature agent

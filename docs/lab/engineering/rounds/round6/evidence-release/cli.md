@@ -324,7 +324,7 @@ per-field adherence: plan vs brief and song vs plan, notes-only key, chord fit (
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `brief_source`, `chord_fit`, `declared_key`, `failed_fields`, `inputs`, `interpretation`, `note`, `outcome`, `plan_vs_brief`, `realised_key`, `schema`, `score_vs_plan`, `shipped`
+- Answer fields: `brief_source`, `chord_fit`, `declared_key`, `failed_fields`, `findings`, `inputs`, `interpretation`, `note`, `outcome`, `plan_vs_brief`, `realised_key`, `schema`, `score_vs_plan`, `shipped`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio toolsafety audit

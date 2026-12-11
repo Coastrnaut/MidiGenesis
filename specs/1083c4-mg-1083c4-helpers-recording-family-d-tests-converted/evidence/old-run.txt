@@ -1,0 +1,5 @@
+# T001 old run (slot-5, build after the round8/integ merge, 2026-12-10 17:41:23 EST, test token)
+research.r7_recording_step (old full mode, python -I tests/r6/r7/test_recording_step.py):
+r7_recording_step: OK (5 refusals, 2 call-log cases, baseline 3b357b5b3 identical apart from the chore C37 secondary.cells addition)
+research.r7_helpers (python -I tests/r6/r7/test_helpers.py, stays Python pending MG-1084):
+r7_helpers: OK (44 comparisons, 6 lists, 3 proportion forms)

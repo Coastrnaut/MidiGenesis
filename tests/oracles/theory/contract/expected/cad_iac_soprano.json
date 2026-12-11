@@ -1,0 +1,21 @@
+{
+ "working": "as 11a with S B4 -> G4: top G (degree 5): IAC, iac_reason [soprano_not_tonic] (worked example 11b reading)",
+ "findings": [
+  {
+   "rule_id": "cad.type",
+   "subtype": "IAC",
+   "tick": 1920,
+   "voices": [
+    "S",
+    "B"
+   ],
+   "severity": "info",
+   "evidence": {
+    "iac_reason": [
+     "soprano_not_tonic"
+    ]
+   }
+  }
+ ],
+ "tol": {}
+}

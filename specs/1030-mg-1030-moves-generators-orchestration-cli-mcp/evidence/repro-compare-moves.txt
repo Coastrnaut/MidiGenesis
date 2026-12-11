@@ -1,0 +1,19 @@
+# MG-1030 T012 (US2): after the moves (70 files), the private include fixes and the source-list update. Provenance header
+# pinned to b7b298880 for both builds (MG-1029 byte-method.md). Scripts in C:/GIT/MidiGenesis-tmp/mg-1028-1030-split/m30.
+commands: norm.py commands-before-raw.txt commands-moves-raw.txt evidence/move-map.tsv -> lines 3293 3293 differing 0
+members mg_core: 486 486 EQUAL-ORDER (capability folder parts stripped)
+members mg_mcp: 29 29 EQUAL-ORDER
+members mg_studio_cli: 55 55 EQUAL-ORDER
+programs: EQUAL midigenesis.exe, midigenesis_mcp.exe, midigenesis_visualhost.exe; DIFF (same size) midigenesis_studio.exe,
+  midigenesis_studio_core.exe, midigenesis_ws.exe, midigenesis_ws_mcp.exe
+classification (classify.py, MG-1029 method): each of the four: brepro 44 bytes, anon 71 bytes, other 0 bytes, 3 tokens:
+  ?A0x4f599aad@ -> ?A0x156c67ff@  lambda in mcp::addConvenience      src/mcp/tools/generator_tools.cpp
+  ?A0xe9215645@ -> ?A0xb314ab17@  lambda in mcp::refineRun           src/mcp/tools/evolution_tools.cpp
+  ?A0x52ebe560@ -> ?A0x32f11f8e@  struct Compiled (RTTI of a shared_ptr control block)  src/mcp/protocol/schema_pattern.cpp
+  MSVC derives the anonymous-namespace token from the source file path, so a moved file renames its RTTI type strings;
+  /Brepro then rehashes the image (COFF and debug-directory timestamps, REPRO entry). No instruction or data byte that
+  code reads differs (FR-002/FR-003 listed non-code cause, as in MG-1029). The moved generators and orchestration files
+  produce no changed token (no RTTI of anonymous-namespace types reaches the programs).
+baseline (MG-1009, record with before-1030 and moves midigenesis.exe, same oracle): repeatable compare: OK cases=5;
+  record rows identical (evidence/baseline-before, baseline-after). The MG-1029 baseline-split record names an older
+  midigenesis build (before the four ai files went back), so baseline-before was re-recorded with the before-1030 binary.

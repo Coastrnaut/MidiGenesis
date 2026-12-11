@@ -2,12 +2,16 @@
 // the behaviour of the inline Windows code it replaces (campaign.cpp, tools/ledger/process.cpp, mg_job_run).
 #include "midigenesis/core/platform.h"
 
+#include <atomic>
+#include <chrono>
+
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <cwctype>
+#include <system_error>
 #include <thread>
 
 #ifndef WIN32_LEAN_AND_MEAN
@@ -336,6 +340,352 @@ bool NamedProcessLock::acquire(bool wait) {
 
 bool NamedProcessLock::held() const {
     return impl_->mutex != nullptr;
+}
+
+// ---- atomic save (MG-1025) ---------------------------------------------------------------------------------------
+namespace detail {
+
+unsigned long currentProcessId() { return static_cast<unsigned long>(GetCurrentProcessId()); }
+
+int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes, SaveStep failAt, std::string& sys) {
+    const auto lastError = [&sys]() { sys = std::system_category().message(static_cast<int>(GetLastError())); };
+    if (failAt == SaveStep::Create) return 1;
+    HANDLE h = CreateFileW(tmp.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) {
+        lastError();
+        return 1;
+    }
+    std::size_t done = 0;
+    while (done < bytes.size()) {
+        const DWORD chunk = static_cast<DWORD>(std::min<std::size_t>(bytes.size() - done, std::size_t(1) << 30));
+        DWORD written = 0;
+        if (failAt == SaveStep::Write || !WriteFile(h, bytes.data() + done, chunk, &written, nullptr) || written == 0) {
+            if (failAt != SaveStep::Write) lastError();
+            CloseHandle(h);
+            return 2;
+        }
+        done += written;
+    }
+    if (failAt == SaveStep::Write) {  // zero-byte content: the fault still fires
+        CloseHandle(h);
+        return 2;
+    }
+    if (failAt == SaveStep::Flush || !FlushFileBuffers(h)) {
+        if (failAt != SaveStep::Flush) lastError();
+        CloseHandle(h);
+        return 3;
+    }
+    if (!CloseHandle(h)) {
+        lastError();
+        return 3;
+    }
+    return 0;
+}
+
+int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
+    if (!MoveFileExW(tmp.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+        sys = std::system_category().message(static_cast<int>(GetLastError()));
+        return 1;
+    }
+    return 0;
+}
+
+}  // namespace detail
+
+// ---- bounded child run (MG-1027) -----------------------------------------------------------------------------------
+namespace {
+
+constexpr std::size_t kRunBlock = 64 * 1024;
+constexpr DWORD kLoaderFailureA = 0xC0000142u;
+constexpr DWORD kLoaderFailureB = 0xC000012Du;
+
+// Quoting by the C runtime's command-line rules (CommandLineToArgvW).
+void appendArgument(std::wstring& cmd, const std::wstring& arg) {
+    if (!arg.empty() && arg.find_first_of(L" \t\n\v\"") == std::wstring::npos) {
+        cmd += arg;
+        return;
+    }
+    cmd.push_back(L'"');
+    for (std::size_t i = 0;; ++i) {
+        std::size_t backslashes = 0;
+        while (i < arg.size() && arg[i] == L'\\') {
+            ++i;
+            ++backslashes;
+        }
+        if (i == arg.size()) {
+            cmd.append(backslashes * 2, L'\\');
+            break;
+        }
+        cmd.append(arg[i] == L'"' ? backslashes * 2 + 1 : backslashes, L'\\');
+        cmd.push_back(arg[i]);
+    }
+    cmd.push_back(L'"');
+}
+
+std::wstring upperAscii(std::wstring s) {
+    for (auto& c : s)
+        if (c >= L'a' && c <= L'z') c = static_cast<wchar_t>(c - L'a' + L'A');
+    return s;
+}
+
+// The inherited environment with `extra` entries added; a same-name entry (case-insensitive) is replaced.
+std::wstring boundedEnvironment(const std::vector<std::pair<std::string, std::string>>& extra) {
+    std::vector<std::wstring> entries;
+    if (wchar_t* base = GetEnvironmentStringsW()) {
+        for (const wchar_t* p = base; *p != L'\0';) {
+            std::wstring e(p);
+            p += e.size() + 1;
+            entries.push_back(std::move(e));
+        }
+        FreeEnvironmentStringsW(base);
+    }
+    for (const auto& [k, v] : extra) {
+        const std::wstring key = upperAscii(widen(k)) + L"=";
+        std::vector<std::wstring> kept;
+        for (auto& e : entries)
+            if (upperAscii(e.substr(0, key.size())) != key) kept.push_back(std::move(e));
+        kept.push_back(widen(k) + L"=" + widen(v));
+        entries.swap(kept);
+    }
+    std::wstring block;
+    for (const auto& e : entries) {
+        block += e;
+        block.push_back(L'\0');
+    }
+    block.push_back(L'\0');
+    return block;
+}
+
+// Reads one pipe to its end in fixed blocks, keeping at most `limit` bytes.
+struct BoundedReader {
+    HANDLE pipe = nullptr;
+    std::size_t limit = 0;
+    std::string kept;
+    bool discarded = false;
+    std::atomic<bool> done{false};
+
+    void run() {
+        std::string block(kRunBlock, '\0');
+        for (;;) {
+            DWORD got = 0;
+            if (!ReadFile(pipe, block.data(), static_cast<DWORD>(block.size()), &got, nullptr) || got == 0) break;
+            const std::size_t room = limit > kept.size() ? limit - kept.size() : 0;
+            const std::size_t take = std::min<std::size_t>(room, got);
+            kept.append(block.data(), take);
+            if (take < got) discarded = true;
+        }
+        done = true;
+    }
+};
+
+std::string systemMessage(DWORD code) {
+    return std::system_category().message(static_cast<int>(code));
+}
+
+std::string secondsText(double s) {
+    char buf[32];
+    std::snprintf(buf, sizeof buf, "%g", s);
+    return buf;
+}
+
+std::string hexCode(DWORD code) {
+    char buf[16];
+    std::snprintf(buf, sizeof buf, "0x%08lX", static_cast<unsigned long>(code));
+    return buf;
+}
+
+}  // namespace
+
+BoundedResult runBounded(const std::string& program, const std::vector<std::string>& args,
+                         const BoundedOptions& options) {
+    BoundedResult r;
+    if (options.stdinText && options.stdinFile) {
+        r.message = "cannot start " + program + ": both a standard input text and a standard input file were given";
+        return r;
+    }
+    SECURITY_ATTRIBUTES sa{sizeof(SECURITY_ATTRIBUTES), nullptr, TRUE};
+    HANDLE outR = nullptr, outW = nullptr, errR = nullptr, errW = nullptr, inR = nullptr, inW = nullptr;
+    auto closeAll = [&] {
+        for (HANDLE* h : {&outR, &outW, &errR, &errW, &inR, &inW})
+            if (*h && *h != INVALID_HANDLE_VALUE) {
+                CloseHandle(*h);
+                *h = nullptr;
+            }
+    };
+    if (!CreatePipe(&outR, &outW, &sa, 0) || !CreatePipe(&errR, &errW, &sa, 0)) {
+        r.message = "cannot start " + program + ": cannot create pipes (" + systemMessage(GetLastError()) + ")";
+        closeAll();
+        return r;
+    }
+    if (options.stdinFile) {
+        inR = CreateFileW(options.stdinFile->wstring().c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &sa,
+                          OPEN_EXISTING, 0, nullptr);
+        if (inR == INVALID_HANDLE_VALUE) {
+            inR = nullptr;
+            r.message = "cannot open the stdin file";
+            closeAll();
+            return r;
+        }
+    } else if (!CreatePipe(&inR, &inW, &sa, 0)) {
+        r.message = "cannot start " + program + ": cannot create pipes (" + systemMessage(GetLastError()) + ")";
+        closeAll();
+        return r;
+    }
+    SetHandleInformation(outR, HANDLE_FLAG_INHERIT, 0);
+    SetHandleInformation(errR, HANDLE_FLAG_INHERIT, 0);
+    if (inW) SetHandleInformation(inW, HANDLE_FLAG_INHERIT, 0);
+
+    // Only this child's three handles are inherited, so concurrent runs never keep each other's pipes open.
+    HANDLE inherit[3] = {inR, outW, errW};
+    SIZE_T attrSize = 0;
+    InitializeProcThreadAttributeList(nullptr, 1, 0, &attrSize);
+    std::vector<unsigned char> attrBuf(attrSize);
+    auto* attrs = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(attrBuf.data());
+    const bool haveList = InitializeProcThreadAttributeList(attrs, 1, 0, &attrSize) &&
+                          UpdateProcThreadAttribute(attrs, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inherit, sizeof inherit,
+                                                    nullptr, nullptr);
+    STARTUPINFOEXW si{};
+    si.StartupInfo.cb = sizeof si;
+    si.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
+    si.StartupInfo.hStdInput = inR;
+    si.StartupInfo.hStdOutput = outW;
+    si.StartupInfo.hStdError = errW;
+    if (haveList) si.lpAttributeList = attrs;
+
+    std::wstring cmd;
+    appendArgument(cmd, widen(program));
+    for (const auto& a : args) {
+        cmd.push_back(L' ');
+        appendArgument(cmd, widen(a));
+    }
+    std::wstring env = boundedEnvironment(options.env);
+    const std::wstring cwd = options.cwd ? options.cwd->wstring() : std::wstring();
+    PROCESS_INFORMATION pi{};
+    const DWORD flags = CREATE_SUSPENDED | CREATE_UNICODE_ENVIRONMENT | (haveList ? EXTENDED_STARTUPINFO_PRESENT : 0);
+    const BOOL ok = CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, TRUE, flags, env.data(),
+                                   cwd.empty() ? nullptr : cwd.c_str(), &si.StartupInfo, &pi);
+    const DWORD startError = GetLastError();
+    if (haveList) DeleteProcThreadAttributeList(attrs);
+    CloseHandle(inR);
+    inR = nullptr;
+    CloseHandle(outW);
+    outW = nullptr;
+    CloseHandle(errW);
+    errW = nullptr;
+    if (!ok) {
+        r.message = "cannot start " + program + " (error " + std::to_string(startError) + ")";
+        closeAll();
+        return r;
+    }
+    HANDLE job = CreateJobObjectW(nullptr, nullptr);
+    if (job) {
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
+        limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        if (!SetInformationJobObject(job, JobObjectExtendedLimitInformation, &limits, sizeof limits) ||
+            !AssignProcessToJobObject(job, pi.hProcess)) {
+            CloseHandle(job);
+            job = nullptr;
+        }
+    }
+    const auto stopTree = [&] {
+        if (job) TerminateJobObject(job, 1);
+        else TerminateProcess(pi.hProcess, 1);
+    };
+
+    BoundedReader outReader, errReader;
+    outReader.pipe = outR;
+    outReader.limit = options.maxOut;
+    errReader.pipe = errR;
+    errReader.limit = options.maxErr;
+    std::thread outThread, errThread, inThread;
+    try {
+        outThread = std::thread([&] { outReader.run(); });
+        errThread = std::thread([&] { errReader.run(); });
+        if (inW) {
+            const std::string text = options.stdinText.value_or(std::string());
+            HANDLE w = inW;
+            inW = nullptr;
+            inThread = std::thread([w, text] {
+                std::size_t done = 0;
+                while (done < text.size()) {
+                    const DWORD chunk = static_cast<DWORD>(std::min<std::size_t>(text.size() - done, kRunBlock));
+                    DWORD wrote = 0;
+                    if (!WriteFile(w, text.data() + done, chunk, &wrote, nullptr)) break;
+                    done += wrote;
+                }
+                CloseHandle(w);
+            });
+        }
+    } catch (...) {  // a thread could not be started: end the tree, the pipes then end the started readers
+        ResumeThread(pi.hThread);
+        stopTree();
+        WaitForSingleObject(pi.hProcess, INFINITE);
+        if (outThread.joinable()) outThread.join();
+        if (errThread.joinable()) errThread.join();
+        if (inThread.joinable()) inThread.join();
+        if (job) CloseHandle(job);
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+        closeAll();
+        r.message = "cannot start " + program + ": cannot start a reader thread";
+        return r;
+    }
+    ResumeThread(pi.hThread);
+    CloseHandle(pi.hThread);
+
+    const double limitS = options.timeoutSeconds < 0 ? 0.0 : options.timeoutSeconds;
+    const auto deadline = std::chrono::steady_clock::now() +
+                          std::chrono::milliseconds(static_cast<long long>(limitS * 1000.0));
+    auto remainingMs = [&]() -> DWORD {
+        const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now());
+        if (left.count() <= 0) return 0;
+        return static_cast<DWORD>(std::min<long long>(left.count(), 0x7FFFFFFF));
+    };
+    bool timedOut = WaitForSingleObject(pi.hProcess, remainingMs()) != WAIT_OBJECT_0;
+    if (!timedOut) {
+        // The child exited; its readers end when no other process holds the pipes. Wait for them up to the deadline.
+        while (!(outReader.done && errReader.done)) {
+            if (remainingMs() == 0) break;
+            Sleep(10);
+        }
+    }
+    // Every process left in the tree is stopped now: on timeout the child itself, after an exit the leftovers.
+    stopTree();
+    WaitForSingleObject(pi.hProcess, INFINITE);
+    DWORD code = 0;
+    GetExitCodeProcess(pi.hProcess, &code);
+    // Without a job a leftover outside the tree may still hold a pipe: cancel the blocked reads after a grace period.
+    for (int i = 0; i < 500 && !(outReader.done && errReader.done); ++i) Sleep(10);
+    if (!outReader.done) CancelSynchronousIo(outThread.native_handle());
+    if (!errReader.done) CancelSynchronousIo(errThread.native_handle());
+    outThread.join();
+    errThread.join();
+    if (inThread.joinable()) inThread.join();
+    if (job) CloseHandle(job);
+    CloseHandle(pi.hProcess);
+    closeAll();
+
+    r.out = std::move(outReader.kept);
+    r.err = std::move(errReader.kept);
+    r.truncated = outReader.discarded || errReader.discarded;
+    if (timedOut) {
+        r.kind = RunKind::Timeout;
+        r.message = program + " did not finish within " + secondsText(limitS) + " seconds; its process tree was stopped";
+        return r;
+    }
+    r.exitCode = static_cast<int>(code);
+    if ((code == kLoaderFailureA || code == kLoaderFailureB) && r.out.empty() && r.err.empty()) {
+        r.kind = RunKind::StartFailed;
+        r.message = "cannot start " + program + ": the system ended it at start with " + hexCode(code) + " and no output";
+        return r;
+    }
+    if (r.truncated) {
+        r.kind = RunKind::OutputCap;
+        r.message = program + " wrote more than the output limit; the excess was discarded";
+        return r;
+    }
+    r.kind = RunKind::Exited;
+    return r;
 }
 
 }  // namespace mg::platform

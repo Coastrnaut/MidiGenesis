@@ -1,0 +1,16 @@
+{
+ "method": "newcombe_halfwidth",
+ "expect_exit": 5,
+ "expect_field": "n1",
+ "cases": [
+  {
+   "name": "empty_arm",
+   "args": {
+    "n1": 0,
+    "p1": 0.3,
+    "n2": 35,
+    "p2": 0.2
+   }
+  }
+ ]
+}

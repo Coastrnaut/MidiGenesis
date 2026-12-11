@@ -1,0 +1,24 @@
+{
+ "working": "definitions 12 worked example 12d: 12a rotated by 7; kk G major 0.9061, runner-up E minor 0.7142",
+ "key": {
+  "key": {
+   "tonic_pc": 7,
+   "mode": "major"
+  },
+  "tied": false,
+  "score": 0.9061,
+  "runner_up": {
+   "key": {
+    "tonic_pc": 4,
+    "mode": "minor"
+   },
+   "score": 0.7142
+  },
+  "margin": 0.1919
+ },
+ "tol": {
+  "score": "abs:0.00005",
+  "runner_up.score": "abs:0.00005",
+  "margin": "abs:0.00005"
+ }
+}

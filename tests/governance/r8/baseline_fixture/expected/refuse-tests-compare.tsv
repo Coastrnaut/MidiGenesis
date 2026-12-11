@@ -1,0 +1,6 @@
+# schema mg.timing_compare/1
+host_id	preset	configuration	jobs	kind	step	baseline_median	candidate_median	ratio	flag
+				clean	clean-build				only in baseline
+				edit	edit				only in baseline
+refused	test_set	2010:1111	1990:2222	list	ctest-list				
+				warm	warm-rebuild				only in baseline

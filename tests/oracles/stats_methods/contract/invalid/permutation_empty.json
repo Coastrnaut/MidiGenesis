@@ -1,0 +1,13 @@
+{
+ "method": "permutation_test_exact",
+ "expect_exit": 5,
+ "expect_field": "diffs",
+ "cases": [
+  {
+   "name": "no_differences",
+   "args": {
+    "diffs": []
+   }
+  }
+ ]
+}

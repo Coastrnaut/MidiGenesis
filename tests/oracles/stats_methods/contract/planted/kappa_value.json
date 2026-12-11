@@ -1,0 +1,48 @@
+{
+ "method": "cohen_kappa",
+ "planted_field": "raters_0_mg721.kappa",
+ "cases": [
+  {
+   "name": "raters_0_mg721",
+   "args": {
+    "rater1": [
+     "a",
+     "a",
+     "b",
+     "b",
+     "c",
+     "a",
+     "b",
+     "c",
+     "a",
+     "b"
+    ],
+    "rater2": [
+     "a",
+     "b",
+     "b",
+     "b",
+     "c",
+     "a",
+     "b",
+     "c",
+     "a",
+     "a"
+    ]
+   },
+   "expect": {
+    "kappa": 0.6876,
+    "po": 0.8,
+    "pe": 0.36,
+    "n": 10
+   },
+   "tol": {
+    "kappa": "rel:1e-12",
+    "po": "rel:1e-12",
+    "pe": "rel:1e-12",
+    "n": "exact"
+   },
+   "working": "agreements 8/10; marginals r1 a 4, b 4, c 2; r2 a 4, b 4, c 2; pe = (16 + 16 + 4)/100 = 0.36; kappa = (0.8 - 0.36)/0.64 = 0.6875"
+  }
+ ]
+}

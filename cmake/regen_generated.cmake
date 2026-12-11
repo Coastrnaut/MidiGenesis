@@ -29,7 +29,8 @@ set(MG_GENERATED_STALENESS_TESTS
     governance.r6_studio_action_audit
     governance.r6_studio_client_catalog
     governance.r6_cli_parity
-    governance.r6_cli_reference_complete)
+    governance.r6_cli_reference_complete
+    governance.r6_studio_cli_reference)
 
 get_filename_component(ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 if(NOT DEFINED CONFIG OR CONFIG STREQUAL "")

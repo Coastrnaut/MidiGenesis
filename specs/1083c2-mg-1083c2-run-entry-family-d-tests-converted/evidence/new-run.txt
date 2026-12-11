@@ -1,0 +1,18 @@
+MG-1083c2 new side 2026-12-10 (mg_core_tests r7_run_harness; op tests rerun after op_harness moved to the shared headers; test token, -j 4, -V):
+1616: -- r7_oracle_runner: OK (65 file(s) at ddee2c6819c0bd89e13cfe4b8dde32efe57697d6)
+1/8 Test #1616: evidence.r7_oracle_runner ........   Passed    1.18 sec
+1623: r7_run_entry: OK (137 checks)
+2/8 Test #1623: evidence.r7_run_entry ............   Passed   65.45 sec
+1739: r7_op_plan: OK
+3/8 Test #1739: evidence.r7_op_plan ..............   Passed   27.69 sec
+1740: r7_op_transcript: OK
+4/8 Test #1740: evidence.r7_op_transcript ........   Passed   31.75 sec
+1009: r7_runner_context: OK (16 checks)
+5/8 Test #1009: research.r7_runner_context .......   Passed    4.83 sec
+1624: r7_run_rendering: OK (95 checks)
+6/8 Test #1624: evidence.r7_run_rendering ........   Passed   37.44 sec
+1742: r7_op_new_experiment: OK
+7/8 Test #1742: evidence.r7_op_new_experiment ....   Passed    7.96 sec
+1741: r7_op_replay: OK
+8/8 Test #1741: evidence.r7_op_replay ............   Passed   43.05 sec
+100% tests passed out of 8

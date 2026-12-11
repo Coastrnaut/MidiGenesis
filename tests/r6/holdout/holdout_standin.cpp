@@ -196,7 +196,9 @@ Answer StandIn::unseal(const std::optional<fs::path>& source) {
 }
 
 Answer verifyRoot(const Tools& t, const fs::path& root) {
-    const r6t::Studio s = r6t::studio(t.studio, {"corpus", "holdout-verify", "--root", r6t::text(root)});
+    // MG-1022: the evidence-build record is named explicitly (its historical place under the stand-in root)
+    const r6t::Studio s = r6t::studio(t.studio, {"corpus", "holdout-verify", "--root", r6t::text(root), "--evidence-build",
+                                                 r6t::text(root / r6t::u8path(kEvidenceBuild))});
     Answer ans;
     ans.code = s.proc.code;
     ans.out = s.proc.out;

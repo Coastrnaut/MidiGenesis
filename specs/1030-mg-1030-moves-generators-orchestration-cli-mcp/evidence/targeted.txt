@@ -1,0 +1,13 @@
+# MG-1030 T019 targeted tests (cycle-time rule 2; agent-ninja-release, -j 4, --timeout 900, test token, QT_QPA_PLATFORM=offscreen)
+## Run 1 at 9d8f3a5b9: -R "^(governance|docs|cli|mcp|studio|core|evidence|catalog|unit)\.|^test_(mcp|role|orchestr|autonom|candidate|specialist|generator)"
+1390 tests, 1385 passed, 5 failed:
+- governance.r6_evidence_build_record   expected (EBR-007, logged by the lead)
+- governance.r8_dispositions            integ item (NO-MUTATION), logged by the lead
+- governance.r8_spec_readers            integ item (read_trace.cpp), logged by the lead
+- governance.r8_loc_census              integ item (resources/), logged by the lead
+- governance.edit_paths                 REAL, caused by this feature: the MG-336 edit-path inventory
+  (docs/lab/engineering/rounds/round3/architecture/edit-paths.md, engineering-owned, live-checked, not hash-pinned) named
+  src/mcp/song_workspace_tools.cpp (2 rows) and src/orchestration/candidate_branch.cpp. Fixed: the three entry paths updated
+  (consumers.tsv).
+## Run 2: governance.edit_paths(+negative) after the fix
+governance.edit_paths: Passed; governance.edit_paths_negative: Passed. Remaining failures: only EBR-007 and the three lead-logged integ items.

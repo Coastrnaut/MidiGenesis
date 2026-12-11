@@ -1,0 +1,16 @@
+MG-1102 scope check (FR-015, FR-016), 2026-12-10T05:57Z, diff 8a4e08487..HEAD
+files changed:
+ 70 files changed, 5582 insertions(+)
+src: 0 files changed
+include: 0 files changed
+scripts/experiments: 0 files changed
+tests/oracles/fileformat: 0 files changed
+cmake/OracleIndependence.cmake: 0 files changed
+out/ or holdout paths in the oracle and driver:
+none
+quoted includes in the oracle sources (oracle files only, no product header):
+tests/oracles/lock/lock.cpp:5:#include "lock.h"
+tests/oracles/lock/lock.cpp:19:#include "../fileformat/smf.h"
+tests/oracles/lock/lock.cpp:20:#include "../fileformat/tuples.h"
+tests/oracles/lock/main.cpp:9:#include "lock.h"
+tests/oracles/lock/lock.h:10:#include "../metric_family/json.h"

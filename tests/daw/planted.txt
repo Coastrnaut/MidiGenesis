@@ -1,0 +1,13 @@
+# MG-1088 planted negatives for daw.reaper_schema2_exact (driver ReaperSchema2Exact.cmake).
+# name|check|count|old text|new text|expected fragment
+# count = how often the old text occurs in the agreeing report, and the last occurrence is replaced (no semicolons here).
+# check "-" = malformed report: only exit 1 and the fragment are required (no note_counts/pitch_range check).
+interior_pitch|notes_exact|1|"pitch": 67, "start_ppq": 480,|"pitch": 65, "start_ppq": 480,|Keys: file note missing in host: ch 0 pitch 67 vel 70 start 1.0 (tick 480) end 1.5 (tick 720)
+note_end|notes_exact|1|"end_ppq": 1440, "end_qn": 3.0,|"end_ppq": 1441, "end_qn": 3.002083,|Keys: host note not in file: ch 0 pitch 65 vel 75 start 2.5 end 3.002083
+velocity|notes_exact|1|"start_ppq": 720, "start_qn": 1.5, "velocity": 85}|"start_ppq": 720, "start_qn": 1.5, "velocity": 84}|Keys: file note missing in host: ch 0 pitch 62 vel 85
+duplicate|notes_exact|2|{"channel": 0, "end_ppq": 2160, "end_qn": 4.5, "muted": false, "pitch": 60, "start_ppq": 1680, "start_qn": 3.5, "velocity": 90}|{"channel": 0, "end_ppq": 2640, "end_qn": 5.5, "muted": false, "pitch": 64, "start_ppq": 2400, "start_qn": 5.0, "velocity": 95}|Keys: file note missing in host: ch 0 pitch 60 vel 90 start 3.5 (tick 1680) end 4.5 (tick 2160)
+cc_value|controls_exact|1|"number": 1, "ppq": 960, "qn": 2.0, "value": 64}|"number": 1, "ppq": 960, "qn": 2.0, "value": 63}|Keys: file event missing in host: cc ch 0 num 1 value 64 at 2.0 (tick 960)
+bend_value|controls_exact|1|"kind": "pitch_bend", "ppq": 1200, "qn": 2.5, "value": 4095}|"kind": "pitch_bend", "ppq": 1200, "qn": 2.5, "value": 4000}|Keys: host event not in file: pitch_bend ch 0 value 4000 at 2.5
+meter|tempo|1|"timesig_num": 7|"timesig_num": 4|meter at 0.0 QN REAPER 4/8 vs file 7/8
+schema_3|-|1|"schema_version": 2|"schema_version": 3|odd_meter.mid: unsupported report schema 3
+no_note_list|-|2|"note_list"|"note_list_removed"|Bass: schema 2 report has no note list

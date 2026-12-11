@@ -1,0 +1,6 @@
+{
+  "schema": "mg.r8.retirement/1",
+  "note": "MG-1087 (Round 8 F03-c, R8F03-AC01): record of retired and relabelled governance tests, checked by mg_repo_check retirement (governance.r8_retirement) and honoured by the TL-009 snapshot rule (tests/r6/process/retired_names.cmake). A retired test is unregistered, has no row in tests/governance/dispositions.json, and names a registered keep or migrate-to-typed-data replacement unless it protected nothing (protects none). Empty on purpose: real retirements and relabels start at X06 with research and owner disposition (the 12 undecided disposition rows stay undecided).",
+  "retired": [],
+  "relabels": []
+}

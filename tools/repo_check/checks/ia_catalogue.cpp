@@ -2,8 +2,9 @@
 // of the Round 4 information-architecture catalogue against the UX inventories, and its rendering. Port of
 // scripts/ia_catalogue_check.py with the same rules and output; the planted cases are those of the former
 // tests/scripts/test_ia_catalogue_check.py.
-//   mg_repo_check ia-catalogue [--root DIR] [--gui-inventory FILE] [--write-md] [--self-test] [--plant DIR]
-// The catalogue docs/lab/engineering/rounds/round4/ux/ia-catalogue.json is the single source (hand-edited). The
+//   mg_repo_check ia-catalogue [--root DIR] [--gui-inventory FILE] [--docs-view] [--write-md] [--self-test]
+//                              [--plant DIR]
+// The catalogue resources/ux/ia-catalogue.json is the single source (hand-edited). The
 // inventory it must cover is the union of: menus, actions, docks and dialogs of
 // docs/lab/engineering/rounds/round3/ux/inventory.json (MG-302 enumeration); actions and docks of the static scan
 // (ux-gui-inventory; --gui-inventory gives a JSON file instead); and the Studio 2.0 dock tabs read from the source
@@ -11,7 +12,12 @@
 // specs/584-mg-584-information-architecture/contracts/ia-catalogue-format.md): orphan, owner, duplicate, missing, home,
 // group, view_only, help, feature, stale_md, input, reachable (MG-596). Prints one line per problem and then
 // "ia catalogue: N items, M inventory ids covered, K orphans, D defects, R reachable today"; exit 1 when K + D > 0.
-// --write-md re-renders docs/lab/engineering/rounds/round4/ux/ia-catalogue.md before checking. Reads files only.
+// MG-1021 (R8F03-AC02, assertion map specs/1021-mg-1021-doc-dependent-critical-checks-move/contracts/assertion-map.md):
+// the critical check reads typed data only. The `feature` rule takes the Round 4 feature ids from the ledger
+// (.autonomy/ledger.json, read only: ids MG-n of `features` with round4.baseline_count < n <= round5.baseline_count),
+// no longer from the round4-plan.md headings; the `stale_md` rule (the docs view
+// docs/lab/engineering/rounds/round4/ux/ia-catalogue.md equals the rendering) runs only with --docs-view (CTest
+// docs.ia_catalogue_view); --write-md re-renders the view before that check. Reads files only, except --write-md.
 #include <algorithm>
 #include <functional>
 #include <iostream>
@@ -26,9 +32,11 @@
 namespace mg::repo_check::ux {
 namespace {
 
-const char* kCatalogue = "docs/lab/engineering/rounds/round4/ux/ia-catalogue.json";
+const char* kCatalogue = "resources/ux/ia-catalogue.json";
 const char* kRendered = "docs/lab/engineering/rounds/round4/ux/ia-catalogue.md";
 const char* kInventory = "docs/lab/engineering/rounds/round3/ux/inventory.json";
+const char* kLedger = ".autonomy/ledger.json";
+// Editorial documents the critical check must not read (MG-1021); the planted editorial cases write them.
 const char* kPlan = "docs/lab/engineering/rounds/round4/round4-plan.md";
 const std::vector<std::pair<std::string, std::string>> kTabSources = {
     {"consolidation", "src/shell/consolidation.cpp"},
@@ -283,16 +291,31 @@ std::vector<std::string> guiIds(const fs::path& root, const std::optional<fs::pa
     return out;
 }
 
-std::set<std::string> planFeatures(const fs::path& root, Io& io) {
+// Round 4 feature ids from the typed ledger (MG-1021): MG-n in `features` with round4 < n <= round5 baseline counts.
+std::set<std::string> round4Features(const fs::path& root, Io& io) {
     std::set<std::string> out;
-    const std::string t = io.readText(root / pathFromUtf8(kPlan), "plan").value_or(std::string());
-    for (std::size_t ls = 0; ls < t.size();) {
-        if (t.compare(ls, 8, "#### MG-") == 0 && ls + 11 <= t.size() && isDigit(t[ls + 8]) && isDigit(t[ls + 9]) &&
-            isDigit(t[ls + 10]) && (ls + 11 == t.size() || !isWord(t[ls + 11])))
-            out.insert(t.substr(ls + 5, 6));
-        const auto nl = t.find('\n', ls);
-        if (nl == std::string::npos) break;
-        ls = nl + 1;
+    const auto ledger = io.readJson(root / pathFromUtf8(kLedger), "ledger");
+    if (!ledger) return out;
+    const auto count = [&](const char* round) -> std::optional<std::int64_t> {
+        const PJ* r = ledger->get(round);
+        const PJ* c = r ? r->get("baseline_count") : nullptr;
+        if (!c || c->t != PJ::T::Int) return std::nullopt;
+        return c->i;
+    };
+    const auto lo = count("round4"), hi = count("round5");
+    const PJ* features = ledger->get("features");
+    if (!features || !features->isArr() || !lo || !hi) {
+        io.problems.push_back(std::string("DEFECT input ledger: ") + kLedger +
+                              " has no features list or no round4/round5 baseline_count");
+        return out;
+    }
+    for (const auto& f : features->list()) {
+        const std::string id = f.str("id");
+        if (id.size() < 4 || id.compare(0, 3, "MG-") != 0 ||
+            !std::all_of(id.begin() + 3, id.end(), [](char c) { return isDigit(c); }))
+            continue;
+        const std::int64_t n = std::stoll(id.substr(3));
+        if (n > *lo && n <= *hi) out.insert(id);
     }
     return out;
 }
@@ -384,7 +407,8 @@ void checkItem(const PJ& it, const PJ& cat, const std::set<std::string>& feature
     }
     const PJ* moved = it.get("moved_by");
     if (moved && moved->truthy() && !(moved->isStr() && features.count(moved->s)))
-        defects.push_back("DEFECT feature " + iid + ": '" + pyStr(*moved) + "' is not a feature of " + kPlan);
+        defects.push_back("DEFECT feature " + iid + ": moved_by '" + pyStr(*moved) +
+                          "' is not a Round 4 feature recorded in " + kLedger);
 }
 
 const std::vector<PJ>& listOf(const PJ& o, const char* key) {
@@ -482,7 +506,7 @@ std::string render(const PJ& cat) {
     return join(out, "\n") + "\n";
 }
 
-int check(const fs::path& root, const std::optional<fs::path>& guiInventory, bool writeMd) {
+int check(const fs::path& root, const std::optional<fs::path>& guiInventory, bool docsView, bool writeMd) {
     Io io;
     io.root = root;
     const auto cat = io.readJson(root / pathFromUtf8(kCatalogue), "catalogue");
@@ -502,7 +526,7 @@ int check(const fs::path& root, const std::optional<fs::path>& guiInventory, boo
     std::set<std::string> seenReq;
     for (const auto& x : requiredRaw)
         if (seenReq.insert(x).second) required.push_back(x);
-    const auto features = planFeatures(root, io);
+    const auto features = round4Features(root, io);
     if (!cat) {
         for (const auto& p : io.problems) std::cout << p << "\n";
         std::cout << "ia catalogue: 0 items, 0 inventory ids covered, " << required.size() << " orphans, "
@@ -546,13 +570,15 @@ int check(const fs::path& root, const std::optional<fs::path>& guiInventory, boo
     const bool blocked = std::any_of(defects.begin(), defects.end(), [](const std::string& d) {
         return startsWith(d, "DEFECT missing") || startsWith(d, "DEFECT home");
     });
-    if (hasTables && !blocked) {
+    if ((docsView || writeMd) && hasTables && !blocked) {
         const std::string text = render(*cat);
         const fs::path md = root / pathFromUtf8(kRendered);
         if (writeMd) writeLf(md, text);
-        const auto current = readUniversal(md);
+        const auto current = docsView ? readUniversal(md) : std::optional<std::string>(text);
+        // stale_md is the docs-view class (MG-1021): only --docs-view reads the view; never part of the critical check
         if (!current || *current != text)
-            defects.push_back(std::string("DEFECT stale_md ") + kRendered + ": differs from the rendering (run with --write-md)");
+            defects.push_back(std::string("DEFECT stale_md ") + kRendered +
+                              ": differs from the rendering (run with --docs-view --write-md)");
     }
     for (const auto& o : orphans) std::cout << "ORPHAN " << o << "\n";
     for (const auto& d : defects) std::cout << d << "\n";
@@ -590,6 +616,9 @@ const std::vector<std::pair<std::string, std::string>> kSources = {
     {"src/gui/role_views_host.cpp", "    add(new RoleCatalogPanel(doc_, tabs_), \"catalog\", tr(\"Catalog\"));\n"},
 };
 const char* kPlanFixture = "# plan\n#### MG-596 - Main window layout redesign\n#### MG-597 - Panels tab\n";
+// Typed ledger fixture (data-model.md): Round 4 ids are {MG-596, MG-597}; MG-406 is recorded but not Round 4.
+const char* kLedgerFixture = R"({"round4": {"baseline_count": 595}, "round5": {"baseline_count": 600},
+ "features": [{"id": "MG-406"}, {"id": "MG-596"}, {"id": "MG-597"}]})";
 
 PJ item(const std::string& iid, const std::string& kind, const std::vector<std::pair<std::string, PJ>>& kw = {}) {
     const auto colon = iid.rfind(':');
@@ -647,7 +676,8 @@ struct Plant {
     std::function<void(PJ& cat)> mutate;  // on a copy of the catalogue fixture
     std::string expect;
     // variants: "case" (rendered md of the unmutated catalogue present, no --write-md), "valid" (--write-md),
-    // "stale" (md "old\n"), "no-inventory", "bad-catalogue", "no-roles" (--write-md)
+    // "stale" (md "old\n", --docs-view), "no-inventory", "bad-catalogue", "no-roles" (--write-md), "no-ledger",
+    // MG-1021 editorial changes that must pass: "plan-reworded", "plan-absent", "view-renamed"
     std::string variant = "case";
 };
 
@@ -689,7 +719,8 @@ const std::vector<Plant>& plants() {
          "DEFECT help menu:File: help text has"},
         {"help_id", setField("menu:File", "help", PJ::string("Opens dockTracks for you.")), "DEFECT help menu:File: help text names"},
         {"help_prefix", setField("menu:File", "help", PJ::string("See action:actionNew.")), "DEFECT help menu:File: help text names"},
-        {"feature", setField("menu:File", "moved_by", PJ::string("MG-999")), "DEFECT feature menu:File"},
+        {"feature", setField("menu:File", "moved_by", PJ::string("MG-999")),
+         "DEFECT feature menu:File: moved_by 'MG-999' is not a Round 4 feature recorded in .autonomy/ledger.json"},
         {"feature_round3", setField("menu:File", "moved_by", PJ::string("MG-406")), "DEFECT feature menu:File"},
         // MG-596: an item moved by a built feature must be reachable today
         {"reachable", [](PJ& c) {
@@ -706,9 +737,17 @@ const std::vector<Plant>& plants() {
         {"missing_inventory", [](PJ&) {}, "DEFECT input inventory", "no-inventory"},
         {"malformed_catalogue", [](PJ&) {}, "DEFECT input catalogue", "bad-catalogue"},
         {"missing_roles_source", [](PJ&) {}, "DEFECT input tabs:roles", "no-roles"},
+        {"ledger_missing", [](PJ&) {}, "DEFECT input ledger", "no-ledger"},
+        {"editorial_plan_reworded", [](PJ&) {}, "0 orphans, 0 defects", "plan-reworded"},
+        {"editorial_plan_absent", [](PJ&) {}, "0 orphans, 0 defects", "plan-absent"},
+        {"editorial_view_renamed", [](PJ&) {}, "0 orphans, 0 defects", "view-renamed"},
         {"valid_catalogue_passes", [](PJ&) {}, "0 orphans, 0 defects", "valid"},
     };
     return p;
+}
+
+bool passes(const Plant& p) {
+    return p.variant == "valid" || p.variant == "plan-reworded" || p.variant == "plan-absent" || p.variant == "view-renamed";
 }
 
 // Writes the planted repository; returns the arguments of the run (beside --root).
@@ -720,15 +759,24 @@ std::vector<std::string> plant(const Plant& p, const fs::path& root) {
         std::error_code ec;
         fs::remove(root / pathFromUtf8(kInventory), ec);
     }
-    writeLf(root / pathFromUtf8(kPlan), kPlanFixture);
+    if (p.variant != "no-ledger") writeLf(root / pathFromUtf8(kLedger), kLedgerFixture);
+    if (p.variant == "plan-reworded") writeLf(root / pathFromUtf8(kPlan), "# plan\n## Layout redesign\n## Panels tab\n");
+    else if (p.variant != "plan-absent") writeLf(root / pathFromUtf8(kPlan), kPlanFixture);
     for (const auto& [rel, text] : kSources)
         if (!(p.variant == "no-roles" && rel == "src/gui/role_views_host.cpp")) writeLf(root / pathFromUtf8(rel), text);
     writeLf(root / "gui.json", kGuiFixture);
     writeLf(root / pathFromUtf8(kCatalogue), p.variant == "bad-catalogue" ? std::string("{not json") : dumps(cat, -1));
     std::vector<std::string> args = {"--gui-inventory", utf8(root / "gui.json")};
-    if (p.variant == "case") writeLf(root / pathFromUtf8(kRendered), render(catalogueFixture()));
-    if (p.variant == "stale") writeLf(root / pathFromUtf8(kRendered), "old\n");
+    if (p.variant == "case" || p.variant == "plan-reworded" || p.variant == "plan-absent")
+        writeLf(root / pathFromUtf8(kRendered), render(catalogueFixture()));
+    if (p.variant == "view-renamed")
+        writeLf((root / pathFromUtf8(kRendered)).parent_path() / "information-architecture.md", render(catalogueFixture()));
+    if (p.variant == "stale") {
+        writeLf(root / pathFromUtf8(kRendered), "old\n");
+        args.push_back("--docs-view");
+    }
     if (p.variant == "valid" || p.variant == "no-inventory" || p.variant == "no-roles") args.push_back("--write-md");
+    if (p.variant == "valid") args.push_back("--docs-view");  // a freshly written view passes the docs-view check
     return args;
 }
 
@@ -739,7 +787,7 @@ int writePlants(const fs::path& dir) {
         fs::remove_all(dest, ec);
         const auto args = plant(p, dest);
         writeLf(dest / "args.txt", join(args, "\n") + "\n");
-        writeLf(dest / "expect.txt", std::string(p.variant == "valid" ? "0" : "1") + "\n" + p.expect + "\n");
+        writeLf(dest / "expect.txt", std::string(passes(p) ? "0" : "1") + "\n" + p.expect + "\n");
     }
     std::cout << "ia-catalogue: " << plants().size() << " planted cases written to " << utf8(dir) << "\n";
     return kExitOk;
@@ -753,7 +801,7 @@ void selfTest(Cases& c, const Context&) {
         planted.root = t.root();
         planted.args = plant(p, t.root());
         const auto o = runCaptured(&run, planted);
-        const int want = p.variant == "valid" ? 0 : 1;
+        const int want = passes(p) ? 0 : 1;
         const bool ok = o.exit == want && o.contains(p.expect);
         c.expect(p.name, ok, "exit " + std::to_string(o.exit) + ", expected " + std::to_string(want) + " with: " + p.expect);
         if (ok && want == 1) ++detected;
@@ -763,14 +811,15 @@ void selfTest(Cases& c, const Context&) {
 
 int run(const Context& ctx) {
     std::optional<fs::path> gui, plantDir;
-    bool writeMd = false;
+    bool writeMd = false, docsView = false;
     for (std::size_t k = 0; k < ctx.args.size(); ++k) {
         if (ctx.args[k] == "--gui-inventory" && k + 1 < ctx.args.size()) gui = pathFromUtf8(ctx.args[++k]);
         else if (ctx.args[k] == "--plant" && k + 1 < ctx.args.size()) plantDir = pathFromUtf8(ctx.args[++k]);
         else if (ctx.args[k] == "--write-md") writeMd = true;
+        else if (ctx.args[k] == "--docs-view") docsView = true;
     }
     if (plantDir) return writePlants(*plantDir);
-    return check(ctx.root, gui, writeMd);
+    return check(ctx.root, gui, docsView, writeMd);
 }
 
 }  // namespace

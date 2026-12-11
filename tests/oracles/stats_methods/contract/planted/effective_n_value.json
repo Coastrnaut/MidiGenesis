@@ -1,0 +1,21 @@
+{
+ "method": "effective_n",
+ "planted_field": "units50_m17.value",
+ "cases": [
+  {
+   "name": "units50_m17",
+   "args": {
+    "units": 50,
+    "cluster_size": 17,
+    "icc": 0.3
+   },
+   "expect": {
+    "value": 8.62069
+   },
+   "tol": {
+    "value": "rel:1e-12"
+   },
+   "working": "50 / 5.8 = 250/29"
+  }
+ ]
+}

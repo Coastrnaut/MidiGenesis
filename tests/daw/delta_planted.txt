@@ -1,0 +1,9 @@
+# MG-1090 planted delta cases: name|before|edit|old|new|fragment
+# before: odd = the MG-1088 odd_meter schema 2 report, after = fixtures/delta/after.json. Each row changes the one
+# occurrence of old in after.json to new (<EMPTY> = remove) and expects exit 1, "edit DIFFER" and the fragment.
+# No [ or ] characters in a row: CMake lists would not split rows or fields inside brackets.
+other_note_changed|odd|Keys:0:pitch:+1|{"channel": 1, "end_ppq": 3360, "end_qn": 7.0, "muted": false, "pitch": 43, "start_ppq": 1680, "start_qn": 3.5, "velocity": 90},|{"channel": 1, "end_ppq": 3360, "end_qn": 7.0, "muted": false, "pitch": 44, "start_ppq": 1680, "start_qn": 3.5, "velocity": 90},|Bass: after note not expected: ch 1 pitch 44
+note_lost|odd|Keys:0:pitch:+1|{"channel": 1, "end_ppq": 3360, "end_qn": 7.0, "muted": false, "pitch": 43, "start_ppq": 1680, "start_qn": 3.5, "velocity": 90},|<EMPTY>|Bass: expected note missing in after: ch 1 pitch 43
+edit_missing|odd|Keys:0:pitch:+1|{"channel": 0, "end_ppq": 240, "end_qn": 0.5, "muted": false, "pitch": 61, "start_ppq": 0, "start_qn": 0.0, "velocity": 90}|{"channel": 0, "end_ppq": 240, "end_qn": 0.5, "muted": false, "pitch": 60, "start_ppq": 0, "start_qn": 0.0, "velocity": 90}|expected edit not found: Keys note 0 pitch 60 -> 61
+wrong_amount|odd|Keys:0:pitch:+1|{"channel": 0, "end_ppq": 240, "end_qn": 0.5, "muted": false, "pitch": 61, "start_ppq": 0, "start_qn": 0.0, "velocity": 90}|{"channel": 0, "end_ppq": 240, "end_qn": 0.5, "muted": false, "pitch": 62, "start_ppq": 0, "start_qn": 0.0, "velocity": 90}|expected edit not found: Keys note 0 pitch 60 -> 61
+reimport_loss|after|none|{"channel": 1, "end_ppq": 3360, "end_qn": 7.0, "muted": false, "pitch": 43, "start_ppq": 1680, "start_qn": 3.5, "velocity": 90},|<EMPTY>|Bass: expected note missing in after: ch 1 pitch 43

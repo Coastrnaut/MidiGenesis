@@ -11,4 +11,9 @@ inline std::string pathToUtf8(const std::filesystem::path& p) {
     auto u = p.u8string();
     return std::string(reinterpret_cast<const char*>(u.data()), u.size());
 }
+// Generic form ("/" separators on every platform), UTF-8 (MG-1025).
+inline std::string pathToGenericUtf8(const std::filesystem::path& p) {
+    auto u = p.generic_u8string();
+    return std::string(reinterpret_cast<const char*>(u.data()), u.size());
+}
 }  // namespace mg

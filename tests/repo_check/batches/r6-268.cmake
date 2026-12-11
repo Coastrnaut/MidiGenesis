@@ -10,6 +10,10 @@ mg_add_repo_check(NAME governance.ia_catalogue CHECK ia-catalogue
     PASS_REGULAR_EXPRESSION "ia catalogue: [0-9]+ items, [0-9]+ inventory ids covered, 0 orphans, 0 defects")
 mg_add_repo_check(NAME governance.ia_catalogue_negative CHECK ia-catalogue ARGS --self-test
     PASS_REGULAR_EXPRESSION "ia catalogue selftest: all [0-9]+ defects detected")
+# MG-1021 (R8F03-AC02): the two critical tests above read typed data only (catalogue, inventory JSON, GUI/source
+# scan, ledger Round 4 ids); the docs view of the catalogue is checked here, in the docs-view class.
+mg_add_repo_check(NAME docs.ia_catalogue_view CHECK ia-catalogue ARGS --docs-view
+    PASS_REGULAR_EXPRESSION "ia catalogue: [0-9]+ items, [0-9]+ inventory ids covered, 0 orphans, 0 defects")
 # MG-302: baseline UX inventory (was scripts/ux_inventory.py). Needs the studio enumeration tool, so it exists only in
 # builds with the Qt studio tests, as before. ux.inventory_drift runs the tool offscreen three times through
 # r6-268/ux_inventory_driver.cmake (never shown, no network, temporary settings) and fails on any drift of

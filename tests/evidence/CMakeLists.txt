@@ -159,63 +159,92 @@ endif()
 
 # MG-951/952: `mg_evidence run --entry` against run_experiment.py (the oracle) on planted roots: every Context route,
 # the planted fixture entries, preflight and result faults, the prereg form; byte-equal run folders (tests/r6/r7).
+# MG-1083c2 (Round 8): evidence.r7_run_entry, evidence.r7_run_rendering and research.r7_runner_context
+# (tests/r6/experiments.cmake) converted from tests/r6/r7/run_entry_check.py, run_rendering_check.py and
+# test_runner_context.py to the C++ program r7_run_harness (same names, labels, timeouts, RUN_SERIAL, environment,
+# fixture and pass/fail lines; assertion maps in specs/1083c2-mg-1083c2-run-entry-family-d-tests-converted/evidence/).
+# The oracle export stays the old side; the planted analyses (run_routes_analysis.py, the stand-in texts) stay Python.
+if(Python3_EXECUTABLE)
+    mg_r7_converted_test(
+        NAME evidence.r7_run_*
+        PROGRAM r7_run_harness RUNNER mg_core_tests
+        SOURCES "${PROJECT_SOURCE_DIR}/tests/r6/r7/run_harness.cpp"
+        SUBJECT_HEADERS
+        SUBJECT_LIBS
+        ALLOW_INCLUDES
+        ALLOW_LINKS
+        FIXTURES "${PROJECT_SOURCE_DIR}/tests/r6/runner/fixtures" "${PROJECT_SOURCE_DIR}/tests/r6/r7/run_routes_analysis.py"
+        OLD_HARNESS tests/r6/r7/run_entry_check.py
+        SUBPROCESS_SCRIPTS scripts/experiments/freeze.py scripts/experiments/run_experiment.py)
+endif()
 if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AND TARGET midigenesis_studio_core
    AND TARGET midigenesis)
     add_test(NAME evidence.r7_run_entry
-             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/run_entry_check.py"
+             COMMAND mg_core_tests r7_run_harness --case run_entry
                      --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
-                     --standin "$<TARGET_FILE:mg_evidence_standin_cli>")
+                     --standin "$<TARGET_FILE:mg_evidence_standin_cli>"
+                     --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${GIT_EXECUTABLE}")
     set_tests_properties(evidence.r7_run_entry PROPERTIES LABELS evidence TIMEOUT 1800 RUN_SERIAL TRUE
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
                          FIXTURES_REQUIRED r7_oracle_runner PASS_REGULAR_EXPRESSION "r7_run_entry: OK")
     add_test(NAME evidence.r7_run_rendering
-             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/run_rendering_check.py"
-                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>")
+             COMMAND mg_core_tests r7_run_harness --case run_rendering
+                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
+                     --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${GIT_EXECUTABLE}")
     set_tests_properties(evidence.r7_run_rendering PROPERTIES LABELS evidence TIMEOUT 1800 FIXTURES_REQUIRED r7_oracle_runner
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
                          PASS_REGULAR_EXPRESSION "r7_run_rendering: OK"
                          FAIL_REGULAR_EXPRESSION "r7_run_rendering: FAIL")
     # MG-953: `mg_evidence cleanroom` against evidence.py cleanroom (compare pairs, dev clean rooms, planted failures)
+    # MG-1083c5: evidence.r7_cleanroom and evidence.r7_run_all converted to `mg_core_tests r7_pipeline_harness` (declared
+    # in tests/r6/experiments.cmake; assertion maps in specs/1083c5-mg-1083c5-cleanroom-run-all-family-d-tests-converted/).
     add_test(NAME evidence.r7_cleanroom
-             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/cleanroom_check.py"
-                     --evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
-                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+             COMMAND mg_core_tests r7_pipeline_harness --case cleanroom
+                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
+                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>" --python "${Python3_EXECUTABLE}"
+                     --source "${PROJECT_SOURCE_DIR}")
     set_tests_properties(evidence.r7_cleanroom PROPERTIES LABELS evidence TIMEOUT 900
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_cleanroom: OK"
                          FAIL_REGULAR_EXPRESSION "FAIL ")
     # MG-954: `mg_evidence reproduce` against evidence.py reproduce on MG-823's planted root (reports byte for byte,
     # the run-of-record guard, committed hashes unchanged, planted failures)
+    # MG-1083c3: converted to `mg_core_tests r7_repro_harness` (declared in tests/r6/experiments.cmake beside
+    # r6_reproduce; assertion maps in specs/1083c3-mg-1083c3-reproduce-release-family-d-tests-converted/evidence/).
     add_test(NAME evidence.r7_reproduce
-             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/reproduce_check.py"
-                     --evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
-                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+             COMMAND mg_core_tests r7_repro_harness --case reproduce
+                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
+                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>" --python "${Python3_EXECUTABLE}"
+                     --source "${PROJECT_SOURCE_DIR}")
     set_tests_properties(evidence.r7_reproduce PROPERTIES LABELS evidence TIMEOUT 900
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_reproduce: OK"
                          FAIL_REGULAR_EXPRESSION "FAIL ")
     # MG-954 Part 2: `mg_evidence reproduce --track A|B|C [--causes FILE]` against reproduction-rules.md on the same
     # planted root (six planted track cases, the report unchanged by --track, refusals, one planted failing verdict)
     add_test(NAME evidence.r7_reproduce_tracks
-             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/reproduce_check.py" --tracks
-                     --evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
-                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+             COMMAND mg_core_tests r7_repro_harness --case tracks
+                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
+                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>" --python "${Python3_EXECUTABLE}"
+                     --source "${PROJECT_SOURCE_DIR}")
     set_tests_properties(evidence.r7_reproduce_tracks PROPERTIES LABELS evidence TIMEOUT 900
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_reproduce_tracks: OK"
                          FAIL_REGULAR_EXPRESSION "FAIL ")
     # MG-955: `mg_evidence release assemble|check` against evidence.py release on MG-826's planted root (manifest,
     # README and outputs byte for byte, planted assemble failures and check cases, refs unchanged)
     add_test(NAME evidence.r7_release
-             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/release_check.py"
-                     --evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
-                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+             COMMAND mg_core_tests r7_repro_harness --case release
+                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
+                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>" --python "${Python3_EXECUTABLE}"
+                     --source "${PROJECT_SOURCE_DIR}")
     set_tests_properties(evidence.r7_release PROPERTIES LABELS evidence TIMEOUT 900
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_release: OK"
                          FAIL_REGULAR_EXPRESSION "FAIL ")
     # MG-950: `mg_evidence run-all` against evidence.py run-all (dry-run plan of the registry, planted pipeline root,
     # journal cases); the resume and kill-point census for both tools is in tests/r6/experiments.cmake.
     add_test(NAME evidence.r7_run_all
-             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/run_all_check.py"
-                     --evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
-                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+             COMMAND mg_core_tests r7_pipeline_harness --case run_all
+                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
+                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>" --python "${Python3_EXECUTABLE}"
+                     --source "${PROJECT_SOURCE_DIR}")
     set_tests_properties(evidence.r7_run_all PROPERTIES LABELS evidence TIMEOUT 1800
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_run_all: OK")
 endif()
@@ -264,14 +293,31 @@ include("${CMAKE_CURRENT_LIST_DIR}/entries/CMakeLists.txt")
 
 # MG-956..959 (Round 7 OC): `mg_evidence op` against `studio.py op` (the oracle; since MG-963 the studio.py of the
 # evidence.r7_oracle_runner export, the repository's forwards to mg_evidence) on development inputs; the two tools
-# run the same steps one after the other at the same paths (tests/r6/r7/op_check.py). plan, transcript and replay start
-# the studio hosts (Qt targets), so the Qt-free core build skips them; new-experiment needs Python only.
+# run the same steps one after the other at the same paths. plan, transcript and replay start the studio hosts (Qt
+# targets), so the Qt-free core build skips them; new-experiment needs Python only.
+# MG-1083c1 (Round 8): converted from tests/r6/r7/op_check.py to the C++ program r7_op_harness (same names, labels,
+# timeouts, environment, fixture and pass/fail lines; assertion map in
+# specs/1083c1-mg-1083c1-op-family-d-tests-converted/evidence/). The oracle export stays the old side.
+if(Python3_EXECUTABLE)
+    mg_r7_converted_test(
+        NAME evidence.r7_op_*
+        PROGRAM r7_op_harness RUNNER mg_core_tests
+        SOURCES "${PROJECT_SOURCE_DIR}/tests/r6/r7/op_harness.cpp"
+        SUBJECT_HEADERS
+        SUBJECT_LIBS
+        ALLOW_INCLUDES
+        ALLOW_LINKS
+        FIXTURES "${PROJECT_SOURCE_DIR}/tests/r6/runner/fixtures"
+        OLD_HARNESS tests/r6/r7/op_check.py
+        SUBPROCESS_SCRIPTS scripts/experiments/freeze.py)
+endif()
 if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     foreach(_mg_op plan transcript replay)
         add_test(NAME evidence.r7_op_${_mg_op}
-                 COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/op_check.py" --case ${_mg_op}
+                 COMMAND mg_core_tests r7_op_harness --case ${_mg_op}
                          --evidence "$<TARGET_FILE:mg_evidence>" --bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
-                         --work "${CMAKE_BINARY_DIR}/evidence/r7_op_${_mg_op}")
+                         --work "${CMAKE_BINARY_DIR}/evidence/r7_op_${_mg_op}"
+                         --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}")
         set_tests_properties(evidence.r7_op_${_mg_op} PROPERTIES LABELS evidence TIMEOUT 1800
                              FIXTURES_REQUIRED r7_oracle_runner
                              ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
@@ -281,10 +327,106 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_studio_co
 endif()
 if(Python3_EXECUTABLE)
     add_test(NAME evidence.r7_op_new_experiment
-             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/op_check.py" --case new-experiment
-                     --evidence "$<TARGET_FILE:mg_evidence>" --work "${CMAKE_BINARY_DIR}/evidence/r7_op_new_experiment")
+             COMMAND mg_core_tests r7_op_harness --case new-experiment
+                     --evidence "$<TARGET_FILE:mg_evidence>" --work "${CMAKE_BINARY_DIR}/evidence/r7_op_new_experiment"
+                     --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}")
     set_tests_properties(evidence.r7_op_new_experiment PROPERTIES LABELS evidence TIMEOUT 600
                          FIXTURES_REQUIRED r7_oracle_runner ENVIRONMENT "MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
                          PASS_REGULAR_EXPRESSION "r7_op_new_experiment: OK"
                          FAIL_REGULAR_EXPRESSION "FAIL |r7_op_new_experiment: FAILED")
+endif()
+# MG-1110: the brief overlap audit (mg_evidence audit measure | overlap | fingerprint) on dev fixtures: rules file by
+# sha256, research goldens (text and motif), counts-only report, keyed hashes with no key leak, corpus forms.
+foreach(_mg_audit rules text motif report key corpus)
+    add_test(NAME evidence.r8_audit_${_mg_audit}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/audit"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_audit_${_mg_audit}" "-DREPO=${PROJECT_SOURCE_DIR}"
+                     "-DPY=${Python3_EXECUTABLE}" -DMODE=${_mg_audit} -P "${CMAKE_CURRENT_LIST_DIR}/audit/audit.cmake")
+    set_tests_properties(evidence.r8_audit_${_mg_audit} PROPERTIES LABELS evidence TIMEOUT 300)
+endforeach()
+# MG-1042: typed kit definitions (mg_evidence kit validate | migrate | map | scaffold) on dev fixtures; each test passes
+# on its exit status.
+foreach(_mg_kit valid invalid version migrate map nodocs scaffold)
+    add_test(NAME evidence.r8_kit_def_${_mg_kit}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_def_${_mg_kit}" "-DREPO=${PROJECT_SOURCE_DIR}"
+                     -DMODE=${_mg_kit} -P "${CMAKE_CURRENT_LIST_DIR}/kit/kit.cmake")
+    set_tests_properties(evidence.r8_kit_def_${_mg_kit} PROPERTIES LABELS evidence TIMEOUT 300)
+endforeach()
+# MG-1043: kit operation registry, plan, run, parity, overhead (mg_evidence kit operations | plan | run | parity |
+# overhead) on dev fixtures, with the planted child mg_kit_fake_child; each test passes on its exit status.
+add_executable(mg_kit_fake_child "${CMAKE_CURRENT_LIST_DIR}/kit/fake_child/fake_child.cpp")
+mg_apply_flags(mg_kit_fake_child)
+foreach(_mg_kit plan modes env generate child parity cancel overhead catalog)
+    add_test(NAME evidence.r8_kit_ops_${_mg_kit}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DCHILD=$<TARGET_FILE:mg_kit_fake_child>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_ops_${_mg_kit}"
+                     -DMODE=${_mg_kit} -P "${CMAKE_CURRENT_LIST_DIR}/kit/run.cmake")
+    set_tests_properties(evidence.r8_kit_ops_${_mg_kit} PROPERTIES LABELS evidence TIMEOUT 600)
+endforeach()
+# MG-1044: kit attempt records (mg_evidence kit lineage | verify | sanitize | recover | curate | replay | fidelity) on
+# planted records (tests/evidence/kit/records/, hand-written expected verdicts) and dev runs; exit status only.
+foreach(_mg_rec lineage verify sanitize recover curate replay fidelity_s8 fidelity_s9 seed_request refusal)
+    add_test(NAME evidence.r8_kit_rec_${_mg_rec}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_rec_${_mg_rec}" -DMODE=${_mg_rec}
+                     -P "${CMAKE_CURRENT_LIST_DIR}/kit/records.cmake")
+    set_tests_properties(evidence.r8_kit_rec_${_mg_rec} PROPERTIES LABELS evidence TIMEOUT 600)
+endforeach()
+# MG-1045: kit paired checks and the blind listening packet (mg_evidence kit check | compare | paired | packet) on
+# planted SMF listings (tests/evidence/kit/verify/, hand tables of rev10 S-1/S-2) turned into bytes by the test helper
+# mg_kit_hex2bin (no product code writes the goldens); exit status only.
+add_executable(mg_kit_hex2bin "${CMAKE_CURRENT_LIST_DIR}/kit/hex2bin/hex2bin.cpp")
+mg_apply_flags(mg_kit_hex2bin)
+foreach(_mg_ver check roundtrip compare paired faults packet boundary)
+    add_test(NAME evidence.r8_kit_ver_${_mg_ver}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DHEX2BIN=$<TARGET_FILE:mg_kit_hex2bin>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_ver_${_mg_ver}"
+                     -DMODE=${_mg_ver} -P "${CMAKE_CURRENT_LIST_DIR}/kit/verify.cmake")
+    set_tests_properties(evidence.r8_kit_ver_${_mg_ver} PROPERTIES LABELS evidence TIMEOUT 600)
+endforeach()
+# MG-1103: the 0 USD negative and positive controls (mg_evidence kit controls generate | compare). The product leg is
+# mg_evidence; the oracle leg is MG-1102's mg_oracle_lock, run as a separate process on the generated files (the
+# generator links no oracle code, evidence.r8_kit_ctl_boundary). n1n3, n2n4, p1p2 and expect need research's fixtures
+# (tests/evidence/kit/controls/briefs, briefs/p2, expect) and print "SKIPPED:" until they are committed: CTest then
+# lists them as not run, never as passed. Exit status otherwise.
+foreach(_mg_ctl n1n3 n2n4 p1p2 expect boundary dev)
+    add_test(NAME evidence.r8_kit_ctl_${_mg_ctl}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DORACLE=$<TARGET_FILE:mg_oracle_lock>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_ctl_${_mg_ctl}"
+                     -DMODE=${_mg_ctl} -P "${CMAKE_CURRENT_LIST_DIR}/kit/controls.cmake")
+    set_tests_properties(evidence.r8_kit_ctl_${_mg_ctl} PROPERTIES LABELS evidence TIMEOUT 600 SKIP_REGULAR_EXPRESSION "SKIPPED:")
+endforeach()
+# MG-1046: kit dev corpus, regress, promotion record and grouped report on the shipped dev corpus kit-dev v1, a planted
+# v2 and planted records; the test executable mg_evidence_kit_planted adds the test-only operation planted_boundary/1
+# (never in the shipped catalog). Exit status only.
+add_executable(mg_evidence_kit_planted "${CMAKE_CURRENT_LIST_DIR}/kit/promote/planted_main.cpp")
+target_link_libraries(mg_evidence_kit_planted PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_kit_planted)
+foreach(_mg_prom corpus determinism regress record drift)
+    add_test(NAME evidence.r8_kit_prom_${_mg_prom}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DPLANTED=$<TARGET_FILE:mg_evidence_kit_planted>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit" "-DRES=${PROJECT_SOURCE_DIR}/resources/kit"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_prom_${_mg_prom}" -DMODE=${_mg_prom}
+                     -P "${CMAKE_CURRENT_LIST_DIR}/kit/promote.cmake")
+    set_tests_properties(evidence.r8_kit_prom_${_mg_prom} PROPERTIES LABELS evidence TIMEOUT 600)
+endforeach()
+
+# MG-1017 (Round 8 F36): mg_evidence sources check (keys, recount, cache, claims, privacy, equivalence with
+# citations.py, caller dispositions, no network library).
+include("${CMAKE_CURRENT_LIST_DIR}/sources/CMakeLists.txt")
+# MG-1069: recipe lifecycle decisions (mg_evidence kit recipe-decide | recipe-callers, midigenesis recipes status) on run
+# folders composed by the test from the built-in recipes; every composed file is also checked by mg_oracle_recipe;
+# exit status only.
+if(TARGET midigenesis)
+    foreach(_mg_rcp promote refusals status pair retire)
+        add_test(NAME evidence.r8_kit_recipe_${_mg_rcp}
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DMG=$<TARGET_FILE:midigenesis>"
+                         "-DORACLE=$<TARGET_FILE:mg_oracle_recipe>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit"
+                         "-DEXPECT=${PROJECT_SOURCE_DIR}/tests/fixtures/recipes/first-sketch-expect.json"
+                         "-DCUSTOM=${PROJECT_SOURCE_DIR}/tests/fixtures/recipes/custom_valid.json"
+                         "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_recipe_${_mg_rcp}" -DMODE=${_mg_rcp}
+                         -P "${CMAKE_CURRENT_LIST_DIR}/kit/recipes.cmake")
+        set_tests_properties(evidence.r8_kit_recipe_${_mg_rcp} PROPERTIES LABELS evidence TIMEOUT 600)
+    endforeach()
 endif()

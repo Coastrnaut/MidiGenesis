@@ -1,0 +1,64 @@
+# MG-1033 changed-files proof: files changed by this group's commits since the last predecessor merge 912d9e941 (git diff --name-status 912d9e941 HEAD), and the forbidden-path filter
+A	specs/1033-mg-1033-capability-layout-moves-tests/analyze.md
+A	specs/1033-mg-1033-capability-layout-moves-tests/checklists/refactor.md
+A	specs/1033-mg-1033-capability-layout-moves-tests/checklists/requirements.md
+A	specs/1033-mg-1033-capability-layout-moves-tests/contracts/checks.md
+A	specs/1033-mg-1033-capability-layout-moves-tests/data-model.md
+A	specs/1033-mg-1033-capability-layout-moves-tests/evidence/catalog-diff.txt
+A	specs/1033-mg-1033-capability-layout-moves-tests/evidence/census.tsv
+A	specs/1033-mg-1033-capability-layout-moves-tests/evidence/compare.txt
+A	specs/1033-mg-1033-capability-layout-moves-tests/evidence/ctest-after-names.txt
+A	specs/1033-mg-1033-capability-layout-moves-tests/evidence/ctest-before-names.txt
+A	specs/1033-mg-1033-capability-layout-moves-tests/evidence/move-map.tsv
+A	specs/1033-mg-1033-capability-layout-moves-tests/evidence/moved-tests.txt
+A	specs/1033-mg-1033-capability-layout-moves-tests/evidence/negatives.txt
+A	specs/1033-mg-1033-capability-layout-moves-tests/evidence/related-tests.txt
+A	specs/1033-mg-1033-capability-layout-moves-tests/evidence/run-after.txt
+A	specs/1033-mg-1033-capability-layout-moves-tests/evidence/run-before.txt
+A	specs/1033-mg-1033-capability-layout-moves-tests/evidence/run-compare.txt
+A	specs/1033-mg-1033-capability-layout-moves-tests/plan.md
+A	specs/1033-mg-1033-capability-layout-moves-tests/quickstart.md
+A	specs/1033-mg-1033-capability-layout-moves-tests/research.md
+A	specs/1033-mg-1033-capability-layout-moves-tests/spec.md
+A	specs/1033-mg-1033-capability-layout-moves-tests/started.json
+A	specs/1033-mg-1033-capability-layout-moves-tests/tasks.md
+A	specs/1034-mg-1034-test-parameterization-per-test-temp/analyze.md
+A	specs/1034-mg-1034-test-parameterization-per-test-temp/checklists/isolation.md
+A	specs/1034-mg-1034-test-parameterization-per-test-temp/checklists/requirements.md
+A	specs/1034-mg-1034-test-parameterization-per-test-temp/contracts/checks.md
+A	specs/1034-mg-1034-test-parameterization-per-test-temp/data-model.md
+A	specs/1034-mg-1034-test-parameterization-per-test-temp/plan.md
+A	specs/1034-mg-1034-test-parameterization-per-test-temp/quickstart.md
+A	specs/1034-mg-1034-test-parameterization-per-test-temp/research.md
+A	specs/1034-mg-1034-test-parameterization-per-test-temp/spec.md
+A	specs/1034-mg-1034-test-parameterization-per-test-temp/started.json
+A	specs/1034-mg-1034-test-parameterization-per-test-temp/tasks.md
+A	specs/1035-mg-1035-minimal-c-fixtures-replacing-23/analyze.md
+A	specs/1035-mg-1035-minimal-c-fixtures-replacing-23/checklists/fixtures.md
+A	specs/1035-mg-1035-minimal-c-fixtures-replacing-23/checklists/requirements.md
+A	specs/1035-mg-1035-minimal-c-fixtures-replacing-23/contracts/checks.md
+A	specs/1035-mg-1035-minimal-c-fixtures-replacing-23/data-model.md
+A	specs/1035-mg-1035-minimal-c-fixtures-replacing-23/plan.md
+A	specs/1035-mg-1035-minimal-c-fixtures-replacing-23/quickstart.md
+A	specs/1035-mg-1035-minimal-c-fixtures-replacing-23/research.md
+A	specs/1035-mg-1035-minimal-c-fixtures-replacing-23/spec.md
+A	specs/1035-mg-1035-minimal-c-fixtures-replacing-23/started.json
+A	specs/1035-mg-1035-minimal-c-fixtures-replacing-23/tasks.md
+M	tests/CMakeLists.txt
+R097	tests/r6/multikey/multikey.cmake	tests/ai/multikey/multikey.cmake
+M	tests/cli/CMakeLists.txt
+R099	tests/r7/analysis_outputs/seam_table_cli.cmake	tests/cli/studio/analyze_outputs/seam_table_cli.cmake
+A	tests/cmake/MidiGenesisParamTests.cmake
+M	tests/core/CMakeLists.txt
+M	tests/fixtures/runtime-pins/record.cmake
+M	tests/governance/r7/corpus_single_reader_test.cmake
+M	tests/governance/r8/catalog_taxonomy.tsv
+A	tests/governance/r8/test-moves.tsv
+A	tests/governance/r8/test_families.cmake
+A	tests/governance/r8/test_paths.cmake
+M	tests/r6/end_user_paths/honesty-reasons.json
+A	tests/repo_check/batches/r8-g8.cmake
+R089	tests/r7/theory_fixtures/cli_tests.cmake	tests/theory/fixtures/cli_tests.cmake
+## renames (pure, R100): 44
+## forbidden paths touched (src/, docs/, .autonomy/, out/, tests/fixtures/pins-manifest.json, tests/r6/e*/recorded*, other specs/):
+none

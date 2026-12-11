@@ -58,7 +58,7 @@ docs/lab/paper/preregistration.json text eol=lf
 # RP-180 #7: the X1 census hash table is read as exact LF lines by regression.x1_census
 tests/fixtures/x1_census/** text eol=lf
 # MG-677 audit export golden: compared byte-for-byte with the LF export (sha256 recorded in the evidence)
-tests/r6/audit/export.golden.jsonl -text
+tests/ai/audit/export.golden.jsonl -text
 # MG-724 generated MGL grammar: committed bytes must equal `midigenesis mgl grammar` output (governance.r6_mgl_grammar_fresh)
 docs/mgl/grammar/* -text
 # Record fixtures (owner 2026-12-05): byte copies of recorded reports from the local-only .autonomy/evidence/
@@ -107,7 +107,7 @@ scripts/experiments/critique_templates.json text eol=lf
 # MG-743 similarity-representation goldens: compared byte-exactly with the LF report
 tests/r6/autonomy/similarity_repr/golden/*.json -text
 # MG-735 generated diagnostic registry and census table, MG-734 counterexample sample: the checkers compare exact LF bytes
-docs/mgl/grammar/diagnostics.json text eol=lf
+resources/mgl/diagnostics.json text eol=lf
 docs/lab/engineering/rounds/round6/mgl-diagnostic-quality.md text eol=lf
 tests/r6/mgl/roundtrip/counterexamples/* text eol=lf
 
@@ -184,3 +184,7 @@ tests/r6/*/fixtures/MANIFEST.json -text
 # `mg_evidence fixtures e32 --check` (research.r6_e32_fixtures) compares them byte for byte with their regeneration
 tests/fixtures/r6/album-reuse/** -text
 tests/fixtures/r6/album-briefs/** -text
+# MG-1109 scoped request goldens: T_S/T_W template bytes and their sha256 are compared exactly (LF)
+tests/fixtures/scoped/** -text
+# CR-11 coverage index: research's byte-exact copy; its SHA-256 in docs/lab/engineering/backlog/README.md
+docs/lab/engineering/backlog/coverage-index.tsv -text

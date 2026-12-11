@@ -1,0 +1,53 @@
+{
+  "schema": "mg.kit.order_golden/1",
+  "generator": "mg.kit.order/1",
+  "master_seed": 20261209,
+  "seeds": [
+    1
+  ],
+  "note": "Written by an independent Python SplitMix64 (not the C++ under test) for plans/eight-arm.json over briefs/three.json.",
+  "briefs": [
+    {
+      "brief_index": 0,
+      "order": [
+        "w",
+        "a",
+        "c",
+        "d",
+        "s-nolock",
+        "s",
+        "r0",
+        "b"
+      ],
+      "brief_seed": "6448692906623239159"
+    },
+    {
+      "brief_index": 1,
+      "order": [
+        "w",
+        "s-nolock",
+        "r0",
+        "a",
+        "b",
+        "c",
+        "s",
+        "d"
+      ],
+      "brief_seed": "10057728621256004707"
+    },
+    {
+      "brief_index": 2,
+      "order": [
+        "d",
+        "w",
+        "s-nolock",
+        "c",
+        "s",
+        "a",
+        "b",
+        "r0"
+      ],
+      "brief_seed": "2847907720587102456"
+    }
+  ]
+}

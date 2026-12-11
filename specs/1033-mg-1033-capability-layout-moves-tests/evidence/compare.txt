@@ -1,0 +1,8 @@
+before 2105 tests, after 2108 tests; added 3, removed 0
+ADDED governance.r8_test_families
+ADDED governance.r8_test_families_selftest
+ADDED governance.r8_test_temp_reset
+moved tests compared 51, property/command differences after path normalisation 0
+
+# SC-001 attribution (T015): the 3 added names are MG-1034's registrations (tests/cmake/MidiGenesisParamTests.cmake and tests/repo_check/batches/r8-g8.cmake), registered between the two listings; without them the lists are equal:
+moves alone: 0 names added, 0 removed (2105 = 2105)
