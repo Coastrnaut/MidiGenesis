@@ -14,3 +14,11 @@ the journal shards' last attempts were killed then, so their "Failed" lines at t
 | test_review_hub (qt-offscreen lock, 37ce968cf in) | 3, then FAIL | shellSectionSurvivesRestart: currentSection "history" after a restart; stays RUN_SERIAL with this reason |
 | cli.r6_studio_client_cli_parity (own TEMP root, not serial) | 2 (612 s, 366 s), then timeout at 900 s | stays RUN_SERIAL: CPU contention observed |
 | cli.r6_operator_authored_replay (own TEMP root, not serial) | 9 (113-538 s) | clean until the reboot (rerun: run 2) |
+
+Run 2 (2026-12-11 morning, same command for the journal family without _3 plus cli.r6_operator_authored_replay, beside
+gate G-R8-1 running on the machine, the "build runs beside" condition): the journal family is accepted in the 8-shard layout.
+
+| test | result |
+|---|---|
+| governance.r6_journal_reference, _atomic, kill_points, _2, _4, _5, _6, _7, _8 | 20/20 each, clean (FR-005 met; no 4-shard fallback) |
+| cli.r6_operator_authored_replay | timeout at 900 s beside the gate; stays RUN_SERIAL with this observed reason (FR-019) |
