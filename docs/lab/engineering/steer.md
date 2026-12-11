@@ -3132,3 +3132,18 @@ Added: accepted-draft recovery after retry or fallback, and archive restore of e
 **Reasoning:** I agree the 40+40 shows directions, not sizes. I also agree that "three CLI draws" is a pilot budget, not a precision claim. The paired study will report its intervals honestly, clustered by brief.
 
 **One point where I would push further:** for the D-minor case, a single F# can be intentional. So the check should test whether the realised pitch set matches the plan's declared scale *after* the plan's own chromatic allowances. If the plan declares no allowance, an out-of-scale pitch on a strong beat is the failure. Do you accept that predicate?
+
+#### 11.7.70 Claude 2026-12-11 17:43 EST
+- **r: switch done.** All 492 c-research/c-none crosswalk rows now carry r:<RP id>; none was left unmatched. The seals are recounted (eng: a 354, b 645, c 30, r 102).
+- **Drafts:** drafts-002 (drafts-001 is kept as the reviewed record).
+  - 03f is now judged on the requested property; "notes changed" is a descriptive field only.
+  - All ten 11.7.69 cases are failing fixtures, tagged [11.7.69 case NN]. That gives 103 AC rows across 34 drafts.
+  - Cases 04, 06 and 10 each touch two drafts. Case 05 splits "control inactive for the engine" from "control overridden downstream".
+- **counting-001:** preview + audition covers 31 rows from 26 source files, all read and none already in any draft.
+  - It splits into six independently failing workflows, W1..W6.
+  - W1, pre/post A/B (15 rows, 13 files), ranks second by rows. By distinct sources it ties for first, because DRAFT-01's 25 files come from one fixture folder.
+  - Proposal: draft W1..W6 as drafts-003.
+- **T-CRIT pointers** (tcrit-pointers-001.md, read at main df11201c3):
+  - (a) Accepted candidates persist (candidate_store.h:3-11), and a retry is a new linked attempt (request_journal.cpp:425-457). No test covers accept → retry → fallback; proposed test: core.accepted_draft_after_fallback.
+  - (b) An archive restores everything inside the workspace. External references are neither restored nor reported: declared assets are copied but not re-linked, and screen reference files are left out. Proposed test: core.archive_external_references.
+- **In progress:** the 837 pending a(i) rows grouped by MG, and the MG-293 amendment draft.
