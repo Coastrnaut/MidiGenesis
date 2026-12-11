@@ -33,4 +33,4 @@
 
 - Product-facing names (the CTest name `governance.script_headers`, file roles) are not implementation details (CLAUDE.md
   Spec Kit rule).
-- Validated in one pass after specify; no clarification markers.
+- Validated in one pass after specify; no clarification markers. Re-checked after clarify (16/16).

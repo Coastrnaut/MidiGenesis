@@ -26,6 +26,30 @@ programming skills, with no regex knowledge needed.
 - RP-227 (`research/paper` `docs/lab/research-review-audit/rp-227/`): the same 121 `scripts/experiments` sites route to
   this feature; checker parts route to MG-1166.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: What counts as a header comment, and what program checks it? → A: The file's first non-blank lines are a comment
+  block (CMake `#`, Python `#` after an optional shebang, or a module docstring) of at least one line that does not
+  only repeat the file name; checked by a new `script-headers` subcommand of the existing Qt-free C++ repository
+  checker (`mg_repo_check script-headers --root DIR`), registered as `governance.script_headers` with a negative
+  companion `governance.script_headers_negative` over planted files under `tests/governance/script_headers/planted/`.
+- Q: Where is the exempt list kept and how is it built? → A: One plain text file
+  `tests/governance/script_headers/exempt.txt`, one `path<TAB>reason` line per file (reasons: frozen, registration,
+  lane, record), written by hand at implement from the `*frozen.json` files, the registration list in
+  `tools/ledger/repath.cpp` and the running lanes' driver lists; the check fails when a listed path does not exist and
+  reports every exempt file it skipped.
+- Q: Does "split gate.cmake into named functions" require moving code? → A: No. The file already defines its steps as
+  functions (33 at this base); the requirement is that its header lists every function with a one-line purpose and the
+  check compares the list with the definitions. Any further split is optional and must keep the gate's existing tests
+  and a planted-feature dry run unchanged.
+- Q: Which work packets are in this feature's delivery? → A: WP1-WP4 at delivery; WP5-WP10 stay in a deferred list with
+  their RP-226 retention rule and trigger and land as later amendments or follow-up ids when the rule ends, so the
+  feature can pass without waiting on R4-R10.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a new contributor who opens a CMake script or an experiment script for the first time, the engineering
@@ -133,8 +157,8 @@ planted feature gives the same step list and logs before and after.
 - **FR-003**: `cmake/gate.cmake` MUST list every function it defines in its header comment with a one-line purpose, and
   the list MUST match the defined functions exactly.
 - **FR-004**: CTest `governance.script_headers` MUST check FR-001..FR-003 and fail naming the file and rule; it MUST
-  include planted failures (no header, 121-line step script, gate function missing from the header list) checked by a
-  negative companion test.
+  include planted failures (no header, 121-line step script, gate function missing from the header list) checked by
+  `governance.script_headers_negative`; it runs as `mg_repo_check script-headers`.
 - **FR-005**: WP1 MUST remove `scripts/experiments/smf.py` and re-point its two prose readers, after a fixed-string
   search shows no importer on the removal commit.
 - **FR-006**: WP2, WP3 and WP4 (step scripts `e02`, `e31`, `e63`, `e11`, `e13`, `e48`, `e10`, `e29`, `e52`, `e57`) MUST
@@ -144,7 +168,9 @@ planted feature gives the same step list and logs before and after.
   recorded in the spec's deferred list with its rule and trigger. Each move to C++ gives byte-identical outputs on dev,
   synthetic and planted inputs, with the old side loaded from a git export of the old revision.
 - **FR-008**: The feature MUST NOT edit any file named in any `*frozen.json`, the registration list, a running lane's
-  binaries or scripts, or a dated record; such files are on an exempt list the check reads and reports.
+  binaries or scripts, or a dated record; such files are on the exempt list
+  `tests/governance/script_headers/exempt.txt` (path and reason per line), which the check reads and reports; a listed
+  path that does not exist fails the check.
 - **FR-009**: No new Python file is added; new logic goes to existing C++ commands (`studio`, `mg_evidence`) per CLAUDE.md.
 - **FR-010**: The check itself MUST use plain string steps (no regular expressions).
 
