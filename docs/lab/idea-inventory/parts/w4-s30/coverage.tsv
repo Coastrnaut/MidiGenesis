@@ -1,0 +1,2 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/evidence/literature/screening-redteam-C08.csv	325828	70d610509f86d04f3dc3ae312a52a02786ac09ebccd5bde5ca945e2463f733f5	yes (lines 1-1617, every record)	R-IDEA-23000..R-IDEA-23007

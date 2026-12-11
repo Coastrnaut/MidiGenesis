@@ -1,1 +1,1 @@
-last_fully_read docs/lab/round6/tools/validate_round6.py:954  next 5
+last_fully_read docs/lab/round7/baseline-readiness-note.md:161  next 6

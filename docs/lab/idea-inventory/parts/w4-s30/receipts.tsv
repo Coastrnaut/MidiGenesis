@@ -1,0 +1,2 @@
+pin	path	blob	line_ranges_read	interpretation	ideas
+f91f77541	docs/lab/paper/evidence/literature/screening-redteam-C08.csv	60672f900c625ae93e688ba0c20c4ba7c5d7da7d	1-17; 18-247; 248-487; 488-727; 728-967; 968-1207; 1208-1417; 1418-1617	Red-team literature screening log for claim C08 (symbolic exchange fidelity), reasons R1-R4: one row per candidate work with stance, include or exclude and exclusion reason; mostly title/abstract noise, a few opposing works unread for access.	R-IDEA-23000..R-IDEA-23007
