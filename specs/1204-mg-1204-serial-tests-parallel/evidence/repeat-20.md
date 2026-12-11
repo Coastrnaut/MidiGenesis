@@ -37,3 +37,20 @@ No gate held gate.lock when the token was taken.
 
 Every max stays well under the unchanged timeouts (900 s for the shards, 300 s for test_review_hub). No test goes
 back to RUN_SERIAL.
+
+## Attempt 3, beside a gate (2026-12-11 16:36-17:03 EST, build 4c94ee193) - pass (T016)
+
+The 8 shards only, same command. gate.lock was held for the whole run: the gate at 69bdf1c16 (started 15:48 EST) at
+the request, and the gate at ae136d00c (started 16:44 EST) at the end. ctest: "100% tests passed out of 8", rc 0,
+1588.4 s wall.
+
+| test | runs passed | mean (s) | max (s) |
+|---|---|---|---|
+| cli.r6_studio_client_cli_parity | 20/20 | 16.7 | 22.1 |
+| cli.r6_studio_client_cli_parity_2 | 20/20 | 17.9 | 22.7 |
+| cli.r6_studio_client_cli_parity_3 | 20/20 | 63.4 | 301.4 |
+| cli.r6_studio_client_cli_parity_4 | 20/20 | 15.6 | 20.5 |
+| cli.r6_operator_authored_replay | 20/20 | 46.7 | 156.9 |
+| cli.r6_operator_authored_replay_2 | 20/20 | 46.5 | 161.3 |
+| cli.r6_operator_authored_replay_3 | 20/20 | 46.6 | 162.7 |
+| cli.r6_operator_authored_replay_4 | 20/20 | 17.1 | 22.3 |
