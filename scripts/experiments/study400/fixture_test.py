@@ -303,12 +303,9 @@ def main():
         check("check item 1: --t-cut %s -> exit 2, nothing written" % why, rc == 2 and not os.path.exists(results + "/bad-tcut.json"))
     crlf = root + "/records-crlf"
     fresh(crlf)
-    write(crlf, ".gitattributes", "* text
-")
+    write(crlf, ".gitattributes", "* text" + chr(10))
     with open(crlf + "/manifest.txt", "wb") as f:
-        f.write(text.encode("utf-8").replace(b"
-", b"
-"))
+        f.write(text.encode("utf-8").replace(bytes([10]), bytes([13, 10])))
     commit(crlf, OLD, "crlf manifest", autocrlf="true")
     rc, _ = run("extract_profile.py", "--repo", repo, "--manifest-repo", crlf, "--manifest", "HEAD:manifest.txt", "--t-cut", T_CUT,
                 "--model", MODEL, "--out", results + "/profile-crlf.json")
