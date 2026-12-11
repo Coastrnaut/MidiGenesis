@@ -1,1 +1,1 @@
-last_fully_read docs/lab/prompt-kit/test-protocol.md:1  next 19
+last_fully_read docs/lab/reference/architecture/boundaries.md:70  next 29

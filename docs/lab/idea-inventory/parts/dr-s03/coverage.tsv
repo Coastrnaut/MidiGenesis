@@ -1,0 +1,2 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/process/cleanup-2026-12/lab-inventory.csv	443196	82bad9d987853d391ec8638f2b79f26a6ef8629a62c7032b995b76b69f780d92	yes (direct read at f91f77541, lines 1-2662, every row and every field)	R-IDEA-40300, R-IDEA-40301, R-IDEA-40302, R-IDEA-40303, R-IDEA-40304

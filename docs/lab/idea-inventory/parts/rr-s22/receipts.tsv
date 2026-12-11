@@ -36,3 +36,4 @@ f91f77541	docs/lab/songs2/deephouse_after_hours_H.mgl	e642f12be95863be3e35656d7a
 f91f77541	docs/lab/songs2/melody.py	58ea7966013f452a8d1c87c401a6abde1c680fd6	1-33	Lab helper: melody metrics over all named melody tracks merged (prototype mirroring analysis.cpp)	R-IDEA-32307
 f91f77541	docs/lab/songs2/neosoul_slow_hours_E.mgl	6154392da7bd9a6ef1302e8fada4a9063e98ed97	1-18	Lab MGL song (songs2 E version: VOX lead from antecedent_consequent engine, extended chords)	none new: generated output of docs/lab/songs2/build.py
 f91f77541	docs/lab/songs2/neosoul_slow_hours_H.mgl	94bd867ee1caaa9d92f7eddb61e98c4933eaaba7	1-21	Lab MGL song (songs2 H version: verse and chorus THEMEs on separate LEAD tracks)	none new: generated output of docs/lab/songs2/build.py
+f91f77541	docs/lab/songs/fit.py	7fd1f1ea4570d07eaee35104b3b4e4d5a7501e99	1-60	Lab helper: per-track melody-chord fit of a compiled .mgproj (chord-tone time, strong-beat chord tones, in-scale time, range)	R-IDEA-32299

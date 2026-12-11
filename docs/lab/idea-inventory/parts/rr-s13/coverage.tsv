@@ -17,3 +17,13 @@ docs/lab/prompt-kit/06-s5-critique-diff.md	5678	eb55dff23b4711f0be2470081f2d29a1
 docs/lab/prompt-kit/07-pairwise-judge.md	3380	830b494c4f7545010dddc20281b263ecad85886820c0939886b204dcd4202143	yes	2
 docs/lab/prompt-kit/README.md	171	742b9faf8382a1760acb8013f9d6d8aa67035fa5035f631d69e166a5f6a4eb8f	yes	0
 docs/lab/prompt-kit/test-protocol.md	178	d8376b7d234b11e015139349f0f5bbdcbbb46698795a2ab9ba2ac82cf9808417	yes	0
+docs/lab/reference/README.md	2007	8f5f3e49b342c72907c4bacb3687d491cf23a50d5d81e880273deb1701bc52e6	yes	0
+docs/lab/reference/architecture/adr/0001-qt-free-network-free-core.md	1090	2d3e43c157fdbf1f10779b5fcdea8eb3541e86de9bb81926d8909e28290ea620	yes	1
+docs/lab/reference/architecture/adr/0002-mgl-in-core.md	628	7b02423b7ead19ca5ce3d2b917d3a15e59e185b0474238c9b679bd4a21ed8f75	yes	1
+docs/lab/reference/architecture/adr/0003-orchestration-state-in-core.md	748	f24b0b25f1d607cdc4318a4f0052c945aa1ea33e53f34c6bc1bb8b557f221f43	yes	1
+docs/lab/reference/architecture/adr/0004-provider-transport-in-service-layer.md	922	9e78f7c064022adfbe52574a0c0e87a4301ace0152cd451265a1503790f3ad7a	yes	1
+docs/lab/reference/architecture/adr/0005-mcp-tool-service-process.md	933	6654d43ce8a05ece2f33a7e130c42c8d0d7dcc8936dfc3b214cc9f09e7417783	yes	1
+docs/lab/reference/architecture/adr/0006-cli-and-studio-composition.md	838	73da1752cb0784e48206fcce72d95e9db106fb241f5025e68a7f78ac16e86ba5	yes	1
+docs/lab/reference/architecture/adr/0007-unified-provider-factory.md	3396	943c649194969eea986bcd4157b546703e94ec713ad6d092d310940488ef8546	yes	1
+docs/lab/reference/architecture/adr/0008-workspace-single-authority.md	2642	e7b0e0d1a8583bc3cb7fa146360ca0dfe1fcfd83058764d420d8abaea94ce76b	yes	1
+docs/lab/reference/architecture/boundaries.md	5598	156a6cbcc52147e47b7db73f01357f1a184311683d2185f70fb26cf34ccaf96c	yes	1
