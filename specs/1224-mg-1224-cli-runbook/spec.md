@@ -1,131 +1,106 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: CLI backend runbook (MG-1224)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1220-1224-cli-lanes` (group D of the Claude Code CLI experiment backend)
 
-**Created**: [DATE]
+**Created**: 2026-12-11
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger MG-1224 (cli-runbook): "The runbook's commands match the help output of the built tools (docs check)."
+Source: `docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md` feature D5. Owner rulings Q2-Q8 (PM relay
+17:40 EST 2026-12-11, "yea approved as recommended") and the CLAUDE.md offline-default amendment of 2026-12-11.
+
+**Dependency note (pipelined)**: MG-1209 (group A, the auth preflight) and MG-1215 (group C, `mg_real_run --backend cli`)
+are not on this branch. The runbook describes them in plain sentences and gives no command line for them until they
+land; the docs check covers only the commands that exist on this branch (`mg_evidence`, `mg_repo_check`).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - An operator runs a CLI lane from one page (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+An operator (the lead, the PM or a driver author) needs one short page that says, in plain English, when a lane may use
+the Claude Code CLI, which checks run before and during the lane, which commands to type, and what the records mean.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: the owner's rulings are spread over CLAUDE.md, the research amendment and several specs; an
+operator who misses one can pool cells, switch silently or touch credentials.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a reader with basic programming skills follows the page without needing regex knowledge; every
+command line on it is accepted by the built tools' help.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the runbook, **When** a reader looks for the owner's rules, **Then** the page names each of Q2-Q8 in one
+   sentence each, with the source.
+2. **Given** the runbook, **When** a reader looks for the switch, the guard, the field check, the pooling check and the
+   repo check, **Then** each has one command block.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The page cannot drift from the tools (Priority: P1)
 
-[Describe this user journey in plain language]
+A docs check reads the runbook's command blocks and compares every `mg_evidence` and `mg_repo_check` line with the help
+output of the built tools; a renamed command or option makes the check fail with the line named.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the real runbook passes; a planted runbook with an unknown command, an unknown option or an
+unknown repo check fails, each naming the line.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the real runbook and the built tools, **When** the check runs, **Then** it prints
+   `cli-runbook: OK commands=N` with N equal to the number of checked command lines (at least 6).
+2. **Given** a planted line `mg_evidence lane-switch announce --lane T1 --bogus x`, **When** the check runs on it,
+   **Then** it fails naming the line and `--bogus`.
+3. **Given** a planted `mg_evidence no-such-command`, or `mg_repo_check no-such-check`, **When** the check runs,
+   **Then** it fails naming the line.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A command line continued over several lines with a trailing `\`: the parts are joined before checking.
+- Placeholder values in capitals (`FILE`, `DIR`, `L`) are values, not options; only words starting with `--` are options.
+- `--json` is accepted for every `mg_evidence` command (global option).
+- A runbook with no checked command lines fails (a check over nothing proves nothing).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The runbook MUST live at `docs/lab/engineering/runs/cli-backend-runbook.md`, be at most about 150 lines, and
+  use plain English that needs no regex knowledge.
+- **FR-002**: It MUST state the owner rules Q2 (explicit CLI lanes only; in-app path never), Q3 (weekly usage +5 points or
+  85%; per-cell turn and time caps), Q4 (switch only when named in advance, announced, attempt 2 of the same cell), Q5
+  (separate arm, never pooled, CLI version per cell), Q6 (never read, copy or log Claude Code credentials), Q7
+  (transcripts only in out/ run folders, hashes recorded), Q8 (isolation flags recorded per cell), plus never `--bare`
+  and refusal when an API-key variable is set.
+- **FR-003**: It MUST give one command block each for `lane-switch announce`, `lane-switch guard`, `backend-fields`,
+  `backend-check` and `mg_repo_check cli-auth`, and name what each refusal means.
+- **FR-004**: It MUST list what the cell record fields mean and the four minimum cannot-match items.
+- **FR-005**: It MUST describe the MG-1209 preflight and the MG-1215 `--backend cli` run in sentences, marked pending,
+  with no command line until they land.
+- **FR-006**: A docs check MUST read every fenced code block of the runbook, take each line (joining `\` continuations)
+  that starts with `mg_evidence ` or `mg_repo_check `, and for `mg_evidence` find the longest command name from
+  `mg_evidence --help` that the line's words start with and require every `--option` on the line to appear in that
+  command's usage text (or be `--json`); for `mg_repo_check` require the subcommand to appear in `mg_repo_check list`
+  and every option to appear in `mg_repo_check --help`.
+- **FR-007**: The check MUST print `cli-runbook: OK commands=N` on success and, on failure, one line per defect naming
+  the runbook line number and the unknown word; it MUST fail when no command line is found.
+- **FR-008**: The check MUST be a CTest test `docs.r8_cli_runbook` (label docs) with a planted-defects self-test
+  `docs.r8_cli_runbook_selftest`; it runs the built tools' help only, never a lane, a provider or the real `claude`.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Runbook**: the Markdown page.
+- **Checked command line**: one `mg_evidence` or `mg_repo_check` line inside a fenced block.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The real runbook passes with at least 6 checked command lines.
+- **SC-002**: 3 of 3 planted defects (unknown command, unknown option, unknown repo check) fail with the line named.
+- **SC-003**: The page states all 7 owner rulings Q2-Q8 and the two auth rules.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The tools' help output is the source of truth for names (MG-1023 help contract for mg_evidence; mg_repo_check usage
+  and `list`).
+- The page is engineering-owned (docs/lab/engineering/).
