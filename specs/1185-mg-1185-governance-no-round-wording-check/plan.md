@@ -1,113 +1,71 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: governance.no_round_wording check
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/specs` (spec folder `specs/1185-mg-1185-governance-no-round-wording-check`) | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1185-mg-1185-governance-no-round-wording-check/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add `mg_repo_check round-wording --check` on top of MG-1184's matcher and allow-list reader (same source file, same
+shared files in `docs/lab/history-words/`). It compares each area's live line and path counts with the committed
+ratchet `docs/lab/history-words/engineering-ratchet.tsv`, fails above, hints below, refuses a ratchet value raised
+against a base revision, and `--lower-ratchet` rewrites the file only downwards. Two build-independent CTest entries:
+`governance.no_round_wording` (real tree) and `governance.no_round_wording_planted` (planted fixtures).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 in `mg_repo_check` (standard library only)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-1184 (matcher, allow-list union, `mg_ledger registration-paths`); git (`ls-files`, `show REV:path`, `diff --name-only`)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: `docs/lab/history-words/engineering-ratchet.tsv` (engineering-owned; research edits only its docs/lab row)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: the two CTest entries above, labelled governance, in the Release suite, gate and three CIs
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS CI
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: repository check
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: same bound as MG-1184 (under 30 s full tree)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: read-only except `--lower-ratchet`; no regex or wildcard in rules files; holdout never read; one allow-list (no second list)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one mode of an existing subcommand, one ratchet file, one planted fixture set, two CTest entries
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS | C++20 only |
+| II Deterministic | PASS | sorted output, counts from the tracked list |
+| V Test-first evidence | PASS | planted pass/fail fixtures (FR-008) before the real-tree entry |
+| VI Honest claims | PASS | ratchet values are measured, never hand-raised |
+| VII Provenance | PASS | allow-list reasons required; registration paths untouched |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1185-mg-1185-governance-no-round-wording-check/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/no-round-wording-check.md
+└── tasks.md
+
+tools/repo_check/checks/round_wording.cpp          # --check, --lower-ratchet (MG-1184 file)
+docs/lab/history-words/engineering-ratchet.tsv     # ratchet rows
+tests/governance/r8/round_wording_check/           # planted fixtures (own allow-list, ratchet, tree)
+tests/governance/r8/round_wording.cmake            # two CTest entries added beside MG-1184's
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: extend MG-1184's subcommand rather than a new one, so both use one matcher and one allow-list.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Phase outputs
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/no-round-wording-check.md](contracts/no-round-wording-check.md), [quickstart.md](quickstart.md)
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Post-design Constitution Check
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
