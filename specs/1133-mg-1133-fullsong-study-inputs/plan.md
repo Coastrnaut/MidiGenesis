@@ -49,8 +49,8 @@ real_validation test tool (Qt, never mg_core)
    tool_use; legacy texts unchanged without a brief.
 6. **Tool-turn bound**: `o.toolLoop.maxIterations = toolTurns` on every tool_use run; dry run `iteration_bound` uses it.
 7. **Records**: `brief`, `seed`, `form`, `tool_turns`, `final_turn_without_tools`, `instruction_shared`,
-   `instruction_tools_only` (study mode only for the last two and brief; `tool_turns` on tool_use runs only, so the
-   legacy result keeps its keys... see research R4).
+   `instruction_tools_only`. `brief`, `seed` and the two sentences only in study mode, `tool_turns` on tool_use runs,
+   `form` and `final_turn_without_tools` always (result.json is outside the MG-1127 golden, research R4).
 
 ## Project Structure
 
