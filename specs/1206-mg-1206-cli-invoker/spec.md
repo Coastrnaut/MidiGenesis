@@ -123,7 +123,9 @@ collects its output until it ends.
 1. **Given** an empty model or an alias such as `opus`, **When** the command line is built, **Then** it is refused
    (`cli.model_invalid`): only a full model id starting with `claude-` is accepted.
 2. **Given** a system prompt over 24,000 bytes, **Then** `cli.prompt_too_long` and nothing starts.
-3. **Given** a program path that does not exist, **Then** the result is `cli.start_failed` and no folder is left behind.
+3. **Given** a program path that does not exist, **Then** nothing is started and no folder is left behind: the MG-1209 auth
+   preflight refuses it as `cli.binary_unreadable` (it hashes the program file first); a program that exists but cannot be
+   started gives `cli.start_failed`.
 4. **Given** a work root inside a git repository, **Then** `cli.cwd_in_repo` and nothing starts.
 5. **Given** the flag report says `--max-turns` is absent, **When** a turn cap is requested, **Then** `--max-turns` is not
    passed and the run result records `max_turns: not_controlled_by_cli`; when present, `--max-turns N` is passed.
@@ -179,7 +181,8 @@ collects its output until it ends.
   caller and report its SHA-256; without one, nothing is written outside the cell folder.
 - **FR-010**: The argument and environment builders MUST be Qt-free (core library); only the process start lives in the
   Qt service layer. The invoker MUST read no credential file.
-- **FR-011**: A program that cannot be started gives `cli.start_failed` with no folder left behind.
+- **FR-011**: A program that exists but cannot be started gives `cli.start_failed`; a program file that cannot be read is
+  refused earlier by the MG-1209 preflight as `cli.binary_unreadable`. In both cases no folder is left behind.
 - **FR-012**: The user prompt MUST reach the child only on standard input (never as an argument); the system prompt only as
   the `--system-prompt` argument (see Clarifications).
 

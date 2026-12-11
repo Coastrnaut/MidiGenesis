@@ -45,3 +45,7 @@ Note (2026-12-11, MG-1209 in the same group): the T004 planted-variable case now
 (AWS_SECRET_ACCESS_KEY, MY_SERVICE_TOKEN_SECRET, OPENAI_API_KEY, GITHUB_API_KEY); Claude Code auth variables are refused
 before the start by the MG-1209 preflight (tests/qt/test_claude_cli_preflight.cpp), and a missing program is refused as
 `cli.binary_unreadable` by the preflight's program hash before the start (T009 case updated; still no folder left).
+
+## Phase 7: Convergence
+
+- [X] T012 Align US3/AC3 and FR-011 in specs/1206-mg-1206-cli-invoker/spec.md with the MG-1209 preflight (missing program refused as `cli.binary_unreadable` before the start; `cli.start_failed` kept for a program that exists but cannot start) per US3/AC3, FR-011 (contradicts)
