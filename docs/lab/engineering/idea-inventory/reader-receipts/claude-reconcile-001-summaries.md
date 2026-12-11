@@ -61,3 +61,7 @@ Conflicts: none.
 Batch 15: 50 paths, MG-185.json through MG-234.json, 50 rows.
 Outcomes: agree 50, claude-only 0, codex-only 0, conflict 0.
 Conflicts: none.
+
+Batch 16: 50 paths, MG-235.json through MG-284.json, 50 rows.
+Outcomes: agree 49, claude-only 1, codex-only 0, conflict 0.
+Conflicts: none.
