@@ -73,7 +73,7 @@ MG_TEST_MAIN(shell_recovery_check) {
     RecoveryFacts n;
     n.name = "C:\\Users\\someone\\Music\\missing";
     CHECK(recoveryMessage("production.no_parent", n).cause == "The folder missing does not exist.");
-    n.name = "/home/someone/out/my-song/";
+    n.name = "/srv/out/my-song/";
     CHECK(recoveryMessage("production.exists", n).cause == "A folder named my-song is already there, so nothing was replaced.");
     n.name = "Lofi";
     CHECK(recoveryMessage("shell.simple.genre", n).cause == "The style Lofi is not one the studio knows.");
