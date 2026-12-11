@@ -38,8 +38,8 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   driver). `MG_QUIET_WINDOW` and `MG_PROTECTED_ROOTS` are test overrides only.
 - Lead decision 2026-12-10 (reversible): exit codes follow the MG-1023 table. Driver: 0 run ended normally, 7 refused
   to stop, start or resume (`ne6.halt.unknown_children`, `ne6.lock_held`), 5 study-level halt on a failed journal
-  replay (`ne6.halt.journal_replay`). Operator scan: 0 no hits, 5 hits found, 2 usage, 3 a missing or unreadable
-  input. 1 is only an internal error. This replaces the earlier driver exits 3 and 4 and the scan's rc 1 and rc 2.
+  replay (`ne6.halt.journal_replay`). Operator scan: 0 no hits, 5 hits found, 2 usage, 7 a missing or unreadable
+  input (refused). 1 is only an internal error. This replaces the earlier driver exits 3 and 4 and the scan's rc 1 and rc 2.
 
 ## User Scenarios & Testing *(mandatory)*
 

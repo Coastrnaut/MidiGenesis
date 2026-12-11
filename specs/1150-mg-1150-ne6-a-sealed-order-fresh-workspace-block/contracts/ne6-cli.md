@@ -1,6 +1,6 @@
 # Contract: `mg_evidence ne6` (MG-1150)
 
-Qt-free, no network. Exit codes (MG-1023 table): 0 done, 7 refused (a `ne6.*` code printed as `error <code>: <message>`), 2 usage, 3 io,
+Qt-free, no network. Exit codes (MG-1023 table): 0 done, 7 refused (a `ne6.*` code printed as `error <code>: <message>`), 2 usage,
 1 internal error only.
 
 ## `mg_evidence ne6 check-order --order FILE --sealed-sha256 HEX`

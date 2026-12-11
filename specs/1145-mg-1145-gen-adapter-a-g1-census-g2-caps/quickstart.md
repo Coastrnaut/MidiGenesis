@@ -23,7 +23,7 @@ mg_real_run gen-census --out <run-folder>/gen-census.json <MG-1133 T-arm options
 
 Expected: exit 0, one JSON file; `failed_conditions` empty; every entry lists its tools with both digests. Running it
 twice gives byte-equal files. Exit 5 means a limit or offerability failure (listed in the file); exit 7 means a quiet
-window or protected path refusal (nothing written; the code is on stderr); exit 2 usage, exit 3 io (MG-1023 table).
+window or protected path refusal (nothing written; the code is on stderr); exit 2 usage (MG-1023 table).
 
 ## What research reviews
 

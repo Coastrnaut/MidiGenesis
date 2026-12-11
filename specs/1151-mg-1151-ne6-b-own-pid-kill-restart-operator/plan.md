@@ -36,7 +36,7 @@ block reservation through the MG-1079 journal API):
    `mg_evidence ne6-operator-scan --run <dir> --console <file> --fields <list>` scans every file in the run's operator
    folder plus the captured console for the whole names of the pinned Q field list (`tests/fixtures/ne6/q-fields.txt`,
    sha256 pinned in the test) as JSON keys or `name=value` / `name: value` text; rc 0 with `0 hits`, rc 5 naming
-   `file:line:field` for each hit, rc 2 on usage, rc 3 on an unreadable input (MG-1023 table) (FR-006, FR-007).
+   `file:line:field` for each hit, rc 2 on usage, rc 7 on a missing or unreadable input (MG-1023 table) (FR-006, FR-007).
 
 The CTest `ne6.kill_restart_hold` runs the driver on the mock adapter with the transport spy (0 sends) through a test
 kill hook (inert unless given): it kills the child at each of the four crash points and kills the driver while it holds

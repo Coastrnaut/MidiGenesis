@@ -43,7 +43,7 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   `MG_PROTECTED_ROOTS` are test overrides only (environment variables are not machine-wide across agent shells).
 - Lead decision 2026-12-10 (reversible): exit codes follow the MG-1023 table: 0 pass, 5 fail (census written with a
   failed condition), 7 refusal (quiet window, protected path, a cap refusal that stops a run before its first send),
-  2 usage, 3 io, 1 only for an internal error. This replaces the earlier exit 3 for failed conditions and refusals.
+  2 usage, 1 only for an internal error. This replaces the earlier exit 3 for failed conditions and refusals.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -148,7 +148,7 @@ code before any send; a planted over-bound tool result and a request beyond the 
 - **FR-011**: All tests MUST use planted tool sets and the transport spy (0 real sends); tests that run requests (US2) use the mock adapter, and the census builds no adapter at all.
 - **FR-012**: `real_validation gen-census` MUST use the MG-1023 exit table: 0 when the census is written and every
   limit and offerability condition holds, 5 when the census is written with a failed condition (listed in the
-  document), 7 when the run was refused before start (FR-005), 2 on a usage error, 3 on an io failure and 1 only for an
+  document), 7 when the run was refused before start (FR-005), 2 on a usage error and 1 only for an
   internal error; it MUST refuse every option outside its own row, including
   key-file, share, provider, mock and dry-run options.
 - **FR-013**: The census MUST hold names, counts, settings and hashes only: no prompt text, no key material and no

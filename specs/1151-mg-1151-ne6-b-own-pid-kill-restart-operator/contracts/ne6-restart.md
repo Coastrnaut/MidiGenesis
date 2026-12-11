@@ -23,7 +23,7 @@
 | held request at resume | `cell=<id> stopped: held request` | no send, hold kept |
 
 Exit codes (MG-1023 table): 0 run ended normally, 7 refused to stop, start or resume, 5 study-level halt (journal
-replay failed), 2 usage, 3 io, 1 internal error only.
+replay failed), 2 usage, 1 internal error only.
 
 ## `mg_evidence ne6-operator-scan`
 
@@ -32,7 +32,7 @@ replay failed), 2 usage, 3 io, 1 internal error only.
 - Scans every regular file under `<run dir>/operator/` and the console file.
 - Hit: a whole field name from the list as a JSON object key, or followed by optional spaces and `=` or `:`.
 - rc 0, stdout `ne6-operator-scan: 0 hits in <n> files`; rc 5, one line per hit `<file>:<line>: <field>`; rc 2 on a
-  missing option; rc 3 when an input is missing or unreadable (message names it) (MG-1023 table).
+  missing option; rc 7 when an input is missing or unreadable (message names it) (MG-1023 table).
 
 ## CTest `ne6.kill_restart_hold` cases (mock adapter, transport spy)
 

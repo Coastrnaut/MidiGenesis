@@ -33,7 +33,7 @@ No NEEDS CLARIFICATION remained in the Technical Context. Each decision below is
 
 - **Decision**: a POST_BUILD step runs `HashSources.cmake`, writing `mg_oracle_ne5.sources` beside the binary: one
   line `<sha256>  <path relative to the source root>` per source, sorted by path. At run time the endpoint reads its
-  own binary through `argv[0]` (made absolute with `std::filesystem`; refused with exit 3 when it does not name an
+  own binary through `argv[0]` (made absolute with `std::filesystem`; refused with exit 7 when it does not name an
   existing file) and the manifest beside it. `endpoint_hash = sha256("ne5-endpoint-v1\n" + binary_sha256 + "\n" +
   sources_sha256 + "\n")`; all three values go into every report and `--identity` prints them.
 - **Rationale**: FR-003 names both the binary and the sorted source list; relative paths keep the hash independent of

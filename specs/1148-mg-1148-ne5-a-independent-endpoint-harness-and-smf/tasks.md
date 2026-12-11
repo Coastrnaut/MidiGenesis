@@ -78,8 +78,8 @@ three lines twice.
   binary_sha256 + "\n" + sources_sha256 + "\n")` using `tests/oracles/fileformat/sha256.h`; standard C++20 only
 - [ ] T011 [US1] Write `tests/oracles/ne5/main.cpp`: argument parsing for `--identity` and `--song/--out`
   (contracts/ne5-cli.md); `--identity` prints `binary_sha256=`, `sources_sha256=`, `endpoint_hash=` lines; every
-  refusal prints one `ne5: refused: <reason>` stderr line and exits with nothing written: 2 usage, 3 unreadable
-  identity or input, 7 refusal (MG-1023 table)
+  refusal prints one `ne5: refused: <reason>` stderr line and exits with nothing written: 2 usage, 7 every
+  refusal including an unreadable identity or input (MG-1023 table)
 - [ ] T012 [US1] Write `tests/oracles/ne5/Register.cmake` and include it from `tests/oracles/CMakeLists.txt`:
   `mg_add_oracle_target(mg_oracle_ne5 SOURCES ne5/main.cpp ne5/ne5.cpp fileformat/smf.cpp fileformat/tuples.cpp
   fileformat/sha256.cpp metric_family/json.cpp)`; POST_BUILD `HashSources.cmake` writing

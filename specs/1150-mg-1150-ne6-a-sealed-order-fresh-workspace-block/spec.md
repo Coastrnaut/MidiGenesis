@@ -45,7 +45,7 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   `--protected-roots FILE` become optional test overrides (as are the environment variables `MG_QUIET_WINDOW` and
   `MG_PROTECTED_ROOTS`).
 - Lead decision 2026-12-10 (reversible): exit codes follow the MG-1023 table: 0 done, 7 every refusal (the `ne6.*`
-  code tells them apart), 2 usage, 3 io, 1 only for an internal error. This replaces the earlier exit 1 for refusals.
+  code tells them apart), 2 usage, 1 only for an internal error. This replaces the earlier exit 1 for refusals.
 
 ## User Scenarios & Testing *(mandatory)*
 

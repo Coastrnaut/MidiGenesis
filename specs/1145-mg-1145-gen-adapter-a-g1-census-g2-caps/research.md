@@ -74,6 +74,6 @@ All decisions are reversible lead defaults (autonomous run, CLAUDE.md "never sto
 - Decision (lead decision 2026-12-10, reversible): the MG-1023 table. 0 census written and all limits met; 5 census
   written with a failed condition (cap exceeded, a study tool not offerable, name collision); 7 refused before start
   (quiet window, protected path; nothing written) and a cap refusal that stops a run before its first send; 2 usage
-  (unknown option, bad value, key or share option given); 3 io; 1 only for an internal error.
+  (unknown option, bad value, key or share option given); 1 only for an internal error.
 - Rationale: one exit table across the Round 8 commands; fail and refusal stay distinguishable by code.
 - Alternatives: real_validation's older 0/2/3 meaning (ready/usage/blocked), rejected by the lead decision.

@@ -9,7 +9,7 @@
 | endpoint_hash | hex string (64) | sha256 of `"ne5-endpoint-v1\n" + binary_sha256 + "\n" + sources_sha256 + "\n"` |
 
 Source manifest `mg_oracle_ne5.sources`: one line per source, `<sha256>  <path relative to source root>`, sorted by
-path, LF line ends. A missing manifest or binary stops the run with exit 3 (io), never an empty hash.
+path, LF line ends. A missing manifest or binary is a refusal (exit 7), never an empty hash.
 
 ## Song input (`ne5-song-v1`)
 
@@ -59,6 +59,6 @@ Tracks with no note events that are not in the role map are ignored and listed u
 
 ## Verdict states
 
-`pass` (zero failures, exit 0) or `fail` (one or more failures, exit 5). Path and overwrite refusals and a bad
-`song_id` exit 7, usage errors exit 2 and an unreadable identity or input exits 3; all of them write nothing (MG-1023
+`pass` (zero failures, exit 0) or `fail` (one or more failures, exit 5). Path and overwrite refusals, a bad
+`song_id` and an unreadable identity or input exit 7, usage errors exit 2; all of them write nothing (MG-1023
 table).

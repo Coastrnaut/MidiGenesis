@@ -36,8 +36,8 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   added planted NE5' endpoint variant, FR-002, SC-001) is accepted by the lead.
 - Lead decision 2026-12-10 (reversible): exit codes follow the MG-1023 table: 0 verdict pass; 5 verdict fail (reports
   written); 7 refusal with nothing written (an existing report file, a path with a `MidiGenesis-out` or `r6-holdout`
-  component, a bad `song_id`); 2 usage (unknown or missing argument); 3 io (unreadable song file, binary or source
-  manifest); 1 only for an internal error. This replaces the earlier exit 1 for a fail and exit 2 for every refusal.
+  component, a bad `song_id`, an unreadable song file, binary or source manifest); 2 usage (unknown or missing argument); 1 only
+  for an internal error. This replaces the earlier exit 1 for a fail and exit 2 for every refusal.
 - Lead decision 2026-12-10 (reversible): quiet windows and protected roots follow the one machine-wide convention
   (MG-1145, MG-1152): the marker file `.claude/worktrees/build-tokens/quiet-window` in the main checkout, with
   protected roots listed in it or in the sibling `protected-roots.txt`. NE5' runs here only through its CTest tests on
@@ -158,7 +158,7 @@ hand-written expected multiset byte for byte after the header line (whose endpoi
 - **FR-008**: NE5' MUST read only its named inputs (the song input file, the SMF it names, its own binary and source
   manifest) and MUST make no network connection, no provider call and no write outside its output folder. It MUST
   stop with nothing written and one stderr line when either report file already exists (exit 7), when an argument
-  is missing or unknown (exit 2), or when its identity cannot be read (exit 3) (contracts/ne5-cli.md, MG-1023 table).
+  is missing or unknown (exit 2), or when its identity cannot be read (exit 7) (contracts/ne5-cli.md, MG-1023 table).
 - **FR-009**: In this feature NE5' MUST run only through its CTest tests on repository fixtures; it MUST NOT be run on
   study core or extension cells (design v6.9 §11), and its tests follow the lane rule that CTest runs and gates do not
   start while the machine-wide quiet-window marker `.claude/worktrees/build-tokens/quiet-window` exists in the main

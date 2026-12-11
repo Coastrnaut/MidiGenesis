@@ -21,7 +21,7 @@ real_validation gen-census --out PATH [MG-1133 arm options: tool subset, --tool-
   `MG_PROTECTED_ROOTS` (`;`-separated) replaces the protected-root list.
 - Writes exactly one file at `--out` (data-model.md "Census"); exit 0 when `failed_conditions` is empty, exit 5
   otherwise (the file is still written so research can read the failure).
-- Exit codes (MG-1023 table): 0 pass, 5 fail (failed condition), 7 refusal, 2 usage, 3 io, 1 internal error only.
+- Exit codes (MG-1023 table): 0 pass, 5 fail (failed condition), 7 refusal, 2 usage, 1 internal error only.
 
 ## Request gate (GEN route only)
 
