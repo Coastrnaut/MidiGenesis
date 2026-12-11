@@ -122,11 +122,6 @@ Stream readCliStream(const std::vector<std::string>& lines, const std::string& p
     return s;
 }
 
-Json strings(const std::vector<std::string>& v) {
-    Json a = Json::array();
-    for (const auto& x : v) a.push(x);
-    return a;
-}
 }  // namespace
 
 int loopTurnBudget(const ai::ToolLoopOptions& opts) { return std::clamp(opts.maxIterations, 1, 32); }

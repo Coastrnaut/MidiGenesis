@@ -10,8 +10,11 @@
 #include <QFile>
 #include <QProcess>
 #include <QProcessEnvironment>
+#include <memory>
+#include <optional>
 #include <cstdio>
 #include <iostream>
+#include <iterator>
 #include <string>
 
 #include "bridge_protocol.h"
@@ -20,7 +23,7 @@ using namespace mg;
 using namespace mg::clibridge;
 
 namespace {
-void emit(const Json& e) {
+void emitEvent(const Json& e) {
     const std::string s = e.dump() + "\n";
     std::fwrite(s.data(), 1, s.size(), stdout);
     std::fflush(stdout);
@@ -127,7 +130,7 @@ MG_TEST_MAIN_ARGS(cli_bridge_fake_claude, int argc, char** argv) {
     const std::string resume = argAfter(argc, argv, "--resume");
     if (!resume.empty()) {  // final turn without tools
         init["tools"] = Json::array();
-        emit(init);
+        emitEvent(init);
         Json a = Json::object();
         a["type"] = "assistant";
         Json m = Json::object();
@@ -140,8 +143,8 @@ MG_TEST_MAIN_ARGS(cli_bridge_fake_claude, int argc, char** argv) {
         c.push(t);
         m["content"] = c;
         a["message"] = m;
-        emit(a);
-        emit(resultEvent("success", false, script["resume_final"].asString(), 1, session));
+        emitEvent(a);
+        emitEvent(resultEvent("success", false, script["resume_final"].asString(), 1, session));
         return 0;
     }
 
@@ -154,14 +157,14 @@ MG_TEST_MAIN_ARGS(cli_bridge_fake_claude, int argc, char** argv) {
         for (const auto& t : (*listed)["result"]["tools"].asArray()) tools.push(cliToolName(t["name"].asString()));
     for (const auto& extra : script["init_extra_tools"].asArray()) tools.push(extra);
     init["tools"] = tools;
-    emit(init);
+    emitEvent(init);
 
     const auto& turns = script["turns"].asArray();
     int turn = 0, callNo = 0;
     for (const auto& st : turns) {
         if (turn >= maxTurns) {
             mcp.stop();
-            emit(resultEvent("error_max_turns", true, "", turn, session));
+            emitEvent(resultEvent("error_max_turns", true, "", turn, session));
             return 0;
         }
         ++turn;
@@ -191,7 +194,7 @@ MG_TEST_MAIN_ARGS(cli_bridge_fake_claude, int argc, char** argv) {
         }
         m["content"] = c;
         a["message"] = m;
-        emit(a);
+        emitEvent(a);
         Json userContent = Json::array();
         for (const auto& [id, call] : calls) {
             Json params = Json::object();
@@ -215,11 +218,11 @@ MG_TEST_MAIN_ARGS(cli_bridge_fake_claude, int argc, char** argv) {
         Json um = Json::object();
         um["content"] = userContent;
         ue["message"] = um;
-        emit(ue);
+        emitEvent(ue);
     }
     if (turn >= maxTurns) {
         mcp.stop();
-        emit(resultEvent("error_max_turns", true, "", turn, session));
+        emitEvent(resultEvent("error_max_turns", true, "", turn, session));
         return 0;
     }
     mcp.stop();
@@ -238,8 +241,8 @@ MG_TEST_MAIN_ARGS(cli_bridge_fake_claude, int argc, char** argv) {
     c.push(t);
     m["content"] = c;
     a["message"] = m;
-    emit(a);
-    emit(resultEvent("success", false, script["final"].asString(), turn, session));
+    emitEvent(a);
+    emitEvent(resultEvent("success", false, script["final"].asString(), turn, session));
     (void)stdinText;
     return 0;
 }

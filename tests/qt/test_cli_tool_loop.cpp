@@ -4,6 +4,7 @@
 // Contract: specs/1212-mg-1212-cli-tool-loop-runner/contracts/cli-loop-record.md.
 #include "mg_test_main.h"
 #include <QDir>
+#include <algorithm>
 #include <QFile>
 #include <QtTest>
 
@@ -196,7 +197,7 @@ private slots:
         out = runCliToolLoop(startRequest(), cellTools(), opts, runnerOptions("long.json"), inv2);
         QVERIFY(out.result.ok);
         QCOMPARE(out.result.text, std::string("{\"final\":true}"));
-        QCOMPARE(out.result.finalTurn, FinalTurn::Answered);
+        QVERIFY(out.result.finalTurn == FinalTurn::Answered);
         QCOMPARE(out.record["final_turn"].asString(), std::string("resumed_without_tools"));
         QCOMPARE(inv2.invocations.size(), std::size_t{2});
         const auto& resumeArgs = inv2.invocations[1].args;
