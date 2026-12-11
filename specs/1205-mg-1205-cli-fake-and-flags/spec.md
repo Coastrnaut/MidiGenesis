@@ -162,7 +162,7 @@ from the report, not from a hard-coded assumption.
   the environment variables it received (credential-named variables with the value `[redacted]`, see Clarifications),
   and the length in bytes of the prompt read from its input.
 - **FR-003**: The fake MUST support the modes, chosen by `FAKE_CLAUDE_MODE`: `replay` (default), `hang` (replay then wait
-  without exiting), `silent_hang` (wait without output), `exit:N` (replay then exit with code N) and `slow:D` (wait D
+  without exiting), `silent_hang` (wait without output), `exit:N` (replay then exit with code N, an integer 0..255) and `slow:D` (wait D, an integer 0..60000,
   milliseconds before each line).
 - **FR-004**: The fake MUST answer `--help` with a fixed help text that lists every flag of the flag table, and `--version`
   with the fixed text `0.0.0-fake (Claude Code fake)`, exiting 0 in both cases without reading input or writing a record.
