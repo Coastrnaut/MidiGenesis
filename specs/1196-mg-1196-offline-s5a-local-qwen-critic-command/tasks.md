@@ -7,7 +7,7 @@ never read.
 
 ## Phase 1: Setup
 
-- [ ] T001 Record before evidence in `specs/1196-mg-1196-offline-s5a-local-qwen-critic-command/evidence/runner-before/`: the runner's facts text and S5a prompt for each dev fixture song (runner's offline dry path, no send)
+- [ ] T001 Record before evidence in `specs/1196-mg-1196-offline-s5a-local-qwen-critic-command/evidence/runner-before/`: the facts text and S5a user text that the runner's current helpers produce for each dev fixture song, captured by a small offline test harness that calls those helpers on the fixture's measurement output (never by running `real_validation fullsong --dry-run`, which CLAUDE.md forbids as a no-send probe)
 
 ## Phase 2: Foundational (one shared source)
 
