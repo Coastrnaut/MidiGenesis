@@ -553,11 +553,11 @@ Limitations that block nothing (for example REV-04's six raw-only numbers) are n
 | 11 | Packaging fixes: path clean-up, W3C line for `xml.xsd`, optional Qt note | REV-15; XR-24 | Any paper package | None | Research |
 | 12 | The two links with no review | REV-09 (REV-02 acceptance) | Neither; disclose if untraced at X06 | None | Research |
 | 13 | Empty `neto2026.pdf` in MG-doc | REV-01 | Neither | Owner | PM to the owner |
-| 14 | Independent oracles and controls: MG-1102 (S-2, S-7), MG-1103 (S-10); placements in MG-1037, 1044, 1045, 1047, 1049, 1050 | REV-10 | 400 USD study (before any outcome is scored) | Round 8 | Engineering |
+| 14 | Independent oracles and controls: MG-1102 (S-2, S-7), MG-1103 (S-10); placements in MG-1037, 1044, 1045, 1047, 1049, 1050 | REV-10 | 400 USD study (before any outcome is scored) | Feature backlog: MG-1102, MG-1103 | Engineering |
 | 15 | S-9 and S-11 protocol clauses (fidelity pass rules; oracle-product acceptance rule) | REV-10 | 400 USD study protocol | Item 14 designs | Research |
 | 16 | Metric validity study with an independent oracle (CS-8); REV-12's 8 gaps | REV-12, REV-14 | 400 USD study endpoints | Item 14 | Research and engineering |
 | 17 | Owner's 11 questions; budget choice (raise CS-1 n or fund one second study); P08 reviewer approval | REV-14 | 400 USD study registration | Owner, reviewer | Owner via PM |
-| 18 | Independent-host reproduction and a byte-reproducible build (F27 notes, no MG id) | REV-13 | 400 USD study reproduction claims | Round 8 | Engineering |
+| 18 | Independent-host reproduction and a byte-reproducible build (F27 notes, no MG id) | REV-13 | 400 USD study reproduction claims | Feature backlog (current engineering work) | Engineering |
 | 19 | Licence items 1-4, 7, 8 (missing licence fields, MIDI Association documents, provider terms per key) | REV-15 | 400 USD study artifact release | None | Research; provider terms PM |
 | 20 | Disposition of the 56 sweep works, first the partial contradiction of C05 | Literature sweep | Neither for X06; study design input | Research-lead read | Research |
 | 21 | Read RP-001 (source S085) and confirm the SMF analysis of REV-17 leftover fixes, section 1 | REV-17 (`rev17-leftover-fixes.md`) | Neither | Owner adds the PDF | Research |

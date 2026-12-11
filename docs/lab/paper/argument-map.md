@@ -174,7 +174,7 @@ Check line.
 | C19 | RP-136 | Provenance makes the deterministic part auditable; a library screen flags near-literal overlap at an unmeasured error rate; not overlap-risk assessment | checked: review-round5-C19 (pass; adversarial-review.md Round 2) |
 | C20 | RP-137 | Pinned artifacts, stable interfaces and recorded trails can make the deterministic offline path (seeded generation, MGL compilation, export, metrics) re-executable and inspectable (X1: one machine, one build; X8: 183 recorded LLM plans identical across two builds); LLM results recorded, not reproducible; repetition is not replication, robustness or correctness | RP-157 answered; round-5 review confirmed |
 
-## Known weak points the evidence round must address
+## Known weak points the evidence work must address
 - **C04-R4:** blocked, with no study.
 - **Thin reasons:** 36 reasons have only 2 verified links, and C04-R4 has none.
 - **No direct evidence:** 35 reasons have no direct link. Their support is by analogy from databases, code agents,

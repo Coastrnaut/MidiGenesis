@@ -405,7 +405,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Change.** `studio album links` with a stated null, and an album record from `auto album`.
 - **Acceptance.** On dev fixtures, link rate, chance rate and difference are reported, byte-identical on repeat.
 - **Status.** H-NR. Deferred by the PM to Round 7; no backlog row.
-- **Placement.** Later round (album work is secondary, rev18 priority 7-7).
+- **Placement.** Feature backlog, later (album work is secondary, rev18 priority 7-7).
 - **Blocks 400 USD study.** No.
 
 ### FB-031 Verified third key profile (`as`) and estimator accuracy
