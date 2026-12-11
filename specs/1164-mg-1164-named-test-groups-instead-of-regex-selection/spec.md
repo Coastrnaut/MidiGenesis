@@ -30,6 +30,31 @@ drafts the rewrite and confirms the final text with the owner in the lead sessio
 (2026-12-10 18:11 EST): the repository must be readable with plain English and basic programming skills, with no regex
 knowledge needed.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: What are the group names? → A: One label `governance_docs` on every test whose name starts with `governance.` or
+  `docs.`; tier labels `tier_fast`, `tier_gate`, `tier_extended`, `tier_release` (none contained in another); one test
+  preset per Release configure preset named `<configure-preset>-governance-docs` (for example
+  `windows-msvc-release-governance-docs`); the existing full and core presets keep their names and exclude by the
+  `governance_docs` label.
+- Q: How is the `governance_docs` label kept in step with the test names? → A: The check compares, with a plain
+  "starts with" test, the set of registered tests named `governance.*`/`docs.*` with the set carrying the label; any
+  difference fails and is listed.
+- Q: What replaces the gate's free-form feature pattern (`GATE_TEST_REGEX`)? → A: `GATE_TEST_LIST`, a file with one
+  exact test name per line (blank lines and `#` comment lines ignored), or `GATE_TEST_LABEL` with one plain label;
+  passing the old variable stops the gate with a message naming the replacement.
+- Q: Which docs count as "maintained" for the scan? → A: Repository-root `*.md`, `docs/**` outside `docs/lab/`, the
+  engineering-owned docs/lab files listed in RP-227 `doc-patterns.tsv` (the 10 files, held as a plain path list next to
+  the check), and CLAUDE.md engineering sections (everything except the "Research lead" section); `specs/` folders are
+  records and are not scanned.
+- Q: Where is the before/after selection evidence kept? → A: One sorted test-name list per affected preset, before and
+  after, written to the feature's evidence folder with a diff count per preset; the diff counts (all 0) are quoted in
+  the change record.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a contributor or agent who needs to run "the governance and docs tests" or one test tier, the lead who
@@ -146,6 +171,18 @@ new command.
   the command to run it, so research can cite stable names.
 - **FR-012**: The check MUST have planted failing fixtures for each scanned file kind (preset, CMake script, workflow,
   maintained doc) and a planted label-containment case.
+- **FR-013**: The group names MUST be: label `governance_docs` (every test named `governance.*` or `docs.*`, no
+  other), labels `tier_fast`, `tier_gate`, `tier_extended`, `tier_release`, and test presets
+  `<configure-preset>-governance-docs` for each Release configure preset.
+- **FR-014**: The check MUST fail when the set of tests named `governance.*`/`docs.*` (compared with "starts with")
+  differs from the set carrying the `governance_docs` label, listing each difference.
+- **FR-015**: The gate MUST accept `GATE_TEST_LIST` (file of exact names, one per line, blank and `#` lines ignored) or
+  `GATE_TEST_LABEL` (one plain label); `GATE_TEST_REGEX` MUST stop the gate with a message naming the replacement.
+- **FR-016**: "Maintained docs" for the scan MUST be repository-root `*.md`, `docs/**` outside `docs/lab/`, the 10
+  engineering-owned docs/lab files from RP-227 held as a plain path list beside the check, and CLAUDE.md except its
+  "Research lead" section; `specs/` folders MUST NOT be scanned.
+- **FR-017**: The before/after evidence MUST be one sorted name list per affected preset before and after, with a diff
+  count per preset, in the feature's evidence folder.
 
 ### Key Entities
 
@@ -172,8 +209,8 @@ new command.
   switched; MG-1036's dependency-aware selection keeps working because it selects by name list, not pattern.
 - Plain label filtering in CTest still matches substrings; FR-004 makes that equal to exact matching for the group
   labels.
-- "Maintained engineering docs" means the engineering-owned list in RP-227 `doc-patterns.tsv` plus docs outside
-  docs/lab that are not frozen or dated records.
+- "Maintained docs" is defined in FR-016 (the RP-227 engineering-owned list plus docs outside docs/lab that are not
+  records).
 - Research repoints its own docs (round6/prompts.md, paper/baseline.md, CLAUDE.md research section via RP-236) after
   this feature lands; this feature does not edit them.
 - No product build, runtime or ledger behaviour changes; only test selection and documentation.

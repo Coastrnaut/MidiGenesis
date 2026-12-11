@@ -35,4 +35,4 @@
   cites) and constitution-mandated constraints (Qt-free core, offline default, no manual DAW steps) are not
   implementation details (CLAUDE.md Spec Kit rule).
 - File paths and line numbers in the Input describe today's state for reviewers; the requirements state behaviour. SC-005 names a command because the command text itself is the user-facing outcome.
-- Validated in one pass after specify; no clarification markers (16/16).
+- Validated in one pass after specify; no clarification markers (16/16). Re-checked after clarify (16/16).
