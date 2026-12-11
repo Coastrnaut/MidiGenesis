@@ -1,0 +1,2 @@
+row_key	reader	source_path	lines	summary	subtype	rationale	reopen_if
+docs/lab/paper/reviews.md:380-382:research:R-IDEA-7606	research	docs/lab/paper/reviews.md	380-382	Read RP-001 source S085 once the owner adds the PDF and confirm the SMF note-off analysis against it	c-research	Route already cites RP-001; addendum: Read RP-001 source S085 once the owner adds the PDF and...	owner rules on the RP-001 item this row raises (S085)

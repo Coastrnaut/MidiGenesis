@@ -1,0 +1,2 @@
+row_key	reader	source_path	lines	summary	subtype	rationale	reopen_if
+docs/lab/paper/archive/review-wave1/agents.md:37-41,111:research:R-IDEA-7835	research	docs/lab/paper/archive/review-wave1/agents.md	37-41,111	Grammar- or JSON-schema-constrained decoding arm for the local Qwen (LM Studio) path, compared with validate-after-generation	c-research	Route already cites RP-219; addendum: Grammar- or JSON-schema-constrained decoding arm for the local Qwen (LM Studio)...	a recorded RP-219 run contradicts or settles this row (agents.md)

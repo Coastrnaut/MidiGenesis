@@ -1,0 +1,2 @@
+row_key	reader	source_path	lines	summary	subtype	rationale	reopen_if
+docs/lab/round6/tools/r6_themes.py:55:research:R-IDEA-5233	research	docs/lab/round6/tools/r6_themes.py	55	Theme T8 Export fidelity: research hypothesis "Every export difference is enumerated in a drop report and confirmed by two comparison methods (E07)"	c-research	Route already cites RP-218; addendum: Theme T8 Export fidelity: research hypothesis "Every export difference is enumerated...	RP-218 closes without covering this row (T8)
