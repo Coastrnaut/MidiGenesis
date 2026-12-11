@@ -134,14 +134,17 @@ text contains it.
 
 - **FR-001**: A parsed Claude response MUST keep its thinking, redacted_thinking, text and tool_use blocks in their
   original order, with every field of the thinking and redacted_thinking blocks unchanged, whenever it contains at least
-  one thinking or redacted_thinking block.
+  one thinking or redacted_thinking block. A refusal or a parse failure clears the preserved blocks together with the
+  text and tool calls.
 - **FR-002**: A response without thinking or redacted_thinking blocks MUST keep no preserved blocks, so every later
   request is built exactly as before.
 - **FR-003**: The tool loop MUST carry a response's preserved blocks onto the assistant turn it appends to the
   conversation, for tool_use turns, pause_turn turns and the end-of-loop turn.
 - **FR-004**: The Claude request builder MUST send an assistant turn with preserved blocks back as those blocks, in
   order and unchanged, when the turn's text equals the concatenation of the preserved text blocks and its tool calls
-  equal the preserved tool_use blocks (id, name and input).
+  equal the preserved tool_use blocks (id, name and input). "Unchanged" means every field of every block has an equal
+  value (strings byte for byte, the input object equal as JSON); the order of keys inside a block follows the JSON
+  writer and is not part of the contract.
 - **FR-005**: When the preserved blocks no longer match the turn's text or tool calls, the builder MUST send the
   thinking and redacted_thinking blocks first, in their original order, followed by the text and tool_use blocks built
   as before.
