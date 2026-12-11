@@ -1,0 +1,13 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-23500	docs/lab/paper/evidence/literature/screening-redteam-C14.csv:106,163,217,218,220,697,877,892,981,990:w4-s35	a:MG-647	-
+R-IDEA-23501	docs/lab/paper/evidence/literature/screening-redteam-C14.csv:2,5,7,16,31,93,714,721,722,723,731,741,744,910,911,912,1005:w4-s35	b:new	-
+R-IDEA-23502	docs/lab/paper/evidence/literature/screening-redteam-C14.csv:336,427,466,697,1043,1045,1047,1081,1124,1171,1175,1228:w4-s35	c	propose:record music-bounded quality-diversity descriptors as a candidate study or decline it
+R-IDEA-23503	docs/lab/paper/evidence/literature/screening-redteam-C14.csv:660,1286,1348,1356:w4-s35	b:MG-782	-
+R-IDEA-23504	docs/lab/paper/evidence/literature/screening-redteam-C14.csv:521,609,1218,1221,1223,1226,1257:w4-s35	b:new	-
+R-IDEA-23505	docs/lab/paper/evidence/literature/screening-redteam-C14.csv:2,3,5,8,9,31,186,399,404,1286:w4-s35	c	propose:record lawful-copy search or exclusion reasons for paywalled C15 works in the review record
+R-IDEA-23506	docs/lab/paper/evidence/literature/screening-redteam-C15.csv:204,216,5:w4-s35	b:new	-
+R-IDEA-23507	docs/lab/paper/evidence/literature/screening-redteam-C15.csv:5,70,123,139,172:w4-s35	b:new	-
+R-IDEA-23508	docs/lab/paper/evidence/literature/screening-redteam-C15.csv:268,270,336,370,375,377,655:w4-s35	a:MG-770	-
+R-IDEA-23509	docs/lab/paper/evidence/literature/screening-redteam-C15.csv:235,237,311,532,546,604,656:w4-s35	b:MG-783	-
+R-IDEA-23510	docs/lab/paper/evidence/literature/screening-redteam-C15.csv:697,750,901,925,926,927,928,929,932,940:w4-s35	b:new	-
+R-IDEA-23511	docs/lab/paper/evidence/literature/screening-redteam-C15.csv:204,268,311,604,655,750,926,928,929:w4-s35	c	propose:record lawful-copy search or exclusion reasons for paywalled C15 works in the review record

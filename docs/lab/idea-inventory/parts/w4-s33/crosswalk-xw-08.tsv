@@ -1,0 +1,19 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-23300	docs/lab/paper/evidence/literature/screening-redteam-C11.csv:54:w4-s33	c	propose:record a crossed model-by-harness design as a candidate study or decline it
+R-IDEA-23301	docs/lab/paper/evidence/literature/screening-redteam-C11.csv:74,911,912,913:w4-s33	c	propose:record multi-wording, repeated-run local vs remote comparison as a candidate study or decline it
+R-IDEA-23302	docs/lab/paper/evidence/literature/screening-redteam-C11.csv:86:w4-s33	c	propose:record a same-weights local vs hosted run as a candidate study or decline it
+R-IDEA-23303	docs/lab/paper/evidence/literature/screening-redteam-C11.csv:283,916:w4-s33	b:new	-
+R-IDEA-23304	docs/lab/paper/evidence/literature/screening-redteam-C11.csv:915,916:w4-s33	c	-
+R-IDEA-23305	docs/lab/paper/evidence/literature/screening-redteam-C11.csv:396,918,464:w4-s33	b:new	-
+R-IDEA-23306	docs/lab/paper/evidence/literature/screening-redteam-C11.csv:481,790,498:w4-s33	b:new	-
+R-IDEA-23307	docs/lab/paper/evidence/literature/screening-redteam-C11.csv:626,914,917,170:w4-s33	b:MG-1155	-
+R-IDEA-23308	docs/lab/paper/evidence/literature/screening-redteam-C11.csv:602,684,564,568:w4-s33	c	propose:record a two-coder agreement check of failure categories as research work or decline it
+R-IDEA-23309	docs/lab/paper/evidence/literature/screening-redteam-C11.csv:705,706,720:w4-s33	b:new	-
+R-IDEA-23310	docs/lab/paper/evidence/literature/screening-redteam-C11.csv:9,15,38,83,92,102,104,224,235,408,427,439,464,498,505,562,584,585,587,613,639,646,686,705,706,734:w4-s33	c	propose:record lawful-copy search or exclusion reasons for paywalled C12 works in the C12 review record
+R-IDEA-23311	docs/lab/paper/evidence/literature/screening-redteam-C12.csv:22,27,31,121,186:w4-s33	b:MG-778	-
+R-IDEA-23312	docs/lab/paper/evidence/literature/screening-redteam-C12.csv:226,227,319:w4-s33	c	propose:record adaptive vs fixed per-role budget allocation as a candidate study or decline it
+R-IDEA-23313	docs/lab/paper/evidence/literature/screening-redteam-C12.csv:368,658,353,365,393,449:w4-s33	b:new	-
+R-IDEA-23314	docs/lab/paper/evidence/literature/screening-redteam-C12.csv:490,520,684,685,686,687,688,689,690,691:w4-s33	b:new	-
+R-IDEA-23315	docs/lab/paper/evidence/literature/screening-redteam-C12.csv:593,596,581,582,594,601,603,608:w4-s33	b:new	-
+R-IDEA-23316	docs/lab/paper/evidence/literature/screening-redteam-C12.csv:567:w4-s33	b:new	-
+R-IDEA-23317	docs/lab/paper/evidence/literature/screening-redteam-C12.csv:2,5,6,7,11,12,15,17,19,20,23,24,124,196,202,289,295,353,370,393,440,443,449,464,477,484,488,494,505,543,547,551,560,567,581,594,614,615,616,617,624,625,641,642,654,660,671:w4-s33	c	propose:record reading or bearing notes for the deferred budget-claim works in the review record
