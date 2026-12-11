@@ -119,9 +119,9 @@ when `--check-draft yes`, and one T-only sentence. Both are quoted in `result.js
 
 **Independent Test**: `fullsong.fsb_matched_prompts`: (a) a mock P run and a mock T run with the same brief, seed and
 settings: after removing the `tools` list and the recorded T-only sentence, the first request of each attempt is
-byte-equal window by window; (b) a planted one-character change of the T system text breaks (a); (c) a mock aisong run
-with the same brief prompt carries the prompt bytes, and the fullsong requests carry the same bytes with the same
-`brief_hash`.
+byte-equal window by window; (b) a planted one-character change of the T system text breaks (a); (c) the aisong dry run
+(no send) of the same prompt and `--duration` records the same `brief_hash` as both fullsong runs, and every fullsong
+request carries the prompt bytes unchanged.
 
 **Acceptance Scenarios**:
 
@@ -129,8 +129,8 @@ with the same brief prompt carries the prompt bytes, and the fullsong requests c
    first requests per attempt once `tools` and the T-only sentence are removed.
 2. **Given** study mode with `--check-draft no`, **Then** neither arm carries either sentence, and the first requests are
    equal once `tools` is removed.
-3. **Given** the brief's prompt text, **When** the aisong mock run and the fullsong mock runs end, **Then** each carries
-   the prompt text byte-identical and records the same `brief_hash`.
+3. **Given** the brief's prompt text and duration, **When** the aisong dry run and the fullsong mock runs end, **Then**
+   all record the same `brief_hash` and every fullsong request carries the prompt text byte-identical.
 4. **Given** no brief (legacy mode), **Then** `--check-draft` keeps today's two texts unchanged (defaults identity).
 
 ### Edge Cases
@@ -154,7 +154,7 @@ with the same brief prompt carries the prompt bytes, and the fullsong requests c
   0..9007199254740991.
 - **FR-002**: The brief file MUST be one JSON object with schema `mg.fullsong.brief/1`, required `prompt` (1..4000 bytes,
   the aisong brief prompt), optional `genre` (a known genre profile id that is also a preset), `tempo` (40..200), `key` (`NOTE[:scale]`), `form` (a
-  form template id or `label:bars,...`), `roles` (known role names) and `title` (1..120 bytes) and `duration_seconds` (2..1200, default 300); any other key, a wrong
+  form template id or `label:bars,...`), `roles` (1..16 known role names, no repeats) and `title` (1..120 bytes) and `duration_seconds` (2..1200, default 300); any other key, a wrong
   type, an out-of-range value, a missing file or a sha256 mismatch MUST exit 4 before anything is written to `--out`,
   built or sent.
 - **FR-003**: The song request MUST start from the MG-060 reference request and take each field the brief gives (genre
@@ -171,7 +171,7 @@ with the same brief prompt carries the prompt bytes, and the fullsong requests c
   (`instruction_shared`, `instruction_tools_only`, empty when `--check-draft no`); without a brief `--check-draft` keeps
   today's texts.
 - **FR-007**: `result.json` MUST record `brief` {`id`, `sha256`, `brief_hash` (aisong's brief hash of the same prompt,
-  genre and tempo), `path`}, `seed`, `form` {`tracks`, `bars`, `sections`, `windows`}, `tool_turns`, and
+  genre, tempo and duration_seconds), `path`}, `seed`, `form` {`tracks`, `bars`, `sections`, `windows`}, `tool_turns`, and
   `final_turn_without_tools` (false on fullsong); the brief copy `brief.json` MUST be written to `--out` before the first
   request.
 - **FR-008**: With none of the new options the fullsong requests and song MUST stay byte-identical to MG-1127's golden.
