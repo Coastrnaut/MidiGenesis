@@ -12,3 +12,10 @@ tests/test-audit.tsv (names cli.r6_..._2.._4, written by test-audit --write as g
 The ratchet (docs/lab/history-words/engineering-ratchet.tsv, values only go down) is not changed here: lead decision.
 
 test-audit --check on this build: test audit: OK rows=2397 (after --write added the 6 shard rows).
+
+Rerun after the T014 rename (2026-12-11 17:26-18:03 EST, 60fd9bcaf on build 4c94ee193+rename, 477 tests, -j 8, gate
+ae136d00c on the machine): 470 passed. governance.no_round_wording, governance.test_audit_complete, test_review_hub and
+all 8 shards (old names + cli.studio_client_cli_parity.shard2..4, cli.operator_authored_replay.shard2..4) passed.
+Failed: governance.r6_evidence_build_record (EBR-007, waived on main) and six real-repository checks that hit their
+300 s timeout under the gate's load (r6_evidence_build_after_products, r6_stats_parity, r6_premerge_freshness,
+r6_ledger_lint, r6_spec_frozen_at_gate, r6_ledger_repath). Rerun alone at -j 2 (18:05 EST): 6/6 passed in 16-72 s.
