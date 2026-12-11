@@ -32,3 +32,35 @@ Caveat for the write-up: wall_ms is client-side end-to-end time for one request.
 light local serialisation (milliseconds), not server time alone and not time to first token.
 Other fields named wall_ms (real_validation.cpp:2102, :2579, :2943, :4493) are song-, window- or run-level summaries
 that cover many requests and local work. They are NOT mappable to latency. Use only wire.jsonl `event:"result"` rows.
+
+## 8555d5e46 (reserve lane: --session-output-tokens)
+
+Verdict: MAPPABLE, same definition as 3190b5597. The diff touches only tests/tools/real_validation.cpp (+139/-15).
+provider_factory.cpp, key_ring.cpp, budget.cpp, keyfile.cpp, claude.cpp and llm.cpp are unchanged.
+- Writer: tests/tools/real_validation.cpp:533. Timer: :488-490, around `inner_.send(req)`. The WireGuard block (:456-546)
+  is byte-identical to 3190b5597:440-530.
+- WireGuard is still innermost: innerGuard is set at :1372, and the factory chain is unchanged (provider_factory.cpp:262-265).
+- stream=false (:1325) and maxRateLimitRetries=0 (:1365). The region :1309-1379 matches 3190b5597:1280-1350.
+- Nothing in the diff adds a sleep, wait, retry, resend, rollover or HTTP streaming. The tool loop stays outside
+  (runToolLoop :3197 calls the outer chain).
+
+## 65bcd68d7 (reserve lane pilot: aisong --role-tools off|on)
+
+Verdict: MAPPABLE, same definition. The diff touches real_validation.cpp and src/ai/key_ring.cpp. The other five files are unchanged.
+- Writer: real_validation.cpp:609. Timer: :564-566, around `inner_.send(req)`. The only WireGuard change is a
+  `SpendLock` (a cross-process file lock) around the spend-file append. That append runs after the timer stops and after
+  wall_ms is written, so it is not timed.
+- WireGuard is still innermost: innerGuard at :1477. The chain region :1414-1484 matches 3190b5597:1280-1350, with
+  stream=false (:1430) and maxRateLimitRetries=0 (:1470).
+- key_ring.cpp adds key subsets, ledger disk reload/sync and a cross-process lock in preflight/settle. KeyRollover sits
+  outside WireGuard (provider_factory.cpp:267), so lock waits and reloads are not timed.
+- `--role-tools off` only removes the role tools, so each role call becomes one plain request. With tools on, the loop
+  still runs outside the guard (runToolLoop :3592). Each turn gets its own result row.
+
+## 0a05f7f21 (k4/p1-stream test slot)
+
+Verdict: MAPPABLE, same definition. This build is 65bcd68d7 plus 14 changed lines in real_validation.cpp.
+Those lines only add `p1` to the allowed `--stream` lane names, which select a ledger folder and mutex. They have
+nothing to do with HTTP streaming.
+- Writer :609, timer :564-566, innerGuard :1477, stream=false :1430, maxRateLimitRetries=0 :1470. All are identical to 65bcd68d7.
+- key_ring.cpp matches 65bcd68d7, and nothing moves inside the timer.
