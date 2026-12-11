@@ -115,6 +115,16 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"orch.session.*", kExitRefused},              // MG-767: closed, paused, not_found, branch, actor
         {"orch.controls.*", kExitRefused},             // MG-767
         {"orch.cancel.*", kExitRefused},               // MG-767
+        {"listen.usage", kExitUsage},             // MG-1140
+        {"listen.io", kExitIo},                   // MG-1140
+        {"listen.validation", kExitValidation},   // MG-1140
+        {"listen.pool_mismatch", kExitValidation},
+        {"listen.input_hash", kExitValidation},
+        {"listen.clipping", kExitValidation},
+        {"listen.render_failed", kExitValidation},
+        {"listen.sheet", kExitValidation},
+        {"listen.*", kExitRefused},  // forbidden_path, key_inside, exists, bin_manifest, renderer_unavailable,
+                                     // mixed_renderer, sheet_changed, limitation_changed, packet_id, not_owner_run
         {"studio.consent.*", kExitConsent},
         {"studio.budget.*", kExitBudget},
         {"studio.provider.*", kExitProvider},
@@ -151,6 +161,15 @@ int exitCodeFor(std::string_view codeView) {
         if (startsWith(code, "studio.budget.")) return kExitBudget;
         if (startsWith(code, "studio.provider.")) return kExitProvider;
         return kExitInternal;  // an undocumented studio code is a bug
+    }
+    // MG-1140: studio listen packet|unblind (contracts/studio-listen.md).
+    if (startsWith(code, "listen.")) {
+        if (code == "listen.usage") return kExitUsage;
+        if (code == "listen.io") return kExitIo;
+        if (code == "listen.validation" || code == "listen.pool_mismatch" || code == "listen.input_hash" || code == "listen.clipping" ||
+            code == "listen.render_failed" || code == "listen.sheet" || code == "listen.bad_excerpt")
+            return kExitValidation;
+        return kExitRefused;
     }
     // MG-767 (R6-096): the studio auto group and the session and loop codes it passes through (no new exit code).
     if (startsWith(code, "orch.auto.") || startsWith(code, "orch.session.") || startsWith(code, "orch.controls.") ||
@@ -347,6 +366,7 @@ namespace {
 const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
                                       "replace", "all", "i-agree", "owner-override", "clear-exhausted", "events", "apply",  // MG-690: promote; MG-686: replace; MG-730 and MG-691: all; MG-685: i-agree; MG-688: events; MG-691: album order --apply
                                       "accept-semantic",                     // MG-745: accept-semantic
+                                      "of-record",                           // MG-1140: listen unblind
                                       "atomic", "continue-on-error",  // MG-697: studio run
                                       "approve", "resume", "abandon-uncertain",  // MG-696: song create
                                       "list", "fixes",   // MG-751: mgl diagnostics --list, mgl validate --fixes
@@ -789,6 +809,15 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("drop-report")) params["drop_report"] = p.get("drop-report");
             if (fileInput) params["input"] = *fileInput;
+            if (row->name.rfind("listen ", 0) == 0)  // MG-1140: listen packet|unblind
+                for (const char* k : {"config", "packet", "key-dir", "bin-manifest", "build-branch", "build-commit", "renderer",
+                                      "packet-id", "sheet", "locked-sha256"})
+                    if (p.has(k)) {
+                        std::string name(k);
+                        std::replace(name.begin(), name.end(), '-', '_');
+                        params[name] = p.get(k);
+                    }
+            if (row->name == "listen unblind" && p.has("of-record")) params["of_record"] = true;  // MG-1140
             for (const auto& f : row->flags)
                 if (p.has(f)) params[f] = true;
         }

@@ -73,6 +73,31 @@ Result<PreparedStimulus> prepareStimulus(const StimulusSource& src, const StudyD
 // RMS (dBFS) of an interleaved buffer; -120 for silence.
 double rmsDbfs(const audio::Buffer& b);
 
+// MG-1140 (b5 section 4, FR-009/FR-010): one listening excerpt cut from a whole-song render. A separate function, so
+// prepareStimulus and every MG-284/MG-632 output stay byte-identical. Fixed step order: cut frames
+// [round(start * rate), + round(length * rate)) padding with digital silence past the buffer end (padSeconds), linear
+// fade-in (round(fadeInSeconds * rate) frames, gain i / N, frame 0 exactly 0), linear fade-out over the last
+// round(fadeOutSeconds * rate) frames (last frame 0, as MG-284), RMS gain to targetRmsDbfs with the peak ceiling
+// (peakLimited). RMS at or below silenceDbfs keeps the excerpt as silence with gain 0 (silent). A sample beyond full
+// scale after the gain fails with listen.clipping; bad options listen.bad_excerpt.
+struct ExcerptOptions {
+    double startSeconds = 0.0;
+    double lengthSeconds = 45.0;
+    double fadeInSeconds = 0.015;   // O8 item 1; 662 frames at 44.1 kHz
+    double fadeOutSeconds = 1.0;
+    double targetRmsDbfs = -23.0;
+    double peakCeilingDbfs = -1.0;
+    double silenceDbfs = -119.0;
+};
+struct ExcerptAudio {
+    audio::Buffer audio;
+    std::size_t startFrame = 0, fadeInFrames = 0, fadeOutFrames = 0, padFrames = 0;
+    double padSeconds = 0;
+    double rmsBeforeDbfs = -120, gainDb = 0, rmsAfterDbfs = -120, peakAfterDbfs = -120;
+    bool peakLimited = false, silent = false;
+};
+Result<ExcerptAudio> cutExcerpt(const audio::Buffer& whole, const ExcerptOptions& o = {});
+
 struct TrialEntry { int position = 0; std::string code; std::string promptId; std::string promptText; };
 struct RaterSchedule { std::string rater; std::vector<TrialEntry> trials; };  // rater = slot id "R001"
 
