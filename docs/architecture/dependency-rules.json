@@ -53,7 +53,8 @@
      ],
      "adr": "0007-unified-provider-factory"},
     {"id": "network-objects-transport-only", "paths": ["src", "include", "tests/tools"],
-     "allow": ["src/qt/llm.cpp"],
+     "allow": ["src/qt/llm.cpp", "tests/tools/cli_bridge/bridge_server.cpp"],
+     "allow_notes": {"tests/tools/cli_bridge/bridge_server.cpp": "MG-1210 lead decision 2026-12-11: a same-user local named pipe (QLocalSocket, no network) between the test-tool MCP bridge child and its BridgeHost parent; it carries only tools/list and tools/call for the parent's own tool set, never a provider request"},
      "patterns": [
        "\\b(?:QNetworkAccessManager|QNetworkRequest|QNetworkReply|QTcpSocket|QSslSocket|QUdpSocket|QLocalSocket)\\s+[A-Za-z_]\\w*\\s*[({;=]",
        "\\b(?:QNetworkAccessManager|QNetworkRequest|QNetworkReply|QTcpSocket|QSslSocket|QUdpSocket|QLocalSocket)\\s*[({]",
