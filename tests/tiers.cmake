@@ -196,7 +196,7 @@ mg_tier_entry(research.r7_runner_slim TIER extended DISPOSITION "MG-1014 amendme
 # MG-1199: the leak check of research.r6_e51 (extended-tier above) runs in the same tier; the default
 # governance.temp_leak no longer re-runs it (OD-R8-15 row in specs/1199-mg-1199-temp-leak-first-run-per-test-check/evidence).
 mg_tier_entry(governance.temp_leak_extended TIER extended
-              DISPOSITION "MG-1199 (research.r6_e51 is extended-tier since MG-1014/1087; the default check no longer re-runs it)")
+              DISPOSITION "MG-1199 (research.r6_e51 is extended-tier since MG-1014/1087; the default check no longer re-runs it)" CONDITIONAL)
 
 get_property(_mg_tiers_deferred GLOBAL PROPERTY MG_TIERS_DEFERRED)
 if(NOT _mg_tiers_deferred)

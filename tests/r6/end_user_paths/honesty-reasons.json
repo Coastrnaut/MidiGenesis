@@ -200,6 +200,7 @@
         "studio_seams_block.cmake",
         "task_success_smoke.cmake",
         "temp_leak.cmake",
+        "temp_leak_selftest.cmake",
         "theory_check_cli.cmake",
         "theory_export_cli.cmake",
         "theory_fixtures_check_cli.cmake",
