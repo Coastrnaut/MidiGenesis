@@ -16,6 +16,24 @@ README first section has no regex. Owner basis (PM relay 2026-12-10 18:11 EST): 
 plain English and basic programming skills, with no regex knowledge needed. Related: the MG-1114 amendment (README fold)
 keeps the opening section this feature defines; MG-1164 supplies the named test groups READMEs point to.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where do the glossary, the maintained-doc list and the allow-list live? → A: `docs/glossary.md` (public, one
+  `## Term` heading per entry so readers and the check find entries by heading text), and the lists beside the check in
+  `tests/docs/jargon/maintained-docs.txt` and `tests/docs/jargon/allowed-words.txt` (one entry per line, `#` comments).
+- Q: What program runs `docs.jargon_check`? → A: a new `jargon` subcommand of the existing Qt-free C++ repository
+  checker (`mg_repo_check jargon --root DIR`), registered in the docs suite with planted fixtures under
+  `tests/docs/jargon/planted/` and a companion `docs.jargon_check_negative` test that expects the planted cases to fail;
+  no Python is added.
+- Q: How does the check recognise the README opening parts and a regex pattern? → A: The first section must contain a
+  line starting `What this is:` and a line starting `How to run it:` (plain fixed labels). A regex pattern is any of
+  these in that section: a test-runner option `-R` or `-E` followed by an argument, or an argument containing `^`, `$`
+  at its end, `\.`, `.*` or `[...]` character classes; the check finds them with plain string steps.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a new contributor or reviewer who knows English and basic programming but none of the project's history,
@@ -58,7 +76,8 @@ than patterns.
 **Acceptance Scenarios**:
 
 1. **Given** a README in the list, **When** the check runs, **Then** its first section (text before the second heading)
-   contains a "what this is" sentence and a "how to run it" part, and contains no regular-expression pattern.
+   contains a line starting `What this is:` and a line starting `How to run it:`, and contains no regular-expression
+   pattern (as defined in FR-007).
 2. **Given** a planted README whose first section tells the reader to select tests with a pattern, **When** the check
    runs, **Then** it fails and names the file and line.
 3. **Given** a README folded into another doc by MG-1114, **When** the fold lands, **Then** the target keeps the opening
@@ -99,24 +118,26 @@ or adding a term, is a one-line change. Research docs are added later through RP
 
 ### Functional Requirements
 
-- **FR-001**: The repository MUST have exactly one shared glossary of project terms, owned by the lead, with one entry
-  per term: the term, a plain definition of at most 40 words, and an optional link.
+- **FR-001**: The repository MUST have exactly one shared glossary of project terms, `docs/glossary.md`, owned by the
+  lead, with one `## Term` entry per term: the term, a plain definition of at most 40 words, and an optional link.
 - **FR-002**: The glossary MUST cover at least X06, T6, EBR, gate, batch gate, slot, build token, test token, ledger,
   MGL, MCP, round, Spec Kit and every other abbreviation found by the check in the listed docs at delivery.
 - **FR-003**: Glossary definitions MUST contain no regular-expression pattern and no abbreviation that is not itself in
   the glossary.
-- **FR-004**: The repository MUST have one maintained-doc list naming every engineering-owned doc and README the check
+- **FR-004**: The repository MUST have one maintained-doc list (`tests/docs/jargon/maintained-docs.txt`) naming every engineering-owned doc and README the check
   covers; paths are plain repository paths, one per line, no wildcard patterns.
 - **FR-005**: The check `docs.jargon_check` MUST find every abbreviation of two or more capital letters in the prose of
   each listed doc and fail unless it is defined at or before its first use in that doc or has a glossary entry.
 - **FR-006**: The check MUST skip inline code, code blocks, link targets, ids of the form letters-dash-digits, and a
   fixed short allow-list of ordinary capitalised words kept beside the glossary.
-- **FR-007**: The check MUST fail when the first section of any listed README lacks a "what this is" statement or a
-  "how to run it" part, or contains a regular-expression pattern.
+- **FR-007**: The check MUST fail when the first section of any listed README lacks a line starting `What this is:` or
+  a line starting `How to run it:`, or contains a regular-expression pattern: a test-runner `-R`/`-E` option with an
+  argument, or an argument containing `^`, a trailing `$`, `\.`, `.*` or a `[...]` character class.
 - **FR-008**: The check MUST fail on a listed path that does not exist.
 - **FR-009**: Every failure MUST name the file, the line and the term or rule, in plain words.
-- **FR-010**: The check MUST include planted negative cases (an undefined abbreviation, a README opening with a pattern,
-  a missing listed path) that are expected to fail, so the check proves it can fail.
+- **FR-010**: The check MUST include planted negative cases under `tests/docs/jargon/planted/` (an undefined
+  abbreviation, a README opening with a pattern, a missing listed path), run by `docs.jargon_check_negative`, which
+  passes only when each planted case fails with its named file and line.
 - **FR-011**: The feature MUST NOT edit research-owned docs, CLAUDE.md, frozen or dated records, any file named in the
   registration list or any `*frozen.json`; it edits only engineering-owned docs and READMEs to add definitions,
   glossary links and opening sections.
