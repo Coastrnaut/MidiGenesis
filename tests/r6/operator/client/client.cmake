@@ -41,6 +41,11 @@ if(Python3_FOUND)
             set(_tmp "${CMAKE_CURRENT_BINARY_DIR}/mg752_${_work}_tmp")
             file(MAKE_DIRECTORY "${_tmp}")
             set_property(TEST ${_name} APPEND PROPERTY ENVIRONMENT "TEMP=${_tmp};TMP=${_tmp};TMPDIR=${_tmp}")
+            if(_name STREQUAL "cli.r6_studio_client_cli_parity")
+                # MG-1200 proof beside the -j 24 x20 run: passes in 612 s and 366 s, then a timeout at 900 s (CPU
+                # contention observed, not assumed). Kept RUN_SERIAL for that reason; no longer timeout used.
+                set_property(TEST ${_name} PROPERTY RUN_SERIAL TRUE)
+            endif()
         endif()
         if(_name STREQUAL "governance.r6_studio_client_catalog")
             set_property(TEST ${_name} APPEND PROPERTY LABELS generated-staleness)  # cmake/regen_generated.cmake

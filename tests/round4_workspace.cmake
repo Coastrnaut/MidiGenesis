@@ -58,10 +58,12 @@ if(TEST test_levels)
     set_tests_properties(test_levels PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
 endif()
 
-# MG-600: the Review hub in a Studio 2.0 window (offscreen). MG-1197 had set RUN_SERIAL after reachabilityByKeyboard
-# failed once beside the parallel suite ("page:history focus not in the action bar"); the cause was a focus-recovery
-# bug fixed in 37ce968cf (G-R8-1), not load. MG-1200 (FR-020): back under the qt-offscreen lock after 20 clean runs.
+# MG-600: the Review hub in a Studio 2.0 window (offscreen). RUN_SERIAL since MG-1197 (reachabilityByKeyboard failed
+# once beside the parallel suite; that focus bug is fixed by 37ce968cf, G-R8-1). MG-1200 (FR-020) proof under the
+# qt-offscreen lock with the fix, 2026-12-10: 3 clean runs, then shellSectionSurvivesRestart failed (currentSection
+# "history" after a restart): the stored section is shared state outside the qt-offscreen lock. Kept RUN_SERIAL for
+# that observed reason (specs/1200-.../evidence/repeat-20-serial.md); no retry or longer timeout used.
 if(TEST test_review_hub)
     target_compile_definitions(test_review_hub PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
-    set_tests_properties(test_review_hub PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+    set_tests_properties(test_review_hub PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 endif()
