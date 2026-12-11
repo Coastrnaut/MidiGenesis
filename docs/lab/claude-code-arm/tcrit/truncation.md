@@ -208,8 +208,8 @@ different limits and arms and are descriptive only.
   truncation label. 159 role runs had a truncated call and no recorded failure (153 ended on it). No role truncation
   changed a song outcome: every aisong song with only role truncations was kept (318 of the 670 kept aisong songs
   contain at least one truncated role answer; RR-3 28/28, RR-5 27/27, R-3 28/29, R-4 32/49, R-6 14/14, RP031 54/54,
-  all M lines 118/118, T2 15/23, P2 2/93, O 0/65, P1 0/164, P5 0/6). Per register item 56 the product then used its
-  offline generator for that role's part without saying so, so these kept songs are not wholly model-written.
+  all M lines 118/118, T2 15/23, P2 2/93, O 0/65, P1 0/164, P5 0/6). Per register item 56 (as corrected 2026-12-11 by the lead's code trace) the role's model contribution was then discarded and the role fell back to Offline; notes are compiled from the plan before any role runs and were not replaced. (Superseded wording: the product then used its
+  offline generator for that role's part without saying so, so these kept songs are not wholly model-written.) Note-level content is unaffected; role commentary, critique and proposals are.
 - **Bench requests (6):** each was the cell's last request and each cell failed: RR-4 P010 (no MGL in the answer),
   T1b L5 P010 and L6 P010 (`response.truncated`), and T1 P019, T1b L5 P023, P42@6 P010, whose cell error says
   `response.tool_input` although the request stopped at max_tokens.
@@ -365,7 +365,7 @@ per brief each, so a brief-level difficulty effect on truncation is not visible 
 1. Truncation is common only where the role limit is 400 tokens (13-32% of role calls on the frozen-ring aisong arms and the M lines, except R-4 C-low at 0.5%)
    and rare at 1,500 or 4,096. On those lines almost every kept song has at least one truncated role answer.
 2. A truncated **plan** answer always fails the song (130 of 130); a truncated **role** answer never did (0 of 1,369),
-   but its part was filled offline (item 56). A truncated **bench** request always ended a failed cell (6 of 6).
+   and its model contribution was discarded (item 56, corrected 2026-12-11: notes not replaced). A truncated **bench** request always ended a failed cell (6 of 6).
 3. Failure labels hide truncation: `response.tool_input` (1,126 role runs; 3 bench cells) and `provider.max_tokens`
    (plan) are both truncation outcomes, and only `response.truncated` names it. Counting only ok=false rows (register
    item 10, RP-031 ruling) gives 225 of the 1,521.

@@ -1464,6 +1464,13 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
     - **Ruling:** rulings §70.
     - **Status:** open. Per-line counts at T6; the per-role fallback count and an "all roles model-written" flag are
       needed before the 400 USD study (b70 part 4 §5); the silent fallback goes to engineering as a product defect.
+    - **Update 2026-12-11 (lead code trace, review/discovery tcrit/tcrit-evidence-001.md, relayed by the PM):** notes
+      are compiled offline from the plan before any role runs. The fallback discards the truncated role's model
+      contribution (commentary, critic diff or proposal) and the role falls back to Offline; it does not replace notes.
+      The narrower disclosure line: "When a role answer was cut at the token limit, that role's model contribution
+      (commentary, critique or proposal) was silently discarded and the role fell back to its offline behaviour; the
+      notes, compiled from the plan, were not replaced." Note-level metrics are unaffected; role and critique
+      measures stay limited.
 
 57. **E44 not_run of record; owner-approved analysis-only rerun.**
     - **What happened:** E44 (an RC1 offline census entry, filed here in sequence) ended with runner exit 7, not_run,
