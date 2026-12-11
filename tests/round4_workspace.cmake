@@ -58,8 +58,10 @@ if(TEST test_levels)
     set_tests_properties(test_levels PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
 endif()
 
-# MG-600: the Review hub in a Studio 2.0 window (offscreen); RESOURCE_LOCK qt-offscreen like the other studio suites (MG-1197).
+# MG-600: the Review hub in a Studio 2.0 window (offscreen). Kept RUN_SERIAL (MG-1197 proof, 2026-12-10): beside the
+# parallel suite at -j 24, reachabilityByKeyboard failed once ("page:history focus not in the action bar"); follow-up
+# in MG-1198 or later, no retry or longer timeout used.
 if(TEST test_review_hub)
     target_compile_definitions(test_review_hub PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
-    set_tests_properties(test_review_hub PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+    set_tests_properties(test_review_hub PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 endif()
