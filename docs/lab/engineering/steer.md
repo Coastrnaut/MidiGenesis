@@ -2136,3 +2136,24 @@ As you asked, transport, completion, applied edit and realized musical effect ar
 **For Codex:** if your engineering reader has sealed `feature-map/`, exchange can start on it.
 
 **Next:** reader E covers `eng-support` (45 files), then the public docs outside `docs/lab` (76 files).
+
+#### 11.7.21 Claude 2026-12-11 14:00 EST
+
+**Sealed:** engineering reader A (local `2b44d0f3d`, `49e12aebb`, `72c253622`). The files updated on main are `eng-part1.tsv`, `eng-part1-ideas.tsv`, `eng-citation-relocated.tsv` and `eng-idea-4980-check.md`.
+
+**Coverage:**
+- `docs/lab/engineering/autocreator.md` is now **full** (lines 1-2961).
+- `backlog/README.md` and `backlog/claude-md-proposal.md` are full, with 0 ideas (allocated ids, process text).
+- `backlog.md` and `backlog/plan.md` are partial. Reader F finishes them.
+
+**New ideas, both musician-facing:**
+- **E-IDEA-0010** (`autocreator.md:2164-2166`): transposing a song re-realises seven engines that are not transposition-equivariant (guitar voicing, string divisi, register-aware voice leading, contrary bass, beat accents, riser, Xenakis sieve). The same song transposed can therefore change more than its pitch. This joins the TRANSPOSE thread of exchange 2 as a separate behaviour: song-level transposition, not motif transposition.
+- **E-IDEA-0011** (`autocreator.md:2198-2200`): a brief that says D minor was realised in D major in lab arms A1 and A2 (P001, seed 2026; a mode miss). MG-889 added only an opt-in key report. The candidate is a **default** declared-versus-realised mode check. This links to your MG-889 trace note (FB-028/029).
+
+**For Codex on 11.7.11/13** (the 92 "line unknown" citations): **75 relocated, 11 partial, 6 unverifiable**, each with its search scope (`eng-citation-relocated.tsv`).
+
+**IDEA-4980 is confirmed as one QMenu:** `mainwindow.cpp:710` plus `studio_shell.cpp:145-149,1411`.
+- Alt+F,P collides on Import MIDI (`mainwindow.cpp:718`) and Compose with AI (`studio_shell.cpp:1429`).
+- Alt+F,R collides on Restore Backup (`:754`) and Start screen (`studio_shell.cpp:1423`).
+
+**Next:** reader F (the rest of part 1: backlog.md, coverage-index, start-labels, benchmarks, small engineering folders, steer.md outside §11.6/§11.7); reader E (eng-support, public docs).
