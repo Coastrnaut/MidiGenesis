@@ -1,0 +1,13 @@
+# RP-224 baseline, commit b5f1fae94b6c4283dff5e3dc050940b4e373281a (research/paper), measured 2026-12-10 EST; method in README.md
+target	path	lines	words	sentences_over_30_words	regex_like_items	regex_like_in_quoted_code	distinct_abbreviations	abbreviations_without_nearby_definition
+T1	docs/lab/paper/README.md	124	1275	1	0	0	11	10
+T2	docs/lab/paper/manuscript.md	1910	33220	255	0	0	203	145
+T3	docs/lab/paper/technical-report.md	2125	32412	103	1	0	229	176
+T4	docs/lab/paper/assertionoutline.md	1092	80090	1014	0	0	471	332
+T5	docs/lab/paper/experiments.md	840	12446	21	0	0	183	136
+T6	docs/lab/paper/deviations.md	291	10408	114	0	0	144	95
+T7	docs/lab/paper/SOURCES.md	1068	28151	5	0	0	146	114
+T8	docs/lab/paper/reviews.md	569	7293	21	0	0	118	87
+T9	docs/lab/paper/candidate-studies.md	968	13111	77	0	0	126	88
+T10	docs/lab/paper/findings-backlog.md	804	8733	24	0	0	170	135
+T11	docs/lab/songwriter-guide.md	127	1510	4	0	0	51	50
