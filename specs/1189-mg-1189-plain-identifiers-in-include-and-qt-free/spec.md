@@ -1,131 +1,122 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Plain identifiers in include/ and the Qt-free core
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `specs/r8-1187-1196` (spec folder `specs/1189-mg-1189-plain-identifiers-in-include-and-qt-free`)
 
-**Created**: [DATE]
+**Created**: 2026-12-11
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1189 (allocated from the engineering allocation draft, section F3 "remove rounds"; batch R1). Owner, PM
+session 2026-12-10 18:14/18:15 EST: remove round wording from all live files, frozen kept. Scope as drafted:
+"round-named identifiers in include/ and src/core..export renamed; any persisted string (schema/file keys) kept or
+migrated with a versioned migration test." Acceptance as drafted: "must match `governance.no_round_wording` = 0 in its
+area and `ctest -N` test count old = new; old project files still load (migration test)". Predecessors: MG-1185 (the
+check and its ratchet, on MG-1184's inventory, word lists and shared allow-list) and MG-1029 (the mg_core module
+units, whose folder names this feature leaves as they are). Successor: MG-1190 (the rest of src/, same rule).
+
+"src/core..export" means the seven Qt-free core folders the constitution names: `src/core`, `src/midi`, `src/theory`,
+`src/generators`, `src/analysis`, `src/evolution`, `src/export`. `include/` means every header under
+`include/midigenesis/`. Measured on `c034e1d7c` (read-only, a plain case-blind word search, the inventory gives the
+exact numbers): about 248 lines in 164 header files and 167 lines in 65 source files carry a round word. Almost all of
+them are comments: history tags such as "MG-922 (Round 7 G4)", paths of dated engineering records under
+`docs/lab/engineering/rounds/` and CTest names such as `governance.r6_stats_parity`. A few are code: the path
+constants of `include/midigenesis/theory/fixtures.h` and `analysis/metric_cards.h`, text written into generated files
+(for example the `r6_id` key of the critique-set manifest and the headings of the metric-card pages), and the rounding
+helpers `pyRound6` and `round6` (55 uses), which mean "round to six decimals", not a project round.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are engineers reading the public headers and the core (who should see what code does, not which round added
+it), and every user whose saved projects and recorded outputs must keep loading and staying byte-identical.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Plain comments and names in headers and core (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+History tags in comments lose their round word but keep the feature id (for example "MG-922 (Round 7 G4)" becomes
+"MG-922 (G4)"), and any identifier carrying a round word gets a name that says what it does.
 
-[Describe this user journey in plain language]
+**Why this priority**: the headers are the first code a reader meets; most matches are these comments.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: after the change the inventory reports 0 live comment and identifier rows in the area, the build
+is warning-free as before and the test list is identical.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the changed area, **When** the round-wording inventory runs, **Then** it reports 0 live rows of kinds
+   `identifier` and comment text in `include` and the seven core folders, apart from the kept rows of FR-004 and FR-005.
+2. **Given** the trees before and after, **When** `ctest -N` lists the Release tests, **Then** the counts are equal and
+   the sorted names identical.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Saved files and recorded outputs unchanged (Priority: P1)
 
-[Describe this user journey in plain language]
+Any string that is written to or read from a file (project and workspace keys, schema ids, generated pages, manifest
+keys) keeps its bytes, or is renamed only with a versioned migration that still reads the old form.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: old projects must load and frozen outputs must stay byte-identical.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the existing old-project load tests and the frozen-output tests pass unchanged, and a new
+migration test exists for every renamed persisted key.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** an old project file and the fixtures the current load tests use, **When** they load after the change,
+   **Then** they load as before.
+2. **Given** a generator whose output is compared with a committed or hash-pinned file, **When** it runs after the
+   change, **Then** the output bytes are identical.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- `pyRound6` and `round6` mean rounding to six decimals: they are other-meaning uses, not round wording. Their
+  phrases go to MG-1184's other-meaning list (`engineering-other-meanings.txt`); the functions keep their names.
+- A comment names a CTest test whose name carries a round word: test names are evidence keys renamed by MG-1165; the
+  comment follows MG-1165's map when that has landed, else it stays and is counted.
+- A comment or constant names a path under `docs/lab/engineering/rounds/`: those records move in MG-1195, which updates
+  their readers; until then these lines stay and are counted (they are path references, not wording).
+- Text written into a generated file that is committed or hash-pinned (critique-set manifest, metric-card and relation
+  pages): kept byte-identical and covered by allow-list rows (reason `frozen-record` or `hash-pinned`).
+- An identifier is part of the public header surface used by `src/` outside the area: the rename updates every user in
+  the same change; MG-1190 does not need to repeat it.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The area MUST be every tracked file under `include/` and under `src/core`, `src/midi`, `src/theory`,
+  `src/generators`, `src/analysis`, `src/evolution` and `src/export`.
+- **FR-002**: Every C++ identifier in the area whose name carries a round word (MG-1184 word lists) and is not an
+  other-meaning use MUST be renamed to a name that says what it does; every use across the repository MUST be updated
+  in the same change.
+- **FR-003**: Every comment in the area that carries a round word only as history (a round tag next to a feature id or
+  a plan section) MUST be reworded without the round word and keep the feature id.
+- **FR-004**: A string that is persisted or compared with recorded bytes (project, workspace or schema keys, manifest
+  keys, generated page text, path constants of frozen files) MUST keep its bytes, unless the plan names it for a
+  rename; a renamed persisted key MUST come with a versioned migration that reads the old key and a test that loads
+  an old file through it.
+- **FR-005**: Lines that name a CTest test (MG-1165's) or a path under `docs/lab/engineering/rounds/` (MG-1195's) MUST
+  stay as they are and are reported as follow-ups; other-meaning uses MUST be added to MG-1184's other-meaning list.
+- **FR-006**: The set of registered CTest names MUST be unchanged (`ctest -N` count and sorted names identical).
+- **FR-007**: The Qt-free core rule MUST hold: no change adds an include or link of Qt to the core folders, and
+  `governance.qt_free_core` passes.
+- **FR-008**: Outputs MUST be unchanged: every golden, frozen and hash-pinned output test passes unchanged, and the
+  old-project load tests pass.
+- **FR-009**: After the change the inventory MUST report 0 live rows in the area outside the lines of FR-004 and
+  FR-005, and the touched ratchet rows MUST be lowered to the after counts (`--lower-ratchet`).
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Rename row**: old identifier, new identifier, kind (function, constant, type, variable), files changed.
+- **Kept line**: file, line, reason (persisted, test name, dated path, other meaning).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 0 live round-word identifiers and history comments in the area after the change.
+- **SC-002**: Test count and names identical before and after (difference 0).
+- **SC-003**: 100% of the existing golden, frozen-output and old-project load tests pass with no expected file changed.
+- **SC-004**: Every renamed persisted key (if any) has one migration test that loads an old file.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-1184's inventory and MG-1185's check and ratchet are merged before implementation.
+- Folder names (`src/analysis` and so on) are not round-named and stay; MG-1029's module units are unchanged.
+- MG-1190 does the same for the other `src/` folders after this feature.
