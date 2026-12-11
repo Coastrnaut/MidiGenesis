@@ -19,7 +19,7 @@
 
 **Goal**: live matches above the ratchet fail with file, line and word. **Independent test**: the "round9" fixture fails; the allow-listed copy and the other-meaning line pass.
 
-- [ ] T004 [US1] Implement `--check` in tools/repo_check/checks/round_wording.cpp: per area compare live lines and live paths with the ratchet; over prints `area lines=<n> allowed=<m>` / `paths=<n> allowed=<m>` and each live `path:line: term`, lines in files from `git diff --name-only <base>` first; exit 1 (FR-001, FR-004, FR-011)
+- [ ] T004 [US1] Implement `--check` (reusing MG-1184's tracked list, which drops holdout paths, FR-010) in tools/repo_check/checks/round_wording.cpp: per area compare live lines and live paths with the ratchet; over prints `area lines=<n> allowed=<m>` / `paths=<n> allowed=<m>` and each live `path:line: term`, lines in files from `git diff --name-only <base>` first; exit 1 (FR-001, FR-004, FR-011)
 - [ ] T005 [US1] Print `stale allow-list row: <kind> <value>` for rows covering nothing, exit unaffected (Edge Cases) in tools/repo_check/checks/round_wording.cpp
 - [ ] T006 [US1] Register `governance.no_round_wording_planted` in tests/governance/r8/round_wording.cmake: runs `--check --root tests/governance/r8/round_wording_check/...` for the round9 fail case (exit 1, output names `live/notes.md`, line 2, `round9`), the allow-listed pass and the round-trip pass
 
@@ -30,7 +30,7 @@
 - [ ] T007 [US2] Implement the below-value hint `ratchet can be lowered: <area> <old> -> <new>` and `0 live round matches` when all values are 0 and nothing is live (FR-005) in tools/repo_check/checks/round_wording.cpp
 - [ ] T008 [US2] Implement the base rule: read `git show <base>:docs/lab/history-words/engineering-ratchet.tsv` (base from `--base`, else `MG_ROUND_RATCHET_BASE`, else `HEAD`); fail with `ratchet values only go down: <area> <old> -> <new>` when a value rose or an added row is above 0; skip when the base lacks the file (FR-003, Edge Cases)
 - [ ] T009 [US2] Implement `--lower-ratchet`: rewrite only values measured lower, never raise, never add a non-zero row (FR-003) in tools/repo_check/checks/round_wording.cpp
-- [ ] T010 [US2] Extend `governance.no_round_wording_planted` in tests/governance/r8/round_wording.cmake with the 6/5/4 cases, a raised value against a planted base ratchet (passed with `--base` pointing at a fixture file read through a planted git repo created in the test's build folder) and a `--lower-ratchet` round trip (SC-005)
+- [ ] T010 [US2] Extend `governance.no_round_wording_planted` in tests/governance/r8/round_wording.cmake with the 6/5/4 cases, a raised value (the test copies the planted tree into its build folder, runs `git init` and commits it there, raises one ratchet value in the working copy and runs `--check --root <copy> --base HEAD`, expecting exit 1 and `ratchet values only go down`) and a `--lower-ratchet` round trip (SC-005)
 
 ## Phase 5: User Story 3 - Research's docs/lab and Python covered (P2)
 
