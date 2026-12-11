@@ -33,6 +33,26 @@ Names used below:
   documented exception that the current check also does not count (mg_ledger's git-answer cache file for the checkout).
 - **default list / extended list**: the subjects checked in a default-tier run / only in an extended-tier run.
 
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: How does the leak check know that a subject actually ran in this ctest invocation, so that a filtered run is not
+  judged on empty folders? → A: the setup test writes a run stamp; a subject counts as run when CTest's running log of
+  the current invocation (Testing/Temporary/LastTest.log, which lists every finished test before the cleanup test
+  starts) names it. A subject that did not run in this invocation is re-run by the check exactly as today (the old
+  path, private folder, same timeout and pass expression), so `ctest -R governance.temp_leak` alone still judges every
+  subject on the list (lead default, autonomous run; reversible).
+- Q: Where do the leftovers of a failing run go before the folders are emptied again? → A: the check copies the list
+  of leftovers (relative path, size, modification time) into `<build>/temp_leak/leftovers.txt` and keeps the leftover
+  files themselves in place; only the next run's setup empties the per-test roots (lead default).
+- Q: How is research.r6_e51 checked when it leaves the default list? → A: a second check test,
+  `governance.temp_leak_extended`, labelled tier_extended, with the same logic and research.r6_e51 as its only subject;
+  it runs under `-DGATE_EXTENDED=ON` and the `*-tier-extended` presets (lead default).
+- Q: Must the check also look outside the per-test roots (for example the real %TEMP%) for leftovers? → A: no; TEMP,
+  TMP and TMPDIR redirect each subject into its root, which is what today's private-folder check covers too; a write to a
+  hard-coded path outside TEMP is out of scope, as today (lead default).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The gate checks for temporary-folder leaks without running the subjects twice (Priority: P1)
@@ -121,6 +141,7 @@ subject and passes on an extended run.
 - A subject is missing from the build (for example the core build has few of them): it is listed as "not in this
   build" and not counted, as today.
 - A subject already has its own TEMP (a MG-1034 family case): its existing per-test root is used; no second root.
+- A subject writes to a hard-coded path outside TEMP: not counted (out of scope, as today).
 - `MG_KEEP_TEMP=1`: the check is skipped with the same message as today.
 - The gate's `--repeat until-pass:2` re-runs a failed check: the second attempt judges the folders again without
   re-running subjects that ran in the invocation; a leak left by the first run still fails.
@@ -140,7 +161,8 @@ subject and passes on an extended run.
   every subject MUST require that setup (FIXTURES_REQUIRED), so a filtered run of one subject still gets an empty root.
 - **FR-003**: `governance.temp_leak` MUST keep its name and MUST run after every subject in the same invocation
   (FIXTURES_CLEANUP of the subjects' fixture), and MUST judge each subject that ran in this invocation from its
-  per-test root without re-running it.
+  per-test root without re-running it; a subject counts as run in this invocation when CTest's running log of the
+  invocation (Testing/Temporary/LastTest.log, newer than the setup's run stamp) names it as finished.
 - **FR-004**: The check MUST re-run, exactly as the current check does (private folder, registered command,
   environment, working directory, timeout and pass expression), every default subject that did not run in this
   invocation.
