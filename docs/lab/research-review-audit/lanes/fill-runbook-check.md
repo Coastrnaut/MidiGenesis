@@ -94,3 +94,48 @@ fixes:
 
 13 findings: 5 major (F-1, F-3, F-4, F-5, F-6), 8 minor; plus 12 coverage gaps (U-1..U-12). Verdict FAIL until F-1 and
 F-3..F-6 are fixed and U-1, U-2, U-9 and U-10 have a step. The other items can be fixed in the same edit.
+
+## Re-check (2026-12-11, before 14:00 EST)
+
+- Subject: `lanes/fill-runbook.md` at commit 88f8a140a0107a79209218e35826681dffb18288 (2026-12-11 10:21 EST), sha256 of
+  the blob bytes 5844b535eff7ec42604240dd1b6e204a5ca200d8837c78803ffb8da5b5899755. Line numbers below are that blob's.
+  The new authority is `docs/lab/paper/v2/rc1-operational-rules.md` at 42861248a1ce49100b12fa20a234cade16c4ee3e, sha256 of
+  the blob bytes 3ccca64143c24a2949fcfdde5afe977dbca013b561e16a80f41955d591775a56, §1-§9 read in full.
+- Exposure: as above. The checker also read the rules file. It did not open rulings-2026-12-10.md, even though the rules
+  file cites it. No held-out path. Nothing built, run or sent; 0 USD.
+- Code re-read with `git show`: llm.cpp:390 (`provider.cancelled`), :391 (`provider.stream_idle`) and :392
+  (`provider.timeout`) are the same at 3190b5597 and at 8555d5e46. `usage_reported` is real_validation.cpp:502.
+
+### Verdict: PASS
+
+0 major findings remain. Every earlier item is closed. Three new minor wording items (F-14..F-16) can go in the next edit.
+None of them blocks the fill.
+
+| Item | Status | Where (line) |
+|---|---|---|
+| F-1 billed only where `usage_reported` is true | closed | 258 (rules file §8) |
+| F-2 result.json fields outside the field line | closed | 182-184, §0.1 line 73 |
+| F-3 record attempt after operational stops; class 2 | closed | 158-163, 172, 199-209 (rules file §5) |
+| F-4 S6 narrowed | closed | 214-218, 353: only a missing lead fact, an uncovered case, or a done-check pass that was still rerun |
+| F-5 timeouts by `provider.timeout` only; stream idle and cancels apart | closed | 281-289 (rules file §9) |
+| F-6 booked; `refused` rows left out; `id` match | closed | 259-260 (rules file §8) |
+| F-7 segments on binary, model, effort, driver or key only | closed | 134-138, 210, 261, 268 (rules file §6) |
+| F-8 same-key reruns, n-3 | closed | 174 |
+| F-9 round once, at the end, from unrounded values | closed | 22-25, 258 |
+| F-10 wall-time median | closed | 278-280 |
+| F-11 hash wording | closed | 26-27, 102, 103, 105, 308-309 |
+| F-12 how to tell dispatch rows apart | closed | 148-150 |
+| F-13 rule precedence | closed | 5-7 |
+| U-1..U-12 coverage | closed | 106 and 63; 266 and 50-77; 226; 227; 224, 225, 260; 231, 234; 299 (checked: T8 has no table, and the 324 count leaves it out, as skeleton-v2-record.md lines 20 and 61-63 show); 235 and 76; 305; 107 and 71; 236, 280, 306; 103 and 75 |
+| Rounding and unrounded decisions (check 4) | pass | 22-25, 199-201 and 267-270 judge on unrounded values; 310-314 |
+| No regex knowledge needed (check 5) | pass | the §0.1 formats use `<...>` blanks only; every count is by hand, plain character count or file order |
+
+New minor items:
+
+| # | Finding | Fix |
+|---|---|---|
+| F-14 | The booking wording differs between line 199 and line 259. Line 199 (cancelled attempt, quoting rules file §2) books "`charged_usd` of its result rows" at worst case. Line 259 (rules file §8) bills a cancelled attempt's rows where `usage_reported` is true. A filler following line 199 could book those rows and also bill them under line 258. The two rules-file items differ in wording; the runbook copies both. | Line 199, USD cell: "booked and billed per §4 lines 258-259 (rules file §8): rows with `usage_reported` true are billed, all other rows and each dispatch with no result are booked, not billed; each row is counted once". Send the §2 and §8 wording difference to the research lead for a one-line clarification in the rules file. |
+| F-15 | Line 233 maps RP-031 §4 class strings by R-3, but the skeleton's §4 class list has no string for a cancelled (host reboot) or other non-record operational attempt, and no ITT value for one. | Line 233: add "a cancelled (host reboot) or other non-record operational attempt is written with its §3.4 label, ITT 'no' (never scored, rules file §5); where R-3 and the rules file differ, the rules file governs (line 6)". |
+| F-16 | Lines 5-7 name notes 001-003, R-3, 210-8 and 002-6 as overridden. They leave out the common rule the closeouts shell copied from b134 (exploratory-closeouts.md line 45: a refusal after answered calls "is never resent"), which differs from rules file §3. | Line 6: add "and the shell's copied b134 common rules (exploratory-closeouts.md lines 42-52)". |
+
+Counts in this re-check: 13 earlier findings and 12 coverage gaps, all closed; 3 new minor; 0 major. Verdict PASS.

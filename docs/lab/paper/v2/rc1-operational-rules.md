@@ -5,7 +5,7 @@ This file holds the only wording of the operational rules for the RC1 explorator
 Sources: research rulings §150-§162 of 2026-12-10/11 (docs/lab/research-review-audit/rulings-2026-12-10.md), the owner's key rules of 2026-12-10, and fill-runbook.md §3.4.
 
 1. **Pauses.** Each host reboot or planned pause gets one line in the closeout of every lane it affects: "operational pause: <reason> <stop> to <resume> EST". The pause is reported as wall-clock time only. No USD or per-row figure is adjusted, and no time is subtracted from any measure.
-2. **Cells in flight at an unplanned reboot.** Attempt 1 is booked at worst case: charged_usd of its result rows plus worst_usd of each dispatch with no result ("booked, not billed"). It is recorded as "cancelled (host reboot)" and is never scored. It counts in the latency cancel count and in the latency denominators.
+2. **Cells in flight at an unplanned reboot.** Attempt 1's money is counted once, split by §8: its result rows with reported usage are billed, and everything else (result rows without reported usage, plus worst_usd of each dispatch with no result) is booked, not billed. It is recorded as "cancelled (host reboot)" and is never scored. It counts in the latency cancel count and in the latency denominators.
    - **Done check:** if attempt 1's own output is on disk (a result row plus its out files), attempt 1 is the record and the cell is not rerun.
    - **Rerun:** otherwise the cell is rerun once, whole, as the same cell (attempt 2), at the end of its lane, on that lane's key, under the lane's own funds rule.
    - **Funds:** if the lane cannot fund it, the cell is "not run (funds)".
@@ -22,3 +22,5 @@ Sources: research rulings §150-§162 of 2026-12-10/11 (docs/lab/research-review
    - "Booked, not billed" is charged_usd over rows where usage_reported is false, plus worst_usd of each dispatch with no result.
    - Closeouts show both totals. Ledger "spent" figures include the booked part.
 9. **Timeouts.** They are counted by failure_code `provider.timeout` only. `provider.stream_idle` gets its own count, and cancels are counted separately (§2).
+10. **Class strings for RP-031.** A cancelled attempt has no RP-031 §4 class of its own and no ITT value. Only the cell's record attempt is classed and ITT-scored. The cancelled attempt is listed beside it as "cancelled (host reboot), attempt 1".
+11. **Shell common rules.** Where a closeout shell copies an older common rule (for example "the refused request is never resent"), this file overrides it for reboot cancels and spend refusals (§2, §3). The frozen binary's own replay rule still means it never resends anything by itself. Every rerun here is a separate, ruled and logged step.
