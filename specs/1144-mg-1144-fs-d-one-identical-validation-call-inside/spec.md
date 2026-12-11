@@ -15,6 +15,26 @@ the shared feedback turn, the extended request-hash test), b9-fullsong-route-han
 MG-1133 (FS-B study inputs: brief, form, `--tool-turns`, matched prompts) and MG-1101 (final turn without tools,
 counted inside the per-attempt request bound).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: What counts as a "draft" in arm T, where the model can also pass drafts to `window_check_draft`? → A: A draft is
+  an answer the model gives as the window's result: the final text of a request in P and P+, the final text of the tool
+  loop (or of the MG-1101 final turn) in T. A draft passed to `window_check_draft` is a tool call, not a draft, and is
+  not counted in FR-010.
+- Q: When does a build whose issue-text format hash differs from the frozen value refuse to run? → A: Only when the run
+  pins the expected hash with a strict `--issue-text-sha256 HEX` option (the study protocol always sets it); then a
+  mismatch exits 2 before anything is sent. Without the option the hash is only recorded, so default runs stay
+  byte-identical (FR-011).
+- Q: What exact order do the issue lines follow? → A: A stable sort by code, then path, then message (byte order),
+  applied after the validator returns, so the order does not depend on the validator's internal order; then cut to 20.
+- Q: Does the P+ feedback turn tell the model how many issues were cut? → A: No; the turn holds the frozen sentence and
+  at most 20 lines, as the check tool does, so P+ and T see the same text; the full count is recorded in `result.json`
+  only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the research lead, who needs the tools study's arms to differ only in what the protocol says, and the
@@ -85,8 +105,8 @@ test fail.
 
 **Acceptance Scenarios**:
 
-1. **Given** the issue-text format of this build, **When** the run starts, **Then** `result.json` records the frozen
-   issue-text hash and the run refuses (exit 2, nothing sent) if the build's format hash differs from the frozen value.
+1. **Given** the issue-text format of this build, **When** the run starts, **Then** `result.json` records the
+   issue-text hash, and a run pinned with `--issue-text-sha256` to a different value exits 2 with nothing sent.
 2. **Given** a planted validator that differs for one arm, **When** the test runs, **Then** it fails naming the arm.
 3. **Given** the extended request-hash test (b19 C7), **When** the `tools` list, the T-only sentence and the P+ feedback
    turns are removed, **Then** the first request of every attempt is byte-equal across P, P+ and T.
@@ -130,10 +150,12 @@ validation result, the same information P+ gets.
   inputs; no arm-specific validator, and no second route or GEN tool performs it.
 - **FR-003**: The issue text MUST come from one shared formatter used by the route, the P+ feedback turn and the
   `window_check_draft` tool, so the same draft gives byte-equal issue lines everywhere.
-- **FR-004**: The issue-text format MUST have a frozen hash (D1) recorded in `result.json`; a build whose format hash
-  differs from the frozen value MUST refuse to run the study variants (exit 2, nothing sent).
-- **FR-005**: Each issue line MUST carry the full code, path and message; lines MUST be in a deterministic order (the
-  validator's order, then by code, then by path) and MUST be cut to the first 20.
+- **FR-004**: The issue-text format MUST have a frozen hash (D1) recorded in `result.json`; when the run pins the
+  expected hash with the strict `--issue-text-sha256 HEX` option and the build's format hash differs, the run MUST exit 2
+  before anything is sent.
+- **FR-005**: Each issue line MUST carry the full code, path and message; lines MUST be in a deterministic order (a stable
+  byte-order sort by code, then path, then message, applied after the validator returns) and MUST be cut to the first
+  20; the full issue count is recorded in `result.json` only.
 - **FR-006**: A new strict variant `plan_feedback` (P+) MUST send no tools; after a rejected draft it MUST send one
   plain user turn holding the frozen feedback sentence with the issue lines, up to the per-attempt request bound N
   (MG-1133), with the MG-1101 final turn counted inside N.
@@ -145,14 +167,16 @@ validation result, the same information P+ gets.
   `result.json`, and the extended request-hash test MUST show the first request of every attempt byte-equal across the
   three arms once those differences are removed.
 - **FR-010**: `result.json` MUST record per window and arm the number of validation calls and drafts, which must be
-  equal.
+  equal. A draft is an answer given as the window's result (the final text of a request in P and P+, of the tool loop
+  or the MG-1101 final turn in T); drafts passed to `window_check_draft` are tool calls and are not counted.
 - **FR-011**: Runs without the new options MUST be byte-identical to the build before this feature (requests, results,
   recorded fixtures).
 - **FR-012**: All tests MUST use the mock adapter and the transport spy (0 real sends); no test reads a key file.
 
 ### Key Entities
 
-- **Draft**: one model answer for a window inside an attempt (before acceptance).
+- **Draft**: one model answer given as the window's result inside an attempt (before acceptance); not a draft passed
+  to the check tool.
 - **Validation call**: one run of the shared check on a draft, giving an accepted flag, an outcome and issue lines.
 - **Issue line**: code, path and message of one issue, in the frozen text format.
 - **Feedback turn (P+)**: the plain user turn with the frozen sentence and up to 20 issue lines.
