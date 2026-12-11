@@ -26,6 +26,8 @@ Measured on `c034e1d7c` (read-only, plain case-blind word search; the inventory 
 - `scripts/experiments/frozen.json` hashes the experiment entries in `docs/lab/round6/experiments-r6.md` and the
   claim-table rules, not script bytes. `frozen.json` and `multiplicity_registry.json` are registration paths. A sample
   check found no committed record that pins `e01/analysis.py`, `stats.py` or `run_experiment.py` by blob or sha256.
+- `scripts/experiments/theory_reference/` is frozen by its own sha256 list, checked by
+  `governance.r6_theory_reference_frozen`: pinned.
 
 ## Clarifications
 
@@ -104,7 +106,8 @@ unchanged.
 - **FR-001**: The area MUST be every tracked file under `scripts/`.
 - **FR-002**: A file MUST count as pinned when its path with a hash, its blob hash or its sha256 appears in a
   committed file outside `scripts/`, in `scripts/experiments/frozen.json`, or in a run manifest of the private results
-  checkout when present (read only, holdout folders never read); pinned files and the registration files
+  checkout when present (read only, holdout folders never read; when the checkout is absent, that fact is written to
+  `evidence/pins.tsv` and only committed records count); pinned files and the registration files
   MUST keep their bytes.
 - **FR-003**: In every other file, comments, docstrings and help text MUST follow MG-1189's comment rules: round
   history dropped, MG ids kept, round-prefixed plan ids dropped beside an MG id, else kept as `plan-id`.
@@ -119,6 +122,8 @@ unchanged.
 - **FR-008**: After the change the live lines of `scripts/` MUST equal the kept-lines rows not marked
   `other-meaning`, and the area's ratchet rows MUST be lowered with `--lower-ratchet`.
 - **FR-009**: No file under `out/r6-holdout` or any holdout path MUST be read, listed or run.
+- **FR-010**: Evidence MUST be written to the spec folder's `evidence/`: `pins.tsv`, `kept-lines.tsv`,
+  `parsed-code.tsv`, `outputs-before.tsv`, `outputs-after.tsv`, and the before and after test-name lists.
 
 ### Key Entities
 
@@ -128,8 +133,10 @@ unchanged.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 100% of scripts give byte-identical outputs on dev fixtures (0 differing captures).
-- **SC-002**: 0 pinned or registered files changed.
+- **SC-001**: 100% of captured outputs are byte-identical (`outputs-before.tsv` equals `outputs-after.tsv`) and 100%
+  of `parsed-code.tsv` rows are `yes`.
+- **SC-002**: 0 files of `pins.tsv` changed (blob hashes equal) and `mg_ledger registration-unchanged --base <before>`
+  passes.
 - **SC-003**: Test count and names identical.
 - **SC-004**: Area live lines equal the non-other-meaning kept-lines rows.
 
