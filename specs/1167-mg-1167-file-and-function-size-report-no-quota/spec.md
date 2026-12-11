@@ -17,6 +17,24 @@ split and moves). Context (F09 planning, today): hotspot translation units such 
 lines, `tools/repo_check/checks/round6_migration.cpp` 2,361 and `src/workspace_qt/sqlite_store.cpp` 2,234; tools 132 +
 153 + 46 files in repo_check, evidence and ledger; tests 1,318 C++ files.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where is the report written and what is "the last report"? → A: The check writes the report into the build folder;
+  a committed copy lives at `docs/lab/engineering/reports/size-report.md` and is refreshed only by an explicit write
+  command; "the last report" is that committed copy. A stale committed copy never fails the check (no quota, no
+  staleness gate).
+- Q: Which line count is used for ranking? → A: Physical lines rank the lists; each row also shows code lines (not blank
+  and not comment-only) so readers can see comment-heavy files.
+- Q: How are functions found without a compiler? → A: A plain scanner that skips comments and string literals and
+  matches braces after a function header; its known limits (macro-generated functions, unusual formatting) are listed
+  in the report; fixture accuracy is exact on the planted cases.
+- Q: How are areas split for the totals? → A: Four areas: product (src/, include/), tooling (tools/), tests (tests/) and
+  build (cmake/ and every CMakeLists.txt), following MG-1006's classification where it differs only by excluded paths.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the lead and the agents planning splits under MG-1029/1030, who want to see where the long files and
@@ -99,6 +117,15 @@ The report never fails a build or gate on size and never says a file is "too lon
 - **FR-008**: The check MUST have planted fixtures: an 81-line function, a known-total tree, and a shrunk function for
   the change section.
 - **FR-009**: Output MUST be deterministic for the same tree (same bytes on two runs).
+
+- **FR-010**: The check MUST write the report into the build folder; the committed copy
+  `docs/lab/engineering/reports/size-report.md` MUST be refreshed only by an explicit write command and is "the last
+  report"; a stale committed copy MUST NOT fail the check.
+- **FR-011**: Lists MUST be ranked by physical lines and show code lines (not blank, not comment-only) beside them.
+- **FR-012**: Functions MUST be found by a plain scanner that skips comments and string literals; its known limits
+  MUST be listed in the report.
+- **FR-013**: Totals MUST be split into four areas: product (src/, include/), tooling (tools/), tests (tests/), build
+  (cmake/ and CMakeLists.txt files).
 
 ### Key Entities
 
