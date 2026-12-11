@@ -300,6 +300,17 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.gate_unknown_option",
+      "invariant": "cmake/gate.cmake refuses any -DGATE_* option it does not support, naming it, before any step runs; every option it lists or documents is accepted",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted unknown options in tests/r6/gate_workflow/unknown_option_test.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.gate_waiver",
       "invariant": "CR-01 one-test gate waiver: cmake/gate.cmake excludes exactly the one test named by a committed mg-gate-waiver/1 file for its gate feature, records the waiver block in the manifest, and mg_ledger record refuses an exclusion without a matching unchanged waiver",
       "consumers": [
