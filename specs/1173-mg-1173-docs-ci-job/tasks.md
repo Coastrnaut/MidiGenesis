@@ -21,7 +21,7 @@ the planted fixtures FR-007 requires, run by the docs job itself; nothing is reg
 
 - [ ] T004 [US1] Turn warnings into errors in the `build` step and add the `rules` step (runs the MG-1171 rule check) in `manual/_env/docs.py` (FR-002, FR-003)
 - [ ] T005 [US1] Add the `refs` step (pages, anchors, record ids, offline) in `manual/_env/docs.py` (FR-004)
-- [ ] T006 [US1] Create `.github/workflows/docs-ci.yml` with job `docs` running, in order: check-lock, no-compiler check, build, rules, refs, inputs, independence, measure, then each planted fixture expected to fail; triggers as in the contract; and the non-required job `link-audit` (FR-001, FR-004, FR-009)
+- [ ] T006 [US1] Create `.github/workflows/docs-ci.yml` with job `docs` running, in order: check-lock, no-compiler check, build (with outbound network blocked for that step), rules, refs, inputs, independence, measure, then each planted fixture expected to fail; triggers as in the contract; and the non-required job `link-audit` (FR-001, FR-004, FR-009)
 - [ ] T007 [US1] Add `manual/**` to the ignored paths of `.github/workflows/windows-ci.yml`, `linux-ci.yml` and `macos-ci.yml` (one line each) and list each line in `manual/_env/independence-allowed.txt` (FR-010)
 
 ## Phase 4: User Story 2 - The product never depends on the manual (P1)
@@ -46,6 +46,7 @@ the planted fixtures FR-007 requires, run by the docs job itself; nothing is reg
 
 ## Phase 7: Polish and cross-cutting
 
+- [ ] T015 Record in `specs/1173-mg-1173-docs-ci-job/evidence.md` that each of the 5 planted fixtures of `manual/_env/fixtures/ci/` failed its own check in the first green docs job run, naming the planted file (SC-002)
 - [ ] T013 Compare the product workflows' job and step lists before and after and record that only the ignored-path line changed (SC-005) in `specs/1173-mg-1173-docs-ci-job/evidence.md`
 - [ ] T014 Confirm no CMake file, CTest registration, preset or `cmake/gate.cmake` changed in the feature's diff (FR-010) and record it in `specs/1173-mg-1173-docs-ci-job/evidence.md`
 

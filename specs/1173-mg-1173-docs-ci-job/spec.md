@@ -176,7 +176,8 @@ the three measures and the budget verdict.
   compare them with the budget (cold at most 120 s for 2,000 records and 300 s for 10,000, warm at most 30 s, peak at
   most 2 GiB); over budget MUST be reported as "over budget, review" for the lead, not hidden, and MUST NOT fail the
   job.
-- **FR-009**: The docs job MUST NOT build the product, run CTest, call a provider, read live run trees, read
+- **FR-009**: The docs job's build step MUST run with outbound network blocked (the MG-1172 SC-001 proof). The docs
+  job MUST NOT build the product, run CTest, call a provider, read live run trees, read
   `out/r6-holdout`, write the ledgers or schedule or rerun product CI.
 - **FR-010**: Product CI jobs and the gate MUST NOT require, wait for or read anything from the docs job; the docs job
   is a required check only for changes that touch `manual/**`.
