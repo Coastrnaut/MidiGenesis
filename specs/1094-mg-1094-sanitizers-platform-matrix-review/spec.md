@@ -19,6 +19,28 @@ the `windows_only` label with a skip reason; dependency checks exist (`governanc
 `governance.distribution`); walkthrough checks exist (`governance.owner_walkthrough` and its negative,
 `docs.r6_operator_desktop_walkthrough`).
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: What is the build option and its values? → A: `MIDIGENESIS_SANITIZE` with values empty (default), `address`
+  (AddressSanitizer plus UndefinedBehaviorSanitizer; on MSVC AddressSanitizer only) and `thread`; configure refuses a
+  non-empty value with a Release configuration or a gate preset.
+- Q: Which tests are "representative"? → A: The tests carrying the CTest label `sanitize`: MG-1092's reliability tests,
+  MG-1093's path tests, the MGL and SMF parser fuzz and malformed-input tests, the core generator determinism tests and
+  the workspace concurrency test; the list is committed as `tests/reliability/sanitize_set.txt` and a check fails when
+  a listed test is missing or unlabeled.
+- Q: Where do the sanitizer report, the matrix and the review record live? → A: Engineering-owned release records
+  under `docs/lab/engineering/release/r8-candidate/` (`sanitizers.tsv`, `platform-matrix.tsv`, `review.md`), checked by
+  `mg_repo_check candidate-matrix` registered as `governance.r8_candidate_matrix` with a planted self-test
+  `governance.r8_candidate_matrix_selftest`.
+- Q: When do the sanitizer CI jobs run? → A: On manual dispatch and on the candidate commit only (not every push), so
+  normal CI time is unchanged; the Windows MSVC job is manual only.
+- Q: Which Linux Clang configuration is used? → A: The existing `linux-clang-debug` preset with `MIDIGENESIS_SANITIZE`
+  set by the job; GCC uses the `linux-gcc` Debug configuration the same way.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the owner deciding whether a candidate is ready, engineers who need memory and threading errors found
@@ -104,20 +126,23 @@ is one of the two allowed states.
 
 ### Functional Requirements
 
-- **FR-001**: An opt-in build option MUST enable sanitizers per build (AddressSanitizer plus UndefinedBehaviorSanitizer,
-  or ThreadSanitizer), off by default and never in Release or gate builds.
-- **FR-002**: CI MUST run the representative parser, generator and workspace stress tests under AddressSanitizer plus
+- **FR-001**: An opt-in build option `MIDIGENESIS_SANITIZE` (empty, `address`, `thread`) MUST enable sanitizers per
+  build (AddressSanitizer plus UndefinedBehaviorSanitizer, or ThreadSanitizer), off by default; configure MUST refuse it
+  with a Release configuration or a gate preset.
+- **FR-002**: CI (on manual dispatch and on the candidate commit) MUST run the tests labelled `sanitize` (listed in
+  `tests/reliability/sanitize_set.txt`: parser, generator and workspace stress tests) under AddressSanitizer plus
   UndefinedBehaviorSanitizer on Linux GCC and Linux Clang Debug, and the workspace concurrency test under
   ThreadSanitizer on Linux Clang; a sanitizer finding fails the job.
 - **FR-003**: A manual Windows MSVC AddressSanitizer job MUST be defined; its result is "run" with a log or "not
   supported" with the observed error.
-- **FR-004**: A sanitizer report MUST list every sanitizer x toolchain cell with state `run`, `not supported` or `not
+- **FR-004**: A sanitizer report (`docs/lab/engineering/release/r8-candidate/sanitizers.tsv`, checked by
+  `governance.r8_candidate_matrix`) MUST list every sanitizer x toolchain cell with state `run`, `not supported` or `not
   run`, a log reference for `run`, and a reason otherwise.
 - **FR-005**: The suppressions file MUST be empty by default; every entry MUST name the third-party library, the
   report id and a reason; a check MUST fail on an entry without them or one that names product code.
 - **FR-006**: A planted defect in a test-only target MUST make the AddressSanitizer job fail once (recorded; the planted
   target is never linked into the product).
-- **FR-007**: A platform matrix MUST record, for one candidate commit, each declared toolchain (Windows MSVC, Linux GCC,
+- **FR-007**: A platform matrix (`docs/lab/engineering/release/r8-candidate/platform-matrix.tsv`) MUST record, for one candidate commit, each declared toolchain (Windows MSVC, Linux GCC,
   Linux Clang, macOS AppleClang): build result, required-test result and counts, runtime info, and the declared
   platform differences; a check MUST fail on a row from another commit, an undeclared skip, or a cross-host
   byte-identity claim not in the contract.
