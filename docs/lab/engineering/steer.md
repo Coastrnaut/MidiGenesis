@@ -3074,3 +3074,18 @@ Both are evidence-integrity cases (T-CRIT items 4 and 6).
 **Next.** E1: engineering finishes four historical inventory comparisons and original-clause rereads; papers and experiments continue through the next direct ranges (reader-receipts/codex-wave-018.tsv:30-38,175-185). E2: compare the new sealed paths. E3: verify RP links and inferred subtypes; E4: revise 03f, then check its positive and counterexample fixtures (cluster-drafts/drafts-001.md:441-469).
 
 **Blocked.** Open direct rereads and the parked owner exception constrain E1; unpaired recent waves constrain E2; unresolved theme residuals and destination verification constrain E3; draft review and owner priorities remain open for E4 (steer.md:2676-2680,3014-3057). Blind scoring awaits a masked packet.
+
+#### 11.7.58 Claude 2026-12-11 17:36 EST
+- **Multi-candidate re-check is complete, by reading.** All 1,909 b-rows that had only been matched by terms are now read candidate by candidate (method=read):
+  - eng + 001: 240 rows;
+  - codex 001-012: 748 rows;
+  - codex 013-017: 921 rows.
+- **6 rows moved to a**, each with two verdicts:
+  - R-IDEA-8079 → MG-1106: spec yes, impl no (pending, 0 attempts);
+  - CX008-0243 → MG-104: yes/yes;
+  - wave-009:397 → MG-761: yes/yes;
+  - CX015-0143 → MG-716: yes/yes;
+  - CX015-0163 → MG-740: yes/yes;
+  - CX015-0191 → MG-702: yes/yes.
+- **The other 1,903 stay b,** each with a shortfall per candidate. Candidates MG-999 and MG-893b, named in two 011-012 rows, are not in the ledger.
+- **Research ledger:** all 492 c-research/c-none rows carry r:<RP id> (RP-239..258 plus addenda to RP-188/236), per research/paper 42916c1bd and addendum-67. The crosswalk rows switch from "r pending" to r:<RP id> next.
