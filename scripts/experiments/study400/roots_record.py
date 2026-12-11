@@ -1,19 +1,29 @@
-"""400 USD study, design v7.1 section 21 item 1 roots rule (b194-C1): the EL roots record. Writer: EL.
+"""400 USD study, design v7.1 section 21 item 1 roots rule (b194-C1, research ruling 137): the EL roots record.
+Writer: EL.
 
 It turns the RC1 lane list (rc1_lanes.json) into the roots record that research copies byte for byte into the
-H1 lock-block field "manifest roots". It reads paths, modification times and counts only, never record content.
+H1 lock-block field "manifest roots". It reads paths, modification times, and from each run's own run manifest
+only two fields: the binary sha256 and the active key. It never reads request content.
 
 Rules, in order:
   1. Request-record files are the committed files (`git ls-tree -r HEAD` of the output repository) named
      "wire.jsonl" or "wire-<anything>.jsonl", the same names as manifest.py. Holdout folders are skipped by name.
-  2. Only files whose checkout modification time is before T_cut count (note N-c: the checkout is named in the record).
-  3. Each lane folder pattern ("midi/M*": * matches inside one folder name) is expanded to the real folders that hold
-     a counted file. The root of a class is every such folder of its lanes, sorted, joined with "; " (note N-b: when a
-     lane's records lie in more than one folder, every folder is listed, never a common parent that could hold other
-     lanes' files). A class with no counted file gets the root "none".
-  4. Classes are written in the order of rc1_lanes.json, which is the design's order (a), (b), (c), (d).
-  5. Checks: a counted file outside every class and outside every "outside" entry is UNCLASSIFIED; a file inside two
-     classes is OVERLAP. Either one makes the record INVALID (exit 1) until EL fixes the lane list.
+     Only files whose checkout modification time is before T_cut count (note N-c: the checkout is named in the record).
+  2. A record's run folder is the folder that holds it. Its lane is the first lane in rc1_lanes.json with a folder
+     pattern that matches ("midi/M*": * matches inside one folder name). A record in no lane and in no "outside"
+     entry is UNCLASSIFIED.
+  3. The run manifest of a run folder gives (ruling 137 item 1):
+       binary: the lane's "binary_record" line if the lane names one, else the last line of any committed
+               operator-binary.log whose `--out` is the run folder or the nearest folder above it (field binary_sha256);
+       key:    the first key snapshot found for the run folder (see find_key_file), field "active" of the key ring.
+     A ring-lane run whose binary is not the frozen binary is not class (a) whatever its key.
+  4. Class: a lane with "class": "ring" is class (a) for a run whose binary is the frozen binary and whose key is a
+     ring key; a ring-lane run with another binary or key goes to class (d) as "<lane> (not the frozen ring)"; a
+     ring-lane run without a binary, or with the frozen binary and no key, has no class (NO RUN MANIFEST). Every other lane has the fixed class it
+     names; its binary and key are cited when found and written "not recorded" when not.
+  5. Roots (note N-b, ruling 137 item 2): every run folder of a class, sorted, joined with "; ", never a parent
+     folder. A class with no counted record gets the root "none". Classes come in the order (a), (b), (c), (d).
+  6. Any UNCLASSIFIED, NO RUN MANIFEST or MISSING line makes the record INVALID (exit 1) until EL fixes the lane list.
 
 Usage: python -I roots_record.py --repo DIR --lanes rc1_lanes.json --t-cut 2026-12-11T09:00:00-05:00 --out FILE
 Exit: 0 record written and valid; 1 record written but INVALID (see its problem lines); 2 usage error.
@@ -23,23 +33,95 @@ import datetime
 import fnmatch
 import json
 import os
+import re
 import subprocess
 import sys
+
+OUT_PREFIX = re.compile(r"^[A-Za-z]:/GIT/MidiGenesis-out/", re.IGNORECASE)
 
 
 def is_request_record(name):
     return name == "wire.jsonl" or (name.startswith("wire-") and name.endswith(".jsonl"))
 
 
-def match_folder(path, pattern):
-    """Return the folder of `path` that matches `pattern` (one * per folder name at most), or None."""
+def match_folder(folder, pattern):
+    """True when `folder` is the pattern's folder or lies below it."""
     want = pattern.strip("/").split("/")
-    have = path.split("/")[:-1]
-    if len(have) < len(want):
-        return None
-    if all(fnmatch.fnmatchcase(h, w) for h, w in zip(have, want)):
-        return "/".join(have[:len(want)])
+    have = folder.split("/")
+    return len(have) >= len(want) and all(fnmatch.fnmatchcase(h, w) for h, w in zip(have, want))
+
+
+def read_text(repo, path):
+    with open(os.path.join(repo, path), encoding="utf-8", errors="replace") as f:
+        return f.read()
+
+
+def operator_log_lines(repo, paths):
+    """(out folder, binary sha256, cited file) for every operator-binary.log line that has both fields."""
+    lines = []
+    for path in paths:
+        if path.split("/")[-1] != "operator-binary.log":
+            continue
+        for line in read_text(repo, path).splitlines():
+            sha = re.search(r"binary_sha256=([0-9a-f]{64})", line)
+            out = re.search(r"--out (\S+)", line)
+            if sha and out:
+                folder = OUT_PREFIX.sub("", out.group(1).replace("\\", "/")).strip("/")
+                lines.append((folder, sha.group(1), path))
+    return lines
+
+
+def find_binary(run, lane, log_lines, repo):
+    record = lane.get("binary_record")
+    if record:
+        for line in read_text(repo, record["file"]).splitlines():
+            if record["line_has"] in line:
+                sha = re.search(r"[0-9a-f]{64}", line)
+                if sha:
+                    return sha.group(0), "%s (line with %s)" % (record["file"], record["line_has"])
+        return None, None
+    best = None
+    for folder, sha, path in log_lines:  # later lines win among equal folders
+        if run == folder or run.startswith(folder + "/"):
+            if best is None or len(folder) >= len(best[0]):
+                best = (folder, sha, path)
+    if best:
+        return best[1], "%s (binary_sha256, --out %s)" % (best[2], best[0])
+    return None, None
+
+
+def find_key_file(run, committed):
+    """The key snapshot of a run folder: a sibling or ancestor file named after it, else a numbered before-N file."""
+    folder = run
+    while folder:
+        parent, _, name = folder.rpartition("/")
+        for candidate in (parent + "/" + name + "-spend-before.json", parent + "/before-" + name + ".json",
+                          folder + "/spend-before.json", parent + "/" + name + "-before.json",
+                          parent + "/" + name + "-spend-before.txt", parent + "/" + name + "-before-seg1.json",
+                          parent + "/" + name + "-spend-after.json", parent + "/" + name + "-spend-after.txt",
+                          parent + "/" + name.split("-")[0] + "-spend-before.txt",
+                          parent + "/" + name.split("-")[0] + "-spend-after.txt"):
+            if candidate.lstrip("/") in committed:
+                return candidate.lstrip("/")
+        folder = parent
+    parent, _, name = run.rpartition("/")
+    number = re.match(r"[a-z](\d+)_", name)  # driver row position, as in p01_... and r001_...
+    if number:
+        rerun = re.search(r"-a\d+$", name)
+        k = str(int(number.group(1))) + (rerun.group(0) if rerun else "")
+        for candidate in (parent + "/before-" + k + ".json", parent + "/state/before-" + k + ".json"):
+            if candidate in committed:
+                return candidate
     return None
+
+
+def find_key(run, committed, repo):
+    path = find_key_file(run, committed)
+    if path:
+        key = re.search(r"active\W{0,4}(key-\d+)", read_text(repo, path))
+        if key:
+            return key.group(1), path + " (key ring active)"
+    return None, None
 
 
 def main():
@@ -56,65 +138,82 @@ def main():
     with open(a.lanes, encoding="utf-8") as f:
         cfg = json.load(f)
     head = subprocess.run(["git", "-C", a.repo, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-    names = subprocess.run(["git", "-C", a.repo, "ls-tree", "-r", "-z", "--name-only", "HEAD"],
-                           capture_output=True, check=True).stdout.decode("utf-8").split("\0")
+    committed = [p for p in subprocess.run(["git", "-C", a.repo, "ls-tree", "-r", "-z", "--name-only", "HEAD"],
+                                           capture_output=True, check=True).stdout.decode("utf-8").split("\0") if p]
+    committed_set = set(committed)
+    log_lines = operator_log_lines(a.repo, committed)
+    ring = cfg["ring_rule"]
 
-    counted, late, missing = [], 0, []
-    for path in names:
+    runs, late, problems = {}, 0, []  # run folder -> record count
+    for path in committed:
         parts = path.split("/")
-        if not path or "holdout" in parts[:-1] or "r6-holdout" in parts[:-1] or not is_request_record(parts[-1]):
+        if "holdout" in parts[:-1] or "r6-holdout" in parts[:-1] or not is_request_record(parts[-1]):
             continue
         full = os.path.join(a.repo, path)
         if not os.path.isfile(full):
-            missing.append(path)
-            continue
-        mtime = datetime.datetime.fromtimestamp(os.stat(full).st_mtime, datetime.timezone.utc)
-        if mtime < t_cut:
-            counted.append(path)
+            problems.append("MISSING in checkout: " + path)
+        elif datetime.datetime.fromtimestamp(os.stat(full).st_mtime, datetime.timezone.utc) < t_cut:
+            run = "/".join(parts[:-1])
+            runs[run] = runs.get(run, 0) + 1
         else:
             late += 1
 
-    classes = cfg["classes"]
-    roots = [dict() for _ in classes]  # per class: folder -> file count
-    problems = ["MISSING in checkout: " + p for p in missing]
-    for path in counted:
-        hits = []
-        for i, c in enumerate(classes):
-            folders = [match_folder(path, p) for lane in c["lanes"] for p in lane["folders"]]
-            folders = [f for f in folders if f is not None]
-            if folders:
-                hits.append((i, folders[0]))
-        if len({i for i, _ in hits}) > 1:
-            problems.append("OVERLAP (in %s): %s" % (", ".join(classes[i]["class"] + " " + classes[i]["name"] for i, _ in hits), path))
-        elif hits:
-            i, folder = hits[0]
-            roots[i][folder] = roots[i].get(folder, 0) + 1
-        elif not any(match_folder(path, p) for o in cfg.get("outside", []) for p in o["folders"]):
-            problems.append("UNCLASSIFIED: " + path)
+    order = ["(a)", "(b)", "(c)", "(d)"]
+    classes = {}  # (class, name) -> {run folder: citation}
+    for c in order[:1]:
+        classes[(c, ring["name"])] = {}
+    for run in sorted(runs):
+        lane = next((l for l in cfg["lanes"] if any(match_folder(run, p) for p in l["folders"])), None)
+        if lane is None:
+            if not any(match_folder(run, p) for o in cfg["outside"] for p in o["folders"]):
+                problems.append("UNCLASSIFIED: %s (%d records)" % (run, runs[run]))
+            continue
+        binary, binary_src = find_binary(run, lane, log_lines, a.repo)
+        key, key_src = find_key(run, committed_set, a.repo)
+        cite = "binary %s from %s; key %s from %s" % (binary or "not recorded", binary_src or "-", key or "not recorded", key_src or "-")
+        if lane["class"] == "ring":
+            if binary is None or (binary == ring["frozen_binary_sha256"] and key is None):
+                problems.append("NO RUN MANIFEST: %s (%s)" % (run, cite))
+                continue
+            if binary == ring["frozen_binary_sha256"] and key in ring["ring_keys"]:
+                target = ("(a)", ring["name"])
+            else:
+                target = ("(d)", "lane %s (not the frozen ring)" % lane["lane"])
+        else:
+            target = (lane["class"], lane["name"])
+        classes.setdefault(target, {})[run] = "%s [%d records; %s]" % (run, runs[run], cite)
+    for lane in cfg["lanes"]:  # every fixed-class lane gets its line, "none" when empty
+        if lane["class"] != "ring":
+            classes.setdefault((lane["class"], lane["name"]), {})
 
-    lines = ["manifest roots (EL roots record, design v7.1 section 21 item 1 roots rule)" + (" INVALID" if problems else "")]
-    for c, r in zip(classes, roots):
-        lines.append("%s %s: %s" % (c["class"], c["name"], "; ".join(sorted(r)) if r else "none"))
+    keys = sorted(classes, key=lambda k: (order.index(k[0]), k[1]))
+    lines = ["manifest roots (EL roots record, design v7.1 section 21 item 1 roots rule, research ruling 137)" + (" INVALID" if problems else "")]
+    for k in keys:
+        lines.append("%s %s: %s" % (k[0], k[1], "; ".join(sorted(classes[k])) or "none"))
     lines.append("")
     lines.append("Basis: T_cut %s; output repository checkout %s at HEAD %s (mtime source, note N-c); request-record files ="
-                 " committed wire.jsonl and wire-*.jsonl; counted %d, at or after T_cut %d."
-                 % (a.t_cut, os.path.abspath(a.repo).replace("\\", "/"), head, len(counted), late))
-    lines.append("N-b resolution: a class whose records lie in more than one folder lists every folder, sorted, joined with \"; \".")
-    lines.append("Lane records that name each folder:")
-    for c, r in zip(classes, roots):
-        for lane in c["lanes"]:
-            lines.append("  %s %s: %s -> %s" % (c["class"], lane["lane"], ", ".join(lane["folders"]), lane["named_by"]))
-        for folder in sorted(r):
-            lines.append("    %s files: %d" % (folder, r[folder]))
-    for o in cfg.get("outside", []):
+                 " committed wire.jsonl and wire-*.jsonl; counted %d in %d run folders, at or after T_cut %d."
+                 % (a.t_cut, os.path.abspath(a.repo).replace("\\", "/"), head, sum(runs.values()), len(runs), late))
+    lines.append("Class (a) rule: binary sha256 %s (%s) and key in %s, both read from the run's own run manifest."
+                 % (ring["frozen_binary_sha256"], ring["source"], ", ".join(ring["ring_keys"])))
+    lines.append("N-b: every run folder is listed; no parent folder is a root.")
+    lines.append("Lanes and the lane records that name their folders:")
+    for lane in cfg["lanes"]:
+        lines.append("  %s (%s): %s -> %s" % (lane["lane"], lane["class"], ", ".join(lane["folders"]), lane["named_by"]))
+    for o in cfg["outside"]:
         lines.append("  outside every class: %s (%s)" % (", ".join(o["folders"]), o["reason"]))
+    lines.append("Run manifest field cited for each run folder:")
+    for k in keys:
+        for run in sorted(classes[k]):
+            lines.append("  %s %s" % (k[0], classes[k][run]))
     lines += ["problem: " + p for p in problems]
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
-    print("\n".join(lines[:len(classes) + 1]))
-    print("counted %d, late %d, problems %d -> %s" % (len(counted), late, len(problems), a.out))
+    for k in keys:
+        print("%s %s: %d run folders" % (k[0], k[1], len(classes[k])))
+    print("counted %d, late %d, problems %d -> %s" % (sum(runs.values()), late, len(problems), a.out))
     return 1 if problems else 0
 
 
