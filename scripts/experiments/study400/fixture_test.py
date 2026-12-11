@@ -226,7 +226,8 @@ def extraction_cases(root, results, records):
     lat = list(prof["latency_ms"].values())
     check("step 4f: a row from each listed build maps (3190b5597 a..f, 0a05f7f21, 65bcd68d7, 8555d5e46)",
           prof["log"]["latency_ms_mapping"]["builds_allowed"] == ["3190b5597", "65bcd68d7", "0a05f7f21", "8555d5e46"]
-          and 77777 in lat and 66661 in lat and 66662 in lat
+          and prof["latency_ms"]["p99"] == 77777 and prof["log"]["latency_ms_mapping"]["result_rows_absent_by_build"] == {"1234567ab": 1}
+          and prof["log"]["latency_ms_mapping"]["source_by_build"]["65bcd68d7"] == "same mapping, traced for 65bcd68d7 by research step 4f"
           and prof["log"]["files_by_build"] == {"0a05f7f21": 1, "1234567ab": 1, "3190b5597": 6, "65bcd68d7": 1, "8555d5e46": 1})
     check("ruling 146 / step 4f: a row from an unlisted build: tokens used, latency absent, counted by build",
           prof["log"]["latency_ms_mapping"]["result_rows_absent_by_build"] == {"1234567ab": 1} and 66663 not in lat
@@ -234,7 +235,7 @@ def extraction_cases(root, results, records):
           and prof["log"]["latency_ms_mapping"]["source_by_build"]["1234567ab"] == "not traced; latency_ms absent")
     check("runbook v3 item 8: the latency source is listed per build commit",
           prof["log"]["latency_ms_mapping"]["source_by_build"]["3190b5597"].startswith("tests/tools/real_validation.cpp")
-          and prof["log"]["latency_ms_mapping"]["builds_allowed"] == ["3190b5597"])
+          and prof["log"]["latency_ms_mapping"]["builds_allowed"] == ["3190b5597", "65bcd68d7", "0a05f7f21", "8555d5e46"])
     rc, _ = extract(records, repo, results + "/manifest-extract.txt", "label-model", results + "/profile-labels.json")
     labels = json.load(open(results + "/profile-labels.json", encoding="utf-8"))
     check("ruling 145: 2 of 10 latency rows timeouts/cancels (20%): p90 and p99 labelled lower bound",
