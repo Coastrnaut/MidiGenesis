@@ -1,0 +1,35 @@
+# Engineering resume note: weekly-limit stop (2026-12-11)
+
+The owner accepted running into the weekly usage limit (12-11 ~14:05 "B", ~14:16 "hit the limit now ... make sure all sessions are resumable"). The limit resets Thu 12-17 02:00 EST. Read this note, then `.claude/worktrees/ROSTER.md` (gitignored, on the lead's machine), then continue.
+
+## 1. Main line: gate G-R8-4
+- G-R8-4 started ~13:58 EST on main dd8ce6ac6 (fix/g-r8-3 merged). Log: `.claude/worktrees/gate-r8-4.log`; evidence under `.claude/worktrees/main-merge/.autonomy/evidence/MG-1000/<UTC>/`.
+- If its record is not on main yet: read the log's last `[ok]/[FAIL]` lines.
+  - Passed: record the gated Round 8 ids from that manifest (not MG-1150/1151, which are partial), then `mg_ledger evidence`, `mg_ledger owner-review --write`, `mg_ledger validate`, commit, push, and tell research the gate id and manifest sha (H1).
+  - Failed or cut off: re-run on dd8ce6ac6 or the newest main from `.claude/worktrees/main-merge` detached at that commit:
+    `cmake -P cmake/msvc_env.cmake -- cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-1000 "-DGATE_WORKTREE=C:/GIT/MidiGenesis/.claude/worktrees/gate" -DGATE_COMMIT=<sha> -DGATE_WAIVER_FILE=docs/lab/engineering/gates/g-r8-1-waiver.json -P cmake/gate.cmake`
+- Then check that windows-ci, linux-ci and macos-ci are green on the gated sha (`gh run list --branch main`).
+
+## 2. Build agents (local commits only, never pushed; remote branch cap 10)
+| Slot | Branch | Work | Next |
+|---|---|---|---|
+| slot-3 | feat/mg-1204-serial-parallel, feat/mg-1200-catalog-pool | MG-1204 serial tests to parallel; MG-1200 catalog pool | merge main, finish proofs, converge, report |
+| slot-2 | feat/mg-1127-1133-gen | S1 MG-1127/1133 | targeted suites, converge |
+| slot-1 | feat/mg-1079-1134-s2 | S2 MG-1079 amendment 003, MG-1150/1151 (MG-1134 implement waits on MG-1127) | regressions, converge |
+| main checkout | feat/mg-1143-1163-s3 | S3 MG-1143..1163 (MG-1155 T015 open) | triage, converge |
+Resume each by SendMessage to the agent id in ROSTER.md. If an id is gone, start a fresh agent on that slot and branch: `git status` and `git log -3` in the slot first, and never leave a merge open. Merge ready groups into main from the local refs, then run one batch gate.
+
+## 3. Reader lane (idea inventory, steer.md §11)
+- Pushed branch `inv/eng-readers` holds every sealed engineering receipt (readers A, B, C, D, F, G folded in) and the fixed slice manifests in `docs/lab/engineering/idea-inventory/reader-receipts/manifests/`:
+  - reread-01..15: the 668 engineering round-plan paths, ~0.8 MB each;
+  - part1-rest-16, -17 (feature-evidence.md) and -18 (steer.md outside §11.6/§11.7).
+- Each slice reader works on local branch `inv/eng-rr-NN` with checkpoint commits (`checkpoint: <last path fully read>`). Reader E (eng-support + public docs) is on `inv/eng-reader-e`.
+- Restart: for each manifest, compare its paths with the receipt rows on `inv/eng-rr-NN`. A path without a full receipt row is unread; a half-read file restarts from line 1 (feature-evidence.md and steer.md resume from their checkpoint line). Brief: re-create from the rules in steer.md §11 (blinding: never codex-wave-*.tsv, §11.6/§11.7, "Codex checkpoint" sections; holdout.json "not read: holdout boundary").
+- Fold each finished `inv/eng-rr-NN` into `inv/eng-readers`, push, and send the PM the sha.
+
+## 4. Research's §163 table
+- The per-key billed/booked table for keys 3, 4 and 5 and the share (research §167(b)/§163, §0.1 facts) is owed to research if it was not sent before the stop.
+
+## 5. Standing checks after restart
+- Heartbeat, usage pacing, remote branch count of 10 or fewer, the macos.md channel, and `out-autocommit.sh` backup loop (bi19vugpz; restart if it is not running).
+- Quiet window: qw-arm3 waits for Sat 12-12 00:00 EST. If the stop covers Saturday, research decides how the quiet entries are re-run.
