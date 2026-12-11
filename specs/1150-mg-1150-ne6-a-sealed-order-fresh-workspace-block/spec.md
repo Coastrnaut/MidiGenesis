@@ -1,6 +1,6 @@
 # Feature Specification: NE6' a, sealed order, fresh workspace, block reservation
 
-**Feature Branch**: `round8/specs-batch2` (spec folder `specs/1150-mg-1150-ne6-a-sealed-order-fresh-workspace-block`)
+**Feature Branch**: `round8/specs` (spec folder `specs/1150-mg-1150-ne6-a-sealed-order-fresh-workspace-block`)
 
 **Created**: 2026-12-10
 
@@ -38,6 +38,14 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   read-only and moved under the run's record folder) before the next cell starts, the next cell starts in its own empty
   workspace as its working folder, and every file a cell reads is listed with its sha256 in the cell log; the test
   checks that the planted candidate's sha256 is absent from that list.
+- Lead decision 2026-12-10 (reversible): there is one quiet-window convention (shared with MG-1145 and MG-1152): a
+  quiet window is active while the machine-wide marker file `.claude/worktrees/build-tokens/quiet-window` exists in the
+  main checkout; protected roots are the absolute paths listed one per line in that file or in the sibling
+  `.claude/worktrees/build-tokens/protected-roots.txt`. The driver reads these by default; `--quiet-flag FILE` and
+  `--protected-roots FILE` become optional test overrides (as are the environment variables `MG_QUIET_WINDOW` and
+  `MG_PROTECTED_ROOTS`).
+- Lead decision 2026-12-10 (reversible): exit codes follow the MG-1023 table: 0 done, 7 every refusal (the `ne6.*`
+  code tells them apart), 2 usage, 3 io, 1 only for an internal error. This replaces the earlier exit 1 for refusals.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -162,9 +170,10 @@ headroom is exactly one block's mU get exactly one start, the other refused; the
 - **FR-008**: While B2 is open, the driver MUST refuse every real provider send; all tests MUST use the mock adapter
   and the transport spy (0 sends) and read no key file.
 - **FR-009**: Driver runs and tests MUST NOT start during a quiet window and MUST NOT touch the frozen bin-root, the
-  freeze worktree, the reserve-build binaries or the MidiGenesis-out run folders. The operator signals a quiet window
-  with a flag file and lists the protected locations in a roots file, both named on the command line (no machine path is
-  built in); the driver refuses with `ne6.quiet_window` or `ne6.protected_path` before any journal or workspace work.
+  freeze worktree, the reserve-build binaries or the MidiGenesis-out run folders. A quiet window is active while the
+  machine-wide marker file `.claude/worktrees/build-tokens/quiet-window` exists in the main checkout, and the protected
+  locations are listed one absolute path per line in that file or in the sibling `protected-roots.txt` (no machine path
+  is built in; `--quiet-flag` and `--protected-roots` are test overrides only); the driver refuses (exit 7) with `ne6.quiet_window` or `ne6.protected_path` before any journal or workspace work.
 - **FR-010**: All money amounts MUST be integer micro-USD; an amount that overflows MUST be refused (`ne6.amount_overflow`)
   before any journal call.
 - **FR-011**: Driver logs and records MUST hold only paths, hashes, ids, codes and amounts: no key, credential, secret or

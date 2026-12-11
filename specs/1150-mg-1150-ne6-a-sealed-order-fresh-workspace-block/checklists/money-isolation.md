@@ -59,6 +59,8 @@ journal, sealed order, fresh isolated workspaces and the run guards
 
 ## Notes
 
-- Reviewed 2026-12-10 against spec, plan and contracts: 30/30 met. Fixed for CHK003/004/016 (FR-006 release, stop after refusal, journal evaluates the rule), CHK008/009/025 (FR-009 flag and roots files, guard order), CHK010 (FR-004 definition and stated limit), CHK012 (FR-010), CHK017 (FR-002 block sizes), CHK020 (SC-002), CHK027 (FR-011); contract step 6 and the `ne6.guards` row updated.
+- Reviewed 2026-12-10 against spec, plan and contracts: 30/30 met. Fixed for CHK003/004/016 (FR-006 release, stop after refusal, journal evaluates the rule), CHK008/009/025 (FR-009 quiet-window marker and protected-roots files, guard order), CHK010 (FR-004 definition and stated limit), CHK012 (FR-010), CHK017 (FR-002 block sizes), CHK020 (SC-002), CHK027 (FR-011); contract step 6 and the `ne6.guards` row updated.
+- Re-checked 2026-12-10 after the lead decisions (one machine-wide quiet-window marker with `protected-roots.txt`,
+  test-override options; MG-1023 exit table with 7 for every refusal): CHK008, CHK009, CHK013 and CHK025 still met.
 
 - Product-facing names (CLI commands, refusal codes, CTest names) are not implementation details (CLAUDE.md Spec Kit rule).

@@ -97,14 +97,18 @@ probe dispatch belongs to the route features.
 
 ## D8. Quiet windows and protected paths
 
-- **Decision**: the driver refuses to start (`ne6.quiet_window`) when the quiet-window flag file named by
-  `--quiet-flag FILE` exists, and refuses (`ne6.protected_path`) when the record folder, journal path, order file or
-  parameter file lies under any root listed in `--protected-roots FILE` (one absolute path per line; the operator's
-  list names the frozen bin-root, freeze worktree, reserve-build binaries and MidiGenesis-out run folders). Both
-  options are required for `ne6 run`; no machine path is compiled in (constitution I: no personal absolute paths).
+- **Decision** (lead decision 2026-12-10, reversible; the one convention shared with MG-1145 and MG-1152): the driver
+  refuses to start (`ne6.quiet_window`) while the machine-wide marker file `.claude/worktrees/build-tokens/quiet-window`
+  exists in the main checkout (the parent of `git rev-parse --git-common-dir`), and refuses (`ne6.protected_path`)
+  when the record folder, journal path, order file or parameter file lies under any root listed one absolute path per
+  line in that marker file or in the sibling `protected-roots.txt` (the operator's list names the frozen bin-root,
+  freeze worktree, reserve-build binaries and MidiGenesis-out run folders). `--quiet-flag FILE` and
+  `--protected-roots FILE` are optional test overrides that replace the marker path and the roots file; no machine
+  path is compiled in (constitution I: no personal absolute paths; the default is relative to the checkout).
   The CTest cases are registered with label `ne6` and only use temporary folders; the lead does not schedule them in a
   quiet window (CLAUDE.md freeze rules).
-- **Alternatives**: compiled-in protected paths (machine-specific; rejected); no check (FR-009 unenforced; rejected).
+- **Alternatives**: compiled-in protected paths (machine-specific; rejected); no check (FR-009 unenforced; rejected);
+  required operator options per run (first draft; replaced by the shared machine-wide convention).
 
 ## D9. "No second journal" evidence
 

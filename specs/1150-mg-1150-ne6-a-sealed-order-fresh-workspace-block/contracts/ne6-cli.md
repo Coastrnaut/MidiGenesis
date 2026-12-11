@@ -1,6 +1,7 @@
 # Contract: `mg_evidence ne6` (MG-1150)
 
-Qt-free, no network. Exit codes: 0 done, 1 refused (a `ne6.*` code printed as `error <code>: <message>`), 2 usage.
+Qt-free, no network. Exit codes (MG-1023 table): 0 done, 7 refused (a `ne6.*` code printed as `error <code>: <message>`), 2 usage, 3 io,
+1 internal error only.
 
 ## `mg_evidence ne6 check-order --order FILE --sealed-sha256 HEX`
 
@@ -12,14 +13,16 @@ Refusals: `ne6.sealed_order_changed` (message "sealed order changed"), `ne6.orde
 ```text
 mg_evidence ne6 run --order FILE --sealed-sha256 HEX --params FILE --record DIR
                     --adapter mock --cell-command PROGRAM [ARGS...]
-                    --quiet-flag FILE --protected-roots FILE [--dry-run] [--resume]
+                    [--quiet-flag FILE] [--protected-roots FILE] [--dry-run] [--resume]
 ```
 
 Order of checks, each before any later step (nothing is reserved or created when a check refuses):
 
 1. `--adapter` not `mock` -> `ne6.real_send_blocked` (B2 open).
-2. quiet flag file exists -> `ne6.quiet_window`.
-3. order, params, record or journal path under a protected root -> `ne6.protected_path`.
+2. quiet-window marker exists (`.claude/worktrees/build-tokens/quiet-window` in the main checkout, or the
+   `--quiet-flag` test override) -> `ne6.quiet_window`.
+3. order, params, record or journal path under a protected root (listed one absolute path per line in the marker file
+   or the sibling `protected-roots.txt`, or in the `--protected-roots` test override file) -> `ne6.protected_path`.
 4. order hash / format -> `ne6.sealed_order_changed` / `ne6.order_invalid`; params -> `ne6.params_invalid`.
 5. `--resume` with a `run.json` of another order -> `ne6.sealed_order_changed`.
 6. Per block: amount mU (`ne6.amount_overflow` on overflow) -> MG-1079 journal block reservation; refusal ->

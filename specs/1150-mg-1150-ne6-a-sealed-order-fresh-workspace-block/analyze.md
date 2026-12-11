@@ -13,7 +13,7 @@ report; MEDIUM and LOW are listed with their disposition.
 | U1 | Underspecification | MEDIUM | research D2, D7; tasks T002 | MG-1079 block-reservation surface and the MG-1127 spy/MG-1134 record surfaces are assumed (no predecessor spec folder for 1127/1134 yet) | Kept: T002 checks the MG-1079 surface before money tasks and routes gaps to the MG-1079 amendment window; implement waits for the predecessors |
 | U2 | Underspecification | MEDIUM | research D9, tasks T018 | the "no second journal" source check is a heuristic (header and write-helper rules), not a proof | Kept: stated as a source and link check, matching US3 scenario 2's wording |
 | N1 | Constitution | LOW | plan Constitution Check V | the agent does not build Debug (CLAUDE.md speed rules); the gate and CI keep Debug | Kept: project rule, not a violation |
-| T1 | Terminology | LOW | spec header vs plan header | spec names branch `round8/specs-batch2`, plan `round8/specs-w1150` | Kept: both are true (spec specified on batch2, planned on w1150) |
+| T1 | Terminology | LOW | spec header vs plan header | spec names branch `round8/specs-batch2`, plan `round8/specs-w1150` | Resolved 2026-12-10: spec and plan headers both name `round8/specs` |
 | T2 | Terminology | LOW | spec "read list" vs data-model `reads` | same concept, two names | Kept: data-model field name of the spec's term |
 
 ## Coverage Summary
@@ -44,7 +44,7 @@ T023-T024 evidence).
 
 - Requirements: 11 FR + 5 SC = 16; tasks: 24; coverage 100%
 - Ambiguity count: 2 (I1, I2, both resolved); duplication count: 0
-- CRITICAL: 0; HIGH: 2 found, 2 resolved; MEDIUM: 4 (2 resolved, 2 kept); LOW: 3 kept
+- CRITICAL: 0; HIGH: 2 found, 2 resolved; MEDIUM: 4 (2 resolved, 2 kept); LOW: 3 (T1 resolved 2026-12-10, 2 kept)
 
 ## Next actions
 

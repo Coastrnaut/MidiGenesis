@@ -1,6 +1,6 @@
 # Implementation Plan: NE6' a, sealed order, fresh workspace, block reservation
 
-**Branch**: `round8/specs-w1150` (spec folder `specs/1150-mg-1150-ne6-a-sealed-order-fresh-workspace-block`) | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
+**Branch**: `round8/specs` (spec folder `specs/1150-mg-1150-ne6-a-sealed-order-fresh-workspace-block`) | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/1150-mg-1150-ne6-a-sealed-order-fresh-workspace-block/spec.md`
 
@@ -20,8 +20,8 @@ A zero-send pair driver for the study, `mg_evidence ne6` (Qt-free C++ in `tools/
    parameter file and makes one MG-1079 journal block-reservation call, which does the per-pot, global and §11
    headroom checks under the journal lock; refusals pass the journal code through as `ne6.block_refused`. Pairs and
    cells reserve nothing. The driver keeps no money state.
-4. **Guards**: mock adapter only (`ne6.real_send_blocked`), quiet-window flag (`ne6.quiet_window`), protected roots
-   (`ne6.protected_path`), all checked before any journal or workspace work.
+4. **Guards**: mock adapter only (`ne6.real_send_blocked`), quiet-window marker file (`ne6.quiet_window`), protected roots
+   from the marker file or `protected-roots.txt` (`ne6.protected_path`), all checked before any journal or workspace work.
 
 Design decisions and alternatives: [research.md](research.md). Records: [data-model.md](data-model.md). Interface and
 tests: [contracts/ne6-cli.md](contracts/ne6-cli.md). Run guide: [quickstart.md](quickstart.md).
@@ -60,7 +60,7 @@ freeze worktree, reserve-build binaries or MidiGenesis-out run folders
 
 | Principle | Check | Status |
 |-----------|-------|--------|
-| I Native toolchains | plain C++20 and CMake in the existing mg_evidence target; no personal paths (protected roots come from an operator file) | PASS |
+| I Native toolchains | plain C++20 and CMake in the existing mg_evidence target; no personal paths (protected roots come from the build-token folder's `protected-roots.txt`) | PASS |
 | II Offline core | no network, no provider; mg_core unchanged except as MG-1079 delivers it; mg_evidence stays Qt-free | PASS |
 | III Safe integrations | mock adapter only while B2 is open; money only through the MG-1079 journal; no resend (send never happens here) | PASS |
 | IV MIDI correctness | no MIDI handling here | N/A |

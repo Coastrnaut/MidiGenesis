@@ -25,7 +25,7 @@ freeze worktree, reserve-build binaries or MidiGenesis-out run folders. Builds a
 - [ ] T004 Write the test driver skeleton (temporary folder per case, runs `mg_evidence` through `mg::platform::runBounded`, reads `cells.jsonl`/`blocks.jsonl`, asserts spy sends = 0 from the MG-1127 spy) in `tests/evidence/ne6/ne6_test.cpp`
 - [ ] T005 [P] Write the test cell child: writes a candidate file in its working folder, tries to open a path given by `--try-read`, reports its reads with sha256 (MG-1134 cell record form) in `tests/evidence/ne6/cell_stub.cpp`
 - [ ] T006 [P] Write fixtures in `tests/evidence/ne6/fixtures/`: synthetic orders `mg.ne6_order/1` (header `# mg.ne6_order/1 stream=<kind>`, lines `<pair_no> <brief_id> <orientation>`, pair_no consecutive from 1, brief_id `[A-Za-z0-9_-]` 1..64 chars, orientation `AB` or `BA`, LF endings) for core (25 pairs), pilot (8), dev (8), extension (10), verification (0 pairs) and a short core order (7 pairs); params files `mg.ne6_params/1`; a protected-roots list and a quiet-flag name
-- [ ] T007 Add the CLI wiring `ne6 check-order` / `ne6 run` with usage errors (exit 2) and the refusal print form `error <code>: <message>` (exit 1) in `tools/evidence/ne6/commands.cpp`
+- [ ] T007 Add the CLI wiring `ne6 check-order` / `ne6 run` with usage errors (exit 2) and the refusal print form `error <code>: <message>` (exit 7, MG-1023 table) in `tools/evidence/ne6/commands.cpp`
 
 **Checkpoint**: tests compile and fail (no driver logic yet).
 
@@ -86,8 +86,8 @@ freeze worktree, reserve-build binaries or MidiGenesis-out run folders. Builds a
 
 ## Phase 6: Guards and polish (cross-cutting, FR-008, FR-009, FR-011)
 
-- [ ] T021 Add `ne6.guards` cases in `tests/evidence/ne6/ne6_test.cpp`: `--adapter` other than `mock` is `ne6.real_send_blocked`; an existing quiet flag file is `ne6.quiet_window`; record, journal, order or params under a protected root is `ne6.protected_path`; amount overflow is `ne6.amount_overflow`; each refused before any journal call or workspace folder; a scan of every record file finds no key, secret or Q field name
-- [ ] T022 Implement the guard order of contracts/ne6-cli.md steps 1-5 (mock only, quiet flag, protected roots, order and params checks) in `tools/evidence/ne6/driver.cpp`
+- [ ] T021 Add `ne6.guards` cases in `tests/evidence/ne6/ne6_test.cpp`: `--adapter` other than `mock` is `ne6.real_send_blocked`; a planted quiet-window marker (through the `--quiet-flag` test override) is `ne6.quiet_window`; record, journal, order or params under a root listed in a planted `protected-roots.txt` (through the `--protected-roots` test override) is `ne6.protected_path`; every refusal exits 7; amount overflow is `ne6.amount_overflow`; each refused before any journal call or workspace folder; a scan of every record file finds no key, secret or Q field name
+- [ ] T022 Implement the guard order of contracts/ne6-cli.md steps 1-5 (mock only, quiet-window marker with the default `.claude/worktrees/build-tokens/quiet-window` of the main checkout or the `--quiet-flag` override, protected roots from the marker file and the sibling `protected-roots.txt` or the `--protected-roots` override, order and params checks) in `tools/evidence/ne6/driver.cpp`
 - [ ] T023 Build through the build token (`agent-ninja-release`), then run `ctest --preset agent-ninja-release -L ne6 -j 8 --timeout 900` through the test token; then the targeted regressions of quickstart.md step 4 (`core.budget_journal_faults`, fullsong mock tests, `-L evidence`, `^(governance|docs)\.`) after the final `git merge main`
 - [ ] T024 Confirm `mg_assert_qt_free(mg_evidence)` still passes at configure and record the run logs (command, exit code, log sha256) as the feature evidence; report per test
 
