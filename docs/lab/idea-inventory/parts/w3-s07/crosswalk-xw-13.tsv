@@ -1,0 +1,46 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-10700	docs/lab/research-review-audit/agents-1210b/b37-disclosure-addendum-final.md:778-792;docs/lab/research-review-audit/agents-1210b/b39/README.md:1-30:w3-s07	b:new	-
+R-IDEA-10701	docs/lab/research-review-audit/agents-1210b/b39/README.md:37-42,72-79;docs/lab/research-review-audit/agents-1210b/b39/o_analysis.py:1-280:w3-s07	b:MG-1134	-
+R-IDEA-10702	docs/lab/research-review-audit/agents-1210b/b40-reuse-and-crosswalk.md:164;docs/lab/research-review-audit/agents-1210b/b41/README.md:5-9;docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md:184-187;docs/lab/research-review-audit/agents-1210b/b47-study400-prereg-draft.md:684-690:w3-s07	c	propose:commit and sha256-pin every paid-lane driver script, change it only by dated deviation, log the active key per row
+R-IDEA-10703	docs/lab/research-review-audit/agents-1210b/b40-reuse-and-crosswalk.md:176,191-192,243;docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md:209-213;docs/lab/research-review-audit/agents-1210b/b47-study400-prereg-draft.md:739-745:w3-s07	b:new	-
+R-IDEA-10704	docs/lab/research-review-audit/agents-1210b/b40-reuse-and-crosswalk.md:167;docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md:205-208;docs/lab/research-review-audit/agents-1210b/b37-disclosure-addendum-final.md:317-320:w3-s07	b:new	-
+R-IDEA-10705	docs/lab/research-review-audit/agents-1210b/b40-reuse-and-crosswalk.md:46:w3-s07	c	propose:allocate PB-44 naming the E04 corpus source in the regeneration source list
+R-IDEA-10706	docs/lab/research-review-audit/agents-1210b/b40-reuse-and-crosswalk.md:53:w3-s07	c	propose:any E11 reuse builds pools from independent plans (b40:53, unallocated)
+R-IDEA-10707	docs/lab/research-review-audit/agents-1210b/b40-reuse-and-crosswalk.md:71;docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md:313-318:w3-s07	c	propose:any reuse of E13, E56-E58 and E47 tests on never-exposed material (b40:71, unallocated)
+R-IDEA-10708	docs/lab/research-review-audit/agents-1210b/b4-analysis-prep-t1b-t2-rr-o.md:1-500;docs/lab/research-review-audit/agents-1210b/b37-disclosure-addendum-final.md:776-805:w3-s07	c	b37:776-805
+R-IDEA-10709	docs/lab/research-review-audit/agents-1210b/b39/README.md:1-182;docs/lab/research-review-audit/agents-1210b/b39/o_analysis.py:1-563;docs/lab/research-review-audit/agents-1210b/b39/test_o_analysis.py:1-205;docs/lab/research-review-audit/agents-1210b/b39/make_fixtures.py:1-209:w3-s07	c	b39/o_analysis.py:1-563
+R-IDEA-10710	docs/lab/research-review-audit/agents-1210b/b41/README.md:1-70;docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py:1-158;docs/lab/research-review-audit/agents-1210b/b41/test_t2_runlog.py:1-86:w3-s07	c	b41/t2_runlog.py:1-158
+R-IDEA-10711	docs/lab/research-review-audit/agents-1210b/b45/README.md:1-150;docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py:1-549;docs/lab/research-review-audit/agents-1210b/b45/test_rr_samples.py:1-237;docs/lab/research-review-audit/agents-1210b/b45/make_fixtures.py:1-219:w3-s07	c	b45/rr_samples.py:1-549
+R-IDEA-10712	docs/lab/research-review-audit/agents-1210b/b38-e31-paper-impact.md:1-239:w3-s07	c	docs/lab/paper/manuscript.md:978
+R-IDEA-10713	docs/lab/research-review-audit/agents-1210b/b37-disclosure-addendum-final.md:741-742;docs/lab/research-review-audit/agents-1210b/b38-e31-paper-impact.md:66-68:w3-s07	c	docs/lab/paper/manuscript.md:966
+R-IDEA-10714	docs/lab/research-review-audit/agents-1210b/b40-reuse-and-crosswalk.md:1-245:w3-s07	c	b40-reuse-and-crosswalk.md:1-245
+R-IDEA-10715	docs/lab/research-review-audit/agents-1210b/b47-study400-prereg-draft.md:748-770:w3-s07	a:MG-1127	-
+R-IDEA-10716	docs/lab/research-review-audit/agents-1210b/b47-study400-prereg-draft.md:161-165;docs/lab/research-review-audit/agents-1210b/b40-reuse-and-crosswalk.md:191:w3-s07	b:MG-1133	-
+R-IDEA-10717	docs/lab/research-review-audit/agents-1210b/b37-disclosure-addendum-final.md:640-700;docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md:267-271:w3-s07	c	b46:267-271
+R-IDEA-10718	docs/lab/research-review-audit/agents-1210b/b43-bs1770-primary-check.md:107-137;docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md:600-604:w3-s07	c	propose:research upgrades the BS.1770-5 source entry to full text and adds a libebur128 (MIT) entry
+R-IDEA-10719	docs/lab/research-review-audit/agents-1210b/b43-bs1770-primary-check.md:1-135;docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md:224-229,520-532:w3-s07	c	b5-listening-packet-spec.md:224-229
+R-IDEA-10720	docs/lab/research-review-audit/agents-1210b/b42-owner-decision-packet.md:47:w3-s07	c	propose:owner wording for a REAPER Lua scripting exception in CLAUDE.md (b42 decision 20, open)
+R-IDEA-10721	docs/lab/research-review-audit/agents-1210b/b42-owner-decision-packet.md:50:w3-s07	c	b42:50
+R-IDEA-10722	docs/lab/research-review-audit/agents-1210b/b42-owner-decision-packet.md:40,226-246:w3-s07	c	b42:226-246
+R-IDEA-10723	docs/lab/research-review-audit/agents-1210b/b42-owner-decision-packet.md:42-43,249-260:w3-s07	c	b42:249-260
+R-IDEA-10724	docs/lab/research-review-audit/agents-1210b/b44-manuscript-patch-queue.md:1-378:w3-s07	c	propose:research adds candidate-studies row CS-12 and queues the post-result manuscript fills
+R-IDEA-10725	docs/lab/research-review-audit/agents-1210b/b45/README.md:28-33,135-137:w3-s07	b:new	-
+R-IDEA-10726	docs/lab/research-review-audit/agents-1210b/b37-disclosure-addendum-final.md:700-706:w3-s07	a:MG-1137	-
+R-IDEA-10727	docs/lab/research-review-audit/agents-1210b/b40-reuse-and-crosswalk.md:58:w3-s07	b:MG-1138	MG-1138
+R-IDEA-10728	docs/lab/research-review-audit/agents-1210b/b37-disclosure-addendum-final.md:706-726;docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md:156-158:w3-s07	a:MG-1136	-
+R-IDEA-10729	docs/lab/research-review-audit/agents-1210b/b47-study400-prereg-draft.md:100-105;docs/lab/research-review-audit/agents-1210b/b54-prereg-redteam.md:76-95:w3-s07	b:new	-
+R-IDEA-10730	docs/lab/research-review-audit/agents-1210b/b47-study400-prereg-draft.md:114,141:w3-s07	b:new	-
+R-IDEA-10731	docs/lab/research-review-audit/agents-1210b/b47-study400-prereg-draft.md:114-116,432:w3-s07	b:MG-1134	-
+R-IDEA-10732	docs/lab/research-review-audit/agents-1210b/b47-study400-prereg-draft.md:207-230,750-753:w3-s07	b:MG-1133	-
+R-IDEA-10733	docs/lab/research-review-audit/agents-1210b/b47-study400-prereg-draft.md:38-48;docs/lab/research-review-audit/agents-1210b/b54-prereg-redteam.md:178-186:w3-s07	c	propose:owner decision 2 (b47): public timestamped protocol hash and an independent statistics reviewer before freeze
+R-IDEA-10734	docs/lab/research-review-audit/agents-1210b/b47-study400-prereg-draft.md:555-580;docs/lab/research-review-audit/agents-1210b/b54-prereg-redteam.md:158-170:w3-s07	b:MG-1149	-
+R-IDEA-10735	docs/lab/research-review-audit/agents-1210b/b47-study400-prereg-draft.md:451-460:w3-s07	c	propose:research checks guard-band reachability on mock songs before the pilot and writes a blind fallback rule
+R-IDEA-10736	docs/lab/research-review-audit/agents-1210b/b47-study400-prereg-draft.md:1-910;docs/lab/research-review-audit/agents-1210b/b54-prereg-redteam.md:1-246:w3-s07	c	b47 section 14
+R-IDEA-10737	docs/lab/research-review-audit/agents-1210b/b52/README.md:1-113;docs/lab/research-review-audit/agents-1210b/b52/sweep.py:1-198;docs/lab/research-review-audit/agents-1210b/b52/test_sweep.sh:1-64:w3-s07	c	b52/sweep.py:1-198
+R-IDEA-10738	docs/lab/research-review-audit/agents-1210b/b53-t6-paperwork-drafts.md:150-156:w3-s07	c	propose:keep a per-block copy or sha256 of each paid block's song index at block end
+R-IDEA-10739	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md:286-292:w3-s07	c	docs/lab/paper/manuscript.md:1441
+R-IDEA-10740	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md:319-324:w3-s07	c	docs/lab/paper/manuscript.md:1450-1451
+R-IDEA-10741	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md:325-327:w3-s07	c	docs/lab/paper/manuscript.md:1480
+R-IDEA-10742	docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md:272-278:w3-s07	c	b46:272-278
+R-IDEA-10743	docs/lab/research-review-audit/agents-1210b/b50-addendum-audit.md:1-176:w3-s07	c	docs/lab/research-review-audit/rc1-disclosure-register.md
+R-IDEA-10744	docs/lab/research-review-audit/agents-1210b/b55-xc04-dry-merge.md:1-71:w3-s07	c	b55-xc04-dry-merge.md:1-71

@@ -1,0 +1,17 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-23600	docs/lab/paper/evidence/literature/screening-redteam-C16-R2.csv:23:w4-s36	b:MG-800	MG-800 (shuffled-pairing and real-music reference not in its acceptance)
+R-IDEA-23601	docs/lab/paper/evidence/literature/screening-redteam-C16-R2.csv:81:w4-s36	c	propose: role-dependent cross-part timing ranges as a research entry before any engine change
+R-IDEA-23602	docs/lab/paper/evidence/literature/screening-redteam-C16-R2.csv:119:w4-s36	c	R-IDEA-21102 (owner: no participant study); construct checks moved to MG-800 and MG-815
+R-IDEA-23603	docs/lab/paper/evidence/literature/screening-redteam-C16-R2.csv:270:w4-s36	b:new	-
+R-IDEA-23604	docs/lab/paper/evidence/literature/screening-redteam-C16.csv:31:w4-s36	b:new	-
+R-IDEA-23605	docs/lab/paper/evidence/literature/screening-redteam-C16.csv:515:w4-s36	b:new	-
+R-IDEA-23606	docs/lab/paper/evidence/literature/screening-redteam-C16.csv:987:w4-s36	c	MG-661 (bands from a pre-listed reference set); propose: duplicate, label and artist-overlap audit before any reference-set band
+R-IDEA-23607	docs/lab/paper/evidence/literature/screening-redteam-C16.csv:974:w4-s36	b:new	propose: structureness and jazz-transformer measures against a human reference (research-only until a reference set exists)
+R-IDEA-23608	docs/lab/paper/evidence/literature/screening-redteam-C16.csv:408:w4-s36	b:new	-
+R-IDEA-23609	docs/lab/paper/evidence/literature/screening-redteam-C17.csv:543:w4-s36	b:new	MG-784 (TENSION x ENERGY separability arm; multi-feature tension not in its acceptance)
+R-IDEA-23610	docs/lab/paper/evidence/literature/screening-redteam-C17.csv:472:w4-s36	c	-
+R-IDEA-23611	docs/lab/paper/evidence/literature/screening-redteam-C17.csv:249:w4-s36	b:new	MG-671 (recurrence ceiling); propose: separate declared returns from degenerate loops
+R-IDEA-23612	docs/lab/paper/evidence/literature/screening-redteam-C17.csv:318:w4-s36	b:new	-
+R-IDEA-23613	docs/lab/paper/evidence/literature/screening-redteam-C17.csv:572:w4-s36	b:new	-
+R-IDEA-23614	docs/lab/paper/evidence/literature/screening-redteam-C17.csv:92:w4-s36	a:MG-783	MG-783
+R-IDEA-23615	docs/lab/paper/evidence/literature/screening-redteam-C17.csv:286:w4-s36	b:new	-

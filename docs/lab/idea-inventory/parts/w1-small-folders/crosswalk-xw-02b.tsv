@@ -1,0 +1,330 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-6330	docs/lab/reference/guides/visual-bridge.md:137-150:w1-small-folders	b:new	propose:record the fractal-bridge open questions (4K frame budget, colour space, zoom precision) as a research backlog item; MG-131 passed without them
+R-IDEA-6331	docs/lab/reference/guides/workspace-cli.md:1-25:w1-small-folders	a:MG-332	-
+R-IDEA-6332	docs/lab/reference/guides/workspace-cli.md:27-47:w1-small-folders	c	-
+R-IDEA-6333	docs/lab/reference/guides/workspace-cli.md:44-47:w1-small-folders	b:new	-
+R-IDEA-6334	docs/lab/reference/guides/workspace-cli.md:49-74:w1-small-folders	a:MG-333	-
+R-IDEA-6335	docs/lab/reference/guides/workspace-cli.md:76-99:w1-small-folders	a:MG-334	-
+R-IDEA-6336	docs/lab/reference/guides/workspace-cli.md:101-121:w1-small-folders	a:MG-335	-
+R-IDEA-6337	docs/lab/reference/guides/workspace-cli.md:123-154:w1-small-folders	a:MG-629	-
+R-IDEA-6338	docs/lab/reference/guides/workspace-cli.md:156-183:w1-small-folders	c	-
+R-IDEA-6339	docs/lab/reference/guides/workspace-cli.md:169-171:w1-small-folders	a:MG-878	-
+R-IDEA-6340	docs/lab/reference/guides/workspace-cli.md:169-170:w1-small-folders	b:new	-
+R-IDEA-6341	docs/lab/reference/guides/workspace-cli.md:185-207:w1-small-folders	a:MG-654	-
+R-IDEA-6342	docs/lab/reference/guides/workspace-cli.md:209-222:w1-small-folders	c	-
+R-IDEA-6343	docs/lab/reference/guides/workspace-cli.md:224-234:w1-small-folders	a:MG-331	-
+R-IDEA-6344	docs/lab/reference/guides/workspace-format.md:8-11:w1-small-folders	a:MG-572	-
+R-IDEA-6345	docs/lab/reference/guides/workspace-format.md:13-36:w1-small-folders	c	-
+R-IDEA-6346	docs/lab/reference/guides/workspace-format.md:38-75:w1-small-folders	c	-
+R-IDEA-6347	docs/lab/reference/guides/workspace-format.md:57-58; docs/lab/reference/guides/workspace-format.md:67:w1-small-folders	a:MG-645	-
+R-IDEA-6348	docs/lab/reference/guides/workspace-format.md:77-92:w1-small-folders	c	-
+R-IDEA-6349	docs/lab/reference/guides/workspace-format.md:94-102:w1-small-folders	a:MG-351	MG-351 (acceptance keeps hardware power-cut evidence separate)
+R-IDEA-6350	docs/lab/reference/guides/workspace-format.md:104-117:w1-small-folders	a:MG-347	-
+R-IDEA-6351	docs/lab/reference/guides/workspace-format.md:119-131:w1-small-folders	a:MG-353	-
+R-IDEA-6352	docs/lab/reference/guides/workspace-format.md:125:w1-small-folders	b:new	-
+R-IDEA-6353	docs/lab/reference/guides/workspace-format.md:133-142:w1-small-folders	a:MG-352	-
+R-IDEA-6354	docs/lab/reference/guides/workspace-format.md:141-142:w1-small-folders	b:new	-
+R-IDEA-6355	docs/lab/reference/guides/workspace-format.md:144-166:w1-small-folders	a:MG-572	-
+R-IDEA-6356	docs/lab/reference/guides/workspace-format.md:214-215:w1-small-folders	c	-
+R-IDEA-6357	docs/lab/reference/cli/command-catalog.md:1-10; docs/lab/reference/cli/studio-cli.md:93-96:w1-small-folders	a:MG-684	-
+R-IDEA-6358	docs/lab/reference/cli/command-catalog.md:10715-10742:w1-small-folders	a:MG-876	MG-876 (blocked; as refused until verified)
+R-IDEA-6359	docs/lab/reference/cli/command-catalog.md:6616; docs/lab/reference/cli/studio-cli.md:79:w1-small-folders	a:MG-770	MG-770 (E04 calibration run pending)
+R-IDEA-6360	docs/lab/reference/cli/cookbook-experiments.md:1-21:w1-small-folders	a:MG-738	-
+R-IDEA-6361	docs/lab/reference/cli/cookbook-experiments.md:24-36:w1-small-folders	a:MG-720	-
+R-IDEA-6362	docs/lab/reference/cli/cookbook-experiments.md:37-54:w1-small-folders	a:MG-720	-
+R-IDEA-6363	docs/lab/reference/cli/cookbook-experiments.md:55-82:w1-small-folders	a:MG-697	-
+R-IDEA-6364	docs/lab/reference/cli/cookbook-experiments.md:83-122; docs/lab/reference/cli/studio-cli.md:40-44:w1-small-folders	c	-
+R-IDEA-6365	docs/lab/reference/cli/cookbook-experiments.md:123-137:w1-small-folders	a:MG-720	-
+R-IDEA-6366	docs/lab/reference/cli/cookbook-experiments.md:138-139:w1-small-folders	c	propose:keep the real-provider fault grid as an optional research item needing consent and a separate cap (never automatic)
+R-IDEA-6367	docs/lab/reference/cli/cookbook-experiments.md:141-156:w1-small-folders	a:MG-691	-
+R-IDEA-6368	docs/lab/reference/cli/studio-cli.md:1-15; docs/lab/reference/cli/studio-cli.md:51-69:w1-small-folders	a:MG-662	-
+R-IDEA-6369	docs/lab/reference/cli/studio-cli.md:28-47:w1-small-folders	a:MG-662	-
+R-IDEA-6370	docs/lab/reference/cli/studio-cli.md:78:w1-small-folders	a:MG-668	-
+R-IDEA-6371	docs/lab/reference/cli/studio-cli.md:80:w1-small-folders	a:MG-667	-
+R-IDEA-6372	docs/lab/reference/cli/studio-cli.md:81:w1-small-folders	a:MG-677	-
+R-IDEA-6373	docs/lab/reference/cli/studio-cli.md:82-85:w1-small-folders	a:MG-685	-
+R-IDEA-6374	docs/lab/reference/cli/studio-cli.md:86-88:w1-small-folders	a:MG-692	-
+R-IDEA-6375	docs/lab/reference/cli/studio-cli.md:87:w1-small-folders	b:MG-1101	-
+R-IDEA-6376	docs/lab/reference/cli/studio-cli.md:98-105:w1-small-folders	c	-
+R-IDEA-6377	docs/lab/reference/cli/studio-cli.md:107-126:w1-small-folders	a:MG-662	-
+R-IDEA-6378	docs/lab/reference/cli/parity-report.md:1-23; docs/lab/reference/cli/parity-map.json:1-20:w1-small-folders	a:MG-732	-
+R-IDEA-6379	docs/lab/reference/cli/parity-report.md:24-61; docs/lab/reference/cli/parity-map.json:1-20:w1-small-folders	b:new	-
+R-IDEA-6380	docs/lab/reference/cli/parity-report.md:28-29; docs/lab/reference/cli/parity-map.json:136-165:w1-small-folders	a:MG-896	-
+R-IDEA-6381	docs/lab/reference/cli/parity-report.md:42,50,54:w1-small-folders	b:new	-
+R-IDEA-6382	docs/lab/reference/cli/parity-report.md:43,56:w1-small-folders	b:new	-
+R-IDEA-6383	docs/lab/reference/cli/parity-report.md:19; docs/lab/reference/cli/parity-map.json:w1-small-folders	a:MG-893	-
+R-IDEA-6384	docs/lab/reference/cli/parity-report.md:63-80:w1-small-folders	a:MG-893	-
+R-IDEA-6385	docs/lab/reference/cli/studio-action-audit.md:1-20; docs/lab/reference/cli/studio-action-audit.json:w1-small-folders	a:MG-694	-
+R-IDEA-6386	docs/lab/reference/cli/studio-action-audit.md:35-37,99-118,168-205,243-277:w1-small-folders	b:new	-
+R-IDEA-6387	docs/lab/reference/cli/studio-action-audit.md:318:w1-small-folders	a:MG-805	MG-805 (E49 pending)
+R-IDEA-6388	docs/lab/reference/mcp/end-to-end.md:5-38; docs/lab/reference/mcp/protocol.md:472-474:w1-small-folders	a:MG-201	-
+R-IDEA-6389	docs/lab/reference/mcp/end-to-end.md:10-13,40-59; docs/lab/reference/mcp/host-configuration.md:11-13:w1-small-folders	a:MG-201	-
+R-IDEA-6390	docs/lab/reference/mcp/end-to-end.md:15,61-67; docs/lab/reference/mcp/host-configuration.md:14,82-87; docs/lab/reference/mcp/protocol.md:76:w1-small-folders	b:new	MG-198 (acceptance: no claim without observed handshake)
+R-IDEA-6391	docs/lab/reference/mcp/host-configuration.md:1-99:w1-small-folders	a:MG-198	-
+R-IDEA-6392	docs/lab/reference/mcp/host-configuration.md:23-30:w1-small-folders	a:MG-198	-
+R-IDEA-6393	docs/lab/reference/mcp/host-configuration.md:32-45:w1-small-folders	a:MG-198	-
+R-IDEA-6394	docs/lab/reference/mcp/protocol.md:1-56:w1-small-folders	a:MG-182	-
+R-IDEA-6395	docs/lab/reference/mcp/protocol.md:58-90:w1-small-folders	a:MG-182	-
+R-IDEA-6396	docs/lab/reference/mcp/protocol.md:91-97:w1-small-folders	a:MG-184	-
+R-IDEA-6397	docs/lab/reference/mcp/protocol.md:99-127:w1-small-folders	a:MG-183	-
+R-IDEA-6398	docs/lab/reference/mcp/protocol.md:129-150:w1-small-folders	a:MG-185	-
+R-IDEA-6399	docs/lab/reference/mcp/protocol.md:152-168:w1-small-folders	a:MG-186	-
+R-IDEA-6400	docs/lab/reference/mcp/protocol.md:170-193:w1-small-folders	a:MG-187	-
+R-IDEA-6401	docs/lab/reference/mcp/protocol.md:195-213:w1-small-folders	a:MG-188	-
+R-IDEA-6402	docs/lab/reference/mcp/protocol.md:215-232:w1-small-folders	a:MG-189	-
+R-IDEA-6403	docs/lab/reference/mcp/protocol.md:234-252:w1-small-folders	a:MG-190	-
+R-IDEA-6404	docs/lab/reference/mcp/protocol.md:254-272:w1-small-folders	a:MG-191	-
+R-IDEA-6405	docs/lab/reference/mcp/protocol.md:274-299:w1-small-folders	a:MG-192	-
+R-IDEA-6406	docs/lab/reference/mcp/protocol.md:301-318:w1-small-folders	a:MG-193	-
+R-IDEA-6407	docs/lab/reference/mcp/protocol.md:320-341:w1-small-folders	a:MG-194	-
+R-IDEA-6408	docs/lab/reference/mcp/protocol.md:343-362:w1-small-folders	a:MG-195	-
+R-IDEA-6409	docs/lab/reference/mcp/protocol.md:364-385:w1-small-folders	a:MG-196	-
+R-IDEA-6410	docs/lab/reference/mcp/protocol.md:387-410:w1-small-folders	a:MG-197	-
+R-IDEA-6411	docs/lab/reference/mcp/protocol.md:411-412:w1-small-folders	b:new	-
+R-IDEA-6412	docs/lab/reference/mcp/protocol.md:401-402:w1-small-folders	c	docs/lab/reference/mcp/protocol.md:401-402
+R-IDEA-6413	docs/lab/reference/mcp/protocol.md:414-452:w1-small-folders	a:MG-199	-
+R-IDEA-6414	docs/lab/reference/mcp/protocol.md:454-459:w1-small-folders	a:MG-651	-
+R-IDEA-6415	docs/lab/reference/mcp/protocol.md:461-470:w1-small-folders	a:MG-200	-
+R-IDEA-6416	docs/lab/reference/mcp/protocol.md:476-499:w1-small-folders	a:MG-626	-
+R-IDEA-6417	docs/lab/reference/mcp/protocol.md:501-532:w1-small-folders	a:MG-627	-
+R-IDEA-6418	docs/lab/reference/mcp/protocol.md:520-525:w1-small-folders	b:new	propose:research item to build a richer metric calibration set for the degenerate bands (MG-627 follow-up)
+R-IDEA-6419	docs/lab/reference/mcp/protocol.md:542-545:w1-small-folders	c	-
+R-IDEA-6420	docs/lab/reference/mgl/README.md:1-19; docs/lab/reference/mgl/grammar.md:1-60:w1-small-folders	a:MG-147	-
+R-IDEA-6421	docs/lab/reference/mgl/grammar.md:1-18; docs/lab/reference/mgl/README.md:9:w1-small-folders	c	-
+R-IDEA-6422	docs/lab/reference/mgl/grammar.md:10-13; docs/lab/reference/mgl/README.md:37-41:w1-small-folders	a:MG-724	-
+R-IDEA-6423	docs/lab/reference/mgl/model-reference.md:1-42; docs/lab/reference/mgl/README.md:10,17-19:w1-small-folders	a:MG-163	-
+R-IDEA-6424	docs/lab/reference/mgl/coverage-matrix.md:1-5; docs/lab/reference/mgl/README.md:11-15:w1-small-folders	a:MG-164	-
+R-IDEA-6425	docs/lab/reference/mgl/coverage-matrix.md (voicing.* and development.none rows); docs/lab/reference/mgl/grammar.md:136,231-232; docs/lab/reference/mgl/model-reference.md:33-36:w1-small-folders	b:new	-
+R-IDEA-6426	docs/lab/reference/mgl/README.md:21-60:w1-small-folders	a:MG-161	-
+R-IDEA-6427	docs/lab/reference/mgl/README.md:45-50:w1-small-folders	a:MG-619	-
+R-IDEA-6428	docs/lab/reference/mgl/README.md:52-60:w1-small-folders	a:MG-638	-
+R-IDEA-6429	docs/lab/reference/mgl/README.md:62-101:w1-small-folders	a:MG-158	-
+R-IDEA-6430	docs/lab/reference/mgl/README.md:103-123:w1-small-folders	a:MG-617	-
+R-IDEA-6431	docs/lab/reference/mgl/README.md:125-153:w1-small-folders	a:MG-653	-
+R-IDEA-6432	docs/lab/reference/mgl/README.md:144-147:w1-small-folders	c	-
+R-IDEA-6433	docs/lab/reference/mgl/README.md:155-170; docs/lab/reference/mgl/grammar.md:104-118,137-145:w1-small-folders	c	-
+R-IDEA-6434	docs/lab/reference/mgl/grammar.md:105; docs/lab/reference/mgl/coverage-matrix.md (section.energy row):w1-small-folders	a:MG-894	-
+R-IDEA-6435	docs/lab/reference/mgl/grammar.md:146-150:w1-small-folders	a:MG-152	-
+R-IDEA-6436	docs/lab/reference/mgl/README.md:172-177:w1-small-folders	c	-
+R-IDEA-6437	docs/lab/reference/production/midi-production-export.md:1-15; docs/lab/reference/production/daw-import-checklist.md:13-24:w1-small-folders	a:MG-295	-
+R-IDEA-6438	docs/lab/reference/production/midi-production-export.md:17-39:w1-small-folders	a:MG-295	-
+R-IDEA-6439	docs/lab/reference/production/midi-production-export.md:41-58:w1-small-folders	a:MG-295	-
+R-IDEA-6440	docs/lab/reference/production/midi-production-export.md:68-71:w1-small-folders	a:MG-861	-
+R-IDEA-6441	docs/lab/reference/production/daw-import-checklist.md:1-11,28-47:w1-small-folders	b:MG-1088	docs/lab/reference/production/daw-import-checklist.md:8 (pending_human_validation)
+R-IDEA-6442	docs/lab/reference/production/daw-import-checklist.md:70-75:w1-small-folders	b:new	-
+R-IDEA-6443	docs/lab/reference/samples/README.md:1-27,29-57:w1-small-folders	c	-
+R-IDEA-6444	docs/lab/reference/samples/README.md:20-22:w1-small-folders	c	-
+R-IDEA-6445	docs/lab/reference/samples/README.md:24-27:w1-small-folders	c	-
+R-IDEA-6446	docs/lab/reference/root/CONTRIBUTING.md:1-24:w1-small-folders	c	-
+R-IDEA-6447	docs/lab/reference/root/CONTRIBUTING.md:8-10:w1-small-folders	b:new	-
+R-IDEA-6448	docs/lab/reference/root/CONTRIBUTING.md:26-49:w1-small-folders	b:new	-
+R-IDEA-6449	docs/lab/reference/root/CONTRIBUTING.md:51-72:w1-small-folders	c	-
+R-IDEA-6450	docs/lab/reference/root/CONTRIBUTING.md:74-99:w1-small-folders	c	-
+R-IDEA-6451	docs/lab/reference/root/README.md:8-19:w1-small-folders	c	-
+R-IDEA-6452	docs/lab/reference/root/README.md:23-25:w1-small-folders	a:MG-252	-
+R-IDEA-6453	docs/lab/reference/root/README.md:30-32,72:w1-small-folders	a:MG-496	-
+R-IDEA-6454	docs/lab/reference/root/README.md:35-44:w1-small-folders	c	-
+R-IDEA-6455	docs/lab/reference/root/README.md:45-47:w1-small-folders	c	-
+R-IDEA-6456	docs/lab/reference/root/README.md:28,49-65:w1-small-folders	b:new	-
+R-IDEA-6457	docs/lab/reference/root/README.md:51,75:w1-small-folders	a:MG-135	MG-135 (blocked, owner decision OD-4)
+R-IDEA-6458	docs/lab/reference/root/README.md:73:w1-small-folders	c	MG-285 (owner: no participant study)
+R-IDEA-6459	docs/lab/reference/root/README.md:74:w1-small-folders	a:MG-104	MG-104 (unavailable DAWs stay pending)
+R-IDEA-6460	docs/lab/reference/root/README.md:76:w1-small-folders	c	propose:register a follow-up for the missed performance targets listed in docs/lab/engineering/release/release-readiness.md
+R-IDEA-6461	docs/lab/reference/root/README.md:77:w1-small-folders	a:MG-138	-
+R-IDEA-6462	docs/lab/reference/root/README.md:133-134:w1-small-folders	c	-
+R-IDEA-6463	docs/lab/reference/root/README.md:4,51:w1-small-folders	b:new	-
+R-IDEA-6464	docs/lab/reference/evolution/mutation-catalog.md:1-62:w1-small-folders	a:MG-277	-
+R-IDEA-6465	docs/lab/reference/evolution/mutation-catalog.md:63-69:w1-small-folders	b:new	-
+R-IDEA-6466	docs/lab/reference/evolution/mutation-catalog.md:72-102:w1-small-folders	a:MG-278	-
+R-IDEA-6467	docs/lab/reference/evolution/mutation-catalog.md:104-132:w1-small-folders	a:MG-279	MG-279 (opt-in research candidates)
+R-IDEA-6468	docs/lab/reference/evolution/mutation-catalog.md:134-157:w1-small-folders	a:MG-280	-
+R-IDEA-6469	docs/lab/reference/evolution/mutation-catalog.md:159-191:w1-small-folders	a:MG-281	MG-281
+R-IDEA-6470	docs/lab/reference/evolution/mutation-catalog.md:185-190:w1-small-folders	c	propose:register an experiment testing critic-guided vs random mutation with a significance test (studio lab critic-ablation)
+R-IDEA-6471	docs/lab/reference/evolution/mutation-catalog.md:193-221:w1-small-folders	a:MG-282	-
+R-IDEA-6472	docs/lab/reference/catalog/engine-limits.md:1-14:w1-small-folders	a:MG-636	-
+R-IDEA-6473	docs/lab/reference/catalog/engine-limits.md:16-36:w1-small-folders	a:MG-636	-
+R-IDEA-6474	docs/lab/reference/catalog/engine-limits.md:12:w1-small-folders	c	-
+R-IDEA-6475	docs/lab/reference/catalog/engine-limits.md:41-46,217-222:w1-small-folders	c	-
+R-IDEA-6476	docs/lab/reference/catalog/strategies.md:1-47:w1-small-folders	a:MG-059	-
+R-IDEA-6477	docs/lab/reference/catalog/strategies.md:529:w1-small-folders	c	-
+R-IDEA-6478	docs/lab/reference/metrics/metric-catalog.md:1-7:w1-small-folders	a:MG-275	-
+R-IDEA-6479	docs/lab/reference/metrics/metric-catalog.md:136-147:w1-small-folders	a:MG-275	-
+R-IDEA-6480	docs/lab/reference/metrics/metric-catalog.md:5:w1-small-folders	a:MG-273	-
+R-IDEA-6481	docs/lab/agents/README.md:1-16; docs/lab/agents/engineering-lead.md:1-7; docs/lab/agents/research-lead.md:1-7; docs/lab/agents/project-manager.md:1-12; docs/lab/agents/build-engineer.md:1-8:w1-small-folders	c	-
+R-IDEA-6482	docs/lab/agents/README.md:14-15; docs/lab/agents/project-manager.md:22,30-32:w1-small-folders	c	-
+R-IDEA-6483	docs/lab/agents/README.md:22-35; docs/lab/agents/build-engineer.md:48-56; docs/lab/agents/research-lead.md:28-42:w1-small-folders	c	-
+R-IDEA-6484	docs/lab/agents/README.md:45-48; docs/lab/agents/engineering-lead.md:14-15:w1-small-folders	c	docs/lab/agents/README.md:45-48; docs/lab/engineering/backlog.md:797
+R-IDEA-6485	docs/lab/agents/README.md:51-52:w1-small-folders	c	docs/lab/engineering/backlog.md:666 (parked by owner amendment 2026-12-10 in CLAUDE.md)
+R-IDEA-6486	docs/lab/agents/build-engineer.md:3-8,19-32,58-61:w1-small-folders	c	-
+R-IDEA-6487	docs/lab/agents/build-engineer.md:13-15:w1-small-folders	c	docs/lab/agents/build-engineer.md:13-15 (CLAUDE.md cycle-time rule 6 rejected)
+R-IDEA-6488	docs/lab/agents/build-engineer.md:39-41:w1-small-folders	b:new	-
+R-IDEA-6489	docs/lab/agents/build-engineer.md:36-38:w1-small-folders	c	-
+R-IDEA-6490	docs/lab/agents/build-engineer.md:43-44,63-73:w1-small-folders	c	-
+R-IDEA-6491	docs/lab/agents/build-engineer.md:80-87; docs/lab/agents/engineering-lead.md:63-67:w1-small-folders	c	-
+R-IDEA-6492	docs/lab/agents/build-engineer.md:86-87:w1-small-folders	b:MG-1011	-
+R-IDEA-6493	docs/lab/agents/build-engineer.md:88-90:w1-small-folders	c	CLAUDE.md freeze-transition owner amendment 2026-12-10 13:20 EST
+R-IDEA-6494	docs/lab/agents/engineering-lead.md:3-7,25-46:w1-small-folders	c	-
+R-IDEA-6495	docs/lab/agents/engineering-lead.md:30-32; docs/lab/agents/project-manager.md:62-64; docs/lab/agents/build-engineer.md:77-79:w1-small-folders	c	-
+R-IDEA-6496	docs/lab/agents/engineering-lead.md:38:w1-small-folders	c	-
+R-IDEA-6497	docs/lab/agents/engineering-lead.md:39-40:w1-small-folders	c	-
+R-IDEA-6498	docs/lab/agents/engineering-lead.md:44-45:w1-small-folders	c	docs/lab/engineering/rounds/post-experiments-sweep.md (item 11)
+R-IDEA-6499	docs/lab/agents/engineering-lead.md:51-52; docs/lab/agents/project-manager.md:65-69; docs/lab/agents/research-lead.md:54-55:w1-small-folders	c	docs/lab/engineering/backlog.md:2090 (W06 -> R8F35)
+R-IDEA-6500	docs/lab/agents/engineering-lead.md:68-75; docs/lab/agents/research-lead.md:68-80:w1-small-folders	c	-
+R-IDEA-6501	docs/lab/agents/engineering-lead.md:79-81; docs/lab/agents/project-manager.md:57-58:w1-small-folders	b:MG-135	MG-135 (blocked)
+R-IDEA-6502	docs/lab/agents/project-manager.md:3-12,24-29,33-34:w1-small-folders	c	-
+R-IDEA-6503	docs/lab/agents/project-manager.md:35-37; docs/lab/agents/research-lead.md:30-31:w1-small-folders	c	-
+R-IDEA-6504	docs/lab/agents/project-manager.md:37-40; docs/lab/agents/engineering-lead.md:37:w1-small-folders	c	-
+R-IDEA-6505	docs/lab/agents/project-manager.md:41-46:w1-small-folders	c	-
+R-IDEA-6506	docs/lab/agents/project-manager.md:47-50; docs/lab/agents/README.md:32-33:w1-small-folders	c	-
+R-IDEA-6507	docs/lab/agents/research-lead.md:3-7,28-42:w1-small-folders	c	-
+R-IDEA-6508	docs/lab/agents/research-lead.md:15-16:w1-small-folders	c	CLAUDE.md freeze transition (owner 2026-12-09 ~17:10 "resume full working with 6 to 8 agents")
+R-IDEA-6509	docs/lab/agents/research-lead.md:24-26:w1-small-folders	c	propose:record out/research-tools as research-owned tooling kept outside the repo by design
+R-IDEA-6510	docs/lab/agents/research-lead.md:32-33; docs/lab/agents/readiness/mg-769-readiness.md:47:w1-small-folders	c	docs/lab/agents/readiness/mg-769-readiness.md:47
+R-IDEA-6511	docs/lab/agents/research-lead.md:38:w1-small-folders	c	-
+R-IDEA-6512	docs/lab/agents/research-lead.md:58-61:w1-small-folders	a:MG-876	MG-876 (blocked, deferred past the experiment work)
+R-IDEA-6513	docs/lab/agents/research-lead.md:62-67:w1-small-folders	c	-
+R-IDEA-6514	docs/lab/agents/research-lead.md:81:w1-small-folders	c	docs/lab/agents/research-lead.md:81 (paused by owner)
+R-IDEA-6515	docs/lab/agents/research-lead.md:82-86:w1-small-folders	c	docs/lab/round7/baseline-readiness-note.md:1
+R-IDEA-6516	docs/lab/agents/research-lead.md:89-92; docs/lab/agents/steering/2026-12-06.md:26,70:w1-small-folders	a:RP-031	RP-031 (in_progress)
+R-IDEA-6517	docs/lab/agents/readiness/mg-769-readiness.md:1-41; docs/lab/agents/steering/freeze-readiness-template.md:1-28:w1-small-folders	c	docs/lab/engineering/backlog.md:772 (OD-R8-3)
+R-IDEA-6518	docs/lab/agents/readiness/mg-769-readiness.md:43-60; docs/lab/agents/steering/freeze-readiness-template.md:30-47:w1-small-folders	c	docs/lab/round7/baseline-readiness-note.md:1; docs/lab/engineering/backlog.md:772 (OD-R8-3)
+R-IDEA-6519	docs/lab/agents/readiness/mg-769-readiness.md:62-77; docs/lab/agents/steering/freeze-readiness-template.md:49-63; docs/lab/agents/steering/2026-12-06.md:103:w1-small-folders	c	-
+R-IDEA-6520	docs/lab/agents/readiness/mg-769-readiness.md:55:w1-small-folders	c	-
+R-IDEA-6521	docs/lab/agents/readiness/mg-769-readiness.md:74:w1-small-folders	b:MG-1043	-
+R-IDEA-6522	docs/lab/agents/readiness/mg-769-readiness.md:78-79; docs/lab/agents/steering/freeze-readiness-template.md:65-66; docs/lab/agents/steering/2026-12-06.md:62,66:w1-small-folders	c	docs/lab/paper/v2/decision-rules.md
+R-IDEA-6523	docs/lab/agents/steering/2026-12-06.md:23,37-38; docs/lab/agents/steering/round7-research-design.md:36:w1-small-folders	c	docs/lab/agents/readiness/mg-769-readiness.md:56
+R-IDEA-6524	docs/lab/agents/steering/2026-12-06.md:24,56-60:w1-small-folders	c	docs/lab/engineering/backlog.md:772 (OD-R8-3)
+R-IDEA-6525	docs/lab/agents/steering/2026-12-06.md:25,66,127:w1-small-folders	c	-
+R-IDEA-6526	docs/lab/agents/steering/2026-12-06.md:26; docs/lab/agents/steering/round7-research-design.md:10,22:w1-small-folders	c	docs/lab/round7/study-draft.md:7-28 (not activated)
+R-IDEA-6527	docs/lab/agents/steering/2026-12-06.md:27; docs/lab/agents/steering/round7-research-design.md:14,26:w1-small-folders	b:MG-1103	-
+R-IDEA-6528	docs/lab/agents/steering/2026-12-06.md:28,40,129:w1-small-folders	c	docs/lab/agents/readiness/mg-769-readiness.md:56
+R-IDEA-6529	docs/lab/agents/steering/2026-12-06.md:29,133:w1-small-folders	c	docs/lab/paper/v2/decision-rules.md:117
+R-IDEA-6530	docs/lab/agents/steering/2026-12-06.md:30,76; docs/lab/agents/steering/round7-research-design.md:17:w1-small-folders	c	docs/lab/engineering/backlog.md:163 (OPP-19 after evidence)
+R-IDEA-6531	docs/lab/agents/steering/2026-12-06.md:31,74:w1-small-folders	c	CLAUDE.md freeze-transition owner amendment 2026-12-10 13:20 EST
+R-IDEA-6532	docs/lab/agents/steering/2026-12-06.md:32; docs/lab/agents/steering/round7-research-design.md:16:w1-small-folders	c	docs/lab/round7/study-draft.md:26-28 (not activated)
+R-IDEA-6533	docs/lab/agents/steering/2026-12-06.md:33,42:w1-small-folders	c	RP-138..RP-157 (done)
+R-IDEA-6534	docs/lab/agents/steering/2026-12-06.md:34,80; docs/lab/agents/steering/round7-research-design.md:1-3,28-32:w1-small-folders	c	docs/lab/round7/study-draft.md:1 (not activated)
+R-IDEA-6535	docs/lab/agents/steering/2026-12-06.md:44; docs/lab/agents/readiness/mg-769-readiness.md:58:w1-small-folders	c	-
+R-IDEA-6536	docs/lab/agents/steering/2026-12-06.md:50-54:w1-small-folders	c	-
+R-IDEA-6537	docs/lab/agents/steering/2026-12-06.md:60:w1-small-folders	c	-
+R-IDEA-6538	docs/lab/agents/steering/2026-12-06.md:74:w1-small-folders	c	-
+R-IDEA-6539	docs/lab/agents/steering/2026-12-06.md:86-97:w1-small-folders	c	docs/lab/agents/readiness/mg-769-readiness.md:46-57
+R-IDEA-6540	docs/lab/agents/steering/2026-12-06.md:101-105:w1-small-folders	c	-
+R-IDEA-6541	docs/lab/agents/steering/2026-12-06.md:116-138:w1-small-folders	c	-
+R-IDEA-6542	docs/lab/agents/steering/round7-research-design.md:9:w1-small-folders	c	docs/lab/round7/study-draft.md:17-28 (S1, not activated)
+R-IDEA-6543	docs/lab/agents/steering/round7-research-design.md:10:w1-small-folders	c	docs/lab/round7/study-draft.md:17-28 (S2, not activated)
+R-IDEA-6544	docs/lab/agents/steering/round7-research-design.md:11:w1-small-folders	c	docs/lab/round7/study-draft.md (S3, not activated)
+R-IDEA-6545	docs/lab/agents/steering/round7-research-design.md:12:w1-small-folders	c	docs/lab/round7/study-draft.md (S4, not activated)
+R-IDEA-6546	docs/lab/agents/steering/round7-research-design.md:13:w1-small-folders	c	docs/lab/round7/study-draft.md (S5, not activated)
+R-IDEA-6547	docs/lab/agents/steering/round7-research-design.md:14,26:w1-small-folders	c	docs/lab/round7/study-draft.md:52-57 (S6, not activated)
+R-IDEA-6548	docs/lab/agents/steering/round7-research-design.md:15:w1-small-folders	c	docs/lab/round7/study-draft.md:28 (S7, not activated)
+R-IDEA-6549	docs/lab/agents/steering/round7-research-design.md:16:w1-small-folders	c	docs/lab/round7/study-draft.md:28 (S8, not activated)
+R-IDEA-6550	docs/lab/agents/steering/round7-research-design.md:18:w1-small-folders	c	docs/lab/round7/study-draft.md:28 (S10, not activated)
+R-IDEA-6551	docs/lab/agents/steering/round7-research-design.md:20-26:w1-small-folders	c	docs/lab/round7/study-draft.md:7-15 (not activated)
+R-IDEA-6552	docs/lab/agents/steering/round7-research-design.md:34-36:w1-small-folders	c	propose:record a follow-up paper plan (matched-budget multi-agent, independent evaluation, hierarchical planning) conditional on results
+R-IDEA-6553	docs/lab/design/orchestration/agent-coordination.md:5-29:w1-small-folders	a:MG-218	-
+R-IDEA-6554	docs/lab/design/orchestration/agent-coordination.md:31-62:w1-small-folders	a:MG-218	-
+R-IDEA-6555	docs/lab/design/orchestration/agent-coordination.md:64-89:w1-small-folders	a:MG-218	-
+R-IDEA-6556	docs/lab/design/orchestration/agent-coordination.md:91-115:w1-small-folders	a:MG-218	-
+R-IDEA-6557	docs/lab/design/orchestration/agent-coordination.md:117-127,136-138:w1-small-folders	c	-
+R-IDEA-6558	docs/lab/design/orchestration/composition-state.md:1-45:w1-small-folders	a:MG-202	-
+R-IDEA-6559	docs/lab/design/orchestration/composition-state.md:47-59:w1-small-folders	a:MG-202	-
+R-IDEA-6560	docs/lab/design/orchestration/context-compression.md:1-56:w1-small-folders	a:MG-220	-
+R-IDEA-6561	docs/lab/design/orchestration/context-compression.md:58-66:w1-small-folders	a:MG-220	-
+R-IDEA-6562	docs/lab/design/orchestration/bass-specialist.md:5-32:w1-small-folders	a:MG-208	-
+R-IDEA-6563	docs/lab/design/orchestration/bass-specialist.md:34-58:w1-small-folders	a:MG-208	-
+R-IDEA-6564	docs/lab/design/orchestration/counterpoint-specialist.md:5-51:w1-small-folders	a:MG-210	-
+R-IDEA-6565	docs/lab/design/orchestration/counterpoint-specialist.md:53-80:w1-small-folders	a:MG-210	-
+R-IDEA-6566	docs/lab/design/orchestration/counterpoint-specialist.md:18-19,93-95:w1-small-folders	b:new	-
+R-IDEA-6567	docs/lab/design/orchestration/critique-iteration.md:1-52:w1-small-folders	a:MG-219	-
+R-IDEA-6568	docs/lab/design/orchestration/critique-iteration.md:54-82:w1-small-folders	a:MG-219	-
+R-IDEA-6569	docs/lab/design/orchestration/expression-specialist.md:5-41:w1-small-folders	a:MG-212	-
+R-IDEA-6570	docs/lab/design/orchestration/expression-specialist.md:43-102:w1-small-folders	a:MG-212	-
+R-IDEA-6571	docs/lab/design/orchestration/expression-specialist.md:104-112:w1-small-folders	b:new	-
+R-IDEA-6572	docs/lab/design/orchestration/form-specialist.md:5-43:w1-small-folders	a:MG-214	-
+R-IDEA-6573	docs/lab/design/orchestration/form-specialist.md:45-73:w1-small-folders	a:MG-214	-
+R-IDEA-6574	docs/lab/design/orchestration/genre-specialist.md:1-42:w1-small-folders	a:MG-215	-
+R-IDEA-6575	docs/lab/design/orchestration/genre-specialist.md:44-70:w1-small-folders	a:MG-215	-
+R-IDEA-6576	docs/lab/design/orchestration/genre-specialist.md:72-76; docs/lab/design/orchestration/lead-composer.md:12-13:w1-small-folders	a:MG-215	-
+R-IDEA-6577	docs/lab/design/orchestration/harmony-specialist.md:5-37:w1-small-folders	a:MG-206	-
+R-IDEA-6578	docs/lab/design/orchestration/harmony-specialist.md:39-83:w1-small-folders	a:MG-206	-
+R-IDEA-6579	docs/lab/design/orchestration/independent-critic.md:1-36:w1-small-folders	a:MG-216	-
+R-IDEA-6580	docs/lab/design/orchestration/independent-critic.md:38-53:w1-small-folders	a:MG-216	-
+R-IDEA-6581	docs/lab/design/orchestration/independent-critic.md:8-13; docs/lab/design/orchestration/revision-specialist.md:55-56:w1-small-folders	b:new	-
+R-IDEA-6582	docs/lab/design/orchestration/lead-composer.md:1-53:w1-small-folders	a:MG-203	-
+R-IDEA-6583	docs/lab/design/orchestration/lead-composer.md:55-70:w1-small-folders	c	-
+R-IDEA-6584	docs/lab/design/orchestration/melody-specialist.md:1-26:w1-small-folders	a:MG-205	-
+R-IDEA-6585	docs/lab/design/orchestration/melody-specialist.md:28-64:w1-small-folders	a:MG-205	-
+R-IDEA-6586	docs/lab/design/orchestration/music-theorist.md:1-36:w1-small-folders	a:MG-204	-
+R-IDEA-6587	docs/lab/design/orchestration/music-theorist.md:38-50:w1-small-folders	a:MG-204	-
+R-IDEA-6588	docs/lab/design/orchestration/orchestrator.md:5-44:w1-small-folders	a:MG-211	-
+R-IDEA-6589	docs/lab/design/orchestration/orchestrator.md:46-91:w1-small-folders	a:MG-211	-
+R-IDEA-6590	docs/lab/design/orchestration/orchestrator.md:83-84:w1-small-folders	b:new	-
+R-IDEA-6591	docs/lab/design/orchestration/percussion-specialist.md:5-25:w1-small-folders	a:MG-209	-
+R-IDEA-6592	docs/lab/design/orchestration/percussion-specialist.md:27-62:w1-small-folders	a:MG-209	-
+R-IDEA-6593	docs/lab/design/orchestration/percussion-specialist.md:51-52:w1-small-folders	b:new	-
+R-IDEA-6594	docs/lab/design/orchestration/percussion-specialist.md:69-76:w1-small-folders	b:new	propose:verify the GM percussion key table against the official General MIDI source (S086)
+R-IDEA-6595	docs/lab/design/orchestration/revision-specialist.md:1-40:w1-small-folders	a:MG-217	-
+R-IDEA-6596	docs/lab/design/orchestration/revision-specialist.md:42-57; docs/lab/design/orchestration/critique-iteration.md:15-17:w1-small-folders	b:new	-
+R-IDEA-6597	docs/lab/design/orchestration/rhythm-specialist.md:1-61:w1-small-folders	a:MG-207	-
+R-IDEA-6598	docs/lab/design/orchestration/rhythm-specialist.md:63-97:w1-small-folders	a:MG-207	-
+R-IDEA-6599	docs/lab/design/orchestration/transition-specialist.md:1-37:w1-small-folders	a:MG-213	-
+R-IDEA-6600	docs/lab/design/orchestration/transition-specialist.md:39-109:w1-small-folders	a:MG-213	-
+R-IDEA-6601	docs/lab/design/orchestration/transition-specialist.md:79-83,116-117:w1-small-folders	b:new	-
+R-IDEA-6602	docs/lab/design/orchestration/bass-specialist.md:60-71; docs/lab/design/orchestration/harmony-specialist.md:85-98; docs/lab/design/orchestration/rhythm-specialist.md:99-111; docs/lab/design/orchestration/percussion-specialist.md:64-77; docs/lab/design/orchestration/counterpoint-specialist.md:82-95; docs/lab/design/orchestration/orchestrator.md:86-100; docs/lab/design/orchestration/expression-specialist.md:96-117; docs/lab/design/orchestration/form-specialist.md:70-79; docs/lab/design/orchestration/genre-specialist.md:78-86; docs/lab/design/orchestration/transition-specialist.md:95-117:w1-small-folders	c	-
+R-IDEA-6603	docs/lab/prompt-kit/01-album-bible.md:1-85:w1-small-folders	a:MG-625	-
+R-IDEA-6604	docs/lab/prompt-kit/01-album-bible.md:68; docs/lab/prompt-kit/02-tracklist-arc.md:3-24:w1-small-folders	b:new	-
+R-IDEA-6605	docs/lab/prompt-kit/02-tracklist-arc.md:1-75:w1-small-folders	a:MG-702	-
+R-IDEA-6606	docs/lab/prompt-kit/02-tracklist-arc.md:58-59; docs/lab/prompt-kit/02-tracklist-arc.md:74-75:w1-small-folders	a:MG-630	-
+R-IDEA-6607	docs/lab/prompt-kit/03-s0-song-spec.md:1-76:w1-small-folders	c	-
+R-IDEA-6608	docs/lab/prompt-kit/03-s0-song-spec.md:55-56:w1-small-folders	b:new	-
+R-IDEA-6609	docs/lab/prompt-kit/04-s1-mgl-plan.md:1-75:w1-small-folders	a:MG-625	-
+R-IDEA-6610	docs/lab/prompt-kit/04-s1-mgl-plan.md:58-62:w1-small-folders	a:MG-625	-
+R-IDEA-6611	docs/lab/prompt-kit/04-s1-mgl-plan.md:26; docs/lab/prompt-kit/03-s0-song-spec.md:76:w1-small-folders	b:new	-
+R-IDEA-6612	docs/lab/prompt-kit/05-s2-hook-themes.md:1-95:w1-small-folders	c	-
+R-IDEA-6613	docs/lab/prompt-kit/05-s2-hook-themes.md:74; docs/lab/ep-pilot/build.py:221-231:w1-small-folders	a:MG-703	-
+R-IDEA-6614	docs/lab/prompt-kit/06-s5-critique-diff.md:1-102:w1-small-folders	a:MG-625	-
+R-IDEA-6615	docs/lab/prompt-kit/06-s5-critique-diff.md:61-73:w1-small-folders	c	-
+R-IDEA-6616	docs/lab/prompt-kit/06-s5-critique-diff.md:80-81; docs/lab/prompt-kit/07-pairwise-judge.md:67-68:w1-small-folders	a:MG-622	-
+R-IDEA-6617	docs/lab/prompt-kit/07-pairwise-judge.md:1-69:w1-small-folders	a:MG-631	-
+R-IDEA-6618	docs/lab/prompt-kit/README.md:1; docs/lab/prompt-kit/test-protocol.md:1:w1-small-folders	a:RP-223	-
+R-IDEA-6619	docs/lab/owner/listening-loop.md:1-69:w1-small-folders	a:MG-632	-
+R-IDEA-6620	docs/lab/owner/listening-loop.md:55-61:w1-small-folders	a:MG-632	-
+R-IDEA-6621	docs/lab/owner/owner-validation.md:1-17; docs/lab/owner/owner-validation.md:114-117:w1-small-folders	a:MG-865	-
+R-IDEA-6622	docs/lab/owner/owner-validation.md:26-44:w1-small-folders	a:MG-865	-
+R-IDEA-6623	docs/lab/owner/owner-validation.md:46-77:w1-small-folders	c	-
+R-IDEA-6624	docs/lab/owner/owner-validation.md:79-106:w1-small-folders	a:MG-865	-
+R-IDEA-6625	docs/lab/owner/owner-validation.md:108-112:w1-small-folders	a:MG-865	-
+R-IDEA-6626	docs/lab/owner/owner-validation.md:119-125:w1-small-folders	c	MG-865 (losses accepted in its scope)
+R-IDEA-6627	docs/lab/catalog/integration.md:1-116:w1-small-folders	a:MG-252	-
+R-IDEA-6628	docs/lab/catalog/integration.md:37-43:w1-small-folders	c	-
+R-IDEA-6629	docs/lab/catalog/semantic-diversity.md:1-270:w1-small-folders	a:MG-253	-
+R-IDEA-6630	docs/lab/catalog/semantic-diversity.md:250-256:w1-small-folders	a:MG-253	-
+R-IDEA-6631	docs/lab/cookbook/sweep.py:1-102; docs/lab/cookbook/score.py:1-141:w1-small-folders	c	docs/lab/engine-cookbook.md (research tool record)
+R-IDEA-6632	docs/lab/cookbook/listening_pairs.py:1-63:w1-small-folders	c	MG-632 (product successor)
+R-IDEA-6633	docs/lab/songs/build.py:1-165; docs/lab/songs2/build.py:1-257; docs/lab/songs/folk_hill_road_E.mgl:1; docs/lab/songs/folk_hill_road_H.mgl:1; docs/lab/songs/lofi_window_seat_E.mgl:1; docs/lab/songs/lofi_window_seat_H.mgl:1; docs/lab/songs/pop_paper_planes_E.mgl:1; docs/lab/songs/pop_paper_planes_H.mgl:1; docs/lab/songs/synthwave_night_drive_E.mgl:1; docs/lab/songs/synthwave_night_drive_H.mgl:1; docs/lab/songs2/boombap_corner_light_E.mgl:1; docs/lab/songs2/boombap_corner_light_H.mgl:1; docs/lab/songs2/cinematic_first_light_E.mgl:1; docs/lab/songs2/cinematic_first_light_H.mgl:1; docs/lab/songs2/deephouse_after_hours_E.mgl:1; docs/lab/songs2/deephouse_after_hours_H.mgl:1; docs/lab/songs2/neosoul_slow_hours_E.mgl:1; docs/lab/songs2/neosoul_slow_hours_H.mgl:1:w1-small-folders	c	MG-621 (findings fed MG-620/MG-621)
+R-IDEA-6634	docs/lab/songs/fit.py:1-60:w1-small-folders	a:MG-623	-
+R-IDEA-6635	docs/lab/songs2/melody.py:1-33; docs/lab/ep-pilot/build.py:182-190:w1-small-folders	a:MG-617	-
+R-IDEA-6636	docs/lab/songs2/collide.py:1-30:w1-small-folders	a:MG-638	-
+R-IDEA-6637	docs/lab/songs2/build.py:132-202; docs/lab/ep-pilot/build.py:132-166:w1-small-folders	a:MG-619	-
+R-IDEA-6638	docs/lab/ep-pilot/BIBLE.md:1-95; docs/lab/ep-pilot/build.py:1-340; docs/lab/ep-pilot/01_ignition.mgl:1; docs/lab/ep-pilot/02_long_watch.mgl:1; docs/lab/ep-pilot/03_squall_line.mgl:1; docs/lab/ep-pilot/04_first_light.mgl:1:w1-small-folders	c	docs/lab/ep-pilot/BIBLE.md:1 (pilot record)
+R-IDEA-6639	docs/lab/ep-pilot/BIBLE.md:37:w1-small-folders	c	-
+R-IDEA-6640	docs/lab/ep-pilot/BIBLE.md:18-19; docs/lab/ep-pilot/BIBLE.md:62:w1-small-folders	b:new	-
+R-IDEA-6641	docs/lab/ep-pilot/build.py:309-320:w1-small-folders	c	-
+R-IDEA-6642	docs/lab/params/sweep.py:1-249; docs/lab/params/refine.py:1-41; docs/lab/params/tables.py:1-62:w1-small-folders	c	MG-621 (finding fed the engine change)
+R-IDEA-6643	docs/lab/params/sweep.py:161-181:w1-small-folders	a:MG-653	-
+R-IDEA-6644	docs/lab/mg621-sentence/sentence_lab.py:1-15; docs/lab/mg621-sentence/sentence_lab.py:345-358:w1-small-folders	c	MG-621
+R-IDEA-6645	docs/lab/mg621-sentence/sentence_lab.py:162-202:w1-small-folders	c	-
+R-IDEA-6646	docs/lab/mg621-sentence/reference_recurrence.py:1-11:w1-small-folders	c	MG-623
+R-IDEA-6647	docs/lab/mg621-sentence/README.md:1; docs/lab/songs/TRIAL.md:1; docs/lab/p1/PLAN.md:1:w1-small-folders	a:RP-223	-
+R-IDEA-6648	docs/lab/p1/extract.py:1-70:w1-small-folders	a:MG-691	-
+R-IDEA-6649	docs/lab/cycles/c01_lead_pop_bands/brief.json:1-16; docs/lab/cycles/c02_bass_common_practice/brief.json:1; docs/lab/cycles/c03_drums_electronic/brief.json:1; docs/lab/cycles/c04_sequence_stepwise/brief.json:1; docs/lab/cycles/c05_arpeggio_register/brief.json:1:w1-small-folders	a:MG-255	MG-255
+R-IDEA-6650	docs/lab/cycles/c06_lead_leap_band/brief.json:1; docs/lab/cycles/c07_bass_interval_band/brief.json:1; docs/lab/cycles/c08_drums_syncopation_band/brief.json:1:w1-small-folders	b:new	propose:research item to calibrate metric bands per role or single track
+R-IDEA-6651	docs/lab/history-words/README.md:1-11; docs/lab/history-words/research-terms.txt:1-27; docs/lab/history-words/research-allow-list.tsv:1-52:w1-small-folders	a:RP-233	-
+R-IDEA-6652	docs/lab/history-words/engineering-allow-list.tsv:1-31; docs/lab/history-words/engineering-joined-terms.txt:1-13; docs/lab/history-words/engineering-other-meanings.txt:1-13:w1-small-folders	b:MG-1184	-
+R-IDEA-6653	docs/lab/history-words/engineering-ratchet.tsv:1-66:w1-small-folders	b:MG-1185	-
+R-IDEA-6654	docs/lab/history-words/engineering-path-map.tsv:1-182:w1-small-folders	b:MG-1186	-
+R-IDEA-6655	docs/lab/history-words/wave-1-record.md:1-66; docs/lab/history-words/wave-2-record.md:1-83; docs/lab/history-words/wave-3-record.md:1-74:w1-small-folders	a:RP-235	-
+R-IDEA-6656	docs/lab/history-words/wave-2-record.md:21-24; docs/lab/history-words/wave-2-record.md:81-83:w1-small-folders	c	-
+R-IDEA-6657	docs/lab/history-words/wave-1-record.md:39; docs/lab/history-words/wave-2-record.md:68:w1-small-folders	b:MG-1189	-
+R-IDEA-6658	docs/lab/history-words/wave-1-record.md:62; docs/lab/history-words/wave-2-record.md:67; docs/lab/history-words/wave-3-record.md:61-62:w1-small-folders	a:RP-235	-
