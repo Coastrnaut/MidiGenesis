@@ -64,7 +64,6 @@ test_refused_plan_view
 test_responsive_layout
 test_responsive_layout_150
 test_responsive_layout_200
-test_review_hub
 test_role_views_dock
 test_round4_accessibility_gate
 test_session_view_restore
