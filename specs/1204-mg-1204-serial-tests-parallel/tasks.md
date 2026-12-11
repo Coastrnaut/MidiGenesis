@@ -9,7 +9,7 @@ EVD = specs/1204-mg-1204-serial-tests-parallel/evidence. Builds and ctest only t
 
 ## Phase 2: Foundational
 
-- [ ] T002 Unsharded counts: run tests/r6/operator/client/client_parity.cmake and tests/r6/operator/driver/authored_replay.cmake by hand with `cmake -P` and no -DSHARD (1/1); save their summary lines in EVD/counts.md
+- [x] T002 Unsharded counts: run tests/r6/operator/client/client_parity.cmake and tests/r6/operator/driver/authored_replay.cmake by hand with `cmake -P` and no -DSHARD (1/1); save their summary lines in EVD/counts.md
 
 ## Phase 3: User Story 1 - The two CLI checks run as parallel shards (P1)
 
@@ -18,7 +18,7 @@ EVD = specs/1204-mg-1204-serial-tests-parallel/evidence. Builds and ctest only t
 - [x] T003 [P] [US1] `-DSHARD=K/N` case filter (index i mod N = K-1, default 1/1, summary gains "shard") in tests/r6/operator/client/client_parity.cmake
 - [x] T004 [P] [US1] `-DSHARD=K/N` unit filter (deduplicated songs in sorted order, then the three hazards) in tests/r6/operator/driver/authored_replay.cmake
 - [x] T005 [US1] Register 4 shards per check in tests/r6/operator/client/client.cmake: old name = shard 1, `_2.._4`; WORK `mg752_<script>[_K]`, temp root `mg752_<script>[_K]_tmp`, PROCESSORS 6, COST (parity 80, replay 60), no RUN_SERIAL; same label, timeout and pass pattern
-- [ ] T006 [US1] Build; run the 8 shards at -j 24; sum the counts against T002 in EVD/counts.md; write EVD/test-name-map.md (case/unit index -> test)
+- [x] T006 [US1] Build; run the 8 shards at -j 24; sum the counts against T002 in EVD/counts.md; write EVD/test-name-map.md (case/unit index -> test)
 - [x] T007 [US1] Planted failure: temporarily add `problem('planted')` for the first case/unit of each shard in both scripts; all 8 shards fail; record in EVD/planted.md; revert
 
 ## Phase 4: User Story 2 - Review hub under the Qt window lock (P2)
