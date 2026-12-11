@@ -59,14 +59,16 @@ src/ai/budget_journal.cpp                    # journal (new)
 include/midigenesis/core/platform.h          # appendDurable declaration (new function)
 src/platform/platform_windows.cpp            # appendDurable (FlushFileBuffers)
 src/platform/platform_posix.cpp              # appendDurable (fsync)
-tests/ai/budget/budget_journal_check.cpp, CMakeLists.txt (new; core.budget_journal_faults)
+tests/ai/budget/budget_journal_check.cpp     # test program mg_budget_journal_check (new)
+tests/core/CMakeLists.txt                    # registers the program and core.budget_journal_faults
 tests/tools/real_validation.cpp              # minimal: reserve/dispatch/settle through the journal
 tools/evidence/ne6/driver.cpp                # openBlockJournal returns the applied journal
 tests/evidence/ne6/ne6_test.cpp              # MG-1150 T026: journal header in the include allowlist
 ```
 
-**Structure Decision**: core library plus callers; the test program lives under tests/ai/budget_journal and is
-registered from tests/ai's CMakeLists (or tests/CMakeLists if tests/ai has none).
+**Structure Decision**: core library plus callers; the test program lives under tests/ai/budget beside the other
+budget checks and is registered in tests/core/CMakeLists.txt as its own executable, because it starts copies of itself
+as child processes for the race and crash cases, which the shared mg_core_tests runner cannot do safely.
 
 ## Complexity Tracking
 
