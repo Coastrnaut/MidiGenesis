@@ -1,0 +1,73 @@
+neutral_id	ask	best_candidate	best_coverage	per_candidate	impl_note	abstain_reason	confidence	verdict
+M01	Provide an independent recomputation (port) of the composite metrics, which today have none (only gap_fill has one).	A	full	A=full;B=none;C=partial	no		high	a
+M02	Nothing actionable: a log of review proposals already applied to the manuscript.	B	partial	A=partial;B=partial;C=none	yes		medium	c
+M03	Nothing actionable: rows of a synthetic draw fixture (pairs.csv).	none	none	A=none;B=none	unclear		high	c
+M04	Compare reproduction tracks per artifact (note hashes identical; SMF byte-identical on A/C and reported on B; raw.json byte-identical or within tolerance).	B	partial	A=partial;B=partial;C=none;D=none;E=none	unclear		medium	b
+M05	Flag augmented-motif placements that put strong-beat onsets on non-chord tones (re-harmonize or warn).	B	partial	A=none;B=partial;C=none	no		medium	b
+M06	Nothing actionable: the citation fix is already in the manuscript and the registry field is kept.	none	none	A=none;B=none	yes		high	c
+M07	Nothing actionable: fixture rows of cells not run because of a run lock.	none	none	A=none;B=none;C=none	unclear		high	c
+M08	E32 analysis must write a non-finite cross-fit threshold (k=+inf) without the canonical writer refusing it (null plus k_status).	none	none	A=none;B=none;C=none;D=none;E=none	partial		medium	b
+M09	Nothing actionable: a trace defining what wall_ms measures and which rows to use as latency.	none	none	A=none;B=none	yes		medium	c
+M10	Nothing directly asked: records release-folder identity and that the build is not byte-reproducible (underlying gap is a byte-reproducible build manifest).	B	partial	A=none;B=partial;C=none	no		medium	c
+M11	Build the proposed mg_docs native tool (inventory, dependency graph over many edge types, extract/trace, verify-frozen, staging, migration checks, security limits) and the archive tag catalog.	A	partial	A=partial;B=none;C=none;D=none	no		medium	b
+M12	Amend the MG-215 genre-specialist spec so it states soft tempo ranges as the code does.	B	full	A=partial;B=full;C=none;D=partial;E=none	partial		high	a
+M13	Research limitations draft for the RC1 write-up; finish and review it as part of the RC1 draft.	A	partial	A=partial;B=none;C=none	partial		medium	b
+M14	Keep the Hyper-V clean-VM check as the one PowerShell owner tool outside CTest; GPU-console check as an owner tool behind a platform guard or dropped.	B	full	A=none;B=full;C=none;D=none	unclear		high	a
+M15	Research operational steps to run the LP1 listening packet (check manifest, write config, run listen packet and listening-check, commit hashes).	B	partial	A=none;B=partial;C=none	no		medium	c
+M16	Nothing actionable: literature counterevidence entries for reason C12-R3.	A	partial	A=partial;B=none	yes		medium	c
+M17	Nothing actionable for the ledger: a pilot album bible (track list, arc slots, energy alternation).	B	partial	A=partial;B=partial;C=none;D=none;E=partial	yes		medium	c
+M18	Owner decisions on documentation cut (frozen files protected by repath.cpp, seven open decisions, recount under cap 39).	B	partial	A=none;B=partial;C=none;D=partial	partial		medium	c
+M19	Run the deferred tests: persistence under crash injection, a traffic-capture test of the network boundary, and reference-overlap screening error rates (CS-10 workspace integrity).	B	partial	A=partial;B=partial;C=none	no		medium	b
+M20	Owner decision on corpus-dependent RC1 entries (recommended: run as frozen, corpus parts not_estimable, new deviation item).	none	none	A=none;B=none;C=none	no		medium	c
+M21	Report a library_unspecified mismatch by naming the call and showing on a scratch copy that a total-order comparator removes it; never a pass.	C	partial	A=partial;B=partial;C=partial;D=none;E=none;F=none	unclear		medium	b
+M22	MusicXML export must not silently drop tempo/key changes, doubled pitches or unequal chord durations; report each drop.	B	full	A=partial;B=full;C=partial;D=none	no		high	a
+M23	Nothing actionable: qualifier that the tested build's audit lacked latency, recorded since 791e516d.	B	partial	A=none;B=partial;C=none	yes		medium	c
+M24	Nothing actionable for the ledger: archive reconciliation; the empty neto2026.pdf in the private archive needs the owner to replace or remove it.	none	none	A=none;B=none	partial		high	c
+M25	Nothing actionable: X8 number-to-class table and committed artifact hashes.	E	partial	A=none;B=none;C=none;D=none;E=partial;F=none;G=none	yes		medium	c
+M26	Nothing new actionable: record of red-team dispositions for study design v6.2 (remaining F0b-4 data and one owner item owed).	B	partial	A=none;B=partial;C=none;D=none;E=partial;F=partial;G=none	partial		medium	c
+M27	When p1/RESULTS.md is merged and deleted, repoint the studio corpus default and re-record help.json in one change (owner decision open).	E	partial	A=none;B=partial;C=none;D=partial;E=partial	no		medium	b
+M28	Nothing actionable: research introduction draft for the RC1 write-up.	none	none	A=none;B=none;C=none;D=none;E=none;F=none	yes		high	c
+M29	Add the three missing rows for option M: an independent boundary/continuity oracle, a context-payload fidelity field per arm, and an arm-D planner path.	A	partial	A=partial;B=none;C=none;D=none	no		medium	b
+M30	Produce evidence logs for ten money-safety fixture classes (concurrency, cap boundaries, crashes, partial writes, disk full, corrupt journal, killed child, price change, overflow, 429) plus six extra fixtures.	D	partial	A=none;B=none;C=partial;D=partial;E=partial	no		medium	b
+M31	Disclose that the seam cadence rate counts a half cadence like a perfect authentic cadence (E17 caveat).	none	none	A=none;B=none	no		medium	c
+M32	Nothing directly asked: argument nodes for C07 (stale-revision check, locks, localized edits) conceding unmeasured false refusals and untested semantic staleness.	E	partial	A=none;B=partial;C=none;D=partial;E=partial;F=partial;G=none;H=partial;I=none;J=none;K=none;L=none;M=none;N=none	partial		low	c
+M33	Add independent stats-oracle coverage now for cluster_mean_t, spearman, mann_whitney_auc and icc_oneway (with tie and unbalanced goldens); others before first primary use.	A	partial	A=partial;B=none;C=none;D=none;E=partial	no		medium	b
+M34	Keep drift-test constraints when splitting the manuscript (path, exact results heading, no r6 markers); otherwise engineering changes DRF-017 first.	none	none	A=none;B=none	partial		medium	c
+M35	Nothing actionable: claim text that LLM results are recorded but not shown reproducible.	A	partial	A=partial;B=none;C=partial;D=partial	yes		medium	c
+M36	Build an independent continuity/boundary oracle for primary candidate (2), which the closed scope checks do not measure.	none	none	A=none;B=none	no		medium	b
+M37	Tuning symmetry: both arms from one template, every per-arm prompt/schema/adapter change logged with its dev brief, arm-specific revisions capped equally and counts disclosed.	A	partial	A=partial;B=none;C=none	no		medium	b
+M38	Candidate study CS-9: MIDI interoperability and round trip through independent parsers and named tools (passage shows only the heading).	C	partial	A=none;B=none;C=partial	no		low	b
+M39	Nothing directly asked: claim scope that LLM results are not shown reproducible and cross-machine repeatability is unmeasured.	A	partial	A=partial;B=partial;C=partial;D=none;E=none	partial		medium	c
+M40	Disclose the E31 album-brief derivation as a minor deviation (overlapping windows, units not independent); process facts show album links missing and auto log unable to address an album run.	D	partial	A=none;B=none;C=none;D=partial;E=none	partial		medium	c
+M41	Fix Q9/Q10/Q11 rule-file hashes into H1 (lock-block fields, sentence at section 6), resolve conflicts C1-C4, and bind each OS line to its field.	none	none	A=none;B=none;C=none;D=none;E=none	no		medium	b
+M42	Journal lock on process death: one writer per journal, stale lock by dead PID checked and logged before takeover, replay from last flushed entry, unreadable journal halts the study with no send.	C	partial	A=none;B=none;C=partial	no		medium	b
+M43	Nothing actionable: research record of prepared field-name values for waiting steps 2-5.	none	none	A=none;B=none;C=none	yes		high	c
+M44	Research text fixes across RC1 draft sections (file names, term definitions, contradictions between methods, limitations and guide).	none	none	A=none;B=none	no		medium	c
+M45	Closeout template rules for every paid lane (labels, billed vs booked spend, refusals, truncated role answer counts, EST times, forbidden wording).	A	partial	A=partial;B=none;C=none	partial		medium	c
+M46	Runbook fix: count billed only on rows with usage_reported true and list booked rows apart; count timeouts, stream idle and cancels by exact failure_code.	none	none	A=none;B=none	no		medium	c
+M47	Nothing for engineering yet: research's overlap-audit rules file (measures, generators, thresholds) to be calibrated and frozen before briefs are written.	B	partial	A=none;B=partial;C=none	partial		medium	c
+M48	Nothing actionable: T2 order file (cell order data).	none	none	A=none;B=none;C=none	yes		high	c
+M49	No engine realises the TENSION field: realise it or flag it as declared-not-realised.	A	full	A=full;B=none;C=none;D=partial	no		medium	a
+M50	Nothing actionable for the ledger: owner card for the H1 lock procedure (what cannot change after lock, failure handling).	none	none	A=none;B=none	partial		high	c
+M51	Nothing actionable: verification that the BS.1770 44.1 kHz constants and EBU test 16 match; test 20's 48 kHz part can be un-pended.	A	partial	A=partial;B=none;C=none;D=none;E=none	partial		medium	c
+M52	Run candidate study CS-9: product export read back through an independent parser and named tools, share of exact note-tuple round trips with a full loss list, about 100 songs, 0 USD.	B	partial	A=none;B=partial;C=partial;D=partial	no		medium	b
+M53	Nothing for engineering yet: research's overlap-audit rules file (same passage as the R14 rules) to be calibrated and frozen.	C	partial	A=none;B=none;C=partial	partial		medium	c
+M54	Ship the originality screen on a GUI, CLI and MCP path (no shipped path runs it); its scope misses re-rhythmed, inner-voice and short copies.	C	full	A=none;B=partial;C=full;D=partial;E=none;F=none	no		medium	a
+M55	Add a post-groove and post-humanize kick-bass onset alignment check to MG-1063's acceptance (spec amendment).	A	partial	A=partial;B=none;C=partial	no		high	b
+M56	DAW import runners become owner tools outside the build: REAPER started with -nosplash and a self-quitting Lua script; the Ableton Remote Script stays Python.	C	full	A=none;B=none;C=full;D=none	unclear		high	a
+M57	Resolve nine doc-versus-code metric disagreements D1-D9 (median rule, 0/0 stepwise ratio, energy_arc_fit at zero variance, C_W with no known metric, key verdict on undefined input and ties, drum detection, final chord order, undocumented C_W weights).	F	partial	A=none;B=partial;C=partial;D=none;E=none;F=partial	no		medium	b
+M58	Make every registry metric reachable through an in-process harness (71 of 110 not reachable from the command line), then repeat X1 and X8 across machines and compilers.	A	full	A=full;B=none;C=partial	partial		medium	a
+M59	Nothing for the ledger now: prepare a mechanism-first Round 7 research design proposal with no IDs or ledger writes until the owner activates it.	none	none	A=none;B=none;C=none	partial		high	c
+M60	Nothing actionable: claim text that versioned workspace persistence is designed, not measured.	none	none	A=none;B=none;C=none	yes		high	c
+M61	Nothing actionable: report of the completed source-level audit of 392 counted evidence links.	F	partial	A=none;B=none;C=none;D=none;E=none;F=partial	yes		medium	c
+M62	Classify the MG-1102 product-leg divergences PL-01..PL-05 and fix the product defects (R_scope redefined, silent rounding of non-standard divisions, round_trip_ok naming).	A	partial	A=partial;B=none;C=none;D=none;E=none;F=partial;G=partial;H=none;I=none	no	passage cut after two of five groups	low	b
+M63	Nothing actionable: closest-work novelty matrix (literature, sources and how they were read).	A	partial	A=partial;B=none;C=none;D=none;E=none;F=none;G=none;H=none;I=none;J=partial;K=none;L=none	yes		medium	c
+M64	Nothing for engineering: C14 counterargument entries and a reviewer note that C14 closes after wording and code-fact edits.	C	partial	A=none;B=none;C=partial	partial		medium	c
+M65	Preregistered Paper v2 decision rules turning the evidence pack into claim grades, frozen by sha256.	C	full	A=none;B=none;C=full;D=none;E=none;F=none;G=partial	yes		medium	a
+M66	Nothing actionable for the ledger: pilot album bible harmonic signature and motif chord contexts (implies checking the signature on realised tracks).	B	partial	A=partial;B=partial;C=none;D=none;E=partial	yes		medium	c
+M67	Extend the tool-loop final-turn tests: natural early exit (1 send, no final turn), malformed final turn (code, no further send) and restart without resend, checked by spy counts.	A	partial	A=partial;B=partial;C=none	no		medium	b
+M68	Run the experiments that would answer the red team: plan-driven vs flat generation with a listening guard, and validator feedback vs budget-matched resampling.	A	partial	A=partial;B=none;C=none;D=partial	no		medium	b
+M69	Literature search protocol and registered search design (sources, cutoff, query families, inclusion and exclusion, screening).	C	full	A=none;B=partial;C=full	yes		medium	a
+M70	Apply the a7 rulings: engine sentinels import/pipeline get the role default (MG-1059 FR-009), recipe description fixes, a new id for rock/lofi_hiphop/rnb role-pairing failures, guide-path replacements with the file moves.	none	none	A=none;B=none	no		medium	b
+M71	Nothing actionable: table of paid provider runs with counts and costs.	none	none	A=none;B=none;C=none;D=none	yes		high	c
+M72	Nothing actionable for the ledger: research power re-check by simulation for H2 and H3.	none	none	A=none;B=none	yes		high	c
