@@ -48,7 +48,7 @@ specs/1201-mg-1201-core-test-step-narrow/
 ├── plan.md  research.md  data-model.md  quickstart.md
 ├── contracts/gate-core-step.md
 ├── checklists/
-└── evidence/            (derivation note, targeted-test logs)
+└── evidence/            core-inventory-derivation.md (how the list was derived and validated), targeted-tests.log
 ```
 
 ### Source Code (repository root)

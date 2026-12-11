@@ -152,7 +152,7 @@ in the Release suite; the checks fail with the name.
   unless the build's core inventory less the core filter equals the list's names exactly, naming missing and extra
   tests.
 - **FR-008**: The check MUST have a self-test over planted lists and inventories covering at least: a filter-matching
-  name, a duplicate, an unsorted pair, a wrong reason, a name absent from the Release suite, a missing dropped test, an
+  name, a duplicate, an unsorted pair, a wrong header, a wrong reason, a name absent from the Release suite, a missing dropped test, an
   extra listed test, and a good list.
 - **FR-009**: The core test preset in CMakePresets.json, CI workflows, governance.qt_free_core and the configure-time
   mg_core link check MUST stay unchanged.
