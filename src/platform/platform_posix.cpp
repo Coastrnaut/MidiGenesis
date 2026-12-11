@@ -498,7 +498,9 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
             }
         const int wait = static_cast<int>(std::min<long long>(left.count(), 50));
         if (n == 0) {
-            ::poll(nullptr, 0, wait);
+            // MAC-TT-3: both streams have ended and only the exit is awaited, which usually follows within a few ms;
+            // checking every 1 ms instead of sleeping up to 50 ms saves about 50 ms per short child.
+            ::poll(nullptr, 0, std::min(wait, 1));
             continue;
         }
         if (::poll(fds, n, wait) <= 0) continue;
