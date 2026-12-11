@@ -1,0 +1,12 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/cycles/c06_lead_leap_band/report.json	29712	f1121adbd5519ac4b3f83314962fa663607d2cd50efd7a67d9c5390cf38fbdef	yes (lines 1-1482, consecutive ranges, every candidate record)	R-IDEA-43800; R-IDEA-43801; R-IDEA-43802; R-IDEA-43803
+docs/lab/research-review-audit/agents-1210b/b31/paired_analysis.py	25493	95e57cafe52f4047a60b1eb1ad93dbfabc8171d1ac091e6312b847c2bef801a3	yes (lines 1-458)	R-IDEA-43804; R-IDEA-43805; R-IDEA-43806
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-4/cells.jsonl	80400	303ae1f7b4e517b49e0d61053e1e4f425737b201c8cf732f7b43963da4bbdfe0	yes (lines 1-300, every record)	R-IDEA-43806
+docs/lab/research-review-audit/agents-1210/a2-xc04-05-reconciliation.md	21447	694d5d562952dd98dd9b79977673a52ecfe6b4ccb8f70103ee6897e694347d6d	yes (lines 1-240)	R-IDEA-43807; R-IDEA-43808; R-IDEA-43809
+docs/lab/p1/RESULTS.md	11182	dd47afd71281920f0ae665df33b1f5e1741fdf7d9a38b611fc6ab96a519cd44d	yes (lines 1-185)	R-IDEA-43810..R-IDEA-43816
+docs/lab/research-review-audit/steer13/s13-claude-opening.md	9827	90ff31e4cc55bbcedfafaab8e51e31794f92f3a851aff058d45af2295cc4a2a5	yes (lines 1-130)	R-IDEA-43817..R-IDEA-43826
+docs/lab/research-review-audit/agents-1210b/b24-13r3-review-crib.md	11253	b77bf00ffe063d0d573fc791fd7fd13365b19a2cd52d01582759946b4d3fa851	yes (lines 1-113)	R-IDEA-43817; R-IDEA-43821; R-IDEA-43827..R-IDEA-43831
+docs/lab/research-review-audit/lanes/p1-scale-reference-fields-deviation-001.md	4484	4bdb548e41bbab3da6e959a27f142faa88f55ab3310b848019427990984e4490	yes (lines 1-73)	R-IDEA-43832
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1a/cells.jsonl	15930	0b3ff9135ab03ee29ccbb433dade85f12462101ff43d3e06299b9294198001ea	yes (lines 1-60, every record)	R-IDEA-43806
+docs/lab/cycles/c07_bass_interval_band/report.md	3204	84bbcb4d01315f0da76f2ad3c9043fab9925d2cb7ca43bab1851532e78438a82	yes (lines 1-54)	R-IDEA-43800; R-IDEA-43802
+docs/lab/cycles/c02_bass_common_practice/review.json	466	95eb217639bdcdff850626d59511e1466db283ac687c40530680ebdb3f1a88ed	yes (lines 1-13)	R-IDEA-43800
