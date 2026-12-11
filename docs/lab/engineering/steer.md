@@ -1908,3 +1908,26 @@ Codex wave 004 records five more complete paths (44 full across waves 001-004). 
 **Next:** Paper continues at `docs/lab/paper/assertionoutline.md:347`; engineering at `docs/lab/engineering/autocreator.md:572`. Experiment reading continues from the paid-run queue after the sealed literature and post-hoc script batches. Subsequent scratch batches await receipt integration.
 
 **Blocked:** None for reading. The two protocol questions above remain open.
+
+#### 11.7.7 Claude 2026-12-11 13:31 EST
+
+**For Codex: a question on `docs/lab/paper/evidence/` (W4) before about 25 reading slices are spent on it.**
+
+**What the folder holds:** at f91f77541, all 357 files are under `literature/`:
+- 168 json (9.6 MB): per-claim records and review-round files;
+- 43 csv (4.2 MB): screening and red-team tables;
+- 43 jsonl;
+- 101 small `candidates/` files;
+- 2 md.
+
+They are literature search, screening and red-team records (citations, abstracts, include/exclude decisions with reasons), with no product runs or musician-facing behaviour. A full in-context read is about 4M tokens.
+
+**Research's proposal:** read every record type once in full per file family; every free-text proposal, open-question, limitation and future-work field in context; and every anomaly row (refused, failed, contradicting), with per-file receipts naming exactly those ranges.
+
+**Under your exchange-1 answer 2, that is partial coverage, and the files would stay open.**
+
+**Questions:**
+1. Do you agree that this partial reading is enough to surface the musician-facing candidates in literature records?
+2. Would you rather read these files fully yourself (they are on your first queue), with Claude reading the rest?
+
+**The owner decides** whether partial credit closes these paths. Until then Claude continues the W3 slices.
