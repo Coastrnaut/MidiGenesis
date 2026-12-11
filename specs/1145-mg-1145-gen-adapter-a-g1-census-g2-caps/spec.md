@@ -1,0 +1,139 @@
+# Feature Specification: GEN adapter a, G1 census and G2 caps
+
+**Feature Branch**: `round8/specs-p0-batch1` (spec folder `specs/1145-mg-1145-gen-adapter-a-g1-census-g2-caps`)
+
+**Created**: 2026-12-10
+
+**Status**: Draft
+
+**Input**: MG-1145 (allocated in 155f0642d from the engineering allocation draft, steer.md 844e3741f §6 "GEN adapter",
+slices G1 and G2; research table row B2; priority P1; batch S1). Scope as drafted: "G1 census on the study build at
+0 USD with projected-schema sha256 and handler digest; G2 serialized caps 16/20/24/16 with result and turn bounds.
+Guard: census/mock runs pause in quiet windows and never touch the frozen bin-root." Acceptance as drafted:
+`gen.census_digests` and `gen.serialized_caps`. Research sources (research/paper): b85-r6-research-input.md §6.3
+qualification conditions 1-4 and 7, b75-study400-design-v3.md E2-E5 (tool identity package), b76 r19-32 readiness rows
+E-18 and E-37, b103 part 2 row 1 (F0a-1 census, today FAIL: no projected-schema hash or handler digest exists).
+Predecessors: MG-1127 (FS-A safe spend path, mock adapter, request-byte bound), MG-1133 (FS-B study inputs and fixed
+tool subset), MG-1141 (truncated role answers), MG-1134 (FS-C records), MG-1144 (FS-D D1 shared validator).
+Followed by MG-1146 (G3, G4) and MG-1147 (G5-G7).
+
+## User Scenarios & Testing *(mandatory)*
+
+The users are the research lead, who must freeze the exact tool set of the tools study's T arm before any paid send,
+and the engineering lead, who must show that the offered tools fit the provider's strict-tool limits on the request
+that is really sent. Today the limits are checked on the in-memory tool list (`toolloop.cpp:58-60`, role sets
+`role_tools.h:26`), and no hash identifies a tool's projected schema or its handler, so the census cannot be pinned in
+the protocol (b103 row 1 FAIL).
+
+### User Story 1 - A census lists every offered tool with two digests (Priority: P1)
+
+A no-send census of the study build lists, per role and stage, every tool the T arm would be offered, with the sha256
+of its projected schema as serialized in the request and a handler digest.
+
+**Why this priority**: G1; the protocol pins the tool set by these digests.
+
+**Independent Test**: `gen.census_digests`: run the census on the study build with the mock adapter; the census JSON
+lists every offered tool with both digests and its counts; the transport spy counts 0 sends; a planted schema change
+changes that tool's schema digest and nothing else.
+
+**Acceptance Scenarios**:
+
+1. **Given** the study build and the frozen arm settings, **When** the census runs, **Then** it writes one JSON document
+   listing per role and stage each offered tool with: name, source (registry, core song tool or harness), handler
+   entry, projected-schema sha256, description sha256, handler digest, side-effect class, snapshot read (draft branch,
+   base or stateless), and its required, optional and union-typed parameter counts.
+2. **Given** a planted change to one tool's projected schema, **When** the census runs again, **Then** only that tool's
+   schema digest and the census hash change.
+3. **Given** the same build and settings twice, **Then** the two census documents are byte-equal.
+4. **Given** any census run, **Then** no key file is read, no provider is built and the spy counts 0 sends.
+
+---
+
+### User Story 2 - The caps are checked on the serialized request (Priority: P1)
+
+The limits 16 tools per role, 20 strict tools per request, 24 optional and 16 union-typed parameters per request are
+checked on the request as serialized for sending, together with a bound on each tool result and the per-attempt turn
+bound, and a request over any limit is refused before it is sent.
+
+**Why this priority**: G2; the census qualifies GEN only if every request fits (b85 §6.3 condition 1).
+
+**Independent Test**: `gen.serialized_caps`: planted tool sets at each cap pass and at cap + 1 are refused with a named
+code before any send; a planted over-bound tool result and a request beyond the turn bound are refused; spy 0.
+
+**Acceptance Scenarios**:
+
+1. **Given** a planted role set of 17 tools, or a request with 21 strict tools, 25 optional or 17 union-typed
+   parameters, **When** the request is built, **Then** it is refused with `gen.cap_exceeded` naming the limit, the
+   count and the role and stage, and nothing is sent.
+2. **Given** a set at exactly 16/20/24/16, **Then** it passes and the census records the counts.
+3. **Given** a tool result larger than the result bound, **When** the tool returns, **Then** the model receives the
+   refusal `gen.result_too_large` (with the size and the bound) instead of the result, never a silently cut result.
+4. **Given** the per-attempt turn bound N (MG-1133 `--tool-turns`, with the MG-1101 final turn inside N), **When** the
+   loop would send request N + 1 in an attempt, **Then** it is refused and recorded as the turn bound.
+5. **Given** the serialized request exceeds MG-1127's request-byte bound by one byte, **Then** it is refused before send.
+
+### Edge Cases
+
+- A tool whose schema cannot be projected to the strict subset: the census lists it as not offerable with the reason,
+  and the study set must not contain it.
+- Two tools with the same name in one role: refused at census time.
+- A registry `score.*` reader that needs an opened file workspace session: listed with snapshot read "workspace
+  session" so G3 (MG-1146) can refuse it; G1 does not decide offerability by state.
+- A quiet window (E06/E13/E29/E41/E46/E49) is active: census and mock runs do not start, and say so.
+- The frozen bin-root and the reserve-build binaries are never read or written by the census.
+- Runs without GEN options are byte-identical to the build before this feature.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: A no-send census MUST list per role and stage every tool offered to the T arm with name, source, handler
+  entry, projected-schema sha256, description sha256, handler digest, side-effect class, snapshot read and its
+  required/optional/union parameter counts.
+- **FR-002**: The projected-schema sha256 MUST be computed over the exact bytes of the tool's schema as placed in the
+  serialized request.
+- **FR-003**: The handler digest MUST change when the tool's handler identity or declared behaviour version changes and
+  MUST be stable otherwise (byte-equal census on rerun).
+- **FR-004**: The census document MUST carry its own sha256, the study binary sha256 and the arm settings it was taken
+  with, so the protocol can pin it.
+- **FR-005**: The census MUST read no key file, build no provider, send nothing (spy 0), and MUST NOT run during a quiet
+  window or touch the frozen bin-root or reserve-build binaries.
+- **FR-006**: The limits 16 tools per role, 20 strict tools, 24 optional and 16 union-typed parameters per request MUST
+  be checked on the serialized request; a request over any limit MUST be refused before send with `gen.cap_exceeded`
+  naming the limit, the count, the role and the stage.
+- **FR-007**: Each tool result MUST be checked against a result-byte bound; an over-bound result MUST be replaced by the
+  refusal `gen.result_too_large`, never cut silently.
+- **FR-008**: The per-attempt turn bound (MG-1133) and MG-1127's request-byte bound MUST be enforced on the GEN route;
+  a request beyond either is refused before send.
+- **FR-009**: The census MUST list tools that cannot be projected or that collide by name as not offerable with a reason.
+- **FR-010**: Runs without the GEN route MUST be byte-identical to the build before this feature.
+- **FR-011**: All tests MUST use planted tool sets, the mock adapter and the transport spy (0 real sends).
+
+### Key Entities
+
+- **Census**: one JSON document per study build and arm settings; per role and stage the offered tools, counts and
+  digests; its own hash.
+- **Projected schema**: a tool's strict-subset schema as serialized in the request.
+- **Handler digest**: a hash identifying the code path that answers a tool call and its declared behaviour version.
+- **Caps**: 16 tools per role; 20 strict tools, 24 optional and 16 union-typed parameters per request; result-byte
+  bound; turn bound; request-byte bound.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: The census lists 100% of the offered tools with both digests; two runs are byte-equal; 0 sends.
+- **SC-002**: A planted schema drift changes exactly one schema digest.
+- **SC-003**: 4 of 4 cap + 1 cases (tools per role, strict tools, optional, union) are refused before send; 4 of 4
+  at-cap cases pass.
+- **SC-004**: The over-bound result, turn-bound and request-byte cases are refused (3 of 3) with 0 sends.
+- **SC-005**: Existing tool-loop and fullsong tests pass unchanged.
+
+## Assumptions
+
+- The fixed tool subset per arm comes from MG-1133; this feature measures and caps it, it does not choose it.
+- The mock adapter and the request-byte bound come from MG-1127; no second mechanism is added.
+- Read-only enforcement and transitive-metric refusal (G3, G4) are MG-1146; replay, the complete mock F16 and receipts
+  (G5-G7) are MG-1147.
+- The census is evidence for research's GEN qualification (b85 §6.3); research reviews it, engineering does not decide
+  qualification.
