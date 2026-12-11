@@ -1,0 +1,1 @@
+docs/lab/engineering/steer.md  (sections other than 11.6 and 11.7; skip Codex checkpoint sections)

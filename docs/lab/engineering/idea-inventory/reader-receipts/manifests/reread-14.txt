@@ -1,0 +1,10 @@
+docs/lab/engineering/rounds/round7/round7-plan.md
+docs/lab/engineering/rounds/round7/track-b-runbook.md
+docs/lab/engineering/rounds/round7/wsl-trial-2026-12-07.md
+docs/lab/engineering/rounds/round8/amendments/001-no-manual-daw.md
+docs/lab/engineering/rounds/round8/amendments/002-docs-tooling-reconciled.md
+docs/lab/engineering/rounds/round8/integ-next-report.md
+docs/lab/engineering/rounds/round8/ledger-append.json
+docs/lab/engineering/rounds/round8/next-gate-checklist.md
+docs/lab/engineering/rounds/round8/planning/F01-authority-integration-hygiene.md
+docs/lab/engineering/rounds/round8/planning/F02-reachable-spec-history.md
