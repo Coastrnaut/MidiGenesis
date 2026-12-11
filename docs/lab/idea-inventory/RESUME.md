@@ -42,3 +42,6 @@ When the owner says "resume" in the research session:
 ## Direct-read rule (PM 2026-12-11 ~15:15 EST, agreed with Codex in review/discovery §11.7.35-39)
 A match against another source never closes a file (no "repeats fields read in X", sampled records, repeated-field substitution, template or field views of JSON/CSV). Only a direct line 1..end read of the file itself counts.
 To do (also on restart if not done): scan every W3, W4, rr and earlier receipt for such methods; list those paths in docs/lab/idea-inventory/claude-direct-read-exceptions.tsv (path, part, receipt wording, status); re-read each one directly in a part folder parts/dr-NN/ with the usual four files. A file is closed only when its dr- receipt shows consecutive ranges 1..end.
+
+## Ledger crosswalk (PM 2026-12-11 ~15:40 EST, Codex §11.7.40/41, reported as the owner's requirement)
+Every finding gets three extra columns per manifests/brief-crosswalk.md: finding_key (path:lines:reader id), crosswalk (a:<id> verified scope+acceptance | b:<id>|new proposed | c none), decision_record. Readers launched after 15:40 add them; every earlier sealed part is backfilled in the reconciliation pass (one agent per ~5 parts, reading ledger.json and docs/lab/paper/ledger.json at the pin, no ledger edits, no allocation).
