@@ -1032,7 +1032,7 @@
     {
       "path": "tests/cli/studio/toolsafety/census.golden.json",
       "class": "behaviour",
-      "count": 194,
+      "count": 200,
       "property_check": {
         "test": "governance.r6_role_subset_census",
         "what": "rebuilds the census from the compiled-in registries, song tools and role tables and requires it to equal the golden byte for byte"
@@ -3092,7 +3092,7 @@
     {
       "path": "tests/fixtures/mcp/interop/tools.catalog.txt",
       "class": "behaviour",
-      "count": 80,
+      "count": 83,
       "property_check": {
         "test": "mcp.stdio_modern",
         "what": "protocol shape (ids, jsonrpc, one of result/error, line count, stderr) and the shared tool catalogue"
@@ -5774,10 +5774,10 @@
       "why": "RP-180 #7 X1 census: input and SMF bytes of the paper's X1 compile/generate runs (regression.x1_census); a change is a new hashes_v(N+1).tsv with a reason (paper determinism pin)"
     },
     {
-      "path": "tests/governance/r8/recorded_history.cmake",
+      "path": "tests/governance/gate_waiver_test.cmake",
       "class": "input",
-      "count": 2,
-      "why": "MG-1035 (Round 8 F25) recorded-history self-test: the all-zero and all-one sha256 values are planted wrong archive hashes in a planted registry, which the check must refuse (HASH, MISSING); test input only"
+      "count": 1,
+      "why": "CR-01 gate waiver self-test: the all-zero sha256 is a planted wrong waiver hash that mg_ledger record must refuse; test input only"
     },
     {
       "path": "tests/governance/r8/mg965_reconciliation.tsv",
@@ -5786,18 +5786,24 @@
       "why": "MG-1082 MG-965 reconciliation record: sha256 of the LF-normalised bytes of each reconciled Python file (provenance of the reconciled state, recomputed and compared by mg_repo_check python-census), not an output pin"
     },
     {
+      "path": "tests/governance/r8/recorded_history.cmake",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1035 (Round 8 F25) recorded-history self-test: the all-zero and all-one sha256 values are planted wrong archive hashes in a planted registry, which the check must refuse (HASH, MISSING); test input only"
+    },
+    {
       "path": "tests/governance/r8/resources_digests.cmake",
       "class": "determinism",
       "count": 18,
       "values": [
         "13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53",
         "2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e",
+        "36b37f3f5d6bccea52753a4b85a8aa7f0d2e36564c2974a20dd590970a34df81",
         "53d48330593c5ee704b4c3b5ca951e022280949a2d23ec28f1dc95bdb0ae1f70",
         "5d7066f11a5ad2ebb1824ff03282547503c0272c47f63e46f67207a8f9d47aa7",
         "6c0a4248de316025df8084aff3812aff299e2b73b7c12d5c89f537818eb1a093",
         "7b5af6da60dcaff995c3f50dfc0f6017ede29f1d03be1f34c7e42d1ba6e77d30",
         "9d926eb0fbcc7fffcefd3fb61e0cb27635375df20736a052763b47dd1a8425c7",
-        "36b37f3f5d6bccea52753a4b85a8aa7f0d2e36564c2974a20dd590970a34df81",
         "a555b0ff447e6e167c4b65ef477ca982dd931e3acfc6042a07f3b5ee16e9d9b6",
         "b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb",
         "b60c3a8bd252a1f07ec9479aff903d11fb6a96910fee2cc5b4399bb826e4160d",
@@ -6581,6 +6587,12 @@
       "why": "MG-1003 spec history citation driver: the all-zero sha256 is a planted wrong record digest written into a copied citation file (the verify negative case), test input only"
     },
     {
+      "path": "tests/ledger_cpp/spec_lifecycle/refusal.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1086 spec lifecycle refusal driver: the all-zero sha256 is a planted wrong plan-file digest written into a plan that apply must refuse on the real tree (it never matches any file), test input only"
+    },
+    {
       "path": "tests/oracles/fileformat/contract/README.md",
       "class": "input",
       "count": 1,
@@ -6591,12 +6603,6 @@
       "class": "input",
       "count": 35,
       "why": "MG-1037 (Round 8 F11-1) SMF oracle contract: manifest.sha256 pins the hand-typed fixture bytes (contract/mid) and the nine G17 corrupt files with the S6 values, and README.md cites the S6 source digest; provenance of test input checked by oracle.smf_contract, not an output pin"
-    },
-    {
-      "path": "tests/ledger_cpp/spec_lifecycle/refusal.cmake",
-      "class": "input",
-      "count": 1,
-      "why": "MG-1086 spec lifecycle refusal driver: the all-zero sha256 is a planted wrong plan-file digest written into a plan that apply must refuse on the real tree (it never matches any file), test input only"
     },
     {
       "path": "tests/oracles/lock/LockContract.cmake",
