@@ -14,7 +14,7 @@ add_test(NAME build.autogen_guard
          COMMAND ${CMAKE_COMMAND} "-DFIXTURES=${MG_FIXTURE_DIR}/autogen_guard"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/autogen_guard_test.cmake")
 set_tests_properties(build.autogen_guard PROPERTIES PASS_REGULAR_EXPRESSION "autogen_guard: OK")
-# G-R8-3: registered in every tree so the test list (and tests/test-audit.tsv) is the same for the Visual Studio and
+# Gate fix 2026-12-11: registered in every tree so the test list (and tests/test-audit.tsv) is the same for the Visual Studio and
 # Ninja generators; a tree without a Visual Studio project file reports the test as skipped, never as passed.
 if(CMAKE_GENERATOR MATCHES "^Visual Studio")
     set(_mg_vs_project "$<TARGET_PROPERTY:mg_core,BINARY_DIR>/mg_core.vcxproj")

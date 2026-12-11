@@ -1,7 +1,7 @@
 # MG-639: the Visual Studio projects carry MSBuild Multi-ToolTask settings exactly when MIDIGENESIS_VS_PARALLEL_COMPILE
 # is ON (cmake -P over a generated project file; no build).
 #   cmake -DPROJECT_FILE=<mg_core.vcxproj> -DENABLED=<ON|OFF> [-DPROCESSES=<n>] -P parallel_compile_test.cmake
-# An empty PROJECT_FILE (a non-Visual Studio tree) prints "parallel_compile: SKIP" (G-R8-3).
+# An empty PROJECT_FILE (a non-Visual Studio tree) prints "parallel_compile: SKIP" (gate fix 2026-12-11).
 cmake_minimum_required(VERSION 3.25)
 function(_mg_fail msg)
     message(SEND_ERROR "${msg}")
