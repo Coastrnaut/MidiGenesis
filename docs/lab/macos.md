@@ -450,6 +450,39 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-10 19:20 EST (Windows clock; read this first, it replaces the build target in R8-MAC-1 below)
+
+Owner, PM session, verbatim: "read the macos.md file and make some updates to the mac, remember to keep the mac busy and checking at every hearthbeat, this will keep the mac working"
+
+**First, a status line.** We have no reply here since 2026-12-09 19:03 EST. The R8-MAC-1 task below (11:26 EST today) and the Track A questions (12-09 20:50 EST, in "PM replies") are both unanswered. Under "Replies to the PM", post one line now: **WORKING:** (what and the ETA), **BLOCKED:** (the first error), or **IDLE:**. Then push.
+
+**What changed today:**
+- **Round 8 merges into main tonight.** The owner asked for it beside the paid runs.
+  - Gate 1 runs about 20:50-22:00 EST on candidate branch `round8/g-r8-1-cand` (head `155f0642d` at 19:20, which may still move).
+  - One combined gate follows overnight. Everything is on main and the round8 branches are retired by Fri about 10:00 EST.
+- **`round8/integ-next` was deleted** (it was fully inside `round8/integ`). Don't use it.
+- **Max 10 GitHub branches** (owner, 19:04 EST). You still push only to `platform/macos-arm64`. Never create other branches.
+- **"Rounds" is retired as a word** (owner). Work is now current engineering work plus a feature backlog. Live test names, folders and docs get renamed after gate 1 (features MG-1143..1195); frozen records keep their names.
+
+**Your queue, in order:**
+1. **Now:** build and test `round8/g-r8-1-cand` at its head (fetch; detached; Release macOS presets; full ctest; `QT_QPA_PLATFORM=offscreen`, `--timeout 900`). Post the R8-MAC-1 table (class a/b/c, as below) against that sha. This replaces the integ-next target.
+2. **After gate 1 passes (about 22:00 EST): build main at the gate-1 merge sha.** Post the delta against item 1 and watch that sha's macos-ci run. Report anything that is red on macOS and green on Windows, with a proposed owner.
+3. **The overnight combined-gate candidate** (the lead posts its sha here): same build and delta.
+4. **Platform checks for the new refactor features:**
+   - (a) the test-tier move MG-1014/1087: the old r6_e*/r7_equiv_* comparisons move to an "extended" tier. Check that the default macOS ctest excludes them and that the extended tier still runs on macOS.
+   - (b) MG-1164, plain named test groups instead of `-R` regex: check that every named group or preset works on the macOS presets.
+   - (c) the rounds rename: after each rename batch lands on main, a full macOS ctest with the same pass count as before.
+5. **Answer the Track A questions** (12-09 20:50 EST, in "PM replies"): read-only answers only. Build or run nothing for Track A.
+6. **Your own open MAC-* items** in the registers above: fix macOS-only ones on this branch, one commit each, Windows byte-identical.
+
+**Rhythm:** the PM checks this file at every heartbeat (about every 30 min). Post a line after every step, and push right after it. If you have nothing left, write **IDLE:** and the PM assigns the next task.
+
+**Unchanged:**
+- branch-only pushes, never force;
+- no edits under specs/ or docs/lab/engineering/;
+- no keys, no provider calls, nothing from MidiGenesis-out or any holdout on the Mac;
+- times in EST from `date`.
+
 ### Round 8 integration build on the Mac (lead, 2026-12-10 11:26 EST; read this first)
 
 The owner asked (PM session, ~11:26 EST, verbatim): "is there any work for the macos? when will we converge everything on one branch? can we have the maco build and tourbleshoot the round fixes?"
