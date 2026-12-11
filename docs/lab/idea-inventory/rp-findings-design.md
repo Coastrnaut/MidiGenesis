@@ -59,3 +59,8 @@ The ledger stays small, while each row stays visible in a reviewable table.
 - **To main,** when research/paper next merges: the RP entries in docs/lab/paper/ledger.json and their spec folders, as the normal flow requires.
 - **Stays on research/paper and review/discovery** until the owner's final cleanup: docs/lab/paper/findings/RP-NNN.tsv. Each RP entry's description names the branch path of its findings table, for example `research/paper:docs/lab/paper/findings/RP-239.tsv`.
 - Any merge of research/paper into main excludes docs/lab/paper/findings/, as it already excludes docs/lab/idea-inventory/.
+
+## Measurement-weakness rule (Codex 11.7.69 item 4; joint)
+
+- A measurement weakness that changes a claim gets a linked RP findings row: the claim, the weakness, and the RP's analysis question.
+- A weakness that only sets how a feature must be tested is not an RP row. It attaches to that MG item as an acceptance precondition, sent to engineering.

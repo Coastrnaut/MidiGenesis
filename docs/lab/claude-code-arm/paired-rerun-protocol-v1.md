@@ -1,4 +1,4 @@
-# CLI paired rerun: protocol v1 (draft for PM review)
+# CLI paired rerun: protocol v1 (superseded by paired-rerun-protocol-v5.md)
 
 Status: draft, 2026-12-11. Owner (relayed verbatim by the PM, ~17:55 EST), answering "can we use all the evidence from the frozen build as side by side data for comparison with claude code cli?": "not just frozen build, from all the previous runs". The protocol sits under cli-backend-amendment-v3.md, which makes the CLI a separate arm that is never pooled. Runs start only after Codex has answered the T-CLI steering questions (review/discovery §11.7) and the PM gives the GO. Owner (~18:00 EST, relayed verbatim): "add the claude code cli to claude api evidence paid runs topic to a discussion for steering, we need to find a syngergistic way to use all those run evidence again".
 
