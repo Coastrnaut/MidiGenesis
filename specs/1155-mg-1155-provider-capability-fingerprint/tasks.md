@@ -69,7 +69,7 @@ refused with the named code and spy 0.
 
 ## Phase 6: Polish
 
-- [ ] T013 Run targeted tests: `^ai\.capability_fingerprint$`, `^(docs\.audit_fields|core\.provider_ops)$`,
+- [X] T013 Run targeted tests: `^ai\.capability_fingerprint$`, `^(docs\.audit_fields|core\.provider_ops)$`,
   `^(governance|docs)\.`, the ai, cli and mcp suites; save logs in the evidence folder
 - [ ] T014 At the recording gate: switch to MG-1078's spy, delete the stand-in, run T012 if MG-1145 has landed, rerun
   T013
