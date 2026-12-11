@@ -1,0 +1,41 @@
+id	blind_code	original_code	agree	note
+R-IDEA-1103	a:MG-721	a:MG-721	yes	R6-127 = MG-721 scope and acceptance cover reference tests, coverage sim, generated json and runner refusal
+R-IDEA-2005	a:MG-718	a:MG-718	yes	same feature (construct-validity toolkit)
+R-IDEA-2105	a:MG-858	a:MG-858	yes	same feature (gate evidence and quality gate port)
+R-IDEA-22202	b:RP-118	a:RP-118	no	round-3 fixes span the C01 reason records (RP-038..041) and the node (RP-118); no single RP item
+R-IDEA-22501	a:MG-830	a:MG-648	a-only	MG-830 item 3: every MIDI export path returns the overlap-rewrite report (extends MG-648)
+R-IDEA-22508	a:MG-660	a:MG-660	yes	MG-660: non-loopback bind warning and consent policy on resolved bind address
+R-IDEA-22519	b:MG-667	a:MG-667	no	MG-667 is the engine; it leaves legacy analyze unchanged and studio analyze --all is R6-069; pinned-binary counts are paper wording
+R-IDEA-22627	b:MG-677	a:MG-677	no	MG-677 scope says latency predates it (791e516d) and adds only other fields; TTFT in no item
+R-IDEA-30209	b:MG-818	a:MG-818	no	needs MG-818 (null, graded), MG-800, MG-710 zero counts, invariance assignments
+R-IDEA-30384	a:RP-180	a:RP-180	yes	RP-180 includes an independent fact check of every number and code statement
+R-IDEA-30855	a:MG-1104	a:MG-1104	yes	distinct names, old name refused with pointer, planted gaming case
+R-IDEA-3086	a:MG-768	a:MG-768	yes	same feature (autonomous album loop)
+R-IDEA-30930	b:MG-1137	a:MG-1137	no	MG-1137 covers auto log on an album run; the missing album links command is in no item
+R-IDEA-3098	a:MG-708	a:MG-708	yes	same feature (TOST and wording guard)
+R-IDEA-3167	a:MG-665	a:MG-665	yes	same feature (lossless decompile of overlaps)
+R-IDEA-3172	a:MG-769	a:MG-769	yes	same feature (evidence build freeze)
+R-IDEA-32103	a:MG-700	a:MG-700	yes	carriers x goals x forms, benign twins, two mocks, state predicates, stopping layer, labelled ablation
+R-IDEA-32112	a:MG-709	a:MG-709	yes	MG-709 scope includes claim families, raw p, Holm once in R6-090 with not-run p=1, BH exploratory, refusals, post-freeze deviation
+R-IDEA-32113	a:MG-710	a:MG-710	yes	all named effect sizes and cluster bootstrap at declared cluster
+R-IDEA-32115	a:MG-706	a:MG-706	yes	all compared fields, none/minor/major, ten planted classes D1-D10
+R-IDEA-32125	a:MG-713	a:MG-713	yes	Bhagat-Hovy templates, 240, frozen by hash before parser features
+R-IDEA-32163	a:MG-725	a:MG-725	yes	definitions spec, seeded generator, hard negatives, 4,320 key passages, contradiction cases
+R-IDEA-40217	a:MG-775	a:MG-775	yes	E06 run
+R-IDEA-40258	b:MG-844	a:MG-848	no	spread over MG-844..859 and MG-862 (many batch items)
+R-IDEA-40406	b:MG-041	a:MG-233	no	six items (MG-038, 041, 209, 231, 232, 233); 7/8 drums still MG-1065
+R-IDEA-40408	b:MG-053	a:MG-237	no	six items (MG-052, 053, 237..240)
+R-IDEA-41701	b:MG-634	a:MG-634	no	MG-634 covers preset words only; key, tempo (MG-886), metre and duration need other items
+R-IDEA-41743	a:RP-209	a:RP-209	yes	research rows with dispositions, no research commits to the index
+R-IDEA-42628	b:MG-1141	a:MG-1141	no	four prerequisites over MG-1141, MG-1142, MG-1129, MG-1096
+R-IDEA-5012	a:MG-656	a:MG-656	yes	same feature
+R-IDEA-5013	a:MG-657	a:MG-657	yes	same feature
+R-IDEA-5031	a:MG-675	a:MG-675	yes	same feature
+R-IDEA-5058	a:MG-702	a:MG-702	yes	same feature
+R-IDEA-6453	b:MG-128	a:MG-496	no	LLM planning, smoke runs and plan-only vs tool-use span MG-128, 181, 375, 496
+R-IDEA-6592	a:MG-209	a:MG-209	yes	percussion specialist scope: genre-sensitive grooves and fills with density control, playable
+R-IDEA-7002	a:RP-180	a:RP-180	yes	RP-180 citation-health flags retractions for every cited work (OpenAlex, not Crossref; candidate screening not explicit)
+R-IDEA-7161	a:MG-966	a:MG-966	yes	allow-list in CMake, governance check with planted violation, independent oracles
+R-IDEA-7197	b:MG-897	a:MG-897	no	MG-897 fixes the families and counts fallback cells; duplicate census and no-duplicate sensitivity not in its scope
+R-IDEA-7372	b:MG-617	a:MG-617	no	whole-melody metrics MG-617; MGL theme recurrence is MG-615
+R-IDEA-7512	b:MG-660	a:MG-660	no	bind check MG-660 plus endpoint policy MG-170; server access control in no item
