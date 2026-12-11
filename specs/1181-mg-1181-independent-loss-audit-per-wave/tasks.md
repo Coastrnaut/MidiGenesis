@@ -8,7 +8,7 @@ retirement wave. Tests are requested by the spec (FR-006, SC-003).
 ## Phase 1: Setup
 
 - [ ] T001 Create the empty folder `tests/fixtures/wave_audits/` (no README) and `tests/fixtures/wave_audits/planted/`
-- [ ] T002 Add the `writers` line format (`writers<TAB>session, session, ...`) to the wave list reader used by MG-1125 and MG-1183, without changing their existing columns, in `tools/repo_check/checks/wave_audit.cpp` (reader local to this check)
+- [ ] T002 Add the writers file reader (`tests/fixtures/wave_audits/<wave-id>.writers`, one session name per line, blank lines ignored; MG-1125 and MG-1086 wave formats unchanged) in `tools/repo_check/checks/wave_audit.cpp`
 
 ## Phase 2: Foundational
 
@@ -27,7 +27,7 @@ retirement wave. Tests are requested by the spec (FR-006, SC-003).
 
 **Independent test**: an audit signed by a writer fails.
 
-- [ ] T008 [US2] Collect writers (wave `writers` line, MG-1125 `approvals.tsv` owner and approver columns, MG-1180 catalog approvals) and compare with `auditor` as exact strings after trimming spaces (`AUDIT_AUDITOR_IS_WRITER`) in `tools/repo_check/checks/wave_audit.cpp`
+- [ ] T008 [US2] Collect writers (the wave's writers file, MG-1125 `approvals.tsv` owner and approver columns, MG-1180 catalog approvals) and compare with `auditor` as exact strings after trimming spaces (`AUDIT_AUDITOR_IS_WRITER`) in `tools/repo_check/checks/wave_audit.cpp`
 - [ ] T009 [US2] Check the signature block is complete, `statement` is exactly `0 unmapped obligations`, and `wave_sha256` equals the SHA-256 of the wave list bytes (`AUDIT_SIGNATURE`, `AUDIT_WAVE_CHANGED`) in `tools/repo_check/checks/wave_audit.cpp`
 - [ ] T010 [P] [US2] Plant the trees `auditor-is-writer`, `no-signature` and `wave-changed` under `tests/fixtures/wave_audits/planted/`
 

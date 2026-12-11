@@ -19,9 +19,11 @@ Rules: `negative-result` rows never map to `withdrawn`; every FR/SC line of each
 exist as an MG id in the ledger or as `specs/<folder>/spec.md:FR-NNN` in a folder that is not retired; `manual:<id>`
 is accepted by form (the docs CI job checks it).
 
-## Wave list additions
+## Wave writers
 
-A `writers` line (`writers<TAB>session, session, ...`) in each wave list.
+## Writers file (`tests/fixtures/wave_audits/<wave-id>.writers`)
+
+One session name per line; blank lines ignored. Wave list formats of MG-1125 and MG-1086 are not changed.
 
 ## Finding codes
 

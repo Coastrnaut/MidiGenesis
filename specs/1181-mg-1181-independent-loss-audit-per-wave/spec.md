@@ -31,7 +31,8 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   `spec-wave-01` for spec retirement waves).
 - Q: How does the check know who wrote a wave? → A: From the wave's own records: the owner and approver columns of
   MG-1125's `approvals.tsv` rows for documentation waves, and the approvals field of MG-1180's retirement catalog rows
-  for spec waves, plus a `writers` line the lead adds to each wave list naming every session that edited it.
+  for spec waves, plus a writers file `tests/fixtures/wave_audits/<wave-id>.writers` the lead writes for each wave
+  (one session per line), so MG-1125's wave file format stays unchanged.
 - Q: Which program runs the check and is it a documentation-system step? → A: A new `wave-audit` subcommand of the
   existing Qt-free C++ repository checker (`mg_repo_check wave-audit --root DIR`), registered as CTest
   `governance.wave_loss_audit` with a negative companion `governance.wave_loss_audit_negative` over planted trees. It
@@ -120,9 +121,10 @@ one audit, and the release audit at the end (wave 6) is held to the same rule.
 
 ### Functional Requirements
 
-- **FR-001**: Each wave list (files under `tests/fixtures/r8_waves/` for documentation waves and the spec retirement
-  wave lists of MG-1086, each carrying a `writers` line) (MG-1086 spec retirement waves, MG-1125 documentation waves, and the wave 6 release
-  check) MUST have exactly one audit record, `tests/fixtures/wave_audits/<wave-id>.tsv`.
+- **FR-001**: Each wave list MUST have exactly one audit record, `tests/fixtures/wave_audits/<wave-id>.tsv`, and one
+  writers file, `tests/fixtures/wave_audits/<wave-id>.writers` (one session name per line, every session that edited
+  the wave). Wave lists are MG-1125's documentation waves (under `tests/fixtures/r8_waves/`), MG-1086's spec retirement
+  waves and the wave 6 release check; their own file formats are not changed.
 - **FR-002**: An audit record MUST list every obligation in the material the wave retires, merges or moves (here "material" means exactly these kinds): each
   functional requirement, success criterion, limitation, qualification and negative or contrary result, with its
   source record and id. For every retired spec folder, each line of its spec.md starting `- **FR-` or `- **SC-` MUST
@@ -135,7 +137,7 @@ one audit, and the release audit at the end (wave 6) is held to the same rule.
 - **FR-004**: An audit MUST carry a signature block: auditor session, time in EST, the SHA-256 of the wave list
   audited and the statement "0 unmapped obligations".
 - **FR-005**: The auditor session MUST NOT be named as a writer, approver or applier of the wave (the wave list's
-  `writers` line, MG-1125's `approvals.tsv` owner and approver columns, and MG-1180's catalog approvals field).
+  writers file, MG-1125's `approvals.tsv` owner and approver columns, and MG-1180's catalog approvals field).
 - **FR-006**: An audit check (`mg_repo_check wave-audit`, CTest `governance.wave_loss_audit` with the negative companion
   `governance.wave_loss_audit_negative`) MUST fail on: a wave without an audit, an unmapped obligation, a successor id that does
   not exist, a disallowed disposition, a missing or incomplete signature, an auditor who is a writer, and a wave list
@@ -174,4 +176,4 @@ one audit, and the release audit at the end (wave 6) is held to the same rule.
 - MG-1180's catalog names the retired records; MG-1125's wave files name the documentation waves.
 - Sessions are named consistently (lead, PM, research, named agents), so writer and auditor can be compared by name.
   Names compare as exact strings; a misspelled writer name could hide a writer, so the lead copies session names from
-  the roster when writing a `writers` line.
+  the roster when writing a writers file.

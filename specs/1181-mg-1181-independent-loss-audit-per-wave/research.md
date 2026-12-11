@@ -16,7 +16,7 @@
 
 ## R3. Who is a writer
 
-- **Decision**: union of the wave list's `writers` line, MG-1125 `approvals.tsv` owner and approver columns, and the
+- **Decision**: union of the wave's writers file (`tests/fixtures/wave_audits/<wave-id>.writers`), MG-1125 `approvals.tsv` owner and approver columns, and the
   approvals field of MG-1180 catalog rows. Session names compare as exact strings after trimming spaces.
 - **Rationale**: git author identity is the same person for every session, so sessions must be named in the records.
 
