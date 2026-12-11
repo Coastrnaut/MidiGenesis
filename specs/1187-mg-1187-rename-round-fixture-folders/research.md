@@ -11,9 +11,9 @@ path. Searched: the six fixed registration paths of `tools/ledger/repath.cpp`, e
 
 | Old entry | Files | Class | Reason | New name |
 |---|---|---|---|---|
-| `tests/fixtures/r6/` | 173 | pinned | named by `docs/lab/round6/experiments-r6.md` and both deviation logs; `manifest.json` hashes every file, README included; frozen experiments read it | stays |
+| `tests/fixtures/r6/` | 174 | pinned | named by `docs/lab/round6/experiments-r6.md` and both deviation logs; `manifest.json` hashes every file, README included; frozen experiments read it | stays |
 | `r7/auto_trace` | 1 | move | no pin | `tests/fixtures/auto_trace` |
-| `r7/corpus` | 136 | move | no pin (its `standin/sealed.sha256` uses paths relative to its own folder, so it stays valid) | `tests/fixtures/corpus` |
+| `r7/corpus` | 136 | move | no pin (five synthetic `holdout.json` stand-ins included; its `standin/sealed.sha256` uses paths relative to its own folder, so it stays valid) | `tests/fixtures/corpus` |
 | `r7/form_score` | 11 | move | no pin | `tests/fixtures/form_score` |
 | `r7/lab` | 5 | move | no pin | `tests/fixtures/lab` |
 | `r7/lab_attributes` | 4 | move | no pin | `tests/fixtures/lab_attributes` |

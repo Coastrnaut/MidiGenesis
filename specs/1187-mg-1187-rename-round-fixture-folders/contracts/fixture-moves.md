@@ -7,5 +7,6 @@
 5. The path map gains exactly one row per moved entry and per moved file, feature `MG-1187`.
 6. `ctest -N` sorted names before = after; `mg_ledger registration-unchanged --base <before>` passes;
    `mg_ledger validate` result unchanged.
-7. The inventory reports 0 live path rows under `tests/fixtures/` outside allow-listed rows, and the `tests` ratchet
-   row equals the after counts.
+7. The inventory reports 0 live path rows under `tests/fixtures/` outside allow-listed rows and 0 live reader lines
+   naming an old moved path; content matches are listed in `evidence/content-matches.txt`; the `tests` ratchet row
+   equals the after counts.

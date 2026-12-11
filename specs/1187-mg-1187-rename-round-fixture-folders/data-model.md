@@ -20,4 +20,5 @@ Append-only: rows are never edited or removed; an old path appears once; a new p
 ## Evidence files (`evidence/` in this spec folder)
 
 `ctest-before.txt`, `ctest-after.txt` (sorted test names), `hashes-before.tsv`, `hashes-after.tsv` (path and blob
-hash), `summary-before.txt`, `summary-after.txt` (inventory `--summary`).
+hash), `summary-before.txt`, `summary-after.txt` (inventory `--summary`), `content-matches.txt` (round words left inside moved
+fixture content, spec FR-009).

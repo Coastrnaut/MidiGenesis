@@ -14,10 +14,10 @@ pinned ones stay with a pointer." Acceptance as drafted: "must match `governance
 built on MG-1184's inventory, word lists and shared allow-list) and MG-1035 (the test-fixture layout this feature's
 purpose names follow).
 
-Measured on `c034e1d7c` (read-only): the four folders hold 398 tracked files, not 404: `tests/fixtures/r6` 173
+Measured on `c034e1d7c` (read-only): the four folders hold 404 tracked files: `tests/fixtures/r6` 174
 (`album-briefs`, `album-reuse`, `archive`, `e13`, `hardening`, `injection`, `main`, `midi_fidelity`,
 `smf_plausibility`, `spend_safety`, `manifest.json`, `brief-targets.schema.json`, `README.md` and the sealed-set hash
-file), `tests/fixtures/r7` 217 (`auto_trace`, `corpus`, `form_score`, `lab`, `lab_attributes`, `plan`, `seam_table`,
+file), `tests/fixtures/r7` 222 (`auto_trace`, `corpus`, `form_score`, `lab`, `lab_attributes`, `plan`, `seam_table`,
 `smf`), `tests/fixtures/r8` 2 (`mg1074`) and `tests/fixtures/round5` 6 (`mg620`, `pre-repair`). Readers of these
 paths: test CMake and test code under `tests/` (most of them), `tools/evidence` (34 lines), `scripts/experiments`
 (8 lines), live and dated docs under docs/lab (44 lines), gated spec folders, the ledger's recorded evidence and
@@ -118,7 +118,9 @@ recorded files are not rewritten.
 
 - Eight more round-named entries sit directly under `tests/fixtures/` (39 files, listed in FR-001). The acceptance
   asks for 0 live matches in the area, so they are in scope too (plan research R1, found during planning).
-- The scope line says 404 files; the measurement gives 398. 398 is used; the plan recounts on the base it starts from.
+- Five files under `tests/fixtures/r7/corpus` are named `holdout.json`: they are synthetic stand-in fixtures, not the
+  sealed holdout. They are counted and moved by the tracked-file list (`git ls-files`) and never opened; a name filter
+  that drops "holdout" lines must not be used to count this folder (it gives 217 instead of 222).
 - `tests/fixtures/r6/holdout/` holds only the sealed-set hash file; it is pinned and is never opened, moved or
   searched (holdout paths are pruned from every walk).
 - A fixture path is built in code from parts (for example a folder variable joined with `smf`): the plan's reader
@@ -142,33 +144,41 @@ recorded files are not rewritten.
   Clarifications and write the result as a table (folder, class, reason, new name) in its research file;
   `tests/fixtures/r6` MUST be `pinned`.
 - **FR-002**: Every `move` folder MUST be moved with a history-preserving move (`git mv`) to its purpose name under
-  `tests/fixtures/`; file contents MUST stay byte-identical except where a file holds its own old path as live text
-  and is not pinned.
-- **FR-003**: Every live reader of a moved path MUST point at the new path: test CMake and code under `tests/`, live
+  `tests/fixtures/`; file contents MUST stay byte-identical (a file that holds an old path or a round word as data keeps
+  it; FR-009 says how those lines are counted).
+- **FR-003**: A live reader is a tracked file that a build, test, tool or script reads, or a living doc a person keeps
+  current; a mention in the ledger, a gate manifest, a gated spec folder, a dated record or a research-owned doc is a
+  recorded mention, not a reader. Every live reader of a moved path MUST point at the new path: test CMake and code under `tests/`, live
   tools (`tools/evidence`, `tools/repo_check`), live scripts, live engineering docs and the path rules of
   `tests/fixtures/pins-manifest.json`. Dated docs/lab records, research-owned docs, the ledger, gate manifests and
   gated spec folders MUST NOT be edited.
 - **FR-004**: Each `pinned` folder MUST stay in place with no file inside it edited, added or removed, and MUST be
   named in the fixture index `tests/fixtures/README.md` (one line each: folder, why it keeps its name, where the
-  plain-named fixtures are) plus an allow-list row in engineering's shared allow-list file with the reason from
-  MG-1184's reason list.
-- **FR-005**: The set of registered CTest names MUST be unchanged: `ctest -N` count old = new and the sorted name
-  lists identical.
-- **FR-006**: The blob hash of every moved file MUST be unchanged (compared by content, before and after), and every
-  pinned file's hash MUST be unchanged.
+  plain-named fixtures are) plus an allow-list row in `docs/lab/history-words/engineering-allow-list.tsv` (kind
+  `folder`, reason `registration` for `tests/fixtures/r6`; another pinned folder takes the matching reason from
+  MG-1184's published reason list).
+- **FR-005**: The set of registered CTest names MUST be unchanged: `ctest --preset windows-msvc-release -N` on a
+  configured Release build, test-name lines only, sorted; count old = new and the lists identical.
+- **FR-006**: The git blob hash of every moved file MUST be unchanged: each old path's hash before equals its new
+  path's hash after, matched through the path map; every pinned file's hash MUST be unchanged at the same path.
 - **FR-007**: The change MUST append one row per moved folder and one per moved file to
   `docs/lab/history-words/engineering-path-map.tsv`; rows are never edited or removed.
 - **FR-008**: The 23 registration paths MUST be unchanged (`mg_ledger registration-unchanged` passes) and
   `mg_ledger validate` MUST give the same result as before.
-- **FR-009**: After the change `governance.no_round_wording` MUST report 0 live matches for the `tests/fixtures`
-  paths outside allow-listed pinned folders and for the reader lines this feature changed, and the ratchet values of
-  the touched areas MUST be lowered to the counts measured after the change (`--lower-ratchet`).
+- **FR-009**: After the change the inventory MUST report 0 live path rows under `tests/fixtures/` outside allow-listed
+  pinned folders and 0 live reader lines naming an old moved path. Round words inside the content of moved fixture
+  files stay byte-identical (FR-006): they are listed in `evidence/content-matches.txt`, stay counted by the ratchet
+  and are reported as a follow-up (reversible lead decision: the drafted "= 0 in its area" is met for paths and
+  readers; content lines need a hash-changing fixture edit, which is out of scope). The ratchet values of the touched
+  areas MUST be lowered to the counts measured after the change (`--lower-ratchet`).
 - **FR-010**: The targeted tests of every area with a changed reader MUST pass before merge (cycle-time rule 2).
 
 - **FR-011**: A sub-folder with any pinned file MUST stay whole (class `pinned`); no empty folder or redirect file
   MUST remain at a moved old path.
-- **FR-012**: Before and after evidence (test lists, content hash lists, inventory summary) MUST be kept in this spec
-  folder's `evidence/`, and the moves MUST be committed move-only, one commit per old top folder, before the reader
+- **FR-012**: Before and after evidence MUST be kept in this spec folder's `evidence/`: `ctest-before.txt` and
+  `ctest-after.txt` (sorted test names), `hashes-before.tsv` and `hashes-after.tsv` (path and blob hash),
+  `summary-before.txt` and `summary-after.txt` (inventory `--summary`) and `content-matches.txt` (FR-009); the before
+  files are taken before the first move commit and the after files after the reader commit; and the moves MUST be committed move-only, one commit per old top folder, before the reader
   edits.
 
 ### Key Entities
@@ -178,7 +188,8 @@ recorded files are not rewritten.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 0 unpinned fixture folders under `tests/fixtures/` carry a round marker after the change.
+- **SC-001**: 0 unpinned fixture paths under `tests/fixtures/` carry a round marker after the change (inventory path
+  rows).
 - **SC-002**: Test count and names identical before and after (difference 0).
 - **SC-003**: 0 changed hashes among moved and pinned fixture files.
 - **SC-004**: 100% of moved old paths resolve through the map.

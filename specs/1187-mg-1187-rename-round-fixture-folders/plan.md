@@ -32,7 +32,7 @@ No content hash, test name or recorded file changes.
 
 **Constraints**: registration paths, the ledger, gated spec folders, dated docs/lab records and research-owned docs untouched; holdout paths pruned from every walk; `tests/fixtures/r6` unchanged byte for byte
 
-**Scale/Scope**: 264 moved files in 19 entries (398 in the four folders minus 173 pinned in r6 = 225, plus 39 in the eight siblings); about 70 reader files (research R2)
+**Scale/Scope**: 269 moved files in 19 entries (404 in the four folders minus 174 pinned in r6 = 230, plus 39 in the eight siblings); about 70 reader files (research R2)
 
 ## Constitution Check
 
