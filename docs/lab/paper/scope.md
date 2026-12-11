@@ -37,7 +37,7 @@ Date: 2026-12-03. Source pin: f30c9b8d (see [baseline.md](baseline.md)).
   results.
 
 ## Research questions
-RQ01-RQ20 in [researchquestions.md](researchquestions.md). Each test is classified in
+RQ01-RQ20 in [candidate-studies.md](candidate-studies.md#merged-from-docslabpaperresearchquestionsmd-rp-223-wave-1-2026-12-10). Each test is classified in
 [experiments.md](experiments.md) as one of:
 - feasible offline;
 - partial (offline arms only);
