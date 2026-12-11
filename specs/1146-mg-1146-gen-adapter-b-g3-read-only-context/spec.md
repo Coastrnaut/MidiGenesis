@@ -16,6 +16,22 @@ effects only, no direct or indirect metric leakage), steer 93335f23b T07 and the
 oracle"). Predecessor: MG-1145 (G1 census, G2 caps); MG-1133 supplies the validated read-only snapshot and the
 identical canonical facts for both arms.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Is "read-only through every call" proven by declarations or checked while the tool runs? → A: Checked while it
+  runs: a guard active during every GEN tool call refuses any write or guard-family metric call that any reached handler
+  makes. Declarations (side effect, metric families) only feed the census; the run-time guard decides.
+- Q: Research's b85 §6.3 allows "read or propose" side effects; may propose-class tools be offered? → A: No, read-only
+  only in this feature (the conservative choice; steer says "ReadOnly"). Offering propose-class tools needs a new MG id
+  and a research ruling.
+- Q: Where does the guard-family metric list come from, and what if it is missing? → A: From one versioned list file in
+  the frozen protocol package, named by path and sha256 in the run settings; if it is missing or its hash differs, the
+  GEN route refuses to start (exit 2, nothing sent). Tests use a planted list.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the research lead, who needs the T arm's tools to read the song without changing it and without leaking
@@ -111,10 +127,11 @@ text and fails on a planted constraint that appears only in a tool.
 - **FR-002**: Context passing MUST NOT add optional schema properties to any tool.
 - **FR-003**: Calls with a stale, other-cell or hidden-state snapshot MUST be refused with `gen.context_stale`,
   `gen.context_other_cell` or `gen.context_hidden_state`.
-- **FR-004**: Only tools declared read-only MAY be offered; at run time every handler reached from a tool call MUST be
-  read-only, else the call is refused with `gen.not_read_only` naming the handlers, and no state changes.
-- **FR-005**: No tool and no handler reached from it MAY compute a guard-family scoring metric; such a call MUST be
-  refused with `gen.metric_leak` naming the family; `metrics_catalog` and `evaluate_*` MUST never be offered.
+- **FR-004**: Only tools declared read-only MAY be offered (propose-class tools are out of scope); a guard active during
+  every GEN tool call MUST check at run time that every handler reached from it is read-only, else the call is refused with `gen.not_read_only` naming the handlers, and no state changes.
+- **FR-005**: No tool and no handler reached from it MAY compute a guard-family scoring metric (the run-time guard
+  checks it; the families come from the protocol's versioned list file, pinned by path and sha256, and a missing or
+  mismatched list stops the GEN route before any send with exit 2); such a call MUST be refused with `gen.metric_leak` naming the family; `metrics_catalog` and `evaluate_*` MUST never be offered.
 - **FR-006**: The census (MG-1145) MUST list per tool its snapshot read, the metric families its handler may call and the
   constraints it enforces.
 - **FR-007**: A check MUST fail when a tool enforces a constraint not present in the shared facts both arms receive.
@@ -142,5 +159,5 @@ text and fails on a planted constraint that appears only in a tool.
 ## Assumptions
 
 - The snapshot, its validation and the shared facts come from MG-1133; this feature consumes them.
-- The list of guard-family metrics is frozen by research in the protocol; engineering reads it from the protocol file.
+- The list of guard-family metrics is frozen by research in the protocol package; engineering reads it from that file.
 - Replay, the complete mock F16 and receipts are MG-1147.
