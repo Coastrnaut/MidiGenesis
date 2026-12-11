@@ -1,0 +1,4 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/research-review-audit/rev17-edits.json	26396	6e28d8be5c827aa7cc17b8ae36d6eeb12cb02d2acb3fc4844ab1f51358aaac56	yes (1-469, every field incl. all old/new text)	0
+docs/lab/research-review-audit/rev17-findings.csv	59459	7ab99b87c4063fa6a9c4f3e66b2523abd569cbf917160a2501668a2c90d166d9	yes (1-151, every row and field)	2
+docs/lab/research-review-audit/rp-189/inventory.tsv	197654	20779f8fc41af78b3aebc23fddf99c09444219d237dcd35cfb009eb1f1ad1e3f	yes (1-1424, every row and field)	0
