@@ -1,0 +1,39 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/research-review-audit/agents-1210b/b174-h1-registration-v6.md	38217	3259659d70e2ee53f3e7a864b010b620463a6b09e35446ab824853ba7be337dc	yes	0
+docs/lab/research-review-audit/agents-1210b/b175-v6.9-readiness.md	6577	c580e83d3dc750fff024962d79d65a7a4ff03fd85e949d15671b2cf78b30992f	yes	1
+docs/lab/research-review-audit/agents-1210b/b178/h1-lock-values-draft.md	9169	cd9d1887fe18e65adfd6d2caa90b6c8a0d6ea834ffaf20f2f8bf65d079f7763e	yes	1
+docs/lab/research-review-audit/agents-1210b/b178/h1-lock-values-v2.md	13647	bfa6e03a07c51f42790abc9cb97de94cc972d1698ef18579c9a5c6f30b3d5996	yes	1
+docs/lab/research-review-audit/agents-1210b/b178/q9r-calibration-prep-v2.md	15093	5d7061d8274dc51a8909fe37fdfdd0f27e3653ebdf461680ae115f7a32c7b0d2	yes	1
+docs/lab/research-review-audit/agents-1210b/b178/q9r-calibration-prep.md	8532	53b3c11d453a3b4f8e34d750a3a3f746a9f0f61713cdee16437d2361e78326d0	yes	1
+docs/lab/research-review-audit/agents-1210b/b18-method10-callers.md	12947	e93cc7ef948dd80a8e42dec4bd54219882a628585648060ae8b8fa34a276790a	yes	0
+docs/lab/research-review-audit/agents-1210b/b183-h1-worksheet-check.md	10015	822e8a194e8f51dfa64c991db1137c935d6e0c09f8312dfbbd559ebbc804a9a1	yes	1
+docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md	24116	d805924428f314069903b29ec513940ff359f57e79fb681e24e7bfb9f3a21c55	yes	2
+docs/lab/research-review-audit/agents-1210b/b191-h1-registration-v7.md	39633	18104949c57aee85760c87bf654e4f8b92464309e8771c2a57688ea483eca0d2	yes	0
+docs/lab/research-review-audit/agents-1210b/b194-v7.0-readiness.md	8887	97c35b77693b3c24c5540b1b9e6fccff9d0134041c608d0492db9e040058bb5e	yes	1
+docs/lab/research-review-audit/agents-1210b/b195-h1-registration-v8.md	40861	eefdb751562ce5307ff967c47486e8ef19a2b3f25ba4d8c93f1443ddcbab8eb9	yes	0
+docs/lab/research-review-audit/agents-1210b/b197-v7.1-readiness.md	8119	02e936a276b239db523930bcd257d820f4a596dc9494009418c602ea8df7cdbd	yes	1
+docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md	15120	ed1fe7be902d71565161c7744d4143ec623ee219161e838e5bb9f3eb72d4a07b	yes	2
+docs/lab/research-review-audit/agents-1210b/b20-offline-entries-integrity.md	14530	96b6af50915c13d0f19f1d5d0066861c22b497af5eabf8c985ec13f4728fdfab	yes	2
+docs/lab/research-review-audit/agents-1210b/b21-t6-paperwork.md	20322	52c32e1743f39bb3f469bac9d323bad79229782553b59a0b5d6c5af3880e7ae2	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b22-post-run-backlog.md	36658	3e47b79ab010908cad696a612b6bc6897b71d7f1587fb568674d7383b559b17c	yes	6
+docs/lab/research-review-audit/agents-1210b/b23-song-keeping-check.md	5289	1149629b0857a6c1d69a0f4e29681f51803f73d4dd70b396299d097ba8e8cbda	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b24-13r3-review-crib.md	11253	b77bf00ffe063d0d573fc791fd7fd13365b19a2cd52d01582759946b4d3fa851	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md	26628	23857d8c4a7d67da4f5b0e898ac8295cf151b7f1d947f1b37fb7bcff4733cc8d	yes	4
+docs/lab/research-review-audit/agents-1210b/b26-method10-text-fixes.md	18472	95fb14b89fca25c488c5634532a7925e12203873765147c4ae9a92787504e129	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b27/README.md	9029	40af1edb0faa841ea2c2528e74428b889a94f50ea7c2317f675e8a46ea562bfb	yes	0
+docs/lab/research-review-audit/agents-1210b/b27/make_fixtures.py	6600	0b9933afc212e9718cc2a13a1c6cd023e75e4d00f6e2c28c3ff36c4ef70647ee	yes	0
+docs/lab/research-review-audit/agents-1210b/b27/t2_analysis.py	22360	6dcd91c6270417581baf8424fbaa3984c51b82241e0e443529977cf536f4092a	yes	0
+docs/lab/research-review-audit/agents-1210b/b27/test_t2_analysis.py	7987	be91bcfb12c9f8401f885f441f8ec5b1bbafecb9acea58fafd6ef0775eced230	yes	0
+docs/lab/research-review-audit/agents-1210b/b28-rp031-stage1-wire-sum.md	5766	230f3e6e5616e4903cc1f2066410f067250530a50bad17f909972ff3bde96c4e	yes	0
+docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md	23004	641315c8104a7150e437fe69ed301782b2d52738c31d19bc9b3c2d953754a70e	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b3-literature-tool-use-music.md	32502	69be07db8f464d53f439e8874920fa35c227ed06c878f77c367a4957277188e9	yes	2
+docs/lab/research-review-audit/agents-1210b/b30-o-wrapper-review-checklist.md	22790	f22e80b43f007feb9335124137c206ea233564b668e59b1cd9929cdaa52a45ba	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b31/README.md	9473	779d4962bc05a284908e8fb1ce7e162ccaebc88de5c50c6c4776aac0df89026b	deferred: outcome-bearing until fill	1
+docs/lab/research-review-audit/agents-1210b/b31/newcombe.py	2088	9088cc4bb92339cfbdc5761a4355dd48032c15a71efbe65f7ad04953bba17c25	yes	0
+docs/lab/research-review-audit/agents-1210b/b31/paired_analysis.py	25493	95e57cafe52f4047a60b1eb1ad93dbfabc8171d1ac091e6312b847c2bef801a3	deferred: outcome-bearing until fill	1
+docs/lab/research-review-audit/agents-1210b/b31/test_newcombe.py	3858	2eeb4700c3075eb8bba4007742f8e58ebb2f7f4bea1e65412ab956526eff77bc	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b31/test_paired_analysis.py	14045	9c72c9f40f7e556742629de5c8776d9ea3318d2f74a8cae501321f494881c50f	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b32-disclosure-items-35plus.md	26490	90b4e838272157babba2d00879e93e8afdae7e19813beea0910e2eda93d141c9	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210b/b33-e31-notes-rulings-draft.md	12483	f57a6180d51dc30a535c92e815932a2c63198ba52b0af0fc9a940dbf623901a7	yes	1
+docs/lab/research-review-audit/agents-1210b/b35-e32-exploratory-rerun-protocol-draft.md	14888	5cdbeb3c9d606c35a66054474531ad6b3879e7ca58ad9540286336d12c4c1441	yes	0
+docs/lab/research-review-audit/agents-1210b/b36-listening-spec-o8-delta.md	25056	bf580663d55196e9d1fbc685e4d746e1633d44c0bb6e1091dc2e81a3fe2016b2	yes	0
