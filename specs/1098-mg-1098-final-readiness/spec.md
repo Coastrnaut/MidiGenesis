@@ -35,9 +35,9 @@ Autonomous run: each answer is the recommended option, recorded as a reversible 
   documentation and integration (at least one of them per area, as the checklist allows); research signs
   `research_signoff` on independent_science and may sign `review_signoff`; the owner signs only the merge
   authorization.
-- Q: What exactly is forbidden in the handoff package? → A: Any field or line named or containing result, outcome,
-  score, verdict of a study cell, response, transcript, token count, cost, spend or usd; the content check refuses on
-  any of them, case-insensitive.
+- Q: What exactly is forbidden in the handoff package? → A: Any field (key) whose name contains result, outcome,
+  score, response, transcript, tokens, cost, spend or usd, case-insensitive; values such as command names are not
+  matched, so a listed `score` command stays allowed.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -149,8 +149,9 @@ fields; no outbound call during its creation); a planted package with an outcome
 - **FR-009**: A protocol handoff package MUST contain only the candidate SHA, the binaries and kit commands the
   USD 400 protocol will use with their digests, and readiness check results; it MUST contain no provider call, no
   outcome, score or spend figure, and its creation MUST make no outbound connection.
-- **FR-010**: A content check MUST refuse, case-insensitively, a handoff package with any field or line naming result,
-  outcome, score, response, transcript, token count, cost, spend or usd.
+- **FR-010**: A content check MUST refuse, case-insensitively, a handoff package with any field (key) whose name
+  contains result, outcome, score, response, transcript, tokens, cost, spend or usd; command names listed as values
+  (for example a `score` command) are allowed.
 - **FR-011**: Planted sets in S1 MUST cover: drifted candidate, path outside the allowed list, broken citation, stale
   review, missing owner record, owner record for another SHA, research signoff by the wrong recorder, rerun-only gate,
   CI from another SHA, and a handoff package with an outcome; each with a hand-written expected result.
