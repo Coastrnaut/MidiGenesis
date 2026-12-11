@@ -1,131 +1,139 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Every-test audit record (OD-R8-15)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/specs-batch3` (spec folder `specs/1163-mg-1163-every-test-audit-record-od-r8-15`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1163 (allocated in 155f0642d from the engineering allocation draft, refactoring section F; priority P1;
+kind new; batch S3; from the Round 8 plan's owner decision OD-R8-15, not in steer). Scope as drafted: "One row per
+registered test and configuration (name, registration, properties, wall/CPU, assertions, consumers, mutation group,
+disposition, sign-off), generated from the MG-1005 census; MG-1014 already refuses tier entries without an audit row id,
+but no id produces the rows." Acceptance as drafted: `governance.test_audit_complete`: every census test x config has
+exactly one signed row with all required columns; planted missing/duplicate row fails. Predecessors: MG-1005
+(`mg_repo_check test-census`, one row per test and configuration from the CTest json-v1 listing) and MG-1004 (disposition
+table for every governance check: invariant, consumers, mutation group). OD-R8-15 (backlog.md): "Every registered test
+individually reviewed and signed off per applicable configuration. Generate rows from actual registrations; work slowest
+first; grouping is scheduling only. Unknown/mixed retains current membership." MG-1014 FR-003 names the audit row id as
+the disposition reference for any test moved out of the gate tier (example `R8-AUDIT-0123`) and leaves its existence
+check to the audit tooling. The MG-1087 amendment (owner 18:22) writes audit rows for the r6_e*/r7_equiv_* tests it moves
+in the same change.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are the engineering lead and the reviewers who sign off tests, and the gate, which must know that every test
+it runs (or no longer runs) has a reviewed record.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Generate one audit row per test and configuration (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+The lead generates the audit table from the current census. Every test x configuration in the census gets exactly one
+row with a stable audit row id, the test name, configuration, registration (file:line), properties (labels, timeout,
+serial/resource locks), wall and CPU time, and empty review columns (assertions, consumers, mutation group,
+disposition, sign-off). Rows that already exist keep their id and review columns; new tests get new ids; tests that
+disappeared are reported, not silently dropped.
 
-[Describe this user journey in plain language]
+**Why this priority**: MG-1014 needs audit row ids to exist before any test can leave the gate tier.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: on a planted census of N test x configuration pairs, generation gives exactly N rows with unique
+ids; regenerating after adding one test keeps every old id and review column and adds one row.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted census with N pairs and no audit table, **When** generation runs, **Then** the table has N rows,
+   each with a unique audit row id and the facts columns filled from the census.
+2. **Given** an existing table with signed rows and a census with one more test, **Then** old rows are unchanged
+   (id and review columns byte-equal) and one new unsigned row is added.
+3. **Given** a census where one test disappeared, **Then** its row is kept and marked "not in census" and the change is
+   reported.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Completeness check (Priority: P1)
 
-[Describe this user journey in plain language]
+`governance.test_audit_complete` checks that every census pair has exactly one row, every row has all required columns
+filled and a sign-off, and no row is duplicated.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: OD-R8-15 requires every test individually reviewed and signed off.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: planted tables with a missing row, a duplicate row, an empty required column and an unsigned row
+each fail with the pair or row named; a complete signed table passes.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a complete signed planted table, **Then** the check exits 0.
+2. **Given** a planted table missing one pair, **Then** the check fails naming the test and configuration.
+3. **Given** a duplicate row for one pair, **Then** the check fails naming it.
+4. **Given** a row with an empty disposition or no sign-off, **Then** the check fails naming the row and column.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Work slowest first and tier entries resolve (Priority: P2)
 
-[Describe this user journey in plain language]
+The generated table can be listed slowest first (by wall time) for scheduling the review. Every audit row id named by a
+MG-1014 tier entry must exist in the table.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: OD-R8-15 "work slowest first"; closes MG-1014's open existence check.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the slowest-first listing orders the planted rows by wall time; a planted tier entry naming an
+unknown audit row id fails the check.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** planted rows with known times, **Then** the listing is in descending wall-time order.
+2. **Given** a tier entry naming `R8-AUDIT-9999` that is not in the table, **Then** the check fails naming the entry.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A test registered only on some configurations: rows only for the configurations where it is registered.
+- Tests without timing data: wall/CPU columns say "unknown"; the row can still be signed.
+- Unknown or mixed disposition: the test keeps its current tier membership (OD-R8-15); "unknown" is an allowed
+  disposition value, never a reason to move a test.
+- The review columns are written by people; generation never fills or changes them.
+- Generation and the check read the census and the table only; they build nothing and run no test.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The tool MUST generate one audit row per test x configuration pair of the MG-1005 census, with a unique,
+  stable audit row id and the facts columns (name, configuration, registration, properties, wall time, CPU time) filled
+  from the census.
+- **FR-002**: Regeneration MUST keep every existing row's id and review columns unchanged, add rows for new pairs and
+  mark rows of disappeared pairs "not in census" without deleting them.
+- **FR-003**: The review columns MUST be assertions, consumers, mutation group, disposition and sign-off; generation MUST
+  never write them.
+- **FR-004**: `governance.test_audit_complete` MUST fail, naming the pair or row, on a missing pair, a duplicate row, an
+  empty required column or a missing sign-off, and pass on a complete signed table.
+- **FR-005**: The check MUST fail when a MG-1014 tier entry names an audit row id not in the table.
+- **FR-006**: The tool MUST list rows slowest first by wall time for scheduling.
+- **FR-007**: "unknown" MUST be an allowed disposition that keeps the test's current tier membership.
+- **FR-008**: Governance-check rows MUST take their invariant, consumers and mutation group from MG-1004's disposition
+  table rather than a second copy.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Audit row**: id, test, configuration, registration, properties, wall/CPU, assertions, consumers, mutation group,
+  disposition, sign-off.
+- **Census pair**: test x configuration from MG-1005.
+- **Tier entry**: MG-1014 entry naming an audit row id.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: Generation on a planted census of N pairs gives exactly N rows with N unique ids.
+- **SC-002**: Regeneration changes 0 bytes of existing rows' ids and review columns.
+- **SC-003**: 100% of planted defects (missing, duplicate, empty column, unsigned, unknown tier reference) fail the check
+  with the item named.
+- **SC-004**: At delivery the table has a row for 100% of the real census pairs; signing them all is review work tracked
+  by the check, not by this feature's delivery.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The census format and its test x configuration key come from MG-1005; this feature reads its output and does not
+  change it.
+- Sign-off is a reviewer name and date in the row; who may sign is the lead's rule, recorded in the table header.
+- Until every row is signed, `governance.test_audit_complete` runs in a report mode that lists unsigned rows and fails
+  only on structural defects (missing, duplicate, unknown tier reference); the full check is switched on when the
+  review is complete (see Clarifications if changed).
