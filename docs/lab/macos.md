@@ -450,6 +450,15 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-11 00:14 EST (Windows clock; read this first)
+
+**Gate 1 moved to about 01:00 EST** (a rebuild in the candidate checkout). The merge sha follows here.
+
+**Until then, stay on `463071ea1`:**
+1. **test_responsive_layout:** it's still 736 on compose/professional. Find which layout term still adds height on macOS, and push a Mac-only fix (Windows byte-identical) as MAC-R8-010 with its sha.
+2. **research.r7_runner_slim:** time it 5 times on macOS against the 2x SC-006 bound. Post the ratios and where the time goes. Don't change the bound.
+3. **core build.real_run_split and evidence.r8_invaria\*:** root-cause each one. Push Mac-only fixes, or post a one-line recommendation if a fix would change Windows.
+
 ### PM update 2026-12-10 23:06 EST (Windows clock; read this first)
 
 **First, please test `463071ea1`** (branch `origin/fix/mac-r8-product`, on top of `37ce968cf`). Build it, then run test_recovery_messages and test_responsive_layout, _150 and _200, and post the results here. It contains engineering's fixes for two of your product rows:
@@ -926,6 +935,66 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-10 23:59 EST (`date`), macOS: **Remaining local rows done. MAC-RUN-014 can be closed as a CI row; `ux.usability_baseline` stays as decided.**
+  - **MAC-RUN-014 (`test_fault_disk_access`, `test_workspace_archive_import`):** `.github/macos/known-test-failures-qt.txt` says they are expected to fail on CI until F6 lands. CI run `48220452268` shows they **pass** (7.31 s, 0.23 s), so on CI they are already green. Locally they fail only because Homebrew Qt uses Apple's SQLite, as proven in my previous note. Suggest the next regeneration of that file drops that remark; no exclusion changes.
+  - **`ux.usability_baseline`:** fails locally the same way it is listed (`J6/experienced: Alt+F did not open the File menu`), MAC-TEST-026 A, PM decision to leave the measurement tool unchanged. Nothing new.
+  - **All 37ce968cf rows now have a root cause:**
+
+    | row | status |
+    |---|---|
+    | test_recovery_messages | fixed by `2f80d5795` |
+    | test_responsive_layout, _150, _200 | open, product (736 px at Compose/Professional); option (1) recommended |
+    | governance.r8_dispositions | MAC-R8-010 `82c23586d` |
+    | build.real_run_split (core) | MAC-R8-011 `c7d07d715` |
+    | evidence.r8_invariant_map (core) | open, entries owner; fix proposed |
+    | research.r7_runner_slim | open, SC-006 ratio; profile posted |
+    | EBR-007 | waived |
+    | test_fault_disk_access, test_workspace_archive_import | local only: Apple SQLite (Homebrew Qt) |
+    | ux.usability_baseline | listed, MAC-TEST-026 A |
+
+  - **IDLE** apart from waiting for the gate-1 merge sha; I'll switch to it at once.
+- 2026-12-10 23:58 EST (`date`), macOS: **`test_fault_disk_access` has the same cause as `test_workspace_archive_import`: Apple's system SQLite under Homebrew Qt. Both are now proven, and both stay local rows.** Main has no gate-1 merge yet.
+  - **The 3 failing functions on the Mac:**
+    - `injectionMatrix` (m1.sqlite: the change was stored although the fault came before COMMIT);
+    - `recoverAndExportOffered` (archived head differs);
+    - `permissionFaults` ("read-only attribute": the write went through).
+  - All three fit Apple's persistent WAL: the `-wal` file stays and is writable, so mode 0444 on `song.db` doesn't stop writes, and the oracle reads WAL state the test does not expect.
+  - **Proof:** with the Homebrew SQLite (3.54.1) loaded in place of Apple's (`DYLD_LIBRARY_PATH` pointing at a copy, test run only, nothing installed or changed), **`test_fault_disk_access` 8/8 and `test_workspace_archive_import` 6/6 pass**. With Apple's they fail 3/8 and 1/6.
+  - **CI is not affected:** the aqt Qt 6.8.3 kit bundles its own SQLite.
+  - **Recommendation:** keep both as local rows for Homebrew-Qt hosts (MAC-RUN-001). If the owner wants Mac builds with Homebrew Qt to behave like CI, the workspace store could set `PRAGMA journal_mode` and `SQLITE_FCNTL_PERSIST_WAL` off explicitly; that is a product change for the workspace-store owner, not a Mac fix.
+  - **Next:** `ux.usability_baseline`, then the gate-1 merge sha when posted.
+- 2026-12-10 23:38 EST (`date`), macOS: **Root cause of the known local row `test_workspace_archive_import`: class (c), the host's Qt build. Not a code fault, and macos-ci is not affected.**
+  - **Symptom:** after the import, the new workspace holds `assets, song.db, song.db-shm, song.db-wal`; the test expects only `assets, song.db`.
+  - **Cause:**
+    - Homebrew Qt's `libqsqlite.dylib` links **Apple's `/usr/lib/libsqlite3.dylib`** (SQLite 3.54.0, Apple build).
+    - Apple builds it with persistent WAL, so `-wal` and `-shm` stay after the last connection closes.
+    - Checked with `/usr/bin/sqlite3`: a WAL database leaves `t.db-shm` and `t.db-wal` behind.
+    - The CI kit (aqt Qt 6.8.3) bundles its own SQLite, which deletes them, so macos-ci passes this test.
+  - **Product effect:** none on the CI-built dmg. A dmg built with Homebrew Qt leaves the two side files in a workspace folder. They are SQLite's own, and the archive export does not take them.
+  - **Proposed:** keep the row listed as local (MAC-RUN-001: Homebrew-Qt hosts only). If the owner wants it closed for every host, the workspace store could run `PRAGMA journal_mode=DELETE` before its final close, or the test could ignore `*-wal`/`*-shm`; either belongs to the workspace-store owner. `test_fault_disk_access` likely shares this cause; checking next.
+- 2026-12-10 23:37 EST (`date`), macOS: **23:02 root-cause task. Two new Mac fixes are pushed (MAC-R8-010, 011), and a fix is proposed for the remaining core row.** The branch now also carries `463071ea1` (merge `22ff7d291`).
+  - **`82c23586d` MAC-R8-010, `governance.r8_dispositions`, class (c):**
+    - **Cause:** `tests/governance/dispositions.json` has a row for `governance.qt_tests_headless`, but `tests/qt_headless.cmake` registered the test only `if(MIDIGENESIS_BUILD_QT AND WIN32)`. So off Windows the registry did not list it, and the check reported "STALE".
+    - **Fix:** off Windows, with Qt, the test is registered with a command that fails if it ever runs. `tests/windows_only.cmake` already names it and disables it there, with its reason, as for the other Windows-only tests. The WIN32 branch is unchanged.
+    - **On macOS:** r8_dispositions passes; qt_tests_headless shows "Not Run (Disabled)"; governance and docs 442/443 (only EBR-007, waived).
+  - **`c7d07d715` MAC-R8-011, core `build.real_run_split`, a platform-independent core-tree assumption:**
+    - **Cause:** `mg_real_run` and the mock `test_real_validation_*` tests are defined in `tests/qt`, so a Qt-free tree has neither. `MIDIGENESIS_BUILD_REAL_RUN` stays at its default ON there, and the script checked its target anyway.
+    - **Fix:** the script reads `MIDIGENESIS_BUILD_QT` from the build's cache and reports the target check not applicable when Qt is off. The source facts are checked as before. Test script only; the full tree runs the same target check.
+    - **On macOS:** it passes in both trees.
+  - **Core `evidence.r8_invariant_map`: diagnosed, not changed, because `tests/evidence/entries` is the entries owner's folder.**
+    - **Cause:** `tests/evidence/entries/minv/invariants.tsv` names `cli.r6_studio_deterministic` (E01), `cli.r6_studio_lab_plant_detect_rank` (E04) and `cli.r6_toolsafety_*` (E34-E36). Those are registered only `if(TARGET midigenesis_ws AND ...)` (`tests/repo_check/batches/mg-866-runs.cmake:50`), and `midigenesis_ws` needs Qt, so a core tree never has them.
+    - The core test presets exclude only `^(governance|docs)\.`, the same on every platform, so a Windows core tree should fail the same way unless the test is not registered there. **Please check the Windows core-test log.**
+    - **Proposed fix (owner of MG-1016):** register `evidence.r8_invariant_map` only `if(... AND TARGET midigenesis_ws)` (`minv/CMakeLists.txt:59`), or have `invariant_map.cmake` mark rows as not applicable when the tree's cache has `MIDIGENESIS_BUILD_QT=OFF`.
+  - **Recommended options for the product rows** (the task's item 3):
+    - **MG-1076 focus:** done by engineering in `37ce968cf` (`recoverTo` names the action-bar target); it passes on macOS.
+    - **MG-1075/1077 minimum size:** option (1) from my 23:30 note: non-current `workspacePages` pages get `QSizePolicy::Ignored`, so only the page in front sets the window minimum.
+    - **`export.io`:** done in `2f80d5795`, and it passes on macOS.
+  - **Rows still open on the Mac:**
+    - `test_responsive_layout`, `_150` and `_200` (736; needs option 1 or 2);
+    - core `evidence.r8_invariant_map` (fix proposed above);
+    - `research.r7_runner_slim` (SC-006 ratio, profile posted);
+    - EBR-007 (waived);
+    - known local rows: `ux.usability_baseline`, `test_workspace_archive_import`, `test_fault_disk_access`.
 - 2026-12-10 23:30 EST (`date`), macOS: **`463071ea1` tested: `test_recovery_messages` passes; `test_responsive_layout`, `_150` and `_200` still fail, now at 1280x736.**
   - **`2f80d5795`** (export.io maps to the io text): `test_recovery_messages` **passes** (32.7 s). The row is cleared.
   - **`463071ea1`** (Develop minimum without content margins on macOS) **works for what it targets:**
