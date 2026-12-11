@@ -10,7 +10,8 @@
 #          and the test name.
 #   T7     a test whose command names real_validation fails cmake/tier_manifest.cmake.
 #   T8, T9 a test whose executable is mg_real_run(.exe) fails cmake/tier_manifest.cmake (MG-1081, paid program).
-# With BUILD_DIR: the reconciliation on the real build must print `tiers: OK` with extended=0, release=0.
+# With BUILD_DIR: the reconciliation on the real build must print `tiers: OK` with release=0 and gate + extended == all
+# (the extended tier holds the historical comparisons since MG-1014 amendments/001.md, owner 2026-12-10 18:22 EST).
 # Everything is written under WORK. Prints `tiers_test: OK` last.
 cmake_minimum_required(VERSION 3.25)
 foreach(v SOURCE WORK)
@@ -207,12 +208,21 @@ elseif(BUILD_DIR)
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DBUILD_DIR=${BUILD_DIR}" ${cfg_arg} "-DOUT=${WORK}/real"
                             -P "${SOURCE}/cmake/tier_manifest.cmake"
                     RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
-    if(NOT rc EQUAL 0 OR NOT "${o}${e}" MATCHES "tiers: OK gate=([0-9]+) fast=([0-9]+) extended=0 release=0 all=([0-9]+)")
+    if(NOT rc EQUAL 0 OR NOT "${o}${e}" MATCHES
+       "tiers: OK gate=([0-9]+) fast=([0-9]+) extended=([0-9]+) release=0 all=([0-9]+)")
         _tt_fail("real build reconciliation (${rc}): ${o}${e}")
-    elseif(NOT CMAKE_MATCH_1 EQUAL CMAKE_MATCH_3)
-        _tt_fail("real build: gate ${CMAKE_MATCH_1} != all ${CMAKE_MATCH_3}")
     else()
-        message("tiers_test: real build ok (gate=${CMAKE_MATCH_1} == all, fast=${CMAKE_MATCH_2}, extended=0, release=0)")
+        set(real_gate ${CMAKE_MATCH_1})
+        set(real_fast ${CMAKE_MATCH_2})
+        set(real_extended ${CMAKE_MATCH_3})
+        set(real_all ${CMAKE_MATCH_4})
+        math(EXPR real_sum "${real_gate} + ${real_extended}")
+        if(NOT real_sum EQUAL real_all)
+            _tt_fail("real build: gate ${real_gate} + extended ${real_extended} != all ${real_all}")
+        else()
+            message("tiers_test: real build ok (gate=${real_gate} + extended=${real_extended} == all=${real_all}, "
+                    "fast=${real_fast}, release=0)")
+        endif()
     endif()
 else()
     message("tiers_test: real build reconciliation not run (no BUILD_DIR)")

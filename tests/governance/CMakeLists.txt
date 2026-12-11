@@ -870,6 +870,14 @@ add_test(NAME governance.r8_run_honesty COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$
     -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/run_honesty.cmake")
 set_tests_properties(governance.r8_run_honesty PROPERTIES LABELS governance TIMEOUT 600
     PASS_REGULAR_EXPRESSION "run_honesty.cmake: all [0-9]+ cases ok")
+# MG-1014/MG-1087 amendments/001.md (owner, PM session 2026-12-10 18:22 EST, "Pull it forward (Rec.)"): the historical
+# research.r6_e*, research.r7_equiv_* and research.r7_runner_slim comparisons are in the extended tier only; the default
+# presets leave that tier out and the *-tier-extended presets select it.
+add_test(NAME governance.r8_extended_tier COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
+    "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/extended_tier.cmake")
+set_tests_properties(governance.r8_extended_tier PROPERTIES LABELS governance TIMEOUT 600
+    PASS_REGULAR_EXPRESSION "extended tier: OK \\(")
 
 # MG-1018 (Round 8 F07-1, R8F07-AC01/AC06): the canonical resources tree. r8_resources_digests compares the moved files
 # with hand-entered digests and the configure-generated sources with the file bytes; r8_resources_manifest runs the

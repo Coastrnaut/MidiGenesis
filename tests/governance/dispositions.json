@@ -3357,6 +3357,18 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
     },
     {
+      "test": "governance.r8_extended_tier",
+      "invariant": "governance.r8_extended_tier (MG-1014/MG-1087 amendments/001.md, owner 2026-12-10 18:22 EST): the historical research.r6_e*, research.r7_equiv_* and research.r7_runner_slim comparisons are left out of every default test preset and selected by every *-tier-extended preset; all registered = default + extended",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "the checks of tests/governance/r8/extended_tier.cmake fail on the real build when a comparison test or a default preset is not tiered (no planted project; the real presets file and test list are the inputs)",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r8_fault_map",
       "invariant": "MG-1062/MG-1093: every mapped fault names a registered fault test in this build",
       "consumers": [

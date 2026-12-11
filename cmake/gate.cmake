@@ -3,10 +3,13 @@
 # Two ways in:
 #   cmake --workflow --preset gate          (inputs from MG_GATE_* environment variables, see CMakePresets.json)
 #   cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-NNN [-DGATE_STEPS=a,b] [-DGATE_RESUME=<run id>] [-DGATE_COMMIT=<rev>]
-#         [-DGATE_WORKTREE=ON|<path>] [-DGATE_TEST_REGEX=<rx>] -P cmake/gate.cmake
+#         [-DGATE_WORKTREE=ON|<path>] [-DGATE_TEST_REGEX=<rx>] [-DGATE_EXTENDED=ON] -P cmake/gate.cmake
 #
 # Default steps (owner, 2026-12-04): configure, build-release, test-release, core-configure, core-build-release,
-# core-test-release (no Debug; CI keeps the Debug compile check). Each run writes
+# core-test-release (no Debug; CI keeps the Debug compile check). The extended test tier (MG-1014 amendments/001.md,
+# owner 2026-12-10 18:22 EST: the historical r6_e*/r7_equiv_* comparisons and r7_runner_slim) is not in test-release;
+# -DGATE_EXTENDED=ON (or MG_GATE_EXTENDED=ON for the workflow) adds the step test-extended after test-release
+# (`ctest --preset <family>-tier-extended`), or name test-extended in GATE_STEPS. Each run writes
 # .autonomy/evidence/<feature>/<run id>/{<step>.log, manifest.json}. The manifest keeps the keys, key order and
 # log_sha256 meaning of run-gates.ps1 manifests (`mg_ledger record` reads them): a step is passed only with exit code 0
 # and a log whose SHA-256 (lowercase, of the raw log bytes) is recorded. Resume re-runs only missing or failed steps
@@ -63,12 +66,24 @@ endif()
 # 0xc0000142 error boxes (2026-12-08). Set for the gate's child processes only; no machine-wide setting.
 set(ENV{MSBUILDDISABLENODEREUSE} 1)
 set(_GATE_DEFAULT_STEPS configure build-release test-release core-configure core-build-release core-test-release)
-set(_GATE_KNOWN_STEPS configure build-debug test-debug build-release test-release core-configure core-build core-test
-    core-build-release core-test-release install stage cpack preflight repro ledger package-check zip-check
-    pass-probe fail-probe test-probe)
+# GATE_EXTENDED=ON (MG_GATE_EXTENDED in the workflow driver): the extended tier runs too, right after test-release.
+set(_gate_extended_value "${GATE_EXTENDED}")
+if("${_gate_extended_value}" STREQUAL "")
+    set(_gate_extended_value "${MG_GATE_EXTENDED}")
+endif()
+string(TOUPPER "${_gate_extended_value}" _gate_extended_value)
+if(_gate_extended_value STREQUAL "ON" OR _gate_extended_value STREQUAL "1" OR _gate_extended_value STREQUAL "TRUE"
+   OR _gate_extended_value STREQUAL "YES")
+    set(_GATE_DEFAULT_STEPS configure build-release test-release test-extended core-configure core-build-release
+        core-test-release)
+endif()
+unset(_gate_extended_value)
+set(_GATE_KNOWN_STEPS configure build-debug test-debug build-release test-release test-extended core-configure
+    core-build core-test core-build-release core-test-release install stage cpack preflight repro ledger package-check
+    zip-check pass-probe fail-probe test-probe)
 # Test steps: ctest reruns a failure once (--repeat until-pass:2) and their logs feed known-flaky.txt. test-probe is the
 # self-test step (governance.r6_gate_known_flaky): a probe that prints planted ctest result lines.
-set(_GATE_TEST_STEPS_RX "^(test-debug|test-release|core-test|core-test-release|test-probe)$")
+set(_GATE_TEST_STEPS_RX "^(test-debug|test-release|test-extended|core-test|core-test-release|test-probe)$")
 set(_GATE_FEATURE_RX "^MG-[0-9][0-9][0-9]+$")
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -459,6 +474,8 @@ function(_gate_step_command step repo out_display out_argv)
         set(disp cmake --build --preset ${_GATE_FAMILY}-release -j ${jobs})
     elseif(step STREQUAL "test-release")
         set(disp ctest --preset ${_GATE_FAMILY}-release)
+    elseif(step STREQUAL "test-extended")
+        set(disp ctest --preset ${_GATE_FAMILY}-tier-extended)
     elseif(step STREQUAL "core-configure")
         set(disp cmake --preset ${_GATE_FAMILY}-core)
     elseif(step STREQUAL "core-build")
@@ -547,7 +564,7 @@ function(_gate_step_command step repo out_display out_argv)
     endif()
     # Owner 2026-12-07 ("Yes, use 24"): the gate's release test steps run 24 tests at once (presets keep jobs 16 for
     # agents and CI); GATE_TEST_JOBS overrides.
-    if(step MATCHES "^(test-release|core-test-release)$")
+    if(step MATCHES "^(test-release|test-extended|core-test-release)$")
         if("${GATE_TEST_JOBS}" STREQUAL "")
             set(GATE_TEST_JOBS 24)
         endif()
@@ -559,7 +576,8 @@ function(_gate_step_command step repo out_display out_argv)
         list(APPEND argv -R "${GATE_TEST_REGEX}")
     endif()
     # C38: Ninja family steps (and the repro rebuilds) run inside the MSVC developer environment.
-    if(_GATE_ENV_WRAP AND step MATCHES "^(configure|build-debug|test-debug|build-release|test-release|core-.*|repro)$")
+    if(_GATE_ENV_WRAP AND step MATCHES
+       "^(configure|build-debug|test-debug|build-release|test-release|test-extended|core-.*|repro)$")
         list(PREPEND disp cmake -P cmake/msvc_env.cmake --)
         list(PREPEND argv "${CMAKE_COMMAND}" -P "${repo}/cmake/msvc_env.cmake" --)
     endif()
@@ -1163,7 +1181,7 @@ function(gate_driver_register)
     add_test(NAME gate.prepare COMMAND "${CMAKE_COMMAND}" ${common} -DGATE_ACTION=prepare
              "-DGATE_STEPS=${explicit}" "-DGATE_RESUME=${MG_GATE_RESUME}" "-DGATE_COMMIT=${MG_GATE_COMMIT}"
              "-DGATE_WORKTREE=${MG_GATE_WORKTREE}" "-DGATE_TEST_REGEX=${MG_GATE_TEST_REGEX}"
-             "-DGATE_REGISTERED_STEPS=${registered}" -P "${_GATE_SCRIPT}")
+             "-DGATE_REGISTERED_STEPS=${registered}" "-DGATE_EXTENDED=${MG_GATE_EXTENDED}" -P "${_GATE_SCRIPT}")
     set_tests_properties(gate.prepare PROPERTIES FIXTURES_SETUP gate_prepare RUN_SERIAL ON TIMEOUT 600)
     set(required gate_prepare)
     foreach(s IN LISTS steps)
