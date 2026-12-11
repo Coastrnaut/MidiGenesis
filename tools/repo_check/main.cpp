@@ -1,8 +1,12 @@
 // mg_repo_check entry point (MG-836, R6-260).
 //   mg_repo_check list
-//   mg_repo_check self-test [--root DIR]
+//   mg_repo_check self-test [--root DIR] [--shard K/N]
+//     --shard K/N (MAC-TT-1): run only shard K of N. The units (the helper cases, named "helpers", and each subcommand's
+//     self-test) are sorted by name and dealt round-robin, so every platform splits them the same way and the N shards
+//     together run every case exactly once.
 //   mg_repo_check <subcommand> [--root DIR] [--files FILE] [--self-test] [subcommand arguments]
 // Exit 0 passed, 1 defects or failed self-test cases, 2 usage or input errors.
+#include <algorithm>
 #include <iostream>
 #include <string>
 #include <system_error>
@@ -21,9 +25,23 @@ void usage() {
     std::cout << "\n";
 }
 
-int runSelfTests(const rc::Check* only, const rc::Context& ctx) {
+struct Shard {
+    int k = 1, n = 1;  // shard k of n (1-based)
+};
+
+int runSelfTests(const rc::Check* only, const rc::Context& ctx, Shard shard = {}) {
     int total = 0, failed = 0;
-    if (!only) {
+    // Units in name order; unit i belongs to shard (i % n) + 1.
+    std::vector<std::string> units;
+    if (!only) units.push_back("helpers");
+    for (const auto& c : rc::checks())
+        if ((!only || &c == only) && c.selfTest) units.push_back(c.name);
+    std::sort(units.begin(), units.end());
+    auto mine = [&](const std::string& name) {
+        const auto pos = std::find(units.begin(), units.end(), name) - units.begin();
+        return static_cast<int>(pos % shard.n) + 1 == shard.k;
+    };
+    if (!only && mine("helpers")) {
         rc::Cases helpers("helpers");
         rc::helperSelfTest(helpers);
         total += helpers.total();
@@ -31,18 +49,20 @@ int runSelfTests(const rc::Check* only, const rc::Context& ctx) {
     }
     for (const auto& c : rc::checks()) {
         if (only && &c != only) continue;
-        if (!c.selfTest) continue;
+        if (!c.selfTest || !mine(c.name)) continue;
         rc::Cases cases(c.name);
         c.selfTest(cases, ctx);
         total += cases.total();
         failed += cases.failed();
     }
     const std::string label = only ? only->name : std::string("repo_check");
+    const std::string part =
+        shard.n > 1 ? ", shard " + std::to_string(shard.k) + " of " + std::to_string(shard.n) : std::string();
     if (failed) {
-        std::cout << label << " self-test: " << failed << " of " << total << " cases failed\n";
+        std::cout << label << " self-test: " << failed << " of " << total << " cases failed" << part << "\n";
         return rc::kExitDefects;
     }
-    std::cout << label << " self-test: OK (" << total << " cases)\n";
+    std::cout << label << " self-test: OK (" << total << " cases" << part << ")\n";
     return rc::kExitOk;
 }
 
@@ -66,6 +86,7 @@ int main(int argc, char** argv) {
     }
     rc::Context ctx;
     bool selfTest = false;
+    Shard shard;
     for (std::size_t i = 1; i < args.size(); ++i) {
         const std::string& a = args[i];
         if ((a == "--root" || a == "--files") && i + 1 < args.size()) {
@@ -81,6 +102,23 @@ int main(int argc, char** argv) {
             return rc::kExitError;
         } else if (a == "--self-test") {
             selfTest = true;
+        } else if (a == "--shard" && sub == "self-test") {
+            const std::string v = i + 1 < args.size() ? args[++i] : std::string();
+            const auto slash = v.find('/');
+            int k = 0, n = 0;
+            try {
+                if (slash != std::string::npos) {
+                    k = std::stoi(v.substr(0, slash));
+                    n = std::stoi(v.substr(slash + 1));
+                }
+            } catch (const std::exception&) {
+                k = n = 0;
+            }
+            if (n < 1 || k < 1 || k > n) {
+                std::cout << "--shard needs K/N with 1 <= K <= N\n";
+                return rc::kExitError;
+            }
+            shard = {k, n};
         } else {
             ctx.args.push_back(a);
         }
@@ -94,7 +132,7 @@ int main(int argc, char** argv) {
         }
         ctx.root = *found;
     }
-    if (sub == "self-test") return runSelfTests(nullptr, ctx);
+    if (sub == "self-test") return runSelfTests(nullptr, ctx, shard);
     const rc::Check* check = rc::findCheck(sub);
     if (!check) {
         std::cout << "unknown subcommand: " << sub << "\n";

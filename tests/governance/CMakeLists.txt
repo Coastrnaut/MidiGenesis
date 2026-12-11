@@ -726,7 +726,8 @@ endif()
 set(_mg_temp_leak_tests core.r6_studio_plan_apply core.round5_journeys core.mcp_usability_standalone core.melody_guards
     governance.round6_migration governance.r6_corpus_loader governance.r6_null_wording governance.r6_bundle_canonical
     governance.r6_runner_refuses_unvalidated_method governance.r6_journal_resume research.r6_e51
-    governance.r6_repo_check_helpers governance.r6_ledger_cpp_roundtrip core.mcp_authoring_standalone core.mcp_standalone
+    governance.r6_repo_check_helpers governance.r6_repo_check_helpers_shard2 governance.r6_repo_check_helpers_shard3
+    governance.r6_ledger_cpp_roundtrip core.mcp_authoring_standalone core.mcp_standalone
     mcp.end_to_end cli.r6_journeys core.r6_theory_voice_checkers)
 list(JOIN _mg_temp_leak_tests "|" _mg_temp_leak_re)
 string(REPLACE "." "\." _mg_temp_leak_re "${_mg_temp_leak_re}")
