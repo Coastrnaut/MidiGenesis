@@ -3,7 +3,7 @@
 **Input**: Design documents from `specs/1174-mg-1174-test-to-requirement-mapping-file-and-junit/`
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/trace.md, quickstart.md
 
-**Parked**: no task starts before rc.2 and the owner's unpark, and not before MG-1171 and MG-1173; T013-T014 wait for
+**Parked**: no task starts before rc.2 and the owner's unpark, and not before MG-1171 and MG-1173; T011-T012 wait for
 RP-228's criteria. Tests are the 7 planted fixtures FR-009 requires, run by `docs.py trace`; nothing in CTest.
 
 ## Phase 1: Setup
@@ -36,7 +36,7 @@ RP-228's criteria. Tests are the 7 planted fixtures FR-009 requires, run by `doc
 
 **Goal**: decide on Sphinx-Test-Reports. **Independent test**: pilot result recorded per RP-228 criterion.
 
-- [ ] T011 [US3] Run the Sphinx-Test-Reports pilot on the fixtures of T002 plus one real result set in a throwaway environment outside the lock, and record pass or fail per RP-228 criterion in `specs/1174-mg-1174-test-to-requirement-mapping-file-and-junit/evidence.md` (FR-008, SC-005)
+- [ ] T011 [US3] Run the Sphinx-Test-Reports pilot on the fixtures of T002 plus one real result set in a private environment built from `manual/_env/pilot-lock.txt` (exact version and wheel hash, checked by `check-lock --lock manual/_env/pilot-lock.txt`, wheels fetched only by the explicit `fetch` step), and record pass or fail per RP-228 criterion in `specs/1174-mg-1174-test-to-requirement-mapping-file-and-junit/evidence.md` (FR-008, SC-005)
 - [ ] T012 [US3] Only if every criterion passed: add the tool to `manual/_env/docs-lock.txt` and `manual/_env/licences.tsv` through the MG-1172 lock change rule; otherwise record "not adopted" in the same evidence file
 
 ## Phase 6: Polish and cross-cutting

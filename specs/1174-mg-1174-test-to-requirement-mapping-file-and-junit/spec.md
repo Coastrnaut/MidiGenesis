@@ -157,7 +157,8 @@ MG-1172 gains the tool only on pass.
   configuration; unavailable and stale MUST never be shown as passed.
 - **FR-007**: The adapter MUST refuse any result file over 50 MiB or with a document type or entity declaration, and MUST strip absolute paths and captured output from anything shown.
 - **FR-008**: Sphinx-Test-Reports MUST be added to the MG-1172 lock only after its fixture pilot passes RP-228's
-  criteria; the pilot result MUST be recorded either way.
+  criteria; the pilot result MUST be recorded either way. The pilot MUST itself use a pinned, hashed pilot lock
+  (`manual/_env/pilot-lock.txt`, same rules as the MG-1172 lock) whose wheels only the explicit `fetch` step downloads.
 - **FR-009**: The feature MUST ship 7 planted fixtures: an unknown test key, an unmapped test, an unknown requirement
   id, a duplicate mapping line, a missing result (missing shard), a stale result and a mismatched result file.
 - **FR-010**: The adapter MUST run only in the docs environment and the docs CI job and MUST NOT write the ledgers or

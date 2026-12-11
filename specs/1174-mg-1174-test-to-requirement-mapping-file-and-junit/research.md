@@ -25,7 +25,7 @@
 - Rationale: avoids entity attacks without adding a package to the lock.
 
 ## R6. Sphinx-Test-Reports pilot
-- Decision: optional pilot judged by RP-228 on the planted fixtures plus one real result set; the default path uses the
-  adapter's own output.
+- Decision: optional pilot judged by RP-228 on the planted fixtures plus one real result set, in a private environment
+  from a pinned, hashed pilot lock; the default path uses the adapter's own output.
 - Rationale: owner answer Q1; its JUnit property linking needs comma-separated values and its id handling must be
   checked (steer 11.8 tool notes).
