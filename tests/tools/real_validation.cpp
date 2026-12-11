@@ -28,7 +28,12 @@
 //            TerminateProcess inside the N-th tool handler (after its acknowledged tool_started record) or while the
 //            N-th request is in flight (after its acknowledged turn_dispatched record).
 //   resolve  MG-494: the person's decision on an unknown turn (retry with the duplicate-charge acknowledgement, or abandon).
-//   fullsong MG-375: one full-song workflow variant against a real provider.
+//   fullsong MG-375: one full-song workflow variant against a real provider. MG-1127: strict option values (exit 2),
+//            --dry-run prices each window from its real first request, --song-cap-usd USD (required on Claude key-ring
+//            runs), the 800 USD ring credit gate, Claude mock runs on a mock key ring only (no key file). MG-1133: study
+//            mode --brief-file PATH --brief-sha256 HEX --brief-id ID --seed N (mg.fullsong.brief/1; exit 4 on a bad
+//            brief) chooses the song, its form and the window text; --tool-turns N (1..32, default 8) bounds every T
+//            attempt; with a brief, --check-draft yes gives both arms one shared sentence and T one more.
 //   bench    MG-286: the real-model arms of the comparative benchmark (matched budgets) against one real provider.
 //   connect  MG-607: the studio's one-step Claude connect (model list, newest Opus, derived parameters, consent) with a
 //            test-scoped Credential Manager target that is deleted and verified absent, and the studio's local detect.
@@ -1548,6 +1553,15 @@ int finishDryRun(const QString& outDir, Json j, const Json& cells, double runWor
     j["cells"] = cells;
     j["run_worst_usd"] = runWorst;
     j["caps"] = dryCaps(provider, runWorst, mock, reasons);
+    if (j.contains("credit_gate")) {  // MG-1127 FR-005: the ring credit gate is one of the caps
+        Json caps = j["caps"];
+        caps["credit_gate"] = j["credit_gate"];
+        Json moved = Json::object();
+        for (const auto& [k, v] : j.asObject())
+            if (k != "credit_gate") moved[k] = v;
+        moved["caps"] = caps;
+        j = moved;
+    }
     if (g_share.allowanceMicros) {
         j["limits"] = limitReport();
         if (worstMicrosOf(runWorst) > *g_share.allowanceMicros)
@@ -2433,7 +2447,7 @@ Json checkpointSummary(const std::shared_ptr<Checkpoint>& cp) {
 
 void plantedDryRunSend();  // MG-1078 planted defect (tests only), defined after the scripted mock adapter
 
-void installMockAdapters(qt::ProviderFactory& factory, const std::string& script);
+void installMockAdapters(qt::ProviderFactory& factory, const std::string& script, std::shared_ptr<const Composition> reference = nullptr);
 
 // ---------------- MG-1145 GEN route: G1 census and G2 caps ----------------
 // The tools study's T arm (`--tool-subset gen-t`, a stand-in for MG-1133's selector; plan.md divergence note) offers the
@@ -3452,7 +3466,7 @@ int cmdFullSong(const Args& a) {
     cb.wire = makeWire(a, provider, model, outDir);
     cb.wire->songCapMicros = fo.songCapMicros;               // MG-1127 FR-004
     cb.wire->creditGate = claudeRun && g_share.ring;         // MG-1127 FR-005
-    if (mock) installMockAdapters(cb.factory, mockScript);
+    if (mock) installMockAdapters(cb.factory, mockScript, study ? std::make_shared<const Composition>(reference) : nullptr);
     if (variant != orch::WorkflowVariant::Offline && !cb.init(QString())) {  // MG-1127: never a key file on fullsong
         std::fprintf(stderr, "blocked: %s\n", cb.error.c_str());
         return 3;
@@ -3796,13 +3810,24 @@ private:
         const bool followUp = !r.turns.empty() && !r.turns.back().toolResults.empty();
         const bool callTool = !r.tools.empty() && ((s_->script == "window_tools" && !followUp) || s_->script == "window_loop");
         if (callTool) {
-            std::string name = r.tools.front().name;  // the first offered tool that takes no required argument
-            for (const auto& t : r.tools)
-                if (!t.inputSchema.contains("required") || t.inputSchema["required"].asArray().empty()) {
-                    name = t.name;
-                    break;
+            // The first offered tool, called with the smallest input its schema accepts (the response check refuses
+            // arguments that do not match the offered schema).
+            const auto& tool = r.tools.front();
+            Json input = Json::object();
+            if (tool.inputSchema.contains("required"))
+                for (const auto& req : tool.inputSchema["required"].asArray()) {
+                    const std::string k = req.asString();
+                    const Json prop = tool.inputSchema["properties"][k];
+                    const std::string type = prop["type"].isString() ? prop["type"].asString() : std::string("string");
+                    if (prop.contains("enum") && !prop["enum"].asArray().empty()) input[k] = prop["enum"].asArray().front();
+                    else if (type == "integer") input[k] = std::int64_t(prop.contains("minimum") ? prop["minimum"].asInt() : 1);
+                    else if (type == "number") input[k] = prop.contains("minimum") ? prop["minimum"].asDouble() : 1.0;
+                    else if (type == "boolean") input[k] = false;
+                    else if (type == "array") input[k] = Json::array();
+                    else if (type == "object") input[k] = Json::object();
+                    else input[k] = std::string("pitch");
                 }
-            out.toolCalls = {ai::ToolCall{"call-" + std::to_string(s_->calls.load()), name, Json::object()}};
+            out.toolCalls = {ai::ToolCall{"call-" + std::to_string(s_->calls.load()), tool.name, input}};
             out.stopReason = ai::StopReason::ToolUse;
             out.stopReasonRaw = "tool_use";
             return out;
@@ -3830,9 +3855,10 @@ private:
 };
 
 // MG-1078 T030: a mock fullsong run builds its provider chains over the scripted adapters (never a transport).
-void installMockAdapters(qt::ProviderFactory& factory, const std::string& script) {
+void installMockAdapters(qt::ProviderFactory& factory, const std::string& script, std::shared_ptr<const Composition> reference) {
     auto state = std::make_shared<MockAdapterState>();
     state->script = script;
+    state->reference = std::move(reference);  // MG-1133: the study song's windows (null = the MG-060 reference)
     factory.setAdapterBuilder([state](const qt::AdapterSpec& s) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<MockAdapter>(s.kind, state); });
 }
 
