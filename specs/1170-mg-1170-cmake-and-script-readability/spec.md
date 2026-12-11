@@ -67,8 +67,8 @@ header fails.
 
 **Acceptance Scenarios**:
 
-1. **Given** the tree at delivery, **When** `governance.script_headers` runs, **Then** every `cmake/*.cmake` and every
-   tracked `scripts/experiments/**/*.py` starts with a purpose comment and the check passes.
+1. **Given** the tree at delivery, **When** `governance.script_headers` runs, **Then** every non-exempt top-level `cmake/*.cmake` and every
+   non-exempt tracked `scripts/experiments/**/*.py` starts with a purpose comment and the check passes.
 2. **Given** a planted CMake or Python file with no header comment, **When** the check runs, **Then** it fails naming
    the file.
 3. **Given** a file named in any `*frozen.json` or the registration list, **When** the check runs, **Then** it is
@@ -133,7 +133,7 @@ planted feature gives the same step list and logs before and after.
 
 **Acceptance Scenarios**:
 
-1. **Given** `cmake/gate.cmake`, **When** the check runs, **Then** every function it defines appears in the header list
+1. **Given** `cmake/gate.cmake`, **When** the check runs, **Then** every function and macro it defines appears in the header list
    and every listed name is defined.
 2. **Given** the change, **When** the gate's existing tests run, **Then** they pass unchanged.
 
