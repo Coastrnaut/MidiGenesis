@@ -1,0 +1,124 @@
+path	part	receipt_wording	reason	file_lines_at_pin	status
+docs/lab/round6/tools/blocks/a2_autonomous_production.py	e-round6-tools	yes (byte-identical to ledger, machine-compared)	closed by byte match against another source; re-read queued in rr-s20 (running)	700	to re-read
+docs/lab/round6/ledger-proposal.json	rr-s17	yes (multi-line JSON as committed, 12147 lines; every line range read; the 13 per-feature bookkeeping keys verified uniform across all 226 features by count)...	repeated fields verified by count, not read	12147	to re-read
+docs/lab/process/cleanup-2026-12/lab-inventory.csv	w1-small-folders	schema + free text	schema plus free-text view	2662	to re-read
+docs/lab/reference/catalog/strategies.md	w1-small-folders	schema + free text	schema plus free-text view	633	to re-read
+docs/lab/reference/cli/command-catalog.md	w1-small-folders	schema + free text	schema plus free-text view	18715	to re-read
+docs/lab/reference/cli/parity-map.json	w1-small-folders	schema + free text	schema plus free-text view	2550	to re-read
+docs/lab/reference/cli/studio-action-audit.json	w1-small-folders	schema + free text	schema plus free-text view	2075	to re-read
+docs/lab/reference/metrics/metric-catalog.md	w1-small-folders	schema + free text	schema plus free-text view	176	to re-read
+docs/lab/reference/mgl/coverage-matrix.md	w1-small-folders	schema + free text	schema plus free-text view	135	to re-read
+docs/lab/paper/archive/reread-audit/manifest.json	w2-paper-prose	schema + free text	schema plus free-text view	4151	to re-read
+docs/lab/paper/archive/reread-audit/reread-C01.json	w2-paper-prose	schema + free text	schema plus free-text view	2789	to re-read
+docs/lab/paper/archive/reread-audit/reread-C02.json	w2-paper-prose	schema + free text	schema plus free-text view	2239	to re-read
+docs/lab/paper/archive/reread-audit/reread-C03.json	w2-paper-prose	schema + free text	schema plus free-text view	1930	to re-read
+docs/lab/paper/archive/reread-audit/reread-C04.json	w2-paper-prose	schema + free text	schema plus free-text view	2072	to re-read
+docs/lab/paper/archive/reread-audit/reread-C05.json	w2-paper-prose	schema + free text	schema plus free-text view	2018	to re-read
+docs/lab/paper/archive/reread-audit/reread-C06.json	w2-paper-prose	schema + free text	schema plus free-text view	2128	to re-read
+docs/lab/paper/archive/reread-audit/reread-C07.json	w2-paper-prose	schema + free text	schema plus free-text view	1578	to re-read
+docs/lab/paper/archive/reread-audit/reread-C08.json	w2-paper-prose	schema + free text	schema plus free-text view	1397	to re-read
+docs/lab/paper/archive/reread-audit/reread-C09.json	w2-paper-prose	schema + free text	schema plus free-text view	1108	to re-read
+docs/lab/paper/archive/reread-audit/reread-C10.json	w2-paper-prose	schema + free text	schema plus free-text view	1857	to re-read
+docs/lab/paper/archive/reread-audit/reread-C11.json	w2-paper-prose	schema + free text	schema plus free-text view	1316	to re-read
+docs/lab/paper/archive/reread-audit/reread-C12.json	w2-paper-prose	schema + free text	schema plus free-text view	2132	to re-read
+docs/lab/paper/archive/reread-audit/reread-C13.json	w2-paper-prose	schema + free text	schema plus free-text view	2263	to re-read
+docs/lab/paper/archive/reread-audit/reread-C14.json	w2-paper-prose	schema + free text	schema plus free-text view	941	to re-read
+docs/lab/paper/archive/reread-audit/reread-C15.json	w2-paper-prose	schema + free text	schema plus free-text view	1401	to re-read
+docs/lab/paper/archive/reread-audit/reread-C16.json	w2-paper-prose	schema + free text	schema plus free-text view	2063	to re-read
+docs/lab/paper/archive/reread-audit/reread-C17.json	w2-paper-prose	schema + free text	schema plus free-text view	1583	to re-read
+docs/lab/paper/archive/reread-audit/reread-C18.json	w2-paper-prose	schema + free text	schema plus free-text view	1621	to re-read
+docs/lab/paper/archive/reread-audit/reread-C19.json	w2-paper-prose	schema + free text	schema plus free-text view	1210	to re-read
+docs/lab/paper/archive/reread-audit/reread-C20.json	w2-paper-prose	schema + free text	schema plus free-text view	1482	to re-read
+docs/lab/paper/archive/review-wave1/agents.json	w2-paper-prose	schema + free text (mirrors .md twin; only json-only ideas recorded)	schema plus free-text view	408	to re-read
+docs/lab/paper/archive/review-wave1/ethics.json	w2-paper-prose	schema + free text (mirrors .md twin; only json-only ideas recorded)	schema plus free-text view	342	to re-read
+docs/lab/paper/archive/review-wave1/hci.json	w2-paper-prose	schema + free text (mirrors .md twin; only json-only ideas recorded)	schema plus free-text view	378	to re-read
+docs/lab/paper/archive/review-wave1/mir.json	w2-paper-prose	schema + free text (mirrors .md twin; only json-only ideas recorded)	schema plus free-text view	345	to re-read
+docs/lab/paper/archive/review-wave1/oa-calls.jsonl	w2-paper-prose	schema + free text	schema plus free-text view	215	to re-read
+docs/lab/paper/archive/review-wave1/stats.json	w2-paper-prose	schema + free text (mirrors .md twin; only json-only ideas recorded)	schema plus free-text view	302	to re-read
+docs/lab/paper/archive/review-wave1/systems.json	w2-paper-prose	schema + free text (mirrors .md twin; only json-only ideas recorded)	schema plus free-text view	314	to re-read
+docs/lab/paper/archive/review-wave2/cc.json	w2-paper-prose	schema + free text (mirrors .md twin; only json-only ideas recorded)	schema plus free-text view	436	to re-read
+docs/lab/paper/archive/review-wave2/citation-health.json	w2-paper-prose	schema + free text	schema plus free-text view	32402	to re-read
+docs/lab/paper/archive/review-wave2/daw.json	w2-paper-prose	schema + free text (mirrors .md twin; only json-only ideas recorded)	schema plus free-text view	367	to re-read
+docs/lab/paper/archive/review-wave2/fact-audit-A.json	w2-paper-prose	schema + free text	schema plus free-text view	1347	to re-read
+docs/lab/paper/archive/review-wave2/fact-audit-B.json	w2-paper-prose	schema + free text	schema plus free-text view	1141	to re-read
+docs/lab/paper/archive/review-wave2/fact-audit-C.json	w2-paper-prose	schema + free text	schema plus free-text view	1390	to re-read
+docs/lab/paper/archive/review-wave2/fact-audit-D.json	w2-paper-prose	schema + free text	schema plus free-text view	1472	to re-read
+docs/lab/paper/archive/review-wave2/fact-audit-E.json	w2-paper-prose	schema + free text	schema plus free-text view	1237	to re-read
+docs/lab/paper/archive/review-wave2/law.json	w2-paper-prose	schema + free text (mirrors .md twin; only json-only ideas recorded)	schema plus free-text view	408	to re-read
+docs/lab/paper/archive/review-wave2/oa-calls.jsonl	w2-paper-prose	schema + free text	schema plus free-text view	706	to re-read
+docs/lab/paper/archive/review-wave2/pl.json	w2-paper-prose	schema + free text (mirrors .md twin; only json-only ideas recorded)	schema plus free-text view	302	to re-read
+docs/lab/paper/archive/review-wave2/rse.json	w2-paper-prose	schema + free text (mirrors .md twin; only json-only ideas recorded)	schema plus free-text view	371	to re-read
+docs/lab/paper/bibliography.bib	w2-paper-prose	schema + free text (317 entries; every howpublished, booktitle and journal free-text note read; no note or comment fields exist)	schema plus free-text view	3205	to re-read
+docs/lab/paper/claim-evidence-matrix.csv	w2-paper-prose	schema + free text	schema plus free-text view	502	to re-read
+docs/lab/paper/evidence-register.json	w2-paper-prose	schema + free text	schema plus free-text view	19048	to re-read
+docs/lab/paper/exp/briefs.json	w2-paper-prose	schema + free text	schema plus free-text view	246	to re-read
+docs/lab/paper/ledger.json	w2-paper-prose	schema + free text	schema plus free-text view	5435	to re-read
+docs/lab/paper/redteam-register.json	w2-paper-prose	schema + free text	schema plus free-text view	6756	to re-read
+docs/lab/paper/screening.csv	w2-paper-prose	schema + free text	schema plus free-text view	1209	to re-read
+docs/lab/paper/search-log.jsonl	w2-paper-prose	schema + free text	schema plus free-text view	1398	to re-read
+docs/lab/paper/sources.csv	w2-paper-prose	schema + free text	schema plus free-text view	716	to re-read
+docs/lab/paper/sources.json	w2-paper-prose	schema + free text	schema plus free-text view	54492	to re-read
+docs/lab/research-review-audit/midi-tooluse-evidence.md	w3-review-audit	no (scan only; full ranged read pending) | scan only (headings, proposal and open-item sections, proposal lines); full ranged read pending	scan only, full ranged read pending	233	to re-read
+docs/lab/research-review-audit/midi-tooluse-traces.md	w3-review-audit	no (scan only; full ranged read pending) | scan only (headings, proposal and open-item sections, proposal lines); full ranged read pending	scan only, full ranged read pending	293	to re-read
+docs/lab/research-review-audit/rc1-disclosure-register.md	w3-review-audit	no (scan only; full ranged read pending) | scan only (headings, proposal and open-item sections, proposal lines); full ranged read pending	scan only, full ranged read pending	1525	to re-read
+docs/lab/research-review-audit/rc1-supplement-block-checks.md	w3-review-audit	no (scan only; full ranged read pending) | scan only (headings, proposal and open-item sections, proposal lines); full ranged read pending	scan only, full ranged read pending	492	to re-read
+docs/lab/research-review-audit/rev04-manuscript-proposals.md	w3-review-audit	no (scan only; full ranged read pending) | scan only (headings, proposal and open-item sections, proposal lines); full ranged read pending	scan only, full ranged read pending	194	to re-read
+docs/lab/research-review-audit/rev04-x8-disclosure.md	w3-review-audit	no (scan only; full ranged read pending) | scan only (headings, proposal and open-item sections, proposal lines); full ranged read pending	scan only, full ranged read pending	321	to re-read
+docs/lab/research-review-audit/agents-1210b/b1-merge-map-outside-paper.md	w3-s02	yes | 1-849 (table rows 150-813 read with repeated reason/reader cells cut at 120-260 characters)	truncated display	849	to re-read
+docs/lab/research-review-audit/agents-1210b/b100-minors-log.md	w3-s02	yes | 1-862 (old/new code-block text read; blank and fence lines skipped)	parts skipped	862	to re-read
+docs/lab/research-review-audit/agents-1210b/b104-coverage-rows.tsv	w3-s02	yes (data file, read by row ranges) | 1-324 (header; R19 rows 2-41 all columns; register rows 42-143 all columns, long acceptance cells cut at 70-90 characte...	free-text fields or anomaly rows only	324	to re-read
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.2.md	w3-s02	yes | 1-460 read as v6.1 plus the full line diff v6.1 to v6.2 (all 509 diff lines; unchanged lines read in v6.1)	closed by diff against another version or file	460	to re-read
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.3.md	w3-s02	yes | 1-480 read as v6.2 plus the full line diff v6.2 to v6.3 (all 225 diff lines)	closed by diff against another version or file	480	to re-read
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.4.md	w3-s02	yes | 1-498 read as v6.3 plus the full line diff v6.3 to v6.4 (all 53 diff lines)	closed by diff against another version or file	498	to re-read
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md	w3-s03	yes (every line, via the v6.5 to v6.6 word diff against fully known v6.6) | 1-747: equal to v6.6 except the changed lines read from the v6.5 to v6.6 diff and...	closed by diff against another version or file	747	to re-read
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.6.md	w3-s03	yes (every line, via the v6.6 to v6.7 word diff against fully known v6.7) | 1-869: equal to v6.7 except the changed lines read from the v6.6 to v6.7 diff and...	closed by diff against another version or file	869	to re-read
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.7.md	w3-s03	yes (every line, via the word diff against the next fully known version) | 1-952: equal to v6.8 except the changed lines read from the v6.7 to v6.8 diff and ...	closed by diff against another version or file	952	to re-read
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.8.md	w3-s03	yes (every line, via the word diff against the next fully known version) | 1-995: equal to v6.9 except the 21 changed lines read from the v6.8 to v6.9 diff a...	closed by diff against another version or file	995	to re-read
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v7.0.md	w3-s04	yes (every line, via the v6.9 to v7.0 line diff against the fully read v6.9) | 1-1049 via line diff against v6.9 (read in full in slice 03); changed lines 1,...	closed by diff against another version or file	1049	to re-read
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v7.1.md	w3-s04	yes (every line, via the v7.0 to v7.1 line diff against v7.0) | 1-1087 via line diff against v7.0; changed lines 1,3-6,25,85-92,607-622,787,794,798-799,914-9...	closed by diff against another version or file	1087	to re-read
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/A/key.json	w3-s05	yes | 1-60; 61-379 (records read compacted, hashes masked); 380-483	compacted view, hashes masked	483	to re-read
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/B/key.json	w3-s05	yes | 1-518 (every header field and every part_a/part_b record printed field by field)	field view	518	to re-read
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/C/key.json	w3-s05	yes | 1-490 (every header field and every part_a/part_b record printed field by field)	field view	490	to re-read
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/D/key.json	w3-s05	yes | 1-149 (every header field and every part_a/part_b record printed field by field)	field view	149	to re-read
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G3/key.json	w3-s05	yes | 1-483 (every header field and every part_a/part_b record printed field by field)	field view	483	to re-read
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G5/key.json	w3-s05	yes | 1-124 (every header field and every part_a/part_b record printed field by field)	field view	124	to re-read
+docs/lab/research-review-audit/agents-1210b/b141-h1-registration-draft.md	w3-s05	yes (line-by-line diff against the next version, read in full) | 1-220 (via diff)	closed by diff against another version or file	220	to re-read
+docs/lab/research-review-audit/agents-1210b/b143-h1-registration-v2.md	w3-s05	yes (line-by-line diff against the next version, read in full) | 1-305 (via diff)	closed by diff against another version or file	305	to re-read
+docs/lab/research-review-audit/agents-1210b/b151-h1-registration-v3.md	w3-s05	yes (line-by-line diff against the next version, read in full) | 1-336 (via diff)	closed by diff against another version or file	336	to re-read
+docs/lab/research-review-audit/agents-1210b/b160-h1-registration-v4.md	w3-s05	yes (line-by-line diff against the next version, read in full) | 1-362 (via diff)	closed by diff against another version or file	362	to re-read
+docs/lab/research-review-audit/agents-1210b/b191-h1-registration-v7.md	w3-s06	yes | 1-392 via line diff against b174 (read in full); changed lines 1,4-5,12,34-36,72-76,206-210,216-219,224,321,327,367,377-378 read in full	closed by diff against another version or file	392	to re-read
+docs/lab/research-review-audit/agents-1210b/b195-h1-registration-v8.md	w3-s06	yes | 1-403 via line diff against b191 (read via its diff against b174); changed lines 1,4-6,13,77-80,212-215,223-226,231-233,330,336,376-378 read in full	closed by diff against another version or file	403	to re-read
+docs/lab/research-review-audit/agents-1210b/b70-r4-research-input.md	w3-s08	yes | 1-29; 30-200; 201-400; 401-560; 561-640; 640-745 (crosswalk rows read column by column); 745-900; 900-1010; 1010-1113; 1114-1280; 1280-1436	field view	1436	to re-read
+docs/lab/research-review-audit/agents-1210b/b70/part-1-6-10.md	w3-s08	yes | 1-214 via line-by-line diff: byte-identical to b70-r4-research-input.md lines 93-306 (diff of the concatenated parts against the assembled file shows o...	closed by diff against another version or file	214	to re-read
+docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	w3-s08	yes | 1-308 via line-by-line diff: byte-identical to b70-r4-research-input.md lines 309-616	closed by diff against another version or file	308	to re-read
+docs/lab/research-review-audit/agents-1210b/b70/part-3-crosswalk.md	w3-s08	yes | 1-123 via line-by-line diff: byte-identical to b70-r4-research-input.md lines 619-741	closed by diff against another version or file	123	to re-read
+docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md	w3-s08	yes | 1-368 via line-by-line diff: byte-identical to b70-r4-research-input.md lines 744-1111	closed by diff against another version or file	368	to re-read
+docs/lab/research-review-audit/agents-1210b/b70/part-5-7-8-9-11.md	w3-s08	yes | 1-323 via line-by-line diff: byte-identical to b70-r4-research-input.md lines 1114-1436	closed by diff against another version or file	323	to re-read
+docs/lab/research-review-audit/agents-1210b/b83-t6-ready-drafts.md	w3-s09	yes | 1-175; 176-345 (lines cut at 600 chars for display; long lines are record tables)	truncated display	345	to re-read
+docs/lab/research-review-audit/agents-1210b/b85-r6-research-input.md	w3-s09	yes | 1-120 read directly; 68-1240 checked by line diff against the five b85r6 part files (identical except b85:121 vs part-1-2:53 slot-list wording and trai...	closed by diff against another version or file	1240	to re-read
+docs/lab/research-review-audit/agents-1210b/b85r6/part-1-2.md	w3-s09	yes | 1-52 (via b85 69-120 plus the diff); 53-150; 151-236	closed by diff against another version or file	236	to re-read
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-capprio.jsonl	w3-s10	yes (line-by-line diff) | 1-80 (full diff against o-rows-good.jsonl)	closed by diff against another version or file	80	to re-read
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-copy.jsonl	w3-s10	yes (line-by-line diff) | 1-80 (full diff against o-rows-good.jsonl)	closed by diff against another version or file	80	to re-read
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-dup.jsonl	w3-s10	yes (line-by-line diff) | 1-81 (full diff against o-rows-good.jsonl)	closed by diff against another version or file	81	to re-read
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-lock.jsonl	w3-s10	yes (line-by-line diff) | 1-80 (full diff against o-rows-good.jsonl)	closed by diff against another version or file	80	to re-read
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-o-capprio.jsonl	w3-s10	yes (line-by-line diff) | 1-80 (full diff against o-rows-good.jsonl)	closed by diff against another version or file	80	to re-read
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-samepos.jsonl	w3-s10	yes (line-by-line diff) | 1-80 (full diff against o-rows-good.jsonl)	closed by diff against another version or file	80	to re-read
+docs/lab/research-review-audit/agents-1210b/h1-staging/dry-run-checklist-v2.md	w3-s10	yes (line-by-line diff) | 1-58 (full diff against dry-run-checklist.md)	closed by diff against another version or file	58	to re-read
+docs/lab/research-review-audit/agents-1210b/h1-staging/dry-run-checklist-v3.md	w3-s10	yes (line-by-line diff) | 1-65 (full diff against dry-run-checklist-v2.md)	closed by diff against another version or file	65	to re-read
+docs/lab/research-review-audit/agents-1210b/h1-staging/f16-table-v2.md	w3-s10	yes (line-by-line diff) | 1-136 (full diff against f16-table.md)	closed by diff against another version or file	136	to re-read
+docs/lab/research-review-audit/agents-1210b/h1-staging/grammar-v2.md	w3-s10	yes (line-by-line diff) | 1-207 (full diff against grammar.md)	closed by diff against another version or file	207	to re-read
+docs/lab/research-review-audit/agents-1210b/h1-staging/grammar-v3.md	w3-s10	yes (line-by-line diff) | 1-223 (full diff against grammar-v2.md)	closed by diff against another version or file	223	to re-read
+docs/lab/research-review-audit/agents-1210b/q9-q11/q10-cases.md	w3-s11	yes | 1-88 via diff-read: line-by-line diff v1->v2 against q10-cases-v2.md (read in full)	closed by diff against another version or file	88	to re-read
+docs/lab/research-review-audit/agents-1210b/q9-q11/q10-rule.md	w3-s11	yes | 1-109 via diff-read: line-by-line diff v1->v2 against q10-rule-v2.md (read in full)	closed by diff against another version or file	109	to re-read
+docs/lab/research-review-audit/agents-1210b/q9-q11/q11-cases.md	w3-s11	yes | 1-86 via diff-read: line-by-line diff v1->v2 against q11-cases-v2.md (read in full)	closed by diff against another version or file	86	to re-read
+docs/lab/research-review-audit/agents-1210b/q9-q11/q11-rule.md	w3-s11	yes | 1-140 via diff-read: line-by-line diff v1->v2 against q11-rule-v2.md (read in full)	closed by diff against another version or file	140	to re-read
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases-v2.md	w3-s11	yes | 1-137 via diff-read: line-by-line diff v2->v3 against q9-cases-v3.md (read in full) and v1->v2	closed by diff against another version or file	137	to re-read
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases.md	w3-s11	yes | 1-126 via diff-read: line-by-line diff v1->v2 against q9-cases-v2.md, then v2->v3 against q9-cases-v3.md (read in full)	closed by diff against another version or file	126	to re-read
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v2.md	w3-s11	yes | 1-197 via diff-read: line-by-line diff v2->v3 against q9-rule-v3.md (read in full) and v1->v2	closed by diff against another version or file	197	to re-read
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule.md	w3-s11	yes | 1-181 via diff-read: line-by-line diff v1->v2 against q9-rule-v2.md, then v2->v3 against q9-rule-v3.md (read in full)	closed by diff against another version or file	181	to re-read
+docs/lab/research-review-audit/rp-209/research-rows-delta.tsv	w3-s18	yes | 1-105 (wide cells cut at 420 characters; every row and record type read)	truncated display	105	to re-read
+docs/lab/research-review-audit/rp-225/census.tsv	w3-s18	yes | 1-112 (wide cells cut at 260 characters; every row read)	truncated display	112	to re-read
+docs/lab/research-review-audit/rp-227/doc-patterns.tsv	w3-s18	yes | 1-271 (all 270 rows; 243 prompts.md rows identical except line number)	rows credited as identical to another file	271	to re-read
+docs/lab/research-review-audit/rp-227/python-sites.tsv	w3-s18	yes | 1-454 (all 452 rows read grouped by file, call and route; no free-text field beyond route)	rows read as a grouped view	454	to re-read
+docs/lab/research-review-audit/rp-237/move-table.tsv	w3-s18	yes | 1-541 (all 115 stay or blocked rows read in full; 424 can-move rows checked for verdict, empty reasons and proposed path)	rows checked for selected fields only	541	to re-read
+docs/lab/paper/evidence/literature/review-round17-rev02.json	w4-s21	yes (multi-line JSON as committed, 4376 lines, every record read in consecutive ranges; no reformat needed) | 1-200; 201-450; 451-720; 721-1000; 1001-1300; 1...	repeated fields verified by count, not read	4376	to re-read

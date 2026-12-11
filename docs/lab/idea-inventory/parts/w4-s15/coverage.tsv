@@ -51,3 +51,4 @@ docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R2-offscope.json	16
 docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R3.json	3158	a24b47e2656a4452ffb59d1c1519127288ff4f4eba22f5e683c8f9437ad98f00	yes (56 lines, every line read)	1
 docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R4.json	4713	e9ac0d334432da624bed21ab8233e6f065e051351413f1a543b86b4c2d28f3b5	yes (83 lines, every line read)	1
 docs/lab/paper/evidence/literature/candidates/scout-eval/search-log.jsonl	9656	4c1f2f1e7699bd7257b2c5d696c3f877e1ad17fd49c51f1d5a33c20bdeede067	yes (39 records, every line read)	0
+docs/lab/paper/evidence/literature/screening-redteam-C01.csv	94868	832d6396564e9b4b3c34588b799fce36ed6988e9375291556ce1527e9a1c6f97	1	yes (590 lines, every row read)

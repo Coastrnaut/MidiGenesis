@@ -1,1 +1,1 @@
-last_fully_read docs/lab/round7/x38-verification-2026-12-08.md:69  next 15
+last_fully_read docs/lab/round8/oracle-independence.md:44  next 17
