@@ -13,7 +13,7 @@ Predecessors MG-1014 and MG-1087 (extended tier, branch round8/mg-1014-1087-tier
 ## Background
 
 A test marked RUN_SERIAL runs with nothing else beside it, so its whole duration adds to the gate's wall time. The
-registered test list of this branch has 172 RUN_SERIAL tests. 96 of them are Qt/GUI tests whose only stated reason is
+registered test list of this branch has 172 RUN_SERIAL tests. 93 of them are Qt/GUI tests whose only stated reason is
 that they start offscreen studio windows ("serial like the other studio suites", "single transport", "activates the
 window", "changes the application font"). The offscreen platform is per process, so these programs share no display.
 What they do share across processes is:
@@ -43,8 +43,8 @@ today, while letting the rest of the parallel suite run beside them.
 
 ### User Story 1 - GUI tests no longer stop the whole suite (Priority: P1)
 
-The lead runs a batch gate. The 96 studio-window tests run one at a time among themselves, but the non-GUI tests keep
-running beside them, so the serial part of the test step shrinks by the time of those 96 tests.
+The lead runs a batch gate. The 93 studio-window tests run one at a time among themselves, but the non-GUI tests keep
+running beside them, so the serial part of the test step shrinks by the time of those 93 tests.
 
 **Why this priority**: it is the largest serial block outside the extended tier and the owner's 20-25 minute target
 depends on it.
@@ -55,9 +55,9 @@ times in a row with 24 parallel jobs through the test pool.
 **Acceptance Scenarios**:
 
 1. **Given** the registered test list before the change, **When** the list is taken after the change, **Then** the
-   names are identical and the only property differences are, for the 96 listed tests, RUN_SERIAL removed and
+   names are identical and the only property differences are, for the 93 listed tests, RUN_SERIAL removed and
    RESOURCE_LOCK `qt-offscreen` added.
-2. **Given** the 96 converted tests, **When** they run with `--repeat until-fail:20 -j 24` through the test pool,
+2. **Given** the 93 converted tests, **When** they run with `--repeat until-fail:20 -j 24` through the test pool,
    **Then** every repetition passes.
 3. **Given** the neighbour set (the tests/gui studio tests that already run in parallel without RUN_SERIAL), **When** it
    runs together with the converted tests with `-j 24`, **Then** all pass.
@@ -90,7 +90,10 @@ hide a real load problem.
   stays RUN_SERIAL with that reason in tests/round4_workspace.cmake. Its fix goes to MG-1198 or later.
 - Observed in proof chunk 4: usability.task_success_smoke failed once (journey r4_local_detect timed out on its
   10000 ms bound waiting for the local model offer). A timing bound, so it stays RUN_SERIAL with that reason in
-  tests/usability.cmake. 96 tests are converted.
+  tests/usability.cmake.
+- Observed in proof chunk 4: test_responsive_layout_150 hung in foldAndUnfoldEachArea until its 300 s timeout
+  (normally about 7 s). The same program runs at 100/150/200%, so all three registrations stay RUN_SERIAL with that
+  reason in tests/shell.cmake. 93 tests are converted.
 
 - A converted test that fails only when run beside the non-GUI suite: it goes back to RUN_SERIAL with the observed
   failure as its reason (recorded in the evidence file); it is not retried or given a longer timeout to pass.
@@ -105,7 +108,7 @@ hide a real load problem.
 
 ### Functional Requirements
 
-- **FR-001**: The 96 tests listed in evidence/move1-tests.txt MUST drop RUN_SERIAL and take RESOURCE_LOCK `qt-offscreen`
+- **FR-001**: The 93 tests listed in evidence/move1-tests.txt MUST drop RUN_SERIAL and take RESOURCE_LOCK `qt-offscreen`
   in one change.
 - **FR-002**: Every CMake site changed MUST carry a comment with the reason (studio window programs share the runner's
   settings store and the Qt test-mode folders; the lock keeps them from running beside each other).
@@ -131,7 +134,7 @@ hide a real load problem.
 
 ### Measurable Outcomes
 
-- **SC-001**: The RUN_SERIAL count of the registered list falls from 172 to 76 (exact figures in the evidence file).
+- **SC-001**: The RUN_SERIAL count of the registered list falls from 172 to 79 (exact figures in the evidence file).
 - **SC-002**: The serial wall falls by the sum of the converted tests' averages (recorded before and after).
 - **SC-003**: 20 of 20 repetitions of the converted tests pass with 24 parallel jobs; the neighbour set passes.
 - **SC-004**: The registered test list is identical before and after (0 names added or lost).
@@ -146,7 +149,7 @@ hide a real load problem.
 
 ## Assumptions
 
-- The 96 tests were made serial only for the shared studio state named above; the 20-repetition run under 24 jobs is
+- The 93 tests were made serial only for the shared studio state named above; the 20-repetition run under 24 jobs is
   the proof that no further hidden resource exists.
 - Non-GUI tests that run in parallel today do not use the runner settings store of mg_studio_tests or its test-mode
   folders (they run under other runner names).

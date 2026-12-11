@@ -13,7 +13,7 @@
 
 ## Phase 3: User Story 1 - GUI tests no longer stop the whole suite (P1)
 
-**Independent test**: before/after property diff shows only the 96 names changed; 20 repetitions at -j 24 pass.
+**Independent test**: before/after property diff shows only the 93 names changed; 20 repetitions at -j 24 pass.
 
 - [X] T003 [US1] Replace RUN_SERIAL TRUE with RESOURCE_LOCK qt-offscreen and a reason comment in tests/qt/CMakeLists.txt (39 tests incl. gui.r6_*, ux.r6_metric_tooltip, ux.usability_baseline, ux.studio2_first_song)
 - [X] T004 [P] [US1] Same in tests/shell.cmake (15 loop tests, responsive_layout_150/200, theme_tokens_200, palette_catalogue, panel_help)
@@ -22,7 +22,7 @@
 - [X] T007 [P] [US1] Same in tests/usability.cmake, tests/workspace_saving.cmake (test_studio_shutdown, test_studio_recovery, test_studio_disk_fault, test_studio_backup only), tests/r7/linux_qt/linux_qt.cmake, tests/r6/end_user_paths/end_user_paths.cmake, tests/repo_check/batches/r6-268.cmake, tests/repo_check/batches/r6-271.cmake
 - [X] T008 [P] [US1] Update the header comments that say RUN_SERIAL in tests/gui/test_accessible_naming.cpp, tests/gui/test_focus_traversal.cpp, tests/gui/test_keyboard_action_map.cpp
 - [X] T009 [US1] Reconfigure, write the after listing and the property diff (contract checks 1-4) to evidence/props-diff.txt and evidence/serial-after.txt
-- [ ] T010 [US1] Build Release through the build token; run the 96 converted tests with --repeat until-fail:20 -j 24 through the test pool; log summary in evidence/proof.md
+- [ ] T010 [US1] Build Release through the build token; run the 93 converted tests with --repeat until-fail:20 -j 24 through the test pool; log summary in evidence/proof.md
 - [ ] T011 [US1] Run the neighbour set (tests/gui tests without RUN_SERIAL or the lock) together with the converted tests at -j 24; summary in evidence/proof.md
 
 ## Phase 4: User Story 2 - The three big serial tests carry a named reason (P2)
