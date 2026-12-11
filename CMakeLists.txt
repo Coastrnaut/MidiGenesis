@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-# MG-841 (R6-265): `cmake --workflow --preset gate` configures this file as a small driver project (no compiler
+# MG-841: `cmake --workflow --preset gate` configures this file as a small driver project (no compiler
 # languages) whose CTest tests run the gate steps through cmake/gate.cmake. It must stay before project() so the
 # driver never searches for a compiler.
 if(MIDIGENESIS_GATE_DRIVER)
@@ -34,7 +34,7 @@ endif()
 if(MSVC AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "MidiGenesis requires an x64 MSVC toolchain (got 32-bit).")
 endif()
-# C48-1 (Round 7, linux-fix-briefs T4): off Windows the agent, gate and test scripts end with cmake_language(EXIT <code>)
+# C48-1 (linux-fix-briefs T4): off Windows the agent, gate and test scripts end with cmake_language(EXIT <code>)
 # (CMake 3.29+): the build token's try mode (2), the MusicXML schema skip (77) and the gate's step codes depend on the
 # real code, and below 3.29 every non-zero code would become 1. Windows keeps the 3.25 minimum (guarded fallbacks).
 # Nothing is downloaded: the person installs a newer CMake.
@@ -68,12 +68,12 @@ option(MIDIGENESIS_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ON)
 # MG-1012: trim the source and binary roots from compiled binaries (byte-equal release manifests across build folders).
 # OFF by default so default builds stay byte-identical; the manual windows-ci repro job turns it on.
 option(MIDIGENESIS_REPRODUCIBLE_PATHS "Trim source and binary root paths from compiled binaries (repro builds)" OFF)
-# MG-1013 (Round 8 F27-C): the development tools (mg_repo_check, mg_ledger, mg_job_run, mg_musicxml_xsd) build without the
+# MG-1013 (F27-C): the development tools (mg_repo_check, mg_ledger, mg_job_run, mg_musicxml_xsd) build without the
 # test tree, and the research tools (mg_evidence_lib, mg_evidence, mg_evidence_poll) have their own switch. Both default
 # ON, so a default configure has the same targets as before. The tests use both, so they refuse a configure without them.
 option(MIDIGENESIS_BUILD_TOOLS "Build the development tools (mg_repo_check, mg_ledger, mg_job_run, mg_musicxml_xsd)" ON)
 option(MIDIGENESIS_BUILD_RESEARCH_TOOLS "Build the research tools (mg_evidence, mg_evidence_poll); needs MIDIGENESIS_BUILD_TOOLS" ON)
-# MG-1081 (Round 8): the paid-run client mg_real_run (the real_validation commands) is its own executable beside the test
+# MG-1081: the paid-run client mg_real_run (the real_validation commands) is its own executable beside the test
 # runners, never a test program; OFF leaves it out. Effective only with MIDIGENESIS_BUILD_TESTS and MIDIGENESIS_BUILD_QT.
 option(MIDIGENESIS_BUILD_REAL_RUN "Build the paid-run client mg_real_run (never a test)" ON)
 if(MIDIGENESIS_BUILD_TESTS AND NOT MIDIGENESIS_BUILD_TOOLS)

@@ -147,7 +147,7 @@ endif()
 
 # Owner decision OD-3 (2026-12-01, "Generate full page"): after every deployment step, generate the complete Qt
 # third-party attribution page from the deployed tree and the Qt documentation installed with Qt (no download).
-# An unmapped Qt DLL or plugin stops the install so that a new module always gets a license review. MG-856 (R6-281):
+# An unmapped Qt DLL or plugin stops the install so that a new module always gets a license review. MG-856:
 # the page is written by `mg_repo_check qt-attribution generate` through cmake/qt_attribution.cmake, so installing and
 # packaging need CMake and the C++ tools only.
 if(MIDIGENESIS_BUILD_QT AND DEFINED QT6_INSTALL_PREFIX)

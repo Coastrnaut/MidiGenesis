@@ -2,7 +2,7 @@
 //
 // Static census of the sources that name the Spec Kit folder `specs/`: every tracked file under tools/, cmake/, src/
 // and tests/ (C++ and CMake sources), every CMakeLists.txt, .github/workflows, .specify/scripts and .claude/skills
-// whose code (comments removed) contains `specs/` must be declared in tests/governance/r8/spec_readers.json with a
+// whose code (comments removed) contains `specs/` must be declared in tests/governance/repo_structure/spec_readers.json with a
 // class (operational: reads the active tree today; historical: reads cited records through `mg_ledger spec-history`;
 // speckit: the Spec Kit workflow; fixture: plants specs/ paths in a disposable test tree only) and a reason. A
 // declaration whose file no longer names `specs/` is stale. Indirect readers (paths built from the ledger's
@@ -23,7 +23,7 @@
 namespace mg::repo_check {
 namespace {
 
-constexpr const char* kDefaultList = "tests/governance/r8/spec_readers.json";
+constexpr const char* kDefaultList = "tests/governance/repo_structure/spec_readers.json";
 constexpr const char* kSchema = "mg.r8.spec_readers/1";
 const std::set<std::string> kClasses = {"operational", "historical", "speckit", "fixture"};
 

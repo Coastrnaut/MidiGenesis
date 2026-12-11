@@ -1,6 +1,6 @@
 // authority-matrix (CTest governance.r8_authority_matrix; MG-1000, Round 8 R8F01-AC04).
 //
-// Validates the typed owner authority matrix tests/governance/r8/authority.json and evaluates which rules apply before
+// Validates the typed owner authority matrix tests/governance/repo_structure/authority.json and evaluates which rules apply before
 // and after the X06 closeout. Live RC1 rules (scope rc1) govern until the actual closeout and are closed after it;
 // isolated Round 8 rules (OD-R8-16) apply in both phases; after-x06 rules apply only after the closeout; all applies
 // in both. Unknown historical D08 codes and unapproved proposals are `not-mapped` rows: scope `none`, empty effect,
@@ -22,7 +22,7 @@
 namespace mg::repo_check {
 namespace {
 
-constexpr const char* kDefaultMatrix = "tests/governance/r8/authority.json";
+constexpr const char* kDefaultMatrix = "tests/governance/repo_structure/authority.json";
 
 std::string outcome(const std::string& scope, bool afterX06) {
     if (scope == "none") return "not mapped";

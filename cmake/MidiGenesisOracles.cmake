@@ -1,4 +1,4 @@
-# Independent oracle targets (MG-843, R6-267).
+# Independent oracle targets (MG-843).
 #
 #   mg_add_oracle_target(<name> SOURCES <file> ... [LIST <list>] [EXCLUDE_FROM_ALL])
 #
@@ -36,7 +36,7 @@ function(mg_add_oracle_target name)
         add_executable(${name} ${sources})
     endif()
     target_compile_features(${name} PRIVATE cxx_std_20)
-    # MG-1013 (R8F27-AC02): the project warning level (and warnings as errors) without any product link or definition.
+    # MG-1013: the project warning level (and warnings as errors) without any product link or definition.
     if(NOT COMMAND mg_apply_warning_flags)
         include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/MidiGenesisCompilerFlags.cmake")
     endif()

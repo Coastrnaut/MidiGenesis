@@ -71,7 +71,7 @@ bool anyHas(const std::vector<std::string>& probs, const std::string& a, const s
 
 std::vector<std::string> singleReader(const std::string& cmake, const fs::path& repo, const fs::path& work) {
     const r6t::Proc p = r6t::run(cmake, {"-DROOT=" + r6t::text(repo), "-DWORK=" + r6t::text(work), "-P",
-                                         r6t::text(repo / "tests/governance/r7/corpus_single_reader_test.cmake")});
+                                         r6t::text(repo / "tests/governance/portability/corpus_single_reader_test.cmake")});
     std::vector<std::string> out;
     if (p.code != 0) {
         out.push_back("scan exit " + std::to_string(p.code));

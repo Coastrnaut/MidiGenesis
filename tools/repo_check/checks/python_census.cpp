@@ -1,8 +1,8 @@
 // python-census (CTest governance.r8_python_census / governance.r8_python_census_selftest; MG-1082, Round 8 F35-A,
 // R8F35-AC01). Three committed engineering data files are checked against the tracked tree:
-//   tests/governance/r8/python_census.tsv          one row per tracked Python file: path, class, successor, reason
+//   tests/governance/repo_structure/python_census.tsv          one row per tracked Python file: path, class, successor, reason
 //   tests/governance/r8/mg965_reconciliation.tsv   the actual state of MG-965 T007/T008/T009/T013/T018
-//   tests/governance/r7/thin_wrappers_retained.txt each whole-file residual tagged [census: <class> <successor>]
+//   tests/governance/portability/thin_wrappers_retained.txt each whole-file residual tagged [census: <class> <successor>]
 //
 //   mg_repo_check python-census [--root DIR] [--files FILE] [--census F] [--reconciliation F] [--retained F] [--self-test]
 //
@@ -32,12 +32,12 @@
 namespace mg::repo_check {
 namespace {
 
-const char* const kCensus = "tests/governance/r8/python_census.tsv";
+const char* const kCensus = "tests/governance/repo_structure/python_census.tsv";
 const char* const kRecon = "tests/governance/r8/mg965_reconciliation.tsv";
-const char* const kRetained = "tests/governance/r7/thin_wrappers_retained.txt";
-const char* const kFamilyD = "tests/governance/r8/family_d.tsv";          // MG-1083 slice A
-const char* const kSlices = "tests/governance/r8/family_d_slices.tsv";
-const char* const kAudit = "tests/governance/r8/family_d_audit.tsv";       // MG-1083 US3, OD-R8-15 rows (rulings section 21)
+const char* const kRetained = "tests/governance/portability/thin_wrappers_retained.txt";
+const char* const kFamilyD = "tests/governance/repo_structure/family_d.tsv";          // MG-1083 slice A
+const char* const kSlices = "tests/governance/repo_structure/family_d_slices.tsv";
+const char* const kAudit = "tests/governance/repo_structure/family_d_audit.tsv";       // MG-1083 US3, OD-R8-15 rows (rulings section 21)
 const std::vector<std::string> kDispositions = {"migrate", "keep-then-migrate", "keep"};
 const std::vector<std::string> kKinds = {"active-check", "historical-parity", "helper", "oracle"};
 const char* const kRoute = "extended-after-audit";

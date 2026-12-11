@@ -238,7 +238,7 @@ jobs:
             echo "runner pins: values differ from libsystem_m-macos-27 ($(grep -c '^[<>]' "$RUNNER_TEMP/pins.diff" || true) differing lines)"
             head -40 "$RUNNER_TEMP/pins.diff"
           fi
-      # MG-1011 (R8F27-AC04 disclosure): the 15 slowest tests of this job from ctest's own durations of this run (no
+      # MG-1011: the 15 slowest tests of this job from ctest's own durations of this run (no
       # sampling). Information only: it never fails the job.
       - name: Slowest tests of this job (information only)
         if: ${{ !cancelled() }}
@@ -433,7 +433,7 @@ jobs:
           ctest --test-dir build/ci -C Release -j 1 --timeout 1500 --output-on-failure --no-tests=error \
             -R "^($(printf '%s\n' $serial | sed 's/\./\\./g' | paste -sd '|' -))\$" || status=$?
           exit $status
-      # MG-1011 (R8F27-AC04 disclosure): the 15 slowest tests of this job from ctest's own durations of this run (no
+      # MG-1011: the 15 slowest tests of this job from ctest's own durations of this run (no
       # sampling). Information only: it never fails the job.
       - name: Slowest tests of this job (information only)
         if: ${{ !cancelled() }}

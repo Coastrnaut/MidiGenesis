@@ -156,37 +156,37 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/composer_controls.cmake")
 # Round 3 performance and large projects (MG-542..): measurement tools, report checkers and smoke passes.
 include("${CMAKE_CURRENT_SOURCE_DIR}/performance.cmake")
 
-# Round 3 usability and fault-injection testing (MG-552..): scripted journey harness, report checker and smoke.
+# Studio 2.0 usability and fault-injection testing (MG-552..): scripted journey harness, report checker and smoke.
 include("${CMAKE_CURRENT_SOURCE_DIR}/usability.cmake")
 
-# Round 3 AI composer workspace (MG-447..): Qt-free composer checks in every preset; composer panel tests serial.
+# Studio 2.0 AI composer workspace (MG-447..): Qt-free composer checks in every preset; composer panel tests serial.
 include("${CMAKE_CURRENT_SOURCE_DIR}/composer.cmake")
 
-# Round 4 AI song flow (MG-592, MG-593): Qt-free planner check in every preset.
-include("${CMAKE_CURRENT_SOURCE_DIR}/round4_ai_song.cmake")
-# Round 5 refused plan retention (MG-624).
-include("${CMAKE_CURRENT_SOURCE_DIR}/round5_refused_plan.cmake")
-# Round 5 prompt kit in the product (MG-625).
-include("${CMAKE_CURRENT_SOURCE_DIR}/round5_prompt_kit.cmake")
-# Round 5 songwriter guide in role prompts (MG-628).
-include("${CMAKE_CURRENT_SOURCE_DIR}/round5_songwriter_guide.cmake")
+# AI song flow (MG-592, MG-593): Qt-free planner check in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/ai_song_flow.cmake")
+# Refused plan retention (MG-624).
+include("${CMAKE_CURRENT_SOURCE_DIR}/refused_plan.cmake")
+# Prompt kit in the product (MG-625).
+include("${CMAKE_CURRENT_SOURCE_DIR}/prompt_kit.cmake")
+# Songwriter guide in role prompts (MG-628).
+include("${CMAKE_CURRENT_SOURCE_DIR}/songwriter_guide.cmake")
 
-# Round 5 two-order pairwise LLM judge (MG-631): Qt-free check and offline CLI flip-rate report in every preset.
-include("${CMAKE_CURRENT_SOURCE_DIR}/round5_judge.cmake")
-# Round 5 provider batch campaigns (MG-633): Qt-free check in every preset.
-include("${CMAKE_CURRENT_SOURCE_DIR}/round5_campaign.cmake")
+# Two-order pairwise LLM judge (MG-631): Qt-free check and offline CLI flip-rate report in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/pairwise_judge.cmake")
+# Provider batch campaigns (MG-633): Qt-free check in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/provider_campaign.cmake")
 
-# Round 5 owner preference loop (MG-632): Qt-free check and offline CLI on synthetic fixtures in every preset.
-include("${CMAKE_CURRENT_SOURCE_DIR}/round5_listening.cmake")
+# Owner preference loop (MG-632): Qt-free check and offline CLI on synthetic fixtures in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/preference_loop.cmake")
 # B5 research binary drop governance.lab_bin_drop: mg_repo_check lab-bin, tests/repo_check/batches/r6-284.cmake (MG-859).
-# Round 5 song and album guide (MG-640): checked against the live catalogues of the built tools.
-include("${CMAKE_CURRENT_SOURCE_DIR}/round5_song_album_guide.cmake")
-# Round 5 scripted journeys (MG-641): mocked-provider journeys with recorded oracles.
-include("${CMAKE_CURRENT_SOURCE_DIR}/round5_journeys.cmake")
-# Round 5 integration and reconciliation (MG-643): handoff checker and the reconciliation's Round 5 summary tests.
-include("${CMAKE_CURRENT_SOURCE_DIR}/round5_handoff.cmake")
-# Round 5 whole-mix register planner (MG-638): Qt-free check and CLI smoke in every preset.
-include("${CMAKE_CURRENT_SOURCE_DIR}/round5_register_planner.cmake")
+# Song and album guide (MG-640): checked against the live catalogues of the built tools.
+include("${CMAKE_CURRENT_SOURCE_DIR}/song_album_guide.cmake")
+# Scripted journeys (MG-641): mocked-provider journeys with recorded oracles.
+include("${CMAKE_CURRENT_SOURCE_DIR}/scripted_journeys.cmake")
+# Integration and reconciliation (MG-643): handoff checker and the reconciliation summary tests.
+include("${CMAKE_CURRENT_SOURCE_DIR}/reconciliation_notes.cmake")
+# Whole-mix register planner (MG-638): Qt-free check and CLI smoke in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/register_planner.cmake")
 # Research mismatch items 11a and 12: brief adherence and the full-song revision loop as product routes.
 include("${CMAKE_CURRENT_SOURCE_DIR}/brief_adherence.cmake")
 # MG-1054: finding record and actual-event checks (Qt-free).
@@ -205,30 +205,30 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/findings_repair.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/inspector_findings.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/revision_route.cmake")
 
-# Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.
+# Studio 2.0 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_feedback.cmake")
 
-# Round 4 AI-first studio (MG-585 online-offer policy, MG-586 start screen): Qt-free checks in every preset.
-include("${CMAKE_CURRENT_SOURCE_DIR}/round4_online.cmake")
+# AI-first studio (MG-585 online-offer policy, MG-586 start screen): Qt-free checks in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/online_offer.cmake")
 
-# Round 4 AI song flow (MG-594, MG-595): Qt-free checks in every preset.
-include("${CMAKE_CURRENT_SOURCE_DIR}/round4_ai_flow.cmake")
+# AI song flow (MG-594, MG-595): Qt-free checks in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/ai_actions.cmake")
 
-# Round 4 documentation and learning (MG-603 guided tour): Qt-free check in every preset.
-include("${CMAKE_CURRENT_SOURCE_DIR}/round4_docs.cmake")
-# Round 4 workspace reorganization (MG-596 Studio pages, MG-597 Panels tab, MG-600..MG-602 Review hub, Settings window,
+# AI-first documentation and learning (MG-603 guided tour): Qt-free check in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/guided_tour.cmake")
+# AI-first workspace reorganization (MG-596 Studio pages, MG-597 Panels tab, MG-600..MG-602 Review hub, Settings window,
 # Simple and Professional levels): Qt-free checks in every preset.
-include("${CMAKE_CURRENT_SOURCE_DIR}/round4_workspace.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/studio_pages.cmake")
 
-# Round 6 per-metric validity record (MG-646): metric cards in the registry and the generated validity table.
-include("${CMAKE_CURRENT_SOURCE_DIR}/r6_metric_validity.cmake")
-include("${CMAKE_CURRENT_SOURCE_DIR}/r6_mock_provider.cmake")
-include("${CMAKE_CURRENT_SOURCE_DIR}/r6_registry_report.cmake")
-include("${CMAKE_CURRENT_SOURCE_DIR}/r6_adherence.cmake")
-include("${CMAKE_CURRENT_SOURCE_DIR}/r6_screen.cmake")
-include("${CMAKE_CURRENT_SOURCE_DIR}/r6_campaign_guards.cmake")
+# Per-metric validity record (MG-646): metric cards in the registry and the generated validity table.
+include("${CMAKE_CURRENT_SOURCE_DIR}/metric_validity.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/mock_provider_faults.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/registry_report.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/adherence.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/originality_screen.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/campaign_guards.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/qt_headless.cmake")
-# Round 7 G4 (MG-920..MG-923): analysis-output commands (form score, seam table, lock cases, auto trace, attributes).
+# Platform and tooling G4 (MG-920..MG-923): analysis-output commands (form score, seam table, lock cases, auto trace, attributes).
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/analyze_outputs/analysis_outputs.cmake")
 # Round 7 group L3 (MG-989..MG-991): Linux Qt services and hosts on the platform seams.
 include("${CMAKE_CURRENT_SOURCE_DIR}/r7/linux_qt/linux_qt.cmake")
