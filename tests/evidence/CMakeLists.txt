@@ -124,6 +124,8 @@ if(Python3_EXECUTABLE)
                      "-DSRC=${CMAKE_CURRENT_LIST_DIR}/runner" "-DREPO=${PROJECT_SOURCE_DIR}" "-DPYTHON=${Python3_EXECUTABLE}"
                      "-DGIT=${GIT_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r6_fz01_freeze_tools"
                      -P "${CMAKE_CURRENT_LIST_DIR}/freeze_tools/freeze_tools.cmake")
+    # MG-1198 review: kept RUN_SERIAL. Its check-only verdict reads git status of the source tree, and the tests that may
+    # write into the source tree cannot be named as one lock.
     set_tests_properties(evidence.r6_fz01_freeze_tools PROPERTIES LABELS evidence TIMEOUT 900 RUN_SERIAL TRUE
                          PASS_REGULAR_EXPRESSION "fz01_freeze_tools: OK")
     # MG-769 amendment 001 (research certificate B): `mg_evidence freeze-env` on a planted root under TEMP.
@@ -132,8 +134,10 @@ if(Python3_EXECUTABLE)
                      "-DGIT=${GIT_EXECUTABLE}" -P "${CMAKE_CURRENT_LIST_DIR}/freeze_env/freeze_env.cmake")
     set_tests_properties(evidence.r6_freeze_env PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "r6_freeze_env: OK")
 endif()
+# MG-1198: RUN_SERIAL dropped (no reason was recorded for it). The self-test's children listen on ephemeral loopback
+# ports and it reads the connection tables only for its own child process ids, so no file, port or key is shared.
 add_test(NAME evidence.r7_endpoint_poller COMMAND mg_evidence_poll self-test)
-set_tests_properties(evidence.r7_endpoint_poller PROPERTIES LABELS evidence TIMEOUT 600 RUN_SERIAL TRUE
+set_tests_properties(evidence.r7_endpoint_poller PROPERTIES LABELS evidence TIMEOUT 600
                      PASS_REGULAR_EXPRESSION "\"outcome\": \"(passed|not_supported)\"")
 
 # MG-916: build check|freeze --check-only against evidence.py on planted git repositories, and the cli.md generator.
@@ -184,6 +188,8 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
                      --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
                      --standin "$<TARGET_FILE:mg_evidence_standin_cli>"
                      --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${GIT_EXECUTABLE}")
+    # MG-1198 review: kept RUN_SERIAL (1b7dc3fdc). E90's clean-tree check reads git status of the source tree, and the
+    # tests that may write into the source tree cannot be named as one lock.
     set_tests_properties(evidence.r7_run_entry PROPERTIES LABELS evidence TIMEOUT 1800 RUN_SERIAL TRUE
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
                          FIXTURES_REQUIRED r7_oracle_runner PASS_REGULAR_EXPRESSION "r7_run_entry: OK")

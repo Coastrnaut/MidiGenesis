@@ -4590,6 +4590,18 @@
       "mutation_group": "governance.workspace_sqlite_oracle_native_planted_schema",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_serial_locks_b",
+      "invariant": "MG-1198: the eight tests taken off RUN_SERIAL keep the RESOURCE_LOCK of their shared resource (mg709-multiplicity-evidence, windows-credential-store, qt-offscreen) or are RUN_SERIAL again",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "a planted listing in which a multiplicity part holds another lock must be refused; a planted listing back on RUN_SERIAL must pass",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     }
   ]
 }

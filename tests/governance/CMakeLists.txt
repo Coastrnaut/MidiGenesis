@@ -307,7 +307,9 @@ if(Python3_FOUND)
                              PASS_REGULAR_EXPRESSION "r6_${_mg_r6_cv}_stats: OK" TIMEOUT 600)
     endforeach()
     # MG-709 (R6-123): multiplicity registry with claim-reason families (scripts/experiments/freeze.py registry,
-    # stats.bh and stats.adjust_families); the three parts share one evidence file, so they run serially.
+    # stats.bh and stats.adjust_families); the three parts share one evidence file, so they run one at a time.
+    # MG-1198: that file (.autonomy/evidence/MG-709/multiplicity-selftest.json) is the only shared resource, so the three
+    # hold RESOURCE_LOCK mg709-multiplicity-evidence instead of RUN_SERIAL and the rest of the suite runs beside them.
     foreach(_mg_r6_mp IN ITEMS registry:registry unregistered_refused:unregistered claim_families:claim_families)
         string(REPLACE ":" ";" _mg_r6_mp_pair "${_mg_r6_mp}")
         list(GET _mg_r6_mp_pair 0 _mg_r6_mp_name)
@@ -315,7 +317,8 @@ if(Python3_FOUND)
         add_test(NAME governance.r6_multiplicity_${_mg_r6_mp_name} COMMAND ${Python3_EXECUTABLE} -I
                  "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_multiplicity.py" --part ${_mg_r6_mp_part}
                  --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-709/multiplicity-selftest.json")
-        set_tests_properties(governance.r6_multiplicity_${_mg_r6_mp_name} PROPERTIES LABELS governance RUN_SERIAL ON
+        set_tests_properties(governance.r6_multiplicity_${_mg_r6_mp_name} PROPERTIES LABELS governance
+                             RESOURCE_LOCK mg709-multiplicity-evidence
                              PASS_REGULAR_EXPRESSION "r6_multiplicity_${_mg_r6_mp_name}: OK" TIMEOUT 600)
     endforeach()
     # MG-721 (R6-127): statistics library validation: every VALIDATED_METHODS id against tests/r6/stats/reference/ (written
@@ -512,8 +515,11 @@ set_tests_properties(governance.r6_ledger_repath PROPERTIES TIMEOUT 300)
 set_tests_properties(governance.r6_premerge_freshness governance.r6_ledger_lint PROPERTIES TIMEOUT 300)
 # Throughput rule 3 follow-up (gate AA known-flaky, 2026-12-04): the repository_slot_hook_args and
 # repository_head_fast cases time a real pre-merge check against the 10 s hook limit (MG-842); under parallel ctest
-# load it measured 10.2 s. Run alone so the wall-clock budget keeps its full strength.
-set_tests_properties(governance.r6_premerge_freshness PROPERTIES RUN_SERIAL TRUE)
+# load it measured 10.2 s. It ran RUN_SERIAL until MG-1198. Chore C8 (2026-12-06) then scaled the budget by the
+# measured machine load (tests/r6/process/planted.cmake: the 10 s limit times the slowdown of 10 git starts, best of 3)
+# because RUN_SERIAL did not shield it from other processes on the machine. MG-1198: it writes only below its own
+# SCRATCH folder and reads the checkout (mg_ledger premerge keeps no shared cache file), so no lock is needed and
+# RUN_SERIAL is dropped.
 # MG-972 (Round 7 HB): converted from the Python harness tests/r6/process/test_test_lists_per_area.py to cmake -P (same
 # name, Python3_FOUND guard, default properties and exit-code pass condition).
 if(Python3_FOUND)
@@ -889,6 +895,12 @@ add_test(NAME governance.r8_extended_tier COMMAND ${CMAKE_COMMAND} "-DREPO=${PRO
     -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/extended_tier.cmake")
 set_tests_properties(governance.r8_extended_tier PROPERTIES LABELS governance TIMEOUT 600
     PASS_REGULAR_EXPRESSION "extended tier: OK \\(")
+# MG-1198 (gate-time plan step 6 part b): the tests taken off RUN_SERIAL keep the lock of their shared resource; reads
+# this build's registry, runs no test, and refuses a planted listing without the multiplicity lock.
+add_test(NAME governance.r8_serial_locks_b COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}"
+    "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>" -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/serial_locks_b.cmake")
+set_tests_properties(governance.r8_serial_locks_b PROPERTIES LABELS governance TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "serial_locks_b: OK \\(")
 
 # MG-1018 (Round 8 F07-1, R8F07-AC01/AC06): the canonical resources tree. r8_resources_digests compares the moved files
 # with hand-entered digests and the configure-generated sources with the file bytes; r8_resources_manifest runs the
