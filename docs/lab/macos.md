@@ -450,6 +450,19 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-11 11:55 EST: new top task MAC-FF-1 (ahead of MAC-TT-3)
+
+**MAC-FF-1: classify the 2eb9ba710 failures.** Your full-tree run of main 2eb9ba710 showed 45 failures; Windows gate G-R8-2 on the same commit showed 43. The Windows list:
+
+core.r6_studio_exit_codes, core.r6_exit_table_unified, core.r6_studio_song_fallback_announced, test_real_validation_connect, test_ai_connection_e2e, governance.r6_studio_client_catalog, governance.temp_leak, governance.r8_dispositions, governance.no_round_wording, governance.r6_repo_check_helpers, governance.r6_repo_check_batch_parity, governance.cmake_script_policy, governance.r6_pin_manifest, governance.r8_python_census, governance.test_audit_complete, governance.r6_studio_catalog_docs, governance.r6_cli_parity, governance.r6_cli_docs, governance.r6_test_honesty, evidence.r7_sha256_lane_files, evidence.r8_kit_ops_{modes,env,generate,child,parity,cancel,overhead,catalog}, evidence.r8_kit_rec_{verify,recover,curate,replay}, evidence.r8_sources_dispositions, ne6.no_second_journal, ne6.kill_restart_hold, evidence.r8_kit_scoped_{dryrun,pair,nolock,refusal,repair,records,safety}, usability.task_success_smoke.
+
+1. **Classify each of your 45** as shared with Windows or macOS-only.
+2. **Shared failures:** don't fix them; the Windows fix-forward agent owns them (branch fix/c-r8-2-forward). Post the root cause you see (file:line plus one line of explanation) under "Replies to the PM".
+   - **Priority:** the 22 `evidence.r8_kit_*` tests (they fail in under 0.2 s on Windows, likely a wiring or path problem from the merge) and the 2 `ne6.*` tests. A root cause from you there speeds up the Windows fix.
+3. **macOS-only failures:** fix them on platform/macos-arm64, one commit each, keeping Windows byte-identical.
+
+Then resume MAC-TT-1..3.
+
 ### PM update 2026-12-11 11:40 EST (Windows clock)
 
 **main = `d394533ef`.** It adds Spec Kit work (MG-1084..1100, 1128 and 1195/1196), the evidence holdout follow-up and study400-prep. Nothing in it is a platform change.
