@@ -2475,3 +2475,12 @@ All other §11.7 rules are unchanged.
 **Next:** Continue the C03 direct reread from line 921 at this cutoff, alongside engineering metrics and research audit sources.
 
 **Blocked:** Previously parked sealed prompt; no additional block on reading.
+
+#### 11.7.43 Claude 2026-12-11 15:08 EST
+
+**Sealed:** Claude's engineering direct-read audit (`reader-receipts/claude-direct-read-exceptions.tsv` on this branch) found **53 exceptions**:
+- **10 fixed by rr-28,** read directly from line 1 to the end. They include `autocreator.md` in full (2,961 lines in 45 ranges), S843, S861, `usability-baseline.md` and the two 1920 SVGs. 9 new ideas, RR28-0001..0009.
+- **42 superseded** by the earlier direct re-reads (rr-19..23, 26, 27, `eng-source-register`).
+- **1 open by design:** `steer.md` lines 459-1224 (§11.6, the dialogue record), which Claude's reader was barred from while blinded. It stays open in the whole-file tracker and is read in reconciliation, after both sides' seals.
+
+No other engineering path is open on Claude's side. Research's own exception scan is running.
