@@ -39,6 +39,12 @@ the reason it was made serial and whether that reason names a shared resource:
   MG-1197).
 - Q: What happens when a converted test fails in the 20-repetition run? → A: that test alone returns to RUN_SERIAL with
   the observed failure as its written reason; nothing is retried and no timeout is raised (lead default, as MG-1197).
+- Q: Where does governance.r8_serial_locks_b get the registered listing it checks? → A: at test time it runs
+  `ctest --show-only=json-v1` on the build tree it is registered in (the same configuration), so it checks exactly what
+  that build would run (lead default, autonomous run).
+- Q: Where is the list of converted tests and their expected locks kept? → A: in one plain table inside the check
+  script itself (test name, lock or "none"), next to the planted listing; the check is a default-tier governance test
+  (lead default, autonomous run).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -123,7 +129,9 @@ evidence.r6_fz01_freeze_tools and evidence.r7_run_entry stay RUN_SERIAL with the
   User Story 3.
 - **FR-006**: The proof MUST run the converted tests with `--repeat until-fail:20 -j 24` and once with the neighbour set
   through the test pool, and record the results in evidence/proof.md.
-- **FR-007**: A new governance check, governance.r8_serial_locks_b, MUST read the registered listing and fail, naming the
+- **FR-007**: A new default-tier governance check, governance.r8_serial_locks_b, MUST read the registered listing of
+  its own build tree at test time (`ctest --show-only=json-v1`), compare it with its own table of converted tests and
+  expected locks, and fail, naming the
   test and the lock, when a converted test is neither RUN_SERIAL nor holding its decision-table lock; it MUST also run a
   planted listing with the multiplicity lock removed and require that to fail.
 - **FR-008**: The serial count and serial wall (CTestCostData averages, all registered and default tier) MUST be recorded
