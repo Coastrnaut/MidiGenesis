@@ -19,6 +19,28 @@ documentation plan is protected; never deleted or archived by MG-1112..1126), wh
 **Core rule**: parked records are never deleted. This feature only protects; it never moves, renames, archives or
 deletes anything.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions. Parked records are
+never deleted.
+
+- Q: Where is the protected list kept and what program runs the check? → A: One plain text file
+  `tests/docs/parked_plan/protected.tsv` (`path<TAB>kind<TAB>reason<TAB>feature` per line; the steer source as
+  `3294afcef:docs/lab/engineering/steer.md` with kind `commit-section` and the section number), read by a new
+  `parked-plan` subcommand of the existing Qt-free C++ repository checker (`mg_repo_check parked-plan --root DIR`),
+  registered as `docs.parked_plan_protected` with a negative companion `docs.parked_plan_protected_negative` over planted
+  trees under `tests/docs/parked_plan/planted/`.
+- Q: How does the check know an entry was removed from the protected list? → A: A fixed delivery set (every row at
+  delivery) is kept in `tests/docs/parked_plan/delivery-set.txt`; each of its paths must stay in `protected.tsv` unless
+  `tests/docs/parked_plan/unparked.tsv` names it with the owner's words, time (EST) and session. Without such a row a
+  missing entry fails. Removing a row from `delivery-set.txt` itself is caught by the same check through its own entry
+  for that file.
+- Q: When must the check be in place, given its row is parked until rc.2? → A: The check must land and pass before the
+  first MG-1112..MG-1126 wave list is applied (those features are parked too), whichever comes first; until then MG-1099
+  amendment 002 states the rule and the lead reviews every wave or disposition list by hand against it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead and the PM, who run the documentation restructure waves (MG-1112..1126) while the
@@ -77,8 +99,8 @@ while the plan is parked.
 
 1. **Given** the ledger, **When** the check runs, **Then** every feature whose phase is the parked documentation phase,
    plus MG-1086, MG-1099, MG-1100 and MG-1112..MG-1126, has its spec folder on the protected list; a missing one fails.
-2. **Given** a commit that removes an entry from the protected list, **When** the check runs against the previous list,
-   **Then** it fails (the list only grows while parked).
+2. **Given** a tree where an entry of the delivery set is missing from the protected list and no `unparked.tsv` row
+   names it, **When** the check runs, **Then** it fails (the list only grows while parked).
 
 ### Edge Cases
 
@@ -96,7 +118,8 @@ while the plan is parked.
 
 ### Functional Requirements
 
-- **FR-001**: The repository MUST hold one protected-source list naming every parked source: the steer section 11 text
+- **FR-001**: The repository MUST hold one protected-source list (`tests/docs/parked_plan/protected.tsv`) naming every
+  parked source: the steer section 11 text
   (by commit 3294afcef and path), `docs/lab/engineering/backlog.md` with its DV rows, MG-1099 amendment 002, and the spec
   folders of MG-1086, MG-1099, MG-1100, MG-1112..MG-1126 and MG-1171..MG-1183.
 - **FR-002**: CTest `docs.parked_plan_protected` MUST fail when any wave list or disposition list of MG-1112..MG-1126
@@ -104,13 +127,16 @@ while the plan is parked.
 - **FR-003**: The check MUST fail when a protected path is missing from the head tree, when commit 3294afcef is
   unreachable, or when a DV row is missing from backlog.md.
 - **FR-004**: The check MUST fail when a parked-phase ledger feature's spec folder is missing from the protected list.
-- **FR-005**: The check MUST fail when an entry is removed from the protected list, unless the removing commit is an
-  owner-worded unpark.
+- **FR-005**: The check MUST fail when a path of the delivery set (`tests/docs/parked_plan/delivery-set.txt`) is missing
+  from the protected list, unless `tests/docs/parked_plan/unparked.tsv` names it with the owner's words, time (EST) and
+  session.
 - **FR-006**: Every failure MUST name the file, the row (if any) and the protected source in plain words.
 - **FR-007**: The check MUST include planted negative cases (a wave row retiring a parked source, a missing protected
   path, a missing list entry) that are expected to fail.
 - **FR-008**: The feature MUST NOT delete, move, rename or archive any file, and MUST NOT edit any gated spec folder;
   it adds only the list, the check and its fixtures.
+- **FR-010**: The check MUST land and pass before the first MG-1112..MG-1126 wave or disposition list is applied; until
+  then the lead reviews each such list by hand against MG-1099 amendment 002.
 - **FR-009**: The check MUST use plain string steps (no regular expressions), per the owner's readability rule.
 
 ### Key Entities
