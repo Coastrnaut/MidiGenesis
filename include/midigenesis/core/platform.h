@@ -219,6 +219,8 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
 // The start time of a live process as a decimal string (Windows: creation FILETIME; Linux: /proc/<pid>/stat field 22;
 // macOS: proc_pidinfo start seconds and microseconds), or nullopt when it is not alive or not readable.
 std::optional<std::string> processStartTime(long long pid);
+// This process's own id (MG-1151 journal.lock holder record).
+long long currentProcessId();
 enum class StopOutcome { stopped, not_alive, pid_reused, failed };
 const char* stopOutcomeName(StopOutcome outcome);  // "stopped", "not_alive", "pid_reused", "failed"
 // Stops the process only when its live start time equals startTime (Windows: that one process, nothing else).

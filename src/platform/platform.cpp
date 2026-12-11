@@ -183,6 +183,8 @@ int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path
 int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, std::string& sys);
 }  // namespace detail
 
+long long currentProcessId() { return static_cast<long long>(detail::currentProcessId()); }
+
 namespace {
 
 std::atomic<unsigned long long> saveCounter{0};

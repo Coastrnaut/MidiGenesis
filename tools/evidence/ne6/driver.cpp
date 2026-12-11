@@ -5,8 +5,12 @@
 
 #include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 
 #include <cctype>
+#include <set>
+#include <map>
+#include <cstdio>
 #include <fstream>
 #include <iterator>
 #include <sstream>
@@ -37,7 +41,12 @@ public:
         }
         return r;
     }
-    void releaseRemainder(const std::string& reservationId) override {
+    std::vector<std::string> heldRequests(const std::string& reservationId) override {
+        auto b = j_.blockState(reservationId);
+        if (!b) throw Refusal("ne6.halt.journal_replay", "journal_code=" + b.error().code + " reservation " + reservationId);
+        return b.value().heldRequests;
+    }
+        void releaseRemainder(const std::string& reservationId) override {
         auto res = j_.releaseRemainder(reservationId);
         // A failed release leaves the remainder reserved (the safe direction) and stops the run with the journal's code.
         if (!res) throw Refusal("ne6.release_failed", "journal_code=" + res.error().code + " reservation " + reservationId);
@@ -140,7 +149,142 @@ struct RunOptions {
     std::vector<std::string> cell;  // program and args
     GuardPaths guards;
     bool dryRun = false, resume = false;
+    std::string testKillAt;  // MG-1151 test-only: driver:holding_lock | child:<point> (inert unless given)
 };
+
+// ---- MG-1151: journal.lock beside the journal, replay after a dead holder, resume state ----
+
+// The lock file of one journal: {"pid","start_time","taken_utc"}, taken create-exclusive. Removed at a normal end (the
+// destructor); a killed driver leaves it, and the next driver replaces it only after a logged dead-holder check.
+class JournalLockFile {
+public:
+    JournalLockFile() = default;
+    JournalLockFile(const JournalLockFile&) = delete;
+    JournalLockFile& operator=(const JournalLockFile&) = delete;
+    ~JournalLockFile() {
+        if (path_.empty()) return;
+        std::error_code ec;
+        fs::remove(path_, ec);
+    }
+    // Returns the dead holder's "pid=<p> start=<t>" when the lock was taken over, "" when it was free.
+    std::string take(const fs::path& journal) {
+        const fs::path lock = journal.parent_path() / "journal.lock";
+        const long long self = mg::platform::currentProcessId();
+        mg::Json doc = mg::Json::object();
+        doc["pid"] = static_cast<std::int64_t>(self);
+        doc["start_time"] = mg::platform::processStartTime(self).value_or("");
+        doc["taken_utc"] = utcNow();
+        const std::string body = doc.dump() + "\n";
+        if (std::FILE* f = std::fopen(lock.string().c_str(), "wx")) {  // create-exclusive (C11 "x")
+            const bool ok = std::fwrite(body.data(), 1, body.size(), f) == body.size() && std::fflush(f) == 0;
+            std::fclose(f);
+            if (!ok) throw Refusal("ne6.lock_write_failed", "cannot write " + lock.generic_string());
+            path_ = lock;
+            return "";
+        }
+        std::ifstream in(lock, std::ios::binary);
+        const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        auto held = mg::Json::parse(text);
+        long long pid = 0;
+        std::string start;
+        if (held.ok() && held.value().isObject()) {
+            pid = held.value()["pid"].asInt(0);
+            start = held.value()["start_time"].asString();
+        }
+        if (pid > 0 && !start.empty()) {
+            const auto live = mg::platform::processStartTime(pid);
+            if (live && *live == start)
+                throw Refusal("ne6.lock_held", "pid=" + std::to_string(pid) + " holds " + lock.generic_string() + "; nothing sent");
+        }
+        // Dead, reused or unreadable holder: replace the lock (a plain overwrite; the caller replays before any check).
+        {
+            std::ofstream out(lock, std::ios::binary | std::ios::trunc);
+            out << body;
+            out.flush();
+            if (!out) throw Refusal("ne6.lock_write_failed", "cannot replace " + lock.generic_string());
+        }
+        path_ = lock;
+        return "pid=" + std::to_string(pid) + " start=" + (start.empty() ? std::string("unknown") : start);
+    }
+
+private:
+    fs::path path_;
+};
+
+std::int64_t journalEntryCount(const fs::path& journal) {
+    std::ifstream in(journal, std::ios::binary);
+    std::string line;
+    std::int64_t n = 0;
+    while (std::getline(in, line))
+        if (!line.empty() && line != "\r") ++n;
+    return n;
+}
+
+struct BlockRecord {
+    std::string state;          // last state in blocks.jsonl
+    std::string reservationId;  // from the "started" line
+};
+std::map<std::string, BlockRecord> readBlockRecords(const fs::path& record) {
+    std::map<std::string, BlockRecord> m;
+    std::ifstream in(record / "blocks.jsonl", std::ios::binary);
+    std::string line;
+    while (std::getline(in, line)) {
+        auto j = mg::Json::parse(line);
+        if (!j.ok() || !j.value().isObject()) continue;
+        BlockRecord& r = m[j.value()["block_id"].asString()];
+        r.state = j.value()["state"].asString();
+        if (r.state == "started") r.reservationId = j.value()["reservation_id"].asString();
+    }
+    return m;
+}
+
+// Cell ids that already have a final line (closed, or stopped for a held request) and the held request ids already
+// accounted to a stopped cell.
+void readCellRecords(const fs::path& record, std::set<std::string>& finished, std::set<std::string>& accountedHolds) {
+    std::ifstream in(record / "cells.jsonl", std::ios::binary);
+    std::string line;
+    while (std::getline(in, line)) {
+        auto j = mg::Json::parse(line);
+        if (!j.ok() || !j.value().isObject()) continue;
+        const std::string status = j.value()["status"].asString();
+        if (status == "closed" || status == "stopped") finished.insert(j.value()["cell_id"].asString());
+        if (status == "stopped" && j.value()["held_requests"].isArray())
+            for (const auto& h : j.value()["held_requests"].asArray()) accountedHolds.insert(h.asString());
+    }
+}
+
+void appendStoppedCell(const fs::path& record, const std::string& cellId, const std::string& blockId, int pairNo,
+                       const std::string& arm, const std::vector<std::string>& held) {
+    mg::Json line = mg::Json::object();
+    line["schema"] = "mg.ne6_cell/1";
+    line["cell_id"] = cellId;
+    line["block_id"] = blockId;
+    line["pair_no"] = static_cast<std::int64_t>(pairNo);
+    line["arm"] = arm;
+    line["status"] = "stopped";
+    line["code"] = "held request";
+    mg::Json h = mg::Json::array();
+    for (const auto& id : held) h.push(mg::Json(id));
+    line["held_requests"] = h;
+    line["ended_utc"] = utcNow();
+    std::ofstream out(record / "cells.jsonl", std::ios::binary | std::ios::app);
+    out << line.dump() << "\n";
+    if (!out) throw std::runtime_error("cannot append to " + (record / "cells.jsonl").generic_string());
+}
+
+// A workspace left by a killed cell is moved aside, so the same cell restarts in a new empty workspace.
+void setAsideLeftover(const fs::path& record, const std::string& cellId) {
+    const fs::path ws = record / "cells" / cellId / "ws";
+    std::error_code ec;
+    if (!fs::exists(ws, ec)) return;
+    for (int n = 1;; ++n) {
+        const fs::path aside = record / "cells" / cellId / ("abandoned-" + std::to_string(n));
+        if (fs::exists(aside, ec)) continue;
+        fs::rename(ws, aside, ec);
+        if (ec) throw std::runtime_error("cannot set aside " + ws.generic_string() + ": " + ec.message());
+        return;
+    }
+}
 
 int resumePair(const RunOptions& o, const Order& order) {
     if (!o.resume) return 1;
@@ -227,7 +371,14 @@ int runDriver(const std::vector<std::string>& words, std::string& out) {
         else if (w == "--protected-roots") o.guards.protectedRoots = fs::path(next());
         else if (w == "--dry-run") o.dryRun = true;
         else if (w == "--resume") o.resume = true;
-        else if (w == "--cell-command") {
+        else if (w == "--test-kill-at") {
+            o.testKillAt = next();
+            static const char* points[] = {"driver:holding_lock", "child:before_reserve", "child:after_reserve",
+                                           "child:after_dispatch", "child:after_settle"};
+            bool known = false;
+            for (const char* pt : points) known = known || o.testKillAt == pt;
+            if (!known) throw Refusal("ne6.usage", "unknown --test-kill-at point " + o.testKillAt);
+        } else if (w == "--cell-command") {
             o.cell.assign(words.begin() + static_cast<std::ptrdiff_t>(i) + 1, words.end());
             break;
         } else throw Refusal("ne6.usage", "unknown option " + w);
@@ -249,37 +400,74 @@ int runDriver(const std::vector<std::string>& words, std::string& out) {
         out = planText(order, plan, fromPair);
         return 0;
     }
-    // Step 6: the journal decides each block start.
+    // Step 6: the journal decides each block start. MG-1151: one driver per journal (journal.lock); a dead holder's
+    // lock is replaced only after a logged check, and the journal is replayed before any check or send.
+    std::error_code ec;
+    if (!fs::is_regular_file(fs::path(params.journalPath), ec))  // no lock file is created beside a missing journal
+        throw Refusal("ne6.journal_unavailable", "no MG-1079 journal at " + params.journalPath + "; no block started");
+    JournalLockFile lock;
+    const std::string deadHolder = lock.take(fs::path(params.journalPath));
+    std::vector<std::string> pending;  // operator lines written once the record folder exists
+    if (!deadHolder.empty()) {
+        pending.push_back("lock_holder_dead " + deadHolder);
+        auto replayed = mg::ai::BudgetJournal::open(fs::path(params.journalPath));
+        if (!replayed || replayed.value().quarantinedAtOpen() > 0)
+            throw Refusal("ne6.halt.journal_replay",
+                          "journal_code=" + (replayed ? std::string("journal.quarantined") : replayed.error().code) + "; nothing sent");
+        pending.push_back("journal_replayed entries=" + std::to_string(journalEntryCount(fs::path(params.journalPath))));
+    }
+    if (o.testKillAt == "driver:holding_lock") mg::platform::terminateNow(9);
     std::unique_ptr<BlockJournal> journal = openBlockJournal(params);
     if (!journal)
         throw Refusal("ne6.journal_unavailable",
                       "no usable MG-1079 journal at " + params.journalPath + " (missing, bad header, lock or I/O failure); no block started");
-    std::error_code ec;
     fs::create_directories(o.record, ec);
     if (ec) throw Refusal("ne6.record_create_failed", "cannot create " + o.record.generic_string());
+    // On a resume the block states of run.json and blocks.jsonl are kept: a started block is continued under its own
+    // reservation (never reserved twice); finished and stopped cells are not run again.
     mg::Json blockStates = mg::Json::object();
+    std::map<std::string, BlockRecord> blockRecords;
+    std::set<std::string> finishedCells, accountedHolds;
+    if (o.resume) {
+        std::ifstream in(o.record / "run.json", std::ios::binary);
+        const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        auto doc = mg::Json::parse(text);
+        if (doc.ok() && doc.value()["blocks"].isObject()) blockStates = doc.value()["blocks"];
+        blockRecords = readBlockRecords(o.record);
+        readCellRecords(o.record, finishedCells, accountedHolds);
+    }
     int nextPair = fromPair;
     writeRunJson(o, order, nextPair, blockStates);
     // MG-1151: every operator-facing line goes through the one sink (no Q field can be written through it).
     std::int64_t cellsTotal = 0, cellsDone = 0;
     for (const auto& p : order.pairs) cellsTotal += p.no >= fromPair ? 2 : 0;
     OperatorSink sink(o.record, &out);
+    for (const auto& line : pending) sink.write(OperatorRecord{"", 0, cellsTotal, 0, "", line});
     sink.write(OperatorRecord{"", 0, cellsTotal, 0, "", "run started"});
+    bool childKillPending = o.testKillAt.rfind("child:", 0) == 0;
     for (const Block& b : plan.blocks) {
         if (!b.pairs.empty() && b.pairs.back().no < nextPair) continue;  // finished before the resume
-        const Reservation res =
-            journal->reserveBlock(params.pot, b.id, b.kind, b.amountMicros, params.verifiedHeadroomMicros);
-        if (!res.started) {
-            appendBlockLine(o, b, "refused", "journal_code", res.refusalCode);
-            sink.write(OperatorRecord{b.id, cellsDone, cellsTotal, 0, "budget", "block refused"});
-            blockStates[b.id] = "refused";
+        const auto rec = blockRecords.find(b.id);
+        if (rec != blockRecords.end() && rec->second.state == "ended") continue;
+        std::string reservationId;
+        if (rec != blockRecords.end() && rec->second.state == "started" && !rec->second.reservationId.empty()) {
+            reservationId = rec->second.reservationId;  // continued under its own reservation
+        } else {
+            const Reservation res =
+                journal->reserveBlock(params.pot, b.id, b.kind, b.amountMicros, params.verifiedHeadroomMicros);
+            if (!res.started) {
+                appendBlockLine(o, b, "refused", "journal_code", res.refusalCode);
+                sink.write(OperatorRecord{b.id, cellsDone, cellsTotal, 0, "budget", "block refused"});
+                blockStates[b.id] = "refused";
+                writeRunJson(o, order, nextPair, blockStates);
+                throw Refusal("ne6.block_refused", "journal_code=" + res.refusalCode + " block " + b.id);
+            }
+            reservationId = res.reservationId;
+            appendBlockLine(o, b, "started", "reservation_id", reservationId);
+            sink.write(OperatorRecord{b.id, cellsDone, cellsTotal, 0, "", "block started"});
+            blockStates[b.id] = "started";
             writeRunJson(o, order, nextPair, blockStates);
-            throw Refusal("ne6.block_refused", "journal_code=" + res.refusalCode + " block " + b.id);
         }
-        appendBlockLine(o, b, "started", "reservation_id", res.reservationId);
-        sink.write(OperatorRecord{b.id, cellsDone, cellsTotal, 0, "", "block started"});
-        blockStates[b.id] = "started";
-        writeRunJson(o, order, nextPair, blockStates);
         for (const Pair& p : b.pairs) {
             if (p.no < nextPair) continue;
             for (char arm : p.orientation) {
@@ -289,16 +477,50 @@ int runDriver(const std::vector<std::string>& words, std::string& out) {
                 spec.pairNo = p.no;
                 spec.arm = std::string(1, arm);
                 spec.cellId = b.id + "-p" + std::to_string(p.no) + "-" + spec.arm;
+                if (finishedCells.count(spec.cellId)) {
+                    ++cellsDone;
+                    continue;
+                }
+                // A dispatched, unsettled request of this block not yet accounted to a stopped cell belongs to the
+                // interrupted cell: close it as stopped, keep the hold, send nothing (data-model "Cell resume state").
+                std::vector<std::string> held;
+                for (const auto& h : journal->heldRequests(reservationId))
+                    if (!accountedHolds.count(h)) held.push_back(h);
+                if (!held.empty()) {
+                    setAsideLeftover(o.record, spec.cellId);
+                    appendStoppedCell(o.record, spec.cellId, b.id, p.no, spec.arm, held);
+                    for (const auto& h : held) accountedHolds.insert(h);
+                    sink.write(OperatorRecord{b.id, cellsDone, cellsTotal, 0, "", "cell=" + spec.cellId + " stopped: held request"});
+                    ++cellsDone;
+                    continue;
+                }
+                setAsideLeftover(o.record, spec.cellId);
                 spec.program = o.cell.front();
                 spec.args.assign(o.cell.begin() + 1, o.cell.end());
                 spec.args.insert(spec.args.end(), {"--brief", p.briefId});
+                spec.journalPath = params.journalPath;
+                spec.blockReservation = reservationId;
+                if (childKillPending) {
+                    spec.killAt = o.testKillAt.substr(6);
+                    childKillPending = false;
+                }
                 runCell(spec);
+                // A child that ended with a dispatched, unsettled request (killed, crashed, uncertain reply) leaves a
+                // hold: the cell is recorded as stopped with that hold, which is kept; nothing is resent.
+                std::vector<std::string> left;
+                for (const auto& h : journal->heldRequests(reservationId))
+                    if (!accountedHolds.count(h)) left.push_back(h);
+                if (!left.empty()) {
+                    appendStoppedCell(o.record, spec.cellId, b.id, p.no, spec.arm, left);
+                    for (const auto& h : left) accountedHolds.insert(h);
+                    sink.write(OperatorRecord{b.id, cellsDone, cellsTotal, 0, "", "cell=" + spec.cellId + " stopped: held request"});
+                }
                 ++cellsDone;
             }
             nextPair = p.no + 1;
             writeRunJson(o, order, nextPair, blockStates);
         }
-        journal->releaseRemainder(res.reservationId);
+        journal->releaseRemainder(reservationId);
         appendBlockLine(o, b, "ended", "", "");
         sink.write(OperatorRecord{b.id, cellsDone, cellsTotal, 0, "", "block ended"});
         blockStates[b.id] = "ended";

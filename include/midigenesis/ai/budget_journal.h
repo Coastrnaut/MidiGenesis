@@ -18,6 +18,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <vector>
 #include <string_view>
 
 #include "midigenesis/core/platform.h"
@@ -71,6 +72,13 @@ struct JournalOptions {
     std::chrono::milliseconds lockWait{30000};
 };
 
+struct BlockState {
+    std::int64_t reserved = 0;
+    std::int64_t held = 0;
+    bool released = false;
+    std::vector<std::string> heldRequests;
+};
+
 class BudgetJournal {
 public:
     // journal.exists, journal.header_invalid, journal.lock_timeout, journal.io_*.
@@ -106,6 +114,9 @@ public:
     // Releases a block's unspent R; returns the released micros.
     Result<std::int64_t> releaseRemainder(const std::string& blockReservationId);
     Result<JournalReadOut> readOut();
+    // The replayed state of one block reservation: its unspent remainder, whether it was released, and its dispatched,
+    // unsettled requests (the holds a restart must keep; MG-1151 resume).
+    Result<BlockState> blockState(const std::string& blockReservationId);
 
     const std::filesystem::path& path() const { return path_; }
     int quarantinedAtOpen() const { return quarantinedAtOpen_; }

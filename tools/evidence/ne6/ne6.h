@@ -78,6 +78,8 @@ public:
     virtual Reservation reserveBlock(const std::string& pot, const std::string& blockId, const std::string& kind,
                                      std::int64_t amountMicros, std::int64_t verifiedHeadroomMicros) = 0;
     virtual void releaseRemainder(const std::string& reservationId) = 0;
+    // MG-1151: the dispatched, unsettled requests of a block (holds kept across a restart); throws on a replay failure.
+    virtual std::vector<std::string> heldRequests(const std::string& reservationId) = 0;
 };
 // The applied MG-1079 block-reservation surface, or nullptr while it is not in the tree (research D2 gap note).
 std::unique_ptr<BlockJournal> openBlockJournal(const Params& params);
@@ -97,6 +99,9 @@ struct CellSpec {
     std::string program;                        // cell child
     std::vector<std::string> args;
     double timeoutSeconds = 600.0;
+    // MG-1151: passed to the child in its environment (MG_NE6_JOURNAL, MG_NE6_BLOCK_RESERVATION, MG_NE6_KILL_AT); a
+    // child that books per-request holds uses the journal and the block reservation; the kill point is test-only.
+    std::string journalPath, blockReservation, killAt;
 };
 struct CellResult {
     std::string workspace;

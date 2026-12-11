@@ -83,6 +83,7 @@ struct Entry {
     I64 held = 0;      // part of H
     bool final = false;
     bool uncertain = false;
+    std::string parent;  // the block a request was dispatched in (empty for an own request)
 };
 
 struct State {
@@ -189,7 +190,7 @@ bool apply(State& s, const Json& j) {
         auto p = s.entries.find(parent);
         if (p == s.entries.end() || p->second.kind != "block" || s.entries.count(id) || p->second.reserved < a) return false;
         p->second.reserved -= a;
-        s.entries[id] = Entry{p->second.pot, "request", 0, a, false, false};
+        s.entries[id] = Entry{p->second.pot, "request", 0, a, false, false, parent};
         return true;
     }
     if (ev == "settle") {
@@ -625,6 +626,26 @@ Result<I64> BudgetJournal::releaseRemainder(const std::string& blockId) {
     auto a = appendLine(path_, st.value(), j, options_);
     if (!a) return R::fail(a.error().code, a.error().message);
     return rest;
+}
+
+Result<BlockState> BudgetJournal::blockState(const std::string& blockReservationId) {
+    using R = Result<BlockState>;
+    LockGuard g(lockName_, options_.lockWait);
+    if (!g.held()) return R(lockTimeout(path_).error());
+    auto st = replay(path_);
+    if (!st) return R::fail(st.error().code, st.error().message);
+    const State& s = st.value();
+    auto it = s.entries.find(blockReservationId);
+    if (it == s.entries.end() || it->second.kind != "block") return R::fail("journal.unknown_id", "no block reservation '" + blockReservationId + "'");
+    BlockState b;
+    b.reserved = it->second.reserved;
+    b.released = it->second.final;
+    for (const auto& [id, e] : s.entries)
+        if (e.parent == blockReservationId && !e.final && e.held > 0) {
+            b.held += e.held;
+            b.heldRequests.push_back(id);
+        }
+    return b;
 }
 
 Result<JournalReadOut> BudgetJournal::readOut() {
