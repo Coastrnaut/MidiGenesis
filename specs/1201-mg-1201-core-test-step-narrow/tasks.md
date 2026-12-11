@@ -26,6 +26,8 @@
 - [ ] T006 [US2] In cmake/gate.cmake add a core-step listing function: ctest -N of the core-release preset (all and filtered) and of the release preset; write both files; fail the step without running tests on a missing name; log "not run" on an empty release listing (FR-003, FR-004)
 - [ ] T007 [US2] In cmake/gate.cmake `_gate_waiver_inventory`, apply the step's include pattern for core-test-release (research R5)
 
+- [ ] T014 [US2] In tools/repo_check/checks/gate_evidence.cpp, narrow the preset's ctest -N list by a step's `-R` pattern before comparing; self-test: a narrowed core step passes, a missing filter-matching test is refused (FR-012)
+
 ## Phase 5: User Story 3 - The list and the filter cannot drift (P2)
 
 **Independent test**: governance.gate_core_step_dropped_list_selftest passes every planted case.

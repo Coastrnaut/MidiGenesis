@@ -56,6 +56,7 @@ specs/1201-mg-1201-core-test-step-narrow/
 ```text
 cmake/gate.cmake                                    core filter, -R on core-test-release, inventory/dropped files
 docs/lab/engineering/gates/core-step-dropped-tests.tsv   the dropped list
+tools/repo_check/checks/gate_evidence.cpp          verify narrows a list by a step's -R pattern (FR-012)
 tests/governance/gate_core_step/dropped_list.cmake  check (MODE=release|core|selftest)
 tests/governance/gate_core_step/gate_core_step.cmake registrations (one include line in tests/CMakeLists.txt)
 tests/governance/gate_core_step/planted/            self-test fixtures

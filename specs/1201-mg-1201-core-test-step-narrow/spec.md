@@ -158,6 +158,10 @@ in the Release suite; the checks fail with the name.
   mg_core link check MUST stay unchanged.
 - **FR-010**: The default step commands fixture of the gate workflow test MUST be updated so the recorded
   core-test-release command carries the core filter; no other recorded command changes.
+- **FR-012**: `mg_repo_check gate-evidence verify` with a ctest -N list MUST compare a step whose recorded command
+  carries an include pattern (`-R <rx>`) with the preset's list narrowed by that pattern, so the narrowed core step is
+  not reported as missing the dropped tests; its self-test MUST hold a narrowed step that passes and one with a missing
+  filter-matching test that is refused.
 - **FR-011**: The CLAUDE.md gate-steps wording is not edited on this branch; the spec records that it needs an
   owner-amendment note written by the lead only after the owner confirms in the lead session.
 
