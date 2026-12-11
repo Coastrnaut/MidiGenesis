@@ -17,6 +17,25 @@ every take, offsets exact in ticks, identity exact, receipt from MG-1157; resear
 the take-lane fixtures. Owner rules: no manual DAW steps; the REAPER install and licence are owner-gated (allocation
 table E); no "tested in Live" claims.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: How does the host learn the take layout, given that a MIDI file has no take lanes? → A: MidiGenesis writes one MIDI
+  file per take source plus a small sidecar file `takes.json` (lane, offset in ticks, source file, source content hash,
+  ticks per quarter note); the scripted host step reads the sidecar to place the takes; the sidecar is a `writer`
+  output in the receipt.
+- Q: What is the aligned fixture? → A: One part with three takes of distinct note content at 480 ticks per quarter note:
+  offsets 0, 480 (one quarter) and 1,927 (one 4/4 bar plus 7 ticks, off the grid); the planted fixtures shift the third
+  take by one tick, and swap the sources of takes one and two.
+- Q: How is a take's source identity read back from the host? → A: The host script computes the sha256 of the item's note
+  list in the same canonical form MidiGenesis uses for the source (pitch, channel, onset, duration, velocity sorted),
+  never from file or item names, which the host may change.
+- Q: What if two takes have identical content? → A: Identity is then ambiguous: the comparison reports
+  `not_run (ambiguous identity)` for those takes instead of guessing; fixtures use distinct content.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the lead (Windows operator), who runs the scripted host step, and research (RP-218 C6), who compares
@@ -98,6 +117,15 @@ for C6.
   receipt and fail on the planted offset and identity-swap receipts.
 - **FR-007**: The fixture step MUST write the aligned fixture and the two planted-failure fixtures with sha256 values.
 - **FR-008**: A planted-receipt test MUST run without a host on every platform.
+
+- **FR-009**: MidiGenesis MUST write one MIDI file per take source and a sidecar `takes.json` (lane, offset ticks,
+  source file, source content hash, ticks per quarter note); the scripted host step places takes from the sidecar,
+  which the receipt lists as a `writer` output.
+- **FR-010**: The aligned fixture MUST have three takes of distinct content at 480 ticks per quarter note with offsets
+  0, 480 and 1,927; the planted fixtures MUST shift the third take by one tick and swap the sources of takes one and two.
+- **FR-011**: The host script MUST compute source identity as the sha256 of the item's canonical sorted note list, never
+  from names.
+- **FR-012**: Takes with identical content MUST be reported `not_run (ambiguous identity)`.
 
 ### Key Entities
 
