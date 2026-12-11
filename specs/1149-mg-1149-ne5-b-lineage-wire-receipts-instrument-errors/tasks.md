@@ -17,9 +17,9 @@ MidiGenesis-out or out/r6-holdout; no network, no provider, no paid command.
 
 ## Phase 1: Setup
 
-- [ ] T001 Read MG-1148's merged plan and sources; record the final endpoint target name, main dispatcher entry and identity-hash function in plan.md "Structure Decision" (replace the working name `mg_oracle_ne5` everywhere in this folder's docs if it differs) in specs/1149-mg-1149-ne5-b-lineage-wire-receipts-instrument-errors/plan.md
-- [ ] T002 [P] Add byte copies of q10-rule-v2.md and q10-cases-v2.md from `origin/research/paper` (commit 430ab711d) and write Q/inputs/SOURCE.md naming path, commit and sha256 (`01ad3410ab8058f9ff618e9e42df12848422c3bb3e2080fc192f0a021609cdf3`, `fdf8cb3a5a8de0cf87eca7506318e5df2fbd14e90db223363e20ce2da8107263`) in tests/oracles/ne5/q10/inputs/
-- [ ] T003 Compare MG-1134's fixed record field list with contracts/q10-input-records.md; fill its "MG-1134 field map" section (rename map only); if MG-1134 lacks a field NE5' needs, raise it to the lead as an MG-1134 sidecar acceptance gap and stop implement until resolved, in specs/1149-mg-1149-ne5-b-lineage-wire-receipts-instrument-errors/contracts/q10-input-records.md
+- [X] T001 Read MG-1148's merged plan and sources; record the final endpoint target name, main dispatcher entry and identity-hash function in plan.md "Structure Decision" (replace the working name `mg_oracle_ne5` everywhere in this folder's docs if it differs) in specs/1149-mg-1149-ne5-b-lineage-wire-receipts-instrument-errors/plan.md
+- [X] T002 [P] Add byte copies of q10-rule-v2.md and q10-cases-v2.md from `origin/research/paper` (commit 430ab711d) and write Q/inputs/SOURCE.md naming path, commit and sha256 (`01ad3410ab8058f9ff618e9e42df12848422c3bb3e2080fc192f0a021609cdf3`, `fdf8cb3a5a8de0cf87eca7506318e5df2fbd14e90db223363e20ce2da8107263`) in tests/oracles/ne5/q10/inputs/
+- [X] T003 Compare MG-1134's fixed record field list with contracts/q10-input-records.md; fill its "MG-1134 field map" section (rename map only); if MG-1134 lacks a field NE5' needs, raise it to the lead as an MG-1134 sidecar acceptance gap and stop implement until resolved, in specs/1149-mg-1149-ne5-b-lineage-wire-receipts-instrument-errors/contracts/q10-input-records.md
 
 ## Phase 2: Foundational (blocking prerequisites)
 

@@ -189,3 +189,5 @@ tests/fixtures/scoped/** -text
 # CR-11 coverage index: research's byte-exact copy; its SHA-256 in docs/lab/engineering/backlog/README.md
 docs/lab/engineering/backlog/coverage-index.tsv -text
 tests/analysis/listening/fixtures/draw_codes/** -text
+# MG-1149 NE5' Q10 fixtures: research input copies, answer bytes and records are pinned by sha256 (byte-exact)
+tests/oracles/ne5/q10/** -text
