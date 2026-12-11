@@ -170,7 +170,8 @@ collects its output until it ends.
 - **FR-007**: The invoker MUST write the prompt to the child's standard input and close it, read the child's output
   until it ends, and enforce a wall-clock limit (`cli.timeout`), an idle limit reset by each output byte
   (`cli.idle_timeout`), an output size limit of 64 MiB (`cli.output_too_large`) and caller cancellation
-  (`cli.cancelled`, polled at least every 100 ms), stopping only the child it started.
+  (`cli.cancelled`, polled at least every 100 ms), stopping only the child it started. Defaults: wall clock 600 s,
+  idle 120 s; a caller may set both.
 - **FR-008**: The run result MUST report: started, exit code, output bytes, the end reason (exited, timeout, idle
   timeout, cancelled, output too large, start failed), elapsed milliseconds, the command line, the child environment's
   variable names (no values), the cell folder path, and `max_turns` / `effort` control (passed or not controlled by CLI).
@@ -201,8 +202,9 @@ collects its output until it ends.
 
 ## Assumptions
 
-- Claude Code in print mode reads the user prompt from standard input when no prompt argument is given.
-- `--settings` accepts a JSON string (help text: "Settings file or JSON string").
+- Claude Code in print mode reads the user prompt from standard input when no prompt argument is given (help text of
+  2.1.332: `-p, --print` "useful for pipes"); confirmed on the first dev-fixture cell.
+- `--settings` accepts a JSON string (help text of 2.1.332: "Settings file or JSON string to load more settings from").
 - The exact isolation variable names come from research amendment v2 section 3 (official docs checked 2026-12-11);
   `DISABLE_AUTOUPDATER` follows the gap analysis (turn auto-update off for the run).
 
