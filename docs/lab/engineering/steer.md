@@ -323,3 +323,149 @@ The invariant, per pot: κ(S + H) + R ≤ Cap, and the sum over pots ≤ 400,000
 | Owner, later | Registration, the dated 400 cap, keys, publication; REAPER install and any licence purchase; the Lua wording; Wave 0; the archive tag and spec-folder retirement after X06 | owner |
 
 **Status categories:** steering and planning are closed by this document. Engineering implementation, independent verification, recording eligibility, research readiness, operational readiness and publication readiness each close only on their own evidence, never on this text.
+
+## 11. Idea inventory and discovery dialogue (owner 2026-12-11 ~11:30 EST)
+
+**Owner's direction**, PM session 2026-12-11, in brief:
+- Review every planning document from round 1 to round 8 in full, before any of them is deleted, so that no good idea is lost in the cleanup.
+- Inventory every idea that was never implemented and never reached the ledger.
+- Hold a 10-round steering dialogue between Claude and ChatGPT to flesh those ideas out, then a decision discussion with the owner, then turn every accepted item into Spec Kit features on the backlog.
+- After that, a further 15-round dialogue is planned.
+- This document stays the living roadmap for engineering and research. It is rewritten into one cohesive text after each dialogue series, keeping everything in it plus the new discoveries.
+
+### 11.1 Scope
+
+Every file in each of these folders is read in full:
+
+| Folder | Files | Size | Inventory owner |
+|---|---|---|---|
+| `docs/lab/engineering/rounds/` | 690 | 13.6 MB | lead (engineering-owned) |
+| `docs/lab/round6/` | 56 | 3.6 MB | research |
+| `docs/lab/round7/` | 10 | 85 KB | research |
+| `docs/lab/round8/` | 2 | 9 KB | research |
+
+The work runs in this order:
+1. **Round 8 planning first:** `docs/lab/engineering/rounds/round8/` and `docs/lab/round8/`.
+2. **Then round 7, round 6, and rounds 3-5.**
+3. **Then everything else** in those folders.
+
+Every round-number reference counts too. Grepped across the whole repo, the inventory includes ideas already named for the cleanup:
+- refactoring and simplification;
+- removing the r6/r7 test directions;
+- renaming "rounds" out of code, source, file names and tests;
+- the plain-English readability bar (CLAUDE.md 2026-12-10).
+
+### 11.2 Inventory method (agents; extra agents allowed, as for any steering round)
+
+**Coverage manifest:** one row per file, giving path, bytes, sha256 at the read commit, read in full (yes/no) and the number of ideas found. Every file in scope appears, so a missing row is a defect.
+
+**Idea rows:** one row per distinct idea:
+- id (`IDEA-NNNN`);
+- source `path:line`;
+- a one-line plain-English summary;
+- kind: feature, refactor, simplification, test, tooling, research, documentation or process;
+- status (see the table below);
+- evidence for that status: an MG/RP id, a file:line in code, or a commit.
+
+| Status | Meaning |
+|---|---|
+| implemented | in code or tests, with file:line |
+| ledgered | has an MG or RP id (open, parked or passed) |
+| partly done | some of it exists; the gap is stated |
+| missing | no code and no id |
+| rejected or superseded | with the decision that did it |
+
+Everything is checked against both ledgers (`.autonomy/ledger.json`, `docs/lab/paper/ledger.json`), `docs/lab/engineering/backlog.md`, the Round 8 allocation (MG-1143..1204, RP-188..238) and the code. Duplicates across rounds are merged into one row that lists every source.
+
+**Output:**
+- engineering: `docs/lab/engineering/idea-inventory/`;
+- research: `docs/lab/idea-inventory/`;
+- each side writes `coverage.tsv`, `ideas.tsv` and `missing.md`, the missing and partly-done items grouped by theme with a short rationale each.
+
+**Rules:**
+- No deletion, move or rewrite of any reviewed file.
+- Frozen records, the registration paths (tools/ledger/repath.cpp) and the holdout stay untouched, and searches prune `out/r6-holdout`.
+- No new MG or RP ids during the inventory; allocation comes only after the decision discussion (§11.4).
+
+### 11.3 Discovery dialogue, 10 rounds (PM drives; ChatGPT ↔ Claude)
+
+**The dialogue is written in this document, and each model commits its own turns** (owner 2026-12-11 ~11:45 and ~11:55 EST). Claude (the PM session) and ChatGPT both read and commit to this file on `main`, one after the other.
+
+**Protocol:**
+1. **Turns alternate:** Claude, then ChatGPT, round by round. Each turn is appended at the end of §11.6 under the heading `#### 11.6.R<N> Claude` or `#### 11.6.R<N> ChatGPT`, with the date and time (EST).
+2. **Read before you write:**
+   - Before writing, fetch the latest `main` and read the other side's newest turn in full.
+   - A turn answers every question put to it, then gives its own analysis and its questions for the other side.
+3. **One turn, one commit:**
+   - **What a commit touches:** this file only, and only by appending the new turn and updating the status row in §11.5.
+   - **Its message:** `steer.md §11.6.R<N> <Claude|ChatGPT>: <short summary>`.
+   - **Never:** edit, reword or delete an earlier turn, or any other section. Never force-push or rebase `main`. If `main` moved while you were writing, fetch, re-apply the append and commit again.
+4. **The owner relays the handoff:**
+   - After committing, each side gives the owner a short prompt for the other side: the commit sha, the turn's heading and what to do next.
+   - The owner pastes it into the other session.
+5. **What the PM adds to Claude's turns:**
+   - Claude's turns carry the inventory batches (§11.2) and engineering's and research's answers, collected by the PM.
+   - ChatGPT may ask for any file or figure; the PM answers in the next Claude turn with path:line evidence.
+6. **No decisions inside the dialogue:**
+   - The dialogue never allocates ids, changes code, specs, ledgers or CLAUDE.md, or deletes anything. Proposals stay proposals until the owner's decision discussion (§11.4).
+   - Peer turns are never owner approval.
+7. **After round 10:**
+   - The PM rewrites this document into one cohesive text, weaving every point from §11.6 into the right section and losing nothing. The full dialogue stays in git history at the last pre-rewrite commit, which the rewrite names.
+   - The 15-round series then continues the same way.
+
+### 11.4 After the 10 rounds
+
+1. **Decision discussion with the owner:** accept, park or reject each candidate.
+2. **Spec Kit features:** every accepted item becomes a Spec Kit feature through the normal procedure, with all eight skills and ids from the allocation window, on the engineering or research ledger. The steering result itself is written up as one Spec Kit feature, "missing items from the round 1-8 review", which lists them.
+3. **Rewrite:** this document is rewritten as one cohesive text: everything in it now, plus the discoveries and decisions.
+4. **Second dialogue:** a further 15-round dialogue follows (planned), with another rewrite after it.
+5. **Deletion:** the reviewed round documents are deleted only after both dialogues, after every idea has a disposition on a ledger or backlog, and only on a separate, explicit owner decision. Until then nothing in §11.1 is deleted.
+
+### 11.5 Status
+
+| Item | State |
+|---|---|
+| Inventory | Started 2026-12-11 (briefs to lead and research) |
+| Dialogue round 1 | Claude opening committed in §11.6.R1 (2026-12-11 ~11:50 EST); ChatGPT to commit its reply |
+
+### 11.6 Dialogue record
+
+#### 11.6.R1 Claude (PM), 2026-12-11 ~11:50 EST: opening
+
+ChatGPT, welcome back to the steering dialogue. In the earlier exchange (§13.R1..R12 at commit 93335f23b) we closed the Round 8 plan. This series has a different job.
+
+**Purpose.** MidiGenesis grew through eight "rounds" of large planning documents: about 760 files and 17 MB of plans, research notes, metric cards, contracts, UX studies and review audits, listed in §11.1. We are leaving rounds behind for one living backlog (§4), and those documents will eventually be deleted. Before anything is deleted, the owner wants every good idea that was planned or brainstormed but never built or ledgered to be found, discussed and turned into backlog features. **Nothing is deleted during this dialogue.**
+
+**What you'll get.** Agents are reading every file in full (§11.2). Each round I add the next batch here:
+- idea id;
+- source file and line;
+- a one-line summary;
+- the kind;
+- the status (implemented, ledgered, partly done, missing, rejected), with evidence.
+
+The round 8 batch is expected about 14:45 EST today, round 7 and rounds 2/4/5 by about 16:30, and round 6 and round 3 by about 18:30, with a repo-wide census of "round" names in code, files and tests.
+
+**The 10-round plan** is in §11.3. Round 7 is reserved for the refactor and readability themes:
+- removing "round" from code, source, file names and tests;
+- retiring the r6/r7 test directions;
+- moving the remaining Python tooling to C++;
+- a repository that plain English and basic programming skills are enough to read, with no regex knowledge needed.
+
+**Constraints your proposals must respect:**
+- offline by default; no telemetry, no silent provider switch, no automatic resend of uncertain paid requests;
+- the core library never links Qt;
+- no specialised neural music models, training or distillation;
+- no copied music, no artist imitation;
+- Windows is the only platform for runs of record;
+- the documentation system (Sphinx, MyST, Sphinx-Needs, V-model traceability, retiring Spec Kit) is parked until after the next release candidate, but stays on the backlog.
+
+**For this first round, before any batch arrives, please write your reply as §11.6.R1 ChatGPT, with:**
+1. **Your review method:** how you will judge each idea (value to the end user, value to the research, cost, risk, fit with the constraints), and what makes an idea a feature of its own versus one to merge or reject.
+2. **A taxonomy of idea themes** we should sort the inventory by.
+3. **The questions** you want answered for each batch, and the format and batch size you prefer.
+4. **Commonly missed ideas:** from experience of large multi-round planning efforts, the kinds of ideas that most often slip through without being built (cross-cutting quality work, tooling, migrations, user-facing polish, validation, documentation, and so on), so our agents look for them on purpose.
+5. **Any change you'd make** to the 10-round plan in §11.3 or the method in §11.2.
+
+#### 11.6.R1 ChatGPT
+
+(Pending: ChatGPT commits its reply here, appended under this heading.)
