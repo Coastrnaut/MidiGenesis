@@ -13,7 +13,7 @@ R-IDEA-21710	docs/lab/paper/evidence/literature/redteam-C04.json:603,851-852:w4-
 R-IDEA-21711	docs/lab/paper/evidence/literature/redteam-C04.json:603,851:w4-s17	b:new	-
 R-IDEA-21712	docs/lab/paper/evidence/literature/redteam-C04.json:100:w4-s17	b:new	-
 R-IDEA-21713	docs/lab/paper/evidence/literature/redteam-C05.json:99,379-380,945:w4-s17	b:MG-804	MG-804
-R-IDEA-21714	docs/lab/paper/evidence/literature/redteam-C05.json:99,368:w4-s17	b:MG-1196	-
+R-IDEA-21714	docs/lab/paper/evidence/literature/redteam-C05.json:99,368:w4-s17	a:MG-1196	-
 R-IDEA-21715	docs/lab/paper/evidence/literature/redteam-C05.json:99,362,379-380:w4-s17	b:MG-809	-
 R-IDEA-21716	docs/lab/paper/evidence/literature/redteam-C05.json:99,360:w4-s17	b:MG-803	propose:add wrong-fact tool cells to tool-grounding studies (E47 or successor)
 R-IDEA-21717	docs/lab/paper/evidence/literature/redteam-C05.json:385,582-583:w4-s17	b:MG-1059	-
