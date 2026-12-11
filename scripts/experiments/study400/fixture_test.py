@@ -22,6 +22,17 @@ MODEL = "claude-opus-5-5"
 OLD, LATE = 1796922000, 1797008400  # 2026-12-10 12:00 EST and 2026-12-11 12:00 EST
 T_CUT = "2026-12-11T00:00:00-05:00"
 failures = []
+# ruling 143 exclusions: these requests count in n, effort and output_tokens, never in latency_ms
+LATENCY_EXCLUSIONS = "".join(json.dumps(x) + "\n" for x in (
+    {"event": "dispatch", "id": 2, "model": MODEL},
+    {"event": "result", "id": 2, "ok": False, "output_tokens": 0, "wall_ms": 1, "failure_kind": "consent_required", "failed_before_sending": True},
+    {"event": "dispatch", "id": 3, "model": MODEL},
+    {"event": "result", "id": 3, "ok": False, "output_tokens": 0, "wall_ms": 999999, "failure_kind": "timeout", "failed_before_sending": False},
+    {"event": "dispatch", "id": 4, "model": MODEL},
+    {"event": "result", "id": 4, "ok": False, "output_tokens": 0, "wall_ms": 888888, "failure_kind": "cancelled", "failed_before_sending": False},
+    {"event": "song_total", "wall_ms": 777777},
+    {"event": "window", "id": 1, "wall_ms": 666666},
+))
 
 
 def check(name, ok):
@@ -87,7 +98,7 @@ def build(root, negative):
         "midi-production/P5/r01/wire.jsonl": wire(1, 1400, 24000),
         "reserve-build/v2-evidence/ref-8555/s1/out/wire.jsonl": wire(1, 1500, 25000),
         "reserve-build/8555d5e46/defaults-identity/absent/out/wire.jsonl": wire(1, 1600, 26000, model="local-qwen"),
-        "rc1/offline/E44-r2-analysis/x/wire.jsonl": wire(1, 1700, 27000),
+        "rc1/offline/E44-r2-analysis/x/wire.jsonl": wire(1, 1700, 27000) + LATENCY_EXCLUSIONS,
         # ruling 141: a named (d) lane whose run records the frozen binary is (a), flagged
         "reserve-build/v2-evidence/ref-8555/s2/out/wire.jsonl": wire(1, 600, 12000),
         "reserve-build/v2-evidence/operator-binary.log":
@@ -227,10 +238,18 @@ def main():
     check("B3: published values are section 21's only",
           sorted(profile) == ["effort_counts", "fallback_used", "latency_ms", "log", "n", "output_tokens", "schema"]
           and profile["log"]["fields_read"] == ["output_tokens", "latency_ms", "effort"])
-    check("extraction n = 15 requests of the model (local model left out)", profile["n"] == 15)
-    check("extraction nearest-rank percentiles", profile["output_tokens"] == {"p50": 1100, "p90": 2000, "p99": 3000})
-    check("B3: latency_ms not in the logs (they carry wall_ms) is absent, never renamed", profile["latency_ms"] == "absent")
-    check("extraction effort counts, missing effort = absent", profile["effort_counts"] == {"absent": 10, "high": 1, "medium": 4})
+    check("extraction n = 18 requests of the model (local model left out; excluded-latency requests still counted)", profile["n"] == 18)
+    check("extraction nearest-rank percentiles (output_tokens, failed requests included)",
+          profile["output_tokens"] == {"p50": 1000, "p90": 2000, "p99": 3000})
+    check("ruling 143: latency_ms := wall_ms of answered result rows", profile["latency_ms"] == {"p50": 21000, "p90": 30000, "p99": 40000})
+    check("ruling 143 exclusion: failed_before_sending row (wall_ms 1) left out of latency", profile["latency_ms"]["p50"] != 1 and 1 not in profile["latency_ms"].values())
+    check("ruling 143 exclusion: timeout row (wall_ms 999999) left out of latency", 999999 not in profile["latency_ms"].values())
+    check("ruling 143 exclusion: cancelled row (wall_ms 888888) left out of latency", 888888 not in profile["latency_ms"].values())
+    check("ruling 143 exclusion: song and window wall_ms totals left out", not {777777, 666666} & set(profile["latency_ms"].values()))
+    check("ruling 143: the log prints the mapping's source and definition",
+          profile["log"]["latency_ms_mapping"]["source_and_definition"] == "tests/tools/real_validation.cpp:472-474,517 at 3190b5597: one"
+          " non-streamed HTTP POST, client-side end-to-end (DNS/TLS/JSON included), retries and rollover outside the timer")
+    check("extraction effort counts, missing effort = absent", profile["effort_counts"] == {"absent": 13, "high": 1, "medium": 4})
     check("no fallback when n > 0", profile["fallback_used"] is False and "fallback" not in profile)
     rc, _ = run("extract_profile.py", "--repo", repo, "--manifest", results + "/manifest.txt", "--model", "no-such-model", "--out", results + "/zero.json")
     zero = json.load(open(results + "/zero.json", encoding="utf-8"))

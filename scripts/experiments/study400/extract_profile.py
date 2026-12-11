@@ -5,8 +5,13 @@ Its sha256 (git blob) goes into H1 before it runs. It reads the H1 manifest (man
 listed file at the manifest's pinned output-repository commit, only the fields design section 21 item 1 names, for
 every request of the study's model id, pooled, with no status, lane, arm, brief, effort or outcome filter:
   output_tokens, latency_ms, effort
-A field that a request's lines do not carry under exactly that name is "absent"; nothing is renamed or inferred from
-another field or file (research ruling 139 item 4).
+A field that a request's lines do not carry is "absent"; nothing is inferred from another field or file (research
+ruling 139 item 4), with ONE named mapping (research ruling 143, trace C:/GIT/MidiGenesis-tmp/study400/wall_ms-trace.md):
+  latency_ms := wall_ms of wire.jsonl event:"result" rows only. Source and definition: LATENCY_SOURCE below.
+  Excluded from latency_ms: result rows with failed_before_sending true, result rows whose failure_kind is "timeout"
+  or "cancelled", and every other wall_ms field (song, window or run totals; any row that is not event:"result").
+  These exclusions read "failed_before_sending" and "failure_kind" of result rows for latency only; the request still
+  counts in n, in effort and in output_tokens.
 
 Which lines form one request: a dispatch line whose "model" is the study's model id opens a request; the next result
 line with the same "id" in the same file belongs to it. "event", "id" and "model" are read only for that.
@@ -37,6 +42,9 @@ import subprocess
 import sys
 
 FIELDS = ("output_tokens", "latency_ms", "effort")
+LATENCY_SOURCE = ("tests/tools/real_validation.cpp:472-474,517 at 3190b5597: one non-streamed HTTP POST, client-side"
+                  " end-to-end (DNS/TLS/JSON included), retries and rollover outside the timer")
+LATENCY_EXCLUDED_KINDS = ("timeout", "cancelled")
 
 
 def git(repo, *args):
@@ -52,6 +60,10 @@ def committed_self_sha256():
         if f.read() != blob:
             sys.exit("this script differs from its committed blob at HEAD; commit it (eol=lf) before running")
     return hashlib.sha256(blob).hexdigest()
+
+
+def is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def nearest_rank(values, p):
@@ -98,9 +110,11 @@ def main():
                 effort[value] = effort.get(value, 0) + 1
                 open_requests[line.get("id")] = True
             elif line.get("event") == "result" and open_requests.pop(line.get("id"), None):
-                for name in values:
-                    if isinstance(line.get(name), (int, float)) and not isinstance(line.get(name), bool):
-                        values[name].append(line[name])
+                if is_number(line.get("output_tokens")):
+                    values["output_tokens"].append(line["output_tokens"])
+                latency_excluded = line.get("failed_before_sending") is True or line.get("failure_kind") in LATENCY_EXCLUDED_KINDS
+                if is_number(line.get("wall_ms")) and not latency_excluded:
+                    values["latency_ms"].append(line["wall_ms"])
 
     profile = {
         "schema": "study400.g1_profile/2",
@@ -110,6 +124,12 @@ def main():
             "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
             "model": a.model,
             "fields_read": list(FIELDS),
+            "latency_ms_mapping": {
+                "latency_ms": "wall_ms of wire.jsonl event:result rows only (research ruling 143)",
+                "source_and_definition": LATENCY_SOURCE,
+                "excluded": ["result rows with failed_before_sending true", "result rows with failure_kind timeout or cancelled",
+                             "every other wall_ms field (song, window or run totals; rows other than event:result)"],
+            },
         },
         "n": n,
         "effort_counts": dict(sorted(effort.items())),
