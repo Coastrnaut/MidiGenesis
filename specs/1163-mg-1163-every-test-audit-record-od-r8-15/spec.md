@@ -165,7 +165,8 @@ unknown audit row id fails the check.
 - **SC-002**: Regeneration changes 0 bytes of existing rows' ids and review columns.
 - **SC-003**: 100% of planted defects (missing, duplicate, empty column, unsigned, unknown tier reference) fail the check
   with the item named.
-- **SC-004**: At delivery the table has a row for 100% of the real census pairs; signing them all is review work tracked
+- **SC-004**: At delivery the table has a row for 100% of the real census pairs of the gate's configurations (Release
+  and core Release); signing them all is review work tracked
   by the check, not by this feature's delivery.
 
 ## Assumptions
