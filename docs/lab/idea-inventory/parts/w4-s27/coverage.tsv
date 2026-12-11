@@ -7,3 +7,19 @@ docs/lab/paper/evidence/literature/screening-C03.csv	20376	241baf87b40d6c0ff7757
 docs/lab/paper/evidence/literature/screening-C04.csv	17380	dae5d7c0b021362fee44a6ac9c055f41fcc5feb2d91e824e4306c08e8be9a47b	yes (87 lines, every row read)	4
 docs/lab/paper/evidence/literature/screening-C05.csv	15093	14193854edc05a2d44b01790fd5477ef91e1ac2cab623f8a5791faafaf5e48c8	yes (70 lines, every row read)	3
 docs/lab/paper/evidence/literature/screening-C06.csv	14730	360fb9b07b139c6bbf8c96f477988248a14d8adaa168309f9d44b4f05dfed3bf	yes (75 lines, every row read)	3
+docs/lab/paper/evidence/literature/screening-C07.csv	10695	c562017ebb96503b397a213d870f0b6abdb8be58b19c42a2e2e9c9fe57ee832d	yes (63 lines, every row read)	2
+docs/lab/paper/evidence/literature/screening-C08.csv	9728	504651a25f05c45abbb502e00447abfbf58616dddcc7903d503d348c111748c9	yes (48 lines, every row read)	2
+docs/lab/paper/evidence/literature/screening-C09.csv	13658	79848fda79c97663604ef4233b7c400761d86ded1aea1cb6d91340d870d9b31c	yes (62 lines, every row read)	1
+docs/lab/paper/evidence/literature/screening-C10.csv	10624	21337f0f62875e184b44e90d72b30b9bd20f4ad14266a7590d5e5df4bcbb75d8	yes (48 lines, every row read)	3
+docs/lab/paper/evidence/literature/screening-C11.csv	11411	0a40aad3bb85dd3346a495969503f072c90706015fb51f1a0182ce26a842135c	yes (51 lines, every row read)	3
+docs/lab/paper/evidence/literature/screening-C12.csv	10227	95ae9539cc83acae979d9bf41b074e20bb7f11b2a42341c39a78f64d1991c664	yes (54 lines, every row read)	2
+docs/lab/paper/evidence/literature/screening-C13.csv	10637	312f34408db30927c5356750beb8d8ed4d1849e92ffda2273d8c434077673aa2	yes (56 lines, every row read)	3
+docs/lab/paper/evidence/literature/screening-C14.csv	13515	aa49da58d5ad602d15ee0184fd7acc3f2c130496ddfdcf3b4af9d8b902df31ca	yes (54 lines, every row read)	3
+docs/lab/paper/evidence/literature/screening-C15.csv	10383	382c78f5cbad2f9e55027ffcecd9e14bba45ba40065592f0186fb6acbe15faca	yes (49 lines, every row read)	2
+docs/lab/paper/evidence/literature/screening-C16.csv	10494	72ac788e406d0ff621630b7893be2624289bb4a31714888dcf652c8b2639f890	yes (53 lines, every row read)	1
+docs/lab/paper/evidence/literature/screening-C17.csv	12412	359f06b7b62e7119a80d28668d9466255ea9c59a1835b57cd2e76960af3255bc	yes (57 lines, every row read)	2
+docs/lab/paper/evidence/literature/screening-C18.csv	8120	5aa9beab2c32156523096b2c68daefd513888cd77d09e62e53f155f971015dd4	yes (42 lines, every row read)	2
+docs/lab/paper/evidence/literature/screening-C19.csv	13964	9b54cc7e67b849f1aea5ef3ab2157d734301971c8d6e3154c7eb72109492391b	yes (61 lines, every row read)	2
+docs/lab/paper/evidence/literature/screening-C20.csv	14348	00a9b1318a3a3380d3fe9a42819d761d53af1625ee7876a9d1e4279298176d65	yes (71 lines, every row read)	3
+docs/lab/paper/evidence/literature/screening-redteam-C01-R3R4.csv	75834	c3b0a588fbc6849b856dd53922a94a15f7367b56c4db8833b1b3aa9797ef5242	yes (426 lines, every row read; 3 long rows read in full)	0
+docs/lab/paper/evidence/literature/screening-redteam-C01.csv	94868	832d6396564e9b4b3c34588b799fce36ed6988e9375291556ce1527e9a1c6f97	yes (590 lines, every row read)	1
