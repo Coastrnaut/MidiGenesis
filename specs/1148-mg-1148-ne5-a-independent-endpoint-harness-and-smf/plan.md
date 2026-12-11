@@ -1,113 +1,122 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: NE5' a, independent endpoint harness and SMF multiset
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/specs-w1148` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1148-mg-1148-ne5-a-independent-endpoint-harness-and-smf/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+MG-1148 delivers slices E1 and E2 of steer §6 NE5'. E1: a new independent oracle program `mg_oracle_ne5`, built with
+`mg_add_oracle_target` from standard C++20 sources under `tests/oracles/ne5/` plus the independent SMF reader and
+reporting pairing of MG-1037 (`tests/oracles/fileformat/smf.cpp`, `tuples.cpp`, `sha256.cpp`) and the oracle family's
+own JSON reader (`tests/oracles/metric_family/json.cpp`). It links no product library, has no product include
+directory and includes no product header. Independence is enforced three ways: a configure-time check in
+`tests/oracles/ne5/Register.cmake` that stops configuration when the endpoint's link closure or include directories
+reach a product library (`mg_*`, Qt) or a product include path; the existing `governance.oracle_independence` test,
+which now also requires `target=mg_oracle_ne5` in the real list and detects one more planted variant
+(`mg_oracle_planted_ne5`); and a new `ne5.link_check` test that configures two tiny planted CMake projects (no compiler,
+`LANGUAGES NONE`) whose NE5'-like target links a stand-in `mg_core` or names the product include folder, and expects
+configuration to fail naming it. Every report carries an endpoint identity hash: sha256 over the binary's sha256 and
+the sha256 of a sorted source manifest (`mg_oracle_ne5.sources`, written beside the binary by a POST_BUILD step).
+
+E2: `mg_oracle_ne5 --song <song.json> --out <dir>` parses the exported SMF with the oracle reader, pairs notes in
+reporting mode (velocity 0 is note-off, first in first out per channel and key), maps each track by its name through
+the song's role map, and writes the multiset of canonical events (role, channel, track, on tick, off tick, pitch,
+velocity) with multiplicity in raw source ticks to `<song_id>.multiset.tsv`, plus `<song_id>.ne5.json` (endpoint
+hash, input sha256 values, failures, verdict). It fails the song with named codes for a missing window, a missing
+record, an empty role-mapped track, unclosed or unmatched notes, an unmapped role, an ambiguous track name and an
+oracle refusal (with byte offset). The CTest `ne5.independent_multiset` runs hand-typed fixtures against hand-written
+expected outputs and the planted failure cases. No product code, provider, network or study data is involved.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (standard library only), CMake 3.25+ script mode for tests
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: the independent oracle sources of MG-1037 (`smf.cpp`, `tuples.cpp`, `sha256.cpp`) and
+`metric_family/json.cpp`; `mg_oracle_smf --hex2mid` to turn hand-typed hex listings into fixture `.mid` files once
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files only: hand-typed fixtures under `tests/oracles/ne5/contract/`, reports in a CTest work folder
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `ne5.independent_multiset`, `ne5.link_check`; updated `governance.oracle_independence`
+(8/8 planted cases); unchanged `oracle.smf_contract` and `governance.r6_oracle_smf_parity` (SC-005)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 MSVC (record), Linux and macOS development builds (standard C++ only, no seams)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: independent test oracle (command-line program inside the test tree)
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: each fixture song under 1 s; whole test under the 300 s timeout used by the oracle tests
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: never links mg_core or any `mg_*`/Qt library; no product include path or header; no network, no
+provider; reads only the paths named on its command line; writes only into `--out`; never overwrites a report;
+refuses input or output paths with a `MidiGenesis-out` or `r6-holdout` path component; fixture-only in this feature
+(no study cell is ever an input before its last end record, design v6.9 §11)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 3 hand fixtures, 9 planted cases, about 600 lines of C++ and 250 lines of CMake
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+| Principle | Check | Status |
+|---|---|---|
+| I Native toolchains | C++20 + CMake target in the normal test tree; builds on the Windows record preset and the Linux/macOS presets with no `_WIN32` code | PASS |
+| II Offline, deterministic core | mg_core untouched; the endpoint is offline and deterministic (no time or random values in reports; SC-004) | PASS |
+| III Modular, safe integrations | no provider, network or download; endpoint is a separate test program | PASS |
+| IV Verified MIDI correctness | strengthens independent parsing: malformed files are refused with the oracle's byte offset (US2 AS4) | PASS |
+| V Test-first evidence | hand-written expected outputs and planted cases are written before the code (tasks order); tests fail without the endpoint | PASS |
+| VI No unsupported claims | fixture results only; no Q10 verdict on study songs is claimed by this feature | PASS |
+| VII Provenance, privacy | no third-party code, no personal data; fixtures hand-typed | PASS |
+| Scope rules (CLAUDE.md) | no Python; tooling is C++/CMake; core stays Qt-free; frozen bin-root, freeze worktree, reserve binaries and MidiGenesis-out folders untouched | PASS |
+
+Post-design re-check (after Phase 1): PASS, no violations; Complexity Tracking left empty.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1148-mg-1148-ne5-a-independent-endpoint-harness-and-smf/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/
+│   ├── ne5-cli.md          # command line, exit codes, path rules
+│   └── ne5-reports.md      # song input file, multiset TSV, JSON report, failure codes
+├── checklists/
+└── tasks.md                # /speckit-tasks
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tests/oracles/
+├── CMakeLists.txt                     # include ne5/Register.cmake; PASS pattern 7/7 -> 8/8; planted ne5 target
+├── OracleIndependenceTest.cmake       # require target=mg_oracle_ne5; detect mg_oracle_planted_ne5
+├── planted/ne5_link/planted_ne5.cpp   # planted endpoint variant (links mg_core, product include), never built
+└── ne5/
+    ├── PROTOCOL.md                    # author, date, sources read / not read, independence statement
+    ├── Register.cmake                 # target, POST_BUILD source manifest, configure-time check, tests
+    ├── IndependenceCheck.cmake        # mg_ne5_assert_independent(<target>) (configure time)
+    ├── HashSources.cmake              # writes mg_oracle_ne5.sources (sorted "sha256  relpath")
+    ├── LinkCheck.cmake                # ne5.link_check driver (configures planted projects)
+    ├── link_planted/{clean,link_core,include_product}/CMakeLists.txt
+    ├── Ne5Multiset.cmake              # ne5.independent_multiset driver
+    ├── main.cpp                       # command line, path rules, no-overwrite
+    ├── ne5.h / ne5.cpp                # song input, multiset, failure checks, report writers, identity hash
+    └── contract/
+        ├── README.md
+        ├── cases.txt
+        ├── hex/*.hex                  # hand-typed SMF listings
+        ├── mid/*.mid + manifest.sha256
+        ├── songs/*.json               # song input files (window list, role map, division)
+        └── expected/*.multiset.tsv, *.verdict.txt
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the endpoint follows the existing oracle layout (`tests/oracles/lock` of MG-1102 is the
+closest pattern: own folder, `Register.cmake`, contract folder, driver script judged by exit code). MG-1149 extends the
+same target and folder with the rebuild, lineage, receipts and frozen version hash.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violations.
