@@ -9,6 +9,21 @@
 **Input**: User description: "MG-1211 bridge-host. The parent run's side of the tool bridge: serves forwarded tool calls
 with the same handlers, locks and limits as the API tool loop. Ledger MG-1211; gap analysis feature B2."
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (CLAUDE.md "Work autonomously"): recommended defaults, recorded as reversible lead decisions.
+
+- Q: Should the host share code with the API tool loop, or reimplement the per-call rules and prove them equal? → A:
+  Reimplement in the host with the same helper functions (schema validation, clipping) and prove equality with a
+  side-by-side test; the API loop's code stays byte for byte unchanged (no risk to recorded API cells) (FR-002..FR-004).
+- Q: Does the whole-loop call cap count saved (journal-replayed) results? → A: Yes, every call that reaches the host counts
+  toward the cap, as every tool_use counts toward the API loop's per-turn limit (FR-005).
+- Q: What does the host do with a schema-invalid input when the invalid-input limit is passed: answer the call first or
+  stop at once? → A: Stop at once with `tool.invalid_input` and answer that call `bridge.stopped`, as the API loop returns
+  without sending a further result (FR-002, FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 Users: the experiment lanes running CLI cells and the research session comparing CLI cells with API cells. The host is
