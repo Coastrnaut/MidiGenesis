@@ -157,7 +157,12 @@ with the reply text, usage, model and stop reason, exactly like an API response,
 - **FR-010**: Every response MUST carry provider name `claude-code-cli`, provider kind Claude, the served model, the
   session id as request id, and `isMock` as given by the caller.
 - **FR-011**: The CLI record MUST be serialisable as JSON (schema `mg.claude_cli.stream_record/1`) with the fields of the
-  "CLI record" definition, `backend: "cli"`, `cost_basis: "estimate_subscription"` and `mock`.
+  "CLI record" definition, `backend: "cli"`, `cost_basis: "estimate_subscription"` and `mock`. The per-cell fields of amendment v2 section 4 that
+  the stream does not hold (command line hash, isolation flags, auth mode, binary hash, transcript hash) are added by
+  the CLI provider (MG-1208) when it writes the cell record.
+- **FR-013**: When several rules apply, the parser MUST report the first in this order: `cli.malformed`, void with rule
+  `no_init`, the other void rules (`tools`, `plugins`, `mcp_servers`, `hook_event`), `cli.api_key_source`,
+  `cli.model_swap`, the result endings of FR-008, `cli.uncertain`.
 - **FR-012**: The parser MUST be Qt-free (core library), start nothing, read no file and print nothing.
 
 ### Key Entities
@@ -179,7 +184,8 @@ with the reply text, usage, model and stop reason, exactly like an API response,
 
 - Key names follow research.md R4 of spec 1205 and the amendment v2 section 4; they are confirmed on the first
   dev-fixture cell, and any change becomes a new fixture version.
-- The usage-limit message text is matched case-insensitively on "usage limit", "hit your limit" and "limit reached".
+- The usage-limit message text is matched case-insensitively on "usage limit", "hit your limit" and "limit reached", in
+  the result text of an error result and in the text of the last assistant message of that stream.
 
 ## Out of Scope
 
