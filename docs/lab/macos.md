@@ -926,6 +926,15 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-10 23:38 EST (`date`), macOS: **Root cause of the known local row `test_workspace_archive_import`: class (c), the host's Qt build. Not a code fault, and macos-ci is not affected.**
+  - **Symptom:** after the import, the new workspace holds `assets, song.db, song.db-shm, song.db-wal`; the test expects only `assets, song.db`.
+  - **Cause:**
+    - Homebrew Qt's `libqsqlite.dylib` links **Apple's `/usr/lib/libsqlite3.dylib`** (SQLite 3.54.0, Apple build).
+    - Apple builds it with persistent WAL, so `-wal` and `-shm` stay after the last connection closes.
+    - Checked with `/usr/bin/sqlite3`: a WAL database leaves `t.db-shm` and `t.db-wal` behind.
+    - The CI kit (aqt Qt 6.8.3) bundles its own SQLite, which deletes them, so macos-ci passes this test.
+  - **Product effect:** none on the CI-built dmg. A dmg built with Homebrew Qt leaves the two side files in a workspace folder. They are SQLite's own, and the archive export does not take them.
+  - **Proposed:** keep the row listed as local (MAC-RUN-001: Homebrew-Qt hosts only). If the owner wants it closed for every host, the workspace store could run `PRAGMA journal_mode=DELETE` before its final close, or the test could ignore `*-wal`/`*-shm`; either belongs to the workspace-store owner. `test_fault_disk_access` likely shares this cause; checking next.
 - 2026-12-10 23:37 EST (`date`), macOS: **23:02 root-cause task. Two new Mac fixes are pushed (MAC-R8-010, 011), and a fix is proposed for the remaining core row.** The branch now also carries `463071ea1` (merge `22ff7d291`).
   - **`82c23586d` MAC-R8-010, `governance.r8_dispositions`, class (c):**
     - **Cause:** `tests/governance/dispositions.json` has a row for `governance.qt_tests_headless`, but `tests/qt_headless.cmake` registered the test only `if(MIDIGENESIS_BUILD_QT AND WIN32)`. So off Windows the registry did not list it, and the check reported "STALE".
