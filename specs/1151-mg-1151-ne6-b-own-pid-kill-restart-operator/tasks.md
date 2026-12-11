@@ -53,13 +53,13 @@ MG-1150 group branch after MG-1150's driver files exist (divergence note if MG-1
 **Goal**: operator outputs carry pooled cost, progress and stop classes only; a scan proves 0 Q fields.
 **Independent Test**: contract cases 12-15.
 
-- [ ] T016 [US3] Add contract cases 12 (clean mock run with Q in sealed records: 0 hits), 13 (planted line: rc 5 `planted-q-operator.log:<line>: Q3`), 14 (`status.json` keys equal the operator record field set) and 15 (q-fields.txt sha256 equals the pin in the script) to tests/evidence/ne6/kill_restart_hold.cmake
+- [X] T016 [US3] Add contract cases 12 (clean mock run with Q in sealed records: 0 hits), 13 (planted line: rc 5 `planted-q-operator.log:<line>: Q3`), 14 (`status.json` keys equal the operator record field set) and 15 (q-fields.txt sha256 equals the pin in the script) to tests/evidence/ne6/kill_restart_hold.cmake
 - [X] T017 [US3] Implement `OperatorSink` in the driver files: one writer for console, `<run>/operator/operator.log` (one line of `name=value` pairs per record) and `<run>/operator/status.json` (latest record); record fields only `time_utc`, `block`, `cells_done`, `cells_total`, `pooled_cost_micro_usd`, `stop_class`, `message` (fixed text from a closed list); route every existing operator print of the driver through it (FR-006)
 - [X] T018 [US3] Implement `mg_evidence ne6-operator-scan --run <dir> --console <file> --fields <list>` in tools/evidence/ne6_operator_scan.cpp and register it in tools/evidence/commands.cpp and tools/evidence/CMakeLists.txt: scan every regular file under `<run>/operator/` and the console file for whole list names as JSON keys or followed by optional spaces and `=` or `:` (plain string search, case-sensitive); rc 0 `ne6-operator-scan: 0 hits in <n> files`, rc 5 one `<file>:<line>: <field>` line per hit, rc 2 on a missing option, rc 7 naming a missing or unreadable input (MG-1023 table) (FR-007)
 
 ## Phase 6: Polish and cross-cutting
 
-- [ ] T019 Build Release and run `ne6.kill_restart_hold` (timeout 900) through the test token outside any quiet window; all 16 cases ok, spy sends 0; a CTest "skipped" result is not a pass and is never reported as one (constitution V)
+- [X] T019 Build Release and run `ne6.kill_restart_hold` (timeout 900) through the test token outside any quiet window; all 16 cases ok, spy sends 0; a CTest "skipped" result is not a pass and is never reported as one (constitution V)
 - [ ] T020 Run the regression set through the test token: `ne6.reserve_last_2u` (MG-1150), `core.util_run_bounded_*` (MG-1027), MG-1079's `core.budget_deadline`, `core.budget_profile_parse`, `core.provider_budget_concurrency`, `core.provider_budget_crash` and `test_real_validation_budget`, plus `^(governance|docs)\.` and the tests of the touched areas (cycle-time rule 2); all pass unchanged (SC-005)
 - [X] T021 [P] Add the new command and its exit codes to the mg_evidence command help text in tools/evidence/cli.cpp (operator-facing names only, no Q field names in help)
 - [ ] T022 Walk quickstart.md steps 1-4 on a mock run and record the outputs in the feature's evidence notes for the gate
@@ -114,6 +114,11 @@ targeted tests at the end of each story; one commit per task group.
   on a full mock run. Cases 6, 7, 8, 13, 14 and 15 pass in `ne6.kill_restart_hold`. Case 12 passes on the operator
   output of the stop run, with Q fields in a sealed record beside it.
 - T019, T020 and T022 run at the group finish.
+
+- T016: cases 12-15 are in `caseKillRestartHold` of tests/evidence/ne6/ne6_test.cpp, run by `ne6.kill_restart_hold`
+  (registered through tests/evidence/ne6/ne6.cmake), not in a separate kill_restart_hold.cmake.
+- T019 (2026-12-11, slot-1 targeted run through the test token): `ne6.kill_restart_hold` passed in 25.9 s, covering
+  cases 1-16 and 0 spy sends; all other `ne6.*` passed.
 
 ## Phase 7: Convergence
 
