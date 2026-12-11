@@ -1,131 +1,130 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Undoable section duplicate, move and delete
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/specs-s45` (spec folder `specs/1160-mg-1160-undoable-section-duplicate-move-delete`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1160 (engineering allocation draft alloc-eng.md, origin NEW-5, after the MG-1061/MG-1066 audit; priority
+P2; batch S5). Scope as drafted: section edit operations with exact undo, with locks and controller state preserved.
+Acceptance as drafted: `workspace.section_ops_undo`: duplicate, move or delete followed by undo restores the exact
+revision hash; a locked track is refused. Predecessors: MG-1066 (eight-bar source to song), MG-1061 (read-only
+RegionContext). Existing behaviour (MG-437 section editing): move, duplicate, resize and split of sections with
+explicit content policies (material follows the section or stays in place), fail-closed locks (`section.locked`, song
+unchanged) and stale-preview refusal (`section.stale_preview`), committed as one studio undo step or one workspace
+revision; there is no delete operation today. Workspace rules (Studio 2.0): one durable Song Workspace Service,
+atomic validated commits, lock checks, stale revision refusal; every person edit is its own undo step.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are a songwriter arranging a song in the studio (or an agent through the CLI or MCP) who duplicates, moves
+or deletes whole sections and expects one undo to bring back exactly what was there.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Delete a section, and undo it exactly (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+The person deletes a section (for example the second verse); its bars and the material that starts in them are
+removed and later sections move earlier. One undo restores the song exactly, including controller lanes, chords, key
+changes and section labels.
 
-[Describe this user journey in plain language]
+**Why this priority**: delete is the missing operation (MG-437 has none) and the riskiest one to undo.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: delete a section in a fixture workspace, undo, compare the revision hash with the one before.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a song with sections intro, verse, chorus, verse, chorus, **When** the second verse is deleted, **Then**
+   the song has four sections, later material starts earlier by the deleted bar count, and the change is one revision.
+2. **Given** that delete, **When** the person undoes once, **Then** the workspace's revision hash equals the hash before
+   the delete.
+3. **Given** a section containing material on a locked track, **When** delete is requested, **Then** it is refused with
+   `section.locked` and the song is unchanged.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Duplicate and move undo exactly (Priority: P1)
 
-[Describe this user journey in plain language]
+Duplicate and move (from MG-437) are each one undo step whose undo restores the exact prior revision hash, including
+controller events (CC, pitch bend, aftertouch) owned by the moved or copied bars.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: NEW-5 asks for exact undo across all three operations, proven by hash, not by eye.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: duplicate then undo, move then undo; hashes equal the originals.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a song with controller lanes in the chorus, **When** the chorus is duplicated and then undone, **Then** the
+   revision hash equals the original.
+2. **Given** a move of the bridge before the first chorus, **When** undone, **Then** the revision hash equals the
+   original.
+3. **Given** duplicate, then move, then delete, **When** undone three times, **Then** each step's hash matches the
+   corresponding earlier revision, and redo three times reaches the final hash again.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Same behaviour from studio, CLI and MCP (Priority: P2)
 
-[Describe this user journey in plain language]
+The three operations and their undo are available through the one workspace service, so the studio, the CLI and MCP
+give the same result and the same refusals.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: one durable service is a standing rule; no competing edit paths.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the same request through the CLI and through the service gives identical revision hashes.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the same song and request, **When** run through the CLI and through the service directly, **Then** the
+   resulting revision hashes are identical.
+2. **Given** a stale base revision, **Then** every path refuses with the stale-revision error and changes nothing.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Deleting the only section: refused (`section.last_section`); a song keeps at least one section.
+- Deleting a section whose bars hold a tempo change: the tempo change is removed with the bars, and later tempo changes
+  move earlier; a notice lists it. Undo restores it exactly.
+- Material that starts in the deleted bars but ends after them: removed with its section (ownership by onset bar,
+  MG-437 rule); a notice lists the count.
+- Locked section (not only locked track): refused like a locked track.
+- Meter varies from the first affected bar onward: refused (`section.meter_varies`, MG-437 rule).
+- Undo after a save and reopen: undo history follows the workspace's existing persistence rules; the exact-hash
+  guarantee holds within the persisted history.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The project MUST add a section delete operation with the MG-437 ownership rule (by onset bar), lock
+  rules and stale-preview refusal.
+- **FR-002**: Delete MUST remove the section's bars and owned material (notes, controller events, chords, key changes,
+  tempo changes) and shift later material earlier by the deleted length, with a summary of counts and notices.
+- **FR-003**: Duplicate, move and delete MUST each commit as exactly one revision and one undo step.
+- **FR-004**: Undo of any of the three MUST restore a revision whose hash equals the revision before the operation;
+  redo MUST restore the hash after it.
+- **FR-005**: Any operation that would change material on a locked track or a locked section MUST be refused with
+  `section.locked` and leave the song unchanged.
+- **FR-006**: Deleting the last remaining section MUST be refused with `section.last_section`.
+- **FR-007**: The operations MUST be available through the workspace service to the studio, CLI and MCP with identical
+  results and refusals.
+- **FR-008**: `workspace.section_ops_undo` MUST cover: delete+undo, duplicate+undo, move+undo, the three-step chain with
+  undo and redo, a locked-track refusal, a locked-section refusal, last-section refusal and stale-revision refusal.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Section operation**: kind (duplicate, move, delete), section, destination (move), content policies, base revision.
+- **Revision hash**: the workspace's content hash of a revision, used to prove exact undo.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of operation-then-undo cases restore the exact prior revision hash.
+- **SC-002**: 100% of lock and last-section cases are refused with the song unchanged (hash equal).
+- **SC-003**: CLI and service paths give identical hashes on 100% of the test requests.
+- **SC-004**: Every operation is exactly one undo step (count of undo entries increases by 1).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-437's preview/commit model and content policies are reused; delete has no content policy (owned material is
+  removed).
+- MG-1061 and MG-1066 have landed, and their audit confirmed no other path edits sections outside the service.
+- The revision hash is the existing workspace content hash; no new hashing is introduced.
