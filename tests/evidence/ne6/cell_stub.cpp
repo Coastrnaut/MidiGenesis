@@ -4,17 +4,22 @@
 // for the --try-read attempt and "spy_sends 0" (the mock adapter makes no send). Standard library plus mg_core sha256.
 #include "midigenesis/core/project.h"
 
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <iterator>
 #include <string>
+#include <thread>
+#include <chrono>
 
 int main(int argc, char** argv) {
     std::string tryRead, cellId = "cell";
+    long sleepMs = 0;  // MG-1151: stay alive this long after writing the candidate (stop and decoy cases)
     for (int i = 1; i + 1 < argc; ++i) {
         const std::string a = argv[i];
         if (a == "--try-read") tryRead = argv[++i];
         else if (a == "--cell-id") cellId = argv[++i];
+        else if (a == "--sleep-ms") sleepMs = std::atol(argv[++i]);
     }
     const std::string candidate = "candidate of " + cellId + "\n";
     {
@@ -32,5 +37,7 @@ int main(int argc, char** argv) {
         }
     }
     std::cout << "spy_sends 0\n";
+    std::cout.flush();
+    if (sleepMs > 0) std::this_thread::sleep_for(std::chrono::milliseconds(sleepMs));
     return 0;
 }

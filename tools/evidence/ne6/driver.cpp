@@ -224,17 +224,24 @@ int runDriver(const std::vector<std::string>& words, std::string& out) {
     mg::Json blockStates = mg::Json::object();
     int nextPair = fromPair;
     writeRunJson(o, order, nextPair, blockStates);
+    // MG-1151: every operator-facing line goes through the one sink (no Q field can be written through it).
+    std::int64_t cellsTotal = 0, cellsDone = 0;
+    for (const auto& p : order.pairs) cellsTotal += p.no >= fromPair ? 2 : 0;
+    OperatorSink sink(o.record, &out);
+    sink.write(OperatorRecord{"", 0, cellsTotal, 0, "", "run started"});
     for (const Block& b : plan.blocks) {
         if (!b.pairs.empty() && b.pairs.back().no < nextPair) continue;  // finished before the resume
         const Reservation res =
             journal->reserveBlock(params.pot, b.id, b.kind, b.amountMicros, params.verifiedHeadroomMicros);
         if (!res.started) {
             appendBlockLine(o, b, "refused", "journal_code", res.refusalCode);
+            sink.write(OperatorRecord{b.id, cellsDone, cellsTotal, 0, "budget", "block refused"});
             blockStates[b.id] = "refused";
             writeRunJson(o, order, nextPair, blockStates);
             throw Refusal("ne6.block_refused", "journal_code=" + res.refusalCode + " block " + b.id);
         }
         appendBlockLine(o, b, "started", "reservation_id", res.reservationId);
+        sink.write(OperatorRecord{b.id, cellsDone, cellsTotal, 0, "", "block started"});
         blockStates[b.id] = "started";
         writeRunJson(o, order, nextPair, blockStates);
         for (const Pair& p : b.pairs) {
@@ -250,16 +257,18 @@ int runDriver(const std::vector<std::string>& words, std::string& out) {
                 spec.args.assign(o.cell.begin() + 1, o.cell.end());
                 spec.args.insert(spec.args.end(), {"--brief", p.briefId});
                 runCell(spec);
+                ++cellsDone;
             }
             nextPair = p.no + 1;
             writeRunJson(o, order, nextPair, blockStates);
         }
         journal->releaseRemainder(res.reservationId);
         appendBlockLine(o, b, "ended", "", "");
+        sink.write(OperatorRecord{b.id, cellsDone, cellsTotal, 0, "", "block ended"});
         blockStates[b.id] = "ended";
         writeRunJson(o, order, nextPair, blockStates);
     }
-    out = "ne6 run done record=" + o.record.generic_string() + "\n";
+    sink.write(OperatorRecord{"", cellsDone, cellsTotal, 0, "", "run ended"});
     return 0;
 }
 

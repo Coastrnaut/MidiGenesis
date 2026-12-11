@@ -433,3 +433,19 @@ endif()
 
 # MG-1150: NE6' pair driver (label ne6).
 include("${CMAKE_CURRENT_LIST_DIR}/ne6/ne6.cmake")
+
+# MG-1153: token-bound --check on planted fixtures (outcomes and hand-computed margins; input refusals).
+foreach(_tb check refusals)
+    if(_tb STREQUAL "check")
+        set(_tb_name evidence.r8_token_bound)
+        set(_tb_pass "r8_token_bound: OK")
+    else()
+        set(_tb_name evidence.r8_token_bound_refusals)
+        set(_tb_pass "r8_token_bound_refusals: OK")
+    endif()
+    add_test(NAME ${_tb_name}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/token_bound"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_token_bound_${_tb}"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/token_bound/${_tb}.cmake")
+    set_tests_properties(${_tb_name} PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "${_tb_pass}")
+endforeach()

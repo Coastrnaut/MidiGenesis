@@ -37,6 +37,8 @@ std::vector<Command> builtinCommands() {
     for (auto& c : sourcesCommands()) all.push_back(std::move(c));         // MG-1017 (sources.h)
     all.push_back(listeningCheckCommand());                                 // MG-1140 (listening_check.cpp)
     all.push_back(ne6Command());                                            // MG-1150 (ne6/commands.cpp)
+    all.push_back(ne6OperatorScanCommand());                                // MG-1151 (ne6_operator_scan.cpp)
+    all.push_back(tokenBoundCommand());                                     // MG-1153 (token_bound.cpp)
     return all;
 }
 

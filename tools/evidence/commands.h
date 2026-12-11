@@ -22,5 +22,7 @@ std::vector<Command> auditCommands();     // MG-1110 (audit/audit_commands.cpp: 
 std::vector<Command> kitCommands();       // MG-1042 (kit/kit_commands.cpp: kit definitions)
 Command listeningCheckCommand();          // MG-1140 (listening_check.cpp)
 Command ne6Command();                     // MG-1150 (ne6/commands.cpp: NE6' pair driver)
+Command ne6OperatorScanCommand();         // MG-1151 (ne6_operator_scan.cpp)
+Command tokenBoundCommand();              // MG-1153 (token_bound.cpp)
 
 }  // namespace mgevidence

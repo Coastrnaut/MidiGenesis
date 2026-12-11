@@ -106,6 +106,8 @@ struct CellResult {
     std::string code;    // refusal code when refused
     std::string closedTo;
     int spySends = 0;
+    long long childPid = 0;  // MG-1151: recorded through onStarted
+    std::string childStartTime;
     std::string startedUtc, endedUtc;
 };
 std::string listingSha256(const std::filesystem::path& dir);  // sha256 of the canonical listing ("" when empty)
@@ -125,6 +127,36 @@ struct GuardPaths {
 std::optional<std::filesystem::path> defaultQuietFlag(const std::filesystem::path& from);
 void checkGuards(const std::string& adapter, const GuardPaths& guards,
                  const std::vector<std::filesystem::path>& paths);
+
+// ---- operator output (MG-1151, FR-006): the one writer for console, operator/operator.log and status.json ----
+// Record fields are fixed: no per-arm field and no Q field can be written through it. `message` comes from the closed
+// list below (a fixed prefix, then ids, PIDs and start times only).
+struct OperatorRecord {
+    std::string block;
+    std::int64_t cellsDone = 0;
+    std::int64_t cellsTotal = 0;
+    std::int64_t pooledCostMicroUsd = 0;
+    std::string stopClass;  // a design §11 class or empty
+    std::string message;
+};
+class OperatorSink {
+public:
+    explicit OperatorSink(std::filesystem::path record, std::string* console = nullptr);
+    void write(const OperatorRecord& r);
+private:
+    std::filesystem::path dir_;
+    std::string* console_;
+};
+// Closed list of operator message prefixes (OperatorSink refuses any other).
+bool operatorMessageAllowed(const std::string& message);
+
+// ---- own-PID records (MG-1151, FR-001, FR-002) ----
+// Appends and flushes {pid, start_time, cell_id, role, started_utc} to <record>/operator/pids.jsonl.
+void recordChild(const std::filesystem::path& record, long long pid, const std::string& startTime,
+                 const std::string& cellId);
+// `ne6 stop`: stops only the children named in pids.jsonl whose live start time matches; a missing or unparsable
+// pids.jsonl is ne6.halt.unknown_children (stop nothing). Returns the operator lines written.
+std::vector<std::string> stopRecordedChildren(const std::filesystem::path& record, std::string* console);
 
 // ---- commands ----
 int runNe6(const std::vector<std::string>& words, std::string& out, std::string& err);

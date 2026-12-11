@@ -1,6 +1,6 @@
 // MG-1150 test driver (contracts/ne6-cli.md CTest table). One case per run:
 //   ne6_test <case> --exe <mg_evidence> --stub <mg_ne6_cell_stub> --fixtures <dir> --work <dir> [--repo <dir>]
-// Cases: order_resume, block_kinds, cell_workspace, guards, no_second_journal. Temporary folders only, mock adapter,
+// Cases: order_resume, block_kinds, cell_workspace, guards, no_second_journal (MG-1150); kill_restart_hold (MG-1151). Temporary folders only, mock adapter,
 // no key file, no network. Prints "ne6_test <case>: OK" when every check holds, else each failure and exit 1.
 // ne6.reserve_last_2u (the two-driver race) is registered once the MG-1079 block-reservation surface is in the tree
 // (tasks.md T002 gap note); its tamper and planted-candidate parts run here in order_resume and cell_workspace.
@@ -10,12 +10,16 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 
+#include <atomic>
+#include <chrono>
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <iterator>
 #include <set>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace fs = std::filesystem;
@@ -47,8 +51,16 @@ struct Run {
     std::string out, err;
 };
 
+Run runEvidence(std::vector<std::string> args);
 Run ne6(std::vector<std::string> args) {
     args.insert(args.begin(), "ne6");
+    return runEvidence(args);
+}
+Run ne6Scan(std::vector<std::string> args) {
+    args.insert(args.begin(), "ne6-operator-scan");
+    return runEvidence(args);
+}
+Run runEvidence(std::vector<std::string> args) {
     mg::platform::BoundedOptions opt;
     opt.timeoutSeconds = 120;
     const auto r = mg::platform::runBounded(exe, args, opt);
@@ -265,7 +277,8 @@ void caseCellWorkspace() {
     // Cell log: four lines, fields per data-model.md only (no Q, key or secret field), spy 0.
     const std::set<std::string> allowed = {"schema", "cell_id", "block_id", "pair_no", "arm", "workspace",
                                            "empty_listing_sha256", "reads", "adapter", "spy_sends", "status", "code",
-                                           "closed_to", "started_utc", "ended_utc"};
+                                           "closed_to", "started_utc", "ended_utc", "child_pid",
+                                           "child_start_time"};
     std::istringstream ls(readAll(rec / "cells.jsonl"));
     std::string line;
     int n = 0;
@@ -383,6 +396,122 @@ void caseNoSecondJournal() {
     check(files >= 6, "tools/evidence/ne6 has its sources");
 }
 
+// MG-1151 ne6.kill_restart_hold, the cases that need no MG-1079 journal (contracts/ne6-restart.md): 6 (decoy
+// survives the driver stop; recorded child gone; PID lines in the PID file, cell log and operator log), 7 (reused PID
+// untouched), 8 (PID file missing: ne6.halt.unknown_children, exit 7), 12 (scan of the operator output with Q fields
+// in a sealed record beside it: 0 hits), 13 (planted Q line: rc 5 naming file and line), 14 (status.json keys), 15
+// (q-fields.txt pin). Cases 1-5, 9-11 and 16 need the journal lock and replay (tasks.md gap note).
+const char* kQFieldsSha256 = "5e1ce2fe5da261e871cf6b54e49b6924a2fb3a6548e6ae0735ebae9f8c7b5d95";
+
+struct Started {
+    std::atomic<long long> pid{0};
+    std::string start;
+};
+
+void caseKillRestartHold() {
+    using namespace mg::platform;
+    const fs::path rec = work / "rec";
+    // A recorded cell child that stays alive, and a decoy of the same program started by the test.
+    mgevidence::ne6::CellSpec spec;
+    spec.record = rec;
+    spec.cellId = "core-1-p1-A";
+    spec.blockId = "core-1";
+    spec.pairNo = 1;
+    spec.arm = "A";
+    spec.program = stub;
+    spec.args = {"--sleep-ms", "60000"};
+    spec.timeoutSeconds = 120;
+    std::thread cell([&spec] {
+        try {
+            mgevidence::ne6::runCell(spec);
+        } catch (const std::exception& e) {
+            failures.push_back(std::string("cell run: ") + e.what());
+        }
+    });
+    Started decoy;
+    std::thread decoyThread([&decoy] {
+        BoundedOptions opt;
+        opt.timeoutSeconds = 120;
+        opt.onStarted = [&decoy](long long pid, const std::string& start) {
+            decoy.start = start;
+            decoy.pid = pid;
+        };
+        runBounded(stub, {"--sleep-ms", "60000", "--cell-id", "decoy"}, opt);
+    });
+    for (int i = 0; i < 1000 && (decoy.pid == 0 || !fs::exists(rec / "operator" / "pids.jsonl")); ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    auto pidLine = mg::Json::parseStrict(readAll(rec / "operator" / "pids.jsonl"));
+    check(pidLine.ok() && pidLine.value()["pid"].asInt() > 0 && pidLine.value()["role"].asString() == "cell_child" &&
+              pidLine.value()["cell_id"].asString() == spec.cellId,
+          "PID file line written before the child works");
+    const long long childPid = pidLine.ok() ? pidLine.value()["pid"].asInt() : 0;
+    const Run stop = ne6({"stop", "--record", rec.string()});
+    check(stop.exit == 0 && stop.out == "stopped pid=" + std::to_string(childPid) + "\n", "driver stop: " + stop.out + stop.err);
+    cell.join();
+    check(!processStartTime(childPid), "the recorded child is gone");
+    check(decoy.pid > 0 && processStartTime(decoy.pid).has_value(), "the decoy of the same program is alive");
+    {
+        auto cellLine = mg::Json::parseStrict(readAll(rec / "cells.jsonl"));
+        check(cellLine.ok() && cellLine.value()["child_pid"].asInt() == childPid &&
+                  cellLine.value()["child_start_time"].asString() == pidLine.value()["start_time"].asString(),
+              "cell log carries the child's PID and start time");
+        const std::string log = readAll(rec / "operator" / "operator.log");
+        check(log.find("message=child_started pid=" + std::to_string(childPid) + " start=") != std::string::npos,
+              "operator log has the child_started line");
+    }
+    // 7: a PID file line with the decoy's PID and a wrong start time leaves the decoy untouched.
+    const fs::path rec7 = work / "rec7";
+    writeAll(rec7 / "operator" / "pids.jsonl", "{\"cell_id\": \"x\", \"pid\": " + std::to_string(decoy.pid) +
+                                                   ", \"role\": \"cell_child\", \"start_time\": \"1\"}\n");
+    const Run reused = ne6({"stop", "--record", rec7.string()});
+    check(reused.exit == 0 && reused.out == "PID reused pid=" + std::to_string(decoy.pid) + "\n", "PID reused: " + reused.out);
+    check(processStartTime(decoy.pid).has_value(), "PID reused: the process is untouched");
+    check(stopRecordedProcess(decoy.pid, decoy.start) == StopOutcome::stopped, "the test stops its own decoy");
+    decoyThread.join();
+    // 8: no PID file.
+    const Run unknown = ne6({"stop", "--record", (work / "rec8").string()});
+    check(refused(unknown, "ne6.halt.unknown_children"), "missing PID file: " + unknown.err);
+    // 15: the field list is the pinned one.
+    const fs::path fields = repo / "tests" / "fixtures" / "ne6" / "q-fields.txt";
+    check(sha(fields) == kQFieldsSha256, "q-fields.txt sha256 equals the pin");
+    // 14: status.json holds exactly the operator record fields.
+    {
+        auto status = mg::Json::parseStrict(readAll(rec / "operator" / "status.json"));
+        std::set<std::string> keys;
+        if (status.ok() && status.value().isObject())
+            for (const auto& [k, v] : status.value().asObject()) keys.insert(k), (void)v;
+        check(keys == std::set<std::string>{"time_utc", "block", "cells_done", "cells_total", "pooled_cost_micro_usd",
+                                            "stop_class", "message"},
+              "status.json keys equal the operator record fields");
+    }
+    // 12: Q fields in a sealed record beside the operator folder are not operator output: 0 hits.
+    writeAll(rec / "sealed" / "cell.json", "{\"Q3\": 1, \"q_count_gen\": 4}\n");
+    writeAll(work / "console.txt", stop.out);
+    const Run clean = ne6Scan({"--run", rec.string(), "--console", (work / "console.txt").string(), "--fields", fields.string()});
+    check(clean.exit == 0 && clean.out.rfind("ne6-operator-scan: 0 hits in ", 0) == 0, "clean scan: " + clean.out + clean.err);
+    // 13: a planted Q line copied into the operator folder.
+    writeAll(rec / "operator" / "planted-q-operator.log", readAll(repo / "tests" / "fixtures" / "ne6" / "planted-q-operator.log"));
+    const Run planted = ne6Scan({"--run", rec.string(), "--console", (work / "console.txt").string(), "--fields", fields.string()});
+    check(planted.exit == 5 && planted.out.find("planted-q-operator.log:2: Q3\n") != std::string::npos &&
+              planted.out.find("planted-q-operator.log:1:") == std::string::npos,
+          "planted scan: " + planted.out + planted.err);
+    const Run usage = ne6Scan({"--run", rec.string()});
+    check(usage.exit == 2, "scan usage exit 2");
+    const Run missing = ne6Scan({"--run", (work / "none").string(), "--console", (work / "console.txt").string(),
+                                 "--fields", fields.string()});
+    check(missing.exit == 7, "scan missing input exit 7");
+}
+
+// The quiet-window marker of the main checkout, or the MG_QUIET_WINDOW override: the case is skipped (exit 77, CTest
+// SKIP_RETURN_CODE), never passed.
+bool quietWindow() {
+    if (const char* o = std::getenv("MG_QUIET_WINDOW")) return fs::exists(o);
+    std::error_code ec;
+    const auto marker = mgevidence::ne6::defaultQuietFlag(fs::current_path(ec));
+    return marker && fs::exists(*marker, ec);
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -411,6 +540,13 @@ int main(int argc, char** argv) {
         else if (which == "cell_workspace") caseCellWorkspace();
         else if (which == "guards") caseGuards();
         else if (which == "no_second_journal") caseNoSecondJournal();
+        else if (which == "kill_restart_hold") {
+            if (quietWindow()) {
+                std::cout << "ne6_test kill_restart_hold: skipped (quiet window)\n";
+                return 77;
+            }
+            caseKillRestartHold();
+        }
         else {
             std::cerr << "unknown case " << which << "\n";
             return 2;

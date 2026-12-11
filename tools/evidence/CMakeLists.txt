@@ -169,7 +169,9 @@ add_library(mg_evidence_lib STATIC
     ne6/params.cpp
     ne6/workspace.cpp
     ne6/driver.cpp
-    ne6/commands.cpp)
+    ne6/commands.cpp
+    ne6_operator_scan.cpp  # MG-1151: operator-output Q scan
+    token_bound.cpp)  # MG-1153: token-bound --check
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 # MG-1017: the counting rule data (sources/rule-v1.json) embedded as a raw string, LF only, so the command needs no
 # source tree; --rule FILE replaces it for one run.

@@ -448,6 +448,7 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
         closeAll();
         return r;
     }
+    if (options.onStarted) options.onStarted(static_cast<long long>(pid), processStartTime(pid).value_or(std::string()));
 
     std::thread writer;
     if (in[1] >= 0) {
@@ -544,6 +545,20 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
     }
     r.kind = RunKind::Exited;
     return r;
+}
+
+
+// MG-1151: stops the process only when its live start time equals the recorded one (processStartTime in host_info_*).
+// The check and the signal are two steps; the window between them is a few microseconds and the start time makes a
+// reused PID visible before it.
+StopOutcome stopRecordedProcess(long long pid, const std::string& startTime) {
+    if (pid <= 0) return StopOutcome::not_alive;
+    const auto live = processStartTime(pid);
+    if (!live) return ::kill(static_cast<pid_t>(pid), 0) == 0 ? StopOutcome::failed : StopOutcome::not_alive;
+    if (*live != startTime) return StopOutcome::pid_reused;
+    if (::kill(static_cast<pid_t>(pid), SIGKILL) != 0) return errno == ESRCH ? StopOutcome::not_alive : StopOutcome::failed;
+    for (int i = 0; i < 500 && processStartTime(pid); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    return StopOutcome::stopped;
 }
 
 }  // namespace mg::platform

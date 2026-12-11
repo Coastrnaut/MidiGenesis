@@ -3,8 +3,13 @@
 # registered when the MG-1079 block-reservation surface is in the tree (tasks.md T002 gap note).
 add_executable(mg_ne6_cell_stub "${CMAKE_CURRENT_LIST_DIR}/cell_stub.cpp")
 target_link_libraries(mg_ne6_cell_stub PRIVATE mg_core)
-add_executable(mg_ne6_test "${CMAKE_CURRENT_LIST_DIR}/ne6_test.cpp")
-target_link_libraries(mg_ne6_test PRIVATE mg_evidence_lib)
+# The driver sources are compiled into the test directly (mg_core only): linking mg_evidence_lib would put
+# tools/ledger on the include path, whose process.h hides the CRT <process.h> that <thread> needs on MSVC.
+set(_ne6_src "${PROJECT_SOURCE_DIR}/tools/evidence/ne6")
+add_executable(mg_ne6_test "${CMAKE_CURRENT_LIST_DIR}/ne6_test.cpp" "${_ne6_src}/order.cpp" "${_ne6_src}/params.cpp"
+                           "${_ne6_src}/workspace.cpp" "${_ne6_src}/driver.cpp")
+target_link_libraries(mg_ne6_test PRIVATE mg_core)
+target_compile_features(mg_ne6_test PRIVATE cxx_std_20)
 add_dependencies(mg_ne6_test mg_evidence mg_ne6_cell_stub)
 foreach(case order_resume block_kinds cell_workspace guards no_second_journal)
     add_test(NAME ne6.${case}
@@ -13,3 +18,11 @@ foreach(case order_resume block_kinds cell_workspace guards no_second_journal)
                      --repo "${PROJECT_SOURCE_DIR}")
     set_tests_properties(ne6.${case} PROPERTIES LABELS ne6 TIMEOUT 900 PASS_REGULAR_EXPRESSION "ne6_test ${case}: OK")
 endforeach()
+# MG-1151: ne6.kill_restart_hold (the cases that need no MG-1079 journal; contracts/ne6-restart.md). Skipped (exit 77)
+# during a quiet window; a skip is never a pass.
+add_test(NAME ne6.kill_restart_hold
+         COMMAND mg_ne6_test kill_restart_hold --exe "$<TARGET_FILE:mg_evidence>" --stub "$<TARGET_FILE:mg_ne6_cell_stub>"
+                 --fixtures "${CMAKE_CURRENT_LIST_DIR}/fixtures" --work "${CMAKE_BINARY_DIR}/evidence/ne6/kill_restart_hold"
+                 --repo "${PROJECT_SOURCE_DIR}")
+set_tests_properties(ne6.kill_restart_hold PROPERTIES LABELS ne6 TIMEOUT 900 SKIP_RETURN_CODE 77
+                     PASS_REGULAR_EXPRESSION "ne6_test kill_restart_hold: OK")

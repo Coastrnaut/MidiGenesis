@@ -58,6 +58,16 @@ std::string toTextNewlines(std::string_view lf) {
     }
 }
 
+const char* stopOutcomeName(StopOutcome outcome) {
+    switch (outcome) {
+        case StopOutcome::stopped: return "stopped";
+        case StopOutcome::not_alive: return "not_alive";
+        case StopOutcome::pid_reused: return "pid_reused";
+        case StopOutcome::failed: return "failed";
+    }
+    return "failed";
+}
+
 const char* runKindName(RunKind kind) {
     switch (kind) {
         case RunKind::Exited: return "exited";

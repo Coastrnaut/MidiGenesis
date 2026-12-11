@@ -36,10 +36,15 @@ int checkOrder(const std::vector<std::string>& words, std::string& out) {
 
 int runNe6(const std::vector<std::string>& words, std::string& out, std::string& err) {
     try {
-        if (words.empty()) throw Refusal("ne6.usage", "usage: ne6 check-order | ne6 run (contracts/ne6-cli.md)");
+        if (words.empty()) throw Refusal("ne6.usage", "usage: ne6 check-order | ne6 run | ne6 stop (contracts/ne6-cli.md)");
         const std::vector<std::string> rest(words.begin() + 1, words.end());
         if (words[0] == "check-order") return checkOrder(rest, out);
         if (words[0] == "run") return runDriver(rest, out);
+        if (words[0] == "stop") {  // MG-1151: stop only the recorded children of a run
+            if (rest.size() != 2 || rest[0] != "--record") throw Refusal("ne6.usage", "stop needs --record DIR");
+            stopRecordedChildren(rest[1], &out);
+            return 0;
+        }
         throw Refusal("ne6.usage", "unknown ne6 verb " + words[0]);
     } catch (const Refusal& r) {
         out.clear();
@@ -63,7 +68,7 @@ Command ne6Command() {
     c.schema = "mg.ne6/1";
     c.usage = "check-order --order FILE --sealed-sha256 HEX | run --order FILE --sealed-sha256 HEX --params FILE "
               "--record DIR --adapter mock [--quiet-flag FILE] [--protected-roots FILE] [--dry-run] [--resume] "
-              "--cell-command PROGRAM [ARGS...]";
+              "--cell-command PROGRAM [ARGS...] | stop --record DIR";
     c.maxPositional = 64;
     c.run = [](const Args&) -> Outcome { throw EvidenceError(kExitInternal, "evidence.internal", "ne6 is a raw command"); };
     c.raw = ne6::runNe6;

@@ -61,6 +61,10 @@ void appendCellLine(const CellSpec& spec, const CellResult& r) {
     line["reads"] = reads;
     line["adapter"] = "mock";
     line["spy_sends"] = static_cast<std::int64_t>(r.spySends);
+    if (r.childPid > 0) {
+        line["child_pid"] = static_cast<std::int64_t>(r.childPid);
+        line["child_start_time"] = r.childStartTime;
+    }
     line["status"] = r.status;
     if (!r.code.empty()) line["code"] = r.code;
     if (!r.closedTo.empty()) line["closed_to"] = r.closedTo;
@@ -117,6 +121,16 @@ CellResult runCell(const CellSpec& spec) {
     opt.env = {{"MG_CACHE_DIR", cache.string()}, {"XDG_CACHE_HOME", cache.string()}};
     std::vector<std::string> args = spec.args;
     args.insert(args.end(), {"--cell-id", spec.cellId, "--arm", spec.arm});
+    // MG-1151: the child is recorded (PID file first, then the cell log and the operator log) before it runs its own
+    // code on Windows, right after it starts on POSIX (BoundedOptions::onStarted).
+    opt.onStarted = [&](long long pid, const std::string& start) {
+        recordChild(spec.record, pid, start, spec.cellId);
+        r.childPid = pid;
+        r.childStartTime = start;
+        OperatorSink(spec.record).write(OperatorRecord{spec.blockId, 0, 0, 0, "",
+                                                       "child_started pid=" + std::to_string(pid) + " start=" + start +
+                                                           " cell=" + spec.cellId});
+    };
     const auto res = mg::platform::runBounded(spec.program, args, opt);
     std::istringstream lines(res.out);
     std::string line;
@@ -143,6 +157,98 @@ CellResult runCell(const CellSpec& spec) {
     r.endedUtc = utcNow();
     appendCellLine(spec, r);
     return r;
+}
+
+// ---- MG-1151: own-PID records, the operator sink and `ne6 stop` ----
+
+void recordChild(const fs::path& record, long long pid, const std::string& startTime, const std::string& cellId) {
+    std::error_code ec;
+    fs::create_directories(record / "operator", ec);
+    mg::Json line = mg::Json::object();
+    line["pid"] = static_cast<std::int64_t>(pid);
+    line["start_time"] = startTime;
+    line["cell_id"] = cellId;
+    line["role"] = "cell_child";
+    line["started_utc"] = utcNow();
+    std::ofstream out(record / "operator" / "pids.jsonl", std::ios::binary | std::ios::app);
+    out << line.dump() << "\n";
+    out.flush();
+    if (!out) throw std::runtime_error("cannot append to operator/pids.jsonl");
+}
+
+bool operatorMessageAllowed(const std::string& m) {
+    for (const char* prefix : {"child_started pid=", "stopped pid=", "not_alive pid=", "PID reused pid=",
+                               "stop failed pid=", "ne6.halt.unknown_children", "run started", "run ended",
+                               "block started", "block ended", "block refused"})
+        if (m.rfind(prefix, 0) == 0) return true;
+    return false;
+}
+
+OperatorSink::OperatorSink(fs::path record, std::string* console) : dir_(std::move(record) / "operator"), console_(console) {}
+
+void OperatorSink::write(const OperatorRecord& r) {
+    if (!operatorMessageAllowed(r.message)) throw std::logic_error("operator message outside the closed list");
+    std::error_code ec;
+    fs::create_directories(dir_, ec);
+    const std::string time = utcNow();
+    std::ostringstream text;
+    text << "time_utc=" << time << " block=" << r.block << " cells_done=" << r.cellsDone << " cells_total="
+         << r.cellsTotal << " pooled_cost_micro_usd=" << r.pooledCostMicroUsd << " stop_class=" << r.stopClass
+         << " message=" << r.message << "\n";
+    {
+        std::ofstream out(dir_ / "operator.log", std::ios::binary | std::ios::app);
+        out << text.str();
+    }
+    mg::Json doc = mg::Json::object();
+    doc["time_utc"] = time;
+    doc["block"] = r.block;
+    doc["cells_done"] = r.cellsDone;
+    doc["cells_total"] = r.cellsTotal;
+    doc["pooled_cost_micro_usd"] = r.pooledCostMicroUsd;
+    doc["stop_class"] = r.stopClass;
+    doc["message"] = r.message;
+    {
+        std::ofstream out(dir_ / "status.json", std::ios::binary | std::ios::trunc);
+        out << doc.dump(2) << "\n";
+    }
+    if (console_) *console_ += r.message + "\n";
+}
+
+std::vector<std::string> stopRecordedChildren(const fs::path& record, std::string* console) {
+    const fs::path file = record / "operator" / "pids.jsonl";
+    std::ifstream in(file, std::ios::binary);
+    if (!in) throw Refusal("ne6.halt.unknown_children", "no PID file " + file.generic_string() + "; nothing stopped");
+    struct Child {
+        long long pid;
+        std::string start;
+    };
+    std::vector<Child> children;
+    std::string line;
+    while (std::getline(in, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty()) continue;
+        auto doc = mg::Json::parseStrict(line);
+        if (!doc.ok() || !doc.value().isObject() || !doc.value()["pid"].isInt() || doc.value()["pid"].asInt() <= 0 ||
+            !doc.value()["start_time"].isString())
+            throw Refusal("ne6.halt.unknown_children", "unparsable PID file line; nothing stopped");
+        children.push_back(Child{doc.value()["pid"].asInt(), doc.value()["start_time"].asString()});
+    }
+    std::vector<std::string> lines;
+    OperatorSink sink(record, console);
+    for (const auto& c : children) {
+        const auto outcome = mg::platform::stopRecordedProcess(c.pid, c.start);
+        std::string msg;
+        switch (outcome) {
+            case mg::platform::StopOutcome::stopped: msg = "stopped pid="; break;
+            case mg::platform::StopOutcome::not_alive: msg = "not_alive pid="; break;
+            case mg::platform::StopOutcome::pid_reused: msg = "PID reused pid="; break;
+            case mg::platform::StopOutcome::failed: msg = "stop failed pid="; break;
+        }
+        msg += std::to_string(c.pid);
+        sink.write(OperatorRecord{"", 0, 0, 0, "", msg});
+        lines.push_back(msg);
+    }
+    return lines;
 }
 
 }  // namespace mgevidence::ne6
