@@ -12,7 +12,7 @@
 //       The files of commit PIN under the roots (`--root .` is the whole tree), whose file name matches one of the
 //       --name globs (`*` inside one name; default every file), sorted by path. Holdout folders are skipped before the
 //       walk descends: the listing is `git diff-tree` of the empty tree against PIN with a pathspec exclude per holdout
-//       folder name (kHoldoutFolders below, the only place the names appear), so nothing under such a folder is ever
+//       folder name, any case (kHoldoutFolders below, the only place the names appear), so nothing under such a folder is ever
 //       listed, read or hashed. --first-add adds each file's first-add time: the committer time (Unix seconds) of the
 //       first commit up to PIN that added the path (`git log --reverse --diff-filter=A <PIN> -- <names>`, the same
 //       holdout excludes; null when there is none). --sha256 adds the sha256 of each listed blob's raw bytes.
@@ -45,7 +45,8 @@ namespace {
 
 using mg::Json;
 
-// Folder names never descended into (study400 manifest rule 5 and the standing holdout rule), matched by exact name.
+// Folder names never descended into (study400 manifest rule 5 and the standing holdout rule), matched by name ignoring
+// case (Windows paths are case-insensitive): the pathspec uses git's icase magic and the component check lowercases.
 const std::vector<std::string> kHoldoutFolders = {"holdout", "r6-holdout", "MidiGenesis-holdout-backup"};
 
 [[noreturn]] void usage(const std::string& message) { throw EvidenceError(kExitUsage, "evidence.usage.argument", message); }
@@ -62,8 +63,17 @@ std::vector<std::string> splitPath(const std::string& p) {
     return parts;
 }
 
+std::string lowerAscii(std::string s) {
+    for (char& c : s)
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    return s;
+}
+
 bool holdoutComponent(const std::string& name) {
-    return refusedComponent(name) || std::find(kHoldoutFolders.begin(), kHoldoutFolders.end(), name) != kHoldoutFolders.end();
+    const std::string n = lowerAscii(name);
+    for (const auto& h : kHoldoutFolders)
+        if (n == lowerAscii(h)) return true;
+    return refusedComponent(name);
 }
 
 void refuseHoldout(const std::string& path, const std::string& position) {
@@ -185,7 +195,7 @@ void checkPattern(const std::string& s, const std::string& what, bool allowStar)
 
 std::vector<std::string> holdoutExcludes() {
     std::vector<std::string> ex;
-    for (const auto& n : kHoldoutFolders) ex.push_back(":(exclude,glob)**/" + n + "/**");
+    for (const auto& n : kHoldoutFolders) ex.push_back(":(exclude,glob,icase)**/" + n + "/**");
     return ex;
 }
 

@@ -539,6 +539,7 @@ void caseNoSecondJournal() {
         std::istringstream ls(text);
         std::string line;
         while (std::getline(ls, line)) {
+            if (!line.empty() && line.back() == '\r') line.pop_back();  // CRLF checkouts (core.autocrlf)
             if (line.rfind("#include ", 0) != 0) continue;
             const std::string inc = line.substr(9);
             check(inc[0] == '<' || allowedIncludes.count(inc) == 1, name + " includes " + inc + " (not allowlisted)");
