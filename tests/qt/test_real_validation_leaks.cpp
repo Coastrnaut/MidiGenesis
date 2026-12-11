@@ -18,7 +18,15 @@
 #include <QTemporaryDir>
 #include <QtTest>
 #include <cstdio>
+#ifdef _WIN32
 #include <io.h>
+#else
+#include <unistd.h>  // POSIX dup, dup2, fileno and close behind the Windows names used below
+#define _dup dup
+#define _dup2 dup2
+#define _fileno fileno
+#define _close close
+#endif
 #include <string>
 #include <vector>
 
