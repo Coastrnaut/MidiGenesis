@@ -138,17 +138,22 @@ lock entry without a licence row fails the lock check.
 - **FR-005**: There MUST be exactly one documented local docs command (`python -I manual/_env/docs.py`) whose `build`
   step installs only from the locked local wheel set (`.docs-wheels/`) and builds the HTML manual into
   `build/manual/html/`; only its separate, explicitly run `fetch` step may download wheels, hash-checked against the
-  lock. The `build` and `check-lock` steps MUST NOT download anything, call a compiler, CMake, CTest or
+  lock (a step a person or the docs CI job starts on purpose is not an automatic download). The `build` and
+  `check-lock` steps MUST NOT download anything, call a compiler, CMake, CTest or
   any provider, or write the ledgers.
 - **FR-006**: The docs command MUST stop with a plain message (naming the item) when the Python version, a wheel, or a
   hash does not match the lock.
 - **FR-007**: The docs environment MUST NOT be a CMake target, build step, test-preset step or gate step, and no product
   build, test or runtime may read `manual/` or the docs environment's files.
-- **FR-008**: Rendered output MUST stay in the build folder and MUST NOT be committed.
-- **FR-009**: The environment MUST hold only Sphinx configuration and small read-only adapters (CLAUDE.md docs Python
+- **FR-008**: The docs command MUST write only under `build/docs-env/` and `build/manual/`; rendered output MUST NOT be
+  committed.
+- **FR-009**: The environment MUST hold only Sphinx configuration, small read-only adapters and the one docs command (CLAUDE.md docs Python
   exception); any other Python file in it fails the review of this feature.
 - **FR-010**: A change to the lock (a new package, a version or a hash) MUST be a reviewed commit that updates the lock
   and the licence record together.
+- **FR-011**: The feature MUST ship planted lock fixtures under `manual/_env/fixtures/lock/`, one per refusal rule:
+  an unpinned entry, an unhashed entry, a wheel whose bytes differ from its hash, a package without a licence row, and a
+  licence outside the accepted list without a `reviewed` row.
 
 ### Key Entities
 
@@ -162,9 +167,10 @@ lock entry without a licence row fails the lock check.
 
 ### Measurable Outcomes
 
-- **SC-001**: On a clean checkout with no C++ compiler and outbound network blocked, the docs command produces the HTML
+- **SC-001**: On the docs CI runner (MG-1173), from a clean checkout with no C++ compiler on the path and outbound
+  network blocked for the build step, the docs command produces the HTML
   manual with exit 0 and 0 outbound connections.
-- **SC-002**: Each of the planted lock cases (unpinned, unhashed, hash mismatch, missing licence row) fails the lock
+- **SC-002**: Each of the 5 planted lock fixtures of FR-011 fails the lock
   check, naming its package.
 - **SC-003**: 100% of locked packages (direct and transitive) have exactly one licence row.
 - **SC-004**: 0 product build, test or gate steps reference the docs environment (checked by the independence test of
