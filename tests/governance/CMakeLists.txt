@@ -571,6 +571,13 @@ add_test(NAME governance.gate_waiver
                  "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" -P "${CMAKE_CURRENT_LIST_DIR}/gate_waiver_test.cmake")
 set_tests_properties(governance.gate_waiver PROPERTIES TIMEOUT 600
                      PASS_REGULAR_EXPRESSION "gate_waiver: OK [(]20 checks[)]" FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL ")
+# Chore gate-unknown-option (lead decision 2026-12-11, PM ask): cmake/gate.cmake refuses an unsupported -DGATE_* option
+# before any step, naming it; every listed and documented option is accepted. Configure-only, no build.
+add_test(NAME governance.gate_unknown_option
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/gate_unknown_option"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/gate_workflow/unknown_option_test.cmake")
+set_tests_properties(governance.gate_unknown_option PROPERTIES TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "gate_unknown_option: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
 # Gate step logs are committed evidence: cmake/gate.cmake redacts the home folder to %USERPROFILE% (lead chore 2026-12-05,
 # after gate AQ's configure logs carried it).
 add_test(NAME governance.r6_gate_redact_home
