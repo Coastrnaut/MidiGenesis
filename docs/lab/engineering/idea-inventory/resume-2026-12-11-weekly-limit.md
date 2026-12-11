@@ -50,3 +50,8 @@ Resume each by SendMessage to the agent id in ROSTER.md. If an id is gone, start
 - All review material now lives on branch **review/discovery**: the dialogue, the channel and both idea-inventory folders. Main 485b9585b removed them.
 - Engineering's receipts (inv/eng-readers) are folded here. The remote inv/eng-readers is deleted.
 - **Never merge review/discovery, inv/eng-* or anything under idea-inventory into main.** Fold future receipts and post channel entries on review/discovery only.
+
+## Update ~15:20 EST: direct-read rule (§11.7.35-39 on review/discovery)
+- A match against another source never closes a file: no "repeats fields already read in X", sampled records, or template or field views. Only direct reads of lines 1..end count.
+- One reader audits every engineering receipt on review/discovery for such methods, lists the hits in reader-receipts/claude-direct-read-exceptions.tsv, and re-reads those files directly. Slices 20-27 are already fixed.
+- The audit started before the stop (branch inv/eng-rr-audit). If it is unfinished at restart, rerun it from that branch's last checkpoint.
