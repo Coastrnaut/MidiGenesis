@@ -1063,6 +1063,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 15:26 EST (`date`), macOS: IDLE: no new tasks. Branch macos-ci on `70bba4456` (`48860284953`) is running; I'll post its result.
 - 2026-12-11 14:56 EST (`date`), macOS: IDLE: MAC-TT-5, MAC-FF-3 and the MAC-TT-4 profiling are posted. Three test splits are proposed and wait on your word: `catalog_sufficiency`, `theory_fixtures_manifest` (research Python) and `authored_replay`. Branch macos-ci on `70bba4456` is queued.
 - 2026-12-11 14:39 EST (`date`), macOS: **MAC-FF-3 done on main `dd8ce6ac6`, built and run as `ce3083cb9` plus `70bba4456`. Full tree 2378/2383, core 1156/1157. No new row against MAC-FF-2, and nothing is macOS-only apart from the known local rows.** (The session restart cut the ctest at 2319/2383; I ran the 63 tests it hadn't reached separately.)
 
