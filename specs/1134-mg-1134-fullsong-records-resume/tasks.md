@@ -1,0 +1,54 @@
+# Tasks: FS-C fullsong records and resume
+
+**Input**: specs/1134-mg-1134-fullsong-records-resume/ (spec.md, plan.md, research.md, data-model.md,
+contracts/fullsong-records.md, quickstart.md)
+**Prerequisites**: MG-1127 reported done and merged into this branch (pipelined Spec Kit: T001 onwards wait for it).
+
+Abbreviations: `rv` = tests/tools/real_validation.cpp, `t` = tests/qt/fs/fsc_records.cpp (new QTest program, one ctest
+per slot), `cm` = tests/qt/CMakeLists.txt, `fx` = tests/fixtures/mg1134/. Builds and tests only through the token pools.
+
+## Phase 1: Setup
+
+- [ ] T001 Merge the branch containing MG-1127 (`feat/mg-1127-1133-gen` or main after it lands); confirm `fsa_route` and the `window_*` scripts are present in `rv`
+- [ ] T002 Add `fsc_records` to `cm` beside `fsa_route` (`mg_test_program(mg_qt_tests fsc_records qt/fs/fsc_records.cpp)`, links `mg_real_validation mg_core Qt6::Test Qt6::Core`, `MG_FIXTURE_DIR`) and five ctests `fullsong.fsc_resume`, `fullsong.fsc_result_fields`, `fullsong.fsc_kept_song`, `fullsong.fsc_qualify_mock` (`RUN_SERIAL TRUE TIMEOUT 300`) and `fullsong.fsc_qualify_local` (`TIMEOUT 900 SKIP_RETURN_CODE 77`), offscreen environment; skeleton `t` with helpers (temporary folder, `run()`, `spyZero()`, `readJson()`, `readLines()`)
+- [ ] T003 [P] Add `fx/aisong-fields.json` (the `generation` and `final` field names and JSON types from the aisong writer, research R4) and `fx/README.md` (what it pins, source lines, how to update)
+
+## Phase 2: User Story 1 - resume continues the same cell (P1)
+
+- [ ] T004 [US1] Write slot `resume` in `t`: settings line first and flushed before the first dispatch (checked with `--kill-send 1 --kill-ms 0`); planted kill after the first answer then rerun (replayed 0 sends, final song hash equals an uninterrupted run); `window_uncertain` rerun (0 resends, `real.uncertain`); mismatch table (variant, song cap, windows, model, repairs, seed, mock script: each exit 2 `real.checkpoint_settings_mismatch` naming the field, checkpoint bytes unchanged, no workspace or ledger file); missing line (exit 2 `real.checkpoint_settings_missing`); torn first line and two settings lines (exit 2 `real.checkpoint_settings_invalid`); `--kill-send` without `--mock yes` (exit 2 `real.option_conflict`); both variants; see it fail
+- [ ] T005 [US1] In `rv`: settings line struct and canonical text writer (data-model.md order; USD 6 fraction digits; flags `yes`/`no`; sha256 of system suffix and brief; no path) and the read-only check right after fullsong option parsing, before the workspace, chain, ledger or song folder (research R2); write and flush the line only for a new or empty file
+- [ ] T006 [US1] In `rv`: accept `--kill-send/--kill-ms` on fullsong only with `--mock yes` (reuse the aisong hook), refusal `real.option_conflict`; make slot `resume` pass
+
+## Phase 3: User Story 2 - aligned record (P1)
+
+- [ ] T007 [US2] Write slot `result_fields` in `t`: an aisong mock record and a fullsong mock record (both variants) carry every field of `fx/aisong-fields.json` with its type; `generation.replayed`/`uncertain` present; every field of the record before this feature keeps name and value (compare with a run with the new blocks removed); a song-cap halt gives `partial` or `failed` with `generation.error` = `real.song_cap`; see it fail
+- [ ] T008 [US2] In `rv`: build `generation` (status per FR-005, provider calls, tool calls, usage sums, replayed, uncertain, error) and `final` (revision, score hash, metrics, song_kept, songs_folder relative) in the fullsong result writer only; make slot `result_fields` pass
+
+## Phase 4: User Story 3 - kept song (P1)
+
+- [ ] T009 [US3] Write slot `kept_song` in `t`: `.mid` exists under `songs/<variant>/`, index row sha256 equals the bytes, re-import note count equals the final score's, a second run gets its own folder, a no-commit run writes nothing and records `song_kept` false, an unwritable songs root gives exit 3 `real.song_not_kept` with other files untouched; see it fail
+- [ ] T010 [US3] In `rv`: call `g_songs.begin` for fullsong and `g_songs.keep(variant, briefId or "fullsong", seed, model, finalScore, accepted window MGL in window order)` after the workflow; map a failed keep to FR-007; make slot `kept_song` pass
+
+## Phase 5: User Story 4 - qualification (P2)
+
+- [ ] T011 [US4] Write slot `qualify_mock` in `t`: per variant, a 2-window run (`--windows keys:` first two reference keys, `--repairs 1 --critique 0`), a planted kill and resume, then US1-US3 checks and 0 non-loopback transport attempts
+- [ ] T012 [US4] Write slot `qualify_local` in `t`: exit 77 with a reason unless `MG1134_LOCAL_QUALIFY=1` and `GET http://127.0.0.1:<port>/v1/models` answers; otherwise the same flow as T011 with `--provider local`, every request to 127.0.0.1, pass on FR-001..FR-007 whatever `generation.status` the model reaches
+
+## Phase 6: Polish
+
+- [ ] T013 [P] Pins and honesty: add pin rules for any sha256 literal in `t`/`fx` (`tests/fixtures/pins-manifest.json`, regenerate with goldens_update CLASS=pins) and an honesty reason for `mg_qt_tests fsc_records` if `governance.r6_test_honesty` asks
+- [ ] T014 Targeted tests through the test pool: `^fullsong[.]`, `test_real_validation`, `^cli[.]`, `^(governance|docs)[.]`; record results in quickstart.md
+- [ ] T015 Operator step (not an agent step): run `fullsong.fsc_qualify_local` once by hand with `MG1134_LOCAL_QUALIFY=1` when LM Studio is free; keep the log as local evidence; until then the local result is reported as skipped
+
+## Dependencies
+
+T001 → T002 → (T003 ∥ T004) → T005 → T006 → T007 → T008 → T009 → T010 → T011 → T012 → T013 → T014; T015 after T014.
+All of T001-T014 wait for MG-1127 to be reported done.
+
+## Parallel examples
+
+T003 beside T004 (different files). Within `rv` every task is sequential (one file).
+
+## Implementation strategy
+
+MVP is US1 (settings line and resume refusals), the paid-safety part; then US2 and US3 (records), then qualification.
