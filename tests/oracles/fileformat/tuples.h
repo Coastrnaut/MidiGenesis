@@ -33,6 +33,7 @@ struct Flag {
     int division = -1;
     std::string reason;          // track_id_ambiguous: missing | duplicate
     std::vector<int> tracks;     // track_id_ambiguous: all affected indexes
+    int ch = -1;                 // MG-1148: channel of an unmatched_off or unclosed_note flag (not printed)
 };
 
 struct PairReport {

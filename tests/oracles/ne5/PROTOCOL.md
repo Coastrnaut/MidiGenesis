@@ -7,8 +7,8 @@ Sources read: `docs/lab/research-review-audit/agents-1210b/q9-q11/q10-rule-v2.md
 event tuple (role, channel, track, on, off, pitch, velocity) and the multiset with multiplicity), as quoted in
 `specs/1148-mg-1148-ne5-a-independent-endpoint-harness-and-smf/spec.md`; the published SMF 1.0 structure (MThd, MTrk,
 variable-length delta times, running status, meta and SysEx events); MG-1037's independent oracle sources
-`tests/oracles/fileformat/smf.h`, `smf.cpp`, `tuples.h`, `tuples.cpp`, `sha256.h`, `sha256.cpp` (read and reused, not
-edited); `tests/oracles/metric_family/json.h` (the oracle family's own JSON reader)
+`tests/oracles/fileformat/smf.h`, `smf.cpp`, `tuples.h`, `tuples.cpp`, `sha256.h`, `sha256.cpp` (read and reused; one
+unprinted field added, below); `tests/oracles/metric_family/json.h` (the oracle family's own JSON reader)
 Not read: the product SMF reader and writer (`src/midi/**`, `include/midigenesis/midi/**`), `src/core/**`, the product
 export code (`src/export/**`), the product run-record writers (MG-1133, MG-1134); no product output was used to set an
 expected value
@@ -33,6 +33,9 @@ includes no product header. Three checks enforce this:
   independent oracle sources, not product code; MG-1037's contract and parity tests cover them. A defect there would
   hit every oracle that reuses them; MG-1037's byte fixtures are the shared anchor.
 - `tests/oracles/metric_family/json.cpp` is the oracle family's own JSON reader (MG-843).
+- One addition to the MG-1037 pairing (MG-1148): `oracle::Flag` carries the channel (`ch`) of an `unmatched_off` or
+  `unclosed_note` flag, set by `pairNotes`. It is not printed by the MG-1037 modes, so their outputs are unchanged
+  (`oracle.smf_contract`, `governance.r6_oracle_smf_parity`); NE5' needs it for the failure's channel field.
 
 ## Rules
 

@@ -15,25 +15,25 @@ freeze worktree, the reserve-build binaries or MidiGenesis-out folders.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the folders `tests/oracles/ne5/`, `tests/oracles/ne5/contract/{hex,mid,songs,expected}/`,
+- [X] T001 Create the folders `tests/oracles/ne5/`, `tests/oracles/ne5/contract/{hex,mid,songs,expected}/`,
   `tests/oracles/ne5/link_planted/{clean,link_core,include_product}/` and `tests/oracles/planted/ne5_link/`
-- [ ] T002 [P] Write `tests/oracles/ne5/PROTOCOL.md`: Author, Date, Sources read (q10-rule-v2 §4 at research/paper,
+- [X] T002 [P] Write `tests/oracles/ne5/PROTOCOL.md`: Author, Date, Sources read (q10-rule-v2 §4 at research/paper,
   SMF 1.0 structure, the MG-1037 oracle sources reused), Not read (product src/midi reader and writer, src/core), and
   the independence statement of FR-001
-- [ ] T003 [P] Write `tests/oracles/ne5/contract/README.md`: how fixtures are hand-typed, re-derived with
+- [X] T003 [P] Write `tests/oracles/ne5/contract/README.md`: how fixtures are hand-typed, re-derived with
   `mg_oracle_smf --hex2mid` and pinned in `manifest.sha256`, and how to add a case
 
 ---
 
 ## Phase 2: Foundational (blocking)
 
-- [ ] T004 Write `tests/oracles/ne5/IndependenceCheck.cmake` defining `mg_ne5_assert_independent(<target>)`: walk the
+- [X] T004 Write `tests/oracles/ne5/IndependenceCheck.cmake` defining `mg_ne5_assert_independent(<target>)`: walk the
   link closure (LINK_LIBRARIES, INTERFACE_LINK_LIBRARIES, `$<LINK_ONLY:...>`, aliases, transitively) and the
   INCLUDE_DIRECTORIES and INTERFACE_INCLUDE_DIRECTORIES; `message(FATAL_ERROR "ne5 independence: <target>: links
   product library <name>")` for any item matching `mg_*` other than `mg_oracle_*` or `Qt*`/`Qt6::*`, and
   `"ne5 independence: <target>: product include directory <dir>"` for a directory equal to or under
   `<source root>/include` or `<source root>/src` (research R2)
-- [ ] T005 Write `tests/oracles/ne5/HashSources.cmake` (script mode, `-DSOURCES=<;-list> -DROOT=<source root>
+- [X] T005 Write `tests/oracles/ne5/HashSources.cmake` (script mode, `-DSOURCES=<;-list> -DROOT=<source root>
   -DOUT=<file>`): write one LF line `<sha256>  <path relative to ROOT>` per source, sorted by relative path, to OUT
   (data-model "Endpoint identity")
 
@@ -52,18 +52,18 @@ three lines twice.
 
 ### Tests for User Story 1 (write first)
 
-- [ ] T006 [P] [US1] Write the three planted projects `tests/oracles/ne5/link_planted/clean/CMakeLists.txt`,
+- [X] T006 [P] [US1] Write the three planted projects `tests/oracles/ne5/link_planted/clean/CMakeLists.txt`,
   `link_core/CMakeLists.txt` and `include_product/CMakeLists.txt` (`project(... LANGUAGES NONE)`, include
   `IndependenceCheck.cmake` given as `-DNE5_CHECK=<path>`, one INTERFACE target `mg_oracle_ne5_planted`; link_core
   links an INTERFACE stand-in named `mg_core`; include_product sets INTERFACE_INCLUDE_DIRECTORIES to
   `${NE5_ROOT}/include`; each calls `mg_ne5_assert_independent(mg_oracle_ne5_planted)`)
-- [ ] T007 [US1] Write `tests/oracles/ne5/LinkCheck.cmake` (`-DCHECK= -DROOT= -DPLANTED= -DWORK=`): configure each
+- [X] T007 [US1] Write `tests/oracles/ne5/LinkCheck.cmake` (`-DCHECK= -DROOT= -DPLANTED= -DWORK=`): configure each
   planted project with `-DNE5_CHECK=<CHECK> -DNE5_ROOT=<ROOT>` into a fresh `WORK/<name>` with `${CMAKE_COMMAND} -S -B`; require clean exit 0, link_core non-zero
   with `links product library mg_core`, include_product non-zero with `product include directory`; print
   `ne5 link check: 2/2 planted detected, clean ok`; FATAL_ERROR on any miss
-- [ ] T008 [P] [US1] Write the planted endpoint variant `tests/oracles/planted/ne5_link/planted_ne5.cpp` (a `main`
+- [X] T008 [P] [US1] Write the planted endpoint variant `tests/oracles/planted/ne5_link/planted_ne5.cpp` (a `main`
   that includes the product header `midigenesis/core/project.h`, as in `planted/include_case/planted_include.cpp`)
-- [ ] T009 [US1] In `tests/oracles/OracleIndependenceTest.cmake` require `target=mg_oracle_ne5` in the real list and
+- [X] T009 [US1] In `tests/oracles/OracleIndependenceTest.cmake` require `target=mg_oracle_ne5` in the real list and
   count the planted `mg_oracle_planted_ne5` (reported as linking mg_core and including a product header) as one more
   detected case; in `tests/oracles/CMakeLists.txt` add `mg_add_oracle_target(mg_oracle_planted_ne5 LIST planted
   EXCLUDE_FROM_ALL SOURCES .../planted/ne5_link/planted_ne5.cpp)` with `target_link_libraries(... PRIVATE mg_core)`
@@ -72,21 +72,21 @@ three lines twice.
 
 ### Implementation for User Story 1
 
-- [ ] T010 [US1] Write `tests/oracles/ne5/ne5.h` and the identity part of `tests/oracles/ne5/ne5.cpp`: read the binary
+- [X] T010 [US1] Write `tests/oracles/ne5/ne5.h` and the identity part of `tests/oracles/ne5/ne5.cpp`: read the binary
   named by `argv[0]` (made absolute with `std::filesystem`; refuse when it is not an existing file) and
   `mg_oracle_ne5.sources` beside it; `binary_sha256`, `sources_sha256`, `endpoint_hash = sha256("ne5-endpoint-v1\n" +
   binary_sha256 + "\n" + sources_sha256 + "\n")` using `tests/oracles/fileformat/sha256.h`; standard C++20 only
-- [ ] T011 [US1] Write `tests/oracles/ne5/main.cpp`: argument parsing for `--identity` and `--song/--out`
+- [X] T011 [US1] Write `tests/oracles/ne5/main.cpp`: argument parsing for `--identity` and `--song/--out`
   (contracts/ne5-cli.md); `--identity` prints `binary_sha256=`, `sources_sha256=`, `endpoint_hash=` lines; every
   refusal prints one `ne5: refused: <reason>` stderr line and exits with nothing written: 2 usage, 7 every
   refusal including an unreadable identity or input (MG-1023 table)
-- [ ] T012 [US1] Write `tests/oracles/ne5/Register.cmake` and include it from `tests/oracles/CMakeLists.txt`:
+- [X] T012 [US1] Write `tests/oracles/ne5/Register.cmake` and include it from `tests/oracles/CMakeLists.txt`:
   `mg_add_oracle_target(mg_oracle_ne5 SOURCES ne5/main.cpp ne5/ne5.cpp fileformat/smf.cpp fileformat/tuples.cpp
   fileformat/sha256.cpp metric_family/json.cpp)`; POST_BUILD `HashSources.cmake` writing
   `$<TARGET_FILE_DIR:mg_oracle_ne5>/mg_oracle_ne5.sources`; `include(IndependenceCheck.cmake)` and
   `cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL mg_ne5_assert_independent mg_oracle_ne5)`; register
   `ne5.link_check` (TIMEOUT 120, judged by exit code)
-- [ ] T013 [US1] Build `mg_oracle_ne5` through the build token and run
+- [X] T013 [US1] Build `mg_oracle_ne5` through the build token and run
   `ctest -R "^(ne5\.link_check|governance\.oracle_independence)$"` through the test token; run `--identity` twice and
   compare
 

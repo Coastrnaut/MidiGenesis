@@ -24,6 +24,7 @@ PairReport pairNotes(const std::vector<Event>& events, int trackIndex) {
                 f.track = trackIndex;
                 f.tick = e.tick;
                 f.key = e.key;
+                f.ch = e.ch;
                 r.flags.push_back(f);
                 continue;
             }
@@ -40,6 +41,7 @@ PairReport pairNotes(const std::vector<Event>& events, int trackIndex) {
             f.track = trackIndex;
             f.tick = on->tick;
             f.key = on->key;
+            f.ch = on->ch;
             r.flags.push_back(f);
         }
     return r;

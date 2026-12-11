@@ -1,14 +1,14 @@
 # NE5' source manifest (MG-1148, FR-003), CMake script mode, run POST_BUILD:
-#   cmake -DSOURCES=<sources joined by |> -DROOT=<source root> -DOUT=<file> -P HashSources.cmake
+#   cmake -DLIST=<file with one absolute source path per line> -DROOT=<source root> -DOUT=<file> -P HashSources.cmake
 # Writes one LF line "<sha256>  <path relative to ROOT>" per source, sorted by relative path. The endpoint hashes this
 # file into its identity; relative paths keep the hash independent of the checkout folder.
 cmake_minimum_required(VERSION 3.25)
-foreach(v SOURCES ROOT OUT)
+foreach(v LIST ROOT OUT)
     if(NOT DEFINED ${v} OR "${${v}}" STREQUAL "")
         message(FATAL_ERROR "HashSources.cmake: -D${v}= is required")
     endif()
 endforeach()
-string(REPLACE "|" ";" sources "${SOURCES}")
+file(STRINGS "${LIST}" sources)
 set(rows "")
 foreach(src IN LISTS sources)
     if(NOT EXISTS "${src}")
