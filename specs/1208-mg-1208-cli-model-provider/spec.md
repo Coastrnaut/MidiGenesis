@@ -12,6 +12,16 @@ Acceptance: a fake single-turn request returns a parsed response through the pro
 backend: cli. Sources: gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md (feature A4)
 and research amendment v2 section 4 (per-cell record fields).
 
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: Should the CLI get its own provider kind, or count as Claude? → A: Claude. A new kind would bypass the consent and remote rules that key on Claude; the provider name `claude-code-cli` and the record's `backend: "cli"` keep the arm separate (Q5).
+- Q: Which factory entry points may build a CLI chain? → A: Only the new `experiment_cli` entry point and `test`; every other entry point gets `factory.cli_entry` (Q2: the in-app path never uses the CLI).
+- Q: Does the budget layer count Claude Code's cost estimate? → A: No. The chain is not billable per token, so no unpriced refusal applies; the estimate goes only into the stream record as `cost_estimate_usd` (Q3).
+- Q: Where does the cell record live, and who writes it to disk? → A: The provider keeps the last record in memory (`lastCellRecord()`); the lane driver writes it into the run folder under out/ next to the transcript (Q7). This feature writes only the transcript, through the invoker.
+- Q: What is allowed in a request's system prompt and user text? → A: The system prompt goes on the command line (at most 24,000 bytes, MG-1206 rule); the user text goes on standard input with no size limit beyond the 64 MiB output bound; neither is ever stored in the record.
+
 ## Background
 
 MG-1206 starts one bounded `claude -p` run and MG-1207 parses what it wrote. This feature joins them behind the same
