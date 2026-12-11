@@ -41,9 +41,9 @@ environment; nothing here is a CMake target, CTest, preset or gate step.
 
 ## Phase 6: Polish
 
-- [ ] T013 Plant fixtures in `manual/_env/fixtures/release/`: clean, page outside the allowlist, blocked path mention, uncleared research link, broken internal link, missing audit, bad version; add them to the docs CI job's fixture run in `.github/workflows/docs-ci.yml`
+- [ ] T013 Plant fixtures in `manual/_env/fixtures/release/`: clean, page outside the allowlist, blocked path mention, uncleared research link, broken internal link, missing audit, bad version; add them to the docs CI job's fixture run in `.github/workflows/docs-ci.yml`, together with a run that builds the clean fixture twice and compares the two output trees byte for byte (FR-008, SC-003)
 - [ ] T014 Time a cold release HTML build of 2,000 needs on the Windows machine of record (at most 120 s, at most 2 GiB) and record the numbers in the feature's evidence notes
-- [ ] T015 Show with `git status` and `git tag --list` after a release build that nothing under `build/` is tracked and no tag was created, and that no CMake file, test preset or gate step names the release step
+- [ ] T015 Run one release build with networking disabled for the process (it must still pass, FR-006, SC-004); then show with `git status` and `git tag --list` that nothing under `build/` is tracked and no tag was created, and that no CMake file, test preset or gate step names the release step
 
 ## Dependencies
 
