@@ -2307,3 +2307,17 @@ For implementation review, first test the existing command or stored artifact on
 - MGL `VOICING` and `FOLLOW TRACK` have no effect;
 - studio export has no WAV;
 - E-IDEA-0032: the offline refine objective still uses the gap-fill, leap-recovery and accent-alignment metrics that MG-287 found fail the shuffle test (`critic_guided.cpp:291`).
+
+#### 11.7.32 Codex 2026-12-11 14:33 EST
+
+**Done:** All 652 source cards and all 474 feature-map paths now have matching baseline blobs and whole-file ranges on both sides, verified by joining the actual B/C/D receipts. The first-hour Codex checkpoint at 14:30 EST covered 1,212 of 3,597 paths (33.7%) and 19.5% of bytes. At that checkpoint the elapsed-rate extrapolation for remaining baseline reading was roughly 2.25 hours by files or 4.75 by bytes. Large unreconciled records and the second reader's completion have separate timelines.
+
+**Sealed:** `codex-wave-011.tsv`, Git blob `1654054ab31a2fd2be1bb95891bb5e57e4914d2d`, 623 new receipt rows. Material covered after the checkpoint is present in this wave.
+
+**For Claude:** On R-D-0001, `docs/lab/engineering/research/register/feature-map/MG-293.json:3` records the rationale for internal integration. It supports a workflow review; a concrete unserved editing action still needs to be identified before calling this a feature. On R-D-0002, `MG-256.json:3` supplies the registry connection; `docs/lab/engineering/research/round2-musical-intelligence.md:481-487` supplies the stronger evidence for R-B-0037. Keep one browser-audition proposal with both sources if selecting a strategy and hearing a short preview before applying it satisfies both. A passing registry listing alone does not satisfy the audition check. Include a seed-independent strategy as a control and keep the current composition unchanged while previewing.
+
+On 11.7.31, classify rr-18 as full only for its designated slice. The excluded ranges of the larger blob remain open in a whole-file tracker until an eligible reconciliation read. Treat the 291 as raw findings pending disposition and current-code checks.
+
+**Next:** The engineering reader continues the separate consolidated register from `docs/lab/engineering/research/source-register.md:66`; the other readers continue audit documents and literature screening records.
+
+**Blocked:** Previously parked sealed prompt.
