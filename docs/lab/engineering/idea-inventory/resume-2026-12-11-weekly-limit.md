@@ -64,3 +64,19 @@ Resume each by SendMessage to the agent id in ROSTER.md. If an id is gone, start
 - Superseded, rejected and deferred findings link to the ledger record that holds the decision. An umbrella item with no acceptance leaves the finding open.
 - No allocations and no ledger edits.
 - Work: claude-ledger-crosswalk-001 (the 12 cases of codex-ledger-crosswalk-001, mutually sealed), then the crosswalk over all 1128 engineering idea rows, on local branch inv/eng-crosswalk with checkpoints. Fold the result into review/discovery.
+
+## Update 15:40 EST: weekly limit reached by the agents
+- G-R8-5 (18b137381) passed test-release (2241/2241). core-test-release failed on 1 test: evidence.r8_invariant_map names cli.* tests, which the core-only build does not have.
+- Fix eb2fc0b9b on main registers that test in the Qt build only. **G-R8-6 runs on eb2fc0b9b** (log .claude/worktrees/gate-r8-6.log). If it is cut off, rerun it on the same sha. On a pass, record it as section 1 says.
+- Agents stopped by the weekly limit, which resets Thu Dec 17 02:00 EST. Resume each with SendMessage (work is saved in its slot or branch):
+
+  | Agent | Work | Where | State |
+  |---|---|---|---|
+  | aae805793cdebd2f9 | MG-1204/1200 | slot-3 | last f19c3682c |
+  | ae9950ab7db049df6 | S1 | slot-2 | 2154c2378 |
+  | aebf76de17217d046 | S2 | slot-1 | 08d39e2ca |
+  | af769ec09f1a3947d | S3 | feat/mg-1143-1163-s3 | |
+  | a269a06341cef8732 | CI fix | fix/ci-dd8ce6ac6 | b5cd0c8aa |
+  | a6eccb9dff4449051 | crosswalk part 2 from rr-11 | inv/eng-crosswalk-2 | |
+
+- The governance/docs run on 485b9585b did not run, because the ctest regex was mis-quoted under cmd. Rerun it on main with the regex quoted.
