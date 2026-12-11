@@ -20,8 +20,9 @@ Autonomous run: each answer is the recommended option, recorded as a reversible 
   stopped, without repeating; no new brief or plan text is added.
 - Q: Does the single-code rule change role-loop calls too? → A: No: it covers plan calls and the aisong run record;
   role calls keep their codes (MG-1141 owns role truncation), but the run record still lists one code per stop.
-- Q: How is the new result.json content versioned? → A: The record's schema version goes up by one minor step; new
-  fields are added and no existing field is renamed or removed, so older readers keep working.
+- Q: How is the new result.json content versioned? → A: The aisong record has no schema field today; it gains
+  `"schema": "mg.real.aisong/1"`; new fields are added and no existing field is renamed or removed, so older readers
+  keep working.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -132,8 +133,8 @@ window, budget refusal) each yield one code; the run's result.json carries the o
   the run record and the log.
 - **FR-008**: The aisong result.json MUST record: per role loop the turns used and the outcome (success included);
   the role on each `wire.results[]` entry (`plan` for plan calls); a `budget.tokens` refusal counter; the granted
-  max_tokens of every call; the `--plan-max-tokens` value; and the continuation count. The record's schema version
-  goes up one minor step; existing fields are kept unchanged.
+  max_tokens of every call; the `--plan-max-tokens` value; and the continuation count. The record gains
+  `"schema": "mg.real.aisong/1"`; existing fields are kept unchanged.
 - **FR-009**: The feature MUST NOT change role-loop truncation handling (MG-1141), provider selection, consent or
   key handling, and MUST NOT add any network use: mocks A1-A4 run offline; live L1-L2 run only under an owner-approved
   cap and are recorded as not run otherwise.
