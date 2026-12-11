@@ -23,4 +23,9 @@ if(MIDIGENESIS_BUILD_QT AND WIN32)
                 --qtest $<TARGET_FILE:mg_qt_tests> test_workspace_sqlite
                 --qtest $<TARGET_FILE:mg_studio_tests> test_consent_dialog)
     set_tests_properties(governance.qt_tests_headless PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "qt_headless_check: OK")
+elseif(MIDIGENESIS_BUILD_QT)
+    # MAC-R8-010: registered off Windows as well, as the other Windows-only tests are, so the CTest registry lists it and
+    # governance.r8_dispositions finds its row; tests/windows_only.cmake then disables it with its reason (label
+    # windows_only). The command never runs; it fails if it ever does.
+    add_test(NAME governance.qt_tests_headless COMMAND "${CMAKE_COMMAND}" -E false)
 endif()
