@@ -1,0 +1,2 @@
+mg_id	ledger_state	attempts	row_ref	finding	verdict_spec	verdict_impl	verdict_impl_evidence	section
+RP-179	done		docs/lab/idea-inventory/merged/a-recheck/a-i-only.tsv:730	R-IDEA-41032	yes	partial	RP-179 state done in docs/lab/paper/ledger.json; specs/rp-179-peer-review-panel/spec.md has 0 hits for tonal/modal/drone; the tonal-frame limit is not stated where diagnoses feed revision; amendment RAM-2-11	partial (item done, clause outside its recorded scope)
