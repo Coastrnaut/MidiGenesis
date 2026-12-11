@@ -17,6 +17,21 @@ tracks, 32 bars, 16 eight-bar windows, all model-written); steer 93335f23b §13.
 Predecessors: MG-1146 (G3, G4), MG-1134 (FS-C records, tool-result log and lineage sidecar). MG-1152 (F0b-4 receipt)
 depends on the G6 mock built here.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Does a "complete" mock F16 run need every window accepted on its first attempt? → A: No. Complete means 16 of 16
+  windows model-written and accepted within the frozen repairs (2); first-attempt acceptance is the study's outcome
+  measure, not a completeness condition.
+- Q: May a GEN tool reuse its own output inside one cell (for example the same call twice in one attempt)? → A: No
+  output cache of any scope; every call is computed again from its snapshot. This is the simplest rule to prove and the
+  replay test checks it.
+- Q: Which arms does the mock F16 run cover here? → A: The T arm with GEN tools only; the P and P+ mock paths belong to
+  MG-1127/MG-1133 and MG-1144. MG-1152 runs both arms on top of these mocks.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the research lead, who needs every GEN tool output to be reproducible and traceable for the Q10 lineage
@@ -97,12 +112,14 @@ order), and each has the required fields; a planted missing receipt fails.
 
 - **FR-001**: Replaying a logged GEN tool call with its logged arguments, seed and snapshot MUST give a byte-equal
   output (same output hash).
-- **FR-002**: Tool outputs MUST NOT be cached or reused across cells; every call computes from its own cell's snapshot.
+- **FR-002**: Tool outputs MUST NOT be cached or reused at any scope (across cells or within one); every call computes
+  from its own cell's snapshot.
 - **FR-003**: A replay check MUST run on two disjoint fixture sets and MUST fail on a planted cross-cell cache hit.
 - **FR-004**: Running the MG-1145 census twice on one build MUST give byte-equal documents (census replay).
 - **FR-005**: A scripted GEN mock MUST exist that, in the T arm on the F16 form, calls a tool, uses its output and
   answers inside N = 3 requests per attempt with the MG-1101 final turn counted.
-- **FR-006**: A mock F16 run MUST report "complete" only when 16 of 16 windows are model-written and accepted; any lower
+- **FR-006**: A mock F16 run of the T arm MUST report "complete" only when 16 of 16 windows are model-written and
+  accepted within the frozen repairs; any lower
   count MUST be reported as incomplete with the failed windows named, and the test MUST treat it as a fail.
 - **FR-007**: The mock run MUST record the worst-case serialized input of a request with all tool definitions and check
   it against the run's input ceiling.
