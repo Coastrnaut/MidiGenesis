@@ -132,16 +132,24 @@ resolution still succeeds. Run the tag policy check with a planted tag that has 
 
 - **FR-001**: The repository MUST hold one append-only retirement catalog (`tools/ledger/data/retirement-catalog.tsv`)
   keyed by the original MG id and file, with for each entry: MG id, file, revision, old path, blob id, SHA-256, size, disposition, successor ids, reader mapping,
-  approvals and rollback commit.
+  approvals (the path and blob of MG-1086's authorization record for the wave) and rollback commit; each field has the
+  format rule given in `data-model.md`. The disposition is `retired`, or `rolled-back` for a row appended when a wave
+  is rolled back; the earlier row stays.
 - **FR-002**: The repository MUST hold one protected path and byte catalog (`tools/ledger/data/protected-catalog.tsv`:
-  path, blob id, SHA-256, size, reason) that covers at least the parked sources of MG-1183's `protected.tsv`, every
+  path, kind, blob id, SHA-256, size, reason, protecting feature) that covers at least the parked sources of MG-1183's `protected.tsv`, every
   `.autonomy/evidence/` file named by a passed ledger record, every run record named in the MG-769 freeze record, and
-  the registration paths of `tools/ledger/repath.cpp`; rows are only appended.
+  the registration paths of `tools/ledger/repath.cpp`; rows are only appended. Kind `bytes` (evidence and freeze run
+  records) means the file must stay byte-identical to its row; kind `present` (parked sources and registration paths,
+  which may be edited in place) means the path must exist and must never be retired, moved or archived. A path is
+  protected when it equals a row path or lies inside a row folder.
+- **FR-002a**: A protected check MUST fail when a `bytes` row's file is missing or differs from its recorded SHA-256 or
+  size, or when a `present` row's path is missing.
 - **FR-003**: A catalog check MUST compare each catalog with its copy at a base revision (`--base REV`, default the
   merge base with main) and MUST fail when an earlier catalog entry is changed, removed or reordered, when an entry misses a
   field, when a key is duplicated, or when a retirement entry names a protected path.
 - **FR-004**: The ledger validators MUST gain an archived mode that resolves a retired record from its catalog entry by
-  commit and old path, and returns its bytes only when SHA-256 and size match.
+  commit and old path, and returns its bytes only when SHA-256 and size match. For every feature without retirement rows
+  the validators behave exactly as before.
 - **FR-005**: Resolution MUST fail closed with a plain finding (feature id, path, commit, reason) when the commit is
   missing, the path is missing at that commit, or the bytes do not match; it MUST NOT fetch, pull or clone, and MUST NOT
   read the working tree for a retired record.
@@ -158,7 +166,7 @@ resolution still succeeds. Run the tag policy check with a planted tag that has 
   evidence record and MUST NOT create a tag; all retirement tests run on disposable repositories.
 - **FR-011**: The resolver is a normally gated product change to the ledger tool (not documentation work); it MUST pass
   a full batch gate before its record.
-- **FR-012**: Every finding MUST be in plain words and every check MUST use plain string steps (no regular
+- **FR-012**: Every finding MUST carry one of the finding codes listed in `data-model.md`, MUST be in plain words and every check MUST use plain string steps (no regular
   expressions).
 - **FR-013**: Every command MUST exit 0 with no findings, 1 with findings and 2 on a bad option or unreadable input;
   resolving one record and checking a 1,000-row catalog MUST each finish in under 10 seconds on the Windows machine of
@@ -168,9 +176,10 @@ resolution still succeeds. Run the tag policy check with a planted tag that has 
 
 - **Retirement entry**: MG id, file, revision, old path, blob id, SHA-256, size, disposition, successor ids, reader
   mapping, approvals, rollback commit.
-- **Protected entry**: path, blob id, SHA-256, size, reason, protecting feature.
+- **Protected entry**: path, kind (`bytes` or `present`), blob id, SHA-256, size (the last three `-` for `present`),
+  reason, protecting feature.
 - **Tag authorization**: tag name, commit, owner words, time (EST), session.
-- **Finding**: feature id, path, commit, reason.
+- **Finding**: code, feature id (if any), path, commit (if any), plain message.
 
 ## Success Criteria *(mandatory)*
 
@@ -186,6 +195,6 @@ resolution still succeeds. Run the tag policy check with a planted tag that has 
 
 - Parked: starts only after rc.2, the owner's unpark, X06 and the explicit owner amendment for retirement (steer 11.10
   Q6).
-- MG-1003 supplies the citation map, read and verify commands, and MG-1086 the lifecycle plan and apply; this feature
+- MG-1003 and MG-1086 must be recorded pass before implementation starts. MG-1003 supplies the citation map, read and verify commands, and MG-1086 the lifecycle plan and apply; this feature
   builds the catalog and archived-mode resolver on them rather than duplicating them.
 - The signed waves themselves (DV-11) belong to MG-1086 amendment 001; the per-wave loss audit is MG-1181.

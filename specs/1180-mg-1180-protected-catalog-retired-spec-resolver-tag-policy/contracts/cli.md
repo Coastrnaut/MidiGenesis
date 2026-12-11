@@ -6,7 +6,7 @@ input. Read-only; every Git call carries `-c protocol.allow=never`; no tag is re
 | Command | Output |
 |---|---|
 | `spec-archive catalog-check [--base REV]` | findings, then `spec archive catalog: OK (<n> retired rows, <m> protected rows)` or `spec archive catalog: <n> findings` |
-| `spec-archive protected-check` | `PROTECTED_CHANGED <path>` per differing path, then `protected paths: OK (<n>)` or `protected paths: <n> changed` |
+| `spec-archive protected-check` | `PROTECTED_CHANGED <path>` per differing `bytes` row, `PROTECTED_MISSING <path>` per missing path, then `protected paths: OK (<n>)` or `protected paths: <n> changed` |
 | `spec-archive resolve MG-NNNN FILE [--out PATH]` | raw bytes to stdout or PATH; on failure nothing written and one `ARCHIVE_...` finding |
 | `spec-archive tag-check` | `TAG_UNAUTHORIZED <tag>` or `TAG_MOVED <tag> <commit>`, then `archive tags: OK (<n>)` or `archive tags: <n> findings` |
 

@@ -21,7 +21,10 @@ A `rolled-back` row is appended after the `retired` row it reverses; the earlier
 
 ## Protected row (`tools/ledger/data/protected-catalog.tsv`)
 
-path, blob, sha256, size, reason, feature. A path is protected if it equals a row path or lies inside a row folder.
+path, kind, blob, sha256, size, reason, feature. Kind `bytes`: the file must stay byte-identical (evidence named by
+passed records, MG-769 freeze run records). Kind `present`: the path must exist and is never retired, moved or archived,
+but may be edited in place (MG-1183 parked sources, registration paths); blob, sha256 and size are `-`. A path is
+protected if it equals a row path or lies inside a row folder.
 
 ## Tag authorization row (`tools/ledger/data/tag-authorizations.tsv`)
 
@@ -31,4 +34,4 @@ tag (starts with `archive/`), commit, owner words verbatim, time (EST), session.
 
 code, feature id (if any), path, commit (if any), plain message. Codes: `ARCHIVE_COMMIT_MISSING`,
 `ARCHIVE_PATH_MISSING`, `ARCHIVE_BYTES_DIFFER`, `CATALOG_EDITED`, `CATALOG_ROW_REMOVED`, `CATALOG_FIELD_MISSING`,
-`CATALOG_DUPLICATE`, `CATALOG_PROTECTED`, `PROTECTED_CHANGED`, `TAG_UNAUTHORIZED`, `TAG_MOVED`.
+`CATALOG_DUPLICATE`, `CATALOG_PROTECTED`, `PROTECTED_CHANGED`, `PROTECTED_MISSING`, `TAG_UNAUTHORIZED`, `TAG_MOVED`.
