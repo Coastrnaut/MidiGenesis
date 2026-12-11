@@ -1,0 +1,69 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-21600	docs/lab/paper/evidence/literature/candidates/scout-hci/search-log.jsonl:25:w4-s16	b:new	-
+R-IDEA-21601	docs/lab/paper/evidence/literature/candidates/scout-hci/search-log.jsonl:27,28,29,30:w4-s16	c	propose:research-only: full-text screening of 'Music You Can Point At', Krol et al. and the two creative version-control works
+R-IDEA-21602	docs/lab/paper/evidence/literature/candidates/scout-llm/C02-R4.json:15,20:w4-s16	c	propose:research-only: detailed vs verdict-only validator feedback in the revision step
+R-IDEA-21603	docs/lab/paper/evidence/literature/candidates/scout-llm/C04-R1.json:15,16,41,67,68:w4-s16	c	propose:research-only: budget-matched single-agent baseline against the role pipeline
+R-IDEA-21604	docs/lab/paper/evidence/literature/candidates/scout-llm/C04-R2.json:15,41,67,93:w4-s16	a:MG-783	-
+R-IDEA-21605	docs/lab/paper/evidence/literature/candidates/scout-llm/C04-R4.json:15,16,41,67,93,94:w4-s16	b:new	-
+R-IDEA-21606	docs/lab/paper/evidence/literature/candidates/scout-llm/C05-R2.json:15,16,41,42:w4-s16	c	propose:research-only: choose and test the edit format for model revisions
+R-IDEA-21607	docs/lab/paper/evidence/literature/candidates/scout-llm/C06-R2.json:15,93,94:w4-s16	a:MG-682	-
+R-IDEA-21608	docs/lab/paper/evidence/literature/candidates/scout-llm/C06-R2.json:15,41,42:w4-s16	b:new	-
+R-IDEA-21609	docs/lab/paper/evidence/literature/candidates/scout-llm/C11-R1.json:15,16:w4-s16	c	propose:research-only: name provider effort as fixed scope or add it as a factor
+R-IDEA-21610	docs/lab/paper/evidence/literature/candidates/scout-llm/C11-R1.json:41,42:w4-s16	b:new	-
+R-IDEA-21611	docs/lab/paper/evidence/literature/candidates/scout-llm/C11-R2.json:15,16,20:w4-s16	b:new	-
+R-IDEA-21612	docs/lab/paper/evidence/literature/candidates/scout-llm/C11-R2.json:41,42,67,68:w4-s16	b:new	-
+R-IDEA-21613	docs/lab/paper/evidence/literature/candidates/scout-music/C01-R3.json:15,18,20:w4-s16	c	propose:research-only: measure realisation of model-stated musical intentions
+R-IDEA-21614	docs/lab/paper/evidence/literature/candidates/scout-music/C01-R4.json:15,18,41,44:w4-s16	a:MG-443	-
+R-IDEA-21615	docs/lab/paper/evidence/literature/candidates/scout-music/C02-R2.json:15,16,20:w4-s16	b:new	-
+R-IDEA-21616	docs/lab/paper/evidence/literature/candidates/scout-music/C03-R3.json:15,16:w4-s16	b:new	-
+R-IDEA-21617	docs/lab/paper/evidence/literature/candidates/scout-music/C16-R2.json:15,18:w4-s16	b:MG-1063	-
+R-IDEA-21618	docs/lab/paper/evidence/literature/candidates/scout-music/C17-R3.json:15,18,41,67,72,119,120:w4-s16	b:new	-
+R-IDEA-21619	docs/lab/paper/evidence/literature/candidates/scout-music/C17-R3.json:93,94:w4-s16	b:new	-
+R-IDEA-21620	docs/lab/paper/evidence/literature/candidates/scout-music/C17-R2.json:41,42:w4-s16	b:new	-
+R-IDEA-21621	docs/lab/paper/evidence/literature/candidates/scout-music/C17-R2.json:67,72,15,20:w4-s16	c	propose:research-only: test a non-monotonic preference shape for recurrence
+R-IDEA-21622	docs/lab/paper/evidence/literature/candidates/scout-music/C17-R4.json:15,18:w4-s16	a:MG-784	-
+R-IDEA-21623	docs/lab/paper/evidence/literature/candidates/scout-music/C18-R1.json:15,16,20:w4-s16	a:MG-695	-
+R-IDEA-21624	docs/lab/paper/evidence/literature/candidates/scout-music/C18-R4.json:15,18,20,41,46:w4-s16	a:MG-792	-
+R-IDEA-21625	docs/lab/paper/evidence/literature/candidates/scout-repro/C08-R3.json:15,16:w4-s16	b:MG-774	-
+R-IDEA-21626	docs/lab/paper/evidence/literature/candidates/scout-repro/C09-R1.json:15,16,18,20:w4-s16	b:MG-1092	-
+R-IDEA-21627	docs/lab/paper/evidence/literature/candidates/scout-repro/C09-R4.json:15,41,42,67,68:w4-s16	b:new	-
+R-IDEA-21628	docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R1.json:67,68,72,93,94:w4-s16	b:MG-1012	-
+R-IDEA-21629	docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R1.json:15,16:w4-s16	c	-
+R-IDEA-21630	docs/lab/paper/evidence/literature/candidates/scout-sys/C10-R1.json:67,68,93,94:w4-s16	a:MG-660	-
+R-IDEA-21631	docs/lab/paper/evidence/literature/candidates/scout-sys/C10-R2.json:15,16,41,67,68,93,94:w4-s16	b:MG-1080	-
+R-IDEA-21632	docs/lab/paper/evidence/literature/candidates/scout-sys/C10-R3.json:15,20,41,93,94,119,120:w4-s16	b:new	-
+R-IDEA-21633	docs/lab/paper/evidence/literature/candidates/scout-sys/C10-R4.json:15,16,41,42,67,68:w4-s16	a:MG-491	-
+R-IDEA-21634	docs/lab/paper/evidence/literature/candidates/scout-sys/C12-R1.json:15,16,41,93:w4-s16	b:MG-1079	-
+R-IDEA-21635	docs/lab/paper/evidence/literature/candidates/scout-sys/C12-R1.json:145,146:w4-s16	b:MG-1141	-
+R-IDEA-21636	docs/lab/paper/evidence/literature/candidates/scout-sys/C12-R2.json:15,16,20,41,67,68:w4-s16	b:MG-1079	-
+R-IDEA-21637	docs/lab/paper/evidence/literature/candidates/scout-sys/C12-R3.json:15,20,41,67,93,119,124,145,146:w4-s16	b:MG-1079	-
+R-IDEA-21638	docs/lab/paper/evidence/literature/candidates/scout-sys/C12-R4.json:15,16,20,41,42:w4-s16	a:MG-678	-
+R-IDEA-21639	docs/lab/paper/evidence/literature/candidates/scout-theory/C02-R3.json:15,16,18,20,41,42:w4-s16	b:new	-
+R-IDEA-21640	docs/lab/paper/evidence/literature/candidates/scout-theory/C15-R1.json:15,18,20,41,46:w4-s16	b:new	-
+R-IDEA-21641	docs/lab/paper/evidence/literature/candidates/scout-theory/C15-R1.json:62,63:w4-s16	b:new	-
+R-IDEA-21642	docs/lab/paper/evidence/literature/candidates/scout-theory/C15-R2.json:15,16,20:w4-s16	b:new	-
+R-IDEA-21643	docs/lab/paper/evidence/literature/candidates/scout-theory/C15-R4.json:15,16,18,41,42:w4-s16	b:new	-
+R-IDEA-21644	docs/lab/paper/evidence/literature/candidates/scout-theory/C16-R3.json:15,16,20,36,37,55,56:w4-s16	b:MG-1063	-
+R-IDEA-21645	docs/lab/paper/evidence/literature/candidates/scout-theory/C16-R4.json:41,42,67,68:w4-s16	b:new	-
+R-IDEA-21646	docs/lab/paper/evidence/literature/candidates/scout-theory/C17-R2.json:41,42,46,15,20:w4-s16	b:new	-
+R-IDEA-21647	docs/lab/paper/evidence/literature/candidates/scout-theory/C18-R2.json:15,16,20,41,42:w4-s16	b:MG-1070	-
+R-IDEA-21648	docs/lab/paper/evidence/literature/candidates/scout-theory/C18-R3.json:15,16,20,36,37:w4-s16	a:MG-695	-
+R-IDEA-21649	docs/lab/paper/evidence/literature/redteam-C01-R3R4.json:59,60,97,101,236,241,287,288:w4-s16	b:new	-
+R-IDEA-21650	docs/lab/paper/evidence/literature/redteam-C01-R3R4.json:59,118,122,246:w4-s16	b:new	-
+R-IDEA-21651	docs/lab/paper/evidence/literature/redteam-C01-R3R4.json:60,76,77,236:w4-s16	b:new	-
+R-IDEA-21652	docs/lab/paper/evidence/literature/redteam-C01-R3R4.json:223,227,478:w4-s16	b:new	-
+R-IDEA-21653	docs/lab/paper/evidence/literature/redteam-C01-R3R4.json:292,293,330,334,497,498,501,502,503:w4-s16	c	docs/lab/paper/candidate-studies.md:563
+R-IDEA-21654	docs/lab/paper/evidence/literature/redteam-C01-R3R4.json:278,313,330,334,486,487,497:w4-s16	a:MG-809	-
+R-IDEA-21655	docs/lab/paper/evidence/literature/redteam-C01-R3R4.json:164,256:w4-s16	a:MG-803	-
+R-IDEA-21656	docs/lab/paper/evidence/literature/redteam-C01.json:401,402,516,520,556,560,591,592:w4-s16	a:MG-780	-
+R-IDEA-21657	docs/lab/paper/evidence/literature/redteam-C01.json:246,357,358,361,396,397:w4-s16	b:new	-
+R-IDEA-21658	docs/lab/paper/evidence/literature/redteam-C01.json:322,324,328:w4-s16	c	propose:research-only: draft-then-encode arm before the typed plan
+R-IDEA-21659	docs/lab/paper/evidence/literature/redteam-C01.json:596,597,644,645,648,678:w4-s16	b:new	-
+R-IDEA-21660	docs/lab/paper/evidence/literature/redteam-C01.json:597,618,622,678:w4-s16	b:new	-
+R-IDEA-21661	docs/lab/paper/evidence/literature/redteam-C02.json:85,86,127,166,175,176,256,260,507,508:w4-s16	c	propose:research-only: validate structure metrics against annotated corpora (no participant study)
+R-IDEA-21662	docs/lab/paper/evidence/literature/redteam-C02.json:197,198,214,215,235,239,305,306:w4-s16	b:new	-
+R-IDEA-21663	docs/lab/paper/evidence/literature/redteam-C02.json:362,368,369:w4-s16	b:new	-
+R-IDEA-21664	docs/lab/paper/evidence/literature/redteam-C02.json:373,374,390,394,453,457,484,485,502,503:w4-s16	a:MG-787	-
+R-IDEA-21665	docs/lab/paper/evidence/literature/redteam-C02.json:374,474,478,486,503:w4-s16	b:new	-
+R-IDEA-21666	docs/lab/paper/evidence/literature/redteam-C03-R3.json:62,63,78,99,103,124,162,166,183,349,350,356:w4-s16	b:new	-
+R-IDEA-21667	docs/lab/paper/evidence/literature/redteam-C03-R3.json:63,78,225,229,246,250,267,271,321,331,349:w4-s16	b:MG-1104	-

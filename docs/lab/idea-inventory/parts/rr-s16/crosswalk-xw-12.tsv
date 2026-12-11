@@ -1,0 +1,101 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-31600	docs/lab/round6/experiments-r6.md:52:rr-s16	a:MG-772	MG-772
+R-IDEA-31601	docs/lab/round6/experiments-r6.md:53:rr-s16	a:MG-783	MG-783
+R-IDEA-31602	docs/lab/round6/experiments-r6.md:117:rr-s16	c	-
+R-IDEA-31603	docs/lab/round6/experiments-r6.md:118:rr-s16	b:MG-783	MG-783; MG-800 (RT-C15 secondaries named in their specs, not in the ledger acceptance)
+R-IDEA-31604	docs/lab/round6/experiments-r6.md:54:rr-s16	a:MG-784	MG-784
+R-IDEA-31605	docs/lab/round6/experiments-r6.md:55:rr-s16	a:MG-770	MG-770
+R-IDEA-31606	docs/lab/round6/experiments-r6.md:56:rr-s16	a:MG-771	MG-771
+R-IDEA-31607	docs/lab/round6/experiments-r6.md:57:rr-s16	a:MG-775	MG-775
+R-IDEA-31608	docs/lab/round6/experiments-r6.md:231:rr-s16	b:new	-
+R-IDEA-31609	docs/lab/round6/experiments-r6.md:58:rr-s16	a:MG-774	MG-774
+R-IDEA-31610	docs/lab/round6/experiments-r6.md:248:rr-s16	b:new	-
+R-IDEA-31611	docs/lab/round6/experiments-r6.md:253:rr-s16	a:MG-774	MG-774
+R-IDEA-31612	docs/lab/round6/experiments-r6.md:248:rr-s16	c	MG-774 (third-party reader arm is an optional extension, not part of pass)
+R-IDEA-31613	docs/lab/round6/experiments-r6.md:59:rr-s16	a:MG-773	MG-773 (power-cut arm optional, not ledgered)
+R-IDEA-31614	docs/lab/round6/experiments-r6.md:60:rr-s16	a:MG-780	MG-780
+R-IDEA-31615	docs/lab/round6/experiments-r6.md:61:rr-s16	a:MG-781	MG-781
+R-IDEA-31616	docs/lab/round6/experiments-r6.md:62:rr-s16	a:MG-782	MG-782
+R-IDEA-31617	docs/lab/round6/experiments-r6.md:63:rr-s16	a:MG-778	MG-778
+R-IDEA-31618	docs/lab/round6/experiments-r6.md:401:rr-s16	b:MG-1079	-
+R-IDEA-31619	docs/lab/round6/experiments-r6.md:64:rr-s16	a:MG-777	MG-777
+R-IDEA-31620	docs/lab/round6/experiments-r6.md:424:rr-s16	a:MG-678	-
+R-IDEA-31621	docs/lab/round6/experiments-r6.md:65:rr-s16	a:MG-779	MG-779
+R-IDEA-31622	docs/lab/round6/experiments-r6.md:66:rr-s16	a:MG-785	MG-785
+R-IDEA-31623	docs/lab/round6/experiments-r6.md:67:rr-s16	a:MG-825	MG-825
+R-IDEA-31624	docs/lab/round6/experiments-r6.md:68:rr-s16	a:MG-787	MG-787
+R-IDEA-31625	docs/lab/round6/experiments-r6.md:531:rr-s16	b:new	-
+R-IDEA-31626	docs/lab/round6/experiments-r6.md:69:rr-s16	a:MG-788	MG-788
+R-IDEA-31627	docs/lab/round6/experiments-r6.md:70:rr-s16	a:MG-792	MG-792
+R-IDEA-31628	docs/lab/round6/experiments-r6.md:71:rr-s16	a:MG-793	MG-793
+R-IDEA-31629	docs/lab/round6/experiments-r6.md:72:rr-s16	a:MG-794	MG-794
+R-IDEA-31630	docs/lab/round6/experiments-r6.md:73:rr-s16	a:MG-797	MG-797
+R-IDEA-31631	docs/lab/round6/experiments-r6.md:74:rr-s16	a:MG-822	MG-822
+R-IDEA-31632	docs/lab/round6/experiments-r6.md:75:rr-s16	a:MG-798	MG-798
+R-IDEA-31633	docs/lab/round6/experiments-r6.md:744:rr-s16	b:MG-807	-
+R-IDEA-31634	docs/lab/round6/experiments-r6.md:76:rr-s16	a:MG-799	MG-799
+R-IDEA-31635	docs/lab/round6/experiments-r6.md:77:rr-s16	a:MG-800	MG-800
+R-IDEA-31636	docs/lab/round6/experiments-r6.md:78:rr-s16	a:MG-801	MG-801
+R-IDEA-31637	docs/lab/round6/experiments-r6.md:79:rr-s16	a:MG-802	MG-802
+R-IDEA-31638	docs/lab/round6/experiments-r6.md:80:rr-s16	a:MG-803	MG-803
+R-IDEA-31639	docs/lab/round6/experiments-r6.md:867:rr-s16	a:MG-803	MG-803
+R-IDEA-31640	docs/lab/round6/experiments-r6.md:81:rr-s16	a:MG-804	MG-804
+R-IDEA-31641	docs/lab/round6/experiments-r6.md:82:rr-s16	a:MG-805	MG-805
+R-IDEA-31642	docs/lab/round6/experiments-r6.md:83:rr-s16	a:MG-806	MG-806
+R-IDEA-31643	docs/lab/round6/experiments-r6.md:84:rr-s16	a:MG-808	MG-808
+R-IDEA-31644	docs/lab/round6/experiments-r6.md:85:rr-s16	a:MG-809	MG-809
+R-IDEA-31645	docs/lab/round6/experiments-r6.md:1024:rr-s16	b:new	-
+R-IDEA-31646	docs/lab/round6/experiments-r6.md:86:rr-s16	a:MG-811	MG-811
+R-IDEA-31647	docs/lab/round6/experiments-r6.md:87:rr-s16	a:MG-812	MG-812
+R-IDEA-31648	docs/lab/round6/experiments-r6.md:1071:rr-s16	b:new	-
+R-IDEA-31649	docs/lab/round6/experiments-r6.md:88:rr-s16	a:MG-813	MG-813
+R-IDEA-31650	docs/lab/round6/experiments-r6.md:89:rr-s16	a:MG-815	MG-815
+R-IDEA-31651	docs/lab/round6/experiments-r6.md:90:rr-s16	a:MG-816	MG-816
+R-IDEA-31652	docs/lab/round6/experiments-r6.md:1146:rr-s16	b:new	-
+R-IDEA-31653	docs/lab/round6/experiments-r6.md:91:rr-s16	a:MG-817	MG-817
+R-IDEA-31654	docs/lab/round6/experiments-r6.md:92:rr-s16	a:MG-818	MG-818
+R-IDEA-31655	docs/lab/round6/experiments-r6.md:93:rr-s16	a:MG-819	MG-819
+R-IDEA-31656	docs/lab/round6/experiments-r6.md:7-24:rr-s16	c	-
+R-IDEA-31657	docs/lab/round6/experiments-r6.md:23:rr-s16	c	-
+R-IDEA-31658	docs/lab/round6/inventory.md:43:rr-s16	c	docs/lab/round6/experiments-r6.md:16 (live or paid arms stay optional extensions)
+R-IDEA-31659	docs/lab/round6/inventory.md:47:rr-s16	c	-
+R-IDEA-31660	docs/lab/round6/inventory.md:114:rr-s16	c	propose: direct-notes LLM arm against plan-then-engine (research-only, needs a spend cap)
+R-IDEA-31661	docs/lab/round6/inventory.md:207:rr-s16	b:new	-
+R-IDEA-31662	docs/lab/round6/inventory.md:208:rr-s16	a:MG-674	-
+R-IDEA-31663	docs/lab/round6/inventory.md:209:rr-s16	b:MG-1059	-
+R-IDEA-31664	docs/lab/round6/inventory.md:100:rr-s16	c	-
+R-IDEA-31665	docs/lab/round6/inventory.md:246:rr-s16	b:new	-
+R-IDEA-31666	docs/lab/round6/inventory.md:280:rr-s16	c	propose: account of constraints held by construction vs by post-hoc checks (research write-up)
+R-IDEA-31667	docs/lab/round6/inventory.md:61:rr-s16	a:MG-653	-
+R-IDEA-31668	docs/lab/round6/inventory.md:283:rr-s16	a:MG-670	-
+R-IDEA-31669	docs/lab/round6/inventory.md:59:rr-s16	a:MG-645	-
+R-IDEA-31670	docs/lab/round6/inventory.md:317:rr-s16	a:MG-671	-
+R-IDEA-31671	docs/lab/round6/inventory.md:56:rr-s16	a:MG-673	-
+R-IDEA-31672	docs/lab/round6/inventory.md:358:rr-s16	b:new	-
+R-IDEA-31673	docs/lab/round6/inventory.md:358:rr-s16	b:new	-
+R-IDEA-31674	docs/lab/round6/inventory.md:398:rr-s16	c	-
+R-IDEA-31675	docs/lab/round6/inventory.md:95:rr-s16	a:MG-695	-
+R-IDEA-31676	docs/lab/round6/inventory.md:434:rr-s16	a:MG-746	-
+R-IDEA-31677	docs/lab/round6/inventory.md:66:rr-s16	c	docs/lab/round6/paper-code-mismatches.md (research-owned mismatch register)
+R-IDEA-31678	docs/lab/round6/inventory.md:494:rr-s16	c	propose: single-agent and uncoordinated-roles arms (research-only)
+R-IDEA-31679	docs/lab/round6/inventory.md:495:rr-s16	b:new	-
+R-IDEA-31680	docs/lab/round6/inventory.md:523:rr-s16	c	propose: three LLM arms of RQ05 on the seeded-fault set (research-only, needs a spend cap)
+R-IDEA-31681	docs/lab/round6/inventory.md:531:rr-s16	b:new	-
+R-IDEA-31682	docs/lab/round6/inventory.md:101:rr-s16	c	propose: measure whether accepted critique rounds lower section contrast (research-only)
+R-IDEA-31683	docs/lab/round6/inventory.md:526:rr-s16	c	propose: coded failure classification of tool traces (research-only)
+R-IDEA-31684	docs/lab/round6/inventory.md:121:rr-s16	a:MG-655	-
+R-IDEA-31685	docs/lab/round6/inventory.md:598:rr-s16	b:new	-
+R-IDEA-31686	docs/lab/round6/inventory.md:61:rr-s16	a:MG-648	-
+R-IDEA-31687	docs/lab/round6/inventory.md:124:rr-s16	a:MG-676	-
+R-IDEA-31688	docs/lab/round6/inventory.md:47:rr-s16	b:new	-
+R-IDEA-31689	docs/lab/round6/inventory.md:99:rr-s16	a:MG-660	-
+R-IDEA-31690	docs/lab/round6/inventory.md:791:rr-s16	c	propose: offline relay audit of allowlisted provider hosts, or state unverified
+R-IDEA-31691	docs/lab/round6/inventory.md:64:rr-s16	b:MG-1155	-
+R-IDEA-31692	docs/lab/round6/inventory.md:826:rr-s16	c	propose: spreads over prompt wordings and local runtime/quantisation settings (research-only, 0 USD)
+R-IDEA-31693	docs/lab/round6/inventory.md:829:rr-s16	b:MG-1079	-
+R-IDEA-31694	docs/lab/round6/inventory.md:98:rr-s16	a:MG-647	-
+R-IDEA-31695	docs/lab/round6/inventory.md:943:rr-s16	b:MG-792	-
+R-IDEA-31696	docs/lab/round6/inventory.md:949:rr-s16	b:new	-
+R-IDEA-31697	docs/lab/round6/inventory.md:91:rr-s16	a:MG-669	-
+R-IDEA-31698	docs/lab/round6/inventory.md:965:rr-s16	b:new	-
+R-IDEA-31699	docs/lab/round6/inventory.md:982:rr-s16	c	propose: offline base-rate screen of LLM-planned outputs against the fixture corpus (research-only)

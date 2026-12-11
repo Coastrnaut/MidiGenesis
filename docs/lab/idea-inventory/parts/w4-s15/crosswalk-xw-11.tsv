@@ -1,0 +1,45 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-21500	docs/lab/paper/evidence/literature/C20.json:4,9,770,816,821,2737:w4-s15	b:MG-772	-
+R-IDEA-21501	docs/lab/paper/evidence/literature/C20.json:9,268,544,551,770,2674:w4-s15	b:new	-
+R-IDEA-21502	docs/lab/paper/evidence/literature/C20.json:9,821,826:w4-s15	c	-
+R-IDEA-21503	docs/lab/paper/evidence/literature/C20.json:9,821:w4-s15	c	-
+R-IDEA-21504	docs/lab/paper/evidence/literature/C20.json:3,9,565,1904,2337,2353,2369,2373,2475,2480,2737:w4-s15	b:MG-826	-
+R-IDEA-21505	docs/lab/paper/evidence/literature/C20.json:3,2353,2779:w4-s15	b:new	-
+R-IDEA-21506	docs/lab/paper/evidence/literature/C20.json:3,594,600,631,659,2888:w4-s15	c	propose:research-only: local Qwen exact-repeat test at temperature 0 on fixed hardware
+R-IDEA-21507	docs/lab/paper/evidence/literature/C20.json:1904,2737:w4-s15	b:new	-
+R-IDEA-21508	docs/lab/paper/evidence/literature/C20.json:949,1385:w4-s15	c	propose:research-only: factorial component x template x metric-set study over seeds and brief sets
+R-IDEA-21509	docs/lab/paper/evidence/literature/C20.json:1428,1857,1863:w4-s15	a:MG-708	-
+R-IDEA-21510	docs/lab/paper/evidence/literature/C20.json:1869,1875:w4-s15	c	propose:research-only: repeated provider runs per cell; multi-prompt variants were rejected for the paid runs (R-IDEA-7767)
+R-IDEA-21511	docs/lab/paper/evidence/literature/C20.json:1863:w4-s15	a:MG-818	-
+R-IDEA-21512	docs/lab/paper/evidence/literature/C20.json:2475:w4-s15	b:MG-823	-
+R-IDEA-21513	docs/lab/paper/evidence/literature/C20.json:2640,2752:w4-s15	a:MG-670	-
+R-IDEA-21514	docs/lab/paper/evidence/literature/candidates/scout-contra/C01.json:48,56:w4-s15	c	propose:research-only: report validate-after-generation cost against a constrained-decoding arm
+R-IDEA-21515	docs/lab/paper/evidence/literature/candidates/scout-contra/C04.json:27,56:w4-s15	c	propose:research-only: budget-matched single-agent baseline against the role pipeline
+R-IDEA-21516	docs/lab/paper/evidence/literature/candidates/scout-contra/C05.json:27,56:w4-s15	b:MG-804	-
+R-IDEA-21517	docs/lab/paper/evidence/literature/candidates/scout-contra/C06.json:27,56:w4-s15	c	propose:research-only: per-round regression counts and verdict-only vs itemised feedback arm
+R-IDEA-21518	docs/lab/paper/evidence/literature/candidates/scout-contra/C07.json:16,27:w4-s15	a:MG-775	-
+R-IDEA-21519	docs/lab/paper/evidence/literature/candidates/scout-contra/C09.json:16,27:w4-s15	b:MG-1092	-
+R-IDEA-21520	docs/lab/paper/evidence/literature/candidates/scout-contra/C10.json:27:w4-s15	a:MG-660	-
+R-IDEA-21521	docs/lab/paper/evidence/literature/candidates/scout-contra/C11.json:27,56:w4-s15	b:new	-
+R-IDEA-21522	docs/lab/paper/evidence/literature/candidates/scout-contra/C12.json:27:w4-s15	a:MG-778	-
+R-IDEA-21523	docs/lab/paper/evidence/literature/candidates/scout-contra/C13.json:27:w4-s15	b:new	-
+R-IDEA-21524	docs/lab/paper/evidence/literature/candidates/scout-contra/C14.json:27,56:w4-s15	a:MG-782	-
+R-IDEA-21525	docs/lab/paper/evidence/literature/candidates/scout-contra/C16.json:27:w4-s15	b:new	-
+R-IDEA-21526	docs/lab/paper/evidence/literature/candidates/scout-contra/C19.json:27,56:w4-s15	a:MG-770	-
+R-IDEA-21527	docs/lab/paper/evidence/literature/candidates/scout-contra/C20.json:27,56:w4-s15	b:MG-823	-
+R-IDEA-21528	docs/lab/paper/evidence/literature/candidates/scout-eval/C13-R2.json:15,16,28,43,44:w4-s15	a:MG-818	-
+R-IDEA-21529	docs/lab/paper/evidence/literature/candidates/scout-eval/C13-R4.json:15,16,42,43,69,70:w4-s15	c	propose:research-only: add prediction intervals beside confidence intervals in result reports
+R-IDEA-21530	docs/lab/paper/evidence/literature/candidates/scout-eval/C14-R1.json:42,43,69,70:w4-s15	c	propose:research-only: quality-diversity trade-off curve over the operating knob
+R-IDEA-21531	docs/lab/paper/evidence/literature/candidates/scout-eval/C14-R3.json:15,16,42,43:w4-s15	a:MG-764	-
+R-IDEA-21532	docs/lab/paper/evidence/literature/candidates/scout-eval/C14-R4.json:15,16,42,43,69,70:w4-s15	a:MG-647	-
+R-IDEA-21533	docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R1.json:43,44:w4-s15	b:new	-
+R-IDEA-21534	docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R3.json:15,16,42,43:w4-s15	b:new	-
+R-IDEA-21535	docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R4.json:15,16,42,43,69,70:w4-s15	c	propose:research-only: report novelty and predictability as a separate dimension, not merit
+R-IDEA-21536	docs/lab/paper/evidence/literature/candidates/scout-hci/C02-R3.json:3,20,21:w4-s15	b:MG-785	-
+R-IDEA-21537	docs/lab/paper/evidence/literature/candidates/scout-hci/C04-R1.json:3,20,23,46,47,72,73:w4-s15	c	propose:research-only: budget-matched single-agent baseline against the role pipeline
+R-IDEA-21538	docs/lab/paper/evidence/literature/candidates/scout-hci/C04-R3.json:3,20,21,71,72:w4-s15	b:MG-803	-
+R-IDEA-21539	docs/lab/paper/evidence/literature/candidates/scout-hci/C05-R3.json:3,20,21,46,47,72:w4-s15	a:MG-688	-
+R-IDEA-21540	docs/lab/paper/evidence/literature/candidates/scout-hci/C05-R4.json:3,20,21,46,47,51,72,73:w4-s15	b:MG-1044	-
+R-IDEA-21541	docs/lab/paper/evidence/literature/candidates/scout-hci/C06-R1.json:3,20,21,25:w4-s15	b:MG-787	-
+R-IDEA-21542	docs/lab/paper/evidence/literature/candidates/scout-hci/C06-R2.json:3,20,21,46,47:w4-s15	b:RP-203	-
+R-IDEA-21543	docs/lab/paper/evidence/literature/candidates/scout-hci/C06-R4.json:3,20,21,46,47,71,72:w4-s15	c	-

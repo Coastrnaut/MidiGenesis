@@ -1,0 +1,27 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-23800	docs/lab/paper/evidence/literature/screening-redteam-C20.csv:184,186,375,558,746,747,749,750:w4-s38	c	propose:research-only: list the eight unread C20 contraries as unread, not excluded, in the C20 screen
+R-IDEA-23801	docs/lab/paper/evidence/literature/screening-redteam-C20.csv:189,834,751,813,945,565,930,845,846,910,911,939,940,752,801,753,888:w4-s38	b:new	-
+R-IDEA-23802	docs/lab/paper/evidence/literature/screening-redteam-C20.csv:100,188,758,767,942,944:w4-s38	c	propose:research-only: local Qwen repeat-run variance study (needs an owner decision on scope)
+R-IDEA-23803	docs/lab/paper/evidence/literature/screening-redteam-C20.csv:870,943:w4-s38	b:MG-1155	-
+R-IDEA-23804	docs/lab/paper/evidence/literature/screening-redteam-C20.csv:861:w4-s38	b:new	-
+R-IDEA-23805	docs/lab/paper/evidence/literature/search-log-C01.jsonl:112:w4-s38	c	propose:research-only: report brief adherence split by number of stacked constraints
+R-IDEA-23806	docs/lab/paper/evidence/literature/search-log-C01.jsonl:90-105,120-126:w4-s38	c	propose:research-only: measure LLM prose-to-target extraction accuracy (no id; E42 covers the offline parser only)
+R-IDEA-23807	docs/lab/paper/evidence/literature/search-log-C02.jsonl:64,69-71,75:w4-s38	a:MG-787	-
+R-IDEA-23808	docs/lab/paper/evidence/literature/search-log-C02.jsonl:46-49:w4-s38	b:MG-784	-
+R-IDEA-23809	docs/lab/paper/evidence/literature/search-log-C03.jsonl:10,23-30,56:w4-s38	a:MG-784	-
+R-IDEA-23810	docs/lab/paper/evidence/literature/search-log-C04.jsonl:3,52,58,65:w4-s38	c	propose:research-only: budget-matched single-agent baseline against the role pipeline
+R-IDEA-23811	docs/lab/paper/evidence/literature/search-log-C04.jsonl:13-22,40-49:w4-s38	b:new	-
+R-IDEA-23812	docs/lab/paper/evidence/literature/search-log-C04.jsonl:4,9,53-54:w4-s38	c	propose:research-only: labelled failure-attribution study with inter-labeller agreement on MidiGenesis traces
+R-IDEA-23813	docs/lab/paper/evidence/literature/search-log-C04.jsonl:54,58:w4-s38	b:new	-
+R-IDEA-23814	docs/lab/paper/evidence/literature/search-log-C05.jsonl:12,22-27,50,52:w4-s38	b:new	-
+R-IDEA-23815	docs/lab/paper/evidence/literature/search-log-C06.jsonl:17,41,72,75:w4-s38	b:MG-787	-
+R-IDEA-23816	docs/lab/paper/evidence/literature/search-log-C06.jsonl:8,26,32-38,75:w4-s38	a:MG-682	-
+R-IDEA-23817	docs/lab/paper/evidence/literature/search-log-C07.jsonl:30-35:w4-s38	b:MG-1092	propose:power-cut arm is owner-only; record the deferral in the MG-1092 or MG-773 notes
+R-IDEA-23818	docs/lab/paper/evidence/literature/search-log-C08.jsonl:34,36:w4-s38	a:MG-774	-
+R-IDEA-23819	docs/lab/paper/evidence/literature/search-log-C09.jsonl:7,30-37,92:w4-s38	b:new	-
+R-IDEA-23820	docs/lab/paper/evidence/literature/search-log-C09.jsonl:16-17,87-88:w4-s38	b:new	-
+R-IDEA-23821	docs/lab/paper/evidence/literature/search-log-C10.jsonl:19:w4-s38	a:MG-660	-
+R-IDEA-23822	docs/lab/paper/evidence/literature/search-log-C10.jsonl:39:w4-s38	b:MG-779	-
+R-IDEA-23823	docs/lab/paper/evidence/literature/search-log-C10.jsonl:24-25,27,33,37:w4-s38	b:MG-1154	-
+R-IDEA-23824	docs/lab/paper/evidence/literature/search-log-C11.jsonl:74:w4-s38	b:MG-1155	-
+R-IDEA-23825	docs/lab/paper/evidence/literature/search-log-C01.jsonl:20,83,119-126,133-134:w4-s38	c	propose:research-only: keep the shared throttled literature client and log failed or keyless calls
