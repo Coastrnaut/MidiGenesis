@@ -77,15 +77,16 @@ before start. Engine caches are per cell or cleared. Nothing a previous cell wro
 the comparison.
 
 **Independent Test**: a planted case where the previous cell's candidate file exists in a known location: the next
-cell cannot read it (the driver's file access for the cell is confined to its own workspace), and the per-cell log
-records the workspace path and the empty-listing hash.
+cell cannot read it in the FR-004 sense (its old path no longer exists, the next cell works only in its own new
+workspace, and the candidate's sha256 is absent from the next cell's read list), and the per-cell log records the
+workspace path and the empty-listing hash.
 
 **Acceptance Scenarios**:
 
 1. **Given** a new cell, **When** it starts, **Then** its workspace is new and empty, and the log records its path and
    the empty-listing hash.
-2. **Given** a planted candidate from the prior cell, **Then** the new cell cannot read it, and the test checks that no
-   byte of it appears in the new cell's inputs.
+2. **Given** a planted candidate from the prior cell, **Then** opening its old path from the new cell fails, and its sha256
+   appears in none of the new cell's read-list entries (FR-004).
 3. **Given** a workspace that is not empty at start, **Then** the driver refuses the cell before any request.
 
 ---

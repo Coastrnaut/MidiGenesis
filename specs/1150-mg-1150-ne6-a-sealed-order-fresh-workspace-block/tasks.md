@@ -37,8 +37,8 @@ freeze worktree, reserve-build binaries or MidiGenesis-out run folders. Builds a
 
 ### Tests
 
-- [ ] T008 [P] [US1] Add the three tamper cases (byte change, swap, removal: `ne6.sealed_order_changed`, message "sealed order changed", no `cells/` folder created) to the `ne6.reserve_last_2u` case list in `tests/evidence/ne6/ne6_test.cpp`
-- [ ] T009 [P] [US1] Add `ne6.order_resume` cases in `tests/evidence/ne6/ne6_test.cpp`: dry run prints pairs in file order and the block plan (core 10 pairs per block, pilot 8, dev 8, verification 0); a resealed file with a pair_no gap is `ne6.order_invalid` with the line number; `--resume` continues at the next unstarted pair; `--resume` with another order is `ne6.sealed_order_changed`; the short order reports `short_count` and invents no pair
+- [ ] T008 [US1] Add the three tamper cases (byte change, swap, removal: `ne6.sealed_order_changed`, message "sealed order changed", no `cells/` folder created) to the `ne6.reserve_last_2u` case list in `tests/evidence/ne6/ne6_test.cpp`
+- [ ] T009 [US1] Add `ne6.order_resume` cases in `tests/evidence/ne6/ne6_test.cpp`: dry run prints pairs in file order and the block plan (core 10 pairs per block, pilot 8, dev 8, verification 0); a resealed file with a pair_no gap is `ne6.order_invalid` with the line number; `--resume` continues at the next unstarted pair; `--resume` with another order is `ne6.sealed_order_changed`; the short order reports `short_count` and invents no pair
 
 ### Implementation
 
@@ -55,12 +55,12 @@ freeze worktree, reserve-build binaries or MidiGenesis-out run folders. Builds a
 
 ### Tests
 
-- [ ] T012 [P] [US2] Add `ne6.cell_workspace` cases in `tests/evidence/ne6/ne6_test.cpp`: each cell log line has `workspace` and `empty_listing_sha256` (sha256 of the empty listing); a pre-existing non-empty workspace is `ne6.workspace_not_empty` and an uncreatable one (read-only parent) is `ne6.workspace_create_failed`, both before any request and with the journal unchanged
-- [ ] T013 [P] [US2] Add the planted prior-cell candidate case (cell_stub writes it in cell 1; cell 2 gets `--try-read` with cell 1's old workspace path) to each repetition of `ne6.reserve_last_2u` in `tests/evidence/ne6/ne6_test.cpp`: open fails, candidate sha256 absent from every later `reads` list
+- [ ] T012 [US2] Add `ne6.cell_workspace` cases in `tests/evidence/ne6/ne6_test.cpp`: each cell log line has `workspace` and `empty_listing_sha256` (sha256 of the empty listing); a pre-existing non-empty workspace is `ne6.workspace_not_empty` and an uncreatable one (read-only parent) is `ne6.workspace_create_failed`, both before any request and with the journal unchanged
+- [ ] T013 [US2] Add the planted prior-cell candidate case (cell_stub writes it in cell 1; cell 2 gets `--try-read` with cell 1's old workspace path) to each repetition of `ne6.reserve_last_2u` in `tests/evidence/ne6/ne6_test.cpp`: open fails, candidate sha256 absent from every later `reads` list
 
 ### Implementation
 
-- [ ] T014 [US2] Implement workspace create (refuse if it exists or is non-empty; refuse on create failure), empty-listing hash, input staging with sha256 into `reads`, and close (read-only, move to `<record>/closed/<cell_id>/`) in `tools/evidence/ne6/workspace.h` and `tools/evidence/ne6/workspace.cpp`
+- [ ] T014 [P] [US2] Implement workspace create (refuse if it exists or is non-empty; refuse on create failure), empty-listing hash, input staging with sha256 into `reads`, and close (read-only, move to `<record>/closed/<cell_id>/`) in `tools/evidence/ne6/workspace.h` and `tools/evidence/ne6/workspace.cpp`
 - [ ] T015 [US2] Run each cell child through `runBounded` with `cwd` = workspace and its cache folder set inside the workspace, merge the child-reported reads, write the `mg.ne6_cell/1` line (fields per data-model.md; no Q field) and close the workspace before the next cell in `tools/evidence/ne6/driver.cpp`
 
 **Checkpoint**: `ne6.cell_workspace` and the planted-candidate part of `ne6.reserve_last_2u` pass.
@@ -73,20 +73,20 @@ freeze worktree, reserve-build binaries or MidiGenesis-out run folders. Builds a
 
 ### Tests
 
-- [ ] T016 [P] [US3] Add the race to `ne6.reserve_last_2u` in `tests/evidence/ne6/ne6_test.cpp`: two `mg_evidence ne6 run` processes started together on one temporary journal with headroom exactly one core block's 20U, 20 repetitions; exactly one `block_started`, the other `ne6.block_refused` with the journal's code; spy 0; invariant `kappa(S + H) + R <= Cap` per pot and globally read from the journal after each repetition
-- [ ] T017 [P] [US3] Add `ne6.block_kinds` in `tests/evidence/ne6/ne6_test.cpp`: for core (20U), extension (20U), pilot (16U), dev (16U_dev at s = 8) and verification (V) a journal with headroom exactly mU starts the block and one micro-USD short is refused before any cell; the reserved amount recorded in `blocks.jsonl` equals that kind's mU; after a refusal no later block starts; at block end the remainder is released
-- [ ] T018 [P] [US3] Add `ne6.no_second_journal` as a small C++ source check in `tests/evidence/ne6/ne6_test.cpp` (mode `--source-check <dir>`): files under `tools/evidence/ne6/` include no budget header other than the MG-1079 journal header, write files only through the record and workspace helpers, and declare no micro-USD running total
+- [ ] T016 [US3] Add the race to `ne6.reserve_last_2u` in `tests/evidence/ne6/ne6_test.cpp`: two `mg_evidence ne6 run` processes started together on one temporary journal with headroom exactly one core block's 20U, 20 repetitions; exactly one `block_started`, the other `ne6.block_refused` with the journal's code; spy 0; invariant `kappa(S + H) + R <= Cap` per pot and globally read from the journal after each repetition
+- [ ] T017 [US3] Add `ne6.block_kinds` in `tests/evidence/ne6/ne6_test.cpp`: for core (20U), extension (20U), pilot (16U), dev (16U_dev at s = 8) and verification (V) a journal with headroom exactly mU starts the block and one micro-USD short is refused before any cell; the journal invariant `kappa(S + H) + R <= Cap` (per pot and global) holds after every case (SC-004); the reserved amount recorded in `blocks.jsonl` equals that kind's mU; after a refusal no later block starts; at block end the remainder is released
+- [ ] T018 [US3] Add `ne6.no_second_journal` as a small C++ source check in `tests/evidence/ne6/ne6_test.cpp` (mode `--source-check <dir>`): files under `tools/evidence/ne6/` include no budget header other than the MG-1079 journal header, write files only through the record and workspace helpers, and declare no micro-USD running total
 
 ### Implementation
 
-- [ ] T019 [US3] Implement `mg.ne6_params/1` strict parse (`schema`, `pot`, `U_micros`, `U_dev_micros`, `s` default 8, `V_micros`, `verified_headroom_micros`, `journal_path`; unknown field `ne6.params_invalid`) and block amounts with int64 overflow check (`ne6.amount_overflow`) in `tools/evidence/ne6/params.h` and `tools/evidence/ne6/params.cpp`
+- [ ] T019 [P] [US3] Implement `mg.ne6_params/1` strict parse (`schema`, `pot`, `U_micros`, `U_dev_micros`, `s` default 8, `V_micros`, `verified_headroom_micros`, `journal_path`; unknown field `ne6.params_invalid`) and block amounts with int64 overflow check (`ne6.amount_overflow`) in `tools/evidence/ne6/params.h` and `tools/evidence/ne6/params.cpp`
 - [ ] T020 [US3] Implement block start (one MG-1079 journal block-reservation call; refusal -> `ne6.block_refused` with `journal_code`, run stops, no later block), block end release, and `blocks.jsonl` records in `tools/evidence/ne6/driver.cpp`; no money state kept in the driver
 
 **Checkpoint**: `ne6.reserve_last_2u`, `ne6.block_kinds`, `ne6.no_second_journal` pass.
 
 ## Phase 6: Guards and polish (cross-cutting, FR-008, FR-009, FR-011)
 
-- [ ] T021 [P] Add `ne6.guards` cases in `tests/evidence/ne6/ne6_test.cpp`: `--adapter` other than `mock` is `ne6.real_send_blocked`; an existing quiet flag file is `ne6.quiet_window`; record, journal, order or params under a protected root is `ne6.protected_path`; amount overflow is `ne6.amount_overflow`; each refused before any journal call or workspace folder; a scan of every record file finds no key, secret or Q field name
+- [ ] T021 Add `ne6.guards` cases in `tests/evidence/ne6/ne6_test.cpp`: `--adapter` other than `mock` is `ne6.real_send_blocked`; an existing quiet flag file is `ne6.quiet_window`; record, journal, order or params under a protected root is `ne6.protected_path`; amount overflow is `ne6.amount_overflow`; each refused before any journal call or workspace folder; a scan of every record file finds no key, secret or Q field name
 - [ ] T022 Implement the guard order of contracts/ne6-cli.md steps 1-5 (mock only, quiet flag, protected roots, order and params checks) in `tools/evidence/ne6/driver.cpp`
 - [ ] T023 Build through the build token (`agent-ninja-release`), then run `ctest --preset agent-ninja-release -L ne6 -j 8 --timeout 900` through the test token; then the targeted regressions of quickstart.md step 4 (`core.budget_journal_faults`, fullsong mock tests, `-L evidence`, `^(governance|docs)\.`) after the final `git merge main`
 - [ ] T024 Confirm `mg_assert_qt_free(mg_evidence)` still passes at configure and record the run logs (command, exit code, log sha256) as the feature evidence; report per test
@@ -100,8 +100,9 @@ freeze worktree, reserve-build binaries or MidiGenesis-out run folders. Builds a
 ## Parallel Example
 
 ```text
-After T007: T008, T009, T012, T013, T016, T017, T018, T021 (test cases; one file, so in practice written by one agent in sequence; [P] marks independence of content)
-T005 and T006 in parallel with T004.
+T005 and T006 in parallel with T004 (different files).
+The test-case tasks (T008, T009, T012, T013, T016, T017, T018, T021) all edit tests/evidence/ne6/ne6_test.cpp, so they
+are not marked [P] and run in sequence; T014 (workspace.*) and T019 (params.*) can run in parallel.
 ```
 
 ## Implementation Strategy
