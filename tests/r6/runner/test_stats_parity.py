@@ -8,6 +8,9 @@ tolerances), and the oracle pins under tests/r6/stats/r7/pins must still equal s
 
 Usage: python -I test_stats_parity.py --core-tests <mg_core_tests executable> [--studio-core <midigenesis_studio_core>]"""
 import argparse
+import contextlib
+import copy
+import io
 import json
 import math
 import os
@@ -164,20 +167,30 @@ def stats_call(exe, cmd, a):
 def r7_checks(exe):
     """MG-898: `studio stats describe` equals the stats.py constants, method ids and tolerances; pins equal stats.py."""
     bad, n = [], 0
-    make_pins = [sys.executable, "-I", str(ROOT / "tests" / "r6" / "stats" / "r7" / "make_pins.py")]
-    pins = subprocess.run(make_pins, capture_output=True, text=True, timeout=600)
-    if pins.returncode != 0:
-        bad.append("pins: " + (pins.stdout + pins.stderr).strip())
-    for line in pins.stdout.splitlines():  # chore C42: another math runtime is said aloud, never hidden
+    # The three make_pins runs share this process, so its power table (about 15 s of simulation) is computed once
+    # instead of three times; on loaded CI runners the three subprocesses took this test past its timeout.
+    sys.path.insert(0, str(ROOT / "tests" / "r6" / "stats" / "r7"))
+    import make_pins  # noqa: E402  (imports only stats.py)
+
+    def run_make_pins(*argv):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = make_pins.main(list(argv))
+        return code, out.getvalue()
+
+    code, text = run_make_pins()
+    if code != 0:
+        bad.append("pins: " + text.strip())
+    for line in text.splitlines():  # chore C42: another math runtime is said aloud, never hidden
         if line.startswith("CRT differs from pins:"):
             print(line)
     # chore C42 planted cases: a forged runtime takes the cross-runtime path; the comparator's own planted cases.
-    forged = subprocess.run(make_pins + ["--crt", "ucrtbase 0.0.0.0"], capture_output=True, text=True, timeout=600)
-    if forged.returncode != 0 or "CRT differs from pins: ucrtbase 0.0.0.0 vs " not in forged.stdout:
-        bad.append("pins: a forged runtime did not take the cross-runtime path: " + (forged.stdout + forged.stderr).strip())
-    selftest = subprocess.run(make_pins + ["--self-test"], capture_output=True, text=True, timeout=600)
-    if selftest.returncode != 0:
-        bad.append("pins: " + (selftest.stdout + selftest.stderr).strip())
+    code, text = run_make_pins("--crt", "ucrtbase 0.0.0.0")
+    if code != 0 or "CRT differs from pins: ucrtbase 0.0.0.0 vs " not in text:
+        bad.append("pins: a forged runtime did not take the cross-runtime path: " + text.strip())
+    code, text = run_make_pins("--self-test")
+    if code != 0:
+        bad.append("pins: " + text.strip())
     n += 3
     code, env = studio(exe, "stats", "describe")
     res = env.get("result") or {}
@@ -957,6 +970,25 @@ def trace_stats():
         setattr(S, name, wrap(name, getattr(S, name)))
 
 
+def memoize_power_simulations():
+    """stats.power_wilcoxon and power_sign are seeded simulations (random.Random(seed) when no rng is passed), so equal
+    arguments give equal results. The power cases, their n and MDE searches and the make_pins power table repeat about a
+    third of these calls; each distinct call now runs once and every caller gets its own copy of the result."""
+    def memo(fn):
+        cache = {}
+
+        def cached(*args, **kw):
+            if kw.get("rng") is not None:
+                return fn(*args, **kw)
+            key = repr((args, sorted(kw.items())))
+            if key not in cache:
+                cache[key] = fn(*args, **kw)
+            return copy.deepcopy(cache[key])
+        return cached
+    for name in ("power_wilcoxon", "power_sign"):
+        setattr(S, name, memo(getattr(S, name)))
+
+
 def coverage_report(called):
     """(failures, report line) of the parity coverage over the validated ids and the ported functions."""
     missing = [f"no parity case for validated id {mid} ({fn})" for mid, fn in S.VALIDATED_METHODS.items() if fn not in called]
@@ -1027,6 +1059,7 @@ def main():
     failures += [f"published {b}" for b in pub_bad]
     r7_note = ""
     if a.studio_core:
+        memoize_power_simulations()
         trace_stats()
         r7_bad, r7_n = r7_checks(a.studio_core)
         p_bad, p_n = paired_checks(a.studio_core)
