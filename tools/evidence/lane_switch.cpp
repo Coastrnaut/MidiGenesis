@@ -155,7 +155,7 @@ Outcome runAnnounce(const Args& a) {
     const std::string cellPath = need(a, "cell");
     const std::string attempt1Path = need(a, "attempt1-log");
     const fs::path runDir = pathFromUtf8(need(a, "run-dir"));
-    const std::string now = a.value("now").value_or(utcNow());
+    const std::string now = a.value("now").value_or(run::utcNow());
 
     const std::string protocol = readIn(protocolPath);
     const std::string laneLog = readIn(logPath);
@@ -259,7 +259,7 @@ Outcome runGuard(const Args& a) {
     const std::string lane = need(a, "lane");
     const fs::path runDir = pathFromUtf8(need(a, "run-dir"));
     const std::string logPath = need(a, "lane-log");
-    const std::string now = a.value("now").value_or(utcNow());
+    const std::string now = a.value("now").value_or(run::utcNow());
     const double start = reading(a, "weekly-start");
     const double cur = reading(a, "weekly-now");
     const std::string laneLog = readIn(logPath);
