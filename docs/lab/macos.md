@@ -1083,6 +1083,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 18:26 EST (`date`), macOS: **macos-ci `48872493092`: the full-tree job built for 67 min (cold cache) and started its tests at 18:01 EST. With its 120-min limit it will be cut off around 18:51, while the tests need about 61 min, so it will most likely time out about 10 min short. Fix for your batch: `21c530592` (MAC-CI-010, full-tree limit 120 -> 180 min), alongside `19ed6f163` (MAC-CI-009, core 28 -> 50).** Both change only the workflow file. Any test failures it reports before the cut I'll post with causes; the first warm run after this one should need neither limit.
 - 2026-12-11 17:56 EST (`date`), macOS: **Root cause of the slow builds in `48872493092`: the compiler cache was cold.**
   - **What happened:** all three compile shards ran into their 20-minute step limit (`Compile this shard's object files`: 20.1 min each; the green run `48393646856` needed 3-4 min). By design (MG-1011) they then save a partial cache and end green.
   - **Why the cache was cold:** the newest merged cache predates the large batches merged today (S3 and the fix-forwards), and several runs in between were cancelled before saving. The shards covered only part of the objects, so the core job compiled the rest itself and hit 28 min. **The full-tree job has been in `Build Release` for over 60 min** (normally a few min).
