@@ -470,7 +470,7 @@ jobs:
         shell: pwsh
         run: sccache --show-stats
 
-  # MG-1012 (Round 8 F27-B, FB-013): byte reproducibility of the Release folder. Manual only (workflow_dispatch with
+  # MG-1012 (F27-B, FB-013): byte reproducibility of the Release folder. Manual only (workflow_dispatch with
   # repro = true); never on push or pull request. Two clean builds of the same commit in two checkout folders of
   # different length, with no compiler cache and the opt-in MIDIGENESIS_REPRODUCIBLE_PATHS. Each Release folder gets a
   # manifest (cmake/repro_manifest.cmake: every file except build by-products, with its SHA-256, size and the Qt version

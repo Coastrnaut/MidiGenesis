@@ -99,7 +99,7 @@
         "label:governance",
         "label:ledger_cpp"
       ],
-      "mutation_group": "planted cases in tests/ledger_cpp/r8/backlog.cmake (--write/--check on copies)",
+      "mutation_group": "planted cases in tests/ledger_cpp/planning/backlog.cmake (--write/--check on copies)",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -476,6 +476,19 @@
       "reason": "checks the mg_ledger wording command (a ledger writer), not document text; kept (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.mg_order_start_labels",
+      "invariant": "MG-1143 (CR-08): mg_ledger backlog --recordable offers a graph-closed open id only when its start label in docs/lab/engineering/backlog/start-labels.tsv is open for the run; unknown labels, duplicate ids and ids not in the ledger are refused naming the row; this checkout's label file is accepted",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance",
+        "label:ledger_cpp"
+      ],
+      "mutation_group": "planted roots in tests/ledger_cpp/start_labels/ (closed X06/T6 held, refusals of unknown label, duplicate and unknown id)",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.msvc_flags_guard",
       "invariant": "Empty default MSVC flags guard (lead chore 2026-12-06): agent_slot and gate configure steps refuse such a cache.",
       "consumers": [
@@ -483,6 +496,30 @@
         "ci"
       ],
       "mutation_group": "planted cases in tests/governance/msvc_flags_guard_test.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.no_round_wording",
+      "invariant": "MG-1185: no area of the tracked tree has more live round wording (lines, paths) than docs/lab/history-words/engineering-ratchet.tsv allows, and no ratchet value rose against the base revision",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "governance.no_round_wording_planted",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.no_round_wording_planted",
+      "invariant": "MG-1185: planted trees: a live round9 fails, allow-listed and other-meaning copies pass, a raised or added non-zero ratchet value fails, --lower-ratchet lowers only, bad ratchet files exit 2",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "governance.no_round_wording_planted",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -2951,7 +2988,7 @@
         "ci",
         "label:governance"
       ],
-      "mutation_group": "planted cases in tests/governance/r7/corpus_single_reader_test.cmake",
+      "mutation_group": "planted cases in tests/governance/portability/corpus_single_reader_test.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -2963,7 +3000,7 @@
         "ci",
         "label:governance"
       ],
-      "mutation_group": "planted cases in tests/governance/r7/equivalence_report_test.cmake",
+      "mutation_group": "planted cases in tests/governance/portability/equivalence_report_test.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -2987,7 +3024,7 @@
         "ci",
         "label:governance"
       ],
-      "mutation_group": "planted cases in tests/governance/r7/experiment_scripts_test.cmake",
+      "mutation_group": "planted cases in tests/governance/portability/experiment_scripts_test.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3011,7 +3048,7 @@
         "ci",
         "label:governance"
       ],
-      "mutation_group": "planted cases in tests/governance/r7/fp_flags_test.cmake",
+      "mutation_group": "planted cases in tests/governance/portability/fp_flags_test.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3047,7 +3084,7 @@
         "ci",
         "label:governance"
       ],
-      "mutation_group": "planted cases in tests/governance/r7/harness_mutation_driver_test.cmake",
+      "mutation_group": "planted cases in tests/governance/portability/harness_mutation_driver_test.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3059,7 +3096,7 @@
         "ci",
         "label:governance"
       ],
-      "mutation_group": "planted cases in tests/governance/r7/linux_dev_only_test.cmake",
+      "mutation_group": "planted cases in tests/governance/portability/linux_dev_only_test.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3071,19 +3108,19 @@
         "ci",
         "label:governance"
       ],
-      "mutation_group": "planted cases in tests/governance/r7/linux_presets_test.cmake",
+      "mutation_group": "planted cases in tests/governance/portability/linux_presets_test.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_no_duplicate_checks",
-      "invariant": "MG-963 (Round 7) governance.r7_no_duplicate_checks: no check lives in two places. Every name listed in tests/governance/r7/no_duplicate_checks/moved.txt (<file>|<name>|<owner>|<command>[|stub]) moved to mg_evidence and must not be defined again (`def <name>` or `class <name>` at the start of a line) in its file; a `...",
+      "invariant": "MG-963 (Round 7) governance.r7_no_duplicate_checks: no check lives in two places. Every name listed in tests/governance/portability/no_duplicate_checks/moved.txt (<file>|<name>|<owner>|<command>[|stub]) moved to mg_evidence and must not be defined again (`def <name>` or `class <name>` at the start of a line) in its file; a `...",
       "consumers": [
         "gate",
         "ci",
         "label:governance"
       ],
-      "mutation_group": "planted cases in tests/governance/r7/no_duplicate_checks_test.cmake",
+      "mutation_group": "planted cases in tests/governance/portability/no_duplicate_checks_test.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3119,7 +3156,7 @@
         "ci",
         "label:governance"
       ],
-      "mutation_group": "planted cases in tests/governance/r7/repo_check_portable_test.cmake",
+      "mutation_group": "planted cases in tests/governance/portability/repo_check_portable_test.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3213,7 +3250,7 @@
         "ci",
         "label:governance"
       ],
-      "mutation_group": "planted cases in tests/governance/r7/test_oracle_allowlist.cmake",
+      "mutation_group": "planted cases in tests/governance/portability/test_oracle_allowlist.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3225,7 +3262,7 @@
         "ci",
         "label:governance"
       ],
-      "mutation_group": "planted cases in tests/governance/r7/tests_no_holdout_names.cmake",
+      "mutation_group": "planted cases in tests/governance/portability/tests_no_holdout_names.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3237,7 +3274,7 @@
         "ci",
         "label:governance"
       ],
-      "mutation_group": "planted cases in tests/governance/r7/thin_wrappers_test.cmake",
+      "mutation_group": "planted cases in tests/governance/portability/thin_wrappers_test.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3249,7 +3286,7 @@
         "ci",
         "label:governance"
       ],
-      "mutation_group": "planted cases in tests/governance/r7/windows_only_labels_test.cmake",
+      "mutation_group": "planted cases in tests/governance/portability/windows_only_labels_test.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3437,7 +3474,7 @@
         "gate",
         "ci"
       ],
-      "mutation_group": "planted present spec and made-up commit in tests/governance/r8/docs_spec_absence.cmake",
+      "mutation_group": "planted present spec and made-up commit in tests/governance/repo_structure/docs_spec_absence.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3553,7 +3590,7 @@
         "label:governance",
         "label:ledger_cpp"
       ],
-      "mutation_group": "planted cases in tests/ledger_cpp/r8/later_id.cmake",
+      "mutation_group": "planted cases in tests/ledger_cpp/planning/later_id.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3566,7 +3603,7 @@
         "label:governance",
         "label:ledger_cpp"
       ],
-      "mutation_group": "planted cases in tests/ledger_cpp/r8/backlog.cmake",
+      "mutation_group": "planted cases in tests/ledger_cpp/planning/backlog.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3592,7 +3629,7 @@
         "label:governance",
         "label:ledger_cpp"
       ],
-      "mutation_group": "planted cases in tests/ledger_cpp/r8/roundtrip_old.cmake",
+      "mutation_group": "planted cases in tests/ledger_cpp/planning/roundtrip_old.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3605,7 +3642,7 @@
         "label:governance",
         "label:ledger_cpp"
       ],
-      "mutation_group": "planted cases in tests/ledger_cpp/r8/stale.cmake",
+      "mutation_group": "planted cases in tests/ledger_cpp/planning/stale.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3701,13 +3738,13 @@
     },
     {
       "test": "governance.r8_oracle_isolation",
-      "invariant": "governance.r8_oracle_isolation (MG-1004, R8F03-AC05, shared execution with R8F33-AC01; distinct assertion kept): a negative configure. A disposable project (tests/governance/r8/oracle_project) is configured with the repository's oracle registration helper; cmake/OracleIndependence.cmake must refuse each contaminated...",
+      "invariant": "governance.r8_oracle_isolation (MG-1004, R8F03-AC05, shared execution with R8F33-AC01; distinct assertion kept): a negative configure. A disposable project (tests/governance/repo_structure/oracle_project) is configured with the repository's oracle registration helper; cmake/OracleIndependence.cmake must refuse each contaminated...",
       "consumers": [
         "gate",
         "ci",
         "label:governance"
       ],
-      "mutation_group": "planted cases in tests/governance/r8/oracle_isolation.cmake",
+      "mutation_group": "planted cases in tests/governance/repo_structure/oracle_isolation.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3952,7 +3989,7 @@
         "ci",
         "label:governance"
       ],
-      "mutation_group": "planted tables in tests/governance/r8/retirement_tl009.cmake",
+      "mutation_group": "planted tables in tests/governance/repo_structure/retirement_tl009.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -4145,7 +4182,7 @@
         "label:governance",
         "label:ledger_cpp"
       ],
-      "mutation_group": "planted cases in tests/ledger_cpp/r8/status_accounting.cmake",
+      "mutation_group": "planted cases in tests/ledger_cpp/planning/status_accounting.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -4407,6 +4444,18 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.round_wording_inventory",
+      "invariant": "MG-1184: mg_repo_check round-wording lists every planted live, kept, other-meaning and path match exactly (expected.tsv), and refuses each planted bad allow-list with exit 2",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "governance.round_wording_inventory",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.sbom",
       "invariant": "MG-133 SPDX 2.3 SBOM of the repository and the installed package (release hold) (planted self-test cases of the check)",
       "consumers": [
@@ -4518,6 +4567,30 @@
         "label:governance"
       ],
       "mutation_group": "governance.temp_leak_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.test_audit_complete",
+      "invariant": "MG-1163 (OD-R8-15): tests/test-audit.tsv has exactly one row per test x configuration of this build's census, unique AUDIT ids, valid dispositions and sign-offs (required with signoff_required: yes), governance rows citing dispositions.json have a row there, and every extended or release tier entry names a table id",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "16 planted cases in tests/governance/r8/test_audit/ (missing and duplicate pair, duplicate id, empty column, unsigned, bad disposition and sign-off, missing dispositions row, unknown tier id)",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.test_audit_selftest",
+      "invariant": "MG-1163: the test-audit id, sign-off and cell-escape helpers",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "its own self-test cases",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -4674,6 +4747,18 @@
       "mutation_group": "governance.workspace_sqlite_oracle_native_planted_schema",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_serial_locks_b",
+      "invariant": "MG-1198: the eight tests taken off RUN_SERIAL keep the RESOURCE_LOCK of their shared resource (mg709-multiplicity-evidence, windows-credential-store, qt-offscreen) or are RUN_SERIAL again",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "a planted listing in which a multiplicity part holds another lock must be refused; a planted listing back on RUN_SERIAL must pass",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     }
   ]
 }

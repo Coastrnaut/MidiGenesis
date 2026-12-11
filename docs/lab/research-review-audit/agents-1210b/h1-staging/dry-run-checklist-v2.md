@@ -1,0 +1,58 @@
+# H1 staging: dry-run checklist for EL and RT, version 2 (before the owner's word)
+
+Writer: research (doc-only runbook writer; this session wrote neither version 1 nor its red team).
+**Status: staged.** Written 2026-12-10/11 (EST), doc-only, outcome-blind. LF line ends, UTF-8.
+
+**Version 2** replaces `h1-staging/dry-run-checklist.md` (version 1, blob `b6e6b3e9292c02c801ce9f459d2bd02bd158eae7`),
+which stays as a record. Companion to `h1-staging/h1-runbook-v2.md`; step numbers below refer to it. It applies the
+red team `h1-staging/redteam-h1-runbook.md` as ruled in rulings §142. The finding each item answers is in brackets.
+
+**Rules for every dry run.** Fixtures, scratch repositories or the current pre-lock commit only. No RC1 request-record
+content is read; the extraction script never runs on real data; no paid call; no build; no seed is drawn; no path
+containing "holdout" is listed (listings are per folder, never the whole tree). Every hash of a git-tracked file is over
+its blob bytes (`git cat-file blob`); temporary files come from `mktemp`. Each item's record goes in
+`h1-record/dry-run/`, first line `Writer: <actor>`. Every item runs at the script commit EL will cite (P7), so its
+results carry over. The PM checks every item is done before step 1 (runbook precondition P5).
+
+## EL
+
+| # | Dry run | Done looks like |
+|---|---|---|
+| E1 | Manifest script on a fixture git repository: request-record files (`wire.jsonl`, `wire-x.jsonl`) and one other file, in two root folders and one folder outside the roots, added in commits with known committer times on both sides of a test T_cut, plus one commit at exactly T_cut; run with `--rev <fixture pin>` [M2, B5] | Lists every request-record file under the roots whose first-add committer time < T_cut and none at or after it, nor the other file, nor the outside folder; rows `<sha256>  <time>  <path>` sorted by path; sha256 over blob bytes; header holds writer EL, script path, commit and blob sha256, the pin, the file-time source, T_cut verbatim, roots record path, commit and sha256, counts; two runs with the same `--rev` byte-equal; exit 0, and exit 2 on a bad argument; the script holds no hand-picked path or exclusion list other than the holdout name skip; record `el-e1-manifest-fixture.md` with expected vs actual |
+| E2 | File-time source on a fixture repository [M1, B5]: commit files with known committer times, then make a fresh clone, touch every working file, and append to one file in a later commit | Record `el-e2-time-source.md`: on the clone, the roots and manifest scripts give each file the committer time of the first commit that added it (the touched working files make no difference, so no working-tree time is read); the appended file keeps its first-add time and is listed at its pin bytes (the case the H1 record counts, runbook 9e); a file deleted and re-added gives the oldest add in the pin's history, stated as the rule |
+| E3 | Extraction script on a synthetic fixture (made-up values): requests of the study's model and of another model, records with extra fields (status, lane, arm, Q), records without an effort field, and a log without a `latency_ms` field [B3] | Reads only `output_tokens`, `latency_ms` and `effort`, plus only the request-finding fields a P10 research ruling names (none without one); publishes only n, p50/p90/p99 of the two fields, the count per effort value with "absent" counted, and the fallback only at n = 0 (output 3000, latency p99 120,000 ms); a quantity the log lacks is published as "absent"; no extra counts and no manifest header in the published values; the run record beside the profile holds script blob sha256, manifest blob sha256, pin, T_cut and `--model`; a listed blob with a wrong sha256 gives exit 1 and publishes nothing; record `el-e3-extraction-fixture.md` states the run was fixture-only |
+| E4 | Roots record and manifest on a fixture with all four classes and at least two (d) lanes, a lane over two folders (N-b), a run with no run manifest (§139), a P1 run on key 4 with the frozen binary (§140), and a reserve-build run with the frozen binary (§141) [B1, M4] | Classes in order (a)-(d) by §140 and §141; every folder listed with counts, no parent folder; flags `BINARY NOT RECORDED`, `KEY NOT RECORDED`, `lane name <X>, frozen binary` printed with files searched; first line names EL; the manifest run with `--roots` = this record file lists files from all four classes and every (d) lane (none dropped); the sha256 of the committed record's blob, rendered as runbook row 1, fits one line; record `el-e4-roots-fixture.md` |
+| E5 | Flags and lane names without content [M4, m11]: from `pm-lane-list.md` (the PM's extract), locate each lane's folders from lane records only; then run the roots script on a fixture with one folder in no lane | Record `el-e5-lane-list.md`: lane names, branches and folders only, no record content; any lane whose folder cannot be found this way flagged now; the fixture's unlisted folder gives `UNLISTED LANE` and EL's fix path (name it in `rc1_lanes.json`, re-run) is shown to clear it |
+| E6 | Model-id read rehearsal [m1]: `python -I models_page.py --out-dir <scratch folder>` | Record `el-e6-model-page.md`: exit code; saved file name `models-overview-<stamp>-EST.html` and `model-id-read.log`; re-hashing the saved raw bytes twice gives the same value; the place on the page to read is stated; the file set read-only; the rehearsal page is not used for the lock |
+| E7 | Blob hash under core.autocrlf=true [B2]: in a scratch clone with `core.autocrlf=true`, check out the script commit; run `git ls-files --eol -- scripts/experiments/study400/` | Every script shows `i/lf`, `w/lf` and `attr/text eol=lf`; for each script, sha256 of the working file = sha256 of `git cat-file blob <script commit>:<path>`; the same check without the `eol=lf` line (a scratch branch, never pushed) shows the CRLF difference, proving the attribute matters; no script output contains a hash of its own working file; record `el-e7-eol-fixture.md` |
+| E8 | Pin checks on a fixture repository [B5]: two lane branches, one merged into the pin branch and one not, and a commit dated before T_cut left outside the pin | Record `el-e8-pin-fixture.md`: the ancestor check of runbook 2c fails for the unmerged lane branch; the number of commits printed by `git rev-list --all --before=<T_cut> --not <pin>` is 1 for the planted commit and 0 once it is merged; both fixtures are stop cases in the runbook |
+
+## RT
+
+| # | Dry run | Done looks like |
+|---|---|---|
+| R1 | Roots-completeness procedure (step 4a) on E4's fixture with planted faults: a lane with no class, a lane in two classes, a file outside its class's root, a file at exactly T_cut, a request log with a name other than `wire*.jsonl`, an outside folder [M3, M4] | Each fault found with the right count; the odd log name flagged from the per-folder name listing alone; each outside folder's request-record count and newest commit date listed; each flag gets a disposition; the clean fixture gives PASS with all three counts 0; RT lists per folder only; record `rt-r1-roots-fixture.md` names the file-time source (first-add committer time at the pin), equal to EL's E2 |
+| R2 | Manifest check (step 4b) on E1's fixture with one planted skipped file and one planted extra file [M2] | Both found by RT's own listing; the clean run matches E1's output in path, sha256 and time; the header's pin, T_cut and roots sha256 compared; the holdout name skip recorded as the standing safety rule [M12] |
+| R3 | H1 hash procedure (runbook 9b) on the current pre-lock commit and on a staged scratch copy in a scratch clone [m7, M7] | Prints 0 CR bytes, 1 Appendix Z line, 135481 bytes and `66d1fc940532b7a9045b173ea8f155d199cbb349198bcf4a4fabf37e95508b08`; with `r=:` on a scratch clone after `git add` of the unchanged file it prints the same; `mktemp` used; RT uses its own commands, not research's |
+| R4 | Lock-fill diff check in a scratch clone (fake values, never committed or pushed) [M7, M8] | On the staged blob after 22 fake values: 2 `⟨LOCK⟩` in the block, 22 elsewhere, 21 lock-block lines changed; after a fake seed value: 1 and 22 lines; after a fake field 24: 0 and 23 lines (46 `⟨LOCK⟩` before, 24 in the block); CR count taken on the index blob; a scratch working file saved with CRLF still stages as an LF blob and is checked on the blob |
+| R5 | Rule-file and owner-words recompute at the current HEAD | The six q9-q11 sha256 values equal runbook rows 12-17; the five lines of `b136-h1-literals.md` beginning `OS-5 =` .. `OS-9 =` are found once each; the last commit touching b136 is `0da9bbdac93c5c72815257733042b18239bcd638` (or the change is reported) |
+| R6 | Seed checks with a test seed (never the real one) [M6] | Raw-byte and hex-decoded hashes equal; the hex-text hash differs and is marked FAIL (b194-N2); a seed log with two draw entries is marked void (b194-N3); RT runs a copy of the step 8 command with `GetBytes` removed (32 zero bytes) on scratch folders of its own: it throws when a folder is missing or inside git, before any bytes are made; otherwise the printed line shows both copies with sha256 `66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925` and "copies equal: True"; record `rt-r6-seed-checks.md` |
+| R7 | Grammar check citation (step 4c) [B4] | RT recomputes the blobs of `h1-staging/grammar-v3.md` (`df56416bf5e74da89c139774f736e0f7cc2a4300`, sha256 `6ae567c4…`) and `h1-staging/f16-table-v2.md` (`2ea9a5bc82a1a1e1a21ada596f401d9ded508bac`, sha256 `749355c4…`); confirms the existing PASS record `h1-staging/rt-grammar-check.md` (commit `9b52cb69d`) applies the §138 two-list test (content list literal; no process record adds an allowed value); lists O-1..O-4 with O-4 noted under §136; checks the nine cited source blobs at the candidate SHA |
+| R8 | Git-author list for the H1 record (b194-N1) at the current HEAD | Every commit touching `b105/part-1-design-v*.md` from v6 on, with id, author, committer and whether it is on the first-parent line of research/paper; the shared-identity limit noted |
+| R9 | ST start message check: the template in runbook step 1a [m4] | RT recomputes the template's sha256 (`4a1c4e66c325961e1190b6203bba990c2c145269025e58157622edd7624726c3` over its 3 lines, each ending LF); confirms it holds only the design path, the §22 section list and the two comparison paths; checks the 1b match rule on a copy with and without a final LF |
+| R10 | Extraction source check procedure (step 4d) on the script commit EL will cite [B3] | RT lists every field the extraction script reads and every value it publishes, from the blob alone; compares with §21 item 1 and §25 Timing, and with the P10 ruling if one exists; a planted copy that reads `status` or publishes an extra count is marked FAIL; record `rt-r10-extraction-source.md` |
+| R11 | Script blob check (step 4e) [B2] | RT repeats E7's eol and blob-equality check with its own commands and gets the same result |
+
+## Not dry-run (by design)
+
+- The seed draw (step 8): any run of the command by the PM that creates random bytes is a draw, so the PM never
+  rehearses it. R6 covers its syntax with zero bytes.
+- The pin (step 2c) on MidiGenesis-out: E8 covers its checks on a fixture.
+- The extraction script on the real manifest (its hash must be in H1 before it runs).
+- The ST review and the custodian start (real sessions only).
+
+## Findings answered here
+
+B1 (E4), B2 (E7, R11), B3 (E3, R10), B4 (R7), B5 (E1, E2, E8), M1 (E2), M2 (E1, R2), M3 (R1), M4 (E4, E5, R1), M6 (R6),
+M7 (R3, R4), M8 (R4), M12 (R2), m1 (E6), m4 (R9), m7 (R3), m11 (E5). The full table of all 31 findings is runbook
+section 11.

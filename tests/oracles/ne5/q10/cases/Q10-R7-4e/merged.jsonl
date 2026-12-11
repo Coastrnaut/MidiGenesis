@@ -1,0 +1,9 @@
+{"note": ["melody", 0, 480, 60, 90], "transforms": []}
+{"note": ["bass", 0, 960, 36, 100], "transforms": []}
+{"note": ["melody", 0, 240, 67, 80], "transforms": []}
+{"note": ["melody", 480, 720, 67, 80], "transforms": []}
+{"note": ["melody", 960, 1200, 67, 80], "transforms": []}
+{"note": ["melody", 1440, 1680, 67, 80], "transforms": []}
+{"note": ["melody", 1920, 2400, 64, 90], "transforms": []}
+{"note": ["bass", 1920, 2880, 38, 100], "transforms": []}
+{"note": ["melody", 1920, 2160, 67, 80], "transforms": []}

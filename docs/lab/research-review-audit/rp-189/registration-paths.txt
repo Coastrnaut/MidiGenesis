@@ -1,0 +1,39 @@
+# RP-189: registration paths by the rule of tools/ledger/repath.cpp (read only), walk commit 23c675bff2ca2ea24a11fde3973211ce7db58757
+# Part A: registrationPaths() = 6 fixed paths + every tracked *frozen.json + tracked paths they name (as a value or a key): 25 paths
+docs/lab/engineering/rounds/round6/claim-table-rules.md	(named by scripts/experiments/frozen.json, tests/evidence/freeze/fixture/scripts/experiments/frozen.json, tests/evidence/runner/plant/repo/scripts/experiments/frozen.json)
+docs/lab/engineering/rounds/round6/contracts/order-profiles.frozen.json
+docs/lab/engineering/rounds/round6/contracts/order-profiles.md	(named by docs/lab/engineering/rounds/round6/contracts/order-profiles.frozen.json)
+docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json
+docs/lab/engineering/rounds/round6/contracts/seam-metrics.md	(named by docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json)
+docs/lab/paper/deviations.md
+docs/lab/paper/v2/deviation-log.md	(named by docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json)
+docs/lab/round6/experiments-r6.md
+include/midigenesis/analysis/key_estimate.h	(named by docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json)
+include/midigenesis/analysis/seam_metrics.h	(named by docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json)
+include/midigenesis/theory/checkers_harmony.h	(named by docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json)
+scripts/experiments/frozen.json
+scripts/experiments/multiplicity_registry.json	(named by scripts/experiments/frozen.json, tests/evidence/freeze/fixture/scripts/experiments/frozen.json, tests/evidence/runner/plant/repo/scripts/experiments/frozen.json)
+src/analysis/key_estimate.cpp	(named by docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json)
+src/analysis/metric_families.h	(named by docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json)
+src/analysis/metric_interval.cpp	(named by docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json)
+src/analysis/metric_pitch.cpp	(named by docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json)
+src/analysis/metric_seam.cpp	(named by docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json)
+src/theory/checkers_harmony.cpp	(named by docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json)
+tests/evidence/freeze/fixture/scripts/experiments/frozen.json
+tests/evidence/runner/plant/repo/scripts/experiments/frozen.json
+tests/r6/metamorphic/levels-v2/frozen.json
+tests/r6/metamorphic/levels/frozen.json
+tests/r6/stats/r7/data/multiverse-robust-decl-frozen.json
+tests/r7/validity_sets/fixtures/mg929/levels/frozen.json
+# Part B: further tracked paths refused by the name-word rule kRegistrationWords (planted copies and fixtures): 10 paths
+tests/evidence/equiv/real/e35/a/deviations.md
+tests/evidence/equiv/real/e35/b/deviations.md
+tests/evidence/freeze/fixture/docs/lab/engineering/rounds/round6/claim-table-rules.md
+tests/evidence/freeze/fixture/docs/lab/round6/experiments-r6.md
+tests/evidence/freeze/fixture/scripts/experiments/multiplicity_registry.json
+tests/evidence/runner/plant/repo/docs/lab/engineering/rounds/round6/claim-table-rules.md
+tests/evidence/runner/plant/repo/docs/lab/round6/experiments-r6.md
+tests/evidence/runner/plant/repo/scripts/experiments/multiplicity_registry.json
+tests/evidence/runner/runs/d_mixed/deviations.md
+tests/r6/pipeline/bundle/fixture-run/E-81/deviations.md
+# Total protected by either rule: 35. Briefs quote '23 registration paths'; this walk counts 25 (part A) and 35 (A+B).

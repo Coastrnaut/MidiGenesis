@@ -7,7 +7,7 @@
 // single-reader rule with a planted violation.
 // Converted to C++ by MG-974 (Round 7 HC; was test_corpus_loader.py, which imported corpus.py in process). Subjects
 // (subprocesses): `midigenesis_studio_core studio corpus read|census|attributes` (MG-913, the loader after G6) and the
-// single-reader scan behind governance.r7_corpus_single_reader (tests/governance/r7/corpus_single_reader_test.cmake, run
+// single-reader scan behind governance.r7_corpus_single_reader (tests/governance/portability/corpus_single_reader_test.cmake, run
 // with cmake -P on the repository and on the planted root). The holdout prompt hash is recomputed with the test-only
 // sha256 (LF-normalised text against preregistration-v1.json holdout_sha256). Prints "corpus loader: OK" only when
 // every check passes.
@@ -88,7 +88,7 @@ long long numL(const JsonValue* v) { return static_cast<long long>(r6t::numOf(v,
 // The FAIL lines of the single-reader scan run on root: the repository-relative files that break the rule.
 std::vector<std::string> singleReader(const Ctx& x, const fs::path& root, const fs::path& work, int* exitCode) {
     const r6t::Proc p = r6t::run(x.cmake, {"-DROOT=" + r6t::text(root), "-DWORK=" + r6t::text(work), "-P",
-                                           r6t::text(x.repo / "tests/governance/r7/corpus_single_reader_test.cmake")});
+                                           r6t::text(x.repo / "tests/governance/portability/corpus_single_reader_test.cmake")});
     if (exitCode != nullptr) {
         *exitCode = p.code;
     }

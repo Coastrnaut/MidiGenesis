@@ -1,4 +1,4 @@
-# MG-295 / MG-104 / MG-526: stage, wait for and clean up the Ableton Live import check (MG-865, R6-289; successor of
+# MG-295 / MG-104 / MG-526: stage, wait for and clean up the Ableton Live import check (MG-865; successor of
 # scripts/daw/run_ableton_import.ps1).
 #
 #   cmake -DACTION=stage   -DOUT_DIR=<evidence dir> -DINPUTS=<run>/inputs -DPROJECT_DIR=<new scratch dir>

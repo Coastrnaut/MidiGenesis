@@ -1,0 +1,3 @@
+exit=5
+verdict=fail
+failure=empty_track Strings pad

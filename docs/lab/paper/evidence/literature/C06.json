@@ -959,7 +959,7 @@
      "finding": "With multi-turn RL, Gemini 1.5 Flash's self-correction delta on MATH rose from -11.2 to +4.4 points (+15.6), and correct-to-incorrect changes fell from 15.8% to 1.4% of problems (Table 2); incorrect-to-correct rose from 9.5% to 14.5% of incorrect answers (Sec 6.1 text). HumanEval self-correction +9.1 points with Gemini 1.0 Pro.",
      "entailment": "contrary for models trained to self-correct: RL training largely removed the correct-to-incorrect flips R2 relies on.",
      "bearing": "Contradicts R2's general wording only for models trained to self-correct; the untrained base model in the same table flips 15.8% of problems, which supports R2. Nothing shows Claude or Qwen are trained this way.",
-     "limitations": "Gemini, MATH and HumanEval only, verified answers, two attempts; not music. No copy in the private archive (MG-doc), so these figures are unchecked there.",
+     "limitations": "Gemini, MATH and HumanEval only, verified answers, two attempts; not music. No copy in the private archive (MG-doc); figures and locator checked against the arXiv v2 text on 2026-12-09 (Table 2, Sec 3, Sec 6.1, abstract; REV-17 remaining checks).",
      "directness": "indirect",
      "music_domain": false,
      "cache_sha256": "b384619e6083baa17bd0bdb7dd7ac8deb4faf7ddb0639c9bfb44723e0deeb90d",
@@ -969,6 +969,40 @@
      "merged_from": "peer-review RP-179 (agents referee)",
      "review_status": "reviewed (review-round15-agents: identity ok, locator partly, finding accurate with corrected wording, contradicts)",
      "redteam_note": "RP-179 agents-07"
+    },
+    {
+     "work_key": "doi:10.24963/ijcai.2023/640",
+     "title": "Evaluating Human-AI Interaction via Usability, User Experience and Acceptance Measures for MMM-C: A Creative AI System for Music Composition",
+     "authors": "Renaud Bougueng Tchemeube; Jeffrey Ens; Cale Plut; Philippe Pasquier; Maryam Safi; Yvan Grabit; Jean-Baptiste Rolland",
+     "year": 2023,
+     "venue": "Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence (IJCAI-23), AI and Arts track, pp. 5769-5778",
+     "doi": "10.24963/ijcai.2023/640",
+     "arxiv": "",
+     "openalex": "W4385764036",
+     "url": "https://www.ijcai.org/proceedings/2023/640",
+     "version": "published (IJCAI-23 proceedings; read as the IJCAI proceedings HTML of the version of record, 2026-12-09)",
+     "access": "full_text",
+     "access_note": "IJCAI proceedings page (HTML extraction of the version of record); no PDF downloaded or cached",
+     "locator": "Sec 4.2 (select bars, click Generate, undo; one temperature control); Sec 4.3-4.4 (three tasks; SUS, adapted CSI, two controllability items, TAM); Sec 5-6 and 6.1 (18 completers; SUS 71-76; ease of control 5.23/10, desire for more control 9.54/10; coded themes)",
+     "finding": "In a usability study of selection-and-regenerate composition in Cubase (MMM with one temperature control; 18 of 34 onboarded users completed at least one task), SUS was 71-76, but ease of control averaged 5.23/10 against a desire for more control of 9.54/10, and coded themes included difficulty steering (9/18) and repeated regeneration to find usable output.",
+     "entailment": "contrary in part: confining regeneration to selected bars did not by itself give users control of the result; they regenerated repeatedly to find usable output. It does not measure preservation of accepted material, and whether material outside the selection is locked is not stated.",
+     "bearing": "A qualifier to R2's benefit of local changes in practice: region-bounded regeneration with a single temperature control left users wanting more control. R2's claim concerns preservation of checked properties, which this study does not measure, so no wording change.",
+     "context": "Human-AI co-composition in a DAW (MMM in Cubase); vendor beta testers, June-July 2022, about 20-30 h each over 4-5 weeks; arrangement, variation and original-composition tasks on 16-bar material.",
+     "limitations": "Usability study, not a blinded preference of outputs; 18 completers, 17 male; adapted CSI and unvalidated custom items; some tests unnamed; vendor co-authors and vendor recruitment; no limitations section; no preservation measure.",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: user-reported control of region regeneration, not a test of confined revision on checked properties.",
+     "music_domain": true,
+     "stance": "mixed",
+     "review_status": "unreviewed (R08 full reads integration; contrary entry, never counted)",
+     "verified": {
+      "identity": "Crossref 10.24963/ijcai.2023/640 (title, seven authors as listed, Proceedings of IJCAI-23, pp. 5769-5778, issued 2023-08); OpenAlex W4385764036",
+      "hash_match": false,
+      "locator_read": "Sec 4.2-4.4, 5, 6 and 6.1 located in the proceedings HTML",
+      "date": "2026-12-09",
+      "by": "research agent, R08 register integration (no PDF downloaded or cached)"
+     },
+     "source_note": "research-review-audit/r08-full-reads.md (full read 2026-12-09); identity rechecked 2026-12-09 against the arXiv API, DataCite, Crossref, OpenAlex and the Zenodo ISMIR community records (no key); no PDF downloaded",
+     "revision": 4
     }
    ],
    "note": "Narrowed per red team RP-143 and the round-4 review: preservation of checked properties comes from re-checking accepted constraints (a design property of the gate; no counted study tests it), with locality helping only when a sound check supplies the location. Counted: Huang, PDB, minimal-edits, RARR, Tyen, Liu (oracle locations). Partial, not counted: Snell, MusiChat, Ding, Cococo, BeatEdit (not LLM revision). Contrary: Fernandes et al. 2026 (direct, music; 29.37% is checker admission, about 21% passed), Patchwork and ControlScope (indirect for R2).",
@@ -1773,7 +1807,7 @@
      "entailment": "Partial, qualifier only: an LLM critic (judged against human-inserted bugs) caught more inserted bugs than human reviewers; this concerns inserted bugs, not regressions introduced by revision, and an LLM critic is not a sound check (RP-143).",
      "context": "RLHF-trained critic (CriticGPT) writing critiques of model-written code; evaluation on human-inserted and naturally detected bugs by trained contractors; human-only, model-only and human+model teams.",
      "limitations": "Not countable for C06-R4: LLM critic vs human reviewers, both independent of the author, so no contrast with intrinsic self-review; inserted bugs, not regressions after revision; the critic is a stochastic LLM that hallucinates bugs; code; preprint.",
-     "directness": "direct",
+     "directness": "indirect",
      "counterevidence": "The critic hallucinates bugs and nitpicks, trading precision for recall (Sec 3.4).",
      "cache_sha256": "dc44559c2d7c01c6500541c9909aaa28d2cea549d91b1be105b141e1464b258c",
      "cache_file": "arxiv-2407.00215.pdf",
@@ -2221,6 +2255,39 @@
      "merged_from": "peer-review RP-179 (agents referee)",
      "review_status": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, partial; not counted)",
      "redteam_note": "RP-179 agents-04"
+    },
+    {
+     "work_key": "doi:10.1109/access.2026.3751322",
+     "title": "Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control",
+     "authors": "Xiaofei Yu; Jingzi Guo",
+     "year": 2026,
+     "venue": "IEEE Access 14:176775-176789",
+     "doi": "10.1109/access.2026.3751322",
+     "arxiv": "",
+     "openalex": "W7225621952",
+     "url": "https://doi.org/10.1109/access.2026.3751322",
+     "version": "published (journal article)",
+     "access": "abstract_only",
+     "access_note": "Crossref record (no abstract) and OpenAlex abstract only; the IEEE Xplore page returned no readable text",
+     "locator": "Abstract (OpenAlex W7225621952); full text not read",
+     "entailment": "qualifies: a deterministic check used for selection raised the properties it specifies, but independent measures did not confirm a gain (intervals spanning zero). Selection, not a revision loop.",
+     "bearing": "Consistent with C06's 'nothing is shown about musical quality': check-driven gains stay on the checked properties. Best-of-N selection against the same check is the baseline a revision loop must beat (CS-5).",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: symbolic music, but candidate reranking, not a bounded revision loop with a hidden check.",
+     "finding": "Constraint-first reranking of up to 16 text-to-MIDI candidates (600 prompts, one primary seed) raised mean internal targeted-control adherence from 0.650809 to 0.697812 against Recovery-only (paired difference 0.047003, 95% CI 0.039962-0.054056), growing from 0.011921 at two candidates; of 391 changed selections 321 improved the internal composite and 56 lowered it. Independent audio-model key agreement was 251/596 vs 244/596 (paired interval includes zero), and CLaMP 3, CLAP and InferAlign-reward differences also had intervals spanning zero, with lower CLAP and reward point estimates under ACCR; feasibility-first and soft-penalty baselines reached slightly higher composite adherence.",
+     "context": "Text-to-MIDI candidate selection (inference-time reranking, no revision loop); internal checks vs independent audio-model and embedding measures.",
+     "limitations": "Abstract only (full text not read); one primary generation seed (three seeds on a 100-prompt subset); independent measures are automatic models, not listeners; selection, not revision.",
+     "music_domain": true,
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "verified": {
+      "identity": "Crossref 10.1109/access.2026.3751322 (title exact; Xiaofei Yu, Jingzi Guo; IEEE Access 14:176775-176789, 2026); OpenAlex W7225621952",
+      "hash_match": false,
+      "locator_read": "OpenAlex abstract only; Crossref has no abstract; the IEEE Xplore page returned no readable text",
+      "date": "2026-12-09",
+      "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
+     },
+     "revision": 4
     }
    ],
    "note": "Narrowed per red team RP-143 and the round-4 review: \"or a stronger model\" removed; the reason holds only for sound, reviser-inaccessible checks of specified properties. Counted: Huang, Stechly, Kamoi (indirect), Ding 2026; ImpossibleBench Sec 5.2 (hidden tests) added as a link for the inaccessibility condition (re-reviewed in round 5, counted). Valmeekam is the earlier preprint of Stechly's Blocksworld arm: partial, counted once. Contrary: EvalPlus, Stroebl (builds on EvalPlus), Patchwork, ImpossibleBench (with test access), Pan (same-model judge). McAleese, Ferdowsi and Dai partial.",
@@ -2491,7 +2558,11 @@
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Counted links 138, 140, 141 and 142 show fresh samples matching or rescuing effectiveness in code and math, and the contrary Olausson et al. (Sec 4.1) shows 'matched or beat'; 'better' alone and the unscoped present tense claim more than the warrant carries.): reasons[C06-R3] revised_text was: 'extra budget is often better spent on fresh samples than on further rounds'; now: 'extra budget was often as well or better spent on fresh samples than on further rounds in the code and math studies'",
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Counted links 143, 145, 148 and 151 measure detection of wrong answers, invalid plans, unmet obligations or test exploitation, not regressions of previously correct content; re-checking satisfied constraints (link 148) is a design property of the repair loop, not a measured regression catch.): reasons[C06-R4] revised_text was: 'catch regressions in the properties they specify'; now: 'catch errors in the properties they specify'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: GPT-3.5 TransCoder flat in all three formats; authors hedge with \"sometimes\" (arxiv-2304.05128.pdf PDF p.10, Table 3)): reasons[id=C06-R4].contrary[work_key=arxiv:2304.05128].finding was: 'only Codex MBPP Simple fell below baseline, and the authors conclude models can still improve with self-generated feedback.'; now: 'GPT-3.5 on TransCoder was unchanged (89.1) and Codex MBPP Simple fell below baseline (57.6 vs 61.4); the authors conclude code execution plays an important role, though models can sometimes still improve with self-generated feedback.'",
-  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; SCoRe (arXiv 2409.12917) absent from MG-doc index.csv and pdf/ by id and title): reasons[id=C06-R2].contrary[work_key=doi:10.48550/arxiv.2409.12917].limitations was: 'two attempts; not music.'; now: 'two attempts; not music. No copy in the private archive (MG-doc), so these figures are unchecked there.'"
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; SCoRe (arXiv 2409.12917) absent from MG-doc index.csv and pdf/ by id and title): reasons[id=C06-R2].contrary[work_key=doi:10.48550/arxiv.2409.12917].limitations was: 'two attempts; not music.'; now: 'two attempts; not music. No copy in the private archive (MG-doc), so these figures are unchecked there.'",
+  "2026-12-09 REV-17 source check (research-review-audit/rev17-remaining-checks.md; SCoRe numbers and locator checked against the arXiv v2 HTML text: Table 2, Sec 3, Sec 6.1, abstract; all correct): reasons[id=C06-R2].contrary[work_key=doi:10.48550/arxiv.2409.12917].limitations was: 'No copy in the private archive (MG-doc), so these figures are unchecked there.'; now: 'No copy in the private archive (MG-doc); figures and locator checked against the arXiv v2 text on 2026-12-09 (Table 2, Sec 3, Sec 6.1, abstract; REV-17 remaining checks).'",
+  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C06-R4] arxiv:2407.00215 directness was: 'direct'; now: 'indirect'",
+  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C06-R4].contrary added doi:10.1109/access.2026.3751322 (Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control; stance mixed, directness indirect; contrary entry, never counted)",
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C06-R2].contrary added doi:10.24963/ijcai.2023/640 (Evaluating Human-AI Interaction via Usability, User Experience and Acceptance Measures for MMM-C: A Creative AI System for Music Composition; stance mixed, directness indirect; contrary entry, never counted)"
  ],
  "aesthetic_clause_evidence": [
   {
@@ -2674,5 +2745,31 @@
     "answer_type": "b"
    }
   ]
- }
+ },
+ "review_response": [
+  {
+   "round": "lit sweep 2026-12",
+   "date": "2026-12-09",
+   "id": "LS-01",
+   "finding": "ACCR (DOI 10.1109/access.2026.3751322): selection by internal constraint checks raised internal adherence by 0.047, but independent key agreement, CLaMP 3, CLAP and reward differences had intervals spanning zero.",
+   "answer_type": "c",
+   "response": "Conceded and consistent: the claim already limits the gain to the constraints the check specifies and claims nothing about musical quality. ACCR is selection, not revision, so it bears on the resampling baseline the claim names rather than on the loop itself. Abstract only.",
+   "action": "C06-R4 contrary entry (indirect, mixed); wording_log",
+   "evidence": [
+    "doi:10.1109/access.2026.3751322"
+   ]
+  },
+  {
+   "round": "R08 full reads 2026-12",
+   "date": "2026-12-09",
+   "id": "R8F-01",
+   "finding": "MMM-C usability study (IJCAI-23, doi 10.24963/ijcai.2023/640): selection-and-regenerate in a DAW with one temperature control; ease of control 5.23/10, desire for more control 9.54/10; users regenerated repeatedly to find usable output (n = 18).",
+   "answer_type": "c",
+   "response": "Conceded as a qualifier outside the claim's scope: confining regeneration to selected bars did not give users control of the result. R2 concerns loss on checked properties under confined change, which this study does not measure (no preservation count; whether material outside the selection is locked is not stated), and the claim already says nothing about aesthetics. No wording change.",
+   "action": "C06-R2 contrary entry (indirect, mixed); wording_log",
+   "evidence": [
+    "doi:10.24963/ijcai.2023/640"
+   ]
+  }
+ ]
 }

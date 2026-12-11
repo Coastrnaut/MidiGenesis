@@ -8,11 +8,13 @@
 // byte-for-byte. Network model output itself is nondeterministic; re-sending a request is not a replay.
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/capability_fingerprint.h"
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/provider.h"
@@ -40,9 +42,11 @@ inline constexpr const char* kAuditRecordFields[] = {"seq",          "provider",
                                                      "schema_hash",  "request_hash",  "response_hash",   "tools",          "stop_reason",
                                                      "stop_reason_raw", "latency_ms", "failure_code",    "failure_kind",   "failure_status",
                                                      "request_id",   "usage",         "selection",       "pinned_model",   "pin_held",
-                                                     "capability_probe", "provider_class", "runtime",     "weight_format",  "quantisation"};
+                                                     "capability_probe", "provider_class", "runtime",     "weight_format",  "quantisation",
+                                                     "capability_fingerprint"};
 // Written only when it applies: the requested (pinned) model id when the provider served a different id (mismatch item 3).
-inline constexpr const char* kAuditRecordOptionalFields[] = {"requested_model"};
+// MG-1155: previous_capability_fingerprint only on a capability.changed refusal (the run's first fingerprint).
+inline constexpr const char* kAuditRecordOptionalFields[] = {"requested_model", "previous_capability_fingerprint"};
 inline constexpr const char* kAuditTranscriptFields[] = {"request", "response_text", "tool_calls", "stop_reason", "usage", "redaction_altered"};
 
 // MG-677 (R6-043): local-model telemetry. Every record carries provider_class (mock | replay | local | cloud | offline)
@@ -117,6 +121,11 @@ struct AuditRecord {
     std::string runtime = kTelemetryUnknown;
     std::string weightFormat = kTelemetryUnknown;
     std::string quantisation = kTelemetryUnknown;
+    // MG-1155: mg.capfp/1:<hex> of the provider and model facts this request was checked against ("none" for the
+    // offline provider; "unknown" in audits written before MG-1155). previousCapabilityFingerprint: set only on a
+    // capability.changed refusal (JSON "previous_capability_fingerprint", optional).
+    std::string capabilityFingerprint = kCapabilityUnknown;
+    std::string previousCapabilityFingerprint;
     std::optional<AuditTranscript> transcript;
 };
 
@@ -141,6 +150,12 @@ struct SessionAudit {
     // MG-677 (R6-043): the run's local-model declaration; RecordingProvider stamps it on `local` records. Not serialised
     // at audit level (each record carries the values it was recorded with).
     LocalModelDeclaration localModel;
+    // MG-1155: the model facts the host learned from metadata (MG-588) for the capability check; empty = only the
+    // adapter's declaration is known. Not serialised. capabilityBase: the run's first provider-and-model fingerprint
+    // per provider and model (a later different one stops the run's sends with capability.changed).
+    CapabilityHints capabilityHints;
+    std::map<std::string, std::string> capabilityBase;
+    bool capabilityStopped = false;  // set by the first capability.changed refusal: every later send is refused too
 };
 
 Json auditToJson(const SessionAudit& a);

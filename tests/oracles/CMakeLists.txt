@@ -45,6 +45,11 @@ mg_add_oracle_target(mg_oracle_planted_no_protocol LIST planted EXCLUDE_FROM_ALL
 # MG-1049 (R8F34): planted case of the theory header-name rule (a strict folder includes a key_estimate.h stub).
 mg_add_oracle_target(mg_oracle_planted_theory_header LIST planted EXCLUDE_FROM_ALL SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/strict_theory_header/planted_theory_header.cpp")
+# MG-1148: planted NE5' endpoint variant (links mg_core and includes a product header).
+mg_add_oracle_target(mg_oracle_planted_ne5 LIST planted EXCLUDE_FROM_ALL SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/ne5_link/planted_ne5.cpp")
+target_link_libraries(mg_oracle_planted_ne5 PRIVATE mg_core)
+target_include_directories(mg_oracle_planted_ne5 PRIVATE "${PROJECT_SOURCE_DIR}/include")
 
 add_test(NAME governance.oracle_independence COMMAND ${CMAKE_COMMAND}
     "-DCHECK=${PROJECT_SOURCE_DIR}/cmake/OracleIndependence.cmake"
@@ -54,7 +59,7 @@ add_test(NAME governance.oracle_independence COMMAND ${CMAKE_COMMAND}
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/oracle_independence"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/oracles/OracleIndependenceTest.cmake")
 set_tests_properties(governance.oracle_independence PROPERTIES TIMEOUT 300
-    PASS_REGULAR_EXPRESSION "oracle independence test: real list clean, 7/7 planted cases detected")
+    PASS_REGULAR_EXPRESSION "oracle independence test: real list clean, 8/8 planted cases detected")
 
 add_test(NAME governance.r6_oracle_metric_family_parity COMMAND ${CMAKE_COMMAND}
     "-DORACLE=$<TARGET_FILE:mg_oracle_metric_family>" "-DTOOL=$<TARGET_FILE:mg_core_tests>" -DPROGRAM=metric_tool
@@ -104,3 +109,5 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/stats_methods/Register.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/theory/Register.cmake")
 # MG-1102: independent locked-material and edit-cost oracle (O2/O3, S-6 cases G01-G22) and its contract test.
 include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/lock/Register.cmake")
+# MG-1148: independent NE5' endpoint (mg_oracle_ne5), ne5.link_check and ne5.independent_multiset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/ne5/Register.cmake")

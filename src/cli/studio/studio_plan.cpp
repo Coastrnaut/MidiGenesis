@@ -261,8 +261,6 @@ struct Preview {
     ws::RevisionEnvelope proposed;
 };
 
-bool isLockDiagnostic(const std::string& code) { return code.find(".locked") != std::string::npos; }
-
 // Compiles the checked plan over `head` exactly as ws::compilePlan does, without committing. A compile that would
 // change locked material is refused as ws.service.locked naming the lock; other compile errors as ws.plan.invalid.
 Result<Preview> preview(Invocation& inv, const PlanChecked& plan, const ws::Snapshot& head, std::uint64_t seed) {
@@ -270,18 +268,15 @@ Result<Preview> preview(Invocation& inv, const PlanChecked& plan, const ws::Snap
     if (!loaded.ok()) {
         Json report = plan.report;
         Json diags = report["diagnostics"];
-        std::optional<std::string> lock;
-        std::string first;
         for (const auto& d : loaded.diagnostics) {
             if (d.severity != mgl::Severity::Error) continue;
             diags.push(diagnosticJson("compile", d.code, d.severity, d.location, d.path, d.message, d.hint));
-            if (first.empty()) first = d.code + ": " + d.message;
-            if (!lock && isLockDiagnostic(d.code)) lock = d.code + ": " + d.message;
         }
         report["diagnostics"] = diags;
         inv.errorResult = report;
-        if (lock) return Result<Preview>::fail("ws.service.locked", "the plan would change locked material (" + *lock + "); nothing was written");
-        return Result<Preview>::fail("ws.plan.invalid", "the plan was not compiled: " + first + "; nothing was written");
+        // MG-1109: one refusal rule for this path and the scoped paid route (ws.service.locked or ws.plan.invalid)
+        const auto refusal = orch::wb::planPathRefusal(loaded);
+        return Result<Preview>::fail(refusal.code, refusal.message);
     }
     auto st = orch::wb::planState(*loaded.composition);
     if (!st.project) return Result<Preview>::fail("ws.plan.compile", "the compiled plan could not be read back; nothing was written");

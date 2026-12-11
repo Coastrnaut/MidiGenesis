@@ -1,4 +1,4 @@
-# Gate runner in CMake (MG-841, R6-265): the portable successor of scripts/run-gates.ps1.
+# Gate runner in CMake (MG-841): the portable successor of scripts/run-gates.ps1.
 #
 # Two ways in:
 #   cmake --workflow --preset gate          (inputs from MG_GATE_* environment variables, see CMakePresets.json)
@@ -13,6 +13,7 @@
 # it is left unchanged), and afterwards the step's "out of N" must equal the inventory minus one with the name absent
 # from the log. The manifest's "waiver" block records the test, the file's sha256 and the inventory's sha256;
 # `mg_ledger record` re-checks all of it.
+#   Any other -DGATE_* option is refused before any step, naming it (_GATE_KNOWN_OPTIONS, governance.gate_unknown_option).
 #
 # Default steps (owner, 2026-12-04): configure, build-release, test-release, core-configure, core-build-release,
 # core-test-release (no Debug; CI keeps the Debug compile check). The extended test tier (MG-1014 amendments/001.md,
@@ -34,7 +35,7 @@
 cmake_minimum_required(VERSION 3.25)
 set(_GATE_SCRIPT "${CMAKE_CURRENT_LIST_FILE}")
 include("${CMAKE_CURRENT_LIST_DIR}/msvc_flags_guard.cmake")
-# MG-988 (Round 7 L2): host rule (cmake/host_platform.cmake). Step presets come from the preset family: GATE_PRESET_FAMILY,
+# MG-988 (L2): host rule (cmake/host_platform.cmake). Step presets come from the preset family: GATE_PRESET_FAMILY,
 # else the host's (windows-msvc on Windows, so every Windows step command is unchanged; linux-gcc elsewhere, MG-983
 # names: <family>, <family>-debug, -release, -core, -core-debug, -core-release, -install).
 include("${CMAKE_CURRENT_LIST_DIR}/host_platform.cmake" OPTIONAL RESULT_VARIABLE _mg_host_rule)
@@ -519,7 +520,7 @@ function(_gate_step_command step repo out_display out_argv)
         set(disp cmake -DGATE_ACTION=probe -DGATE_PROBE_EXIT=7 -P cmake/gate.cmake)
         set(argv ${self} -DGATE_ACTION=probe -DGATE_PROBE_EXIT=7 ${selfp})
     elseif(step STREQUAL "package-check")
-        # MG-856 (R6-281): package check in CMake + mg_repo_check check-package (no Python).
+        # MG-856: package check in CMake + mg_repo_check check-package (no Python).
         set(disp cmake -DMG_PKG_PREFIX=build/stage -DMG_PKG_MANIFEST=build/package-manifest.json -DMG_PKG_LAUNCH=ON
             -P cmake/check_package.cmake)
     elseif(step STREQUAL "zip-check")
@@ -1373,6 +1374,36 @@ if(NOT CMAKE_SCRIPT_MODE_FILE OR NOT CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRE
     return()
 endif()
 cmake_minimum_required(VERSION 3.25)
+# Chore gate-unknown-option (lead decision 2026-12-11, PM ask): every GATE_* variable given on the command line must be
+# an option this script reads; any other refuses the run before any step, naming the option. Lesson: gate G-R8-1c ran
+# from a gate.cmake without waiver support, GATE_WAIVER_FILE was ignored without a word and about 2 h of gate time was
+# lost. Add each new -DGATE_* option to this list in the change that adds its support. governance.gate_unknown_option.
+set(_GATE_KNOWN_OPTIONS
+    GATE_ACTION GATE_FEATURE GATE_STEPS GATE_RESUME GATE_COMMIT GATE_WORKTREE GATE_TEST_REGEX GATE_TEST_JOBS
+    GATE_PRESET_FAMILY GATE_REPO GATE_TOKEN_DIR GATE_JOB_RUNNER GATE_PRUNE_TEMP
+    # chore CR-01 waiver gate, from fix/g-r8-1-gate2 at G-R8-1e; listed ahead of its merge, lead 2026-12-11
+    GATE_WAIVER_FILE
+    # MG-1014 extended test tier, merged at gate/c-r8-2
+    GATE_EXTENDED
+    # the gate workflow preset driver and its steps; no parentheses in these comments, the test reads this list
+    GATE_RUN_ID GATE_STATE GATE_STEP GATE_CTEST_DRIVER GATE_REGISTERED_STEPS
+    # other actions: probe, redact, preflight, repro, commands
+    GATE_PROBE_EXIT GATE_PROBE_CTEST GATE_LOG GATE_OUT GATE_PREFLIGHT_DIR GATE_PREFLIGHT_GENERATOR GATE_PREFLIGHT_NO_QT
+    GATE_REPRO_DIR GATE_REPRO_PRESET GATE_REPRO_TARGETS)
+get_cmake_property(_gate_all_vars VARIABLES)
+set(_gate_unknown "")
+foreach(_gate_v IN LISTS _gate_all_vars)
+    if(_gate_v MATCHES "^GATE_" AND NOT _gate_v IN_LIST _GATE_KNOWN_OPTIONS)
+        list(APPEND _gate_unknown "${_gate_v}")
+    endif()
+endforeach()
+if(_gate_unknown)
+    string(REPLACE ";" ", " _gate_unknown "${_gate_unknown}")
+    string(REPLACE ";" " " _gate_known_txt "${_GATE_KNOWN_OPTIONS}")
+    message(FATAL_ERROR "gate.cmake refused: unknown option(s) ${_gate_unknown}. This gate.cmake does not support "
+                        "them, so the run would silently ignore them. Check the option name, or run from a checkout "
+                        "whose gate.cmake supports it. Known options: ${_gate_known_txt}")
+endif()
 if(NOT DEFINED GATE_ACTION)
     set(GATE_ACTION run)
 endif()

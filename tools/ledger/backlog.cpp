@@ -8,6 +8,7 @@
 #include "json.h"
 #include "mgid.h"
 #include "pyfmt.h"
+#include "start_labels.h"
 #include "text.h"
 #include "validate.h"
 
@@ -255,12 +256,147 @@ std::string lfOnly(const std::string& s) {
     return t;
 }
 
+// MG-1143 (CR-08): sort key of an id: the number after "MG-", then the suffix ("MG-869b" after "MG-869").
+std::pair<long long, std::string> idKey(const std::string& id) {
+    if (id.rfind("MG-", 0) != 0) return {1LL << 40, id};
+    size_t e = 3;
+    long long n = 0;
+    while (e < id.size() && id[e] >= '0' && id[e] <= '9') n = n * 10 + (id[e++] - '0');
+    if (e == 3) return {1LL << 40, id};
+    return {n, id.substr(e)};
+}
+
+// MG-1143 (CR-08): graph closure as premerge sees it (MG-1001): an open id is graph-closed when every predecessor has
+// passed and every enforced later-id edge from it points at a passed feature (soft edges that are not enforced are
+// ignored). Returns the first open predecessor, or "" when the id is graph-closed.
+std::string firstOpenPredecessor(const Value& f, const std::map<std::string, std::string>& stateOf,
+                                 const std::vector<LaterIdEdge>& edges) {
+    auto passed = [&](const std::string& id) {
+        auto it = stateOf.find(id);
+        return it != stateOf.end() && it->second == "pass";
+    };
+    const std::string id = str(f.find("id"));
+    if (const Value* pv = f.find("predecessors"); pv && pv->isArray())
+        for (const Value& p : pv->arr)
+            if (!passed(str(&p))) return str(&p);
+    for (const auto& e : edges)
+        if (e.enforced && e.from == id && !passed(e.to)) return e.to;
+    return {};
+}
+
+std::string jsonStr(const std::string& s) {
+    std::string t = "\"";
+    for (unsigned char c : s) {
+        if (c == '"') t += "\\\"";
+        else if (c == '\\') t += "\\\\";
+        else if (c < 0x20) {
+            char buf[8];
+            std::snprintf(buf, sizeof buf, "\\u%04x", c);
+            t += buf;
+        } else t.push_back(static_cast<char>(c));
+    }
+    return t + "\"";
+}
+
+// MG-1143 (CR-08): `backlog --recordable [--open-labels LIST] [--json]`; see backlog.h.
+int recordable(const Paths& P, const Args& a) {
+    const auto& vocab = startLabelVocabulary();
+    std::set<std::string> open{"PRE"};
+    if (a.opts.count("--open-labels")) {
+        open.clear();
+        const std::string list = a.opts.at("--open-labels");
+        size_t b = 0;
+        for (;;) {
+            const size_t c = list.find(',', b);
+            const std::string v = list.substr(b, c == std::string::npos ? std::string::npos : c - b);
+            if (std::find(vocab.begin(), vocab.end(), v) == vocab.end())
+                return usageError("backlog", "--open-labels: unknown label '" + v + "' (one of PRE, WIN, X06, T6, AFTER-PAID-WINDOW)");
+            open.insert(v);
+            if (c == std::string::npos) break;
+            b = c + 1;
+        }
+    }
+    LoadedLedger L = loadLedger(P.ledger);
+    const Value& feats = featuresOf(L.doc);
+    std::map<std::string, StartLabel> labels;
+    std::string err;
+    if (!readStartLabels(P.root / pathFromUtf8(kStartLabelsRel), feats, labels, err)) {
+        std::fprintf(stderr, "%s\n", err.c_str());
+        return 1;
+    }
+    std::map<std::string, std::string> stateOf;
+    for (const Value& f : feats.arr) stateOf[str(f.find("id"))] = str(f.find("state"));
+    const auto edges = laterIdEdges(feats);
+    struct Held { std::string id, label, reason; };
+    struct GraphOpen { std::string id, pred; };
+    std::vector<std::string> rec;
+    std::vector<Held> held;
+    std::vector<GraphOpen> graphOpen;
+    std::vector<const Value*> sel;
+    for (const Value& f : feats.arr)
+        if (str(f.find("state")) != "pass") sel.push_back(&f);
+    std::stable_sort(sel.begin(), sel.end(),
+                     [](const Value* x, const Value* y) { return idKey(str(x->find("id"))) < idKey(str(y->find("id"))); });
+    for (const Value* f : sel) {
+        const std::string id = str(f->find("id"));
+        if (std::string pred = firstOpenPredecessor(*f, stateOf, edges); !pred.empty()) {
+            graphOpen.push_back({id, pred});
+            continue;
+        }
+        auto it = labels.find(id);
+        if (it == labels.end()) held.push_back({id, "unlabelled", "-"});
+        else if (open.count(it->second.label)) rec.push_back(id);
+        else held.push_back({id, it->second.label, it->second.reason});
+    }
+    std::vector<std::string> openList;
+    for (const auto& v : vocab)
+        if (open.count(v)) openList.push_back(v);
+    std::string t;
+    if (a.flags.count("--json")) {
+        auto arr = [](const std::vector<std::string>& items) {
+            if (items.empty()) return std::string("[]");
+            std::string s = "[\n";
+            for (size_t i = 0; i < items.size(); ++i) s += "    " + items[i] + (i + 1 < items.size() ? ",\n" : "\n");
+            return s + "  ]";
+        };
+        std::vector<std::string> o, r, h, g;
+        for (const auto& v : openList) o.push_back(jsonStr(v));
+        for (const auto& v : rec) r.push_back(jsonStr(v));
+        for (const auto& x : held)
+            h.push_back("{\"id\": " + jsonStr(x.id) + ", \"label\": " + jsonStr(x.label) + ", \"reason\": " +
+                        jsonStr(x.reason) + "}");
+        for (const auto& x : graphOpen)
+            g.push_back("{\"id\": " + jsonStr(x.id) + ", \"open_predecessor\": " + jsonStr(x.pred) + "}");
+        t = "{\n  \"open_labels\": " + arr(o) + ",\n  \"recordable\": " + arr(r) + ",\n  \"held\": " + arr(h) +
+            ",\n  \"graph_open\": " + arr(g) + "\n}";
+    } else {
+        std::string joined;
+        for (const auto& v : openList) joined += (joined.empty() ? "" : ",") + v;
+        t = "open labels: " + joined + "\nrecordable:";
+        for (const auto& v : rec) t += "\n" + v;
+        t += "\nheld:";
+        for (const auto& x : held) t += "\n" + x.id + "\t" + cell(x.label) + "\t" + cell(x.reason);
+        t += "\ngraph open:";
+        for (const auto& x : graphOpen) t += "\n" + x.id + "\t" + x.pred;
+    }
+    out(t);
+    std::fflush(stdout);
+    return 0;
+}
+
 }  // namespace
 
 int cmdBacklog(const Paths& P, const std::vector<std::string>& rest) {
     std::string why;
-    auto a = parseArgs(rest, {"--state", "--out"}, {"--write", "--check"}, why);
+    auto a = parseArgs(rest, {"--state", "--out", "--open-labels"}, {"--write", "--check", "--recordable", "--json"}, why);
     if (!a) return usageError("backlog", why);
+    if (a->flags.count("--recordable")) {
+        if (a->flags.count("--write") || a->flags.count("--check") || a->opts.count("--state") || a->opts.count("--out"))
+            return usageError("backlog", "--recordable excludes --state, --write, --check and --out");
+        return recordable(P, *a);
+    }
+    if (a->opts.count("--open-labels") || a->flags.count("--json"))
+        return usageError("backlog", "--open-labels and --json need --recordable");
     const bool write = a->flags.count("--write") > 0, check = a->flags.count("--check") > 0;
     if (write && check) return usageError("backlog", "--write and --check exclude each other");
     const auto stateOpt = a->opts.count("--state") ? std::optional<std::string>(a->opts.at("--state")) : std::nullopt;
@@ -454,8 +590,8 @@ int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {
     // ---- apply: plan entry, record, manifest; restored on any refusal
     const std::vector<std::string> before = validateLedger(L.doc, P);
     std::string lead;
-    if (planBytes->empty() || planBytes->size() >= 2 && planBytes->compare(planBytes->size() - 2, 2, "\n\n") == 0 ||
-        planBytes->size() >= 4 && planBytes->compare(planBytes->size() - 4, 4, "\r\n\r\n") == 0)
+    if (planBytes->empty() || (planBytes->size() >= 2 && planBytes->compare(planBytes->size() - 2, 2, "\n\n") == 0) ||
+        (planBytes->size() >= 4 && planBytes->compare(planBytes->size() - 4, 4, "\r\n\r\n") == 0))
         lead = "";
     else if (planBytes->back() == '\n')
         lead = "\n";

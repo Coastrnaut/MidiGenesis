@@ -9,28 +9,28 @@ below-normal; mocks only, no key read, 0 USD; stop only processes you started.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create tests/ai/capability/ with capability.cmake (included from tests/CMakeLists.txt) registering
+- [X] T001 Create tests/ai/capability/ with capability.cmake (included from tests/CMakeLists.txt) registering
   `ai.capability_fingerprint` as an mg_core_tests subcommand `capability_fingerprint_check` (PASS_REGULAR_EXPRESSION
   `capability_fingerprint: OK`, TIMEOUT 120) and a fixtures/ folder of mock metadata JSON files
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add include/midigenesis/ai/capability_fingerprint.h and src/ai/provider/capability_fingerprint.cpp:
+- [X] T002 Add include/midigenesis/ai/capability_fingerprint.h and src/ai/provider/capability_fingerprint.cpp:
   `CapabilityFacts` with exactly the FR-001 version-1 facts (`provider`, `provider_kind`, `model_id`, `context_tokens`,
   `model_max_output_tokens`, `tool_use`, `structured_output`, `reasoning`, `effort_levels` sorted, `streaming`,
   `system_prompt`, `remote`, `tool_schemas` sorted `{name, schema_sha256}`; "each value is the known value or the string
   `unknown`"), built from `ModelMetadata`/`DerivedParameters`/`ProviderCapabilities` and the offered tool set; add to the
   mg_core sources (no Qt)
-- [ ] T003 Implement canonical JSON (keys sorted bytewise, no whitespace, UTF-8) and
+- [X] T003 Implement canonical JSON (keys sorted bytewise, no whitespace, UTF-8) and
   `capabilityFingerprint()` -> `mg.capfp/1:<64 lowercase hex>` in src/ai/provider/capability_fingerprint.cpp
 
 ## Phase 3: User Story 1 - one fingerprint per provider and model (P1) MVP
 
 **Independent test**: equal facts give byte-equal fingerprints; each single-fact change gives a different one.
 
-- [ ] T004 [P] [US1] Fixtures in tests/ai/capability/fixtures/: `base.json` and one variant per fact (13 files) plus a
+- [X] T004 [P] [US1] Fixtures in tests/ai/capability/fixtures/: `base.json` and one variant per fact (13 files) plus a
   reordered-keys and extra-whitespace copy of `base.json`
-- [ ] T005 [US1] In tests/ai/capability/capability_fingerprint_check.cpp: equal facts twice -> equal; each variant ->
+- [X] T005 [US1] In tests/ai/capability/capability_fingerprint_check.cpp: equal facts twice -> equal; each variant ->
   different; reordered copy -> equal; print one line per case
 - [ ] T006 [US1] Add `capability_fingerprint` to `kAuditRecordFields` in include/midigenesis/ai/audit.h, write it in the
   audit writer (value `none` for the offline provider), add `capability_fingerprints` to the run `result.json` writer,
@@ -44,26 +44,26 @@ below-normal; mocks only, no key read, 0 USD; stop only processes you started.
 **Independent test**: tools on a no-tool model, `max_tokens` above the limit and an unknown structured-output fact are
 refused with the named code and spy 0.
 
-- [ ] T008 [US2] Refusal cases in capability_fingerprint_check.cpp with the spy (MG-1078's or the stand-in): tools on
+- [X] T008 [US2] Refusal cases in capability_fingerprint_check.cpp with the spy (MG-1078's or the stand-in): tools on
   `tool_use=false` -> `capability.unsupported tools`; `max_tokens` above `model_max_output_tokens` ->
   `capability.unsupported max_tokens`; structured output with `structured_output=unknown` -> `capability.unknown
   structured_output`; effort `xhigh` on a model whose `effort_levels` lack it -> `capability.unsupported effort`; an
   unasked unknown fact -> no refusal; supported request -> 1 mock send. Confirm the refusal cases
   fail before T009
-- [ ] T009 [US2] Implement `checkRequestAgainstFacts()` and call it in the outer send layer in
+- [X] T009 [US2] Implement `checkRequestAgainstFacts()` and call it in the outer send layer in
   src/ai/provider/provider.cpp before transport for every route; the request is never altered and no other provider is
   tried; add the three codes (failure_kind `refused`) to the diagnostic registry
-- [ ] T010 [US2] Run-level change: keep the first send's fingerprint per run; a later differing one refuses with
+- [X] T010 [US2] Run-level change: keep the first send's fingerprint per run; a later differing one refuses with
   `capability.changed` recording `fingerprint` and `previous_fingerprint`, stops the run's later sends, resends nothing;
   add a test case for it
-- [ ] T011 [US2] Scanner case: run the MG-1031 boundary scanner over every fixture's canonical bytes and require 0
+- [X] T011 [US2] Scanner case: run the MG-1031 boundary scanner over every fixture's canonical bytes and require 0
   findings (FR-005, SC-004)
 
 ## Phase 5: User Story 3 - study census not replaced (P3)
 
 **Independent test**: GEN census fixture bytes equal with and without the feature.
 
-- [ ] T012 [US3] If MG-1145 is on the base, run its census fixture before and after this change and compare bytes;
+- [X] T012 [US3] If MG-1145 is on the base, run its census fixture before and after this change and compare bytes;
   otherwise write "pending: MG-1145 not on base" in
   specs/1155-mg-1155-provider-capability-fingerprint/evidence/gen-census.md (FR-011)
 

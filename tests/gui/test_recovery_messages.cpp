@@ -293,7 +293,9 @@ void TestRecoveryMessages::exportFaults() {
 #else
                 QFile::setPermissions(parent, QFileDevice::ReadOwner | QFileDevice::ExeOwner | QFileDevice::ReadGroup | QFileDevice::ExeGroup |
                                                   QFileDevice::ReadOther | QFileDevice::ExeOther);  // 0555
-                c.code = bundle ? "bundle.io" : "production.io";
+                // the assistant fails first at its staging folder (export_assistant.cpp, export.io); the other routes write
+                // into the folder and fail there (bundle.io / production.io); all three show the same io sentences
+                c.code = route == QStringLiteral("assistant") ? "export.io" : bundle ? "bundle.io" : "production.io";
 #endif
             }
             const std::string hash = edit::canonicalEventHash(doc->comp());

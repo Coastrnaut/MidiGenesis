@@ -234,6 +234,25 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME qt.real_song_resume_commits_once COMMAND mg_qt_tests real_song_resume_commits_once)
     set_tests_properties(qt.real_song_resume_commits_once PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1145 (GEN adapter a): the G1 census digests and the G2 caps on the serialized request; MG-1146 (GEN adapter b):
+    # the read-only context and refusals (gen.readonly_context; gen.no_hidden_constraint is one slot of the same program);
+    # MG-1147 (GEN adapter c): replay with no output cache (gen.replay_no_cache) and the mock F16 verdict with receipts
+    # (gen.mock_f16_complete).
+    # Same tool code, planted tool sets and fixtures, scripted mock adapters and the transport spy only (no key, no
+    # transport; serial like the tests above).
+    foreach(_gen IN ITEMS census_digests serialized_caps readonly_context replay_no_cache mock_f16_complete)
+        mg_test_program(mg_qt_tests gen_${_gen} qt/gen/gen_${_gen}.cpp)
+        target_link_libraries(gen_${_gen} PRIVATE mg_real_validation mg_core Qt6::Test Qt6::Core)
+        target_compile_definitions(gen_${_gen} PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}")
+        set_target_properties(gen_${_gen} PROPERTIES AUTOMOC ON)
+        mg_apply_flags(gen_${_gen})
+        add_test(NAME gen.${_gen} COMMAND mg_qt_tests gen_${_gen})
+        set_tests_properties(gen.${_gen} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    add_test(NAME gen.no_hidden_constraint COMMAND mg_qt_tests gen_readonly_context hiddenConstraintCheck)
+    set_tests_properties(gen.no_hidden_constraint PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 
     file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
     foreach(src IN LISTS _gui_tests)

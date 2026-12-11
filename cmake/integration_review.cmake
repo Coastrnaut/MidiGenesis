@@ -1,10 +1,10 @@
-# Integration review (MG-1002, Round 8 F04; R8F04-AC01 ref drift, AC03 authorized cherry-picks, AC05 allowed paths).
+# Integration review (MG-1002, F04: ref drift, authorized cherry-picks, allowed paths).
 # Read-only: runs only git rev-parse, merge-base, rev-list, diff, log and cherry; never updates a ref, fetches, pushes,
 # deletes or writes the index, work tree or objects of the reviewed repository.
 #
 #   cmake -DREPO=<repo> -DBASE=<ref> -DCANDIDATE=<ref> -DREVIEW=<review.json> -P cmake/integration_review.cmake
 #
-# Review file (mg.r8.integration/1): {"schema", "allowed_paths": [exact path | "dir/"], "pin"?, "restricted_ref"?,
+# Review file (mg.integration/2; the older schema string in integration_review_legacy_schema.txt is accepted): {"schema", "allowed_paths": [exact path | "dir/"], "pin"?, "restricted_ref"?,
 # "authorized_picks"?: [{"sha", "note"}]}. Findings print one per line (stderr), then
 # `integration review: OK (...)` (exit 0) or `integration review: BLOCKED (...)` (exit 1); usage errors exit 2.
 cmake_minimum_required(VERSION 3.29)
@@ -59,8 +59,11 @@ if(NOT EXISTS "${REVIEW}")
 endif()
 file(READ "${REVIEW}" J)
 string(JSON schema ERROR_VARIABLE e GET "${J}" schema)
-if(e OR NOT schema STREQUAL "mg.r8.integration/1")
-    _ir_usage("review file schema must be mg.r8.integration/1")
+# MG-1192: the schema is mg.integration/2; the older string (same fields) is still accepted. It is kept in one line of
+# cmake/integration_review_legacy_schema.txt so no live file has to spell it.
+file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/integration_review_legacy_schema.txt" _ir_legacy_schema LIMIT_COUNT 1)
+if(e OR NOT (schema STREQUAL "mg.integration/2" OR schema STREQUAL "${_ir_legacy_schema}"))
+    _ir_usage("review file schema must be mg.integration/2 (or the older ${_ir_legacy_schema})")
 endif()
 string(JSON n_allowed ERROR_VARIABLE e LENGTH "${J}" allowed_paths)
 if(e OR n_allowed EQUAL 0)

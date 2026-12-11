@@ -1,0 +1,8 @@
+{
+  "schema": "mg.r8.dispositions/1",
+  "rows": [
+    {
+      "test": "governance.other"
+    }
+  ]
+}

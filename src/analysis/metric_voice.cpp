@@ -11,6 +11,7 @@
 #include <limits>
 
 #include "metric_families.h"
+#include "midigenesis/core/call_guard.h"
 
 namespace mg::analysis {
 
@@ -179,6 +180,8 @@ std::vector<MetricSpec> voiceSpecs() {
 }
 
 std::vector<MetricValue> computeVoiceMetrics(const Composition& c) {
+    if (core::guardMetricFamily("voice")) return {};  // MG-1146: a denied family is never computed in a GEN tool call
+
     std::vector<MetricValue> out;
     const auto specs = voiceSpecs();
     const auto son = sonorityStream(c);

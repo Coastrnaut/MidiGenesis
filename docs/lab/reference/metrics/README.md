@@ -3,13 +3,13 @@
 Metrics are explained estimates of measurable properties of a score: pitch and interval statistics, harmony,
 voice leading, tension, rhythm, groove, texture, form, development, expression, audio preview, originality and
 prompt adherence. They are not judgements of taste or quality. The registry holds <!--count:metrics-->118 metrics
-(compared with the built `metric_tool` by the documentation checker); 39 of them form the frozen round-1 baseline.
+(compared with the built `metric_tool` by the documentation checker); 39 of them form the frozen baseline.
 
 | Page | Contents |
 |---|---|
 | [metric-catalog.md](metric-catalog.md) | Every registered metric: formula, units, target range, scope, confidence, when it is unknown, overlap, source (generated; `core.metric_baseline` fails when stale) |
 | [metric-registry.json](../../../metrics/metric-registry.json), [metric-schema-v1.json](../../../metrics/metric-schema-v1.json) | Machine-readable registry and its schema |
-| [round2-families.md](../../engineering/metrics-studies/round2-families.md) | The round-2 families in detail, with style interpretation |
+| [round2-families.md](../../engineering/metrics-studies/round2-families.md) | The metric families in detail, with style interpretation |
 | [baseline-audit.md](../../engineering/metrics-studies/baseline-audit.md) | Audit of the 39 baseline metrics (MG-257) |
 | [calibration.md](calibration.md), [ranking.md](ranking.md) | Calibration bands and multiobjective ranking |
 | [evaluation-view.md](evaluation-view.md) | The studio's Evaluation dock (self-similarity, tension and energy curves) |

@@ -13,5 +13,6 @@ mg_evidence reproduce label --leg LEG.json [--track TRACK.json] --protocol PROTO
 | Exit | Meaning |
 |---|---|
 | 0 | record written |
-| 1 | refused: unknown entry verdict (names the entry), missing source tree hash, unknown commit, Windows leg off the record host, claim not given by the rules (names the patch or reason), output exists |
+| 7 | refused (MG-1023 exit table; lead decision, the earlier draft said 1): unknown entry verdict (names the entry), missing source tree hash, unknown commit, Windows leg off the record host, claim not given by the rules (names the patch or reason), output exists |
 | 2 | usage error |
+| 3 | the record cannot be written |

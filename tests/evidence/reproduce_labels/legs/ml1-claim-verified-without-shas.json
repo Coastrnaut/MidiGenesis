@@ -1,0 +1,25 @@
+{
+  "build": {
+    "applied_patches": [],
+    "manifest_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "source_sha": "@SHA@",
+    "source_tree_hash": "@TREE@"
+  },
+  "host": {
+    "os": "macos",
+    "record_host": false,
+    "toolchain": "AppleClang 17",
+    "wsl": false
+  },
+  "input_manifest_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+  "input_set": "tests/fixtures/r6/dev",
+  "inputs_present": true,
+  "leg_id": "M-L1",
+  "log_path": "logs/M-L1.log",
+  "log_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+  "macos_build_log": {
+    "path": "build.log"
+  },
+  "ran": true,
+  "schema": "mg.reproduce_leg_input/1"
+}

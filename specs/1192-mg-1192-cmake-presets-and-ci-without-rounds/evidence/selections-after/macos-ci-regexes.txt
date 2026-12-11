@@ -1,0 +1,2 @@
+427:          serial="governance.r6_pin_manifest governance.r6_drift_planted"
+434:            -R "^($(printf '%s\n' $serial | sed 's/\./\\./g' | paste -sd '|' -))\$" || status=$?

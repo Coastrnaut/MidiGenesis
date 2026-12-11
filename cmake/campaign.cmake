@@ -1,4 +1,4 @@
-# MG-129 campaign runner as a CMake script (MG-864, R6-288): runs one `midigenesis campaign` invocation (start or
+# MG-129 campaign runner as a CMake script (MG-864): runs one `midigenesis campaign` invocation (start or
 # resume), keeps its output and writes a measurement summary JSON.
 #
 #   Start:  cmake -DCONFIG=campaign.json -DDIR=out/camp [-DMAX_JOBS=N] -DOUT_DIR=meas -DLABEL=phase1 -P cmake/campaign.cmake

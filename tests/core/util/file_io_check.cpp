@@ -79,7 +79,7 @@ void faultsCase(const fs::path& dir) {
                 {pf::SaveStep::Backup, "io.backup"},
                 {pf::SaveStep::Replace, "io.rename"}};
     for (const auto& r : rows) {
-        for (const std::string content : {std::string("new contents\n"), std::string()}) {
+        for (const std::string& content : {std::string("new contents\n"), std::string()}) {
             writeFile(target, kOld);
             std::error_code ec;
             fs::remove(bak, ec);

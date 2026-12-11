@@ -4,7 +4,7 @@ API: `include/midigenesis/analysis/ranking.h` (Qt-free). Independent oracle: `mg
 (CTest `oracle.multiobjective_ranking`, via `metric_tool rank-synthetic`).
 
 Ranking exposes trade-offs between chosen objectives instead of collapsing them into one number. A front is a set
-of candidates none of which is beaten on every objective by another; it is not a quality verdict. The round-1
+of candidates none of which is beaten on every objective by another; it is not a quality verdict. The original
 composite score, weight profiles and the MG-115 dashboard ranking are unchanged.
 
 ## Objectives and the common scale

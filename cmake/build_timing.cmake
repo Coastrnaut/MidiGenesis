@@ -1,4 +1,4 @@
-# MG-639 build timing runner as a CMake script (MG-864, R6-288): measures configure, clean, no-op and incremental
+# MG-639 build timing runner as a CMake script (MG-864): measures configure, clean, no-op and incremental
 # build times and the ctest time of one preset in a fresh binary folder.
 #
 #   cmake -DPRESET=<windows-msvc|windows-msvc-core> -DBINARY_DIR=<new dir> -DLABEL=<name> -DOUT_DIR=<dir>
@@ -16,7 +16,7 @@
 # the runner itself at below-normal priority to keep a running gate responsive).
 # Exit: 0 all steps ok; 1 a step failed (the report is still written); 2 refused before any step.
 #
-# Round 8 additions (MG-1008, R8F28-AC01..AC03 tooling; the report above keeps its fields):
+# Additions (MG-1008; the report above keeps its fields):
 #   presets   also windows-msvc-ninja, timing-ninja-release, linux-gcc, linux-clang, macos-appleclang (own trees
 #             build/<preset> refused).
 #   steps     warm-rebuild (clean untimed into <LABEL>-warm-rebuild-clean.log, then a timed build with the compiler

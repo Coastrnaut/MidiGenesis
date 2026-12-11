@@ -8,7 +8,7 @@ mg_add_repo_check(NAME governance.r8_docs_count_selftest CHECK docs-count ARGS -
 add_test(NAME governance.r8_docs_spec_absence_fixture
     COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DGIT=${GIT_EXECUTABLE}"
             "-DWORK=${CMAKE_BINARY_DIR}/r8_docs_spec_absence"
-            -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/docs_spec_absence.cmake")
+            -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/docs_spec_absence.cmake")
 # Judged by its exit code (the driver stops with FATAL_ERROR on any failure).
 set_tests_properties(governance.r8_docs_spec_absence_fixture PROPERTIES TIMEOUT 300 LABELS "governance"
     SKIP_REGULAR_EXPRESSION "SKIPPED:")
