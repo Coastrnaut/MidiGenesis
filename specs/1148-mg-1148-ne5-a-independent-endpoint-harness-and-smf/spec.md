@@ -1,6 +1,6 @@
 # Feature Specification: NE5' a, independent endpoint harness and SMF multiset
 
-**Feature Branch**: `round8/specs-batch2` (spec folder `specs/1148-mg-1148-ne5-a-independent-endpoint-harness-and-smf`)
+**Feature Branch**: `round8/specs` (spec folder `specs/1148-mg-1148-ne5-a-independent-endpoint-harness-and-smf`)
 
 **Created**: 2026-12-10
 
@@ -32,6 +32,17 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
 - Q: What form does the multiset report take? → A: Two files per song: a tab-separated multiset file (one line per
   distinct canonical event followed by its count, header line with the endpoint hash) and a small JSON report with the
   endpoint hash, input sha256 values, failures and a pass/fail verdict; neither file is ever overwritten.
+- Lead decision 2026-12-10 (reversible): `governance.oracle_independence` going from 7/7 to 8/8 planted cases (the
+  added planted NE5' endpoint variant, FR-002, SC-001) is accepted by the lead.
+- Lead decision 2026-12-10 (reversible): exit codes follow the MG-1023 table: 0 verdict pass; 5 verdict fail (reports
+  written); 7 refusal with nothing written (an existing report file, a path with a `MidiGenesis-out` or `r6-holdout`
+  component, a bad `song_id`); 2 usage (unknown or missing argument); 3 io (unreadable song file, binary or source
+  manifest); 1 only for an internal error. This replaces the earlier exit 1 for a fail and exit 2 for every refusal.
+- Lead decision 2026-12-10 (reversible): quiet windows and protected roots follow the one machine-wide convention
+  (MG-1145, MG-1152): the marker file `.claude/worktrees/build-tokens/quiet-window` in the main checkout, with
+  protected roots listed in it or in the sibling `protected-roots.txt`. NE5' runs here only through its CTest tests on
+  repository fixtures, which do not start while that marker exists; the endpoint keeps its named-component path
+  refusal and reads no marker itself.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -146,11 +157,12 @@ hand-written expected multiset byte for byte after the header line (whose endpoi
   and run each passing fixture twice to compare whole reports (SC-004).
 - **FR-008**: NE5' MUST read only its named inputs (the song input file, the SMF it names, its own binary and source
   manifest) and MUST make no network connection, no provider call and no write outside its output folder. It MUST
-  refuse with nothing written (exit code 2, one stderr line) when either report file already exists, when an argument
-  is missing or unknown, or when its identity cannot be read (contracts/ne5-cli.md).
+  stop with nothing written and one stderr line when either report file already exists (exit 7), when an argument
+  is missing or unknown (exit 2), or when its identity cannot be read (exit 3) (contracts/ne5-cli.md, MG-1023 table).
 - **FR-009**: In this feature NE5' MUST run only through its CTest tests on repository fixtures; it MUST NOT be run on
-  study core or extension cells (design v6.9 §11), and its tests follow the lane rule that CTest runs and gates pause
-  in quiet windows. The endpoint MUST refuse (exit 2, nothing written) any input or output path with a
+  study core or extension cells (design v6.9 §11), and its tests follow the lane rule that CTest runs and gates do not
+  start while the machine-wide quiet-window marker `.claude/worktrees/build-tokens/quiet-window` exists in the main
+  checkout. The endpoint MUST refuse (exit 7, nothing written) any input or output path with a
   `MidiGenesis-out` or `r6-holdout` component, and the tests MUST pass it no path under the frozen bin-root, the freeze
   worktree or the reserve-build binaries.
 - **FR-010**: NE5' MUST take the window list, role map and division from a song input file in the form of

@@ -47,7 +47,7 @@ name appears in either file, so equal inputs on the same build give byte-equal f
 ## Expected-verdict fixture form (`expected/<case>.verdict.txt`)
 
 ```text
-exit=1
+exit=5
 verdict=fail
 failure=missing_window w02
 ```

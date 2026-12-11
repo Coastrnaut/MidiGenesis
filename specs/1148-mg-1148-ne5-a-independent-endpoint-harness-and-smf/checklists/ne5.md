@@ -70,3 +70,7 @@ FR-004 (pairing, raw ticks vs the MG-1037 tuple layer, track and role), FR-005 (
 FR-006 (named codes incl. `division_mismatch`, no TSV on `smf_refused`), FR-007 (compare after the header line),
 FR-008 (refusals with nothing written), FR-009 (fixture-only, path refusal), new FR-010 (song input form), SC-001,
 SC-002, SC-003, SC-005 and the MG-1144/MG-1145 assumption.
+
+Re-checked 2026-12-10 after the lead decisions (MG-1023 exit table: 5 fail, 7 refusal, 2 usage, 3 io; the machine-wide
+quiet-window marker convention; 7/7 -> 8/8 planted oracle cases accepted): CHK006, CHK026 and CHK028 still met against
+the edited FR-008, FR-009 and contracts/ne5-cli.md; every item ticked.

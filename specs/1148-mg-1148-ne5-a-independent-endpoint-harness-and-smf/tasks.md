@@ -78,7 +78,8 @@ three lines twice.
   binary_sha256 + "\n" + sources_sha256 + "\n")` using `tests/oracles/fileformat/sha256.h`; standard C++20 only
 - [ ] T011 [US1] Write `tests/oracles/ne5/main.cpp`: argument parsing for `--identity` and `--song/--out`
   (contracts/ne5-cli.md); `--identity` prints `binary_sha256=`, `sources_sha256=`, `endpoint_hash=` lines; every
-  refusal prints one `ne5: refused: <reason>` stderr line and exits 2 with nothing written
+  refusal prints one `ne5: refused: <reason>` stderr line and exits with nothing written: 2 usage, 3 unreadable
+  identity or input, 7 refusal (MG-1023 table)
 - [ ] T012 [US1] Write `tests/oracles/ne5/Register.cmake` and include it from `tests/oracles/CMakeLists.txt`:
   `mg_add_oracle_target(mg_oracle_ne5 SOURCES ne5/main.cpp ne5/ne5.cpp fileformat/smf.cpp fileformat/tuples.cpp
   fileformat/sha256.cpp metric_family/json.cpp)`; POST_BUILD `HashSources.cmake` writing
@@ -127,8 +128,8 @@ with their named codes.
   check `manifest.sha256`; per case run the endpoint into a fresh `WORK/<case>`; compare exit code, verdict and
   failure codes; compare the TSV after line 1 byte for byte; check line 1's `endpoint_hash=` equals `--identity`;
   run passing cases twice into two folders and compare both files whole (SC-004); check that no TSV exists for
-  `p_corrupt`/`p_smpte`; check the overwrite refusal (second run into the same folder exits 2 and leaves both files
-  unchanged) and the path refusal (an `--out` path with a `r6-holdout` component under WORK exits 2 and creates
+  `p_corrupt`/`p_smpte`; check the overwrite refusal (second run into the same folder exits 7 and leaves both files
+  unchanged) and the path refusal (an `--out` path with a `r6-holdout` component under WORK exits 7 and creates
   nothing); FATAL_ERROR on any failure; print `ne5 independent multiset: N/N cases`
 - [ ] T020 [US2] Register `ne5.independent_multiset` in `tests/oracles/ne5/Register.cmake`
   (`-DNE5=$<TARGET_FILE:mg_oracle_ne5> -DSMF=$<TARGET_FILE:mg_oracle_smf> -DDIR=... -DWORK=${CMAKE_BINARY_DIR}/oracles/ne5`,
@@ -137,7 +138,7 @@ with their named codes.
 ### Implementation for User Story 2
 
 - [ ] T021 [US2] In `tests/oracles/ne5/ne5.cpp` read the song input with `metric_family/json.cpp`: schema
-  `ne5-song-v1`, `song_id` (`[A-Za-z0-9_-]`, 1-64 characters, else refusal exit 2), `smf` relative to the song file,
+  `ne5-song-v1`, `song_id` (`[A-Za-z0-9_-]`, 1-64 characters, else refusal exit 7), `smf` relative to the song file,
   `division`, `windows` (absent, empty or malformed -> `missing_record`; each `0 <= start_tick < end_tick`),
   `role_map` (absent or malformed -> `missing_record`); apply the path rules (no `MidiGenesis-out` or `r6-holdout`
   component) to every input and output path
@@ -151,7 +152,7 @@ with their named codes.
 - [ ] T023 [US2] In `tests/oracles/ne5/ne5.cpp` write the reports (contracts/ne5-reports.md): TSV header line with
   `endpoint_hash`, `smf_sha256`, `song_sha256`, column line, sorted event lines (role and track byte-wise, others
   numeric), LF; JSON with the fixed key order, sorted failures, verdict; refuse when either file exists; no time stamp,
-  host name or absolute path; exit 0/1 by verdict
+  host name or absolute path; exit 0/5 by verdict
 - [ ] T024 [US2] Build through the build token and run `ctest -R "^ne5\."` through the test token until it passes
 
 **Checkpoint**: US1 and US2 pass.

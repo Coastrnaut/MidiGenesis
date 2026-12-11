@@ -33,7 +33,7 @@ No NEEDS CLARIFICATION remained in the Technical Context. Each decision below is
 
 - **Decision**: a POST_BUILD step runs `HashSources.cmake`, writing `mg_oracle_ne5.sources` beside the binary: one
   line `<sha256>  <path relative to the source root>` per source, sorted by path. At run time the endpoint reads its
-  own binary through `argv[0]` (made absolute with `std::filesystem`; refused with exit 2 when it does not name an
+  own binary through `argv[0]` (made absolute with `std::filesystem`; refused with exit 3 when it does not name an
   existing file) and the manifest beside it. `endpoint_hash = sha256("ne5-endpoint-v1\n" + binary_sha256 + "\n" +
   sources_sha256 + "\n")`; all three values go into every report and `--identity` prints them.
 - **Rationale**: FR-003 names both the binary and the sorted source list; relative paths keep the hash independent of
@@ -71,21 +71,22 @@ No NEEDS CLARIFICATION remained in the Technical Context. Each decision below is
   `missing_window`, `empty_track`, `unmapped_role`, `track_id_ambiguous` (two note tracks with the same name or a note
   track with no name), `unclosed_note`, `unmatched_off`. A song passes only with zero failures. On `smf_refused` (which
   includes the SMPTE division refusal of the reader) no TSV is written, only the JSON report with verdict `fail`.
-  Every other failure still writes the TSV (useful for review) but the JSON verdict is `fail` and the exit code is 1.
+  Every other failure still writes the TSV (useful for review) but the JSON verdict is `fail` and the exit code is 5 (MG-1023 table).
 - **Rationale**: spec edge cases (never close notes silently, never guess a role) and US2 AS4 (no partial multiset as
   valid).
 
 ## R7. Path and window guards (FR-008, FR-009)
 
 - **Decision**: the endpoint opens only `--song`, the SMF it names, its own binary and its manifest; writes only
-  `<out>/<song_id>.multiset.tsv` and `<out>/<song_id>.ne5.json`, refusing (exit 2, nothing written) when either exists
+  `<out>/<song_id>.multiset.tsv` and `<out>/<song_id>.ne5.json`, refusing (exit 7, nothing written) when either exists
   or when any input or output path has a component equal to `MidiGenesis-out` or `r6-holdout`. In this feature NE5' is
-  run only by its CTest tests on repository fixtures; CTest runs and gates pause in quiet windows under the lane rules,
-  so no separate quiet-window switch is built into the endpoint. Study inputs are out of scope (design v6.9 §11).
+  run only by its CTest tests on repository fixtures; CTest runs and gates do not start while the machine-wide
+  quiet-window marker `.claude/worktrees/build-tokens/quiet-window` exists in the main checkout (the one convention of
+  MG-1145 and MG-1152, lead decision 2026-12-10), so no separate quiet-window switch is built into the endpoint. Study inputs are out of scope (design v6.9 §11).
 - **Rationale**: the frozen bin-root and freeze worktree paths are machine-specific and must not be committed
   (Principle I); fixture-only use plus the named-component refusal covers the run folders that have fixed names.
-- **Alternatives**: a quiet-window marker file read by the endpoint (rejected: no such shared mechanism exists; MG-1149
-  freezes the version and owns study-time runs).
+- **Alternatives**: the endpoint reading the shared marker and `protected-roots.txt` itself (not needed here: it runs
+  only on repository fixtures through CTest; MG-1149 freezes the version and owns study-time runs).
 
 ## R8. Test shape
 

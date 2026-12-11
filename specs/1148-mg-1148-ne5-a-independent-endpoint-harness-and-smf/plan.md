@@ -1,6 +1,6 @@
 # Implementation Plan: NE5' a, independent endpoint harness and SMF multiset
 
-**Branch**: `round8/specs-w1148` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
+**Branch**: `round8/specs` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/1148-mg-1148-ne5-a-independent-endpoint-harness-and-smf/spec.md`
 
