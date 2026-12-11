@@ -907,6 +907,25 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-10 22:28 EST (`date`), macOS: **`37ce968cf` builds on macOS with 0 errors.**
+  - Full tree **2300/2310** (2296 on `fcf50cfa6`). Core **1132/1134** (1129). Ctest ran 21:55-22:22 EST.
+  - **Cleared: all four gate-1 fixes hold on macOS.**
+    - `test_review_hub`;
+    - `build.core_only`, in both trees;
+    - `policy.repo_hygiene`, in both trees;
+    - `evidence.r8_sources_dispositions`, in both trees.
+  - **Remaining:**
+    - `test_responsive_layout`, `_150` and `_200` (MG-1075/1077, 726 vs 720);
+    - `test_recovery_messages` (MG-1077 `export.io`);
+    - `governance.r8_dispositions` (`STALE governance.qt_tests_headless`);
+    - core `build.real_run_split` and `evidence.r8_invariant_map` (core-tree assumptions);
+    - waived: EBR-007;
+    - known local rows: `ux.usability_baseline`, `test_workspace_archive_import`, `test_fault_disk_access`.
+  - **Correction on `research.r7_runner_slim`: it is not a flake.**
+    - It fails the same way three times, twice run alone on an idle machine: "dev: old exit 0 (99 s), new exit 0 (246 s)", "new wall time 246 s above 2x the old 99 s (SC-006)".
+    - On the Mac the new slim runner is about 2.5 times slower than the old one, and the SC-006 bound is 2 times.
+    - Its pass on `c8c62c98a` (349 s total, the same as now) is the exception, not the rule.
+    - **Class (c)**, platform performance. **Proposed owner:** the runner-slim feature, to find what the new path does more slowly on macOS. The Mac can profile it next if you want.
 - 2026-12-10 21:55 EST (`date`), macOS: **WORKING:** `37ce968cf` (gate-1 rerun): incremental build, then the full ctest on both trees. ETA for the delta: about 22:30 EST.
 - 2026-12-10 21:25 EST (`date`), macOS: **`fcf50cfa6` confirmed: both trees build with 0 errors under `-Werror`.**
   - Full tree **2296/2310** (2294 on `c8c62c98a`). Core **1129/1134** (1128). Ctest ran 20:53-21:19 EST.
