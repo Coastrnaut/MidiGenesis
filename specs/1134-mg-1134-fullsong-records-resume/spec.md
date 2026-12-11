@@ -123,7 +123,7 @@ row's and `final.song_kept` is true; a second run with the same settings gets it
 
 **Acceptance Scenarios**:
 
-1. **Given** a mock fullsong run that produces a song, **When** it ends, **Then** `songs/<arm>/<unit>_s<seed>.mid`
+1. **Given** a mock fullsong run that produces a song, **When** it ends, **Then** `songs/<arm>/<unit>_s0.mid`
    exists, `songs/index.csv` has one row for it with the sha256 of those exact bytes, and the `.mid` re-imports with the
    same note count as the final score.
 2. **Given** a run with no song (every window failed before any commit), **When** it ends, **Then** nothing is written to
@@ -176,9 +176,10 @@ its skip code, never counted as passed, unless `MG1134_LOCAL_QUALIFY=1` is set a
 
 - **FR-001**: A fullsong run with `--checkpoint F` MUST, when F is new or empty, write as its first line one settings line
   (`event` = `settings`, schema `mg.fullsong_checkpoint/1`) holding: provider, model, variant, window selection, repairs,
-  critique rounds, workers, max tokens, effort, timeout, check-draft, rich tools, no-think, mock and mock script, seed,
-  song cap (or null), share name (or null), budget profile hash (or null), tool-turn bound, brief sha256 (or null) and
-  system suffix sha256, each as canonical text (USD with 6 fraction digits, integers in decimal, flags `yes`/`no`); it
+  critique rounds, workers, max tokens, effort, timeout, check-draft, rich tools, no-think, mock, mock script, mock
+  failing window, target, tool subset, tool-turn bound, request-bytes and tool-result-bytes bounds, guard families
+  sha256, song cap (or null), share name (or null), budget profile hash (or null), brief sha256 (or null) and system
+  suffix sha256 (every fullsong option on the branch that changes a request or a limit), each as canonical text (USD with 6 fraction digits, integers in decimal, flags `yes`/`no`); it
   MUST hold no file path, key material or prompt text, and MUST be flushed to disk before the first request is
   dispatched.
 - **FR-002**: When F already has content, the run MUST read its first line as the settings line and compare every
@@ -245,7 +246,9 @@ its skip code, never counted as passed, unless `MG1134_LOCAL_QUALIFY=1` is set a
   the settings line, the record blocks, the kept song and the qualification tests on top of it.
 - The tool-turn bound and the brief id are MG-1133's options; when MG-1133 has not landed they are recorded with their
   current defaults (the tool loop's bound, no brief id).
-- "Seed" for fullsong is the workflow's seed option (default value recorded when not given).
+- Fullsong has no seed option (its windows come from the fixed reference form), so no seed is recorded in the settings
+  line; the kept song's file name uses seed 0 (`<unit>_s0.mid`), and a later seed option would be added to the settings
+  line by the feature that adds it.
 - The research hand-off b9 (research/paper) is the source for FS-C; its wording is not copied here.
 - `real_validation` stays a test tool in `tests/tools/`; the edits are confined to the fullsong checkpoint and result
   writers, so the shared aisong and bench paths are not changed.

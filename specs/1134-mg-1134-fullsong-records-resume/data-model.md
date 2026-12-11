@@ -10,7 +10,9 @@
 | model | string | the run's model id |
 | variant | string | `plan_only`, `tool_use` or `offline` |
 | windows | string | the selection text as given (`all`, `first-window-per-track`, `keys:...`) |
-| repairs, critique, workers, max_tokens, timeout, seed, tool_turns | string | decimal integer |
+| repairs, critique, workers, max_tokens, timeout, tool_turns, request_bytes, tool_result_bytes | string | decimal integer (absent option: its default) |
+| mock_fail_window, target, tool_subset | string or null | as given |
+| guard_families_sha256 | string or null | 64 lower-case hex |
 | effort | string | as given, `null` when absent |
 | check_draft, rich_tools, no_think, mock | string | `yes` or `no` |
 | mock_script | string or null | the script name in mock mode |
@@ -31,7 +33,7 @@ Order of comparison is the table order; the first differing field names the refu
 
 ## Kept song
 
-`<songs root>/<experiment>/<run utc>/songs/<variant>/<unit>_s<seed>.mid` (+ `.mgproj`, `.mgl`), one row in
+`<songs root>/<experiment>/<run utc>/songs/<variant>/<unit>_s0.mid` (+ `.mgproj`, `.mgl`), one row in
 `songs/index.csv` (file, kind, experiment, arm, unit, seed, model, sha256, command).
 
 ## State: checkpoint file

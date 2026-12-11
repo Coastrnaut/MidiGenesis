@@ -15,7 +15,7 @@ per slot), `cm` = tests/qt/CMakeLists.txt, `fx` = tests/fixtures/mg1134/. Builds
 
 ## Phase 2: User Story 1 - resume continues the same cell (P1)
 
-- [ ] T004 [US1] Write slot `resume` in `t`: settings line first and flushed before the first dispatch (checked with `--kill-send 1 --kill-ms 0`); planted kill after the first answer then rerun (replayed 0 sends, final song hash equals an uninterrupted run); `window_uncertain` rerun (0 resends, `real.uncertain`); mismatch table (variant, song cap, windows, model, repairs, seed, mock script: each exit 2 `real.checkpoint_settings_mismatch` naming the field, checkpoint bytes unchanged, no workspace or ledger file); missing line (exit 2 `real.checkpoint_settings_missing`); torn first line and two settings lines (exit 2 `real.checkpoint_settings_invalid`); `--kill-send` without `--mock yes` (exit 2 `real.option_conflict`); both variants; see it fail
+- [ ] T004 [US1] Write slot `resume` in `t`: settings line first and flushed before the first dispatch (checked with `--kill-send 1 --kill-ms 0`); planted kill after the first answer then rerun (replayed 0 sends, final song hash equals an uninterrupted run); `window_uncertain` rerun (0 resends, `real.uncertain`); mismatch table (variant, song cap, windows, model, repairs, tool turns, mock script: each exit 2 `real.checkpoint_settings_mismatch` naming the field, checkpoint bytes unchanged, no workspace or ledger file); missing line (exit 2 `real.checkpoint_settings_missing`); torn first line and two settings lines (exit 2 `real.checkpoint_settings_invalid`); `--kill-send` without `--mock yes` (exit 2 `real.option_conflict`); both variants; see it fail
 - [ ] T005 [US1] In `rv`: settings line struct and canonical text writer (data-model.md order; USD 6 fraction digits; flags `yes`/`no`; sha256 of system suffix and brief; no path) and the read-only check right after fullsong option parsing, before the workspace, chain, ledger or song folder (research R2); write and flush the line only for a new or empty file
 - [ ] T006 [US1] In `rv`: accept `--kill-send/--kill-ms` on fullsong only with `--mock yes` (reuse the aisong hook), refusal `real.option_conflict`; make slot `resume` pass
 
@@ -27,7 +27,7 @@ per slot), `cm` = tests/qt/CMakeLists.txt, `fx` = tests/fixtures/mg1134/. Builds
 ## Phase 4: User Story 3 - kept song (P1)
 
 - [ ] T009 [US3] Write slot `kept_song` in `t`: `.mid` exists under `songs/<variant>/`, index row sha256 equals the bytes, re-import note count equals the final score's, a second run gets its own folder, a no-commit run writes nothing and records `song_kept` false, an unwritable songs root gives exit 3 `real.song_not_kept` with other files untouched; see it fail
-- [ ] T010 [US3] In `rv`: call `g_songs.begin` for fullsong and `g_songs.keep(variant, briefId or "fullsong", seed, model, finalScore, accepted window MGL in window order)` after the workflow; map a failed keep to FR-007; make slot `kept_song` pass
+- [ ] T010 [US3] In `rv`: call `g_songs.begin` for fullsong and `g_songs.keep(variant, briefId or "fullsong", 0, model, finalScore, accepted window MGL in window order)` after the workflow; map a failed keep to FR-007; make slot `kept_song` pass
 
 ## Phase 5: User Story 4 - qualification (P2)
 

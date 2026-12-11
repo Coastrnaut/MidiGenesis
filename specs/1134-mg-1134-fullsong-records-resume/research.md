@@ -29,7 +29,7 @@
   `failed` (no commit), the same three words aisong uses for its session status.
 
 ## R6 Kept song identity
-- Decision: `g_songs.keep(variant, briefId or "fullsong", seed, model, finalScore, planText)`; the plan text is the
+- Decision: `g_songs.keep(variant, briefId or "fullsong", 0, model, finalScore, planText)` (fullsong has no seed option); the plan text is the
   concatenated accepted window MGL in window order.
 - Rationale: same folder, index and no-overwrite rules as aisong and bench (owner 2026-12-05).
 
