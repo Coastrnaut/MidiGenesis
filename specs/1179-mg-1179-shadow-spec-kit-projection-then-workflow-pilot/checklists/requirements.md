@@ -34,4 +34,4 @@
 - Product-facing names (record and link type names, CI job and check names, file roles) and constitution- or
   CLAUDE.md-mandated constraints (docs never a CMake target or gate step) are not implementation details (CLAUDE.md
   Spec Kit rule).
-- Validated in one pass after specify; no clarification markers.
+- Validated in one pass after specify; no clarification markers. Re-checked after clarify (16/16).

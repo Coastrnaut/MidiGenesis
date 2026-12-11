@@ -20,6 +20,30 @@ stays in the build folder and is never committed; no spec file is copied or mirr
 and the canonical folders stay unchanged in the shadow part. Any change to what Spec Kit writes is the pilot part, and it
 starts only after a separate owner amendment (11.10 Q5); this feature does not grant it.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: How does the manual show a spec file without copying it? → A: A read-only `projection` step of
+  `manual/_env/docs.py` writes, under `build/docs-inputs/specs-pages/` only, one small page per folder that includes the
+  folder's files by their path under `specs/` (the files are read where they are at build time). The build folder is
+  never committed; nothing is written under `manual/` or `specs/`.
+- Q: How is "specs/ byte-identical" checked? → A: A `specs-guard` step of `manual/_env/docs.py` writes the SHA-256 of
+  every tracked file under `specs/` to `build/docs-inputs/specs-hashes.txt` before the build and compares after it; any
+  difference, added or missing file fails with `specs-changed` naming the file. The docs job (MG-1173) runs it around
+  its build.
+- Q: What counts as a committed copy of a spec file? → A: Any tracked file outside `specs/` whose SHA-256 equals that of
+  a tracked spec file of at least 200 bytes (smaller files, such as empty templates, are skipped); it fails with
+  `spec-copy` naming both paths. Paths holding `holdout` are never listed.
+- Q: Which folders get projected pages, and how fast must it be? → A: Every folder under `specs/` tracked by git (about
+  1,200 today); the projection step finishes in under 60 seconds and the guard in under 30 seconds on the docs runner.
+- Q: Where is the owner's pilot amendment recorded and how is it checked? → A: As `amendments/NNN.md` in this feature's
+  folder, quoting the owner's words and time, the output change and the planted feature folder name; a `pilot-check`
+  step of `manual/_env/docs.py` refuses with `pilot-unapproved` when no such file names the planted folder. Writing that
+  file needs the owner's words; this feature never writes it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are engineers and reviewers reading a feature's spec, plan and tasks inside the manual next to its needs,
@@ -96,10 +120,12 @@ completes all eight skills and its rollback restores the earlier state.
 ### Functional Requirements
 
 - **FR-001**: The docs build MUST read `specs/` in place and MUST NOT write, move, rename or delete any file under it; the
-  docs job MUST compare a content hash of every file under `specs/` before and after the build and fail on any difference.
-- **FR-002**: No projected or rendered file MUST be committed: rendered output stays in the build folder; the docs job
-  MUST fail when a committed file outside `specs/` repeats the bytes of a spec file.
-- **FR-003**: The projection MUST show, for each folder, the spec, plan, tasks, checklists, amendments and any other
+  `specs-guard` step MUST compare the SHA-256 of every tracked file under `specs/` before and after the build and fail
+  with `specs-changed` on any difference, added or missing file.
+- **FR-002**: No projected or rendered file MUST be committed: projected pages are written only under
+  `build/docs-inputs/specs-pages/` and rendered output only under the build folder; the docs job MUST fail with
+  `spec-copy` when a tracked file outside `specs/` has the same SHA-256 as a tracked spec file of at least 200 bytes.
+- **FR-003**: The projection MUST show, for every tracked folder under `specs/` and within 60 seconds, the spec, plan, tasks, checklists, amendments and any other
   Markdown file in the folder, under the folder's own name and MG id.
 - **FR-004**: For pilot folders, each FR and SC id MUST link to its disposition row and `req` record (MG-1177) when one
   exists; folders outside the pilot show no traceability links.
@@ -107,14 +133,16 @@ completes all eight skills and its rollback restores the earlier state.
   writes the ledger.
 - **FR-006**: The eight Spec Kit skills, their templates and scripts, and `.specify/` MUST stay unchanged by the shadow
   part.
-- **FR-007**: The pilot MUST NOT start without a recorded owner amendment naming the output change and the planted
-  feature; its entry check MUST refuse otherwise.
+- **FR-007**: The pilot MUST NOT start without an owner amendment file `amendments/NNN.md` in this feature's folder that
+  quotes the owner's words and time and names the output change and the planted feature folder; the `pilot-check` step
+  MUST refuse with `pilot-unapproved` otherwise. This feature never writes that file.
 - **FR-008**: The pilot MUST run all eight skills on one planted feature, cover bind, checklists, analyze, converge, gate
   and rollback, record its result as a `decision` record, and delete no record.
 - **FR-009**: Paths holding `holdout` MUST NOT be read; the projection reads only the inputs on the docs input allowlist
   (MG-1173).
-- **FR-010**: The feature MUST ship planted fixtures: a build that writes into `specs/`, a committed copy of a spec file,
-  a pilot started without an amendment.
+- **FR-010**: The feature MUST ship 3 planted fixtures, each failing with one named finding: a build that writes into
+  `specs/` (`specs-changed`), a committed copy of a spec file (`spec-copy`), a pilot started without an amendment
+  (`pilot-unapproved`).
 
 ### Key Entities
 
