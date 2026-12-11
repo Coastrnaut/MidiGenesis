@@ -6,10 +6,13 @@
 // version (Q5); Claude Code's stored credentials are never read, copied or logged (Q6); research v2's isolation flags
 // are used and recorded on every cell (Q8). Nothing here starts a program or contacts anything; the Qt service layer
 // (include/midigenesis/qt/claude_cli.h) starts the child process. Tests use a fake claude executable and are mocks.
+#include <map>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
 
 namespace mg::ai {
@@ -54,5 +57,54 @@ bool cliHelpListsFlag(std::string_view helpText, std::string_view flag);
 CliFlagReport checkCliHelp(std::string_view helpText, bool mock, std::string versionText = {});
 // Schema mg.claude_cli.flag_report/1 (specs/1205-mg-1205-cli-fake-and-flags/contracts/flag-report.md).
 Json flagReportJson(const CliFlagReport& report);
+
+// ---------------- MG-1206: command line and child environment (the invoker's Qt-free part) ----------------
+
+// Which optional flags the installed CLI lists (from CliFlagReport::mayPass).
+struct CliOptionalSupport {
+    bool maxTurns = false;
+    bool effort = false;
+};
+CliOptionalSupport cliOptionalSupport(const CliFlagReport& report);
+
+inline constexpr std::size_t kCliMaxSystemPromptBytes = 24000;  // Windows command line limit is 32,767 characters
+
+struct CliInvocation {
+    std::string model;                      // full id, starts with "claude-" (never an alias)
+    std::string systemPrompt;               // <= kCliMaxSystemPromptBytes; empty = not passed
+    int maxTurns = 0;                       // 0 = none; passed only when support.maxTurns
+    std::string effort;                     // "" or low | medium | high | xhigh | max; passed only when support.effort
+    std::vector<std::string> allowedTools;  // mcp__<server>__<tool>
+    std::string mcpConfigPath;              // empty = no --mcp-config
+    CliOptionalSupport support;
+};
+
+struct CliArgs {
+    std::vector<std::string> args;  // the command line after the program name
+    std::string maxTurnsControl;    // passed | not_controlled_by_cli | not_requested
+    std::string effortControl;      // passed | not_controlled_by_cli | not_requested
+};
+
+// Builds the command line in the fixed order of specs/1206-mg-1206-cli-invoker/contracts/command-line.md. Refuses
+// (failure kind InvalidRequest or PolicyRefused, nothing started): cli.bare_refused, cli.model_invalid,
+// cli.effort_invalid, cli.prompt_too_long, cli.tool_name_invalid. Never emits --bare, --max-budget-usd,
+// --fallback-model or the permission-bypass flags.
+struct CliArgsResult {
+    std::optional<CliArgs> args;
+    ProviderFailure failure;  // kind None when args is set
+};
+CliArgsResult buildCliArgs(const CliInvocation& inv);
+
+using EnvMap = std::map<std::string, std::string>;
+// Spec 1206 FR-005: the name (compared without case) contains API_KEY, AUTH_TOKEN, OAUTH_TOKEN, SECRET, PASSWORD or
+// ACCESS_KEY, starts with ANTHROPIC_ or AWS_, or is CLAUDE_CODE_USE_BEDROCK, CLAUDE_CODE_USE_VERTEX,
+// CLAUDE_CODE_USE_FOUNDRY or GOOGLE_APPLICATION_CREDENTIALS. Such a variable never reaches the child.
+bool isCredentialVariable(std::string_view name);
+// The fixed isolation variables of every CLI run (research amendment v2 section 3, owner Q8).
+const EnvMap& cliIsolationVariables();
+// The child environment: allow-listed variables of `parent` (Windows names compared without case), the isolation
+// variables, CLAUDE_CODE_MAX_OUTPUT_TOKENS when maxOutputTokens > 0, and `extra` entries that are neither credential
+// variables nor isolation names. Values of the parent are never logged by the callers (names only).
+EnvMap buildCliEnvironment(const EnvMap& parent, const EnvMap& extra, int maxOutputTokens);
 
 }  // namespace mg::ai
