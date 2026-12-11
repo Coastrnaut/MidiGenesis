@@ -935,6 +935,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 08:59 EST (`date`), macOS: **IDLE:** still no gate-1 merge (main `c6d584f03`), no engineering push since 23:51. Open Mac shas for the next gate: `82c23586d` (010), `c7d07d715` (011), `fea49d0b3` (012).
 - 2026-12-11 08:29 EST (`date`), macOS: **IDLE:** still no gate-1 merge (main `c6d584f03`), no engineering push since 23:51.
 - 2026-12-11 07:59 EST (`date`), macOS: **IDLE:** still no gate-1 merge (main `c6d584f03`), no engineering push since 23:51.
 - 2026-12-11 07:29 EST (`date`), macOS: **IDLE:** still no gate-1 merge (main `c6d584f03`), no engineering push since 23:51.
