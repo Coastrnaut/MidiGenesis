@@ -59,3 +59,9 @@ Reconciliation to-do: MG-1111, 1118, 1119, 1130, 1161, 1185, 1195, 1200 are cite
 - dd slices (110 deferred files, brief-dd.md): sealed s32 s33 s34 s35 s40; running s36..s39, s41..s43 (resume from checkpoint.txt).
 - Finish: run `bash docs/lab/idea-inventory/merge.sh` (writes merged/ideas.tsv and merged/coverage.tsv, prints the four counts and checks). Then completeness check (every manifest path has a coverage row in its own part), receipts scan for any holdout path (rulings section 38), missing.md and the four-count packet to the PM.
 - Known: w3-s14 reused 25 earlier ids for re-examined ideas; count them as updates, not new ideas.
+
+## State at ~18:05 EST 2026-12-11 (follow-on passes)
+- c-subtype pass: first pass done (c-none 951, c-theme 477, c-research 451). The second pass, under PM 11.7.57 (RP-cited routes, falsifiable c-theme splits), is running in 6 sub-agents. Work files are in scratchpad/csub (outNN.v2.tsv, cpNN.txt); the resume state is merged/c-subtypes.checkpoint. To finish: join out00-05 to crows.tsv, add a DR-CNONE-<folder> record for each c-none folder, then write merged/c-subtypes.tsv and .md.
+- a-recheck: 6 shard agents (merged/a-recheck/BRIEF.md, result-NN.tsv, checkpoint-NN.txt), giving two verdicts per row (scope, impl).
+- Wave 017 reconciliation: merged/reconcile-wave017.*. Blind 40+40 audit packet: merged/audit-40x40/ (packet.md and key.tsv; the reviewer must never see key.tsv).
+- CLI: C1 done (c1-report.md). C2 running (out/claude-code-arm/c2). The paired-rerun protocol is drafted; its inventory and samples are being built in docs/lab/claude-code-arm/paired/.
