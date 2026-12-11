@@ -119,6 +119,9 @@ outputs pass unchanged.
 - `roundtrip` (a load-save check), e49's `roundtrip` arm, e02's `round` value and `round-numeric` are other meanings:
   added to the other-meaning list.
 - A CTest test name with a round word: unchanged here (MG-1165).
+- A feature with a row in both the backlog view and a dated plan file: the lookup keeps today's search order, so the
+  same row is found as today (FR-004).
+- Usage or error text that a test case matches: kept byte for byte (FR-007).
 - An option value equal to a round number (`--round 8`) stays a plain number under the new option name.
 
 ## Requirements *(mandatory)*
@@ -127,21 +130,24 @@ outputs pass unchanged.
 
 - **FR-001**: The area MUST be every tracked file under `tools/ledger` and `tools/evidence`.
 - **FR-002**: Every `mg_ledger` and `mg_evidence` command or option whose name carries a round word MUST get a plain
-  name (`round` to `plan-block`, `extend --round` to `extend --block`); the old spelling MUST stay as an alias with
+  name (`round` to `plan-block`, `amend-round6` to `amend-block6`, `extend --round` to `extend --block`); the old spelling MUST stay as an alias with
   identical output and exit codes and no warning, and help MUST list the new name with the old one marked as an alias.
   This feature MUST NOT remove any old spelling.
 - **FR-003**: Source files whose names carry a round word (`round.cpp`, `round.h`, `round_amend6.cpp`) MUST be renamed
   with history-preserving moves, and their build listings updated.
-- **FR-004**: `bind`'s plan lookup and the plan generator MUST read plan rows from `docs/lab/engineering/backlog/plan.md`
+- **FR-004**: `bind`'s plan lookup and the ledger's plan reader (the one `validate`, `evidence` and `owner-review` use to
+  read plan rows; today it also reads the archived round plans and the Round 8 plan) MUST read plan rows from `docs/lab/engineering/backlog/plan.md`
   (the backlog view); for every feature recorded in the ledger the result MUST be identical to today's. A feature
   with no backlog-view row MUST fall back to its dated plan file, and that reader is listed as a kept `dated-path` line
   (owner MG-1195).
-- **FR-005**: Ledger keys, recorded outputs and frozen generator records MUST NOT change; `mg_ledger validate` on the
+- **FR-005**: Ledger keys, recorded outputs, frozen generator records (such as the Round 6 plan-section file) and
+  registration paths MUST NOT change (`mg_ledger registration-unchanged --base <before>` passes); `mg_ledger validate` on the
   current ledger MUST give identical output and exit code before and after.
 - **FR-006**: Comments MUST follow MG-1189's comment rules (`contracts/comment-rules.md` of MG-1189): round history
   dropped, MG ids kept, round-prefixed plan ids dropped beside an MG id, else kept as `plan-id`.
-- **FR-007**: Strings written into recorded files and compared by a test or check MUST keep their bytes; strings only
-  printed to a person MUST be reworded.
+- **FR-007**: A string counts as compared when it appears in a committed generated file, in a test's expected file, or
+  in a test case's expected-output match (usage and error text included); such strings MUST keep their bytes. Every
+  other string is printed only to a person and MUST be reworded.
 - **FR-008**: The set of registered CTest names MUST be unchanged (`ctest --preset windows-msvc-release -N`, test-name
   lines sorted).
 - **FR-009**: Other-meaning phrases (`roundtrip`, e02's rounding `round` key, `round-numeric`) MUST be added to the
@@ -157,12 +163,13 @@ outputs pass unchanged.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 0 commands or options a person types carry a round word, and 100% of old spellings still work with
-  identical output.
+- **SC-001**: 0 commands or options a person types carry a round word (counted from `evidence/aliases.tsv` and the
+  usage text), and 100% of old spellings still work with identical output.
 - **SC-002**: `mg_ledger validate` output on the current ledger identical before and after (0 differing bytes).
 - **SC-003**: Bind lookups and generated plan output identical for 100% of recorded features.
 - **SC-004**: Test count and names identical; 0 expected files changed.
-- **SC-005**: Area live lines equal the non-other-meaning kept-lines rows.
+- **SC-005**: Area live lines reported by `mg_repo_check round-wording --summary` equal the kept-lines rows in
+  `evidence/kept-lines.tsv` not marked `other-meaning`.
 
 ## Assumptions
 

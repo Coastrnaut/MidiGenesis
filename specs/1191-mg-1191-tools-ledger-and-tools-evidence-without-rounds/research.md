@@ -27,6 +27,11 @@ FR-004), but the folder walk no longer depends on the word: it reads the dated p
 stay identical. Proof: before and after, a bind lookup for every feature id in the ledger prints the found plan text;
 the two outputs are compared byte for byte.
 
+The ledger's plan reader (`parseSpec` in `ledger.cpp`) reads the archived round plans, the active plan, the Round 8
+plan and then the backlog view; its paths stay as `dated-path` lines and its order is unchanged, so `validate`,
+`evidence` and `owner-review` outputs stay identical. The Round 6 plan-section file written by the frozen bootstrap
+command keeps its name (`persisted`).
+
 - Alternatives considered: backlog view first (rejected: a feature with different text in both would change result).
 
 ## R3 - Strings
