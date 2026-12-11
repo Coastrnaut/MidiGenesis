@@ -17,6 +17,24 @@ SQL files are sha256-pinned and must not be edited, not even their comments; F09
 to files a feature already touches, and this feature is the explicit pass for public declarations only. tools/ command
 entries: the commands of mg_ledger, mg_evidence, mg_repo_check and job_run.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Must the count reach 0 in one change, or can it shrink step by step? → A: Step by step inside the feature: the check
+  first records the baseline count and fails only if the count grows; subsystems are commented in separate commits; the
+  feature is recorded pass only when the count is 0, and from then on any uncommented declaration fails.
+- Q: What counts as "a comment directly above" a declaration? → A: A line comment (`//`, `///`) or block comment ending on
+  the line immediately above the declaration; template, attribute and export-macro lines between the comment and the
+  declaration are allowed; a trailing comment on the same line also counts.
+- Q: How does the check tell a history-only comment from a plain-English one? → A: After removing feature ids (MG-NNN,
+  RP-NNN and similar), dates, file paths and URLs, the comment must still have at least three words; otherwise it is
+  history-only and does not count.
+- Q: Where do tool command descriptions come from? → A: From one description field in each tool's command table, used
+  both by the help output and by the check, so source and help can never differ.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a contributor with basic programming skills browsing the public headers or a tool's command list, who
@@ -104,6 +122,15 @@ whose bytes a record pins.
 - **FR-007**: The check MUST have planted fixtures: an uncommented public function, a history-only comment, a command
   without a description, a grouped overload set (passes) and a declaration in a detail namespace (passes).
 - **FR-008**: The pass MUST change comments only; built binaries' behaviour and every test result MUST be unchanged.
+
+- **FR-009**: The check MUST record the baseline count and fail only on growth until the count first reaches 0; the
+  feature is recorded pass only at 0, after which any uncommented declaration fails.
+- **FR-010**: A comment counts when it is a line or block comment ending on the line immediately above the declaration
+  (template, attribute and export-macro lines in between allowed) or a trailing comment on the same line.
+- **FR-011**: A comment MUST still have at least three words after removing feature ids, dates, file paths and URLs,
+  otherwise it is history-only.
+- **FR-012**: Each tool command's description MUST come from one field in the tool's command table used by both the help
+  output and the check.
 
 ### Key Entities
 
