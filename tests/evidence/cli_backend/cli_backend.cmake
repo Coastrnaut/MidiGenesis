@@ -14,3 +14,9 @@ add_test(NAME evidence.r8_cli_backend_check
                  "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_cli_backend_check" -P "${CMAKE_CURRENT_LIST_DIR}/check.cmake")
 set_tests_properties(evidence.r8_cli_backend_check PROPERTIES LABELS evidence TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "r8_cli_backend_check: OK")
+
+# MG-1220: announced lane switch to the CLI and the per-cell guard (mg_evidence lane-switch announce|guard).
+add_test(NAME evidence.r8_lane_switch
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}"
+                 "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_lane_switch" -P "${CMAKE_CURRENT_LIST_DIR}/switch.cmake")
+set_tests_properties(evidence.r8_lane_switch PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "r8_lane_switch: OK")

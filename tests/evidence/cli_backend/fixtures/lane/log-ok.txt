@@ -1,0 +1,4 @@
+lane_start lane=T1 backend=api mock=true
+protocol_sha256 @PROTOCOL_SHA@
+cell_done cell=claude-direct-mgl|P017|33 attempt=1
+spend_refusal cell=claude-direct-mgl|P017|34 attempt=1 key_label=key-5 last_key=yes

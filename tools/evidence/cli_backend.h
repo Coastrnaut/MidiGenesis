@@ -52,4 +52,6 @@ CellSet validateCellRecords(const std::string& text);
 
 namespace mgevidence {
 Command backendCheckCommand();  // MG-1222 (cli_backend_check.cpp)
+Command laneSwitchAnnounceCommand();  // MG-1220 (lane_switch.cpp)
+Command laneSwitchGuardCommand();     // MG-1220 (lane_switch.cpp)
 }  // namespace mgevidence

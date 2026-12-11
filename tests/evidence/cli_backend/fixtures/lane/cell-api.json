@@ -1,0 +1,1 @@
+{"schema": "mg.evidence.lane_cell/1", "cell_id": "claude-direct-mgl|P017|34", "row": 34, "brief_id": "P017", "seed": 34, "settings": {"model": "mock-model", "arm": "claude-direct-mgl"}, "order": 7, "attempt": 1, "backend": "api", "mock": true}
