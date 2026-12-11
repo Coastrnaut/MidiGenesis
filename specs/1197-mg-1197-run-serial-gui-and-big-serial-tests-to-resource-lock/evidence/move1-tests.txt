@@ -89,7 +89,6 @@ test_theme_tokens
 test_theme_tokens_200
 test_track_mixer
 test_workspace_switcher
-usability.task_success_smoke
 ux.inventory_drift
 ux.r6_metric_tooltip
 ux.screenshot_inventory_plan

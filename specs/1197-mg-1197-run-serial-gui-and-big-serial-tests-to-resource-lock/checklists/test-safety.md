@@ -21,7 +21,7 @@ Ownership: `[x]` means the reviewer judged the requirement text satisfies the it
 
 ## Requirement Consistency
 
-- [x] CHK008 - Is the converted count (97) consistent between FR-001, SC-001 (172 -> 75) and the list file? [Consistency]
+- [x] CHK008 - Is the converted count (96) consistent between FR-001, SC-001 (172 -> 76) and the list file? [Consistency]
 - [x] CHK009 - Do the move-2 decisions agree with the plan rule that real process-tree kill timing stays serial? [Consistency, Spec §Decision table]
 
 ## Acceptance Criteria Quality
