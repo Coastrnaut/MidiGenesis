@@ -13,3 +13,7 @@ Conflicts: RC-0062 (S061.json).
 Batch 3: 50 paths, S101.json through S325.json, 54 rows.
 Outcomes: agree 4, claude-only 1, codex-only 49, conflict 0.
 Conflicts: none.
+
+Batch 4: 50 paths, S326.json through S396.json, 53 rows.
+Outcomes: agree 6, claude-only 1, codex-only 46, conflict 0.
+Conflicts: none.
