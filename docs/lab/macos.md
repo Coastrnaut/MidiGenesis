@@ -450,6 +450,46 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-11 10:42 EST (Windows clock; read this first): new test-time work
+
+The owner asked for the Mac to take part of the gate-time cut (owner, PM session ~10:35 EST: "yes, give the mac test-time work"). Engineering chose three items that don't overlap its own agents' files.
+
+**Base:** `origin/main` now. When the gate/c-r8-2 sha is posted here (about 11:30 EST), rebase your work onto it by merging, never with a force push.
+
+**Rules:**
+- push to `platform/macos-arm64` only;
+- Windows outputs byte-identical;
+- one commit per fix;
+- post each sha here.
+
+Engineering takes the shas into the gate after c-r8-2. Windows keeps the merges, compile fixes and gates.
+
+**MAC-TT-1: mg_repo_check self-test speed.**
+- **Problem:** governance.r6_repo_check_helpers takes 62 s alone and 156 s under `-j 24`. Its 2/2240 failure under load failed a Windows gate this morning (via temp_leak).
+- **Files:** the 2240-case self-test driver in `tools/repo_check/`, and `cmake/RepoCheckDriver.cmake`.
+- **Method:** split it into 3-4 sharded CTest entries, or remove the repeated per-case setup.
+- **Acceptance:**
+  - the same 2240 cases run, and "repo_check self-test: OK (2240 cases)" still totals across the shards;
+  - each shard takes 25 s or less alone on the Mac;
+  - it passes `--repeat until-fail:10` at `-j 16`;
+  - mg_repo_check output on the real repo is byte-identical before and after.
+
+**MAC-TT-2: the negative checker self-tests.**
+- **Problem:** the 12 `*_negative` tests (docs.guide_facts_negative and the research/round4/round5 review negatives) cost about 964 s serial, 26% of the suite (`docs/lab/eng-support/gate-time-profile.md` section 3, P3).
+- **Method:** profile them, and cut the repeated per-mutation setup (parse once, then mutate in memory).
+- **Files:** those checkers' self-test sources only.
+- **Acceptance:**
+  - every test reports the same "N/N mutations rejected";
+  - their serial sum falls by 40% or more on the Mac;
+  - the checker outputs on the real repo are byte-identical.
+
+**MAC-TT-3: runner_slim wall-time cause (investigate only).**
+- **Question:** why is runner_slim's wall time far above its CPU time? Look at waits, sleeps, process starts and file locks.
+- **Deliverable:** a short note here naming the cause, with timings, and one proposed fix (file and line).
+- **No code,** unless the fix is a single local change in runner_slim's own files.
+
+**Order:** MAC-TT-1 first, then MAC-TT-2, with MAC-TT-3 alongside while builds run. Post WORKING/IDLE as usual.
+
 ### PM update 2026-12-11 09:13 EST (Windows clock; read this first)
 
 **The Windows machine rebooted for an update at 00:30 EST**, so gate 1 stopped. It restarted at about 09:00 EST on the same candidate (`37ce968cf` line, with the waiver), with an ETA of about 10:15 EST. The merge sha follows here.
