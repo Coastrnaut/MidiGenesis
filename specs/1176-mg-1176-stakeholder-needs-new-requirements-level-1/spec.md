@@ -130,7 +130,7 @@ and what a need asks for that the code does not do.
 ### Functional Requirements
 
 - **FR-001**: The manual MUST hold the product's stakeholder needs as `need` records at level `stakeholder` (MG-1171
-  metamodel, raised to version 2) in `manual/requirements/stakeholder-needs.md`, each with id, title, source, owner and a short statement of the need in plain words.
+  metamodel, raised to version 2) in `manual/requirements/stakeholder-needs.md`, each with id, title, source, owner (one of `owner`, `lead`, `research`) and a short statement of the need in plain words.
 - **FR-002**: Every need's source MUST start with one of `owner:` (quoted words, date and session), `claude-md:`
   (section), `constitution:` (principle), `research:` (RP id and file) or `decision:` (OD id); any other start, or a
   source naming only a code or test path, MUST fail with the finding `need-source`.
@@ -141,19 +141,23 @@ and what a need asks for that the code does not do.
   consent before any outbound connection, no silent fallback, credential safety, spend limits) and the research goals
   (honest evidence, no fabricated listening).
 - **FR-005**: The intended workflows MUST be listed in `manual/requirements/workflows.tsv`, each as numbered steps, and
-  every step MUST name at least one existing need id (finding `workflow-step` otherwise).
+  steps are numbered from 1 upward without gaps, and every step MUST name at least one existing need id (finding
+  `workflow-step` otherwise).
 - **FR-006**: The feature MUST hold a recovery inventory, `manual/requirements/recovery-inventory.tsv`, for the Wave 1
   pilot subsystem (MIDI input and output, or the MGL parser if the consumer audit rules MIDI I/O out): one row per behaviour found in
-  its code, CLI/MCP and tests, with source location, class (`observed`, `inferred`, `proposed`) and a need id or "no
-  need" with a reason.
+  its code, CLI/MCP and tests, with source location, class and a need id or "no need" with a reason. Classes:
+  `observed` (seen in a run or in a test's recorded output), `inferred` (read from code or a contract without running
+  it) and `proposed` (behaviour suggested for the product that it does not show today).
 - **FR-007**: The rule check MUST report the counts: needs, needs with a deriving `req`, needs marked "none yet",
-  workflow steps, inventory rows per class.
+  workflow steps, inventory rows per class; over the real needs and both tables it MUST finish in under 5 seconds.
 - **FR-008**: Research inputs (RP-230) MUST be taken as sources, not copied; research-owned originals stay in place and
   the manual refers to them (steer 11.10 Q9).
 - **FR-009**: The feature MUST NOT change `specs/`, the ledgers, product code, tests or test registration, and the needs
   MUST NOT be read by any product build, test or runtime.
-- **FR-010**: The feature MUST ship planted fixtures: a need without source, a need with neither link nor note, a need
-  with both, a workflow step naming no need, an inventory row without class.
+- **FR-010**: The feature MUST ship 5 planted fixtures, each failing with one named finding: a need without a valid
+  source (`need-source`), a need with neither link nor note (`need-uncovered`), a need with both
+  (`need-coverage-stale`), a workflow step naming no need (`workflow-step`) and an inventory row without class
+  (`inventory-row`).
 - **FR-011**: The feature MUST raise the metamodel to version 2 with a change note (optional `need` field `coverage`,
   rules `need-uncovered`, `need-coverage-stale`, `need-source`, `workflow-step`, `inventory-row`) and extend the MG-1171
   rule check with `--workflows FILE` and `--inventory FILE`; no second checker is written.
@@ -180,5 +184,7 @@ and what a need asks for that the code does not do.
 - Parked: starts only after rc.2, the owner's unpark and Wave 0 acceptance (MG-1171..MG-1175).
 - The pilot subsystem is MIDI input and output by default; the Wave 1 consumer audit may switch it to the MGL parser
   (steer 11.8.4).
+- RP-230 (research) supplies evidence-backed needs and limits as sources before the needs are written; a missing RP-230
+  input leaves those needs out until it arrives, recorded in the count report note.
 - MG-1177 writes the `req` records; until then most needs are "none yet", which is allowed.
 - No human study or listening is planned; needs that would need one say so.
