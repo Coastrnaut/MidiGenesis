@@ -30,7 +30,14 @@ A CLI cell keeps the same:
 - `--strict-mcp-config` with a config that starts only the MidiGenesis MCP server, from a copied binary folder (never a slot or gate tree).
 - `--tools ""` (no built-in tools), `--allowedTools` limited to the role's MidiGenesis tools, a permission mode that refuses anything else, `--no-session-persistence`, `--output-format json`, and an empty per-cell working folder.
 - **No `--bare`.** Bare mode authenticates only with ANTHROPIC_API_KEY or an apiKeyHelper, which would bill an API key.
-- Isolation of user-level instructions and memory without `--bare`: settings sources and environment flags chosen so no CLAUDE.md, auto-memory, skills or hooks load. The exact flags are confirmed against the installed version's docs (claude-code-guide check, pending) and recorded in the backend's spec.
+- Isolation without `--bare` (official Claude Code docs, checked 2026-12-11: env-vars, memory, permissions, permission-modes, headless, cli-reference and cost-tracking pages):
+  - `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1` stops all CLAUDE.md loading (user, project and auto-memory). `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` is set as well. `--setting-sources` and `--system-prompt` are not relied on for this.
+  - `--tools ""` removes the built-in tools, including Agent, WebFetch and WebSearch. It does not touch MCP tools.
+  - The allow list uses `mcp__midigenesis__<tool>` names, one per role tool (a bare `mcp__*` allows nothing).
+  - `--permission-mode dontAsk` auto-denies anything not allowed.
+  - `--max-turns` is set to the protocol's turn cap.
+  - The per-cell folder holds no `.claude/` folder, so no project skills, hooks or settings exist there.
+  - Each cell's `system/init` event is saved. The cell is void (not started) if its tool list shows anything other than the role's MidiGenesis tools, or its model differs from the pinned one.
 - Pre-flight before every cell, with no model call:
   - ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN and any apiKeyHelper are unset; the cell does not start otherwise;
   - the log records "auth: subscription";
@@ -41,9 +48,9 @@ A CLI cell keeps the same:
 
 Every cell record carries:
 - `backend` (api or cli);
-- the requested model id, and the served model id when reported (otherwise "unverified");
+- the requested model id, and the served model ids (from `system/init` and the `modelUsage` keys; "unverified" if absent);
 - the CLI version;
-- `num_turns`, `usage` tokens and `cost_estimate_usd`. On the CLI backend this is Claude Code's own estimate on a subscription. It is never booked as spend and never charged to a key's ledger.
+- `num_turns`, `modelUsage` tokens (preferred over `usage`, which leaves out subagents), `permission_denials` and `cost_estimate_usd`. On the CLI backend this is Claude Code's own estimate on a subscription. It is never booked as spend and never charged to a key's ledger.
 
 Known differences, stated in every write-up that includes CLI cells:
 - no temperature or seed control;
@@ -82,5 +89,5 @@ The parity check reports what differs. It does not test a hypothesis and is not 
 ## 7. Open items
 
 - Engineering: backend feature ids, gate, the copied binary folder and sha.
-- The isolation flags (§3), from the docs check.
+- Confirm the json key names on the first dev-fixture cell (the docs give them only partly).
 - PM: which current lines are named eligible first.
