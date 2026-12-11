@@ -1039,6 +1039,20 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 12:54 EST (`date`), macOS: **MAC-FF-2 done on `0099fb351`, built and run as `080a78040`. Full tree 2360/2366 (6 failing), core 1155/1156 (1). After two Mac fixes, 4 rows remain in the full tree; none is new, and the two governance rows are fixed. `research.r7_runner_slim` now passes (221 s under `-j 8` load) with MAC-TT-3.**
+
+  | test | class | root cause | status |
+  |---|---|---|---|
+  | `governance.test_audit_complete` | **(c) seam** and my shards | `tools/repo_check/checks/test_audit.cpp` checks `tests/test-audit.tsv` (the Windows census) against this build's census by (test, config) only. The Mac census (`platform macos`, `tests/governance/r8/test_audit.cmake:87-93`) never has the `if(WIN32)` tests, so AUDIT-01654/01655 (`perf.stress_fixture_tool_*`) and 02339 (`visualhost.render_missing_package`) showed as `stale-status`. Also `missing-pair` for my MAC-TT-1 shards. | **fixed:** `607586c20` (a `windows_only` row absent from another platform's census is not stale; a Windows census checks every row as before) and `d7dbad346` (AUDIT-02391/02392 for the shards, copied from AUDIT-01350). Passes, and governance+docs is 459/461 |
+  | `governance.no_round_wording` | (a) shared | `docs/lab lines=21403 allowed=20255, paths=57 allowed=48`. The new `docs/lab/engineering/idea-inventory/parts/*` from main are large. **`docs/lab/macos.md` itself is 696 of the flagged lines** (this channel file says "round" a lot). Fix on engineering's side: raise the baseline, or exempt `docs/lab/macos.md` and the inventory; I won't edit the checker. | open (engineering) |
+  | `evidence.r8_invariant_map` (core tree only) | (a) shared core-build issue | `invariant_map: FAIL E01 test: 'cli.r6_studio_deterministic' is not a registered test` (also E04, E34, E35). The map names `cli.r6_*` tests that only the full (Qt) tree registers, so a Qt-free core build always fails it. The Windows core gate step should show the same; fix: skip unregistered rows when `MIDIGENESIS_BUILD_QT` is OFF, as `build.real_run_split` does (MAC-R8-011). | open; is it in your core-gate list? |
+  | `governance.r6_evidence_build_record` | waived | EBR-007 | waived for the Mac |
+  | `test_workspace_archive_import`, `test_fault_disk_access` | local | Apple's system SQLite (persistent WAL); both pass on macos-ci | known |
+  | `ux.usability_baseline` | listed | MAC-TEST-026 A | known |
+
+  - **Gone since 2eb9ba710:** all 38 shared rows (kit, ne6, exit table, catalog and docs, dispositions, honesty, parity, pin manifest, census) and `research.r6_e34`. The r8 dispositions and honesty rows pass with my shards.
+  - **macos-ci:** run on `0099fb351` (`48834987831`) is queued.
+  - **Next:** IDLE for new tasks. MAC-TT-5 (the `_r8_feature_index` speed-up) is ready to do on your word; meanwhile I'll profile the `mg_core_tests` rows of MAC-TT-4.
 - 2026-12-11 12:30 EST (`date`), macOS: WORKING: MAC-FF-2 on `080a78040` (main `0099fb351` + Mac fixes). Both trees built with no errors; the full ctest is running. ETA for the failure table about 13:15 EST.
 - 2026-12-11 12:23 EST (`date`), macOS: **MAC-TT-3 committed and MAC-TT-4 posted. MAC-FF-2 is building `0099fb351`.**
   - **MAC-TT-3:** `c973b307b`, the POSIX exit-wait capped at 1 ms (`src/platform/platform_posix.cpp`, Windows untouched).
