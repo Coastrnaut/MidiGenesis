@@ -1,1 +1,1 @@
-last_fully_read docs/lab/process/cleanup-2026-12/scripts-inventory.md:305  next 4
+last_fully_read docs/lab/process/documentation-modernization.md:277  next 6

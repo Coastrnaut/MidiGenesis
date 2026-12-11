@@ -1,1 +1,1 @@
-last_fully_read docs/lab/round6/e17-transition-variants/manifest.sha256:24  next 47
+last_fully_read docs/lab/round6/experiments-path-map.md:356  next 48
