@@ -44,7 +44,7 @@ R-IDEA-6371	docs/lab/reference/cli/studio-cli.md:80:w1-small-folders	a:MG-667	-
 R-IDEA-6372	docs/lab/reference/cli/studio-cli.md:81:w1-small-folders	a:MG-677	-
 R-IDEA-6373	docs/lab/reference/cli/studio-cli.md:82-85:w1-small-folders	a:MG-685	-
 R-IDEA-6374	docs/lab/reference/cli/studio-cli.md:86-88:w1-small-folders	a:MG-692	-
-R-IDEA-6375	docs/lab/reference/cli/studio-cli.md:87:w1-small-folders	b:MG-1101	-
+R-IDEA-6375	docs/lab/reference/cli/studio-cli.md:87:w1-small-folders	a:MG-1101	-
 R-IDEA-6376	docs/lab/reference/cli/studio-cli.md:98-105:w1-small-folders	c	-
 R-IDEA-6377	docs/lab/reference/cli/studio-cli.md:107-126:w1-small-folders	a:MG-662	-
 R-IDEA-6378	docs/lab/reference/cli/parity-report.md:1-23; docs/lab/reference/cli/parity-map.json:1-20:w1-small-folders	a:MG-732	-
@@ -110,7 +110,7 @@ R-IDEA-6437	docs/lab/reference/production/midi-production-export.md:1-15; docs/l
 R-IDEA-6438	docs/lab/reference/production/midi-production-export.md:17-39:w1-small-folders	a:MG-295	-
 R-IDEA-6439	docs/lab/reference/production/midi-production-export.md:41-58:w1-small-folders	a:MG-295	-
 R-IDEA-6440	docs/lab/reference/production/midi-production-export.md:68-71:w1-small-folders	a:MG-861	-
-R-IDEA-6441	docs/lab/reference/production/daw-import-checklist.md:1-11,28-47:w1-small-folders	b:MG-1088	docs/lab/reference/production/daw-import-checklist.md:8 (pending_human_validation)
+R-IDEA-6441	docs/lab/reference/production/daw-import-checklist.md:1-11,28-47:w1-small-folders	a:MG-1091	docs/lab/reference/production/daw-import-checklist.md:8 (pending_human_validation)
 R-IDEA-6442	docs/lab/reference/production/daw-import-checklist.md:70-75:w1-small-folders	b:new	-
 R-IDEA-6443	docs/lab/reference/samples/README.md:1-27,29-57:w1-small-folders	c	-
 R-IDEA-6444	docs/lab/reference/samples/README.md:20-22:w1-small-folders	c	-
@@ -161,7 +161,7 @@ R-IDEA-6488	docs/lab/agents/build-engineer.md:39-41:w1-small-folders	b:new	-
 R-IDEA-6489	docs/lab/agents/build-engineer.md:36-38:w1-small-folders	c	-
 R-IDEA-6490	docs/lab/agents/build-engineer.md:43-44,63-73:w1-small-folders	c	-
 R-IDEA-6491	docs/lab/agents/build-engineer.md:80-87; docs/lab/agents/engineering-lead.md:63-67:w1-small-folders	c	-
-R-IDEA-6492	docs/lab/agents/build-engineer.md:86-87:w1-small-folders	b:MG-1011	-
+R-IDEA-6492	docs/lab/agents/build-engineer.md:86-87:w1-small-folders	a:MG-1011	-
 R-IDEA-6493	docs/lab/agents/build-engineer.md:88-90:w1-small-folders	c	CLAUDE.md freeze-transition owner amendment 2026-12-10 13:20 EST
 R-IDEA-6494	docs/lab/agents/engineering-lead.md:3-7,25-46:w1-small-folders	c	-
 R-IDEA-6495	docs/lab/agents/engineering-lead.md:30-32; docs/lab/agents/project-manager.md:62-64; docs/lab/agents/build-engineer.md:77-79:w1-small-folders	c	-
@@ -321,10 +321,10 @@ R-IDEA-6648	docs/lab/p1/extract.py:1-70:w1-small-folders	a:MG-691	-
 R-IDEA-6649	docs/lab/cycles/c01_lead_pop_bands/brief.json:1-16; docs/lab/cycles/c02_bass_common_practice/brief.json:1; docs/lab/cycles/c03_drums_electronic/brief.json:1; docs/lab/cycles/c04_sequence_stepwise/brief.json:1; docs/lab/cycles/c05_arpeggio_register/brief.json:1:w1-small-folders	a:MG-255	MG-255
 R-IDEA-6650	docs/lab/cycles/c06_lead_leap_band/brief.json:1; docs/lab/cycles/c07_bass_interval_band/brief.json:1; docs/lab/cycles/c08_drums_syncopation_band/brief.json:1:w1-small-folders	b:new	propose:research item to calibrate metric bands per role or single track
 R-IDEA-6651	docs/lab/history-words/README.md:1-11; docs/lab/history-words/research-terms.txt:1-27; docs/lab/history-words/research-allow-list.tsv:1-52:w1-small-folders	a:RP-233	-
-R-IDEA-6652	docs/lab/history-words/engineering-allow-list.tsv:1-31; docs/lab/history-words/engineering-joined-terms.txt:1-13; docs/lab/history-words/engineering-other-meanings.txt:1-13:w1-small-folders	b:MG-1184	-
-R-IDEA-6653	docs/lab/history-words/engineering-ratchet.tsv:1-66:w1-small-folders	b:MG-1185	-
-R-IDEA-6654	docs/lab/history-words/engineering-path-map.tsv:1-182:w1-small-folders	b:MG-1186	-
+R-IDEA-6652	docs/lab/history-words/engineering-allow-list.tsv:1-31; docs/lab/history-words/engineering-joined-terms.txt:1-13; docs/lab/history-words/engineering-other-meanings.txt:1-13:w1-small-folders	a:MG-1184	-
+R-IDEA-6653	docs/lab/history-words/engineering-ratchet.tsv:1-66:w1-small-folders	a:MG-1185	-
+R-IDEA-6654	docs/lab/history-words/engineering-path-map.tsv:1-182:w1-small-folders	a:MG-1186	-
 R-IDEA-6655	docs/lab/history-words/wave-1-record.md:1-66; docs/lab/history-words/wave-2-record.md:1-83; docs/lab/history-words/wave-3-record.md:1-74:w1-small-folders	a:RP-235	-
 R-IDEA-6656	docs/lab/history-words/wave-2-record.md:21-24; docs/lab/history-words/wave-2-record.md:81-83:w1-small-folders	c	-
-R-IDEA-6657	docs/lab/history-words/wave-1-record.md:39; docs/lab/history-words/wave-2-record.md:68:w1-small-folders	b:MG-1189	-
+R-IDEA-6657	docs/lab/history-words/wave-1-record.md:39; docs/lab/history-words/wave-2-record.md:68:w1-small-folders	a:MG-1190	-
 R-IDEA-6658	docs/lab/history-words/wave-1-record.md:62; docs/lab/history-words/wave-2-record.md:67; docs/lab/history-words/wave-3-record.md:61-62:w1-small-folders	a:RP-235	-

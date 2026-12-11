@@ -1,1 +1,1 @@
-last_fully_read docs/lab/paper/archive/review-wave2/fact-audit-E.json:1237  next 7
+last_fully_read docs/lab/paper/archive/review-wave2/law.json:408  next 8 (manifest complete)

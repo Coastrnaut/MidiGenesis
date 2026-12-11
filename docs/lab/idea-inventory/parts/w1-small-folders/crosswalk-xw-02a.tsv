@@ -32,9 +32,9 @@ R-IDEA-6029	docs/lab/process/cleanup-2026-12/docs-inventory.md:177-189:w1-small-
 R-IDEA-6030	docs/lab/process/cleanup-2026-12/docs-inventory.md:141:w1-small-folders	b:MG-1021	-
 R-IDEA-6031	docs/lab/process/cleanup-2026-12/docs-inventory.md:10-103:w1-small-folders	b:MG-1099	-
 R-IDEA-6032	docs/lab/process/cleanup-2026-12/lab-inventory.csv:1:w1-small-folders	b:MG-1006	-
-R-IDEA-6033	docs/lab/process/documentation-modernization.md:9-26; docs/lab/process/documentation-modernization.md:37-67:w1-small-folders	c	docs/lab/engineering/backlog.md:342
+R-IDEA-6033	docs/lab/process/documentation-modernization.md:9-26; docs/lab/process/documentation-modernization.md:37-67:w1-small-folders	b:MG-1172	docs/lab/engineering/backlog.md:342
 R-IDEA-6034	docs/lab/process/documentation-modernization.md:16; docs/lab/process/documentation-modernization.md:83-103:w1-small-folders	c	docs/lab/engineering/backlog.md:49
-R-IDEA-6035	docs/lab/process/documentation-modernization.md:16; docs/lab/process/documentation-modernization.md:81:w1-small-folders	c	docs/lab/engineering/backlog.md:2116
+R-IDEA-6035	docs/lab/process/documentation-modernization.md:16; docs/lab/process/documentation-modernization.md:81:w1-small-folders	b:MG-1182	docs/lab/engineering/backlog.md:2164
 R-IDEA-6036	docs/lab/process/documentation-modernization.md:19; docs/lab/process/documentation-modernization.md:121:w1-small-folders	c	docs/lab/engineering/backlog.md:2164
 R-IDEA-6037	docs/lab/process/documentation-modernization.md:47:w1-small-folders	b:new	-
 R-IDEA-6038	docs/lab/process/documentation-modernization.md:123:w1-small-folders	c	CLAUDE.md:43
@@ -44,16 +44,16 @@ R-IDEA-6041	docs/lab/process/documentation-modernization.md:145:w1-small-folders
 R-IDEA-6042	docs/lab/process/documentation-modernization.md:146:w1-small-folders	b:MG-1000	-
 R-IDEA-6043	docs/lab/process/documentation-modernization.md:147:w1-small-folders	b:MG-1000	-
 R-IDEA-6044	docs/lab/process/documentation-modernization.md:148:w1-small-folders	b:MG-1005	-
-R-IDEA-6045	docs/lab/process/documentation-modernization.md:149:w1-small-folders	b:MG-1000	-
+R-IDEA-6045	docs/lab/process/documentation-modernization.md:149:w1-small-folders	b:MG-1180	-
 R-IDEA-6046	docs/lab/process/documentation-modernization.md:150:w1-small-folders	b:MG-1099	-
-R-IDEA-6047	docs/lab/process/documentation-modernization.md:151:w1-small-folders	b:MG-1003	-
+R-IDEA-6047	docs/lab/process/documentation-modernization.md:151:w1-small-folders	b:MG-1180	-
 R-IDEA-6048	docs/lab/process/documentation-modernization.md:152:w1-small-folders	b:MG-1018	-
 R-IDEA-6049	docs/lab/process/documentation-modernization.md:153:w1-small-folders	b:MG-1017	-
-R-IDEA-6050	docs/lab/process/documentation-modernization.md:154:w1-small-folders	b:MG-1003	-
+R-IDEA-6050	docs/lab/process/documentation-modernization.md:154:w1-small-folders	b:MG-1180	-
 R-IDEA-6051	docs/lab/process/documentation-modernization.md:155:w1-small-folders	b:MG-1018	-
 R-IDEA-6052	docs/lab/process/documentation-modernization.md:156:w1-small-folders	b:MG-1005	-
 R-IDEA-6053	docs/lab/process/documentation-modernization.md:157:w1-small-folders	b:MG-1005	-
-R-IDEA-6054	docs/lab/process/documentation-modernization.md:158:w1-small-folders	b:MG-1004	-
+R-IDEA-6054	docs/lab/process/documentation-modernization.md:158:w1-small-folders	b:MG-1180	-
 R-IDEA-6055	docs/lab/process/documentation-modernization.md:159:w1-small-folders	b:MG-1003	-
 R-IDEA-6056	docs/lab/process/documentation-modernization.md:160:w1-small-folders	b:MG-1053	-
 R-IDEA-6057	docs/lab/process/documentation-modernization.md:161:w1-small-folders	b:MG-1003	-
@@ -65,23 +65,23 @@ R-IDEA-6062	docs/lab/process/documentation-modernization.md:166:w1-small-folders
 R-IDEA-6063	docs/lab/process/documentation-modernization.md:167:w1-small-folders	b:MG-1003	-
 R-IDEA-6064	docs/lab/process/documentation-modernization.md:168:w1-small-folders	b:MG-1003	-
 R-IDEA-6065	docs/lab/process/documentation-modernization.md:169:w1-small-folders	b:MG-1003	-
-R-IDEA-6066	docs/lab/process/documentation-modernization.md:170:w1-small-folders	b:MG-1000	-
-R-IDEA-6067	docs/lab/process/documentation-modernization.md:171:w1-small-folders	b:MG-1014	-
+R-IDEA-6066	docs/lab/process/documentation-modernization.md:170:w1-small-folders	b:MG-1175	-
+R-IDEA-6067	docs/lab/process/documentation-modernization.md:171:w1-small-folders	b:MG-1174	-
 R-IDEA-6068	docs/lab/process/documentation-modernization.md:172:w1-small-folders	b:MG-1044	-
-R-IDEA-6069	docs/lab/process/documentation-modernization.md:173:w1-small-folders	b:MG-1003	-
+R-IDEA-6069	docs/lab/process/documentation-modernization.md:173:w1-small-folders	b:MG-1174	-
 R-IDEA-6070	docs/lab/process/documentation-modernization.md:174:w1-small-folders	b:MG-1023	-
-R-IDEA-6071	docs/lab/process/documentation-modernization.md:175:w1-small-folders	c	docs/lab/engineering/backlog.md:2137
-R-IDEA-6072	docs/lab/process/documentation-modernization.md:176:w1-small-folders	c	docs/lab/engineering/backlog.md:2138
-R-IDEA-6073	docs/lab/process/documentation-modernization.md:177:w1-small-folders	c	docs/lab/engineering/backlog.md:2139
+R-IDEA-6071	docs/lab/process/documentation-modernization.md:175:w1-small-folders	b:MG-1172	docs/lab/engineering/backlog.md:2137
+R-IDEA-6072	docs/lab/process/documentation-modernization.md:176:w1-small-folders	b:MG-1172	docs/lab/engineering/backlog.md:2138
+R-IDEA-6073	docs/lab/process/documentation-modernization.md:177:w1-small-folders	b:MG-1171	docs/lab/engineering/backlog.md:2139
 R-IDEA-6074	docs/lab/process/documentation-modernization.md:178:w1-small-folders	b:MG-1053	-
 R-IDEA-6075	docs/lab/process/documentation-modernization.md:179:w1-small-folders	b:MG-1099	-
 R-IDEA-6076	docs/lab/process/documentation-modernization.md:180:w1-small-folders	b:MG-1099	-
 R-IDEA-6077	docs/lab/process/documentation-modernization.md:181:w1-small-folders	b:MG-1099	-
 R-IDEA-6078	docs/lab/process/documentation-modernization.md:182:w1-small-folders	b:MG-1099	-
 R-IDEA-6079	docs/lab/process/documentation-modernization.md:183:w1-small-folders	b:MG-1099	-
-R-IDEA-6080	docs/lab/process/documentation-modernization.md:184:w1-small-folders	b:MG-1099	-
+R-IDEA-6080	docs/lab/process/documentation-modernization.md:184:w1-small-folders	b:MG-1178	-
 R-IDEA-6081	docs/lab/process/documentation-modernization.md:185:w1-small-folders	b:MG-1099	-
-R-IDEA-6082	docs/lab/process/documentation-modernization.md:186:w1-small-folders	b:MG-1003	-
+R-IDEA-6082	docs/lab/process/documentation-modernization.md:186:w1-small-folders	b:MG-1177	-
 R-IDEA-6083	docs/lab/process/documentation-modernization.md:187:w1-small-folders	b:MG-1099	-
 R-IDEA-6084	docs/lab/process/documentation-modernization.md:188:w1-small-folders	b:MG-1099	-
 R-IDEA-6085	docs/lab/process/documentation-modernization.md:189:w1-small-folders	b:MG-1099	-
@@ -94,11 +94,11 @@ R-IDEA-6091	docs/lab/process/documentation-modernization.md:195:w1-small-folders
 R-IDEA-6092	docs/lab/process/documentation-modernization.md:196:w1-small-folders	b:MG-1053	-
 R-IDEA-6093	docs/lab/process/documentation-modernization.md:197:w1-small-folders	b:MG-1003	-
 R-IDEA-6094	docs/lab/process/documentation-modernization.md:198:w1-small-folders	b:MG-1099	-
-R-IDEA-6095	docs/lab/process/documentation-modernization.md:199:w1-small-folders	b:MG-1053	-
-R-IDEA-6096	docs/lab/process/documentation-modernization.md:200:w1-small-folders	b:MG-1078	-
-R-IDEA-6097	docs/lab/process/documentation-modernization.md:201:w1-small-folders	c	docs/lab/engineering/backlog.md:2163
-R-IDEA-6098	docs/lab/process/documentation-modernization.md:202:w1-small-folders	c	docs/lab/engineering/backlog.md:2164
-R-IDEA-6099	docs/lab/process/documentation-modernization.md:203:w1-small-folders	b:MG-1000	-
+R-IDEA-6095	docs/lab/process/documentation-modernization.md:199:w1-small-folders	b:MG-1173	-
+R-IDEA-6096	docs/lab/process/documentation-modernization.md:200:w1-small-folders	b:MG-1182	-
+R-IDEA-6097	docs/lab/process/documentation-modernization.md:201:w1-small-folders	b:MG-1182	docs/lab/engineering/backlog.md:2163
+R-IDEA-6098	docs/lab/process/documentation-modernization.md:202:w1-small-folders	b:MG-1182	docs/lab/engineering/backlog.md:2164
+R-IDEA-6099	docs/lab/process/documentation-modernization.md:203:w1-small-folders	b:MG-1179	-
 R-IDEA-6100	docs/lab/process/documentation-modernization.md:204:w1-small-folders	b:MG-1053	-
 R-IDEA-6101	docs/lab/reference/README.md:6-24:w1-small-folders	a:RP-186	-
 R-IDEA-6102	docs/lab/reference/architecture/adr/0001-qt-free-network-free-core.md:11-20; docs/lab/reference/architecture/boundaries.md:33-41:w1-small-folders	a:MG-143	-
