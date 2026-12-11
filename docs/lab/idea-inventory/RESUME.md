@@ -38,3 +38,7 @@ When the owner says "resume" in the research session:
 - The inventory stays on research/paper and is never merged into main. Main 485b9585b removed docs/lab/idea-inventory/ and docs/lab/engineering/idea-inventory/.
 - Any merge of research/paper into main must exclude docs/lab/idea-inventory/ (after the merge: `git rm -r --cached docs/lab/idea-inventory` in the merge commit, or merge from a temp branch with the folder removed).
 - Sealed batches for Codex go to branch review/discovery (the channel branch, which also holds the dialogue and both inventory folders), never to main. Sync: temp worktree on origin/review/discovery, `git checkout origin/research/paper -- docs/lab/idea-inventory`, commit, push, remove the worktree.
+
+## Direct-read rule (PM 2026-12-11 ~15:15 EST, agreed with Codex in review/discovery §11.7.35-39)
+A match against another source never closes a file (no "repeats fields read in X", sampled records, repeated-field substitution, template or field views of JSON/CSV). Only a direct line 1..end read of the file itself counts.
+To do (also on restart if not done): scan every W3, W4, rr and earlier receipt for such methods; list those paths in docs/lab/idea-inventory/claude-direct-read-exceptions.tsv (path, part, receipt wording, status); re-read each one directly in a part folder parts/dr-NN/ with the usual four files. A file is closed only when its dr- receipt shows consecutive ranges 1..end.
