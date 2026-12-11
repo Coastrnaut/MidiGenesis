@@ -1,0 +1,6 @@
+FAKE shared facts for MG-1146 tests (planted, not a study protocol).
+
+constraints:
+window.track_only: Add notes for this track only.
+window.no_modify: do not modify or remove notes.
+planted.pitch_range: Pitches stay between 36 and 96.

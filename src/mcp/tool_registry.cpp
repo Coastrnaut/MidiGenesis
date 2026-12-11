@@ -1,5 +1,6 @@
 // MG-183 MCP tool registry (see header).
 #include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/core/call_guard.h"
 
 #include <algorithm>
 #include <cctype>
@@ -229,6 +230,9 @@ Json ToolRegistry::exportDocument() const {
 std::optional<ToolOutcome> ToolRegistry::call(std::string_view name, const Json& args, ToolContext& ctx) const {
     const ToolSpec* spec = find(name);
     if (!spec) return std::nullopt;
+    // MG-1146: inside a GEN tool call only read-only tools run (refused before anything else); the guard records the inner handler.
+    if (spec->sideEffect != SideEffect::ReadOnly && core::guardWrite("registry:" + spec->name))
+        return errorOutcome("gen.not_read_only: " + spec->name + " is not read-only and may not run inside a GEN tool call");
     if (auto issues = validate(spec->inputSchema, args); !issues.empty()) return issuesOutcome("mcp.tool.invalid_arguments: invalid arguments for " + spec->name, issues);
     ToolOutcome out;
     try {
