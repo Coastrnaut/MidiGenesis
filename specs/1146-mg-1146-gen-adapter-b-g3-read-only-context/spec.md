@@ -128,16 +128,22 @@ text and fails on a planted constraint that appears only in a tool.
 - **FR-003**: Calls with a stale, other-cell or hidden-state snapshot MUST be refused with `gen.context_stale`,
   `gen.context_other_cell` or `gen.context_hidden_state`.
 - **FR-004**: Only tools declared read-only MAY be offered (propose-class tools are out of scope); a guard active during
-  every GEN tool call MUST check at run time that every handler reached from it is read-only, else the call is refused with `gen.not_read_only` naming the handlers, and no state changes.
+  every GEN tool call MUST check at run time that every handler reached from it (including work it hands to another thread) is read-only, else the call is refused with `gen.not_read_only` naming the handlers, and no state changes. The refusal fails
+  closed: it replaces the outer tool's result even when the handler caught the inner refusal and returned normally.
 - **FR-005**: No tool and no handler reached from it MAY compute a guard-family scoring metric (the run-time guard
-  checks it; the families come from the protocol's versioned list file, pinned by path and sha256, and a missing or
-  mismatched list stops the GEN route before any send with exit 2); such a call MUST be refused with `gen.metric_leak` naming the family; `metrics_catalog` and `evaluate_*` MUST never be offered.
+  checks it; the families come from the protocol's versioned list file, pinned by path and sha256, and a missing,
+  mismatched or malformed list, or one naming an unknown family, stops the GEN route before any send with exit 2 and
+  `gen.guard_list_invalid`); such a call MUST be refused with `gen.metric_leak` naming the family; `metrics_catalog` and `evaluate_*` MUST never be offered.
 - **FR-006**: The census (MG-1145) MUST list per tool its snapshot read, the metric families its handler may call and the
   constraints it enforces.
-- **FR-007**: A check MUST fail when a tool enforces a constraint not present in the shared facts both arms receive.
+- **FR-007**: A check MUST fail with `gen.hidden_constraint`, naming the tool and the constraint, when a tool enforces a
+  constraint not present (byte for byte) in the shared facts both arms receive; the census reports the failure and a
+  run whose census fails does not start.
 - **FR-008**: A refused call MUST return the refusal text to the model and count as a tool call; nothing is sent beyond
   the turn bound.
 - **FR-009**: All tests MUST use planted handlers and snapshots, the mock adapter and the transport spy (0 real sends).
+- **FR-010**: Runs without the GEN route MUST be byte-identical to the build before this feature; the guard and the
+  checks run only on the GEN route and in `real_validation gen-census`.
 
 ### Key Entities
 

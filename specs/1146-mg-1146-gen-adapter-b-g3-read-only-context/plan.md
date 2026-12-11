@@ -1,113 +1,155 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: GEN adapter b, G3 read-only context and G4 refusals
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/specs-w1146` (planning; implementation on the S1 group branch) | **Date**: 2026-12-10 |
+**Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1146-mg-1146-gen-adapter-b-g3-read-only-context/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Every tool the GEN (tool-assisted, T) arm is offered must (G3) read only the read-only snapshot that MG-1133 validated
+for the current cell and window, and (G4) never write, never reach a non-read-only handler and never compute a metric
+of the study's guard families, directly or through anything it calls; and no tool may enforce a rule the shared facts
+do not state. The approach:
+
+1. **Context binding (G3)**: the GEN adapter (MG-1145's files) binds each offered tool to one `GenContext`
+   (cell id, window index, revision hash, facts hash, the snapshot) by closure; no schema property is added. Before
+   each handler runs, the wrapper compares the snapshot it is about to hand over with MG-1133's validation record and
+   refuses with `gen.context_other_cell`, `gen.context_stale` or `gen.context_hidden_state`.
+2. **Run-time read-only guard (G4)**: a small Qt-free guard scope in `mg_core` is active for the whole duration of every
+   GEN tool call. Write entry points (song workspace commit/restore/branch/checkpoint, candidate store writes, export
+   writes, and `mcp::ToolRegistry::call` of any tool whose side effect is not `ReadOnly`) and the metric compute entry
+   points (per family) consult it. A write records a `gen.not_read_only` violation (outer tool plus inner handler); a
+   guard-family metric records a `gen.metric_leak` violation (family). After the handler returns, any recorded
+   violation replaces the handler's result with the refusal text, so a handler that swallows an inner error still
+   fails closed and no metric value reaches the model.
+3. **Guard-family list**: read once at route start from the frozen protocol package file named by
+   `--guard-families PATH` and pinned by `--guard-families-sha256 HEX`; missing, unreadable, hash mismatch or an unknown
+   family stops the GEN route with exit 2 and `gen.guard_list_invalid` before any send.
+4. **Census and hidden-constraint check (FR-006, FR-007)**: each GEN tool declares its snapshot read, its metric
+   families and the ids of the constraints it enforces; MG-1145's census gains those three columns; a check compares
+   each declared constraint with the constraint list in MG-1133's shared facts and fails with `gen.hidden_constraint`
+   naming the tool and constraint.
+
+All tests run on planted handlers, planted snapshots, a planted guard list, the mock adapter and the transport spy
+(0 sends). Runs without the GEN route are unchanged.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC on Windows x64 of record; GCC/Clang on Linux, Apple Clang on macOS through the existing presets)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: `mg_core` (guard scope, analysis metric registry, workspace service), `mg_mcp` (tool
+registry, role tools, the MG-1145 GEN adapter), `mg_real_validation` (fullsong GEN route, Qt, test tool). No new
+third-party dependency.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none new; the guard-family list is a read-only JSON file in the frozen protocol package.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest; one new test `gen.readonly_context` (test executable under tests/qt linked with `mg_real_validation`:
+the mock adapter from MG-1127 and the transport counters `src/qt/transport_counters.cpp` as the spy) and the census check `gen.no_hidden_constraint`; regression: existing tool-loop,
+role-tools and fullsong tests (SC-005).
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (runs of record); Linux and macOS build and pass CI.
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: native desktop/CLI product with a Qt-free core and a Qt test tool (`real_validation`).
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: guard check is a thread-local/atomic read per write or metric entry; no measurable change to
+tool-call latency (no performance claim is made).
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: `mg_core` stays Qt-free; no network, provider or key access in any test; no schema property added
+for context (FR-002); quiet windows and the frozen bin-root are never touched by census or mock runs (inherited from
+MG-1145); runs without GEN options byte-identical.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: at most 16 tools per role (MG-1145 caps); about 11 metric families in the registry; 4 user stories,
+9 FRs, 5 SCs.
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+| Principle | Check | Status |
+|---|---|---|
+| I Native toolchains | C++20/CMake only; no new platform `#ifdef`; guard is portable standard C++ | PASS |
+| II Offline deterministic core | Guard lives in `mg_core` with no Qt, no network; refusals are deterministic; no change to MIDI output | PASS |
+| III Modular, safe integrations | No provider call; mock adapter only; no silent fallback (a refused call returns refusal text, never a substitute tool) | PASS |
+| IV MIDI correctness | No MIDI path changed; song revision hash asserted unchanged after a planted write (SC-002) | PASS |
+| V Test-first evidence | `gen.readonly_context` written first and fails without the guard; planted cases per SC | PASS |
+| VI Honest quality | Mocks are labelled mock; no claim that GEN is qualified (research decides from the census) | PASS |
+| VII Provenance/privacy | No key file read; logs carry codes and names, no secrets | PASS |
+| Studio 2.0 (locks, one write path) | Guard sits on the one workspace write path; it only refuses, never adds a second mutable store | PASS |
+
+No violations; Complexity Tracking stays empty. Re-check after Phase 1: unchanged (PASS).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1146-mg-1146-gen-adapter-b-g3-read-only-context/
+├── plan.md              # this file
+├── research.md          # Phase 0 decisions
+├── data-model.md        # GenContext, validation record, guard scope, violation, guard list, tool declaration
+├── quickstart.md        # how to run the planted cases
+├── contracts/
+│   └── gen-readonly-context.md   # codes, options, census columns, guard behaviour
+├── checklists/
+└── tasks.md             # /speckit-tasks
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/core/call_guard.h      # new: Qt-free guard scope (read-only + metric family deny set), violations
+src/core/call_guard.cpp                     # new
+src/analysis/analysis.cpp, metric_*.cpp      # guard check at each family compute entry (computeMetrics for the baseline
+                                            #      families, detail::compute<Family>Metrics, computeAllMetrics/computeExtendedMetrics)
+src/workspace/service.cpp, restore.cpp,     # guard check before every mutation (commit incl. draft-branch candidates,
+  branch_switch.cpp, checkpoint_scheduler.cpp #    restore, branch create/switch, checkpoint)
+src/midi/smf.cpp (atomic save), export      # guard check before every file write reachable from a tool
+src/mcp/tool_registry.cpp                   # ToolRegistry::call refuses non-ReadOnly tools while the guard is active
+src/mcp/gen/gen_readonly.{h,cpp}            # new: GenContext, snapshot check, guarded tool wrapper, guard-list loader,
+                                            #      hidden-constraint check (next to MG-1145's GEN adapter files)
+tests/tools/real_validation.cpp             # GEN route: --guard-families/--guard-families-sha256, wrap offered tools,
+                                            #      census columns (MG-1145 census) and the hidden-constraint check
+tests/qt/test_gen_readonly_context.cpp      # new: gen.readonly_context and gen.no_hidden_constraint (links mg_real_validation
+                                            #      for the mock adapter and the transport counters used as the spy)
+tests/qt/fixtures/gen1146/                  # planted guard list, planted snapshots, planted shared facts
+tests/qt/CMakeLists.txt                     # register the two tests (RUN_SERIAL not needed: fixtures read-only, temp dirs per test)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the guard is a core facility because the write and metric entry points it must observe live in
+`mg_core` (workspace, analysis, export); the GEN-specific logic (context, wrapper, list loader, constraint check) sits
+in `mg_mcp` beside MG-1145's adapter so the Qt test tool only wires options. If MG-1145 places its adapter elsewhere,
+`gen_readonly.*` moves next to it (divergence note, no FR change).
+
+## Dependencies and divergence notes
+
+- **MG-1145** (G1 census, G2 caps) is the predecessor: the census document, its schema and the GEN adapter files are
+  extended, not replaced. Until it is implemented the census columns are planned against its spec (FR-001 lists
+  "snapshot read" already).
+- **MG-1133** (FS-B; amendment row: identical canonical facts, read-only snapshot, hidden-state/stale/literal-leak
+  negatives) supplies the validated snapshot, its validation record and the shared facts text. It has no spec folder
+  yet; this plan consumes the interface stated in [contracts/gen-readonly-context.md](contracts/gen-readonly-context.md)
+  §"Consumed from MG-1133". If MG-1133 lands with different names, the adapter maps them (divergence note in the
+  ledger, no FR change). Tests use planted snapshots and facts, so they do not wait on MG-1133.
+- **MG-1101** final turn: no tools, so no G3/G4 check.
+- **MG-1134** outcome when snapshot validation fails at window start (spec Edge Cases); this feature only refuses calls.
+- **MG-1147** (replay, mock F16, receipts) follows and reuses the wrapper.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
+No constitution violations.
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+## Analyze findings (2026-12-10)
+
+- HIGH E1 (resolved): FR-008 (refusal counted, loop continues, turn bound) had no test; added to T008.
+- MEDIUM M1 (open): MG-1133 has no spec folder yet; the consumed interface is stated in the contract and tests use
+  planted snapshots and facts; a name mismatch is a divergence note.
+- MEDIUM M2 (resolved in T017): `computeMetrics` covers several baseline families at once; the guard is consulted once
+  per family so the refusal names the exact family.
+- MEDIUM M3 (open, documented): a handler that re-implements a metric formula or an undeclared constraint is not seen
+  at run time (research D3, D7); covered by the census declarations, the MG-1145 handler digest and research's
+  per-tool read; recorded in the census notes (T025).
+- LOW L1 (open): the process-wide guard assumes one GEN route per process (research D2); nesting is refused
+  (`gen.guard_nested`).
+- LOW L2 (open): the options are refused outside the GEN route and `gen-census` (contract), a rule stated in the
+  contract rather than the spec.
