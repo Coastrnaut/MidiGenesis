@@ -35,12 +35,12 @@
 - [X] T008 [P] [US3] Write tests/governance/gate_core_step/dropped_list.cmake with MODE=release|core|selftest (FR-006, FR-007, FR-008), the filter read from cmake/gate.cmake
 - [X] T009 [P] [US3] Planted cases under tests/governance/gate_core_step/planted/ (good, filter-matching name, duplicate, unsorted, wrong header, wrong reason, absent from Release suite, missing dropped, extra listed) with a README table
 - [X] T010 [US3] Register governance.gate_core_step_dropped_list, governance.gate_core_step_dropped_list_selftest and (only when MIDIGENESIS_BUILD_QT is OFF) core.gate_core_step_dropped_list in tests/governance/gate_core_step/gate_core_step.cmake; one include line in tests/CMakeLists.txt
-- [ ] T011 [US3] Add the two release-config tests to tests/test-audit.tsv with `mg_repo_check test-audit --write`
+- [X] T011 [US3] Add the two release-config tests to tests/test-audit.tsv with `mg_repo_check test-audit --write`
 
 ## Phase 6: Polish
 
-- [ ] T012 Build Release (token) and run targeted tests: feature tests, `^(governance|docs)\.`, the gate workflow tests; save the log as specs/1201-mg-1201-core-test-step-narrow/evidence/targeted-tests.log
-- [ ] T013 Confirm FR-009 and FR-011: no change to CMakePresets.json, .github/workflows/, CLAUDE.md, governance.qt_free_core or the mg_core link check (git diff --stat against the base)
+- [X] T012 Build Release (token) and run targeted tests: feature tests, `^(governance|docs)\.`, the gate workflow tests; save the log as specs/1201-mg-1201-core-test-step-narrow/evidence/targeted-tests.log
+- [X] T013 Confirm FR-009 and FR-011: no change to CMakePresets.json, .github/workflows/, CLAUDE.md, governance.qt_free_core or the mg_core link check (git diff --stat against the base)
 
 ## Dependencies
 
