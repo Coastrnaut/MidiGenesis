@@ -1,0 +1,34 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/research-review-audit/rev15-artifact-manifest.md	27776	f52b5475004430681d9d8094a34d2006383852275c6d316982e96c2cf2e76488	yes	6
+docs/lab/research-review-audit/rev15-fixture-scan.md	13444	a1ffb29877ff6650400e7d456e6343cd0f01124b6e7a6533bc428529582b4799	yes	2
+docs/lab/research-review-audit/rev16-factcheck-fixes.md	8052	b1dd64305ed44efd630fd97ff077d59d6d7a8104b58344528876b055b4b7a47d	yes	0
+docs/lab/research-review-audit/rev16-factcheck-recheck.md	8586	1ed4e4c73da8fdd98048d0cfdc60315745a15e8671a3311905af1622777b29cf	yes	1
+docs/lab/research-review-audit/rev16-finish-log.md	8198	db486719174e37fcbed34eba5514e4a9f51a0a77d721aa5c07b4a8a9c7c90751	yes	1
+docs/lab/research-review-audit/rev16-new-text.md	15139	fe9eec48792a0a7b7e7bf10554db8e6a9c15758a7a0ac541e6dce893f4b0cdd7	yes	7
+docs/lab/research-review-audit/rev16-pipeline-diagram.md	25027	45334427379ff581cfb39270d7a1c1c54510f3e9752758774f575a555424f595	yes	5
+docs/lab/research-review-audit/rev16-placement-extra.md	10631	dbdd9db74e71da3e0918c0d40e7f40502f213193ff2bcc0fedb7844b5e50c86e	yes	1
+docs/lab/research-review-audit/rev16-placement-factcheck.md	22190	c1b8aca7e6c7b4471e7380e934652da10949db035cfc0ebdd6929a6c1132fd41	yes	4
+docs/lab/research-review-audit/rev16-placement-log.md	7857	f19ac2d5747edad5b8f2561b1b831e4ed03b0e71a333087d6c2f66903c19771a	yes	0
+docs/lab/research-review-audit/rev16-split-log.md	15733	a891ae1066301cacad6bc43373c361d1be73373f86e3c929f9f648b739ad2afe	yes	1
+docs/lab/research-review-audit/rev16-split-map.md	37492	4f68fd45a2e06f568e20b7773e16e94635e3a312ccabe187077e63d5fd110a6b	yes	3
+docs/lab/research-review-audit/rev17-delta-check.md	17789	c768a5c3b0b4526a69d1a8a6f053f0cc8c7f7ffe998b594f689c342c884e4e99	yes	1
+docs/lab/research-review-audit/rev17-edits.json	26396	6e28d8be5c827aa7cc17b8ae36d6eeb12cb02d2acb3fc4844ab1f51358aaac56	yes (ranges; see receipts)	0
+docs/lab/research-review-audit/rev17-findings.csv	59459	7ab99b87c4063fa6a9c4f3e66b2523abd569cbf917160a2501668a2c90d166d9	yes (every record; see receipts)	5
+docs/lab/research-review-audit/rev17-leftover-fixes.md	8055	cbc1eb06297e4b9c00538217a515d6b0823de477c6792ac6946c7fa0ab63ce53	yes	2
+docs/lab/research-review-audit/rev17-leftovers.md	6434	e3552fe3cc7f55aa6b9918d8ea9c498b99a67468c31cd623ad6427cf05322d8c	yes	1
+docs/lab/research-review-audit/rev17-narrowing-count.md	5334	4773577cde31681155981d52a0cd8972d01dcc8b3f884c9b01d8208bc4779f5a	yes	0
+docs/lab/research-review-audit/rev17-remaining-checks.md	13072	33d1b4da508836f41575f9fd1d411b0db6870dbea031cf6b29039fb13408266e	yes	0
+docs/lab/research-review-audit/rev17-tonight-recheck.md	12564	45120b4bd49ba7ace75c56032ffe16ef1abd1456147b5c415ff35d1a466c0d24	yes	0
+docs/lab/research-review-audit/rev18-reconciliation.md	21504	acbbcb453d7f4dbc1f682e15d7f6e3beeb53d5dcabaf02e9871dd242a6c9a7e1	yes	3
+docs/lab/research-review-audit/reviews-merge-log.md	3941	408b898c33108aa728a239bbeeb7a954308419de54fc23a211d7b79bc722d490	yes	0
+docs/lab/research-review-audit/round8-amendments-study400.md	24162	140fef22b5f1d24955f79eedff957455f29fc5dd7bb421541cba5d590d0443ba	yes	2
+docs/lab/research-review-audit/rp-031/fill-record-deviation-001.md	11678	ef97b6cd81d92e6be491c1d3ed1f6d34cf51d6f31c937bcc59ad026ee49b2cd1	yes	1
+docs/lab/research-review-audit/rp-031/fill-record-deviation-002.md	5327	068b7d1386069023acc488a2976f336712ef297f7d8534476211933ecc38e91e	yes	1
+docs/lab/research-review-audit/rp-031/fill-record-deviation-003.md	876	7874505f969ac6a5bcc88c125a2e5ce23305f2dafacb29ded671f1761ac68a9c	yes	1
+docs/lab/research-review-audit/rp-031/fill-record.md	6651	93d51c12a0db56261b3f81099a1ea27a77c06c677251d58f6d5867bb1194f023	yes	1
+docs/lab/research-review-audit/rp-031/skeleton-v2-record.md	4423	1d43d82198351a168b859465f503ae98b78ca8308ef2a250990fdfac986fd7b7	yes	1
+docs/lab/research-review-audit/rp-189/inventory.tsv	197654	20779f8fc41af78b3aebc23fddf99c09444219d237dcd35cfb009eb1f1ad1e3f	yes (every record's free-text fields and anomaly rows; see receipts)	1
+docs/lab/research-review-audit/rp-189/merge-map.md	10224	1750fbcf6710b6a8e039285f655067905ff0abf292049ed8d361d3c03ba9bec1	yes	1
+docs/lab/research-review-audit/rp-189/registration-paths.txt	3628	b4acf77b05c1acb16b22cc93811f18f3a760d36881a16d043c1e1468abae8ae1	yes	1
+docs/lab/research-review-audit/rp-200/f0-receipt-review.md	7656	ad02c979886a6bb99b0bbdb19dbbadd70f41c5981e0e04e88f9a3bb842dbb9f3	yes	3
+docs/lab/research-review-audit/rp-201/b1-closure.md	2313	f01c3b956d8efd526cffdd3b2b2d2682bedd8fcb75f689a134ff12d389f93d09	yes	1
