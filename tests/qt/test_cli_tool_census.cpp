@@ -77,8 +77,8 @@ private slots:
         policy->registryTool = mcp::registryToolResolver(registry);
         int withTools = 0;
         for (const auto& role : orch::builtinRoleProfiles()) {
-            orch::RoleToolSession session(role.id, created.state->current(), policy);
-            const auto tools = session.clientTools(std::nullopt);
+            auto session = std::make_shared<orch::RoleToolSession>(role.id, created.state->current(), policy);
+            const auto tools = session->clientTools(std::nullopt);
             BridgeHost host(tools, {});
             CensusInput in;
             in.apiTools = defs(tools);
