@@ -239,10 +239,7 @@
         "cli_reference_check.cmake",
         "regenscopeoracle.cmake",
         "regenimportoracle.cmake",
-        "motifimportoracle.cmake",
-        "start_labels.cmake",
-        "test_audit.cmake",
-        "reproduce_labels.cmake"
+        "motifimportoracle.cmake"
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },
