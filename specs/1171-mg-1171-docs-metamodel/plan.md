@@ -42,7 +42,7 @@ MG-1173's synthetic fixture)
 build, test-preset or gate step; no product reader); FR-013 (no `specs/`, ledger, test-registration or product edits);
 no regular expressions (CLAUDE.md readability rule)
 
-**Scale/Scope**: about 150 lines of TOML, about 250 plain lines of Python, 7 fixture folders
+**Scale/Scope**: about 150 lines of TOML, about 250 plain lines of Python, 8 fixture folders
 
 ## Constitution Check
 
@@ -71,6 +71,7 @@ manual/metamodel/fixtures/cycle/{records.toml, expected.txt}
 manual/metamodel/fixtures/duplicate-alias/{records.toml, expected.txt}
 manual/metamodel/fixtures/bad-id/{records.toml, expected.txt}
 manual/metamodel/fixtures/ledger-word/{records.toml, expected.txt}
+manual/metamodel/fixtures/more-rules/{records.toml, expected.txt}
 manual/_env/rules.py
 ```
 

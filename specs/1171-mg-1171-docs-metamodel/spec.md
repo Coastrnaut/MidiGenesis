@@ -146,31 +146,47 @@ form, each fail; the positive fixture's aliases resolve to exactly one record ea
 - **FR-002**: The metamodel MUST define these 7 record types: `need`, `req`, `design`, `test`, `evidence`, `decision`,
   `limitation`.
 - **FR-003**: The metamodel MUST define these 6 link types, each with an allowed start type, allowed end type and a
-  count rule (how many such links a record may or must have): `derives_from`, `refines`, `satisfies`, `verifies`,
-  `evidenced_by`, `supersedes`.
+  count rule (how many such links a record may or must have):
+  - `derives_from`: from `req` to `need` or `req`; a `req` at system level has at least one; no cycles.
+  - `refines`: from `req` or `design` to `req` or `design`; no minimum; no cycles.
+  - `satisfies`: from `design` to `req`; no minimum.
+  - `verifies`: from `test` to `req` or `design`; every `test` has at least one.
+  - `evidenced_by`: from `test` or `req` to `evidence`; no minimum.
+  - `supersedes`: between two records of the same type; at most one per record; no cycles.
+  A `need` with no `req` deriving from it is allowed (it is reported by MG-1176 as "none yet").
 - **FR-004**: The metamodel MUST define 3 mandatory authored levels (stakeholder, system, component/interface) and 2
-  optional levels (detailed design, unit), and each record MUST carry exactly one level.
+  optional levels (detailed design, unit), and each record MUST carry exactly one level. Allowed levels per type: `need`
+  stakeholder; `req` system or component/interface; `design` component/interface, detailed design or unit; `test`,
+  `evidence`, `decision` and `limitation` any level.
 - **FR-005**: The metamodel MUST define 4 verification categories for `test` records: `automated`,
   `manual-acceptance`, `daw-device` and `exploratory`; each `test` record MUST carry exactly one, and a `req` verified
   only by `exploratory` tests MUST be reported as unverified.
 - **FR-006**: The metamodel MUST define the mandatory fields per record type, including for every type: id, title,
-  level, owner and source; and for `req` records a `lifecycle` field with one of `proposed`, `current`, `superseded`,
+  level, owner and source; extra mandatory fields per type: `test` `category`; `evidence` `revision` and `config`;
+  `decision` `status`; `limitation` `scope`; `need` and `design` none; and for `req` records a `lifecycle` field with one of `proposed`, `current`, `superseded`,
   `retired` (the ledger words `pending`, `in_progress`, `pass`, `blocked`, `not_run` are refused).
 - **FR-007**: Every record MUST have one stable id of the form `<PREFIX>-<four digits>` with the prefix of its type
   (`NEED`, `REQ`, `DES`, `TST`, `EVD`, `DEC`, `LIM`); ids are never reused. A record MAY list aliases of the form
-  `MG_<feature number>_<FR or SC>_<number>` or `DV_<nn>`; an alias MUST resolve to exactly one record.
+  `MG_<feature number>_<FR or SC>_<number>` (for example `MG_001_FR_001`) or `DV_<two digits>` (for example `DV_01`); an
+  alias MUST resolve to exactly one record.
 - **FR-008**: The rule check MUST fail on: a missing mandatory field, an unknown record type, an unknown link type, a
   link between types the metamodel does not allow, a broken count rule, a cycle among `derives_from`, `refines` or
   `supersedes` links, a duplicate id or alias, and an id that does not follow its type's form.
 - **FR-009**: Every failure MUST name the file, the record id (and link, if any) and the broken rule in plain words.
 - **FR-010**: The feature MUST ship one positive fixture that uses all 7 record types and all 6 link types correctly,
-  and planted negative fixtures for at least: missing field, bad link type, cycle, duplicate alias.
+  and 7 planted negative fixture folders: `missing-field`, `bad-link`, `cycle`, `duplicate-alias`, `bad-id`,
+  `ledger-word` and `more-rules` (one record each for unknown type, unknown link, link count, level, category,
+  duplicate id, alias form and supersede target). Each folder holds an `expected.txt` naming every finding it must
+  produce.
 - **FR-011**: The rule check (`manual/_env/rules.py`, standard library only) MUST be run by the `rules` step of the
   MG-1172 docs command and the MG-1173 docs job, and otherwise only by hand as a development aid;
   it MUST NOT be a CMake target, build step, test-preset step or gate step, and no product build, test or runtime may
   read the metamodel or the manual.
 - **FR-012**: The metamodel file MUST record, inside it, the reconciliation of DOCMOD with steer 11.10 (DM-002), the owner
   role of each record type (DM-003) and the manual structure the record types map to (DM-006).
+- **FR-014**: The rule check MUST exit 0 with no findings, 1 with findings (or a fixture that did not behave as
+  expected) and 2 on a bad option or an unreadable or self-contradicting metamodel; it MUST print one line per finding
+  (`file: record: rule: message`) and finish over all fixtures in under 5 seconds.
 - **FR-013**: The feature MUST NOT delete, move or edit any `specs/` folder, ledger, test registration or product file.
 
 ### Key Entities
@@ -187,13 +203,14 @@ form, each fail; the positive fixture's aliases resolve to exactly one record ea
 ### Measurable Outcomes
 
 - **SC-001**: The positive fixture passes with 0 findings.
-- **SC-002**: Each planted negative fixture (at least 4) fails, and each failure names its planted rule.
+- **SC-002**: Each of the 7 planted negative fixture folders fails with exactly the findings listed in its
+  `expected.txt`, and every rule of FR-008 is named by at least one of them.
 - **SC-003**: 7 of 7 record types, 6 of 6 link types, 5 levels (3 mandatory, 2 optional) and 4 verification categories
   are defined exactly once, in one file.
 - **SC-004**: 0 product build, test or gate steps read the metamodel or its fixtures (checked by the independence test
   of MG-1173).
-- **SC-005**: An author new to the metamodel can find the rules for any record type in under 2 minutes by reading the
-  one file.
+- **SC-005**: Every rule for a record type sits in that type's one table in the metamodel file, and 0 rules are
+  defined in any second file (checked by a reviewer reading the one file).
 
 ## Assumptions
 
