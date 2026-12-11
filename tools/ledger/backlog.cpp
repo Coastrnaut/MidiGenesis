@@ -454,8 +454,8 @@ int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {
     // ---- apply: plan entry, record, manifest; restored on any refusal
     const std::vector<std::string> before = validateLedger(L.doc, P);
     std::string lead;
-    if (planBytes->empty() || planBytes->size() >= 2 && planBytes->compare(planBytes->size() - 2, 2, "\n\n") == 0 ||
-        planBytes->size() >= 4 && planBytes->compare(planBytes->size() - 4, 4, "\r\n\r\n") == 0)
+    if (planBytes->empty() || (planBytes->size() >= 2 && planBytes->compare(planBytes->size() - 2, 2, "\n\n") == 0) ||
+        (planBytes->size() >= 4 && planBytes->compare(planBytes->size() - 4, 4, "\r\n\r\n") == 0))
         lead = "";
     else if (planBytes->back() == '\n')
         lead = "\n";
