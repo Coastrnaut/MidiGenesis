@@ -55,6 +55,7 @@ add_library(mg_evidence_lib STATIC
     # Round 7 OB: clean room (MG-953)
     cleanroom.cpp
     reproduce.cpp
+    reproduce_label.cpp  # Round 8 MG-1162: reproduce label
     reproduce_track.cpp
     release.cpp
     # Round 7 OC: mg_evidence op (MG-956..959, the studio.py operator)

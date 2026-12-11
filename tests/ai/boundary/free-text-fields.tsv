@@ -54,6 +54,7 @@ schema	evidence-preflight.schema.json	excluded	-	record written by mg_evidence, 
 schema	evidence-registry.schema.json	excluded	-	record written by mg_evidence, never read back into a song or a request (FR-006)
 schema	evidence-release-check.schema.json	excluded	-	record written by mg_evidence, never read back into a song or a request (FR-006)
 schema	evidence-release-manifest.schema.json	excluded	-	record written by mg_evidence, never read back into a song or a request (FR-006)
+schema	evidence-reproduce-leg.schema.json	excluded	-	record written by mg_evidence, never read back into a song or a request (FR-006)
 schema	evidence-reproduce-track.schema.json	excluded	-	record written by mg_evidence, never read back into a song or a request (FR-006)
 schema	evidence-reproduce.schema.json	excluded	-	record written by mg_evidence, never read back into a song or a request (FR-006)
 schema	evidence-result-check.schema.json	excluded	-	record written by mg_evidence, never read back into a song or a request (FR-006)

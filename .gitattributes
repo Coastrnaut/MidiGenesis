@@ -191,3 +191,4 @@ docs/lab/engineering/backlog/coverage-index.tsv -text
 tests/analysis/listening/fixtures/draw_codes/** -text
 # MG-1143 planted start-label roots: expected outputs are compared byte for byte, and one label file keeps CRLF on purpose
 tests/ledger_cpp/start_labels/** -text
+tests/evidence/reproduce_labels/** -text
