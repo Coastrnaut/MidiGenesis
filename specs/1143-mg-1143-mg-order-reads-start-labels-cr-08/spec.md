@@ -119,13 +119,13 @@ header names the open labels.
 - **FR-004**: An unknown label, a duplicate id or a label row for an id not in the ledger MUST make the command exit
   non-zero naming the row; an open id with no label MUST be held as "unlabelled".
 - **FR-005**: The open labels MUST be given per run (`--open-labels LIST`, default PRE) and named in the output header.
-- **FR-008**: Output MUST be plain text in three sections (open labels, recordable, held), sorted by id number, held
-  lines carrying label and reason; `--json` MUST print the same content as JSON. The command MUST have no per-id override
-  that opens a held id.
 - **FR-006**: The command MUST be read-only and deterministic: the same inputs give byte-equal output.
 - **FR-007**: `governance.mg_order_start_labels` MUST run on planted fixtures (graph-closed X06, T6 and PRE ids, a PRE id
   with an open predecessor, an unknown label, a duplicate, an unlabelled id) and exit 0 only when every case behaves as
   stated above.
+- **FR-008**: Output MUST be plain text in three sections (open labels, recordable, held), sorted by id number, held
+  lines carrying label and reason; `--json` MUST print the same content as JSON. The command MUST have no per-id override
+  that opens a held id.
 
 ### Key Entities
 
