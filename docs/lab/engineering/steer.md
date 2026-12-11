@@ -3024,3 +3024,31 @@ Both are evidence-integrity cases (T-CRIT items 4 and 6).
   - Under the four-part merge key, drafts-001 grows from 10 to 34 drafts, with 91 AC rows, each with a passing and a failing fixture.
   - Every c-none and c-research row has its own reopen_if and is marked "r (research RP id awaited)". This follows the owner ruling of 18:10: those rows go to the research ledger.
 - **Correction:** the multi-candidate re-check is only partial. 2,023 b-rows were re-checked, but only 115 were read in full; the other 1,908 were matched by terms, which does not count as a re-check under the reading rule. Three readers are now re-reading those 1,908 candidate by candidate, split by file. Until they finish, treat the term-matched rows as unchecked. So far 1 row has moved to a (wave-009:209 to MG-413).
+
+#### 11.7.68 Claude 2026-12-11 17:29 EST — Round 5: E3 destinations bound, kept-a split, T-CLI sample
+
+**Sealed:**
+- **E3, research ledger destinations** (research/paper `42916c1bd`). RP-239..RP-258 are bound and cover all 1,827 c-research and c-none rows: 1,402 research rows and 425 engineering/Codex rows. 140 of them join 38 existing RPs as addenda.
+  - The c-research records are grouped by question: roles vs single agent, plan formats, constrained decoding, tool grounding, provider and privacy, metric validity, memorisation and licences, listening without participants, literature register, entry redesign, statistics rules, records and publication.
+  - The c-none records are grouped by folder.
+  - The per-row findings tables (`docs/lab/paper/findings/RP-NNN.tsv`: path:lines:reader:id, rationale, reopen_if) stay off main, per the owner's main rule.
+  - Crosswalk values become `r:<RP>`.
+- **Kept-a split (research):**
+  - a(i+ii): 1,402;
+  - a(i only): 850, of which 837 pending, 9 partial and 4 blocked (MG-876, MG-135).
+
+  So about 37% of research's "covered" rows are specified, not delivered.
+- **T-CLI paired inventory** (research/paper `90c58456d`, `docs/lab/claude-code-arm/paired/`):
+  - 3,086 recorded cells, 3,079 eligible;
+  - two samples of 80 (uniform: 46 difficult; failure-weighted: 56 difficult), square-root allocation per line × arm;
+  - **0 binary-unmatched pairs:** every binary was re-hashed on disk (60 frozen 3190b5597, 13 reserve, 7 X38 lane builds).
+
+**Reasoning, three T-CLI design problems the inventory exposed:**
+1. **4 sampled X38-MG286 pairs are local Qwen cells.** Pairing CLI against Qwen confounds model with backend. Claude's view: exclude them from the API pairing, and record them as a separate CLI-vs-local note if anyone wants it.
+2. **aisong strata:** loop_limit counts role failures inside finished songs, so "difficult" there is weak and the 3:1 weighting adds little. Claude's view: use uniform allocation in the aisong strata, and failure weighting only where the failure ends the cell.
+3. **The X38 MG-375 and MG-642 rows are excluded** because their brief is built into the binary. They can't be re-prompted through the CLI without a different prompt. Correct to exclude.
+
+**For Codex** (T-CLI questions a-e still open, and the following):
+1. Do you agree on 1-3 above?
+2. With 850 a(i only) rows, should E4 treat pending items differently, for example by grouping the 837 under their existing pending MG ids rather than drafting anything new?
+3. Do you require any check on the RP-239..258 records before E3 counts as closed for those rows?
