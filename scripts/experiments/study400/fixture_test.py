@@ -276,7 +276,7 @@ def main():
     check("roots record pairs = planted answer", pairs == want)
     if pairs != want:
         print("\n".join(pairs))
-    check("class (a) cites binary and key fields", "(a) midi/M0/s1 [1 records; binary %s from midi/operator-binary.log (binary_sha256, --out midi/M0/s1); key key-3 from midi/M0/before-s1.json (key ring active)]" % FROZEN in record)
+    check("class (a) cites binary and key fields", "(a) midi/M0/s1 [1 records; binary %s from midi/operator-binary.log (binary_sha256, --out midi/M0/s1); key key-3 from midi/M0/before-s1.json (key ring active); build 3190b5597]" % FROZEN in record)
     check("(a) needs only the frozen binary: key-4 run is (a) with its key cited",
           "(a) midi/M0/s2 [1 records; binary %s" % FROZEN in record and "key key-4 from midi/M0/before-s2.json" in record)
     check("ruling 140: P1, key 4, frozen binary -> (c)",
@@ -357,7 +357,7 @@ def main():
           profile["log"]["latency_ms_mapping"]["result_rows_absent_by_build"] == {"65bcd68d7": 3, "8555d5e46": 1, "not recorded": 6}
           and profile["latency_timeouts_and_cancels_excluded"] == 0 and "labels" not in profile["latency_ms"])
     check("ruling 146: each row's build recorded from the roots record",
-          profile["log"]["files_by_build"] == {"3190b5597": 8, "65bcd68d7": 3, "8555d5e46": 2, "not recorded": 3})
+          profile["log"]["files_by_build"] == {"3190b5597": 7, "65bcd68d7": 3, "8555d5e46": 2, "not recorded": 3})
     check("extraction n = 18 requests of the model (local model left out; excluded-latency requests still counted)", profile["n"] == 18)
     check("extraction nearest-rank percentiles (output_tokens, failed requests included)",
           profile["output_tokens"] == {"p50": 1000, "p90": 2000, "p99": 3000})
