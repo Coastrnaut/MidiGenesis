@@ -1,8 +1,9 @@
 """400 USD study, design v7.1 L6 and section 23a (b183-G6): EL's model-id read at H1. Reader: EL (never RT or PM).
 
 Run once at H1, by hand. It downloads the provider's published models overview page once, saves the exact bytes,
-and appends one log line with the sha256 of the saved bytes and the EST read time. Those two values go beside the
-lock-block field "model id". It also lists every "claude-opus-..." id found in the page, so the reader can name the
+and appends one log line with the final URL after redirects, the sha256 of the saved bytes and the EST read time
+(research ruling 137 item 5). Those values go beside the lock-block field "model id". The docs.claude.com
+models-overview address below is the one research confirmed. It also lists every "claude-opus-..." id found in the page, so the reader can name the
 newest Opus id; the choice of id stays the reader's, checked by RT and PM against the saved page.
 
 It sends one HTTPS GET to the given address and nothing else: no key, no cookie, no provider API call.
@@ -48,7 +49,7 @@ def main():
         f.write(body)
     sha = hashlib.sha256(body).hexdigest()
     ids = sorted(set(re.findall(rb"claude-opus-[0-9a-z.-]*[0-9a-z]", body)))
-    line = ("reader EL | read %s EST | url %s | final url %s | http %d | bytes %d | sha256 %s | file %s | opus ids in page: %s"
+    line = ("reader EL | read %s EST | url %s | final url after redirects %s | http %d | bytes %d | sha256 %s | file %s | opus ids in page: %s"
             % (read_time.strftime("%Y-%m-%d %H:%M:%S"), a.url, final_url, status, len(body), sha,
                os.path.basename(page), ", ".join(i.decode() for i in ids) or "none"))
     with open(os.path.join(a.out_dir, "model-id-read.log"), "a", encoding="utf-8", newline="\n") as f:
