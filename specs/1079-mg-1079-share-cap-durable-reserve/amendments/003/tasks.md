@@ -17,7 +17,7 @@
   WriteFile loop, FlushFileBuffers; ERROR_DISK_FULL and ERROR_HANDLE_DISK_FULL -> io.disk_full) and
   src/platform/platform_posix.cpp (open O_WRONLY|O_APPEND|O_CREAT|O_CLOEXEC, write loop, fsync; ENOSPC -> io.disk_full)
 - [ ] T004 Write the test program tests/ai/budget/budget_journal_check.cpp with child modes (`--child reserve|crash
-  <point>|hold-lock`) and the case list of quickstart step 2, each case returning a failure count; the program prints
+  <point>|hold-lock`, plus `--zero-send-fixture <journal>` for T020) and the case list of quickstart step 2, each case returning a failure count; the program prints
   `sends 0` and `budget_journal_check: OK (<n> cases)` only when every case passed; register `mg_budget_journal_check`
   and CTest `core.budget_journal_faults` (timeout 900, RUN_SERIAL) in tests/core/CMakeLists.txt
 
@@ -86,7 +86,8 @@
   `governance.qt_free_core` and `^(governance|docs)\.` through the test token with `--timeout 900`
 - [ ] T020 B2 record: run the built mg_budget_journal_check with `--zero-send-fixture` and write the output to
   evidence/b2-zero-send.md in this folder (research R8)
-- [ ] T021 Update quickstart.md if a name changed; add pin classes and test-honesty reasons for any new hash literal
+- [ ] T021 Add a case that every journal and quarantine line holds only the fields of data-model.md (FR-015a: no
+  prompt, reply, key or quote fields) in tests/ai/budget/budget_journal_check.cpp; update quickstart.md if a name changed; add pin classes and test-honesty reasons for any new hash literal
   or pass-pattern test (governance.r6_pin_manifest, governance.r6_test_honesty)
 
 ## Dependencies

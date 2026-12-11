@@ -19,7 +19,7 @@ One UTF-8 file, one JSON object per line, LF endings. Line 1 is the header; ever
 | `opening` | `pot`, `amount_micros` | S += amount (spend recorded before the journal existed) |
 | `reserve` | `id`, `pot`, `kind` (`request`/`block`), `block_id` (block), `block_kind` (block), `amount_micros`, `price_table_date`, `price_table_sha256`, `prices` (name -> `num/den`), `utc` | R += amount |
 | `dispatch` | `id`, `amount_micros` (worst case moved), `parent` (block id when inside a block), `utc` | R -= amount (own or parent's), H += amount |
-| `settle` | `id`, `outcome` (`charged`, `uncertain`, `rate_limited`, `spend_refused`, `not_sent`), `cost_micros`, `utc` | charged: H -= worst, S += cost; uncertain: stays in H; others: H -= worst, cost 0 |
+| `settle` | `id`, `outcome` (`charged`, `uncertain`, `rate_limited`, `spend_refused`, `not_sent`), `cost_micros`, `key_refused` (true only with `spend_refused`), `utc` | charged: H -= worst, S += cost; uncertain: stays in H; others: H -= worst, cost 0 |
 | `release` | `id` (block), `amount_micros`, `utc` | R -= amount (the block's unspent remainder) |
 
 A request reservation that is settled `not_sent` before dispatch releases its R instead. Ids are unique per journal
