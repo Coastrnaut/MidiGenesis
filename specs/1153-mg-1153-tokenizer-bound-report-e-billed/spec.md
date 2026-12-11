@@ -174,8 +174,10 @@ command has no option that writes any bound, price or setting.
 - E per request is the pre-dispatch bound in B_ue units from MG-1127 (the conservative bound on the exact serialized
   request bytes, output at max_tokens, maximum fee); this feature only reads it.
 - Dependency: the per-request usage fields (input, cache-read, cache-write per cache duration, output, tier markers,
-  fees) and E are recorded by MG-1134, which must specify them; this feature reads those records and cannot be
-  implemented before that field list is fixed.
+  fees) and E are recorded by MG-1134, which must specify them; this feature reads those records. Until
+  MG-1134 is specified, the command is built and tested on the provisional column list pinned in data-model.md
+  (planted fixtures only); before this feature's gate the list is compared with MG-1134's fields and any difference
+  is a spec/contract edit here (tasks T001).
 - The provider's billed money charge (billed <= kappa x B_ue, check (ii)) is the MG-1079 reconciliation, not this
   report.
 - Running the check on real ended-lane data for the F0 row 9 receipt is a later, separate step by the lead with an ST

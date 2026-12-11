@@ -66,8 +66,8 @@ All decisions are documented reversible defaults (autonomous run, no blocking qu
 
 ## D8 Forbidden paths
 
-- **Decision**: any of `--in`, `--prices`, `--ended-lanes`, `--out` whose lower-cased path contains `r6-holdout`,
-  `holdout`, `bin-root`, `freeze` or `reserve-build` is refused (7, `token_bound.forbidden_path`) before any file is
+- **Decision**: any of `--in`, `--prices`, `--ended-lanes`, `--out` whose lower-cased path contains `holdout`
+  (which covers `r6-holdout`), `bin-root`, `freeze` or `reserve-build` is refused (7, `token_bound.forbidden_path`) before any file is
   opened.
 - **Rationale**: spec Edge Cases; same pattern as MG-1140 `listening-check` (path-name test, no folder walk).
 

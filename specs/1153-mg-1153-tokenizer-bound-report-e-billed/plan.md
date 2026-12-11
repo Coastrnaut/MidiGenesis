@@ -107,7 +107,8 @@ receipt checks) as one file, following the MG-1140 `listening-check` pattern (si
 - **MG-1134** fixes the per-request usage fields and E in the run records. That spec does not exist yet. This plan pins
   a provisional column list in the contract (D1). Before `/speckit-implement`, the implementer compares the contract's
   column list with MG-1134's specified fields; any difference is a spec/contract edit on this feature before its gate
-  (no code depends on it until then). Implementation of the parser waits for that comparison (tasks T001).
+  (no code depends on it until then). If MG-1134 is still unspecified when implementation starts, T001 records that and the parser is built
+  on the provisional list; the comparison is then repeated before the gate (T016).
 - **MG-1127** fixes W pricing and the dated price table. The price-table format here is this command's own input
   format (D3); a conversion from MG-1127's table, if its format differs, is a later step outside this feature.
 - Neither predecessor's code is linked: the command only reads files, so pre-building on planted fixtures is safe.

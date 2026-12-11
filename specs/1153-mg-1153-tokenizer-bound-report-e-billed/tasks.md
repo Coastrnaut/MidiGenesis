@@ -10,8 +10,8 @@ freeze worktree, reserve-build binaries or MidiGenesis-out run folders. No provi
 
 ## Phase 1: Setup
 
-- [ ] T001 Compare the 14-column list in specs/1153-mg-1153-tokenizer-bound-report-e-billed/data-model.md with the usage and E fields specified by MG-1134 (its specs/ folder once it exists); record "same" or the differences in specs/1153-mg-1153-tokenizer-bound-report-e-billed/research.md D1, and edit data-model.md and contracts/token-bound.md before any parser code if names differ (plan, Dependencies)
-- [ ] T002 Create the fixture folder tests/evidence/token_bound/fixtures/ with prices.json (`mg.token_bound.prices/1`, `dated` 2026-12-01, input 15000000 and output 75000000 micro-USD per Mtok, allowed classes `input`, `cache_read`, `cache_write_5m`, `output`, allowed tiers `standard`/`none`, fee `web_search` 10000) and ended-lanes.tsv (header `lane<TAB>end_record_sha256`, lanes `L1` and `L2` with 64-lowercase-hex planted hashes), each with a first-line-free plain format as in contracts/token-bound.md
+- [ ] T001 Compare the 14-column list in specs/1153-mg-1153-tokenizer-bound-report-e-billed/data-model.md with the usage and E fields specified by MG-1134 (its specs/ folder once it exists); record "same" or the differences in specs/1153-mg-1153-tokenizer-bound-report-e-billed/research.md D1, and edit data-model.md and contracts/token-bound.md before any parser code if names differ; if MG-1134 is not yet specified, record "MG-1134 unspecified, provisional list kept" and continue (plan, Dependencies)
+- [ ] T002 Create the fixture folder tests/evidence/token_bound/fixtures/ with prices.json (`mg.token_bound.prices/1`, `dated` 2026-12-01, input 15000000 and output 75000000 micro-USD per Mtok, allowed classes `input`, `cache_read`, `cache_write_5m`, `output`, allowed tiers `standard`/`none`, fee `web_search` 10000) and ended-lanes.tsv (header `lane<TAB>end_record_sha256`, lanes `L1` and `L2` with 64-lowercase-hex planted hashes); both formats exactly as in contracts/token-bound.md and data-model.md
 
 ## Phase 2: Foundational
 
@@ -67,7 +67,7 @@ freeze worktree, reserve-build binaries or MidiGenesis-out run folders. No provi
 
 ## Phase 6: Polish and cross-cutting
 
-- [ ] T016 Run the targeted tests (cycle-time rule 2) through the test token: `ctest --preset agent-ninja-release -R "^evidence\.r8_token_bound|^evidence\.r7_skeleton$|^governance\.r7_evidence_no_qt$" --timeout 900` and `-R "^(governance|docs)\."`; record logs for the gate
+- [ ] T016 Run the targeted tests (cycle-time rule 2) through the test token: `ctest --preset agent-ninja-release -R "^evidence\.r8_token_bound|^evidence\.r7_skeleton$|^governance\.r7_evidence_no_qt$" --timeout 900` and `-R "^(governance|docs)\."`; record logs for the gate; repeat the T001 column comparison against MG-1134 and stop for a spec edit if it now differs
 - [ ] T017 Update specs/1153-mg-1153-tokenizer-bound-report-e-billed/quickstart.md if any fixture name or code changed during implementation
 
 ## Dependencies
