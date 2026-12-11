@@ -1,0 +1,48 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-12000	docs/lab/ep-pilot/BIBLE.md:1-95; docs/lab/ep-pilot/BIBLE.md:64-95:overlap-001	a:MG-629	-
+R-IDEA-12001	docs/lab/ep-pilot/BIBLE.md:26-38:overlap-001	a:MG-638	-
+R-IDEA-12002	docs/lab/ep-pilot/BIBLE.md:30-32:overlap-001	b:new	-
+R-IDEA-12003	docs/lab/ep-pilot/BIBLE.md:21-24; docs/lab/ep-pilot/BIBLE.md:47-49:overlap-001	a:MG-695	-
+R-IDEA-12004	docs/lab/ep-pilot/BIBLE.md:52-61:overlap-001	b:new	-
+R-IDEA-12005	docs/lab/ep-pilot/BIBLE.md:18-19; docs/lab/ep-pilot/BIBLE.md:62:overlap-001	b:new	-
+R-IDEA-12006	docs/lab/ep-pilot/BIBLE.md:60-61; docs/lab/ep-pilot/BIBLE.md:84-85:overlap-001	c	-
+R-IDEA-12007	docs/lab/ep-pilot/BIBLE.md:64-74:overlap-001	a:MG-702	-
+R-IDEA-12008	docs/lab/paper/argument-nodes/C01.md:2-6; docs/lab/paper/argument-nodes/C01.md:13-19:overlap-001	c	docs/lab/round6/round6-plan.md:532
+R-IDEA-12009	docs/lab/paper/argument-nodes/C01.md:31-34; docs/lab/paper/argument-nodes/C17.md:16-18:overlap-001	c	-
+R-IDEA-12010	docs/lab/paper/argument-nodes/C02.md:20; docs/lab/paper/argument-nodes/C02.md:61-62; docs/lab/paper/argument-nodes/C17.md:12-16:overlap-001	a:MG-783	-
+R-IDEA-12011	docs/lab/paper/argument-nodes/C02.md:46-49; docs/lab/paper/argument-nodes/C02.md:61-62; docs/lab/paper/argument-nodes/C06.md:5-6; docs/lab/paper/v2/paid-supplement-row-draft.md:23-33:overlap-001	a:MG-787	-
+R-IDEA-12012	docs/lab/paper/argument-nodes/C04.md:5-6:overlap-001	c	propose: budget-matched single agent vs role agents stays a later-study candidate with no id
+R-IDEA-12013	docs/lab/paper/argument-nodes/C05.md:2; docs/lab/paper/argument-nodes/C05.md:5-6:overlap-001	a:MG-803	-
+R-IDEA-12014	docs/lab/paper/argument-nodes/C06.md:6:overlap-001	a:MG-374	-
+R-IDEA-12015	docs/lab/paper/argument-nodes/C07.md:4:overlap-001	a:MG-655	-
+R-IDEA-12016	docs/lab/paper/argument-nodes/C07.md:4-6; docs/lab/paper/argument-nodes/C04.md:6:overlap-001	b:MG-775	-
+R-IDEA-12017	docs/lab/paper/argument-nodes/C08.md:4:overlap-001	b:new	-
+R-IDEA-12018	docs/lab/paper/argument-nodes/C08.md:2-5:overlap-001	b:MG-774	-
+R-IDEA-12019	docs/lab/paper/argument-nodes/C08.md:6; docs/lab/paper/exp/x8-plan.md:40-42:overlap-001	a:MG-665	-
+R-IDEA-12020	docs/lab/paper/argument-nodes/C09.md:17-20:overlap-001	b:MG-773	-
+R-IDEA-12021	docs/lab/paper/argument-nodes/C10.md:16-20:overlap-001	b:MG-779	docs/lab/round6/round6-plan.md:527-531
+R-IDEA-12022	docs/lab/paper/argument-nodes/C10.md:14:overlap-001	a:MG-660	-
+R-IDEA-12023	docs/lab/paper/argument-nodes/C11.md:16-18:overlap-001	c	propose: same open weights local vs hosted stays a later-study candidate with no id
+R-IDEA-12024	docs/lab/paper/argument-nodes/C11.md:14:overlap-001	c	-
+R-IDEA-12025	docs/lab/paper/argument-nodes/C12.md:2-5; docs/lab/paper/argument-nodes/C12.md:12-18:overlap-001	b:MG-778	-
+R-IDEA-12026	docs/lab/paper/argument-nodes/C13.md:11-12:overlap-001	a:MG-671	-
+R-IDEA-12027	docs/lab/paper/argument-nodes/C13.md:14-17:overlap-001	c	MG-800 (construct checks moved to E43/E59; owner: no participant study)
+R-IDEA-12028	docs/lab/paper/argument-nodes/C14.md:2-6:overlap-001	a:MG-647	-
+R-IDEA-12029	docs/lab/paper/argument-nodes/C15.md:5:overlap-001	a:MG-661	-
+R-IDEA-12030	docs/lab/paper/argument-nodes/C16.md:2; docs/lab/paper/argument-nodes/C16.md:19-20; docs/lab/paper/argument-nodes/C16.md:42; docs/lab/paper/argument-nodes/C03.md:6:overlap-001	a:MG-653	-
+R-IDEA-12031	docs/lab/paper/argument-nodes/C16.md:29-38:overlap-001	a:MG-650	-
+R-IDEA-12032	docs/lab/paper/argument-nodes/C17.md:11:overlap-001	a:MG-673	-
+R-IDEA-12033	docs/lab/paper/argument-nodes/C18.md:5-6:overlap-001	a:MG-746	-
+R-IDEA-12034	docs/lab/paper/argument-nodes/C19.md:12-13:overlap-001	b:new	-
+R-IDEA-12035	docs/lab/paper/argument-nodes/C19.md:17-18; docs/lab/paper/argument-nodes/C18.md:6:overlap-001	a:MG-792	-
+R-IDEA-12036	docs/lab/paper/argument-nodes/C20.md:3-5; docs/lab/paper/argument-nodes/C20.md:14-21:overlap-001	b:RP-222	-
+R-IDEA-12037	docs/lab/paper/argument-nodes/C20.md:4:overlap-001	c	propose: local Qwen repeatability (same prompt, seed, settings) as a research measurement with no id
+R-IDEA-12038	docs/lab/paper/exp/x8-plan.md:1-75:overlap-001	a:RP-164	-
+R-IDEA-12039	docs/lab/paper/exp/x8-plan.md:49-58:overlap-001	b:new	-
+R-IDEA-12040	docs/lab/paper/v2/decision-rules.md:1-130:overlap-001	a:RP-184	-
+R-IDEA-12041	docs/lab/paper/v2/paid-supplement-row-draft.md:13-41:overlap-001	b:RP-031	-
+R-IDEA-12042	docs/lab/paper/v2/reproduction-rules.md:1-69:overlap-001	b:RP-222	-
+R-IDEA-12043	docs/lab/paper/v2/reproduction-rules.md:56:overlap-001	c	-
+R-IDEA-12044	docs/lab/paper/v2/reproduction-rules.md:35; docs/lab/paper/v2/reproduction-rules.md:40-49:overlap-001	a:MG-898	-
+R-IDEA-12045	docs/lab/paper/v2/reproduction-rules.md:74-77:overlap-001	b:MG-1012	-
+R-IDEA-12046	docs/lab/paper/argument-nodes/C01.md:35; docs/lab/paper/argument-nodes/C02.md:53-57; docs/lab/paper/argument-nodes/C17.md:32-33:overlap-001	c	propose: research refreshes the stale RP-104/RP-105 baselines (R-IDEA-7711)

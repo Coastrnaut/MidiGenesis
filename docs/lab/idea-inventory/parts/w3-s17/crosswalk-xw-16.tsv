@@ -1,0 +1,34 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-11700	docs/lab/research-review-audit/rev15-artifact-manifest.md:159-165; docs/lab/research-review-audit/rev15-fixture-scan.md:154-186; docs/lab/research-review-audit/rev15-artifact-manifest.md:261-266:w3-s17	b:MG-1094	-
+R-IDEA-11701	docs/lab/research-review-audit/rev15-artifact-manifest.md:166-169; docs/lab/research-review-audit/rev15-artifact-manifest.md:274; docs/lab/research-review-audit/rev15-artifact-manifest.md:276-289:w3-s17	c	propose: owner decision on recording provider terms version per paid key and local host terms (NS-15-3, READY O21)
+R-IDEA-11702	docs/lab/research-review-audit/rev15-artifact-manifest.md:234; docs/lab/research-review-audit/rev15-artifact-manifest.md:170-171; docs/lab/research-review-audit/rev15-fixture-scan.md:1-35; docs/lab/research-review-audit/rev15-fixture-scan.md:86-127; docs/lab/research-review-audit/rev15-fixture-scan.md:186-198:w3-s17	b:new	-
+R-IDEA-11703	docs/lab/research-review-audit/rev15-artifact-manifest.md:237; docs/lab/research-review-audit/rev15-artifact-manifest.md:275; docs/lab/research-review-audit/rev15-artifact-manifest.md:284-289:w3-s17	c	docs/lab/research-review-audit/study400-exploratory-design.md:748
+R-IDEA-11704	docs/lab/research-review-audit/rev15-artifact-manifest.md:243-259; docs/lab/research-review-audit/rev15-artifact-manifest.md:276; docs/lab/research-review-audit/rev15-artifact-manifest.md:287:w3-s17	c	docs/lab/research-review-audit/study400-readiness.md:84
+R-IDEA-11705	docs/lab/research-review-audit/rev15-artifact-manifest.md:211-216; docs/lab/research-review-audit/rev15-artifact-manifest.md:272; docs/lab/research-review-audit/rev15-artifact-manifest.md:291-297:w3-s17	c	-
+R-IDEA-11706	docs/lab/research-review-audit/rev16-pipeline-diagram.md:80; docs/lab/research-review-audit/rev16-pipeline-diagram.md:122-125; docs/lab/research-review-audit/rev16-pipeline-diagram.md:198-201:w3-s17	b:new	-
+R-IDEA-11707	docs/lab/research-review-audit/rev16-new-text.md:149; docs/lab/research-review-audit/rev16-pipeline-diagram.md:80; docs/lab/research-review-audit/rev16-pipeline-diagram.md:153-155; docs/lab/research-review-audit/rev16-placement-factcheck.md:88:w3-s17	b:new	-
+R-IDEA-11708	docs/lab/research-review-audit/rev16-new-text.md:149; docs/lab/research-review-audit/rev16-pipeline-diagram.md:83; docs/lab/research-review-audit/rev16-pipeline-diagram.md:136:w3-s17	b:MG-674	-
+R-IDEA-11709	docs/lab/research-review-audit/rev16-new-text.md:151; docs/lab/research-review-audit/rev16-placement-factcheck.md:89; docs/lab/research-review-audit/rev16-placement-factcheck.md:109:w3-s17	a:MG-673	-
+R-IDEA-11710	docs/lab/research-review-audit/rev16-new-text.md:154:w3-s17	b:new	-
+R-IDEA-11711	docs/lab/research-review-audit/rev16-new-text.md:153; docs/lab/research-review-audit/rev16-factcheck-recheck.md:32; docs/lab/research-review-audit/rev16-placement-factcheck.md:122:w3-s17	b:MG-775	-
+R-IDEA-11712	docs/lab/research-review-audit/rev16-new-text.md:51:w3-s17	b:new	-
+R-IDEA-11713	docs/lab/research-review-audit/rev16-new-text.md:109; docs/lab/research-review-audit/rev16-pipeline-diagram.md:86:w3-s17	b:MG-1091	-
+R-IDEA-11714	docs/lab/research-review-audit/rev16-pipeline-diagram.md:86; docs/lab/research-review-audit/rev16-pipeline-diagram.md:147-148:w3-s17	b:new	-
+R-IDEA-11715	docs/lab/research-review-audit/rev16-placement-factcheck.md:125:w3-s17	b:MG-1058	-
+R-IDEA-11716	docs/lab/research-review-audit/rev16-split-map.md:227-239; docs/lab/research-review-audit/rev16-split-log.md:210-214; docs/lab/research-review-audit/rev16-finish-log.md:44-63:w3-s17	b:new	-
+R-IDEA-11717	docs/lab/research-review-audit/rev16-split-map.md:201-207; docs/lab/research-review-audit/rev16-split-map.md:189-193:w3-s17	b:new	-
+R-IDEA-11718	docs/lab/research-review-audit/rev16-placement-extra.md:24-104; docs/lab/research-review-audit/rev16-split-map.md:586-589:w3-s17	c	RP-223 (moves deferred until after the runs and X06)
+R-IDEA-11719	docs/lab/research-review-audit/rev17-findings.csv:49-149; docs/lab/research-review-audit/rev18-reconciliation.md:94-117; docs/lab/research-review-audit/rev18-reconciliation.md:186-198:w3-s17	c	propose: research adds a per-request disposition table for the advisory review (C01-C20, R1-R4, sections 5-8)
+R-IDEA-11720	docs/lab/research-review-audit/rev17-findings.csv:56; docs/lab/research-review-audit/rev18-reconciliation.md:194:w3-s17	b:MG-1088	-
+R-IDEA-11721	docs/lab/research-review-audit/rev17-findings.csv:55; docs/lab/research-review-audit/rev17-findings.csv:57; docs/lab/research-review-audit/rev17-findings.csv:81-82:w3-s17	b:MG-775	-
+R-IDEA-11722	docs/lab/research-review-audit/rev17-findings.csv:103:w3-s17	c	-
+R-IDEA-11723	docs/lab/research-review-audit/rev17-delta-check.md:57; docs/lab/research-review-audit/rev17-leftover-fixes.md:28-37; docs/lab/research-review-audit/rev17-leftover-fixes.md:70-79; docs/lab/research-review-audit/rev17-leftovers.md:19:w3-s17	b:new	-
+R-IDEA-11724	docs/lab/research-review-audit/rev17-leftover-fixes.md:34; docs/lab/research-review-audit/rev17-leftover-fixes.md:36-39:w3-s17	b:new	-
+R-IDEA-11725	docs/lab/research-review-audit/rev18-reconciliation.md:60; docs/lab/research-review-audit/rev17-findings.csv:87-88; docs/lab/research-review-audit/rev17-findings.csv:141:w3-s17	b:MG-733	-
+R-IDEA-11726	docs/lab/research-review-audit/round8-amendments-study400.md:42-101:w3-s17	b:MG-1044	-
+R-IDEA-11727	docs/lab/research-review-audit/round8-amendments-study400.md:224-321:w3-s17	b:MG-1109	-
+R-IDEA-11728	docs/lab/research-review-audit/rp-200/f0-receipt-review.md:16-20:w3-s17	b:MG-1146	-
+R-IDEA-11729	docs/lab/research-review-audit/rp-200/f0-receipt-review.md:19; docs/lab/research-review-audit/rp-200/f0-receipt-review.md:25-27:w3-s17	b:MG-1134	-
+R-IDEA-11730	docs/lab/research-review-audit/rp-200/f0-receipt-review.md:1-46; docs/lab/research-review-audit/rp-201/b1-closure.md:1-22:w3-s17	a:RP-200	-
+R-IDEA-11731	docs/lab/research-review-audit/rp-031/fill-record.md:1-92; docs/lab/research-review-audit/rp-031/fill-record-deviation-001.md:30-194; docs/lab/research-review-audit/rp-031/fill-record-deviation-002.md:1-78; docs/lab/research-review-audit/rp-031/fill-record-deviation-003.md:1-7; docs/lab/research-review-audit/rp-031/skeleton-v2-record.md:1-76:w3-s17	b:RP-031	-
+R-IDEA-11732	docs/lab/research-review-audit/rp-189/merge-map.md:1-150; docs/lab/research-review-audit/rp-189/inventory.tsv:1-1424; docs/lab/research-review-audit/rp-189/registration-paths.txt:1-39:w3-s17	a:RP-189	-

@@ -1,0 +1,47 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-22400	docs/lab/paper/evidence/literature/review-round4-C12.json:177:w4-s24	b:new	-
+R-IDEA-22401	docs/lab/paper/evidence/literature/review-round4-C12.json:39,141,178,199:w4-s24	b:MG-1128	-
+R-IDEA-22402	docs/lab/paper/evidence/literature/review-round4-C12.json:141,177,199:w4-s24	b:MG-778	-
+R-IDEA-22403	docs/lab/paper/evidence/literature/review-round4-C12.json:148,181:w4-s24	b:new	-
+R-IDEA-22404	docs/lab/paper/evidence/literature/review-round4-C13.json:279,353,363:w4-s24	a:MG-781	-
+R-IDEA-22405	docs/lab/paper/evidence/literature/review-round4-C13.json:121,287,322:w4-s24	a:MG-780	-
+R-IDEA-22406	docs/lab/paper/evidence/literature/review-round4-C13.json:276,369:w4-s24	c	CLAUDE.md:53
+R-IDEA-22407	docs/lab/paper/evidence/literature/review-round4-C13.json:271,340:w4-s24	c	docs/lab/paper/v2/rc1-limitations-draft.md:79-84
+R-IDEA-22408	docs/lab/paper/evidence/literature/review-round4-C14.json:20,181,236:w4-s24	a:MG-647	-
+R-IDEA-22409	docs/lab/paper/evidence/literature/review-round4-C14.json:157,231,236:w4-s24	b:MG-782	-
+R-IDEA-22410	docs/lab/paper/evidence/literature/review-round4-C14.json:39,79,186:w4-s24	b:new	-
+R-IDEA-22411	docs/lab/paper/evidence/literature/review-round4-C14.json:93,194,240:w4-s24	a:MG-647	-
+R-IDEA-22412	docs/lab/paper/evidence/literature/review-round4-C15.json:161,206,209:w4-s24	b:MG-1070	-
+R-IDEA-22413	docs/lab/paper/evidence/literature/review-round4-C15.json:126,156,208:w4-s24	b:new	-
+R-IDEA-22414	docs/lab/paper/evidence/literature/review-round4-C16.json:226,269:w4-s24	a:MG-661	-
+R-IDEA-22415	docs/lab/paper/evidence/literature/review-round4-C16.json:240,251:w4-s24	a:MG-653	-
+R-IDEA-22416	docs/lab/paper/evidence/literature/review-round4-C16.json:118,215,225:w4-s24	b:MG-800	-
+R-IDEA-22417	docs/lab/paper/evidence/literature/review-round4-C16.json:85,205:w4-s24	c	docs/lab/eng-support/opportunities.md:1184
+R-IDEA-22418	docs/lab/paper/evidence/literature/review-round4-C17.json:111,250,281:w4-s24	a:MG-783	-
+R-IDEA-22419	docs/lab/paper/evidence/literature/review-round4-C17.json:192,245,293:w4-s24	b:new	-
+R-IDEA-22420	docs/lab/paper/evidence/literature/review-round4-C17.json:263,265,267:w4-s24	b:new	RP-025
+R-IDEA-22421	docs/lab/paper/evidence/literature/review-round4-C18.json:78,186,246:w4-s24	b:MG-792	-
+R-IDEA-22422	docs/lab/paper/evidence/literature/review-round4-C18.json:166,222:w4-s24	b:MG-770	-
+R-IDEA-22423	docs/lab/paper/evidence/literature/review-round4-C18.json:160,245:w4-s24	b:new	propose:find a symbolic counterpart for within-album palette consistency or state that the palette check is only motivated, not supported
+R-IDEA-22424	docs/lab/paper/evidence/literature/review-round4-C19.json:pretty 121,pretty 141,pretty 188:w4-s24	a:MG-669	-
+R-IDEA-22425	docs/lab/paper/evidence/literature/review-round4-C19.json:pretty 141,pretty 223:w4-s24	b:new	-
+R-IDEA-22426	docs/lab/paper/evidence/literature/review-round4-C19.json:pretty 118,pretty 143,pretty 223:w4-s24	a:MG-770	-
+R-IDEA-22427	docs/lab/paper/evidence/literature/review-round4-C20.json:323,449,450:w4-s24	b:new	-
+R-IDEA-22428	docs/lab/paper/evidence/literature/review-round4-C20.json:265,339:w4-s24	c	-
+R-IDEA-22429	docs/lab/paper/evidence/literature/review-round5-C01.json:242,314,318:w4-s24	b:new	-
+R-IDEA-22430	docs/lab/paper/evidence/literature/review-round5-C01.json:213,244,342:w4-s24	b:new	docs/lab/paper/candidate-studies.md:563
+R-IDEA-22431	docs/lab/paper/evidence/literature/review-round5-C02.json:220,291,381:w4-s24	b:new	-
+R-IDEA-22432	docs/lab/paper/evidence/literature/review-round5-C02.json:79,285,432:w4-s24	b:new	-
+R-IDEA-22433	docs/lab/paper/evidence/literature/review-round5-C03.json:133,146,227,246:w4-s24	a:RP-120	docs/lab/paper/evidence/literature/C03.json:1792
+R-IDEA-22434	docs/lab/paper/evidence/literature/review-round5-C03.json:134:w4-s24	c	CLAUDE.md:53
+R-IDEA-22435	docs/lab/paper/evidence/literature/review-round5-C04.json:39,299,304:w4-s24	b:new	docs/lab/paper/candidate-studies.md:565
+R-IDEA-22436	docs/lab/paper/evidence/literature/review-round5-C04.json:271,282:w4-s24	b:new	-
+R-IDEA-22437	docs/lab/paper/evidence/literature/review-round5-C05.json:20,302,328:w4-s24	b:MG-1059	-
+R-IDEA-22438	docs/lab/paper/evidence/literature/review-round5-C05.json:39,255:w4-s24	b:new	-
+R-IDEA-22439	docs/lab/paper/evidence/literature/review-round5-C05.json:60,270:w4-s24	b:new	-
+R-IDEA-22440	docs/lab/paper/evidence/literature/review-round5-C05.json:353:w4-s24	a:MG-803	-
+R-IDEA-22441	docs/lab/paper/evidence/literature/review-round5-C06.json:313,317,333:w4-s24	b:new	-
+R-IDEA-22442	docs/lab/paper/evidence/literature/review-round5-C06.json:339,357,369:w4-s24	a:MG-767	-
+R-IDEA-22443	docs/lab/paper/evidence/literature/review-round5-C06.json:22,96,409:w4-s24	a:MG-787	MG-787
+R-IDEA-22444	docs/lab/paper/evidence/literature/review-round5-C07.json:175,221:w4-s24	a:MG-655	-
+R-IDEA-22445	docs/lab/paper/evidence/literature/review-round5-C07.json:259:w4-s24	a:MG-775	-

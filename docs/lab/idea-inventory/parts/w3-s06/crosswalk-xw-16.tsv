@@ -1,0 +1,22 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-10600	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md:118-131; docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md:225; docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md:12-16:w3-s06	c	docs/lab/research-review-audit/agents-1210b/b174-h1-registration-v6.md:68-71
+R-IDEA-10601	docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md:105-117; docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md:66-75; docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md:40; docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md:49-75:w3-s06	c	docs/lab/research-review-audit/agents-1210b/b174-h1-registration-v6.md:18-24
+R-IDEA-10602	docs/lab/research-review-audit/agents-1210b/b22-post-run-backlog.md:99; docs/lab/research-review-audit/agents-1210b/b22-post-run-backlog.md:149:w3-s06	b:MG-1079	docs/lab/engineering/rounds/post-experiments-sweep.md:25
+R-IDEA-10603	docs/lab/research-review-audit/agents-1210b/b175-v6.9-readiness.md:63-68; docs/lab/research-review-audit/agents-1210b/b178/h1-lock-values-draft.md:64-67; docs/lab/research-review-audit/agents-1210b/b178/h1-lock-values-v2.md:85-88:w3-s06	c	propose: reword q9-rule-v3 and q9-cases-v3 at their next hashed revision
+R-IDEA-10604	docs/lab/research-review-audit/agents-1210b/b178/q9r-calibration-prep.md:89-93; docs/lab/research-review-audit/agents-1210b/b178/q9r-calibration-prep-v2.md:156-161; docs/lab/research-review-audit/agents-1210b/b183-h1-worksheet-check.md:85-89:w3-s06	c	docs/lab/research-review-audit/agents-1210b/b183-h1-worksheet-check.md:85-89
+R-IDEA-10605	docs/lab/research-review-audit/agents-1210b/b197-v7.1-readiness.md:101-103:w3-s06	c	-
+R-IDEA-10606	docs/lab/research-review-audit/agents-1210b/b20-offline-entries-integrity.md:120-123:w3-s06	c	propose: back up worktree-only experiment song folders before any worktree removal
+R-IDEA-10607	docs/lab/research-review-audit/agents-1210b/b20-offline-entries-integrity.md:124-133; docs/lab/research-review-audit/agents-1210b/b22-post-run-backlog.md:62:w3-s06	b:MG-1151	-
+R-IDEA-10608	docs/lab/research-review-audit/agents-1210b/b22-post-run-backlog.md:92:w3-s06	b:new	-
+R-IDEA-10609	docs/lab/research-review-audit/agents-1210b/b22-post-run-backlog.md:112:w3-s06	c	propose: record-keeping rules for deviation numbering, one amendment place per study and a shorter rulings format
+R-IDEA-10610	docs/lab/research-review-audit/agents-1210b/b22-post-run-backlog.md:47; docs/lab/research-review-audit/agents-1210b/b22-post-run-backlog.md:153:w3-s06	c	docs/lab/research-review-audit/agents-1210b/b22-post-run-backlog.md:47
+R-IDEA-10611	docs/lab/research-review-audit/agents-1210b/b22-post-run-backlog.md:94; docs/lab/research-review-audit/agents-1210b/b22-post-run-backlog.md:50:w3-s06	b:new	-
+R-IDEA-10612	docs/lab/research-review-audit/agents-1210b/b22-post-run-backlog.md:95:w3-s06	c	-
+R-IDEA-10613	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md:260-275; docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md:283-285:w3-s06	a:MG-1140	-
+R-IDEA-10614	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md:276-282:w3-s06	b:MG-1140	-
+R-IDEA-10615	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md:208-219:w3-s06	c	propose: open listening-method questions stay research notes with no study
+R-IDEA-10616	docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md:289-312:w3-s06	c	propose: research registers the listening-method sources in SOURCES.md before citing them
+R-IDEA-10617	docs/lab/research-review-audit/agents-1210b/b3-literature-tool-use-music.md:332-357:w3-s06	c	propose: tools-on vs tools-off design rules go into the next study design text
+R-IDEA-10618	docs/lab/research-review-audit/agents-1210b/b3-literature-tool-use-music.md:316-330; docs/lab/research-review-audit/agents-1210b/b3-literature-tool-use-music.md:359-378:w3-s06	c	propose: research registers the tool-use literature and narrows the C05 wording
+R-IDEA-10619	docs/lab/research-review-audit/agents-1210b/b31/README.md:1-60:w3-s06	b:new	-
+R-IDEA-10620	docs/lab/research-review-audit/agents-1210b/b33-e31-notes-rulings-draft.md:105-108:w3-s06	b:new	-

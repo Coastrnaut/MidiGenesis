@@ -1,0 +1,34 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-11400	docs/lab/research-review-audit/rev-tonight-redteam.md:76-84:w3-s14	b:new	-
+R-IDEA-11401	docs/lab/research-review-audit/rev-status-2026-12-09.md:372-377;docs/lab/research-review-audit/rev-tonight-redteam.md:149-153:w3-s14	b:new	-
+R-IDEA-11402	docs/lab/research-review-audit/rev-tonight-redteam.md:197-198,112-123:w3-s14	b:new	-
+R-IDEA-11403	docs/lab/research-review-audit/rev-tonight-redteam.md:86-96:w3-s14	b:new	-
+R-IDEA-11404	docs/lab/research-review-audit/rev-tonight-redteam.md:158-165;docs/lab/research-review-audit/rev-status-2026-12-09.md:82,214:w3-s14	b:MG-1129	-
+R-IDEA-11405	docs/lab/research-review-audit/rev02-fixes-C10.md:37:w3-s14	b:new	-
+R-IDEA-11406	docs/lab/research-review-audit/rev02-fixes-C09.md:31:w3-s14	b:new	-
+R-IDEA-11407	docs/lab/research-review-audit/rev02-fixes-C11.md:32:w3-s14	b:new	propose:decide whether the paper reports cost per accepted song with local compute, a latency distribution and dated prices
+R-IDEA-8059	docs/lab/research-review-audit/rev-status-2026-12-09.md:69-360,1-377 (this slice, full read including the 2026-12-10 addendum 361-377):w3-s14	c	-
+R-IDEA-7584	docs/lab/paper/reviews.md:355,395-397,546;docs/lab/research-review-audit/rev-status-2026-12-09.md:89,309;docs/lab/research-review-audit/rev02-source-audit.md:194:w3-s14	a:RP-188	RP-188
+R-IDEA-10722	docs/lab/research-review-audit/agents-1210b/b42-owner-decision-packet.md:40,226-246;docs/lab/research-review-audit/rev-status-2026-12-09.md:227,300:w3-s14	b:new	propose:record the owner's answer on the narrower checked literature scope at X06 sign-off
+R-IDEA-7602	docs/lab/paper/reviews.md:293-294;docs/lab/research-review-audit/rev-status-2026-12-09.md:213:w3-s14	b:RP-190	RP-190
+R-IDEA-6547	docs/lab/agents/steering/round7-research-design.md:14,26;docs/lab/research-review-audit/rev02-fixes-C03.md:30;docs/lab/research-review-audit/rev-status-2026-12-09.md:82,214:w3-s14	b:MG-1102	MG-1102
+R-IDEA-8056	docs/lab/research-review-audit/rev01-archive-reconciliation.md:68-100;docs/lab/research-review-audit/rev-status-2026-12-09.md:73:w3-s14	b:new	-
+R-IDEA-8058	docs/lab/research-review-audit/rev-tonight-redteam.md:131-140:w3-s14	b:new	-
+R-IDEA-8000	docs/lab/research-review-audit/rev02-fixes-C01.md:3-26;docs/lab/research-review-audit/rev02-fixes-C03.md:3-27;docs/lab/research-review-audit/rev02-fixes-C09.md:3-20;docs/lab/research-review-audit/rev02-fixes-C10.md:3-27;docs/lab/research-review-audit/rev02-fixes-C11.md:3-25;docs/lab/research-review-audit/rev02-fixes-C12.md:3-35;docs/lab/research-review-audit/rev02-fixes-C13.md:2-28;docs/lab/research-review-audit/rev02-fixes-C17.md:3-25;docs/lab/research-review-audit/rev02-fixes-C18.md:3-24;docs/lab/research-review-audit/rev02-fixes-C19.md:3-23;docs/lab/research-review-audit/rev02-fixes-C20.md:3-30:w3-s14	c	-
+R-IDEA-8001	docs/lab/research-review-audit/rev02-fixes-C01.md:27-33;docs/lab/research-review-audit/rev02-fixes-C03.md:29-33;docs/lab/research-review-audit/rev02-fixes-C09.md:24-31;docs/lab/research-review-audit/rev02-fixes-C10.md:34-40;docs/lab/research-review-audit/rev02-fixes-C11.md:27-33;docs/lab/research-review-audit/rev02-fixes-C12.md:38-43;docs/lab/research-review-audit/rev02-fixes-C13.md:30-33;docs/lab/research-review-audit/rev02-fixes-C17.md:27-31;docs/lab/research-review-audit/rev02-fixes-C18.md:26-30;docs/lab/research-review-audit/rev02-fixes-C19.md:25-29;docs/lab/research-review-audit/rev02-fixes-C20.md:32-36;docs/lab/research-review-audit/rev02-source-audit.md:113-147:w3-s14	a:RP-188	-
+R-IDEA-7433	docs/lab/paper/assertionoutline.md:347,470,476;docs/lab/research-review-audit/rev02-fixes-C09.md:30:w3-s14	b:new	propose:register a measurement of draft promotion under interleaved edits or record it as out of scope
+R-IDEA-7340	docs/lab/paper/manuscript.md:330,1607,1620-1621,1747;docs/lab/research-review-audit/rev02-fixes-C10.md:36;docs/lab/research-review-audit/rev02-source-audit.md:192;docs/lab/research-review-audit/rev05-manuscript-edits.json:165-170,201-206:w3-s14	b:MG-779	-
+R-IDEA-6213	docs/lab/reference/guides/privacy-security.md:90-121,235-243;docs/lab/research-review-audit/rev02-fixes-C10.md:39:w3-s14	c	-
+R-IDEA-7530	docs/lab/paper/counterarguments.md:369,374,375;docs/lab/research-review-audit/rev02-fixes-C11.md:31:w3-s14	b:new	-
+R-IDEA-7450	docs/lab/paper/assertionoutline.md:588,595;docs/lab/research-review-audit/rev02-fixes-C11.md:33:w3-s14	b:MG-1128	-
+R-IDEA-0062	docs/lab/round7/run-readiness-matrix-2026-12-08.md:75;docs/lab/round7/study-draft.md:107-110;docs/lab/research-review-audit/rev02-fixes-C12.md:40:w3-s14	b:new	-
+R-IDEA-4174	docs/lab/round6/paper-code-mismatches.md:245-252;docs/lab/research-review-audit/rev02-fixes-C12.md:42;docs/lab/research-review-audit/rev02-source-audit.md:191:w3-s14	c	-
+R-IDEA-11001	docs/lab/research-review-audit/agents-1210b/b9-fullsong-route-handoff.md:172-187;docs/lab/research-review-audit/rev02-fixes-C12.md:43:w3-s14	b:MG-1134	-
+R-IDEA-7351	docs/lab/paper/manuscript.md:1268-1272;docs/lab/research-review-audit/rev02-fixes-C20.md:33;docs/lab/research-review-audit/rev05-manuscript-edits.json:195-200:w3-s14	b:new	-
+R-IDEA-8060	docs/lab/research-review-audit/rev02-source-audit.md:1-195:w3-s14	c	-
+R-IDEA-7615	docs/lab/paper/reviews.md:108-110;docs/lab/research-review-audit/rev02-source-audit.md:188-193:w3-s14	c	MG-779
+R-IDEA-7618	docs/lab/paper/reviews.md:128-178,143-152,492-501;docs/lab/research-review-audit/rev05-manuscript-edits.json:1-241:w3-s14	c	-
+R-IDEA-7844	docs/lab/paper/archive/review-wave1/systems.md:74-82,149;docs/lab/paper/archive/review-wave1/objections.md:58;docs/lab/research-review-audit/rev05-manuscript-edits.json:141-146,207-212:w3-s14	b:new	-
+R-IDEA-4146	docs/lab/round6/inventory.md:692-694;docs/lab/research-review-audit/rev05-manuscript-edits.json:177-182,219-224:w3-s14	b:new	propose:decide whether a real second-machine archive transfer is run or stated as a limitation
+R-IDEA-7751	docs/lab/research-review-audit/rev02-link-verdicts.csv:106:w3-s14	a:MG-674	-
+R-IDEA-7095	docs/lab/research-review-audit/rev02-link-verdicts.csv:134:w3-s14	a:MG-775	-
