@@ -5,7 +5,7 @@ files read in full. 17 PNGs are binary. One file was read only in part: ux/inven
 line by line). The 14 SVG wireframes were read as text nodes only.
 ideas.tsv: 617 rows (IDEA-5000..5667, gaps where 51 duplicates across the six reader chunks were folded into the
 first row; every folded row's sources and evidence are kept on the surviving row).
-By status: 147 implemented without a code line, plus the implemented rows that cite code; 7 ledgered; 60 partly done;
+By status: 362 implemented (215 with a code line, 147 without); 7 ledgered; 60 partly done;
 158 missing; 30 rejected or superseded.
 Second-pass columns (ledger, planning, code, verified_where, verified_strength, open_spec_checked) are filled on every
 row not "implemented, code cited". The ledger and planning matches are keyword searches and are marked unreviewed.
