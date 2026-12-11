@@ -20,6 +20,30 @@ build-input reader row for `.github/workflows/windows-ci.yml` per-shard JUnit ou
 **Core rule**: the adapter only reads test results that product CI already produced. It never runs, builds, registers or
 relabels a test, never changes CTest labels or properties, and never changes the original result files.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where is the mapping file and what does one line look like? → A: `manual/trace/test-map.tsv`, first line
+  `# version N`, then one line per test key: `configuration<TAB>CTest test name<TAB>assertion id or -<TAB>requirement
+  ids separated by commas<TAB>note`. Requirement ids use the MG-1171 id form. The version number goes up by one in the
+  same commit as any change to the column layout; ordinary line edits keep it.
+- Q: How does the docs job get the result files of one exact run? → A: The run id is written by hand in
+  `manual/trace/run.txt`. A separate, named `fetch-results` step of the docs CI job downloads only that run's JUnit and
+  manifest artifacts from this repository's own CI into `build/docs-inputs/run-<id>/` (on the MG-1173 input
+  allowlist). The build step itself never downloads. Locally an author passes a results folder with `--results DIR`.
+- Q: When is a result "stale"? → A: When the run's revision is not the commit being built. The view shows both
+  revisions and how many commits the run is behind; it never hides the age.
+- Q: Which program reads the results, and with what limits? → A: A read-only `trace` step of the MG-1172 docs command
+  (`python -I manual/_env/docs.py trace`). It refuses any result file over 50 MiB or with a document type or entity
+  declaration, and copies what it keeps into `build/docs-inputs/derived/` before reading; originals are never opened
+  for writing.
+- Q: What does the pilot of Sphinx-Test-Reports use, and who judges it? → A: The planted fixtures of FR-009 plus one
+  real result set; research's RP-228 criteria decide pass or fail, and the result is recorded in this feature's
+  evidence and in RP-228.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are documentation authors who link requirements to the tests that verify them, reviewers who read the
@@ -106,20 +130,22 @@ MG-1172 gains the tool only on pass.
 
 ### Functional Requirements
 
-- **FR-001**: The repository MUST hold one versioned mapping file whose lines each map one stable test key
+- **FR-001**: The repository MUST hold one versioned mapping file (`manual/trace/test-map.tsv`, `# version N` first
+  line) whose lines each map one stable test key
   (configuration + CTest test name + assertion id where one applies) to one or more requirement ids.
 - **FR-002**: The feature MUST NOT change any CTest registration, label or property, any CMake file or any test source.
-- **FR-003**: The adapter MUST read only the JUnit result files and manifest summaries of one exact product CI run named
-  by its run id, copied into the docs input folder; it MUST NOT run, build or schedule any test.
+- **FR-003**: The adapter (`docs.py trace`) MUST read only the JUnit result files and manifest summaries of one exact
+  product CI run named by its run id in `manual/trace/run.txt`, fetched by the separate `fetch-results` step into
+  `build/docs-inputs/run-<id>/` (or given locally with `--results DIR`); it MUST NOT run, build or schedule any test.
 - **FR-004**: The adapter MUST work on a derived copy and MUST leave the original result files byte-identical.
 - **FR-005**: The adapter MUST report: a mapping line with an unknown test key, a mapping line with an unknown
   requirement id, a duplicate mapping line, two results for one key in one run, and a result file whose revision,
   configuration or source does not match its manifest.
 - **FR-006**: For each mapped test the view MUST show one of passed, failed, skipped, disabled, retried, unknown,
-  unavailable (no result in the run) or stale (result older than the manual's revision), with the run's revision and
+  unavailable (no result in the run) or stale (the run's revision is not the commit being built; the view shows both
+  revisions and how many commits behind), with the run's revision and
   configuration; unavailable and stale MUST never be shown as passed.
-- **FR-007**: The adapter MUST read result files with a bounded, safe reader that refuses external entities and
-  oversized input, and MUST strip absolute paths and captured output from anything shown.
+- **FR-007**: The adapter MUST refuse any result file over 50 MiB or with a document type or entity declaration, and MUST strip absolute paths and captured output from anything shown.
 - **FR-008**: Sphinx-Test-Reports MUST be added to the MG-1172 lock only after its fixture pilot passes RP-228's
   criteria; the pilot result MUST be recorded either way.
 - **FR-009**: The feature MUST ship planted fixtures for: an unmapped (unknown) test key, an unknown requirement id, a
