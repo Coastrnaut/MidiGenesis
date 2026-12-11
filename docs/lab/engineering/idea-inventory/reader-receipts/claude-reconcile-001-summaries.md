@@ -95,3 +95,7 @@ Outcomes: agree 26, claude-only 0, codex-only 0, conflict 0.
 Conflicts: none.
 
 Seal: 1164 rows over 1126 paths; agree 543, claude-only 7, codex-only 612, conflict 2.
+
+c-subtype pass 001 (claude-c-subtypes-001.tsv): 468 c findings (132 engineering, 336 Codex).
+Subtypes: c-research 224, c-theme 43, c-none 201.
+Residuals: 84 (a 17, b 52, c 15); CX013-0299 splits into R-IDEA-30301..30337; shared residuals cover duplicate findings.
