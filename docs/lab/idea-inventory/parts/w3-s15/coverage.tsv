@@ -1,0 +1,8 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/research-review-audit/rev06-16-internal-paper-plan.md	39682	ccf4691ce485bba62d2780e88226c8b045029ad5ccdb4dfb84dbea8ebb65b4a4	yes	14
+docs/lab/research-review-audit/rev06-leftovers-log.md	4392	5c88f6e456ea3e5eacffe3a2b5325415e5dce41946f6f18f442ef578ea5cb4d4	yes	4
+docs/lab/research-review-audit/rev06-manuscript-edits.md	31255	0657aea741adb20adf37dcb5d26505bfb5dfc1207406edcaefe722f9153205a1	yes	10
+docs/lab/research-review-audit/rev07-matrix-check.csv	30548	ba4edcc4cc2a16a15a513f19812c87d53789c1663446e08c3572a8c115794614	yes	1
+docs/lab/research-review-audit/rev08-manuscript-edits.json	4154	3028f5225c7af86a832c7b02532500ad82cabdceda076a830290f6ec641f065a	yes	2
+docs/lab/research-review-audit/rev08-toulmin.json	469184	196b40299ab35703ac12ccfc86448e555da461cc859088414120072d2bf4a8ea	no (lines 1-140 read raw; for all 20 claims and 80 reasons: claim_note, edits, id, disposition, class, proposition, falsifier; all 527 contrary-check verdicts and the notes of all 66 non-accurate ones; warrant, assumptions, counterexample, scope, relevance, dependence read only for C01-R1 and part of C01-R2)	15
+docs/lab/research-review-audit/rev09-evidence-separation.csv	30007	39a0b8ef64c4c3179d836ad90152da78349c0574a9ec6b22fda1cc72e620ab3a	yes	4
