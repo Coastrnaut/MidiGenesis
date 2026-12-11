@@ -117,6 +117,8 @@ the same blob hash.
 - Readers inside gated spec folders and ledger records: never edited; they resolve through the path map.
 - Research renames (RP-234, RP-237) not yet landed: the engineering repoint for them lands in the same gated change as
   the research rename; until then those 64 readers are listed, not edited.
+- A moved record that cites another moved record: a frozen citation (inside the history folder), never edited,
+  resolved through the path map.
 - Holdout paths: never read, listed or moved.
 
 ## Requirements *(mandatory)*
@@ -125,11 +127,14 @@ the same blob hash.
 
 - **FR-001**: A move table MUST list every tracked file under `docs/lab/engineering/rounds/` with its decision
   (`move` or `stay`), its new path, and for `stay` its reason (`registration`, `hash-pinned`).
-- **FR-002**: A file MUST stay when it is a registration path or when its path appears together with its hash in a
-  committed record; every other file MUST move.
+- **FR-002**: A file MUST stay when it is a registration path or is hash-pinned: its path and its sha256 or blob hash
+  appear together (on one line or in one JSON object) in a committed file. A citation by path alone does not pin a
+  file; it resolves through the path map. Every other file MUST move. (This is less strict than RP-237, where any
+  spec or ledger citation pins a record; under that rule 647 of the 685 engineering files would stay.)
 - **FR-003**: Moved files MUST go to `docs/lab/engineering/history/`, keeping their path below
   `docs/lab/engineering/rounds/`, with one README that says what each part is and why it is
-  kept; each move MUST keep the file's bytes (blob hash unchanged) and be done with history-preserving moves.
+  kept (one section per subfolder: `archive`, `round2`..`round8`, `post-experiments-sweep.md`, with dates and what
+  each holds); each move MUST keep the file's bytes (blob hash unchanged) and be done with history-preserving moves.
 - **FR-004**: Every move MUST be appended to `docs/lab/history-words/engineering-path-map.tsv` (`old_path new_path
   MG-1195`).
 - **FR-005**: Every live reader (code, tests, scripts, build files, living docs) of a moved path MUST be repointed in
@@ -138,12 +143,18 @@ the same blob hash.
   reason, and pointing to the history folder.
 - **FR-007**: The dangling-reader check (MG-1053 links plus MG-1006 docs-read trace) MUST report 0 dangling readers,
   MUST resolve citations in frozen records (text in `specs/`, `.autonomy/` and the history folder) through the path map, and MUST fail on a planted dangling `docs/lab`
-  reader; the planted case MUST be a registered test.
+  reader; the planted case MUST be the registered test `governance.history_dangling_reader_planted`, which passes
+  only when the check fails and names the planted reader.
 - **FR-008**: The 64 engineering readers of research paths renamed by RP-234 and RP-237 MUST be repointed in the same
-  gated change as each research rename, using research's rename table.
+  gated change as each research rename (the research rename and the reader repoint are both in the revision one batch
+  gate records), using research's rename table.
 - **FR-009**: The registration list MUST stay byte-identical (`mg_ledger registration-unchanged` passes) and
   `mg_ledger validate`, `evidence` and `owner-review` outputs MUST stay identical.
 - **FR-010**: No holdout path MUST be read, listed or moved.
+- **FR-011**: The moves, the path-map rows and the live-reader repoints MUST land in one commit; if the dangling-reader
+  check fails on it, the commit is not merged (nothing is left half moved).
+- **FR-012**: Evidence MUST be written to the spec folder's `evidence/`: `move-table.tsv`, `readers.tsv`,
+  `research-readers.tsv`, and before and after captures of `validate`, `evidence` and `owner-review`.
 
 ### Key Entities
 
@@ -156,7 +167,8 @@ the same blob hash.
 
 - **SC-001**: 100% of moved files keep their blob hash; 0 registration paths changed.
 - **SC-002**: 0 dangling readers; the planted-reader test fails as expected (the test passes by seeing the failure).
-- **SC-003**: 100% of old paths cited by frozen records resolve through the path map.
+- **SC-003**: 100% of old paths found by a text search of `specs/`, `.autonomy/` and the history folder resolve
+  through the path map to a file with the same blob hash.
 - **SC-004**: `validate`, `evidence` and `owner-review` outputs identical before and after.
 
 ## Assumptions
