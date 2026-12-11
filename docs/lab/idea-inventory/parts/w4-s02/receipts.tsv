@@ -1,0 +1,2 @@
+pin	path	blob	line_ranges_read	interpretation	ideas
+f91f77541	docs/lab/paper/evidence/literature/C02.json	1be1585510039ef13c764ba9a64e57194757a3be	1-200; 201-400; 401-560; 561-720; 721-880; 881-1030; 1031-1180; 1181-1320; 1321-1450; 1451-1489; 1490-1560; 1561-1570; 1571-1600; 1601-1698 (file is already multi-line JSON, no reformat needed; long lines read in full)	Literature evidence record for claim C02 (hierarchical plans and long-form structure): four reasons with links, contrary entries, red-team and review responses, wording log.	R-IDEA-20200..R-IDEA-20209
