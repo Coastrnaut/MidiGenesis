@@ -17,6 +17,25 @@ has a per-lane density budget (notes per beat) that thins notes above the budget
 (`src/generators/rhythm_arrangement.cpp`); `arrangement.density` reports notes per beat per section; the
 keyboard task-path tests exist (`tests/gui/test_access_task_paths.cpp`).
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: What is "one step" of the density budget? → A: The selected lanes' notes-per-beat budget is multiplied by 0.75
+  and rounded down, never below 1 note per beat; the factor is one constant shown in the help text.
+- Q: Where is the owner approval kept? → A: A committed file `docs/lab/engineering/owner-tools/approvals/more-space.json`
+  (`control`, `label`, `mapping`, `approver`, `date`) read at build time into a compiled-in flag; no runtime file read.
+- Q: Where are the owner task sessions recorded? → A: `docs/lab/engineering/owner-tools/sessions/<yyyymmdd>-<task>.md`
+  with a fixed field list, checked by `mg_repo_check owner-sessions` registered as `governance.owner_sessions` (+
+  `_selftest`); the summary report is `docs/lab/engineering/owner-tools/sessions/README.md`.
+- Q: Which shell gets the control? → A: Studio 2.0 (`studio_shell.cpp`) at the Standard and Pro levels, in the
+  selection context menu and the command palette; the classic window is unchanged (planning note §9 Q1).
+- Q: How is "an agent must not write a human session" enforced? → A: Each session file carries `recorded_by: person`
+  and the commit that adds it names the owner as author in its message; the check refuses `recorded_by` values other
+  than `person` and any file whose text says it was simulated or generated.
+
 ## User Scenarios & Testing *(mandatory)*
 
 Users: a musician who wants a busy passage to breathe without learning the density settings, and the owner, who runs
@@ -98,7 +117,9 @@ marked as performed by an agent is refused.
 
 ### Functional Requirements
 
-- **FR-001**: A "More space" control MUST lower the per-lane density budget one step for the selected bars only and
+- **FR-001**: A "More space" control (Studio 2.0, Standard and Pro levels, selection context menu and command palette)
+  MUST lower the per-lane density budget one step (budget x 0.75 rounded down, minimum 1 note per beat) for the
+  selected bars only and
   produce a staged proposal through the workspace service; it never edits notes directly.
 - **FR-002**: The proposal MUST show, per track, the notes to remove (bar, beat, pitch name, length) and before/after
   note counts; the shown list MUST equal the difference computed from the before and after scores by the independent
@@ -110,9 +131,11 @@ marked as performed by an agent is refused.
   expectation.
 - **FR-007**: The control MUST be reachable by keyboard, have an accessible name and keep focus order; the existing
   naming, focus and task-path tests MUST cover it.
-- **FR-008**: The control MUST be present only when an owner approval record exists naming its label and mapping.
+- **FR-008**: The control MUST be present only when the owner approval record
+  `docs/lab/engineering/owner-tools/approvals/more-space.json` exists at build time naming its label and mapping.
 - **FR-009**: Owner task sessions MUST be recorded with date, person label, task, time, completed, help needed, files
-  kept, friction and next improvement; paths nobody ran MUST say "not run"; an agent MUST NOT write a human session.
+  kept, friction and next improvement; paths nobody ran MUST say "not run"; an agent MUST NOT write a human session. Session files live in
+  `docs/lab/engineering/owner-tools/sessions/` and are checked by `governance.owner_sessions`.
 - **FR-010**: Automated and human results MUST be reported in separate sections; no counts, quotas or success targets
   for people.
 - **FR-011**: The feature MUST make no provider call and no network connection.
