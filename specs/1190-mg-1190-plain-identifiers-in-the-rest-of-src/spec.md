@@ -92,6 +92,8 @@ keep their bytes; a rename of any of them needs a versioned migration that still
 
 - Help text is also the source of the generated command catalog (`docs/lab/reference/cli/command-catalog.md`): a help
   text change regenerates that page in the same change (its check `governance.r6_studio_catalog_docs` stays green).
+- A help string is copied word for word into a test's committed expected output (other than the catalog page): it is
+  kept unchanged with reason `persisted`, so no expected file other than the catalog page changes (FR-007).
 - `round4` (and MG-1189's `pyRound6`/`round6`) are other-meaning uses: listed, not renamed.
 - The listening label and the default build branch name in `studio_listen.cpp` are written into listening records and
   name a real branch: kept as persisted (their reason in the kept list is `persisted`).
@@ -106,7 +108,8 @@ keep their bytes; a rename of any of them needs a versioned migration that still
 - **FR-001**: The area MUST be every tracked file under the `src/` folders listed in Input (all of `src/` except
   MG-1189's seven core folders), including the CMake files under `src/` (`src/CMakeLists.txt`, `src/cli_ws/CMakeLists.txt`,
   `src/cli/studio/studio_sources.cmake`).
-- **FR-002**: The rules of MG-1189 MUST apply unchanged: identifiers with a round word renamed with every user and no
+- **FR-002**: The rules of MG-1189 (its spec FR-002..FR-005, FR-010 and FR-012 and its `contracts/comment-rules.md`)
+  MUST apply unchanged: identifiers with a round word renamed with every user and no
   alias; history comments reworded keeping the MG id; round-prefixed plan ids dropped beside an MG id, else kept as
   `plan-id`; persisted strings kept or migrated with a versioned migration and a load test; test-name and dated-path
   lines kept for MG-1165 and MG-1195; other-meaning uses added to the other-meaning list.
@@ -137,7 +140,9 @@ keep their bytes; a rename of any of them needs a versioned migration that still
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 0 live round-word history comments, help phrases and identifiers in the area outside the kept lines.
+- **SC-001**: 0 live round-word history comments, help phrases and identifiers in the area outside the kept lines:
+  the inventory `--summary` live lines for the area equal the rows of `evidence/kept-lines.tsv` not marked
+  `other-meaning`.
 - **SC-002**: 0 differences between the command, option and tool name lists before and after.
 - **SC-003**: Test count and names identical before and after.
 - **SC-004**: 100% of golden, schema and old-project load tests pass with no expected file changed except the
