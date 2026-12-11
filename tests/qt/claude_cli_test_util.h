@@ -8,7 +8,9 @@
 #include <QString>
 #include <QStringList>
 
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/qt/claude_cli.h"
 
 namespace mg::test::cli {
 
@@ -26,6 +28,14 @@ inline mg::Json readJson(const QString& path) {
     const QByteArray b = readAll(path);
     auto r = mg::Json::parse(std::string_view(b.constData(), static_cast<std::size_t>(b.size())));
     return r.ok() ? r.value() : mg::Json();
+}
+
+// The test process environment without API-key variables (MG-1209), so the fake runs pass the auth preflight on any
+// developer machine; tests that plant such variables set their own environment source.
+inline mg::ai::EnvMap cleanEnvironment() {
+    mg::ai::EnvMap m = mg::qt::processEnvironmentMap();
+    for (auto it = m.begin(); it != m.end();) it = mg::ai::isApiKeyVariable(it->first) ? m.erase(it) : std::next(it);
+    return m;
 }
 
 struct FakeRun {

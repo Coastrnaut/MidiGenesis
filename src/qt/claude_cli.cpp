@@ -6,10 +6,17 @@
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QDateTime>
 #include <QFileInfo>
+#include <QMutex>
+#include <QMutexLocker>
 #include <QProcess>
 #include <QProcessEnvironment>
+#include <QStandardPaths>
 #include <QTemporaryDir>
+
+#include <map>
+#include <tuple>
 
 namespace mg::qt {
 
@@ -33,6 +40,33 @@ EnvMap processEnvironmentMap() {
     const QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     for (const QString& k : env.keys()) m[k.toStdString()] = env.value(k).toStdString();
     return m;
+}
+
+std::string cliBinarySha256(const QString& program) {
+    // MG-1209: hashes only the program file (never a settings or credential file); cached by path, size and mtime.
+    QString path = program;
+    if (!QFileInfo(path).isAbsolute() || !QFileInfo::exists(path)) {
+        const QString found = QStandardPaths::findExecutable(program);
+        if (!found.isEmpty()) path = found;
+    }
+    const QFileInfo fi(path);
+    if (!fi.isFile()) return {};
+    using Key = std::tuple<QString, qint64, qint64>;
+    static QMutex mutex;
+    static std::map<Key, std::string> cache;
+    const Key key{fi.absoluteFilePath(), fi.size(), fi.lastModified().toMSecsSinceEpoch()};
+    {
+        QMutexLocker lock(&mutex);
+        if (auto it = cache.find(key); it != cache.end()) return it->second;
+    }
+    QFile f(fi.absoluteFilePath());
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    QCryptographicHash h(QCryptographicHash::Sha256);
+    if (!h.addData(&f)) return {};
+    std::string hex = h.result().toHex().toStdString();
+    QMutexLocker lock(&mutex);
+    cache[key] = hex;
+    return hex;
 }
 
 namespace {
@@ -69,6 +103,21 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     r.maxTurnsControl = built.args->maxTurnsControl;
     r.effortControl = built.args->effortControl;
 
+    // MG-1209: auth preflight after the argument checks, before the cell folder and the start (contracts/preflight.md).
+    const EnvMap parent = cfg.environmentSource ? cfg.environmentSource() : processEnvironmentMap();
+    r.binarySha256 = cliBinarySha256(cfg.program);
+    if (r.binarySha256.empty())
+        return refused(std::move(r), FailureKind::Unsupported, "cli.binary_unreadable",
+                       "the Claude Code program file could not be read; nothing was started");
+    const CliPreflight pre = cliAuthPreflight(parent, cfg.extraEnv, cfg.cliVersion, r.binarySha256);
+    r.preflightLog = pre.logLine;
+    if (!pre.ok) {
+        r.end = CliRunEnd::Refused;
+        r.failure = pre.failure;
+        return r;
+    }
+    r.authMode = pre.authMode;
+
     const QString root = cfg.workRoot.isEmpty() ? QDir::tempPath() : cfg.workRoot;
     if (insideGitRepository(root))
         return refused(std::move(r), FailureKind::PolicyRefused, "cli.cwd_in_repo",
@@ -82,7 +131,6 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         return refused(std::move(r), FailureKind::PolicyRefused, "cli.cwd_in_repo",
                        "the CLI cell folder lies inside a git repository; nothing was started");
 
-    const EnvMap parent = cfg.environmentSource ? cfg.environmentSource() : processEnvironmentMap();
     const EnvMap childEnv = buildCliEnvironment(parent, cfg.extraEnv, cfg.maxOutputTokens);
     QProcessEnvironment env;
     for (const auto& [k, v] : childEnv) {

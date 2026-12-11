@@ -26,6 +26,7 @@ ClaudeCodeCliConfig fakeCli(const QString& record, const char* fixtureName = "su
     c.run.programPrefixArgs = {fakeName()};
     c.run.timeoutMs = 20000;
     c.run.idleTimeoutMs = 10000;
+    c.run.environmentSource = cleanEnvironment;
     c.run.extraEnv = {{"FAKE_CLAUDE_RECORD", record.toStdString()},
                       {"FAKE_CLAUDE_FIXTURE", fixture(fixtureName).toStdString()},
                       {"FAKE_CLAUDE_MODE", "replay"}};

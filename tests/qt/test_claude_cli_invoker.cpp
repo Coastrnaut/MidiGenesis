@@ -28,6 +28,7 @@ ClaudeCliConfig fakeConfig(const QString& record, const char* fixtureName, const
     c.programPrefixArgs = {fakeName()};
     c.timeoutMs = 20000;
     c.idleTimeoutMs = 10000;
+    c.environmentSource = cleanEnvironment;
     c.extraEnv = {{"FAKE_CLAUDE_RECORD", record.toStdString()},
                   {"FAKE_CLAUDE_FIXTURE", fixture(fixtureName).toStdString()},
                   {"FAKE_CLAUDE_MODE", mode}};
@@ -82,28 +83,26 @@ private slots:
         for (const auto& a : r.args) QVERIFY(a.find("the user prompt") == std::string::npos);
     }
     void credentialVariablesNeverReachTheChild() {
+        // MG-1209 refuses API-key variables before the start (test_claude_cli_preflight); the MG-1206 filter still keeps
+        // every other credential-looking variable out of the child.
         QTemporaryDir tmp;
         const QString rec = tmp.filePath("r.json");
         ClaudeCliConfig c = fakeConfig(rec, "two_lines.jsonl");
         c.environmentSource = [] {
-            EnvMap m = processEnvironmentMap();
-            m["ANTHROPIC_API_KEY"] = "x-planted";
-            m["ANTHROPIC_BASE_URL"] = "https://planted.invalid";
-            m["ANTHROPIC_AUTH_TOKEN"] = "x-planted";
+            EnvMap m = cleanEnvironment();
             m["AWS_SECRET_ACCESS_KEY"] = "x-planted";
-            m["CLAUDE_CODE_USE_BEDROCK"] = "1";
             m["MY_SERVICE_TOKEN_SECRET"] = "x-planted";
+            m["OPENAI_API_KEY"] = "x-planted";
             m["MG_UNRELATED_VARIABLE"] = "x";
             return m;
         };
-        c.extraEnv["ANTHROPIC_API_KEY"] = "x-extra";        // a caller cannot add one either
+        c.extraEnv["GITHUB_API_KEY"] = "x-extra";            // a caller cannot add one either
         c.extraEnv["CLAUDE_CODE_DISABLE_CLAUDE_MDS"] = "0";  // nor override an isolation variable
         c.maxOutputTokens = 4096;
         const CliRunResult r = runClaudeCli(c, basicInvocation(), "p");
         QVERIFY2(r.failure.kind == FailureKind::None, r.failure.code.c_str());
         const Json env = readJson(rec)["env"];
-        for (const char* bad : {"ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL", "ANTHROPIC_AUTH_TOKEN", "AWS_SECRET_ACCESS_KEY",
-                                "CLAUDE_CODE_USE_BEDROCK", "MY_SERVICE_TOKEN_SECRET", "MG_UNRELATED_VARIABLE"})
+        for (const char* bad : {"AWS_SECRET_ACCESS_KEY", "MY_SERVICE_TOKEN_SECRET", "OPENAI_API_KEY", "GITHUB_API_KEY", "MG_UNRELATED_VARIABLE"})
             QVERIFY2(!env.contains(bad), bad);
         QVERIFY(!readAll(rec).contains("x-planted") && !readAll(rec).contains("x-extra"));
         for (const auto& [k, v] : cliIsolationVariables()) QCOMPARE(QString::fromStdString(env[k].asString()), QString::fromStdString(v));
@@ -229,7 +228,8 @@ private slots:
         c.programPrefixArgs.clear();
         c.workRoot = tmp.filePath("cells");
         const CliRunResult r = runClaudeCli(c, basicInvocation(), "p");
-        QCOMPARE(QString::fromStdString(r.failure.code), QString("cli.start_failed"));
+        // MG-1209: the program file is hashed before anything starts, so a missing program is refused there.
+        QCOMPARE(QString::fromStdString(r.failure.code), QString("cli.binary_unreadable"));
         QVERIFY(!r.started);
         QCOMPARE(QDir(c.workRoot).entryList(QDir::NoDotAndDotDot | QDir::AllEntries).size(), 0);
     }
