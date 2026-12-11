@@ -114,21 +114,31 @@ order), and each has the required fields; a planted missing receipt fails.
   output (same output hash).
 - **FR-002**: Tool outputs MUST NOT be cached or reused at any scope (across cells or within one); every call computes
   from its own cell's snapshot.
-- **FR-003**: A replay check MUST run on two disjoint fixture sets and MUST fail on a planted cross-cell cache hit.
+- **FR-003**: A replay check MUST run on two disjoint fixture sets (no snapshot revision hash shared between the sets)
+  and MUST fail on a planted cross-cell cache hit.
 - **FR-004**: Running the MG-1145 census twice on one build MUST give byte-equal documents (census replay).
 - **FR-005**: A scripted GEN mock MUST exist that, in the T arm on the F16 form, calls a tool, uses its output and
   answers inside N = 3 requests per attempt with the MG-1101 final turn counted.
 - **FR-006**: A mock F16 run of the T arm MUST report "complete" only when 16 of 16 windows are model-written and
-  accepted within the frozen repairs; any lower
+  accepted within the frozen repairs (initial attempt plus 2 repairs); the report MUST give the planned, model-written
+  and accepted window counts; any lower
   count MUST be reported as incomplete with the failed windows named, and the test MUST treat it as a fail.
 - **FR-007**: The mock run MUST record the worst-case serialized input of a request with all tool definitions and check
-  it against the run's input ceiling.
+  it against the run's input ceiling (MG-1127's request-byte bound as applied on the GEN route by MG-1145); a request
+  over it makes the run incomplete with `gen.input_ceiling`.
 - **FR-008**: Every GEN tool call MUST write one receipt row into MG-1134's tool-result log with the fields of US3-1;
   refused calls record their code and no output.
-- **FR-009**: The receipt count per window MUST equal the tool-call count in `result.json`.
+- **FR-009**: The receipt count per window MUST equal the tool-call count in `result.json`; refused calls count as tool
+  calls (MG-1146 FR-008) and have receipts; a mismatch makes the run fail with `gen.receipt_count` naming the window.
 - **FR-010**: Mock and replay runs MUST NOT start during a quiet window and MUST NOT touch the frozen bin-root or the
   reserve-build binaries.
 - **FR-011**: All tests MUST use the mock adapter and the transport spy (0 real sends).
+- **FR-012**: The run MUST keep the exact validated snapshot each GEN call read, addressed by its revision hash, so replay
+  needs nothing else; replay MUST refuse a call whose snapshot is missing or altered (`gen.replay_snapshot_missing`) or
+  whose handler digest differs on the replaying build (`gen.replay_digest_mismatch`), and a differing output hash is
+  `gen.replay_mismatch`; each refusal names the receipt's order number. A refused call replays by repeating its code.
+- **FR-013**: Receipts MUST NOT hold keys, credentials, request headers or raw transcripts; kept output bytes follow
+  MG-1134's retention rule and hashes are always kept.
 
 ### Key Entities
 
@@ -150,5 +160,7 @@ order), and each has the required fields; a planted missing receipt fails.
 
 - The F16 brief and form come from MG-1133; the tool-result log schema, retention rule and lineage sidecar come from
   MG-1134 (FS-C owns the schema; this feature only writes GEN receipts into it).
-- Snapshot identity and refusal codes come from MG-1146; caps and census from MG-1145.
+- Snapshot identity and refusal codes come from MG-1146; caps, census, the input-ceiling enforcement and the quiet-window
+  and bin-root guard from MG-1145 (this feature calls that guard and adds no second one).
+- The final turn without tools (counted inside N) comes from MG-1101.
 - Research runs the Q10 lineage check on these receipts (NE5', MG-1149); this feature only produces them.
