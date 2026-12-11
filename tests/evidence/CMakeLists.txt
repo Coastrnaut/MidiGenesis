@@ -134,6 +134,15 @@ if(Python3_EXECUTABLE)
                      "-DGIT=${GIT_EXECUTABLE}" -P "${CMAKE_CURRENT_LIST_DIR}/freeze_env/freeze_env.cmake")
     set_tests_properties(evidence.r6_freeze_env PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "r6_freeze_env: OK")
 endif()
+# sha256 and lane-files (tools/evidence/hash_commands.cpp, the study400 scripts' hashing and pinned listing): raw git
+# blob hashes under core.autocrlf=true, and a planted holdout folder never listed, read or hashed.
+if(GIT_EXECUTABLE)
+    add_test(NAME evidence.r7_sha256_lane_files
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DGIT=${GIT_EXECUTABLE}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_sha256_lane_files" -P "${CMAKE_CURRENT_LIST_DIR}/hash/hash.cmake")
+    set_tests_properties(evidence.r7_sha256_lane_files PROPERTIES LABELS evidence TIMEOUT 300
+                         PASS_REGULAR_EXPRESSION "r7_sha256_lane_files: OK")
+endif()
 # MG-1198: RUN_SERIAL dropped (no reason was recorded for it). The self-test's children listen on ephemeral loopback
 # ports and it reads the connection tables only for its own child process ids, so no file, port or key is shared.
 add_test(NAME evidence.r7_endpoint_poller COMMAND mg_evidence_poll self-test)
