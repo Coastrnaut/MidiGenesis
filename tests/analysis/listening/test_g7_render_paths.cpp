@@ -4,8 +4,11 @@
 // -12 dBFS peak before the excerpt stage; then blind::cutExcerpt (15 ms fade-in, RMS gain) as the packet does.
 // Checks: (a) |first sample| <= 1e-3 FS; (b) the 1 ms-block abs-max envelope rises monotonically over the first 15 ms
 // (one block of tolerance) and reaches >= 0.95 of steady state (blocks 100-109) by 16 ms; (c) the largest
-// sample-to-sample step in the first 15 ms is <= the steady-state largest step (see the note at (c') in measure()).
-// Every number is logged.
+// sample-to-sample step in the first 15 ms is <= the steady-state largest step; (c') the fade adds no step the same
+// excerpt cut without a fade does not have. Amendment 001 (research rulings §125): (c) is asserted on the FluidSynth
+// path (the path of record); on the oscillator path (c') replaces (c) and (c) is logged as "not applicable
+// (self-decaying tone)", never as a pass. (c) and (c') are logged for both paths. The 15 ms fade-in is a documented
+// default, length not verified against a primary source. Every number is logged.
 //   listening_g7_render_check
 #include <algorithm>
 #include <cmath>
@@ -55,7 +58,7 @@ mg::Composition tone() {
     return c;
 }
 
-void measure(const std::string& path, const mg::exporter::SynthBackend& backend, int rate) {
+void measure(const std::string& path, const mg::exporter::SynthBackend& backend, int rate, bool pathOfRecord) {
     const std::string tag = "G7 " + path + " " + std::to_string(rate) + " Hz";
     mg::audio::RenderOptions ro;
     ro.sampleRate = rate;
@@ -103,11 +106,9 @@ void measure(const std::string& path, const mg::exporter::SynthBackend& backend,
     const double fadeStep = maxStep(0, 15 * blk), steadyStep = maxStep(100 * blk, 110 * blk);
     logv(tag + " (c) max step first 15 ms", fadeStep);
     logv(tag + " (c) max step steady", steadyStep);
-    // (c) as specified compares with the steady state. A timbre that decays after its attack (the MG-284 oscillator:
-    // envelope 1.12 of steady at 16 ms) has larger steps in its own first 15 ms than at 100 ms, so for such a source the
-    // check measures the instrument, not the fade. The fade's own effect is then judged against the same excerpt cut
-    // without a fade (c'): the fade may not add a step the source does not have. Both are logged; (c) is asserted
-    // where the source does not decay (envelope at 16 ms <= 1.0 of steady), (c') always.
+    // Amendment 001 (rulings §125): a tone that decays by itself (the MG-284 oscillator, envelope 1.12 of steady at
+    // 16 ms) makes the steady-state reference of (c) meaningless, so on that path (c') replaces (c). The FluidSynth path
+    // of record keeps (c) as written and also reports (c').
     mg::blind::ExcerptOptions nofade;
     nofade.fadeInSeconds = 0.0;
     auto raw = mg::blind::cutExcerpt(b, nofade);
@@ -118,8 +119,15 @@ void measure(const std::string& path, const mg::exporter::SynthBackend& backend,
     for (std::size_t i = 1; i < 15 * blk; ++i) rawStep = std::max(rawStep, static_cast<double>(std::fabs(u[2 * i] - u[2 * i - 2])));
     logv(tag + " (c') max step first 15 ms without the fade", rawStep);
     expect(fadeStep <= rawStep * 1.001 + 1e-6, tag + " (c') the fade adds no step the source does not have");
-    if (at16 <= 1.0) expect(fadeStep <= steadyStep, tag + " (c) no step larger than steady state");
-    else logv(tag + " (c) not asserted: the source decays after its attack (env at 16 ms / steady)", at16);
+    if (pathOfRecord) {
+        expect(fadeStep <= steadyStep, tag + " (c) no step larger than steady state");
+        std::printf("%s (c) %s, (c') %s\n", tag.c_str(), fadeStep <= steadyStep ? "pass" : "FAIL",
+                    fadeStep <= rawStep * 1.001 + 1e-6 ? "pass" : "FAIL");
+    } else {
+        logv(tag + " env at 16 ms / steady", at16);
+        std::printf("%s (c) not applicable (self-decaying tone), measured %s steady; (c') %s (replaces (c), amendment 001)\n",
+                    tag.c_str(), fadeStep <= steadyStep ? "within" : "above", fadeStep <= rawStep * 1.001 + 1e-6 ? "pass" : "FAIL");
+    }
 }
 
 struct Lib {
@@ -138,8 +146,8 @@ struct Lib {
 
 MG_TEST_MAIN_ARGS(listening_g7_render_check, int argc, char** argv) {
     const mg::exporter::OscillatorBackend osc;
-    measure("osc", osc, 44100);
-    measure("osc", osc, 48000);
+    measure("osc", osc, 44100, false);
+    measure("osc", osc, 48000, false);
     const std::string fake = argc > 1 ? argv[1] : "";
     if (fake.empty()) {
         std::cerr << "listening_g7_render_check: no substitute FluidSynth library given\n";
@@ -162,8 +170,8 @@ MG_TEST_MAIN_ARGS(listening_g7_render_check, int argc, char** argv) {
             cfg.soundFontPath = sf.string();
             const std::shared_ptr<const mg::exporter::FluidApi> api(lib, &lib->api);
             const mg::exporter::FluidSynthBackend fs(api, cfg, std::string(64, '0'));
-            measure("fluidsynth-substitute", fs, 44100);
-            measure("fluidsynth-substitute", fs, 48000);
+            measure("fluidsynth-substitute", fs, 44100, true);
+            measure("fluidsynth-substitute", fs, 48000, true);
             std::error_code ec;
             std::filesystem::remove(sf, ec);
         }
