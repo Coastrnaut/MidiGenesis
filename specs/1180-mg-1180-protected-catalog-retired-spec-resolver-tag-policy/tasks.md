@@ -32,7 +32,7 @@ MG-1086 recorded pass. Tests are requested by the spec (FR-007, FR-008).
 - [ ] T010 [US2] Implement `spec-archive catalog-check [--base REV]` (base lines must be the first lines, unchanged and in order; `CATALOG_EDITED`, `CATALOG_ROW_REMOVED`, `CATALOG_FIELD_MISSING`, `CATALOG_DUPLICATE`, `CATALOG_PROTECTED`) in `tools/ledger/spec_archive.cpp`
 - [ ] T011 [US2] Implement `spec-archive protected-check` (kind `bytes`: same SHA-256 and size; kind `present`: path exists; inside-a-folder rule; `PROTECTED_CHANGED`, `PROTECTED_MISSING`) in `tools/ledger/spec_archive.cpp`
 - [ ] T012 [US2] Generate `tools/ledger/data/protected-catalog.tsv` once from MG-1183's `tests/docs/parked_plan/protected.tsv` (kind `present`), the evidence files named by passed ledger records and the MG-769 freeze record's run records (kind `bytes`), and the registration paths of `tools/ledger/repath.cpp` (kind `present`)
-- [ ] T013 [US2] Write the negative driver covering missing commit, missing path, byte mismatch, edited row, removed row, protected path in a retirement row and a changed `bytes` protected file in `tests/ledger_cpp/spec_archive_negative.cmake`
+- [ ] T013 [US2] Write the negative driver covering missing commit, missing path, byte mismatch, edited row, removed row, protected path in a retirement row and a changed `bytes` protected file (7 of the 8 FR-008 cases; the unauthorized tag case is in T015) in `tests/ledger_cpp/spec_archive_negative.cmake`
 
 ## Phase 5: User Story 3 - Tags only on the owner's word (P2)
 

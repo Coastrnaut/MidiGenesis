@@ -159,7 +159,8 @@ resolution still succeeds. Run the tag policy check with a planted tag that has 
 - **FR-007**: The feature MUST include a migration test: on a disposable repository, retire planted folders through the
   catalog, then show that every reader previously reading those paths reads the same bytes through the resolver.
 - **FR-008**: The feature MUST include negative tests for: missing commit, missing path, byte mismatch, edited catalog
-  entry, removed catalog entry, protected path in a retirement entry, unauthorized tag.
+  entry, removed catalog entry, protected path in a retirement entry, changed protected `bytes` file, unauthorized
+  tag (8 cases).
 - **FR-009**: The registration paths in `tools/ledger/repath.cpp` MUST be byte-identical before and after the feature
   (checked by `mg_ledger registration-unchanged`).
 - **FR-010**: The feature MUST NOT delete, move or retire any real `specs/` folder, MUST NOT rewrite any frozen ledger or
@@ -186,7 +187,7 @@ resolution still succeeds. Run the tag policy check with a planted tag that has 
 ### Measurable Outcomes
 
 - **SC-001**: 100% of planted retired records resolve to bytes equal to their pre-retirement SHA-256 and size.
-- **SC-002**: Each of the 7 planted negative cases (FR-008) fails with its own finding.
+- **SC-002**: Each of the 8 planted negative cases (FR-008) fails with its own finding.
 - **SC-003**: 0 changes to the registration paths (registration-unchanged check passes).
 - **SC-004**: 0 network fetches during resolution (checked with every transport disabled).
 - **SC-005**: 0 real spec folders, frozen records or tags are created, removed or changed by the feature.
