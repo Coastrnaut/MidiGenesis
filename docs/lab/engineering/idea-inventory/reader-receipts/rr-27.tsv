@@ -1,0 +1,2 @@
+# re-read slice 27: manifests part1-rest-27.txt and part1-rest-28.txt on inv/eng-readers (2 paths). Each read in full from git show f91f77541:<path> in this reader's own context in consecutive ranges (no filters or projections); line counts from the blob. Ideas file: rr-27-ideas.tsv. Duplicates of RR04-*/RR10-* ideas cite both ids.
+pin	path	blob	bytes	physical_lines	line_ranges_read	credit	interpretation	ideas
