@@ -81,3 +81,7 @@ were rewritten for the paper folder.
   section) in all 15 changed files: 78 links, 0 broken.
 - Still owed by the research lead: the governance/docs ctest run through the build token, then commit and ledger
   evidence.
+
+## Historical citation not updated (from the non-writer review, N2)
+
+- specs/rp-181-stale-script-refs/tasks.md:50 cites docs/lab/paper/baseline.md:22. That line now sits in paper/technical-report.md, in the section "Merged from paper/baseline.md". The spec is a dated record and is left unedited. The cited file still exists as a pointer to the merged section.
