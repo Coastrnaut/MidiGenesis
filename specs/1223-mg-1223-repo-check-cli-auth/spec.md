@@ -17,6 +17,21 @@ approved as recommended"):
 - The run refuses to start when any API-key variable is set (names are checked, values are never read).
 - **Q6**: Claude Code's stored credentials are never read, copied or logged.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (CLAUDE.md overnight standing authorization): recommended defaults, recorded as reversible lead decisions.
+
+- Q: In C++ code, which occurrence of `--bare` counts as passing it? → A: only the exact string literal `"--bare"` (or
+  `"--bare=`) on a line with an argument-building call; messages such as `"--bare is never passed"` are text, not the
+  flag.
+- Q: Should the check scan group C's `tests/tools/real_validation.cpp`, which reads API keys for the API backend? → A: No;
+  it is outside the CLI scope by file name. Group C keeps its CLI code in files whose names match the scope, or marks
+  reviewed lines.
+- Q: Are stale allow markers (a marker on a line that would pass anyway) defects? → A: No; only a marker without a
+  reason is a defect.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Catch `--bare` and key reads before they land (Priority: P1)
@@ -88,8 +103,8 @@ CLI backend code never opens Claude Code's credential store (owner Q6).
 - **FR-001**: `mg_repo_check cli-auth [--root DIR] [--files LIST] [--self-test]` MUST scan every repository file in the
   CLI backend scope: paths whose file name contains `claude_cli`, `cli_bridge`, `cli_lane`, `cli-lane` or `lane_switch`,
   or that lie under a `cli_bridge/` folder, excluding `tools/repo_check/` and `tests/repo_check/`.
-- **FR-002** (`--bare` passed): a C++ line is a defect when it holds the word `--bare` and an argument-building call on
-  the same line (`push_back(`, `emplace_back(`, `append(`, `<<`, `+=`, `insert(`, `args.`, `argv`); a shell line in
+- **FR-002** (`--bare` passed): a C++ line is a defect when it holds the string literal `"--bare"` (or `"--bare=`) and
+  an argument-building call on the same line (`push_back(`, `emplace_back(`, `append(`, `<<`, `+=`, `insert(`, `args.`, `argv`); a shell line in
   scope is a defect when it holds the word `--bare` outside a comment.
 - **FR-003** (API-key read or copy): a line is a defect when it names an API-key variable (`ANTHROPIC_API_KEY`,
   `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`, `AWS_BEARER_TOKEN_BEDROCK`, or any `ANTHROPIC_` name ending in `_KEY`
