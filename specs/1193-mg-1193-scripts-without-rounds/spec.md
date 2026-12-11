@@ -27,6 +27,23 @@ Measured on `c034e1d7c` (read-only, plain case-blind word search; the inventory 
   claim-table rules, not script bytes. `frozen.json` and `multiplicity_registry.json` are registration paths. A sample
   check found no committed record that pins `e01/analysis.py`, `stats.py` or `run_experiment.py` by blob or sha256.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Which records count when deciding that a script is pinned? → A: Committed files in this repository plus the run
+  manifests in the private results checkout (`MidiGenesis-out`) when it is present, read only; holdout folders are
+  never read. The search and its hits are written to evidence.
+- Q: How is "outputs unchanged" proven for a script with no dev-fixture command? → A: Every changed Python file must
+  parse to the same code once docstrings are removed (a comment-only change), and every script with a dev-fixture
+  command must also give identical outputs. A file whose parsed code differs is refused.
+- Q: Does the allocation's "60 files" limit the area? → A: No; it was an estimate. The area is all 65 tracked files
+  measured on `c034e1d7c` (FR-001), `scripts/README.md` included.
+- Q: Are help texts printed by `--help` part of the wording change? → A: Yes when only a person reads them; a help
+  text that a test matches is kept byte for byte (FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are researchers and engineers who read and run the experiment scripts, and the tests and records that
@@ -86,12 +103,15 @@ unchanged.
 
 - **FR-001**: The area MUST be every tracked file under `scripts/`.
 - **FR-002**: A file MUST count as pinned when its path with a hash, its blob hash or its sha256 appears in a
-  committed file outside `scripts/` or in `scripts/experiments/frozen.json`; pinned files and the registration files
+  committed file outside `scripts/`, in `scripts/experiments/frozen.json`, or in a run manifest of the private results
+  checkout when present (read only, holdout folders never read); pinned files and the registration files
   MUST keep their bytes.
 - **FR-003**: In every other file, comments, docstrings and help text MUST follow MG-1189's comment rules: round
   history dropped, MG ids kept, round-prefixed plan ids dropped beside an MG id, else kept as `plan-id`.
-- **FR-004**: Strings that reach an output, a manifest, a hash or a report MUST keep their bytes.
-- **FR-005**: Every script's outputs on its dev fixtures MUST be byte-identical before and after.
+- **FR-004**: Strings that reach an output, a manifest, a hash or a report, and help text a test matches, MUST keep
+  their bytes.
+- **FR-005**: Every script's outputs on its dev fixtures MUST be byte-identical before and after, and every changed
+  Python file MUST parse to the same code once docstrings are removed.
 - **FR-006**: The set of registered CTest names MUST be unchanged (sorted test-name lines of `ctest -N`).
 - **FR-007**: Kept lines MUST be listed with path, line, reason (`hash-pinned`, `registration`, `persisted`,
   `dated-path`, `test-name`, `fixture-path`, `plan-id`, `other-meaning`) and owner (`MG-1165`, `MG-1187`, `MG-1195` or
@@ -116,6 +136,7 @@ unchanged.
 ## Assumptions
 
 - MG-1184's inventory, MG-1185's check and ratchet, and MG-1189's comment rules exist; MG-1083 is merged.
-- Every script has a dev-fixture command (from its tests or its README); the plan lists them.
+- Scripts with a dev-fixture command (from their tests or README) are listed in the plan; the parsed-code check of
+  FR-005 covers the rest.
 - Run manifests outside the repository are not changed; a script recorded only there is treated as pinned if the
   plan's search finds it.
