@@ -20,11 +20,7 @@ file	tests/r6/metamorphic/levels/frozen.json	frozen-record
 file	tests/r6/stats/r7/data/multiverse-robust-decl-frozen.json	frozen-record
 file	tests/r7/validity_sets/fixtures/mg929/levels/frozen.json	frozen-record
 file	tools/repo_check/checks/round_wording.cpp	this-inventory
-# G-R8-3: the two idea-inventory folders are inventory records of the round documents (steer §11 idea inventory)
-# and name rounds by design; reason: idea inventory of round documents, steer §11.
-folder	docs/lab/engineering/idea-inventory/	this-inventory
 folder	docs/lab/engineering/rounds/	dated-record
-folder	docs/lab/idea-inventory/	this-inventory
 folder	docs/lab/history-words/	this-inventory
 folder	specs/	gated-spec
 folder	tests/governance/repo_structure/round_wording/	this-inventory

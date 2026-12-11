@@ -20,6 +20,19 @@ foreach(v SOURCE WORK CXX)
 endforeach()
 file(TO_CMAKE_PATH "${SOURCE}" SOURCE)
 file(TO_CMAKE_PATH "${WORK}" WORK)
+# A tool path recorded in the build tree may not exist where the tests run (CI test shards run on another runner
+# image than the build job, with another Visual Studio): take the same program name from PATH instead.
+foreach(_tool_var CXX MAKE_PROGRAM)
+    if(${_tool_var} AND NOT EXISTS "${${_tool_var}}")
+        get_filename_component(_tool_name "${${_tool_var}}" NAME)
+        find_program(_tool_path NAMES "${_tool_name}" NO_CACHE)
+        if(_tool_path)
+            message("-- core_only: ${_tool_var} ${${_tool_var}} does not exist here; using ${_tool_path} from PATH")
+            set(${_tool_var} "${_tool_path}")
+        endif()
+        unset(_tool_path)
+    endif()
+endforeach()
 
 # The documentation paths a core configure may still read until MG-1018 moves the design tokens and icons to
 # resources/. When MG-1018 lands, empty this list; nothing else changes.
