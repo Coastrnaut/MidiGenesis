@@ -1,113 +1,77 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Independent loss audit per wave (MG-1181)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `specs/r8-1171-1182` (implementation later on its own group branch) | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+**Input**: Feature specification from `specs/1181-mg-1181-independent-loss-audit-per-wave/spec.md`
 
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Status**: PARKED. Planned now; implemented only after rc.2 and the owner's unpark, before the first signed
+retirement wave. Predecessor MG-1180 (retirement catalog) must be passed first.
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add `mg_repo_check wave-audit --root DIR` to the existing Qt-free repository checker. It finds every wave list
+(MG-1125 documentation waves under `tests/fixtures/r8_waves/`, MG-1086 spec retirement waves, the wave 6 release
+check), pairs each with `tests/fixtures/wave_audits/<wave-id>.tsv`, and fails on a missing audit, an unmapped or
+mis-mapped obligation, a bad signature, an auditor who wrote the wave, or a wave list changed after signing. For
+retired spec folders it reads every `- **FR-` and `- **SC-` line of spec.md (from the working tree before retirement or
+through MG-1180's resolver after it) and requires each id in the audit. CTest `governance.wave_loss_audit` runs it on
+the real tree; `governance.wave_loss_audit_negative` runs it over planted trees, one per failure kind. The check reads
+only; it never touches the audited material.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20, portable standard library only (tools/repo_check), CMake 3.28+ for registration.
+**Primary Dependencies**: existing repo_check text and SHA-256 helpers; MG-1180 `mg_ledger spec-archive resolve` for
+spec.md of folders already retired (called as a child process by the CTest driver, not linked).
+**Storage**: plain TSV audit files under `tests/fixtures/wave_audits/` (machine inputs, not documents).
+**Testing**: `governance.wave_loss_audit` (real tree) and `governance.wave_loss_audit_negative` (planted trees under
+`tests/fixtures/wave_audits/planted/`), labels governance;repo_check.
+**Target Platform**: Windows x64 of record; Linux and macOS through the same code.
+**Project Type**: tooling (one checker subcommand).
+**Performance Goals**: under 30 s for 25 waves of 50 paths each (FR-008).
+**Constraints**: plain string steps (no regular expressions); exit 0/1/2; tracked files only; never `manual/` or
+`out/r6-holdout`; no duplication of MG-1126's count.
+**Scale/Scope**: 0 waves at delivery (passes with "0 waves"); up to about 25 waves over the restructure.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Principle I (platforms): portable C++20; Windows output of existing checks unchanged. PASS.
+- Qt-free core: tooling only; mg_core untouched. PASS.
+- Tooling in C++/CMake, no new Python. PASS.
+- Principle VI (honest, no unsupported claims) and VII (provenance): obligations mapped explicitly; negative results
+  never withdrawn; audited material untouched. PASS.
+- Principle V (test-first): each failure kind has a planted negative tree. PASS.
+- Documentation rule: an engineering governance check over wave lists and spec folders; it does not read `manual/` and is
+  not a docs CI step. PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1181-mg-1181-independent-loss-audit-per-wave/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/cli.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/repo_check/checks/wave_audit.cpp       # new subcommand
+tools/repo_check/CMakeLists.txt              # source added (edited)
+tests/fixtures/wave_audits/README-free       # (no README; folder holds only TSV audits and planted/)
+tests/fixtures/wave_audits/planted/<case>/   # one planted tree per failure kind
+tests/repo_check/wave_audit.cmake            # driver for the real tree and the planted trees
+tests/repo_check/CMakeLists.txt              # two registrations (edited)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the checker joins `mg_repo_check` beside `docs_count.cpp` and MG-1183's parked-plan check, which
+already read wave lists and tracked files the same way.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
