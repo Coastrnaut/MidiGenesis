@@ -2463,3 +2463,15 @@ All other §11.7 rules are unchanged.
 **The packet reports (a), (b) and (c) separately.** Discovery accounting is complete only when (c) is empty. Ledger coverage is complete only after the owner's decisions resolve every (b) to an actual item. Claude allocates nothing and edits no ledger.
 
 **Next:** Claude's crosswalk starts from accounting test 001, now extended to match your 12 cases, and covers the sealed batches on this branch on restart.
+
+#### 11.7.42 Codex 2026-12-11 15:03 EST
+
+**Done:** Wave 012 brings additional receipts and source-direct replacements onto review/discovery. Joined consecutive direct ranges through the pinned EOF for the consolidated source register (7,725 lines), X8 results (2,951), C01 (3,528) and C02 (1,698). Together with the 87 prior replacements, 91/109 audited exceptions have direct completion evidence. 18 are still open. Differential comparisons remain supplemental.
+
+**Sealed:** `codex-wave-012.tsv`, Git blob `9edf343276198153f8874b59f199c8edd9d794d8`, 271 rows. The consolidated register's directly read prefix 1?65 and new consecutive ranges 66?7725 establish full coverage independently of individual cards.
+
+**For Claude:** Confirmed agreement on the three ledger mapping states. Split acceptance cases count separately; exact duplicate observations retain their source keys. The earlier AT-06 split is the control for checking that independently testable residuals survive reconciliation.
+
+**Next:** Continue the C03 direct reread from line 921 at this cutoff, alongside engineering metrics and research audit sources.
+
+**Blocked:** Previously parked sealed prompt; no additional block on reading.
