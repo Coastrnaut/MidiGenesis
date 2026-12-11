@@ -1,3 +1,9 @@
 path	bytes	sha256	read_in_full	ideas_found
 docs/lab/paper/evidence/literature/redteam-C16.json	44435	3b724635eb6f8a30eaf8517ac73687185cba4d710d4605a0eaae8a8c6a361d39	yes (multi-line JSON as committed, 484 lines; python -m json.tool gives the same 484 lines; every line read)	5
 docs/lab/paper/evidence/literature/screening-C07.csv	10695	c562017ebb96503b397a213d870f0b6abdb8be58b19c42a2e2e9c9fe57ee832d	2	yes (63 lines, every row read)
+docs/lab/paper/evidence/literature/C20.json	308579	5ff00e505d9d09a4193d0a8ad631695b5a74976ffcd40d8ece4feadb629e9fdd	yes (multi-line JSON as committed, 2943 lines, every line read)	14
+docs/lab/paper/evidence/literature/README.md	1853	c970cbb33ce23093fefcccca60d9bcd67ef5157f21570038e70735a47403de3b	yes	0
+docs/lab/paper/evidence/literature/WORKER-BRIEF.md	7465	01d0b0da21740e0bad2b0d3887809b61d8db6b7801df78c1ebda539930064c6d	yes	0
+docs/lab/paper/evidence/literature/screening-C08.csv	9728	504651a25f05c45abbb502e00447abfbf58616dddcc7903d503d348c111748c9	2	yes (48 lines, every row read)
+docs/lab/paper/evidence/literature/redteam-C17.json	46077	3e5ea4128f2ae8b3f72558cb8802a9d386430e2affc033d5ae42e01d0f0760fd	yes (multi-line JSON as committed, 636 lines; python -m json.tool gives the same 636 lines; every line read)	5
+docs/lab/paper/evidence/literature/screening-C09.csv	13658	79848fda79c97663604ef4233b7c400761d86ded1aea1cb6d91340d870d9b31c	1	yes (62 lines, every row read)

@@ -12,3 +12,6 @@ docs/lab/paper/exp/x12_run.py	5298	09a8c178e0b0c7702888f0576cc67bf7a100c1160afe9
 docs/lab/paper/exp/x3_run.py	5655	a42bed0cfc30c4ae5982de4cddddb277a9399f1cc6918de56a81540dcf31f5d6	yes	1
 docs/lab/paper/exp/x4_run.py	15160	232453de0f0bf7599a993cb171b0dc9a94e15033b0811c85fda07c384f5b2ef0	yes	2
 docs/lab/paper/exp/x567_run.py	12032	b232068c50f93cdd0c9c67af1c2803fd855b429930252c3344470554f21b0b1e	yes	4
+docs/lab/paper/exp/x8-plan.md	5753	f52ae393ead60c6afdb5feeacb75cf9cdc5f8bc818bf827fdf77609bbc8133cf	yes	3
+docs/lab/paper/exp/x8_analyze.py	42912	6bf4849f9b6554a1dc0a84dfe0d88aa6cf4c56afbe2ceb2f65788767d4e99f03	yes	7
+docs/lab/paper/exp/x8_run.py	11090	bbea64240d5977fa9c7875383dc799e09faece5a079a967f4e96073c512f9f6d	yes	3

@@ -29,3 +29,10 @@ docs/lab/paper/evidence/literature/candidates/scout-repro/C08-R1.json	1541	64ee6
 docs/lab/paper/evidence/literature/candidates/scout-repro/C08-R2.json	1646	507d0a40fc6708872ffb0a803e14bf14ecb9fb6030b2b3e7f02e7f47b7cf31ca	yes (lines 1-28 of 28, every line read in context)	0
 docs/lab/paper/evidence/literature/candidates/scout-repro/C08-R3.json	1771	8ea049b6e743bc78039ebb6c8b3b884f877e05491b47a0fd39c816e2e9141092	yes (lines 1-28 of 28, every line read in context)	1
 docs/lab/paper/evidence/literature/candidates/scout-repro/C08-R4.json	5398	db6b14df5bda6d674996cc9b69a55ed811d05877e5a1cff72fada9b6826479c3	yes (lines 1-80 of 80, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-repro/C09-R1.json	2065	514026648adc796733d43f2f829e4d7a0132e306ab476aa0ce24e65906c99b58	yes (lines 1-28 of 28, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-repro/C09-R4.json	5665	dab6764a25c926e4f8f1ac28ad25b7a42a8772fce364908b1e1aedf0fc923731	yes (lines 1-80 of 80, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R1.json	6847	f876bd3ac4e0a6a36705fea80464c1cdddf0cd6c263ecea7ffe20f03d321fb23	yes (lines 1-106 of 106, every line read in context)	2
+docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R2.json	3073	fe66789cea366bd751bc2e60f478c2d3509a37437505a7bef49bd9cc13b56176	yes (lines 1-54 of 54, every line read in context)	1
+docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R3.json	1464	46cc2a42f7fdcb1010dbfea5548abc2c42c16d81b087644289926ca8dc9e6deb	yes (lines 1-28 of 28, every line read in context)	0
+docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R4.json	5845	2502e5ce00c99ac4d376d8027996eb4cd5a9dbe9a8eb772fe4faf7ca3ed9cfc8	yes (lines 1-106 of 106, every line read in context)	0
+docs/lab/paper/evidence/literature/candidates/scout-repro/search-log.jsonl	11366	ba8e90f5c07351903993feb72b01a2d2bfa8bd8ae890c72624a1c7a66145d884	yes (lines 1-45 of 45, every line read in context)	1

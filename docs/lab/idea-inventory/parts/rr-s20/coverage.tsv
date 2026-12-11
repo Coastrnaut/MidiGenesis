@@ -2,3 +2,4 @@ path	bytes	sha256	read_in_full	ideas_found
 docs/lab/round6/round6-plan.md	90850	21aa793d36393d48ea4f334804a764581284fb82f4fb1815bd2a0d3692ed5e2a	yes (633 lines, every line read)	25
 docs/lab/round6/tools/blocks/__init__.py	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	yes (empty file, 0 lines)	0
 docs/lab/round6/tools/blocks/a0_studio_cli.py	54244	6f3646232ac5f5f69816755b74e4621b002b19716e92f25cb670fd4608ed6495	yes (572 lines, every line read)	10
+docs/lab/round6/tools/blocks/a10_recorded_llm.py	68029	6628bb079b52240e6cf83836fb4f85d223921b57fcc3579f753c83cd0a4b3894	yes (737 lines, every line read)	11

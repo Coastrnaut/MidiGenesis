@@ -6,3 +6,5 @@ docs/lab/paper/evidence/literature/review-round3-C04.json	32407	18327ea831fe183e
 docs/lab/paper/evidence/literature/review-round3-C05.json	24252	9071b48c0cfd79be88f06a3dae404dfae98bc63d58066e80e73898353fadd2a4	yes (multi-line JSON as committed, 239 lines, every line read)	5
 docs/lab/paper/evidence/literature/review-round3-C06.json	46252	91b50e3772e45587c45a1a88034369f006fa917cf5764ebe010e27c13c02818c	yes (multi-line JSON as committed, 571 lines, every line read)	5
 docs/lab/paper/evidence/literature/review-round3-C07.json	16399	76c4d197a4646f9c262a94aa5b27f83875beb10b17ce097c202ad40ab4e4c79e	yes (multi-line JSON as committed, 132 lines, every line read)	3
+docs/lab/paper/evidence/literature/review-round3-C08.json	21440	1ec9954546cb50e108001d954311906eb5d360b63930c0ef6c431e1a1f3a942b	yes (JSON pretty-printed with python -m json.tool from 132 to 182 lines, every line read)	2
+docs/lab/paper/evidence/literature/review-round3-C09.json	19911	6d407f8a9418bee942ed9be175bfb1a77e8dc55b480603d89959c62cccb4202b	yes (multi-line JSON as committed, 173 lines, every line read)	3

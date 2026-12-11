@@ -1,1 +1,1 @@
-last_fully_read docs/lab/paper/v2/equivalence-checklist.md:237  next 12
+last_fully_read docs/lab/paper/v2/how-to-read-the-rc1-reports.md:273  next 14
