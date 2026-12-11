@@ -24,6 +24,30 @@ MG-1099 map; RP-227's replacement tables give the "in words / plain replacement 
 Owner basis (2026-12-10 18:11 EST): the repository must need only English and basic programming skills, with no regex
 knowledge.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: What counts as one pattern use for the budget? → A: In C++ each construction of or call on the standard pattern
+  library (regex objects, match, search, replace); in CMake each `MATCHES` test and each `REGEX` argument of `string`,
+  `list(FILTER ...)` and `file(STRINGS ...)`; in Python each call on the `re` module. Lines that are only comments, and
+  pattern text inside test data or expected output, do not count.
+- Q: Where is the allowlist kept and how is an entry identified? → A: One tab-separated file
+  `tools/repo_check/regex-allowlist.tsv` with a first line `size N` and columns `path function comment example`; an
+  entry is identified by file and enclosing function (or CMake function/macro, or "top level"), not by line number, so
+  unrelated edits do not break it.
+- Q: How are the checks that read docs/lab found and where is their English description kept? → A: The list comes from
+  MG-1006's docs-read trace; each such check carries a short header comment (what it reads, what fails) and one row in
+  a maintained list `tools/repo_check/docs-lab-readers.md`; the budget check fails when a traced reader has no row.
+- Q: Does the budget check also scan the eng-support Python tools? → A: Yes. `docs/lab/eng-support/tools/*.py` is in the
+  scanned set under the same allowlist rules; the tools that do not read docs/lab are listed in the report as routed to
+  MG-1099 and are temporarily allowlisted with the reason "MG-1099" until that feature converts or retires them.
+- Q: Where do the named plain text steps live? → A: In one small Qt-free shared library usable from src (through
+  MG-1032), tools and tests, each step with a one-line comment and unit tests; the eng-support Python tools use plain
+  string methods inline and add no new Python file.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a contributor with basic programming skills reading a check or tool, and the reviewer who must know what a
@@ -124,6 +148,18 @@ gives the same output on its planted inputs before and after.
 - **FR-009**: Frozen or pinned scripts MUST NOT be edited; they are listed as frozen in the check's report.
 - **FR-010**: The check MUST have planted fixtures: a new pattern use, a grown allowlist, an entry without a comment,
   an entry without an example, and a pattern string inside test data (passes).
+
+- **FR-011**: A pattern use MUST be counted as: each C++ construction of or call on the standard pattern library; each
+  CMake `MATCHES` test and `REGEX` argument of `string`, `list(FILTER ...)` and `file(STRINGS ...)`; each Python call on
+  the `re` module; comment-only lines and pattern text inside test data MUST NOT count.
+- **FR-012**: The allowlist MUST be the single file `tools/repo_check/regex-allowlist.tsv` with first line `size N` and
+  columns `path function comment example`, entries identified by file and enclosing function.
+- **FR-013**: Docs/lab-reading checks MUST be the set found by MG-1006's docs-read trace, each with a header comment and
+  a row in `tools/repo_check/docs-lab-readers.md`; a traced reader without a row MUST fail the budget check.
+- **FR-014**: `docs/lab/eng-support/tools/*.py` MUST be scanned; tools routed to MG-1099 MAY be allowlisted only with the
+  reason "MG-1099".
+- **FR-015**: The plain text steps MUST live in one Qt-free shared library usable from src, tools and tests; no new
+  Python file is added.
 
 ### Key Entities
 

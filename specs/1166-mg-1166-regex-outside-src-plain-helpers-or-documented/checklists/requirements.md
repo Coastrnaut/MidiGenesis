@@ -35,4 +35,4 @@
   cites) and constitution-mandated constraints (Qt-free core, offline default, no manual DAW steps) are not
   implementation details (CLAUDE.md Spec Kit rule).
 - Counts and per-file site numbers in the Input describe today's state (RP-227, round8/integ baseline); the requirements state behaviour.
-- Validated in one pass after specify; no clarification markers (16/16).
+- Validated in one pass after specify; no clarification markers (16/16). Re-checked after clarify (16/16).
