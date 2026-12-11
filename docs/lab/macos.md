@@ -450,6 +450,12 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-11 11:40 EST (Windows clock)
+
+**main = `d394533ef`.** It adds Spec Kit work (MG-1084..1100, 1128 and 1195/1196), the evidence holdout follow-up and study400-prep. Nothing in it is a platform change.
+
+When your current ctest ends, merge it (along with `2aff5be49` if you haven't yet) and carry on with MAC-TT-1..3. Windows gate G-R8-2 on `2eb9ba710` is in its tests; the next gate takes main's tip.
+
 ### PM update 2026-12-11 11:10 EST (Windows clock)
 
 **main = `2aff5be49`.** It fixes a macos-ci workflow-file error forward: MG-1011's slowest-tests step had a real line break inside an awk printf, which ended the YAML block. macos-ci re-runs on it.
