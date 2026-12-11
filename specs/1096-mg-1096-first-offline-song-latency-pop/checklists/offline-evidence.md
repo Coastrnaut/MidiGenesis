@@ -10,51 +10,54 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are the clean-profile preconditions (no stored key, network blocked) stated together with the refusal when either fails? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the ordered list of journey steps complete from quick start to export? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are all fields of the timing record named (host, SHA, window, per-sample phases, failed samples, target)? [Completeness, Spec §Key Entities]
-- [ ] CHK004 Is the location and consumer of the combined record defined? [Completeness, Spec §FR-013]
+- [x] CHK001 Are the clean-profile preconditions (no stored key, network blocked) stated together with the refusal when either fails? [Completeness, Spec §FR-001]
+- [x] CHK002 Is the ordered list of journey steps complete from quick start to export? [Completeness, Spec §FR-002]
+- [x] CHK003 Are all fields of the timing record named (host, SHA, window, per-sample phases, failed samples, target)? [Completeness, Spec §Key Entities]
+- [x] CHK004 Is the location and consumer of the combined record defined? [Completeness, Spec §FR-013]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "short sketch" quantified? [Clarity, Spec §FR-002]
-- [ ] CHK006 Is the network-block mechanism named, rather than left as "blocked"? [Clarity, Spec §FR-001]
-- [ ] CHK007 Is the start and end point of the preview phase defined? [Clarity, Spec §FR-007]
-- [ ] CHK008 Is the sample count and the summary statistic per phase stated? [Clarity, Spec §FR-007]
-- [ ] CHK009 Is "event equality" defined by the exact event fields compared? [Clarity, Spec §US1 scenario 4]
+- [x] CHK005 Is "short sketch" quantified? [Clarity, Spec §FR-002]
+- [x] CHK006 Is the network-block mechanism named, rather than left as "blocked"? [Clarity, Spec §FR-001]
+- [x] CHK007 Is the start and end point of the preview phase defined? [Clarity, Spec §FR-007]
+- [x] CHK008 Is the sample count and the summary statistic per phase stated? [Clarity, Spec §FR-007]
+- [x] CHK009 Is "event equality" defined by the exact event fields compared? [Clarity, Spec §US1 scenario 4]
 
 ## Requirement Consistency
 
-- [ ] CHK010 Do the Assumptions' default sample count and FR-007's count agree? [Consistency, Spec §Assumptions, §FR-007]
-- [ ] CHK011 Is the 60 s figure treated as a target everywhere it appears (stories, FR, SC)? [Consistency, Spec §FR-010, §SC-004]
-- [ ] CHK012 Are the human-task statuses the same in the story, FR-011 and the key entity? [Consistency, Spec §FR-011]
+- [x] CHK010 Do the Assumptions' default sample count and FR-007's count agree? [Consistency, Spec §Assumptions, §FR-007]
+- [x] CHK011 Is the 60 s figure treated as a target everywhere it appears (stories, FR, SC)? [Consistency, Spec §FR-010, §SC-004]
+- [x] CHK012 Are the human-task statuses the same in the story, FR-011 and the key entity? [Consistency, Spec §FR-011]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 Can "zero outbound calls" be verified both outside the process and inside it? [Measurability, Spec §SC-001, Plan §R1]
-- [ ] CHK014 Is the planted-call negative case given a pass/fail rule? [Measurability, Spec §FR-006, §SC-002]
-- [ ] CHK015 Is "no duplicate or corrupt result for speed" turned into a checkable comparison? [Measurability, Spec §FR-009]
+- [x] CHK013 Can "zero outbound calls" be verified both outside the process and inside it? [Measurability, Spec §SC-001, Plan §R1]
+- [x] CHK014 Is the planted-call negative case given a pass/fail rule? [Measurability, Spec §FR-006, §SC-002]
+- [x] CHK015 Is "no duplicate or corrupt result for speed" turned into a checkable comparison? [Measurability, Spec §FR-009]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK016 Are missing-predecessor, stored-key, no-audio-device, crashed-sample and window-end cases each given an outcome? [Coverage, Spec §Edge Cases]
-- [ ] CHK017 Is the no-silent-fallback rule (offline choice explicit and announced, no retry, no provider contacted) written as a requirement? [Coverage, Spec §FR-004]
-- [ ] CHK018 Is the off-host or outside-window timing case defined to start no timed work? [Coverage, Spec §FR-008]
+- [x] CHK016 Are missing-predecessor, stored-key, no-audio-device, crashed-sample and window-end cases each given an outcome? [Coverage, Spec §Edge Cases]
+- [x] CHK017 Is the no-silent-fallback rule (offline choice explicit and announced, no retry, no provider contacted) written as a requirement? [Coverage, Spec §FR-004]
+- [x] CHK018 Is the off-host or outside-window timing case defined to start no timed work? [Coverage, Spec §FR-008]
 
 ## Evidence Honesty and Binding
 
-- [ ] CHK019 Does the spec forbid the tool from filling or inferring the human-task row? [Completeness, Spec §FR-011, §SC-006]
-- [ ] CHK020 Is a record for another SHA defined as stale rather than observed? [Clarity, Spec §FR-011]
-- [ ] CHK021 Is every record bound to the candidate SHA? [Completeness, Spec §Key Entities, Plan data-model]
-- [ ] CHK022 Are failed samples required to stay in the record rather than be dropped or silently rerun? [Coverage, Spec §Edge Cases, §FR-007]
+- [x] CHK019 Does the spec forbid the tool from filling or inferring the human-task row? [Completeness, Spec §FR-011, §SC-006]
+- [x] CHK020 Is a record for another SHA defined as stale rather than observed? [Clarity, Spec §FR-011]
+- [x] CHK021 Is every record bound to the candidate SHA? [Completeness, Spec §Key Entities, Plan data-model]
+- [x] CHK022 Are failed samples required to stay in the record rather than be dropped or silently rerun? [Coverage, Spec §Edge Cases, §FR-007]
 
 ## Dependencies and Scope
 
-- [ ] CHK023 Are the predecessors (MG-1066, MG-1056, MG-1073) and the consumer (MG-1097) named with what each supplies? [Dependency, Spec §Input, §Assumptions]
-- [ ] CHK024 Are the files outside this feature's ownership listed as not touched? [Scope, Spec §FR-012]
-- [ ] CHK025 Is the start-WIN timing restriction stated? [Assumption, Spec §Assumptions]
+- [x] CHK023 Are the predecessors (MG-1066, MG-1056, MG-1073) and the consumer (MG-1097) named with what each supplies? [Dependency, Spec §Input, §Assumptions]
+- [x] CHK024 Are the files outside this feature's ownership listed as not touched? [Scope, Spec §FR-012]
+- [x] CHK025 Is the start-WIN timing restriction stated? [Assumption, Spec §Assumptions]
 
 ## Notes
+
+- Review 2026-12-11 (lead agent): 25/25 met. Fix made: CHK013 FR-003 now requires both the in-process spy and the
+  outside probe verdict (it named only the spy).
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation

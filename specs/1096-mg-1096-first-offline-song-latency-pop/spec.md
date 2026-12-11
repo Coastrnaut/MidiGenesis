@@ -134,8 +134,9 @@ SHA or the literal "not evaluated".
   MUST refuse to start when either precondition does not hold.
 - **FR-002**: The journey MUST cover quick start, the offline choice, the pop recipe, generation of a short sketch
   (at most 8 bars), audition and MIDI export, in that order.
-- **FR-003**: A transport spy MUST count every attempted outbound call during the journey; the journey MUST fail when
-  the count is above 0 and name the step.
+- **FR-003**: Zero outbound MUST be proven twice: inside the process, a transport spy counts every attempted outbound
+  call, host lookup and network object; outside it, the offline probe's verdict covers the process tree. The journey
+  MUST fail when any spy count is above 0 or the probe reports a violation, and MUST name the step.
 - **FR-004**: The offline choice MUST be explicit and announced in visible text; no provider MUST be contacted and no
   silent fallback or retry MUST occur.
 - **FR-005**: The exported MIDI MUST be read by the independent SMF reader, and its note events MUST equal the
