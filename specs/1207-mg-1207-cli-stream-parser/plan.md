@@ -1,113 +1,52 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MG-1207 CLI stream-json parser
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-1205-1209-cli-adapter` | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A Qt-free function `parseCliStream(stream, expectations, mock)` in the core provider area
+(include/midigenesis/ai/claude_cli.h, src/ai/provider/claude_cli_stream.cpp) reads Claude Code's stream-json line by
+line with the core Json parser, applies the void, auth-source and model rules, maps the result event to the provider's
+StructuredResponse (text, tool calls, usage, model, stop reason, typed failure) and returns it with a CliStreamRecord.
+`streamRecordJson` serialises the record (schema `mg.claude_cli.stream_record/1`). Tests parse hand-written fixtures
+under tests/fixtures/claude_cli/ (no real data).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20, CMake 3.28+
+**Primary Dependencies**: mg_core only (Json, provider types); no Qt
+**Storage**: none (the caller stores the raw stream, owner Q7)
+**Testing**: `test_claude_cli_stream` (Qt test runner, GUI-less, pure core calls) over fixtures; fixtures text eol=lf
+**Target Platform**: all three development platforms; Windows of record
+**Project Type**: library
+**Performance Goals**: 1 MiB stream parsed in under 1 s (SC-004)
+**Constraints**: Qt-free; reads no file; prints nothing; never stores malformed-line or thinking text
+**Scale/Scope**: 1 header section, 1 source, 1 test, about 14 fixtures
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native toolchains: C++. PASS.
+- II Qt-free core: the parser is in mg_ai (mg_core); governance.qt_free_core keeps guarding it. PASS.
+- III Safe integrations: refuses non-isolated streams (void rule, owner Q8) and API-key auth (MG-1209 tie-in). PASS.
+- V Test-first: fixture tests first. PASS.
+- VI Honest evidence: mocks never count (isMock carried); cost recorded as an estimate only (Q3); the CLI version on
+  every record (Q5). PASS.
+- VII Privacy: no credential text, no thinking text, no malformed-line text (Q6). PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/ai/claude_cli.h        # + CliExpectations, CliStreamRecord, parseCliStream, streamRecordJson
+src/ai/provider/claude_cli_stream.cpp      # new
+tests/qt/test_claude_cli_stream.cpp        # new
+tests/fixtures/claude_cli/*.jsonl          # + stream fixtures
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: same header as MG-1205/1206 (one CLI header for the core part); the Qt test glob picks the
+test up automatically; the existing `test_claude_cli*` defines give it the fixture folder.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
