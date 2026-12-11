@@ -1,131 +1,129 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Repo check for CLI auth (MG-1223)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1220-1224-cli-lanes` (group D of the Claude Code CLI experiment backend)
 
-**Created**: [DATE]
+**Created**: 2026-12-11
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger MG-1223 (repo-check-cli-auth): "A repo check that fails on --bare or API-key reads in CLI backend code.
+Acceptance: Planted --bare and key-read lines fail; clean tree passes." Source:
+`docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md` §2.6 and feature D4.
+
+Owner rulings cited (CLAUDE.md offline-default bullet, amendment 2026-12-11, ~17:25 EST, and PM relay 17:40 EST "yea
+approved as recommended"):
+
+- Never `--bare` (it forces API-key authentication and would bill an API account).
+- The run refuses to start when any API-key variable is set (names are checked, values are never read).
+- **Q6**: Claude Code's stored credentials are never read, copied or logged.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Catch `--bare` and key reads before they land (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+An engineer changes the CLI backend code. The repository check suite runs a CLI auth check over that code and fails,
+naming the file and line, when the change passes `--bare` to Claude Code, reads the value of an API-key variable, or
+copies such a variable into the child process environment.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: the ledger acceptance; one slip bills an API account or leaks a key.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a planted tree with one line passing `--bare` and one line reading `ANTHROPIC_API_KEY`'s value
+fails with two defects; the same tree without those lines passes.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a CLI backend file with a line that appends `"--bare"` to the argument list, **When** the check runs,
+   **Then** it fails naming that file and line.
+2. **Given** a CLI backend file with a line that reads the value of `ANTHROPIC_API_KEY` from the environment, **When**
+   the check runs, **Then** it fails naming that file and line.
+3. **Given** a CLI backend file that inserts `ANTHROPIC_AUTH_TOKEN` into the child environment, **When** the check runs,
+   **Then** it fails.
+4. **Given** the real repository tree, **When** the check runs, **Then** it passes.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Legitimate safety code passes (Priority: P1)
 
-[Describe this user journey in plain language]
+The CLI adapter must name `--bare` in order to refuse it, and the auth preflight must list API-key variable names to
+check that none is set. Those lines must not trip the check.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: a check that fails on the safety code itself would be switched off.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: planted lines in the shape of the adapter's refusal check, its forbidden-flag table entry, an
+error message, a comment, and a preflight name list all pass.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a line that searches an argument for `--bare` in order to refuse it, a flag-table entry marking `--bare`
+   forbidden, a comment or an error message naming it, **When** the check runs, **Then** none is a defect.
+2. **Given** a list of API-key variable names used only to test presence, **When** the check runs, **Then** it passes.
+3. **Given** a reviewed line carrying `cli-auth: allow <reason>`, **When** the check runs, **Then** it passes; the same
+   marker without a reason is itself a defect.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - No credential-file reads (Priority: P2)
 
-[Describe this user journey in plain language]
+CLI backend code never opens Claude Code's credential store (owner Q6).
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: a planted line naming `.credentials.json` fails.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a CLI backend file naming `.claude/.credentials.json` or `.credentials.json`, **When** the check runs,
+   **Then** it fails.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Files outside the CLI backend scope (for example the API key ring, which legitimately reads keys) are not scanned.
+- Shell scripts in scope: any non-comment line with the `--bare` word is a defect (a script has no refusal tables).
+- `--bare` as part of a longer word (`--bare-metal`) is not the flag.
+- The check's own source and its planted fixtures are not scanned.
+- An empty scope (no CLI backend file yet, before group A merges) passes and says how many files were scanned (0).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: `mg_repo_check cli-auth [--root DIR] [--files LIST] [--self-test]` MUST scan every repository file in the
+  CLI backend scope: paths whose file name contains `claude_cli`, `cli_bridge`, `cli_lane`, `cli-lane` or `lane_switch`,
+  or that lie under a `cli_bridge/` folder, excluding `tools/repo_check/` and `tests/repo_check/`.
+- **FR-002** (`--bare` passed): a C++ line is a defect when it holds the word `--bare` and an argument-building call on
+  the same line (`push_back(`, `emplace_back(`, `append(`, `<<`, `+=`, `insert(`, `args.`, `argv`); a shell line in
+  scope is a defect when it holds the word `--bare` outside a comment.
+- **FR-003** (API-key read or copy): a line is a defect when it names an API-key variable (`ANTHROPIC_API_KEY`,
+  `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`, `AWS_BEARER_TOKEN_BEDROCK`, or any `ANTHROPIC_` name ending in `_KEY`
+  or `_TOKEN`) together with a value read or copy on the same line: `getenv(`, `qgetenv(`, `qEnvironmentVariable(`,
+  `.value(`, `insert(`, `setenv(`, `putenv(`, `export ` or an assignment `=` to an env entry (`env[`, `environment[`).
+- **FR-004** (credential files, Q6): a line naming `.credentials.json` is a defect.
+- **FR-005**: comment lines (`//`, `#`, `*` first) and lines carrying `cli-auth: allow <reason>` with a non-empty reason
+  are not defects; the marker without a reason is a defect.
+- **FR-006**: The check MUST print one `DEFECT <file>:<line> <rule>` line per defect and exit 1 when any exists, else
+  print `cli-auth: OK files=N` and exit 0.
+- **FR-007**: `--self-test` MUST run planted cases (each failing rule, each legitimate shape of User Story 2, the
+  marker) and print `cli-auth self-test: OK` when all hold.
+- **FR-008**: The check reads only repository text files; it never opens a credential file, reads an environment
+  variable, starts a program or uses a network (repo_check rules).
+- **FR-009**: Two CTest tests register it: the self-test and the real tree, label `governance`.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Scope**: the set of CLI backend files of FR-001.
+- **Defect**: file, line, rule (`bare_passed`, `api_key_read`, `credential_file`, `allow_without_reason`).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The planted `--bare`, key-read, key-copy and credential-file lines are each reported (4 of 4).
+- **SC-002**: The 6 legitimate planted shapes (refusal search, flag table, message, comment, name list, marked line)
+  give 0 defects.
+- **SC-003**: The real tree passes, including group A's adapter code once merged.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Group A (MG-1205..1209) owns the CLI adapter and its preflight; this check guards it without editing it. Its current
+  shapes (a `find("--bare")` refusal, a forbidden-flag table entry, a name list for the presence check) were read from
+  `feat/mg-1205-1209-cli-adapter` and are planted as legitimate cases.
+- A text check cannot prove semantics; FR-002/FR-003 target the common ways of passing a flag or reading a value, and
+  the marker covers reviewed exceptions. The unit tests of group A remain the behavioural proof.
