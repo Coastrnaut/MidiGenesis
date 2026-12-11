@@ -62,9 +62,9 @@ only. None is deleted. Several are cited by sha256, so any byte change breaks a 
 
 | File | Why it is read-only |
 |---|---|
-| [../round6/experiments-r6.md](../round6/experiments-r6.md) | The Round 6 registration of 42 entries. Each entry is frozen by its sha256. |
+| [../round6/experiments-r6.md](../round6/experiments-r6.md) | The experiment registration of 42 entries. Each entry is frozen by its sha256. |
 | [deviations.md](deviations.md) | The disclosure log (file 6). Append-only. |
-| [v2/deviation-log.md](v2/deviation-log.md) | The registered Round 6 deviation log. Append-only. |
+| [v2/deviation-log.md](v2/deviation-log.md) | The registered deviation log of the experiments. Append-only. |
 | [v2/decision-rules.md](v2/decision-rules.md) | Grading rules fixed before any result. Cited by sha256. |
 | [v2/rp031-protocol.md](v2/rp031-protocol.md) | RP-031 protocol, stage 1 of the paid supplement. Cited by sha256. |
 | [v2/paid-supplement-draft.md](v2/paid-supplement-draft.md) | Paid supplement protocol. Cited by sha256. |
@@ -84,7 +84,7 @@ Engineering keeps its own frozen contracts under `../engineering/` (for example
   paths and sha256 values.
 - **No prompt or answer text.** No prompt text or model answer text from any run is committed. Records hold counts,
   hashes, costs and status codes.
-- **Holdout.** The Round 6 holdout is sealed.
+- **Holdout.** The experiments' holdout is sealed.
 - **Licence.** The repository is MIT. No copied music, corpora or source text is included.
 
 ## Rebuilding the generated files

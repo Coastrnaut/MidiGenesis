@@ -1,9 +1,9 @@
 # Architecture boundaries (MG-009)
 
-Checked against the code 2026-12-04. The diagram below is the MG-009 (Round 1) picture; the Round 2 table and the
+Checked against the code 2026-12-04. The diagram below is the original MG-009 picture; the MG-143 layer table and the
 ADR list below are kept current, and the machine-readable layer contract is [dependency-rules.json](../../../architecture/dependency-rules.json).
 
-For the Round 3 picture (workspace service, command layers, state graphs, render backends, extension contracts and
+For the Studio 2.0 picture (workspace service, command layers, state graphs, render backends, extension contracts and
 every dependency rule with its ADR), see the [developer architecture guide](../guides/developer-architecture.md).
 
 ```
@@ -40,15 +40,15 @@ Enforcement:
    `governance.architecture` cover the whole core layer.
 3. The `windows-msvc-core` preset builds and tests core + CLI with Qt disabled (no Qt in the CMake cache).
 
-## Round 2 layers (MG-143)
+## Layers (MG-143)
 
-Round 2 adds the Music Genesis Language, composer orchestration, provider transport and an MCP tool
+MG-143 adds the Music Genesis Language, composer orchestration, provider transport and an MCP tool
 service. The layer contract is machine-readable in [dependency-rules.json](../../../architecture/dependency-rules.json) and
 enforced by `mg_repo_check architecture` (CTest `governance.architecture`, every preset).
 
 | Layer | Contents | May depend on |
 |---|---|---|
-| core (`mg_core`) | core, midi, theory, generators, ai, analysis, evolution, export, **mgl**, **orchestration state**; since Round 3 also workspace, pianoroll, timeline, arrange, shell and composer (`MG_CORE_MODULES` in src/CMakeLists.txt) | nothing outside the core; no Qt, no network headers |
+| core (`mg_core`) | core, midi, theory, generators, ai, analysis, evolution, export, **mgl**, **orchestration state**; since Studio 2.0 also workspace, pianoroll, timeline, arrange, shell and composer (`MG_CORE_MODULES` in src/CMakeLists.txt) | nothing outside the core; no Qt, no network headers |
 | service (`mg_qtsupport`) | provider transport, credentials, network policy (MG-139), workers, playback, library, extensions | core |
 | tool service (`mg_mcp`, `midigenesis_mcp`) | MCP stdio server, no listening socket by default | core only (configure fails if `mg_mcp` links more than `mg_core`); never the service, the studio or Qt |
 | storage (`mg_workspace_qt`) | Qt Sql workspace store and project lock (ADR 0008) | core, Qt Core and Qt Sql |
