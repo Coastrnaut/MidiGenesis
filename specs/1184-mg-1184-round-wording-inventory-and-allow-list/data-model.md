@@ -9,8 +9,9 @@ Sorted by path, line, term.
 ## AllowListRow (engineering-allow-list.tsv and research-allow-list.tsv)
 
 `kind` in `file`, `folder` (value ends in `/`), `name` (value must be the last path part of a `file` or `folder` row in
-the same file); `value` non-empty; `reason` from the accepted list (research's seven, `hash-pin` as an accepted
-spelling, and `dated-block`, `frozen-record`, `check-name`). Lines starting with `#` and the header line are skipped.
+the same file); `value` non-empty; `reason` from the published list of spec FR-005 (`literature-review-round`,
+`dated-record`, `registration`, `kept-name`, `frozen-name`, `hash-pinned`, `hash-pin`, `gated-spec-path`, `gated-spec`,
+`this-inventory`, `parked`, `dated-block`, `frozen-record`, `check-name`). Lines starting with `#` and the header line are skipped.
 Errors (exit 2): empty value, empty or unknown reason, unknown kind, duplicate (kind, value), `name` row without a
 matching path row.
 

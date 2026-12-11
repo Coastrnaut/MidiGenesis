@@ -6,6 +6,8 @@
    the repository root):
    `{ git grep -n -I -i -w -F -f docs/lab/history-words/research-terms.txt; git grep -n -I -i -F -f docs/lab/history-words/engineering-joined-terms.txt; } | cut -d: -f1,2 | sort -u | wc -l`
    The inventory's `distinct_lines` total (all classes) equals this number.
-3. Path recount: `git ls-files | grep -i -F -f docs/lab/history-words/engineering-joined-terms.txt | wc -l` plus the
-   whole-word path matches equals the inventory's path rows (the inventory prints both parts).
+3. Path recount (FR-010). In words: list every tracked path that holds one of the whole words or one of the joined
+   prefixes, and count distinct paths. Command:
+   `{ git ls-files | grep -i -w -F -f docs/lab/history-words/research-terms.txt; git ls-files | grep -i -F -f docs/lab/history-words/engineering-joined-terms.txt; } | sort -u | wc -l`
+   The inventory's distinct path rows (all classes) equal this number.
 4. `mg_repo_check round-wording --summary` twice gives byte-equal output.
