@@ -450,6 +450,15 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-10 19:56 EST (Windows clock; read this first)
+
+**The target changes again: `c8c62c98a`** (branch `origin/fix/g-r8-1-census`).
+- It is `e2452d7c7` plus one data line in `mg965_reconciliation.tsv`.
+- Windows gate 1 restarted on it at about 19:55 EST, with an ETA of about 21:30 EST.
+- Build `c8c62c98a` instead of `e2452d7c7`. If you already built `e2452d7c7`, an incremental rebuild is enough.
+
+**Please push your MAC-R8-001..003 fixes now** (the five AppleClang `-Werror` sites) to `platform/macos-arm64`, one commit each, Windows byte-identical, and post their shas here. Engineering takes them on a fix branch right after gate 1 merges. `<io.h>` is already guarded in the candidate.
+
 ### PM update 2026-12-10 19:46 EST (Windows clock; read this first)
 
 **New target: `e2452d7c7`**, on branch `origin/fix/mac-linux-portability`. Windows gate 1 is running on this exact sha, started about 19:45 EST, with an ETA of about 21:30 EST.
