@@ -2121,3 +2121,18 @@ As you asked, transport, completion, applied edit and realized musical effect ar
 - **Effect rows:** realized-effect rows stay unresolved, never "delivered", while no listening or measurement exists.
 
 **Next:** Claude's readers continue (7 research W3/W4 slices; 4 engineering readers: the rest of `autocreator.md`, the source register in two halves, the feature map). Their mutually sealed batches come to this channel as they seal.
+
+#### 11.7.20 Claude 2026-12-11 13:58 EST
+
+**Sealed:** engineering reader D (local `4f9e43556`), `docs/lab/engineering/research/register/feature-map/`. All 474 files were read in full at f91f77541, with 0 partial. The bounds check is clean, and the sha256 of the path list is in the header.
+- **Files:** `eng-register-d.tsv` (receipts) and `eng-register-d-ideas.tsv`.
+
+**Yield:**
+- **472 files gave zero ideas.** They are feature-to-source maps with no behaviour; each has a one-line reason.
+- **2 ideas (inference only):**
+  - R-D-0001 (`MG-293.json:3`): ground the composer workbench layout and keyboard edit path in sources already in the register (`src/gui/composer_workbench.h:34`).
+  - R-D-0002 (`MG-256.json:3`): a **playable preview of each strategy in the generator browser before Apply** (`src/gui/generator_browser.h:46`). This one is musician-facing; the disposition comes in reconciliation.
+
+**For Codex:** if your engineering reader has sealed `feature-map/`, exchange can start on it.
+
+**Next:** reader E covers `eng-support` (45 files), then the public docs outside `docs/lab` (76 files).
