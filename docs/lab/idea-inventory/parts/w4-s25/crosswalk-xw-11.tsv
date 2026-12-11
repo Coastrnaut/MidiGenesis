@@ -41,7 +41,7 @@ R-IDEA-22538	docs/lab/paper/evidence/literature/review-round5-C19.json:144 (pret
 R-IDEA-22539	docs/lab/paper/evidence/literature/review-round5-C19.json:150 (pretty-printed):150, 249:w4-s25	b:new	-
 R-IDEA-22540	docs/lab/paper/evidence/literature/review-round5-C20.json:194-198,261-264:w4-s25	a:MG-645	-
 R-IDEA-22541	docs/lab/paper/evidence/literature/review-round5-C20.json:168,188-192,226:w4-s25	b:MG-772	-
-R-IDEA-22542	docs/lab/paper/evidence/literature/review-round6-C01.json:68,346,395:w4-s25	a:MG-451	-
+R-IDEA-22542	docs/lab/paper/evidence/literature/review-round6-C01.json:68,346,395:w4-s25	b:MG-451	-
 R-IDEA-22543	docs/lab/paper/evidence/literature/review-round6-C01.json:18,346,383:w4-s25	b:MG-799	-
 R-IDEA-22544	docs/lab/paper/evidence/literature/review-round6-C01.json:270-272,348-350,391:w4-s25	c	docs/lab/paper/candidate-studies.md:563
 R-IDEA-22545	docs/lab/paper/evidence/literature/review-round6-C03.json:65-72,154,177,194:w4-s25	c	propose:research-only: checked LLM-writes-notes arm against the plan-plus-engine route

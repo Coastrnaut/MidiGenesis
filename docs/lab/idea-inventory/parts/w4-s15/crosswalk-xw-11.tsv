@@ -21,11 +21,11 @@ R-IDEA-21518	docs/lab/paper/evidence/literature/candidates/scout-contra/C07.json
 R-IDEA-21519	docs/lab/paper/evidence/literature/candidates/scout-contra/C09.json:16,27:w4-s15	b:MG-1092	-
 R-IDEA-21520	docs/lab/paper/evidence/literature/candidates/scout-contra/C10.json:27:w4-s15	a:MG-660	-
 R-IDEA-21521	docs/lab/paper/evidence/literature/candidates/scout-contra/C11.json:27,56:w4-s15	b:new	-
-R-IDEA-21522	docs/lab/paper/evidence/literature/candidates/scout-contra/C12.json:27:w4-s15	a:MG-778	-
+R-IDEA-21522	docs/lab/paper/evidence/literature/candidates/scout-contra/C12.json:27:w4-s15	b:MG-778	-
 R-IDEA-21523	docs/lab/paper/evidence/literature/candidates/scout-contra/C13.json:27:w4-s15	b:new	-
 R-IDEA-21524	docs/lab/paper/evidence/literature/candidates/scout-contra/C14.json:27,56:w4-s15	a:MG-782	-
 R-IDEA-21525	docs/lab/paper/evidence/literature/candidates/scout-contra/C16.json:27:w4-s15	b:new	-
-R-IDEA-21526	docs/lab/paper/evidence/literature/candidates/scout-contra/C19.json:27,56:w4-s15	a:MG-770	-
+R-IDEA-21526	docs/lab/paper/evidence/literature/candidates/scout-contra/C19.json:27,56:w4-s15	b:MG-770	-
 R-IDEA-21527	docs/lab/paper/evidence/literature/candidates/scout-contra/C20.json:27,56:w4-s15	b:MG-823	-
 R-IDEA-21528	docs/lab/paper/evidence/literature/candidates/scout-eval/C13-R2.json:15,16,28,43,44:w4-s15	a:MG-818	-
 R-IDEA-21529	docs/lab/paper/evidence/literature/candidates/scout-eval/C13-R4.json:15,16,42,43,69,70:w4-s15	c	propose:research-only: add prediction intervals beside confidence intervals in result reports
@@ -38,7 +38,7 @@ R-IDEA-21535	docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R4.jso
 R-IDEA-21536	docs/lab/paper/evidence/literature/candidates/scout-hci/C02-R3.json:3,20,21:w4-s15	b:MG-785	-
 R-IDEA-21537	docs/lab/paper/evidence/literature/candidates/scout-hci/C04-R1.json:3,20,23,46,47,72,73:w4-s15	c	propose:research-only: budget-matched single-agent baseline against the role pipeline
 R-IDEA-21538	docs/lab/paper/evidence/literature/candidates/scout-hci/C04-R3.json:3,20,21,71,72:w4-s15	b:MG-803	-
-R-IDEA-21539	docs/lab/paper/evidence/literature/candidates/scout-hci/C05-R3.json:3,20,21,46,47,72:w4-s15	a:MG-688	-
+R-IDEA-21539	docs/lab/paper/evidence/literature/candidates/scout-hci/C05-R3.json:3,20,21,46,47,72:w4-s15	b:MG-688	-
 R-IDEA-21540	docs/lab/paper/evidence/literature/candidates/scout-hci/C05-R4.json:3,20,21,46,47,51,72,73:w4-s15	b:MG-1044	-
 R-IDEA-21541	docs/lab/paper/evidence/literature/candidates/scout-hci/C06-R1.json:3,20,21,25:w4-s15	b:MG-787	-
 R-IDEA-21542	docs/lab/paper/evidence/literature/candidates/scout-hci/C06-R2.json:3,20,21,46,47:w4-s15	b:RP-203	-

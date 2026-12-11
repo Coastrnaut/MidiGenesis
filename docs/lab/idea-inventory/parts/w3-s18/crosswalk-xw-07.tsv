@@ -1,0 +1,50 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-11800	docs/lab/research-review-audit/rp-201/st-dstar-rerun.md:14-53;docs/lab/research-review-audit/rp-201/st_dstar_exact.py:1-149;docs/lab/research-review-audit/rp-201/st_dstar_exact_output.txt:122-139:w3-s18	b:RP-190	-
+R-IDEA-11801	docs/lab/research-review-audit/rp-202/fixture-review.md:9-34;docs/lab/research-review-audit/rp-202/st-money-proof.md:35, :119-131, :176-182:w3-s18	b:MG-1079	-
+R-IDEA-11802	docs/lab/research-review-audit/rp-202/st-money-proof.md:37, :85-97, :180:w3-s18	b:MG-1079	-
+R-IDEA-11803	docs/lab/research-review-audit/rp-202/fixture-review.md:22;docs/lab/research-review-audit/rp-202/st-money-proof.md:132-138:w3-s18	b:MG-1079	-
+R-IDEA-11804	docs/lab/research-review-audit/rp-209/record.md:9-21, :62-72, :100-104;docs/lab/research-review-audit/rp-209/research-rows-delta.tsv:1-105:w3-s18	b:RP-209	-
+R-IDEA-11805	docs/lab/research-review-audit/rp-209/record.md:80:w3-s18	b:MG-1155	-
+R-IDEA-11806	docs/lab/research-review-audit/rp-209/record.md:82;docs/lab/research-review-audit/rp-209/research-rows-delta.tsv:40:w3-s18	a:MG-1162	-
+R-IDEA-11807	docs/lab/research-review-audit/rp-209/record.md:91:w3-s18	b:new	-
+R-IDEA-11808	docs/lab/research-review-audit/rp-209/record.md:77-79, :83-84:w3-s18	b:MG-1160	-
+R-IDEA-11809	docs/lab/research-review-audit/rp-209/record.md:85-95:w3-s18	b:MG-1144	docs/lab/engineering/backlog/plan.md:13
+R-IDEA-11810	docs/lab/research-review-audit/rp-223/wave-1-record.md:1-65;docs/lab/research-review-audit/rp-223/wave-2-record.md:1-87;docs/lab/research-review-audit/rp-223/wave-3-record.md:1-82;docs/lab/research-review-audit/rp-223/waves-1-2-review.md:1-103;docs/lab/research-review-audit/rp-223/wave-1.txt:1-6;docs/lab/research-review-audit/rp-223/wave-2.txt:1-10:w3-s18	b:RP-223	-
+R-IDEA-11811	docs/lab/research-review-audit/rp-223/wave-3-record.md:31-45, :49-63, :75-80;docs/lab/research-review-audit/rp-223/waves-1-2-review.md:59-75:w3-s18	a:MG-1113	MG-1113
+R-IDEA-11812	docs/lab/research-review-audit/rp-224/README.md:1-67;docs/lab/research-review-audit/rp-224/checklist.md:1-24;docs/lab/research-review-audit/rp-224/baseline.tsv:1-13;docs/lab/research-review-audit/rp-224/review-form.md:1-40:w3-s18	a:RP-224	-
+R-IDEA-11813	docs/lab/research-review-audit/rp-224/glossary-proposal.md:1-41;docs/lab/research-review-audit/rp-224/README.md:38:w3-s18	b:MG-1169	-
+R-IDEA-11814	docs/lab/research-review-audit/rp-225/README.md:1-86;docs/lab/research-review-audit/rp-225/checklist.md:1-21;docs/lab/research-review-audit/rp-225/census.tsv:1-112:w3-s18	a:RP-225	-
+R-IDEA-11815	docs/lab/research-review-audit/rp-226-scripts-readability.md:128-140, :262:w3-s18	a:MG-1170	-
+R-IDEA-11816	docs/lab/research-review-audit/rp-226-scripts-readability.md:253-258, :264:w3-s18	a:MG-1170	-
+R-IDEA-11817	docs/lab/research-review-audit/rp-226-scripts-readability.md:139-146:w3-s18	b:MG-1170	MG-1170
+R-IDEA-11818	docs/lab/research-review-audit/rp-226-scripts-readability.md:149-162, :247-250, :268:w3-s18	b:MG-1170	MG-1170
+R-IDEA-11819	docs/lab/research-review-audit/rp-226-scripts-readability.md:178-235, :264-269:w3-s18	b:MG-1170	MG-1170
+R-IDEA-11820	docs/lab/research-review-audit/rp-226-scripts-readability.md:240-260;docs/lab/research-review-audit/rp-227/python-sites.tsv:1-454:w3-s18	b:MG-1166	-
+R-IDEA-11821	docs/lab/research-review-audit/rp-227/README.md:1-110;docs/lab/research-review-audit/rp-227/doc-patterns.tsv:1-271;docs/lab/research-review-audit/rp-236/proposed-research-section.md:59-65:w3-s18	a:MG-1164	-
+R-IDEA-11822	docs/lab/research-review-audit/rp-227/README.md:37-72:w3-s18	a:RP-227	-
+R-IDEA-11823	docs/lab/research-review-audit/rp-233/README.md:1-148;docs/lab/research-review-audit/rp-233/allow-list.tsv:1;docs/lab/research-review-audit/rp-233/terms.txt:1;docs/lab/research-review-audit/rp-235/wave-1-record.md:1-118;docs/lab/research-review-audit/rp-236/proposed-research-section.md:1-118:w3-s18	b:RP-235	-
+R-IDEA-11824	docs/lab/research-review-audit/rp-237/README.md:1-63;docs/lab/research-review-audit/rp-237/history-readme-draft.md:1-47;docs/lab/research-review-audit/rp-237/move-table.tsv:1-541:w3-s18	a:RP-237	-
+R-IDEA-11825	docs/lab/research-review-audit/rp196-redteam-50-lines.md:1-138;docs/lab/research-review-audit/rp-209/research-rows-delta.tsv:56-105:w3-s18	a:RP-196	-
+R-IDEA-11826	docs/lab/research-review-audit/rp196-redteam-50-lines.md:35;docs/lab/research-review-audit/s9-s11-protocol-clauses.md:95-110:w3-s18	b:MG-1044	-
+R-IDEA-11827	docs/lab/research-review-audit/rp208-method10-table3-check.md:1-196;docs/lab/research-review-audit/rp208-method10-table3-check-deviation-001.md:1-57:w3-s18	a:MG-1129	-
+R-IDEA-11828	docs/lab/research-review-audit/rp211-metric-falsification-residue.md:1-141;docs/lab/research-review-audit/rp211-metric-falsification-residue-deviation-001.md:1-107:w3-s18	a:RP-211	-
+R-IDEA-11829	docs/lab/research-review-audit/rp211-metric-falsification-residue.md:52-77:w3-s18	b:new	-
+R-IDEA-11830	docs/lab/research-review-audit/rp212-qwen-critique-calibration.md:18-23, :113-121:w3-s18	b:new	-
+R-IDEA-11831	docs/lab/research-review-audit/rp212-qwen-critique-calibration.md:96-104;docs/lab/research-review-audit/rp212-qwen-critique-calibration-deviation-001.md:31-48:w3-s18	b:new	-
+R-IDEA-11832	docs/lab/research-review-audit/s6-golden-cases.md:1-402;docs/lab/research-review-audit/s9-s11-protocol-clauses.md:404-440:w3-s18	a:MG-1102	-
+R-IDEA-11833	docs/lab/research-review-audit/s6-golden-cases.md:20-52, :155-171, :187-211:w3-s18	b:MG-1037	-
+R-IDEA-11834	docs/lab/research-review-audit/s6-golden-cases.md:329-352;docs/lab/research-review-audit/s9-s11-protocol-clauses.md:232-238:w3-s18	b:MG-1049	-
+R-IDEA-11835	docs/lab/research-review-audit/s9-s11-protocol-clauses.md:24-230:w3-s18	a:MG-1044	-
+R-IDEA-11836	docs/lab/research-review-audit/s9-s11-protocol-clauses.md:232-328:w3-s18	b:MG-1102	-
+R-IDEA-11837	docs/lab/research-review-audit/s9-s11-protocol-clauses.md:333-341;docs/lab/research-review-audit/s6-golden-cases.md:10-14:w3-s18	c	docs/lab/research-review-audit/s6-golden-cases.md:12-13
+R-IDEA-11838	docs/lab/research-review-audit/songwriter-guide-review.md:1-333;docs/lab/research-review-audit/songwriter-guide-edits.md:1-38:w3-s18	c	-
+R-IDEA-11839	docs/lab/research-review-audit/songwriter-guide-review.md:268-282:w3-s18	b:new	-
+R-IDEA-11840	docs/lab/research-review-audit/songwriter-guide-review.md:172-185:w3-s18	b:new	-
+R-IDEA-11841	docs/lab/research-review-audit/songwriter-guide-review.md:80-95:w3-s18	b:new	-
+R-IDEA-11842	docs/lab/research-review-audit/songwriter-guide-review.md:292-305:w3-s18	a:MG-1104	-
+R-IDEA-11843	docs/lab/research-review-audit/sources-md-draft.md:1-110:w3-s18	b:MG-1116	-
+R-IDEA-11844	docs/lab/research-review-audit/steer12-6-research-input.md:79-84:w3-s18	b:MG-1141	-
+R-IDEA-11845	docs/lab/research-review-audit/steer12-6-research-input.md:48-52:w3-s18	a:MG-1101	-
+R-IDEA-11846	docs/lab/research-review-audit/steer12-6-research-input.md:53-56:w3-s18	b:new	-
+R-IDEA-11847	docs/lab/research-review-audit/steer12-6-research-input.md:14-41, :63:w3-s18	c	RP-211; RP-215; RP-217; RP-219
+R-IDEA-11848	docs/lab/research-review-audit/steer12-6-research-input.md:64-67:w3-s18	b:MG-1078	-
