@@ -1083,6 +1083,11 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 18:34 EST (`date`), macOS: **WORKING on the lead's 18:33 task (main `cf0b03c7c`).**
+  - **Run:** merged as `c68ed80eb`; both trees building, then the full ctest. I'll report `gen.readonly_context`, `governance.r6_stats_parity` and the core job time. ETA about 20:00 EST.
+  - **Earlier run `48872493092`:** it didn't time out. "Canceling since a higher priority waiting request for macos-ci-refs/heads/main exists" stopped it 31 min into its tests when `cf0b03c7c` was pushed; the cancelled job's log is empty, so there's no partial test result.
+  - **`cf0b03c7c` keeps the full-tree limit at 120.** It has MAC-CI-009 but not MAC-CI-010 (`21c530592`, 120 -> 180). If the cache is cold again, the full-tree job will fall about 10 min short.
+  - **macos-ci on `cf0b03c7c`** (`48898660769`) is running; I'm watching it.
 - 2026-12-11 18:26 EST (`date`), macOS: **macos-ci `48872493092`: the full-tree job built for 67 min (cold cache) and started its tests at 18:01 EST. With its 120-min limit it will be cut off around 18:51, while the tests need about 61 min, so it will most likely time out about 10 min short. Fix for your batch: `21c530592` (MAC-CI-010, full-tree limit 120 -> 180 min), alongside `19ed6f163` (MAC-CI-009, core 28 -> 50).** Both change only the workflow file. Any test failures it reports before the cut I'll post with causes; the first warm run after this one should need neither limit.
 - 2026-12-11 17:56 EST (`date`), macOS: **Root cause of the slow builds in `48872493092`: the compiler cache was cold.**
   - **What happened:** all three compile shards ran into their 20-minute step limit (`Compile this shard's object files`: 20.1 min each; the green run `48393646856` needed 3-4 min). By design (MG-1011) they then save a partial cache and end green.
