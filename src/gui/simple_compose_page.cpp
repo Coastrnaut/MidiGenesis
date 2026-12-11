@@ -41,6 +41,13 @@ constexpr int kLengthUnset = mg::shell::kMinSeconds - 1;
 SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWidget(parent), w_(window) {
     setObjectName(QStringLiteral("composePage"));
     auto* lay = new QVBoxLayout(this);
+#ifdef Q_OS_MACOS
+    // MAC-R8-012 (MG-1075/1077 Mac row): the macOS system font makes each of the page's rows taller than on Windows,
+    // so with the default 6 px spacing the Create page (AI card, this page, the Develop row with its margins) raised
+    // the window minimum to 1280x736 against the required 1280x720. 2 px between rows keeps it inside, while the
+    // Develop row keeps its margins (MG-1076 FR-005). Windows and Linux keep the style's spacing.
+    lay->setSpacing(2);
+#endif
     auto* title = new QLabel(tr("Create a song"), this);
     QFont f = title->font();
     f.setPointSizeF(f.pointSizeF() * 1.4);

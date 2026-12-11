@@ -29,7 +29,7 @@ The rows above describe the command forms; since Round 7 most of them are thin w
   `stats.py` (the parity oracle, owner Q1 option A, until `governance.r6_stats_parity` covers every method),
   `theory_reference/` (the independent theory reference), `citations.py`, `corpus.py` (byte-identical, the E48 pin),
   the generated studio client region of `studio.py`, and the named residuals of
-  tests/governance/r7/thin_wrappers_retained.txt (for example `evidence.py build-freeze` without `--check-only`,
+  tests/governance/portability/thin_wrappers_retained.txt (for example `evidence.py build-freeze` without `--check-only`,
   `release pins`, `results self-test|test` and `validity test`).
 - Thin wrappers (same argv, stdout, stderr and exit, mg_evidence found through `--evidence-bin`, `MG_EVIDENCE`, the
   binary folder or the build trees): `run_experiment.py` forwards to `mg_evidence run` and `deviations|deviation-summary`
@@ -150,11 +150,13 @@ then units inside each drawn cluster) use the package's one resampling routine `
 `bootstrap_ci`, so the C++ parity holds); defaults 10,000 resamples, seed 20261203, level 0.95. Effects:
 `hodges_lehmann` (paired, Walsh averages, zeros kept and counted), `hodges_lehmann_two_sample`, `rank_biserial_row`
 (zeros dropped as in the test and counted beside the value), `risk_difference` (Newcombe hybrid score, 1998 method
-10), `paired_risk_difference` (Newcombe paired score, method 10, plain phi), `mcnemar_odds_ratio` (b / c with the
-Clopper-Pearson interval of b / (b + c)), `spearman_row`, `kendall_row`, `icc1` (one-way ANOVA, n0 for unbalanced
-clusters, between and within components). `bca_ci` is a sensitivity figure only; BCa and the Newcombe intervals are
-not validated method ids. Test: `governance.r6_stats_effects` (published values in
-`tests/r6/stats/effects_reference.json`: Newcombe 1998 Table II, Shrout and Fleiss 1979 ICC(1,1)).
+10), `paired_risk_difference` (Newcombe 1998 paired score, method 8: plain phi; id `newcombe_paired_score`),
+`paired_risk_difference_m10` (method 10: phi numerator max(ad - bc - n/2, 0) when ad > bc), `mcnemar_odds_ratio`
+(b / c with the Clopper-Pearson interval of b / (b + c)), `spearman_row`, `kendall_row`, `icc1` (one-way ANOVA, n0
+for unbalanced clusters, between and within components). `bca_ci` is a sensitivity figure only; BCa and the Newcombe
+intervals are not validated method ids. Test: `governance.r6_stats_effects` (published values in
+`tests/r6/stats/effects_reference.json`: Newcombe 1998 Table II, the paired Table III rows of methods 8 and 10, Shrout
+and Fleiss 1979 ICC(1,1)).
 
 ## Equivalence and null wording (MG-708)
 
@@ -162,8 +164,8 @@ A contrast entry's null branch (`Back to the paper if null`) declares its equiva
 the unit of the primary estimate; `freeze.py --write` refuses a new contrast entry whose null branch (not `n/a`) names
 none. Recorded entries are not re-judged: their result.md says `margin: not declared` and is never labelled equivalent.
 `stats.py` gives `tost_paired` (one-sided Wilcoxon tests on d + m and d - m with the exact Hodges-Lehmann 90% interval
-from `hl_exact_interval`), `tost_proportions` and `tost_paired_proportions` (Newcombe 90% intervals) and
-`tost_correlation` (Fisher z; Bonett-Wright standard error for Spearman). Each returns one of four outcomes:
+from `hl_exact_interval`), `tost_proportions` and `tost_paired_proportions` (Newcombe 90% intervals; paired
+method 8 unless `newcombe_method=10`) and `tost_correlation` (Fisher z; Bonett-Wright standard error for Spearman). Each returns one of four outcomes:
 `difference`, `equivalent within +/-m`, `difference but within margin`, `inconclusive`. The runner's result.md names the
 margin next to the MDE and an `Equivalence:` line when the analysis returns an `equivalence` block.
 `run_experiment.wording_problems` is the wording guard: `no effect`, `no difference`, `did not change` and `same as` need

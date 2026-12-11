@@ -1,0 +1,8 @@
+tickconv 96 480
+note melody 0 96 60 90 id=m1
+note bass 0 192 36 100 id=b1
+merge {
+repeat 2 96 {
+note melody 0 48 67 80 id=n
+}
+}

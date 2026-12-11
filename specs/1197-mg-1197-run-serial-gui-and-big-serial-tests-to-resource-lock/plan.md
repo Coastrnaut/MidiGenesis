@@ -6,7 +6,7 @@
 
 ## Summary
 
-Replace RUN_SERIAL with RESOURCE_LOCK `qt-offscreen` on the 98 studio-window tests listed in
+Replace RUN_SERIAL with RESOURCE_LOCK `qt-offscreen` on the 93 studio-window tests listed in
 [evidence/move1-tests.txt](evidence/move1-tests.txt), at each CMake site where the property is set, with the reason in a
 comment. The three big serial tests stay RUN_SERIAL with their reasons written (spec decision table). Prove with a
 before/after property listing, 20 repetitions at `-j 24`, a neighbour run, governance/docs and build.tier*.
@@ -19,9 +19,9 @@ before/after property listing, 20 repetitions at `-j 24`, a neighbour run, gover
 **Testing**: ctest `--show-only=json-v1` before/after diff; `--repeat until-fail:20 -j 24`; `^(governance|docs)\.`; `build.tier`
 **Target Platform**: Windows x64 (record), Linux and macOS registrations unchanged apart from the same property
 **Project Type**: test-suite configuration
-**Performance Goals**: serial count 172 -> 74; serial wall reduced by the moved tests' cost-data sum
+**Performance Goals**: serial count 172 -> 79; serial wall reduced by the moved tests' cost-data sum
 **Constraints**: test names, commands, labels, timeouts, environments unchanged; no product change; Windows outputs byte-identical
-**Scale/Scope**: 98 tests in 21 CMake files; 3 tests examined and kept
+**Scale/Scope**: 93 tests in 21 CMake files; 3 tests examined and kept
 
 ## Constitution Check
 

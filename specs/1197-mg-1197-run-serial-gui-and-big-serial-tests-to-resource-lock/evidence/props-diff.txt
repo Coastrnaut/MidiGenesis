@@ -1,0 +1,3 @@
+names before 2330, after 2330, added [], lost []
+converted as contract: 93 of 93; violations: 0
+Only RUN_SERIAL (removed) and RESOURCE_LOCK (qt-offscreen added, other locks kept) differ; every other property of every test is identical.

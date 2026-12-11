@@ -5,7 +5,7 @@
 // under docs/lab/engineering/rounds/round6/) in the repository file list. A `pass` that misses any of those is a fake
 // pass and is refused. A pending or blocked MG-769 is reported with its eligibility and accepted: the check never
 // changes or suggests a state. The successor named in the authority matrix (`mg769_successor`, MG-1000's
-// tests/governance/r8/authority.json) must be a distinct ledger id; MG-769 keeps exactly one record.
+// tests/governance/repo_structure/authority.json) must be a distinct ledger id; MG-769 keeps exactly one record.
 //   mg_repo_check freeze-pass [--root DIR] [--files LIST] [--matrix REL]
 // Output: `FAIL: MG-769: <reason>` or `FAIL: successor: <reason>` per defect, then `freeze pass: FAILED (N problems)`
 // (exit 1); `freeze pass: OK (...)` (exit 0); `error: <reason>` (exit 2) when the ledger, tasks list or matrix cannot
@@ -27,7 +27,7 @@ constexpr std::array<const char*, 9> kTasks = {"T015", "T016", "T017", "T018", "
                                                "T020", "T021", "T022", "T023"};
 constexpr std::array<const char*, 2> kRecords = {"docs/lab/engineering/rounds/round6/evidence-build.json",
                                                  "docs/lab/engineering/rounds/round6/freeze-env.json"};
-constexpr const char* kDefaultMatrix = "tests/governance/r8/authority.json";
+constexpr const char* kDefaultMatrix = "tests/governance/repo_structure/authority.json";
 constexpr const char* kLedger = ".autonomy/ledger.json";
 
 struct Result {

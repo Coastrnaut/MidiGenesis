@@ -2,41 +2,18 @@
  "method": "newcombe_paired_score",
  "cases": [
   {
-   "name": "no_discordant",
+   "name": "corrected_numerator",
    "args": {
-    "a": 7,
-    "b": 0,
-    "c": 0,
-    "d": 3
+    "a": 20,
+    "b": 12,
+    "c": 2,
+    "d": 16
    },
    "expect": {
-    "diff": 0.0,
-    "low": -0.11101311994515568,
-    "high": 0.11101311994515568,
-    "phi": 1.0
-   },
-   "tol": {
-    "diff": "exact",
-    "low": "rel:1e-12",
-    "high": "rel:1e-12",
-    "phi": "rel:1e-12"
-   },
-   "working": "Newcombe 1998 method 10: n = 10, theta = (b - c)/n = 0; p1 = 0.70000000000000000000 Wilson (0.39677814746114535211, 0.89220873259369896608); p2 = 0.70000000000000000000 Wilson (0.39677814746114535211, 0.89220873259369896608); phi = (ad - bc)/sqrt(441) = 1.00000000000000000000 (b = c = 0: p1 = p2, phi = 1, so delta = epsilon = |(p - l) - (u - p)|, the asymmetry of one Wilson interval); delta = 0.11101311994515568181; epsilon = 0.11101311994515568181; low = theta - delta, high = theta + epsilon (50 digits)",
-   "published_anchor": "not reached"
-  },
-  {
-   "name": "one_sided_c0",
-   "args": {
-    "a": 3,
-    "b": 4,
-    "c": 0,
-    "d": 3
-   },
-   "expect": {
-    "diff": 0.4,
-    "low": 0.07584220446191878,
-    "high": 0.6054797783176202,
-    "phi": 0.42857142857142855
+    "diff": 0.2,
+    "low": 0.056156424841748306,
+    "high": 0.3241622931390557,
+    "phi": 0.454954215105996
    },
    "tol": {
     "diff": "rel:1e-12",
@@ -44,21 +21,44 @@
     "high": "rel:1e-12",
     "phi": "rel:1e-12"
    },
-   "working": "Newcombe 1998 method 10: n = 10, theta = (b - c)/n = 0.4; p1 = 0.70000000000000000000 Wilson (0.39677814746114535211, 0.89220873259369896608); p2 = 0.30000000000000000000 Wilson (0.10779126740630103392, 0.60322185253885464789); phi = (ad - bc)/sqrt(441) = 0.42857142857142857143; delta = 0.32415779553808122456; epsilon = 0.20547977831762027610; low = theta - delta, high = theta + epsilon (50 digits)",
-   "published_anchor": "not reached"
+   "working": "Newcombe 1998 method 10: n = 50, theta = (b - c)/n = 0.20000000000000000000; p1 = 0.64000000000000000000 Wilson (0.50141016876112694557, 0.75861250348153261455); p2 = 0.44000000000000000000 Wilson (0.31162199211257163748, 0.57693971978343140818); eh - fg = 296 > 0, numerator max(296 - n/2, 0) = 271; margin product 354816; phi = 0.45495421510599596017; low = theta - delta = 0.05615642484174830417, high = theta + epsilon = 0.32920699540014054347 (exact rationals, 60-digit square roots, z = 1.959963984540054)",
+   "published_anchor": "Newcombe 1998 Table III (pp. 2641-2642), method 10, 95%: 0.0562, 0.3292"
   },
   {
-   "name": "zero_marginal",
+   "name": "zero_cell_positive_margins",
    "args": {
-    "a": 0,
-    "b": 0,
-    "c": 3,
-    "d": 7
+    "a": 35,
+    "b": 14,
+    "c": 0,
+    "d": 1
    },
    "expect": {
-    "diff": -0.3,
-    "low": -0.6032218525388546,
-    "high": 0.03759243457905064,
+    "diff": 0.28,
+    "low": 0.1460739058646331,
+    "high": 0.41746247415539417,
+    "phi": 0.062347968638854966
+   },
+   "tol": {
+    "diff": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "phi": "rel:1e-12"
+   },
+   "working": "Newcombe 1998 method 10: n = 50, theta = (b - c)/n = 0.28000000000000000000; p1 = 0.98000000000000000000 Wilson (0.89504556410362186764, 0.99646074072835376706); p2 = 0.70000000000000000000 Wilson (0.56249649535546598961, 0.80896446499119052485); eh - fg = 35 > 0, numerator max(35 - n/2, 0) = 10; margin product 25725; phi = 0.06234796863885496608; low = theta - delta = 0.14607390586463309225, high = theta + epsilon = 0.41746247415539416011 (exact rationals, 60-digit square roots, z = 1.959963984540054)",
+   "published_anchor": "Newcombe 1998 Table III (pp. 2641-2642), method 10, 95%: 0.1461, 0.4175"
+  },
+  {
+   "name": "numerator_floored",
+   "args": {
+    "a": 1,
+    "b": 98,
+    "c": 0,
+    "d": 1
+   },
+   "expect": {
+    "diff": 0.98,
+    "low": 0.9170870180256848,
+    "high": 0.9916426092280501,
     "phi": 0.0
    },
    "tol": {
@@ -67,22 +67,91 @@
     "high": "rel:1e-12",
     "phi": "exact"
    },
-   "working": "Newcombe 1998 method 10: n = 10, theta = (b - c)/n = -0.3; p1 = 0.00000000000000000000 Wilson (0.00000000000000000000, 0.27753279986288920453); p2 = 0.30000000000000000000 Wilson (0.10779126740630103392, 0.60322185253885464789); phi = (ad - bc)/sqrt(0) = 0.00000000000000000000 (product 0: phi = 0); delta = 0.30322185253885464789; epsilon = 0.33759243457905064454; low = theta - delta, high = theta + epsilon (50 digits)",
-   "published_anchor": "not reached"
+   "working": "Newcombe 1998 method 10: n = 100, theta = (b - c)/n = 0.98000000000000000000; p1 = 0.99000000000000000000 Wilson (0.94551380382129468562, 0.99823256793585935179); p2 = 0.01000000000000000000 Wilson (0.00176743206414064821, 0.05448619617870531438); eh - fg = 1 > 0, numerator max(1 - n/2, 0) = 0; margin product 9801; phi = 0.00000000000000000000; low = theta - delta = 0.91708701802568478927, high = theta + epsilon = 0.99164260922805017177 (exact rationals, 60-digit square roots, z = 1.959963984540054)",
+   "published_anchor": "Newcombe 1998 Table III (pp. 2641-2642), method 10, 95%: 0.9171, 0.9916"
   },
   {
-   "name": "general",
+   "name": "m8_zero_width",
    "args": {
-    "a": 10,
-    "b": 7,
-    "c": 2,
-    "d": 11
+    "a": 27,
+    "b": 0,
+    "c": 0,
+    "d": 27
    },
    "expect": {
-    "diff": 0.16666666666666666,
-    "low": -0.019434504291916208,
-    "high": 0.33279117,
-    "phi": 0.4393880291048718
+    "diff": 0.0,
+    "low": -0.03506966297161303,
+    "high": 0.03506966297161303,
+    "phi": 0.9629629629629629
+   },
+   "tol": {
+    "diff": "exact",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "phi": "rel:1e-12"
+   },
+   "working": "Newcombe 1998 method 10: n = 54, theta = (b - c)/n = 0.00000000000000000000; p1 = 0.50000000000000000000 Wilson (0.37114583040225630175, 0.62885416959774369825); p2 = 0.50000000000000000000 Wilson (0.37114583040225630175, 0.62885416959774369825); eh - fg = 729 > 0, numerator max(729 - n/2, 0) = 702; margin product 531441; phi = 0.96296296296296296296; low = theta - delta = -0.03506966297161302430, high = theta + epsilon = 0.03506966297161302430 (exact rationals, 60-digit square roots, z = 1.959963984540054)",
+   "published_anchor": "Newcombe 1998 Table III (pp. 2641-2642), method 10, 95%: -0.0351, 0.0351"
+  },
+  {
+   "name": "margin_zero_all_concordant",
+   "args": {
+    "a": 54,
+    "b": 0,
+    "c": 0,
+    "d": 0
+   },
+   "expect": {
+    "diff": 0.0,
+    "low": -0.06641358809089638,
+    "high": 0.06641358809089638,
+    "phi": 0.0
+   },
+   "tol": {
+    "diff": "exact",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "phi": "exact"
+   },
+   "working": "Newcombe 1998 method 10: n = 54, theta = (b - c)/n = 0.00000000000000000000; p1 = 1.00000000000000000000 Wilson (0.93358641190910361446, 1.00000000000000000000); p2 = 1.00000000000000000000 Wilson (0.93358641190910361446, 1.00000000000000000000); eh - fg = 0 <= 0, numerator unchanged (no correction); margin product 0 (0: phi = 0); phi = 0.00000000000000000000; low = theta - delta = -0.06641358809089638554, high = theta + epsilon = 0.06641358809089638554 (exact rationals, 60-digit square roots, z = 1.959963984540054)",
+   "published_anchor": "Newcombe 1998 Table III (pp. 2641-2642), method 10, 95%: -0.0664, 0.0664"
+  },
+  {
+   "name": "margin_zero_all_discordant",
+   "args": {
+    "a": 0,
+    "b": 30,
+    "c": 0,
+    "d": 0
+   },
+   "expect": {
+    "diff": 1.0,
+    "low": 0.8394678198623838,
+    "high": 1.0,
+    "phi": 0.0
+   },
+   "tol": {
+    "diff": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12",
+    "phi": "exact"
+   },
+   "working": "Newcombe 1998 method 10: n = 30, theta = (b - c)/n = 1.00000000000000000000; p1 = 1.00000000000000000000 Wilson (0.88648660682603125006, 1.00000000000000000000); p2 = 0.00000000000000000000 Wilson (0.00000000000000000000, 0.11351339317396874994); eh - fg = 0 <= 0, numerator unchanged (no correction); margin product 0 (0: phi = 0); phi = 0.00000000000000000000; low = theta - delta = 0.83946781986238388350, high = theta + epsilon = 1.00000000000000000000 (exact rationals, 60-digit square roots, z = 1.959963984540054)",
+   "published_anchor": "Newcombe 1998 Table III (pp. 2641-2642), method 10, 95%: 0.8395, 1.0"
+  },
+  {
+   "name": "negative_phi",
+   "args": {
+    "a": 2,
+    "b": 97,
+    "c": 1,
+    "d": 0
+   },
+   "expect": {
+    "diff": 0.96,
+    "low": 0.872116478340209,
+    "high": 0.9853664502217373,
+    "phi": -0.5714886933258843
    },
    "tol": {
     "diff": "rel:1e-12",
@@ -90,8 +159,8 @@
     "high": "rel:1e-12",
     "phi": "rel:1e-12"
    },
-   "working": "Newcombe 1998 method 10: n = 30, theta = (b - c)/n = 0.16666666666666666666666666666666666666666666666667; p1 = 0.56666666666666666667 Wilson (0.39197307000813607605, 0.72622514423533475729); p2 = 0.40000000000000000000 Wilson (0.24590628116801853540, 0.57679639746677521459); phi = (ad - bc)/sqrt(47736) = 0.43938802910487177959; delta = 0.18610117095858287657; epsilon = 0.16612450414125543333; low = theta - delta, high = theta + epsilon (50 digits)",
-   "published_anchor": "not reached"
+   "working": "Newcombe 1998 method 10: n = 100, theta = (b - c)/n = 0.96000000000000000000; p1 = 0.99000000000000000000 Wilson (0.94551380382129468562, 0.99823256793585935179); p2 = 0.03000000000000000000 Wilson (0.01025452402403892335, 0.08451936429052761219); eh - fg = -97 <= 0, numerator unchanged (no correction); margin product 28809; phi = -0.57148869332588426926; low = theta - delta = 0.87211647834020901850, high = theta + epsilon = 0.98536645022173725038 (exact rationals, 60-digit square roots, z = 1.959963984540054)",
+   "published_anchor": "Newcombe 1998 Table III (pp. 2641-2642), method 10, 95%: 0.8721, 0.9854"
   },
   {
    "name": "n_zero",
@@ -117,5 +186,5 @@
    "published_anchor": "not reached"
   }
  ],
- "planted_field": "general.high"
+ "planted_field": "corrected_numerator.high"
 }

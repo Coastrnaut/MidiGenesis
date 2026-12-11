@@ -166,4 +166,39 @@ ${_out}
 ${_err}")
 endif()
 message(STATUS "build_token case 'gate_owner_named': exit 2 naming the gate as expected")
-message(STATUS "build token: OK (25 cases)")
+# 26-30. Quick pool (owner 2026-12-10, "Yes, add it"): -DPOOL=quick, 2 tokens (quick-N.lock), not reduced by gate.lock,
+# each command stopped after QUICK_LIMIT seconds (default and maximum 900) with exit 124.
+set(_wq "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=quick -P "${_wrap}" --)
+set(_tryq "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=quick -DMODE=try -P "${_wrap}" --)
+# 26. Independent of the other pools: all 4 build and 3 test tokens held, a quick run still goes ahead.
+_case(quick_independent 0 ${_w} ${_w} ${_w} ${_w} ${_wt} ${_wt} ${_wt} ${_tryq} "${CMAKE_COMMAND}" -E true)
+# 27. The quick limit holds: two quick runs held, a third is busy with the quick-token message.
+execute_process(COMMAND ${_wq} ${_wq} ${_tryq} "${CMAKE_COMMAND}" -E true
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "all 2 quick tokens are taken")
+    message(FATAL_ERROR "build_token case 'quick_limit_holds': expected exit 2 and the quick-token message, got ${_rc}
+${_out}
+${_err}")
+endif()
+message(STATUS "build_token case 'quick_limit_holds': exit 2 with the quick-token message as expected")
+# 28. gate.lock does not reduce the quick pool: under a gate, both quick tokens are taken and the command runs.
+_case(quick_not_gated 0 "${CMAKE_COMMAND}" -E env --unset=MG_BUILD_TOKEN_GATE_SLOTS --unset=MG_TEST_TOKEN_GATE_SLOTS
+      ${_hold} ${_wq} ${_tryq} "${CMAKE_COMMAND}" -E true)
+# 29. The time limit is enforced: a command longer than QUICK_LIMIT is stopped, exit 124, the message says why, and the
+# token is free again afterwards.
+execute_process(COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=quick -DQUICK_LIMIT=2 -P "${_wrap}" --
+                        "${CMAKE_COMMAND}" -E sleep 30
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+if(NOT _rc STREQUAL "124" OR NOT _out MATCHES "quick pool limit: the command ran longer than 2 s")
+    message(FATAL_ERROR "build_token case 'quick_time_limit': expected exit 124 and the limit message, got ${_rc}
+${_out}
+${_err}")
+endif()
+message(STATUS "build_token case 'quick_time_limit': exit 124 with the limit message as expected")
+_case(quick_released_after_limit 0 ${_tryq} ${_tryq} "${CMAKE_COMMAND}" -E true)
+# 30. The limit cannot be raised above 900 s (or set to nonsense): usage error before any token is taken.
+_case(quick_limit_too_high 1 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=quick -DQUICK_LIMIT=901 -P "${_wrap}" --
+      "${CMAKE_COMMAND}" -E true)
+_case(quick_limit_bad 1 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=quick -DQUICK_LIMIT=0 -P "${_wrap}" --
+      "${CMAKE_COMMAND}" -E true)
+message(STATUS "build token: OK (30 cases)")

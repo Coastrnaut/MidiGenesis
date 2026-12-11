@@ -28,6 +28,41 @@
       "why": "MG-1088 (Round 8 F22-1) DAW report fixtures: each run directory's inputs/manifest.json names the SHA-256 of its hand-made odd_meter.mid, which mg_repo_check daw-reaper-reports verifies before comparing; provenance of test input, not an output pin"
     },
     {
+      "glob": "tests/oracles/ne5/contract/*",
+      "class": "input",
+      "why": "MG-1148 (Round 8 NE5-A) independent endpoint oracle contract: manifest.sha256 pins the hand-made contract fixtures; provenance of test input checked by the ne5 tests, not an output pin"
+    },
+    {
+      "glob": "tests/oracles/ne5/Q10LineageReceipts.cmake",
+      "class": "input",
+      "why": "MG-1149 (Round 8 NE5-B) lineage receipts driver: the literals are the SHA-256 of synthetic Q10 fixture files it checks before running; provenance of test input, not an output pin"
+    },
+    {
+      "glob": "tests/oracles/ne5/q10/*",
+      "class": "input",
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "glob": "tests/oracles/ne5/q10/*/*",
+      "class": "input",
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures (inputs/SOURCE.md, planted/ swap file); test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "glob": "tests/oracles/ne5/q10/cases/*/*",
+      "class": "input",
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 case records: answers, wire and receipt lines carry made-up request and body hashes as record fields; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "glob": "tests/evidence/token_bound/fixtures/*",
+      "class": "input",
+      "why": "MG-1153 (Round 8) token-bound fixtures: the ended-lane table and expected report carry the hashes of synthetic lane logs; test input checked by evidence.r8_token_bound, not an output pin"
+    },
+    {
+      "glob": "tests/evidence/ne6/ne6_test.cpp",
+      "class": "input",
+      "why": "MG-1151 (Round 8 NE6-B) the operator-scan case pins the SHA-256 of the checked-in fixture tests/fixtures/ne6/q-fields.txt it reads; provenance of test input, not an output pin"
+    },
+    {
       "glob": "tests/oracles/stats_methods/contract/*",
       "class": "input",
       "why": "MG-1047 (Round 8 F34) independent statistics oracle contract: manifest.sha256 pins the hand-written goldens, planted and invalid case files; provenance of test input checked by oracle.stats_methods_contract, not an output pin"
@@ -2854,6 +2889,12 @@
       "why": "MG-1045 planted SMF fixtures: sha256 of the bytes mg_kit_hex2bin builds from each commented hex listing under tests/evidence/kit/verify (rev10 S-1/S-2 cases, round trip, faults, packet sources); evidence.r8_kit_ver_* refuses a built fixture that does not match"
     },
     {
+      "path": "tests/evidence/ne6/ne6_test.cpp",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1151 (Round 8 NE6-B) the operator-scan case pins the SHA-256 of the checked-in fixture tests/fixtures/ne6/q-fields.txt it reads; provenance of test input, not an output pin"
+    },
+    {
       "path": "tests/evidence/registry/registry.cmake",
       "class": "input",
       "count": 1,
@@ -3448,6 +3489,18 @@
       "class": "input",
       "count": 1,
       "why": "MG-1017 (Round 8 F36) sources check hand fixtures: cache_sha256 of a claim link is a planted recorded hash (repeated digits) that only decides the provenance gate (a hash is recorded or not), test input, not an output pin"
+    },
+    {
+      "path": "tests/evidence/token_bound/fixtures/ended-lanes.tsv",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1153 (Round 8) token-bound fixtures: the ended-lane table and expected report carry the hashes of synthetic lane logs; test input checked by evidence.r8_token_bound, not an output pin"
+    },
+    {
+      "path": "tests/evidence/token_bound/fixtures/expected-pass.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-1153 (Round 8) token-bound fixtures: the ended-lane table and expected report carry the hashes of synthetic lane logs; test input checked by evidence.r8_token_bound, not an output pin"
     },
     {
       "path": "tests/fixtures/catalog_baseline_118.json",
@@ -7108,6 +7161,642 @@
       "class": "input",
       "count": 49,
       "why": "MG-1102 (Round 8) independent lock and edit-cost oracle contract: manifest.sha256 pins the hand-typed hex listings, the derived mid fixtures and expected.json; provenance of test input checked by oracle.lock_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/Q10LineageReceipts.cmake",
+      "class": "input",
+      "count": 4,
+      "why": "MG-1149 (Round 8 NE5-B) lineage receipts driver: the literals are the SHA-256 of synthetic Q10 fixture files it checks before running; provenance of test input, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/contract/manifest.sha256",
+      "class": "input",
+      "count": 10,
+      "why": "MG-1148 (Round 8 NE5-A) independent endpoint oracle contract: manifest.sha256 pins the hand-made contract fixtures; provenance of test input checked by the ne5 tests, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B01/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B01/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B02/answers.jsonl",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B02/wire.jsonl",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B03/answers.jsonl",
+      "class": "input",
+      "count": 3,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B03/wire.jsonl",
+      "class": "input",
+      "count": 3,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B04/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B04/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B05/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B05/receipts.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B05/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B06/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B06/receipts.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B06/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B07/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B07/receipts.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B07/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B08/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B08/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B09/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B09/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B10/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B10/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B11/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B11/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B12/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B12/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B13/answers.jsonl",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-B13/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-1a/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-1a/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-1b/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-1b/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-1c/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-1c/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-2a/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-2a/receipts.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-2a/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-2b/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-2b/receipts.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-2b/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-3a/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-3a/receipts.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-3a/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-3b/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-3b/receipts.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-3b/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-3c/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-3c/receipts.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-3c/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-3d/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-3d/receipts.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-3d/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-3e/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-3e/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-4a/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-4a/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-4b/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-4b/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-4c/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-4c/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-4d/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-4d/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-4e/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-4e/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-5a/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-5a/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-5b/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-5b/receipts.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-5b/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-5c/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-5c/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-6a/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-6a/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-6b/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-6b/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-6c/answers.jsonl",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-6c/wire.jsonl",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-6d/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-6d/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-6e/answers.jsonl",
+      "class": "input",
+      "count": 3,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-6e/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-6f/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-6f/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-6g/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-6g/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-6h/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-6h/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-7a/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-7a/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-7b/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-R7-7b/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-X03/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-X03/wire.jsonl",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-X04/answers.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-X04/wire.jsonl",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-X05/answers.jsonl",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-X05/wire.jsonl",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-X06/answers.jsonl",
+      "class": "input",
+      "count": 3,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/cases/Q10-X06/wire.jsonl",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/expected.tsv",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/inputs/SOURCE.md",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/manifest.sha256",
+      "class": "input",
+      "count": 687,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "path": "tests/oracles/ne5/q10/planted/expected-x02-swap.tsv",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
     },
     {
       "path": "tests/oracles/stats_methods/contract/manifest.sha256",

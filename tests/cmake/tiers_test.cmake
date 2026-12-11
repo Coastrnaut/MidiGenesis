@@ -10,7 +10,10 @@
 #          and the test name.
 #   T7     a test whose command names real_validation fails cmake/tier_manifest.cmake.
 #   T8, T9 a test whose executable is mg_real_run(.exe) fails cmake/tier_manifest.cmake (MG-1081, paid program).
-# With BUILD_DIR: the reconciliation on the real build must print `tiers: OK` with extended=0, release=0.
+#   family a prefix family moves its tests to tier_extended, an entry wins, a CONDITIONAL family may match nothing;
+#          T10 a family without DISPOSITION and T11 a non-CONDITIONAL family that names no test are refused.
+# With BUILD_DIR: the reconciliation on the real build must print `tiers: OK` with release=0 and gate + extended == all
+# (the extended tier holds the historical comparisons since MG-1014 amendments/001.md, owner 2026-12-10 18:22 EST).
 # Everything is written under WORK. Prints `tiers_test: OK` last.
 cmake_minimum_required(VERSION 3.25)
 foreach(v SOURCE WORK)
@@ -130,6 +133,27 @@ else()
     endif()
 endif()
 
+# family planted project (MG-1014 amendments/001.md): a name-prefix family moves its tests to the extended tier, an
+# mg_tier_entry for one of them wins, other names stay in tier_gate, a CONDITIONAL family with no member is accepted.
+_tt_project(family "add_test(NAME hist.a1 COMMAND \${CMAKE_COMMAND} -E true)
+add_test(NAME hist.a2 COMMAND \${CMAKE_COMMAND} -E true)
+add_test(NAME hist.b COMMAND \${CMAKE_COMMAND} -E true)
+mg_tier_family(hist.a TIER extended DISPOSITION R8-AUDIT-4)
+mg_tier_entry(hist.a2 TIER release DISPOSITION R8-AUDIT-5)
+mg_tier_family(absent.here TIER extended DISPOSITION R8-AUDIT-6 CONDITIONAL)")
+if(NOT tt_rc EQUAL 0)
+    _tt_fail("family planted project did not configure (${tt_rc}): ${tt_out}")
+else()
+    _tt_labels("${WORK}/family/build" got)
+    list(SORT got)
+    set(want "hist.a1=tier_extended" "hist.a2=tier_release" "hist.b=tier_gate")
+    if(NOT "${got}" STREQUAL "${want}")
+        _tt_fail("family labels [${got}], expected [${want}]")
+    else()
+        message("tiers_test: family labels ok (prefix family to extended, entry wins, others in tier_gate)")
+    endif()
+endif()
+
 # configure refusals: label @@ body @@ text that must appear
 set(cases
     "T1@@add_test(NAME hist.parity COMMAND \${CMAKE_COMMAND} -E true)\nmg_tier_entry(hist.parity TIER extended)@@tiers:.*hist[.]parity.*DISPOSITION"
@@ -137,7 +161,9 @@ set(cases
     "T3@@add_test(NAME dup.test COMMAND \${CMAKE_COMMAND} -E true)\nmg_tier_entry(dup.test TIER fast)\nmg_tier_entry(dup.test TIER fast)@@tiers:.*dup[.]test.*duplicate"
     "T4@@add_test(NAME two.tiers COMMAND \${CMAKE_COMMAND} -E true)\nmg_tier_entry(two.tiers TIER extended DISPOSITION R8-AUDIT-1)\nmg_tier_entry(two.tiers TIER release DISPOSITION R8-AUDIT-2)@@tiers:.*two[.]tiers.*(duplicate|two primary)"
     "T5@@add_test(NAME spend.run COMMAND \${CMAKE_COMMAND} -E true)\nset_tests_properties(spend.run PROPERTIES LABELS paid)@@tiers:.*spend[.]run.*paid"
-    "T6@@mg_tier_unavailable(sanitizer.asan REASON \"no runtime\")@@tiers:.*sanitizer[.]asan.*FOLLOWUP")
+    "T6@@mg_tier_unavailable(sanitizer.asan REASON \"no runtime\")@@tiers:.*sanitizer[.]asan.*FOLLOWUP"
+    "T10@@add_test(NAME hist.c1 COMMAND \${CMAKE_COMMAND} -E true)\nmg_tier_family(hist.c TIER extended)@@tiers: family hist[.]c.*DISPOSITION"
+    "T11@@mg_tier_family(gone.family TIER extended DISPOSITION R8-AUDIT-3)@@tiers: family gone[.]family.*no registered test")
 foreach(c IN LISTS cases)
     string(FIND "${c}" "@@" p1)
     string(SUBSTRING "${c}" 0 ${p1} label)
@@ -207,12 +233,21 @@ elseif(BUILD_DIR)
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DBUILD_DIR=${BUILD_DIR}" ${cfg_arg} "-DOUT=${WORK}/real"
                             -P "${SOURCE}/cmake/tier_manifest.cmake"
                     RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
-    if(NOT rc EQUAL 0 OR NOT "${o}${e}" MATCHES "tiers: OK gate=([0-9]+) fast=([0-9]+) extended=0 release=0 all=([0-9]+)")
+    if(NOT rc EQUAL 0 OR NOT "${o}${e}" MATCHES
+       "tiers: OK gate=([0-9]+) fast=([0-9]+) extended=([0-9]+) release=0 all=([0-9]+)")
         _tt_fail("real build reconciliation (${rc}): ${o}${e}")
-    elseif(NOT CMAKE_MATCH_1 EQUAL CMAKE_MATCH_3)
-        _tt_fail("real build: gate ${CMAKE_MATCH_1} != all ${CMAKE_MATCH_3}")
     else()
-        message("tiers_test: real build ok (gate=${CMAKE_MATCH_1} == all, fast=${CMAKE_MATCH_2}, extended=0, release=0)")
+        set(real_gate ${CMAKE_MATCH_1})
+        set(real_fast ${CMAKE_MATCH_2})
+        set(real_extended ${CMAKE_MATCH_3})
+        set(real_all ${CMAKE_MATCH_4})
+        math(EXPR real_sum "${real_gate} + ${real_extended}")
+        if(NOT real_sum EQUAL real_all)
+            _tt_fail("real build: gate ${real_gate} + extended ${real_extended} != all ${real_all}")
+        else()
+            message("tiers_test: real build ok (gate=${real_gate} + extended=${real_extended} == all=${real_all}, "
+                    "fast=${real_fast}, release=0)")
+        endif()
     endif()
 else()
     message("tiers_test: real build reconciliation not run (no BUILD_DIR)")

@@ -22,6 +22,9 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(governance.r6_multikey_redaction PROPERTIES PASS_REGULAR_EXPRESSION "r6_multikey_redaction_check: OK"
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # Both use the Windows credential store (each under its own UUID prefix) and failed once when run beside each other
-    # under a full parallel run; serialised (test_credentials_multikey is registered by tests/qt/CMakeLists.txt).
-    set_tests_properties(governance.r6_multikey_redaction test_credentials_multikey PROPERTIES RUN_SERIAL TRUE)
+    # under a full parallel run (test_credentials_multikey is registered by tests/qt/CMakeLists.txt). MG-1198: the store is
+    # the shared resource, so the two hold RESOURCE_LOCK windows-credential-store (one at a time with respect to each
+    # other) instead of RUN_SERIAL, and the rest of the suite runs beside them.
+    set_tests_properties(governance.r6_multikey_redaction test_credentials_multikey PROPERTIES
+                         RESOURCE_LOCK windows-credential-store)
 endif()

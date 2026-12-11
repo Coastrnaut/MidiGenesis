@@ -1,0 +1,5 @@
+note melody 0 480 60 90 id=m1
+note bass 0 960 36 100 id=b1
+repeat 4 480 {
+note melody 0 240 67 80 id=r
+}

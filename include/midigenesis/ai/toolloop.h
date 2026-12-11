@@ -10,6 +10,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
@@ -24,9 +25,23 @@ struct ToolOutcome {
     std::string content;  // text sent back to the model (clipped to ToolLoopOptions::maxResultChars)
 };
 using ToolHandler = std::function<ToolOutcome(const Json& input)>;
+// MG-1145: where a tool's handler comes from, for the GEN census (handler digest, side effect, snapshot read). Never
+// serialized into a request; empty by default (no route reads it except the census).
+struct ToolIdentity {
+    std::string source;        // registry | core_song_tool | harness
+    std::string handlerEntry;  // MCP name or harness entry name
+    int behaviourVersion = 0;  // ToolSpec::version, or the harness constant beside the handler
+    std::string sideEffect;    // read | analyze | propose
+    std::string snapshotRead;  // draft_branch | base | stateless | workspace_session; MG-1146 GEN: validated_snapshot
+    // MG-1146 declarations for the census: the metric families the handler may call (empty for an offerable GEN tool)
+    // and the constraints it enforces ({id, text}; each must be in the shared facts byte for byte).
+    std::vector<std::string> metricFamilies;
+    std::vector<std::pair<std::string, std::string>> constraints;
+};
 struct ClientTool {
     ToolDefinition definition;  // name, description, input schema, strict (default true)
     ToolHandler handler;
+    ToolIdentity identity;  // MG-1145 (not sent)
 };
 
 // MG-494: optional durability hooks. A journal can replay a saved answer or tool result instead of sending or running
@@ -59,6 +74,10 @@ struct ToolLoopOptions {
     // conversation, no tools and nothing else new (iteration maxIterations + 1, through the journal like every other
     // request). Off unless the caller sets it (the tool-safety probe and the studio role tasks); no paid route sets it.
     bool finalTurnWithoutTools = false;
+    // MG-1145 (GEN route only): when > 0, a handler result longer than this many UTF-8 bytes is not clipped but sent as
+    // an is_error tool_result "gen.result_too_large: <size> bytes > bound <B>" (event note result_too_large) and the
+    // loop goes on. 0 = the maxResultChars clipping above, byte for byte.
+    std::size_t resultBoundBytes = 0;
 };
 // MG-1101: what happened at the provider-call limit.
 enum class FinalTurn { None, Answered, Invalid, Refused, NotSent };
@@ -98,7 +117,8 @@ struct ToolLoopResult {
 
 // Codes: tool.unsupported, tool.definition, tool.schema_unsupported, tool.unknown, tool.bad_id, tool.too_many_calls,
 // tool.invalid_input, tool.protocol, tool.truncated, tool.loop_limit, tool.final_turn_invalid (MG-1101), plus provider
-// failure codes.
+// failure codes. MG-1145: gen.result_too_large is a tool_result the model receives (not a loop failure); the GEN request
+// gate's refusals (gen.cap_exceeded, gen.turn_bound, gen.request_bytes) arrive as provider failure codes.
 ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const std::vector<ClientTool>& tools, const ToolLoopOptions& opts = {});
 
 }  // namespace mg::ai

@@ -10,6 +10,7 @@
 #include <set>
 
 #include "metric_families.h"
+#include "midigenesis/core/call_guard.h"
 
 namespace mg::analysis {
 
@@ -128,6 +129,8 @@ std::vector<MetricSpec> tensionSpecs() {
 }
 
 std::vector<MetricValue> computeTensionMetrics(const Composition& c) {
+    if (core::guardMetricFamily("tension")) return {};  // MG-1146: a denied family is never computed in a GEN tool call
+
     std::vector<MetricValue> out;
     const auto specs = tensionSpecs();
     const auto w = tonalTensionCurve(c);

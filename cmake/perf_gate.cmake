@@ -1,7 +1,7 @@
-# MG-551 performance gate runner as a CMake script (MG-864, R6-288): runs every benchmark of
+# MG-551 performance gate runner as a CMake script (MG-864): runs every benchmark of
 # docs/lab/engineering/rounds/round3/performance/gate-manifest.json from the Release build into a new run folder, then
 # compares the run with the recorded baselines (`mg_repo_check performance-gate run`) and validates the summary
-# (`mg_repo_check performance-gate check`, the R6-276 checks of MG-852).
+# (`mg_repo_check performance-gate check`, the checks of MG-852).
 #
 #   cmake [-DQUICK=ON] [-DOUT=<parent>] [-DONLY=studio,frame,...] [-DBUILD=<Release dir>] [-DMANIFEST=<json>]
 #         [-DQT_BIN=<Qt bin dir>] [-DSTAMP=<UTC stamp>] -P cmake/perf_gate.cmake

@@ -187,6 +187,18 @@ LoadResult loadPlan(std::string_view text, std::uint64_t seed, const Composition
     return r;
 }
 
+Error planPathRefusal(const LoadResult& r) {
+    std::optional<std::string> lock;
+    std::string first;
+    for (const auto& d : r.diagnostics) {
+        if (d.severity != mgl::Severity::Error) continue;
+        if (first.empty()) first = d.code + ": " + d.message;
+        if (!lock && d.code.find(".locked") != std::string::npos) lock = d.code + ": " + d.message;
+    }
+    if (lock) return Error{"ws.service.locked", "the plan would change locked material (" + *lock + "); nothing was written"};
+    return Error{"ws.plan.invalid", "the plan was not compiled: " + first + "; nothing was written"};
+}
+
 // ---------------- proposals ----------------
 
 ProposalSet offlineProposals(const Composition& c, std::uint64_t seed) {

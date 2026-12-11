@@ -14,6 +14,7 @@
 #include <set>
 
 #include "metric_families.h"
+#include "midigenesis/core/call_guard.h"
 
 namespace mg::analysis {
 
@@ -78,6 +79,8 @@ std::vector<MetricSpec> expressiveSpecs() {
 }
 
 std::vector<MetricValue> computeExpressiveMetrics(const Composition& c) {
+    if (core::guardMetricFamily("expressive")) return {};  // MG-1146: a denied family is never computed in a GEN tool call
+
     std::vector<MetricValue> out;
     const auto specs = expressiveSpecs();
 

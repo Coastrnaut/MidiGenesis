@@ -13,6 +13,8 @@
 //                                 once every recorded NEW is replaced by its OLD; experiment registration is refused
 //   mg_ledger [--root DIR] registration-unchanged --base REV [--head REV]   frozen.json, every file it pins and the
 //                                 deviation logs are byte-identical between REV and HEAD (run after a folder move)
+//   mg_ledger [--root DIR] registration-paths   print the registration paths at HEAD, one per line (MG-1184; read
+//                                 only; exit 2 when the list is empty)
 //   mg_ledger [--root DIR] lint [--before FILE | --base REV] [--from N] [--no-frozen]
 //   mg_ledger [--root DIR] extend --round N [--dry-run] [--baseline-rev REV] [--manifest P]
 //                                 [--write-manifest | --check-manifest]
@@ -67,6 +69,7 @@ int usage(const std::string& why) {
                          "       mg_ledger [--root DIR] wording ID --note TEXT\n"
                          "       mg_ledger [--root DIR] repath --from OLD --to NEW --note TEXT\n"
                          "       mg_ledger [--root DIR] registration-unchanged --base REV [--head REV]\n"
+                         "       mg_ledger [--root DIR] registration-paths\n"
                          "       mg_ledger [--root DIR] lint [--before FILE | --base REV] [--from N] [--no-frozen]\n"
                          "       mg_ledger [--root DIR] extend --round N [--dry-run] [--baseline-rev REV] [--manifest P]"
                          " [--write-manifest | --check-manifest]\n"
@@ -230,6 +233,16 @@ int runCommand(const std::string& cmd, const std::vector<std::string>& rest, con
         if (!base) return usage("registration-unchanged: the following arguments are required: --base");
         return cmdRegistrationUnchanged(paths, *base, opt(*p, "--head").value_or("HEAD"));
     }
+    if (cmd == "registration-paths") {  // MG-1184: read-only print for mg_repo_check round-wording
+        if (!rest.empty()) return usage("registration-paths takes no arguments");
+        const std::vector<std::string> reg = registrationPaths(paths.root, "HEAD");
+        if (reg.empty()) {
+            std::fprintf(stderr, "mg_ledger: registration-paths: the list is empty\n");
+            return 2;
+        }
+        for (const auto& r : reg) std::printf("%s\n", r.c_str());
+        return 0;
+    }
     if (cmd == "lint") {
         auto p = parseSub(rest, {"--before", "--base", "--from"}, {"--no-frozen"}, 0, why);
         if (!p) return usage("lint: " + why);
@@ -322,7 +335,7 @@ int main(int argc, char** argv) {
         if (rest.size() != 2) return usage("roundtrip needs IN and OUT");
         return cmdRoundtrip(rest[0], rest[1]);
     }
-    static const std::set<std::string> kCommands = {"record", "set", "wording", "repath", "registration-unchanged", "lint", "extend", "current", "real", "summary", "spec-history", "spec-lifecycle", "backlog", "allocate"};
+    static const std::set<std::string> kCommands = {"record", "set", "wording", "repath", "registration-unchanged", "registration-paths", "lint", "extend", "current", "real", "summary", "spec-history", "spec-lifecycle", "backlog", "allocate"};
     if (!kCommands.count(cmd)) return usage("unknown command " + cmd);
     auto paths = mgledger::resolvePaths(root);
     if (!paths) return internalError("no repository root (no .git above the working directory); use --root");

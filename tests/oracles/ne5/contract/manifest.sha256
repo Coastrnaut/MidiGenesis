@@ -1,0 +1,12 @@
+# MG-1148 sha256 of the NE5' contract fixtures (ne5/contract/mid, produced once from ne5/contract/hex with
+# mg_oracle_smf --hex2mid) and of the two reused MG-1037 corrupt files. Paths are relative to tests/oracles.
+f955c29726595495614d92708b6e511ed3a4832b5f5c7d3e6707c339b6cf7e9b  ne5/contract/mid/f01_basic.mid
+fbfc8684dc03cc3bf7ce23436bf442467b70988acf338f29df10fff79627a0eb  ne5/contract/mid/f02_two_channels.mid
+5a135f405525a622388af49c6e97b3d481d2f45384b161d87a8fe39450b72945  ne5/contract/mid/f03_division96.mid
+e87804ac059b9531eb0cd6558efcdb1b8e7e52ba506271d23c4a4b6fd6fe77a4  ne5/contract/mid/p_dup_name.mid
+fb8fb0660c59a42b4f52690ab9b0960fc122df0414dfb7a2eccaede5110850e2  ne5/contract/mid/p_no_name.mid
+b9f03bb2d8d0e45656a1aa7835b3b8821fb5f2f6bf9ffbedb7332c439a6d96c9  ne5/contract/mid/p_unclosed.mid
+e97f2b9f2bcc1c2800a980fabd40fec1e5858851eb352a0d988d81bd4fb9b73a  ne5/contract/mid/p_unmapped.mid
+34fc99884c5fabf63db70816e7d2035f9ec0f206271f66779f8491f7e88e5f72  ne5/contract/mid/p_unmatched_off.mid
+c445fbc4956917e150e473687f19108669ecfbc5824a493145fad22f16637991  fileformat/planted/corrupt_smpte.mid
+e831d2842d4eebe7252239ee09f4c443a88f73fed3a85d97ef2f5f726961fbda  fileformat/planted/corrupt_truncated_chunk.mid

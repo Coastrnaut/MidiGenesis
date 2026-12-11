@@ -35,6 +35,18 @@ yet; their surfaces below are assumptions recorded as dependencies.
   003 as applied lacks (a)-(d), the gap goes to the MG-1079 amendment window as an input; MG-1150 never adds its own
   bookkeeping to make up for it (FR-005). Implement waits until MG-1079 FR-002 (amendment 003) is reported done
   (pipelined Spec Kit, schedule rule 2).
+- **T002 gap note (implement, 2026-12-10, slot-1 group S2)**: on this branch (round8/specs + fix/g-r8-1-gate2) the
+  MG-1079 FR-002 change of amendment 003 exists only as the draft `specs/1079-mg-1079-share-cap-durable-reserve/
+  amendments/003.md`: no journal header in src/ or include/ offers surfaces (a)-(d), and the CTest
+  `core.budget_journal_faults` is not registered. MG-1127 (mock adapter, transport spy) and MG-1134 (cell record) have
+  no spec folder or code here either. Following T002, the money tasks T016, T017 (journal part) and T020 stay open for
+  the MG-1079 amendment window. The driver holds the seam only: `BlockJournal` and `openBlockJournal` in
+  tools/evidence/ne6/ne6.h, which returns no journal until the applied surface is wired in; every non-dry `ne6 run` then
+  stops before its first block with `ne6.journal_unavailable` (exit 7, no record folder, no cell), and no bookkeeping is
+  added here (FR-005). Without MG-1127 the cell child reports its own `spy_sends` line (the test stub reports 0); the
+  cell record form is the `mg.ne6_cell/1` line of data-model.md. The order, workspace and guard parts (US1, US2,
+  FR-008/FR-009) are implemented and tested; the tamper part of `ne6.reserve_last_2u` runs in `ne6.order_resume` and the
+  planted prior-cell candidate in `ne6.cell_workspace` until the race test can be registered.
 
 ## D3. The §11 key headroom input
 

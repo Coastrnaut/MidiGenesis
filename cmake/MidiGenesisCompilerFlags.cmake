@@ -52,8 +52,8 @@ function(mg_apply_flags target)
             set_property(TARGET ${target} APPEND PROPERTY STATIC_LIBRARY_OPTIONS /Brepro)
         endif()
     else()
-        # MG-983 (Round 7 L1, determinism criteria): GCC and Clang compile every target without fused multiply-add
-        # contraction, so seeded floating-point results (and the notes made from them) round as on MSVC /fp:precise.
+        # MG-983 (L1, determinism criteria): GCC and Clang compile every target without fused multiply-add
+        # contraction, so seeded floating-point results (and the notes made from them) are rounded as on MSVC /fp:precise.
         # No fast-math, -Ofast or host-specific code generation anywhere (CTest governance.r7_fp_flags).
         target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off)
         # C46a-2: lets build provenance report fpMode "precise" for this mode (binary64 without contraction).
@@ -68,7 +68,7 @@ function(mg_apply_flags target)
             target_compile_options(${target} PRIVATE -Werror)
         endif()
     endif()
-    # BEGIN MG-1012 repro block (Round 8 F27-B, FB-013). Opt-in, default OFF: a default build is byte-identical to one
+    # BEGIN MG-1012 repro block (F27-B, FB-013). Opt-in, default OFF: a default build is byte-identical to one
     # without this block. When ON, the source and binary roots are trimmed from strings the compiler embeds, so two
     # clean builds of one commit in different folders can give a byte-equal release manifest (cmake/repro_manifest.cmake,
     # the manual windows-ci repro job). /d1trimfile is undocumented; the post-window localisation confirms it on the
@@ -92,7 +92,7 @@ function(mg_apply_flags target)
     # END MG-1012 repro block
 endfunction()
 
-# MG-1013 (Round 8 F27-C, R8F27-AC02): the project warning level, and warnings as errors when
+# MG-1013 (F27-C): the project warning level, and warnings as errors when
 # MIDIGENESIS_WARNINGS_AS_ERRORS is ON, for targets that must not take the product's other flags or definitions: the
 # independent oracle programs (cmake/MidiGenesisOracles.cmake). Warning options only; mg_apply_flags is unchanged.
 function(mg_apply_warning_flags target)

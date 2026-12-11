@@ -2,6 +2,7 @@
 // specs/323-mg-323-sqlite-adapter/contracts/sqlite-store.md. Every statement carrying values goes through runSql() with
 // a constant SQL text and bound parameters (`mg_repo_check workspace-access` rejects concatenation in those calls).
 #include "midigenesis/workspace_qt/sqlite_store.h"
+#include "midigenesis/core/call_guard.h"
 
 #include <QFileInfo>
 #include <QSqlDatabase>
@@ -1978,6 +1979,8 @@ Result<std::unique_ptr<StoreReader>> SqliteWorkspaceStore::read() {
 Result<std::unique_ptr<StoreTransaction>> SqliteWorkspaceStore::write() {
     using R = Result<std::unique_ptr<StoreTransaction>>;
     if (auto t = threadCheck(*impl_); !t.ok()) return t.error();
+    // MG-1146: no song workspace write inside a GEN tool call (the guard records it; nothing is written).
+    if (mg::core::guardWrite("ws.store.write")) return R::fail("gen.not_read_only", "a GEN tool call may not write the song workspace");
     if (impl_->readOnly) return R::fail("ws.store.read_only", "workspace database is open read-only");
     if (impl_->inTransaction) return R::fail("ws.store.busy", "this store already has an open transaction");
     if (auto s = runPlain(*impl_, QStringLiteral("BEGIN IMMEDIATE")); !s.ok()) return s.error();

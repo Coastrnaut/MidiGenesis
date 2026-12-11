@@ -7,6 +7,8 @@ All decisions are documented reversible defaults (autonomous run, no blocking qu
 - **Decision**: the usage file header is exactly, in this order: `request_id`, `lane`, `bound_version`, `e_micro_usd`,
   `input`, `cache_read`, `cache_write_5m`, `cache_write_1h`, `output`, `size_tier`, `service_tier`, `priority_tier`,
   `batch_tier`, `fees`. Order is fixed so the header comparison is one exact string match per column.
+- **T001 (implement, 2026-12-10)**: MG-1134 unspecified, provisional list kept (no specs/ folder or field list for
+  MG-1134 on this branch); re-compare at T016 and before the gate.
 - **Rationale**: spec FR-003 lists these groups; the two cache-write durations are the ones the provider reports today;
   `bound_version` gives the report the "bound version named in the rows" (FR-005).
 - **Alternatives**: free column order (rejected: harder to refuse unknown columns and to read); one generic

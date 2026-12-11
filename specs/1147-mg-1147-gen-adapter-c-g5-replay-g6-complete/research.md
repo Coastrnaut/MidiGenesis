@@ -79,3 +79,33 @@ per-window tool-call log, "tools" means offered, not used); MG-1145/1146 specs (
   two new entry points (`fullsong --gen yes` mock and `gen-replay`) call that guard before any work. CTest runs use
   temp folders only.
 - **Rationale**: FR-010; one guard, one test of it (in MG-1145).
+
+## R7 divergence note (implement, 2026-12-10)
+
+- MG-1145 and MG-1146 are on the group branch and used as landed: the GEN route is `--tool-subset gen-t` with the
+  required `--guard-families`/`--guard-families-sha256` (there is no `--gen yes`); the quiet-window and protected-root
+  guard is `genRunRefusal` in tests/tools/real_validation.cpp, called first by both new entry points.
+- MG-1133 (F16 form, snapshot provider), MG-1134 (tool-result log writer, retention rule) and MG-1127 are not on the
+  branch. Stand-ins until they land: `orch::genF16SyntheticWindows` (16 windows, 4 tracks x 4 sections; there is no
+  `--form F16` option yet), the run's `tool-results.jsonl` written by `orch::appendReceipt` (one `gen_receipt` JSON line
+  per call; MG-1134's writer replaces it), retention = the first `kGenReceiptKeepBytes` (4096) bytes, and the input
+  ceiling = MG-1145's request-byte bound (`--request-bytes`, default 262144).
+- The mock F16 run is a core runner (`orch::runGenF16Mock`, src/orchestration/gen_f16_mock.cpp) that `fullsong
+  --mock-script gen_f16 | gen_f16_fail_window` calls instead of the full workflow, since the workflow's study windows are
+  not the F16 form before MG-1133. Its tools (`window_pitches`, `window_span`) are pure functions of the snapshot bytes,
+  arguments and seed, so `gen-replay` replays them (`orch::genF16Tools`); the real harness tools become replayable once
+  MG-1133's snapshot provider hands them the snapshot bytes.
+- Receipt rows add the canonical arguments (`args`) beside `args_sha256`: replay needs the logged arguments (FR-001);
+  they are model-chosen tool inputs, never a secret. `snapshot_sha256` is the sha256 of the stored snapshot bytes (the
+  file name in `gen-snapshots/`).
+- Tests are Qt test programs beside the MG-1145/1146 tests (tests/qt/gen/gen_replay_no_cache.cpp and
+  gen_mock_f16_complete.cpp, mg_qt_tests), not tests/core_standalone, because the census replay (FR-004) and the two
+  CLI entry points live in real_validation; the replay, receipt and verdict logic they call is Qt-free in mg_core.
+- The dispatch seam (`GenDispatchHooks::beforeHandler`) lives in `orch::GenDispatcher` (gen_replay.cpp), the GEN
+  dispatch of the mock F16 route, not in full_song_workflow.cpp; there is no memo table anywhere in it.
+- T019 (converge): on the real GEN route (`fullsong --tool-subset gen-t`, MG-1145/1146 harness tools inside the
+  workflow's tool loop) each tool handler is wrapped to write its receipt; the snapshot stored is the window job's
+  validated snapshot (cell, window, revision hash, shared facts and the score as JSON). The workflow's loop does not
+  expose its provider-call index or the provider's tool-use id to the handler, so on this route `request_index` is 0 and
+  `call_id` is `call-<order>`; `attempt` counts the window's tool-set builds. Counts are checked per window against the
+  calls the wrapper saw and in total against the report's `tool_calls`; a mismatch sets `gen.receipt_count` and exit 5.

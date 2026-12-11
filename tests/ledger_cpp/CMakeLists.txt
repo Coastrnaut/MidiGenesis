@@ -6,9 +6,10 @@ include("${PROJECT_SOURCE_DIR}/cmake/MidiGenesisLedger.cmake")
 set(_mg_ledger_dir "${CMAKE_CURRENT_LIST_DIR}")
 set(_mg_ledger_pass "ledger_cases.cmake: all [0-9]+ cases match")
 
-add_test(NAME governance.r6_ledger_cpp_roundtrip
-    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
+# MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+mg_test_stamp_command(governance.r6_ledger_cpp_roundtrip _mg_stamped_cmd ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
             "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/roundtrip" -P "${_mg_ledger_dir}/roundtrip.cmake")
+add_test(NAME governance.r6_ledger_cpp_roundtrip COMMAND ${_mg_stamped_cmd})
 set_tests_properties(governance.r6_ledger_cpp_roundtrip PROPERTIES TIMEOUT 300 LABELS "governance;ledger_cpp")
 
 add_test(NAME governance.r6_ledger_cpp_negative
@@ -189,7 +190,7 @@ foreach(_r8 "ledger_roundtrip;roundtrip_old" "ledger_stale;stale" "status_accoun
     list(GET _r8 1 _r8_driver)
     add_test(NAME governance.r8_${_r8_test}
         COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
-                "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/r8_${_r8_test}" -P "${_mg_ledger_dir}/r8/${_r8_driver}.cmake")
+                "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/r8_${_r8_test}" -P "${_mg_ledger_dir}/planning/${_r8_driver}.cmake")
     set_tests_properties(governance.r8_${_r8_test} PROPERTIES
         PASS_REGULAR_EXPRESSION "${_r8_driver}.cmake: all [0-9]+ cases ok" TIMEOUT 1800 LABELS "governance;ledger_cpp")
 endforeach()

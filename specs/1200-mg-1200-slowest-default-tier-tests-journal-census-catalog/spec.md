@@ -77,6 +77,20 @@ Names used below:
   first merges first, and the other merges main before its final tests." Applied in FR-002, FR-003, FR-004, FR-006,
   FR-017, FR-018, the edge cases and the assumptions. The timing-sensitive points are old shard 3's 15 points (the only
   shard that failed under load, MG-1197 reason).
+- Q: The build engineer's review (relayed by the lead, 2026-12-10) adds the two big serial CLI tests and test_review_hub.
+  What changes? → A: (1) cli.r6_studio_client_cli_parity (~293 s at the gate) and cli.r6_operator_authored_replay
+  (~213 s) are RUN_SERIAL with the written reason "CPU contention"; each writes only below its own WORK folder. MG-1200
+  turns that reason into per-test isolation (own TEMP/TMP root under the build folder, own WORK, no shared file, port,
+  registry key or settings) and drops RUN_SERIAL, so they run beside the rest; names unchanged, no split. Each is
+  proven with `--repeat until-fail:20 -j 24` beside its neighbours; one still flaky stays RUN_SERIAL with the observed
+  reason (FR-019). (2) test_review_hub went back to RUN_SERIAL for a focus bug fixed in 37ce968cf (cherry-picked here;
+  it reaches main with G-R8-1); with the fix it is re-proven ×20 under the qt-offscreen lock beside the parallel suite
+  and moved back to RESOURCE_LOCK qt-offscreen if clean (FR-020). Order: MG-1199, then the journal items, then these.
+- Q: FR-017 names CreateProcess. Is a shell prefix acceptable? → A: Lead decision (reversible): runCommand keeps its
+  existing shell pipe (so every caller's exit codes and output bytes stay identical) and gives the working directory
+  and environment overrides to that child shell as a `cd /d "<dir>" && set "N=V" &&` prefix (POSIX: `cd "<dir>" && env
+  "N=V"`). This process's current directory and environment are never changed, which is what FR-017 protects; the
+  4-thread test (FR-018) proves it.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -251,6 +265,12 @@ case fails with its expected id.
 - **FR-018**: A new test `core.platform_run_command_threads` MUST start commands from 4 threads at once, each with its
   own working directory and environment value, and MUST fail unless every child saw its own and the parent's working
   directory and environment are unchanged afterwards.
+- **FR-019**: cli.r6_studio_client_cli_parity and cli.r6_operator_authored_replay MUST each run with their own temporary
+  root (TEMP/TMP/TMPDIR under the build folder) besides their own WORK, and MUST NOT be RUN_SERIAL once
+  `ctest -R <both> --repeat until-fail:20 -j 24` passes beside the parallel suite; a test that fails that proof stays
+  RUN_SERIAL with the observed failure written as its reason. Names stay unchanged.
+- **FR-020**: test_review_hub MUST be moved from RUN_SERIAL back to RESOURCE_LOCK qt-offscreen only after 20 clean runs
+  with the 37ce968cf fix under that lock beside the parallel suite; otherwise it stays RUN_SERIAL with the observed reason.
 
 ### Key Entities
 
@@ -279,6 +299,8 @@ case fails with its expected id.
 - **SC-007**: governance/docs tests and the tier checks pass; the registered test list changes only by the added names
   (fixture, `_5`..`_8`, census `_2`..`_4`, `core.platform_run_command_threads`; `_9` only if `_3` is split; under the
   4-shard fallback no `_5`..`_8`).
+- **SC-009**: The serial chain at the gate loses the two CLI tests and test_review_hub (or each keeps RUN_SERIAL with an
+  observed failure written down); the ×20 logs are in evidence/repeat-20-serial.md.
 - **SC-008**: Exactly one journal shard is RUN_SERIAL (or two of at most ~85 s each after a split), and `_3`'s measured
   time in the after gate is at or under ~170 s.
 

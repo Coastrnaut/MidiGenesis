@@ -12,6 +12,7 @@ add_library(mg_evidence_lib STATIC
     commands.cpp
     canon.cpp
     fixtures_e32.cpp  # chore C59: E32 album fixtures generator
+    hash_commands.cpp  # sha256 and lane-files (study400 scripts)
     refusals.cpp
     secret.cpp
     experiments.cpp
@@ -137,6 +138,8 @@ add_library(mg_evidence_lib STATIC
     kit/ops/registry.cpp
     kit/ops/operations.cpp
     kit/ops/regen_arms.cpp
+    kit/ops/scoped/store.cpp
+    kit/ops/scoped/apply.cpp
     kit/run/plan.cpp
     kit/run/run.cpp
     kit/run/report.cpp
@@ -164,7 +167,15 @@ add_library(mg_evidence_lib STATIC
     # Round 8 MG-1103: the 0 USD negative and positive controls (kit controls generate | compare)
     kit/controls/generate.cpp
     kit/controls/derange.cpp
-    kit/controls/compare.cpp)
+    kit/controls/compare.cpp
+    # Round 8 MG-1150: NE6' pair driver (mg_evidence ne6 check-order | run)
+    ne6/order.cpp
+    ne6/params.cpp
+    ne6/workspace.cpp
+    ne6/driver.cpp
+    ne6/commands.cpp
+    ne6_operator_scan.cpp  # MG-1151: operator-output Q scan
+    token_bound.cpp)  # MG-1153: token-bound --check
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 # MG-1017: the counting rule data (sources/rule-v1.json) embedded as a raw string, LF only, so the command needs no
 # source tree; --rule FILE replaces it for one run.

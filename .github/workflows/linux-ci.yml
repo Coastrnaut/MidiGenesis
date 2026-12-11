@@ -1,4 +1,4 @@
-# Linux CI (MG-993, Round 7 L4). Linux x64 is the second platform (owner amendment 2026-12-06): GCC, Release, the
+# Linux CI (MG-993, L4). Linux x64 is the second platform (owner amendment 2026-12-06): GCC, Release, the
 # Release test suite on dev fixtures only. The run of record stays on Windows (windows-ci.yml, unchanged).
 # GitHub-hosted ubuntu-latest only (no paid, larger or self-hosted runner); no secrets are used or required.
 # Build tools, sccache and Qt are installed inside these jobs only; the product build itself downloads nothing. Qt comes
@@ -173,7 +173,7 @@ jobs:
           name: MidiGenesis-linux-x64
           path: build/linux-gcc/package/MidiGenesis-*-linux-x64.tar.gz
           retention-days: 14
-      # Determinism criterion 4 (round7-plan.md section 3 (c)): the dev fixtures' note hashes equal the pinned Windows
+      # Determinism criterion 4 (platform plan, section 3 (c)): the dev fixtures' note hashes equal the pinned Windows
       # hashes, so a sort tie or a library difference shows up on its own before the full suite. The shards leave
       # these three out.
       - name: Dev-fixture note identity and portable-source scans
@@ -188,7 +188,7 @@ jobs:
         run: |
           cat build/linux-gcc/windows_only/registry.tsv
           ctest --preset linux-gcc-release -N -L windows_only
-      # MG-1011 (R8F27-AC05): the runner's C runtime and whether a committed runtime pin set covers it. Information only:
+      # MG-1011: the runner's C runtime and whether a committed runtime pin set covers it. Information only:
       # a new glibc on the runner image is reported, never a failure and never an RC1 veto (the run of record is Windows).
       - name: Runner C runtime (glibc) vs the Linux pin sets (information only)
         if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
