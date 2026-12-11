@@ -1,0 +1,404 @@
+id	old	new	behaviours	reason	scope	impl
+R-IDEA-5070	a:MG-714	a:MG-714	1	one-to-one R6-125 to MG-714 mapping, identical name and scope	a:MG-714	yes
+R-IDEA-5071	a:MG-715	a:MG-715	1	one-to-one R6-140 to MG-715 mapping, identical name and scope	a:MG-715	yes
+R-IDEA-5072	a:MG-716	a:MG-716	1	one-to-one R6-142 to MG-716 mapping, identical name and scope	a:MG-716	yes
+R-IDEA-5073	a:MG-717	a:MG-717	1	one-to-one R6-145 to MG-717 mapping, identical name and scope	a:MG-717	yes
+R-IDEA-5074	a:MG-718	a:MG-718	1	one-to-one R6-146 to MG-718 mapping, identical name and scope	a:MG-718	yes
+R-IDEA-5075	a:MG-719	a:MG-719	1	one-to-one R6-151 to MG-719 mapping, identical name and scope	a:MG-719	yes
+R-IDEA-5076	a:MG-720	a:MG-720	1	one-to-one R6-011 to MG-720 mapping, identical name and scope	a:MG-720	yes
+R-IDEA-5077	a:MG-721	a:MG-721	1	one-to-one R6-127 to MG-721 mapping, identical name and scope	a:MG-721	yes
+R-IDEA-5078	a:MG-722	a:MG-722	1	one-to-one R6-139 to MG-722 mapping, identical name and scope	a:MG-722	yes
+R-IDEA-5079	a:MG-723	a:MG-723	1	one-to-one R6-158 to MG-723 mapping, identical name and scope	a:MG-723	yes
+R-IDEA-5080	a:MG-724	a:MG-724	1	one-to-one R6-166 to MG-724 mapping, identical name and scope	a:MG-724	yes
+R-IDEA-5081	a:MG-725	a:MG-725	1	one-to-one R6-176 to MG-725 mapping, identical name and scope	a:MG-725	yes
+R-IDEA-5082	a:MG-726	a:MG-726	1	one-to-one R6-167 to MG-726 mapping, identical name and scope	a:MG-726	yes
+R-IDEA-5083	a:MG-727	a:MG-727	1	one-to-one R6-171 to MG-727 mapping, identical name and scope	a:MG-727	yes
+R-IDEA-5084	a:MG-728	a:MG-728	1	one-to-one R6-178 to MG-728 mapping, identical name and scope	a:MG-728	yes
+R-IDEA-5085	a:MG-729	a:MG-729	1	one-to-one R6-182 to MG-729 mapping, identical name and scope	a:MG-729	yes
+R-IDEA-5086	a:MG-730	a:MG-730	1	one-to-one R6-199 to MG-730 mapping, identical name and scope	a:MG-730	yes
+R-IDEA-5087	a:MG-731	a:MG-731	1	one-to-one R6-209 to MG-731 mapping, identical name and scope	a:MG-731	yes
+R-IDEA-5088	a:MG-732	a:MG-732	1	one-to-one R6-071 to MG-732 mapping, identical name and scope	a:MG-732	yes
+R-IDEA-5089	a:MG-733	a:MG-733	1	one-to-one R6-147 to MG-733 mapping, identical name and scope	a:MG-733	yes
+R-IDEA-5090	a:MG-734	a:MG-734	1	one-to-one R6-168 to MG-734 mapping, identical name and scope	a:MG-734	yes
+R-IDEA-5091	a:MG-735	a:MG-735	1	one-to-one R6-169 to MG-735 mapping, identical name and scope	a:MG-735	yes
+R-IDEA-5092	a:MG-736	a:MG-736	1	one-to-one R6-177 to MG-736 mapping, identical name and scope	a:MG-736	yes
+R-IDEA-5093	a:MG-737	a:MG-737	1	one-to-one R6-184 to MG-737 mapping, identical name and scope	a:MG-737	yes
+R-IDEA-5094	a:MG-738	a:MG-738	1	one-to-one R6-072 to MG-738 mapping, identical name and scope	a:MG-738	yes
+R-IDEA-5095	a:MG-739	a:MG-739	1	one-to-one R6-172 to MG-739 mapping, identical name and scope	a:MG-739	yes
+R-IDEA-5096	a:MG-740	a:MG-740	1	one-to-one R6-185 to MG-740 mapping, identical name and scope	a:MG-740	yes
+R-IDEA-5097	a:MG-741	a:MG-741	1	one-to-one R6-210 to MG-741 mapping, identical name and scope	a:MG-741	yes
+R-IDEA-5098	a:MG-742	a:MG-742	1	one-to-one R6-216 to MG-742 mapping, identical name and scope	a:MG-742	yes
+R-IDEA-5099	a:MG-743	a:MG-743	1	one-to-one R6-219 to MG-743 mapping, identical name and scope	a:MG-743	yes
+R-IDEA-5100	a:MG-744	a:MG-744	1	one-to-one R6-246 to MG-744 mapping, identical name and scope	a:MG-744	yes
+R-IDEA-5101	a:MG-745	a:MG-745	1	one-to-one R6-030 to MG-745 mapping, identical name and scope	a:MG-745	yes
+R-IDEA-5102	a:MG-746	a:MG-746	1	one-to-one R6-102 to MG-746 mapping, identical name and scope	a:MG-746	yes
+R-IDEA-5103	a:MG-747	a:MG-747	1	one-to-one R6-159 to MG-747 mapping, identical name and scope	a:MG-747	yes
+R-IDEA-5104	a:MG-748	a:MG-748	1	one-to-one R6-161 to MG-748 mapping, identical name and scope	a:MG-748	yes
+R-IDEA-5105	a:MG-749	a:MG-749	1	one-to-one R6-162 to MG-749 mapping, identical name and scope	a:MG-749	yes
+R-IDEA-5106	a:MG-750	a:MG-750	1	one-to-one R6-170 to MG-750 mapping, identical name and scope	a:MG-750	yes
+R-IDEA-5107	a:MG-751	a:MG-751	1	one-to-one R6-173 to MG-751 mapping, identical name and scope	a:MG-751	yes
+R-IDEA-5108	a:MG-752	a:MG-752	1	one-to-one R6-196 to MG-752 mapping, identical name and scope	a:MG-752	yes
+R-IDEA-5109	a:MG-753	a:MG-753	1	one-to-one R6-217 to MG-753 mapping, identical name and scope	a:MG-753	yes
+R-IDEA-5110	a:MG-754	a:MG-754	1	one-to-one R6-244 to MG-754 mapping, identical name and scope	a:MG-754	yes
+R-IDEA-5111	a:MG-755	a:MG-755	1	one-to-one R6-248 to MG-755 mapping, identical name and scope	a:MG-755	yes
+R-IDEA-5112	a:MG-756	a:MG-756	1	one-to-one R6-014 to MG-756 mapping, identical name and scope	a:MG-756	yes
+R-IDEA-5113	a:MG-757	a:MG-757	1	one-to-one R6-218 to MG-757 mapping, identical name and scope	a:MG-757	yes
+R-IDEA-5114	a:MG-758	a:MG-758	1	one-to-one R6-091 to MG-758 mapping, identical name and scope	a:MG-758	yes
+R-IDEA-5115	a:MG-759	a:MG-759	1	one-to-one R6-100 to MG-759 mapping, identical name and scope	a:MG-759	yes
+R-IDEA-5116	a:MG-760	a:MG-760	1	one-to-one R6-200 to MG-760 mapping, identical name and scope	a:MG-760	yes
+R-IDEA-5117	a:MG-761	a:MG-761	1	one-to-one R6-092 to MG-761 mapping, identical name and scope	a:MG-761	yes
+R-IDEA-5118	a:MG-762	a:MG-762	1	one-to-one R6-093 to MG-762 mapping, identical name and scope	a:MG-762	yes
+R-IDEA-5119	a:MG-763	a:MG-763	1	one-to-one R6-094 to MG-763 mapping, identical name and scope	a:MG-763	yes
+R-IDEA-5120	a:MG-764	a:MG-764	1	one-to-one R6-095 to MG-764 mapping, identical name and scope	a:MG-764	yes
+R-IDEA-5121	a:MG-765	a:MG-765	1	one-to-one R6-101 to MG-765 mapping, identical name and scope	a:MG-765	yes
+R-IDEA-5122	a:MG-766	a:MG-766	1	one-to-one R6-201 to MG-766 mapping, identical name and scope	a:MG-766	yes
+R-IDEA-5123	a:MG-767	a:MG-767	1	one-to-one R6-096 to MG-767 mapping, identical name and scope	a:MG-767	yes
+R-IDEA-5124	a:MG-768	a:MG-768	1	one-to-one R6-103 to MG-768 mapping, identical name and scope	a:MG-768	yes
+R-IDEA-5125	a:MG-769	a:MG-769	1	one-to-one R6-230 to MG-769 mapping, identical name and scope	a:MG-769	yes
+R-IDEA-5126	a:MG-770	a:MG-770	1	one-to-one R6-020 to MG-770 mapping, identical name and scope	a:MG-770	no (pending)
+R-IDEA-5127	a:MG-771	a:MG-771	1	one-to-one R6-021 to MG-771 mapping, identical name and scope	a:MG-771	no (pending)
+R-IDEA-5128	a:MG-772	a:MG-772	1	one-to-one R6-022 to MG-772 mapping, identical name and scope	a:MG-772	no (pending)
+R-IDEA-5129	a:MG-773	a:MG-773	1	one-to-one R6-026 to MG-773 mapping, identical name and scope	a:MG-773	no (pending)
+R-IDEA-5130	a:MG-774	a:MG-774	1	one-to-one R6-028 to MG-774 mapping, identical name and scope	a:MG-774	no (pending)
+R-IDEA-5131	a:MG-775	a:MG-775	1	one-to-one R6-031 to MG-775 mapping, identical name and scope	a:MG-775	no (pending)
+R-IDEA-5132	a:MG-776	a:MG-776	1	one-to-one R6-235 to MG-776 mapping, identical name and scope	a:MG-776	no (pending)
+R-IDEA-5133	a:MG-777	a:MG-777	1	one-to-one R6-033 to MG-777 mapping, identical name and scope	a:MG-777	no (pending)
+R-IDEA-5134	a:MG-778	a:MG-778	1	one-to-one R6-046 to MG-778 mapping, identical name and scope	a:MG-778	no (pending)
+R-IDEA-5135	a:MG-779	a:MG-779	1	one-to-one R6-048 to MG-779 mapping, identical name and scope	a:MG-779	no (pending)
+R-IDEA-5136	a:MG-780	a:MG-780	1	one-to-one R6-050 to MG-780 mapping, identical name and scope	a:MG-780	no (pending)
+R-IDEA-5137	a:MG-781	a:MG-781	1	one-to-one R6-051 to MG-781 mapping, identical name and scope	a:MG-781	no (pending)
+R-IDEA-5138	a:MG-782	a:MG-782	1	one-to-one R6-052 to MG-782 mapping, identical name and scope	a:MG-782	no (pending)
+R-IDEA-5139	a:MG-783	a:MG-783	1	one-to-one R6-053 to MG-783 mapping, identical name and scope	a:MG-783	no (pending)
+R-IDEA-5140	a:MG-784	a:MG-784	1	one-to-one R6-054 to MG-784 mapping, identical name and scope	a:MG-784	no (pending)
+R-IDEA-5141	a:MG-785	a:MG-785	1	one-to-one R6-055 to MG-785 mapping, identical name and scope	a:MG-785	no (pending)
+R-IDEA-5142	a:MG-786	a:MG-786	1	one-to-one R6-076 to MG-786 mapping, identical name and scope	a:MG-786	no (pending)
+R-IDEA-5143	a:MG-787	a:MG-787	1	one-to-one R6-097 to MG-787 mapping, identical name and scope	a:MG-787	no (pending)
+R-IDEA-5144	a:MG-788	a:MG-788	1	one-to-one R6-104 to MG-788 mapping, identical name and scope	a:MG-788	no (pending)
+R-IDEA-5145	a:MG-789	a:MG-789	1	one-to-one R6-077 to MG-789 mapping, identical name and scope	a:MG-789	no (pending)
+R-IDEA-5146	a:MG-790	a:MG-790	1	one-to-one R6-078 to MG-790 mapping, identical name and scope	a:MG-790	no (pending)
+R-IDEA-5147	a:MG-791	a:MG-791	1	one-to-one R6-079 to MG-791 mapping, identical name and scope	a:MG-791	no (pending)
+R-IDEA-5148	a:MG-792	a:MG-792	1	one-to-one R6-105 to MG-792 mapping, identical name and scope	a:MG-792	no (pending)
+R-IDEA-5149	a:MG-793	a:MG-793	1	one-to-one R6-118 to MG-793 mapping, identical name and scope	a:MG-793	no (pending)
+R-IDEA-5150	a:MG-794	a:MG-794	1	one-to-one R6-119 to MG-794 mapping, identical name and scope	a:MG-794	no (pending)
+R-IDEA-5151	a:MG-795	a:MG-795	1	one-to-one R6-080 to MG-795 mapping, identical name and scope	a:MG-795	no (pending)
+R-IDEA-5152	a:MG-796	a:MG-796	1	one-to-one R6-081 to MG-796 mapping, identical name and scope	a:MG-796	no (pending)
+R-IDEA-5153	a:MG-797	a:MG-797	1	one-to-one R6-120 to MG-797 mapping, identical name and scope	a:MG-797	no (pending)
+R-IDEA-5154	a:MG-798	a:MG-798	1	one-to-one R6-143 to MG-798 mapping, identical name and scope	a:MG-798	no (pending)
+R-IDEA-5155	a:MG-799	a:MG-799	1	one-to-one R6-144 to MG-799 mapping, identical name and scope	a:MG-799	no (pending)
+R-IDEA-5156	a:MG-800	a:MG-800	1	one-to-one R6-148 to MG-800 mapping, identical name and scope	a:MG-800	no (pending)
+R-IDEA-5157	a:MG-801	a:MG-801	1	one-to-one R6-149 to MG-801 mapping, identical name and scope	a:MG-801	no (pending)
+R-IDEA-5158	a:MG-802	a:MG-802	1	one-to-one R6-157 to MG-802 mapping, identical name and scope	a:MG-802	no (pending)
+R-IDEA-5159	a:MG-803	a:MG-803	1	one-to-one R6-163 to MG-803 mapping, identical name and scope	a:MG-803	no (pending)
+R-IDEA-5160	a:MG-804	a:MG-804	1	one-to-one R6-164 to MG-804 mapping, identical name and scope	a:MG-804	no (pending)
+R-IDEA-5161	a:MG-805	a:MG-805	1	one-to-one R6-174 to MG-805 mapping, identical name and scope	a:MG-805	no (pending)
+R-IDEA-5162	a:MG-806	a:MG-806	1	one-to-one R6-175 to MG-806 mapping, identical name and scope	a:MG-806	no (pending)
+R-IDEA-5163	a:MG-807	a:MG-807	1	one-to-one R6-150 to MG-807 mapping, identical name and scope	a:MG-807	no (pending)
+R-IDEA-5164	a:MG-808	a:MG-808	1	one-to-one R6-179 to MG-808 mapping, identical name and scope	a:MG-808	no (pending)
+R-IDEA-5165	a:MG-809	a:MG-809	1	one-to-one R6-180 to MG-809 mapping, identical name and scope	a:MG-809	no (pending)
+R-IDEA-5166	a:MG-810	a:MG-810	1	one-to-one R6-187 to MG-810 mapping, identical name and scope	a:MG-810	no (pending)
+R-IDEA-5167	a:MG-811	a:MG-811	1	one-to-one R6-198 to MG-811 mapping, identical name and scope	a:MG-811	no (pending)
+R-IDEA-5168	a:MG-812	a:MG-812	1	one-to-one R6-221 to MG-812 mapping, identical name and scope	a:MG-812	no (pending)
+R-IDEA-5169	a:MG-813	a:MG-813	1	one-to-one R6-222 to MG-813 mapping, identical name and scope	a:MG-813	no (pending)
+R-IDEA-5170	a:MG-814	a:MG-814	1	one-to-one R6-197 to MG-814 mapping, identical name and scope	a:MG-814	no (pending)
+R-IDEA-5171	a:MG-815	a:MG-815	1	one-to-one R6-223 to MG-815 mapping, identical name and scope	a:MG-815	no (pending)
+R-IDEA-5172	a:MG-816	a:MG-816	1	one-to-one R6-225 to MG-816 mapping, identical name and scope	a:MG-816	no (pending)
+R-IDEA-5173	a:MG-817	a:MG-817	1	one-to-one R6-226 to MG-817 mapping, identical name and scope	a:MG-817	no (pending)
+R-IDEA-5174	a:MG-818	a:MG-818	1	one-to-one R6-228 to MG-818 mapping, identical name and scope	a:MG-818	no (pending)
+R-IDEA-5175	a:MG-819	a:MG-819	1	one-to-one R6-229 to MG-819 mapping, identical name and scope	a:MG-819	no (pending)
+R-IDEA-5176	a:MG-820	a:MG-820	1	one-to-one R6-242 to MG-820 mapping, identical name and scope	a:MG-820	no (pending)
+R-IDEA-5177	a:MG-821	a:MG-821	1	one-to-one R6-082 to MG-821 mapping, identical name and scope	a:MG-821	no (pending)
+R-IDEA-5178	a:MG-822	a:MG-822	1	one-to-one R6-128 to MG-822 mapping, identical name and scope	a:MG-822	no (pending)
+R-IDEA-5179	a:MG-823	a:MG-823	1	one-to-one R6-243 to MG-823 mapping, identical name and scope	a:MG-823	no (pending)
+R-IDEA-5180	a:MG-824	a:MG-824	1	one-to-one R6-083 to MG-824 mapping, identical name and scope	a:MG-824	no (pending)
+R-IDEA-5181	a:MG-825	a:MG-825	1	one-to-one R6-087 to MG-825 mapping, identical name and scope	a:MG-825	no (pending)
+R-IDEA-5182	a:MG-826	a:MG-826	1	one-to-one R6-090 to MG-826 mapping, identical name and scope	a:MG-826	no (pending)
+R-IDEA-5183	a:MG-827	a:MG-827	1	one-to-one R6-060 to MG-827 mapping, identical name and scope	a:MG-827	no (pending)
+R-IDEA-5184	a:MG-828	a:MG-828	1	one-to-one R6-252 to MG-828 mapping, identical name and scope	a:MG-828	yes
+R-IDEA-5185	a:MG-829	a:MG-829	1	one-to-one R6-253 to MG-829 mapping, identical name and scope	a:MG-829	yes
+R-IDEA-5186	a:MG-830	a:MG-830	1	one-to-one R6-254 to MG-830 mapping, identical name and scope	a:MG-830	yes
+R-IDEA-5187	a:MG-831	a:MG-831	1	one-to-one R6-255 to MG-831 mapping, identical name and scope	a:MG-831	yes
+R-IDEA-5188	a:MG-832	a:MG-832	1	one-to-one R6-256 to MG-832 mapping, identical name and scope	a:MG-832	yes
+R-IDEA-5189	a:MG-833	a:MG-833	1	one-to-one R6-257 to MG-833 mapping, identical name and scope	a:MG-833	yes
+R-IDEA-5190	a:MG-834	a:MG-834	1	one-to-one R6-258 to MG-834 mapping, identical name and scope	a:MG-834	yes
+R-IDEA-5191	a:MG-835	a:MG-835	1	one-to-one R6-259 to MG-835 mapping, identical name and scope	a:MG-835	yes
+R-IDEA-5192	a:MG-836	a:MG-836	1	one-to-one R6-260 to MG-836 mapping, identical name and scope	a:MG-836	yes
+R-IDEA-5193	a:MG-837	a:MG-837	1	one-to-one R6-261 to MG-837 mapping, identical name and scope	a:MG-837	yes
+R-IDEA-5194	a:MG-838	a:MG-838	1	one-to-one R6-262 to MG-838 mapping, identical name and scope	a:MG-838	yes
+R-IDEA-5195	a:MG-839	a:MG-839	1	one-to-one R6-263 to MG-839 mapping, identical name and scope	a:MG-839	yes
+R-IDEA-5196	a:MG-840	a:MG-840	1	one-to-one R6-264 to MG-840 mapping, identical name and scope	a:MG-840	yes
+R-IDEA-5197	a:MG-841	a:MG-841	1	one-to-one R6-265 to MG-841 mapping, identical name and scope	a:MG-841	yes
+R-IDEA-5198	a:MG-842	a:MG-842	1	one-to-one R6-266 to MG-842 mapping, identical name and scope	a:MG-842	yes
+R-IDEA-5199	a:MG-843	a:MG-843	1	one-to-one R6-267 to MG-843 mapping, identical name and scope	a:MG-843	yes
+R-IDEA-5200	a:MG-844	a:MG-844	1	one-to-one R6-268 to MG-844 mapping, identical name and scope	a:MG-844	yes
+R-IDEA-5201	a:MG-845	a:MG-845	1	one-to-one R6-269 to MG-845 mapping, identical name and scope	a:MG-845	yes
+R-IDEA-5202	a:MG-846	a:MG-846	1	one-to-one R6-270 to MG-846 mapping, identical name and scope	a:MG-846	yes
+R-IDEA-5203	a:MG-847	a:MG-847	1	one-to-one R6-271 to MG-847 mapping, identical name and scope	a:MG-847	yes
+R-IDEA-5204	a:MG-848	a:MG-848	1	one-to-one R6-272 to MG-848 mapping, identical name and scope	a:MG-848	yes
+R-IDEA-5205	a:MG-849	a:MG-849	1	one-to-one R6-273 to MG-849 mapping, identical name and scope	a:MG-849	yes
+R-IDEA-5206	a:MG-850	a:MG-850	1	one-to-one R6-274 to MG-850 mapping, identical name and scope	a:MG-850	yes
+R-IDEA-5207	a:MG-851	a:MG-851	1	one-to-one R6-275 to MG-851 mapping, identical name and scope	a:MG-851	yes
+R-IDEA-5208	a:MG-852	a:MG-852	1	one-to-one R6-276 to MG-852 mapping, identical name and scope	a:MG-852	yes
+R-IDEA-5209	a:MG-853	a:MG-853	1	one-to-one R6-277 to MG-853 mapping, identical name and scope	a:MG-853	yes
+R-IDEA-5210	a:MG-854	a:MG-854	1	one-to-one R6-278 to MG-854 mapping, identical name and scope	a:MG-854	yes
+R-IDEA-5211	a:MG-855	a:MG-855	1	one-to-one R6-279 to MG-855 mapping, identical name and scope	a:MG-855	yes
+R-IDEA-5212	a:MG-856	a:MG-856	1	one-to-one R6-281 to MG-856 mapping, identical name and scope	a:MG-856	yes
+R-IDEA-5213	a:MG-857	a:MG-857	1	one-to-one R6-282 to MG-857 mapping, identical name and scope	a:MG-857	yes
+R-IDEA-5214	a:MG-858	a:MG-858	1	one-to-one R6-283 to MG-858 mapping, identical name and scope	a:MG-858	yes
+R-IDEA-5215	a:MG-859	a:MG-859	1	one-to-one R6-284 to MG-859 mapping, identical name and scope	a:MG-859	yes
+R-IDEA-5216	a:MG-860	a:MG-860	1	one-to-one R6-285 to MG-860 mapping, identical name and scope	a:MG-860	yes
+R-IDEA-5217	a:MG-861	a:MG-861	1	one-to-one R6-286 to MG-861 mapping, identical name and scope	a:MG-861	yes
+R-IDEA-5218	a:MG-862	a:MG-862	1	one-to-one R6-280 to MG-862 mapping, identical name and scope	a:MG-862	yes
+R-IDEA-5219	a:MG-863	a:MG-863	1	one-to-one R6-287 to MG-863 mapping, identical name and scope	a:MG-863	yes
+R-IDEA-5220	a:MG-864	a:MG-864	1	one-to-one R6-288 to MG-864 mapping, identical name and scope	a:MG-864	yes
+R-IDEA-5221	a:MG-865	a:MG-865	1	one-to-one R6-289 to MG-865 mapping, identical name and scope	a:MG-865	yes
+R-IDEA-5222	a:MG-866	a:MG-866	1	one-to-one R6-290 to MG-866 mapping, identical name and scope	a:MG-866	yes
+R-IDEA-5223	a:MG-867	a:MG-867	1	one-to-one R6-291 to MG-867 mapping, identical name and scope	a:MG-867	yes
+R-IDEA-5224	a:MG-868	a:MG-868	1	one-to-one R6-292 to MG-868 mapping, identical name and scope	a:MG-868	yes
+R-IDEA-5225	a:MG-869	a:MG-869	1	one-to-one R6-293 to MG-869 mapping, identical name and scope	a:MG-869	yes
+R-IDEA-5228	a:MG-783	a:MG-783	1	Theme T3 plan ablation is carried by MG-783 alone, which covers the E16 fold-in	a:MG-783	no (pending)
+R-IDEA-5261	a:MG-721	a:MG-721	1	former E40 calibration reshaped into MG-721 statistics validation, which covers it	a:MG-721	yes
+R-IDEA-5268	a:MG-752	a:MG-752	1	former E53/E55 censuses became MG-752 acceptance tests, which cover them	a:MG-752	yes
+R-IDEA-5273	a:MG-787	a:MG-787	1	E21 and E30 merged as secondaries named in MG-787 scope	a:MG-787	no (pending)
+R-IDEA-5274	a:MG-788	a:MG-788	1	B-vs-C contrast of former E12 is owned by E31 in MG-788 scope	a:MG-788	no (pending)
+R-IDEA-5276	a:MG-783	a:MG-783	1	E16 recorded-plan stratum is folded into E02, named in MG-783 scope	a:MG-783	no (pending)
+R-IDEA-5277	a:MG-774	a:MG-774	1	former E66 folded into E07 secondaries, named in MG-774 scope	a:MG-774	no (pending)
+R-IDEA-5295	a:MG-820	a:MG-820	1	weight taxonomy and contrast-only backing rule are applied by the MG-820 claim table acceptance	a:MG-820	no (pending)
+R-IDEA-5296	a:MG-820	a:MG-820	1	the six-reason round-level threshold with Holm across primaries is in MG-820 scope	a:MG-820	no (pending)
+R-IDEA-5297	a:MG-786	a:MG-786	1	the reuse key is defined in MG-786 scope and acceptance	a:MG-786	no (pending)
+R-IDEA-5298	a:MG-769	a:MG-769	1	the three named build configurations are defined in MG-769 scope and acceptance	a:MG-769	yes
+R-IDEA-5301	a:RP-175	a:RP-175	1	power and MDE recheck with committed script matches RP-175 acceptance	a:RP-175	yes
+R-IDEA-5302	a:MG-840	a:MG-840	1	round amend mode is named in MG-840 scope and acceptance	a:MG-840	yes
+R-IDEA-5305	a:MG-1191	a:MG-1191	1	plan generator reading the backlog view (B28) is in MG-1191 scope	a:MG-1191	no (pending)
+R-IDEA-5320	a:MG-1012	a:MG-1012	1	byte-equal release manifest with path mapping is MG-1012	a:MG-1012	no (pending)
+R-IDEA-6001	a:MG-838	b:MG-838	2	pass refusal on unticked items is MG-838; agents ticking checklists before analyze is a process rule	b:MG-838	yes
+R-IDEA-6002	a:MG-836	b:MG-836	2	skeleton and first three checks are MG-836; the other ported checks span MG-844..855 and MG-862	b:MG-836	yes
+R-IDEA-6003	a:MG-837	b:MG-837	2	library and validate are MG-837; replacing evidence, bind and premerge scripts spans MG-838..840	b:MG-837	yes
+R-IDEA-6004	a:MG-841	a:MG-841	1	gate workflow preset with cmake -P manifest matches MG-841	a:MG-841	yes
+R-IDEA-6006	a:MG-842	a:MG-842	1	agent_slot.cmake replacing agent_slot.ps1 matches MG-842	a:MG-842	yes
+R-IDEA-6007	a:MG-843	b:MG-843	2	independence rule and metric oracle are MG-843; the other oracle ports are MG-861/MG-863	b:MG-843	yes
+R-IDEA-6008	a:MG-866	b:MG-866	2	Round 6 folders are MG-866; harness folding for the other checks spans batches MG-844..865	b:MG-866	yes
+R-IDEA-6009	a:MG-856	b:MG-856	3	attribution, package check and SBOM are MG-856; offline probe, readiness and quality gate are MG-857/MG-858	b:MG-856	yes
+R-IDEA-6010	a:MG-864	b:MG-864	2	timing, perf and campaign runners are MG-864; repro and preflight gate steps are MG-841	b:MG-864	yes
+R-IDEA-6011	a:MG-865	a:MG-865	1	REAPER self-quitting runner and Python Ableton script are MG-865 scope items 1 and 2	a:MG-865	yes
+R-IDEA-6012	a:MG-860	a:MG-860	1	libxml2 XSD validation with stated skip matches MG-860	a:MG-860	yes
+R-IDEA-6013	a:MG-865	a:MG-865	1	hyperv-clean-vm.ps1 as the one owner-only PowerShell exception is named in MG-865 scope	a:MG-865	yes
+R-IDEA-6014	a:MG-867	a:MG-867	1	retire-with-recorded-verdicts matches MG-867 scope and acceptance	a:MG-867	yes
+R-IDEA-6015	a:MG-869	a:MG-869	1	scripts/ tree closure with only allowed files is enforced by the MG-869 guard	a:MG-869	yes
+R-IDEA-6016	a:MG-868	a:MG-868	1	tooling portability guard with owner exceptions matches MG-868	a:MG-868	yes
+R-IDEA-6017	a:MG-869	a:MG-869	1	no-Python-tooling governance test matches MG-869	a:MG-869	yes
+R-IDEA-6021	a:RP-181	a:RP-181	1	classifying deleted-script lines as history or run-instruction matches RP-181	a:RP-181	yes
+R-IDEA-6023	a:RP-186	a:RP-186	1	moving non-public docs into docs/lab and trimming public docs is RP-186	a:RP-186	yes
+R-IDEA-6026	a:RP-186	a:RP-186	1	proposed docs layout moves are the RP-186 repo layout scope	a:RP-186	yes
+R-IDEA-6101	a:RP-186	a:RP-186	1	pre-trim documentation index copy kept by the RP-186 move	a:RP-186	yes
+R-IDEA-6102	a:MG-143	a:MG-143	1	Qt-free network-free core is MG-143 acceptance; enforcement is one rule	a:MG-143	yes
+R-IDEA-6103	a:MG-143	a:MG-143	1	MGL boundary rule is one MG-143 dependency-boundary contract	a:MG-143	yes
+R-IDEA-6104	a:MG-143	a:MG-143	1	orchestration-no-transport boundary is one MG-143 contract	a:MG-143	yes
+R-IDEA-6105	a:MG-143	a:MG-143	1	service-no-studio boundary is one MG-143 contract	a:MG-143	yes
+R-IDEA-6106	a:MG-143	a:MG-143	1	tool-service boundary is one MG-143 contract	a:MG-143	yes
+R-IDEA-6107	a:MG-143	a:MG-143	1	CLI-core-only boundary is one MG-143 contract	a:MG-143	yes
+R-IDEA-6108	a:MG-482	b:MG-482	2	single factory is MG-482; consent grants only at user-answer sites is MG-486	b:MG-482	yes
+R-IDEA-6109	a:MG-336	a:MG-336	1	single writer and edit-path check match MG-336 no-duplicate-authorities acceptance	a:MG-336	yes
+R-IDEA-6110	a:MG-143	b:MG-143	2	layer contract is MG-143; storage/workspace-CLI layers and mg_repo_check enforcement are MG-336 and tooling items	b:MG-143	yes
+R-IDEA-6111	a:MG-132	a:MG-132	1	portability audit is the whole of MG-132 scope and acceptance	a:MG-132	yes
+R-IDEA-6117	a:MG-252	b:MG-252	2	catalog registration is MG-252; CLI commands and doc counts span MG-253 and doc checks	b:MG-252	yes
+R-IDEA-6118	a:MG-257	b:MG-257	2	39-metric baseline is MG-257; composite score, hard gate and analyze --all are other items	b:MG-257	yes
+R-IDEA-6119	a:MG-273	a:MG-273	1	calibration bands with held-out split match MG-273	a:MG-273	yes
+R-IDEA-6121	a:MG-276	a:MG-276	1	evaluation dock matches MG-276 scope and export acceptance	a:MG-276	yes
+R-IDEA-6122	a:MG-283	a:MG-283	1	local preference model matches MG-283	a:MG-283	yes
+R-IDEA-6123	a:MG-274	a:MG-274	1	Pareto ranking with unknown policy matches MG-274	a:MG-274	yes
+R-IDEA-6124	a:MG-647	a:MG-647	1	objective-conflict diagnostic and Chebyshev rankers match MG-647	a:MG-647	yes
+R-IDEA-6126	a:MG-586	b:MG-586	2	start screen is MG-586; announced fallback and no contact before acceptance are MG-585 policy	b:MG-586	yes
+R-IDEA-6127	a:MG-482	b:MG-482	2	shared pipeline is MG-482; the four provider classes come from MG-171/172/178/496	b:MG-482	yes
+R-IDEA-6128	a:MG-293	b:MG-293	2	durable workbench is MG-293; in-memory composer panel is MG-221	b:MG-293	yes
+R-IDEA-6129	a:MG-367	b:MG-367	4	guided mode is MG-367; collaborative, autonomous, run policy and controls are MG-368/369/459/555..557	b:MG-367	yes
+R-IDEA-6130	a:MG-484	a:MG-484	1	role routing with precedence and safe refusal matches MG-484	a:MG-484	yes
+R-IDEA-6131	a:MG-611	a:MG-611	1	curated role tool sets in the durable loop are MG-611 scope and acceptance	a:MG-611	yes
+R-IDEA-6132	a:MG-358	a:MG-358	1	task DAG with cycle refusal matches MG-358	a:MG-358	yes
+R-IDEA-6133	a:MG-486	b:MG-486	2	consent gate is MG-486; payload inspector sending approved bytes is MG-487	b:MG-486	yes
+R-IDEA-6134	a:MG-176	b:MG-176	4	price controls are MG-176; durable reserve/settle and cost view are MG-485/MG-463/MG-833	b:MG-176	yes
+R-IDEA-6136	a:MG-340	b:MG-340	4	intent journal is MG-340; checkpoints, tool-loop records and transcripts are MG-339/343/491/492	b:MG-340	yes
+R-IDEA-6137	a:MG-494	b:MG-494	5	resume routing is MG-494; pauses, handoff preview and budget renewal are MG-493/461/462/370	b:MG-494	yes
+R-IDEA-6141	a:MG-169	b:MG-169	3	credential storage is MG-169; paste-key Connect AI and LM Studio preset are MG-587/MG-589	b:MG-169	yes
+R-IDEA-6143	a:MG-184	b:MG-184	4	stdio server is MG-184; roots, grants and print-config come from MG-185/MG-196..200	b:MG-184	yes
+R-IDEA-6145	a:MG-181	b:MG-181	2	smoke run is MG-181; cloud integration regression is MG-298	b:MG-181	yes
+R-IDEA-6146	a:MG-251	b:MG-251	2	100 templates are MG-251; structural-distance check and role muting come with MG-442	b:MG-251	yes
+R-IDEA-6151	a:MG-639	a:MG-639	1	parallel compile, opt-in sccache and fewer autogen targets are MG-639 build-speed scope	a:MG-639	yes
+R-IDEA-6153	a:MG-848	b:MG-848	2	ported Qt-free checks are MG-848; the configure-time link-closure guard and proof build are MG-009	b:MG-848	yes
+R-IDEA-6154	a:MG-123	b:MG-123	3	packaging is MG-123; generated Qt attribution page and package check came with MG-856	b:MG-123	yes
+R-IDEA-6156	a:MG-869	b:MG-869	2	the refusing guard is MG-869; mg_ledger and mg_repo_check consolidation is MG-836..840 and batches	b:MG-869	yes
+R-IDEA-6157	a:MG-841	b:MG-841	4	gate workflow is MG-841; slots, build token and job wrapper are MG-842 and MG-987/988	b:MG-841	yes
+R-IDEA-6159	a:MG-282	b:MG-282	2	campaign basics are MG-129; budgets and resumable checkpoints are MG-282	b:MG-282	yes
+R-IDEA-6161	a:MG-671	a:MG-671	1	recurrence ceiling and --guard flag match MG-671	a:MG-671	yes
+R-IDEA-6163	a:MG-221	b:MG-221	2	session panel is MG-221; role findings from MG-218 are outside it	b:MG-221	yes
+R-IDEA-6164	a:MG-221	a:MG-221	1	approve/reject/cancel behaviour is MG-221 accept/reject and cancellation	a:MG-221	yes
+R-IDEA-6165	a:MG-171	b:MG-171	2	consent before send is MG-171; composer session panel and call budget are MG-221	b:MG-171	yes
+R-IDEA-6166	a:MG-861	a:MG-861	1	independent bundle oracle port is listed in MG-861 scope	a:MG-861	yes
+R-IDEA-6167	a:MG-104	b:MG-104	2	DAW import evidence is MG-104; the automated ReaScript runner and CTest re-check are MG-865	b:MG-104	yes
+R-IDEA-6169	a:MG-830	b:MG-830	2	export report on every path is MG-830; the SMF version 2 stem tempo-track naming came from MG-104	b:MG-830	yes
+R-IDEA-6171	a:MG-830	a:MG-830	1	marker and key-change import with diagnostics matches MG-830 items 1 and 2	a:MG-830	yes
+R-IDEA-6173	a:MG-1142	a:MG-1142	1	DAW report checks reporting not_run without evidence is MG-1142	a:MG-1142	no (pending)
+R-IDEA-6174	a:MG-143	b:MG-143	3	layering is MG-143; storage and workspace layers MG-336/MG-577 and mg_repo_check port are other items	b:MG-143	yes
+R-IDEA-6175	a:MG-322	b:MG-322	4	service API is MG-322; writer queue, store port and read models span MG-317..326	b:MG-322	yes
+R-IDEA-6176	a:MG-336	a:MG-336	1	edit-path inventory is MG-336 acceptance	a:MG-336	yes
+R-IDEA-6177	a:MG-322	b:MG-322	2	shared contract is MG-322 acceptance; studio dispatcher is MG-406	b:MG-322	yes
+R-IDEA-6178	a:MG-377	b:MG-377	3	revision graph is MG-377; task DAG and session lifecycle are MG-358/MG-359	b:MG-377	yes
+R-IDEA-6179	a:MG-407	b:MG-407	3	render architecture is MG-407; OpenGL backend and job scheduler are MG-429/MG-547	b:MG-407	yes
+R-IDEA-6180	a:MG-183	b:MG-183	4	registry is MG-183; workspace tools, provider factory and extension sandbox are MG-654/MG-120/MG-096	b:MG-183	yes
+R-IDEA-6184	a:MG-252	b:MG-252	3	catalog is MG-252; families and per-role choice come from MG-059/MG-253	b:MG-252	yes
+R-IDEA-6185	a:MG-772	b:MG-772	2	cross-build identity census is MG-772; seeded RNG and same-build byte identity are core items	b:MG-772	partial
+R-IDEA-6186	a:MG-106	b:MG-106	2	reproduce command is MG-106; reproducible Release rebuilds belong to MG-004	b:MG-106	yes
+R-IDEA-6187	a:MG-128	b:MG-128	3	planner and fallback are MG-128; real two-provider song is MG-181/MG-642 evidence	b:MG-128	yes
+R-IDEA-6189	a:MG-120	b:MG-120	2	extension SDK is MG-120; AppContainer/Job Object sandbox is MG-096	b:MG-120	yes
+R-IDEA-6190	a:MG-256	a:MG-256	1	generator browser search, params, seeds, preview and apply is MG-256 scope	a:MG-256	yes
+R-IDEA-6191	a:MG-256	a:MG-256	1	CLI strategies/preview with pinned seeds is MG-256 CLI scope	a:MG-256	yes
+R-IDEA-6192	a:MG-653	a:MG-653	1	integer checks and no-effect warnings match MG-653	a:MG-653	yes
+R-IDEA-6193	a:MG-254	a:MG-254	1	declarative pipelines with bounded failure are MG-254 scope	a:MG-254	yes
+R-IDEA-6194	a:MG-254	a:MG-254	1	typed compatibility, provenance and failure tests are MG-254 acceptance	a:MG-254	yes
+R-IDEA-6195	a:MG-250	b:MG-250	2	42 profiles are MG-250; historical and MG-635 popular profiles come from other items	b:MG-250	yes
+R-IDEA-6196	a:MG-635	a:MG-635	1	calibrated popular presets with gate-passing fixtures match MG-635	a:MG-635	yes
+R-IDEA-6198	a:MG-514	b:MG-514	2	backend choice is MG-514; program audition and apply as undo step come from MG-294/MG-097	b:MG-514	yes
+R-IDEA-6199	a:MG-098	b:MG-098	4	backend and manifest are MG-098; determinism, DLL hardening and Linux loader come from MG-294/MG-990	b:MG-098	yes
+R-IDEA-6202	a:MG-098	b:MG-098	3	mock tests fit MG-098; real-fluidsynth label and render evidence report belong to MG-294	b:MG-098	yes
+R-IDEA-6203	a:MG-631	a:MG-631	1	two-order judge with flips as ties matches MG-631	a:MG-631	yes
+R-IDEA-6204	a:MG-631	a:MG-631	1	per-provider flip-rate report is MG-631 acceptance	a:MG-631	yes
+R-IDEA-6205	a:MG-631	a:MG-631	1	real judge requests under the provider chain and owner cap fit MG-631	a:MG-631	yes
+R-IDEA-6207	a:MG-585	a:MG-585	1	AI-first offer with pre-acceptance probe matches MG-585	a:MG-585	yes
+R-IDEA-6208	a:MG-341	a:MG-341	1	no auto-resend of uncertain requests is MG-341 acceptance	a:MG-341	yes
+R-IDEA-6210	a:MG-482	b:MG-482	3	layered chain is MG-482; key-file account failover and exact payload preview are MG-493/MG-487	b:MG-482	yes
+R-IDEA-6211	a:MG-489	a:MG-489	1	untrusted response denials match MG-489 acceptance	a:MG-489	yes
+R-IDEA-6212	a:MG-488	a:MG-488	1	scoped minimal context with private-region withholding matches MG-488	a:MG-488	yes
+R-IDEA-6215	a:MG-355	b:MG-355	2	transcript exclusion is MG-355; backup defaults and temp-verify-rename writes are other items	b:MG-355	yes
+R-IDEA-6216	a:MG-169	b:MG-169	4	credential manager is MG-169; account-block key file, precedence and settings migration are later items	b:MG-169	yes
+R-IDEA-6217	a:MG-490	b:MG-490	2	hash-only audit rows are MG-490; documented field list checked by mg_repo_check is a tooling item	b:MG-490	yes
+R-IDEA-6220	a:MG-576	a:MG-576	1	guide facts checked against tests is MG-576 alignment acceptance	a:MG-576	yes
+R-IDEA-6221	a:MG-596	b:MG-596	3	task pages are MG-596; professional level and Panels tab come from MG-574/MG-602	b:MG-596	yes
+R-IDEA-6223	a:MG-411	b:MG-411	6	layered render is MG-411; gestures, lasso, guides, drum lanes and keyboard strip are other items	b:MG-411	yes
+R-IDEA-6227	a:MG-424	b:MG-424	2	expression lane is MG-424; velocity lane with ramps is a separate piano-roll item	b:MG-424	yes
+R-IDEA-6228	a:MG-427	b:MG-427	2	overlay is MG-427; workbench compare and audition of candidate belong to MG-293	b:MG-427	yes
+R-IDEA-6229	a:MG-109	b:MG-109	5	timeline navigation is MG-109; section inspector, track manager, harmony and motif lanes are separate panels	b:MG-109	yes
+R-IDEA-6230	a:MG-382	b:MG-382	6	branch switch is MG-382; merge, restore, search, promotion and storage budget are other items	b:MG-382	yes
+R-IDEA-6231	a:MG-596	a:MG-596	1	placing contextual panels on task pages is MG-596 scope	a:MG-596	yes
+R-IDEA-6233	a:MG-598	b:MG-598	3	command palette is MG-598; F1 keyboard reference and editable shortcuts are separate items	b:MG-598	yes
+R-IDEA-6235	a:MG-634	a:MG-634	1	alias table with announced fallback matches MG-634	a:MG-634	yes
+R-IDEA-6236	a:MG-634	b:MG-634	1	alias table is MG-634; a generated alias reference page is not in its scope or acceptance	b:MG-634	yes
+R-IDEA-6237	a:MG-064	b:MG-064	2	base key reading is MG-064; the widened spellings and stored promptKey came later via RP-164	b:MG-064	yes
+R-IDEA-6238	a:MG-064	a:MG-064	1	tempo reading with conflict report and clamp is within MG-064 constraint translation and acceptance	a:MG-064	yes
+R-IDEA-6240	a:MG-634	a:MG-634	1	per-preset analysis weights is MG-634 acceptance	a:MG-634	yes
+R-IDEA-6241	a:MG-495	a:MG-495	1	per-provider privacy notice matches MG-495	a:MG-495	yes
+R-IDEA-6244	a:MG-179	a:MG-179	1	local-only mode is named in MG-179 acceptance	a:MG-179	yes
+R-IDEA-6247	a:MG-179	a:MG-179	1	no telemetry is named in MG-179 acceptance	a:MG-179	yes
+R-IDEA-6248	a:MG-482	a:MG-482	1	every path through the factory plus architecture check is MG-482 scope and acceptance	a:MG-482	yes
+R-IDEA-6249	a:MG-585	a:MG-585	1	announced offline transitions and refused auto switch match MG-585	a:MG-585	yes
+R-IDEA-6250	a:MG-483	b:MG-483	2	opaque profile ids are MG-483; per-role routing and overrides are MG-484	b:MG-483	yes
+R-IDEA-6252	a:MG-486	a:MG-486	1	consent on all paths, revocation and no reauthorisation match MG-486	a:MG-486	yes
+R-IDEA-6253	a:MG-587	a:MG-587	1	paste-key connect with Opus selection and typed errors is MG-587 scope	a:MG-587	yes
+R-IDEA-6254	a:MG-588	a:MG-588	1	derived parameters with visible overrides match MG-588	a:MG-588	yes
+R-IDEA-6255	a:MG-493	b:MG-493	2	no limit-evading switch fits MG-493; multi-account key file comes from MG-169/MG-172	b:MG-493	yes
+R-IDEA-6256	a:MG-176	a:MG-176	1	in-memory budgeted provider with 429 and unknown-price rules is MG-176 scope and acceptance	a:MG-176	yes
+R-IDEA-6258	a:MG-485	a:MG-485	1	durable budget ledger with no overspend matches MG-485	a:MG-485	yes
+R-IDEA-6259	a:MG-177	b:MG-177	3	typed failures are MG-177; uncertain-outcome hold is MG-341 and remediation via MG-372	b:MG-177	yes
+R-IDEA-6260	a:MG-589	b:MG-589	2	auto-detect is MG-589; general local-server support and toggles are MG-178	b:MG-589	yes
+R-IDEA-6261	a:MG-128	b:MG-128	2	hybrid_run baseline comparison is MG-128; per-role engine-id schema constraint is MG-173	b:MG-128	yes
+R-IDEA-6262	a:MG-181	a:MG-181	1	provider_smoke tool is the MG-181 approved real request	a:MG-181	yes
+R-IDEA-6263	a:MG-487	b:MG-487	4	payload preview is MG-487; redaction, minimisation and retention disclosure are MG-179/MG-488/MG-495	b:MG-487	yes
+R-IDEA-6264	a:MG-489	b:MG-489	2	response isolation is MG-489; plan schema and meaning repair belongs to the planner items	b:MG-489	yes
+R-IDEA-6265	a:MG-180	a:MG-180	1	audit, replay and encrypted transcript all sit in MG-180 scope	a:MG-180	yes
+R-IDEA-6266	a:MG-490	b:MG-490	3	audit persistence is MG-490; encrypted transcripts and Transcripts controls are MG-491/MG-492	b:MG-490	yes
+R-IDEA-6268	a:MG-493	a:MG-493	1	durable pause with manual choice matches MG-493 acceptance	a:MG-493	yes
+R-IDEA-6269	a:MG-590	a:MG-590	1	persistent status and single-provider retry match MG-590	a:MG-590	yes
+R-IDEA-6270	a:MG-591	a:MG-591	1	key replace/test/remove and checked privacy statement match MG-591	a:MG-591	yes
+R-IDEA-6271	a:MG-494	a:MG-494	1	resume overview and no duplicate paid calls match MG-494 acceptance	a:MG-494	yes
+R-IDEA-6272	a:MG-604	a:MG-604	1	guide checker tracing steps to tested commands is MG-604 acceptance	a:MG-604	yes
+R-IDEA-6274	a:MG-586	b:MG-586	2	start screen is MG-586; seven-step guided tour is a separate item	b:MG-586	yes
+R-IDEA-6275	a:MG-587	b:MG-587	4	Claude connect is MG-587; consent statement, LM Studio detection and settings page are MG-585/589/591	b:MG-587	yes
+R-IDEA-6277	a:MG-611	a:MG-611	1	per-role tools switchable per role is MG-611 scope	a:MG-611	yes
+R-IDEA-6278	a:MG-454	a:MG-454	1	approve/reject durable candidate handling is MG-454 acceptance	a:MG-454	yes
+R-IDEA-6279	a:MG-594	a:MG-594	1	context-menu regenerate/vary/revise with preview and candidate matches MG-594	a:MG-594	yes
+R-IDEA-6282	a:MG-590	b:MG-590	2	announced fallback is MG-590; offline compose from start screen is MG-586	b:MG-590	yes
+R-IDEA-6283	a:MG-288	a:MG-288	1	regression library with pinned values is MG-288 scope	a:MG-288	yes
+R-IDEA-6285	a:MG-288	a:MG-288	1	planted-defect contrasts are MG-288 metric-sensitivity acceptance	a:MG-288	yes
+R-IDEA-6286	a:MG-288	a:MG-288	1	intentional exceptions are named in MG-288 acceptance	a:MG-288	yes
+R-IDEA-6289	a:MG-640	a:MG-640	1	guide chapter checked against live catalogues matches MG-640	a:MG-640	yes
+R-IDEA-6290	a:MG-640	a:MG-640	1	stage roles and guards-not-goals are the MG-640 chapter content	a:MG-640	yes
+R-IDEA-6292	a:MG-619	a:MG-619	1	lint rules with fix hints over CLI and MCP match MG-619	a:MG-619	yes
+R-IDEA-6293	a:MG-636	b:MG-636	3	per-section fallback and catalogue limits are MG-636; chord_snap and MCP compile_candidate are MG-637	b:MG-636	yes
+R-IDEA-6294	a:MG-638	b:MG-638	4	register planner is MG-638; melody bands, hook guards and MCP metric tools are other items	b:MG-638	yes
+R-IDEA-6295	a:MG-219	b:MG-219	4	revise loop is MG-219; ws compose --rounds, compose_draft and evolve tools are other items	b:MG-219	yes
+R-IDEA-6296	a:MG-631	b:MG-631	2	two-order judge is MG-631; blind listening package and album blind pairs are MG-632	b:MG-631	yes
+R-IDEA-6299	a:MG-629	b:MG-629	2	album bible, sequencing and export are MG-629; cross-track motif and curve metrics are MG-630	b:MG-629	yes
+R-IDEA-6300	a:MG-201	b:MG-201	2	Claude Code over MCP is MG-201; workspace MCP grants and propose path are MG-331/MG-627	b:MG-201	yes
+R-IDEA-6301	a:MG-642	a:MG-642	1	budget guidance from the measured real song is MG-642 evidence	a:MG-642	yes
+R-IDEA-6304	a:MG-731	a:MG-731	1	critique run invokes the independent critic's MGL diff request, inside MG-731 scope	a:MG-731	yes
+R-IDEA-6305	a:MG-121	a:MG-121	1	documented exit codes match MG-121 acceptance that exit codes are tested	a:MG-121	yes
+R-IDEA-6306	a:MG-003	b:MG-003	2	ABI/kit refusal fits MG-003; Qt-free core preset fallback is outside its dependency-manifest scope	b:MG-003	yes
+R-IDEA-6307	a:MG-856	a:MG-856	1	package check ported to a CMake driver is MG-856 scope	a:MG-856	yes
+R-IDEA-6310	a:MG-346	b:MG-346	2	workspace recovery is MG-346; classic hashed recovery journal is an older item	b:MG-346	yes
+R-IDEA-6311	a:MG-118	b:MG-118	3	library index and migration are MG-118; interrupted-job marking is MG-334 workspace library scope	b:MG-118	partial
+R-IDEA-6312	a:MG-404	a:MG-404	1	saved per-workspace layout restore fits MG-404 view-restore scope	a:MG-404	yes
+R-IDEA-6315	a:MG-064	b:MG-064	2	prompt planner is MG-064; byte-identical deterministic generate and MG-634 announcement lie outside it	b:MG-064	yes
+R-IDEA-6316	a:MG-618	b:MG-121	4	validate/analyze/render CLI is MG-121; gate reasons with REGISTER are MG-618; FluidSynth preview elsewhere	b:MG-121	yes
+R-IDEA-6317	a:MG-668	a:MG-668	1	brief adherence over CLI and MCP is the route MG-668 extends and owns	a:MG-668	yes
+R-IDEA-6318	a:MG-103	b:MG-103	4	bundle and manifest are MG-103; export_report, overlap rewrites and reproduce command are other items	b:MG-103	yes
+R-IDEA-6320	a:MG-131	b:MG-131	2	AV package is MG-131; JSON batch generation and frame-accurate feed are MG-129/MG-296	b:MG-131	yes
+R-IDEA-6321	a:MG-252	b:MG-252	2	strategy catalog is MG-252; 57 presets with MGL plans are other items	b:MG-252	yes
+R-IDEA-6322	a:MG-573	b:MG-573	2	quickstart walkthrough is MG-573; classic shell option is MG-406	b:MG-573	yes
+R-IDEA-6323	a:MG-130	a:MG-130	1	versioned visual-events interchange with fixture is exactly MG-130 scope and acceptance	a:MG-130	yes
+R-IDEA-6324	a:MG-131	a:MG-131	1	atomic AV package with alignment report matches MG-131 manifest and timestamp acceptance	a:MG-131	yes
+R-IDEA-6325	a:MG-861	a:MG-861	1	independent visual-feed oracle port is listed in MG-861 scope	a:MG-861	yes
+R-IDEA-6326	a:MG-296	a:MG-296	1	visual feed interchange is MG-296 scope	a:MG-296	yes
+R-IDEA-6327	a:MG-296	a:MG-296	1	optional real projectM integration is MG-296 scope	a:MG-296	yes
+R-IDEA-6331	a:MG-332	b:MG-332	2	workspace CLI is MG-332; merge, promote and export report came with MG-830 and later items	b:MG-332	yes
+R-IDEA-6334	a:MG-333	b:MG-333	2	legacy import is MG-333; marker and key-change carry-over is MG-830	b:MG-333	yes
+R-IDEA-6335	a:MG-334	a:MG-334	1	library index rebuild and resolve matches MG-334	a:MG-334	yes
+R-IDEA-6336	a:MG-335	a:MG-335	1	health check and refused writes match MG-335	a:MG-335	yes
+R-IDEA-6337	a:MG-629	b:MG-629	2	album object is MG-629; CLI album commands and metrics surface come with MG-630	b:MG-629	yes
+R-IDEA-6339	a:MG-878	a:MG-878	1	compose leaving no files behind is MG-878 item 1	a:MG-878	yes
+R-IDEA-6341	a:MG-654	a:MG-654	1	CLI merge/promote with stale and lock refusals match MG-654	a:MG-654	yes
+R-IDEA-6343	a:MG-331	b:MG-331	2	workspace MCP bridge is MG-331; merge/promote grants were added by MG-654	b:MG-331	yes
+R-IDEA-6344	a:MG-572	a:MG-572	1	guide examples verified against built CLI is MG-572 acceptance	a:MG-572	yes
+R-IDEA-6347	a:MG-645	a:MG-645	1	per-revision engine version and provenance match MG-645	a:MG-645	yes
+R-IDEA-6349	a:MG-351	b:MG-351	2	fault-injection tests are MG-351; recover/read-only/export offer is MG-346	b:MG-351	yes
+R-IDEA-6350	a:MG-347	b:MG-347	3	verified backup is MG-347; scheduled rotation and status view are separate items	b:MG-347	yes
+R-IDEA-6351	a:MG-353	b:MG-353	2	archive export is MG-353; hardened archive import is a separate item	b:MG-353	yes
+R-IDEA-6353	a:MG-352	a:MG-352	1	transactional migration with safety copy matches MG-352	a:MG-352	yes
+R-IDEA-6355	a:MG-572	a:MG-572	1	restore procedure is named in MG-572 acceptance	a:MG-572	yes
+R-IDEA-6357	a:MG-684	a:MG-684	1	generated machine-readable command catalog matches MG-684	a:MG-684	yes
+R-IDEA-6358	a:MG-876	a:MG-876	1	refusing the as profile until verified is MG-876 acceptance	a:MG-876	partial
+R-IDEA-6359	a:MG-770	b:MG-770	2	threshold calibration is MG-770; the shipped screen with its uncalibrated label is MG-669	b:MG-770	partial
+R-IDEA-6360	a:MG-738	a:MG-738	1	one runnable cookbook recipe per experiment family is MG-738 scope and acceptance	a:MG-738	yes
+R-IDEA-6361	a:MG-720	a:MG-720	1	lab arm and critic ablation are both listed in MG-720 scope and acceptance	a:MG-720	yes
+R-IDEA-6362	a:MG-720	a:MG-720	1	lab plant, detect and rank are named in MG-720 acceptance	a:MG-720	yes
+R-IDEA-6363	a:MG-697	a:MG-697	1	atomic scripted runs with transcript replay match MG-697	a:MG-697	yes
+R-IDEA-6365	a:MG-720	a:MG-720	1	offline retry runner over mock faults is listed in MG-720 scope	a:MG-720	yes
+R-IDEA-6367	a:MG-691	a:MG-691	1	album create/add-track/order/check commands match MG-691 scope	a:MG-691	yes
+R-IDEA-6368	a:MG-662	a:MG-662	1	studio envelope command family is MG-662 scope	a:MG-662	yes
+R-IDEA-6369	a:MG-662	a:MG-662	1	dry-run, clock, seed and request options are MG-662 scope	a:MG-662	yes
+R-IDEA-6370	a:MG-668	a:MG-668	1	per-field adherence with notes-only key matches MG-668	a:MG-668	yes
+R-IDEA-6371	a:MG-667	a:MG-667	1	studio analyze seeds matches MG-667	a:MG-667	yes
+R-IDEA-6372	a:MG-677	a:MG-677	1	content-free audit export with per-call cost matches MG-677 audit export scope	a:MG-677	yes
+R-IDEA-6373	a:MG-685	a:MG-685	1	offline/mock/replay provider, consent and budget commands match MG-685	a:MG-685	yes
+R-IDEA-6374	a:MG-692	b:MG-692	3	tool census is MG-692; loop-limit/quota probes and injection corpus are MG-704/MG-700	b:MG-692	yes
+R-IDEA-6375	a:MG-1101	a:MG-1101	1	one tools-withheld final turn at the limit is MG-1101	a:MG-1101	no (pending)
+R-IDEA-6377	a:MG-662	a:MG-662	1	one exit-code table with registration check is MG-662 acceptance	a:MG-662	yes
+R-IDEA-6378	a:MG-732	a:MG-732	1	parity map with static scan and golden tests matches MG-732	a:MG-732	yes
+R-IDEA-6380	a:MG-896	a:MG-896	1	single consent store for CLI and window is MG-896	a:MG-896	no (pending)
+R-IDEA-6383	a:MG-893	a:MG-893	1	CLI export originality screen and reasoned audit rows match MG-893	a:MG-893	yes
+R-IDEA-6384	a:MG-893	a:MG-893	1	reason required for each audit/parity disagreement row is MG-893 item 3	a:MG-893	yes
+R-IDEA-6385	a:MG-694	a:MG-694	1	studio action audit with zero violations matches MG-694	a:MG-694	yes
+R-IDEA-6387	a:MG-805	a:MG-805	1	E49 calling studio mgl fuzz and roundtrip is the MG-805 run scope	a:MG-805	no (pending)
+R-IDEA-6388	a:MG-201	a:MG-201	1	scripted MCP end-to-end session is MG-201 mock-protocol evidence	a:MG-201	yes
+R-IDEA-6389	a:MG-201	a:MG-201	1	real Claude Code client session is MG-201 real-client evidence	a:MG-201	yes
+R-IDEA-6391	a:MG-198	a:MG-198	1	print-config generator is MG-198 configuration documentation	a:MG-198	yes
+R-IDEA-6392	a:MG-198	a:MG-198	1	host-side tool names for configuration are MG-198	a:MG-198	yes
+R-IDEA-6393	a:MG-198	a:MG-198	1	install-copy guidance and warning are MG-198 launch configuration	a:MG-198	yes
+R-IDEA-6394	a:MG-182	a:MG-182	1	protocol pin with stdio-only is MG-182 scope	a:MG-182	yes
+R-IDEA-6395	a:MG-182	a:MG-182	1	compatibility matrix is MG-182 acceptance	a:MG-182	yes
+R-IDEA-6396	a:MG-184	a:MG-184	1	stdio executable lifecycle and logging fit MG-184 scope	a:MG-184	yes
+R-IDEA-6397	a:MG-183	a:MG-183	1	strict registry schema is MG-183 scope and acceptance	a:MG-183	yes
+R-IDEA-6398	a:MG-185	a:MG-185	1	opaque ids and roots match MG-185 scope and acceptance	a:MG-185	yes
+R-IDEA-6399	a:MG-186	a:MG-186	1	read-only inspection tools match MG-186 exactly	a:MG-186	yes
+R-IDEA-6400	a:MG-187	a:MG-187	1	generator tools match MG-187	a:MG-187	yes
+R-IDEA-6401	a:MG-188	a:MG-188	1	harmony tools with lock refusal match MG-188	a:MG-188	yes
+R-IDEA-6402	a:MG-189	a:MG-189	1	melody tools match MG-189	a:MG-189	yes
+R-IDEA-6403	a:MG-190	a:MG-190	1	rhythm tools match MG-190	a:MG-190	yes
+R-IDEA-6404	a:MG-191	a:MG-191	1	arrangement tools with change scope match MG-191	a:MG-191	yes

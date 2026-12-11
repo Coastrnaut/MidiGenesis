@@ -1,0 +1,6 @@
+# c-subtypes checkpoint (research, 2026-12-11)
+work folder: C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/csub
+input: crows.tsv (the 1,879 c rows of ideas.tsv) split into slice00..05.tsv; brief.md and amendment.md are the reader rules
+pass 1 (first brief): slices 00-05 all done (outNN.tsv, cpNN.txt last_id per slice)
+pass 2 (PM amendment 11.7.57: RP id plus path:line for c-research; split c-theme only on falsifiable outcomes): running, writing outNN.v2.tsv; cpNN.txt amend_last_id
+merge: not started
