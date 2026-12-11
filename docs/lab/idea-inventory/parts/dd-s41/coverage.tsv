@@ -1,0 +1,12 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/experiments.md	84175	193d6980fd5dc8c8d47edc0b8f905a42fab347d74a4feba69120266d970bf7c3	yes (lines 1-end, consecutive ranges, direct read at f91f77541)	R-IDEA-44100..R-IDEA-44116
+docs/lab/cycles/c02_bass_common_practice/report.json	12634	dcafa5af4975c2115c134774933f3f9c02da042777d7489b41be7d8b235a8567	yes (lines 1-end, consecutive ranges, direct read at f91f77541)	R-IDEA-44117; R-IDEA-44118
+docs/lab/research-review-audit/agents-1210b/b30-o-wrapper-review-checklist.md	22790	f22e80b43f007feb9335124137c206ea233564b668e59b1cd9929cdaa52a45ba	yes (lines 1-357, consecutive ranges, direct read at f91f77541)	R-IDEA-44119; R-IDEA-44120; R-IDEA-44121; R-IDEA-44122
+docs/lab/research-review-audit/agents-1210b/b31/test_paired_analysis.py	14045	9c72c9f40f7e556742629de5c8776d9ea3318d2f74a8cae501321f494881c50f	yes (lines 1-268, consecutive ranges, direct read at f91f77541)	R-IDEA-44123; R-IDEA-44124
+docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md	23004	641315c8104a7150e437fe69ed301782b2d52738c31d19bc9b3c2d953754a70e	yes (lines 1-214, consecutive ranges, direct read at f91f77541)	R-IDEA-44119; R-IDEA-44126..R-IDEA-44131
+docs/lab/research-review-audit/steer13/s8-next-studies-budget.md	11985	c2f2986b2ec160c55ed9e16105c3fd798e22c2fef7a04abe3d0baea2ae22544a	yes (lines 1-187, consecutive ranges, direct read at f91f77541)	R-IDEA-44132..R-IDEA-44135
+docs/lab/songs2/NOTES.md	10117	b3b4052e67c8a211c5ecbc0b7027485b1a63fca3dc06d1ceee113703816f2b94	yes (lines 1-130, consecutive ranges, direct read at f91f77541)	R-IDEA-44136..R-IDEA-44140
+docs/lab/research-review-audit/lanes/p5-check.md	7677	92c789a735c50ac437b424884317d77e58fa4ebca9cb6a042edc5ee1adbbe7d3	yes (lines 1-108, consecutive ranges, direct read at f91f77541)	R-IDEA-44119; R-IDEA-44120; R-IDEA-44129
+docs/lab/paper/v2/regrade-worksheet.csv	16291	d72ab6666a4b375791f440ae7ae906ef7fb8ab07e86c4e1b33b9cacaa0d4cdbf	yes (lines 1-end, consecutive ranges, direct read at f91f77541)	R-IDEA-44141
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1b/cells.jsonl	15930	87a2341f382a439a7e5b6c5a3d6284db5967611859c4ebd9025375f1a66cab8c	yes (lines 1-60, consecutive ranges, direct read at f91f77541)	R-IDEA-44125
+docs/lab/research-review-audit/lanes/t1-t2-reports-deviation-002.md	3377	de8807166c2925149d3f16bcab36a60ac2aadac6feffd8bd85b17ab00ab379da	yes (lines 1-52, consecutive ranges, direct read at f91f77541)	R-IDEA-44123

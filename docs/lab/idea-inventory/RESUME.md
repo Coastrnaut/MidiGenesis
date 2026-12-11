@@ -52,3 +52,10 @@ Every finding gets three extra columns per manifests/brief-crosswalk.md: finding
 ID note: rr-s22 used R-IDEA-32300..32307 past its block (no rr-s23 exists, so no clash); accepted as is.
 
 Reconciliation to-do: MG-1111, 1118, 1119, 1130, 1161, 1185, 1195, 1200 are cited by inventory rows but not found in main, round8/integ or the RP ledger at crosswalk time (xw-01c); check origin/main HEAD before the packet.
+
+## State at 17:10 EST 2026-12-11 (owner via PM ~16:45: "keep full speed, we'll reset the limit again")
+- Done: W1-W4, rr-s01..s22, all 18 crosswalk batches (xw-01a..xw-17), closeout fill (bd38525d0, recheck e8ac18e6e, fixes 06a04906e).
+- dr slices: all sealed except dr-s16 and dr-s22 (running; resume from their checkpoint.txt with brief-dr.md + brief-resume.md).
+- dd slices (110 deferred files, brief-dd.md): sealed s32 s33 s34 s35 s40; running s36..s39, s41..s43 (resume from checkpoint.txt).
+- Finish: run `bash docs/lab/idea-inventory/merge.sh` (writes merged/ideas.tsv and merged/coverage.tsv, prints the four counts and checks). Then completeness check (every manifest path has a coverage row in its own part), receipts scan for any holdout path (rulings section 38), missing.md and the four-count packet to the PM.
+- Known: w3-s14 reused 25 earlier ids for re-examined ideas; count them as updates, not new ideas.
