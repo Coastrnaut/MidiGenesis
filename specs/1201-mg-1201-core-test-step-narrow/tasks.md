@@ -39,7 +39,7 @@
 
 ## Phase 6: Polish
 
-- [X] T012 Build Release (token) and run targeted tests: feature tests, `^(governance|docs)\.`, the gate workflow tests; save the log as specs/1201-mg-1201-core-test-step-narrow/evidence/targeted-tests.log
+- [X] T012 Build Release (token) and run targeted tests: feature tests, `^(governance|docs)\.`, the gate workflow tests; save the log as specs/1201-mg-1201-core-test-step-narrow/evidence/targeted-tests.md
 - [X] T013 Confirm FR-009 and FR-011: no change to CMakePresets.json, .github/workflows/, CLAUDE.md, governance.qt_free_core or the mg_core link check (git diff --stat against the base)
 
 ## Dependencies
