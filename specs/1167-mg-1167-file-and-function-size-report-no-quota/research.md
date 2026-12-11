@@ -22,5 +22,4 @@
 
 ## R5. Change section
 - **Decision**: parse the committed copy's two tables and totals (plain line steps); compare by path (files) and by
-  path plus name (functions); a file present in both under different paths with equal content hash is reported as
-  moved only when the old copy carries hashes; otherwise it appears as left and entered.
+  path plus name (functions); a moved file shows as left and entered (spec FR-003).

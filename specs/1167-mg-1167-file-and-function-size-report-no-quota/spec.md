@@ -103,33 +103,44 @@ The report never fails a build or gate on size and never says a file is "too lon
 
 ### Functional Requirements
 
-- **FR-001**: The report MUST cover C++ files in src/, include/, tools/ and tests/ and CMake files in cmake/ and every
-  CMakeLists.txt.
+- **FR-001**: The report MUST cover tracked (git-listed) C++ files in src/, include/, tools/ and tests/ and tracked
+  CMake files in cmake/ and every CMakeLists.txt; build outputs are never read. Unreadable files are listed under
+  "skipped" with the reason and the check still passes.
 - **FR-002**: It MUST give per-area totals (files, lines, functions) and the 20 longest files and the 20 longest
   functions with path, name and length.
 - **FR-003**: It MUST compare with the previous committed report and list per-area changes, items entering or leaving
-  the lists, and length changes of listed items.
-- **FR-004**: `governance.size_report` MUST pass whenever the report is written, whatever the sizes; it MUST fail only
-  if the report cannot be produced.
-- **FR-005**: The report MUST contain no quota, limit or threshold wording.
+  the lists, and length changes of listed items. Items are matched by path (files) and by path plus name (functions);
+  a renamed or moved file shows as one item leaving and one entering. A missing or unreadable previous report gives
+  "first report" (with a note when it was unreadable).
+- **FR-004**: `governance.size_report` (run as `mg_repo_check size-report`) MUST pass whenever the report is written,
+  whatever the sizes; it MUST fail only if the report cannot be produced: exit 0 when written, 2 when it cannot be
+  written or an option is bad, never 1. It finishes in under 30 seconds and uses plain string steps (no regular
+  expressions).
+- **FR-005**: The report MUST contain no quota, limit or threshold wording: none of the words "quota", "limit",
+  "threshold", "too long", "exceeds" or "maximum" appears in its output; it uses "longest" and "candidate".
 - **FR-006**: Excluded paths (generated, third-party, fixture data) MUST be listed with the rule that excludes them.
-- **FR-007**: Pinned files MUST be marked "pinned" in the lists.
-- **FR-008**: The check MUST have planted fixtures: an 81-line function, a known-total tree, and a shrunk function for
-  the change section.
-- **FR-009**: Output MUST be deterministic for the same tree (same bytes on two runs).
+- **FR-007**: Pinned files MUST be marked "pinned" in the lists. Pinned means named in the 23 registration paths
+  (`mg_ledger registration-paths`), in any tracked `*frozen.json`, or a workspace schema SQL file.
+- **FR-008**: The check MUST have planted fixtures, each with an expected report file the test compares byte for byte:
+  an 81-line function, a known-total tree, a shrunk function with a previous report for the change section, and a
+  10,000-line function (passes).
+- **FR-009**: Output MUST be deterministic for the same tree (same bytes on two runs): the report holds no date or
+  time; its commit line comes from a `--commit SHA` option (default `unknown`); ties are ordered by path, then name.
 
 - **FR-010**: The check MUST write the report into the build folder; the committed copy
-  `docs/lab/engineering/reports/size-report.md` MUST be refreshed only by an explicit write command and is "the last
-  report"; a stale committed copy MUST NOT fail the check.
+  `docs/lab/engineering/reports/size-report.md` MUST be refreshed only by the explicit write command
+  `mg_repo_check size-report --write` and is "the last report"; a stale committed copy MUST NOT fail the check.
 - **FR-011**: Lists MUST be ranked by physical lines and show code lines (not blank, not comment-only) beside them.
 - **FR-012**: Functions MUST be found by a plain scanner that skips comments and string literals; its known limits
-  MUST be listed in the report.
+  (macro-generated functions, unusual formatting, lambdas and macro bodies counted in the enclosing function) MUST be
+  listed in the report. In CMake files a function is a `function(...)`/`endfunction()` or `macro(...)`/`endmacro()`
+  block.
 - **FR-013**: Totals MUST be split into four areas: product (src/, include/), tooling (tools/), tests (tests/), build
   (cmake/ and CMakeLists.txt files).
 
 ### Key Entities
 
-- **Size report**: date, commit, per-area totals, longest files, longest functions, excluded paths, change section.
+- **Size report**: commit (from the option), per-area totals, longest files, longest functions, excluded paths, change section.
 - **Listed item**: path, function name (for functions), length, pinned flag.
 
 ## Success Criteria *(mandatory)*
@@ -143,6 +154,7 @@ The report never fails a build or gate on size and never says a file is "too lon
 
 ## Assumptions
 
-- MG-1006's LOC classification supplies the area split (product, tooling, tests, build) and the exclusion rules.
+- MG-1006's LOC classification supplies the area split (product, tooling, tests, build) and the exclusion rules;
+  MG-1029/1030 read the report when choosing splits and are not changed by it.
 - The report is produced on demand and by the check; MG-1029/1030 read it when choosing splits.
 - "Function length" is counted from the line of the function's name to its closing brace, inclusive.
