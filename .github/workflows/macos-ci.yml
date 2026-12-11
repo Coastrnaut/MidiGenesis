@@ -265,7 +265,9 @@ jobs:
     needs: compile
     if: ${{ !cancelled() }}
     runs-on: macos-26
-    timeout-minutes: 120  # MAC-CI-005: run 48163858040 hit the 75-min limit (MAC-CI-004) in its tests (65 min, 1073 of 1110: the MG-976..982 entry tests and dry runs came in); about 95 min with the package step
+    # MAC-CI-010: run 48872493092 (main 69bdf1c16) built for 67 min from a cold compiler cache (the compile shards stop
+    # at 20 min) before its 61-min tests; 180 min covers a cold build, the tests and the package step.
+    timeout-minutes: 180  # MAC-CI-005 raised 75 -> 120 for the tests alone (run 48163858040)
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
