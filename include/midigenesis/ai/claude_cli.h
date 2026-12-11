@@ -139,4 +139,25 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
 // Schema mg.claude_cli.stream_record/1 (specs/1207-mg-1207-cli-stream-parser/contracts/stream-record.md).
 Json streamRecordJson(const CliStreamRecord& rec);
 
+// ---------------- MG-1209: auth preflight ----------------
+
+// Spec 1209 "API-key variable": a variable that would make Claude Code bill or route other than through the
+// subscription (names compared without case). Never reads values.
+bool isApiKeyVariable(std::string_view name);
+// Sorted, de-duplicated (without case) API-key variable names present in `parent` or `extra`.
+std::vector<std::string> apiKeyVariables(const EnvMap& parent, const EnvMap& extra);
+
+inline constexpr const char* kCliAuthSubscription = "subscription (no API-key variables set)";
+
+struct CliPreflight {
+    bool ok = false;
+    ProviderFailure failure;              // cli.api_key_env (policy refused) when not ok
+    std::string authMode;                 // kCliAuthSubscription when ok
+    std::vector<std::string> offending;   // variable names only
+    std::string cliVersion, binarySha256;
+    std::string logLine;                  // "claude-cli preflight: auth=...; cli_version=...; binary_sha256=...; api_key_variables=none"
+};
+// Qt-free; reads nothing but the given names. Owner Q6: never a value, never a credential file.
+CliPreflight cliAuthPreflight(const EnvMap& parent, const EnvMap& extra, std::string cliVersion, std::string binarySha256);
+
 }  // namespace mg::ai

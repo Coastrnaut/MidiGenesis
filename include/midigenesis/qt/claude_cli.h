@@ -21,6 +21,7 @@
 namespace mg::qt {
 
 struct ClaudeCliConfig {
+    std::string cliVersion;           // MG-1209: `claude --version` text from the lane (recorded, never run here)
     QString program;                  // the claude executable (or the fake's test runner)
     QStringList programPrefixArgs;    // test seam: e.g. {"fake_claude_cli"} for `mg_core_tests fake_claude_cli ...`
     QString workRoot;                 // parent of the cell folder; empty = the system temporary folder
@@ -51,7 +52,15 @@ struct CliRunResult {
     std::string stdoutSha256;             // of `out`
     QString transcriptPath;               // empty unless saved
     std::string transcriptSha256;
+    // MG-1209: the auth preflight (run after the argument checks, before the cell folder and the start)
+    std::string authMode;                 // "subscription (no API-key variables set)" when it passed
+    std::string binarySha256;             // SHA-256 of the program file
+    std::string preflightLog;             // the preflight log line (names only, never values)
 };
+
+// MG-1209: SHA-256 (lowercase hex) of a program file, cached by absolute path, size and modification time; empty when
+// the file cannot be read.
+std::string cliBinarySha256(const QString& program);
 
 inline constexpr qint64 kCliMaxOutputBytes = qint64{64} << 20;
 
