@@ -8,7 +8,8 @@
 ## Summary
 
 Give each temp_leak subject its own temporary root under `<build>/test-temp/<name>` (MG-1034's convention and its reset
-fixture `mg_test_temp`), order `governance.temp_leak` after the subjects with DEPENDS, and change
+fixture `mg_test_temp`), wrap each subject's command in the helper's stamp runner (a `.ran` stamp per run), order
+`governance.temp_leak` after the subjects with DEPENDS, and change
 tests/governance/temp_leak.cmake from "re-run every subject" to "read each subject's root from its first run; re-run only
 the subjects that did not run in this invocation". research.r6_e51 moves to a new tier_extended check
 `governance.temp_leak_extended`. A CMake self-test plants a leaked file, a leaked child process holding an open file and
@@ -25,7 +26,8 @@ the default-tier preset (first-run path), the extended preset (r6_e51), `^(gover
 **Target Platform**: Windows x64 of record; Linux/macOS registrations get the same properties (TMPDIR set too)
 **Project Type**: test-suite configuration
 **Performance Goals**: governance.temp_leak < 30 s in a default gate (from 343 s); 0 re-runs
-**Constraints**: subject names, commands, labels, timeouts and pass expressions unchanged; no timeout cut, no retry;
+**Constraints**: subject names, original commands and arguments, labels, timeouts and pass expressions unchanged (the
+command is wrapped, output and exact exit code passed through); no timeout cut, no retry;
 MG_KEEP_TEMP and MG_LEDGER_GIT_CACHE behaviour unchanged; Windows outputs byte-identical
 **Scale/Scope**: 17 default subjects + 1 extended; 2 CMake files and 1 CMake script changed, 1 self-test script added
 
@@ -58,7 +60,10 @@ specs/1199-mg-1199-temp-leak-first-run-per-test-check/
 tests/governance/CMakeLists.txt        temp_leak block: subject list (17), DEPENDS, the deferred per-directory pass
                                        adds TEMP/TMP/TMPDIR + FIXTURES_REQUIRED mg_test_temp to each subject;
                                        governance.temp_leak_extended (tier_extended) and governance.temp_leak_selftest
-tests/governance/temp_leak.cmake       MODE first-run: read LastTest.log, judge roots, re-run missing subjects (old path)
+tests/governance/temp_leak.cmake       first-run mode: read the .ran stamps, judge roots, re-run absent subjects (old path)
+tests/cmake/MidiGenesisParamTests.cmake   helper gains mg_test_stamp_wrap(<test>) (MG-1034 file; coordinate)
+tests/cmake/mg_test_stamp_run.cmake   stamp runner (or a tiny C++ launcher if CMake cannot pass the exact exit code)
+tests/governance/r8/test_families.cmake   MODE=reset also writes <build>/temp-leak/invocation.start (MG-1034 file)
 tests/governance/temp_leak_selftest.cmake   planted subjects in a scratch folder (file, child process, clean)
 tests/tiers.cmake                      mg_tier_entry(governance.temp_leak_extended TIER extended DISPOSITION ...)
 ```
@@ -68,19 +73,25 @@ feature (gate-time plan, wave A).
 
 ## Design
 
+0. **Stamps (build engineer review).** The helper's stamp runner writes `<build>/temp-leak/<test>.ran` with a run id
+   and UTC start time before the command, runs the original command with inherited stdout/stderr, then adds the end
+   time and exit code and exits with the same code. The reset fixture writes `invocation.start`. A stamp counts only
+   when complete and newer than `invocation.start` (research R1).
 1. **Per-test roots.** The deferred `_mg_temp_leak_lock_dir` pass that already adds `temp_leak_<name>` locks to each
    subject also sets ENVIRONMENT `TEMP|TMP|TMPDIR=<build>/test-temp/<name>` (APPEND after existing entries, replacing
    none: a subject that already sets TEMP keeps its own value and the check reads that folder) and FIXTURES_REQUIRED
    `mg_test_temp`; the folder is created at configure time.
 2. **Ordering.** `governance.temp_leak` gets DEPENDS on every default subject. DEPENDS orders without pulling, so a
    filtered subject run never starts the check (research R2).
-3. **Check.** temp_leak.cmake reads `<build>/Testing/Temporary/LastTest.log`; each subject line "N/M Testing: <name>"
-   followed by "Test Passed"/"Test Failed" marks it run. For each run subject: failed → "cannot judge"; passed → list the
+3. **Check.** temp_leak.cmake reads `invocation.start` and each subject's `.ran` stamp; a complete stamp newer than the
+   marker marks it run, its exit code (judged against the pass expression the stamp runner recorded, or 0) marks
+   passed/failed. For each run subject: failed → "cannot judge"; passed → list the
    root (minus the mg_ledger cache file). For each subject not run: the old re-run path unchanged. Leftovers go to
    `<build>/temp_leak/leftovers.txt`; the files stay. Summary line as today plus "first-run N, re-run M".
 4. **Extended.** `governance.temp_leak_extended` runs the same script with `-DTESTS=^research\.r6_e51$`, labels
    governance + tier_extended, DEPENDS research.r6_e51, FIXTURES_REQUIRED r7_oracle_runner (for its re-run path).
-5. **Self-test.** Scratch folder with a fake LastTest.log naming three planted subjects and their roots: leaked file →
+5. **Self-test.** Scratch folder with an `invocation.start` marker, `.ran` stamps for three planted subjects (plus one
+   stale stamp older than the marker, which must cause a re-run) and their roots: leaked file →
    FAIL naming `leak.txt`; child process started with its PID recorded (PowerShell `Start-Process -PassThru` on
    Windows, `sh -c '... & echo $!'` elsewhere) writing to `held.txt` → FAIL naming `held.txt`, then that PID is stopped;
    clean → OK. Judged by the expected lines.

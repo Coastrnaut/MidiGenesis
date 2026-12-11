@@ -9,7 +9,11 @@
 | governance.temp_leak_selftest | governance (tier_gate) | none | `temp_leak_selftest: OK` |
 
 Each subject: ENVIRONMENT gains `TEMP`, `TMP`, `TMPDIR` = `<build>/test-temp/<name>` unless it already sets TEMP;
-FIXTURES_REQUIRED gains `mg_test_temp`; name, command, labels, timeout and pass expression unchanged.
+FIXTURES_REQUIRED gains `mg_test_temp`; the command is wrapped by the stamp runner (original command and arguments
+kept, output and exact exit code passed through); name, labels, timeout and pass expression unchanged.
+
+Stamp `<build>/temp-leak/<name>.ran` (text, one `key=value` per line): `run_id`, `start_utc`, `end_utc`, `exit`.
+Marker `<build>/temp-leak/invocation.start`: `run_id`, `start_utc`.
 
 ## Output lines (in order)
 

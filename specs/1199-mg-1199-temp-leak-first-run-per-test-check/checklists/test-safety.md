@@ -47,6 +47,12 @@ Ownership: `[x]` means the reviewer judged the requirement text satisfies the it
 
 - [x] CHK020 - Are the dependencies on MG-1034's reset fixture, MG-1014/1087's tiers and MG-1197's landing stated, with the files kept disjoint from MG-1198? [Dependency, Spec §Assumptions]
 
+## Build engineer review (2026-12-10)
+
+- [x] CHK021 - Is the "ran" signal defined per test and per run (stamp path, contents, writer) instead of a shared log? [Completeness, Spec §FR-001, FR-003, Clarifications]
+- [x] CHK022 - Is "stale stamp" defined against a named marker, and is a stale, missing or incomplete stamp required to cause a re-run? [Clarity, Spec §FR-002, FR-003]
+- [x] CHK023 - Are exact exit-code pass-through (SKIP_RETURN_CODE, WILL_FAIL), repeat-until-pass and concurrent invocations on one build tree addressed? [Edge Case, Spec §Edge Cases, Assumptions]
+
 ## Notes
 
 - Evaluated by the lead's reviewer agent after generation; `/speckit-implement` reads the markers but does not change them.

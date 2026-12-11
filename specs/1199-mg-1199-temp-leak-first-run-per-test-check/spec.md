@@ -38,11 +38,8 @@ Names used below:
 ### Session 2026-12-10
 
 - Q: How does the leak check know that a subject actually ran in this ctest invocation, so that a filtered run is not
-  judged on empty folders? → A: a subject counts as run when CTest's running log of the current invocation
-  (Testing/Temporary/LastTest.log, recreated at the start of every invocation and appended as each test finishes)
-  names it as finished before the check starts. A subject that did not run in this invocation is re-run by the check exactly as today (the old
-  path, private folder, same timeout and pass expression), so `ctest -R governance.temp_leak` alone still judges every
-  subject on the list (lead default, autonomous run; reversible).
+  judged on empty folders? → A: superseded by the build engineer review below (the first answer, CTest's
+  LastTest.log, is withdrawn).
 - Q: Where do the leftovers of a failing run go before the folders are emptied again? → A: the check copies the list
   of leftovers (relative path, size, modification time) into `<build>/temp_leak/leftovers.txt` and keeps the leftover
   files themselves in place; only the next run's setup empties the per-test roots (lead default).
@@ -52,6 +49,13 @@ Names used below:
 - Q: Must the check also look outside the per-test roots (for example the real %TEMP%) for leftovers? → A: no; TEMP,
   TMP and TMPDIR redirect each subject into its root, which is what today's private-folder check covers too; a write to a
   hard-coded path outside TEMP is out of scope, as today (lead default).
+- Q: Which signal tells the check that a subject ran? → A: build engineer review (2026-12-10, relayed by the lead):
+  "Drop the LastTest.log signal. It's buffered, concurrent ctest runs share it, and repeat-until-pass writes into it.
+  Each subject writes a "ran" stamp through MG-1034's per-test temp helper at `<build>/temp-leak/<test>.ran`, carrying
+  a run id or timestamp. temp_leak treats a stamp older than its own start as absent and re-runs that subject. DEPENDS
+  only orders the tests." Lead reading (reversible): every subject finishes before the check starts, so "its own
+  start" is read as the start of the check's invocation, marked by `governance.r8_test_temp_reset` writing
+  `<build>/temp-leak/invocation.start` (run id and UTC time); a stamp written before that marker counts as absent.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -145,8 +149,10 @@ subject and passes on an extended run.
 - A filtered run of one subject (an agent's targeted run) does not start the check; the subject still gets its own
   emptied root.
 - `MG_KEEP_TEMP=1`: the check is skipped with the same message as today.
-- The gate's `--repeat until-pass:2` re-runs a failed check: the second attempt judges the folders again without
-  re-running subjects that ran in the invocation; a leak left by the first run still fails.
+- The gate's `--repeat until-pass:2` re-runs a failed subject: its stamp is rewritten by the later attempt, and the check
+  judges the root after the last attempt; a re-run check judges the folders again without re-running subjects with
+  current stamps, so a leak left by the first run still fails.
+- A subject with SKIP_RETURN_CODE or WILL_FAIL keeps its behaviour, because the stamp runner passes the exact exit code.
 - The subjects run in parallel with each other: each has its own root, so no subject's leftover is counted against
   another.
 - mg_ledger's git-answer cache file for the checkout is not counted, as today (MG_LEDGER_GIT_CACHE=0 stays set for
@@ -157,15 +163,18 @@ subject and passes on an extended run.
 ### Functional Requirements
 
 - **FR-001**: Every default subject MUST run with TEMP, TMP and TMPDIR pointing to its own per-test temporary root
-  `<build>/test-temp/<subject name>`, created at configure time, and MUST keep its name, command, labels, timeout and
-  pass expression unchanged.
+  `<build>/test-temp/<subject name>`, created at configure time, and MUST keep its name, labels, timeout and pass
+  expression unchanged. Its command MUST run through the per-test temp helper's stamp runner, which writes
+  `<build>/temp-leak/<subject name>.ran` (run id, start and end UTC time, exit code) and passes the child's output and
+  exact exit code through unchanged; the original command and its arguments stay as registered today.
 - **FR-002**: MG-1034's setup test `governance.r8_test_temp_reset` (fixture `mg_test_temp`) MUST empty every subject's
-  per-test root before any subject runs, and every subject MUST require that fixture (FIXTURES_REQUIRED), so a filtered
+  per-test root and write `<build>/temp-leak/invocation.start` (run id, UTC time) before any subject runs, and every subject MUST require that fixture (FIXTURES_REQUIRED), so a filtered
   run of one subject still gets an empty root.
 - **FR-003**: `governance.temp_leak` MUST keep its name and MUST run after every subject in the same invocation
   (DEPENDS on every subject: ordering only, so a filtered run of one subject does not pull the check in), and MUST judge each subject that ran in this invocation from its
-  per-test root without re-running it; a subject counts as run in this invocation when CTest's running log of the
-  invocation (Testing/Temporary/LastTest.log) names it as finished.
+  per-test root without re-running it; a subject counts as run in this invocation when its `.ran` stamp is complete
+  (has an end time and exit code) and was written after `invocation.start`; a missing, incomplete or older stamp
+  counts as absent and the subject is re-run.
 - **FR-004**: The check MUST re-run, exactly as the current check does (private folder, registered command,
   environment, working directory, timeout and pass expression), every default subject that did not run in this
   invocation.
@@ -199,7 +208,8 @@ subject and passes on an extended run.
 
 - **Subject list**: the names in `_mg_temp_leak_tests` (default) and the extended list (research.r6_e51).
 - **Per-test temporary root**: one folder per subject, emptied by setup, read by the check.
-- **Run log**: CTest's Testing/Temporary/LastTest.log of the current invocation, read to learn which subjects ran.
+- **Ran stamp**: `<build>/temp-leak/<subject>.ran` (run id, start, end, exit code), written by the stamp runner.
+- **Invocation marker**: `<build>/temp-leak/invocation.start` (run id, UTC time), written by the reset fixture.
 - **Leftover report**: `<build>/temp_leak/leftovers.txt`, one line per leftover (subject, relative path, size, time).
 
 ## Success Criteria *(mandatory)*
@@ -223,8 +233,9 @@ subject and passes on an extended run.
 - MG-1034's per-test temporary folder helper and `governance.r8_test_temp_reset` are on the base branch (they are on
   c4d4ae694); MG-1034 itself is still pending, so this feature reuses its folder convention, not its family macro.
 - MG-1014/1087's tier labels and `-DGATE_EXTENDED=ON` are on the base (merged into the MG-1197 branch).
-- CTest writes Testing/Temporary/LastTest.log progressively during a run, so the check sees every test that
-  finished before it; if a CTest version does not, the check falls back to re-running (never a vacuous pass).
+- Two ctest invocations on the same build tree at once are not supported for this check (the reset of one would empty
+  the other's roots); gates and agents use their own build trees. A stale or foreign stamp only causes a re-run, never
+  a vacuous pass.
 - Implementation starts after MG-1197 lands; it touches tests/governance/temp_leak.cmake, the temp_leak block of
   tests/governance/CMakeLists.txt and the subjects' ENVIRONMENT only, files disjoint from MG-1197 and MG-1198
   (gate-time plan: agent 2 leaves temp_leak.cmake to this feature).

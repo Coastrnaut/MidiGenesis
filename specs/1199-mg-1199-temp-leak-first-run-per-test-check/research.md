@@ -2,20 +2,21 @@
 
 ## R1 Which subjects ran in this invocation
 
-- **Decision**: read `<build>/Testing/Temporary/LastTest.log`. CTest recreates it when an invocation starts and appends
-  each test's block ("N/M Testing: <name>", output, "Test Passed." / "Test Failed.") as the test finishes, so a test
-  that starts after the subjects (DEPENDS) sees all of them. A subject absent from the log is re-run by the old path.
-- **Rationale**: no wrapper around subject commands, no change to their output; a missing or unreadable log only means
-  "re-run everything" (today's cost, never a vacuous pass).
-- **Alternatives**: a marker file written by each subject (needs a command wrapper, changes 17 registrations); the folder
-  modification time (cannot tell "ran and touched nothing" from "did not run"); CTestCostData.txt (written only at the
-  end of the invocation).
-- **To confirm in implement (T002)**: the log path when the gate runs `ctest --preset` with `--output-junit`, and the
-  block format at `-j 24`; recorded in evidence/.
+- **Decision** (build engineer review, 2026-12-10): a "ran" stamp per subject, `<build>/temp-leak/<test>.ran`, written
+  by the per-test temp helper's stamp runner (run id, start and end UTC time, exit code); a stamp older than the
+  invocation marker written by the reset fixture counts as absent and the subject is re-run.
+- **Rationale**: LastTest.log is buffered, shared by concurrent ctest runs on the same tree and written into by
+  repeat-until-pass, so it cannot say reliably which tests ran in this invocation. A stamp is per test and per run.
+- **Alternatives**: LastTest.log (withdrawn, reasons above); folder modification time (cannot tell "ran, touched nothing"
+  from "did not run"); CTestCostData.txt (written only at the end).
+- **Exit code**: the runner must pass the exact exit code (SKIP_RETURN_CODE, WILL_FAIL). `cmake_language(EXIT)` needs
+  CMake 3.29; if the minimum CMake is lower on any CI host, the runner is a tiny C++ launcher in tests/support instead.
+  T002 decides and records it.
 
 ## R2 Ordering without pulling
 
-- **Decision**: DEPENDS on every subject, not FIXTURES_CLEANUP.
+- **Decision**: DEPENDS on every subject, not FIXTURES_CLEANUP; DEPENDS only orders (review: "DEPENDS only orders the
+  tests"), it never says whether a subject ran: that is the stamp's job.
 - **Rationale**: CTest adds a fixture's cleanup test to any run that contains a test requiring the fixture. With
   FIXTURES_CLEANUP an agent's targeted run of one subject (for example `cli.r6_journeys` under `^cli\.`) would start the
   check, which would then re-run the 16 absent subjects (today's ~343 s). DEPENDS only orders tests that are both in the
