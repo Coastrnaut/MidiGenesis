@@ -1918,6 +1918,32 @@ int cmdResolve(const Args& a) {
 }
 
 // ---------------- MG-375 full song ----------------
+// The harness system text of one window (MG-375; MG-1145 also builds the census request from it).
+std::string windowSystemText(const Composition& reference_, const orch::StudyWindow& w) {
+    const auto& tm = reference_.timeMap;
+    const Tick barTicks = tm.barToTick(1) - tm.barToTick(0);
+    const Tick from = tm.barToTick(w.fromBar - 1), to = tm.barToTick(w.toBar);
+    const auto& sec = reference_.sections[static_cast<std::size_t>(w.section)];
+    bool drums = false;
+    for (const auto& t : reference_.tracks)
+        if (t.name == w.track) drums = t.role == TrackRole::Drums;
+    orch::NotePatch example;
+    example.add.push_back(orch::NoteAdd{w.track, drums ? 36 : 62, from, barTicks / 4, 96});
+    std::string s = "You are the " + w.role + " of MidiGenesis. You compose one 8-bar window of an original five-minute, seven-track "
+                    "progressive trance study in D minor at 128 BPM, 4/4 time, " + std::to_string(barTicks / 4) +
+                    " ticks per quarter note (" + std::to_string(barTicks) + " ticks per bar). Tracks: ";
+    for (std::size_t i = 0; i < reference_.tracks.size(); ++i) s += (i ? ", " : "") + reference_.tracks[i].name;
+    s += ". This window: track \"" + w.track + "\", section \"" + (sec.label.empty() ? std::string("section") : sec.label) + "\" (bars " +
+         std::to_string(sec.startBar + 1) + "-" + std::to_string(sec.startBar + sec.bars) + "), bars " + std::to_string(w.fromBar) + "-" +
+         std::to_string(w.toBar) + " = ticks [" + std::to_string(from) + ", " + std::to_string(to) + ").";
+    if (drums) s += " This is a drum track: use General MIDI percussion pitches.";
+    s += " Add notes for this track only. Every note must start at a tick in [" + std::to_string(from) + ", " + std::to_string(to) +
+         ") and end by tick " + std::to_string(to) + "; pitch 0-127, velocity 1-127, duration > 0; do not modify or remove notes. "
+         "Answer with exactly one JSON document and nothing else (no prose, no code fences) that matches this JSON schema: " +
+         orch::roleResultSchema().dump() + " Example (one note): " + orch::roleResultDocument("one note", {}, example).dump();
+    return s;
+}
+
 // Adds the role contract the harness supplies for every window (identical in both variants): the study context, the
 // window's tick range and the published mg.role.result/1 schema with a one-note example.
 class WindowContextProvider : public ai::ModelProvider {
@@ -1941,30 +1967,7 @@ public:
     std::string systemSuffix_;  // e.g. " /no_think" (Qwen3 soft switch), identical for every window and variant
 
 private:
-    std::string systemFor(const orch::StudyWindow& w) const {
-        const auto& tm = reference_.timeMap;
-        const Tick barTicks = tm.barToTick(1) - tm.barToTick(0);
-        const Tick from = tm.barToTick(w.fromBar - 1), to = tm.barToTick(w.toBar);
-        const auto& sec = reference_.sections[static_cast<std::size_t>(w.section)];
-        bool drums = false;
-        for (const auto& t : reference_.tracks)
-            if (t.name == w.track) drums = t.role == TrackRole::Drums;
-        orch::NotePatch example;
-        example.add.push_back(orch::NoteAdd{w.track, drums ? 36 : 62, from, barTicks / 4, 96});
-        std::string s = "You are the " + w.role + " of MidiGenesis. You compose one 8-bar window of an original five-minute, seven-track "
-                        "progressive trance study in D minor at 128 BPM, 4/4 time, " + std::to_string(barTicks / 4) +
-                        " ticks per quarter note (" + std::to_string(barTicks) + " ticks per bar). Tracks: ";
-        for (std::size_t i = 0; i < reference_.tracks.size(); ++i) s += (i ? ", " : "") + reference_.tracks[i].name;
-        s += ". This window: track \"" + w.track + "\", section \"" + (sec.label.empty() ? std::string("section") : sec.label) + "\" (bars " +
-             std::to_string(sec.startBar + 1) + "-" + std::to_string(sec.startBar + sec.bars) + "), bars " + std::to_string(w.fromBar) + "-" +
-             std::to_string(w.toBar) + " = ticks [" + std::to_string(from) + ", " + std::to_string(to) + ").";
-        if (drums) s += " This is a drum track: use General MIDI percussion pitches.";
-        s += " Add notes for this track only. Every note must start at a tick in [" + std::to_string(from) + ", " + std::to_string(to) +
-             ") and end by tick " + std::to_string(to) + "; pitch 0-127, velocity 1-127, duration > 0; do not modify or remove notes. "
-             "Answer with exactly one JSON document and nothing else (no prose, no code fences) that matches this JSON schema: " +
-             orch::roleResultSchema().dump() + " Example (one note): " + orch::roleResultDocument("one note", {}, example).dump();
-        return s;
-    }
+    std::string systemFor(const orch::StudyWindow& w) const { return windowSystemText(reference_, w); }
     std::unique_ptr<ai::ModelProvider> owned_;
     ai::ModelProvider* p_;
     const Composition& reference_;
@@ -2003,6 +2006,17 @@ ai::ToolOutcome toolError(const std::string& m) { return ai::ToolOutcome{false, 
 
 int barOf(const Composition& c, Tick t) { return c.timeMap.tickToBar(t).bar + 1; }
 
+// MG-1145: declared behaviour versions of the harness window tools below (handler digest = sha256 of source, entry and
+// this version; the census records them, MG-1147 replay checks the behaviour against them).
+constexpr int kScoreSummaryBehaviourVersion = 1;
+constexpr int kScoreSectionsBehaviourVersion = 1;
+constexpr int kScoreNotesBehaviourVersion = 1;
+constexpr int kScoreHarmonyBehaviourVersion = 1;
+constexpr int kScoreMotifsBehaviourVersion = 1;
+constexpr int kWindowCheckDraftBehaviourVersion = 1;
+// The three MG-374 evaluation tools the workflow offers first (orch::critiqueClientTools; core tools on the job's draft
+// base, no registry version).
+constexpr int kCritiqueToolsBehaviourVersion = 1;
 std::vector<ai::ClientTool> windowTools(const mcp::ToolRegistry& registry, std::shared_ptr<const Composition> base, const orch::StudyWindow& w,
                                         const orch::IngestScope& scope) {
     std::vector<ai::ClientTool> tools;
@@ -2201,6 +2215,20 @@ std::vector<ai::ClientTool> windowTools(const mcp::ToolRegistry& registry, std::
                          return toolJson(j);
                      }});
     (void)w;
+    // MG-1145: identity for the GEN census (never sent). Harness handlers declare their behaviour version here, beside
+    // the handlers above; bump a constant whenever that handler's behaviour changes. metrics_catalog is the registry tool.
+    for (auto& t : tools) {
+        const std::string& n = t.definition.name;
+        if (n == "metrics_catalog") {
+            const mcp::ToolSpec* spec = registry.find("metrics.catalog");
+            t.identity = {"registry", "metrics.catalog", spec ? spec->version : 0, "analyze", "stateless"};
+        } else if (n == "score_summary") t.identity = {"harness", n, kScoreSummaryBehaviourVersion, "read", "base"};
+        else if (n == "score_sections") t.identity = {"harness", n, kScoreSectionsBehaviourVersion, "read", "base"};
+        else if (n == "score_notes") t.identity = {"harness", n, kScoreNotesBehaviourVersion, "read", "base"};
+        else if (n == "score_harmony") t.identity = {"harness", n, kScoreHarmonyBehaviourVersion, "read", "base"};
+        else if (n == "score_motifs") t.identity = {"harness", n, kScoreMotifsBehaviourVersion, "read", "base"};
+        else if (n == "window_check_draft") t.identity = {"harness", n, kWindowCheckDraftBehaviourVersion, "analyze", "base"};
+    }
     return tools;
 }
 

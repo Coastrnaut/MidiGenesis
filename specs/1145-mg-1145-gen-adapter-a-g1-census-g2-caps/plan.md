@@ -134,3 +134,30 @@ MG-1147 depend on it); later features add their own blocks and options and never
 ## Complexity Tracking
 
 None.
+
+## Divergence note (implement, T001, 2026-12-10)
+
+Checked on the S1 group branch (round8/specs + fix/g-r8-1-gate2) and on origin/main, origin/round8/integ: MG-1127,
+MG-1133 and MG-1134 have no code yet (no request-byte bound or code, no tool-subset option, no `--tool-turns`). Lead
+default (reversible): the GEN route carries minimal stand-ins until those features land, and they replace only the option
+rows and constants, never this feature's behaviour:
+
+- `--tool-subset gen-t` (only value; absent = no GEN route) stands in for MG-1133's T-arm selector. The T arm is the
+  `tool_use` variant with the three MG-374 evaluation tools plus the harness window tools (the `--rich-tools yes` set).
+- `--tool-turns N` (1..32, default 8) is the per-attempt turn bound; on the GEN route it also sets the window loop's
+  `maxIterations`, so the gate's `gen.turn_bound` is the independent backstop (reached by request N + 1).
+- `--request-bytes N` (1024..8388608, default 262144, `ai::kGenRequestBytesDefault`) and the code `gen.request_bytes`
+  stand in for MG-1127's request-byte bound and code.
+- MG-1134 fields are not used by this feature.
+- `GenRequestGate` wraps the provider each window job gets (directly inside the window context, before the chain and
+  its wire guard), not between the wire guard and the adapter: it serializes the request exactly as the window sends it,
+  a refusal writes no wire dispatch line and does not set the guard's `halted` flag (data-model State), and the chain is
+  untouched on every other route.
+- Stages: the fullsong window loop sends requests with tools at `draft` (attempt 0) and `repair` (attempts > 0); its
+  review stage runs the native critique loop and sends nothing. The census still lists `critique` as the third window
+  request (a repair attempt carrying a critique finding) so the tool set of every stage name research uses is pinned;
+  the tool set is the same for all three stages.
+- Before its first send, a GEN run builds the census entries of its own settings and stops with exit 7 and
+  `gen.cap_exceeded` when any cap fails (FR-006), so the loop's own earlier `tool.schema_unsupported` check is never the
+  first refusal. `FullSongOptions::toolLoop` (default = the loop defaults) carries the GEN turn and result bounds into
+  the window loop; src/orchestration/full_song_workflow.{h,cpp} is touched for that one option only.
