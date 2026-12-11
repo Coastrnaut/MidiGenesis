@@ -30,7 +30,7 @@ EVD = specs/1204-mg-1204-serial-tests-parallel/evidence. Builds and ctest only t
 
 ## Phase 5: User Story 3 - Proof and record (P1)
 
-- [ ] T010 [US3] `ctest --repeat until-fail:20 -j 24` on the 8 shards, test_review_hub, test_levels, test_role_views_dock and test_ab_audition with a build or gate on the machine; EVD/repeat-20.md; a test that fails goes back to RUN_SERIAL with the observed reason
+- [x] T010 [US3] `ctest --repeat until-fail:20 -j 24` on the 8 shards, test_review_hub, test_levels, test_role_views_dock and test_ab_audition with a build or gate on the machine; EVD/repeat-20.md; a test that fails goes back to RUN_SERIAL with the observed reason
 - [x] T011 [US3] EVD/od-r8-15-rows.md: one row per changed or added test (9 rows)
 
 ## Phase 6: Polish
