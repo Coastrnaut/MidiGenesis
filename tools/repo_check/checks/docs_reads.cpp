@@ -17,8 +17,8 @@ namespace {
 // The reader files of MG-1022 (its spec, Clarifications): the corpus library and the three studio command files.
 constexpr std::array<std::string_view, 7> kReaderFiles = {
     "src/analysis/corpus_attributes.cpp", "src/analysis/corpus_holdout.cpp",      "src/analysis/corpus_taxonomy.cpp",
-    "include/midigenesis/analysis/corpus.h", "src/cli/studio_corpus.cpp",       "src/cli/studio_stats_power.cpp",
-    "src/cli/studio_theory_fixtures.cpp"};
+    "include/midigenesis/analysis/corpus.h", "src/cli/studio/studio_corpus.cpp", "src/cli/studio/studio_stats_power.cpp",
+    "src/cli/studio/studio_theory_fixtures.cpp"};
 
 constexpr std::string_view kNeedle = "\"docs/";
 

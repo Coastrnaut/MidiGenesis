@@ -100,6 +100,7 @@
         "frozen_check.cmake",
         "gateevidence.cmake",
         "guides_driver.cmake",
+        "gate_waiver_test.cmake",
         "interaction_latency_smoke.cmake",
         "journeys.cmake",
         "known_flaky_test.cmake",

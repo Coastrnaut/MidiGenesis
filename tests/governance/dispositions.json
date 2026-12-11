@@ -300,6 +300,17 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.gate_waiver",
+      "invariant": "CR-01 one-test gate waiver: cmake/gate.cmake excludes exactly the one test named by a committed mg-gate-waiver/1 file for its gate feature, records the waiver block in the manifest, and mg_ledger record refuses an exclusion without a matching unchanged waiver",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in tests/governance/gate_waiver_test.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.generated_staleness_labels",
       "invariant": "Staleness checks of the generated files (cmake/regen_generated.cmake, build engineer 2026-12-07) carry the label generated-staleness; agents skip them on group branches (ctest -LE generated-staleness), the gate runs them on main. This test keeps the labelled set equal to the list in that script.",
       "consumers": [
