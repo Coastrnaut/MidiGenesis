@@ -21,6 +21,26 @@ mentions of rounds and things from tests and source code and documentation"; 18:
 research, cli, core, evidence and other prefixes (lead count on round8/specs-batch2; the exact baseline is taken by
 this feature).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: How is a new name formed from an old one? → A: Keep the area prefix (`governance.`, `research.`, `cli.`, `core.`,
+  `evidence.` and so on) and replace the round segment with the capability from the MG-1163 audit record, for example
+  `governance.r6_stats_parity` → `governance.stats_parity`; when two names would collide, the later one gets a plain
+  qualifier word from its audit row (never a number or round).
+- Q: Where does the rename map live and what does it hold? → A: One tab-separated file `tests/test-rename-map.tsv`
+  with header `kind old new feature` (kind `test` or `label`; new is a name or `retired`; feature is the MG id that
+  renamed or retired it), sorted by old name; the ledger tools read it, nothing else copies it.
+- Q: Are ledger records and gate manifests rewritten to the new names? → A: No. Recorded ledger fields and manifests stay
+  byte-identical; the ledger's record, premerge and evidence commands resolve old names through the map when they read
+  them, and the evidence report shows the current name beside the recorded one.
+- Q: Do labels follow the same rule as test names? → A: Yes. Labels with a round token (for example `r7_oracle_*`) are
+  renamed in the same map with kind `label`; the MG-1164 group labels (`governance_docs`, `tier_*`) already have no
+  round token and are not renamed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a contributor reading test output, who should see what a test checks rather than which round added it,
@@ -114,6 +134,14 @@ spec folder and nothing pinned by the paper (6e97dd06, Table A1).
 - **FR-009**: The rename MUST run after MG-1033's capability moves, so each test is renamed once.
 - **FR-010**: The check MUST have planted fixtures: a round-token name, a round-token label, a duplicate map row, an
   unregistered new name, and a word that only contains "round" inside another word (passes).
+
+- **FR-011**: A new name MUST keep the area prefix and replace the round segment with the capability word(s) from the
+  MG-1163 audit row; a collision MUST be resolved with a plain qualifier word, never a number or round token.
+- **FR-012**: The map MUST be the single file `tests/test-rename-map.tsv` with header `kind old new feature`, kind
+  `test` or `label`, new a name or `retired`, sorted by old name.
+- **FR-013**: Ledger records and gate manifests MUST NOT be rewritten; the ledger's record, premerge and evidence
+  commands MUST resolve old names through the map and show the current name beside the recorded one.
+- **FR-014**: Labels with a round token MUST be renamed in the same map (kind `label`).
 
 ### Key Entities
 
