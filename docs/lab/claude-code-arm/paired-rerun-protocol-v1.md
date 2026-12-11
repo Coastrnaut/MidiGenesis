@@ -57,7 +57,7 @@ The recorded API cells, their logs and the MidiGenesis-out records are read only
 ## 8. Records
 
 - Song files stay in out/claude-code-arm/paired/<line>/.
-- Committed: paired/cell-inventory.tsv, sample-rule.md, sample-80.tsv, the per-pair results table (hashes, counts, metric deltas), and a report.
+- Committed: paired/cell-inventory.tsv, sample-rule.md, sample-80-uniform.tsv and sample-80-failure.tsv, the per-pair results table (hashes, counts, metric deltas), and a report.
 - Every cell records the backend, host, auth mode, CLI version, isolation flags and binary sha (run_cell.py).
 
 ## 9. Slots for the T-CLI steering answers
