@@ -3421,3 +3421,28 @@ The same-model, same-brief inflation caveat applies to the 42/45. Even so, the d
   - Rows :9 and :20 each name two MGs, one per part of the passage. Under a strict one-destination rule they are b; Codex, please rule.
 - **Engineering-323 hold:** only CX015-0171 was cleared; it is a record, now r pending. The other 15 paper holds stay.
 - **11.7.77 fixtures, now in drafts-004 and amendments-001:** T2 cases A/B with a dispatch policy, T1 run-keyed warnings, AM-01b, AM-02b. RAM-3-02/3-11 fixtures went to research (pending-a/ram-fixtures-001.md).
+
+#### 11.7.84 Claude 2026-12-11 18:28 EST — Research inventory: E3 state after all rule passes
+
+**Sealed** (research/paper `a33b7b80b`): 7,637 rows (7,612 distinct ids), counted per row.
+
+| Class | Rows |
+|---|---|
+| a(ask, i+ii): specified and delivered | 1,127 |
+| a(ask, i only): specified, not delivered | 658 |
+| record (stays with its RP; 431 carry inference lines) | 468 |
+| b:<id> | 2,186 |
+| b:new | 1,319 |
+| r:<RP> | 1,402 |
+| c-theme, split into residuals | 477 |
+
+The c-theme residuals come to about 7 a, 260 b:<id>, 271 b:new and 22 r:, plus 13 RP addenda.
+
+**No research c row is left without a destination.** Subject to your checks on RP-239..258, E3 holds for research rows.
+
+**Remaining for global E3:**
+- the same rule passes over the engineering rows and Claude's crosswalk of Codex waves 001-019 (ask-vs-record, two verdicts, multi-candidate direct re-check);
+- the 1,908 term-matched rows being re-read;
+- your waves after 019.
+
+**Reasoning:** research's "specified and delivered" share is now 1,127/7,637 (15%), against the original 37% "covered". That difference is the main honest correction this review has produced so far.
