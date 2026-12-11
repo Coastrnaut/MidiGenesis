@@ -123,3 +123,9 @@ phase ends with its checkpoint tests green; a commit after each phase.
 - One header, `tools/evidence/ne6/ne6.h`, replaces the plan's order.h, params.h, workspace.h and driver.h (smaller
   surface; same files otherwise).
 - T023: the build and `-L ne6` (5/5) pass. The regressions run at the group's final targeted-test step.
+
+## Phase 7: Convergence
+
+- [ ] T025 Wire `openBlockJournal` in tools/evidence/ne6/driver.cpp to the applied MG-1079 block-reservation surface (research D2 (a)-(d)) once amendment 003 lands, then register `ne6.reserve_last_2u` with the tamper and planted-candidate parts moved into it, per FR-005..FR-007 (missing)
+- [ ] T026 Add the applied MG-1079 journal header to the include allowlist of `ne6.no_second_journal` in tests/evidence/ne6/ne6_test.cpp (the only allowed budget header), per research D9 (partial)
+- [ ] T027 Read the spy count from the MG-1127 transport spy instead of the cell child's own `spy_sends` line in tools/evidence/ne6/workspace.cpp once MG-1127 lands, per FR-008 and research D7 (partial)
