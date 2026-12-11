@@ -107,4 +107,36 @@ const EnvMap& cliIsolationVariables();
 // variables nor isolation names. Values of the parent are never logged by the callers (names only).
 EnvMap buildCliEnvironment(const EnvMap& parent, const EnvMap& extra, int maxOutputTokens);
 
+// ---------------- MG-1207: stream-json parser ----------------
+
+// What the caller allowed for one cell (spec 1207 FR-003/FR-004). An empty model skips the model check (tests only).
+struct CliExpectations {
+    std::string model;
+    std::vector<std::string> allowedTools;       // exact names; init tools must be a subset
+    std::vector<std::string> allowedMcpServers;  // init MCP server names must be a subset
+};
+
+inline constexpr std::size_t kCliMaxStreamBytes = std::size_t{64} << 20;
+
+struct CliStreamRecord {
+    StructuredResponse response;  // provider "claude-code-cli", kind Claude
+    std::string sessionId, cliVersion, initModel, authSource;
+    std::vector<std::string> initTools, mcpServers, plugins;
+    std::vector<std::string> servedModels, auxModels;
+    int hookEvents = 0, unknownEvents = 0, extraResults = 0, lines = 0;
+    int numTurns = 0, permissionDenials = 0;
+    bool sawInit = false, sawResult = false, isError = false;
+    std::string resultSubtype;
+    std::optional<double> costEstimateUsd;  // total_cost_usd: an estimate on a subscription, never booked (owner Q3)
+    bool stopReasonInferred = false;
+    std::string voidRule;  // "" or tools | plugins | mcp_servers | hook_event | no_init
+    bool mock = false;
+};
+
+// Parses one run's standard output (spec 1207). Never throws, reads nothing, prints nothing; malformed-line text,
+// thinking text and credentials never reach the result or the record.
+CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& expect, bool mock);
+// Schema mg.claude_cli.stream_record/1 (specs/1207-mg-1207-cli-stream-parser/contracts/stream-record.md).
+Json streamRecordJson(const CliStreamRecord& rec);
+
 }  // namespace mg::ai
