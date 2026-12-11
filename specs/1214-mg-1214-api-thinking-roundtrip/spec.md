@@ -14,6 +14,22 @@ preserved assistant turn back unchanged on the next request of the tool loop (pa
 included). Source: docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md section 2.7, feature B5; ledger
 MG-1214."
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (CLAUDE.md "Work autonomously"): each question took the recommended default, recorded here as a
+reversible lead decision.
+
+- Q: Should the loop's returned transcript keep the preserved blocks, or strip them before returning? → A: Keep them in
+  memory on the transcript turns (the next request needs them); any code that writes a transcript to disk keeps writing
+  only text, tool calls and tool results, so thinking never reaches a file (FR-003, FR-008).
+- Q: Should the durable journal (MG-494) and the paid-run checkpoint save the preserved blocks so a resumed loop keeps
+  its thinking? → A: No, not in this feature; their saved formats stay unchanged and a replayed answer has no thinking
+  (recorded limitation; a later MG id may add encrypted storage).
+- Q: Should request hashes used for records (dispatch lines, checkpoints, audit) change when a turn carries thinking?
+  → A: No; record hashes are computed exactly as before and never include thinking text or signatures (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the research and engineering sessions that run paid experiment cells through the API backend, and the
