@@ -174,9 +174,16 @@ subject and passes on an extended run.
   leave the leftover files in place.
 - **FR-006**: The check MUST fail with "cannot judge" when a subject failed on the run being judged, naming the subject
   and its reason, as the current check does.
-- **FR-007**: The default subject list MUST equal today's 18 subjects minus research.r6_e51 (17), with no other change.
+- **FR-007**: The default subject list MUST equal today's 18 subjects minus research.r6_e51, with no other change:
+  core.r6_studio_plan_apply, core.round5_journeys, core.mcp_usability_standalone, core.melody_guards,
+  governance.round6_migration, governance.r6_corpus_loader, governance.r6_null_wording, governance.r6_bundle_canonical,
+  governance.r6_runner_refuses_unvalidated_method, governance.r6_journal_resume, governance.r6_repo_check_helpers,
+  governance.r6_ledger_cpp_roundtrip, core.mcp_authoring_standalone, core.mcp_standalone, mcp.end_to_end,
+  cli.r6_journeys, core.r6_theory_voice_checkers (17). The extended list is research.r6_e51 (1).
 - **FR-008**: `governance.temp_leak_extended`, labelled tier_extended, MUST apply the same check to research.r6_e51
-  only, and MUST NOT be in the default tier.
+  only, and MUST NOT be in the default tier; its tier entry MUST carry a DISPOSITION (`MG-1199`) and one OD-R8-15 audit
+  row (test, change "new extended-tier leak check", reason "research.r6_e51 is extended-tier since MG-1014/1087",
+  replacement "the default check no longer re-runs it") in the feature's evidence.
 - **FR-009**: The check's self-test (`governance.temp_leak_selftest`) MUST prove that a planted leaked file and a planted leaked child process holding an
   open file each make the check fail, and that a clean planted subject passes; the self-test stops only the processes
   it started, by their recorded process ids.
@@ -199,7 +206,9 @@ subject and passes on an extended run.
 
 ### Measurable Outcomes
 
-- **SC-001**: In a default-tier gate, `governance.temp_leak` takes under 30 s (from 343 s) and re-runs 0 subjects.
+- **SC-001**: In a default-tier gate, `governance.temp_leak` takes under 30 s (from 343 s in gate
+  MG-769/20261210T001944Z) and re-runs 0 subjects, both read from the after gate's manifest and test log (MG-1009 data),
+  not estimated.
 - **SC-002**: The planted leaked file and the planted leaked child process each fail the check (2 of 2), and the
   clean planted subject passes (1 of 1).
 - **SC-003**: `ctest -R "^governance\.temp_leak$"` alone re-runs and judges all 17 default subjects (17 of 17).
