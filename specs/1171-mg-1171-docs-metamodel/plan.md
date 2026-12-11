@@ -1,113 +1,91 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Docs metamodel
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `specs/r8-1171-1182` (spec folder `specs/1171-mg-1171-docs-metamodel`) | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+**Input**: Feature specification from `specs/1171-mg-1171-docs-metamodel/spec.md`
 
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Parked**: starts only after rc.2 and the owner's unpark (CLAUDE.md, owner 2026-12-10 18:11 EST). Nothing here is
+implemented before then.
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Write the one versioned docs metamodel `manual/metamodel/metamodel.toml` (7 record types, 6 typed links with count and
+cycle rules, 3 mandatory and 2 optional levels, 4 verification categories, `req` lifecycle words, id and alias forms,
+owner role and manual chapter per type, DOCMOD/steer reconciliation note) and a small standard-library rule check
+`manual/_env/rules.py` that reads the metamodel and a folder of records and reports findings. Planted fixtures under
+`manual/metamodel/fixtures/` prove each rule. The MG-1172 docs command calls the rule check as its `rules` step and
+derives the Sphinx-Needs settings from the same file; the MG-1173 docs job runs that step. No CMake, CTest, compiler,
+provider, ledger or `specs/` file is touched.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python 3.12 standard library only (`tomllib`, `json`, `pathlib`), run with `python -I`, inside
+the CLAUDE.md docs Python exception
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: none for the rule check; MG-1172 (docs command `rules` step, `manual/conf.py`) and MG-1173
+(docs job) consume it
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: `manual/metamodel/metamodel.toml`; record fixtures as one TOML file per record set under
+`manual/metamodel/fixtures/<case>/records.toml` with `expected.txt` naming the expected outcome
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: the rule check over every fixture folder (`--fixtures`); each negative folder must fail with the finding
+named in its `expected.txt`, the positive folder must pass with 0 findings. Never registered in CTest.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: any platform with Python 3.12 (Windows of record, Linux docs CI runner, macOS authors)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: documentation data model plus a read-only checker
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: the rule check over all fixtures in under 5 s; over 10,000 records in under 30 s (measured by
+MG-1173's synthetic fixture)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: FR-001 (one file defines the model); FR-009 (plain-word findings); FR-011 (never a CMake target,
+build, test-preset or gate step; no product reader); FR-013 (no `specs/`, ledger, test-registration or product edits);
+no regular expressions (CLAUDE.md readability rule)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 150 lines of TOML, about 250 plain lines of Python, 7 fixture folders
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS (named exception) | docs Python exception of CLAUDE.md (owner 2026-12-09); nothing in the product moves to Python |
+| II Local-first, offline, deterministic | PASS | reads local files only; same input gives the same findings in the same order |
+| III Safe optional integrations | PASS | docs lane only; no product dependency |
+| V Test-first evidence | PASS | planted fixtures written first, each with its expected finding |
+| VI Honest quality | PASS | `exploratory`-only verification reported as unverified, never as verified |
+| VII Provenance and licence | PASS | standard library only; no new licence |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1171-mg-1171-docs-metamodel/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/rules-check.md
+└── tasks.md
+
+manual/metamodel/metamodel.toml
+manual/metamodel/fixtures/positive/{records.toml, expected.txt}
+manual/metamodel/fixtures/missing-field/{records.toml, expected.txt}
+manual/metamodel/fixtures/bad-link/{records.toml, expected.txt}
+manual/metamodel/fixtures/cycle/{records.toml, expected.txt}
+manual/metamodel/fixtures/duplicate-alias/{records.toml, expected.txt}
+manual/metamodel/fixtures/bad-id/{records.toml, expected.txt}
+manual/metamodel/fixtures/ledger-word/{records.toml, expected.txt}
+manual/_env/rules.py
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: the metamodel sits in the manual source tree, read in place; the checker sits beside the
+MG-1172 docs command in `manual/_env/`.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Phase outputs
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/rules-check.md](contracts/rules-check.md),
+[quickstart.md](quickstart.md)
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Post-design Constitution Check
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.

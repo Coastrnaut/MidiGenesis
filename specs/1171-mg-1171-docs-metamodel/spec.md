@@ -129,7 +129,7 @@ form, each fail; the positive fixture's aliases resolve to exactly one record ea
 - A record of an optional level (detailed design, unit) is allowed but never required; a record with no level fails.
 - A `req` record whose lifecycle is `retired` or `superseded` keeps its id and links; it is not deleted (retired
   records stay).
-- A `supersedes` link may point to a retired record of the same type only; superseding across types fails.
+- A `supersedes` link joins two records of the same type only, and its end record must be `superseded` (for `req`); superseding across types fails.
 - The requirement `lifecycle` field is separate from the ledger's feature state; a record that copies a ledger state
   word into `lifecycle` (for example `pass`) fails because the allowed lifecycle words are different.
 - An empty fixture (no records) passes the rule check with zero findings and is reported as empty.
