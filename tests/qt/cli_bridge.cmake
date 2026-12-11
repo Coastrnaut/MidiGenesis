@@ -6,7 +6,8 @@ add_library(mg_cli_bridge STATIC
     tools/cli_bridge/bridge_protocol.h
     tools/cli_bridge/bridge_server.h tools/cli_bridge/bridge_server.cpp
     tools/cli_bridge/bridge_host.h tools/cli_bridge/bridge_host.cpp
-    tools/cli_bridge/cli_tool_census.h tools/cli_bridge/cli_tool_census.cpp)
+    tools/cli_bridge/cli_tool_census.h tools/cli_bridge/cli_tool_census.cpp
+    tools/cli_bridge/cli_tool_loop.h tools/cli_bridge/cli_tool_loop.cpp)
 target_include_directories(mg_cli_bridge PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/tools/cli_bridge")
 target_link_libraries(mg_cli_bridge PUBLIC mg_core Qt6::Core Qt6::Network)
 set_target_properties(mg_cli_bridge PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
@@ -16,8 +17,12 @@ mg_apply_flags(mg_cli_bridge)
 mg_test_program(mg_qt_tests cli_bridge_server tools/cli_bridge/bridge_server_main.cpp)
 target_link_libraries(cli_bridge_server PRIVATE mg_cli_bridge)
 mg_apply_flags(cli_bridge_server)
+# MG-1212: the fake Claude Code CLI (mock) that drives the real bridge: `mg_qt_tests cli_bridge_fake_claude ...`.
+mg_test_program(mg_qt_tests cli_bridge_fake_claude tools/cli_bridge/bridge_fake_cli.cpp)
+target_link_libraries(cli_bridge_fake_claude PRIVATE mg_cli_bridge)
+mg_apply_flags(cli_bridge_fake_claude)
 
-foreach(_t test_cli_bridge_server test_cli_bridge_host test_cli_tool_census)
+foreach(_t test_cli_bridge_server test_cli_bridge_host test_cli_tool_census test_cli_tool_loop)
     target_link_libraries(${_t} PRIVATE mg_cli_bridge)
     target_compile_definitions(${_t} PRIVATE MG_QT_TESTS_EXE="$<TARGET_FILE:mg_qt_tests>")
 endforeach()

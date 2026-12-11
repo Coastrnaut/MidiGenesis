@@ -1,0 +1,258 @@
+// MG-1212: one tool loop as one CLI process through the bridge. A fake CLI (cli_bridge_fake_claude, mock) replays
+// synthetic sessions (tests/fixtures/mg1212) against the real bridge and host; the same sessions run through the API loop
+// with a scripted provider and the loop fields are compared. Never the real `claude`, never a provider request.
+// Contract: specs/1212-mg-1212-cli-tool-loop-runner/contracts/cli-loop-record.md.
+#include "mg_test_main.h"
+#include <QDir>
+#include <QFile>
+#include <QtTest>
+
+#include "cli_tool_loop.h"
+#include "midigenesis/ai/toolloop.h"
+
+using namespace mg;
+using namespace mg::ai;
+using namespace mg::clibridge;
+
+namespace {
+QString fixture(const char* name) { return QStringLiteral(MG_FIXTURE_DIR "/mg1212/") + QString::fromLatin1(name); }
+Json script(const char* name) {
+    QFile f(fixture(name));
+    if (!f.open(QIODevice::ReadOnly)) return Json();
+    return Json::parse(f.readAll().toStdString()).value();
+}
+
+ClientTool readTrack() {
+    ClientTool t;
+    t.definition.name = "read_track";
+    t.definition.description = "Read a track.";
+    t.definition.inputSchema = Json::parse(R"({"type":"object","properties":{"track":{"type":"string"}},"required":["track"],"additionalProperties":false})").value();
+    t.handler = [](const Json& in) {
+        const std::string tr = in["track"].asString();
+        if (tr == "locked") return ToolOutcome{false, "refused: track 'locked' is locked"};
+        return ToolOutcome{true, tr == "bass" ? "C2 E2 G2" : "kick snare"};
+    };
+    return t;
+}
+std::vector<ClientTool> cellTools() { return {readTrack()}; }
+StructuredRequest startRequest() {
+    StructuredRequest r;
+    r.model = "claude-opus-5-5";
+    r.system = "You are the arranger.";
+    r.maxTokens = 100;
+    r.turns = {{"user", "Arrange the bass."}};
+    return r;
+}
+
+// Keeps every invocation and its stdout lines.
+class RecordingInvoker : public CliInvoker {
+public:
+    CliRun run(const CliInvocation& inv, const std::function<void()>& pump) override {
+        invocations.push_back(inv);
+        CliRun r = inner.run(inv, pump);
+        runs.push_back(r);
+        return r;
+    }
+    ProcessCliInvoker inner;
+    std::vector<CliInvocation> invocations;
+    std::vector<CliRun> runs;
+};
+
+CliRunnerOptions runnerOptions(const char* scriptName) {
+    CliRunnerOptions o;
+    o.program = MG_QT_TESTS_EXE;
+    o.programArgs = {"cli_bridge_fake_claude"};
+    o.bridgeProgram = MG_QT_TESTS_EXE;
+    o.bridgeArgs = {"cli_bridge_server"};
+    o.wallClockMs = 120000;
+    o.extraEnv["MG_FAKE_CLAUDE_SCRIPT"] = fixture(scriptName).toStdString();
+    o.extraEnv["ANTHROPIC_API_KEY"] = "planted-not-a-key";  // must never reach the child
+    o.extraArgs = {"--bare"};                                // must never reach the child
+    return o;
+}
+
+// The same session through the API loop: one tool_use answer per scripted turn, then end_turn.
+ToolLoopResult viaApi(const Json& s, const ToolLoopOptions& opts) {
+    std::vector<StructuredResponse> resp;
+    int n = 0;
+    for (const auto& t : s["turns"].asArray()) {
+        StructuredResponse r;
+        r.ok = true;
+        r.text = t["text"].asString();
+        r.stopReason = StopReason::ToolUse;
+        r.stopReasonRaw = "tool_use";
+        for (const auto& c : t["calls"].asArray()) r.toolCalls.push_back({"toolu_" + std::to_string(++n), c["name"].asString(), c["input"]});
+        resp.push_back(r);
+    }
+    StructuredResponse end;
+    end.ok = true;
+    end.text = s["final"].asString();
+    end.stopReason = StopReason::EndTurn;
+    end.stopReasonRaw = "end_turn";
+    resp.push_back(end);
+    ScriptedModelProvider provider("mock-api", claudeCapabilities(), resp);
+    return runToolLoop(provider, startRequest(), cellTools(), opts);
+}
+
+void sameLoopFields(const ToolLoopResult& api, const ToolLoopResult& cli) {
+    QCOMPARE(cli.ok, api.ok);
+    QCOMPARE(cli.text, api.text);
+    QCOMPARE(cli.iterations, api.iterations);
+    QCOMPARE(cli.limitReached, api.limitReached);
+    QCOMPARE(cli.toolCallsExecuted, api.toolCallsExecuted);
+    QCOMPARE(cli.failure.code, api.failure.code);
+    QCOMPARE(cli.log.size(), api.log.size());
+    for (std::size_t i = 0; i < api.log.size(); ++i) {
+        QCOMPARE(cli.log[i].tool, api.log[i].tool);
+        QCOMPARE(cli.log[i].executed, api.log[i].executed);
+        QCOMPARE(cli.log[i].isError, api.log[i].isError);
+        QCOMPARE(cli.log[i].note, api.log[i].note);
+    }
+}
+}  // namespace
+
+class CliToolLoopTest : public QObject {
+    Q_OBJECT
+private slots:
+    // US1 / SC-001, FR-002, FR-010: the three-turn session equals the API loop; isolation of the child.
+    void threeTurnSessionMatchesApiLoop() {
+        const Json s = script("three_turn.json");
+        ToolLoopOptions opts;
+        RecordingInvoker inv;
+        const auto out = runCliToolLoop(startRequest(), cellTools(), opts, runnerOptions("three_turn.json"), inv);
+        const auto api = viaApi(s, opts);
+        QVERIFY2(out.result.ok, out.result.failure.message.c_str());
+        sameLoopFields(api, out.result);
+        QCOMPARE(out.record["backend"].asString(), std::string("cli"));
+        QVERIFY(out.record["mock"].asBool(false));
+        QCOMPARE(out.record["stop"].asString(), std::string("end_turn"));
+        QVERIFY(out.record["census"]["pass"].asBool(false));
+        QCOMPARE(out.record["session_id"].asString(), std::string("s-three"));
+        QCOMPARE(out.record["cli_version"].asString(), std::string("fake-0"));
+        // isolation: no --bare, no key variable, working folder outside the repository, system prompt hashed
+        QCOMPARE(inv.invocations.size(), std::size_t{1});
+        const auto& call = inv.invocations[0];
+        QVERIFY(std::find(call.args.begin(), call.args.end(), "--bare") == call.args.end());
+        for (const auto& [k, v] : call.env) QVERIFY2(k.rfind("ANTHROPIC_", 0) != 0, k.c_str());
+        QVERIFY(!QDir::cleanPath(QString::fromStdString(call.workingDir)).startsWith(QDir::cleanPath(QStringLiteral(MG_FIXTURE_DIR "/../.."))));
+        for (const auto& line : inv.runs[0].lines)
+            if (line.find("\"subtype\":\"init\"") != std::string::npos) QVERIFY(line.find("\"env_key_variables\":[]") != std::string::npos);
+        const std::string argv = out.record["argv"].dump();
+        QVERIFY(argv.find("You are the arranger.") == std::string::npos);
+        QVERIFY(argv.find("<sha256:") != std::string::npos);
+        QVERIFY(argv.find("mcp__mgcell__read_track") != std::string::npos);
+    }
+    // US1 scenario 2: the locked track refuses as in process (handler-enforced; same event and result text).
+    void lockedTrackRefusedThroughCli() {
+        RecordingInvoker inv;
+        const auto out = runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("three_turn.json"), inv);
+        bool seen = false;
+        for (const auto& e : out.result.log)
+            if (e.note == "tool reported an error") seen = true;
+        QVERIFY(seen);
+        bool refusedText = false;
+        for (const auto& t : out.result.transcript)
+            for (const auto& r : t.toolResults)
+                if (r.isError && r.content.find("is locked") != std::string::npos) refusedText = true;
+        QVERIFY(refusedText);
+    }
+    // US2 / FR-004, SC-002: one budget, recorded on both sides; a mismatch is flagged.
+    void loopBudgetRecordedAndMismatchFlagged() {
+        ToolLoopOptions opts;
+        opts.maxIterations = 6;
+        RecordingInvoker inv;
+        const auto out = runCliToolLoop(startRequest(), cellTools(), opts, runnerOptions("three_turn.json"), inv);
+        const auto& args = inv.invocations.at(0).args;
+        const auto it = std::find(args.begin(), args.end(), "--max-turns");
+        QVERIFY(it != args.end() && *(it + 1) == "6");
+        QCOMPARE(out.record["loop_turn_budget"].asInt(), std::int64_t{6});
+        QCOMPARE(out.record["turns_counted_by"].asString(), std::string("cli"));
+        const Json api = apiLoopRecord(opts);
+        QCOMPARE(api["loop_turn_budget"].asInt(), std::int64_t{6});
+        QCOMPARE(api["turns_counted_by"].asString(), std::string("api"));
+        QVERIFY(loopBudgetPair(api, out.record)["comparable"].asBool(false));
+        ToolLoopOptions two;
+        two.maxIterations = 2;
+        Json cli40 = out.record;
+        cli40["loop_turn_budget"] = 40;
+        const Json pair = loopBudgetPair(apiLoopRecord(two), cli40);
+        QVERIFY(!pair["comparable"].asBool(true));
+        QCOMPARE(pair["flag"].asString(), std::string("loop_turn_budget_mismatch"));
+        QCOMPARE(loopTurnBudget(ToolLoopOptions{99}), 32);
+    }
+    // US3 scenario 1 / FR-007: limit reached like the API loop; with the option, one resumed final turn.
+    void limitReachedThenFinalTurnByResume() {
+        const Json s = script("long.json");
+        ToolLoopOptions opts;
+        opts.maxIterations = 3;
+        RecordingInvoker inv;
+        auto out = runCliToolLoop(startRequest(), cellTools(), opts, runnerOptions("long.json"), inv);
+        sameLoopFields(viaApi(s, opts), out.result);
+        QVERIFY(out.result.limitReached);
+        QCOMPARE(out.result.failure.code, std::string("tool.loop_limit"));
+        QCOMPARE(inv.invocations.size(), std::size_t{1});
+        opts.finalTurnWithoutTools = true;
+        RecordingInvoker inv2;
+        out = runCliToolLoop(startRequest(), cellTools(), opts, runnerOptions("long.json"), inv2);
+        QVERIFY(out.result.ok);
+        QCOMPARE(out.result.text, std::string("{\"final\":true}"));
+        QCOMPARE(out.result.finalTurn, FinalTurn::Answered);
+        QCOMPARE(out.record["final_turn"].asString(), std::string("resumed_without_tools"));
+        QCOMPARE(inv2.invocations.size(), std::size_t{2});
+        const auto& resumeArgs = inv2.invocations[1].args;
+        QVERIFY(std::find(resumeArgs.begin(), resumeArgs.end(), "--resume") != resumeArgs.end());
+        QVERIFY(std::find(resumeArgs.begin(), resumeArgs.end(), "--mcp-config") == resumeArgs.end());
+    }
+    // US3 scenario 2 / FR-005.
+    void modelSwapRefused() {
+        RecordingInvoker inv;
+        const auto out = runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("swap.json"), inv);
+        QVERIFY(!out.result.ok);
+        QCOMPARE(out.result.failure.code, std::string("cli.model_swap"));
+    }
+    // US3 scenario 3 / FR-006, SC-003: no result event = uncertain; never restarted.
+    void noResultIsUncertainNoRestart() {
+        RecordingInvoker inv;
+        const auto out = runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("no_result.json"), inv);
+        QCOMPARE(out.result.failure.code, std::string("cli.uncertain"));
+        QCOMPARE(inv.invocations.size(), std::size_t{1});
+        QCOMPARE(out.record["stop"].asString(), std::string("uncertain"));
+    }
+    // US3 scenario 4 / FR-008: an unlisted tool is refused by the bridge and stops the loop like the API loop.
+    void unknownToolStopsLoop() {
+        const Json s = script("unknown_tool.json");
+        RecordingInvoker inv;
+        const auto out = runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("unknown_tool.json"), inv);
+        QCOMPARE(out.result.failure.code, std::string("tool.unknown"));
+        QCOMPARE(viaApi(s, {}).failure.code, std::string("tool.unknown"));
+        QCOMPARE(out.result.toolCallsExecuted, 0);
+    }
+    // Edge cases: start failure (nothing retried) and a session-start tool outside the bridge (census fails).
+    void startFailureAndExtraInitTool() {
+        RecordingInvoker inv;
+        CliRunnerOptions bad = runnerOptions("three_turn.json");
+        bad.program = QDir::tempPath().toStdString() + "/no-such-cli-program-mg1212.exe";
+        bad.programArgs.clear();
+        auto out = runCliToolLoop(startRequest(), cellTools(), {}, bad, inv);
+        QCOMPARE(out.result.failure.code, std::string("cli.start_failed"));
+        QCOMPARE(inv.invocations.size(), std::size_t{1});
+        RecordingInvoker inv2;
+        out = runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("extra_tool.json"), inv2);
+        QVERIFY(!out.record["census"]["pass"].asBool(true));
+        QCOMPARE(out.record["census"]["cli_unexpected"].asArray()[0].asString(), std::string("Bash"));
+    }
+    // FR-001: the orch::ToolLoopRunner seam; the provider is never called.
+    void runnerSeamAdapter() {
+        auto inv = std::make_shared<RecordingInvoker>();
+        Json seen;
+        auto runner = makeCliToolLoopRunner(runnerOptions("three_turn.json"), inv, [&](const Json& r) { seen = r; });
+        ScriptedModelProvider unused("never-called", claudeCapabilities(), {});
+        const auto r = runner("arranger", unused, startRequest(), cellTools(), {});
+        QVERIFY(r.ok);
+        QCOMPARE(unused.calls(), 0);
+        QCOMPARE(seen["backend"].asString(), std::string("cli"));
+    }
+};
+
+MG_QTEST_GUILESS_MAIN(test_cli_tool_loop, CliToolLoopTest)
+#include "test_cli_tool_loop.moc"
