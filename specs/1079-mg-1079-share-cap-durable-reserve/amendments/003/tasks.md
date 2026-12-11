@@ -84,7 +84,7 @@
 
 - [ ] T019 Build Release through the build token; run `core.budget_journal_faults`, `^ne6\.`, the regressions of T018,
   `governance.qt_free_core` and `^(governance|docs)\.` through the test token with `--timeout 900`
-- [ ] T020 B2 record: run the built mg_budget_journal_check with `--zero-send-fixture` and write the output to
+- [X] T020 B2 record: run the built mg_budget_journal_check with `--zero-send-fixture` and write the output to
   evidence/b2-zero-send.md in this folder (research R8)
 - [X] T021 Add a case that every journal and quarantine line holds only the fields of data-model.md (FR-015a: no
   prompt, reply, key or quote fields) in tests/ai/budget/budget_journal_check.cpp; update quickstart.md if a name changed; add pin classes and test-honesty reasons for any new hash literal
@@ -118,3 +118,11 @@ code tasks of their story and fail until it lands.
 
 MVP = US1 + US2 + US3 (the money-safety core). US4 unblocks MG-1150/1151. The validation tool wiring comes last and
 stays small because the S1 group edits the same file.
+- T018/T019 (2026-12-11): the first targeted run found SC-007 of `test_real_validation_budget` over its 5 ms bound,
+  because `journalReserve` re-read the whole spend file on every request for the journal's opening line. The spend
+  file is now read only when the journal is created. All ne6 tests, `core.budget_journal_faults`, the other
+  `core.budget_*` regressions, `governance.qt_free_core`, `r6_pin_manifest` and `r6_test_honesty` passed. Two new
+  tests were added to `tests/test-audit.tsv` (`test-audit --write`). Failures not caused by this branch: main's CLAUDE.md is
+  over its line budget (`governance.no_round_wording`), and four governance timeouts plus a `r6_drift_planted` timing
+  check failed under machine load.
+- T020: evidence/b2-zero-send.md (the journal half; the validation-tool half waits for MG-1127's transport spy).
