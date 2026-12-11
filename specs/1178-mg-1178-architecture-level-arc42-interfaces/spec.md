@@ -16,6 +16,32 @@ Acceptance as drafted: "each system requirement in the pilot maps to a component
 **Core rule**: the architecture describes the product as it is built and links it to the requirements; it changes no
 product code, test, build file or `specs/` folder, and no product build, test or runtime reads it.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where does the "recorded interface list" come from, given the docs job never builds or runs the product? → A: A
+  committed plain table `manual/architecture/interfaces.tsv` (`name<TAB>kind<TAB>tool<TAB>commit`). It is refreshed by
+  hand, as a reviewed commit, from the `--list-commands` output of the built command-line tools (MG-1168) and the MCP
+  tool list of a built server, with the commit they were built at; the docs job only reads the table. A stale table
+  (its commit is not an ancestor of the built commit) is reported as a notice, never as a pass for a new interface.
+- Q: Where do the architecture pages live within the nine-file manual target? → A: One page,
+  `manual/architecture/architecture.md`, holding the arc42 headings, the component, detailed-design and decision records
+  for every wave. The interface table is a structured file, counted apart from the 39 documents and the nine files.
+- Q: How is a gap recorded on a requirement? → A: An optional `req` field `component_gap` holding the reason in plain
+  words; the rule `req-unmapped` fails when a pilot system `req` has neither a `satisfies` link nor `component_gap`, and
+  `gap-stale` fails when it has both.
+- Q: Who sets a component's risk level and on what basis? → A: The lead, with a one-line reason in the record. `high`
+  is required for any component that handles credentials, consent, outbound connections, spend, file writes outside the
+  project, or MIDI timing arithmetic (steer 11.8.3 V-layer table); other components default to `medium` or `low`.
+- Q: How does the metamodel change? → A: Version 4 with a change note naming MG-1178: `design` gains mandatory fields
+  `responsibility`, `location`, `interfaces`, `risk` (`low`, `medium`, `high`) and `risk_reason` at component/interface
+  level; `decision` gains mandatory `context`, `consequences` and a `status` of `proposed`, `accepted` or `superseded`;
+  `req` gains optional `component_gap`; rules `req-unmapped`, `gap-stale`, `interface-unknown`, `risk-design`,
+  `decision-fields`, `arc42-order`; the one rule check gains `--interfaces FILE`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are engineers and reviewers who need to know which part of the product meets each system requirement and
@@ -102,11 +128,13 @@ passes.
   gap with a reason; neither MUST fail with `req-unmapped`, and both MUST fail as a stale gap.
 - **FR-002**: Every component `design` record MUST name its responsibility, its code location and at least one interface
   by product-facing name and kind (command, MCP tool, library entry point, file format, check).
-- **FR-003**: An interface name MUST appear in the product's recorded interface list; otherwise the check fails with
-  `interface-unknown`.
-- **FR-004**: Every component MUST carry a risk level (`low`, `medium`, `high`); a `high` component MUST be refined by at
+- **FR-003**: An interface name MUST appear in the recorded interface list `manual/architecture/interfaces.tsv`;
+  otherwise the check fails with `interface-unknown`.
+- **FR-004**: Every component MUST carry a risk level (`low`, `medium`, `high`) with a one-line reason; components that
+  handle credentials, consent, outbound connections, spend, file writes outside the project or MIDI timing arithmetic
+  MUST be `high`; a `high` component MUST be refined by at
   least one detailed-design record (`risk-design` otherwise); `low` and `medium` components need none.
-- **FR-005**: The architecture page MUST hold the arc42 section headings in order; an empty section MUST say "not yet
+- **FR-005**: The architecture page `manual/architecture/architecture.md` MUST hold the arc42 section headings in order; an empty section MUST say "not yet
   written".
 - **FR-006**: Architecture decisions MUST be `decision` records with context, decision, consequences and status
   (`proposed`, `accepted`, `superseded`); a superseded decision keeps its id and is linked by `supersedes`.
@@ -118,6 +146,8 @@ passes.
   test or runtime reads the architecture.
 - **FR-010**: The feature MUST ship planted fixtures: an unmapped requirement, a stale gap, a component without
   interfaces, an unknown interface, a high-risk component without detailed design, a decision missing consequences.
+- **FR-011**: The feature MUST raise the metamodel to version 4 (the fields and rules of the clarifications) and extend
+  the one rule check with `--interfaces FILE`; no second checker is written.
 
 ### Key Entities
 
@@ -141,5 +171,5 @@ passes.
 
 - Parked: starts after rc.2, the owner's unpark and MG-1177.
 - The pilot is the MG-1176 subsystem (MIDI input and output by default); Wave 4 repeats the work per subsystem.
-- The product's recorded interface list comes from existing artifacts (command lists and the MCP tool registry output),
-  read as approved inputs; no new product command is added for it.
+- The recorded interface list is refreshed by hand from existing tool output (MG-1168 `--list-commands` and the MCP
+  tool list); no new product command is added for it, and the docs job never builds or runs the product.
