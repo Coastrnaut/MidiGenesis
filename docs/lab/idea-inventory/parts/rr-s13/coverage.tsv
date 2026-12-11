@@ -27,3 +27,4 @@ docs/lab/reference/architecture/adr/0006-cli-and-studio-composition.md	838	73da1
 docs/lab/reference/architecture/adr/0007-unified-provider-factory.md	3396	943c649194969eea986bcd4157b546703e94ec713ad6d092d310940488ef8546	yes	1
 docs/lab/reference/architecture/adr/0008-workspace-single-authority.md	2642	e7b0e0d1a8583bc3cb7fa146360ca0dfe1fcfd83058764d420d8abaea94ce76b	yes	1
 docs/lab/reference/architecture/boundaries.md	5598	156a6cbcc52147e47b7db73f01357f1a184311683d2185f70fb26cf34ccaf96c	yes	1
+docs/lab/reference/architecture/portability.md	11170	35e87b96139e9898bebf9b1297c6575d5c50b5be0e8bd745e002e5d05e5fc662	yes	2
