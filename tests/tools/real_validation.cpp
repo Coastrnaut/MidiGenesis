@@ -38,6 +38,13 @@
 //            Qwen lane (preflight with worst cases and the 80% stop line, --dry-run yes, resume, held requests, --resolve).
 //   aisong   MG-607: one AI song end to end (brief, MG-593 plan, approval, MG-218 coordinator with the MG-611 role tool
 //            loop, approval of every staged proposal, final song) against one real provider.
+//   gen-census MG-1145: the no-send census of the tools study's T arm (`--tool-subset gen-t`): per role and stage every
+//            offered tool with its projected-schema, description and handler digests, the counts and the caps, checked on
+//            the request as serialized for the wire; one file at --out (schema mg.gen.census/1). Its own strict option row
+//            (no key, share, provider, mock or dry-run option); exit 0 met, 5 failed condition, 7 refused (gen.quiet_window,
+//            gen.protected_path), 2 usage, 1 internal. fullsong --tool-subset gen-t (tool_use only) adds the GEN request
+//            gate (gen.cap_exceeded, gen.turn_bound, gen.request_bytes; exit 7 when a cap fails before the first send),
+//            --tool-turns N, --request-bytes N and --tool-result-bytes N (gen.result_too_large to the model).
 // --mock yes (tests only): scripted adapter / model list; the result is labelled mock and is never real evidence.
 // Checkpoint (--checkpoint FILE): every answer is saved before the run proceeds; a restarted run replays saved answers
 // instead of sending again, and a request that was dispatched without a saved answer (outcome unknown) is never resent
@@ -6091,7 +6098,7 @@ std::set<std::string> optionNamesFor(const std::string& command) {
 
 int run(const QStringList& args) {
     if (args.size() < 2) {
-        std::fprintf(stderr, "usage: real_validation resume|resolve|fullsong|bench|connect|aisong|production|spend-total|gen-census --key value ...\n");
+        std::fprintf(stderr, "usage: real_validation resume|resolve|fullsong|bench|connect|aisong|production|spend-total --key value ...\n");
         return 2;
     }
     // MG-1078: the command's row of the option table (common names + the names that command reads); an unknown name, a
