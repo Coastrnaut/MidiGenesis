@@ -570,6 +570,18 @@ struct JournalTicket {
     std::string id;
     std::string code, why;  // set when the journal refused or failed
 };
+// One opened journal per path for the process (SC-007: no open and replay per request); dropped when the file is gone.
+std::mutex g_journalMutex;
+std::map<std::wstring, ai::BudgetJournal> g_journals;
+ai::BudgetJournal* cachedJournal(const std::filesystem::path& path) {
+    std::error_code ec;
+    if (!std::filesystem::exists(path, ec)) {
+        g_journals.erase(path.wstring());
+        return nullptr;
+    }
+    auto it = g_journals.find(path.wstring());
+    return it == g_journals.end() ? nullptr : &it->second;
+}
 JournalTicket journalReserve(const QString& spendFile, std::int64_t worstMicros, std::int64_t capMicros, const std::string& model) {
     JournalTicket t;
     if (spendFile.isEmpty()) return t;  // no spend file, nothing to journal (behaviour unchanged)
@@ -578,20 +590,24 @@ JournalTicket journalReserve(const QString& spendFile, std::int64_t worstMicros,
     ai::JournalHeader h;
     h.globalCapMicros = std::numeric_limits<std::int64_t>::max() / 4;
     h.pots["share"] = std::numeric_limits<std::int64_t>::max() / 4;
-    // The spend file is read for the opening line only when the journal is created (SC-007: no re-read per request).
-    std::error_code ec;
-    auto j = std::filesystem::exists(path, ec) ? ai::BudgetJournal::open(path)
-                                               : ai::BudgetJournal::openOrCreate(path, h, {{"share", spendTotalMicros(spendFile)}});
-    if (!j) {
-        t.code = j.error().code;
-        t.why = j.error().message + "; nothing was sent";
-        return t;
+    std::lock_guard<std::mutex> lk(g_journalMutex);
+    ai::BudgetJournal* journal = cachedJournal(path);
+    if (!journal) {
+        // The spend file is read for the opening line only when the journal is created (SC-007: no re-read per request).
+        std::error_code ec;
+        auto j = std::filesystem::exists(path, ec) ? ai::BudgetJournal::open(path)
+                                                   : ai::BudgetJournal::openOrCreate(path, h, {{"share", spendTotalMicros(spendFile)}});
+        if (!j) {
+            t.code = j.error().code;
+            t.why = j.error().message + "; nothing was sent";
+            return t;
+        }
+        journal = &g_journals.insert_or_assign(path.wstring(), std::move(j).take()).first->second;
     }
     ai::PriceStamp stamp;
     stamp.tableDate = "2026-12-01";
     stamp.tableSha256 = sha256Hex(std::string(kPriceSource) + " " + model);
-    auto r = j.value().reserveRequest("share", worstMicros, stamp, capMicros);
-    if (r) r = j.value().dispatch(r.value()).ok() ? r : Result<std::string>::fail("journal.io_write", "the dispatch line could not be written");
+    auto r = journal->reserveAndDispatch("share", worstMicros, stamp, capMicros);
     if (!r) {
         t.code = r.error().code == "journal.over_pot" ? "budget.over_share" : r.error().code == "journal.over_global" ? "budget.over_combined" : r.error().code;
         t.why = r.error().message + "; nothing was sent";
@@ -604,14 +620,21 @@ void journalSettle(const QString& spendFile, const std::string& id, const ai::St
     if (spendFile.isEmpty() || id.empty()) return;
     std::filesystem::path path(spendFile.toStdWString());
     path += ".journal";
-    auto j = ai::BudgetJournal::open(path);
-    if (!j) return;  // the run's records stay; the open request stays held at its worst case (the safe direction)
+    std::lock_guard<std::mutex> lk(g_journalMutex);
+    ai::BudgetJournal* journal = cachedJournal(path);
+    std::optional<ai::BudgetJournal> opened;
+    if (!journal) {
+        auto j = ai::BudgetJournal::open(path);
+        if (!j) return;  // the run's records stay; the open request stays held at its worst case (the safe direction)
+        opened.emplace(std::move(j).take());
+        journal = &*opened;
+    }
     ai::SettleOutcome o = ai::SettleOutcome::Charged;
     if (!r.ok && ai::failedBeforeSending(r.failure)) o = ai::SettleOutcome::NotSent;
     else if (!r.ok && r.failure.kind == ai::FailureKind::RateLimited) o = ai::SettleOutcome::RateLimited;  // never a spend refusal
     else if (!r.ok && r.failure.kind == ai::FailureKind::SpendLimit) o = ai::SettleOutcome::SpendRefused;
     else if (!r.usage.reported) o = ai::SettleOutcome::Uncertain;  // sent without a known cost: held at its worst case
-    (void)j.value().settle(id, o, o == ai::SettleOutcome::Charged ? chargedMicros : 0);
+    (void)journal->settle(id, o, o == ai::SettleOutcome::Charged ? chargedMicros : 0);
 }
 
 class WireGuard : public ai::ModelProvider {

@@ -449,6 +449,36 @@ int childMain(int argc, char** argv) {
     return 2;
 }
 
+// reserveAndDispatch: both lines in one flushed append; the pot rule applies as for reserveRequest, and a torn append
+// never under-counts the request.
+void caseReserveAndDispatch() {
+    const fs::path p = freshJournal("reserve-and-dispatch");
+    auto j = mustCreate(p, header(1000, 1000));
+    auto r = j.reserveAndDispatch("p", 300, stamp());
+    CHECK(r.ok());
+    auto ro = readOut(j);
+    CHECK(ro.pots["p"].reserved == 0 && ro.pots["p"].held == 300);
+    if (r) CHECK(j.settle(r.value(), mg::ai::SettleOutcome::Charged, 120).ok());
+    ro = readOut(j);
+    CHECK(ro.pots["p"].held == 0 && ro.pots["p"].settled == 120);
+    auto over = j.reserveAndDispatch("p", 881, stamp());
+    CHECK(!over && (over.error().code == "journal.over_pot" || over.error().code == "journal.over_global"));
+    CHECK(j.reserveAndDispatch("p", 880, stamp(), 1000).ok());  // exactly the rest
+    const fs::path q = freshJournal("reserve-and-dispatch-torn");
+    auto t = mustCreate(q, header(1000, 1000));
+    mg::ai::JournalOptions o;
+    o.failNextAppend = mg::platform::AppendFault::ShortWrite;
+    t.setOptions(o);
+    CHECK(!t.reserveAndDispatch("p", 100, stamp()));
+    t.setOptions({});
+    auto again = BudgetJournal::open(q);
+    CHECK(again.ok());
+    if (again) {
+        auto ra = readOut(again.value());
+        CHECK(ra.pots["p"].reserved + ra.pots["p"].held >= 100);
+    }
+}
+
 int zeroSendFixture(const fs::path& p) {
     auto j = BudgetJournal::openOrCreate(p, header(1000000, 1000000));
     if (!j) {
@@ -484,7 +514,7 @@ int main(int argc, char** argv) {
         {"race", caseRace},       {"boundaries", caseBoundaries}, {"write_faults", caseWriteFaults},
         {"crash_points", caseCrashPoints}, {"corrupt_line", caseCorruptLine}, {"lock_holders", caseLockHolders},
         {"prices", casePrices},   {"rate_limit_vs_refusal", caseRateLimitVersusRefusal}, {"blocks", caseBlocks},
-        {"line_fields", caseLineFields}};
+        {"line_fields", caseLineFields}, {"reserve_and_dispatch", caseReserveAndDispatch}};
     int failedCases = 0;
     for (const auto& [name, fn] : cases) {
         const int before = g_fail;

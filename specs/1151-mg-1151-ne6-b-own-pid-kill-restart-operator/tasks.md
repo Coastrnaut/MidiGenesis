@@ -60,7 +60,7 @@ MG-1150 group branch after MG-1150's driver files exist (divergence note if MG-1
 ## Phase 6: Polish and cross-cutting
 
 - [X] T019 Build Release and run `ne6.kill_restart_hold` (timeout 900) through the test token outside any quiet window; all 16 cases ok, spy sends 0; a CTest "skipped" result is not a pass and is never reported as one (constitution V)
-- [ ] T020 Run the regression set through the test token: `ne6.reserve_last_2u` (MG-1150), `core.util_run_bounded_*` (MG-1027), MG-1079's `core.budget_deadline`, `core.budget_profile_parse`, `core.provider_budget_concurrency`, `core.provider_budget_crash` and `test_real_validation_budget`, plus `^(governance|docs)\.` and the tests of the touched areas (cycle-time rule 2); all pass unchanged (SC-005)
+- [X] T020 Run the regression set through the test token: `ne6.reserve_last_2u` (MG-1150), `core.util_run_bounded_*` (MG-1027), MG-1079's `core.budget_deadline`, `core.budget_profile_parse`, `core.provider_budget_concurrency`, `core.provider_budget_crash` and `test_real_validation_budget`, plus `^(governance|docs)\.` and the tests of the touched areas (cycle-time rule 2); all pass unchanged (SC-005)
 - [X] T021 [P] Add the new command and its exit codes to the mg_evidence command help text in tools/evidence/cli.cpp (operator-facing names only, no Q field names in help)
 - [ ] T022 Walk quickstart.md steps 1-4 on a mock run and record the outputs in the feature's evidence notes for the gate
 
@@ -119,6 +119,11 @@ targeted tests at the end of each story; one commit per task group.
   (registered through tests/evidence/ne6/ne6.cmake), not in a separate kill_restart_hold.cmake.
 - T019 (2026-12-11, slot-1 targeted run through the test token): `ne6.kill_restart_hold` passed in 25.9 s, covering
   cases 1-16 and 0 spy sends; all other `ne6.*` passed.
+
+- T020 (2026-12-11, after merging origin/main 3055ecaa7): ne6.*, core.util_run_bounded_*, core.budget_*,
+  core.provider_budget_concurrency, core.provider_budget_crash, core.platform_*, the test_real_validation suites
+  (SC-007 at 3.4 ms) and governance/docs passed. Failures not caused by this branch: `governance.r6_evidence_build_record`
+  (a build-input commit on main after the freeze) and, earlier, `governance.no_round_wording` (main's CLAUDE.md).
 
 ## Phase 7: Convergence
 

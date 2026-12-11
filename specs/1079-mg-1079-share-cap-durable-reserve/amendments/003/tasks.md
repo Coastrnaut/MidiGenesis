@@ -77,12 +77,12 @@
   Claude branch after the existing checks: reserveRequest then dispatch before the dispatch record, settle after the
   reply (charged / uncertain / rate_limited / spend_refused / not_sent); pot refusal -> `budget.over_share`, global ->
   `budget.over_combined`, journal errors halt with their code; no record format changes (FR-013, FR-013a, FR-013b)
-- [ ] T018 Run the existing budget regressions (`test_real_validation_budget`, `core.budget_profile_parse`,
+- [X] T018 Run the existing budget regressions (`test_real_validation_budget`, `core.budget_profile_parse`,
   `core.budget_share_open`) through the test token and confirm byte-identical records without a profile
 
 ## Phase 9: Polish
 
-- [ ] T019 Build Release through the build token; run `core.budget_journal_faults`, `^ne6\.`, the regressions of T018,
+- [X] T019 Build Release through the build token; run `core.budget_journal_faults`, `^ne6\.`, the regressions of T018,
   `governance.qt_free_core` and `^(governance|docs)\.` through the test token with `--timeout 900`
 - [X] T020 B2 record: run the built mg_budget_journal_check with `--zero-send-fixture` and write the output to
   evidence/b2-zero-send.md in this folder (research R8)
@@ -130,4 +130,5 @@ stays small because the S1 group edits the same file.
 ## Phase 10: Convergence
 
 - [X] T022 Settle a dispatched request that failed before sending as `not_sent` (not `rate_limited`) in `journalSettle` of tests/tools/real_validation.cpp per FR-007 (contradicts)
-- [ ] T023 Record the validation-tool half of B2 (a real_validation `--dry-run`/`--mock` run through the journal with MG-1127's transport spy showing 0 sends) in evidence/b2-zero-send.md per FR-016 (partial)
+- [ ] T023 Record the validation-tool half of B2 (a real_validation `--dry-run`/`--mock` run through the journal with MG-1127's transport spy showing 0 sends) in evidence/b2-zero-send.md per FR-016 (partial); with the journal cached per path in real_validation it measures 3.4 ms
+- [X] T024 Keep the validation tool within SC-007 (MG-1079: under 5 ms per request with a 10,000-line spend file): `BudgetJournal::reserveAndDispatch` writes a request's reserve and dispatch lines under one lock in one flushed append, and real_validation uses it. Before this change, three flushes per request measured 7.1-8.2 ms run alone. Case `reserve_and_dispatch` in tests/ai/budget/budget_journal_check.cpp per SC-007, FR-004 (partial); with the journal cached per path in real_validation it measures 3.4 ms

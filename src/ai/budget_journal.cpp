@@ -376,9 +376,11 @@ JournalTotals totalsOf(const Rational& k, const Sums& x, I64 cap) {
     return t;
 }
 
-Status appendLine(const fs::path& path, const State& s, const Json& line, JournalOptions& options) {
+Status appendLine(const fs::path& path, const State& s, const Json& line, JournalOptions& options,
+                  const Json* second = nullptr) {
     std::string bytes = s.endsWithNewline ? std::string() : std::string("\n");  // never glue onto a partial line
     bytes += line.dump() + "\n";
+    if (second) bytes += second->dump() + "\n";  // two lines, one durable append (one flush)
     platform::AppendOptions ao;
     ao.failAt = options.failNextAppend;
     options.failNextAppend = platform::AppendFault::None;
@@ -518,7 +520,7 @@ namespace {
 Result<std::string> reserveLocked(const fs::path& path, JournalOptions& options, const std::string& pot, const std::string& kind,
                                   const std::string& blockId, const std::string& blockKind, I64 amount,
                                   const std::optional<I64>& headroom, const PriceStamp& stamp,
-                                  const std::optional<I64>& potCapOverride = std::nullopt) {
+                                  const std::optional<I64>& potCapOverride = std::nullopt, bool dispatchToo = false) {
     using R = Result<std::string>;
     auto st = replay(path);
     if (!st) return R::fail(st.error().code, st.error().message);
@@ -555,7 +557,14 @@ Result<std::string> reserveLocked(const fs::path& path, JournalOptions& options,
     j["price_table_sha256"] = stamp.tableSha256;
     j["prices"] = stampJson(stamp);
     j["utc"] = nowUtc();
-    auto a = appendLine(path, s, j, options);
+    Json d = Json::object();
+    if (dispatchToo) {  // reserveAndDispatch: the dispatch line goes in the same flushed append
+        d["event"] = "dispatch";
+        d["id"] = id;
+        d["amount_micros"] = amount;
+        d["utc"] = j["utc"];
+    }
+    auto a = appendLine(path, s, j, options, dispatchToo ? &d : nullptr);
     if (!a) return R::fail(a.error().code, a.error().message);
     return id;
 }
@@ -567,6 +576,13 @@ Result<std::string> BudgetJournal::reserveRequest(const std::string& pot, I64 wo
     LockGuard g(lockName_, options_.lockWait);
     if (!g.held()) return Result<std::string>(lockTimeout(path_).error());
     return reserveLocked(path_, options_, pot, "request", {}, {}, worstMicros, std::nullopt, stamp, potCapMicros);
+}
+
+Result<std::string> BudgetJournal::reserveAndDispatch(const std::string& pot, I64 worstMicros, const PriceStamp& stamp,
+                                                      std::optional<I64> potCapMicros) {
+    LockGuard g(lockName_, options_.lockWait);
+    if (!g.held()) return Result<std::string>(lockTimeout(path_).error());
+    return reserveLocked(path_, options_, pot, "request", {}, {}, worstMicros, std::nullopt, stamp, potCapMicros, true);
 }
 
 Result<std::string> BudgetJournal::reserveBlock(const std::string& pot, const std::string& blockId, const std::string& blockKind,

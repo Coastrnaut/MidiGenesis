@@ -13,6 +13,7 @@ leave the complete line, which then stays counted as reserved (never under-count
 | `BudgetJournal::open(path)` | handle; `quarantined()` count from the replay | `journal.not_found`, `journal.header_invalid`, io codes |
 | `openOrCreate(path, header, openings)` | existing journal (header kept) or a new one | as above |
 | `reserveRequest(pot, worstMicros, priceStamp)` | id | `journal.over_pot`, `journal.over_global`, `journal.overflow`, `journal.invalid`, lock and io codes |
+| `reserveAndDispatch(pot, worstMicros, priceStamp)` | id | as reserveRequest; the reserve and dispatch lines go under one lock in one flushed append (a torn append keeps the request counted) |
 | `reserveBlock(pot, blockId, blockKind, amountMicros, verifiedHeadroomMicros, priceStamp)` | id | as above plus `journal.headroom` |
 | `dispatch(id, worstMicros, parentBlockId)` | — | `journal.unknown_id`, `journal.over_pot` (more than the block's R), lock and io codes |
 | `settle(id, outcome, costMicros)` | — | `journal.unknown_id`, `journal.already_settled`, lock and io codes |
