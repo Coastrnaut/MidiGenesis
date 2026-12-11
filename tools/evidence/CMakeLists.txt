@@ -12,6 +12,7 @@ add_library(mg_evidence_lib STATIC
     commands.cpp
     canon.cpp
     fixtures_e32.cpp  # chore C59: E32 album fixtures generator
+    hash_commands.cpp  # sha256 and lane-files (study400 scripts)
     refusals.cpp
     secret.cpp
     experiments.cpp
