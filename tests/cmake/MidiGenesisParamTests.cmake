@@ -8,7 +8,7 @@
 #   - ENVIRONMENT TEMP, TMP and TMPDIR = <build>/test-temp/<name> (created at configure time), then the given entries;
 #   - FIXTURES_REQUIRED mg_test_temp: governance.r8_test_temp_reset empties every case folder before the cases run;
 #   - one row in <build>/test-families.tsv (family, case, test, temp), checked against the registered tests by
-#     governance.r8_test_families (tests/governance/r8/test_families.cmake), so a declared case that is not
+#     governance.r8_test_families (tests/governance/repo_structure/test_families.cmake), so a declared case that is not
 #     registered fails by name and count.
 include_guard(GLOBAL)
 
@@ -19,7 +19,7 @@ file(WRITE "${MG_TEST_FAMILIES_LIST}" "family\tcase\ttest\ttemp\n")
 
 add_test(NAME governance.r8_test_temp_reset
     COMMAND ${CMAKE_COMMAND} -DMODE=reset "-DDIR=${MG_TEST_TEMP_ROOT}"
-            -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/test_families.cmake")
+            -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/test_families.cmake")
 set_tests_properties(governance.r8_test_temp_reset PROPERTIES
     FIXTURES_SETUP mg_test_temp LABELS governance TIMEOUT 120)  # judged by its exit code
 

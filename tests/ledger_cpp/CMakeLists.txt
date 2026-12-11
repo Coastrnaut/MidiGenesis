@@ -182,7 +182,7 @@ foreach(_r8 "ledger_roundtrip;roundtrip_old" "ledger_stale;stale" "status_accoun
     list(GET _r8 1 _r8_driver)
     add_test(NAME governance.r8_${_r8_test}
         COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
-                "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/r8_${_r8_test}" -P "${_mg_ledger_dir}/r8/${_r8_driver}.cmake")
+                "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/r8_${_r8_test}" -P "${_mg_ledger_dir}/planning/${_r8_driver}.cmake")
     set_tests_properties(governance.r8_${_r8_test} PROPERTIES
         PASS_REGULAR_EXPRESSION "${_r8_driver}.cmake: all [0-9]+ cases ok" TIMEOUT 1800 LABELS "governance;ledger_cpp")
 endforeach()

@@ -889,7 +889,7 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AND TARGET midigenesis)
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DMCP=$<TARGET_FILE:midigenesis_ws_mcp>"
                 "-DLEGACY=$<TARGET_FILE:midigenesis>" "-DREPO=${PROJECT_SOURCE_DIR}"
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_journeys"
-                -P "${PROJECT_SOURCE_DIR}/tests/journeys/r6/journeys.cmake")
+                -P "${PROJECT_SOURCE_DIR}/tests/journeys/journeys.cmake")
     set_tests_properties(cli.r6_journeys PROPERTIES PASS_REGULAR_EXPRESSION "r6_journeys: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

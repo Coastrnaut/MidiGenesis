@@ -29,7 +29,7 @@ The rows above describe the command forms; since Round 7 most of them are thin w
   `stats.py` (the parity oracle, owner Q1 option A, until `governance.r6_stats_parity` covers every method),
   `theory_reference/` (the independent theory reference), `citations.py`, `corpus.py` (byte-identical, the E48 pin),
   the generated studio client region of `studio.py`, and the named residuals of
-  tests/governance/r7/thin_wrappers_retained.txt (for example `evidence.py build-freeze` without `--check-only`,
+  tests/governance/portability/thin_wrappers_retained.txt (for example `evidence.py build-freeze` without `--check-only`,
   `release pins`, `results self-test|test` and `validity test`).
 - Thin wrappers (same argv, stdout, stderr and exit, mg_evidence found through `--evidence-bin`, `MG_EVIDENCE`, the
   binary folder or the build trees): `run_experiment.py` forwards to `mg_evidence run` and `deviations|deviation-summary`

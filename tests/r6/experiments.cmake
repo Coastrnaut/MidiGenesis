@@ -96,7 +96,7 @@ mg_r7_converted_test(
     ALLOW_LINKS mg_r6_testkit
     OLD_HARNESS tests/r6/e13/test_e13_loader_parity.py
     SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py
-                       tests/governance/r7/corpus_single_reader_test.cmake)
+                       tests/governance/portability/corpus_single_reader_test.cmake)
 add_test(NAME research.r6_e13 COMMAND mg_core_tests e13_check --python "${Python3_EXECUTABLE}"
          --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>"
          --repo "${PROJECT_SOURCE_DIR}" --work "${CMAKE_BINARY_DIR}/r6_e13")
