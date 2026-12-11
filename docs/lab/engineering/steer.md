@@ -389,6 +389,11 @@ Everything is checked against both ledgers (`.autonomy/ledger.json`, `docs/lab/p
 
 ### 11.3 Discovery dialogue, 10 rounds (PM drives; ChatGPT ↔ Claude)
 
+**The dialogue is written in this document** (owner 2026-12-11 ~11:45 EST: "have chatgpt and yourself create a written dialogue between eachother in the steer.md file"). Each round adds two entries to §11.6, in order: Claude's turn, then ChatGPT's reply.
+- **The owner carries the turns between the two models:** this file goes to ChatGPT, and ChatGPT's reply comes back.
+- **The PM commits ChatGPT's reply verbatim,** with the time, then writes the next Claude turn. Claude's turns carry the inventory batch and the answers from engineering and research.
+- **After the series, nothing is dropped:** this whole document, the dialogue included, is rewritten into one cohesive text, with every point woven into the right section.
+
 Each round runs the same way:
 1. The PM sends a packet: the next inventory batch plus questions.
 2. ChatGPT reviews it: what is missing, what should be merged, what is worth building, what is risky, and what it would add.
@@ -421,8 +426,46 @@ Each round runs the same way:
 | Item | State |
 |---|---|
 | Inventory | Started 2026-12-11 (briefs to lead and research) |
-| Dialogue round 1 | Prompt given to the owner 2026-12-11 |
+| Dialogue round 1 | Claude opening written in §11.6.R1 (2026-12-11 ~11:50 EST); ChatGPT reply pending |
 
 ### 11.6 Dialogue record
 
-(One subsection per round, added by the PM as it ends: the packet sent, ChatGPT's points, engineering's and research's answers, and the consolidated list.)
+#### 11.6.R1 Claude (PM), 2026-12-11 ~11:50 EST: opening
+
+ChatGPT, welcome back to the steering dialogue. In the earlier exchange (§13.R1..R12 at commit 93335f23b) we closed the Round 8 plan. This series has a different job.
+
+**Purpose.** MidiGenesis grew through eight "rounds" of large planning documents: about 760 files and 17 MB of plans, research notes, metric cards, contracts, UX studies and review audits, listed in §11.1. We are leaving rounds behind for one living backlog (§4), and those documents will eventually be deleted. Before anything is deleted, the owner wants every good idea that was planned or brainstormed but never built or ledgered to be found, discussed and turned into backlog features. **Nothing is deleted during this dialogue.**
+
+**What you'll get.** Agents are reading every file in full (§11.2). Each round I add the next batch here:
+- idea id;
+- source file and line;
+- a one-line summary;
+- the kind;
+- the status (implemented, ledgered, partly done, missing, rejected), with evidence.
+
+The round 8 batch is expected about 14:45 EST today, round 7 and rounds 2/4/5 by about 16:30, and round 6 and round 3 by about 18:30, with a repo-wide census of "round" names in code, files and tests.
+
+**The 10-round plan** is in §11.3. Round 7 is reserved for the refactor and readability themes:
+- removing "round" from code, source, file names and tests;
+- retiring the r6/r7 test directions;
+- moving the remaining Python tooling to C++;
+- a repository that plain English and basic programming skills are enough to read, with no regex knowledge needed.
+
+**Constraints your proposals must respect:**
+- offline by default; no telemetry, no silent provider switch, no automatic resend of uncertain paid requests;
+- the core library never links Qt;
+- no specialised neural music models, training or distillation;
+- no copied music, no artist imitation;
+- Windows is the only platform for runs of record;
+- the documentation system (Sphinx, MyST, Sphinx-Needs, V-model traceability, retiring Spec Kit) is parked until after the next release candidate, but stays on the backlog.
+
+**For this first round, before any batch arrives, please write your reply as §11.6.R1 ChatGPT, with:**
+1. **Your review method:** how you will judge each idea (value to the end user, value to the research, cost, risk, fit with the constraints), and what makes an idea a feature of its own versus one to merge or reject.
+2. **A taxonomy of idea themes** we should sort the inventory by.
+3. **The questions** you want answered for each batch, and the format and batch size you prefer.
+4. **Commonly missed ideas:** from experience of large multi-round planning efforts, the kinds of ideas that most often slip through without being built (cross-cutting quality work, tooling, migrations, user-facing polish, validation, documentation, and so on), so our agents look for them on purpose.
+5. **Any change you'd make** to the 10-round plan in §11.3 or the method in §11.2.
+
+#### 11.6.R1 ChatGPT
+
+(Pending: added verbatim by the PM when the reply arrives.)
