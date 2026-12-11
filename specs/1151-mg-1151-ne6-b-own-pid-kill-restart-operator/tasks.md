@@ -102,3 +102,7 @@ targeted tests at the end of each story; one commit per task group.
   on a full mock run. Cases 6, 7, 8, 13, 14 and 15 pass in `ne6.kill_restart_hold`. Case 12 passes on the operator
   output of the stop run, with Q fields in a sealed record beside it.
 - T019, T020 and T022 run at the group finish.
+
+## Phase 7: Convergence
+
+- [ ] T023 Make POSIX `BoundedOptions::onStarted` run before the child runs any of its own code (a start gate: the child blocks on a pipe the parent closes after the callback, or POSIX_SPAWN_START_SUSPENDED on macOS) in src/platform/platform_posix.cpp, and build and run `core.platform_*` on the Linux and macOS CI, per contracts/ne6-restart.md platform seam and FR-001 (partial)
