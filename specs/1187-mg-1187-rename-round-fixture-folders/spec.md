@@ -48,6 +48,15 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   a name fits (for example `r7/smf` to a standard-MIDI-file fixtures folder, `r7/plan` to plan fixtures); the plan's
   research table fixes every name and refuses a collision with an existing folder.
 
+- Q: What happens when only some files of a sub-folder are pinned? → A: The whole sub-folder is classed `pinned` and
+  stays (no folder is split between an old and a new place); the plan records which file pins it.
+- Q: Does an empty stub folder or a redirect file stay at each moved old path? → A: No. The shared path map is the
+  only pointer for moved folders, so no round-named path is left behind; pointers exist only in pinned folders.
+- Q: What before and after evidence is kept? → A: In this spec folder's `evidence/`: the `ctest -N` lists, the content
+  hash lists of moved and pinned files, and the inventory `--summary` output, each taken before and after (as MG-1186).
+- Q: How are the moves committed? → A: One move-only commit per old top folder (`r7`, `r8`, `round5`) with no content
+  edits, then one commit for reader updates, so git rename detection keeps each file's history.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are engineers reading `tests/fixtures/` (who should see what a fixture is for, not which round added it),
@@ -151,6 +160,12 @@ recorded files are not rewritten.
   paths outside allow-listed pinned folders and for the reader lines this feature changed, and the ratchet values of
   the touched areas MUST be lowered to the counts measured after the change (`--lower-ratchet`).
 - **FR-010**: The targeted tests of every area with a changed reader MUST pass before merge (cycle-time rule 2).
+
+- **FR-011**: A sub-folder with any pinned file MUST stay whole (class `pinned`); no empty folder or redirect file
+  MUST remain at a moved old path.
+- **FR-012**: Before and after evidence (test lists, content hash lists, inventory summary) MUST be kept in this spec
+  folder's `evidence/`, and the moves MUST be committed move-only, one commit per old top folder, before the reader
+  edits.
 
 ### Key Entities
 
