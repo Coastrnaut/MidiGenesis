@@ -78,7 +78,7 @@ runner's S5a text byte for byte, the hashes match the files, and no other host i
    runs, **Then** it refuses before any connection and exits with the catalog's refusal code.
 3. **Given** no recorded consent, **When** the command runs, **Then** it refuses before any connection.
 4. **Given** the server is down or times out, **When** the command runs, **Then** it exits with the catalog's provider
-   error, writes the prompt but no reply, never retries on its own and never switches to another provider.
+   error, writes the prompt and `hashes.json` (reply hash empty) but no reply, never retries on its own and never switches to another provider.
 
 ### Edge Cases
 
@@ -98,7 +98,9 @@ runner's S5a text byte for byte, the hashes match the files, and no other host i
 - **FR-002**: The runner and the released commands MUST share one source for the S5a system text and one for the facts
   text, so they cannot drift; the runner's output stays byte-identical.
 - **FR-003**: A released critic command (`studio critique s5a --song <file.mgl> --out <folder> [--seed N]`) MUST send the S5a system text, the plan and the facts to `local:qwen` only.
-- **FR-004**: The critic command MUST refuse any endpoint that is not loopback before opening a connection.
+- **FR-004**: The critic command MUST refuse any endpoint that is not loopback before opening a connection: the host
+  must be 127.0.0.1, ::1 or localhost and resolve only to loopback addresses, and redirects are refused. Consent is
+  checked first, then loopback, then the request is sent.
 - **FR-005**: The critic command MUST require the same consent, time, token and cost limits as any provider call; the
   maximum output tokens default to 4096, as in the S5a stage; the time limit defaults to 300 seconds and the cost
   cap is 0 USD.
@@ -106,7 +108,9 @@ runner's S5a text byte for byte, the hashes match the files, and no other host i
   a result; the prompt is written before the request is sent.
 - **FR-007**: The critic command MUST never resend on its own and never switch to another provider; a failure is
   reported with an exit code.
-- **FR-008**: Every new exit code and diagnostic code MUST be in the exit-code catalog.
+- **FR-008**: Every new exit code and diagnostic code MUST be in the exit-code catalog: at least
+  `studio.provider.not_loopback` (refused), `studio.critique.no_facts` (refused) and `studio.critique.reply_not_json`
+  (provider output); `studio.consent.required` is reused.
 - **FR-009**: Existing commands keep their behaviour; in particular the studio refusal of `local:qwen` for every
   command other than `critique s5a` is unchanged.
 - **FR-010**: Tests MUST use a loopback stand-in server and dev fixtures only; no test contacts a real model.
