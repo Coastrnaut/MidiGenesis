@@ -125,6 +125,10 @@ naming it.
   the free text.
 - **FR-006**: The test MUST compare the list with every string-valued field of the published record and tool schemas,
   the string positions of the MGL grammar and MIDI text meta events; a field not on the list MUST fail the test by name.
+- **FR-007**: This feature MUST NOT change redaction or payload minimisation (MG-1080) and MUST NOT add network access.
+- **FR-008**: No warning or keyword detection MUST be added: free text is shown as text, so behaviour never depends on
+  its wording. Free text carried by MCP and CLI inputs is covered; the typed MCP tool call made by the person's own client
+  keeps its existing checks.
 
 ### Key Entities
 
