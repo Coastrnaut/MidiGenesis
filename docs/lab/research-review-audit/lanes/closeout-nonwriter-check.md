@@ -69,3 +69,43 @@ Format: id | result | evidence | note
 ## Totals
 
 36 checks: 29 pass, 1 note (W-06), 6 fail: N-11 (major: L6 driver change not split, rules file §6), N-15 (minor: P3:37/38 "funds" vs "cap"), and minor citation or consistency fails N-07, N-14, N-20, U-05. No wording failure. Rechecks owed: the writer's changed ranges after cf8770fee.
+
+## Range recheck of the fill at bd38525d0 (2026-12-11, after 15:58 EST)
+
+Text: `lanes/exploratory-closeouts.md` and the appended end of `specs/rp-207-exploratory-lane-closeout-reports/handoff.md`
+(lines 884-953) at research/paper bd38525d0. Only the ranges the coordinator named were rechecked. Lead facts file
+`C:/GIT/MidiGenesis-tmp/s163-closeout-facts.md` re-hashed: c8f39c83...c789, 140 lines, equal to CO:507 and the handoff.
+Wire and checkpoint files were opened only to count `stop_reason` and dispatch rows (MidiGenesis-out 25b624862 by exact
+path). No holdout path was met. Nothing was sent or built, and no token was used.
+
+Earlier findings:
+
+- R-01 | pass | CO:159-162, :143-156, :165-169, :283 | N-11 fixed: L6 is now two lines (seg1-2, seg3) with the driver change cited (T1b-run.log:165). Seg1-2 billed 5.191132 + 5.795056 = 10.986188 (:149, :160), mean 0.5493; seg3 4.729220 (:173), mean 0.4729; requests 117 + 52 = 169; balances 20 and 10. The new maxima (seg3 0.7656) were not traced.
+- R-02 | minor fail | CO:143-156 L6 seg1-2 "Start / end" cell | "chain stopped at the seg2/seg3 boundary 19:30 (:158, :163)": :163 is "seg2 END; next: seg3"; the chain-stop line is :164.
+- R-03 | pass | CO:198-200 | N-15 fixed: P3:37 and P3:38 now read "not run (funds: research share)", matching addon-block.log:4, :6 and dl:250.
+- R-04 | pass | CO:128, :179-180, :304 | N-07, N-14 and N-20 fixed: rc lines room.log:428, :459, :569, :606, :613; P3-34 seg1 key at :661; O send-end lines :19 to :1022.
+- R-05 | pass | CO:35-36; handoff 921-923 | U-05 fixed: protocol shas febea772db7773e2 (2ae08d24d) and 6b5b274e0d5ef5f8 (beedadd2d), by the method the handoff names. I did not re-hash them.
+- R-06 | pass | CO:291, :340, :405, :446, :489 | W-06 fixed: all five wording lines point to this file at ef9484e8c and say rechecks are owed for ranges changed after cf8770fee. Both points now hold.
+
+Owner ruling (R-A, P5-A):
+
+- R-07 | pass | CO:103, :109, :112-116, :362, :385-394, :508; handoff 938-940 | The quoted words are exactly "yes, count it as the same run", in all five places, with "relayed verbatim by the PM (asked about 15:50 EST 2026-12-11)". R-A (60 RR-1a cells) and P5-A (6 P5 rows) are closed as the same run and keep the class finished. The checker can match only the wording the coordinator gave; no committed owner or PM line holding the ruling was cited or checked.
+- R-08 | note | handoff 887-888 vs 938-940 | The handoff first records the instruction "the class-4 question (R-A, P5-A) stays open for the research lead", then closes both items on the owner ruling. The order makes sense, but no research-lead line is cited. Research lead to confirm that the owner ruling replaces that step.
+
+Truncation counts (stop_reason definition):
+
+- R-09 | pass | wire.jsonl counts | Wire result rows with `"stop_reason":"max_tokens"`, with the rows that also carry `response.truncated` in brackets: RR-3 89 (2), RR-5 84 (4), O 15 (7) over 80 row folders, P2 59 (18) over 150 row folders. Every count matches CO:131, :313, :426. The rest also match: RR-4 1 (1), RR-1a/1b/RR-2 0, T1b L1-L4 0, L5 2 (1), L6 1 (1, utc 00:17:36Z = 19:17:36 EST, inside seg1), L2 0, P3 segments 0, RR-6B 0, P41@6 0, P41@12 0, P42@6 1 (0), P5 0.
+- R-10 | pass | CO:83-86, :313, :426 | The definition is stated: CO:83-86 defines truncated role answers as wire rows with `stop_reason` `max_tokens` and gives the `response.truncated` subset beside it. The O and P2 rows repeat it in words. The ring table cells give the bare numbers under that section note.
+
+Joins and rc layers (lead facts §1-§2):
+
+- R-11 | pass | RR-6B checkpoint.jsonl:169-170; wire.jsonl | 85 checkpoint and 84 wire dispatches. The extra row, claude-tools\|P022\|57#1, is followed by `before_sending` true, `budget.cost`. 43 cells dispatched, 42 sent. Planned 60 = 30 prompts x seeds 57,58 (rrx2.sh:95). Balance 42 + 18 not run (cap); mean 4.035544 / 42 = 0.0961. Max 0.2091 not traced.
+- R-12 | pass | P42at6 checkpoint.jsonl:96, :207-210; wire.jsonl | 105 checkpoint and 103 wire dispatches. Two `before_sending` `budget.cost` refusals (P022#4, P023#1); P010#2 response.tool_input (sent). 22 cells sent, balance 21 + 8 not run (cap) + 1 stopped mid-cell = 30; mean 7.294084 / 22 = 0.3315. Max 0.5652 not traced.
+- R-13 | pass | CO:215-216, :233-236; s163 facts §1-§2; room.log:725, :727; T1b-ext-run.log:88-89; addon-block.log:18, :26 | The rc layers match the lead facts: RR-6B binary 3, driver 9 (rlib.sh:12), block exit 6 (addon-block5.sh:110); P42@6 seg3 binary 3, driver and block 5 (t1bext-seg2.sh:33, addon-block4.sh:104). I did not open the TMP script lines (rlib.sh, addon-block*.sh, t1bext-seg2.sh); those come from the lead facts.
+
+Frozen-sha citations (3190b5597, `tests/tools/real_validation.cpp`):
+
+- R-14 | pass | git show 3190b5597:tests/tools/real_validation.cpp | :501 `o["stop_reason"]`; :518 `if (!r.ok)` with :519 failure_code, :520 failure_kind, :521 failure_message (so ":519-521 only when not ok" holds); :555-561 results array (pushed at :560-561); :2988-2989 plan failure_kind and failure_code; :3144 `g["tool_loop_failures"]`.
+- R-15 | pass | rc1-supp/operator-binary.log (sha256 f20dde40...), midi/operator-binary.log (42b1ca81...) | Hashes equal the handoff first-seen lines. Every `binary_sha256=` entry is 379ee27670b0...eb741 (267 in rc1-supp; 381 in midi), apart from the one preflight entry 47486310... T2 entries do not use this field form; CO:79-86 names that exception.
+
+Recheck totals: 15 checks: 13 pass, 1 note (R-08), 1 minor fail (R-02, a citation one line off). Not traced: the new per-cell maxima (wire only), the P5 result.json fields (CO:369-374, :385-389) and the TMP script lines.
