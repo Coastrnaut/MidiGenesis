@@ -156,11 +156,6 @@ private:
     }
 };
 
-const JValue& nullValue() {
-    static const JValue n;
-    return n;
-}
-
 }  // namespace
 
 bool JValue::has(const std::string& key) const {
