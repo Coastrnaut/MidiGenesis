@@ -1,0 +1,162 @@
+-- build_token: all 3 test tokens are taken; waiting (0 s so far)
+-- build_token: test token 1/3 taken
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1711
+    Start 1711: listen.loudness_bs1770
+
+1711: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-mg1140\build\windows-msvc-ninja\Release\mg_core_tests.exe "loudness_bs1770_check"
+1711: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests
+1711: Environment variables: 
+1711:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1711:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe
+1711:  PYTHONDONTWRITEBYTECODE=1
+1711: Environment variable modifications: 
+1711:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1711: Test timeout computed to be: 120
+test 1707
+    Start 1707: listen.draw_unit
+
+1707: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-mg1140\build\windows-msvc-ninja\Release\mg_core_tests.exe "listening_draw_check" "unit"
+1707: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests
+1707: Environment variables: 
+1707:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1707:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe
+1707:  PYTHONDONTWRITEBYTECODE=1
+1707: Environment variable modifications: 
+1707:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1707: Test timeout computed to be: 120
+test 1708
+    Start 1708: listen.draw_oracle
+
+1708: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-mg1140\build\windows-msvc-ninja\Release\mg_core_tests.exe "listening_draw_check" "oracle" "C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/tests/analysis/listening/fixtures/draw_codes"
+1708: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests
+1708: Environment variables: 
+1708:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1708:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe
+1708:  PYTHONDONTWRITEBYTECODE=1
+1708: Environment variable modifications: 
+1708:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1708: Test timeout computed to be: 120
+test 1709
+    Start 1709: listen.excerpt_start
+
+1709: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-mg1140\build\windows-msvc-ninja\Release\mg_core_tests.exe "listening_excerpt_check"
+1709: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests
+1709: Environment variables: 
+1709:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1709:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe
+1709:  PYTHONDONTWRITEBYTECODE=1
+1709: Environment variable modifications: 
+1709:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1709: Test timeout computed to be: 300
+test 1710
+    Start 1710: listen.excerpt_audio
+
+1710: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-mg1140\build\windows-msvc-ninja\Release\mg_core_tests.exe "blind_listening_ext_check"
+1710: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/tests
+1710: Environment variables: 
+1710:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1710:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/build/windows-msvc-ninja/Release/mg_evidence.exe
+1710:  PYTHONDONTWRITEBYTECODE=1
+1710: Environment variable modifications: 
+1710:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1710: Test timeout computed to be: 300
+1707: listening_draw_check: OK
+1708: listening_draw_check: SKIP: research's draw_codes.py fixture C:/GIT/MidiGenesis/.claude/worktrees/agent-mg1140/tests/analysis/listening/fixtures/draw_codes/manifest.json is not committed yet
+1/5 Test #1707: listen.draw_unit .................   Passed    0.02 sec
+2/5 Test #1708: listen.draw_oracle ...............***Skipped   0.01 sec
+1709: listening_excerpt_check: OK
+3/5 Test #1709: listen.excerpt_start .............   Passed    0.01 sec
+1711: 44.1k shelf b0: got 1.5308412300503478 want 1.53084123005035 (tol 1e-12)
+1711: 44.1k shelf b1: got -2.6509799951547297 want -2.6509799951547302 (tol 1e-12)
+1711: 44.1k shelf b2: got 1.1690790799215871 want 1.16907907992159 (tol 1e-12)
+1711: 44.1k shelf a1: got -1.6636551132560204 want -1.66365511325602 (tol 1e-12)
+1711: 44.1k shelf a2: got 0.7125954280732254 want 0.71259542807322995 (tol 1e-12)
+1711: 44.1k hp b0: got 1 want 1 (tol 0)
+1711: 44.1k hp b1: got -2 want -2 (tol 0)
+1711: 44.1k hp b2: got 1 want 1 (tol 0)
+1711: 44.1k hp a1: got -1.9891696736297959 want -1.9891696736297999 (tol 1e-12)
+1711: 44.1k hp a2: got 0.98919903578703927 want 0.98919903578704005 (tol 1e-12)
+1711: 48k shelf b0 (Table 1): got 1.5351248595869702 want 1.53512485958697 (tol 5.1e-15)
+1711: 48k shelf b1 (Table 1): got -2.6916961894063807 want -2.6916961894063798 (tol 5.1e-15)
+1711: 48k shelf b2 (Table 1): got 1.1983928108528501 want 1.1983928108528501 (tol 5.1e-15)
+1711: 48k shelf a1 (Table 1): got -1.6906592931824103 want -1.69065929318241 (tol 5.1e-15)
+1711: 48k shelf a2 (Table 1): got 0.73248077421585012 want 0.73248077421585001 (tol 5.1e-15)
+1711: 48k hp a1 (Table 2): got -1.9900474548339797 want -1.9900474548339799 (tol 5.1e-15)
+1711: 48k hp a2 (Table 2): got 0.99007225036620994 want 0.99007225036621005 (tol 5.1e-15)
+1711: test 16 float LUFS: got -22.990539787389938 want -23 (tol 0.1)
+1711: test 16 pcm16 LUFS: got -22.990798647135289 want -23 (tol 0.1)
+1711: test 17 LUFS (absolute gate): got -23.023231058023221 want -23 (tol 0.1)
+1711: test 17 blocks total: got 397 want 397 (tol 0)
+1711: test 17 blocks kept: got 200 want 200 (tol 0)
+1711: test 18 LUFS (relative gate): got -23.02257625206315 want -23 (tol 0.1)
+1711: test 18 blocks total: got 397 want 397 (tol 0)
+1711: test 18 blocks kept: got 200 want 200 (tol 0)
+1711: test 19 blocks total: got 447 want 447 (tol 0)
+1711: test 21 no block kept: got 0 want 0 (tol 0)
+1711: test 22 60 Hz vs 2 kHz difference (logged): got 5.9699999999999998 want 1.5 (tol 10)
+1711: mono tone is 3 dB lower: got -26.000839744029751 want -26.010000000000002 (tol 0.1)
+1711: loudness_bs1770_check: OK
+4/5 Test #1711: listen.loudness_bs1770 ...........   Passed    0.65 sec
+1710: test 6 rms_after_dbfs = -23.0000003
+1710: G7 44100 Hz (a) |first sample| = 0
+1710: G7 44100 Hz fade-in frames = 662
+1710: G7 44100 Hz (b) env block 0 = 0.050914464
+1710: G7 44100 Hz (b) env block 1 = 0.117012495
+1710: G7 44100 Hz (b) env block 2 = 0.183308908
+1710: G7 44100 Hz (b) env block 3 = 0.249763364
+1710: G7 44100 Hz (b) env block 4 = 0.316335511
+1710: G7 44100 Hz (b) env block 5 = 0.38298504
+1710: G7 44100 Hz (b) env block 6 = 0.449671424
+1710: G7 44100 Hz (b) env block 7 = 0.516354152
+1710: G7 44100 Hz (b) env block 8 = 0.582992825
+1710: G7 44100 Hz (b) env block 9 = 0.649546895
+1710: G7 44100 Hz (b) env block 10 = 0.715975705
+1710: G7 44100 Hz (b) env block 11 = 0.782239077
+1710: G7 44100 Hz (b) env block 12 = 0.848296463
+1710: G7 44100 Hz (b) env block 13 = 0.914107391
+1710: G7 44100 Hz (b) env block 14 = 0.980640117
+1710: G7 44100 Hz (b) env at 16 ms / steady = 0.998173607
+1710: G7 44100 Hz (c) max step first 15 ms = 0.0138734523
+1710: G7 44100 Hz (c) max step steady = 0.0143608153
+1710: G7 48000 Hz (a) |first sample| = 0
+1710: G7 48000 Hz fade-in frames = 720
+1710: G7 48000 Hz (b) env block 0 = 0.050979422
+1710: G7 48000 Hz (b) env block 1 = 0.117045585
+1710: G7 48000 Hz (b) env block 2 = 0.183333338
+1710: G7 48000 Hz (b) env block 3 = 0.25
+1710: G7 48000 Hz (b) env block 4 = 0.316666662
+1710: G7 48000 Hz (b) env block 5 = 0.38333336
+1710: G7 48000 Hz (b) env block 6 = 0.450000022
+1710: G7 48000 Hz (b) env block 7 = 0.516666684
+1710: G7 48000 Hz (b) env block 8 = 0.583333383
+1710: G7 48000 Hz (b) env block 9 = 0.650000007
+1710: G7 48000 Hz (b) env block 10 = 0.716666743
+1710: G7 48000 Hz (b) env block 11 = 0.783333331
+1710: G7 48000 Hz (b) env block 12 = 0.849999993
+1710: G7 48000 Hz (b) env block 13 = 0.916666654
+1710: G7 48000 Hz (b) env block 14 = 0.983333316
+1710: G7 48000 Hz (b) env at 16 ms / steady = 1
+1710: G7 48000 Hz (c) max step first 15 ms = 0.0128879473
+1710: G7 48000 Hz (c) max step steady = 0.0131674847
+1710: blind_listening_ext_check: OK
+5/5 Test #1710: listen.excerpt_audio .............   Passed    0.98 sec
+
+100% tests passed out of 5
+
+Label Time Summary:
+listen       =   1.67 sec*proc (5 tests)
+tier_gate    =   1.67 sec*proc (5 tests)
+
+Total Test time (real) =   1.24 sec
+
+The following tests did not run:
+	1708 - listen.draw_oracle (Skipped)
+-- build_token: test token 1/3 released (exit 0)
