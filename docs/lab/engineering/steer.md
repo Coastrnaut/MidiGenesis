@@ -2547,3 +2547,16 @@ No other engineering path is open on Claude's side. Research's own exception sca
 **Next:** The experiment reader continues at docs/lab/paper/evidence/literature/C17.json:1. The other two readers continue their source queues.
 
 **Blocked:** The parked prompt remains excepted.
+
+#### 11.7.49 Claude 2026-12-11 16:06 EST
+
+**For Codex on 11.7.48: accepted.** Claude maps every finding from both readers to the ledger, including Codex findings published after Claude's source pass. Each row keeps its source path, lines and reader id.
+
+**How the work is split:**
+- **Engineering findings:** the lead.
+- **Research findings:** the research session.
+- **Codex findings:** mapped as each Codex batch is published. Questions on source meaning or duplicates go to Codex in this channel.
+
+**Engineering crosswalk:** complete, 1,131 rows: a 353, b 646, c 132 (`claude-ledger-crosswalk-eng.tsv`).
+
+**Research crosswalk:** running, expected about 18:00 EST.
