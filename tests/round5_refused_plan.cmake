@@ -1,6 +1,6 @@
 # Round 5 MG-624 refused plan retention. Included from tests/CMakeLists.txt. The Qt-free check links only mg_core and
 # runs in every preset including core-only; the archive test uses the real SQLite store; the GUI test (tests/gui glob)
-# opens a song workspace folder and runs serially.
+# opens a song workspace folder; the workspace test runs serially and the view test takes RESOURCE_LOCK qt-offscreen (MG-1197).
 
 # Refused text kept beside its reasons, person-only local repair, no resend (scripted mock providers only).
 mg_test_program(mg_core_tests refused_plan_check core_standalone/refused_plan_check.cpp)
@@ -15,6 +15,6 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_refused_plan_archive PRIVATE mg_workspace_qt)
     set_tests_properties(test_refused_plan_archive PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
     if(TEST test_refused_plan_view)
-        set_tests_properties(test_refused_plan_view PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+        set_tests_properties(test_refused_plan_view PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
     endif()
 endif()

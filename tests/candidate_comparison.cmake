@@ -40,9 +40,9 @@ target_link_libraries(audition_align_check PRIVATE mg_core)
 mg_apply_flags(audition_align_check)
 add_test(NAME core.audition_align COMMAND mg_core_tests audition_align_check)
 set_tests_properties(core.audition_align PROPERTIES PASS_REGULAR_EXPRESSION "audition_align_check: OK" TIMEOUT 300)
-# The A/B Qt test drives a transport (tests/gui glob adds the target): serial like the other transport suites.
+# The A/B Qt test drives a transport (tests/gui glob adds the target): lock qt-offscreen like the other studio-window suites (MG-1197).
 if(TEST test_ab_audition)
-  set_tests_properties(test_ab_audition PROPERTIES RUN_SERIAL TRUE)
+  set_tests_properties(test_ab_audition PROPERTIES RESOURCE_LOCK qt-offscreen)
 endif()
 
 # MG-501: loop region audition - hand-written tick and second boundaries across a tempo change (bar 9) and a meter
@@ -53,5 +53,5 @@ mg_apply_flags(loop_region_check)
 add_test(NAME core.loop_region COMMAND mg_core_tests loop_region_check)
 set_tests_properties(core.loop_region PROPERTIES PASS_REGULAR_EXPRESSION "loop_region_check: OK" TIMEOUT 300)
 if(TEST test_loop_region_audition)
-  set_tests_properties(test_loop_region_audition PROPERTIES RUN_SERIAL TRUE)
+  set_tests_properties(test_loop_region_audition PROPERTIES RESOURCE_LOCK qt-offscreen)
 endif()

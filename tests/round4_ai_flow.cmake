@@ -23,5 +23,5 @@ set_tests_properties(core.ai_activity PROPERTIES PASS_REGULAR_EXPRESSION "ai_act
 
 if(MIDIGENESIS_BUILD_QT AND TARGET test_ai_activity_view)
     # MG-595: starts a studio window over an on-disk song workspace.
-    set_tests_properties(test_ai_activity_view PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    set_tests_properties(test_ai_activity_view PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
 endif()
