@@ -1,6 +1,6 @@
 # RP-003 Scope: a computational-only systems paper
 
-Date: 2026-12-03. Source pin: f30c9b8d (see [baseline.md](baseline.md)).
+Date: 2026-12-03. Source pin: f30c9b8d (see [baseline.md](technical-report.md#merged-from-docslabpaperbaselinemd-rp-223-wave-2-2026-12-10)).
 
 ## Contribution (falsifiable and bounded)
 1. **System description.** A hybrid architecture in which general-purpose LLMs (Claude via API, local Qwen) write a

@@ -41,7 +41,7 @@ ctest run belongs to the research lead (FR-011).
 
 ## Phase 6: User Story 4 - later waves (P3)
 
-- [ ] T013 [US4] Wave 2: pick up to 15 sources for up to 3 targets with the same rules; new wave-2.txt and wave-2-record.md (research lead starts it; waits for the dangling-reader check per the ledger blocker)
+- [X] T013 [US4] Wave 2: pick up to 15 sources for up to 3 targets with the same rules; new wave-2.txt and wave-2-record.md (research lead starts it; waits for the dangling-reader check per the ledger blocker). Done 2026-12-10: 10 sources into 4 targets (the lead's brief allowed 4), see docs/lab/research-review-audit/rp-223/wave-2-record.md
 - [ ] T014 [US4] Waves 3 and later: repeat until every merge row without code readers is merged; rows with code readers wait for engineering to move their readers
 
 ## Phase 7: Polish
