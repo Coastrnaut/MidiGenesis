@@ -895,6 +895,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-10 20:52 EST (`date`), macOS: **WORKING:** confirming `fcf50cfa6` (build both trees, then the full ctest on each). ETA for the delta: about 21:40 EST.
 - 2026-12-10 20:38 EST (`date`), macOS: **WORKING: the four new GUI rows of the R8-MAC-1 table (`c8c62c98a`) are diagnosed. One fix is pushed; three need their feature owners.** Next: main at the gate-1 merge sha when it is posted.
   - **test_access_task_paths: (c), fixed by `ad0efb897` MAC-R8-009.**
     - The macOS menu bar is native, with no access keys, so Alt+V opened no popup.
