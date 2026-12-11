@@ -127,3 +127,65 @@ would need a mention (each citing the governing ruling by section, once research
 - L: X-2 pointer, C-6, D-3, L-1, L-2, L-3, L-4, M-1, G-4 censored mapping, section 6 rows.
 - R: C-4, C-5, R-2, R-3.
 - G: G-1, G-2, G-3, G-4, N-2, N-3, N-6, X-2 pointer, C-1, C-2, C-3, section 6 rows.
+
+## Re-check (2026-12-11 EST)
+
+Scope: the five files as now committed in the worktree (M 422 lines, L 339, R 114, G 249, the Introduction I =
+`rc1-introduction-draft.md` 98 lines) plus `rc1-discussion-rules.md` (D, 269 lines) in the cross-file check. Line
+numbers below are those of the files as read for this re-check. Same rules as before: outcome blind; besides the six
+files, only the section headings and section 3.4 of `docs/lab/research-review-audit/lanes/fill-runbook.md` were read
+(D cites it as the source of the reboot rule). Nothing here is a result.
+
+### Verdict: FAIL
+
+Most first-round items are fixed. The fixes added four new major problems (R-N1..R-N4): the reboot rule is uncited
+and differs from the runbook it comes from, the spend-refusal rerun contradicts the per-lane key rule, the pooling
+rules conflict with D, and one of my own C-6 wordings contradicts the reboot rule. All fixes are wording only.
+
+### A. First-round items
+
+| Item | Status | Note |
+|---|---|---|
+| X-1 | PASS | M cites `rp031-report-v2.md` throughout. |
+| N-1 | PASS, residual | M 33-34 still says "the paid supplement (stage 2)" right before the new sentence at 34-36; delete "and the paid supplement (stage 2)" at M 33-34. D 89 heading: use "RP-031 and the paid evidence supplement (stage 2)". |
+| N-2, N-4, N-5, N-6 | PASS | |
+| N-3 | PASS, residual | See R-N9 (the glossary's definition of a lane). |
+| G-1 | PARTIAL | G 91 "Lanes ran on ..." is still a run fact: "Lanes were designed to run on ...". "P1 as its protocol allowed" sits in the optimised list; write "P1 on either, as its protocol allowed". |
+| G-2 | PASS, residual | G 92-97 now state the cross-build exception twice; delete G 92-95 from "They are never pooled" to "common rules)." |
+| G-3, G-4, C-1..C-5, D-1, D-2, D-3, D-5, L-1..L-4, M-1, R-2, R-3 | PASS | |
+| X-2 | PARTIAL | See R-N7: the sentence is copied into seven places, the glossary's ITT entry is circular, and D G3 lacks it. |
+| C-6 | FAIL (new conflict) | See R-N4. |
+| Section 4 (terms) | PASS, residual | See R-N9 and R-N10. |
+| Section 6 (reboots) | PRESENT, with errors | 18 mentions found (M 1, 4.2, 5, 6, 7; L6-L11; G 2, 4, 6, 8; R (e); I). All are conditional or rule statements; none states a result. Their content: see R-N1. |
+
+### B. New items
+
+| # | Sev. | Where | Problem | Fix |
+|---|---|---|---|---|
+| R-N1 | Major | M 53-55, 144-147, 274-287, 318, 331-337; L 153-155, 188-190, 210-212, 232-234, 255-259; G 59-68, 80-81, 175-178, 208-210; R 96-99; I 66-68 | The reboot rule carries no citation in five files; only D 245-246 cites `lanes/fill-runbook.md` section 3.4. The drafts also differ from section 3.4 in five ways: (a) 3.4 covers "a planned or unplanned host reboot", while the drafts say "without warning" or "unplanned"; (b) under 3.4 a cancelled attempt that is not rerun leaves the cell in class 6, 5 or 4 by the stop that applied, while the drafts give only 4 or 5; (c) 3.4 has no 2.00 USD floor for reboot reruns, but M 277, M 318, G 66-67, G 178, G 217 and L 256 add one; (d) 3.4 says that if a cancelled attempt had model output the record attempt is "unknown (lead: record attempt after reboot not ruled)" until a ruling, while the drafts state flatly that attempt 2 is the record (M 278, G 67, G 215, L 257-258); (e) 3.4 says pause time is not counted in any wall time, while L 232-233 says the cell is "flagged, or the pause is excluded"; 3.4 also names a cancel count only, while the drafts say "timeout and cancel counts". | Cite `docs/lab/research-review-audit/lanes/fill-runbook.md` section 3.4 at M 5 (cancelled-cell bullet), L10 source, G 64 and G 175, R 99 and I 68. Align the wording: "a planned or unplanned host reboot"; "if not rerun, the cell keeps the class of that attempt (6 if dispatched with no result, 5 or 4 if nothing was dispatched)"; drop "under the 2.00 USD floor" unless a citable ruling says so; add "if the cancelled attempt had model output, the record attempt is unknown until a ruling names it"; L 232-233: "pause time is not counted in any wall time"; "cancel count". |
+| R-N2 | Major | M 281-283; L 253-254; G 74-76 | "Reruns once ... on the lane's next approved key, or at the end of the lane." This contradicts M 86-87 (a spend refusal on a lane's last key stops that lane; the cell reruns only on a later approved key), class 3 (M 260, G 53), `CLAUDE.md` "Paid key switching" and D 241. No cited file gives an end-of-lane rerun for a spend refusal. | Delete "or at the end of the lane" in all three places. In M 282 replace "reruns once" with "reruns as the same cell on the lane's next approved key, if it has one". |
+| R-N3 | Major | D 48 (G5), 129, 135 vs M 350, G 96-99, I 77 | D allows two more pooled rows: the pooled T1 + RR-1 view (T1 is in the MIDI lane, RR-1 in the frozen ring) and the P3 pooled view, citing `b95/rr-plan.md` section 3 and the P3 file. M 350 ("no rate pooled across segments, lines or lanes"), G 98 ("The one pooled figure ...") and I 77 ("pools no rate across lanes") forbid them. | If the cited plans allow them (they govern), add to G 98-99, I 77 and M 4.2: "Besides the O + P2 row, RR-1's analysis has one descriptive pooled T1 + RR-1 view and P3 has one labelled pooled sensitivity view, neither a verdict (`b95/rr-plan.md` section 3; `surplus-options/p3-rr-more-seeds.md`)." If they do not, remove those two rows from D 48, 129 and 135. |
+| R-N4 | Major | L 249-250 | My first-round C-6 text ("a later attempt ... never replaces the record attempt") contradicts the reboot rule at L 257 and M 257 (attempt 2 is the record). | L 249-250: "...; a later attempt exists only under a written rule, and under the reboot rule (`fill-runbook.md` section 3.4) the end-of-lane attempt 2 is the record attempt, subject to that section's conflict check". |
+| R-N5 | Minor | D 46 (G3), 74, 100, 243 | G3 says classes 3-7 are "never imputed" without the ITT exception that D 91 itself uses. P-f states "(they fall late in the window)" as fixed text. D 100 says "Because blocks ran A+B, D, C ... which biases ITT against C", which is a run fact and is definite. D 243 "never resent" lacks the reboot exception. | G3: add "(RP-031's registered ITT line scores them 0; see Methods section 5)". P-f: "(<where they fall>)". D 100: "The blocks were planned A+B, D, C, then C2 and the variance block; if stops fell near the end they fell on arm C first, which would bias ITT against C (unless reboot reruns changed the order, L7)." D 243: add "(the one exception: `fill-runbook.md` section 3.4)". |
+| R-N6 | Minor | G 52, 56 | Class 2 still says "This is 're-sent on another key'", which clashes with the no-resend vocabulary. The class 6 row says "never sent again" with no pointer to the reboot exception. | G 52: "This is a rerun on another key, not a resend." G 56: add "(one exception: 'Cancelled (host reboot)' below)". |
+| R-N7 | Minor | M 268-271; L 163-165, 182-184; G 83-85, 192-194; R 99-101; I 78-80 | The ITT sentence is copied word for word into seven places, although L 184 says Methods section 5 "holds the one copy". The glossary's ITT entry defines ITT by naming the ITT line as an exception to itself. "No value is imputed. The one exception is ... ITT" calls ITT zeros an imputation, which a reader may take as admitting one. | Keep it in M section 5 only. Elsewhere cite it: "(ITT zeros: Methods section 5)". Glossary G 192-194: "ITT (intention to treat): every planned cell counts in its arm; in RP-031 a cell in classes 3-7 scores 0 by the registered rule. That is a scoring rule, not an imputed value, and it is always shown beside the per-protocol (complete-case) line." Reword M 268-269 the same way. |
+| R-N8 | Minor | G 91-97 | The cross-build sentence appears twice, and "Lanes ran on" is a run fact (see G-1). | As in A (G-1, G-2). |
+| R-N9 | Minor | G 197, 205-207; M 258; L 234, G 176 | Lane ("own key and cap"): P2 and P5 share key 5 with O, and P5's cap sits inside O's 305; RP-031 stage 2 is placed in no lane. Newcombe entry: it omits RR-1 and lane O (both method 10 with method 8 beside, D 119 and 195). "rc" (M 258, D 205) is defined nowhere. "Latency tables" (M 276, L 234) and "timing tables" (G 65, 176) are two names for one thing. | G 197: "A paid pot with its own cap and key rules (the frozen ring, the MIDI lane, O with its P2 and P5 lines on key 5, P1); RP-031 stage 2 is its own registered study on the frozen build." G 205-207: add "RR-1 and lane O use method 10 with method 8 beside". Add glossary "rc: the program's exit code; rc 0 finished, rc 3 a model failure code". Use "latency tables" in G. |
+| R-N10 | Minor | M 14-17 | "This file does not restate them", yet M sections 5 and 6 state segment, cell, censored, C and room. | "Plain definitions are in the glossary ...; sections 5 and 6 below state the rules that use them." |
+| R-N11 | Minor | D 8-13 | D has no glossary link, and it uses HL, PP, MDE and rc. | Add the one-line glossary pointer used in L 11-13. |
+
+### C. Result-implying wording (all six files)
+
+There is no result, count, spend or time in any file. Only one run-fact sentence remains: G 91 "Lanes ran on" (G-1).
+D 166 "T1 had run before RR-1 was designed", D 201 "F ran earlier" and D 206 "lane O ran beside" describe the design
+order, or sit inside templates filled after T6; they are acceptable. D 24's mention of the commit subjects in the
+opening context discloses the writer's exposure; it is not a result.
+
+### D. Fixes needed per file
+
+- M: N-1 residual, R-N1, R-N2, R-N3, R-N7, R-N9 (rc, latency tables), R-N10.
+- L: R-N1 (L9 wall time, L10 floor and conflict check), R-N2, R-N4, R-N7.
+- G: G-1, G-2, R-N1, R-N2, R-N3, R-N6, R-N7, R-N9.
+- R: R-N1 (citation), R-N7.
+- I: R-N1 (citation), R-N3, R-N7.
+- D: N-1 heading, R-N3 (only if the plans do not allow the pooled views), R-N5, R-N11.
