@@ -1,1 +1,1 @@
-last_fully_read docs/lab/paper/evidence/literature/candidates/scout-sys/C12-R3.json:158  next 45
+last_fully_read docs/lab/paper/evidence/literature/candidates/scout-sys/search-log.jsonl:39  next 47
