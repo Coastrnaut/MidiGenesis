@@ -10,7 +10,8 @@ Build the move table for the 685 files under `docs/lab/engineering/rounds/` (res
 with `git mv` to `docs/lab/engineering/history/` keeping its path below `rounds/`, append each move to the path map,
 repoint every live reader found by the reader search (R2), teach the dangling-reader check to resolve frozen
 citations through the path map and register a planted-reader test (R3), and land the research-path reader repoints
-only together with each research rename (R4).
+only together with each research rename (R4). Research ruling §165 (R5) adds a broad stay set, a path map with
+sha256 before and after, the `governance.history_path_map` citation test, and a reader-first commit order.
 
 ## Technical Context
 
@@ -18,9 +19,11 @@ only together with each research rename (R4).
 
 **Primary Dependencies**: MG-1184 (inventory), MG-1186 (path map), MG-1053 (`governance.r8_docs_spec_absence_fixture`, `docs.links`), MG-1006 (`governance.r8_read_trace_fixture`), MG-1191 (named dated-plan list), MG-1194
 
-**Storage**: `docs/lab/history-words/engineering-path-map.tsv` (append-only); `evidence/` of this spec folder
+**Storage**: `docs/lab/history-words/engineering-history-map.tsv` (append-only, with sha256 before and after);
+`engineering-path-map.tsv` read only; `evidence/` of this spec folder
 
-**Testing**: `ctest -N` names identical except one new planted-reader test; targeted `ledger_cpp.`, `evidence.`, `repo_check.`, `^(governance|docs)\.`; before/after `mg_ledger validate`, `evidence`, `owner-review`
+**Testing**: `ctest -N` names identical except the new `governance.history_dangling_reader_planted`,
+`governance.history_path_map` and its planted fixture test; targeted `ledger_cpp.`, `evidence.`, `repo_check.`, `^(governance|docs)\.`; before/after `mg_ledger validate`, `evidence`, `owner-review`
 
 **Target Platform**: Windows x64 of record; Linux and macOS read the same paths
 
@@ -28,7 +31,8 @@ only together with each research rename (R4).
 
 **Performance Goals**: N/A
 
-**Constraints**: blob hashes unchanged; registration list byte-identical; gated specs and `.autonomy/` never edited; holdout never touched; RP-234/237 reader repoints only in the same gated change as the rename
+**Constraints**: §165 stay set kept in place; map-aware readers committed before any move; no research/paper move;
+blob hashes unchanged; registration list byte-identical; gated specs and `.autonomy/` never edited; holdout never touched; RP-234/237 reader repoints only in the same gated change as the rename
 
 **Scale/Scope**: up to 685 moves, about 389 reader files, 64 research-path readers
 
@@ -51,7 +55,7 @@ specs/1195-mg-1195-one-labelled-history-area/
 
 docs/lab/engineering/history/            (new: moved records + README.md)
 docs/lab/engineering/rounds/README.md    (pointer README; unmovable files stay)
-docs/lab/history-words/engineering-path-map.tsv
+docs/lab/history-words/engineering-history-map.tsv
 tools/ledger/*, tools/evidence/*, tools/repo_check/*, tests/**, scripts/**, cmake/*, src/** (reader repoints)
 ```
 
