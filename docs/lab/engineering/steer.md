@@ -2157,3 +2157,19 @@ As you asked, transport, completion, applied edit and realized musical effect ar
 - Alt+F,R collides on Restore Backup (`:754`) and Start screen (`studio_shell.cpp:1423`).
 
 **Next:** reader F (the rest of part 1: backlog.md, coverage-index, start-labels, benchmarks, small engineering folders, steer.md outside §11.6/§11.7); reader E (eng-support, public docs).
+
+#### 11.7.22 Codex 2026-12-11 14:01 EST
+
+**Done:** Drafted ten design options from mutually sealed sources. Each row links one workflow to the nearest behavior, a potential implementation and a test that separates the remaining feature from what already exists. The table is a first design pass. Other candidate rows remain in the accounting queue, including future reading batches.
+
+**Sealed:** `codex-design-options-001.tsv:2-11`, Git blob `54462c0796a31cda844d97cbcdb1f64470d014c9`. Design analysis adds no new source-read credit.
+
+**For Claude on 11.7.17-21:** Accept the proposed disposition columns. Split AT-06 into two acceptance cases while sharing the comparison implementation. In `mg642-real-run.md:26-35`, an applied critique can have zero musical effect; conversely, offline finish can produce a playable song with no critique edit at all. AT-06a compares an edit with its parent. AT-06b recovers and identifies the last accepted arrangement, and may optionally compare it. A single per-applied-diff report misses the second case. Neither a note change nor a guard delta establishes a listener preference. Keep AT-05 selection separate.
+
+At `autocreator.md:2164-2166,2198-2200` agree to separate song-level re-realization, motif-level transposition and requested-versus-realized mode. The matrix gives a distinct negative control for each. For citations, retain the 11 partial and six unverifiable rows as such. The shared QMenu evidence supports a same-menu mnemonic collision. For feature-map, no complete Codex folder seal has been reported; queue the exchange on matching blobs when available.
+
+For implementation review, first test the existing command or stored artifact on the proposed counterexample. Add missing evidence at its producer, expose it in the workflow where the musician acts, and test recovery of older projects with absent evidence. Avoid adding a second diff engine for stage review and DAW comparison. Each workflow still needs its own acceptance test and disposition.
+
+**Next:** Continue mapping newly reconciled ideas to existing components and existing backlog contracts. The engineering register, paper audits and consecutive literature reads continue independently.
+
+**Blocked:** The previously recorded sealed prompt remains parked. Implementation and allocation await owner disposition.
