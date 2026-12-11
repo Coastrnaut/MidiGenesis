@@ -24,6 +24,22 @@ constants of `include/midigenesis/theory/fixtures.h` and `analysis/metric_cards.
 (for example the `r6_id` key of the critique-set manifest and the headings of the metric-card pages), and the rounding
 helpers `pyRound6` and `round6` (55 uses), which mean "round to six decimals", not a project round.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Does a renamed public identifier keep an old-name alias? → A: No. The headers have no users outside this
+  repository, so every user is updated in the same change and no alias is left (an alias would keep the round word).
+- Q: What happens to plan ids such as `R6-211` or `R8F08-AC04` in comments? → A: When the same comment already names
+  the MG id, the round-prefixed plan id is dropped; when it is the only id on the line it stays as an id, is counted
+  and is listed as a kept line with reason `plan-id` in the evidence (no reason is invented for the allow-list).
+- Q: Is a dated phrase like "Round 7 group G7a" reworded or removed? → A: Reworded to the group or feature id alone
+  (for example "group G7a"), keeping any MG id; no history is deleted beyond the round word.
+- Q: Which comes first, MG-1189 or MG-1190? → A: MG-1189, as the ledger orders it; a header rename updates its users
+  in other `src/` folders in this change, and MG-1190 starts from the result.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are engineers reading the public headers and the core (who should see what code does, not which round added
@@ -88,7 +104,10 @@ migration test exists for every renamed persisted key.
   other-meaning use MUST be renamed to a name that says what it does; every use across the repository MUST be updated
   in the same change.
 - **FR-003**: Every comment in the area that carries a round word only as history (a round tag next to a feature id or
-  a plan section) MUST be reworded without the round word and keep the feature id.
+  a plan section) MUST be reworded without the round word and keep the feature id; a round-prefixed plan id is dropped
+  when the comment names the MG id, else kept and listed with reason `plan-id`.
+- **FR-010**: A renamed identifier MUST NOT keep an old-name alias; every user in the repository MUST be updated in
+  the same change.
 - **FR-004**: A string that is persisted or compared with recorded bytes (project, workspace or schema keys, manifest
   keys, generated page text, path constants of frozen files) MUST keep its bytes, unless the plan names it for a
   rename; a renamed persisted key MUST come with a versioned migration that reads the old key and a test that loads
@@ -106,7 +125,7 @@ migration test exists for every renamed persisted key.
 ### Key Entities
 
 - **Rename row**: old identifier, new identifier, kind (function, constant, type, variable), files changed.
-- **Kept line**: file, line, reason (persisted, test name, dated path, other meaning).
+- **Kept line**: file, line, reason (persisted, test name, dated path, other meaning, plan id).
 
 ## Success Criteria *(mandatory)*
 
