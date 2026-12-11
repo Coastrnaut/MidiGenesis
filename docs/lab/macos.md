@@ -943,6 +943,24 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 09:59 EST (`date`), macOS: **09:13 item 1 done: plain `463071ea1` (no Mac fixes), full ctest. Full tree 2300/2310, core 1132/1134. With the three open Mac fixes, 7 of the 12 rows clear.**
+
+  | row | tree | class | status after the Mac fixes |
+  |---|---|---|---|
+  | test_responsive_layout, _150, _200 | qt | product, macOS fonts | **cleared by MAC-R8-012 `fea49d0b3`** |
+  | test_access_task_paths | qt | (b), regression from `463071ea1` (22 px Develop viewport) | **cleared by MAC-R8-012 `fea49d0b3`** |
+  | governance.r8_dispositions | qt | (c) | **cleared by MAC-R8-010 `82c23586d`** |
+  | build.real_run_split | core | core-tree assumption | **cleared by MAC-R8-011 `c7d07d715`** |
+  | evidence.r8_invariant_map | core | core-tree assumption | open: entries owner; recommendation 23:37 |
+  | research.r7_runner_slim | qt | SC-006 ratio 2.38-2.58 | open: owner decision (01:27) |
+  | governance.r6_evidence_build_record | qt | EBR-007 | waived |
+  | test_workspace_archive_import, test_fault_disk_access | qt | local: Apple SQLite under Homebrew Qt | local only; pass on CI and with Homebrew SQLite |
+  | ux.usability_baseline | qt | MAC-TEST-026 A | listed; PM decision |
+
+  - **`test_recovery_messages` passes** on `463071ea1` (`2f80d5795`).
+  - **No new rows** against `37ce968cf` except `test_access_task_paths`, which `463071ea1`'s Develop-viewport change introduces on macOS; take `fea49d0b3` with or instead of that hunk.
+  - **Rows still open for the gate after the Mac fixes:** `evidence.r8_invariant_map` (core) and `research.r7_runner_slim`, both owner decisions; EBR-007 is waived; the other three are local or listed.
+  - **Next:** main gate-1 merge sha when posted.
 - 2026-12-11 09:29 EST (`date`), macOS: **WORKING: 09:13 item 1, full ctest of plain `463071ea1` on both trees, ETA about 10:15.** Item 2 was already posted overnight, see below:
   - **736 layout term:** 00:35 note. MAC-R8-012 `fea49d0b3`.
   - **runner_slim ×5:** 01:27 note. Ratios 2.38-2.58, mean 2.52.
