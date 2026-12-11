@@ -11,6 +11,7 @@
 | `gen.metric_leak` | a guard-family metric is computed during the call | same; message names the family; no metric value returned |
 | `gen.guard_list_invalid` | guard-family list missing, unreadable, hash mismatch, malformed, unsorted, duplicate or unknown family | GEN route stops before any provider is built: exit 2, 0 sends |
 | `gen.hidden_constraint` | a tool's declared constraint id is missing from the shared facts or its text differs | census check fails (exit 3 from `gen-census`, test failure); a run whose census fails does not start |
+| `gen.guard_nested` | a second guard scope is opened while one is active (programming error; never reached by the route) | the inner scope is refused; test-only |
 
 Check order before a call: other cell, stale, hidden state, declared side effect; then the handler runs under the
 guard; violations are reported in the order recorded, the first one gives the code.
