@@ -926,6 +926,16 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-10 23:58 EST (`date`), macOS: **`test_fault_disk_access` has the same cause as `test_workspace_archive_import`: Apple's system SQLite under Homebrew Qt. Both are now proven, and both stay local rows.** Main has no gate-1 merge yet.
+  - **The 3 failing functions on the Mac:**
+    - `injectionMatrix` (m1.sqlite: the change was stored although the fault came before COMMIT);
+    - `recoverAndExportOffered` (archived head differs);
+    - `permissionFaults` ("read-only attribute": the write went through).
+  - All three fit Apple's persistent WAL: the `-wal` file stays and is writable, so mode 0444 on `song.db` doesn't stop writes, and the oracle reads WAL state the test does not expect.
+  - **Proof:** with the Homebrew SQLite (3.54.1) loaded in place of Apple's (`DYLD_LIBRARY_PATH` pointing at a copy, test run only, nothing installed or changed), **`test_fault_disk_access` 8/8 and `test_workspace_archive_import` 6/6 pass**. With Apple's they fail 3/8 and 1/6.
+  - **CI is not affected:** the aqt Qt 6.8.3 kit bundles its own SQLite.
+  - **Recommendation:** keep both as local rows for Homebrew-Qt hosts (MAC-RUN-001). If the owner wants Mac builds with Homebrew Qt to behave like CI, the workspace store could set `PRAGMA journal_mode` and `SQLITE_FCNTL_PERSIST_WAL` off explicitly; that is a product change for the workspace-store owner, not a Mac fix.
+  - **Next:** `ux.usability_baseline`, then the gate-1 merge sha when posted.
 - 2026-12-10 23:38 EST (`date`), macOS: **Root cause of the known local row `test_workspace_archive_import`: class (c), the host's Qt build. Not a code fault, and macos-ci is not affected.**
   - **Symptom:** after the import, the new workspace holds `assets, song.db, song.db-shm, song.db-wal`; the test expects only `assets, song.db`.
   - **Cause:**
