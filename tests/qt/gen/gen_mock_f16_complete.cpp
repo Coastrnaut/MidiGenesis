@@ -64,7 +64,10 @@ private slots:
         QFile::remove(path("tokens/protected-roots.txt"));
         mgrv::testing::setBuildTokenDir(path("tokens"));
     }
-    void cleanup() { mgrv::testing::setBuildTokenDir(std::nullopt); }
+    void cleanup() {
+        mgrv::testing::setBuildTokenDir(std::nullopt);
+        mgrv::testing::plantGenTools({});
+    }
 
     // (a) gen_f16: complete 16/16, N <= 3, nothing sent, through the fullsong entry (exit 0).
     void completeRun() {
@@ -243,6 +246,46 @@ private slots:
         QCOMPARE(rows.front().outputBytes, static_cast<std::int64_t>(out.content.size()));
         QCOMPARE(rows.front().outputKept.size(), orch::kGenReceiptKeepBytes);
         QVERIFY(orch::replayReceipts(rows, tools, store, 16384).ok());
+    }
+
+    // T019 (FR-008/FR-009): the real GEN route of fullsong writes one receipt per tool call and its snapshot.
+    void realRouteReceipts() {
+        mgrv::testing::plantGenTools([](const std::string&) {
+            Json s = Json::object();
+            s["type"] = "object";
+            s["properties"] = Json::object();
+            s["required"] = Json::array();
+            s["additionalProperties"] = false;
+            ai::ClientTool t{{"song_summary", "Planted song summary (read only).", s, true}, [](const Json&) { return ai::ToolOutcome{true, "{\"bars\":8}"}; }};
+            t.identity = {"harness", "song_summary", 1, "read", "validated_snapshot"};
+            return std::vector<ai::ClientTool>{t};
+        });
+        const QString out = path("real-route");
+        const int rc = mgrv::run(QStringList{"real_validation", "fullsong", "--provider", "local", "--model", "fake-local-model", "--mock", "yes", "--variant",
+                                             "tool_use", "--windows", "first-window-per-track", "--repairs", "0", "--critique", "0", "--out", out, "--work",
+                                             path("real-route-work"), "--spend-file", path("real-route.jsonl"), "--tool-subset", "gen-t"} +
+                                 guardArgs());
+        mgrv::testing::plantGenTools({});
+        QCOMPARE(rc, 0);
+        const Json g = readJson(out + "/result.json")["gen"];
+        QVERIFY(g["receipt_count"].isNull());
+        const auto rows = orch::readReceipts(fsPath(out) / orch::kGenToolResultLog);
+        QVERIFY(rows.ok());
+        std::map<std::string, int> perWindow;
+        for (const auto& r : rows.value()) {
+            ++perWindow[r.window];
+            QCOMPARE(QString::fromStdString(r.tool), QString("song_summary"));
+            QVERIFY(QFile::exists(out + "/gen-snapshots/" + QString::fromStdString(r.snapshotSha256) + ".json"));
+        }
+        int total = 0;
+        for (const auto& w : g["windows"].asArray()) {
+            QCOMPARE(perWindow[w["id"].asString()], static_cast<int>(w["tool_calls"].asInt()));
+            total += static_cast<int>(w["tool_calls"].asInt());
+        }
+        QVERIFY(total > 0);
+        QCOMPARE(static_cast<int>(rows.value().size()), total);
+        const auto c = mgrv::transportSpy();  // scripted adapters only: no transport, no host lookup, no network object
+        QVERIFY(c.transportAttempts == 0 && c.hostLookups == 0 && c.networkObjects == 0);
     }
 
     // US3 (f) no row holds a key, credential, header or transcript text.

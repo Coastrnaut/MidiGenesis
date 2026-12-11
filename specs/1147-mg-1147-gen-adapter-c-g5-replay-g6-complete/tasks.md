@@ -11,7 +11,7 @@ spy 0; prune out/r6-holdout from any search.
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the SC-005 baseline: run the existing fullsong, `core.final_turn`, `core.role_tool_use` and `cli.studio.toolsafety*` tests on the branch before changes (through the test token) and note the pass list in specs/1147-mg-1147-gen-adapter-c-g5-replay-g6-complete/quickstart.md
+- [X] T001 Record the SC-005 baseline: run the existing fullsong, `core.final_turn`, `core.role_tool_use` and `cli.studio.toolsafety*` tests on the branch before changes (through the test token) and note the pass list in specs/1147-mg-1147-gen-adapter-c-g5-replay-g6-complete/quickstart.md
 - [X] T002 [P] Create the two disjoint fixture sets tests/fixtures/mg1147/set-a/ and tests/fixtures/mg1147/set-b/: 16 F16 window snapshots each (MG-1146 validated-snapshot format), the scripted call arguments and seeds; no snapshot revision hash shared between the sets (FR-003); add tests/fixtures/mg1147/README.md stating provenance (synthetic, hand-made, no copied music)
 
 ## Phase 2: Foundational
@@ -52,9 +52,9 @@ spy 0; prune out/r6-holdout from any search.
 
 ## Phase 6: Polish and cross-cutting
 
-- [ ] T016 Run, through the build and test tokens at below-normal priority with `-j 8` and `--timeout 900`: the Release build, `^gen\.(replay_no_cache|mock_f16_complete)$`, the T001 baseline list (SC-005, must still pass unchanged), `^(governance|docs)\.`, and the CLI/fullsong suites touched; record results in specs/1147-mg-1147-gen-adapter-c-g5-replay-g6-complete/quickstart.md
+- [X] T016 Run, through the build and test tokens at below-normal priority with `-j 8` and `--timeout 900`: the Release build, `^gen\.(replay_no_cache|mock_f16_complete)$`, the T001 baseline list (SC-005, must still pass unchanged), `^(governance|docs)\.`, and the CLI/fullsong suites touched; record results in specs/1147-mg-1147-gen-adapter-c-g5-replay-g6-complete/quickstart.md
 - [X] T017 Confirm the Qt-free rule: the new orchestration sources include no Qt header (configure-time mg_core link check and `governance.qt_free_core` pass)
-- [ ] T018 Run /speckit-converge and append any unbuilt work to this file
+- [X] T018 Run /speckit-converge and append any unbuilt work to this file
 
 ## Dependencies
 
@@ -73,3 +73,7 @@ spy 0; prune out/r6-holdout from any search.
 
 MVP = US1 (replay with no cache) on hand-written receipts, then US2 (mock F16 verdict), then US3 (receipts) which
 closes the end-to-end replay case. One commit per task group; the feature is recorded only from a batch gate.
+
+## Phase 7: Convergence
+
+- [X] T019 Write one receipt row per GEN tool call (delivered or refused) on the real GEN route of `fullsong --tool-subset gen-t` into the run's tool-result log, store each window's validated snapshot in `gen-snapshots/`, and fail the run with `gen.receipt_count` naming the window when the receipt count differs from the window's tool-call count, in tests/tools/real_validation.cpp per FR-008, FR-009 (partial)

@@ -3041,17 +3041,75 @@ int cmdFullSong(const Args& a) {
         o.extraWindowTools = [](const ws::Snapshot& b, const orch::StudyWindow& w, const orch::IngestScope& scope) {
             return windowTools(registry, std::make_shared<const Composition>(b.envelope.score), w, scope);
         };
+    // MG-1147 (G7): receipts of the GEN route (run folder, per-window call counts in window order).
+    struct GenRouteReceipts {
+        std::filesystem::path run;
+        std::mutex m;
+        int next = 0;
+        std::map<std::string, int> calls, builds;
+        std::vector<std::string> order;
+    };
+    auto genReceipts = std::make_shared<GenRouteReceipts>();
+    genReceipts->run = std::filesystem::path(outDir.toStdWString());
     if (gen) {  // MG-1145: the turn bound and the result-byte bound of the GEN route
         o.toolLoop.maxIterations = gen->caps.turnBound;
         o.toolLoop.resultBoundBytes = static_cast<std::size_t>(gen->caps.resultBytes);
         // MG-1146: the guarded read-only set over the job's validated snapshot; one worker, so the process-wide guard
         // scope of a call never sees another window job's writes.
         const std::set<std::string> denied = gen->deniedFamilies;
-        o.windowToolSet = [denied](const ws::Snapshot& b, const orch::StudyWindow& w, const orch::IngestScope& scope) {
-            auto all = genArmTools(genWindowContext(std::make_shared<const Composition>(b.envelope.score), b.revision.envelopeHash, w), w, scope, denied);
+        const std::size_t bound = static_cast<std::size_t>(gen->caps.resultBytes);
+        o.windowToolSet = [denied, bound, genReceipts](const ws::Snapshot& b, const orch::StudyWindow& w, const orch::IngestScope& scope) {
+            auto ctx = genWindowContext(std::make_shared<const Composition>(b.envelope.score), b.revision.envelopeHash, w);
+            auto all = genArmTools(ctx, w, scope, denied);
+            // MG-1147 (G7): the exact validated snapshot goes to the run's snapshot store; every call writes one receipt.
+            Json snap = Json::object();
+            snap["cell_id"] = ctx->snapshot->cellId;
+            snap["window"] = w.key;
+            snap["window_index"] = w.index;
+            snap["revision_hash"] = ctx->snapshot->revisionHash;
+            snap["shared_facts"] = ctx->snapshot->sharedFacts;
+            snap["score"] = toJson(*ctx->snapshot->score);
+            const std::string snapBytes = snap.dump();
+            auto sha = orch::GenSnapshotStore(genReceipts->run).put(snapBytes);
+            int attempt = 0;
+            {
+                std::lock_guard<std::mutex> lk(genReceipts->m);
+                attempt = genReceipts->builds[w.key]++;
+                genReceipts->calls.emplace(w.key, 0);
+                if (std::find(genReceipts->order.begin(), genReceipts->order.end(), w.key) == genReceipts->order.end()) genReceipts->order.push_back(w.key);
+            }
             std::vector<ai::ClientTool> offered;  // a tool the census lists not offerable is never offered on the run
-            for (auto& t : all)
-                if (ai::genNotOfferableReason(t).empty()) offered.push_back(std::move(t));
+            for (auto& t : all) {
+                if (!ai::genNotOfferableReason(t).empty()) continue;
+                auto inner = t.handler;
+                const std::string schema = hexSha256(QByteArray::fromStdString(t.definition.inputSchema.dump()));
+                const std::string digest = ai::handlerDigest(t.identity.source, t.identity.handlerEntry, t.identity.behaviourVersion);
+                const std::string name = t.definition.name, cell = ctx->snapshot->cellId, snapSha = sha.ok() ? sha.value() : std::string();
+                t.handler = [inner, schema, digest, name, cell, snapSha, attempt, bound, key = w.key, rec = genReceipts](const Json& in) {
+                    const ai::ToolOutcome out = inner(in);
+                    orch::GenReceipt r;
+                    {
+                        std::lock_guard<std::mutex> lk(rec->m);
+                        r.order = ++rec->next;
+                        ++rec->calls[key];
+                    }
+                    r.cell = cell;
+                    r.window = key;
+                    r.attempt = attempt;
+                    r.requestIndex = 0;  // not known inside the workflow's loop on this route (divergence note)
+                    r.tool = name;
+                    r.callId = "call-" + std::to_string(r.order);
+                    r.schemaSha256 = schema;
+                    r.handlerDigest = digest;
+                    r.snapshotSha256 = snapSha;
+                    r.argsJson = in.dump();
+                    r.argsSha256 = hexSha256(QByteArray::fromStdString(r.argsJson));
+                    r = orch::dispatchOutcome(std::move(r), out, bound);
+                    (void)orch::appendReceipt(rec->run / orch::kGenToolResultLog, r);
+                    return out;
+                };
+                offered.push_back(std::move(t));
+            }
             return offered;
         };
         o.workers = 1;
@@ -3137,12 +3195,38 @@ int cmdFullSong(const Args& a) {
     out["wire"] = wireSummary(*cb.wire);
     out["wire_log_totals"] = wireLogTotals(cb.wire->wireLog);
     out["checkpoint"] = checkpointSummary(checkpoint);
-    bool genCapBeforeFirstSend = false;
+    bool genCapBeforeFirstSend = false, genReceiptMismatch = false;
     if (gen) {  // MG-1145: the gate's refusals are the stop reasons of their attempts
         std::lock_guard<std::mutex> lk(g_genRun.m);
         Json refusals = Json::array();
         for (const auto& c : g_genRun.refusals) refusals.push(Json(c));
         genRecord["refusals"] = refusals;
+        // MG-1147 (FR-009): receipts per window against the calls made; a mismatch fails the run (exit 5).
+        std::vector<std::pair<std::string, int>> perWindow;
+        Json wins = Json::array();
+        int total = 0;
+        {
+            std::lock_guard<std::mutex> lk2(genReceipts->m);
+            for (const auto& k : genReceipts->order) {
+                perWindow.push_back({k, genReceipts->calls[k]});
+                total += genReceipts->calls[k];
+                Json wj = Json::object();
+                wj["id"] = k;
+                wj["tool_calls"] = genReceipts->calls[k];
+                wins.push(wj);
+            }
+        }
+        genRecord["windows"] = wins;
+        auto rows = orch::readReceipts(genReceipts->run / orch::kGenToolResultLog);
+        std::optional<std::string> countIssue;
+        if (total > 0 && !rows.ok()) countIssue = "gen.receipt_count: the tool-result log cannot be read";
+        else countIssue = orch::checkReceiptCounts(rows.ok() ? rows.value() : std::vector<orch::GenReceipt>{}, perWindow);
+        if (!countIssue && r.ok() && r.value().toolCalls != total)
+            countIssue = "gen.receipt_count: " + std::to_string(total) + " receipts for " + std::to_string(r.value().toolCalls) + " tool calls";
+        if (countIssue) {
+            genRecord["receipt_count"] = *countIssue;
+            genReceiptMismatch = true;
+        }
         out["gen"] = genRecord;
         genCapBeforeFirstSend = !g_genRun.refusals.empty() && g_genRun.refusals.front() == "gen.cap_exceeded" && g_genRun.adapterSendsAtFirstRefusal == 0;
     }
@@ -3150,6 +3234,7 @@ int cmdFullSong(const Args& a) {
     writeFile(QDir(outDir).filePath("result.json"), text);
     std::printf("%s\n", text.c_str());
     if (genCapBeforeFirstSend) return 7;
+    if (genReceiptMismatch) return 5;
     return r.ok() && !cb.wire->halted ? 0 : 3;
 }
 

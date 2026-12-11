@@ -103,3 +103,9 @@ per-window tool-call log, "tools" means offered, not used); MG-1145/1146 specs (
   CLI entry points live in real_validation; the replay, receipt and verdict logic they call is Qt-free in mg_core.
 - The dispatch seam (`GenDispatchHooks::beforeHandler`) lives in `orch::GenDispatcher` (gen_replay.cpp), the GEN
   dispatch of the mock F16 route, not in full_song_workflow.cpp; there is no memo table anywhere in it.
+- T019 (converge): on the real GEN route (`fullsong --tool-subset gen-t`, MG-1145/1146 harness tools inside the
+  workflow's tool loop) each tool handler is wrapped to write its receipt; the snapshot stored is the window job's
+  validated snapshot (cell, window, revision hash, shared facts and the score as JSON). The workflow's loop does not
+  expose its provider-call index or the provider's tool-use id to the handler, so on this route `request_index` is 0 and
+  `call_id` is `call-<order>`; `attempt` counts the window's tool-set builds. Counts are checked per window against the
+  calls the wrapper saw and in total against the report's `tool_calls`; a mismatch sets `gen.receipt_count` and exit 5.
