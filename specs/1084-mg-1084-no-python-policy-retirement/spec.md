@@ -158,6 +158,8 @@ named in the retirement record.
   core-test-release) MUST pass with no Python interpreter on PATH and `Python3_EXECUTABLE` unset; the gate log records
   the PATH used.
 - **FR-009**: The check MUST run without Python, offline, read only the tracked tree, and never walk holdout paths.
+  The tree test `governance.r8_no_python` MUST be registered only in the change where it passes on the tree (after
+  every predecessor retirement); the self-test may land earlier.
 - **FR-010**: This feature MUST NOT delete research-owned files, frozen records or spec folders; it MUST NOT edit gated
   spec folders, `.autonomy/`, `tools/ledger/repath.cpp` or the registration list.
 - **FR-011**: The MG-1082 Python census (`governance.r8_python_census`) and this policy MUST agree: every census row
@@ -169,7 +171,7 @@ named in the retirement record.
 - **Historical entry**: path, sha256, spec folder, reason.
 - **Retirement row**: file, line, removed text, last commit, reason, keeping test.
 - **Finding**: kind (`python-file`, `python-test`, `unapproved-exception`, `stale-exception`, `historical-changed`,
-  `historical-active`, `census-mismatch`), path or test name.
+  `historical-active`, `census-mismatch`, `retirement-invalid`), path or test name.
 
 ## Success Criteria *(mandatory)*
 

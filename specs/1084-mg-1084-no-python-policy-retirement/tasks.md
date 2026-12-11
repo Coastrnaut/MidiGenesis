@@ -39,12 +39,14 @@ build and test tokens. Holdout paths are never listed or walked. Never edit gate
 
 ## Phase 6: Polish
 
-- [ ] T011 Build Release; run through the test token `ctest -R "^(governance|docs)\.|^repo_check\."` and the tests of touched `tests/` folders; all pass
+- [ ] T011 Build Release; confirm the check reads only its input files and finishes in under 10 s on the tree (plan performance goal); run through the test token `ctest -R "^(governance|docs)\.|^repo_check\."` and the tests of touched `tests/` folders; all pass
 - [ ] T012 Run the gate (configure, build-release, test-release, core-configure, core-build-release, core-test-release) with Python removed from PATH and `Python3_EXECUTABLE` unset; record the PATH in the gate log (FR-008); write quickstart results to `evidence/quickstart.txt`
 
 ## Dependencies
 
-T001-T002 before T003. T003 before T004-T006. US1 and US2 share `python_policy.cpp` (sequential). T007-T010 only after
+T001-T002 before T003. T003 before T004-T006. `governance.r8_no_python_selftest` may land first; register
+`governance.r8_no_python` (T005) only in the change where it passes on the tree, so main never carries a failing
+test (FR-009). US1 and US2 share `python_policy.cpp` (sequential). T007-T010 only after
 `governance.r8_no_python` passes on the real tree. T011-T012 last.
 
 ## Parallel opportunities
