@@ -474,6 +474,15 @@
         "resources_manifest.cmake"
       ],
       "reason": "Round 8 group G5 drivers (MG-1018 resources digests and manifest refusals; MG-1019 corpus registry refusal; MG-1020 installed-tree run). Each counts its cases or checks, collects every problem and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any failed; only a run where every case passed prints its summary as the last line (`<driver>: OK (...)` with the counts), which is the pass pattern."
+    },
+    {
+      "id": "r8-s2-ne6-token-bound",
+      "programs": [
+        "mg_ne6_test.exe",
+        "check.cmake",
+        "refusals.cmake"
+      ],
+      "reason": "Round 8 group S2 (MG-1150/1151 ne6 driver cases; MG-1153 token-bound check and refusals). mg_ne6_test runs one named case, counts failed checks and returns non-zero when any check failed (77 when the case is skipped in a quiet window); its pass line is printed only after every check passed. The token_bound drivers compare each case's exit code and output and end with message(FATAL_ERROR) when any case differs; only a fully passing run prints the summary line that is the pass pattern."
     }
   ]
 }

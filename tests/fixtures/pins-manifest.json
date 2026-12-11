@@ -28,6 +28,41 @@
       "why": "MG-1088 (Round 8 F22-1) DAW report fixtures: each run directory's inputs/manifest.json names the SHA-256 of its hand-made odd_meter.mid, which mg_repo_check daw-reaper-reports verifies before comparing; provenance of test input, not an output pin"
     },
     {
+      "glob": "tests/oracles/ne5/contract/*",
+      "class": "input",
+      "why": "MG-1148 (Round 8 NE5-A) independent endpoint oracle contract: manifest.sha256 pins the hand-made contract fixtures; provenance of test input checked by the ne5 tests, not an output pin"
+    },
+    {
+      "glob": "tests/oracles/ne5/Q10LineageReceipts.cmake",
+      "class": "input",
+      "why": "MG-1149 (Round 8 NE5-B) lineage receipts driver: the literals are the SHA-256 of synthetic Q10 fixture files it checks before running; provenance of test input, not an output pin"
+    },
+    {
+      "glob": "tests/oracles/ne5/q10/*",
+      "class": "input",
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures: manifest.sha256 and expected.tsv carry the hashes of hand-made answers, wire and receipt records; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "glob": "tests/oracles/ne5/q10/*/*",
+      "class": "input",
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 lineage fixtures (inputs/SOURCE.md, planted/ swap file); test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "glob": "tests/oracles/ne5/q10/cases/*/*",
+      "class": "input",
+      "why": "MG-1149 (Round 8 NE5-B) synthetic Q10 case records: answers, wire and receipt lines carry made-up request and body hashes as record fields; test input checked by ne5.lineage_receipts, not an output pin"
+    },
+    {
+      "glob": "tests/evidence/token_bound/fixtures/*",
+      "class": "input",
+      "why": "MG-1153 (Round 8) token-bound fixtures: the ended-lane table and expected report carry the hashes of synthetic lane logs; test input checked by evidence.r8_token_bound, not an output pin"
+    },
+    {
+      "glob": "tests/evidence/ne6/ne6_test.cpp",
+      "class": "input",
+      "why": "MG-1151 (Round 8 NE6-B) the operator-scan case pins the SHA-256 of the checked-in fixture tests/fixtures/ne6/q-fields.txt it reads; provenance of test input, not an output pin"
+    },
+    {
       "glob": "tests/oracles/stats_methods/contract/*",
       "class": "input",
       "why": "MG-1047 (Round 8 F34) independent statistics oracle contract: manifest.sha256 pins the hand-written goldens, planted and invalid case files; provenance of test input checked by oracle.stats_methods_contract, not an output pin"
