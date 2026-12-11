@@ -1,113 +1,70 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Plain identifiers in the rest of src/
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `specs/r8-1187-1196` (spec folder `specs/1190-mg-1190-plain-identifiers-in-the-rest-of-src`) | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1190-mg-1190-plain-identifiers-in-the-rest-of-src/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Apply MG-1189's comment rules (its contract `comment-rules.md`) to every other `src/` folder, reword history phrases in
+command help (about 12 help and description strings in `src/cli/studio`) and regenerate the command catalog page,
+keep schema ids, record labels and generated-page text byte-identical, list kept lines, add `round4` to the
+other-meaning list, and lower the ratchet. Command, option and MCP tool names do not change (research R1).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 comments and help strings, CMake comments under `src/`; no logic change
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-1189 (rules, other-meaning list, kept-line format), MG-1184/MG-1185 (inventory, check, ratchet), MG-1030 (command layout)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: `docs/lab/history-words/engineering-other-meanings.txt` (`round4(` added), `engineering-ratchet.tsv` (`src` row lowered), `docs/lab/reference/cli/command-catalog.md` (regenerated)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: Release build; `ctest -N` lists identical; command-name lists identical; targeted `cli.`, `mcp.`, `studio`, GUI (offscreen) and `^(governance|docs)\.` tests including the catalog check
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS CI build the same sources
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: wording cleanup in applications and libraries
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: N/A
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: command, option and tool names unchanged; schema ids and persisted labels unchanged; Windows outputs byte-identical apart from the catalog page
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 356 lines in 165 files; most in `src/cli` (144) and `src/orchestration` (115), then `src/gui` (37), `src/mgl` (20)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| II Deterministic core | PASS | no logic change; persisted strings kept |
+| III Modular engines, safe integrations | PASS | provider and MCP code only lose comment wording; no behaviour change |
+| V Test-first evidence | PASS | before lists captured ahead of edits |
+| VII Provenance | PASS | MG ids kept in every reworded comment |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1190-mg-1190-plain-identifiers-in-the-rest-of-src/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/help-text-rules.md
+├── evidence/ (written at implement)
+└── tasks.md
+
+src/{ai,arrange,cli,cli_ws,composer,gui,mcp,mgl,orchestration,pianoroll,platform,qt,shell,timeline,visualhost,workspace,workspace_qt}/**
+src/CMakeLists.txt
+docs/lab/reference/cli/command-catalog.md (regenerated)
+docs/lab/history-words/engineering-other-meanings.txt, engineering-ratchet.tsv
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: edits in place; no file moves.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Phase outputs
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/help-text-rules.md](contracts/help-text-rules.md), [quickstart.md](quickstart.md)
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Post-design Constitution Check
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
