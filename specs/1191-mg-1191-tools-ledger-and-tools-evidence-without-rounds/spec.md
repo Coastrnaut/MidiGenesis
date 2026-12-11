@@ -28,6 +28,23 @@ Measured on `c034e1d7c` (read-only, plain case-blind word search; the inventory 
 - Other meanings, not round wording: the `roundtrip` command and the `roundtrip` arm of entry e49, a `round` key in
   entry e02 (a rounding value), and the `round-numeric` review order of `tools/evidence/sources.cpp`.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Which plain words replace the round command and option? → A: `mg_ledger round ...` becomes
+  `mg_ledger plan-block ...` (same sub-commands `bootstrap` and `amend`; `backlog` is already taken by the backlog
+  view command) and `extend --round N` becomes `extend --block N`; the ledger key read stays `roundN` (data).
+- Q: Does an old spelling print a warning? → A: No. Output must stay byte-identical for scripts and tests; only
+  `--help`/usage text marks the old spelling as an alias.
+- Q: How long do the old spellings stay? → A: Until a later feature removes them on an owner decision; this feature
+  never removes them.
+- Q: What if the backlog view has no row for a recorded feature that bind or the generator needs? → A: The lookup
+  falls back to today's dated plan file for that feature only; the fallback reader is listed as a kept `dated-path`
+  line owned by MG-1195, and results stay identical (FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are engineers and agents who run `mg_ledger` and `mg_evidence` every day, scripts and CTest tests that call
@@ -35,8 +52,8 @@ them with today's command words, and the evidence trail whose recorded outputs m
 
 ### User Story 1 - Plain command and option names, old ones still work (Priority: P1)
 
-A person types a command that says what it does (for example a backlog-block command instead of `round`, and
-`extend --block N` instead of `extend --round N`); every existing script that uses the old words keeps working with the
+A person types a command that says what it does (`plan-block` instead of `round`, and `extend --block N` instead of
+`extend --round N`); every existing script that uses the old words keeps working with the
 same output.
 
 **Why this priority**: commands are what people and agents read and type; breaking a caller would stop the ledger
@@ -110,12 +127,15 @@ outputs pass unchanged.
 
 - **FR-001**: The area MUST be every tracked file under `tools/ledger` and `tools/evidence`.
 - **FR-002**: Every `mg_ledger` and `mg_evidence` command or option whose name carries a round word MUST get a plain
-  name; the old spelling MUST stay as an alias with identical output and exit codes, and help MUST list the new name
-  with the old one marked as an alias.
+  name (`round` to `plan-block`, `extend --round` to `extend --block`); the old spelling MUST stay as an alias with
+  identical output and exit codes and no warning, and help MUST list the new name with the old one marked as an alias.
+  This feature MUST NOT remove any old spelling.
 - **FR-003**: Source files whose names carry a round word (`round.cpp`, `round.h`, `round_amend6.cpp`) MUST be renamed
   with history-preserving moves, and their build listings updated.
 - **FR-004**: `bind`'s plan lookup and the plan generator MUST read plan rows from `docs/lab/engineering/backlog/plan.md`
-  (the backlog view); for every feature recorded in the ledger the result MUST be identical to today's.
+  (the backlog view); for every feature recorded in the ledger the result MUST be identical to today's. A feature
+  with no backlog-view row MUST fall back to its dated plan file, and that reader is listed as a kept `dated-path` line
+  (owner MG-1195).
 - **FR-005**: Ledger keys, recorded outputs and frozen generator records MUST NOT change; `mg_ledger validate` on the
   current ledger MUST give identical output and exit code before and after.
 - **FR-006**: Comments MUST follow MG-1189's comment rules (`contracts/comment-rules.md` of MG-1189): round history
@@ -147,6 +167,5 @@ outputs pass unchanged.
 ## Assumptions
 
 - MG-1184's inventory and MG-1185's check and ratchet are merged; MG-1189's comment rules exist.
-- `docs/lab/engineering/backlog/plan.md` holds a row for every feature the plan lookup needs; where it lacks one, the
-  plan records it as a kept reader of the dated plan file (owner MG-1195).
-- The command words chosen are fixed in the plan's research.
+- `docs/lab/engineering/backlog/plan.md` holds a row for most features the plan lookup needs; the fallback of FR-004
+  covers the rest.
