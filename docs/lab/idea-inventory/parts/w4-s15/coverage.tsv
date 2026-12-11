@@ -36,3 +36,13 @@ docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R2-offscope.json	16
 docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R3.json	3158	a24b47e2656a4452ffb59d1c1519127288ff4f4eba22f5e683c8f9437ad98f00	yes (56 lines, every line read)	1
 docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R4.json	4713	e9ac0d334432da624bed21ab8233e6f065e051351413f1a543b86b4c2d28f3b5	yes (83 lines, every line read)	1
 docs/lab/paper/evidence/literature/candidates/scout-eval/search-log.jsonl	9656	4c1f2f1e7699bd7257b2c5d696c3f877e1ad17fd49c51f1d5a33c20bdeede067	yes (39 records, every line read)	0
+docs/lab/paper/evidence/literature/candidates/scout-hci/C02-R3.json	2520	12935c281965e69b7736058b8811f4633ebd56a810a175be6eeb7daa21a1d773	yes (36 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-hci/C04-R1.json	5488	d28129058775a727089b70c4a9c433b3b2a25f24a0b19b259aaa521f46d088cd	yes (88 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-hci/C04-R3.json	4983	b55308fde1d204c5123aa5a4c49ccf0f6fbc6a2bee1f5eb97587c1972e857d9c	yes (76 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-hci/C05-R1.json	4419	b6a49566da81f9e584673c13912499f17b883f523cfed67b26ef88a065b9b8aa	yes (62 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-hci/C05-R3.json	4854	ad192d2bb2b74e5dbf939f4cad51e1f6db45287e1cd282be2c840dee81190241	yes (76 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-hci/C05-R4.json	7725	5f122e7444a31499e32a5612280d94a42cf659facdb943561f96412b0a0618f4	yes (114 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-hci/C06-R1.json	2454	8ab981b4d3de6d5c4408e54eb28bca692b5fcd8c175d955a703cfc8ad67b7421	yes (36 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-hci/C06-R2.json	3672	9b732a397cb08793214ac85b2db498891ca4a4490fe01bec1d3a11370cc76933	yes (62 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-hci/C06-R4.json	4211	5f1d53d2d48687f3a12641115877b8d04b38c5aeee06ab96bab455a3d1de54ab	yes (76 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-hci/C17-R3.json	3736	2d552a0c2796c67e1bb6659e6cea55aa9ea231532135801e9558f0110853c090	yes (62 lines, every line read)	1
