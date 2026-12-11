@@ -26,6 +26,9 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QListWidget>
+#include <QMainWindow>
+#include <QMenu>
+#include <QMenuBar>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -227,8 +230,57 @@ bool chordStep(Journey& j, const QString& step, const QKeySequence& keys, const 
 }
 
 // A step through menu access keys (Alt+letter, then one access key per menu level), checked by `ok`.
+#ifdef Q_OS_MACOS
+// MAC-R8-009: the macOS menu bar is native and has no access keys, so Alt+<key> opens no popup. The step resolves the
+// same entries by their access-key letters (menu title, then each submenu) and triggers the final action.
+QAction* actionByAccessKeys(Qt::Key menuKey, const QList<Qt::Key>& keys) {
+    auto* mw = qobject_cast<QMainWindow*>(focus() ? focus()->window() : nullptr);
+    if (!mw) return nullptr;
+    // QKeySequence::mnemonic() is always empty on macOS, so read the letter after a single '&' from the text
+    auto keyOf = [](const QAction* a) {
+        const QString t = a->text();
+        for (qsizetype i = 0; i + 1 < t.size(); ++i) {
+            if (t[i] != QLatin1Char('&')) continue;
+            if (t[i + 1] == QLatin1Char('&')) { ++i; continue; }
+            return QKeySequence(QKeyCombination(Qt::AltModifier, Qt::Key(t[i + 1].toUpper().unicode())));
+        }
+        return QKeySequence();
+    };
+    QMenu* menu = nullptr;
+    for (QAction* a : mw->menuBar()->actions())
+        if (a->menu() && keyOf(a) == QKeySequence(QKeyCombination(Qt::AltModifier, menuKey))) menu = a->menu();
+    QAction* found = nullptr;
+    for (Qt::Key k : keys) {
+        if (!menu) return nullptr;
+        emit menu->aboutToShow();  // menus filled on show (recent files, panels) build their entries now
+        found = nullptr;
+        for (QAction* a : menu->actions())
+            if (a->isVisible() && a->isEnabled() && keyOf(a) == QKeySequence(QKeyCombination(Qt::AltModifier, k))) found = a;
+        menu = found ? found->menu() : nullptr;
+    }
+    return found;
+}
+#endif
+
 bool menuStep(Journey& j, const QString& step, Qt::Key menuKey, const QList<Qt::Key>& keys, const std::function<bool()>& ok) {
     QStringList spoken{QKeySequence(QKeyCombination(Qt::AltModifier, menuKey)).toString(QKeySequence::PortableText)};
+#ifdef Q_OS_MACOS
+    for (Qt::Key k : keys) spoken << QKeySequence(k).toString(QKeySequence::PortableText);
+    QAction* action = actionByAccessKeys(menuKey, keys);
+    if (action) action->trigger();
+    settle();
+    JourneyStep ms{step, spoken.join(QStringLiteral(", "))};
+    ms.focusObject = nameOf(focus());
+    ms.accessibleName = accName(focus());
+    if (!action || !ok()) {
+        ms.outcome = QStringLiteral("failed");
+        ms.detail = action ? QStringLiteral("focus %1").arg(nameOf(focus())) : QStringLiteral("no menu entry for these access keys");
+    } else {
+        ms.detail = QStringLiteral("macOS menus have no access keys: the entry was triggered");
+    }
+    j.steps << ms;
+    return ms.outcome == QStringLiteral("passed");
+#endif
     QTest::keyClick(focus(), menuKey, Qt::AltModifier);
     bool opened = QTest::qWaitFor([] { return QApplication::activePopupWidget() != nullptr; }, 2000);
     for (Qt::Key k : keys) {
