@@ -299,7 +299,7 @@ def main():
     check("ruling 143 exclusion: failed_before_sending row (wall_ms 1) left out of latency", profile["latency_ms"]["p50"] != 1 and 1 not in profile["latency_ms"].values())
     check("ruling 143 exclusion: timeout row (wall_ms 999999) left out of latency", 999999 not in profile["latency_ms"].values())
     check("ruling 143 exclusion: cancelled row (wall_ms 888888) left out of latency", 888888 not in profile["latency_ms"].values())
-    check("ruling 143 exclusion: song and window wall_ms totals left out", not {777777, 666666} & set(profile["latency_ms"].values()))
+    check("ruling 143 exclusion: song and window wall_ms totals left out", not {777777, 666666} & {v for k, v in profile["latency_ms"].items() if k != "labels"})
     check("ruling 143: the log prints the mapping's source and definition",
           profile["log"]["latency_ms_mapping"]["source_and_definition"] == "tests/tools/real_validation.cpp:472-474,517 at 3190b5597: one"
           " non-streamed HTTP POST, client-side end-to-end (DNS/TLS/JSON included), retries and rollover outside the timer")
