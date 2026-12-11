@@ -19,6 +19,23 @@ block containment 20U / 16U, journal lock on process death), b103 part 1 §2.2 (
 part 2 row "Workspace isolation (b101 M8)"; F0 receipt row 7 in `docs/lab/research-review-audit/rp-200/f0-receipt-review.md`;
 RP-202 fixture review rows 1-3 and 7 (`docs/lab/research-review-audit/rp-202/fixture-review.md`).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: The drafted test says "the last 2U", but the design reserves only at the block (pairs reserve nothing); what
+  does the driver reserve? → A: The block only (design v6.9 §13, b103 §2.2). `ne6.reserve_last_2u` keeps its name and
+  runs two variants: headroom of exactly one block amount, and a test block of one pair (2U) so the drafted "last 2U"
+  case is checked literally; the driver never reserves per pair or per cell.
+- Q: Where does the driver get the sealed sha256 to compare against? → A: Only from the run's protocol or freeze record,
+  given by an explicit option; a hash file lying beside the order file is never trusted.
+- Q: How is "the prior cell's candidate is unreadable" shown? → A: The previous cell's workspace is closed (made
+  read-only and moved under the run's record folder) before the next cell starts, the next cell starts in its own empty
+  workspace as its working folder, and every file a cell reads is listed with its sha256 in the cell log; the test
+  checks that the planted candidate's sha256 is absent from that list.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead, who runs the study's pair driver (NE6') later on a paid key, and the ST/RT money
@@ -80,7 +97,7 @@ racing for the last reservable amount cannot both get it.
 **Why this priority**: N2; steer §6 NE6' and §9; F0 row 7 and RP-202 row 1 (competing processes).
 
 **Independent Test**: `ne6.reserve_last_2u`: two driver processes (mock adapter, transport spy 0 sends) race on one
-journal whose headroom is exactly one reservation; exactly one reservation succeeds and the other refuses on the
+journal whose headroom is exactly one block amount (and, as a second variant, a one-pair test block of 2U); exactly one reservation succeeds and the other refuses on the
 remaining headroom; the journal invariant holds after both.
 
 **Acceptance Scenarios**:
@@ -105,17 +122,20 @@ remaining headroom; the journal invariant holds after both.
 
 ### Functional Requirements
 
-- **FR-001**: The driver MUST read one sealed order file and refuse to start when its sha256 differs from the recorded
-  sealed value, naming "sealed order changed".
+- **FR-001**: The driver MUST read one sealed order file and refuse to start when its sha256 differs from the sealed
+  value given by the run's protocol or freeze record (never from a hash file beside the order file), naming "sealed
+  order changed".
 - **FR-002**: The driver MUST run pairs in file order in blocks of 10 pairs (pilot block per design), resume after a
   stop at the next unstarted pair, and never reorder, skip or add pairs.
 - **FR-003**: Every cell MUST run in a new, empty workspace whose path and empty-listing hash are logged before start;
   a non-empty or uncreatable workspace MUST refuse the cell before any request.
-- **FR-004**: A cell MUST NOT be able to read any file written by another cell; engine caches MUST be per cell or
-  cleared before the cell starts.
+- **FR-004**: A cell MUST NOT be able to read any file written by another cell: the previous cell's workspace MUST be
+  closed (read-only, moved under the run's record folder) before the next cell starts, every file a cell reads MUST be
+  listed with its sha256 in the cell log, and engine caches MUST be per cell or cleared before the cell starts.
 - **FR-005**: All money reservation, dispatch and settlement MUST go through the MG-1079 journal API; the driver MUST
   keep no second journal or private counter.
-- **FR-006**: A block start MUST reserve the block amount through the journal and MUST be refused when the headroom is
+- **FR-006**: The driver MUST reserve only at the block (never per pair or per cell); a block start MUST reserve the
+  block amount through the journal and MUST be refused when the headroom is
   short by any amount, before any cell of the block starts.
 - **FR-007**: Concurrent drivers on one journal MUST NOT together reserve more than the headroom.
 - **FR-008**: While B2 is open, the driver MUST refuse every real provider send; all tests MUST use the mock adapter
