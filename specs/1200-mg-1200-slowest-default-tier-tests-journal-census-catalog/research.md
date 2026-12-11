@@ -1,0 +1,57 @@
+# Research: MG-1200
+
+## R1 Can a planted root be copied and still run?
+
+- **Decision**: the fixture plants the template once and runs the reference on a copy of it; shards copy the same
+  template. The planted tree holds a git repository, the frozen record and copied binaries under `tmp()/bin`.
+- **Rationale**: if any absolute path inside the tree pins it to its first location, the fixture's own reference on the
+  copy fails (KPT-000), so the problem is caught where it is cheapest.
+- **Fallback**: one planting per shard with the shared labels and reference root only (saves the reference run, not
+  the planting); recorded as a deviation in evidence/.
+
+## R2 Filtered runs and failed setups
+
+- **Decision**: FIXTURES_SETUP `r6_journal_reference` on `governance.r6_journal_reference`; FIXTURES_REQUIRED on the 8
+  shards and on governance.r6_journal_atomic.
+- **Rationale**: `ctest -R kill_points_5` adds the setup automatically; a failed setup makes dependents "Not Run",
+  which CTest counts as failed (non-zero exit), so the gate fails. To confirm with a planted failure (review item 2).
+- **Alternatives**: DEPENDS (orders but does not pull the setup into a filtered run; rejected).
+
+## R3 KPT-005
+
+- **Decision**: once in the fixture, identical planting/reference/comparison; verdict file read by every shard
+  (clarification 1).
+
+## R4 8 shards or 4
+
+- **Decision**: 8, accepted only after `--repeat until-fail:20 -j 24` beside a build; else 4 (review item 3).
+- **Rationale**: each kill-and-resume cycle is timed against the live process tree; more shards mean more concurrent
+  trees. Shards `_3`/`_7` stay RUN_SERIAL (old shard 3 failed under load; MG-1197 reason).
+
+## R5 Catalog: direct start vs shell
+
+- **Decision**: `mg::platform::runCommand(exe, args, {captureStderr=false})` for every example whose arguments
+  runCommand can quote; it returns exit -1 for an unquotable argument, and every example whose arguments contain cmd.exe
+  metacharacters (`% ^ & | < > ! "`) keeps the `_popen` path (review item 4). The list is printed by the test
+  (`shell examples: N`) and recorded in evidence/.
+- **Risk**: runCommand switches the working directory process-wide when asked (single-threaded); the pool never passes a
+  working directory. Its temporary files must be unique per call: checked in T-task; if not, the pool keeps `_popen`
+  per worker (parallelism still applies).
+
+## R6 Catalog pool size and key ring
+
+- **Decision**: 4 workers (the 4-helper-process rule); examples of `keys` commands and any example whose params name
+  the key-ring ledger run on lane 0 in catalog order, because MIDIGENESIS_KEYRING_TEST_PREFIX and _LEDGER are one shared
+  store for the process.
+
+## R7 Census sharding
+
+- **Decision**: `--songs A-B` (1-based, inclusive); old name 1-6, `_2` 7-12, `_3` 13-18, `_4` 19-24; each shard its own
+  work dir `r6_studio_script_kill_census[_N]` and report. Child program unchanged (review item 4: #2(c) out).
+- **Check**: the current report (r6_studio_script_kill_census.txt of the gate worktree) shows a partial per-line state
+  for every song, so each shard's sensitivity check holds; T-task confirms from the report before splitting.
+
+## R8 Deferred rows
+
+- #6-#9 and the journal_resume/torn_record reuse: deferred until the post-step-1 gate's cost data (and MG-1203) put them
+  on the tail (review items 1 and 5).

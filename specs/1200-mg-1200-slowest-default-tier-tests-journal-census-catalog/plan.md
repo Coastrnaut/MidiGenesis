@@ -1,113 +1,102 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MG-1200 slowest default-tier tests (journal family, kill census, catalog sufficiency)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/gate-time-specs` (specs); implementation on a slot branch after MG-1197 lands | **Date**: 2026-12-10 |
+**Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1200-mg-1200-slowest-default-tier-tests-journal-census-catalog/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Three independent parts, in this order (prep note order and review item 7):
+
+1. **Journal family (#1/#3/#4/#10)**: a new setup test `governance.r6_journal_reference` plants a template root once,
+   runs the reference on a copy, runs KPT-005's independent planting and reference, and writes labels, root and verdict.
+   Kill-point shards (8, fallback 4) and `governance.r6_journal_atomic` require it and copy the template into their own
+   folder.
+2. **Kill census (#2)**: per-song template import, copied per case; `--songs A-B`, 4 shards.
+3. **Catalog sufficiency (#5)**: direct process start instead of a shell (except shell-quoting examples), a 4-worker pool
+   with a serial key-ring lane, the `{project}` setup once and copied.
+
+Re-rank from the first post-step-1 gate's cost data before starting (review item 7); a row that is no longer on the tail
+is dropped with a note, never forced.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 test programs (mg_core_tests / mg_qt_tests runners), CMake 3.28+ registrations
+**Primary Dependencies**: tests/r6/hb (PipelineRoot, three(), contentRoot), tests/r6/pipeline/resume/journal_common.h,
+mg::platform::runCommand (include/midigenesis/core/platform.h), CTest FIXTURES_SETUP/REQUIRED, RUN_SERIAL, PROCESSORS
+**Storage**: build-tree work folders (`<build>/tests/r6/journal-reference/`, per-shard work dirs)
+**Testing**: the changed tests themselves; `--repeat until-fail:20 -j 24` beside a build; planted mutation runs;
+`^(governance|docs)\.`; `build.tier`; ctest `--show-only=json-v1` before/after listing
+**Target Platform**: Windows x64 of record; Linux/macOS registrations follow (same names, POSIX paths)
+**Project Type**: test-suite restructuring
+**Performance Goals**: journal family longest ≤ ~150 s (from 345); census shard ≤ ~70 s (from 241); catalog ≤ ~60-90 s
+(from 204); estimates until two gates measure them (MG-1009)
+**Constraints**: same case ids, seeds, points, songs, examples, assertions; no timeout/sleep/retry change; no fixture
+content or hash change; old names kept, new `_N` names only with a map; no helper-exe swap (#2(c)); no Python added;
+children killed by own recorded PIDs only
+**Scale/Scope**: 6 existing tests changed, 1 setup + 4 journal + 3 census tests added; files: tests/r6/experiments.cmake
+(journal block only), tests/r6/pipeline/resume/{journal_common.h, journal_kill_points.cpp, journal_atomic.cpp},
+new tests/r6/pipeline/resume/journal_reference.cpp, tests/r6/hb/hb_pipeline_root.{h,cpp} (adopt-a-copy constructor),
+tests/cli/studio/script/kill_census.cpp, tests/cli/CMakeLists.txt (census block), tests/cli/studio/catalog/catalog_check.cpp
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native toolchains: C++ and CMake only. PASS.
+- II Qt-free core: no mg_core change; runners unchanged (mg_core_tests stays Qt-free). PASS.
+- V Test-first, evidence-backed: planted mutation runs per assertion family (evidence/planted.md), old-to-new maps,
+  before/after listings, 20-repetition logs. PASS.
+- VI Honest measurement: times from gate manifests only; the table's numbers stay labelled as estimates. PASS.
+- Workflow: one commit per step; each split commit carries its map. PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1200-mg-1200-slowest-default-tier-tests-journal-census-catalog/
+├── spec.md, plan.md, research.md, data-model.md, quickstart.md, tasks.md
+├── contracts/test-registrations.md
+├── checklists/
+└── evidence/ (test-name-map.md, od-r8-15-rows.md, planted.md, repeat-20.md, listing-before/after.txt, timing.md)
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tests/r6/experiments.cmake                      journal block: setup test, 8 shards, FIXTURES_REQUIRED, _3/_7 RUN_SERIAL
+tests/r6/pipeline/resume/journal_reference.cpp  new program r6_journal_reference (fixture)
+tests/r6/pipeline/resume/journal_common.h       read the fixture (labels, root, KPT-005 verdict, template path)
+tests/r6/pipeline/resume/journal_kill_points.cpp  --fixture <dir>: copy template, no planting/reference/KPT-005 run
+tests/r6/pipeline/resume/journal_atomic.cpp     --fixture <dir>: same
+tests/r6/hb/hb_pipeline_root.{h,cpp}            PipelineRoot adopting a copied planted tree (owns and removes the copy)
+tests/cli/studio/script/kill_census.cpp         --songs A-B; per-song template + copy; copy-equals-import check
+tests/cli/CMakeLists.txt                        census block: 4 registrations, own work dirs
+tests/cli/studio/catalog/catalog_check.cpp      runCommand path, shell-quoting list, 4-worker pool, key-ring lane, project template
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: tests/r6/experiments.cmake and tests/r6/hb are also in MG-1198's area; this feature edits only
+the journal block and adds one constructor (disjoint lines), and the lead tells MG-1198's agent.
+
+## Design notes
+
+- **Shard mapping**: points list unchanged; shard K/N takes indexes i with i mod N = K-1. Old K/4 = new K/8 ∪ (K+4)/8
+  (map in evidence/test-name-map.md, generated by the test program's `--list-points` output, not by hand).
+- **Fixture failure**: setup test failure → CTest marks dependents "Not Run" and the invocation exits non-zero; verified
+  with a planted reference failure (T-task) before relying on it.
+- **Copy validity**: the fixture's reference runs on a copy of the template (research R1), so a copy that cannot run
+  fails the fixture, not silently a shard.
+- **Census**: template per song imported once under `<work>/template-NN`; each case copies it to `<work>/song-NN`
+  (removed first); the copy-equals-import check compares `inspect()` of the copy with that of one fresh import.
+- **Catalog**: example numbers and `exN`/`reqN` paths assigned in a first pass, dispatch in a second; output collected
+  per example and printed in example order, so lines are identical; examples touching `keys` commands or the key-ring
+  ledger run on lane 0 in order.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Item | Why needed | Simpler alternative rejected because |
+|---|---|---|
+| Adopt-a-copy PipelineRoot | shards must own and remove their copy like a planted root | re-planting per shard is the cost being removed |
+| Worker pool in catalog_check | 204 s of sequential process starts | shell removal alone saves ~1/3 at most |
