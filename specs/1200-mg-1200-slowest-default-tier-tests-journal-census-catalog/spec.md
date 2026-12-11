@@ -1,131 +1,225 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: MG-1200 slowest default-tier tests: journal kill-point family, kill census, catalog sufficiency
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/gate-time-specs` (specs only; implementation waits for MG-1197 to land)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Owner, PM session 19:40 EST: "get the tests rework and stripped down so the build is less than 20 or 25 minutes
+again with testing". Gate-time plan step 7 (C:/GIT/MidiGenesis-tmp/gate-time-plan.md) and the prep table
+C:/GIT/MidiGenesis-tmp/mg1200-slowest10.md with its build engineer review (2026-12-10 ~20:55, accepted by the lead):
+rows #1, #3, #4, #10 (journal family), #2 (kill census) and #5 (catalog sufficiency); rows #6-#9 deferred.
+Predecessors MG-1014, MG-1087 (extended tier) and MG-1197 (kill_points_3 serial reason, tests/cli edits).
+
+## Background
+
+After the extended tier leaves the default presets (step 1), the longest default-tier tests set the end of the gate's
+test step: a test that starts late stretches the run by its whole length. The six slowest in scope (cost data of the
+12-09 gate family, estimates, not measurements):
+
+| Row | Test | Cost (s) | Why it is slow |
+|---|---|---|---|
+| #1 | governance.r6_journal_kill_points (shard 1/4) | 345 | each shard plants its own root, runs a full reference run, 15 kill-and-resume cycles, then plants a second root and runs a second reference (KPT-005) |
+| #3 | governance.r6_journal_kill_points_4 | 216 | as #1 |
+| #4 | governance.r6_journal_kill_points_2 | 211 | as #1 |
+| #10 | governance.r6_journal_atomic | 90 | its own planting and reference run before its atomic kill cycles |
+| #2 | cli.r6_studio_script_kill_census | 241 | 24 songs, ~330 child processes, a fresh song import before every case, all in one test |
+| #5 | cli.r6_studio_catalog_sufficiency | 204 | every catalog example run one after another, each through an extra command shell, with a project set up per example |
+
+(governance.r6_journal_kill_points_3, about 170 s, is in the same family; MG-1197 kept it serial with a written reason.)
+
+The work that repeats in every shard (planting, reference run, second planting) or before every case (song import,
+project setup) is done once and copied; long single tests are split into shards that run in parallel. No case, seed,
+kill point, song, example or assertion changes.
+
+Names used below:
+- **journal reference fixture**: a setup test that plants one template root, runs the reference run once on a copy of
+  it, runs KPT-005's independent planting and its reference once, and writes the labels, the reference content root and
+  the template for the tests that need them.
+- **shard**: one test that runs a fixed part of a family's cases; old names keep their part, new parts get `_N` names.
+- **old-to-new map**: a table, shipped in the same commit as a split, naming for every old test the cases it ran before
+  (kill points, songs) and the test that runs each of them now.
+- **OD-R8-15 audit row**: one row per changed test (test, change, reason, replacement), the record format of the
+  every-test audit (MG-1163).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Journal kill-point family without repeated plantings and reference runs (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+The lead runs a gate. The journal family plants and runs its reference once (in the journal reference fixture), the
+kill-point cases run in 8 parallel shards that each copy the template into their own folder, and
+governance.r6_journal_atomic reuses the same fixture. The longest journal test falls from about 345 s to about 150 s
+or less.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: it is the largest single saving (~170 CPU-s) and removes the longest default-tier test.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: run `ctest -R "governance\.r6_journal_(kill_points|atomic)"`: the fixture runs first, all 8
+shards and the atomic test pass, and together they report the same 60 kill points, the same KPT and JAT ids and the
+same verdicts as before.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a built tree, **When** `ctest -R governance.r6_journal_kill_points_5` runs alone, **Then** CTest runs the
+   journal reference fixture first and then the shard (the fixture is pulled in by the filtered run).
+2. **Given** the fixture fails (planted reference failure), **When** the family runs, **Then** every dependent test is
+   reported "Not Run", ctest exits non-zero and the gate's test step fails.
+3. **Given** the 8 shards, **When** their kill points are listed, **Then** the union is the same 60 seeded points as
+   before, each exactly once, and the shipped old-to-new map says which new shard runs each point of each old shard.
+4. **Given** KPT-005, **When** the fixture runs, **Then** the second independent planting and its reference run are done
+   exactly as today and compared to the first reference content root with the same id and message.
+5. **Given** 8 shards, **When** `ctest -R <journal family> --repeat until-fail:20 -j 24` runs while a build runs beside
+   it, **Then** all repetitions pass; otherwise the family keeps 4 shards and only the shared-reference saving.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Kill census in 4 song shards with one import per song (Priority: P2)
 
-[Describe this user journey in plain language]
+The kill census imports each song once into a template folder and copies it before each case instead of re-importing,
+and runs as 4 shards of 6 songs each.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: run `ctest -R cli.r6_studio_script_kill_census`: the 4 shards pass and their summed counts
+(atomic runs, kills, planted failures, reruns, per-line runs, integrity errors, lost versions) equal the old single
+test's counts on the same commit.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the old test name, **When** it runs, **Then** it runs songs 1-6; `_2`, `_3`, `_4` run songs 7-12, 13-18,
+   19-24, with the same per-song seeds (20261203 + song number).
+2. **Given** each shard, **When** it ends, **Then** it applies the sensitivity check (at least one partial state in the
+   per-line baseline) to its own songs.
+3. **Given** a copied template, **When** a case starts, **Then** the workspace it inspects is equal (integrity, revision
+   set, main content) to a fresh import of the same song.
+4. **Given** the children, **When** they run, **Then** they are still the same test-runner program as today (the
+   helper-executable swap is out of scope).
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Catalog sufficiency with a worker pool and no extra shell (Priority: P2)
 
-[Describe this user journey in plain language]
+The catalog sufficiency check starts its commands directly instead of through a command shell, runs examples on a pool
+of 4 workers, and sets up the example project once from the catalog recipe and copies it per example.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: run `ctest -R cli.r6_studio_catalog_sufficiency`: it passes with the same example, invalid-input
+and ablation counts and the same EXPECT lines as before.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** an example whose arguments depend on the command shell's quoting, **When** it runs, **Then** it still runs
+   through the shell exactly as today (listed by name in the plan).
+2. **Given** examples that use the shared test key ring or its scratch ledger, **When** the pool runs, **Then** they run
+   one after another on one worker, never beside each other.
+3. **Given** the pool, **When** examples finish in any order, **Then** each example keeps the folder name and number it
+   had before (numbers assigned before dispatch) and the printed summary lines are identical.
 
 ---
 
-[Add more user stories as needed, each with an assigned priority]
+### User Story 4 - Proof and record for every changed test (Priority: P1)
+
+Research and the lead can check that no coverage was lost: every changed test has an OD-R8-15 audit row, every split
+ships its old-to-new map, and a planted failure for each assertion family still fails.
+
+**Independent Test**: read the map and audit rows in the feature's evidence; run the planted-failure set: every planted
+case fails with its expected id.
+
+**Acceptance Scenarios**:
+
+1. **Given** the commit that splits a test, **When** it is read, **Then** it contains the old-to-new map for that test.
+2. **Given** a planted failure per assertion family (KPT-002, KPT-003, KPT-004, KPT-005, JAT-002..007, census
+   integrity, census lost version, census partial-in-atomic, catalog EXPECT), **When** the tests run, **Then** each
+   fails naming that id or message.
+3. **Given** two gates (before and after), **When** their manifests are compared, **Then** the per-test times are
+   recorded side by side (MG-1009 data, no estimate reported as measured).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A shard's copy of the template fails (disk full, locked file): the shard fails with its setup id (KPT-000, JAT-000 or
+  the census import message); it never falls back to planting its own root silently.
+- Two shards run at the same time: each copies into its own unique folder under its own work dir; no file is shared.
+- governance.r6_journal_kill_points_3's RUN_SERIAL (MG-1197 reason: kill timing against the live process tree): the
+  shards that take over its points (3/8 and 7/8) keep RUN_SERIAL with the same written reason; no other shard is serial.
+- The 8-shard proof is flaky (a kill point missed under load): fall back to 4 shards with the same names as today,
+  keep the shared fixture, record the failed proof run in the evidence.
+- A song has no partial state in its per-line baseline: the shard holding it fails the sensitivity check (as the old
+  test would have, if no other song had one); the prep note says every song has one, the plan confirms it from the
+  current report.
+- A catalog example writes into the copied project: each example has its own copy, so nothing leaks to the next one.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: A journal reference fixture test (FIXTURES_SETUP) MUST plant the template root once, run the reference
+  run on a copy of it, and write the reference labels, the reference content root and the template for its dependents.
+- **FR-002**: The fixture MUST run KPT-005 exactly as today: a second independent planting, its own reference run, and
+  the comparison of the two reference content roots, with the same id and message.
+- **FR-003**: Every kill-point shard and governance.r6_journal_atomic MUST declare FIXTURES_REQUIRED on the fixture, so a
+  filtered run pulls the fixture in, and MUST copy the template into its own unique folder before any case.
+- **FR-004**: The kill-point family MUST run as 8 shards (`--shard K/8`): the old names keep K = 1..4
+  (governance.r6_journal_kill_points, `_2`, `_3`, `_4`) and new names `_5`..`_8` take K = 5..8; the 60 seeded points,
+  the forced first point of each kind, the seeds 1..56 and the KPT-001..004 assertions MUST NOT change.
+- **FR-005**: The 8-shard layout MUST be accepted only after `ctest -R <journal family> --repeat until-fail:20 -j 24`
+  passes while a build runs beside it; otherwise the family MUST stay at 4 shards (names and point lists as today) with
+  the fixture saving only.
+- **FR-006**: The shards holding old shard 3's points MUST keep RUN_SERIAL with MG-1197's written reason; PROCESSORS 2,
+  TIMEOUT 3600 and the pass expression MUST stay on every shard.
+- **FR-007**: governance.r6_journal_atomic MUST use the fixture's template, labels and reference root instead of its own
+  planting and reference, with JAT-001..007 unchanged.
+- **FR-008**: The kill census MUST import each song once into a per-song template folder and copy it before each case,
+  and MUST prove (once per song, in the test) that the copy inspects equal to a fresh import.
+- **FR-009**: The kill census MUST run as 4 shards of 6 songs (`--songs A-B`): the old name runs songs 1-6, new
+  `_2`, `_3`, `_4` run 7-12, 13-18, 19-24, each with its own work dir and report; seeds, cases, counts and the per-shard
+  sensitivity check as described in User Story 2; the child program stays as today.
+- **FR-010**: The catalog sufficiency check MUST start commands directly (no command shell) except for the examples that
+  depend on the shell's quoting, which keep the shell path and are named in the plan.
+- **FR-011**: The catalog sufficiency check MUST run examples on at most 4 workers (within the 4-helper-process rule),
+  with example numbers and folders assigned before dispatch, and with every example that touches the test key ring or
+  its ledger on one serial lane.
+- **FR-012**: The catalog sufficiency check MUST set up the `{project}` project once from the catalog recipe into a
+  template and copy it per example, with the same examples, counts and EXPECT lines.
+- **FR-013**: Every split MUST ship its old-to-new map in the same commit, and every changed test MUST get an OD-R8-15
+  audit row (test, change, reason, replacement) in the feature's evidence, handed to MG-1163.
+- **FR-014**: For each assertion family named in User Story 4, a planted failure MUST still fail with its id or
+  message.
+- **FR-015**: No timeout, sleep that is an assertion (kill windows, probe windows) or retry MUST change; no fixture
+  content or hash MUST change; Windows outputs stay byte-identical.
+- **FR-016**: Rows #6-#9 of the prep table (theory_fixtures_manifest, runner_failure_standins, repo_check_helpers,
+  reproduce_tracks) and the journal_resume/torn_record reuse of the fixture are out of scope (deferred until the
+  post-step-1 gate's cost data shows them on the tail).
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Journal reference fixture**: setup test plus its output folder (template root, labels file, reference root, KPT-005
+  verdict).
+- **Shard**: test name, part (K/N or song range), work dir.
+- **Old-to-new map**: old test, old case list, new test per case.
+- **Audit row**: test, change, reason, replacement (OD-R8-15).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The longest test of the journal family takes at most about 150 s in the after gate (from 345 s); the
+  family's summed test time falls by at least 150 s.
+- **SC-002**: The kill census's longest shard takes at most about 70 s (from 241 s); catalog sufficiency at most about
+  60-90 s (from 204 s).
+- **SC-003**: 100% of the old cases run after the change: 60 of 60 kill points, 24 of 24 songs with all their cases,
+  every catalog example; the summed counts equal the old counts.
+- **SC-004**: 100% of the planted failures in User Story 4 fail.
+- **SC-005**: 20 of 20 repetitions pass for the chosen shard layout at -j 24 under build load.
+- **SC-006**: Every changed or added test has one audit row and every split one map (count of maps = count of split
+  tests).
+- **SC-007**: governance/docs tests and the tier checks pass; the registered test list changes only by the added names
+  (fixture, `_5`..`_8`, census `_2`..`_4`).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The base is c4d4ae694 (MG-1197 branch): it carries MG-1014/1087's tiers and MG-1197's kill_points_3 reason.
+  Implementation starts after MG-1197 lands (journal family after its kill_points_3 edit; #2/#5 after its
+  tests/cli/CMakeLists.txt edit) and re-ranks from the first post-step-1 gate's cost data before starting.
+- A planted root can be copied and still run: the fixture's reference runs on a copy, which proves it; if absolute paths
+  inside a planted root break a copy, the plan's first task finds it and the feature falls back to one planting per
+  shard with the shared reference labels only.
+- tests/r6/experiments.cmake is also in MG-1198's area (RUN_SERIAL part b): the journal block is edited only here and
+  MG-1198 is told so.
+- Tooling stays C++ and CMake; no Python is added. Before/after times come from gate manifests (MG-1009).
