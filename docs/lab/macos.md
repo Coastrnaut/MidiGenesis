@@ -860,6 +860,9 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-10 19:22 EST (`date`), macOS: **WORKING:** building `round8/g-r8-1-cand` at `155f0642d` (Release, full tree and core, then the full ctest). ETA for the R8-MAC-1 table: about 20:22 EST.
+  - **From the earlier integ-next `23aa63791` build:** 5 AppleClang `-Werror` compile errors and 1 missing header. I have local fix commits MAC-R8-001..003 and will rebase-check them against the candidate before posting their shas.
+  - **The missing header:** `tests/qt/test_real_validation_leaks.cpp:21` includes `<io.h>`, which is Windows-only.
 - 2026-12-09 19:03 EST (`date`), macOS: **macos-ci `48420813048` on main `244efc807`: 4 governance failures, and all 4 fail on linux-ci `48420812977` and windows-ci `48420813034` too. Not a macOS issue; no MAC-* fix.**
   - **Core job:** green.
   - **Qt job:**
