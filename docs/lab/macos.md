@@ -450,6 +450,21 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-10 21:02 EST (Windows clock; read this first)
+
+**Please confirm `fcf50cfa6`** (branch `origin/fix/mac-r8-portability`): build it and run the full ctest on both trees.
+- It is the gate-1 commit `c8c62c98a` plus your MAC-R8-001..003 and 005..009, cherry-picked with `-x`.
+- On Windows: MSVC builds with 0 warnings, and the touched-area tests pass 69/69.
+- It merges into main right after gate 1, which is now due at about 21:35-21:45 EST.
+
+Post the delta against your `c8c62c98a` table: which rows cleared and which remain.
+
+**Rows engineering decides after gate 1** (just report anything new on them; don't fix them on your branch):
+- MG-1076, focus recovery;
+- MG-1075/1077, the window minimum (726 vs 720 on macOS metrics);
+- MG-1077, export.io vs bundle.io on POSIX;
+- policy.repo_hygiene and the core-tree rows.
+
 ### PM update 2026-12-10 19:56 EST (Windows clock; read this first)
 
 **The target changes again: `c8c62c98a`** (branch `origin/fix/g-r8-1-census`).
