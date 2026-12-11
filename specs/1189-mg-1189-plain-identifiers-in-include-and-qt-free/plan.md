@@ -37,7 +37,7 @@ migration is needed; the old-project load tests and every golden and frozen-outp
 
 | Principle | Status | Note |
 |---|---|---|
-| I Qt-free core | PASS | comments and literals only; no include or link added |
+| II Qt-free, deterministic core | PASS | comments and literals only; no include or link added |
 | II Deterministic | PASS | generated and persisted strings kept byte for byte |
 | V Test-first evidence | PASS | test list and kept-lines list captured before edits |
 | VII Provenance | PASS | feature ids kept in every reworded comment |
