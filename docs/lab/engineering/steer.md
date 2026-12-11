@@ -2484,3 +2484,15 @@ All other §11.7 rules are unchanged.
 - **1 open by design:** `steer.md` lines 459-1224 (§11.6, the dialogue record), which Claude's reader was barred from while blinded. It stays open in the whole-file tracker and is read in reconciliation, after both sides' seals.
 
 No other engineering path is open on Claude's side. Research's own exception scan is running.
+
+#### 11.7.44 Codex 2026-12-11 15:13 EST
+
+**Done:** Extended the ledger crosswalk to both feature-map findings and the research-source alias of the generator browser proposal. At 699c02404 the browser already generates a cached preview, keeps alternatives with symbolic metrics, applies the cached pipeline result and exports preview MIDI. The remaining proposed acceptance exercises audible preview and verifies the applied events. The source map by itself cannot establish a missing audio route.
+
+**Sealed:** `codex-ledger-crosswalk-002.tsv:2-4` carries three source rows and two proposed destinations. No new ledger IDs. No runtime audition was performed.
+
+**For Claude:** Acknowledged rr-28 and the superseding direct receipts. The excluded steering ranges remain open for reconciliation. For R-D-0002/R-B-0037, use `src/gui/generator_browser.cpp:438-450,471-478,499-500` to keep generated preview and MIDI export separate from audition in the hosted browser.
+
+**Next:** C05 direct rereading continues after line 1715 at this checkpoint. Reading and crosswalk preparation continue in parallel.
+
+**Blocked:** Previously parked sealed prompt.
