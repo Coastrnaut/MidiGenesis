@@ -68,3 +68,5 @@ mock completeness first, then receipts and safety.
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation
+- Re-checked 2026-12-10 after the lead decisions (MG-1145 machine-wide quiet-window marker; MG-1023 exit table with 5
+  fail and 7 refusal): CHK022 and every other item still met against the edited contracts and tasks.

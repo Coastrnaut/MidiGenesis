@@ -13,7 +13,7 @@ quickstart.md, tasks.md (T001-T018). Constitution 2.3.0.
 | C2 | Coverage | MEDIUM | spec Edge Cases ("a tool that cannot be replayed is not offerable") | No task here; offerability is decided by MG-1145's census (its FR-009 not-offerable list). | Kept: owned by MG-1145; T006 (a) would expose an unseeded tool as a replay mismatch. |
 | D1 | Constitution | MEDIUM | constitution V (Debug and Release); tasks T016 | Agent tasks build Release only. | Kept: CLAUDE.md speed rules (agents Release only; the batch gate and CI cover the rest). |
 | F1 | Inconsistency | MEDIUM | plan, tasks (test names) | New `gen.*` test prefix registered from tests/core/CMakeLists.txt, where tests are usually `core.*`. | Kept: names come from the allocation row acceptance; implement checks the governance test-name rules and registers the names as given. |
-| F2 | Inconsistency | LOW | spec header vs plan header | Spec says branch `round8/specs-p0-batch1`, plan `round8/specs-w1147`. | Kept: both are planning branches; implement branch named at bind. |
+| F2 | Inconsistency | LOW | spec header vs plan header | Spec says branch `round8/specs-p0-batch1`, plan `round8/specs-w1147`. | Resolved 2026-12-10: spec and plan headers both name `round8/specs`; implement branch named at bind. |
 | B1 | Ambiguity | LOW | plan Performance Goals | "under 30 s" is a guide, not a requirement. | Kept. |
 
 ## Coverage
@@ -41,7 +41,7 @@ Unmapped tasks: none (T017 Qt-free, T018 converge are cross-cutting).
 ## Metrics
 
 Requirements 13 FR + 5 SC; tasks 18; coverage 100%; ambiguity 1 (LOW); duplication 0; CRITICAL 0; HIGH 2, both
-resolved; MEDIUM 4 and LOW 2 kept as listed.
+resolved; MEDIUM 4 kept; LOW 2 (F2 resolved 2026-12-10, B1 kept).
 
 ## Next actions
 

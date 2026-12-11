@@ -47,7 +47,7 @@ per-window tool-call log, "tools" means offered, not used); MG-1145/1146 specs (
   answers invalid on every attempt, initial plus 2 repairs). The verdict object `gen_f16` in `result.json` has
   `windows_planned` 16, `windows_model_written`, `windows_accepted`, `failed_windows` [ids], `verdict`
   (`complete` | `incomplete`), `max_calls_per_attempt`, `worst_case_request_bytes`, `input_ceiling_bytes`,
-  `sends_real` (spy). Exit 0 only for `complete`; `incomplete` exits 1 and names the windows.
+  `sends_real` (spy). Exit 0 only for `complete`; `incomplete` exits 5 (MG-1023 table) and names the windows.
 - A window answered by the MG-1101 final turn counts as model-written (spec edge case); native fill never counts.
 - **Input ceiling**: the run's input ceiling is MG-1127's request-byte bound as applied by MG-1145 (FR-008 there); the
   verdict records the largest serialized request (all tool definitions present) and fails with `gen.input_ceiling`
@@ -73,8 +73,9 @@ per-window tool-call log, "tools" means offered, not used); MG-1145/1146 specs (
 
 ## R8 Quiet window and frozen bin-root guard
 
-- **Decision**: Reuse the guard MG-1145 defines for census and mock runs (start refusal during a quiet window, refusal
-  of any input or output path under the frozen bin-root or the reserve-build folders). MG-1147 adds no second guard; its
+- **Decision**: Reuse the guard MG-1145 defines for census and mock runs (start refusal while the machine-wide marker
+  `.claude/worktrees/build-tokens/quiet-window` exists in the main checkout, refusal of any input or output path under
+  a protected root listed in that file or in the sibling `protected-roots.txt`; exit 7; lead decision 2026-12-10). MG-1147 adds no second guard; its
   two new entry points (`fullsong --gen yes` mock and `gen-replay`) call that guard before any work. CTest runs use
   temp folders only.
 - **Rationale**: FR-010; one guard, one test of it (in MG-1145).

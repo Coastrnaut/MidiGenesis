@@ -1,6 +1,6 @@
 # Implementation Plan: GEN adapter c, G5 replay, G6 complete mock F16, G7 receipts
 
-**Branch**: `round8/specs-w1147` (spec folder `specs/1147-mg-1147-gen-adapter-c-g5-replay-g6-complete`) | **Date**:
+**Branch**: `round8/specs` (spec folder `specs/1147-mg-1147-gen-adapter-c-g5-replay-g6-complete`) | **Date**:
 2026-12-10 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/1147-mg-1147-gen-adapter-c-g5-replay-g6-complete/spec.md`
@@ -32,7 +32,7 @@ Two CTest names carry the acceptance: `gen.replay_no_cache` (US1, census replay 
 |---|---|
 | `gen.replay_no_cache` | FR-001, FR-002, FR-003, FR-004 (census replay), FR-012, SC-001, SC-004 |
 | `gen.mock_f16_complete` | FR-005, FR-006, FR-007, FR-008, FR-009, FR-011, FR-013, SC-002, SC-003 |
-| guard cases of both tests (planted quiet-window state and bin-root path at both entry points); the guard itself is MG-1145's | FR-010 |
+| guard cases of both tests (planted quiet-window marker file and bin-root path at both entry points); the guard itself is MG-1145's | FR-010 |
 | existing fullsong, tool-loop and toolsafety suites unchanged | SC-005 |
 
 ## Technical Context

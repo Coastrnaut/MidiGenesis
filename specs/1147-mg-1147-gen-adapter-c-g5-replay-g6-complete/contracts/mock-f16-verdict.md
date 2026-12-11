@@ -11,5 +11,5 @@ real_validation fullsong --mock yes --variant tool_use --gen yes --form F16 --ou
 - Same quiet-window and bin-root guard as gen-replay.
 - Writes `result.json` with the `gen_f16` verdict (data-model.md), the MG-1134 log with receipt rows and the snapshot
   store.
-- Exit: 0 = `complete` (16/16); 1 = `incomplete` (stdout and `failed_windows` name the windows) or `gen.input_ceiling`
-  or `gen.receipt_count`; 2 = usage or guard.
+- Exit (MG-1023 table): 0 = `complete` (16/16); 5 = `incomplete` (stdout and `failed_windows` name the windows) or
+  `gen.input_ceiling` or `gen.receipt_count`; 7 = guard refusal; 2 = usage; 1 = internal error only.

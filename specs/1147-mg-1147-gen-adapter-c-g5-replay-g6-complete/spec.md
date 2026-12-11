@@ -1,6 +1,6 @@
 # Feature Specification: GEN adapter c, G5 replay, G6 complete mock F16, G7 receipts
 
-**Feature Branch**: `round8/specs-p0-batch1` (spec folder `specs/1147-mg-1147-gen-adapter-c-g5-replay-g6-complete`)
+**Feature Branch**: `round8/specs` (spec folder `specs/1147-mg-1147-gen-adapter-c-g5-replay-g6-complete`)
 
 **Created**: 2026-12-10
 
@@ -31,6 +31,14 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   replay test checks it.
 - Q: Which arms does the mock F16 run cover here? → A: The T arm with GEN tools only; the P and P+ mock paths belong to
   MG-1127/MG-1133 and MG-1144. MG-1152 runs both arms on top of these mocks.
+- Lead decision 2026-12-10 (reversible): the quiet window and protected roots follow the one machine-wide convention
+  of MG-1145 and MG-1152: the marker file `.claude/worktrees/build-tokens/quiet-window` in the main checkout, with
+  protected roots listed in it or in the sibling `protected-roots.txt`; `MG_QUIET_WINDOW` and `MG_PROTECTED_ROOTS`
+  are test overrides only. Both entry points here call MG-1145's guard.
+- Lead decision 2026-12-10 (reversible): exit codes follow the MG-1023 table: 0 pass (replay all equal, F16
+  `complete`); 5 fail (a replay mismatch; F16 `incomplete`, `gen.input_ceiling` or `gen.receipt_count`); 7 refusal
+  (the MG-1145 guard, an unreadable or missing run log); 2 usage; 1 only for an internal error. This replaces the
+  earlier 1 for a fail and 2 for a guard refusal or unreadable log.
 
 ## User Scenarios & Testing *(mandatory)*
 
