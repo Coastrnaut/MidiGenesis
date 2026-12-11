@@ -43,9 +43,23 @@
 - [x] CHK018 Is it stated that gated specs, `.autonomy/` and holdout paths are never edited, moved or read? [Safety, Spec §FR-005, FR-010]
 - [x] CHK019 Are predecessors and coupled research items (MG-1184, MG-1186, MG-1053, MG-1006, MG-1191, MG-1194, RP-234, RP-237, RP-223) named? [Dependency, Spec §Assumptions, Input]
 
+## Research ruling §165 conditions (added 2026-12-11)
+
+- [x] CHK020 Is the stay set (registration, frozen.json, sha256-named in manifest/frozen/preregistration/ledger-evidence records, run-of-record inputs and outputs, paper pin records, specs/) stated with a reason code each and a conservative default for undecided files? [Completeness, Spec §FR-002, Clarifications §165]
+- [x] CHK021 Is the one committed path map specified with old path, new path and sha256 before and after, and the equality rule? [Clarity, Spec §FR-004, data-model]
+- [x] CHK022 Is the governance test named, are the frozen and gated record locations it reads listed (specs, both ledgers, deviations, rulings, closeouts, history folder), and is failure on an unresolved or hash-mismatched citation stated with a planted case? [Completeness, Spec §FR-013, SC-006]
+- [x] CHK023 Is the order "readers read the map before any file moves, in the same gated change" stated and measurable? [Clarity, Spec §FR-014, SC-007]
+- [x] CHK024 Are the holdout, research/paper and gate-pinned shell safety rules stated? [Safety, Spec §FR-010, FR-015]
+- [x] CHK025 Does FR-011 (one move commit) agree with FR-014 (reader-first commit) without contradiction? [Consistency, Spec §FR-011, FR-014]
+- [x] CHK026 Is the choice of a separate map file instead of widening the shared MG-1186 map recorded with its reason? [Consistency, Clarifications §165, research R5]
+
 ## Review notes (2026-12-11)
 
 All 19 met after spec fixes: CHK003 README sections in FR-003; CHK005 evidence in FR-012; CHK006, CHK010 and CHK011
 hash pin defined and the divergence from RP-237 stated in FR-002; CHK008 planted test named in FR-007; CHK009 same
 gated change defined in FR-008; CHK014 SC-003 tied to a text search; CHK015 record-to-record citations covered;
 CHK017 one-commit rule in FR-011. The rest were met as written.
+
+Second review (research ruling §165, 2026-12-11): CHK020-CHK026 added and met after spec fixes: FR-002 widened stay
+set with reason codes and "undecided stays"; FR-004 path map with sha256 columns; FR-013 governance test with planted
+fixture; FR-014 reader-first commit and SC-007; FR-015 safety; FR-011 reworded to follow FR-014. 26/26 ticked.

@@ -39,6 +39,29 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
 - Q: Which endpoint is used? → A: the configured LM Studio base URL; default `http://127.0.0.1:1234`; host must be
   127.0.0.1, ::1 or localhost after resolution, and redirects are refused.
 
+### Session 2026-12-11 (research ruling §165)
+
+Research ruling §165 part 2 (`docs/lab/research-review-audit/rulings-2026-12-10.md` on `research/paper`, commit
+`1f1cf7887`, 2026-12-11 ~12:15 EST): no objection from the measurement side, on four conditions (a-d). Each answer is
+a documented reversible default of this autonomous run.
+
+- Q: What is the reference for "S5a bytes unchanged"? → A: Commit `3190b5597` (the freeze candidate fix merge). The
+  expected values are the sha256 of the `kS5aSystem` text at `3190b5597` and the sha256 of each facts-helper output on
+  each committed dev fixture, produced by a harness built from `3190b5597`'s helper source in an ordinary agent slot
+  (never the frozen bin-root, the freeze worktree or the reserve-build binaries). The values are committed in
+  `evidence/reference-3190b5597.tsv` and a test compares against them.
+- Q: How are real_validation's S5a request bytes checked? → A: The full request body the runner builds for an S5a call
+  on one dev fixture is captured by a loopback stand-in server (or the provider's request serializer) before and after
+  the move, and the two captures must be byte-identical. It is a byte check only; the stand-in's reply is never a
+  model result. `real_validation fullsong --dry-run` is never used as a no-send probe.
+- Q: How are runs on an MG-1196 build kept apart from runs of record? → A: `hashes.json` records the build identity
+  (product version and commit); the command's help text and `docs/cli/README.md` state that any run on a build with
+  MG-1196 is a new segment, never pooled with frozen-build runs. Runs of record are untouched: they used the frozen
+  binaries.
+- Q: Can `critique s5a` reach Claude? → A: No; this feature accepts `local:qwen` only and refuses every other provider
+  with the existing `studio.provider.unavailable_in_cli` code. If a later id adds a Claude path, it goes through the
+  normal cloud consent, budget and cap path.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Print the S5a facts for one song (Priority: P1)
@@ -114,6 +137,21 @@ runner's S5a text byte for byte, the hashes match the files, and no other host i
 - **FR-009**: Existing commands keep their behaviour; in particular the studio refusal of `local:qwen` for every
   command other than `critique s5a` is unchanged.
 - **FR-010**: Tests MUST use a loopback stand-in server and dev fixtures only; no test contacts a real model.
+- **FR-011**: (research ruling §165 2a) A test MUST show that the S5a system text produced by the shared prompt kit is
+  sha256-equal to the S5a system text at commit `3190b5597`, and that the facts helpers' output on every committed dev
+  fixture is sha256-equal to `3190b5597`'s output on the same fixture (reference values in
+  `evidence/reference-3190b5597.tsv`).
+- **FR-012**: (research ruling §165 2b) The request body bytes `real_validation` builds for an S5a call on a dev
+  fixture MUST be byte-identical before and after the change. This is a byte check only; a mock or stand-in reply
+  never counts as a model result.
+- **FR-013**: (research ruling §165 2c) `hashes.json` MUST record the build identity (product version and commit), and
+  the command's help and `docs/cli/README.md` MUST state that any run on a build containing MG-1196 is a new segment,
+  never pooled with runs of record made on the frozen binaries. The feature MUST NOT touch the frozen bin-root, the
+  freeze worktree, the reserve-build binaries or the run folders.
+- **FR-014**: (research ruling §165 2d) `local:qwen` MUST be reached only on loopback under the offline-default
+  consent (FR-004, FR-005), with no silent fallback to a remote provider; `critique s5a` MUST refuse every provider
+  other than `local:qwen` (`studio.provider.unavailable_in_cli`); any later Claude path uses the normal consent,
+  budget and cap path.
 
 ### Key Entities
 
@@ -127,9 +165,15 @@ runner's S5a text byte for byte, the hashes match the files, and no other host i
 - **SC-002**: The system text in every written prompt equals the S5a text byte for byte.
 - **SC-003**: 100% of non-loopback endpoints tried in tests are refused with zero connections opened.
 - **SC-004**: Spend is 0 USD; no test or run contacts a host other than loopback.
+- **SC-005**: The S5a system-text sha256 and 100% of dev-fixture facts sha256 values equal the `3190b5597` reference.
+- **SC-006**: The before and after S5a request-body captures of `real_validation` on the dev fixture are
+  byte-identical (0 differing bytes).
+- **SC-007**: 100% of `hashes.json` files carry the build identity; 0 non-`local:qwen` providers accepted by
+  `critique s5a`; 0 remote fallbacks in tests.
 
 ## Assumptions
 
 - Research's measurement runs and planting stay with research (RP-212); this feature only provides the commands.
 - Mocks and the stand-in server never count as real model results.
 - No dependency on other Round 8 ids.
+- Runs of record used the frozen binaries and are unaffected by this feature (research ruling §165 2c).

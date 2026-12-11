@@ -8,6 +8,21 @@
   ],
   "rules": [
     {
+      "glob": "tests/ai/capability/fixtures/*",
+      "class": "input",
+      "why": "MG-1155 capability facts fixtures: each file is a hand-written facts record whose tool schema sha256 values are inputs to the fingerprint check (ai.capability_fingerprint), not an output pin of this repository"
+    },
+    {
+      "glob": "tests/evidence/reproduce_labels/legs/*",
+      "class": "input",
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
+    },
+    {
+      "glob": "tests/evidence/reproduce_labels/expected/*",
+      "class": "input",
+      "why": "MG-1162 planted reproduction legs: expected label outputs repeat the planted leg sha256 inputs; compared by evidence.reproduce_labels, not an output pin"
+    },
+    {
       "glob": "tests/analysis/listening/fixtures/draw_codes/*",
       "class": "input",
       "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
@@ -1019,21 +1034,6 @@
       "glob": "tests/r6/e*/test_e*.cpp",
       "class": "determinism",
       "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
-    },
-    {
-      "glob": "tests/ai/capability/fixtures/*",
-      "class": "input",
-      "why": "MG-1155 capability-fact fixtures: the tool schema sha256 values are planted fact inputs whose fingerprint the test compares; test input, not an output pin"
-    },
-    {
-      "glob": "tests/evidence/reproduce_labels/legs/*",
-      "class": "input",
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
-    },
-    {
-      "glob": "tests/evidence/reproduce_labels/expected/*",
-      "class": "input",
-      "why": "MG-1162 expected leg records: the planted input sha256 values echoed from legs/; compared by evidence.reproduce_labels, not an output pin"
     }
   ],
   "files": [
@@ -1067,91 +1067,91 @@
       "path": "tests/ai/capability/fixtures/base-reordered.json",
       "class": "input",
       "count": 1,
-      "why": "MG-1155 capability-fact fixtures: the tool schema sha256 values are planted fact inputs whose fingerprint the test compares; test input, not an output pin"
+      "why": "MG-1155 capability facts fixtures: each file is a hand-written facts record whose tool schema sha256 values are inputs to the fingerprint check (ai.capability_fingerprint), not an output pin of this repository"
     },
     {
       "path": "tests/ai/capability/fixtures/base.json",
       "class": "input",
       "count": 1,
-      "why": "MG-1155 capability-fact fixtures: the tool schema sha256 values are planted fact inputs whose fingerprint the test compares; test input, not an output pin"
+      "why": "MG-1155 capability facts fixtures: each file is a hand-written facts record whose tool schema sha256 values are inputs to the fingerprint check (ai.capability_fingerprint), not an output pin of this repository"
     },
     {
       "path": "tests/ai/capability/fixtures/variant-context-tokens.json",
       "class": "input",
       "count": 1,
-      "why": "MG-1155 capability-fact fixtures: the tool schema sha256 values are planted fact inputs whose fingerprint the test compares; test input, not an output pin"
+      "why": "MG-1155 capability facts fixtures: each file is a hand-written facts record whose tool schema sha256 values are inputs to the fingerprint check (ai.capability_fingerprint), not an output pin of this repository"
     },
     {
       "path": "tests/ai/capability/fixtures/variant-effort-levels.json",
       "class": "input",
       "count": 1,
-      "why": "MG-1155 capability-fact fixtures: the tool schema sha256 values are planted fact inputs whose fingerprint the test compares; test input, not an output pin"
+      "why": "MG-1155 capability facts fixtures: each file is a hand-written facts record whose tool schema sha256 values are inputs to the fingerprint check (ai.capability_fingerprint), not an output pin of this repository"
     },
     {
       "path": "tests/ai/capability/fixtures/variant-model-id.json",
       "class": "input",
       "count": 1,
-      "why": "MG-1155 capability-fact fixtures: the tool schema sha256 values are planted fact inputs whose fingerprint the test compares; test input, not an output pin"
+      "why": "MG-1155 capability facts fixtures: each file is a hand-written facts record whose tool schema sha256 values are inputs to the fingerprint check (ai.capability_fingerprint), not an output pin of this repository"
     },
     {
       "path": "tests/ai/capability/fixtures/variant-model-max-output-tokens.json",
       "class": "input",
       "count": 1,
-      "why": "MG-1155 capability-fact fixtures: the tool schema sha256 values are planted fact inputs whose fingerprint the test compares; test input, not an output pin"
+      "why": "MG-1155 capability facts fixtures: each file is a hand-written facts record whose tool schema sha256 values are inputs to the fingerprint check (ai.capability_fingerprint), not an output pin of this repository"
     },
     {
       "path": "tests/ai/capability/fixtures/variant-provider-kind.json",
       "class": "input",
       "count": 1,
-      "why": "MG-1155 capability-fact fixtures: the tool schema sha256 values are planted fact inputs whose fingerprint the test compares; test input, not an output pin"
+      "why": "MG-1155 capability facts fixtures: each file is a hand-written facts record whose tool schema sha256 values are inputs to the fingerprint check (ai.capability_fingerprint), not an output pin of this repository"
     },
     {
       "path": "tests/ai/capability/fixtures/variant-provider.json",
       "class": "input",
       "count": 1,
-      "why": "MG-1155 capability-fact fixtures: the tool schema sha256 values are planted fact inputs whose fingerprint the test compares; test input, not an output pin"
+      "why": "MG-1155 capability facts fixtures: each file is a hand-written facts record whose tool schema sha256 values are inputs to the fingerprint check (ai.capability_fingerprint), not an output pin of this repository"
     },
     {
       "path": "tests/ai/capability/fixtures/variant-reasoning.json",
       "class": "input",
       "count": 1,
-      "why": "MG-1155 capability-fact fixtures: the tool schema sha256 values are planted fact inputs whose fingerprint the test compares; test input, not an output pin"
+      "why": "MG-1155 capability facts fixtures: each file is a hand-written facts record whose tool schema sha256 values are inputs to the fingerprint check (ai.capability_fingerprint), not an output pin of this repository"
     },
     {
       "path": "tests/ai/capability/fixtures/variant-remote.json",
       "class": "input",
       "count": 1,
-      "why": "MG-1155 capability-fact fixtures: the tool schema sha256 values are planted fact inputs whose fingerprint the test compares; test input, not an output pin"
+      "why": "MG-1155 capability facts fixtures: each file is a hand-written facts record whose tool schema sha256 values are inputs to the fingerprint check (ai.capability_fingerprint), not an output pin of this repository"
     },
     {
       "path": "tests/ai/capability/fixtures/variant-streaming.json",
       "class": "input",
       "count": 1,
-      "why": "MG-1155 capability-fact fixtures: the tool schema sha256 values are planted fact inputs whose fingerprint the test compares; test input, not an output pin"
+      "why": "MG-1155 capability facts fixtures: each file is a hand-written facts record whose tool schema sha256 values are inputs to the fingerprint check (ai.capability_fingerprint), not an output pin of this repository"
     },
     {
       "path": "tests/ai/capability/fixtures/variant-structured-output.json",
       "class": "input",
       "count": 1,
-      "why": "MG-1155 capability-fact fixtures: the tool schema sha256 values are planted fact inputs whose fingerprint the test compares; test input, not an output pin"
+      "why": "MG-1155 capability facts fixtures: each file is a hand-written facts record whose tool schema sha256 values are inputs to the fingerprint check (ai.capability_fingerprint), not an output pin of this repository"
     },
     {
       "path": "tests/ai/capability/fixtures/variant-system-prompt.json",
       "class": "input",
       "count": 1,
-      "why": "MG-1155 capability-fact fixtures: the tool schema sha256 values are planted fact inputs whose fingerprint the test compares; test input, not an output pin"
+      "why": "MG-1155 capability facts fixtures: each file is a hand-written facts record whose tool schema sha256 values are inputs to the fingerprint check (ai.capability_fingerprint), not an output pin of this repository"
     },
     {
       "path": "tests/ai/capability/fixtures/variant-tool-schemas.json",
       "class": "input",
       "count": 1,
-      "why": "MG-1155 capability-fact fixtures: the tool schema sha256 values are planted fact inputs whose fingerprint the test compares; test input, not an output pin"
+      "why": "MG-1155 capability facts fixtures: each file is a hand-written facts record whose tool schema sha256 values are inputs to the fingerprint check (ai.capability_fingerprint), not an output pin of this repository"
     },
     {
       "path": "tests/ai/capability/fixtures/variant-tool-use.json",
       "class": "input",
       "count": 1,
-      "why": "MG-1155 capability-fact fixtures: the tool schema sha256 values are planted fact inputs whose fingerprint the test compares; test input, not an output pin"
+      "why": "MG-1155 capability facts fixtures: each file is a hand-written facts record whose tool schema sha256 values are inputs to the fingerprint check (ai.capability_fingerprint), not an output pin of this repository"
     },
     {
       "path": "tests/analysis/listening/fixtures/draw_codes/A/key.json",
@@ -2910,223 +2910,223 @@
       "path": "tests/evidence/reproduce_labels/expected/al1-wsl.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 expected leg records: the planted input sha256 values echoed from legs/; compared by evidence.reproduce_labels, not an output pin"
+      "why": "MG-1162 planted reproduction legs: expected label outputs repeat the planted leg sha256 inputs; compared by evidence.reproduce_labels, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/expected/inputs-missing.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 expected leg records: the planted input sha256 values echoed from legs/; compared by evidence.reproduce_labels, not an output pin"
+      "why": "MG-1162 planted reproduction legs: expected label outputs repeat the planted leg sha256 inputs; compared by evidence.reproduce_labels, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/expected/linux-native.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 expected leg records: the planted input sha256 values echoed from legs/; compared by evidence.reproduce_labels, not an output pin"
+      "why": "MG-1162 planted reproduction legs: expected label outputs repeat the planted leg sha256 inputs; compared by evidence.reproduce_labels, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/expected/ml1-unverified.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 expected leg records: the planted input sha256 values echoed from legs/; compared by evidence.reproduce_labels, not an output pin"
+      "why": "MG-1162 planted reproduction legs: expected label outputs repeat the planted leg sha256 inputs; compared by evidence.reproduce_labels, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/expected/ml1-verified.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 expected leg records: the planted input sha256 values echoed from legs/; compared by evidence.reproduce_labels, not an output pin"
+      "why": "MG-1162 planted reproduction legs: expected label outputs repeat the planted leg sha256 inputs; compared by evidence.reproduce_labels, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/expected/not-run.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 expected leg records: the planted input sha256 values echoed from legs/; compared by evidence.reproduce_labels, not an output pin"
+      "why": "MG-1162 planted reproduction legs: expected label outputs repeat the planted leg sha256 inputs; compared by evidence.reproduce_labels, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/expected/one-failed.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 expected leg records: the planted input sha256 values echoed from legs/; compared by evidence.reproduce_labels, not an output pin"
+      "why": "MG-1162 planted reproduction legs: expected label outputs repeat the planted leg sha256 inputs; compared by evidence.reproduce_labels, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/expected/one-not-reproduced.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 expected leg records: the planted input sha256 values echoed from legs/; compared by evidence.reproduce_labels, not an output pin"
+      "why": "MG-1162 planted reproduction legs: expected label outputs repeat the planted leg sha256 inputs; compared by evidence.reproduce_labels, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/expected/one-within-tolerance.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 expected leg records: the planted input sha256 values echoed from legs/; compared by evidence.reproduce_labels, not an output pin"
+      "why": "MG-1162 planted reproduction legs: expected label outputs repeat the planted leg sha256 inputs; compared by evidence.reproduce_labels, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/expected/patched-by-list.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 expected leg records: the planted input sha256 values echoed from legs/; compared by evidence.reproduce_labels, not an output pin"
+      "why": "MG-1162 planted reproduction legs: expected label outputs repeat the planted leg sha256 inputs; compared by evidence.reproduce_labels, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/expected/patched-by-tree.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 expected leg records: the planted input sha256 values echoed from legs/; compared by evidence.reproduce_labels, not an output pin"
+      "why": "MG-1162 planted reproduction legs: expected label outputs repeat the planted leg sha256 inputs; compared by evidence.reproduce_labels, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/expected/patched-with-failed-entry.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 expected leg records: the planted input sha256 values echoed from legs/; compared by evidence.reproduce_labels, not an output pin"
+      "why": "MG-1162 planted reproduction legs: expected label outputs repeat the planted leg sha256 inputs; compared by evidence.reproduce_labels, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/expected/w-same-host.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 expected leg records: the planted input sha256 values echoed from legs/; compared by evidence.reproduce_labels, not an output pin"
+      "why": "MG-1162 planted reproduction legs: expected label outputs repeat the planted leg sha256 inputs; compared by evidence.reproduce_labels, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/expected/zero-entries.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 expected leg records: the planted input sha256 values echoed from legs/; compared by evidence.reproduce_labels, not an output pin"
+      "why": "MG-1162 planted reproduction legs: expected label outputs repeat the planted leg sha256 inputs; compared by evidence.reproduce_labels, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/al1-wsl.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/existing-output.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/inputs-missing.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/linux-native.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/missing-tree-hash.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/ml1-claim-verified-without-shas.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/ml1-unverified.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/ml1-verified.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/not-run.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/one-failed.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/one-not-reproduced.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/one-within-tolerance.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/patched-by-list.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/patched-by-tree.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/patched-claim-same-commit.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/patched-claim-same-host.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/patched-with-failed-entry.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/unknown-commit.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/unknown-verdict.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/usage-no-protocol.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/w-same-host.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/windows-off-host.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/reproduce_labels/legs/zero-entries.json",
       "class": "input",
       "count": 3,
-      "why": "MG-1162 planted reproduction legs: manifest, input-manifest and log sha256 values are planted inputs copied into each leg record; test input, not an output pin"
+      "why": "MG-1162 planted reproduction legs: the sha256 values are planted leg inputs that evidence.reproduce_labels fills or compares, not an output pin"
     },
     {
       "path": "tests/evidence/runner/expected/dev_d_clean.txt",
@@ -7801,7 +7801,7 @@
     {
       "path": "tests/oracles/stats_methods/contract/manifest.sha256",
       "class": "input",
-      "count": 122,
+      "count": 124,
       "why": "MG-1047 (Round 8 F34) and MG-1048 independent statistics oracle contract: manifest.sha256 pins the hand-written goldens, planted, invalid and index-matrix case files and the PCG32 vector; provenance of test input checked by oracle.stats_methods_contract, not an output pin"
     },
     {

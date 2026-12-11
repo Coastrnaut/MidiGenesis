@@ -1,7 +1,7 @@
 {
   "batch": "R8-MG1163",
   "mg": "MG-1163",
-  "note": "Round 8 MG-1163: a new check only (no Python or script replaced), so no old/new parity cases",
+  "note": "new Round 8 check test-audit (MG-1163 every-test audit record, OD-R8-15), no old tool replaced; record added at the c-r8-2 fix-forward",
   "checks": [
     {
       "check": "test-audit",

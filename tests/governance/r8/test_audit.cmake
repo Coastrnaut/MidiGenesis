@@ -4,6 +4,7 @@ cmake_minimum_required(VERSION 3.25)
 # governance.r8_test_census) and the build's tiers/entries.tsv (FR-013).
 #   cmake -DREPO_CHECK=<exe> -DSOURCE=<checkout> -DWORK=<dir> [-DCTEST=<ctest> -DBUILD_DIR=<dir> -DCONFIG=<cfg>]
 #         [-DBLESS=ON] -P test_audit.cmake
+cmake_minimum_required(VERSION 3.25)
 foreach(v REPO_CHECK SOURCE WORK)
     if(NOT DEFINED ${v})
         message(FATAL_ERROR "test_audit.cmake: -D${v}= is required")
