@@ -1,6 +1,7 @@
 // MG-077..MG-086 evaluation: hard gate, 39 explained metrics, key estimation, prompt adherence, originality
 // screening and composite scores. Values are heuristics in [0,1]; "unknown" means not enough material.
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/core/call_guard.h"
 #include "midigenesis/analysis/key_estimate.h"
 
 #include "midigenesis/generators/genre_profiles.h"
@@ -226,6 +227,14 @@ KeyEstimate estimateKey(const Composition& c, KeyEvidence evidence) {
 
 // ---------------- metrics ----------------
 std::vector<MetricResult> computeMetrics(const Composition& c) {
+    // MG-1146: inside a GEN tool call no denied baseline family is computed; each denied family is named once.
+    if (core::guardActive()) {
+        bool denied = false;
+        for (MetricCategory k : {MetricCategory::Harmony, MetricCategory::Melody, MetricCategory::Rhythm, MetricCategory::Arrangement,
+                                 MetricCategory::LongForm, MetricCategory::Expression})
+            denied = core::guardMetricFamily("baseline." + categoryName(k)) || denied;
+        if (denied) return {};
+    }
     std::vector<MetricResult> out;
     const auto& cat = metricCatalog();
     auto info = [&](const std::string& id) -> const MetricInfo& { for (auto& m : cat) if (m.id == id) return m; return cat.front(); };

@@ -154,3 +154,28 @@ No constitution violations.
   (`gen.guard_nested`).
 - LOW L2 (open): the options are refused outside the GEN route and `gen-census` (contract), a rule stated in the
   contract rather than the spec.
+
+## Divergence note (implement, 2026-12-10)
+
+- MG-1133 is not on the group branch. Its validated snapshot is stood in by `ai::ValidatedSnapshot` built at window-job
+  start in tests/tools/real_validation.cpp (`genWindowContext`): cell id `fullsong.gen-t.<window key>`, the job's base
+  revision hash (`envelopeHash`; the census uses the canonical event hash of the base song), the window score and the
+  shared facts. `factsHash` = sha256 of the canonical JSON of cell, window, revision, the score's canonical event hash
+  and the shared facts. The shared facts stand-in is the constraint section `kGenSharedFacts`, whose texts the window
+  system text states word for word; tests replace it with tests/fixtures/gen1146/shared-facts.txt.
+- Files: the Qt-free GEN pieces are in include/midigenesis/ai/gen_readonly.h and src/ai/provider/gen_readonly.cpp, next
+  to MG-1145's gen_census (not src/mcp/gen). Fixtures are in tests/fixtures/gen1146 (the tree's fixture folder, read
+  through MG_FIXTURE_DIR), the test program is tests/qt/gen/gen_readonly_context.cpp (beside MG-1145's gen tests),
+  registered as gen.readonly_context and gen.no_hidden_constraint (the hiddenConstraintCheck slot).
+- T012: the workspace guard sits at the single write choke point every service mutation (commit, draft-branch
+  candidates, restore, branch switch, checkpoints) passes through, the store's write transaction:
+  `MemoryWorkspaceStore::write()` and `SqliteWorkspaceStore::write()`. T013: `midi::writeFileAtomic` (SMF saves and every
+  src/export writer) and `writeTextAtomic` in src/core/project.cpp. T014: `ToolRegistry::call` refuses a non-read-only
+  tool before argument validation.
+- T017: each `detail::compute<Family>Metrics` and `computeMetrics` (once per baseline family) are guarded;
+  `computeAllMetrics`/`computeExtendedMetrics` only call these, so they need no own entry (the enumeration test proves
+  every registered family is reached).
+- GEN tool set: the T arm offers the harness window tools only (no MG-374 evaluation tools, no metrics_catalog), all with
+  snapshot read `validated_snapshot`; `FullSongOptions::windowToolSet` lets the route supply the whole set. The GEN run
+  uses one worker, since the guard scope is process-wide.
+- MG-1145's census test (k) now expects a `workspace_session` reader to be listed not offerable (FR-001).

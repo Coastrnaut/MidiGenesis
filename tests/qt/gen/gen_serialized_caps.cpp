@@ -2,6 +2,7 @@
 // the transport spy only (no key, no transport, no paid or provider command). Contract:
 // specs/1145-mg-1145-gen-adapter-a-g1-census-g2-caps/contracts/gen-census.md.
 #include "mg_test_main.h"
+#include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
@@ -45,7 +46,7 @@ Json schemaWith(int optional, int unions) {
 }
 ai::ClientTool planted(const std::string& name, int optional = 0, int unions = 0) {
     ai::ClientTool t{{name, "Planted test tool (read only).", schemaWith(optional, unions), true}, [](const Json&) { return ai::ToolOutcome{true, "{}"}; }};
-    t.identity = {"harness", name, 1, "read", "base"};
+    t.identity = {"harness", name, 1, "read", "validated_snapshot"};
     return t;
 }
 std::vector<ai::ClientTool> plantedSet(int tools, int optionalTotal, int unionTotal) {
@@ -79,6 +80,15 @@ Json readJson(const QString& path) {
     return j.ok() ? j.value() : Json();
 }
 
+QString guardFile() { return QStringLiteral(MG_FIXTURE_DIR "/gen1146/guard-families.json"); }
+QString fileSha256(const QString& path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    return QString(QCryptographicHash::hash(f.readAll(), QCryptographicHash::Sha256).toHex());
+}
+// MG-1146: the GEN route and the census need the pinned guard-family list.
+QStringList guardArgs() { return {"--guard-families", guardFile(), "--guard-families-sha256", fileSha256(guardFile())}; }
+
 }  // namespace
 
 class TestGenSerializedCaps : public QObject {
@@ -90,6 +100,7 @@ class TestGenSerializedCaps : public QObject {
                          "--windows", "first-window-per-track", "--repairs", "0", "--critique", "0", "--out", path(name), "--work", path(name + "-work"),
                          "--spend-file", path(name + ".jsonl")};
         args += extra;
+        if (extra.contains("--tool-subset")) args += guardArgs();
         return mgrv::run(args);
     }
 
@@ -147,10 +158,10 @@ private slots:
             const Json r = readJson(QDir(path(name)).filePath("result.json"));
             QCOMPARE(QString::fromStdString(r["error"].asString()), QString("gen.cap_exceeded"));
             QCOMPARE(QString::fromStdString(r["gen"]["failed_conditions"].asArray().front()["limit"].asString()), QString(c.limit));
-            QCOMPARE(mgrv::run({"real_validation", "gen-census", "--out", path(name + ".census.json")}), 5);
+            QCOMPARE(mgrv::run(QStringList{"real_validation", "gen-census", "--out", path(name + ".census.json")} + guardArgs()), 5);
         }
         mgrv::testing::plantGenTools([](const std::string&) { return plantedSet(16, 24, 16); });
-        QCOMPARE(mgrv::run({"real_validation", "gen-census", "--out", path("at-caps.census.json")}), 0);
+        QCOMPARE(mgrv::run(QStringList{"real_validation", "gen-census", "--out", path("at-caps.census.json")} + guardArgs()), 0);
     }
 
     // (c) an over-bound result reaches the model as is_error gen.result_too_large with size and bound; the loop goes on.

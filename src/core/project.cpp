@@ -1,4 +1,5 @@
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/call_guard.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/memory_budget.h"
 #include "midigenesis/core/platform.h"
@@ -112,6 +113,8 @@ Result<std::pair<std::string, std::uint64_t>> sha256File(const std::string& path
 // ---------------- file helpers ----------------
 // MG-1025: both forward to the shared platform routines and keep their own codes and messages (research R4).
 Status writeTextAtomic(const std::string& path, const std::string& text, bool keepBackup) {
+    // MG-1146: no file write inside a GEN tool call.
+    if (core::guardWrite("file.save")) return Status::fail("gen.not_read_only", "a GEN tool call may not write files");
     const std::filesystem::path target = mg::pathFromUtf8(path);
     platform::SaveOptions options;
     options.keepBackup = keepBackup;

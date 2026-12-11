@@ -10,6 +10,7 @@
 #include <sstream>
 
 #include "metric_families.h"
+#include "midigenesis/core/call_guard.h"
 
 namespace mg::analysis {
 
@@ -124,6 +125,8 @@ std::vector<MetricSpec> harmonicSpecs() {
 }
 
 std::vector<MetricValue> computeHarmonicMetrics(const Composition& c, const HarmonicSettings& hs) {
+    if (core::guardMetricFamily("harmony.ext")) return {};  // MG-1146: a denied family is never computed in a GEN tool call
+
     std::vector<MetricValue> out;
     const auto specs = harmonicSpecs();
     const std::string tens = hs.tensions.empty() ? "" : " (declared tensions honoured)";

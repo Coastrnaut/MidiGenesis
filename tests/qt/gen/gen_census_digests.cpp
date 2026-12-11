@@ -23,7 +23,7 @@ using namespace mg;
 namespace {
 
 // A planted strict tool: `optional` optional string parameters, `unions` required union-typed parameters, one required.
-ai::ClientTool planted(const std::string& name, int optional = 0, int unions = 0, int version = 1, const std::string& snapshot = "base",
+ai::ClientTool planted(const std::string& name, int optional = 0, int unions = 0, int version = 1, const std::string& snapshot = "validated_snapshot",
                        const std::string& description = "Planted test tool (read only).") {
     Json props = Json::object();
     Json req = Json::array();
@@ -77,6 +77,15 @@ std::map<std::string, Json> rowsByName(const Json& doc) {
     return m;
 }
 
+QString guardFile() { return QStringLiteral(MG_FIXTURE_DIR "/gen1146/guard-families.json"); }
+QString fileSha256(const QString& path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    return QString(QCryptographicHash::hash(f.readAll(), QCryptographicHash::Sha256).toHex());
+}
+// MG-1146: the GEN route and the census need the pinned guard-family list.
+QStringList guardArgs() { return {"--guard-families", guardFile(), "--guard-families-sha256", fileSha256(guardFile())}; }
+
 }  // namespace
 
 class TestGenCensusDigests : public QObject {
@@ -85,6 +94,7 @@ class TestGenCensusDigests : public QObject {
     QString path(const QString& n) const { return dir_.filePath(n); }
     int census(const QString& out, const QStringList& extra = {}) {
         QStringList args{"real_validation", "gen-census", "--out", out};
+        args += guardArgs();
         args += extra;
         return mgrv::run(args);
     }
@@ -122,13 +132,15 @@ private slots:
             roles.insert(e["role"].asString());
             stages.insert(e["stage"].asString());
             QCOMPARE(e["counts"]["tools"].asInt(), std::int64_t(e["tools"].size()));
-            QVERIFY(e["tools"].size() >= 10);
+            QCOMPARE(e["tools"].size(), std::size_t(6));  // MG-1146: the harness window tools without metrics_catalog
             for (const auto& t : e["tools"].asArray()) {
                 for (const char* k : {"name", "source", "handler_entry", "behaviour_version", "projected_schema_sha256", "description_sha256",
                                       "handler_digest", "side_effect", "snapshot_read", "required_parameters", "optional_parameters", "union_parameters"})
                     QVERIFY2(t.contains(k), (t["name"].asString() + ": " + k).c_str());
                 const std::string src = t["source"].asString();
-                QVERIFY2(src == "registry" || src == "core_song_tool" || src == "harness", t["name"].asString().c_str());
+                QVERIFY2(src == "harness", t["name"].asString().c_str());
+                QCOMPARE(QString::fromStdString(t["snapshot_read"].asString()), QString("validated_snapshot"));
+                QVERIFY(t["metric_families"].asArray().empty());
                 QVERIFY(t["behaviour_version"].asInt() >= 1);
             }
         }
@@ -278,17 +290,20 @@ private slots:
         QCOMPARE(census(path("forbid-bad.json"), {"--tool-subset", "other"}), 2);
     }
 
-    // (k) a workspace-session reader is listed with snapshot_read workspace_session, not refused.
+    // (k) a workspace-session reader is listed with its snapshot read; MG-1146 (FR-001) makes it not offerable on the GEN
+    // route (reason snapshot_read: workspace_session), so the census names it and exits 5 instead of refusing to run.
     void workspaceSessionReaderListed() {
-        mgrv::testing::plantGenTools([](const std::string&) { return std::vector<ai::ClientTool>{planted("session_reader", 0, 0, 3, "workspace_session")}; });
+        mgrv::testing::plantGenTools([](const std::string&) {
+            return std::vector<ai::ClientTool>{planted("session_reader", 0, 0, 3, "workspace_session"), planted("reader", 0, 0, 3)};
+        });
         const QString out = path("ws.json");
-        QCOMPARE(census(out), 0);
+        QCOMPARE(census(out), 5);
         const Json doc = readJson(out);
-        QVERIFY(doc["not_offerable"].asArray().empty());
+        QVERIFY(!doc["not_offerable"].asArray().empty());
+        QCOMPARE(QString::fromStdString(doc["not_offerable"].asArray().front()["reason"].asString()), QString("snapshot_read: workspace_session"));
         const Json& t = doc["entries"].asArray().front()["tools"].asArray().front();
-        QCOMPARE(QString::fromStdString(t["snapshot_read"].asString()), QString("workspace_session"));
-        QCOMPARE(QString::fromStdString(t["handler_digest"].asString()),
-                 QString::fromStdString(ai::handlerDigest("harness", "session_reader", 3)));
+        QCOMPARE(QString::fromStdString(t["snapshot_read"].asString()), QString("validated_snapshot"));
+        QCOMPARE(QString::fromStdString(t["handler_digest"].asString()), QString::fromStdString(ai::handlerDigest("harness", "reader", 3)));
     }
 };
 

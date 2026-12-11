@@ -393,8 +393,9 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                 if (!r.ok) return Error{r.failure.code, "the provider request failed"};
                                 text = r.text;
                             } else {
-                                auto tools = critiqueClientTools(CritiqueToolContext{&b.envelope.score, nullptr});
-                                if (options.extraWindowTools) {
+                                auto tools = options.windowToolSet ? options.windowToolSet(b, w, scope)
+                                                                   : critiqueClientTools(CritiqueToolContext{&b.envelope.score, nullptr});
+                                if (!options.windowToolSet && options.extraWindowTools) {
                                     auto more = options.extraWindowTools(b, w, scope);
                                     tools.insert(tools.end(), std::make_move_iterator(more.begin()), std::make_move_iterator(more.end()));
                                 }

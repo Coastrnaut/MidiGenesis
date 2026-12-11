@@ -10,6 +10,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
@@ -31,7 +32,11 @@ struct ToolIdentity {
     std::string handlerEntry;  // MCP name or harness entry name
     int behaviourVersion = 0;  // ToolSpec::version, or the harness constant beside the handler
     std::string sideEffect;    // read | analyze | propose
-    std::string snapshotRead;  // draft_branch | base | stateless | workspace_session
+    std::string snapshotRead;  // draft_branch | base | stateless | workspace_session; MG-1146 GEN: validated_snapshot
+    // MG-1146 declarations for the census: the metric families the handler may call (empty for an offerable GEN tool)
+    // and the constraints it enforces ({id, text}; each must be in the shared facts byte for byte).
+    std::vector<std::string> metricFamilies;
+    std::vector<std::pair<std::string, std::string>> constraints;
 };
 struct ClientTool {
     ToolDefinition definition;  // name, description, input schema, strict (default true)

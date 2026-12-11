@@ -3,6 +3,7 @@
 // deviation entry in seam-metrics.frozen.json). The cadence entry comes only from the MG-753 realised-notes cadence
 // checker in the MG-736 notes_only key. Qt-free, no I/O, deterministic.
 #include "midigenesis/analysis/seam_metrics.h"
+#include "midigenesis/core/call_guard.h"
 
 #include <algorithm>
 #include <cmath>
@@ -366,6 +367,8 @@ std::vector<MetricSpec> seamSpecs() {
 }
 
 std::vector<MetricValue> computeSeamMetrics(const Composition& c) {
+    if (core::guardMetricFamily("seam")) return {};  // MG-1146: a denied family is never computed in a GEN tool call
+
     const auto specs = seamSpecs();
     const SeamReport r = seamReport(c);
     std::vector<MetricValue> out;

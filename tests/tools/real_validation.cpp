@@ -147,6 +147,8 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/ai/gen_census.h"
+#include "midigenesis/ai/gen_readonly.h"
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/orchestration/durable_critique.h"
 #include "midigenesis/core/json.h"
@@ -2027,9 +2029,6 @@ constexpr int kScoreNotesBehaviourVersion = 1;
 constexpr int kScoreHarmonyBehaviourVersion = 1;
 constexpr int kScoreMotifsBehaviourVersion = 1;
 constexpr int kWindowCheckDraftBehaviourVersion = 1;
-// The three MG-374 evaluation tools the workflow offers first (orch::critiqueClientTools; core tools on the job's draft
-// base, no registry version).
-constexpr int kCritiqueToolsBehaviourVersion = 1;
 std::vector<ai::ClientTool> windowTools(const mcp::ToolRegistry& registry, std::shared_ptr<const Composition> base, const orch::StudyWindow& w,
                                         const orch::IngestScope& scope) {
     std::vector<ai::ClientTool> tools;
@@ -2235,12 +2234,16 @@ std::vector<ai::ClientTool> windowTools(const mcp::ToolRegistry& registry, std::
         if (n == "metrics_catalog") {
             const mcp::ToolSpec* spec = registry.find("metrics.catalog");
             t.identity = {"registry", "metrics.catalog", spec ? spec->version : 0, "analyze", "stateless"};
-        } else if (n == "score_summary") t.identity = {"harness", n, kScoreSummaryBehaviourVersion, "read", "base"};
-        else if (n == "score_sections") t.identity = {"harness", n, kScoreSectionsBehaviourVersion, "read", "base"};
-        else if (n == "score_notes") t.identity = {"harness", n, kScoreNotesBehaviourVersion, "read", "base"};
-        else if (n == "score_harmony") t.identity = {"harness", n, kScoreHarmonyBehaviourVersion, "read", "base"};
-        else if (n == "score_motifs") t.identity = {"harness", n, kScoreMotifsBehaviourVersion, "read", "base"};
-        else if (n == "window_check_draft") t.identity = {"harness", n, kWindowCheckDraftBehaviourVersion, "analyze", "base"};
+        } else if (n == "score_summary") t.identity = {"harness", n, kScoreSummaryBehaviourVersion, "read", "validated_snapshot"};
+        else if (n == "score_sections") t.identity = {"harness", n, kScoreSectionsBehaviourVersion, "read", "validated_snapshot"};
+        else if (n == "score_notes") t.identity = {"harness", n, kScoreNotesBehaviourVersion, "read", "validated_snapshot"};
+        else if (n == "score_harmony") t.identity = {"harness", n, kScoreHarmonyBehaviourVersion, "read", "validated_snapshot"};
+        else if (n == "score_motifs") t.identity = {"harness", n, kScoreMotifsBehaviourVersion, "read", "validated_snapshot"};
+        else if (n == "window_check_draft") {
+            // MG-1146: the ingestion rules it enforces, stated byte for byte in the shared facts (kGenSharedFacts).
+            t.identity = {"harness", n, kWindowCheckDraftBehaviourVersion, "analyze", "validated_snapshot"};
+            t.identity.constraints = {{"window.track_only", "Add notes for this track only."}, {"window.no_modify", "do not modify or remove notes."}};
+        }
     }
     return tools;
 }
@@ -2340,7 +2343,17 @@ struct GenRunState {
 struct GenSettings {
     std::string toolSubset = "gen-t";
     ai::GenCaps caps;
+    // MG-1146: the guard-family list, pinned by path and sha256 (loaded by loadGuardList before any provider exists).
+    QString guardPath;
+    std::string guardSha256;
+    std::set<std::string> deniedFamilies;
 };
+// MG-1146: the shared facts both arms receive, as far as the GEN tools need them (MG-1133 stand-in, plan.md divergence
+// note): the constraint section whose texts the window system text states word for word. Tests may replace it.
+constexpr const char* kGenSharedFacts =
+    "constraints:\nwindow.track_only: Add notes for this track only.\nwindow.no_modify: do not modify or remove notes.\n";
+std::optional<std::string> g_genSharedFactsOverride;  // mgrv::testing::setGenSharedFacts (tests only)
+std::string genSharedFacts() { return g_genSharedFactsOverride ? *g_genSharedFactsOverride : std::string(kGenSharedFacts); }
 
 // A strict integer option: absent gives def; anything but a plain integer in [lo, hi] is a usage error (nullopt).
 std::optional<std::int64_t> strictRange(const Args& a, const std::string& key, std::int64_t def, std::int64_t lo, std::int64_t hi) {
@@ -2356,10 +2369,11 @@ std::optional<std::int64_t> strictRange(const Args& a, const std::string& key, s
 
 // The GEN options: outer nullopt = usage error (printed); inner nullopt = no GEN route (fullsong without --tool-subset).
 std::optional<std::optional<GenSettings>> genSettingsFrom(const Args& a, bool census) {
-    const bool any = a.v.count("tool-subset") || a.v.count("tool-turns") || a.v.count("request-bytes") || a.v.count("tool-result-bytes");
+    const bool any = a.v.count("tool-subset") || a.v.count("tool-turns") || a.v.count("request-bytes") || a.v.count("tool-result-bytes") ||
+                     a.v.count("guard-families") || a.v.count("guard-families-sha256");
     if (!census && !any) return std::optional<GenSettings>();
     if (!census && !a.v.count("tool-subset")) {
-        std::fprintf(stderr, "usage: --tool-turns, --request-bytes and --tool-result-bytes need --tool-subset gen-t\n");
+        std::fprintf(stderr, "usage: --tool-turns, --request-bytes, --tool-result-bytes and --guard-families need --tool-subset gen-t\n");
         return std::nullopt;
     }
     GenSettings g;
@@ -2375,6 +2389,13 @@ std::optional<std::optional<GenSettings>> genSettingsFrom(const Args& a, bool ce
     g.caps.turnBound = static_cast<int>(*turns);
     g.caps.requestBytes = *request;
     g.caps.resultBytes = *result;
+    // MG-1146: the guard-family list is required on the GEN route and for the census (usage when missing or empty).
+    g.guardPath = a.get("guard-families");
+    g.guardSha256 = a.get("guard-families-sha256").toStdString();
+    if (g.guardPath.isEmpty() || g.guardSha256.empty()) {
+        std::fprintf(stderr, "usage: the GEN route needs --guard-families PATH and --guard-families-sha256 HEX\n");
+        return std::nullopt;
+    }
     static_assert(ai::kGenToolsPerRole == static_cast<int>(orch::kMaxRoleTools), "one request carries one role's tools");
     return std::optional<GenSettings>(g);
 }
@@ -2461,22 +2482,50 @@ std::string genRunRefusal(const QString& out) {
     return {};
 }
 
+// MG-1146: loads the pinned guard-family list; "" = loaded, else the gen.guard_list_invalid message (exit 7).
+std::string loadGuardList(GenSettings& g) {
+    QFile f(g.guardPath);
+    if (!f.open(QIODevice::ReadOnly)) return "gen.guard_list_invalid: the guard-family list cannot be read; nothing was sent";
+    const QByteArray bytes = f.readAll();
+    auto r = ai::parseGuardFamilyList(std::string_view(bytes.constData(), static_cast<std::size_t>(bytes.size())), g.guardSha256,
+                                      ai::registeredMetricFamilies());
+    if (!r.ok()) return r.error().code + ": " + r.error().message + "; nothing was sent";
+    g.deniedFamilies = r.value();
+    return {};
+}
+
 const mcp::ToolRegistry& genRegistry() {
     static const mcp::ToolRegistry registry = mcp::inAppRegistry();
     return registry;
 }
 // The T arm's tools for one window, in the order the workflow offers them (the MG-374 evaluation tools, then the window
 // tools); a planted set replaces them in tests.
-std::vector<ai::ClientTool> genArmTools(std::shared_ptr<const Composition> base, const orch::StudyWindow& w, const orch::IngestScope& scope) {
-    if (g_genHooks.tools) return g_genHooks.tools(w.role);
-    auto tools = orch::critiqueClientTools(orch::CritiqueToolContext{base.get(), nullptr});
-    for (auto& t : tools) {
-        auto inner = t.handler;
-        t.handler = [base, inner](const Json& in) { return inner(in); };  // keeps the composition alive
-        t.identity = {"core_song_tool", t.definition.name, kCritiqueToolsBehaviourVersion, "analyze", "draft_branch"};
-    }
-    auto more = windowTools(genRegistry(), base, w, scope);
-    tools.insert(tools.end(), std::make_move_iterator(more.begin()), std::make_move_iterator(more.end()));
+// MG-1146: the validated snapshot of one window job (MG-1133 stand-in): cell = the GEN arm and the window, the job's base
+// revision, its score (immutable) and the shared facts.
+std::shared_ptr<const ai::GenContext> genWindowContext(std::shared_ptr<const Composition> score, const std::string& revisionHash,
+                                                       const orch::StudyWindow& w) {
+    auto snap = std::make_shared<ai::ValidatedSnapshot>();
+    snap->cellId = "fullsong.gen-t." + w.key;
+    snap->windowIndex = w.index;
+    snap->revisionHash = revisionHash;
+    snap->score = std::move(score);
+    snap->sharedFacts = genSharedFacts();
+    auto ctx = std::make_shared<ai::GenContext>();
+    ctx->record = ai::validationRecordOf(*snap);  // validated at window start
+    ctx->snapshot = snap;
+    return ctx;
+}
+// The T arm's tools for one window: the harness window tools read the validated snapshot (MG-1146: no MG-374 evaluation
+// tool and no metrics_catalog, so no metric leaves a GEN call), each wrapped by the context check and the read-only
+// guard; a planted set replaces them in tests (wrapped the same way).
+std::vector<ai::ClientTool> genArmTools(std::shared_ptr<const ai::GenContext> ctx, const orch::StudyWindow& w, const orch::IngestScope& scope,
+                                        const std::set<std::string>& denied) {
+    std::vector<ai::ClientTool> tools;
+    if (g_genHooks.tools) tools = g_genHooks.tools(w.role);
+    else
+        for (auto& t : windowTools(genRegistry(), ctx->snapshot->score, w, scope))
+            if (t.definition.name != "metrics_catalog") tools.push_back(std::move(t));
+    for (auto& t : tools) t = ai::guardedGenTool(std::move(t), ctx, denied);
     return tools;
 }
 std::string hexSha256(const QByteArray& bytes) { return QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex().toStdString(); }
@@ -2502,25 +2551,29 @@ Json buildGenCensus(const GenSettings& gs, const std::string& model, const std::
         if (!tool.empty()) f["tool"] = tool;
         failed.push(f);
     };
+    std::vector<ai::ClientTool> offeredAll;  // MG-1146: every offered tool, for the hidden-constraint check
     for (const auto& [role, w] : firstByRole) {
         const orch::IngestScope scope = orch::windowScope(*base, w);
+        const auto ctx = genWindowContext(base, edit::canonicalEventHash(*base), w);
         for (const char* stage : {"critique", "draft", "repair"}) {  // sorted; the same tools at every stage (plan.md note)
             const std::string st = stage;
             const std::string text = st == "draft"    ? orch::windowRequestText(w, 0)
                                      : st == "repair" ? orch::windowRequestText(w, 1, {"ingest.json"})
                                                       : orch::windowRequestText(w, 1, {"critique.finding"});
-            const auto tools = genArmTools(base, w, scope);
+            const auto tools = genArmTools(ctx, w, scope, gs.deniedFamilies);
             std::set<std::string> names;
             std::vector<const ai::ClientTool*> offer;
             for (const auto& t : tools) {
                 std::string reason;
                 if (!names.insert(t.definition.name).second) reason = "duplicate_name";
+                else if (std::string r = ai::genNotOfferableReason(t); !r.empty()) reason = r;  // MG-1146
                 else if (t.definition.strict) {
                     const auto rep = ai::checkProviderSchema(t.definition.inputSchema);
                     if (!rep.ok) reason = "not_projectable: " + rep.problems.front();
                 }
                 if (reason.empty()) {
                     offer.push_back(&t);
+                    offeredAll.push_back(t);
                     continue;
                 }
                 Json n = Json::object();
@@ -2562,6 +2615,17 @@ Json buildGenCensus(const GenSettings& gs, const std::string& model, const std::
                 r["required_parameters"] = static_cast<std::int64_t>(schema["required"].isArray() ? schema["required"].size() : 0);
                 r["optional_parameters"] = rep.optionalParameters;
                 r["union_parameters"] = rep.unionParameters;
+                Json fams = Json::array();  // MG-1146 declarations
+                for (const auto& f : id.metricFamilies) fams.push(Json(f));
+                r["metric_families"] = fams;
+                Json cons = Json::array();
+                for (const auto& [cid, ctext] : id.constraints) {
+                    Json c = Json::object();
+                    c["id"] = cid;
+                    c["text_sha256"] = hexSha256(QByteArray::fromStdString(ctext));
+                    cons.push(c);
+                }
+                r["constraints"] = cons;
                 rows.push(r);
             }
             Json c = Json::object();
@@ -2579,6 +2643,22 @@ Json buildGenCensus(const GenSettings& gs, const std::string& model, const std::
             for (const auto& f : ai::genCapFailures(counts, gs.caps)) fail(f.code, f.limit, f.count, f.cap, role, st, "");
         }
     }
+    // MG-1146 FR-007: every declared constraint is stated byte for byte in the shared facts.
+    const auto hidden = ai::hiddenConstraints(offeredAll, genSharedFacts());
+    std::set<std::pair<std::string, std::string>> hiddenSeen;
+    for (const auto& [tool, cid] : hidden) {
+        if (!hiddenSeen.insert({tool, cid}).second) continue;
+        Json f = Json::object();
+        f["code"] = "gen.hidden_constraint";
+        f["limit"] = "shared_facts";
+        f["count"] = 1;
+        f["cap"] = 0;
+        f["role"] = "";
+        f["stage"] = "";
+        f["tool"] = tool;
+        f["constraint"] = cid;
+        failed.push(f);
+    }
     Json settings = Json::object();
     settings["variant"] = "tool_use";
     settings["tool_subset"] = gs.toolSubset;
@@ -2588,6 +2668,7 @@ Json buildGenCensus(const GenSettings& gs, const std::string& model, const std::
     settings["model"] = model;
     settings["effort"] = effort;
     settings["max_tokens"] = maxTokens;
+    settings["guard_families_sha256"] = gs.guardSha256;
     Json caps = Json::object();
     caps["tools_per_role"] = gs.caps.toolsPerRole;
     caps["strict_tools"] = gs.caps.strictTools;
@@ -2608,6 +2689,14 @@ Json buildGenCensus(const GenSettings& gs, const std::string& model, const std::
     doc["entries"] = entries;
     doc["not_offerable"] = notOffer;
     doc["failed_conditions"] = failed;
+    // MG-1146 header: the guard list's file name (no folder: the census holds no path, MG-1145 FR-013) and hash, the
+    // hidden-constraint verdict and the documented residual limits (research D3, D7).
+    doc["guard_families_path"] = QFileInfo(gs.guardPath).fileName().toStdString();
+    doc["guard_families_sha256"] = gs.guardSha256;
+    doc["hidden_constraint_check"] = hidden.empty() ? "pass" : "fail";
+    doc["notes"] = "residual limits: a handler that re-implements a metric formula with its own code, and a constraint a handler "
+                   "enforces without declaring it, are not seen by the run-time guard or the hidden-constraint check (MG-1146 research D3, "
+                   "D7); the handler digest and research's per-tool read cover them";
     doc["census_sha256"] = ai::censusSha256(doc);
     return doc;
 }
@@ -2622,10 +2711,14 @@ int cmdGenCensus(const Args& a) {
                              "[--tool-result-bytes N] [--model ID]\n");
         return 2;
     }
-    const auto gs = genSettingsFrom(a, true);
+    auto gs = genSettingsFrom(a, true);
     if (!gs) return 2;
     if (const std::string refusal = genRunRefusal(out); !refusal.empty()) {
         std::fprintf(stderr, "%s\n", refusal.c_str());
+        return 7;
+    }
+    if (const std::string bad = loadGuardList(**gs); !bad.empty()) {
+        std::fprintf(stderr, "%s\n", bad.c_str());
         return 7;
     }
     const std::string model = a.get("model", "claude-opus-5-5").toStdString();
@@ -2710,7 +2803,7 @@ int cmdFullSong(const Args& a) {
     // MG-1145: the GEN route (T arm of the tools study) only with --tool-subset gen-t on the tool_use variant.
     const auto genOpt = genSettingsFrom(a, false);
     if (!genOpt) return 2;
-    const std::optional<GenSettings> gen = *genOpt;
+    std::optional<GenSettings> gen = *genOpt;
     if (gen && variant != orch::WorkflowVariant::ToolUse) {
         std::fprintf(stderr, "usage: --tool-subset gen-t needs --variant tool_use\n");
         return 2;
@@ -2770,6 +2863,10 @@ int cmdFullSong(const Args& a) {
     if (gen) {
         if (const std::string refusal = genRunRefusal(outDir); !refusal.empty()) {
             std::fprintf(stderr, "%s\n", refusal.c_str());
+            return 7;
+        }
+        if (const std::string bad = loadGuardList(*gen); !bad.empty()) {  // MG-1146: before any provider is built
+            std::fprintf(stderr, "%s\n", bad.c_str());
             return 7;
         }
         {
@@ -2869,6 +2966,17 @@ int cmdFullSong(const Args& a) {
     if (gen) {  // MG-1145: the turn bound and the result-byte bound of the GEN route
         o.toolLoop.maxIterations = gen->caps.turnBound;
         o.toolLoop.resultBoundBytes = static_cast<std::size_t>(gen->caps.resultBytes);
+        // MG-1146: the guarded read-only set over the job's validated snapshot; one worker, so the process-wide guard
+        // scope of a call never sees another window job's writes.
+        const std::set<std::string> denied = gen->deniedFamilies;
+        o.windowToolSet = [denied](const ws::Snapshot& b, const orch::StudyWindow& w, const orch::IngestScope& scope) {
+            auto all = genArmTools(genWindowContext(std::make_shared<const Composition>(b.envelope.score), b.revision.envelopeHash, w), w, scope, denied);
+            std::vector<ai::ClientTool> offered;  // a tool the census lists not offerable is never offered on the run
+            for (auto& t : all)
+                if (ai::genNotOfferableReason(t).empty()) offered.push_back(std::move(t));
+            return offered;
+        };
+        o.workers = 1;
     }
     const std::string genEffort = cb.effort.toStdString();
     auto gated = [&](std::unique_ptr<ai::ModelProvider> owned, ai::ModelProvider* shared) -> std::unique_ptr<ai::ModelProvider> {
@@ -6061,8 +6169,9 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
     static const std::map<std::string, std::set<std::string>> rows = {
         {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
         {"resolve", {"ack", "actor", "billable", "choice", "db"}},
-        {"fullsong", {"check-draft", "checkpoint", "critique", "effort", "key-file", "max-tokens", "mock-script", "no-think", "repairs", "request-bytes",
-                      "rich-tools", "target", "timeout", "tool-result-bytes", "tool-subset", "tool-turns", "windows", "work", "workers"}},
+        {"fullsong", {"check-draft", "checkpoint", "critique", "effort", "guard-families", "guard-families-sha256", "key-file", "max-tokens", "mock-script",
+                      "no-think", "repairs", "request-bytes", "rich-tools", "target", "timeout", "tool-result-bytes", "tool-subset", "tool-turns", "windows",
+                      "work", "workers"}},
         {"bench", {"a4", "arms", "checkpoint", "critique-budget", "effort", "keep-copy", "key-file", "max-tokens", "prompts", "repairs", "repo", "seeds",
                    "target", "timeout", "tool-iterations"}},
         {"connect", {"claude", "key-file", "local", "local-url", "pin-model"}},
@@ -6073,7 +6182,7 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
                         "timeout", "work"}},
         {"spend-total", {}},
         // MG-1145: the census's whole row (it takes none of the common names: no key, share, provider, mock or dry run).
-        {"gen-census", {"model", "out", "request-bytes", "tool-result-bytes", "tool-subset", "tool-turns"}},
+        {"gen-census", {"guard-families", "guard-families-sha256", "model", "out", "request-bytes", "tool-result-bytes", "tool-subset", "tool-turns"}},
     };
     const auto it = rows.find(cmd);
     return it == rows.end() ? nullptr : &it->second;
@@ -6326,6 +6435,7 @@ void setAuthorizationClock(std::optional<std::optional<std::int64_t>> utcMillis)
 void plantGenTools(std::function<std::vector<mg::ai::ClientTool>(const std::string& role)> tools) { g_genHooks.tools = std::move(tools); }
 void setCensusBinaryPath(const QString& path) { g_genHooks.binaryPath = path; }
 void setBuildTokenDir(std::optional<QString> dir) { g_genHooks.tokenDir = std::move(dir); }
+void setGenSharedFacts(std::optional<std::string> facts) { g_genSharedFactsOverride = std::move(facts); }
 GenGateProbe genGateProbe(const mg::ai::GenCaps& caps, int loopIterations, std::size_t resultBoundBytes, std::size_t resultBytes, std::size_t systemBytes) {
     // A scripted tool-capable mock (never a transport) that always asks for probe_tool; the gate sits in front of it as on
     // the GEN route, and the loop runs with the GEN result bound.
