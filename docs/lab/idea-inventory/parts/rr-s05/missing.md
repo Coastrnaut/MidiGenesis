@@ -62,4 +62,4 @@ Re-read of the whole file (1091 lines). 85 of 86 rows repeat earlier rows (dup-o
 ## Reproducibility and paper tooling
 - R-IDEA-30582 (partly done): the X1 census and portable math exist; there is no X8 census in CI.
 - R-IDEA-30583 (partly done): the study artifact still lacks a deposit id, a committed manifest script and a local Qwen repeatability test.
-- R-IDEA-30585 (missing, new): integrate.py prints structured no-direct-search records as raw Python dicts (assertionoutline.md:133, 143, 152, 163). It should render them as sentences.
+- R-IDEA-30585 (missing, new): integrate.py prints structured no-direct-search records as raw Python dicts (assertionoutline.md:133, 145, 155, 167). It should render them as sentences.
