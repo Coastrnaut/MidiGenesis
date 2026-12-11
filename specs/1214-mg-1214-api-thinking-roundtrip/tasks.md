@@ -35,8 +35,8 @@
 
 ## Phase 7: Polish
 
-- [ ] T011 Build Release through the build token and run `test_api_thinking_roundtrip`, `test_claude_messages`, the stream and tool loop tests, and `^(governance|docs)\.` through the test token
-- [ ] T012 Record results and any divergence in specs/1214-mg-1214-api-thinking-roundtrip/quickstart.md
+- [X] T011 Build Release through the build token and run `test_api_thinking_roundtrip`, `test_claude_messages`, the stream and tool loop tests, and `^(governance|docs)\.` through the test token
+- [X] T012 Record results and any divergence in specs/1214-mg-1214-api-thinking-roundtrip/quickstart.md
 
 ## Dependencies
 

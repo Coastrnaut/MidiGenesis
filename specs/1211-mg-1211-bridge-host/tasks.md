@@ -28,7 +28,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T009 Build Release (build token), run `test_cli_bridge_host`, `test_cli_bridge_server`, `^(governance|docs)\.` (test token); results into quickstart.md
+- [X] T009 Build Release (build token), run `test_cli_bridge_host`, `test_cli_bridge_server`, `^(governance|docs)\.` (test token); results into quickstart.md
 
 ## Dependencies
 

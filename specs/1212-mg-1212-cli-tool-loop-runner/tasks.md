@@ -29,7 +29,7 @@
 ## Phase 6: Polish
 
 - [X] T009 `makeCliToolLoopRunner(...)` adapter to `orch::ToolLoopRunner` with test case `runnerSeamAdapter` in tests/tools/cli_bridge/cli_tool_loop.cpp and tests/qt/test_cli_tool_loop.cpp
-- [ ] T010 Build Release (build token), run `test_cli_tool_loop`, `test_cli_bridge_*`, `test_cli_tool_census`, `^(governance|docs)\.` (test token); results into quickstart.md; divergence note (interim invoker/parser until MG-1206/1207)
+- [X] T010 Build Release (build token), run `test_cli_tool_loop`, `test_cli_bridge_*`, `test_cli_tool_census`, `^(governance|docs)\.` (test token); results into quickstart.md; divergence note (interim invoker/parser until MG-1206/1207)
 
 ## Dependencies
 
