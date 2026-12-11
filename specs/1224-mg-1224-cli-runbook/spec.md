@@ -19,7 +19,7 @@ land; the docs check covers only the commands that exist on this branch (`mg_evi
 ### Session 2026-12-11
 
 - Q: Which tool binaries does the docs check run? → A: The ones CTest passes in (`$<TARGET_FILE:mg_evidence>` and
-  `$<TARGET_FILE:mg_repo_check>`), only with `--help` and `list`; never a binary from a gate worktree or the frozen
+  `$<TARGET_FILE:mg_repo_check>`), only with `--help`; never a binary from a gate worktree or the frozen
   bin-root.
 - Q: Are lines starting with other tools (`mg_real_run`, `claude`) checked? → A: No; they must not appear in the
   runbook's code blocks at all until their features land (FR-005), and the check fails if a code block line starts with
@@ -92,7 +92,7 @@ unknown repo check fails, each naming the line.
 - **FR-006**: A docs check MUST read every fenced code block of the runbook, take each line (joining `\` continuations)
   that starts with `mg_evidence ` or `mg_repo_check `, and for `mg_evidence` find the longest command name from
   `mg_evidence --help` that the line's words start with and require every `--option` on the line to appear in that
-  command's usage text (or be `--json`); for `mg_repo_check` require the subcommand to appear in `mg_repo_check list`
+  command's usage text (or be `--json`); for `mg_repo_check` require the subcommand to appear on the `subcommands:` line of `mg_repo_check --help`
   and every option to appear in `mg_repo_check --help`.
 - **FR-007**: The check MUST print `cli-runbook: OK commands=N` on success and, on failure, one line per defect naming
   the runbook line number and the unknown word; it MUST fail when no command line is found, and when a code

@@ -9,5 +9,5 @@
 
 Rules: lines inside ``` fences only; `\` continuations joined; `mg_evidence <command words> [--opt ...]`: longest
 command name from `--help` that prefixes the words, each `--opt` in that command's usage line or `--json`;
-`mg_repo_check <check> [--opt ...]`: `<check>` in `list`, each `--opt` in `--help`; a line starting `claude ` fails; zero
+`mg_repo_check <check> [--opt ...]`: `<check>` on the `subcommands:` line of `--help`, each `--opt` in `--help`; a line starting `claude ` fails; zero
 checked lines fails.

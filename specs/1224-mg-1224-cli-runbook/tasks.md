@@ -8,21 +8,21 @@ runbook describes them in prose only. Follow-up when they land: add their comman
 
 ## Phase 1: Setup
 
-- [ ] T001 Create tests/evidence/cli_backend/runbook.cmake skeleton (EVIDENCE, REPO_CHECK, RUNBOOK or SRC + SELF_TEST)
+- [X] T001 Create tests/evidence/cli_backend/runbook.cmake skeleton (EVIDENCE, REPO_CHECK, RUNBOOK or SRC + SELF_TEST)
 
 ## Phase 2: Foundational
 
-- [ ] T002 In runbook.cmake: collect help (`mg_evidence --help` usage lines by command name; `mg_repo_check list` names; `mg_repo_check --help` text) and the fenced-block lines with `\` continuations joined and line numbers kept
+- [X] T002 In runbook.cmake: collect help (`mg_evidence --help` usage lines by command name; `mg_repo_check list` names; `mg_repo_check --help` text) and the fenced-block lines with `\` continuations joined and line numbers kept
 
 ## Phase 3: User Story 1 - the runbook (P1, MVP)
 
-- [ ] T003 [US1] Write docs/lab/engineering/runs/cli-backend-runbook.md: when the CLI is allowed (Q2), auth rules (never --bare, refuse with an API-key variable set, Q6), weekly stop and caps (Q3), switch and guard commands (Q4, MG-1220), cell fields and cannot-match list (Q8, MG-1221), never pooled (Q5, MG-1222), transcripts (Q7), repo check (MG-1223); MG-1209/MG-1215 in prose, pending
+- [X] T003 [US1] Write docs/lab/engineering/runs/cli-backend-runbook.md: when the CLI is allowed (Q2), auth rules (never --bare, refuse with an API-key variable set, Q6), weekly stop and caps (Q3), switch and guard commands (Q4, MG-1220), cell fields and cannot-match list (Q8, MG-1221), never pooled (Q5, MG-1222), transcripts (Q7), repo check (MG-1223); MG-1209/MG-1215 in prose, pending
 
 ## Phase 4: User Story 2 - the drift check (P1)
 
-- [ ] T004 [US2] In runbook.cmake: per-line rules of the contract (longest command name, options in that command's usage or `--json`; repo check in list, options in --help; `claude ` lines fail; zero lines fail); print `cli-runbook: OK commands=N` or `DEFECT line <n>: ...`
-- [ ] T005 [P] [US2] Planted runbooks tests/evidence/cli_backend/fixtures/runbook/: ok.md, bad-command.md, bad-option.md, bad-check.md, claude-line.md, empty.md; SELF_TEST mode runs each and expects pass or the named defect, printing `cli-runbook self-test: OK`
-- [ ] T006 [US2] Register `docs.r8_cli_runbook` and `docs.r8_cli_runbook_selftest` (LABELS docs) in tests/evidence/cli_backend/cli_backend.cmake
+- [X] T004 [US2] In runbook.cmake: per-line rules of the contract (longest command name, options in that command's usage or `--json`; repo check in list, options in --help; `claude ` lines fail; zero lines fail); print `cli-runbook: OK commands=N` or `DEFECT line <n>: ...`
+- [X] T005 [P] [US2] Planted runbooks tests/evidence/cli_backend/fixtures/runbook/: ok.md, bad-command.md, bad-option.md, bad-check.md, claude-line.md, empty.md; SELF_TEST mode runs each and expects pass or the named defect, printing `cli-runbook self-test: OK`
+- [X] T006 [US2] Register `docs.r8_cli_runbook` and `docs.r8_cli_runbook_selftest` (LABELS docs) in tests/evidence/cli_backend/cli_backend.cmake
 
 ## Phase 5: Polish
 

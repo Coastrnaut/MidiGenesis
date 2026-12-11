@@ -20,3 +20,15 @@ add_test(NAME evidence.r8_lane_switch
          COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}"
                  "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_lane_switch" -P "${CMAKE_CURRENT_LIST_DIR}/switch.cmake")
 set_tests_properties(evidence.r8_lane_switch PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "r8_lane_switch: OK")
+
+# MG-1224: the CLI backend runbook's commands match the built tools' help (docs check, help output only).
+add_test(NAME docs.r8_cli_runbook
+         COMMAND ${CMAKE_COMMAND} "-DEVIDENCE=$<TARGET_FILE:mg_evidence>" "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
+                 "-DRUNBOOK=${CMAKE_SOURCE_DIR}/docs/lab/engineering/runs/cli-backend-runbook.md"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/runbook.cmake")
+set_tests_properties(docs.r8_cli_runbook PROPERTIES LABELS docs TIMEOUT 300 PASS_REGULAR_EXPRESSION "cli-runbook: OK commands=")
+add_test(NAME docs.r8_cli_runbook_selftest
+         COMMAND ${CMAKE_COMMAND} "-DEVIDENCE=$<TARGET_FILE:mg_evidence>" "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
+                 "-DSRC=${CMAKE_CURRENT_LIST_DIR}" -DSELF_TEST=ON -P "${CMAKE_CURRENT_LIST_DIR}/runbook.cmake")
+set_tests_properties(docs.r8_cli_runbook_selftest PROPERTIES LABELS docs TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "cli-runbook self-test: OK")

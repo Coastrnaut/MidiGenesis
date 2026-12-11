@@ -1,0 +1,94 @@
+# Running an experiment lane on the Claude Code CLI backend
+
+This page is for the person who runs or writes a lane driver. It says when a lane may use the Claude Code command line
+(`claude -p`) instead of the paid API, which checks run, which commands to type and what the records mean. Specs:
+MG-1220 (switch and guard), MG-1221 (cell fields), MG-1222 (never pooled), MG-1223 (repo check), MG-1224 (this page).
+A docs check (`docs.r8_cli_runbook`) fails if a command below stops matching the tools' help.
+
+## The owner's rules
+
+Owner rulings relayed by the PM on 2026-12-11 at 17:40 EST ("yea approved as recommended"), and the CLAUDE.md
+offline-default amendment of the same day:
+
+- **Q2** Only a lane started with an explicit CLI backend, or switched by the announced step below, uses the CLI. Each
+  cell records the host and the auth mode. The studio's in-app path never uses the CLI.
+- **Q3** A CLI lane stops when weekly usage has risen 5 points since the CLI part started, or reaches 85%. Each cell
+  also has a turn cap and a time cap.
+- **Q4** A lane switches to the CLI only when its protocol names the switch in advance. The switch is announced and
+  logged, and the refused cell reruns as attempt 2 of the same cell. A 429 rate limit never switches anything.
+- **Q5** CLI cells are a separate arm. They are never pooled with API cells. Each cell records the CLI version.
+- **Q6** Nothing reads, copies or logs Claude Code's stored credentials.
+- **Q7** Transcripts stay in the run folder under `out/` and are never committed; their hashes are recorded.
+- **Q8** Each cell records the isolation flags it ran with.
+- **Auth**: `--bare` is never passed (it forces API-key sign-in). A CLI cell is refused before it starts when any
+  API-key variable such as `ANTHROPIC_API_KEY` is set; only the variable's name is checked, never its value.
+
+## Before a lane starts
+
+1. The lane protocol is written and hashed. If the lane may switch to the CLI, the protocol holds the line
+   `backend_switch: cli` (every lane) or `backend_switch: cli lanes=P1,P5` (named lanes).
+2. The driver writes `protocol_sha256 <hash>` into the lane log before the first cell.
+3. Pending (MG-1209): the auth preflight refuses to start when an API-key variable is set and logs the auth mode.
+4. Pending (MG-1215): `mg_real_run` gains `--backend cli`. Until it lands there is no CLI run command to type.
+
+## When the last key refuses to pay
+
+The driver stops at the first spend refusal and logs
+`spend_refusal cell=<id> attempt=1 key_label=<label> last_key=yes`. If the protocol names the switch, run:
+
+```text
+mg_evidence lane-switch announce --lane T1 --protocol PROTOCOL.md --lane-log LANE.log --cell CELL.json --attempt1-log ATTEMPT1.log --run-dir RUN_DIR
+```
+
+It writes `RUN_DIR/cells/<cell>/attempt-2.json` (same row, brief, seed, settings and order; attempt 2; backend cli;
+the attempt-1 log's path and hash; `rerun_args` for the driver), the marker `RUN_DIR/backend-switched.txt`, and one
+`backend_switch ...` line in the lane log. The attempt-1 log is never changed. It refuses, writing nothing, when the
+protocol does not name the switch (`not_named`), the protocol hash was logged after the refusal (`not_in_advance`), the
+refusal was not on the last key (`no_last_key_refusal`), the cell last stopped on a rate limit (`rate_limit`), the cell
+already ran on the CLI (`already_cli`), the lane already switched (`already_switched`) or the attempt-1 log is missing.
+
+## Before every CLI cell
+
+Read the weekly usage at the start of the CLI part and now, then run:
+
+```text
+mg_evidence lane-switch guard --lane T1 --run-dir RUN_DIR --lane-log LANE.log --weekly-start 40 --weekly-now 43
+```
+
+It passes only for a lane started with `--started-backend cli` or with the switch marker, and only below the Q3 stop.
+It logs both readings. `weekly_limit` means stop the lane now.
+
+## After the lane: the records
+
+Check that every cell record carries its backend fields:
+
+```text
+mg_evidence backend-fields --in CELLS.jsonl --out FIELDS.json
+```
+
+Every cell names `backend` (`api` or `cli`), `mock`, `requested_model`, `loop_turn_budget` (1 to 32 turns) and
+`turns_counted_by`. A CLI cell also names `cli_version`, `cli_binary_sha256`, `host`, `auth_mode` (`subscription`),
+`isolation_flags`, `cost_basis` (`estimate_subscription`), `transcript_sha256` and `cannot_match`. The `cannot_match`
+list always holds at least these four: sampling is not controlled, the CLI wraps the system prompt, tools run over MCP,
+and a rerun is not reproducible.
+
+Check that the analysis never pools the two backends:
+
+```text
+mg_evidence backend-check --cells CELLS.jsonl --analysis UNITS.json --out CHECK.json
+```
+
+`pooled` means one analysis unit mixes API and CLI cells; `arm_shared` means one arm name covers both backends. Both
+fail the analysis.
+
+## Keeping the code honest
+
+The repository check fails when CLI backend code passes `--bare`, reads or copies an API-key variable, or opens Claude
+Code's credential file:
+
+```text
+mg_repo_check cli-auth
+mg_repo_check cli-auth --self-test
+```
+
+A reviewed exception is marked on its line with `cli-auth: allow <reason>`.

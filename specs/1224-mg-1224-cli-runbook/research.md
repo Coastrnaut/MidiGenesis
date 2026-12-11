@@ -7,5 +7,5 @@
   contract (MG-1023) prints `  <name> <usage>` per command; this catches an option on the wrong command.
 - **Decision**: longest command-name prefix. **Rationale**: names have one or two words (`build check`, `lane-switch
   announce`).
-- **Decision**: mg_repo_check subcommands from `list` (first column), options from `--help`. **Rationale**: its options
-  are global.
+- **Decision**: mg_repo_check subcommands from the `subcommands:` line of `--help`, options from `--help`.
+  **Rationale**: its options are global; `list` summaries contain `;` and `[`, which break CMake list handling.
