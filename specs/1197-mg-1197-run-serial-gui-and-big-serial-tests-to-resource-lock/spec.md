@@ -27,6 +27,18 @@ What they do share across processes is:
 A shared named lock (RESOURCE_LOCK `qt-offscreen`) keeps these programs from running beside each other, exactly as
 today, while letting the rest of the parallel suite run beside them.
 
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: Which tests form the neighbour set that runs beside the converted tests in the proof? → A: every registered test
+  built from tests/gui (runner mg_studio_tests) that has neither RUN_SERIAL nor the qt-offscreen lock, run once with the
+  converted tests in one `-j 24` call (lead default, autonomous run).
+- Q: Which cost data gives the before/after serial wall? → A: the slot build's Testing/Temporary/CTestCostData.txt
+  averages, the same file for before and after, with tests missing from it listed as "no cost data" (lead default).
+- Q: What happens when a converted test fails in the 20-repetition run? → A: that test alone returns to RUN_SERIAL with
+  the observed failure written as its reason; nothing is retried and no timeout is raised (lead default).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - GUI tests no longer stop the whole suite (Priority: P1)
