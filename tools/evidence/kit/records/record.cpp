@@ -70,7 +70,7 @@ Ledger readLedger(const fs::path& dir) {
         auto parsed = mg::Json::parse(text);
         if (!parsed.ok() || !parsed.value().isObject() || !parsed.value()["attempt_id"].isString()) {
             mg::Json bad = mg::Json::object();
-            bad["line"] = n;
+            bad["line"] = static_cast<std::int64_t>(n);
             std::smatch m;
             if (std::regex_search(text, m, idRe)) {
                 bad["attempt_id"] = m[1].str();
