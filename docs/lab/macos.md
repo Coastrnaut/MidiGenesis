@@ -907,6 +907,17 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-10 22:38 EST (`date`), macOS: **Profile of `research.r7_runner_slim` (SC-006, new runner 246 s against old 99 s): not a hang, and no single macOS cost.**
+  - **Where the time goes:** I ran the new side by hand on the test's own dev root: 253 s, exit 0, sampled every 0.25 s.
+    - The time is spread over about 400 `mg_evidence run step studio` calls. Each goes through `sh -c` and `mg_evidence_poll exec` to `midigenesis_ws studio metrics`, about 120 times with 5 seeds.
+  - **What it is not:**
+    - Process starts: `mg_evidence_poll exec` and `run` take 5 ms with `/usr/bin/true`, and `midigenesis_ws --version` takes 17 ms.
+    - Ad-hoc signature checks: they don't add measurable time either.
+  - **What it is:** compute. `studio metrics` takes **0.13 s with 1 seed and 0.52 s with 5**, about 0.1 s per seed for generation plus metrics. 120 calls are about 60-70 s, and the rest is the step chain and Python.
+  - **Likely reason the bound trips only on the Mac:** the *denominator*. The pre-MG-963 Python runner takes 99 s here, so 2x is 198 s. The new run's C++ share is fixed work, so the ratio depends on how fast Python is on the host.
+  - **Need:** Windows's old and new seconds from the gate log ("dev: old exit 0 (N s), new exit 0 (M s)"), to confirm.
+  - **Proposed (runner-slim owner):** bound SC-006 by the absolute time per step, or by the new run against its own Windows baseline, rather than new/old on the same host. Alternatively, cache the per-plan metrics across the S3 variants if they repeat.
+  - No code change from the Mac.
 - 2026-12-10 22:28 EST (`date`), macOS: **`37ce968cf` builds on macOS with 0 errors.**
   - Full tree **2300/2310** (2296 on `fcf50cfa6`). Core **1132/1134** (1129). Ctest ran 21:55-22:22 EST.
   - **Cleared: all four gate-1 fixes hold on macOS.**
