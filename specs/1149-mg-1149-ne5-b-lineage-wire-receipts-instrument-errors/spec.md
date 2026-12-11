@@ -17,6 +17,23 @@ input files on research/paper 430ab711d (input files only, not ledger edges):
 `docs/lab/research-review-audit/agents-1210b/q9-q11/q10-rule-v2.md` (sha256 01ad3410…09cdf3) and `q10-cases-v2.md`
 (sha256 fdf8cb3a…107263); F0 receipt row 10 in `docs/lab/research-review-audit/rp-200/f0-receipt-review.md`.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: The drafted acceptance names "13 + 7" planted cases, but q10-cases-v2.md has 45 song rows; which set is the
+  test? → A: All rows of q10-cases-v2.md (its 13 b85r6 rows and 7 R7 fixtures in 28 variant rows are the drafted
+  "13 + 7"; the X rows, pilot and sensitivity dry runs are added). A later case file is a new frozen version.
+- Q: Where do the expected values for the fixtures come from? → A: From one expectation file transcribed from
+  q10-cases-v2.md that records the source file's sha256; the test refuses to run when the recorded sha256 differs from
+  the case file's.
+- Q: When is the frozen version record written, and can it be replaced? → A: Only by an explicit freeze step, separate
+  from checking runs; it is never overwritten; a new binary or input file needs a new record file with its own name.
+- Q: Who may see the per-arm class counts? → A: They are written only to the report file in the run's output folder;
+  the console prints the verdict of the fixture test and the report path, never per-arm counts (Q sealing).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the research lead, who decides Q10 (note lineage) and its cause class per initiated song from raw
@@ -144,11 +161,13 @@ in the binary (or in the rule file) is refused with a named reason.
 - **FR-005**: NE5' MUST compute Q10 per initiated song (q10-rule-v2 §3) and, for each failure, the cause class in the
   order of §6 with the precedence and flags of §7.
 - **FR-006**: The report MUST list, per arm, the initiated songs and the counts of each cause class and each flag, and
-  MUST give the pilot no-go result and the instrument-excluded sensitivity membership per q10-rule-v2 §8.
+  MUST give the pilot no-go result and the instrument-excluded sensitivity membership per q10-rule-v2 §8; per-arm counts
+  MUST appear only in the report file, never on the console.
 - **FR-007**: `ne5.lineage_receipts` MUST run every song row, pilot dry run and sensitivity dry run of q10-cases-v2.md as
-  fixtures and compare the result with the expected values; the swapped-class file (Q10-X02) MUST give 2 mismatches and
+  fixtures and compare the result with the expected values from one expectation file that records the case file's
+  sha256 (the test refuses when it differs); the swapped-class file (Q10-X02) MUST give 2 mismatches and
   a fail.
-- **FR-008**: NE5' MUST write a frozen version record (endpoint identity hash of MG-1148, sha256 of q10-rule-v2.md and
+- **FR-008**: NE5' MUST write, only in an explicit freeze step and never over an existing record, a frozen version record (endpoint identity hash of MG-1148, sha256 of q10-rule-v2.md and
   q10-cases-v2.md) and MUST refuse to run when the endpoint binary or either file differs from it, naming the cause.
 - **FR-009**: NE5' MUST keep the independence of MG-1148 (no mg_core link, no product header), make no network
   connection or provider call, and never overwrite an existing report.
