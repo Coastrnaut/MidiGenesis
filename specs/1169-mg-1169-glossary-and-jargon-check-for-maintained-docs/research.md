@@ -1,11 +1,10 @@
 # Research: MG-1169
 
 ## R1. Abbreviation detection without regex
-- **Decision**: scan prose characters; a token is a maximal run of letters, digits and `-`; it is an abbreviation when
-  it holds two or more capital letters and no lower-case letter except a trailing `s` (plural) or `'s` (possessive),
-  which are removed before lookup. Tokens of the form letters-dash-digits (MG-1169, RP-224, R6-265) are ids and skipped.
-  Mixed forms with digits (X06, T6) count when they start with a capital and hold at least one more capital or digit
-  after it, as the spec's examples require.
+- **Decision**: scan prose characters; a token is a maximal run of letters, digits, `-` and `'`; it is an
+  abbreviation when, after removing a trailing `s` or `'s`, it has two or more characters, starts with a capital and
+  has no lower-case letter (spec FR-005: EBR, MGL, X06, T6). Tokens of the form letters-dash-digits (MG-1169, RP-224,
+  R6-265) are ids and skipped.
 - **Alternatives**: regex (forbidden, FR-012).
 
 ## R2. Prose only
