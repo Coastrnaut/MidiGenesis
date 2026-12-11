@@ -1,1 +1,1 @@
-last_fully_read docs/lab/paper/evidence/literature/WORKER-BRIEF.md:106  next 4
+last_fully_read docs/lab/paper/evidence/literature/candidates/scout-contra/search-log.jsonl:47  next 25

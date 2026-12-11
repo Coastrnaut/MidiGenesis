@@ -13,3 +13,26 @@ docs/lab/paper/evidence/literature/screening-C12.csv	10227	95ae9539cc83acae979d9
 docs/lab/paper/evidence/literature/redteam-C18.json	67086	5a80cad8aff6b1abe970ce0061d695a1aed6221d24ef70d362bc6fe3becef49f	yes (multi-line JSON as committed, 806 lines; python -m json.tool gives the same 806 lines; every line read)	5
 docs/lab/paper/evidence/literature/screening-C13.csv	10637	312f34408db30927c5356750beb8d8ed4d1849e92ffda2273d8c434077673aa2	3	yes (56 lines, every row read)
 docs/lab/paper/evidence/literature/screening-C14.csv	13515	aa49da58d5ad602d15ee0184fd7acc3f2c130496ddfdcf3b4af9d8b902df31ca	3	yes (54 lines, every row read)
+docs/lab/paper/evidence/literature/screening-C15.csv	10383	382c78f5cbad2f9e55027ffcecd9e14bba45ba40065592f0186fb6acbe15faca	2	yes (49 lines, every row read)
+docs/lab/paper/evidence/literature/candidates/scout-contra/C01.json	5034	cff4aff121530c8f633b031760b35b58a77d891bf22d13520fd5e8a4bad8ab97	yes (60 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C02.json	2	4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945	yes (one line, '[]')	0
+docs/lab/paper/evidence/literature/candidates/scout-contra/C03.json	2478	e619e3cb565fb49cb3a6d3388f3f869e93b36b53c0efed6f5de17ec5ba98db5a	yes (31 lines, every line read)	0
+docs/lab/paper/evidence/literature/candidates/scout-contra/C04.json	4760	dfb3c589a4cf4defce980d3955b9cbac126d8bd93de8c806df402625743272fd	yes (60 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C05.json	4426	fbad75d2b017710d0ae5ed26f299abbaf9c4cfb3fb8299b79d291bb7c85df6be	yes (60 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C06.json	4550	e960238ceb0b76c21b5b735efe6c185c2cd55723b8f952f468d80a040590f1b4	yes (60 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C07.json	2246	1493f369f721c09a857ac997e25b5dfb4255d8ab12358d1504999a2a269b0479	yes (31 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C08.json	2	4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945	yes (one line, '[]')	0
+docs/lab/paper/evidence/literature/candidates/scout-contra/C09.json	2235	f84aea5d83471ed209ed0095dd80d43c7d3ecb7615bd77e0f9f2ac8fe4cadd5c	yes (31 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C10.json	2283	2b80b7a737e608d019fb8967f5b7123379af9265b785551eb7c3b5368bef77ee	yes (31 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C11.json	4475	0511b03e5b355b782742e914e825d1e1492388429fe507e4bafbfc458f552408	yes (60 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C12.json	2024	1c914e6e51a8ce60082ad1345f3bb6511926847d9391e4827df8da05fe239a60	yes (31 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C13.json	2329	bfe105cfb1f055daf916c39f6045f523a28af3451f5dd49af96eedfce14b870c	yes (31 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C14.json	4188	7e18338d80685f48aeace32329311b897ae61a11a6ef2452bdbe0368115afa85	yes (60 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C15.json	2	4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945	yes (one line, '[]')	0
+docs/lab/paper/evidence/literature/candidates/scout-contra/C16.json	2178	fb1aeb6e2a433f83862ad1203251e22697c7733afef0b35bf2c5dd4d3c343a41	yes (31 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C17.json	2436	c5525eb5693d6d876b4dcd9c266978f9baafb135f1602f7b71065c02405cc5e9	yes (31 lines, every line read)	0
+docs/lab/paper/evidence/literature/candidates/scout-contra/C18.json	2191	1128de774586e806ad8587a8c62e097337ddf77d85899312397869f5e20f7512	yes (31 lines, every line read)	0
+docs/lab/paper/evidence/literature/candidates/scout-contra/C19.json	4090	26db12fff6f737c6cfeb2d04d1f3563a2e74aec9bb184f95e3834c99b92dedfd	yes (60 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/C20.json	4002	8a848ece6eafd2418bb068a6b06ed573b2aa568d0b2e4adf2a5f13cbed7e050e	yes (60 lines, every line read)	1
+docs/lab/paper/evidence/literature/candidates/scout-contra/search-log.jsonl	16501	1154f034f99e915f4172d1900f55661f6a758809ed76a5f182ab9bbd03cef584	yes (47 records, every line read)	0
+docs/lab/paper/evidence/literature/screening-C16.csv	10494	72ac788e406d0ff621630b7893be2624289bb4a31714888dcf652c8b2639f890	1	yes (53 lines, every row read)
