@@ -1,1 +1,2 @@
 w3-s17 xw-16 done: 33 rows a=3 b=23 c=7
+recheck (strict single-item coverage, coordinator rule as xw-11):      26 b       7 c 

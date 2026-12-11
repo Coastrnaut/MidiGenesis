@@ -1,1 +1,2 @@
 overlap-001 xw-16 done: 47 rows a=22 b=15 c=10
+recheck (strict single-item coverage, coordinator rule as xw-11):      15 a      22 b      10 c 

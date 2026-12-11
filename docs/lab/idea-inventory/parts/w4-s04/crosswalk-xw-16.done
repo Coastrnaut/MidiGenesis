@@ -1,1 +1,2 @@
 w4-s04 xw-16 done: 10 rows a=2 b=5 c=3
+recheck (strict single-item coverage, coordinator rule as xw-11):       2 a       5 b       3 c 

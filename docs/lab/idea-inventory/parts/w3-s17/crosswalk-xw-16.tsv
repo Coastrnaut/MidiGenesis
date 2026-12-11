@@ -8,7 +8,7 @@ R-IDEA-11705	docs/lab/research-review-audit/rev15-artifact-manifest.md:211-216; 
 R-IDEA-11706	docs/lab/research-review-audit/rev16-pipeline-diagram.md:80; docs/lab/research-review-audit/rev16-pipeline-diagram.md:122-125; docs/lab/research-review-audit/rev16-pipeline-diagram.md:198-201:w3-s17	b:new	-
 R-IDEA-11707	docs/lab/research-review-audit/rev16-new-text.md:149; docs/lab/research-review-audit/rev16-pipeline-diagram.md:80; docs/lab/research-review-audit/rev16-pipeline-diagram.md:153-155; docs/lab/research-review-audit/rev16-placement-factcheck.md:88:w3-s17	b:new	-
 R-IDEA-11708	docs/lab/research-review-audit/rev16-new-text.md:149; docs/lab/research-review-audit/rev16-pipeline-diagram.md:83; docs/lab/research-review-audit/rev16-pipeline-diagram.md:136:w3-s17	b:MG-674	-
-R-IDEA-11709	docs/lab/research-review-audit/rev16-new-text.md:151; docs/lab/research-review-audit/rev16-placement-factcheck.md:89; docs/lab/research-review-audit/rev16-placement-factcheck.md:109:w3-s17	a:MG-673	-
+R-IDEA-11709	docs/lab/research-review-audit/rev16-new-text.md:151; docs/lab/research-review-audit/rev16-placement-factcheck.md:89; docs/lab/research-review-audit/rev16-placement-factcheck.md:109:w3-s17	b:MG-673	-
 R-IDEA-11710	docs/lab/research-review-audit/rev16-new-text.md:154:w3-s17	b:new	-
 R-IDEA-11711	docs/lab/research-review-audit/rev16-new-text.md:153; docs/lab/research-review-audit/rev16-factcheck-recheck.md:32; docs/lab/research-review-audit/rev16-placement-factcheck.md:122:w3-s17	b:MG-775	-
 R-IDEA-11712	docs/lab/research-review-audit/rev16-new-text.md:51:w3-s17	b:new	-
@@ -29,6 +29,6 @@ R-IDEA-11726	docs/lab/research-review-audit/round8-amendments-study400.md:42-101
 R-IDEA-11727	docs/lab/research-review-audit/round8-amendments-study400.md:224-321:w3-s17	b:MG-1109	-
 R-IDEA-11728	docs/lab/research-review-audit/rp-200/f0-receipt-review.md:16-20:w3-s17	b:MG-1146	-
 R-IDEA-11729	docs/lab/research-review-audit/rp-200/f0-receipt-review.md:19; docs/lab/research-review-audit/rp-200/f0-receipt-review.md:25-27:w3-s17	b:MG-1134	-
-R-IDEA-11730	docs/lab/research-review-audit/rp-200/f0-receipt-review.md:1-46; docs/lab/research-review-audit/rp-201/b1-closure.md:1-22:w3-s17	a:RP-200	-
+R-IDEA-11730	docs/lab/research-review-audit/rp-200/f0-receipt-review.md:1-46; docs/lab/research-review-audit/rp-201/b1-closure.md:1-22:w3-s17	b:RP-200	-
 R-IDEA-11731	docs/lab/research-review-audit/rp-031/fill-record.md:1-92; docs/lab/research-review-audit/rp-031/fill-record-deviation-001.md:30-194; docs/lab/research-review-audit/rp-031/fill-record-deviation-002.md:1-78; docs/lab/research-review-audit/rp-031/fill-record-deviation-003.md:1-7; docs/lab/research-review-audit/rp-031/skeleton-v2-record.md:1-76:w3-s17	b:RP-031	-
-R-IDEA-11732	docs/lab/research-review-audit/rp-189/merge-map.md:1-150; docs/lab/research-review-audit/rp-189/inventory.tsv:1-1424; docs/lab/research-review-audit/rp-189/registration-paths.txt:1-39:w3-s17	a:RP-189	-
+R-IDEA-11732	docs/lab/research-review-audit/rp-189/merge-map.md:1-150; docs/lab/research-review-audit/rp-189/inventory.tsv:1-1424; docs/lab/research-review-audit/rp-189/registration-paths.txt:1-39:w3-s17	b:RP-189	-
