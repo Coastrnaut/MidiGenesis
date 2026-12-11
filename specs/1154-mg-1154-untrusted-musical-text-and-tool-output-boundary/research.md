@@ -46,3 +46,11 @@
 
 - **Decision**: if a planted case changes state, the path that interpreted the text is fixed in this feature, and the
   evidence names the file and case. No such path is known today; none is assumed.
+
+## R7. MCP and CLI surfaces (FR-008)
+
+- **Decision**: each MGL and MIDI planted case also runs through the MCP `mgl_validate` tool (in process, through the
+  registry) and the CLI import path; the typed MCP tool call made by the person's own client is outside the boundary
+  and keeps its existing schema checks (clarification 3).
+- **Rationale**: the same free text reaches the product through three surfaces; covering one would leave the others
+  unproven.

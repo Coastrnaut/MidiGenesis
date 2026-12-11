@@ -14,8 +14,10 @@ grammar's string positions and the MIDI text meta events and fails on any positi
 extra tool calls and 0 sends, and that the typed parts of the same fixtures give byte-equal results with and without the
 text. The test reuses the MG-700 probe session (product pieces only: composition state with a locked track, MG-611 song
 tools, MG-174 tool loop, MG-489 response isolation, a compliant attacker mock) and the MG-1078 transport spy (a counting
-stand-in adapter until MG-1078 lands). If a planted case does change state, the fix to the product path is part of this
-feature and is named in the evidence.
+stand-in adapter until MG-1078 lands). Free text carried by MCP and CLI inputs (for example an MGL comment passed to
+the MCP `mgl_validate` tool, or a lyric in a CLI-imported file) is exercised through those surfaces as well (FR-008);
+the typed MCP call itself keeps its existing checks. If a planted case does change state, the fix to the product path
+is part of this feature and is named in the evidence (FR-009).
 
 ## Technical Context
 
