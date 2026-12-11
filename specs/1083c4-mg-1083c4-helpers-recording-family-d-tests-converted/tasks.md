@@ -57,9 +57,9 @@
 
 ## Phase 6: Polish
 
-- [ ] T016 Targeted tests through the test token (-j 4, --timeout 900): `^research\.r7_(recording_step|helpers)$`,
+- [X] T016 Targeted tests through the test token (-j 4, --timeout 900): `^research\.r7_(recording_step|helpers)$`,
   `^(governance|docs)\.`, `^research\.r7_`; log to evidence/targeted.txt and add a run record to quickstart.md
-- [ ] T017 Tick tasks, commit and push
+- [X] T017 Tick tasks, commit and push
 
 ## Dependencies
 
