@@ -1,131 +1,161 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Protected catalog, retired-spec resolver, tag policy
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `specs/r8-1171-1182` (spec folder `specs/1180-mg-1180-protected-catalog-retired-spec-resolver-tag-policy`)
 
-**Created**: [DATE]
+**Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Draft (PARKED: starts after rc.2; never deleted or archived; specified now, not implemented before then)
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1180 (allocated in 155f0642d from the engineering allocation draft alloc-eng.md; phase "Parked
+documentation (starts after rc.2; never deleted or archived)"; wave 2; research table DV-10; predecessors MG-1086,
+MG-1003 and X06; RP-232 pin inventory part). Scope as drafted: "Protected path/byte catalog, resolver for retired spec
+records (exact commit/path/bytes), explicit owner tag policy, migration and negative tests". Acceptance as drafted:
+"planted archive success and failures; historical record bytes equal after resolution; registration paths (repath.cpp)
+unchanged". Sources: `docs/lab/engineering/backlog.md` DV-10 note 9 and the Wave 2 row (steer 11.8.4), steer 11.10 Q6
+and Q8 (read at 3294afcef), the R8F02 resolution of 2026-12-09 ("11.10 governs (Recommended)"), MG-1003 (citation
+map, read and verify commands), MG-1086 (spec lifecycle plan and apply) and its amendment 001 (parked; signed waves of at
+most 10 folders).
+
+**Core rule**: this feature retires nothing. It records what is protected and makes a retired record readable again,
+byte for byte, from history. Frozen records are never rewritten, and the registration paths in
+`tools/ledger/repath.cpp` stay unchanged.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are the engineering lead who will run the signed retirement waves (MG-1086 with DV-11 folded in) after X06,
+any reader of an old ledger record or evidence file that names a spec path, and the owner who decides on any archive tag.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - A retired spec record still resolves to its exact bytes (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+After a spec folder is retired in a signed wave, the ledger validators and any reader that asks for one of its records
+get the same bytes as before, read from the commit named in the retirement catalog, with no network fetch.
 
-[Describe this user journey in plain language]
+**Why this priority**: Retirement is allowed only if nothing is lost; the resolver is the proof that history still
+answers.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: in a disposable repository, retire a planted folder through the catalog, then resolve each of
+its records; every resolved file's bytes and SHA-256 equal those recorded before retirement.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted folder retired with a complete catalog entry, **When** a ledger validator in archived mode reads
+   one of its records, **Then** it gets the recorded bytes (same SHA-256 and size) from the recorded commit.
+2. **Given** a catalog entry whose commit is not in the local repository, **When** the record is resolved, **Then**
+   resolution fails closed with a plain finding naming the feature id, path and commit, and no fetch is attempted.
+3. **Given** a catalog entry whose recorded SHA-256 differs from the bytes at the recorded commit and path, **When** the
+   record is resolved, **Then** it fails naming the mismatch and returns no bytes.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The catalog shows what is protected and what was retired (Priority: P1)
 
-[Describe this user journey in plain language]
+One append-only catalog lists every protected path with its bytes (path, blob, SHA-256, size) and, for each retired
+folder, the original MG id, file, revision, old path, blob, SHA-256, size, disposition, successor ids, reader mapping,
+approvals and rollback commit.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: The catalog is the record the resolver reads and the audit (MG-1181) checks.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: append a planted retirement entry, then try to edit or remove an earlier entry; the edit and the
+removal fail the catalog check; the append passes.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the catalog, **When** a new retirement entry is appended with every field, **Then** the catalog check
+   passes.
+2. **Given** the catalog, **When** an earlier entry is changed or removed, **Then** the catalog check fails naming the
+   entry.
+3. **Given** an entry missing an approval or rollback commit, **When** the catalog check runs, **Then** it fails naming
+   the missing field.
+4. **Given** a protected path (a parked source of MG-1183, a frozen record, a registration path), **When** a retirement
+   entry names it, **Then** the catalog check fails.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Tags only on the owner's word (Priority: P2)
 
-[Describe this user journey in plain language]
+An archive tag that points at a verified pre-retirement commit is an optional aid to finding old files, never the only
+locator. A tag is created only when a written owner authorization names it; the resolver never depends on a tag.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: Tags need separate owner authorization (CLAUDE.md); the resolver must work without them.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: resolve every planted retired record with all tags removed from the disposable repository;
+resolution still succeeds. Run the tag policy check with a planted tag that has no authorization row; it fails.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** no tags in the repository, **When** retired records are resolved, **Then** all resolve by commit.
+2. **Given** a planted archive tag with no owner authorization row, **When** the tag policy check runs, **Then** it
+   fails naming the tag.
+3. **Given** an owner authorization row naming a tag and a commit, **When** the check runs and the tag points at that
+   commit, **Then** it passes; if it points elsewhere, it fails.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A shallow or partial clone that lacks the recorded commit: resolution fails closed (as MG-1003's verify), never
+  guesses another commit.
+- A retired folder whose records were moved by a later rename: the catalog's old path is used at the recorded commit;
+  the current tree is never consulted.
+- A retirement entry for a feature whose ledger record is frozen: the ledger record is not rewritten; only the catalog
+  gains an entry.
+- A catalog line with a duplicate key (same MG id and file): fails.
+- Rolling back a wave: the rollback commit restores the folder; the catalog gains a rollback entry, earlier entries
+  stay.
+- Searches and checks never read `out/r6-holdout` or its backup.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The repository MUST hold one append-only retirement catalog keyed by the original MG id and file, with
+  for each entry: MG id, file, revision, old path, blob id, SHA-256, size, disposition, successor ids, reader mapping,
+  approvals and rollback commit.
+- **FR-002**: The repository MUST hold one protected path and byte catalog (path, blob id, SHA-256, size, reason) that
+  covers at least the parked sources protected by MG-1183, the frozen evidence records and the registration paths of
+  `tools/ledger/repath.cpp`.
+- **FR-003**: A catalog check MUST fail when an earlier catalog entry is changed or removed, when an entry misses a
+  field, when a key is duplicated, or when a retirement entry names a protected path.
+- **FR-004**: The ledger validators MUST gain an archived mode that resolves a retired record from its catalog entry by
+  commit and old path, and returns its bytes only when SHA-256 and size match.
+- **FR-005**: Resolution MUST fail closed with a plain finding (feature id, path, commit, reason) when the commit is
+  missing, the path is missing at that commit, or the bytes do not match; it MUST NOT fetch, pull or clone, and MUST NOT
+  read the working tree for a retired record.
+- **FR-006**: Resolution MUST NOT depend on any tag. A tag policy check MUST fail on any archive tag without a written
+  owner authorization row naming the tag and its commit, or pointing at a different commit.
+- **FR-007**: The feature MUST include a migration test: on a disposable repository, retire planted folders through the
+  catalog, then show that every reader previously reading those paths reads the same bytes through the resolver.
+- **FR-008**: The feature MUST include negative tests for: missing commit, missing path, byte mismatch, edited catalog
+  entry, removed catalog entry, protected path in a retirement entry, unauthorized tag.
+- **FR-009**: The registration paths in `tools/ledger/repath.cpp` MUST be byte-identical before and after the feature
+  (checked by `mg_ledger registration-unchanged`).
+- **FR-010**: The feature MUST NOT delete, move or retire any real `specs/` folder, MUST NOT rewrite any frozen ledger or
+  evidence record and MUST NOT create a tag; all retirement tests run on disposable repositories.
+- **FR-011**: The resolver is a normally gated product change to the ledger tool (not documentation work); it MUST pass
+  a full batch gate before its record.
+- **FR-012**: Every finding MUST be in plain words and every check MUST use plain string steps (no regular
+  expressions).
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Retirement entry**: MG id, file, revision, old path, blob id, SHA-256, size, disposition, successor ids, reader
+  mapping, approvals, rollback commit.
+- **Protected entry**: path, blob id, SHA-256, size, reason, protecting feature.
+- **Tag authorization**: tag name, commit, owner words, time (EST), session.
+- **Finding**: feature id, path, commit, reason.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of planted retired records resolve to bytes equal to their pre-retirement SHA-256 and size.
+- **SC-002**: Each of the 7 planted negative cases (FR-008) fails with its own finding.
+- **SC-003**: 0 changes to the registration paths (registration-unchanged check passes).
+- **SC-004**: 0 network fetches during resolution (checked with every transport disabled).
+- **SC-005**: 0 real spec folders, frozen records or tags are created, removed or changed by the feature.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Parked: starts only after rc.2, the owner's unpark, X06 and the explicit owner amendment for retirement (steer 11.10
+  Q6).
+- MG-1003 supplies the citation map, read and verify commands, and MG-1086 the lifecycle plan and apply; this feature
+  builds the catalog and archived-mode resolver on them rather than duplicating them.
+- The signed waves themselves (DV-11) belong to MG-1086 amendment 001; the per-wave loss audit is MG-1181.
