@@ -15,6 +15,25 @@ with F41-C". Files: journey assertions only. Predecessors: MG-1073 (audition pan
 (eight-bar source to song), MG-1056 (hook checks on actual notes, POP-01). Runs together with MG-1097 (F41-C
 preliminary qualification), which consumes this feature's records.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: Which surface does the automated first-song journey drive? → A: The studio in offscreen mode, extending the
+  existing first-song and offline pre-acceptance journeys; the owner's human task covers a real window.
+- Q: How is "networking blocked" established for the automated journey? → A: With the existing offline
+  pre-acceptance mechanism, named in the journey result; if that mechanism cannot be applied on the host, the journey
+  refuses to run ("network block unavailable").
+- Q: How many timing samples are taken and how are they reported? → A: One cold first sample recorded separately, then
+  5 warm samples (or the F06 manifest's count); each sample is listed, with median and maximum per phase; failed
+  samples stay in the list.
+- Q: What does the preview phase measure? → A: From the play command to the first note-on delivered to the output
+  (a null or recording output when no audio device exists); the record states which output was used.
+- Q: Where is the combined record kept? → A: As one machine-readable record per candidate SHA in the feature's
+  evidence folder, which MG-1097 reads for its offline first-song and speed rows.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are: a first-time person who installs MidiGenesis with no API key and no network and wants a short pop
@@ -110,8 +129,9 @@ SHA or the literal "not evaluated".
 
 ### Functional Requirements
 
-- **FR-001**: The first-song journey MUST run on a clean profile with no stored provider key and with outbound
-  networking blocked, and MUST refuse to start when either precondition does not hold.
+- **FR-001**: The first-song journey MUST run in offscreen studio mode on a clean profile with no stored provider key
+  and with outbound networking blocked by the existing offline pre-acceptance mechanism (named in the result), and
+  MUST refuse to start when either precondition does not hold.
 - **FR-002**: The journey MUST cover quick start, the offline choice, the pop recipe, generation of a short sketch
   (at most 8 bars), audition and MIDI export, in that order.
 - **FR-003**: A transport spy MUST count every attempted outbound call during the journey; the journey MUST fail when
@@ -122,7 +142,10 @@ SHA or the literal "not evaluated".
   auditioned sketch event for event.
 - **FR-006**: A planted outbound call MUST make the journey fail (negative test).
 - **FR-007**: The timing step MUST time generation, render and preview as three separate phases on the same host, per
-  sample, and MUST record host id, candidate SHA, sample count and each figure.
+  sample, and MUST record host id, candidate SHA, sample count and each figure. It MUST take one cold first sample,
+  reported separately, then 5 warm samples (or the F06 manifest's count), and report median and maximum per phase
+  with failed samples kept in the list. Preview is measured from the play command to the first note-on delivered to
+  the output, and the record names the output used.
 - **FR-008**: The timing step MUST run only on the measurement host inside a released quiet window; otherwise it MUST
   write "not measured" with the reason and MUST NOT start any timed work.
 - **FR-009**: A timed run's canonical note events MUST equal those of an untimed reference run of the same brief and
@@ -133,8 +156,8 @@ SHA or the literal "not evaluated".
   "not evaluated"; a record for another SHA MUST be marked stale.
 - **FR-012**: The feature MUST add journey assertions and record data only; it MUST NOT change generators, the export
   pack, consent or provider code, or CMake presets (owned by F14/F19, F11/F22, F10/F39, F27).
-- **FR-013**: The journey, timing and human-task results MUST be written as one record that MG-1097 reads for its
-  offline first-song and speed rows.
+- **FR-013**: The journey, timing and human-task results MUST be written as one machine-readable record per candidate
+  SHA in the feature's evidence folder, which MG-1097 reads for its offline first-song and speed rows.
 
 ### Key Entities
 
@@ -166,5 +189,5 @@ SHA or the literal "not evaluated".
 - The transport spy is the existing transport counter seam; MG-1078 (F39 transport spy) is reused when present, and
   this feature adds only assertions.
 - The measurement host and quiet windows are those released by the PM; F06's sample manifest names the sample count
-  (default 5 samples when the manifest gives none).
+  (default 1 cold plus 5 warm samples when the manifest gives none).
 - Start WIN: no timed work and no human task before Sat Dec 12 23:59 EST.
