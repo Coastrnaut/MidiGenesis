@@ -1,0 +1,11 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-23200	docs/lab/paper/evidence/literature/screening-redteam-C10.csv:211,232,939,940,1176:w4-s32	b:MG-660	-
+R-IDEA-23201	docs/lab/paper/evidence/literature/screening-redteam-C10.csv:420,429,1302:w4-s32	b:MG-793	-
+R-IDEA-23202	docs/lab/paper/evidence/literature/screening-redteam-C10.csv:937:w4-s32	b:MG-660	-
+R-IDEA-23203	docs/lab/paper/evidence/literature/screening-redteam-C10.csv:935,936,1509:w4-s32	b:MG-779	-
+R-IDEA-23204	docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1007:w4-s32	a:MG-184	-
+R-IDEA-23205	docs/lab/paper/evidence/literature/screening-redteam-C10.csv:610,941:w4-s32	b:new	-
+R-IDEA-23206	docs/lab/paper/evidence/literature/screening-redteam-C10.csv:749,1566:w4-s32	a:MG-491	-
+R-IDEA-23207	docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1108:w4-s32	c	-
+R-IDEA-23208	docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1508:w4-s32	a:MG-179	-
+R-IDEA-23209	docs/lab/paper/evidence/literature/screening-redteam-C10.csv:938,1115,1117:w4-s32	c	propose:research process item to full-read the flagged works and record a lawful copy or the reason none exists

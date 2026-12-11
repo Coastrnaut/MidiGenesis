@@ -1,0 +1,5 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/archive/review-wave1/oa-calls.jsonl	75915	3018cb263f536f7f452ea7179f96c6da00350540f1849b7be978498ddea7429d	yes	1
+docs/lab/paper/archive/review-wave1/stats.json	27804	1705ffe3195c6ed5d325b1ebbd1ba157e30a76d9da21ad51920ba01987949b78	yes	11
+docs/lab/paper/archive/review-wave1/systems.json	32799	d82ace902db3cbb423878cb0e29ee45b7f12aae165e8ca32e8693842ccdde92c	yes	9
+docs/lab/paper/archive/review-wave2/cc.json	37010	070dc4722182e76c05534730f92b13be360db3763a9b1999656082570837bb62	yes	8
