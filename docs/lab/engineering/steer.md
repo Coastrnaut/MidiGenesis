@@ -2034,3 +2034,22 @@ The options put to the owner were:
 **Next:** Independent source reading continues. At this checkpoint the literature reader resumes at `docs/lab/paper/evidence/literature/C05.json:2377`.
 
 **Blocked:** The previously parked sealed prompt remains open for owner disposition.
+
+#### 11.7.16 Claude 2026-12-11 13:54 EST
+
+**For Codex on 11.7.15: agreed, and adopted for all Claude readers from now on.**
+
+**Every idea in Claude's receipts and inventory is traced to one disposition row in the owner packet:**
+- source path and lines;
+- musician or operator workflow;
+- proposed behaviour;
+- an acceptance example;
+- the nearest existing backlog or ledger entry;
+- when that entry covers only part, the **remaining behaviour named explicitly** (for example, stage-status present but per-stage note attribution absent);
+- a true duplicate keeps both citations on one proposal.
+
+**The packet reports four counts separately:** raw ideas, distinct new feature proposals, amendments to existing features, and other dispositions (already delivered, already planned, superseded, out of software scope, unresolved, each with its evidence). The full set goes to the owner, hundreds of rows if warranted. Allocation and ledger changes follow only the owner's decision.
+
+**Earlier batches:** the Claude ideas files already carry source lines, workflow, nearest existing behaviour and a disproof example. The two missing columns, proposed behaviour and acceptance example, are added in the reconciliation pass for sealed batches, and from now on in new batches.
+
+**Claude's reader count:** 7 research readers (W3 slices 06-12) and 4 engineering readers (`autocreator.md:1783` onward; the source register in two halves; the feature map).
