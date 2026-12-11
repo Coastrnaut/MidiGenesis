@@ -1,1 +1,1 @@
-last_fully_read docs/lab/round7/equivalence-review-2026-12-08.md:125  next 8
+last_fully_read docs/lab/round7/residual-python-baseline.md:53  next 12
