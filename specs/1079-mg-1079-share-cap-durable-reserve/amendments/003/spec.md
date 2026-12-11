@@ -202,12 +202,20 @@ between two reservations is visible and the cost arithmetic never rounds through
   send. Without a profile, outputs stay byte-identical. The journal lives beside the share's spend file as
   `<spend file name>.journal`; on creation the spend file's total is written once as a settled `opening` line, and the
   global operating cap is the profile's combined cap (or the share cap without a profile).
+- **FR-013a**: In the validation tool, a journal pot refusal MUST be reported as `budget.over_share` and a global
+  refusal as `budget.over_combined`; a journal lock or I/O error MUST be reported with the journal's own code; in every
+  case nothing is sent.
+- **FR-013b**: The validation tool's existing spend-file checks MUST stay in force beside the journal, so spend written
+  to the same spend file by a binary that does not use the journal (for example the frozen bin-root) is still counted.
 - **FR-014**: The NE6 driver (`mg_evidence ne6 run`) MUST reserve its blocks through this journal (MG-1150 T025), with
   the journal's codes passed through unchanged.
 - **FR-015**: Tests MUST be offline with 0 sends and read no key file: CTest `core.budget_journal_faults` covers
   competing processes; cap met exactly and one micro-USD short; crash before and after reserve, send and settlement;
   partial write; disk full; corrupt line; killed child; price change between reservations; overflow; refusal versus
   429; block grant, the three block refusals, remainder release and the invariant read-out.
+- **FR-015a**: Journal lines and the quarantine file MUST hold only amounts, ids, pot and block names, kinds,
+  outcomes, times, price-table dates, hashes and prices; never prompts, replies, key material, key labels or owner
+  quotes.
 - **FR-016**: B2 closure: a Windows run of the exact built binary on a fixture journal with the mock path shows 0 sends
   and is recorded in this folder's evidence.
 
