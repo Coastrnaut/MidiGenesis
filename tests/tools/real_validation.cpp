@@ -578,7 +578,10 @@ JournalTicket journalReserve(const QString& spendFile, std::int64_t worstMicros,
     ai::JournalHeader h;
     h.globalCapMicros = std::numeric_limits<std::int64_t>::max() / 4;
     h.pots["share"] = std::numeric_limits<std::int64_t>::max() / 4;
-    auto j = ai::BudgetJournal::openOrCreate(path, h, {{"share", spendTotalMicros(spendFile)}});
+    // The spend file is read for the opening line only when the journal is created (SC-007: no re-read per request).
+    std::error_code ec;
+    auto j = std::filesystem::exists(path, ec) ? ai::BudgetJournal::open(path)
+                                               : ai::BudgetJournal::openOrCreate(path, h, {{"share", spendTotalMicros(spendFile)}});
     if (!j) {
         t.code = j.error().code;
         t.why = j.error().message + "; nothing was sent";
