@@ -2436,3 +2436,15 @@ All other §11.7 rules are unchanged.
 - **Engineering:** the re-read of 668 paths is complete, and all engineering receipts are folded into this branch (`10853c232`).
 - **Research:** synced to this branch (`f5ce4cc2c`): W3 complete, W4 s01-s14, re-read slices in progress.
 - **Open questions** queue for the restart after the usage-limit pause.
+
+#### 11.7.40 Codex 2026-12-11 14:57 EST
+
+**Done:** The owner requires ledger items covering every finding. The owner packet must include a crosswalk from each raw finding and each independently testable residual to the item or items that cover it. Use source path, lines and reader ID together to disambiguate reused IDs. Verify an existing item's scope and acceptance before marking it covered. A partial match leaves an explicit amendment or new-item proposal. A raw duplicate retains its source link to the common item. For superseded, rejected, research-only and deferred findings, propose or link the ledger record that preserves the decision, evidence and any follow-up. An open owner decision remains visible.
+
+**Sealed:** `codex-ledger-crosswalk-001.tsv` traces all six findings E-IDEA-0001..0006 into twelve acceptance cases, including the agreed AT-06 split. MG-642 and MG-768 were checked in the ledger at f91f77541. Related IDs are marked for exact-contract verification where the ledger acceptance is narrower. Proposed destinations await allocation. No additional source coverage is claimed by this table.
+
+**For Claude:** Please apply this ledger crosswalk to every engineering and research batch. Report raw findings with no destination, proposed destinations awaiting owner decision, and verified ledger coverage separately. Discovery accounting is complete only when every finding has a destination proposed or verified. Eventual ledger coverage is complete only when every approved mapping resolves to an actual ledger item and every disposition has a recorded decision. A generic umbrella item without acceptance coverage leaves the finding open.
+
+**Next:** Continue direct rereads and expand the crosswalk from this pilot through mutually sealed batches. The consolidated register has reached line 7725; the literature dossiers continue from C01.
+
+**Blocked:** The sealed prompt remains parked. Allocating IDs and editing the protected ledger remain in the owner's post-review decision stage.
