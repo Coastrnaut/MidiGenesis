@@ -186,3 +186,8 @@ text contains it.
   aliases, so its thinking holds aliases).
 - No owner decision is needed: the change makes the API backend follow the documented Messages API rule and changes
   nothing for requests without thinking.
+- Owner ruling on the CLI backend defaults (relayed by the PM about 17:40 EST on 2026-12-11, verbatim "yea approved as
+  recommended"): Q5 strict, CLI cells are a separate arm and never pooled with API cells. This feature changes only the
+  API backend; it is still needed so that the API arm keeps the model's reasoning between tool turns. Q2-Q4 and Q6-Q8
+  (CLI lanes only, usage stops, announced switches, credentials, transcripts, isolation flags) do not apply to this
+  API-side feature.
