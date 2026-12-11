@@ -37,7 +37,7 @@ track lead strategy=contour_wave notes=...
 
 ## Genre presets and profiles
 
-`--preset` accepts <!--count:presets-->57 genre profiles: the 10 historical presets below (unchanged since round 1)
+`--preset` accepts <!--count:presets-->57 genre profiles: the 10 historical presets below (unchanged since the first version)
 and the profiles added in MG-250 and MG-635, each with its family, metre, tempo range, form and the strategy for each role.
 `midigenesis presets` lists them (id, family, metre, default tempo, name); [genre profiles](genre-profiles.md)
 documents every one. Profiles describe generic stylistic conventions; none names or imitates an artist or a work.
@@ -78,7 +78,7 @@ wrote waltz.mid bars=8 ...
   version, compiler flags and floating-point mode. Several generators also call floating-point library
   functions (`std::sin`, `std::exp`, `std::pow`, `std::log` and others), whose results can differ between
   compilers and runtime libraries, so MIDI from a different build is not claimed to be identical.
-  Cross-compiler results are tracked by the Round 6 E01 determinism census
+  Cross-compiler results are tracked by the E01 determinism census
   ([experiments](../../round6/experiments-r6.md)) and mismatch item 16
   ([paper-code mismatches](../../round6/paper-code-mismatches.md)). Changing only the seed gives a
   different piece in the same style.
@@ -97,7 +97,7 @@ a model, and its output always reports `engine=algorithmic`.
 
 ## Optional language models (off by default)
 
-Round 2 uses general-purpose language models as planners for MidiGenesis' own engines; see
+MidiGenesis uses general-purpose language models as planners for MidiGenesis' own engines; see
 [API and MCP setup](api-mcp-setup.md) and [provider operations](provider-operations.md).
 
 - **Providers.** **File > Connect AI...** connects Claude with your key or offers a model on this computer. For the
@@ -113,8 +113,8 @@ Round 2 uses general-purpose language models as planners for MidiGenesis' own en
   tests and never count as real model results. A real local-model run is recorded (MG-128); one owner-approved real
   smoke run with Claude and the local Qwen model is recorded (MG-181), and one full song was made with both (MG-642).
 - **MCP.** The `midigenesis_mcp` server lets an MCP host call MidiGenesis tools directly ([API and MCP setup](api-mcp-setup.md)).
-- **Specialized neural music models were removed in round 2** (MG-138). MidiGenesis does not ship, download or
-  connect symbolic-music neural models and has no model tokenizer. The historical round-1 candidate list is kept in
+- **Specialized neural music models were removed** (MG-138). MidiGenesis does not ship, download or
+  connect symbolic-music neural models and has no model tokenizer. The historical candidate list is kept in
   [docs/lab/engineering/rounds/archive/round1-neural-candidates.json](../../engineering/rounds/archive/round1-neural-candidates.json). Old requests or projects
   that name a legacy `neural:*` engine still work: routing uses the track's algorithmic fallback and records
   "legacy neural engine removed (round 2)".

@@ -1,6 +1,6 @@
 # Session resume prompts
 
-These are resume prompts for the long-running Claude sessions that run MidiGenesis through the Round 7 close-out, the
+These are resume prompts for the long-running Claude sessions that run MidiGenesis through the platform and tooling close-out, the
 MG-769 evidence freeze and the runs of record. Each one starts a fresh session, or recovers one after a context
 compaction, without rebuilding the state from scratch. Paste the whole file as the first message of the new session.
 
@@ -40,7 +40,7 @@ Read these as a continuation of the existing session, not a restart. Use live st
 
 - [Owner-approved steering of 2026-12-06](steering/2026-12-06.md): the twelve D06 decisions, the
   [scientific-readiness template](steering/freeze-readiness-template.md) and the
-  [Round 7 research proposal](steering/round7-research-design.md). The working readiness report is
+  [follow-up research proposal](steering/round7-research-design.md). The working readiness report is
   [readiness/mg-769-readiness.md](readiness/mg-769-readiness.md).
 - [Engineering steering of 2026-12-08](../engineering/steer.md): the twenty D08 codes approved by the owner. Their
   option text was never recovered, so the mapping stays **unresolved** (owner, 2026-12-08 16:52 EST, "all

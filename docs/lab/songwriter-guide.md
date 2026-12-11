@@ -1,19 +1,42 @@
 # Songwriter guide for an AI using MidiGenesis (lab draft)
 
-Research draft, 2026-12-02. Distilled from the lab trials in this folder. Not wired into the product: proposal
-R5-F for the engineering session, held until the owner starts Round 5. Every rule cites the lab evidence it
-comes from. Metrics are guards, not goals; only listening decides quality.
+Research draft, 2026-12-02; reviewed 2026-12-09 against the MG-769 freeze build 3190b5597. Distilled from the
+lab trials in this folder. These are lab rules, not product documentation. Every rule cites the lab evidence it
+comes from. That evidence is metric values only: nobody has listened to the trial songs, so no rule here is a
+proven quality gain. Metrics are guards, not goals.
 
 ## The loop
 
-1. **Brief → plan.** Write an MGL plan (see [docs/mgl/model-reference.md](reference/mgl/model-reference.md)): KEY, TEMPO,
+1. **Brief → plan.** Write an MGL plan (see the grammar, [docs/mgl/grammar.md](../mgl/grammar.md), and the model notes in
+   [reference/mgl/model-reference.md](reference/mgl/model-reference.md)): KEY, TEMPO,
    METER, SECTIONs with TYPE and ENERGY, one HARMONY loop per section type, then TRACKs.
 2. **Compile** with a seed: `midigenesis mgl compile song.mgl --seed 1 --out song.mid --project song.mgproj`.
-3. **Check guards**: `midigenesis analyze song.mgproj`, which reports the hard gate, `arrangement.register_collisions`
-   and the melody metrics; plus melody-chord fit ([songs/fit.py](songs/fit.py)).
+3. **Check guards**: `midigenesis analyze song.mgproj`. Read `hardGatePassed` and `hardGateReasons`, the metric
+   `arrangement.register_collisions`, the melody metrics with `melodySource` (which tracks they read) and
+   `melodyChordFit` (per-track chord fit, strong-beat chord tones and range).
 4. **Revise** the plan, not the notes: fix registers, engines, theme lengths, section lengths. At most 3 rounds,
    then try another seed.
-5. **Render and listen** (`midigenesis render song.mgproj --out song.wav`), or hand the .mid to the person.
+5. **Hand over for listening.** Render (`midigenesis render song.mgproj --out song.wav`) or give the .mid to the
+   person. Only the person can judge how it sounds; the AI cannot, and the lab has no listening results.
+
+## Routes and rules
+
+- **Offline first.** The CLI loop above makes no network connection. The studio offers AI first, but contacts
+  nothing until the person accepts. Consent for a cloud provider is recorded first. A fall back to offline is
+  always announced. There is no silent switch between providers and no automatic resend of an uncertain request.
+  See [docs/guides/ai-composer.md](../guides/ai-composer.md) and
+  [privacy-security.md](../guides/privacy-security.md).
+- **In-app Claude or local Qwen.** The person connects the provider (File > Connect AI..., or a running LM Studio
+  server). Role tools are read, analyse and propose only; changes are staged proposals the person approves.
+- **Claude Code over MCP.** Register the local stdio server `midigenesis_mcp` with `--root` folders. Plan with
+  `mgl.lint`, `mgl.validate` and `mgl.registers`; compile with `mgl.compile_candidate` (needs
+  `--grant candidate.write`); check with `evaluate.gate`, `evaluate.metrics` and `evaluate.adherence`. Projects are
+  addressed by id, never by path. See [docs/mcp/README.md](../mcp/README.md).
+- **Claude Code over the CLI.** Use the offline commands of the loop above.
+- **Tool budget.** A tool loop stops with `tool.loop_limit` when it reaches its provider-call limit (default 8).
+  In the RP-031 stage 1 run, the tools arm at `--tool-iterations 2` hit the limit in 6 of 6 cells. A limit stop is
+  a failed attempt, not evidence that tools help or hurt; plan-only versus tool use is not yet measured.
+- **Spend.** Paid calls need a cap the owner approved. Never spend without one.
 
 ## Form and harmony
 
@@ -21,31 +44,39 @@ comes from. Metrics are guards, not goals; only listening decides quality.
   Algorithmic form engines (`af_*`) fail on sections shorter than 5 bars ([engine-cookbook](engine-cookbook.md)).
 - Use 4-bar harmony loops per section type (verse, pre, chorus, bridge). Section lengths should be multiples of
   the loop length.
-- Contrast comes from harmony, register and density between sections. ENERGY values are stored and passed to
-  engines that have an energy parameter. `ENERGY a TO b`, VARIATION, DEVELOPMENT, VOICING and CADENCE goals are
-  recorded or validated but not generated, so don't rely on them ([songs/TRIAL.md](songs/TRIAL.md)).
+- Contrast comes from harmony, register and density between sections. `ENERGY a TO b` scales the velocity of
+  every note in the section along the ramp (0.5 is neutral). `TENSION` shapes engine notes (dynamics and a share of
+  tension or stable tones). `CADENCE` shapes the engine notes of its bar. `DEVELOPMENT` changes every second
+  statement of a theme. `VARIATION` moves engine notes to neighbouring chord tones. `VOICING` is recorded only
+  (`mgl.compile.no_effect`). See [docs/mgl/grammar.md](../mgl/grammar.md). The lab trials predate these changes
+  and did not measure them.
 
-## Melody (the part that matters most)
+## Melody
 
-- The lead engine has the largest effect of any part (+0.06 to +0.19 in the cookbook). Other parts mostly move
-  scores by less than 0.05.
-- **Writing the melody yourself (THEME/PHRASE) works when:**
-  - The theme is exactly as long as the harmony loop. A THEME loops verbatim through its section at a fixed
-    pitch and does not follow chord changes; a 3-bar hook over a 4-bar loop drifts to 49% chord fit.
+- In the lab cookbook the lead engine moved the score most (+0.06 to +0.19; other parts mostly under 0.05). That
+  score is the mean of the weight-profile composite (C_W, see the traps below) and a lab role score. It is a metric
+  guard, not a quality result.
+- **Writing the melody yourself (THEME/PHRASE): the lab plans met the fit guards when:**
+  - The theme is exactly as long as the harmony loop. Without `FOLLOW`, a THEME loops verbatim at a fixed pitch and
+    ignores chord changes; the lab's 3-bar hook over a 4-bar loop reached 49% strong-beat chord fit. `FOLLOW HARMONY
+    main SNAP` moves strong-beat notes to chord tones; `FOLLOW HARMONY main TRANSPOSE` moves the theme with each
+    chord root. The lab did not measure FOLLOW.
   - Strong beats (1 and 3 in 4/4, 1 in 3/4) land on chord tones. Weak eighths take steps, passing and neighbor
     tones.
-  - About 60-75% of moves are steps. Drafts that outline chords come out around 0.3 stepwise (arpeggios). Too
-    smooth (around 0.9) may be dull.
-  - Use one track per theme, with `SECTIONS` naming where it plays, and a peak note in the chorus higher than
-    anything in the verse.
+  - Lab heuristic band (not calibrated, not tested by listening): about 60-75% of moves are steps. Drafts that
+    outline chords come out near 0.3 stepwise; repetitive engines reach about 0.9.
+  - Switch themes per section on one track with `IN CHORUS { THEME HOOK }`, or use one track per theme with
+    `SECTIONS`. Lab heuristic, not tested by listening: a chorus peak note above every verse note.
   - Count durations per bar: every bar must sum to the meter.
 - **Letting an engine write the melody:**
   - Prefer phrase and motif engines: `antecedent_consequent`, `motif_sequence_up`, `motif_interpolation`,
     `motif_interval_contraction`, `phrase_compound_period`.
   - Always set REGISTER. Without it `contour_arch` spanned MIDI 36-96.
-  - The motif and phrase engines ignore chords: expect 43-60% strong-beat chord tones whatever the parameters.
+  - By default the motif and phrase engines ignore chords: the lab sweep found 43-60% strong-beat chord tones
+    whatever the other parameters. `PARAM chord_snap = 1` moves their strong-beat notes to the nearest chord tone in
+    the register (MG-621). The sweep predates it, so the lab has no value for it.
   - For a chord-fitting engine melody use `ENGINE search_cadence_target; PARAM phrase_bars = 4; DENSITY 0.55`
-    (strong-beat chord tones 0.95, stepwise 0.67; avoid `phrase_bars = 3` in 3/4) ([params/REPORT.md](params/REPORT.md)).
+    (strong-beat chord tones 0.95, stepwise 0.67; `phrase_bars = 3` in 3/4 failed in the lab sweep; MG-621 fixed it, not re-measured) ([params/REPORT.md](params/REPORT.md)).
 - Don't trust "more is better" on melody metrics. Repetitive stepwise noodling maximizes motif recurrence and
   stepwise ratio (L-system and cellular-automaton engines). Check interval entropy (at least 0.5) and range
   together.
@@ -54,17 +85,21 @@ comes from. Metrics are guards, not goals; only listening decides quality.
 
 - Plan registers for the whole mix, not part by part. Synthwave layout that cut clashes from 0.68 to 0.11:
   bass A1..A2, pad and chords C3..G4, lead C4..C6, arpeggio A5..A6.
-- Accompaniment engines need more than an octave (`gen.bad_range`); `gv_ghost_variation` and
-  `at_ostinato_development` need at least 24 semitones. `bi_*` bass engines need at least 15 semitones
+- Accompaniment engines need a register of at least an octave (`gen.bad_range`). `at_*` texture engines such as
+  `at_ostinato_development` need at least 24 semitones (`accompaniment.infeasible`), and so do the groove engines
+  such as `gv_ghost_variation` (`groove.infeasible`). `bi_*` bass engines need at least 15 semitones
   (`bass_interaction.infeasible`).
-- The gate checks each role's default instrument range whatever REGISTER says (bass lowest E1). A D1 bass fails
-  silently.
-- The product melody metrics read only the first LEAD track, so check every melody track (lab
-  `songs2/melody.py`). One track cannot switch THEME per section, so the split is forced.
+- The gate checks each track against its instrument range (from PROGRAM, or the role default when the program is
+  not a catalogued instrument), whatever REGISTER says. A note outside it fails the gate; `hardGateReasons` names
+  the track, the range and its source. Keep REGISTER inside the instrument range.
+- The product melody metrics merge every LEAD-role track into one line (the highest note at each onset).
+  `melodySource` in the `analyze` output names the tracks used. Check each melody track's own fit in
+  `melodyChordFit`.
 - Mute drums in intros (`IN INTRO { MUTE }`). Switch the drum engine per section (`IN CHORUS { ENGINE drums_rock }`)
-  for lift.
+  to change the chorus groove (the effect on perceived lift is untested).
 - Engines to avoid in full songs: `cpx_contrary_motion`, `vl_register_aware`, `vl_contrary_outer`,
-  `cnf_fugal_exposition`, `expect_phrase_arch` (search or voicing failures in some sections).
+  `cnf_fugal_exposition`, `expect_phrase_arch` (search or voicing failures in some sections in the Round 5 lab runs;
+  not re-run on the MG-769 freeze build).
 
 ## Per-genre starting points
 
@@ -73,6 +108,177 @@ synthwave, folk waltz) and [songs2/](songs2/) (boom-bap, cinematic, neo-soul, de
 
 ## Known measurement traps
 
-- `analyze` without `--weights` scores everything as progressive trance. Only 10 presets have a profile.
-- `longform.theme_recurrence` reads 0 for every MGL song. Ignore it.
-- `generate --prompt` maps most free text to the same default. Use MGL or `--preset` instead.
+- `analyze` without `--weights` uses the project's preset profile. An MGL-compiled song or an imported MIDI file
+  records no preset, so it is scored with the default progressive_trance profile and `profileNote` says so. Pass
+  `--weights <preset>`. Most preset profiles are derived or neutral (`basis`), uncalibrated guards.
+- `longform.theme_recurrence` counts the share of sections that contain any note of a recorded THEME. Engine-only
+  songs report it as unknown. It shows that a theme is present, not that it is a good or recognisable theme.
+- `generate --prompt` runs the offline planner, never a model. A genre word from the alias table picks the preset, and a stated key and tempo are used. Anything not stated gets an announced default, and other wording has little effect. Use MGL or `--preset` for real control (src/cli/main.cpp:133-136, 207-220).
+- The key check in `studio adherence` and `evaluate.adherence` reads the notes only. A song with no pitched notes,
+  or a flat chromatic one, reads as C major, so a C major target passes with no evidence. Check that the song has
+  pitched notes first. Plain diatonic material reads as major: in a minor song, stress the
+  tonic (long or strong-beat tonic notes and bass). Dorian and other modes are checked by scale set only, never by
+  tonic.
+- "Composite" names two different rankers. C_W, the weight-profile composite, is the `composite` in `analyze`
+  output (11 common weights plus genre extras). C_F, the fitness composite, is `studio lab rank --ranker
+  composite`: the equal mean of melody.leap_recovery, interval.gap_fill, harmony.chord_tone_ratio and
+  rhythm.accent_alignment, three of them gameable and one read from the plan's own chord map. Say which one you
+  use. Neither is a quality judgement.
+
+## Merged from docs/lab/prompt-kit/README.md (RP-223 wave 1, 2026-12-10)
+
+This section holds the full text of `docs/lab/prompt-kit/README.md` as it stood before RP-223 wave 1; that file now only points here. Headings are moved two levels down and relative links are rewritten for this folder; nothing else changed.
+
+### Prompt kit for pilots P1/P2 (lab draft, 2026-12-02)
+
+Research draft for the stages in [production-strategy.md](production-strategy.md). Nothing here is wired into
+the product and nothing was sent to a provider; token figures are estimates from prompt sizes and MG-607 averages.
+Rules come from [songwriter-guide.md](songwriter-guide.md), the song trials ([songs/TRIAL.md](#merged-from-docslabsongstrialmd-rp-223-wave-1-2026-12-10),
+[songs2/NOTES.md](songs2/NOTES.md)), [mcp-trial.md](mcp-trial.md) and the literature implications L1-L15
+([literature-llm-composition.md](literature-llm-composition.md)).
+
+| file | stage | provider | output |
+|---|---|---|---|
+| [01-album-bible.md](prompt-kit/01-album-bible.md) | album bible | Claude (Qwen 2nd opinion) | JSON `mg.lab.album_bible/1` |
+| [02-tracklist-arc.md](prompt-kit/02-tracklist-arc.md) | track list and arc | Claude + offline re-order | JSON `mg.lab.track_list/1` |
+| [03-s0-song-spec.md](prompt-kit/03-s0-song-spec.md) | S0 song spec | Claude (Qwen variants) | JSON `mg.lab.song_spec/1` |
+| [04-s1-mgl-plan.md](prompt-kit/04-s1-mgl-plan.md) | S1 MGL plan | Claude (Qwen variants) | MGL 1 text |
+| [05-s2-hook-themes.md](prompt-kit/05-s2-hook-themes.md) | S2 hook and themes | Claude 2 + Qwen 2 | JSON `mg.lab.themes/1` -> THEME lines |
+| [06-s5-critique-diff.md](prompt-kit/06-s5-critique-diff.md) | S5 critique | Qwen first, Claude final (tools) | JSON `mg.lab.mgl_diff/1` |
+| [07-pairwise-judge.md](prompt-kit/07-pairwise-judge.md) | S7 judge | Qwen both orders, Claude tie-break | JSON `mg.lab.judge/1` |
+| [test-protocol.md](#merged-from-docslabprompt-kittest-protocolmd-rp-223-wave-1-2026-12-10) | P1/P2 protocol | | |
+
+#### Conventions used in every file
+- Placeholders are `{{NAME}}`. Every prompt forbids artist imitation and copied music.
+- Qwen gets **facts in the prompt** (it made 0 tool calls in MG-607) and must fit its 8,192-token context.
+  Claude may use the role's curated tools ([role-toolsets.md](engineering/rounds/round4/role-toolsets.md)) but also gets the
+  facts, so tools confirm rather than discover.
+- Output is JSON or MGL only; the harness turns JSON into MGL. Every stage has offline guards, then at most 1
+  repair turn (2 per theme in S2) whose message names the check, the location, the measured value and the
+  required value.
+- Metrics are alarms with bands, never targets. Nothing in the kit claims musical quality; only owner listening does.
+
+#### Compared with the current product prompts
+
+| product prompt (source) | what it does | gap against the kit | what would change |
+|---|---|---|---|
+| MGL plan, MG-593 (`src/orchestration/llm_song_plan.cpp`, `systemPrompt`) | asks for COMPOSITION, KEY, TEMPO, METER, 1-64 SECTIONs; HARMONY and TRACK optional; appends `mgl::modelReference()`; max 4096 output tokens | no spec layer before MGL (L1); no section floor, loop rule, register layout, avoid list or engine limits; harmony/tracks optional; the draft keeps title, key, tempo, meter and sections | split into K3 spec + K4 plan; add the 7 plan rules and engine limits; require HARMONY and TRACK with REGISTER |
+| MGL plan repair (`llmPlanRequest`) | lists rejected `code at where` | the message text and required value are dropped, so the model guesses the fix | K4 repair wording: check, where, found, required |
+| Lead composer form (`lead_composer.cpp`) | JSON form types with relative weights and energy shape | weights, not bar counts; no loop or section-length rules | K3 `form` with bars, loop-divisible lengths |
+| Melody specialist (`melody_specialist.cpp`) | 1-4 hooks as scale degrees and rhythm filling given bars; 600 output tokens | no chords given, so no strong-beat chord-tone rule; no stepwise band, loop-length, contour or chorus-peak rules | K5: chord-per-beat slots injected, 7 checked rules, per-theme repair |
+| Critic and analysts (`specialist_util.cpp` `providerCommentary`, `independent_critic.cpp`) | <= 600-char commentary on findings JSON | prose, not executable (L4); no citation of facts; critic tool set cannot propose or validate MGL | K6: MGL statement diff citing fact ids; add `mgl_validate` to the critic set or route the diff to a planning role |
+| Role tool guidance (`role_tool_session.cpp`) | inspect, measure, check draft, propose, answer | good for Claude; Qwen skips tools entirely | K6 facts block for both; Claude keeps the tool order |
+| Context payload roles (`src/gui/ai_connection.cpp`) | one `mg.role.result` per region | no stage guards beyond schema | stage guards from K4-K6 before staging |
+| Benchmark real arm (`comparative_benchmark.cpp`) | one-shot full MGL piece, 32-128 bars | this is the P2 one-shot baseline | keep as the control arm |
+| (none) | no album bible, track list, arc or pairwise judge prompts | missing (EP-8, EP-10) | K1, K2, K7 |
+
+Engineering items this kit depends on or motivates: EP-2 (theme length warning), EP-4 (fit metric), EP-5 (anti-
+gaming guards), EP-7 (MGL to candidate), EP-9 (cross-track motifs), EP-10 (judge), EP-18 (songwriter guide as role
+prompt text), EP-20 (melody metrics over all melody tracks), EP-21 (gate reasons). Until those land, the lab
+helpers (`songs/fit.py`, `songs2/melody.py`, `songs2/collide.py`, the `build.py` theme checker) compute the facts.
+
+## Merged from docs/lab/prompt-kit/test-protocol.md (RP-223 wave 1, 2026-12-10)
+
+This section holds the full text of `docs/lab/prompt-kit/test-protocol.md` as it stood before RP-223 wave 1; that file now only points here. Headings are moved two levels down and relative links are rewritten for this folder; nothing else changed.
+
+### Test protocol for P1 and P2
+
+No provider call runs until the owner sets a new cap (shared cap ~9.5 USD left). Every Claude call goes through
+the product's consent, budget reservation and pause machinery or, in a lab harness, a hard pre-call cap check.
+
+#### Fixed inputs
+- **Briefs (P2, 6):** reuse lab trial briefs so offline H/E baselines exist: lofi study beat; upbeat pop with a
+  catchy chorus; synthwave night drive; 3/4 folk waltz; neo-soul ballad with 9ths and 11ths; deep house groove with
+  a vocal-like hook. One line each, no artist names.
+- **EP (P1, 4 tracks):** one album brief, frozen once the K1 bible is owner-approved; the K2 track list frozen too.
+- **Seeds:** 1, 2, 3 for every compile. Provider sampling: temperature 0 where the API allows (Qwen in LM Studio:
+  temperature 0, fixed seed 7), otherwise record the setting.
+- **Versions:** git commit, MGL schema hash, kit file hashes, model ids (Claude: newest Opus as connected;
+  Qwen: `qwen/qwen3.8-27b`).
+
+#### Arms
+- **P1:** EP through K1-K7: Claude for K1-K4, K5 options A/B and the K6 final pass; Qwen for K5 options C/D, K6 first
+  passes and K7.
+- **P2 (per brief):** (a) plan-first K3->K4 vs one-shot (`comparative_benchmark` real-arm prompt); (b) AI hook (K5)
+  vs shortlist engine lead; (c) Claude vs Qwen running K3+K4. Same seeds, same guards.
+
+#### Log per call (JSON lines, no raw transcript unless the owner opts in)
+stage, arm, brief id, provider, model, request digest, input/output tokens, USD (reported or estimated, marked),
+wall time, tool calls, repair turns, guard results (each check: pass/fail, value), accepted yes/no, failure code.
+
+#### Log per song
+compile errors per seed; gate pass and reasons; register collisions; per melody track stepwise, entropy, range,
+strong-beat CT; section contrast; S6 rounds used and which facts moved; judge verdicts both orders and flips;
+total Claude USD; owner blind A/B result (later, separate sheet, order-balanced, key kept apart).
+
+#### Success readings (descriptive, not quality claims)
+- Guard pass on first try and after repair, per stage and provider.
+- Plan-first vs one-shot: gate pass rate on 3 seeds, compile errors, length vs spec.
+- AI hook vs engine lead: strong-beat CT, bands met; owner preference only from blind A/B.
+- Judge flip rate per provider (stop using a judge above 0.3).
+- Cost per song vs the 0.10-0.25 USD estimate.
+
+#### Budget per run (to be confirmed by the owner)
+| run | Claude calls | Claude cap | Qwen calls |
+|---|---|---|---|
+| P1 EP (4 tracks) | ~4 album-level + 5-7 per track (~25-30) | 1.50 USD hard stop | ~60 |
+| P2 (6 briefs x 3 arms) | ~18-24 (K3+K4 with 1 repair, one-shot control) | 1.00 USD hard stop | ~50 |
+Stop rule: when 80% of a cap is reserved, finish the current song offline and report; never auto-resend an
+uncertain request.
+
+## Merged from docs/lab/songs/TRIAL.md (RP-223 wave 1, 2026-12-10)
+
+This section holds the full text of `docs/lab/songs/TRIAL.md` as it stood before RP-223 wave 1; that file now only points here. Headings are moved two levels down and relative links are rewritten for this folder; nothing else changed.
+
+### MGL song trial 1: AI-written melodies vs engine melodies (2026-12-02)
+
+The research lead (Claude Code, acting as the AI songwriter, offline, no provider spend) wrote four songs from
+briefs as MGL plans, compiled them with the Release CLI and revised them from the numbers. Each song has two
+versions with identical accompaniment: **H**, melody written note by note as THEMEs; **E**, melody from the top
+cookbook lead engine with a REGISTER. Reproduce: `python -I docs/lab/songs/build.py out/songs-2026-12-02`.
+Seed-1 MIDI files are in [midi/](songs/midi/). Metrics are estimates, not judgements; nobody has listened yet (a blind
+set is in `out/listening-songs-2026-12-02/`).
+
+| song (brief) | ver | stepwise | interval entropy | lead strong-beat chord tones | register collisions | gate |
+|---|---|---|---|---|---|---|
+| lofi_window_seat (lofi study beat) | H | 0.70 | 0.51 | 1.00 | 0.22 | pass |
+| | E `antecedent_consequent` | 0.52 | 0.70 | 0.77 | 0.31 | pass |
+| pop_paper_planes (upbeat pop, catchy chorus) | H | 0.81 | 0.55 | 0.99 | 0.37 | pass |
+| | E `motif_interval_contraction` | 0.62 | 0.64 | 0.69 | 0.37 | pass |
+| synthwave_night_drive | H | 0.77 | 0.44 | 1.00 | 0.11 | pass |
+| | E `motif_interpolation` | 0.78 | 0.49 | 0.44 | 0.13 | pass |
+| folk_hill_road (3/4 fiddle waltz) | H | 0.89 | 0.48 | 1.00 | 0.13 | pass |
+| | E `motif_interval_contraction` | 0.72 | 0.62 | 0.49 | 0.09 | pass |
+
+Means over seeds 1-3. **Caveat (found in songs2):** the product melody metrics (stepwise, interval entropy) read only the first LEAD-role track, so for H versions they describe the verse theme only; strong-beat chord tones come from fit.py and cover every lead track. "Strong-beat chord tones" comes from [fit.py](songs/fit.py) (beats 1 and 3 in 4/4, beat 1
+otherwise), a lab prototype of a melody-chord fit metric.
+
+#### What happened, in order
+
+1. **First drafts of the AI melodies were arpeggios.** Writing chord tones everywhere gave stepwise ~0.30. Rewriting
+   with chord tones on strong beats and steps or passing tones on weak eighths raised stepwise to 0.70-0.89 and kept
+   strong-beat fit at ~1.0. An AI writing melodies should be told this rule explicitly.
+2. **THEMEs loop blindly.** A THEME repeats verbatim through its section at fixed pitch and does not follow the
+   harmony. The corpus pop song's 3-bar hook over a 4-bar loop lands on chord tones on only 49% of strong beats.
+   Themes must be exactly as long as the harmony loop (or a multiple of it).
+3. **Register planning decides clashes.** Setting registers part by part made synthwave clashes worse (0.46 to 0.66);
+   a whole-mix layout (bass A1..A2, pad and chords C3..G4, arpeggio A5..A6, lead between) cut them to 0.11.
+   Accompaniment engines refuse ranges of about an octave or less (`gen.bad_range`); `bi_*` bass engines need at
+   least 15 semitones (`bass_interaction.infeasible`, with a helpful hint).
+4. **An engine lead without REGISTER sprawls**: in the corpus pop song `contour_arch` spans MIDI 36-96.
+5. **`longform.theme_recurrence` reads 0 for every MGL song**: the metric counts notes tagged with a project motif,
+   and the MGL compiler does not tag theme notes (nor register themes as motifs). It should be unknown, and it is in
+   the default composite weights, so MGL songs are penalized. Lab note for the Round 5 backlog (R5-E).
+6. **Unrealized constructs**: ENERGY ... TO, VARIATION, DEVELOPMENT, VOICING and CADENCE goals are recorded or
+   validated but not generated; an AI should not rely on them (the compiler says so in notes).
+
+#### Open questions for listening
+
+- Do the AI-written melodies (higher chord fit, more stepwise) sound better than engine melodies, or just safer?
+  Folk H at 0.89 stepwise may be too smooth.
+- The owner's first ratings (pairs 01-04) agreed with the metrics in only 1 of 3 decisive pairs; the AI should treat
+  metrics as guards (gate, collisions, chord fit), not as the goal.
+
+> 2026-12-05: the listening set (`out/listening-songs-2026-12-02/`, its answer key) and the build output
+> (`out/songs-2026-12-02/`) were deleted by owner decision (disk cleanup). The committed text and numbers here stand;
+> the songs can be rebuilt with `build.py` (new runs keep every song under `out/experiments/`, RP-185).

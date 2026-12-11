@@ -1,0 +1,1424 @@
+# RP-189 inventory, walk commit 23c675bff2ca2ea24a11fde3973211ce7db58757, listing: git ls-files -- docs/lab ':(exclude)docs/lab/engineering/**' ':(exclude,icase)*holdout*' (1422 files)
+path	ext	owner	class	protected_reason	code_readers	doc_readers	code_reader_paths	target	action	rule
+docs/lab/.gitignore	gitignore	shared	data		0	0		engineering	engineering-decides	D4 lab-wide index / infrastructure
+docs/lab/README.md	md	shared	living		0	12		engineering	engineering-decides	D4 lab-wide index / infrastructure
+docs/lab/agents/README.md	md	engineering	living		0	5		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/agents/build-engineer.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/agents/engineering-lead.md	md	engineering	living		0	6		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/agents/project-manager.md	md	engineering	living		0	5		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/agents/readiness/mg-769-readiness.md	md	engineering	living		0	8		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/agents/research-lead.md	md	engineering	living		0	7		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/agents/steering/2026-12-06.md	md	engineering	dated-record		0	9		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/agents/steering/freeze-readiness-template.md	md	engineering	living		0	7		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/agents/steering/round7-research-design.md	md	engineering	living		0	9		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/ai-songwriting-agenda.md	md	research	living		1	20	src/analysis/metric_song.cpp	T9	merge	PLAN §6.2 top-level notes
+docs/lab/catalog/integration.md	md	engineering	generated		2	4	tests/catalog/CMakeLists.txt;tests/tools/catalog_tool.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/catalog/semantic-diversity.md	md	engineering	generated		2	4	tests/catalog/CMakeLists.txt;tests/tools/catalog_tool.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/clean.md	md	research	living		0	4		T8	merge	PLAN §6.2 top-level notes
+docs/lab/cookbook/listening_pairs.py	py	research	data		0	11		none	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires; script: target was T11, a script is never a topic (spec edge case)
+docs/lab/cookbook/score.py	py	research	data		0	4		none	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires; script: target was T11, a script is never a topic (spec edge case)
+docs/lab/cookbook/sweep.py	py	research	data		1	10	tests/support/melody_guard_sweep.h	none	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires; script: target was T11, a script is never a topic (spec edge case)
+docs/lab/cycles/c01_lead_pop_bands/brief.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c01_lead_pop_bands/report.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c01_lead_pop_bands/report.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c01_lead_pop_bands/review.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c02_bass_common_practice/brief.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c02_bass_common_practice/report.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c02_bass_common_practice/report.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c02_bass_common_practice/review.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c03_drums_electronic/brief.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c03_drums_electronic/report.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c03_drums_electronic/report.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c03_drums_electronic/review.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c04_sequence_stepwise/brief.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c04_sequence_stepwise/report.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c04_sequence_stepwise/report.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c04_sequence_stepwise/review.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c05_arpeggio_register/brief.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c05_arpeggio_register/report.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c05_arpeggio_register/report.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c05_arpeggio_register/review.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c06_lead_leap_band/brief.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c06_lead_leap_band/report.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c06_lead_leap_band/report.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c06_lead_leap_band/review.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c07_bass_interval_band/brief.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c07_bass_interval_band/report.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c07_bass_interval_band/report.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c07_bass_interval_band/review.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c08_drums_syncopation_band/brief.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c08_drums_syncopation_band/report.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c08_drums_syncopation_band/report.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/cycles/c08_drums_syncopation_band/review.json	json	engineering	data		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/agent-coordination.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/bass-specialist.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/composition-state.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/context-compression.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/counterpoint-specialist.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/critique-iteration.md	md	engineering	living		0	4		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/expression-specialist.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/form-specialist.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/genre-specialist.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/harmony-specialist.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/independent-critic.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/lead-composer.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/melody-specialist.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/music-theorist.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/orchestrator.md	md	engineering	living		0	4		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/percussion-specialist.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/revision-specialist.md	md	engineering	living		0	7		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/rhythm-specialist.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/design/orchestration/transition-specialist.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/bug-audit/BRIEF.md	md	engineering	living		0	6		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/bug-audit/area-1-first-run.md	md	engineering	living		0	17		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/bug-audit/area-2-workspace.md	md	engineering	living		0	13		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/bug-audit/area-3-midi-render.md	md	engineering	living		0	16		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/bug-audit/area-4-mgl.md	md	engineering	living		1	13	tests/r6/mgl_parity/SOURCES.md	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/bug-audit/area-5-orchestration.md	md	engineering	living		0	15		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/bug-audit/area-6-cli-mcp.md	md	engineering	living		0	4		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/bug-audit/area-7-coverage.md	md	engineering	living		1	16	tests/r6/end_user_paths/README.md	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/bug-audit/area-8-docs.md	md	engineering	living		0	11		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/bug-audit/summary.md	md	engineering	living		8	26	cmake/owner/gpu_console_check.cmake;tests/qt/test_hybrid_run.cpp;tests/qt/test_provider_smoke.cpp;tests/r6/runner/test_deviation.py;tests/tools/hybrid_run_lib.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/bug-audit/verification.md	md	engineering	living		0	10		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/claims-code-delta.md	md	engineering	living		0	18		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/cli-scriptability.md	md	engineering	living		0	20		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/gate-time-profile.md	md	engineering	living		0	14		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/golden-churn.md	md	engineering	living		0	15		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/opportunities-a.md	md	engineering	living		0	10		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/opportunities-b.md	md	engineering	living		0	4		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/opportunities-c.md	md	engineering	living		0	4		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/opportunities-d.md	md	engineering	living		0	6		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/opportunities.md	md	engineering	living		0	16		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/process-friction.md	md	engineering	living		0	24		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/python-check-profile.md	md	engineering	living		0	11		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/r5-traceability.md	md	engineering	living		0	19		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/redteam-verification.md	md	engineering	living		1	25	tests/r6/metamorphic/briefs/README.md	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/rp167-data.json	json	engineering	data		0	18		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/rp173-data.json	json	engineering	data		0	14		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/source-register-validator-spec.md	md	engineering	living		0	13		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/theory-definitions/README.md	md	engineering	living		0	3		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/theory-definitions/definitions.md	md	engineering	living		0	11		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/theory-definitions/fixture-cases.md	md	engineering	living		0	11		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/tools/check_opportunities.py	py	engineering	data		0	10		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/tools/rp166_gate_profile.py	py	engineering	data		0	11		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/tools/rp167_check.py	py	engineering	data		0	15		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/tools/rp167_mine.py	py	engineering	data		0	11		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/tools/rp169_probe.py	py	engineering	data		0	18		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/tools/rp169_report.py	py	engineering	data		0	14		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/tools/rp170_golden_churn.py	py	engineering	data		0	10		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/tools/rp172_hygiene_probe.py	py	engineering	data		0	10		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/tools/rp172_report.py	py	engineering	data		0	8		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/tools/rp172_run.py	py	engineering	data		0	15		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/tools/rp172_trace.py	py	engineering	data		0	11		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/tools/rp173_trace.py	py	engineering	data		0	10		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/tools/rp174_layout.py	py	engineering	data		0	8		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/tools/rp174_replay.py	py	engineering	data		0	8		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/eng-support/tools/rp174_validate.py	py	engineering	data		0	11		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/engine-cookbook.md	md	research	living		1	20	src/evolution/melody_guards.cpp	T11	merge	PLAN §6.2 top-level notes
+docs/lab/engineering-plan.md	md	research	living		2	70	src/analysis/metric_song.cpp;src/evolution/melody_guards.cpp	T10	merge	PLAN §6.2 top-level notes
+docs/lab/ep-pilot/01_ignition.mgl	mgl	research	data		2	6	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/ep-pilot/02_long_watch.mgl	mgl	research	data		2	2	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/ep-pilot/03_squall_line.mgl	mgl	research	data		2	2	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/ep-pilot/04_first_light.mgl	mgl	research	data		2	2	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/ep-pilot/BIBLE.md	md	research	living		4	11	tests/fixtures/album/01_ignition.mgl;tests/fixtures/album/album.json;tests/fixtures/mgl/lint/p0/final_01_ignition.mgl;tests/fixtures/mgl/lint/p0/r0_01_ignition.mgl	T11	merge	D4 song examples and prompts
+docs/lab/ep-pilot/REPORT.md	md	research	living		2	12	tests/fixtures/mgl/lint/README.md;tests/fixtures/mgl/lint/p0/r0_01_ignition.mgl	T11	merge	D4 song examples and prompts
+docs/lab/ep-pilot/build.py	py	research	data		0	17		none	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires; script: target was T11, a script is never a topic (spec edge case)
+docs/lab/ep-pilot/midi/01_ignition_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/ep-pilot/midi/02_long_watch_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/ep-pilot/midi/03_squall_line_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/ep-pilot/midi/04_first_light_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/keep_songs.py	py	research	data		0	22		none	retire-after-X06	PLAN §6.2 top-level notes
+docs/lab/literature-llm-composition.md	md	research	living		0	22		none	retire-after-X06	PLAN §6.2 top-level notes
+docs/lab/macos.md	md	engineering	living		35	15	.github/macos/known-build-failures.txt;.github/macos/known-test-failures-core.txt;.github/macos/known-test-failures-qt.txt;.github/workflows/macos-ci.yml;cmake/MidiGenesisCompilerFlags.cmake	engineering	engineering-decides	D4 engineering-owned
+docs/lab/mcp-trial.md	md	research	living		2	38	src/evolution/melody_guards.cpp;tools/repo_check/checks/round5_research.cpp	T3	merge	PLAN §6.2 top-level notes
+docs/lab/mg621-sentence/README.md	md	research	living		0	8		T3	merge	D4 measured sweeps
+docs/lab/mg621-sentence/reference_recurrence.json	json	research	data		0	5		T3	retire-after-X06	D4 measured sweeps; data or script: numbers summarised in the target, file retires
+docs/lab/mg621-sentence/reference_recurrence.py	py	research	data		0	11		none	retire-after-X06	D4 measured sweeps; data or script: numbers summarised in the target, file retires; script: target was T3, a script is never a topic (spec edge case)
+docs/lab/mg621-sentence/results.json	json	research	data		0	2		T3	retire-after-X06	D4 measured sweeps; data or script: numbers summarised in the target, file retires
+docs/lab/mg621-sentence/sentence_lab.py	py	research	data		0	10		none	retire-after-X06	D4 measured sweeps; data or script: numbers summarised in the target, file retires; script: target was T3, a script is never a topic (spec edge case)
+docs/lab/owner/listening-loop.md	md	owner	living		0	8		owner	owner-decides	D4 owner notes
+docs/lab/owner/owner-validation.md	md	owner	living		2	35	tools/repo_check/checks/owner_scripts.cpp;tools/repo_check/checks/owner_walkthrough.cpp	owner	owner-decides	D4 owner notes
+docs/lab/p1/PLAN.md	md	research	living		0	6		T5	merge	D4 pilot P1
+docs/lab/p1/RESULTS.md	md	research	living		2	50	scripts/experiments/corpus.py;tests/fixtures/mgl/lint/README.md	T5	merge	D4 pilot P1
+docs/lab/p1/extract.py	py	research	data		0	12		none	retire-after-X06	D4 pilot P1; data or script: numbers summarised in the target, file retires; script: target was T5, a script is never a topic (spec edge case)
+docs/lab/paper/README.md	md	research	living		0	21		T1	keep	a9 §3.1
+docs/lab/paper/SOURCES.md	md	research	living		0	8		T7	keep	a9 §3.1
+docs/lab/paper/access-probes.jsonl	jsonl	research	data		0	9		T7	merge	a9 §3.1
+docs/lab/paper/adversarial-review.md	md	research	living		0	94		T8	merge	a9 §3.1
+docs/lab/paper/archive/reread-audit/FIXER-BRIEF.md	md	research	dated-record		0	3		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/READER-BRIEF.md	md	research	dated-record		0	5		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/README.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C01.md	md	research	dated-record		0	4		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C02.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C03.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C04.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C05.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C06.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C07.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C08.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C09.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C10.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C11.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C12.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C13.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C14.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C15.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C16.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C17.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C18.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C19.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/fixes-C20.md	md	research	dated-record		0	4		T8	merge	a9 §3.4
+docs/lab/paper/archive/reread-audit/manifest.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	23		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C01.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	9		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C02.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	4		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C03.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	4		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C04.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	4		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C05.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	5		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C06.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	4		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C07.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	4		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C08.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	3		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C09.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	4		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C10.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	5		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C11.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	5		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C12.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	4		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C13.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	4		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C14.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	4		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C15.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	4		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C16.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	4		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C17.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	4		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C18.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	4		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C19.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	4		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-C20.json	json	research	frozen	a9 Q14: _pin block with register_sha256; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	8		T8	retire-after-X06	a9 §3.4
+docs/lab/paper/archive/reread-audit/reread-summary.md	md	research	dated-record		0	13		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/BRIEF-answer.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/BRIEF-reviewer.md	md	research	dated-record		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/BRIEF-verifier.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/README.md	md	research	dated-record		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/agents.json	json	research	data		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/agents.md	md	research	dated-record		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/answers-G1.md	md	research	dated-record		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/answers-G2.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/answers-G3.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/answers-G4.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/answers-G5.md	md	research	dated-record		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/answers-G6.md	md	research	dated-record		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/claim-strength.md	md	research	dated-record		0	21		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/decisions.py	py	research	data		0	4		none	retire-after-X06	a9 §3.4; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/paper/archive/review-wave1/ethics.json	json	research	data		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/ethics.md	md	research	dated-record		0	3		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/hci.json	json	research	data		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/hci.md	md	research	dated-record		0	3		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/mir.json	json	research	data		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/mir.md	md	research	dated-record		0	3		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/oa-calls.jsonl	jsonl	research	data		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/objections.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/stats.json	json	research	data		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/stats.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/systems.json	json	research	data		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave1/systems.md	md	research	dated-record		0	3		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/BRIEF-answer.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/BRIEF-fact-audit.md	md	research	dated-record		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/BRIEF-referee.md	md	research	dated-record		0	3		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/BRIEF-verifier.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/README.md	md	research	dated-record		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/answers-H1.md	md	research	dated-record		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/answers-H2.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/answers-H3.md	md	research	dated-record		0	3		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/answers-H4.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/answers-H5.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/answers-H6.md	md	research	dated-record		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/cc.json	json	research	data		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/cc.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/citation-health-lead.md	md	research	dated-record		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/citation-health.json	json	research	data		0	9		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/citation-health.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/daw.json	json	research	data		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/daw.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/fact-audit-A.json	json	research	data		0	3		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/fact-audit-B.json	json	research	data		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/fact-audit-C.json	json	research	data		0	6		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/fact-audit-D.json	json	research	data		0	11		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/fact-audit-E.json	json	research	data		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/fact-fixes.md	md	research	dated-record		0	7		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/law.json	json	research	data		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/law.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/oa-calls.jsonl	jsonl	research	data		0	3		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/objections.md	md	research	dated-record		0	2		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/pl.json	json	research	data		0	3		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/pl.md	md	research	dated-record		0	3		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/rse.json	json	research	data		0	1		T8	merge	a9 §3.4
+docs/lab/paper/archive/review-wave2/rse.md	md	research	dated-record		0	1		T8	merge	a9 §3.4
+docs/lab/paper/argument-map.md	md	research	living		0	182		T4	merge	a9 §3.1
+docs/lab/paper/argument-nodes/C01.md	md	research	living		0	37		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C02.md	md	research	living		0	17		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C03.md	md	research	living		0	37		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C04.md	md	research	living		0	26		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C05.md	md	research	living		0	23		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C06.md	md	research	living		0	25		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C07.md	md	research	living		0	23		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C08.md	md	research	living		0	20		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C09.md	md	research	living		0	26		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C10.md	md	research	living		0	19		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C11.md	md	research	living		0	19		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C12.md	md	research	living		0	27		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C13.md	md	research	living		0	34		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C14.md	md	research	living		0	20		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C15.md	md	research	living		0	25		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C16.md	md	research	living		0	22		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C17.md	md	research	living		0	26		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C18.md	md	research	living		0	26		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C19.md	md	research	living		0	21		T4	merge	a9 §3.2
+docs/lab/paper/argument-nodes/C20.md	md	research	living		0	27		T4	merge	a9 §3.2
+docs/lab/paper/artifact-manifest.json	json	research	frozen	a9 Q10: named by preregistration.json, holds sha256 pins; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	50		T5	retire-after-X06	a9 §3.1
+docs/lab/paper/assertionoutline.md	md	research	generated		1	86	src/analysis/metric_registry.cpp	T4	keep	a9 §3.1
+docs/lab/paper/baseline.md	md	research	living		0	10		T3	merge	a9 §3.1
+docs/lab/paper/bibliography.bib	bib	research	generated		1	5	tests/r6/paper/citations/test_citations.py	T7	merge	a9 §3.1
+docs/lab/paper/candidate-studies.md	md	research	living		0	59		T9	keep	a9 §3.1
+docs/lab/paper/claim-evidence-matrix.csv	csv	research	data		0	295		T4	merge	a9 §3.1
+docs/lab/paper/counterarguments.md	md	research	generated		0	217		T4	merge	a9 §3.1
+docs/lab/paper/deviations.md	md	research	registered	repath.cpp registration rule	2	90	src/analysis/metric_registry.cpp;tools/ledger/repath.cpp	T6	keep-protected	a9 §3.1
+docs/lab/paper/evidence-register.json	json	research	data		0	13		T4	merge	a9 §3.1
+docs/lab/paper/evidence/literature/C01.json	json	research	data		0	24		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C02.json	json	research	data		0	13		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C03.json	json	research	data		0	29		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C04.json	json	research	data		0	16		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C05.json	json	research	data		0	26		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C06.json	json	research	data		0	24		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C07.json	json	research	data		0	27		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C08.json	json	research	data		0	27		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C09.json	json	research	data		0	23		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C10.json	json	research	data		0	16		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C11.json	json	research	data		0	16		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C12.json	json	research	data		0	23		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C13.json	json	research	data		1	22	tools/repo_check/checks/style_band_sources.cpp	T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C14.json	json	research	data		0	26		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C15.json	json	research	data		0	15		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C16.json	json	research	data		0	22		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C17.json	json	research	data		0	24		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C18.json	json	research	data		0	21		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C19.json	json	research	data		0	14		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/C20.json	json	research	data		0	17		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/README.md	md	research	living		0	2		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/WORKER-BRIEF.md	md	research	living		0	47		none	retire-after-X06	a9 §3.3
+docs/lab/paper/evidence/literature/candidates/scout-contra/C01.json	json	research	data		0	3		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C02.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C03.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C04.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C05.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C06.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C07.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C08.json	json	research	data		0	5		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C09.json	json	research	data		0	4		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C10.json	json	research	data		0	7		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C11.json	json	research	data		0	6		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C12.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C13.json	json	research	data		0	3		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C14.json	json	research	data		0	4		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C15.json	json	research	data		0	5		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C16.json	json	research	data		0	3		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C17.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C18.json	json	research	data		0	3		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C19.json	json	research	data		0	5		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/C20.json	json	research	data		0	7		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-contra/search-log.jsonl	jsonl	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-eval/C13-R1.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-eval/C13-R2.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-eval/C13-R3.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-eval/C13-R4.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-eval/C14-R1.json	json	research	data		0	3		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-eval/C14-R3.json	json	research	data		0	3		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-eval/C14-R4.json	json	research	data		0	3		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-eval/C14-X7-context.json	json	research	data		0	4		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R1.json	json	research	data		0	4		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R2-offscope.json	json	research	data		0	4		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R3.json	json	research	data		0	4		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R4.json	json	research	data		0	4		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-eval/search-log.jsonl	jsonl	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-hci/C02-R3.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-hci/C04-R1.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-hci/C04-R3.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-hci/C05-R1.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-hci/C05-R3.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-hci/C05-R4.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-hci/C06-R1.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-hci/C06-R2.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-hci/C06-R4.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-hci/C17-R3.json	json	research	data		0	3		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-hci/search-log.jsonl	jsonl	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-llm/C02-R4.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-llm/C04-R1.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-llm/C04-R2.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-llm/C04-R4.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-llm/C05-R2.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-llm/C06-R2.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-llm/C06-R3.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-llm/C11-R1.json	json	research	data		0	3		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-llm/C11-R2.json	json	research	data		0	3		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-llm/search-log.jsonl	jsonl	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-music/C01-R3.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-music/C01-R4.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-music/C02-R1.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-music/C02-R2.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-music/C03-R3.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-music/C03-R4.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-music/C16-R1.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-music/C16-R2.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-music/C17-R1.json	json	research	data		0	3		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-music/C17-R2.json	json	research	data		0	3		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-music/C17-R3.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-music/C17-R4.json	json	research	data		0	3		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-music/C18-R1.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-music/C18-R4.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-music/search-log.jsonl	jsonl	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-repro/C08-R1.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-repro/C08-R2.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-repro/C08-R3.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-repro/C08-R4.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-repro/C09-R1.json	json	research	data		0	6		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-repro/C09-R4.json	json	research	data		0	5		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R1.json	json	research	data		0	4		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R2.json	json	research	data		0	4		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R3.json	json	research	data		0	4		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R4.json	json	research	data		0	4		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-repro/search-log.jsonl	jsonl	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-sys/C10-R1.json	json	research	data		0	4		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-sys/C10-R2.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-sys/C10-R3.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-sys/C10-R4.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-sys/C12-R1.json	json	research	data		0	3		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-sys/C12-R2.json	json	research	data		0	3		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-sys/C12-R3.json	json	research	data		0	3		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-sys/C12-R4.json	json	research	data		0	3		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-sys/search-log.jsonl	jsonl	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-theory/C02-R3.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-theory/C15-R1.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-theory/C15-R2.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-theory/C15-R3.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-theory/C15-R4.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-theory/C16-R3.json	json	research	data		0	3		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-theory/C16-R4.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-theory/C17-R2.json	json	research	data		0	2		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-theory/C18-R2.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-theory/C18-R3.json	json	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/candidates/scout-theory/search-log.jsonl	jsonl	research	data		0	1		T7	merge	a9 §3.3 candidates
+docs/lab/paper/evidence/literature/redteam-C01-R3R4.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C01.json	json	research	data		0	11		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C02.json	json	research	data		0	18		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C03-R3.json	json	research	data		0	13		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C03.json	json	research	data		0	18		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C04.json	json	research	data		0	17		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C05.json	json	research	data		0	12		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C06.json	json	research	data		0	12		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C07.json	json	research	data		0	6		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C08.json	json	research	data		0	12		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C09.json	json	research	data		0	14		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C10.json	json	research	data		0	19		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C11.json	json	research	data		0	8		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C12.json	json	research	data		0	18		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C13.json	json	research	data		0	8		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C14.json	json	research	data		0	12		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C15.json	json	research	data		0	9		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C16-R2.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C16.json	json	research	data		0	13		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C17.json	json	research	data		0	19		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C18.json	json	research	data		0	14		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C19.json	json	research	data		0	14		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/redteam-C20.json	json	research	data		0	11		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-C01-C02-C03-C17.json	json	research	data		0	5		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-C04-C05-C06-C11.json	json	research	data		0	2		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-C07-C08-C09-C20.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-C10-C12-C13-C14.json	json	research	data		0	5		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-C15-C16-C18-C19.json	json	research	data		0	3		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-rereview-C01-C02-C03-C17.json	json	research	data		0	8		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-rereview-C04-C05-C06-C10-C11-C12-C13-C14.json	json	research	data		0	2		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-rereview-C07-C08-C09-C20.json	json	research	data		0	6		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-rereview-C15-C16-C18-C19.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round10-C03.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round11-C03.json	json	research	data		0	5		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round12-C03.json	json	research	data		0	5		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round12-C10.json	json	research	data		0	6		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round12-C12.json	json	research	data		0	5		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round13-C03.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round14-C05.json	json	research	data		0	5		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round15-agents.json	json	research	data		0	2		T8	merge	a9 §3.3 review panels
+docs/lab/paper/evidence/literature/review-round15-ethics.json	json	research	data		0	2		T8	merge	a9 §3.3 review panels
+docs/lab/paper/evidence/literature/review-round15-hci.json	json	research	data		0	2		T8	merge	a9 §3.3 review panels
+docs/lab/paper/evidence/literature/review-round15-mir.json	json	research	data		0	3		T8	merge	a9 §3.3 review panels
+docs/lab/paper/evidence/literature/review-round15-stats.json	json	research	data		0	3		T8	merge	a9 §3.3 review panels
+docs/lab/paper/evidence/literature/review-round15-systems.json	json	research	data		0	2		T8	merge	a9 §3.3 review panels
+docs/lab/paper/evidence/literature/review-round16-cc.json	json	research	data		0	2		T8	merge	a9 §3.3 review panels
+docs/lab/paper/evidence/literature/review-round16-daw.json	json	research	data		0	3		T8	merge	a9 §3.3 review panels
+docs/lab/paper/evidence/literature/review-round16-law.json	json	research	data		0	2		T8	merge	a9 §3.3 review panels
+docs/lab/paper/evidence/literature/review-round16-pl.json	json	research	data		0	2		T8	merge	a9 §3.3 review panels
+docs/lab/paper/evidence/literature/review-round16-rse.json	json	research	data		0	2		T8	merge	a9 §3.3 review panels
+docs/lab/paper/evidence/literature/review-round17-rev02.json	json	research	data		0	4		T8	merge	a9 §3.3 review panels
+docs/lab/paper/evidence/literature/review-round2-C01-C02-C03-C17.json	json	research	data		0	13		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round2-C04-C05-C06-C13.json	json	research	data		0	10		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round2-C07-C08-C09-C20.json	json	research	data		0	16		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round2-C10-C11-C12-C14.json	json	research	data		0	13		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round2-C15-C16-C18-C19.json	json	research	data		0	14		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C01.json	json	research	data		0	5		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C02.json	json	research	data		0	7		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C03.json	json	research	data		0	13		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C04.json	json	research	data		0	7		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C05.json	json	research	data		0	12		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C06.json	json	research	data		0	10		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C07.json	json	research	data		0	14		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C08.json	json	research	data		0	9		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C09.json	json	research	data		0	12		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C10.json	json	research	data		0	6		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C11.json	json	research	data		0	8		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C12.json	json	research	data		0	8		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C13.json	json	research	data		0	7		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C14.json	json	research	data		0	15		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C15.json	json	research	data		0	6		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C16.json	json	research	data		0	11		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C17.json	json	research	data		0	17		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C18.json	json	research	data		0	14		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C19.json	json	research	data		0	9		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round3-C20.json	json	research	data		0	6		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C01.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C02.json	json	research	data		0	9		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C03.json	json	research	data		0	16		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C04.json	json	research	data		0	9		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C05.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C06.json	json	research	data		0	8		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C07.json	json	research	data		0	5		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C08.json	json	research	data		0	11		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C09.json	json	research	data		0	11		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C10.json	json	research	data		0	26		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C11.json	json	research	data		0	6		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C12.json	json	research	data		0	5		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C13.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C14.json	json	research	data		0	11		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C15.json	json	research	data		0	5		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C16.json	json	research	data		0	10		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C17.json	json	research	data		0	14		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C18.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C19.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round4-C20.json	json	research	data		0	7		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C01.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C02.json	json	research	data		0	10		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C03.json	json	research	data		0	17		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C04.json	json	research	data		0	7		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C05.json	json	research	data		0	6		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C06.json	json	research	data		0	8		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C07.json	json	research	data		0	10		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C08.json	json	research	data		0	15		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C09.json	json	research	data		0	20		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C10.json	json	research	data		0	24		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C11.json	json	research	data		0	6		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C12.json	json	research	data		0	5		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C13.json	json	research	data		0	12		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C14.json	json	research	data		0	11		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C15.json	json	research	data		0	6		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C16.json	json	research	data		0	9		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C17.json	json	research	data		0	11		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C18.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C19.json	json	research	data		0	6		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round5-C20.json	json	research	data		0	10		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round6-C01.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round6-C03.json	json	research	data		0	15		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round6-C04.json	json	research	data		0	13		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round6-C05.json	json	research	data		0	12		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round6-C06.json	json	research	data		0	5		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round6-C08.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round6-C09.json	json	research	data		0	3		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round6-C11.json	json	research	data		0	6		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round6-C12.json	json	research	data		0	6		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round6-C13.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round6-C14.json	json	research	data		0	11		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round6-C15.json	json	research	data		0	5		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round6-C16.json	json	research	data		0	5		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round6-C17.json	json	research	data		0	13		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round6-C18.json	json	research	data		0	6		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round6-C19.json	json	research	data		0	3		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round7-C01.json	json	research	data		0	5		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round7-C03.json	json	research	data		0	11		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round7-C05.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round7-C08.json	json	research	data		0	5		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round7-C11.json	json	research	data		0	12		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round7-C13.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round7-C14.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round7-C16.json	json	research	data		0	10		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round7-C17.json	json	research	data		0	6		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round7-C18.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round8-C01.json	json	research	data		0	6		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round8-C03.json	json	research	data		0	11		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round8-C05.json	json	research	data		0	6		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round8-C14.json	json	research	data		0	3		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round8-C16.json	json	research	data		0	4		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/review-round9-C03.json	json	research	data		0	8		T4	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C01.csv	csv	research	data		0	8		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C02.csv	csv	research	data		0	6		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C03.csv	csv	research	data		0	18		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C04.csv	csv	research	data		0	9		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C05.csv	csv	research	data		0	16		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C06.csv	csv	research	data		0	10		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C07.csv	csv	research	data		0	11		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C08.csv	csv	research	data		0	13		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C09.csv	csv	research	data		0	7		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C10.csv	csv	research	data		0	11		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C11.csv	csv	research	data		0	9		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C12.csv	csv	research	data		0	13		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C13.csv	csv	research	data		0	14		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C14.csv	csv	research	data		0	15		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C15.csv	csv	research	data		0	8		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C16.csv	csv	research	data		0	14		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C17.csv	csv	research	data		0	14		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C18.csv	csv	research	data		0	14		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C19.csv	csv	research	data		0	10		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-C20.csv	csv	research	data		0	18		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C01-R3R4.csv	csv	research	data		0	2		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C01.csv	csv	research	data		0	7		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C02.csv	csv	research	data		0	6		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C03-R3.csv	csv	research	data		0	3		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C03.csv	csv	research	data		0	7		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C04.csv	csv	research	data		0	5		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C05.csv	csv	research	data		0	7		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C06.csv	csv	research	data		0	5		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C07.csv	csv	research	data		0	5		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C08.csv	csv	research	data		0	6		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C09.csv	csv	research	data		0	9		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv	csv	research	data		0	8		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv	csv	research	data		0	8		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C12.csv	csv	research	data		0	10		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv	csv	research	data		0	7		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv	csv	research	data		0	8		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv	csv	research	data		0	7		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C16-R2.csv	csv	research	data		0	2		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C16.csv	csv	research	data		0	7		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C17.csv	csv	research	data		0	5		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv	csv	research	data		0	6		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C19.csv	csv	research	data		0	7		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/screening-redteam-C20.csv	csv	research	data		0	7		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C01.jsonl	jsonl	research	data		0	9		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C02.jsonl	jsonl	research	data		0	11		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C03.jsonl	jsonl	research	data		0	19		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C04.jsonl	jsonl	research	data		0	15		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C05.jsonl	jsonl	research	data		0	20		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C06.jsonl	jsonl	research	data		0	17		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C07.jsonl	jsonl	research	data		0	16		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C08.jsonl	jsonl	research	data		0	10		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C09.jsonl	jsonl	research	data		0	12		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C10.jsonl	jsonl	research	data		0	10		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C11.jsonl	jsonl	research	data		0	10		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C12.jsonl	jsonl	research	data		0	13		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C13.jsonl	jsonl	research	data		0	14		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C14.jsonl	jsonl	research	data		0	20		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C15.jsonl	jsonl	research	data		0	13		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C16.jsonl	jsonl	research	data		0	13		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C17.jsonl	jsonl	research	data		0	20		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C18.jsonl	jsonl	research	data		0	15		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C19.jsonl	jsonl	research	data		0	17		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-C20.jsonl	jsonl	research	data		0	18		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C01-R3R4.jsonl	jsonl	research	data		0	6		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C01.jsonl	jsonl	research	data		0	8		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C02.jsonl	jsonl	research	data		0	7		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C03-R3.jsonl	jsonl	research	data		0	8		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C03.jsonl	jsonl	research	data		0	7		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C04.jsonl	jsonl	research	data		0	6		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C05.jsonl	jsonl	research	data		0	10		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C06.jsonl	jsonl	research	data		0	6		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C07.jsonl	jsonl	research	data		0	6		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C08.jsonl	jsonl	research	data		0	6		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C09.jsonl	jsonl	research	data		0	9		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C10.jsonl	jsonl	research	data		0	8		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C11.jsonl	jsonl	research	data		0	8		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C12.jsonl	jsonl	research	data		0	18		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C13.jsonl	jsonl	research	data		0	7		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C14.jsonl	jsonl	research	data		0	8		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C15.jsonl	jsonl	research	data		0	5		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C16-R2.jsonl	jsonl	research	data		0	2		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C16.jsonl	jsonl	research	data		0	7		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C17.jsonl	jsonl	research	data		0	10		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C18.jsonl	jsonl	research	data		0	8		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C19.jsonl	jsonl	research	data		0	8		T7	merge	a9 §3.3
+docs/lab/paper/evidence/literature/search-log-redteam-C20.jsonl	jsonl	research	data		0	7		T7	merge	a9 §3.3
+docs/lab/paper/exp/briefs.json	json	research	frozen	a9 Q12: sha256 in artifact-manifest.json; retire only after X06 plus an explicit amendment, bytes kept at a named commit	1	23	tests/cmake/x1_census.cmake	none	retire-after-X06	a9 §3.5
+docs/lab/paper/exp/briefs.py	py	research	frozen	a9 Q11: named by preregistration.json, sha256 in artifact-manifest.json; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	10		none	retire-after-X06	a9 §3.5
+docs/lab/paper/exp/common.py	py	research	frozen	a9 Q12: sha256 in artifact-manifest.json; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	6		none	retire-after-X06	a9 §3.5
+docs/lab/paper/exp/posthoc_genre.py	py	research	frozen	a9 Q12: sha256 in artifact-manifest.json; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	17		none	retire-after-X06	a9 §3.5
+docs/lab/paper/exp/posthoc_x3_levels.py	py	research	frozen	a9 Q12: sha256 in artifact-manifest.json; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	12		none	retire-after-X06	a9 §3.5
+docs/lab/paper/exp/posthoc_x5_losses.py	py	research	frozen	a9 Q12: sha256 in artifact-manifest.json; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	9		none	retire-after-X06	a9 §3.5
+docs/lab/paper/exp/posthoc_x7_null.py	py	research	frozen	a9 Q12: sha256 in artifact-manifest.json; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	6		none	retire-after-X06	a9 §3.5
+docs/lab/paper/exp/stats.py	py	research	frozen	a9 Q12: sha256 in artifact-manifest.json; retire only after X06 plus an explicit amendment, bytes kept at a named commit	1	19	scripts/experiments/README.md	none	retire-after-X06	a9 §3.5
+docs/lab/paper/exp/x12_analyze.py	py	research	frozen	a9 Q12: sha256 in artifact-manifest.json; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	13		none	retire-after-X06	a9 §3.5
+docs/lab/paper/exp/x12_run.py	py	research	frozen	a9 Q12: sha256 in artifact-manifest.json; retire only after X06 plus an explicit amendment, bytes kept at a named commit	1	25	tests/cmake/x1_census.cmake	none	retire-after-X06	a9 §3.5
+docs/lab/paper/exp/x3_run.py	py	research	frozen	a9 Q12: sha256 in artifact-manifest.json; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	9		none	retire-after-X06	a9 §3.5
+docs/lab/paper/exp/x4_run.py	py	research	frozen	a9 Q12: sha256 in artifact-manifest.json; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	19		none	retire-after-X06	a9 §3.5
+docs/lab/paper/exp/x567_run.py	py	research	frozen	a9 Q12: sha256 in artifact-manifest.json; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	17		none	retire-after-X06	a9 §3.5
+docs/lab/paper/exp/x8-plan.md	md	research	frozen	a9 Q13: hash-pinned X8 plan and results; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	28		none	retire-after-X06	a9 §3.5
+docs/lab/paper/exp/x8-results.json	json	research	frozen	a9 Q13: hash-pinned X8 plan and results; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	53		none	retire-after-X06	a9 §3.5
+docs/lab/paper/exp/x8-results.md	md	research	living		2	47	tests/fixtures/r6_decompile_overlap/x8/SOURCES.md;tests/r6/corpus/corpus_census_check.cpp	T3	merge	a9 §3.5
+docs/lab/paper/exp/x8_analyze.py	py	research	frozen	a9 Q12: sha256 in artifact-manifest.json; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	26		none	retire-after-X06	a9 §3.5
+docs/lab/paper/exp/x8_run.py	py	research	frozen	a9 Q12: sha256 in artifact-manifest.json; retire only after X06 plus an explicit amendment, bytes kept at a named commit	0	31		none	retire-after-X06	a9 §3.5
+docs/lab/paper/experiments.md	md	research	living		8	65	src/analysis/metric_registry.cpp;tests/cmake/x1_census.cmake;tests/core_standalone/r6_metric_validity_check.cpp;tests/evidence/entries/e02/real/metrics_card.json;tests/evidence/entries/e59/real/metrics_card.json	T5	keep	a9 §3.1
+docs/lab/paper/final-audit.md	md	research	living		0	13		T8	merge	a9 §3.1
+docs/lab/paper/findings-backlog.md	md	research	living		0	32		T10	keep	a9 §3.1
+docs/lab/paper/handoff.md	md	research	living		0	5		T10	merge	a9 §3.1
+docs/lab/paper/ledger.json	json	research	data		0	99		none	retire-after-X06	a9 §3.1
+docs/lab/paper/manuscript-node-audit.md	md	research	living		0	9		T8	merge	a9 §3.1
+docs/lab/paper/manuscript.md	md	research	living		6	149	scripts/experiments/evidence.py;tests/r6/experiments.cmake;tests/r6/paper/drift/drift.cpp;tests/r6/release/release.cpp;tests/r6/release/test_release.py	T2	keep	a9 §3.1
+docs/lab/paper/novelty-matrix.md	md	research	living		0	36		T3	merge	a9 §3.1
+docs/lab/paper/preregistration.json	json	research	frozen	a9 Q8: record R8, frozen or pinned by sha256	0	79		R8	keep-protected	a9 §3.1
+docs/lab/paper/protocol.md	md	research	living		0	4		T7	merge	a9 §3.1
+docs/lab/paper/redteam-register.json	json	research	generated		0	9		T4	merge	a9 §3.1
+docs/lab/paper/redteam-register.md	md	research	generated		0	17		T4	merge	a9 §3.1
+docs/lab/paper/researchquestions.md	md	research	living		0	12		T9	merge	a9 §3.1
+docs/lab/paper/reviews.md	md	research	living		0	33		T8	keep	a9 §3.1
+docs/lab/paper/scope.md	md	research	living		0	53		T2	merge	a9 §3.1
+docs/lab/paper/screening.csv	csv	research	generated		0	15		T7	merge	a9 §3.1
+docs/lab/paper/search-design.md	md	research	living		0	14		T7	merge	a9 §3.1
+docs/lab/paper/search-log.jsonl	jsonl	research	generated		0	1		T7	merge	a9 §3.1
+docs/lab/paper/seed-literature.md	md	research	living		0	6		none	retire-after-X06	a9 §3.1
+docs/lab/paper/sources.csv	csv	research	data		0	21		T7	merge	a9 §3.1
+docs/lab/paper/sources.json	json	research	data		0	21		T7	merge	a9 §3.1
+docs/lab/paper/technical-report.md	md	research	living		0	86		T3	keep	a9 §3.1
+docs/lab/paper/tools/build_sources.py	py	research	data		1	57	scripts/experiments/citations.py	none	retire-after-X06	a9 §3.5
+docs/lab/paper/tools/citation_health.py	py	research	data		0	10		none	retire-after-X06	a9 §3.5
+docs/lab/paper/tools/downloads.py	py	research	data		0	10		none	retire-after-X06	a9 §3.5
+docs/lab/paper/tools/integrate.py	py	research	data		3	292	scripts/experiments/citations.py;tests/r6/paper/citations/fixtures/paper/evidence-register.json;tests/r6/paper/citations/test_citations.py	none	retire-after-X06	a9 §3.5
+docs/lab/paper/tools/oa.py	py	research	data		0	58		none	retire-after-X06	a9 §3.5
+docs/lab/paper/tools/reread_audit.py	py	research	data		0	19		none	retire-after-X06	a9 §3.5
+docs/lab/paper/tools/test_integrate_redteam.py	py	research	data		0	19		none	retire-after-X06	a9 §3.5
+docs/lab/paper/v2/README.md	md	research	living		0	14		T1	merge	a9 §3.5
+docs/lab/paper/v2/decision-rules.md	md	research	frozen	a9 Q3: record R3, frozen or pinned by sha256	0	97		R3	keep-protected	a9 §3.5
+docs/lab/paper/v2/deviation-log.md	md	research	registered	repath.cpp registration rule (named by docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json)	5	109	tests/r6/process/repath.cmake;tools/evidence/entries/e04.cpp;tools/evidence/entries/e31.cpp;tools/evidence/entries/e59.cpp;tools/ledger/repath.cpp	R2	keep-protected	a9 §3.5
+docs/lab/paper/v2/equivalence-checklist.md	md	research	living		6	111	tests/governance/r7/equivalence_report_test.cmake;tests/governance/r7/harness_mutation_driver_test.cmake;tests/governance/r7/test_oracle_allowlist.cmake;tests/harness/harness.cmake;tests/harness/mutation_driver.cmake	T5	merge	a9 §3.5
+docs/lab/paper/v2/factcheck-brief.md	md	research	living		0	11		T8	merge	a9 §3.5
+docs/lab/paper/v2/limitations-prerun.md	md	research	living		0	9		T2	merge	a9 §3.5
+docs/lab/paper/v2/narrative-plan.md	md	research	living		0	7		T2	merge	a9 §3.5
+docs/lab/paper/v2/paid-supplement-draft.md	md	research	frozen	a9 Q5: record R5, frozen or pinned by sha256	0	39		R5	keep-protected	a9 §3.5
+docs/lab/paper/v2/paid-supplement-row-draft.md	md	research	frozen	a9 Q6: record R6, frozen or pinned by sha256	0	9		R6	keep-protected	a9 §3.5
+docs/lab/paper/v2/placeholders.md	md	research	living		0	14		none	retire-after-X06	a9 §3.5
+docs/lab/paper/v2/redteam-brief.md	md	research	living		0	12		T8	merge	a9 §3.5
+docs/lab/paper/v2/regrade-worksheet.csv	csv	research	data		0	13		T3	merge	a9 §3.5
+docs/lab/paper/v2/regrade-worksheet.md	md	research	living		0	11		T3	merge	a9 §3.5
+docs/lab/paper/v2/reproduction-C.md	md	research	living		0	11		T5	merge	a9 §3.5
+docs/lab/paper/v2/reproduction-plan.md	md	research	living		0	17		T9	merge	a9 §3.5
+docs/lab/paper/v2/reproduction-rules.md	md	research	frozen	a9 Q15: read and hashed by mg_evidence reproduce	21	100	tests/core/CMakeLists.txt;tests/core_standalone/r7_note_identity_check.cpp;tests/evidence/CMakeLists.txt;tests/fixtures/pins-manifest.json;tests/fixtures/runtime-pins/glibc-2.39/runtime.json	T9	keep-protected	a9 §3.5
+docs/lab/paper/v2/rp031-protocol.md	md	research	frozen	a9 Q4: record R4, frozen or pinned by sha256	0	36		R4	keep-protected	a9 §3.5
+docs/lab/paper/v2/rp031-report.md	md	research	living		0	29		T5	merge	a9 §3.5
+docs/lab/paper/v2/rp031-stage1-commands.md	md	research	frozen	a9 Q7: record R7, frozen or pinned by sha256	0	40		R7	keep-protected	a9 §3.5
+docs/lab/paper/v2/sections-5-7-draft.md	md	research	living		0	16		T2	merge	a9 §3.5
+docs/lab/paper/validation-report.md	md	research	generated		0	37		T8	merge	a9 §3.1
+docs/lab/params/REPORT.md	md	research	living		1	20	tests/core_standalone/chord_aware_engines_check.cpp	T3	merge	D4 measured sweeps
+docs/lab/params/refine.py	py	research	data		0	4		none	retire-after-X06	D4 measured sweeps; data or script: numbers summarised in the target, file retires; script: target was T3, a script is never a topic (spec edge case)
+docs/lab/params/sweep.py	py	research	data		0	11		none	retire-after-X06	D4 measured sweeps; data or script: numbers summarised in the target, file retires; script: target was T3, a script is never a topic (spec edge case)
+docs/lab/params/tables.py	py	research	data		0	4		none	retire-after-X06	D4 measured sweeps; data or script: numbers summarised in the target, file retires; script: target was T3, a script is never a topic (spec edge case)
+docs/lab/pipeline-map.md	md	research	living		0	12		none	retire-after-X06	PLAN §6.2 top-level notes
+docs/lab/process/cleanup-2026-12/docs-inventory.md	md	research	dated-record		0	4		T8	merge	D4 RP-186 records
+docs/lab/process/cleanup-2026-12/lab-inventory.csv	csv	research	data		0	7		T8	retire-after-X06	D4 RP-186 records; data or script: numbers summarised in the target, file retires
+docs/lab/process/cleanup-2026-12/path-map.md	md	research	dated-record		0	3		T8	merge	D4 RP-186 records
+docs/lab/process/cleanup-2026-12/scripts-inventory.md	md	research	dated-record		0	13		T8	merge	D4 RP-186 records
+docs/lab/process/cpp-tooling-renames.md	md	engineering	living		0	14		engineering	engineering-decides	D4 engineering plans
+docs/lab/process/documentation-modernization.md	md	shared	parked	parked documentation-system record (owner 18:19 'Yes, parked records only (Rec.)')	0	7		parked	keep-protected	owner 18:19 parked record
+docs/lab/process/rp186-engineering-followup.md	md	engineering	living		0	10		engineering	engineering-decides	D4 engineering plans
+docs/lab/process/scripts-consolidation-plan.md	md	engineering	living		8	26	cmake/agent_slot.cmake;cmake/build_token.cmake;cmake/gate.cmake;cmake/owner/owner_common.cmake;cmake/perf_runner_common.cmake	engineering	engineering-decides	D4 engineering plans
+docs/lab/process/speckit.md	md	engineering	living		1	13	tools/repo_check/checks/no_python_tooling.cpp	engineering	engineering-decides	D4 engineering plans
+docs/lab/process/stale-script-refs-rp181.md	md	engineering	living		0	11		engineering	engineering-decides	D4 engineering plans
+docs/lab/production-strategy.md	md	research	living		1	31	tests/tools/real_validation.cpp	T11	merge	PLAN §6.2 top-level notes
+docs/lab/promoted.json	json	engineering	data		2	12	tests/catalog/CMakeLists.txt;tests/tools/lab_tool.cpp	engineering	engineering-decides	D4 engineering-owned
+docs/lab/prompt-kit/01-album-bible.md	md	research	living		1	3	src/orchestration/prompt_kit.cpp	T11	merge	D4 song examples and prompts
+docs/lab/prompt-kit/02-tracklist-arc.md	md	research	living		1	4	src/orchestration/prompt_kit.cpp	T11	merge	D4 song examples and prompts
+docs/lab/prompt-kit/03-s0-song-spec.md	md	research	living		1	5	tests/tools/real_validation.cpp	T11	merge	D4 song examples and prompts
+docs/lab/prompt-kit/04-s1-mgl-plan.md	md	research	living		2	3	src/orchestration/prompt_kit.cpp;tests/core_standalone/prompt_kit_check.cpp	T11	merge	D4 song examples and prompts
+docs/lab/prompt-kit/05-s2-hook-themes.md	md	research	living		1	3	src/orchestration/prompt_kit.cpp	T11	merge	D4 song examples and prompts
+docs/lab/prompt-kit/06-s5-critique-diff.md	md	research	living		1	3	src/orchestration/prompt_kit.cpp	T11	merge	D4 song examples and prompts
+docs/lab/prompt-kit/07-pairwise-judge.md	md	research	living		2	7	src/orchestration/prompt_kit.cpp;tests/fixtures/judge/fixed-set.json	T11	merge	D4 song examples and prompts
+docs/lab/prompt-kit/README.md	md	research	living		0	5		T11	merge	D4 song examples and prompts
+docs/lab/prompt-kit/test-protocol.md	md	research	living		0	10		T11	merge	D4 song examples and prompts
+docs/lab/reference/README.md	md	engineering	living		0	5		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/architecture/adr/0001-qt-free-network-free-core.md	md	engineering	living		0	6		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/architecture/adr/0002-mgl-in-core.md	md	engineering	living		0	6		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/architecture/adr/0003-orchestration-state-in-core.md	md	engineering	living		0	6		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/architecture/adr/0004-provider-transport-in-service-layer.md	md	engineering	living		0	7		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/architecture/adr/0005-mcp-tool-service-process.md	md	engineering	living		0	7		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/architecture/adr/0006-cli-and-studio-composition.md	md	engineering	living		0	6		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/architecture/adr/0007-unified-provider-factory.md	md	engineering	living		1	8	tools/repo_check/checks/architecture.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/architecture/adr/0008-workspace-single-authority.md	md	engineering	living		0	6		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/architecture/boundaries.md	md	engineering	living		0	9		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/architecture/portability.md	md	engineering	living		0	5		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/catalog/README.md	md	engineering	living		0	7		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/catalog/engine-limits.md	md	engineering	living		3	7	src/cli/main.cpp;src/generators/engine_limits.cpp;tests/tools/catalog_tool.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/catalog/strategies.md	md	engineering	living		6	25	src/evolution/lab.cpp;tests/r6/e17/test_e17.py;tests/r6/e17/test_e17_entry.py;tests/tools/catalog_tool.cpp;tests/unit/test_mcp_generators.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/cli/command-catalog.md	md	engineering	living		12	93	cmake/goldens_update.cmake;cmake/regen_generated.cmake;src/cli/studio_catalog.cpp;src/cli/studio_catalog.h;src/cli/studio_cli_reference.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/cli/cookbook-experiments.md	md	engineering	living		3	16	src/cli/studio_cli_reference.cpp;tests/cli/studio/docs/docs_check.cpp;tools/evidence/release.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/cli/parity-map.json	json	engineering	data		2	14	cmake/regen_generated.cmake;tests/cli/studio/parity/parity_check.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/cli/parity-report.md	md	engineering	living		2	15	cmake/regen_generated.cmake;tests/cli/studio/parity/parity_check.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/cli/studio-action-audit.json	json	engineering	data		6	7	cmake/goldens_update.cmake;cmake/regen_generated.cmake;tests/cli/CMakeLists.txt;tests/cli/studio/audit/studio_action_audit.cmake;tools/repo_check/checks/goldens.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/cli/studio-action-audit.md	md	engineering	living		3	4	cmake/goldens_update.cmake;tools/repo_check/checks/goldens.cpp;tools/repo_check/checks/studio_action_audit.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/cli/studio-cli.md	md	engineering	living		1	17	src/cli/studio_core.h	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/evolution/mutation-catalog.md	md	engineering	living		1	5	src/evolution/mutation_catalog.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/ai-composer.md	md	engineering	living		1	14	tools/repo_check/checks/guide_facts.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/api-mcp-setup.md	md	engineering	living		0	11		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/arrangement-templates.md	md	engineering	living		1	4	tests/unit/test_arrangement_templates.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/build.md	md	engineering	living		0	11		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/campaigns.md	md	engineering	living		0	7		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/composer-session.md	md	engineering	living		0	7		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/daw-compatibility.md	md	engineering	living		3	10	cmake/owner/reaper_import.cmake;tools/repo_check/checks/owner_scripts.cpp;tools/repo_check/checks/owner_walkthrough.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/developer-architecture.md	md	engineering	living		2	9	tools/repo_check/checks/guide_facts.cpp;tools/repo_check/checks/release_docs.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/engines.md	md	engineering	living		0	7		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/generator-browser.md	md	engineering	living		0	4		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/generator-pipelines.md	md	engineering	living		0	6		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/genre-profiles.md	md	engineering	living		1	8	tests/unit/test_genre_profiles.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/instrument-preview.md	md	engineering	living		0	8		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/pairwise-judge.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/privacy-security.md	md	engineering	living		1	14	tools/repo_check/checks/guide_facts.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/professional.md	md	engineering	living		1	6	tools/repo_check/checks/round3_guides.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/prompt-aliases.md	md	engineering	living		0	4		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/provider-operations.md	md	engineering	living		4	16	src/ai/response_isolation.cpp;tests/tools/hybrid_run.cpp;tests/tools/provider_smoke.cpp;tools/repo_check/checks/online_offer_docs.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/provider-privacy-notice.md	md	engineering	living		1	10	tools/repo_check/checks/provider_privacy.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/quickstart.md	md	engineering	living		1	12	tools/repo_check/checks/round3_guides.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/regression-library.md	md	engineering	living		0	2		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/song-and-album.md	md	engineering	living		3	10	cmake/MidiGenesisInstall.cmake;tools/repo_check/checks/guide_audit_facts.cpp;tools/repo_check/checks/song_album_guide.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/troubleshooting.md	md	engineering	living		1	9	tools/repo_check/checks/guide_audit_facts.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/tutorial.md	md	engineering	living		0	13		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/visual-bridge.md	md	engineering	living		1	8	cmake/MidiGenesisInstall.cmake	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/workspace-cli.md	md	engineering	living		1	18	cmake/MidiGenesisInstall.cmake	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/guides/workspace-format.md	md	engineering	living		3	14	tools/repo_check/checks/guide_audit_facts.cpp;tools/repo_check/checks/release_docs.cpp;tools/repo_check/checks/round3_guides.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/mcp/end-to-end.md	md	engineering	living		0	6		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/mcp/host-configuration.md	md	engineering	living		1	14	src/mcp/host_config.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/mcp/protocol.md	md	engineering	living		7	15	src/mcp/main.cpp;src/mcp/protocol.cpp;src/mcp/server.cpp;tests/core_standalone/mcp_check.cpp;tests/fixtures/mcp/version_cases.json	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/metrics/README.md	md	engineering	living		0	8		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/metrics/calibration.md	md	engineering	living		1	7	tests/unit/test_calibration.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/metrics/evaluation-view.md	md	engineering	living		0	5		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/metrics/metric-catalog.md	md	engineering	living		2	14	tests/tools/metric_tool.cpp;tools/repo_check/checks/docs_check.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/metrics/preferences.md	md	engineering	living		0	5		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/metrics/ranking.md	md	engineering	living		0	7		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/mgl/README.md	md	engineering	living		0	14		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/mgl/coverage-matrix.md	md	engineering	living		1	11	tools/repo_check/checks/docs_check.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/mgl/grammar.md	md	engineering	living		0	6		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/mgl/model-reference.md	md	engineering	living		3	19	tests/r6/mgl_parity/parity_check.cpp;tests/r6/mgl_parity/reference_check.cpp;tools/repo_check/checks/docs_check.cpp	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/production/daw-import-checklist.md	md	engineering	living		1	6	tests/generators/CMakeLists.txt	engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/production/midi-production-export.md	md	engineering	living		0	6		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/root/CONTRIBUTING.md	md	engineering	living		0	4		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/root/README.md	md	engineering	living		0	5		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/reference/samples/README.md	md	engineering	living		0	10		engineering	engineering-decides	D4 engineering-owned or tool-generated
+docs/lab/research-review-audit/agents-1210/a1-rc1-analysis-status.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210/a2-xc04-05-reconciliation.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210/a3-disclosure-addendum-draft.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210/a4-offline-and-closeout-tracker.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210/a6-r8-1102-1103-1083h-draft.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210/a8-study400-plan.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210/a9-paper-merge-map.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b1-merge-map-outside-paper.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b10-songwriter-guide-best-midi-draft.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b100-minors-log.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b101-v5-redteam.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b102-r10-research-input.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b102/part-1-methods.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b102/part-2-coverage-receipts-funds.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b103-r12-research-input.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b103/dstar_r12.py	py	research	data		0	17		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b103/dstar_r12_output.txt	txt	research	data		0	11		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b103/part-1-b1-b2-rows.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b103/part-2-endpoint-coverage-residuals.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b103/part-3-rounds-to-backlog.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b104-coverage-rows.tsv	tsv	research	data		0	4		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	py	research	data		0	4		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.1.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.2.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.3.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.4.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md	md	research	dated-record		0	14		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.6.md	md	research	dated-record		0	8		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.7.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6-changes.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.1-dispositions.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.2-dispositions.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.3-changes.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.4-changes.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.5-dispositions.md	md	research	dated-record		0	9		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.6-changes.md	md	research	dated-record		0	8		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b105/part-1-v6.7-changes.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b106-rc1-draft-review.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b107-terminology-log.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b108-q9-q11-receipt-plans.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b109-receipt1-refresh.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b11-newcombe-method10-check.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b110-v6-redteam.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b111-rc1-fixes-log.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b113/st-check-v6.1.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b113/st_check.py	py	research	data		0	10		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b113/st_check_output.txt	txt	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b114-v6.1-redteam.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b115-tr-line-review.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b117-tr-fixes-log.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b118-ms-line-review.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b119-listening-packet-protocol.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b12-o-stated-form-table.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b120-v6-methods-citations.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b121-v6.2-owner-packet.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b123-ms-fixes-log.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b124-ms-references-audit.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b125-listening-protocol-review.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b126/st-check-v6.3.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b126/st_check63.out.txt	txt	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b126/st_check63.py	py	research	data		0	1		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b127-references-fixes-log.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b128-fulltext-checks.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b13-t6-readiness-tracker.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/A/key.json	json	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/A/pairs.csv	csv	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/A/pool.csv	csv	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/B/key.json	json	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/B/pairs.csv	csv	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/B/pool.csv	csv	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/C/key.json	json	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/C/pairs.csv	csv	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/C/pool.csv	csv	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/D/key.json	json	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/D/pairs.csv	csv	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/D/pool.csv	csv	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G3/key.json	json	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G3/pairs.csv	csv	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G3/pool.csv	csv	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G5/key.json	json	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G5/pairs.csv	csv	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G5/pool.csv	csv	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/README.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X5/pairs.csv	csv	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X5/pool.csv	csv	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X5L/pairs.csv	csv	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X5L/pool.csv	csv	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X7/pairs.csv	csv	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/X7/pool.csv	csv	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/manifest.json	json	research	data		0	0		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b131-fulltext-fixes-log.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b132-owner-packet-v6.4.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b133-ms-tr-consistency.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b134-closeout-templates.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b135-frozen-addons.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b136-h1-literals.md	md	research	dated-record		0	20		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b137-consistency-fixes-log.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b138-open-items-log.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b139-tr-review.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b140-v6.4-redteam.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b141-h1-registration-draft.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b142-tr-fixes-log.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b143-h1-registration-v2.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b145-v6.5-closure-check.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b146-alloc-coverage.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b147-specify-inputs.md	md	research	dated-record		0	12		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b148-alloc-cross-review.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b149-effort-vs-U.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b15-redteam-study400-design.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b151-h1-registration-v3.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b152-bind-log.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b158-v6.6-h1-readiness.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b160-h1-registration-v4.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b164-v6.7-h1-readiness.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b17-scorespeak-csymr-c05.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b18-method10-callers.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b19-study400-design-v2.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b20-offline-entries-integrity.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b21-t6-paperwork.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b22-post-run-backlog.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b23-song-keeping-check.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b24-13r3-review-crib.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b25-listening-literature.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b26-method10-text-fixes.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b27/README.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b27/make_fixtures.py	py	research	data		0	0		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b27/t2_analysis.py	py	research	data		0	5		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b27/test_t2_analysis.py	py	research	data		0	1		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b28-rp031-stage1-wire-sum.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b3-literature-tool-use-music.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b30-o-wrapper-review-checklist.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b31/README.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b31/newcombe.py	py	research	data		0	2		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b31/paired_analysis.py	py	research	data		0	5		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b31/test_newcombe.py	py	research	data		0	1		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b31/test_paired_analysis.py	py	research	data		0	1		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b32-disclosure-items-35plus.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b33-e31-notes-rulings-draft.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b35-e32-exploratory-rerun-protocol-draft.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b36-listening-spec-o8-delta.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b37-disclosure-addendum-final.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b38-e31-paper-impact.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b39/README.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b39/make_fixtures.py	py	research	data		0	0		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b39/o_analysis.py	py	research	data		0	4		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b39/test_o_analysis.py	py	research	data		0	1		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b4-analysis-prep-t1b-t2-rr-o.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b40-reuse-and-crosswalk.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b41/README.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	py	research	data		0	2		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b41/test_t2_runlog.py	py	research	data		0	1		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b42-owner-decision-packet.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b43-bs1770-primary-check.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b44-manuscript-patch-queue.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b45/README.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b45/make_fixtures.py	py	research	data		0	0		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	py	research	data		0	3		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b45/test_rr_samples.py	py	research	data		0	2		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b46-limitations-draft.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b47-study400-prereg-draft.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b49-t6-status-snapshot.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b50-addendum-audit.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b51-results-skeleton.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b52/README.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b52/sweep.py	py	research	data		0	0		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b52/test_sweep.sh	sh	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b53-t6-paperwork-drafts.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b54-prereg-redteam.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b55-xc04-dry-merge.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b56/README-offline.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b56/make_fixtures.py	py	research	data		0	0		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b56/report.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b56/test_offline.py	py	research	data		0	1		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b56/verify_index_hashes.py	py	research	data		0	6		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b6-plan-token-failures.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b60-discussion-draft.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b62-blk-record.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b63-e31-round8-proposals.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b64/draw_codes.py	py	research	data		0	14		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b64/runbook.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b64/test_draw_codes.py	py	research	data		0	3		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b7-manuscript-exploratory-proposals.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b70-r4-research-input.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b70/part-1-6-10.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b70/part-3-crosswalk.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b70/part-4-study400-verdict.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b70/part-5-7-8-9-11.md	md	research	dated-record		0	11		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b71-patch-log.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b72-not-run-records.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b73-rev-status.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b74-b70-critique.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b75-study400-design-v3.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b76/README.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b76/r19-06-tool-route-inventory.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b76/r19-07-primary-rubric-cases.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b76/r19-17-limitations-register.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b76/r19-28-preregistration-coverage.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b76/r19-32-readiness-register.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b76/r19-36-rev-closeout.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b8-disclosure-addendum-merged.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b80-t6-checklist.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md	md	research	dated-record		0	12		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b82-v3-redteam.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b83-t6-ready-drafts.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b84-b70-fix-log.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b85-r6-research-input.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b85r6/part-1-2.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b85r6/part-3.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b85r6/part-4-10.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b85r6/part-5-6-9.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b85r6/part-7-8.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b85r6/stats_r6.py	py	research	data		0	4		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b85r6/stats_r6_output.txt	txt	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b87-study400-design-v4.md	md	research	dated-record		0	16		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b88-ms-fallback-log.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b89-v4-vs-r5-conflicts.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b9-fullsong-route-handoff.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b90-r19-17-apply-log.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b91-patch-log.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b92-table11-log.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b94-table11-37-41-log.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b95/README.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b95/check_o.py	py	research	data		0	3		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b95/check_rr.py	py	research	data		0	3		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b95/check_t1b.py	py	research	data		0	3		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/f-rows.jsonl	jsonl	research	data		0	5		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-capprio.jsonl	jsonl	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-copy.jsonl	jsonl	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-dup.jsonl	jsonl	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-good.jsonl	jsonl	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-lock.jsonl	jsonl	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-o-capprio.jsonl	jsonl	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-samepos.jsonl	jsonl	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1a/cells.jsonl	jsonl	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1b-seg1-copy/cells.jsonl	jsonl	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1b-short/cells.jsonl	jsonl	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1b-short/notrun.jsonl	jsonl	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1b/cells.jsonl	jsonl	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-2/cells.jsonl	jsonl	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-4-extra-arm/cells.jsonl	jsonl	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-4/cells.jsonl	jsonl	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-badfields/cells.jsonl	jsonl	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-cut/cells.jsonl	jsonl	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-cut/notrun-lock.jsonl	jsonl	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-cut/notrun.jsonl	jsonl	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-dup/cells.jsonl	jsonl	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-good/cells.jsonl	jsonl	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-mock/cells.jsonl	jsonl	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-seg1-copy/cells.jsonl	jsonl	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-wrongseed/cells.jsonl	jsonl	research	data		0	2		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b95/make_fixtures.py	py	research	data		0	0		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b95/o-plan.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b95/rr-plan.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b95/run_tests.py	py	research	data		0	1		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b95/t1b-plan.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b96-receipt1-process-inventory.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b97-receipt2-review-packet.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b98/part-1-design-v5.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b98/part-2-stats.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b98/part-3-money.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b98/part-4-endpoint.md	md	research	dated-record		0	16		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/b98/stats_r8.py	py	research	data		0	16		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/agents-1210b/b98/stats_r8_output.txt	txt	research	data		0	5		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/b99-fix-log.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/q9-q11/q10-cases.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/q9-q11/q10-rule.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/q9-q11/q11-cases.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/q9-q11/q11-rule.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/q9-q11/q11-variant-record.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases.md	md	research	dated-record		0	8		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-fallback-record.md	md	research	dated-record		0	8		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/rp188-disposition-register.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/rp188-recheck.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/rp192-rc1-closeout-record.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/rp193-supplement-report.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/agents-1210b/t2-result/t2-analysis.json	json	research	data		0	1		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/agents-1210b/t2-result/t2-analysis.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/c05-c20-manuscript-edits.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/consolidation-map-addendum.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/continuity-oracle-proposal.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/design-gap-routes.md	md	research	dated-record		0	15		T8	merge	D4 dated review records
+docs/lab/research-review-audit/directness-disagreements.md	md	research	dated-record		0	9		T8	merge	D4 dated review records
+docs/lab/research-review-audit/discordance-yield.md	md	research	dated-record		0	8		T8	merge	D4 dated review records
+docs/lab/research-review-audit/doc-count-40.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/doc-cut-decision-packet.md	md	research	dated-record		0	12		T8	merge	D4 dated review records
+docs/lab/research-review-audit/experiments-discrepancies.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/experiments-inventory-draft.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/experiments-merge-log.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/g21d-key-profile.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/goldens-second-pass.md	md	research	dated-record		0	8		T8	merge	D4 dated review records
+docs/lab/research-review-audit/h2-h3-power-check.md	md	research	dated-record		0	11		T8	merge	D4 dated review records
+docs/lab/research-review-audit/h3-lock-literature.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/lab-consolidation-map.md	md	research	dated-record		0	8		T8	merge	D4 dated review records
+docs/lab/research-review-audit/lanes/exploratory-closeouts.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/lanes/p1-scale-reference-fields.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/lanes/p2-check-key5-release.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/lanes/p5-check.md	md	research	dated-record		0	9		T8	merge	D4 dated review records
+docs/lab/research-review-audit/lanes/quiet-window-readiness.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/ledger-audit-2026-12-09.md	md	research	dated-record		0	10		T8	merge	D4 dated review records
+docs/lab/research-review-audit/listening-plan-owner-60min-draft.md	md	research	dated-record		0	15		T8	merge	D4 dated review records
+docs/lab/research-review-audit/lit-sweep-2026-12.md	md	research	dated-record		0	19		T8	merge	D4 dated review records
+docs/lab/research-review-audit/lit-sweep-integration.md	md	research	dated-record		0	22		T8	merge	D4 dated review records
+docs/lab/research-review-audit/manuscript-exploratory-study-fixes.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/manuscript-fix-pass-2026-12-09.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/manuscript-repro-order-fixes.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/manuscript-study400-consistency.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/manuscript-study400-fixes.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/manuscript-tonight-fixes.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/manuscript-tonight-review.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/mg1106-amendment-001.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/mg1106-port-rules-goldens.md	md	research	dated-record		0	8		T8	merge	D4 dated review records
+docs/lab/research-review-audit/midi-frozen-vs-optimised-draft.md	md	research	dated-record		0	25		T8	merge	D4 dated review records
+docs/lab/research-review-audit/midi-lane-studies-protocol.md	md	research	dated-record		0	34		T8	merge	D4 dated review records
+docs/lab/research-review-audit/midi-tooluse-evidence.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/midi-tooluse-literature.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/midi-tooluse-synthesis.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/midi-tooluse-traces.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/money-wording-pass.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/option3-400-proposal.md	md	research	dated-record		0	19		T8	merge	D4 dated review records
+docs/lab/research-review-audit/option3-400-redteam.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/oracle-independence-criteria.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/paper-package-manifest.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/paper-readme-draft.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/r05-design-memo.md	md	research	dated-record		0	10		T8	merge	D4 dated review records
+docs/lab/research-review-audit/r08-full-reads.md	md	research	dated-record		0	20		T8	merge	D4 dated review records
+docs/lab/research-review-audit/r08-novelty-prep.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/r08-register-integration.md	md	research	dated-record		0	15		T8	merge	D4 dated review records
+docs/lab/research-review-audit/r14-audit-rules-redteam.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/r14-audit-rules.md	md	research	dated-record		0	11		T8	merge	D4 dated review records
+docs/lab/research-review-audit/r14-brief-authoring.md	md	research	dated-record		0	17		T8	merge	D4 dated review records
+docs/lab/research-review-audit/r14-corpus-licences.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/r14-corpus-procedure.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/r14-example-validation.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/r8-key-profile-sources.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/r8-oracle-coverage-ruling.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/r8-oracle-protocol-review-2.md	md	research	dated-record		0	10		T8	merge	D4 dated review records
+docs/lab/research-review-audit/r8-oracle-protocol-review.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rc1-corpus-entries-ruling-draft.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rc1-disclosure-register.md	md	research	dated-record		0	44		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rc1-fill-crosswalk.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rc1-fill-fixes.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rc1-supplement-block-checks.md	md	research	dated-record		0	33		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rc1-supplement-spend-plan.md	md	research	dated-record		0	27		T8	merge	D4 dated review records
+docs/lab/research-review-audit/register-identity-fixes.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/repro-order-wording.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev-integration-log-1.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev-integration-log-2.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev-integration-log-3.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev-redteam-fix-log-b.md	md	research	dated-record		0	9		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev-redteam-fix-log.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev-status-2026-12-09.md	md	research	dated-record		0	14		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev-tonight-redteam.md	md	research	dated-record		0	14		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev01-archive-reconciliation.md	md	research	dated-record		0	20		T7	merge	PLAN §6.2 rev01
+docs/lab/research-review-audit/rev01-link-ledger.csv	csv	research	data		0	10		T7	retire-after-X06	PLAN §6.2 rev01; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/rev02-fixes-C01.md	md	research	dated-record		0	3		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C02.md	md	research	dated-record		0	2		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C03.md	md	research	dated-record		0	2		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C04.md	md	research	dated-record		0	2		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C05.md	md	research	dated-record		0	2		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C06.md	md	research	dated-record		0	2		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C07.md	md	research	dated-record		0	2		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C08.md	md	research	dated-record		0	2		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C09.md	md	research	dated-record		0	2		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C10.md	md	research	dated-record		0	2		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C11.md	md	research	dated-record		0	2		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C12.md	md	research	dated-record		0	2		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C13.md	md	research	dated-record		0	2		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C14.md	md	research	dated-record		0	2		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C15.md	md	research	dated-record		0	2		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C16.md	md	research	dated-record		0	2		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C17.md	md	research	dated-record		0	2		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C18.md	md	research	dated-record		0	2		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C19.md	md	research	dated-record		0	2		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-fixes-C20.md	md	research	dated-record		0	3		T4	merge	PLAN §6.2 rev02/rev08
+docs/lab/research-review-audit/rev02-link-verdicts.csv	csv	research	data		0	32		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/rev02-source-audit.md	md	research	dated-record		0	33		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev04-manuscript-proposals.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev04-x8-disclosure.md	md	research	dated-record		0	16		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev05-manuscript-edits.json	json	research	data		0	7		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/rev06-16-internal-paper-plan.md	md	research	dated-record		0	29		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev06-leftovers-log.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev06-manuscript-edits.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev07-manuscript-edits.json	json	research	data		0	6		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/rev07-matrix-check.csv	csv	research	data		0	10		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/rev08-manuscript-edits.json	json	research	data		0	6		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/rev08-toulmin.json	json	research	data		0	32		T4	retire-after-X06	PLAN §6.2 rev02/rev08; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/rev09-evidence-separation.csv	csv	research	data		0	4		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/rev09-evidence-separation.md	md	research	dated-record		0	26		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev09-manuscript-proposals.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev09-narrowings.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev10-fidelity-and-oracles.md	md	research	dated-record		0	28		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev10-round8-handoff.md	md	research	dated-record		0	12		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev11-fill-sheets.md	md	research	dated-record		0	19		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev11-limitations-register.md	md	research	dated-record		0	18		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev11-manuscript-proposals.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev12-construct-checks.md	md	research	dated-record		0	11		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev12-manuscript-proposals.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev12-metric-validity.md	md	research	dated-record		0	23		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev13-reproduction-plan.md	md	research	dated-record		0	38		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev13-status-2026-12-09.md	md	research	dated-record		0	8		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev14-candidate-studies.md	md	research	dated-record		0	14		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev14-new-study-protocol-draft.md	md	research	dated-record		0	41		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev15-artifact-manifest.md	md	research	dated-record		0	12		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev15-fixture-scan.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev16-factcheck-fixes.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev16-factcheck-recheck.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev16-finish-log.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev16-new-text.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev16-pipeline-diagram.md	md	research	dated-record		0	10		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev16-placement-extra.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev16-placement-factcheck.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev16-placement-log.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev16-split-log.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev16-split-map.md	md	research	dated-record		0	12		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev17-delta-check.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev17-doi-check.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev17-edits.json	json	research	data		0	6		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/rev17-findings.csv	csv	research	data		0	30		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/rev17-leftover-fixes.md	md	research	dated-record		0	8		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev17-leftovers.md	md	research	dated-record		0	10		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev17-narrowing-count.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev17-remaining-checks.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev17-tonight-recheck.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rev18-reconciliation.md	md	research	dated-record		0	31		T8	merge	D4 dated review records
+docs/lab/research-review-audit/reviews-merge-log.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/round8-amendments-study400.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rp-031/fill-record.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rp-200/f0-receipt-review.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rp-201/b1-closure.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rp-201/st-dstar-rerun.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rp-201/st_dstar_exact.py	py	research	data		0	5		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/rp-201/st_dstar_exact_output.txt	txt	research	data		0	10		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/rp-202/fixture-review.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rp-202/st-money-proof.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rp-209/record.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rp-209/research-rows-delta.tsv	tsv	research	data		0	7		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/rp196-redteam-50-lines.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rr-replication-protocol.md	md	research	dated-record		0	27		T8	merge	D4 dated review records
+docs/lab/research-review-audit/rulings-2026-12-10.md	md	research	dated-record		0	105		T5	merge	D4 run rulings
+docs/lab/research-review-audit/s6-golden-cases.md	md	research	dated-record		0	11		T8	merge	D4 dated review records
+docs/lab/research-review-audit/s9-s11-protocol-clauses.md	md	research	dated-record		0	16		T8	merge	D4 dated review records
+docs/lab/research-review-audit/songwriter-guide-edits.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/songwriter-guide-review.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/sources-md-draft.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer12-6-research-input.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer12-new-idea-proposals.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer12-new-ideas.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer12-opp-01-09.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer12-opp-10-18.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer12-opp-19-27-and-sources.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer12-reaper-automation.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer12-research-input.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer12-state-backlog-questions.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer13/r2-research-answers.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer13/s0-engineering-input.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer13/s1-rc1-evidence.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer13/s13-claude-opening.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer13/s2-midi-lane.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer13/s3-optimised-build-O.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer13/s4-round8-progress.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer13/s5-methods-validity.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer13/s6-product-direction.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer13/s7-process-governance.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer13/s8-next-studies-budget.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/steer14/chatgpt-prompt-research-plan.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/study400-brief-source-options-redteam.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/study400-brief-source-options-redteam2.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/study400-brief-source-options.md	md	research	dated-record		0	8		T8	merge	D4 dated review records
+docs/lab/research-review-audit/study400-exploratory-design-redteam.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/study400-exploratory-design.md	md	research	dated-record		0	24		T8	merge	D4 dated review records
+docs/lab/research-review-audit/study400-floor-trigger-record.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/study400-funding-triggers-amendment-001.md	md	research	dated-record		0	11		T8	merge	D4 dated review records
+docs/lab/research-review-audit/study400-funding-triggers-amendment-002.md	md	research	dated-record		0	8		T8	merge	D4 dated review records
+docs/lab/research-review-audit/study400-funding-triggers-amendment-003-draft.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/study400-funding-triggers-amendment-003.md	md	research	dated-record		0	7		T8	merge	D4 dated review records
+docs/lab/research-review-audit/study400-funding-triggers-amendment-004.md	md	research	dated-record		0	8		T8	merge	D4 dated review records
+docs/lab/research-review-audit/study400-funding-triggers.md	md	research	dated-record		0	41		T8	merge	D4 dated review records
+docs/lab/research-review-audit/study400-owner-packet-1.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/study400-readiness.md	md	research	dated-record		0	28		T8	merge	D4 dated review records
+docs/lab/research-review-audit/surplus-options/README.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/surplus-options/lead-figures.md	md	research	dated-record		0	0		T8	merge	D4 dated review records
+docs/lab/research-review-audit/surplus-options/p1-midi-production.md	md	research	dated-record		0	3		T8	merge	D4 dated review records
+docs/lab/research-review-audit/surplus-options/p2-o-extension.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/surplus-options/p3-rr-more-seeds.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/surplus-options/p4-t1b-more.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/t1-grid-redteam.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/t1-report.md	md	research	dated-record		0	25		T8	merge	D4 dated review records
+docs/lab/research-review-audit/t1b-protocol.md	md	research	dated-record		0	26		T8	merge	D4 dated review records
+docs/lab/research-review-audit/t2-order.txt	txt	research	data		0	11		T8	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires
+docs/lab/research-review-audit/t4-refusal-code-check.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/technical-report-assembly.md	md	research	dated-record		0	6		T8	merge	D4 dated review records
+docs/lab/research-review-audit/technical-report-pass.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/tool-use-pilot-feasibility.md	md	research	dated-record		0	12		T8	merge	D4 dated review records
+docs/lab/research-review-audit/tr-rev-sync-log.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/tr-x2-hashscope-proposals.md	md	research	dated-record		0	4		T8	merge	D4 dated review records
+docs/lab/research-review-audit/track-c1-record-check.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review-audit/trackA-commands-redteam.md	md	research	dated-record		0	2		T8	merge	D4 dated review records
+docs/lab/research-review-audit/trackA-commands.md	md	research	dated-record		0	21		T8	merge	D4 dated review records
+docs/lab/research-review-audit/trackA-scripts/ta_files.py	py	research	data		0	2		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/trackA-scripts/ta_json.py	py	research	data		0	2		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/trackA-scripts/ta_paid.py	py	research	data		0	2		none	retire-after-X06	D4 dated review records; data or script: numbers summarised in the target, file retires; script: target was T8, a script is never a topic (spec edge case)
+docs/lab/research-review-audit/uncounted-direct-ratings.md	md	research	dated-record		0	12		T8	merge	D4 dated review records
+docs/lab/research-review-audit/x06-research-closeout-checklist.md	md	research	dated-record		0	33		T1	merge	D4 closeout record
+docs/lab/research-review-audit/x2-x4-x5-alignment.md	md	research	dated-record		0	1		T8	merge	D4 dated review records
+docs/lab/research-review-audit/xc28-literature-scope-question.md	md	research	dated-record		0	5		T8	merge	D4 dated review records
+docs/lab/research-review.md	md	research	dated-record		0	19		T8	merge	PLAN §6.2 top-level notes
+docs/lab/round6/e17-transition-variants/.gitattributes	gitattributes	research	data		0	0		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/README.md	md	research	living		0	2		T5	merge	D4 E17 material
+docs/lab/round6/e17-transition-variants/main-01.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-02.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-03.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-04.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-05.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-06.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-07.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-08.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-09.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-10.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-11.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-12.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-13.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-14.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-15.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-16.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-17.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-18.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-19.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-20.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-21.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-22.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-23.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/main-24.mgl	mgl	research	data		0	2		T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/e17-transition-variants/manifest.sha256	sha256	research	data		3	12	src/composer/album.cpp;tests/r6/e17/test_e17.py;tools/evidence/entries/e17.cpp	T5	retire-after-X06	D4 E17 material; data or script: numbers summarised in the target, file retires
+docs/lab/round6/experiments-path-map.md	md	research	living		1	87	tests/governance/r7/no_duplicate_checks/moved.txt	T5	merge	D4 round6 plan content
+docs/lab/round6/experiments-r6.md	md	research	registered	repath.cpp registration rule	43	195	scripts/experiments/README.md;scripts/experiments/evidence_registry.json;scripts/experiments/freeze.py;scripts/experiments/multiplicity_registry.json;src/cli/studio_stats_power.cpp	R1	keep-protected	registration
+docs/lab/round6/inventory.md	md	research	living		7	34	tests/r6/hb/hb_claims_root.cpp;tests/r6/paper/claims/claims_common.py;tests/r6/pipeline/reproduce/reproduce.cpp;tests/r6/pipeline/reproduce/test_reproduce.py;tests/r6/release/release.cpp	T5	merge	D4 round6 plan content
+docs/lab/round6/ledger-proposal.json	json	research	data		3	61	tests/ledger_cpp/round_diff.cmake;tools/ledger/round.cpp;tools/repo_check/checks/round6_migration.cpp	none	retire-after-X06	D4 round6 work items
+docs/lab/round6/ledger.json	json	research	data		0	12		none	retire-after-X06	D4 round6 work items
+docs/lab/round6/paper-code-mismatches.md	md	research	living		0	54		T10	merge	D4 round6 open findings
+docs/lab/round6/power-recheck.md	md	research	living		0	14		T5	merge	D4 round6 plan content
+docs/lab/round6/prompts.md	md	research	living		7	85	tests/cli/studio/catalog/catalog_check.cpp;tests/evidence/registry/keys.txt;tests/evidence/registry/registry.cmake;tests/ledger_cpp/round_diff.cmake;tools/evidence/experiments.h	T5	merge	D4 round6 plan content
+docs/lab/round6/round6-plan.md	md	research	living		4	41	tools/ledger/commands.cpp;tools/ledger/round.cpp;tools/ledger/round_amend6.cpp;tools/repo_check/checks/round6_migration.cpp	T5	merge	D4 round6 plan content
+docs/lab/round6/tools/blocks/__init__.py	py	research	data		0	3		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/blocks/a0_studio_cli.py	py	research	data		0	5		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/blocks/a10_recorded_llm.py	py	research	data		0	10		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/blocks/a11_claims_alignment.py	py	research	data		0	6		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/blocks/a12_end_user_fixes.py	py	research	data		0	5		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/blocks/a13_cpp_tooling.py	py	research	data		0	7		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/blocks/a1_evidence_pipeline.py	py	research	data		0	7		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/blocks/a2_autonomous_production.py	py	research	data		0	4		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/blocks/a3_replay_toolsafety.py	py	research	data		0	3		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/blocks/a4_redteam_stats.py	py	research	data		0	4		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/blocks/a5_metamorphic_validity.py	py	research	data		0	5		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/blocks/a6_cost_critique.py	py	research	data		0	7		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/blocks/a8_mgl_theory.py	py	research	data		0	6		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/blocks/a9_agent_session_harness.py	py	research	data		0	8		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/build_proposal.py	py	research	data		0	49		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/power_recheck.py	py	research	data		0	17		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/r6_experiments.py	py	research	data		0	23		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/r6_features.py	py	research	data		0	17		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/r6_themes.py	py	research	data		0	11		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round6/tools/validate_round6.py	py	research	data		0	52		none	retire-after-X06	D4 round6 tools (C++ port)
+docs/lab/round7/baseline-readiness-note.md	md	research	dated-record		0	9		T8	merge	D4 dated readiness and review records
+docs/lab/round7/certificate-b-checklist-2026-12-09.md	md	research	dated-record		0	3		T8	merge	D4 dated readiness and review records
+docs/lab/round7/equivalence-review-2026-12-08.md	md	research	dated-record		0	10		T8	merge	D4 dated readiness and review records
+docs/lab/round7/inventory-review.md	md	research	dated-record		0	5		T8	merge	D4 dated readiness and review records
+docs/lab/round7/plan-v3-review.md	md	research	dated-record		0	9		T8	merge	D4 dated readiness and review records
+docs/lab/round7/python-simplification-input.md	md	research	dated-record		0	7		T8	merge	D4 dated readiness and review records
+docs/lab/round7/residual-python-baseline.md	md	research	dated-record		3	67	tests/r6/e15/residual_e15.py;tests/r6/r7/residual_template.py;tests/r6/runner/residual_python.cmake	T8	merge	D4 dated readiness and review records
+docs/lab/round7/run-readiness-matrix-2026-12-08.md	md	research	dated-record		0	16		T8	merge	D4 dated readiness and review records
+docs/lab/round7/study-draft.md	md	research	dated-record		0	8		T9	merge	D4 study proposal
+docs/lab/round7/x38-verification-2026-12-08.md	md	research	dated-record		0	6		T8	merge	D4 dated readiness and review records
+docs/lab/round8/inventory-review.md	md	research	dated-record		0	3		T8	merge	D4 dated readiness and review records
+docs/lab/round8/oracle-independence.md	md	research	dated-record		0	14		T8	merge	D4 dated readiness and review records
+docs/lab/songs/TRIAL.md	md	research	living		0	27		T11	merge	D4 song examples and prompts
+docs/lab/songs/build.py	py	research	data		0	11		none	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires; script: target was T11, a script is never a topic (spec edge case)
+docs/lab/songs/fit.py	py	research	data		9	62	src/analysis/metric_registry.cpp;src/analysis/metric_song.cpp;src/cli/main.cpp;src/mgl/theme_follow.cpp;tests/core_standalone/chord_aware_engines_check.cpp	none	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires; script: target was T11, a script is never a topic (spec edge case)
+docs/lab/songs/folk_hill_road_E.mgl	mgl	research	data		2	3	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs/folk_hill_road_H.mgl	mgl	research	data		2	4	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs/lofi_window_seat_E.mgl	mgl	research	data		2	3	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs/lofi_window_seat_H.mgl	mgl	research	data		2	4	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs/midi/folk_hill_road_E_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs/midi/folk_hill_road_H_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs/midi/lofi_window_seat_E_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs/midi/lofi_window_seat_H_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs/midi/pop_paper_planes_E_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs/midi/pop_paper_planes_H_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs/midi/synthwave_night_drive_E_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs/midi/synthwave_night_drive_H_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs/pop_paper_planes_E.mgl	mgl	research	data		2	3	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs/pop_paper_planes_H.mgl	mgl	research	data		2	4	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs/synthwave_night_drive_E.mgl	mgl	research	data		2	3	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs/synthwave_night_drive_H.mgl	mgl	research	data		2	4	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs2/NOTES.md	md	research	living		0	18		T11	merge	D4 song examples and prompts
+docs/lab/songs2/boombap_corner_light_E.mgl	mgl	research	data		2	2	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs2/boombap_corner_light_H.mgl	mgl	research	data		2	3	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs2/build.py	py	research	data		0	10		none	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires; script: target was T11, a script is never a topic (spec edge case)
+docs/lab/songs2/cinematic_first_light_E.mgl	mgl	research	data		2	2	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs2/cinematic_first_light_H.mgl	mgl	research	data		2	3	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs2/collide.py	py	research	data		0	13		none	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires; script: target was T11, a script is never a topic (spec edge case)
+docs/lab/songs2/deephouse_after_hours_E.mgl	mgl	research	data		2	2	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs2/deephouse_after_hours_H.mgl	mgl	research	data		2	3	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs2/melody.py	py	research	data		1	21	tests/unit/test_analysis.cpp	none	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires; script: target was T11, a script is never a topic (spec edge case)
+docs/lab/songs2/midi/boombap_corner_light_E_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs2/midi/boombap_corner_light_H_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs2/midi/cinematic_first_light_E_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs2/midi/cinematic_first_light_H_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs2/midi/deephouse_after_hours_E_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs2/midi/deephouse_after_hours_H_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs2/midi/neosoul_slow_hours_E_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs2/midi/neosoul_slow_hours_H_s1.mid	mid	research	data		0	2		T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs2/neosoul_slow_hours_E.mgl	mgl	research	data		2	2	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songs2/neosoul_slow_hours_H.mgl	mgl	research	data		2	4	tests/fixtures/x1_census/hashes_v1.tsv;tests/fixtures/x1_census/hashes_v2.tsv	T11	retire-after-X06	D4 song examples and prompts; data or script: numbers summarised in the target, file retires
+docs/lab/songwriter-guide.md	md	research	living		2	38	src/orchestration/prompt_kit.cpp;tests/core_standalone/songwriter_guide_check.cpp	T11	keep	PLAN §6.2 top-level notes

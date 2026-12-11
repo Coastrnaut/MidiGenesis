@@ -9,8 +9,8 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 
 ## Summary
 
-- Ranked new directions: 26 (25 from the theme files, 1 promoted from the RP-176 re-read notes); placement: 25 Round 7
-  backlog proposals, 1 owner decision (OPP-24). Strengthens Round 6: 5 rows (1 theme entry, C-08 to R6-219, and 4
+- Ranked new directions: 26 (25 from the theme files, 1 promoted from the RP-176 re-read notes); placement: 25 backlog
+  proposals (first raised for Round 7), 1 owner decision (OPP-24). Strengthens Round 6: 5 rows (1 theme entry, C-08 to R6-219, and 4
   RP-176 notes). Rejected: 32 theme candidates carried over (A 9, B 7, C 9, D 7; failed checks: duplicate 15, C1 9,
   C6 4, C2 1, C4 1, not read 1, novelty 1), 37 RP-176 notes.
 - RP-176 re-read notes (60 distinct, 20 audit files): 1 promoted to its own entry (OPP-14, from C08-1), 22 merged as
@@ -57,7 +57,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   or L in at most three parts; 3 = S or M on existing seams. Testability 2 = offline test with a threshold; 3 =
   offline deterministic test with a threshold and a fixture. Order: weighted total descending; ties by evidence
   strength, then smaller size, then direction id (theme id).
-- Placement: Round 7 backlog proposal unless a product-scope choice is needed (owner decision); nothing here is a
+- Placement: backlog proposal (first raised for Round 7) unless a product-scope choice is needed (owner decision); nothing here was a
   Round 6 change.
 
 ## Ranked directions
@@ -67,7 +67,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 - Theme: A
 - Novelty: When Claude or Qwen calls `melody.constrained` (or an engine) with a register, leap limit, chord-tone rule,
   end pitch class and bar count that cannot hold together, the reply today is one string ("no melody satisfies the
-  constraints: ..."), so the model can only guess what to relax. Round 6 improves MGL diagnostics (R6-169, R6-170,
+  constraints: ..."), so the model can only guess what to relax. Round 6 improved MGL diagnostics (R6-169, R6-170,
   R6-175) and objective conflicts between ranking metrics (R6-010), but none explains infeasibility of a musical
   constraint set. QuickXplain returns an irreducible conflicting subset with few feasibility checks; the read
   StruSpec study found that localized counterexamples raised LLM repair success on music programs, while a red-team
@@ -95,7 +95,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   Secondary, mechanism only (not a model claim): with the frozen scripted mock repairer of R6-032, one-turn repair
   on the same set is reported for conflict-set vs plain-error arms with its interval, null allowed.
 - Size: M (parts: constraint naming and QX over the oracle, 2 h; MCP/CLI JSON fields and tests, 1 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-010, R6-017, R6-169, R6-170, R6-175 -> new (R6-010 is objective conflict in ranking, R6-017
   brief-vs-plan conflicts, R6-170/175 MGL text diagnostics; none computes a minimal infeasible constraint subset)
 - Constraints: C1 ok (no model); C2 ok (tool output only); C3 ok (explanation in src/generators, JSON in src/mcp,
@@ -140,7 +140,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   reported for comparison; existing MOTIF/INTERVALS documents compile to unchanged hashes.
 - Size: L (parts: grammar, schema, format and coverage rows, 3 h; compiler realisation through the solver and
   decompile, 3 h; lint, guide and examples, 1 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-053, R6-166, R6-170, R6-171, R6-013 -> new (grammar export, fix-its and versioning of the
   existing language; none adds a harmony-relative theme notation)
 - Constraints: C1 ok (rule-based categories, no model); C2 ok (Claude/Qwen keep writing MGL through existing paths);
@@ -155,7 +155,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 
 - Theme: A
 - Novelty: MGL DEVELOPMENT applies one transform to every second statement (MG-637) and the album bible stores motifs
-  without saying which track uses which motif, where, or how far it is transformed. Round 6 measures afterwards
+  without saying which track uses which motif, where, or how far it is transformed. Round 6 measured afterwards
   (R6-016 development types, R6-099 album motif map with a chance baseline, R6-102 duplicate guard with
   intended-reuse masking) and R6-103/104 give the bible to each track's loop as context, but no feature plans the
   development. The read survey asks for a generator that knows how similar each phrase is to the motif and refines
@@ -187,7 +187,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   >= 80%; the guide check added by chore/prompt-kit-keywords stays green; old documents keep hashes.
 - Size: L (parts: MGL DEVELOP syntax and band realisation, 3 h; album motif_plan schema and compile into track
   plans, 2 h; example and tests, 1 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-016, R6-018, R6-099, R6-102, R6-103, R6-104 -> new (detectors, planted transforms, maps and
   loops consume or measure development; none plans occurrence-level development with target similarity)
 - Constraints: C1 ok (choice among symbolic transforms); C2 ok; C3 ok (mgl, generators, composer core parts stay
@@ -195,7 +195,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 - Risks: the similarity measure used to pick transforms must differ from the one used to evaluate (or the result is
   circular; freeze both before running); bands may be unattainable for very short motifs (reported, not forced).
 - From: A-06 (theme A); RP-176 notes C02-2, C15-2 merged; guide-text part already a chore
-- Score: 2.85 of 3.00 (evidence 3, novelty 3, user value 3, feasibility 2, testability 3). Evidence: four read works incl. two red-team works with direct observations. Novelty: development is only measured in Round 6; no read system plans it with similarity bands. User value: red-team finding that models copy or mistime motifs is addressed directly. Feasibility: L in three parts after the chore split. Testability: frozen plans x seeds with band hit rate thresholds.
+- Score: 2.85 of 3.00 (evidence 3, novelty 3, user value 3, feasibility 2, testability 3). Evidence: four read works incl. two red-team works with direct observations. Novelty: development was only measured in Round 6; no read system plans it with similarity bands. User value: red-team finding that models copy or mistime motifs is addressed directly. Feasibility: L in three parts after the chore split. Testability: frozen plans x seeds with band hit rate thresholds.
 - Lead notes: RP-176 C02-2 (named motif-development operations; doi:10.1007/978-3-031-90167-6_1 Sec 2.3) and C15-2 (theme recurrence on tagged themes; doi:10.1109/tmm.2022.3161851 Sec VII, already a source) are merged: realised occurrences carry their theme and transform tags, so the recurrence measure no longer reads 0 for MGL songs. The prompt-kit text fix is chore/prompt-kit-keywords.
 
 ## OPP-04 Measure-then-claim contract: role results state measurable claims that the product checks before showing "done"
@@ -233,7 +233,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   through R6-220 (counts only).
 - Size: L (parts: P1 claim vocabulary, schema fields and measurement on a scratch copy, <= 3 h; P2 proposal-view
   labels, task status and audit precision counters, <= 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-045, R6-092, R6-158, R6-159, R6-161, R6-164 -> new (different observable: structured claims
   measured at ingestion and a task status, not statement-level support of commentary text; strengthens the R6-159
   guard but does not duplicate it)
@@ -242,7 +242,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   vocabulary from them); strict schemas add tokens and may lower strict-tool compliance (watch R6-119 counts); models
   may learn to claim little; report claim coverage alongside precision.
 - From: B-04 (theme B); RP-176 notes C01-2, C04-2, C05-0, C12-2 merged
-- Score: 2.85 of 3.00 (evidence 3, novelty 3, user value 3, feasibility 2, testability 3). Evidence: three counted works with direct results, incl. a single-variable ablation. Novelty: structured measurable claims checked at ingestion are not in Round 6 or the read music works. User value: targets the LLM false-success finding the paper relies on. Feasibility: L in two parts. Testability: 40 planted results with an answer key.
+- Score: 2.85 of 3.00 (evidence 3, novelty 3, user value 3, feasibility 2, testability 3). Evidence: three counted works with direct results, incl. a single-variable ablation. Novelty: structured measurable claims checked at ingestion were not in Round 6 or the read music works. User value: targets the LLM false-success finding the paper relies on. Feasibility: L in two parts. Testability: 40 planted results with an answer key.
 - Lead notes: RP-176 C05-0 (measure-then-claim) and C12-2 (verify completion against workspace state) point at works already cited here; C01-2 (abstain with a trace; doi:10.48550/arxiv.2607.11334) becomes the task status claimed, not met with the failed claims listed; C04-2 (gate critic feedback on a deterministic verifier; arxiv:2402.08115) applies the same claim check to critic diffs. R6-092 (state re-check of a finished loop) and R6-159 (unsupported commentary marking) stay as they are.
 
 ## OPP-05 Held-out audit metrics withheld from every optimising loop, with a gap report
@@ -250,7 +250,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 - Theme: C
 - Novelty: today every registered metric is visible to any caller of evaluate.metrics and to the campaign composite, so the metrics that
   judge a loop are the ones it can optimise. The comparative benchmark already keeps primaries out of its fitness (precedent) but the
-  product loops do not. Round 6 measures exploitation in one experiment (R6-051, E10) and audits tool schemas (R6-113) but no feature
+  product loops do not. Round 6 measured exploitation in one experiment (R6-051, E10) and audited tool schemas (R6-113) but no feature
   partitions metrics into optimisable and audit sets or reports the gap after each optimising run. Hidden tests are known in LLM coding
   benchmarks; applying them to music metrics in an AI composition loop was not found in the read music works.
 - Sources:
@@ -271,7 +271,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   rerun; (5) the frozen audit set hash matches the recorded one.
 - Size: L (parts: (a) card field, frozen audit set, MCP and role filtering, <= 3 h; (b) gap report in campaign, refine and autonomous
   loop, <= 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-051, R6-012, R6-113, R6-006, R6-010 -> new (E10 measures exploitation once, R6-012 caps recurrence, R6-113 audits
   schemas and capability classes, R6-006 adds the card without exposure rules)
 - Constraints: C1 ok; C2 ok (applies equally to Claude, Qwen and mock); C3 ok (filtering lives in mcp/orchestration; mg_core only gains
@@ -284,7 +284,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 ## OPP-06 Phrase and section structure by minimum description length, scored against the plan
 
 - Theme: C
-- Novelty: Round 6 segments realised notes only inside one experiment (R6-053, E02's research script `segment_notes.py`, reporting
+- Novelty: Round 6 segmented realised notes only inside one experiment (R6-053, E02's research script `segment_notes.py`, reporting
   segment count and order); no product analyzer returns a labelled hierarchical structure (phrases with repeat letters, sections, new vs
   repeated material over time) or scores plan-vs-detected agreement with standard segmentation measures. Dai et al. extract such
   structures for corpus analysis; turning them into a plan-adherence check for an LLM planning loop is new in the read literature.
@@ -307,7 +307,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   byte-identical on rerun.
 - Size: L (parts: (a) phrase-pair search, SDL selection and sections, <= 3 h; (b) agreement scores, decile profile, studio/MCP exposure
   and tests, <= 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-053, R6-014, R6-016, R6-019 -> new (R6-053 counts segments in one experiment script; R6-014 measures seams at
   declared boundaries; neither labels repeated phrases nor scores plan-vs-detected agreement in the product)
 - Constraints: C1 ok (search over repetitions, no learned model); C2 ok; C3 ok (mg_core, no Qt or network); C4 ok; C5 ok (no reference
@@ -321,7 +321,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 
 - Theme: C
 - Novelty: the product compares two pieces (evaluate.compare) and measures within-batch duplicates and reference coverage
-  (diversity.h), but has no set-level distribution comparison; Round 6 has none either (0 hits for kernel, overlap area, inter-set,
+  (diversity.h), but has no set-level distribution comparison; Round 6 had none either (0 hits for kernel, overlap area, inter-set,
   two-sample). The kernel-metric paper shows that a distribution distance must report its sample budget and the changes it detects at
   that budget; a comparison command that computes its own detection profile on planted changes at the user's n was not found as a tool
   in the read literature.
@@ -342,7 +342,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   a set with itself is 1 within 1e-9; (4) the JSON schema test fails when n or the sensitivity profile is missing; (5) byte-identical
   rerun.
 - Size: L (parts: (a) OA/KLD and the permutation test in mg_core with tests, <= 3 h; (b) sensitivity profile and studio command, <= 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-005, R6-050, R6-102, R6-104 -> new (R6-005 reports metrics per song with seed variance; R6-050 estimates ICC;
   R6-102 and R6-104 compare pairs or album arms with their own measures; none tests two sets' distributions or reports detection power)
 - Constraints: C1 ok (registry metrics, no neural embedding such as CLaMP); C2 ok; C3 ok; C4 ok; C5 ok (sets are the project's own
@@ -356,7 +356,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 ## OPP-08 Note-level authorship ledger: who wrote each note, per track and section, and in the export
 
 - Theme: D
-- Novelty: MidiGenesis labels each proposal and revision with its author kind (person, Claude, Qwen, local model, algorithmic, mock, replay), but nothing answers which notes in the current song came from whom after promotions and person edits. The AI Song Contest documented authorship per song component (musician composed, AI generated then human curated, or both); Louie et al. measured ownership as a co-creation outcome; e-Science provenance requirements call for references to individual data elements so their origin can be queried. Round 6 builds PROV lineage for paper tables (R6-081) and revision build provenance (R6-003), not note-level authorship.
+- Novelty: MidiGenesis labels each proposal and revision with its author kind (person, Claude, Qwen, local model, algorithmic, mock, replay), but nothing answers which notes in the current song came from whom after promotions and person edits. The AI Song Contest documented authorship per song component (musician composed, AI generated then human curated, or both); Louie et al. measured ownership as a co-creation outcome; e-Science provenance requirements call for references to individual data elements so their origin can be queried. Round 6 built PROV lineage for paper tables (R6-081) and revision build provenance (R6-003), not note-level authorship.
 - Sources:
   - arxiv:2010.05388 | Huang et al. 2020, Fig. 1 caption and Sec. 4 | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2010.05388.pdf | counted | "musician composed, AI generated then human curated, or both"
   - doi:10.1145/3313831.3376739 | Louie et al. 2020, Results ownership ratings (PDF p.7) and Novice Up-Leveling, Agency, and Collaboration (PDF p.9) | C:/GIT/MidiGenesis/docs/lab/pdf/louie2020-chi-cococo-authorcopy.pdf | counted | "the less I personally compose, the less ownership I felt"
@@ -365,7 +365,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 - Change: (a) a Qt-free function walks the first-parent revision history and attributes every note of the head (by StableId) to the revision that created it and to any later revision that modified it, giving one of: person, model kind (Claude, Qwen, local model), algorithmic, model then person-edited, mock or replay (never upgraded to a model); (b) `studio provenance authorship --json` prints per-note, per-track and per-section shares; package export writes an opt-in `authorship.json` sidecar of labels and shares only; (c) a piano-roll overlay layer marks authorship with glyph or hatch (noncolor cue) and an accessible text summary.
 - Acceptance test: a scripted history fixture (person writes melody; Claude bass candidate promoted; person edits 3 bass notes; algorithmic drums; one mock candidate promoted) gives the answer-key label for 100% of notes; shares per track sum to 1 within 1e-9; mock and replay notes are never labelled as a model; output is byte-identical on repeat; a planted secret and the prompt text in the history are absent from `authorship.json`.
 - Size: L (parts: core attribution over the revision graph with fixture, M; CLI command and export sidecar, M; piano-roll overlay layer and accessible summary, M)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-081, R6-003, R6-093 -> new (R6-081 is table lineage for the paper, R6-003 is build provenance per revision, R6-093 logs loop decisions; none attributes notes to authors)
 - Constraints: C1 ok (no model); C2 ok; C3 ok (attribution in Qt-free workspace code, overlay in src/pianoroll and src/gui); C4 ok (local data only); C5 ok (labels authorship, imitates nobody); C6 ok (scripted history fixture)
 - Risks: notes re-created by a whole-score regeneration get new StableIds, so attribution follows identity, not musical similarity; documented as a limit, with a similarity-match option later. Authorship shares could be read as a legal statement; the UI words them as a record of edits.
@@ -376,7 +376,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 ## OPP-09 Brief minimisation before any provider send: flag non-musical personal details and offer a musical abstraction
 
 - Theme: D
-- Novelty: redaction today removes secrets, e-mails, paths and only the personal terms a person listed in advance. Song briefs are often dedications that name people, illnesses, places and dates, which the plan does not need. Ngong et al. detect and reformulate out-of-context information before it reaches a conversational agent; Mireshghallah et al. find song and poem generation among frequent disclosure contexts and call for context-specific nudges. The studio already has an offline brief parser that extracts the musical fields, so a music-specific contextual check is possible without any model. Round 6 redacts tool results (R6-047), not the content of the person's brief.
+- Novelty: redaction today removes secrets, e-mails, paths and only the personal terms a person listed in advance. Song briefs are often dedications that name people, illnesses, places and dates, which the plan does not need. Ngong et al. detect and reformulate out-of-context information before it reaches a conversational agent; Mireshghallah et al. find song and poem generation among frequent disclosure contexts and call for context-specific nudges. The studio already has an offline brief parser that extracts the musical fields, so a music-specific contextual check is possible without any model. Round 6 redacted tool results (R6-047), not the content of the person's brief.
 - Sources:
   - doi:10.18653/v1/2025.findings-acl.1343 | Ngong et al. 2025, Abstract, Sec. 1 and Sec. 2 contextual privacy definition | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2502.18509.pdf | counted | "identifying and reformulating out-of-context information in user prompts"
   - arxiv:2407.11438 | Mireshghallah et al. 2024 (Trust No Bot), Sec. 4.3 conversational contexts of sensitive topics | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2407.11438.pdf | counted | "These patterns can help designers develop context-specific nudges"
@@ -385,7 +385,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 - Change: (a) an offline detector over the brief marks non-musical spans likely to be personal (person names outside the music vocabulary, kinship words with names, a health and life-event word list, dates, place names from a small gazetteer, phone-like numbers), using the existing parser to mark which spans carry musical fields; (b) before the first send of a brief, the consent and payload inspector shows the flagged spans with three explicit choices: send as written, send with flagged spans abstracted to categories (for example a family member, an illness), or send musical fields only; the choice is recorded with the request; nothing is changed silently and nothing is sent before the choice.
 - Acceptance test: on a project-written fixture of 60 briefs with 120 planted personal spans and 40 clean musical briefs: span recall at least 0.9, at most 4 false flags in total on the clean briefs, the offline parser extracts identical musical fields from raw and abstracted briefs on 100/100, the recorded payload differs from the raw brief only inside flagged spans, and the test makes zero outbound connections.
 - Size: L (parts: detector, word lists and fixture, M; inspector choices, recorded decision and abstracted send path, M)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-047, R6-116, R6-043 -> new (R6-047 redacts secrets in tool results, R6-116 probes prompt injection, R6-043 exports content-free audit; none inspects the person's brief for contextual disclosure)
 - Constraints: C1 ok (word lists and rules; an optional local-Qwen rewrite arm stays optional and non-blocking); C2 ok (applies before Claude API or local Qwen sends); C3 ok (detector in src/ai outside mg_core, no network); C4 ok (strengthens consent before any connection); C5 ok; C6 ok (fixture-driven, no person needed)
 - Risks: rule-based recall on names is limited and over-flagging song words (for example a song called Maria) annoys; the person always keeps send as written. Abstraction can remove emotional context a model would use; the musical-fields-only choice makes that trade explicit.
@@ -396,7 +396,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 ## OPP-10 Tied-pattern constraints in the melody solver: repeats and transposed repeats as hard constraints
 
 - Theme: A
-- Novelty: Round 6 detects repetition and development after the fact (R6-016, R6-019, R6-099) and caps recurrence
+- Novelty: Round 6 detected repetition and development after the fact (R6-016, R6-019, R6-099) and capped recurrence
   (R6-012); no feature lets a generator guarantee planned repetition inside a constraint-satisfying line. The
   MG-222 solver family has backward arc consistency, exact DP, uniform sampling and beam search, but only over
   neighbour (chain) constraints, so "bar 3 repeats bar 1 a fourth higher while every strong beat stays a chord tone
@@ -426,7 +426,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   (`score.motifs`) finds the planned repeat in 100% of 100 seeds versus a stated chance rate on the untied
   `beam_search_melody` baseline; existing strategy hashes unchanged.
 - Size: M (parts: tie model, views and satisfies/feasible with ties, 2 h; catalog strategy, MCP field and tests, 1 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-016, R6-019, R6-099, R6-012, R6-200 -> new (they detect or cap repetition, or place
   boundary tones; none adds generation-time repeat constraints to a solver)
 - Constraints: C1 ok (exact search, no model); C2 ok (no provider; MCP tool field only); C3 ok (src/generators stays
@@ -471,7 +471,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   cross-boundary arrival and is reported separately from the engine rule.
 - Size: M (parts: form functions, cadence and first-chord rule and energy entry in the song engine, 2 h; MGL option,
   guide text and tests, 1 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-013, R6-014, R6-200, R6-201, R6-217 -> new (they realise or check cadences at section ends and
   shape fills; none plans the cross-boundary tonic arrival at a section start)
 - Constraints: C1 ok; C2 ok; C3 ok (src/generators and src/mgl Qt/network-free); C4 ok; C5 ok (a formal convention,
@@ -486,7 +486,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 ## OPP-12 Per-song expectancy profile from a short-term variable-order model
 
 - Theme: C
-- Novelty: Round 6 has no surprisal or predictability measure (0 hits for surprisal, information content, PPM, Markov in the 184
+- Novelty: Round 6 had no surprisal or predictability measure (0 hits for surprisal, information content, PPM, Markov in the 184
   features); nearest are R6-012 (exact-recurrence ceiling), R6-016 (development detector) and R6-223 (trivial-generator controls), which
   count repetition but not how predictable each note is in context. In the literature IDyOM-style information content is an analysis
   tool for listeners and corpora; using a song-only short-term model as a listening-free guard inside an AI composition loop (MCP and
@@ -508,7 +508,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   byte-identical; `governance.qt_free_core` still passes.
 - Size: L (parts: (a) PPM model, per-note IC/entropy and the oracle test, <= 3 h; (b) registry metrics, metric cards, evaluation-view
   curve and studio/MCP exposure, <= 2 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-012, R6-016, R6-223, R6-149 -> new (none computes predictive information content; R6-223 supplies controls only)
 - Constraints: C1 ok (count-based statistics of the analysed song itself, like the existing entropy metrics; no neural model, no corpus,
   no training); C2 ok (no provider); C3 ok (pure C++ in mg_core, no Qt or network); C4 ok (offline); C5 ok (no reference music); C6 ok
@@ -522,7 +522,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 ## OPP-13 Over-constraint diagnosis: explain near-identical variants by the user constraint that binds
 
 - Theme: D
-- Novelty: the variant job today flags only byte-identical candidates (same as variant N) and a refused no-change outcome; it never tells the person why variants collapse. Louie et al. observed novices blaming themselves when the model was over-constrained and proposed detecting it and warning; the constraint-explanation literature gives a concrete, solver-agnostic method (deletion filters, minimal conflict and minimal correction sets, QuickXplain). Round 6 diversity work (R6-095, R6-102) selects or guards distinct candidates inside the autonomous loop and the album; no feature attributes low variety to a person's own locks and settings.
+- Novelty: the variant job today flags only byte-identical candidates (same as variant N) and a refused no-change outcome; it never tells the person why variants collapse. Louie et al. observed novices blaming themselves when the model was over-constrained and proposed detecting it and warning; the constraint-explanation literature gives a concrete, solver-agnostic method (deletion filters, minimal conflict and minimal correction sets, QuickXplain). Round 6 diversity work (R6-095, R6-102) selected or guarded distinct candidates inside the autonomous loop and the album; no feature attributes low variety to a person's own locks and settings.
 - Sources:
   - doi:10.1145/3313831.3376739 | Louie et al. 2020 (Cococo), Discussion, novice self-blame and over-constraint warning, author copy PDF p.9-10 | C:/GIT/MidiGenesis/docs/lab/pdf/louie2020-chi-cococo-authorcopy.pdf | counted
   - doi:10.24963/ijcai.2021/601 | Gupta, Genc and O'Sullivan 2021, Sec. 1 Introduction and Sec. 2 Definitions 1-9 (relaxation, MUS, MCS), Sec. 3.1 QuickXplain | https://www.ijcai.org/proceedings/2021/0601.pdf (cached C:/GIT/MidiGenesis/docs/lab/pdf/ijcai2021-601.pdf) | open | "a minimal conflict does not necessarily give an intuitive explanation"
@@ -530,7 +530,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 - Change: after a variant job on the native offline route, compute pairwise musical distance of the stored variants with the existing detector library (src/analysis/diversity.cpp Jaccard); when the median similarity is above a stated threshold or a no-change refusal occurs, run a bounded deletion filter over the person-facing hard settings of the request (region locks inside the range, chosen-notes scope, fixed chord map, key and scale, track restriction, region length): re-run the deterministic generator with each setting relaxed (then pairs, cap 2k+1 runs), and report the minimal relaxations that restore variety, worded as the constraint, not the person (for example: variants match because 11 of 12 notes in bars 5-6 are locked; unlocking bar 6 gives distinct variants). Shown in the variant panel and as `studio variants explain --json`. Nothing is relaxed automatically.
 - Acceptance test: 10 offline fixtures each with one planted binding constraint (all-but-one-note locked, one-bar region, fixed chord on every beat, single-pitch scale restriction, and so on) plus 10 unconstrained fixtures: the report names exactly the planted constraint on at least 9 of 10 and raises 0 warnings on the 10 unconstrained ones; reruns stay within the 2k+1 cap; the output is byte-identical on repeat; the song and the stored variants are unchanged (hashes).
 - Size: M
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-095, R6-102, R6-010, R6-094 -> new (R6-095 keeps a distinct archive in the loop, R6-102 guards album duplicates, R6-010 reports objective conflicts between metrics, R6-094 locates musical faults; none attributes collapsed variety to the person's request settings)
 - Constraints: C1 ok (no model; reruns of the native engine); C2 ok (provider route excluded from reruns, so no spend); C3 ok (analysis in mg_core/orchestration without Qt; panel in src/gui); C4 ok (offline only); C5 ok; C6 ok (planted fixtures, no person needed)
 - Risks: rerun cost on long regions (bounded by the cap and region size); a relaxation that restores variety may not be musically the one the person would choose, so it is reported as an option list, never applied.
@@ -541,7 +541,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 ## OPP-14 Write key and tempo meta events only when the song declares them (no invented C major or 120 qpm)
 
 - Theme: D
-- Novelty: Round 6 reports what export drops (R6-027) and what an export and re-import changes (R6-028); no feature
+- Novelty: Round 6 reported what export drops (R6-027) and what an export and re-import changes (R6-028); no feature
   stops export from adding information the song never had. Every Composition has a key (default C major) and a tempo
   map that starts at 120 qpm, so a drum-only song or an imported SMF without key or tempo events is re-exported with a
   C major key signature and a 120 qpm tempo. Raffel and Ellis trace the surplus of C major key events in MIDI
@@ -566,7 +566,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   (4) a generated drum-only song without a key in its brief exports without a key event; (5) old project files open
   with both flags declared (migration test).
 - Size: M (parts: flags, schema migration, import and export rule and tests, <= 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-027, R6-028, R6-023, R6-137 -> new (R6-027 reports dropped events, R6-028 measures round-trip
   fidelity, R6-023 adds data-only renders, R6-137 property tests; none stops export from inventing key or tempo events)
 - Constraints: C1 ok (no model); C2 ok (no provider); C3 ok (src/midi and src/core stay Qt- and network-free); C4 ok
@@ -580,7 +580,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 ## OPP-15 Steering controls with a measured effect contract (and the inert wizard sliders)
 
 - Theme: D
-- Novelty: the composition wizard shows Complexity and Creativity sliders that the request builder never reads, and the brief parser sets a complexity value that nothing consumes. Louie et al. found people use sliders as proxy controls for density and register and are misled when the mapping is only correlational; FIGARO measures control fidelity per controlled feature. Round 6 checks CLI parameters for no-effect (R6-015) and runs parameter adherence as an experiment (R6-054); no feature gives every user-facing steering control a declared target observable, a dose-response test and a tooltip that states the measured effect.
+- Novelty: the composition wizard shows Complexity and Creativity sliders that the request builder never reads, and the brief parser sets a complexity value that nothing consumes. Louie et al. found people use sliders as proxy controls for density and register and are misled when the mapping is only correlational; FIGARO measures control fidelity per controlled feature. Round 6 checked CLI parameters for no-effect (R6-015) and ran parameter adherence as an experiment (R6-054); no feature gives every user-facing steering control a declared target observable, a dose-response test and a tooltip that states the measured effect.
 - Sources:
   - doi:10.1145/3313831.3376739 | Louie et al. 2020, Results, Proxy Controls (PDF p.8) and Discussion, Bridging User Strategies (PDF p.10) | C:/GIT/MidiGenesis/docs/lab/pdf/louie2020-chi-cococo-authorcopy.pdf | counted
   - arxiv:2201.10936 | von Ruette et al. 2023 (FIGARO), Sec. 5.2 Description fidelity | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2201.10936.pdf | counted | "We also quantitatively evaluate the fidelity of generated sequences to the given condition."
@@ -589,7 +589,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 - Change: (a) a control-effect registry: every person-facing steering control (wizard sliders, energy targets, density, mood words) declares its target metric ids from the metric registry, the expected sign and the off-target fields that must not move; controls without a wired effect are either wired to the generator parameters they name or removed from the UI; (b) an offline dose-response sweep (5 settings x 8 seeds x 3 genre presets) writes a committed report; (c) each control's tooltip and the studio CLI show the measured effect from that report (for example: Complexity 0 to 100 raises note density by the reported amount; key and tempo unchanged), never an unmeasured claim.
 - Acceptance test: for every registered control the median Spearman rho between setting and its target metric over the sweep is at least 0.8 and every off-target field (key, tempo, metre, section count) is identical across settings; a control registered with no effect fails the test (planted inert control caught); the GUI test finds no visible steering control missing from the registry; the sweep is byte-identical on repeat.
 - Size: L (parts: control-effect registry (wiring the two wizard sliders is the handed chore), M; sweep harness and committed report, M; tooltip and CLI disclosure, S)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-015, R6-054, R6-199 -> new (R6-015 reports no-effect parameters of the legacy CLI only, files src/cli/param_parse.cpp; R6-054 runs an experiment; R6-199 shows metric validity cards, not control effects). The inert-slider finding alone could also be sent to engineering as a chore now.
 - Constraints: C1 ok (no model; native generator parameters); C2 ok; C3 ok (sweep runs in mg_core and CLI; tooltip in src/gui); C4 ok (offline); C5 ok; C6 ok (all offline, thresholds fixed)
 - Risks: some controls may have real but non-monotone effects; the contract then records the shape rather than forcing monotonicity. Removing a visible control changes the UI and may need a wording note in the IA catalogue.
@@ -604,7 +604,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   (Vasileva 2026: 41% per constraint at k=8 gives 5.7% all-satisfied; pre-generation planning does not move the
   threshold) and that the same holds for musical constraints (Liu and Tang 2026: 0.630 at k=1, 0.044 at k=4). The
   product today asks the model for the whole MGL plan, including tempo, metre, key and section lengths, in one
-  request and then announces divergences. Round 6 re-checks constraints after the fact (R6-017) and repairs them
+  request and then announces divergences. Round 6 re-checked constraints after the fact (R6-017) and repaired them
   offline (R6-037, R6-091); no feature reduces what the model must satisfy jointly. The proposed lever is the only one
   both papers leave open without training: enforce some constraints outside the model.
 - Sources:
@@ -629,7 +629,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   Qwen plans with and without the skeleton on the same briefs.
 - Size: L (parts: P1 obligation counter, classification table and answer key, <= 2 h; P2 locked skeleton in the plan
   request and compiler lock check, <= 3 h; P3 section-level split above the cap, <= 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-017, R6-053, R6-054, R6-091, R6-141, R6-142, R6-229 -> new (those measure or re-check adherence
   after generation; none changes what the model is asked to satisfy or caps it)
 - Constraints: C1 ok (no training; deterministic enforcement); C2 ok (same official API and loopback Qwen paths); C3 ok (counter and skeleton in Qt-free orchestration and MGL); C4 ok (no new connection; offline route unchanged); C5 ok (no reference songs); C6 ok (mock and offline acceptance; paid arm optional)
@@ -646,8 +646,8 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 - Novelty: a concrete finding in the current code plus a general check. In syntheticCalibrationSet the held-out split is `v % 4 == 3`;
   the electronic builder depends only on v mod 3, v mod 2 and the tonic, so held-out v = 3, 7, 11 share every rule input except the
   tonic with calibration v = 9, 1, 5; pop_rock held-out v = 11 shares progression, rhythm and tempo with v = 2 (tonic and one kick
-  differ). The held-out coverage check therefore partly re-measures the calibration pieces. Round 6 freezes folds and seals a holdout
-  (R6-020, R6-105, R6-245) but never checks splits for cross-split near-duplicates (0 hits for leak, calibration.cpp).
+  differ). The held-out coverage check therefore partly re-measures the calibration pieces. Round 6 froze folds and sealed a holdout
+  (R6-020, R6-105, R6-245) but never checked splits for cross-split near-duplicates (0 hits for leak, calibration.cpp).
 - Sources:
   - arxiv:1306.1461 | Sec. 2.3 (exact, recording, artist and version repetitions); Sec. 4.2 (artist filtering lowers reported accuracy) | C:/GIT/MidiGenesis/docs/lab/pdf/repro-sturm-gtzan-1306.1461.pdf | counted | "repetitions, mislabelings, and distortions"
   - doi:10.1007/978-3-030-58595-2_41 | Sec. 2.3 (training with test set feedback) | C:/GIT/MidiGenesis/docs/lab/pdf/2003.08505.pdf | counted | "Training with test set feedback leads to overfitting on the test set"
@@ -662,7 +662,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   (3) a planted transposed fixture copy across two folds fails the governance test; (4) held-out coverage is printed for both splits and
   the change is recorded; (5) deterministic.
 - Size: L (parts: (a) check and tests, <= 2 h; (b) wiring into the fold and holdout freeze steps, <= 2 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-020, R6-105, R6-245, R6-049, R6-004 -> new (folds are frozen by seed and the holdout is authored blind, but no
   feature tests the splits for near-duplicate leakage; R6-049 changes bands' sources, not the split)
 - Constraints: C1 ok; C2 ok; C3 ok (mg_core, no Qt or network); C4 ok; C5 ok (only the project's own synthetic pieces); C6 ok
@@ -675,7 +675,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 ## OPP-18 DAW round trip: re-import an externally edited MIDI file as a candidate against its origin revision
 
 - Theme: D
-- Novelty: Round 6 tests export fidelity (R6-027) and an export-reimport note comparison (R6-028) but never lets a person bring DAW edits back into an existing song: today a MIDI import always creates a new workspace, and section markers that MidiGenesis itself writes are discarded on the way back. Composer's Assistant uses the DAW itself as the editing surface (empty items mark where to write; output written back into the project); IteraSong keeps one persistent project across rounds. No read system round-trips a DAW edit into a versioned, lock-checked song as a reviewable candidate with marker-borne region instructions.
+- Novelty: Round 6 tested export fidelity (R6-027) and an export-reimport note comparison (R6-028) but never let a person bring DAW edits back into an existing song: today a MIDI import always creates a new workspace, and section markers that MidiGenesis itself writes are discarded on the way back. Composer's Assistant uses the DAW itself as the editing surface (empty items mark where to write; output written back into the project); IteraSong keeps one persistent project across rounds. No read system round-trips a DAW edit into a versioned, lock-checked song as a reviewable candidate with marker-borne region instructions.
 - Sources:
   - doi:10.5281/zenodo.10265291 | Malandro 2023 (Composer's Assistant), Sec. 1 p.1 and App. C Using our model in REAPER | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2301.12525.pdf | counted | "the model output is written back into the user's project"
   - arxiv:2010.05388 | Huang et al. 2020 (AI Song Contest), Sec. 6.3 Support for parallel music and ML exploration | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2010.05388.pdf | counted
@@ -684,7 +684,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 - Change: (a) SMF import reads 0x06 markers into sections (label, start bar; length to the next marker), reported as recovered sections; (b) new `midigenesis_ws import --into-existing DIR --base <revision> --as-candidate` and a studio action Import DAW edit as candidate: tracks matched by track name then channel, notes matched by (track, onset, pitch), the result stored as a candidate on a non-main branch with a note diff against the base; locked notes that changed are named and kept at their locked values; (c) marker texts starting with `mg:` (for example `mg: brighter chorus`) become region instructions spanning to the next marker, queued for the person, never run automatically.
 - Acceptance test: offline fixture set of 20 exported songs, each rewritten by a scripted SMF editor with 6 planted DAW edits (velocity change, moved note, deleted bar, renamed track, tempo change, `mg:` marker): the candidate diff lists exactly the planted note edits (precision and recall 1.0), recovered sections equal the exported labels and bars on 20/20, every planted locked-note change is reported and not applied, `mg:` markers yield one pending region instruction each with the right bar range, and the main branch content hash is unchanged.
 - Size: L (parts: marker read and section recovery in smf import, M; into-existing candidate import with diff and lock check, M; mg: marker instructions plus studio action, M)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-027, R6-028, R6-023, R6-224 -> new (they measure export drops and export-reimport fidelity into a fresh score; none imports into an existing workspace, recovers markers or creates a candidate)
 - Constraints: C1 ok (no model; deterministic matching); C2 ok (no provider involved); C3 ok (SMF reading stays in Qt-free mg_core, GUI action in src/gui); C4 ok (no connection); C5 ok (person's own edits only); C6 ok (scripted SMF editor makes it agent-testable)
 - Risks: DAWs rewrite channels, names and tick resolution differently, so name-then-channel matching may mis-pair tracks; mitigate with a mapping report and refusal on ambiguity. Quantised or humanised timing in the DAW can turn moves into delete plus add.
@@ -695,7 +695,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 ## OPP-19 Speech-free sonified lanes and MIDI-controller navigation for blind and low-vision producers
 
 - Theme: D
-- Novelty: the studio's accessibility work names widgets and notes for screen readers, but its curves (energy targets against measured energy, velocity and expression lanes) are visual, and received MIDI is shown as activity only. Metatla et al. built non-speech sonifications with reference tones for point estimation in DAW automation and found participants preferred them over speech while creating; Karpodini et al. found most blind and visually impaired producers use hardware controllers as accessibility tools. No read music-generation system offers sonified arc and lane review with controller navigation, and Round 6 has no accessibility feature.
+- Novelty: the studio's accessibility work names widgets and notes for screen readers, but its curves (energy targets against measured energy, velocity and expression lanes) are visual, and received MIDI is shown as activity only. Metatla et al. built non-speech sonifications with reference tones for point estimation in DAW automation and found participants preferred them over speech while creating; Karpodini et al. found most blind and visually impaired producers use hardware controllers as accessibility tools. No read music-generation system offers sonified arc and lane review with controller navigation, and Round 6 had no accessibility feature.
 - Sources:
   - doi:10.1007/s12193-016-0217-8 | Metatla et al. 2016, Sec. 3.4.1 Point estimation in automation graphs (PDF p.5) and Sec. 3.5.1 User feedback (PDF p.8, journal p.254) | https://link.springer.com/content/pdf/10.1007%2Fs12193-016-0217-8.pdf (cached C:/GIT/MidiGenesis/docs/lab/pdf/metatla2016.pdf) | open | "replacing the speech element with non-spoken output"
   - doi:10.1080/10447318.2025.2464899 | Karpodini et al. 2025, Abstract (PDF p.1) and Sec. 2 Related Work, screen-reader barriers in DAWs (PDF p.4) | https://www.open-access.bcu.ac.uk/16223/ (cached C:/GIT/MidiGenesis/docs/lab/pdf/bcu2025-haptic-daw.pdf) | open | "sixteen participants are using at least one hardware device"
@@ -703,7 +703,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 - Change: (a) a Qt-free sonification builder turns a curve (intended and measured energy, velocity lane, expression lane, any per-bar metric) into a deterministic event list: value mapped to pitch on a fixed scale, low and high reference tones, a short earcon at bars where measured deviates from intended by more than a stated threshold; (b) Listen to curve and keyboard scrub actions in the energy curve panel and the lanes, played through the shared transport owner, never editing the song; (c) MIDI learn for a hardware encoder and two buttons: move the lane cursor by bar, change the value at the cursor (one undo step), play the point tone.
 - Acceptance test: for fixture curves the event-list pitch is monotone in value (Spearman rho 1.0), reference tones sit at the fixed pitches, deviation earcons fall exactly on the planted deviation bars (precision and recall 1.0), output is byte-identical on repeat, playing changes no song hash; a keyboard-only test reaches and runs every new action through the accessibility tree; simulated CC input moves the cursor one bar per detent and a value change is one undo step.
 - Size: L (parts: sonification builder and fixtures, M; panel and lane actions with keyboard scrub, M; MIDI learn mapping for encoder and buttons, M)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-199, R6-059, R6-197 -> new (R6-199 adds metric tooltips, R6-059 scripted journeys, R6-197 an operator walkthrough; no Round 6 feature covers accessibility or sonification)
 - Constraints: C1 ok (no model); C2 ok; C3 ok (builder in mg_core with no Qt; playback and MIDI learn in src/gui and src/qt); C4 ok (local audio only); C5 ok; C6 ok (offline event-list and simulated-CC tests; usability with blind producers is future human evidence, not a gate)
 - Risks: without a user study the mapping choices (pitch range, earcon) rest on the read literature only, and the claim must stay a capability claim. Sonification shares the audio output with the song and the screen reader, which the literature reports as a conflict; offer a duck or solo mode.
@@ -740,7 +740,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   objective than `hill_climb` in a paired sign test (reported with its p, null allowed); (e) the held-out R6-013
   correlation measure is reported separately and never used as the objective; deterministic per seed.
 - Size: L (parts: VNS method with tie-aware neighbourhoods, 3 h; tension objective, exposure and paired test, 2 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-013, R6-037, R6-092, R6-200 -> new (R6-013 realises at compile time; R6-037 re-realises a
   located span with a new seed; R6-092 stop rules; none adds a neighbourhood search over pitches with ties)
 - Constraints: C1 ok (metaheuristic, no model); C2 ok; C3 ok (src/evolution and src/analysis stay Qt/network-free);
@@ -783,7 +783,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   are named, not assumed cached. Optional non-blocking paid arm (owner cap): cache_read_input_tokens > 0 from turn 2
   of a role tool loop and the cost difference against the same script without breakpoints.
 - Size: M (parts: layout rule plus Claude breakpoints plus prefix-stability governance test, about 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-043, R6-044, R6-063, R6-113, R6-117 -> new (R6-043 records cache tokens; none places breakpoints
   or tests prefix stability)
 - Constraints: C1 ok (no model work); C2 ok (official Messages API feature); C3 ok (change in src/qt provider layer and Qt-free prompt assembly, no network in core); C4 ok (no new connection; the provider-side cache lifetime must be named in the privacy summary, as src/ai/privacy.cpp:454 already does for schema caching); C5 ok; C6 ok (offline acceptance, paid arm optional)
@@ -796,9 +796,9 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 ## OPP-22 Anytime-valid paired A/B tests so optional model arms can stop early within budget
 
 - Theme: C
-- Novelty: every Round 6 entry uses `Stopping rule: Fixed n` (experiments-r6.md) and the product's prompt A/B protocol stops only on
+- Novelty: every Round 6 entry used `Stopping rule: Fixed n` (experiments-r6.md) and the product's prompt A/B protocol stops only on
   budget or failures; looking at a fixed-n p-value after each paid pair inflates false positives, while an e-process stays valid at any
-  stopping time. Round 6 has no sequential method (0 hits for sequential, e-value, optional stopping). E-processes are standard in
+  stopping time. Round 6 had no sequential method (0 hits for sequential, e-value, optional stopping). E-processes are standard in
   statistics and web A/B platforms but were not found in the read music-generation or LLM-evaluation works.
 - Sources:
   - arxiv:1512.04922 | Abstract; Sec. 1 and Fig. 1 (A/A test crosses the 95% line under continuous monitoring) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1512.04922.pdf | open | "wholly unreliable if users endogenously choose samples sizes by continuously monitoring"
@@ -813,7 +813,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   (shows the inflation the method removes); (3) under p(win) = 0.75 the median stopping n is <= the fixed-n sign test's n for 80% power
   from the R6-121 calculator or closed form; (4) deterministic output.
 - Size: M (parts: e-process, confidence sequence and simulation tests in one unit, <= 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-121, R6-122, R6-126, R6-127, R6-092 -> new (power, TOST, deviation report and library validation are fixed-n;
   R6-092 stops the autonomous loop on quality and budget, not on statistical evidence)
 - Constraints: C1 ok; C2 ok (model arms stay optional and go through the existing consent and budget path); C3 ok (statistics only); C4 ok
@@ -826,7 +826,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 ## OPP-23 Exactly-once mutating tools: idempotency keys and replayed replies for every state-changing MCP and studio tool
 
 - Theme: B
-- Novelty: Round 6 handles provider-side retries (R6-045 keeps automatic resend only for rate limits; R6-063 forbids
+- Novelty: Round 6 handled provider-side retries (R6-045 keeps automatic resend only for rate limits; R6-063 forbids
   resending uncertain provider requests) and stale-base refusal (R6-225), but nothing covers the reverse direction: an
   agent host (Claude Code over MCP, the studio CLI, the in-app tool loop) retrying a tool call whose reply was lost.
   Li 2026 shows that verification alone cannot be exactly-once under late commits and that offering keys cut
@@ -855,7 +855,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   retry yields one effect (journal replay).
 - Size: L (parts: P1 key table in the workspace schema plus service API and kill test, <= 3 h; P2 MCP tool schemas,
   CLI and tool-loop auto-keys, duplicate census harness, <= 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-045, R6-063, R6-113, R6-115, R6-225, R6-026 -> new (R6 covers provider resend and stale bases;
   none gives a tool call an operation identity or tests a lost-reply retry of a workspace write)
 - Constraints: C1 ok (no model); C2 ok (MCP stays the Claude Code path); C3 ok (service and schema change, no Qt or network in core); C4 ok (no connection added; fewer accidental writes); C5 ok (no musical content); C6 ok (fully offline harness)
@@ -895,7 +895,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   non-blocking real arm (owner cap): acceptance rate and spend of loopback Qwen-first vs Claude-only on the same briefs.
 - Size: L (parts: P1 cascade policy type, storage and router step, <= 3 h; P2 escalation proposal, approval record,
   autonomous-mode queueing and mock-pair test, <= 3 h)
-- Placement: owner decision (a second paid step per role touches the no-silent-switch rule even when approved per
+- Placement: owner decision, first raised for Round 7 (a second paid step per role touches the no-silent-switch rule even when approved per
   escalation)
 - Dedup: inspected R6-063, R6-091, R6-092, R6-095, R6-097 -> new (R6-063 forbids switching; R6-097 compares loop vs
   best-of-N on offline engines; none routes between providers by verifier outcome)
@@ -910,8 +910,8 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 
 - Theme: C
 - Novelty: evaluate.compare decides `a_dominates` / `b_dominates` from one realisation of each version, so a reseed of the same plan can
-  "win". Round 6 measures seed variance in an experiment (R6-050, E09) and adds equivalence testing for registered experiments (R6-122)
-  but leaves the product compare unchanged. Probability-of-outperforming with intervals and "inconclusive below measured noise" are
+  "win". Round 6 measured seed variance in an experiment (R6-050, E09) and added equivalence testing for registered experiments (R6-122)
+  but left the product compare unchanged. Probability-of-outperforming with intervals and "inconclusive below measured noise" are
   recommended for ML benchmarks; applying them inside an AI composition tool's compare was not found in the read music works.
 - Sources:
   - arxiv:2103.03098 | Sec. 4.1 (criteria to conclude: P(A > B) with percentile bootstrap, significant and meaningful); Sec. 4.2 (error rates of the criteria) | C:/GIT/MidiGenesis/docs/lab/pdf/2103.03098.pdf | counted | "statistically significant and meaningful"
@@ -927,7 +927,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   rerun.
 - Size: L (parts: (a) P(A > B) and bootstrap interval in mg_core with tests, <= 2 h; (b) reseed path through plan replay and the MCP and
   studio outputs, <= 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-050, R6-122, R6-009, R6-010 -> new (E09 estimates variance offline, TOST is for experiments, plan replay and
   rankers do not label compare rows)
 - Constraints: C1 ok; C2 ok; C3 ok (engine reseeds offline); C4 ok; C5 ok; C6 ok
@@ -961,7 +961,7 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
   matches the answer key exactly; unknown-cost attempts make the cell an upper bound, labelled as such; two runs give
   byte-identical JSON; mock and replay attempts stay at 0 USD and are labelled.
 - Size: M (parts: attribution join and report type, CLI and view surface, fixture test; about 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: backlog proposal (first raised for Round 7)
 - Dedup: inspected R6-043, R6-045, R6-063, R6-092, R6-096 -> new (per-call export and offline anytime curves exist;
   spend per approved output does not)
 - Constraints: C1 ok; C2 ok; C3 ok (accounting in Qt-free workspace code); C4 ok (no connection); C5 ok; C6 ok (synthetic fixture)
@@ -1222,8 +1222,8 @@ locator in the cached full text, a code gap was found at a real path:line and an
 
 ## Engineering handoff
 
-Top 8 by score, as Round 7 backlog task briefs, ready for the research lead to send to the engineering session.
-Placement stays a proposal until the owner starts Round 7. Every brief is offline and agent-completable.
+Top 8 by score, as backlog task briefs (first raised for Round 7), ready for the research lead to send to the engineering session.
+Placement was a proposal until the owner started Round 7; each brief now stays a backlog proposal. Every brief is offline and agent-completable.
 
 ### 1. OPP-01 (score 3.00)
 Task: Minimal conflict sets for infeasible musical constraint requests (QuickXplain over engine constraints)
@@ -1238,7 +1238,7 @@ Task: Minimal conflict sets for infeasible musical constraint requests (QuickXpl
 - Acceptance test: core.r7_conflict_set on 150 planted infeasible problems: 100% of sets infeasible and irreducible,
   equal to the unique planted conflict in 100%, each relaxation alone restores feasibility, under 1 s with up to 64
   constraints; feasible-problem goldens unchanged.
-- Size: M. Suggested placement: Round 7 backlog proposal.
+- Size: M. Suggested placement: backlog proposal (first raised for Round 7).
 
 ### 2. OPP-02 (score 2.85)
 Task: Harmony-relative abstract melody for MGL themes (chord, colour, approach and scale categories realised by the solver)
@@ -1253,13 +1253,13 @@ Task: Harmony-relative abstract melody for MGL themes (chord, colour, approach a
   100% of C slots are chord tones, 100% of A slots resolve, 0 leaps beyond the limit; chord fit >= 0.9 on two
   progressions; existing documents keep their hashes.
 - Size: L (parts: grammar and schema, 3 h; realisation and decompile, 3 h; lint, guide, examples, 1 h).
-  Suggested placement: Round 7 backlog proposal.
+  Suggested placement: backlog proposal (first raised for Round 7).
 
 ### 3. OPP-03 (score 2.85)
 Task: Similarity-banded motif development plans across sections and album tracks
 - Finding: DEVELOPMENT transforms every second statement with one fixed transform and the album bible has no motif
-  plan, while red-team works show models copy or mistime themes. Round 6 measures development after the fact but
-  never plans it.
+  plan, while red-team works show models copy or mistime themes. Round 6 measured development after the fact but
+  never planned it.
 - Evidence: bhandari2024-motifs-W4395093993 (Sec 5, red-team); doi:10.1109/tmm.2022.3161851 (Sec VII);
   zhou2024-can-W4401306660 (Sec 1, red-team); doi:10.14746/ism.2021.21.4 (p.5); code `src/mgl/compiler.cpp:464`,
   `include/midigenesis/composer/album.h:70`.
@@ -1269,7 +1269,7 @@ Task: Similarity-banded motif development plans across sections and album tracks
 - Acceptance test: core.r7_develop_bands and core.r7_album_motif_plan: >= 90% of planned occurrences inside their
   band over 40 plans x 5 seeds, 0 silent misses, baseline hit rate reported; motif map finds >= 90% of planned cells.
 - Size: L (parts: syntax and band realisation, 3 h; album plan, 2 h; example and tests, 1 h).
-  Suggested placement: Round 7 backlog proposal.
+  Suggested placement: backlog proposal (first raised for Round 7).
 
 ### 4. OPP-04 (score 2.85)
 Task: Measure-then-claim contract for role results and critic diffs
@@ -1284,7 +1284,7 @@ Task: Measure-then-claim contract for role results and critic diffs
 - Acceptance test: 40 planted mock results (20 truthful, 20 with one false claim) labelled exactly as the answer key
   (0 false met, 0 false missed); unmeasurable claims counted; a fully missed result is never shown as done.
 - Size: L (parts: vocabulary, schema and measurement, 3 h; view labels, status and audit counters, 3 h).
-  Suggested placement: Round 7 backlog proposal.
+  Suggested placement: backlog proposal (first raised for Round 7).
 
 ### 5. OPP-05 (score 2.85)
 Task: Held-out audit metrics withheld from every optimising loop, with a gap report
@@ -1298,8 +1298,8 @@ Task: Held-out audit metrics withheld from every optimising loop, with a gap rep
 - Acceptance test: governance census finds 0 audit ids reachable from role subsets and loop objectives; a mock
   request for an audit id gets mcp.evaluate.withheld; studio analyze still lists all metrics; gap report complete and
   byte-identical on rerun; audit-set hash matches.
-- Size: L (parts: card field, audit set and filtering, 3 h; gap report, 3 h). Suggested placement: Round 7 backlog
-  proposal.
+- Size: L (parts: card field, audit set and filtering, 3 h; gap report, 3 h). Suggested placement: backlog
+  proposal (first raised for Round 7).
 
 ### 6. OPP-06 (score 2.65)
 Task: Phrase and section structure by minimum description length, scored against the plan
@@ -1313,8 +1313,8 @@ Task: Phrase and section structure by minimum description length, scored against
   studio analyze and score.sections.
 - Acceptance test: 50 seeded songs per planted form: labelling equal up to renaming in >= 45 of 50, boundary F 1.0 on
   exact repeats, no repeated letter in >= 45 of 50 through-composed songs, label F matches a reference within 1e-12.
-- Size: L (parts: search and selection, 3 h; agreement scores and exposure, 3 h). Suggested placement: Round 7
-  backlog proposal.
+- Size: L (parts: search and selection, 3 h; agreement scores and exposure, 3 h). Suggested placement: backlog proposal
+  (first raised for Round 7).
 
 ### 7. OPP-07 (score 2.65)
 Task: Set-versus-set comparison that states its sample size and what it can detect
@@ -1328,8 +1328,8 @@ Task: Set-versus-set comparison that states its sample size and what it can dete
   shuffled-pairing control for cross-part metrics; n always printed; never labels a single song.
 - Acceptance test: same-engine seed batches give p >= 0.05 in >= 93 of 100 splits; planted 50% contraction detected in
   >= 80 of 100 at n = 24; overlap of a set with itself is 1 within 1e-9; schema test fails without n.
-- Size: L (parts: statistics in mg_core, 3 h; sensitivity profile and command, 3 h). Suggested placement: Round 7
-  backlog proposal.
+- Size: L (parts: statistics in mg_core, 3 h; sensitivity profile and command, 3 h). Suggested placement: backlog proposal
+  (first raised for Round 7).
 
 ### 8. OPP-08 (score 2.65)
 Task: Note-level authorship ledger per track and section, in the studio and the export
@@ -1344,4 +1344,4 @@ Task: Note-level authorship ledger per track and section, in the studio and the 
 - Acceptance test: a scripted history fixture gives the answer-key label for 100% of notes; shares sum to 1 within
   1e-9; mock and replay notes never labelled as a model; byte-identical output; planted secret and prompt text absent
   from the sidecar.
-- Size: L (parts: core attribution, CLI and sidecar, overlay; each M). Suggested placement: Round 7 backlog proposal.
+- Size: L (parts: core attribution, CLI and sidecar, overlay; each M). Suggested placement: backlog proposal (first raised for Round 7).

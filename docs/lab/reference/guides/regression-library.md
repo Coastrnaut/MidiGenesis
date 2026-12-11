@@ -35,7 +35,7 @@ source-map entries); a short synthwave song (`intro:4,verse:8,chorus:8,outro:4`,
 mutations on `good.reference` (seed 288, substream per mutation); a section crossover of the two repetition cases;
 a small evolution run (population 4, 2 generations, seed 288, pitch-72 landscape).
 
-By reference (read, never copied or re-pinned): round-1 songs `progressive_trance/2026`, `ambient/7`, `jazz/99`
+By reference (read, never copied or re-pinned): baseline songs `progressive_trance/2026`, `ambient/7`, `jazz/99`
 against `docs/lab/engineering/benchmarks/round1-baseline.json` (hash and notes per role), and five catalog strategies against
 `docs/catalog/fixtures.json`. A missing file or entry fails the check.
 
