@@ -1,113 +1,75 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Rename round fixture folders
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `specs/r8-1187-1196` (spec folder `specs/1187-mg-1187-rename-round-fixture-folders`) | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1187-mg-1187-rename-round-fixture-folders/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Classify every round-named fixture folder under `tests/fixtures/` as `pinned` or `move` (table in research.md R1).
+`tests/fixtures/r6` is pinned (registration path, its own hash manifest, frozen experiment readers) and stays
+untouched, named in a new fixture index `tests/fixtures/README.md`. The eleven sub-folders of `r7`, `r8` and `round5`
+and the eight other round-named entries directly under `tests/fixtures/` move with `git mv` to purpose names, one
+move-only commit per old top folder, then one commit repoints every live reader (test CMake and code, tools, scripts,
+live engineering docs, pins-manifest path rules). Rows go to the shared path map, the `tests` ratchet row is lowered.
+No content hash, test name or recorded file changes.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: file moves plus reader edits in CMake, C++ test code, Python experiment scripts and Markdown (no product code)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-1184 inventory and word lists, MG-1185 check and ratchet, MG-1035 fixture layout (names follow it where one fits)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: `docs/lab/history-words/engineering-path-map.tsv` (append-only), `engineering-allow-list.tsv` (one row for `tests/fixtures/r6`), `engineering-ratchet.tsv` (`tests` row lowered)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `ctest -N` name lists before and after (identical); content hash lists of moved and pinned files (identical); targeted tests of every area with a changed reader; `governance.no_round_wording`; `mg_ledger validate` and `registration-unchanged`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS CI read the same paths
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: repository rename
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: N/A
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: registration paths, the ledger, gated spec folders, dated docs/lab records and research-owned docs untouched; holdout paths pruned from every walk; `tests/fixtures/r6` unchanged byte for byte
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 264 moved files in 19 entries (398 in the four folders minus 173 pinned in r6 = 225, plus 39 in the eight siblings); about 70 reader files (research R2)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| II Deterministic | PASS | content hashes and test list identical before and after |
+| V Test-first evidence | PASS | before lists captured in `evidence/` ahead of the first move |
+| VII Provenance | PASS | old paths resolve through the append-only map; registration and records untouched |
+| Qt-free core | PASS | no src/ change |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1187-mg-1187-rename-round-fixture-folders/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/fixture-moves.md
+├── evidence/ (before and after lists, written at implement)
+└── tasks.md
+
+tests/fixtures/<19 purpose-named entries>     (moved)
+tests/fixtures/r6/                            (pinned, untouched)
+tests/fixtures/README.md                      (new fixture index with the pinned-folder line)
+tests/**, tools/evidence, tools/repo_check, scripts/experiments (live readers repointed)
+tests/fixtures/pins-manifest.json             (path rules only; hash values untouched)
+docs/lab/history-words/engineering-{path-map,allow-list,ratchet}.tsv
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: moved entries sit directly under `tests/fixtures/` with purpose names (research R1).
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Phase outputs
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/fixture-moves.md](contracts/fixture-moves.md), [quickstart.md](quickstart.md)
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Post-design Constitution Check
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.

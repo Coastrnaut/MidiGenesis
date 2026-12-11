@@ -32,10 +32,9 @@ deviation logs name it, and frozen experiment entries read it.
 Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
 
 - Q: Is `tests/fixtures/r6` moved? → A: No. It is pinned: a registration path names it, its `manifest.json` hashes
-  every file and frozen experiment entries read it by path. It stays in place with a pointer README note and an
-  allow-list row (reason `registration path`); only its README gains the pointer text, and the README is not one of
-  the hashed inputs (the plan confirms this against `manifest.json` before editing; if it is hashed, the pointer goes
-  in a new sibling file instead).
+  every file (its README included) and frozen experiment entries read it by path. Nothing inside it is edited or
+  added; it gets an allow-list row (reason `registration path`) and its pointer lives outside it, in the fixture index
+  `tests/fixtures/README.md`.
 - Q: What counts as "pinned" for a sub-folder of r7, r8 or round5? → A: A folder is pinned when any file in it is
   named, by path, in a registration path (read from mg_ledger, never edited), in a tracked `*frozen.json`, in a hash
   list that records the path together with the hash (for example `sealed.sha256`), or in a gated spec folder's
@@ -96,8 +95,8 @@ the frozen record.
 **Acceptance Scenarios**:
 
 1. **Given** `mg_ledger registration-unchanged --base <before>`, **When** it runs on the change, **Then** it passes.
-2. **Given** each pinned folder, **When** a reader opens it, **Then** a pointer (README text or sibling note) names
-   the reason it stays and is covered by an allow-list row with that reason.
+2. **Given** each pinned folder, **When** a reader opens the fixture index `tests/fixtures/README.md`, **Then** a line
+   names the folder and the reason it stays, and an allow-list row with that reason covers it.
 
 ---
 
@@ -117,6 +116,8 @@ recorded files are not rewritten.
 
 ### Edge Cases
 
+- Eight more round-named entries sit directly under `tests/fixtures/` (39 files, listed in FR-001). The acceptance
+  asks for 0 live matches in the area, so they are in scope too (plan research R1, found during planning).
 - The scope line says 404 files; the measurement gives 398. 398 is used; the plan recounts on the base it starts from.
 - `tests/fixtures/r6/holdout/` holds only the sealed-set hash file; it is pinned and is never opened, moved or
   searched (holdout paths are pruned from every walk).
@@ -135,7 +136,9 @@ recorded files are not rewritten.
 
 ### Functional Requirements
 
-- **FR-001**: The plan MUST classify every sub-folder of the four folders as `pinned` or `move` by the pin rule of the
+- **FR-001**: The plan MUST classify every sub-folder of the four folders, and each of the eight other round-named
+  entries directly under `tests/fixtures/` (`r6_adherence`, `r6_campaign_guard.json`, `r6_decompile_overlap`,
+  `r6_export`, `r6_registry_report`, `r6_screen`, `r6_style_bands`, `round5_journeys`; 39 files), as `pinned` or `move` by the pin rule of the
   Clarifications and write the result as a table (folder, class, reason, new name) in its research file;
   `tests/fixtures/r6` MUST be `pinned`.
 - **FR-002**: Every `move` folder MUST be moved with a history-preserving move (`git mv`) to its purpose name under
@@ -145,9 +148,10 @@ recorded files are not rewritten.
   tools (`tools/evidence`, `tools/repo_check`), live scripts, live engineering docs and the path rules of
   `tests/fixtures/pins-manifest.json`. Dated docs/lab records, research-owned docs, the ledger, gate manifests and
   gated spec folders MUST NOT be edited.
-- **FR-004**: Each `pinned` folder MUST stay in place with every pinned byte unchanged, and MUST carry a pointer (one
-  short README paragraph, or a sibling `POINTER.md` when the README is itself pinned) plus an allow-list row in
-  engineering's shared allow-list file with the reason from MG-1184's reason list.
+- **FR-004**: Each `pinned` folder MUST stay in place with no file inside it edited, added or removed, and MUST be
+  named in the fixture index `tests/fixtures/README.md` (one line each: folder, why it keeps its name, where the
+  plain-named fixtures are) plus an allow-list row in engineering's shared allow-list file with the reason from
+  MG-1184's reason list.
 - **FR-005**: The set of registered CTest names MUST be unchanged: `ctest -N` count old = new and the sorted name
   lists identical.
 - **FR-006**: The blob hash of every moved file MUST be unchanged (compared by content, before and after), and every
