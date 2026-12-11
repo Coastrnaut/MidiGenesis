@@ -1,4 +1,4 @@
-# Round 5 scripted journeys (MG-641). Included from tests/CMakeLists.txt. Every journey uses labelled SCRIPTED MOCK
+# Scripted journeys (MG-641). Included from tests/CMakeLists.txt. Every journey uses labelled SCRIPTED MOCK
 # providers only (no network, no provider, no spend) and compares its record with a committed oracle under
 # tests/fixtures/round5_journeys/oracles (regenerate: see specs/641-mg-641-round-5-scripted-journeys/quickstart.md).
 

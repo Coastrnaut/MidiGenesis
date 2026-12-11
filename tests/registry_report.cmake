@@ -1,4 +1,4 @@
-# Round 6 registry-wide metric report engine and seed variance (MG-667, R6-005). Included from tests/CMakeLists.txt.
+# Registry-wide metric report engine and seed variance (MG-667). Included from tests/CMakeLists.txt.
 # core.r6_registry_report: Qt-free, every preset; count == registry size on every metric reference fixture and an empty
 # song, unknown values null (never 0), and no host source under src/cli, src/cli_ws or src/mcp evaluates the whole
 # registry outside the engine (planted negative self-check).

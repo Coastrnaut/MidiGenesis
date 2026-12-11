@@ -1,4 +1,4 @@
-# Round 4 documentation and learning (MG-603 first-run guided tour). Included from tests/CMakeLists.txt. The Qt-free
+# AI-first documentation and learning (MG-603 first-run guided tour). Included from tests/CMakeLists.txt. The Qt-free
 # check links only mg_core and runs in every preset including core-only.
 
 # MG-603: guided tour rules (steps, per-user state codec, offer and transition rules, step navigation).

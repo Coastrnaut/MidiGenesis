@@ -1,4 +1,4 @@
-# MG-671 (R6-012) recurrence ceilings and guards on campaigns. Included from tests/CMakeLists.txt. Both checks are
+# MG-671 recurrence ceilings and guards on campaigns. Included from tests/CMakeLists.txt. Both checks are
 # Qt-free. core.r6_recurrence_ceiling: the exact-recurrence measure, the ceiling verdict, theme parsing and the
 # configuration hashes (midigenesis/evolution/campaign_guards.h). core.r6_campaign_guards: seeded plain and staged
 # campaigns with a ceiling, guard on and off. cli.r6_campaign_guard_flag lives in tests/cli/CMakeLists.txt.

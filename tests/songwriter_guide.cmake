@@ -1,4 +1,4 @@
-# Round 5 MG-628 songwriter guide in role prompts. Included from tests/CMakeLists.txt. The Qt-free check links only
+# MG-628 Songwriter guide in role prompts. Included from tests/CMakeLists.txt. The Qt-free check links only
 # mg_core and runs in every preset including core-only (recording mock providers only); the A/B protocol checker is a
 # mg_repo_check subcommand.
 

@@ -1,4 +1,4 @@
-# Round 4 AI-first studio: online-offer default policy (MG-585) and start screen (MG-586). Included from
+# AI-first studio: online-offer default policy (MG-585) and start screen (MG-586). Included from
 # tests/CMakeLists.txt. Qt-free checks link only mg_core and run in every preset including core-only.
 
 # MG-585: online-offer default policy (no contact before acceptance, announced fallback, no automatic switch or resend).
@@ -25,7 +25,7 @@ if(TEST test_start_screen)
     set_tests_properties(test_start_screen PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 endif()
 
-# Round 4 integration (follow-up of MG-586, MG-590, MG-592): the real connection wiring end to end with labelled mocks
+# AI-first integration (follow-up of MG-586, MG-590, MG-592): the real connection wiring end to end with labelled mocks
 # (scripted models list, scripted adapter behind the real factory chain, mock loopback servers on random ports).
 # Starts studio windows over on-disk song workspaces: serial.
 if(TEST test_ai_connection_e2e)

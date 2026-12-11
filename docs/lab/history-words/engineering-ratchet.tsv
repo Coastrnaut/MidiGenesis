@@ -24,7 +24,7 @@ resources	18	0
 scripts	618	0
 specs	0	0
 src	779	0
-tests	293	22
+tests	227	0
 tests/ai	75	2
 tests/album	13	0
 tests/analysis	2	0
@@ -39,7 +39,7 @@ tests/evolution	1	0
 tests/export	14	0
 tests/fixtures	4225	458
 tests/generators	6	0
-tests/governance	2422	121
+tests/governance	2420	121
 tests/gui	59	2
 tests/harness	93	0
 tests/journeys	17	4
@@ -55,7 +55,7 @@ tests/r7	231	70
 tests/r8	6	1
 tests/regression	4	0
 tests/reliability	76	1
-tests/repo_check	714	103
+tests/repo_check	712	103
 tests/scripts	79	4
 tests/support	5	1
 tests/theory	72	3

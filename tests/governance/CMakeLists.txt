@@ -413,8 +413,8 @@ if(Python3_FOUND)
     # MG-258+: oracle.metric_families moved to tests/oracles/CMakeLists.txt (C++ oracle, MG-843).
     # MG-273, MG-274, MG-285, MG-287: oracle.metric_calibration, oracle.multiobjective_ranking, oracle.study_statistics
     # and oracle.validity_statistics moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).
-    # Round 3 UX/design document checks (MG-309..MG-313).
-    include("${CMAKE_CURRENT_SOURCE_DIR}/round3_ux.cmake")
+    # Studio 2.0 UX/design document checks (MG-309..MG-313).
+    include("${CMAKE_CURRENT_SOURCE_DIR}/ux_design_checks.cmake")
     # Round 3 research review gate (MG-316) research.review_gate(_negative): mg_repo_check research-review,
     # tests/repo_check/batches/r6-278.cmake (MG-854).
     # Round 3 documentation guides (MG-575..MG-577): moved to tests/repo_check/batches/r6-273.cmake (mg_repo_check

@@ -1,4 +1,4 @@
-# Round 4 AI song flow (MG-592, MG-593). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and run in
+# AI song flow (MG-592, MG-593). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and run in
 # every preset including core-only; the Qt flow test lives in tests/gui (globbed) and is marked serial here.
 
 # MG-593: LLM planning in song sessions (write-ahead request, one repair turn, refusal reasons, provenance, visible

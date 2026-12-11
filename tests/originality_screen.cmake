@@ -1,4 +1,4 @@
-# MG-669 (R6-008) originality screen. Included from tests/CMakeLists.txt. Both checks are Qt-free and run in every preset
+# MG-669 originality screen. Included from tests/CMakeLists.txt. Both checks are Qt-free and run in every preset
 # including core-only. core.r6_screen: the report builder (midigenesis/analysis/originality_screen.h) on planted
 # melodies and the opt-in bundle file originality_screen.json. mcp.r6_screen: the read-only MCP tool score.screen (links
 # mg_mcp). cli.r6_studio_screen lives in tests/cli/CMakeLists.txt.

@@ -1,4 +1,4 @@
-# Round 5 owner preference loop (MG-632). Included from tests/CMakeLists.txt. The Qt-free check links only mg_core and
+# Owner preference loop (MG-632). Included from tests/CMakeLists.txt. The Qt-free check links only mg_core and
 # runs in every preset including core-only; the CLI tests use the offline `midigenesis` executable on committed
 # synthetic fixtures (provenance synthetic-test, placeholder clips; no one listened). Packages are written into the
 # build tree only.

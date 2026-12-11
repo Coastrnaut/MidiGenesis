@@ -1,4 +1,4 @@
-# Round 5 MG-624 refused plan retention. Included from tests/CMakeLists.txt. The Qt-free check links only mg_core and
+# MG-624 Refused plan retention. Included from tests/CMakeLists.txt. The Qt-free check links only mg_core and
 # runs in every preset including core-only; the archive test uses the real SQLite store; the GUI test (tests/gui glob)
 # opens a song workspace folder and runs serially.
 

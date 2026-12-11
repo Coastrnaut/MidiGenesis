@@ -1,4 +1,4 @@
-# Round 5 provider batch campaigns (MG-633). Included from tests/CMakeLists.txt. The Qt-free check links only mg_core
+# Provider batch campaigns (MG-633). Included from tests/CMakeLists.txt. The Qt-free check links only mg_core
 # and runs in every preset including core-only; every provider is a scripted mock (isMock true), never a model.
 
 mg_test_program(mg_core_tests batch_campaign_check core_standalone/batch_campaign_check.cpp)

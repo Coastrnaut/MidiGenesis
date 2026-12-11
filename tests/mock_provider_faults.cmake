@@ -1,4 +1,4 @@
-# Round 6 fault-injection decorator over the scripted mock provider (MG-656, R6-032). Included from tests/CMakeLists.txt.
+# Fault-injection decorator over the scripted mock provider (MG-656). Included from tests/CMakeLists.txt.
 # core.r6_mock_provider: Qt-free, every preset; each fault class on a fixed schedule over authored replies
 # (tests/r6/mock_llm), error/latency/cost records, mock labels (planted negatives), schedule refusals, factory.
 mg_test_program(mg_core_tests r6_mock_provider_check core_standalone/r6_mock_provider_check.cpp)

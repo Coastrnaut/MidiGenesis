@@ -1,6 +1,6 @@
-# Round 5 MG-640 song and album guide. Included from tests/CMakeLists.txt. The check reads the live catalogues of the
+# MG-640 Song and album guide. Included from tests/CMakeLists.txt. The check reads the live catalogues of the
 # built tools (CLI usage texts, tools/list of both MCP servers, the metric catalogue, the preset list), so it is
-# registered only where the Qt workspace tools exist (not in the Qt-free core preset). Batch R6-273 (MG-849): the tools
+# registered only where the Qt workspace tools exist (not in the Qt-free core preset). Batch MG-849: the tools
 # are started by tests/repo_check/r6-273/song_album_driver.cmake (cmake -P) and the guide is checked by
 # `mg_repo_check song-album-guide` (was scripts/song_album_guide_check.py); parity in tests/repo_check/parity/r6-273.json.
 # Note: PASS_REGULAR_EXPRESSION never contains a semicolon (CMake would split it into a list of alternatives).

@@ -1,4 +1,4 @@
-# Round 5 MG-625 prompt kit in the product. Included from tests/CMakeLists.txt. The Qt-free checks link only mg_core
+# MG-625 Prompt kit in the product. Included from tests/CMakeLists.txt. The Qt-free checks link only mg_core
 # and run in every preset including core-only (scripted mock providers only); the Qt body test is picked up by the
 # tests/qt glob; the A/B protocol checker is a mg_repo_check subcommand.
 

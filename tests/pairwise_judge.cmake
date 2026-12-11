@@ -1,4 +1,4 @@
-# Round 5 two-order pairwise LLM judge (MG-631). Included from tests/CMakeLists.txt. The Qt-free check links only
+# Two-order pairwise LLM judge (MG-631). Included from tests/CMakeLists.txt. The Qt-free check links only
 # mg_core and runs in every preset including core-only; the CLI tests use the offline `midigenesis` executable with
 # deterministic mock judges or recorded synthetic verdicts (never a model). The provider-chain QtTest lives in
 # tests/qt (globbed).

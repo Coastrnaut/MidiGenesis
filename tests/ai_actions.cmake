@@ -1,4 +1,4 @@
-# Round 4 AI song flow - contextual AI actions and the AI activity view (MG-594, MG-595).
+# AI song flow - contextual AI actions and the AI activity view (MG-594, MG-595).
 # Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and run in every preset including core-only; the
 # Qt tests live in tests/gui (globbed).
 

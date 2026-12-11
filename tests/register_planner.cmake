@@ -1,4 +1,4 @@
-# Round 5 MG-638 whole-mix register planner. Included from tests/CMakeLists.txt. The Qt-free check links only mg_core
+# MG-638 Whole-mix register planner. Included from tests/CMakeLists.txt. The Qt-free check links only mg_core
 # and runs in every preset including core-only; the CLI smoke tests run the Release/Debug `midigenesis` binary; the
 # studio dialog test is picked up by the tests/gui glob.
 

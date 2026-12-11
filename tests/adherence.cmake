@@ -1,4 +1,4 @@
-# MG-668 (R6-007) adherence instrument. Included from tests/CMakeLists.txt. Both checks are Qt-free and run in every
+# MG-668 adherence instrument. Included from tests/CMakeLists.txt. Both checks are Qt-free and run in every
 # preset including core-only. core.r6_adherence_planted: planted tempo, key, section-count and chord mismatches on the
 # frozen R6-004 fixture main-01 each fail on exactly their own field; the realised key is notes-only.
 # mcp.r6_evaluate_adherence: the read-only MCP tool evaluate.adherence with the new `plan` input (links mg_mcp).

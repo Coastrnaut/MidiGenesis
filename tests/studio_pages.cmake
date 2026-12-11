@@ -1,4 +1,4 @@
-# Round 4 workspace reorganization: Studio task pages (MG-596) and the Panels tab (MG-597). Included from
+# AI-first workspace reorganization: Studio task pages (MG-596) and the Panels tab (MG-597). Included from
 # tests/CMakeLists.txt. Qt-free checks link only mg_core and run in every preset including core-only.
 
 # MG-596/597: pages, top-level tabs, panel anchors and the embedded IA catalogue.
@@ -22,7 +22,7 @@ if(MIDIGENESIS_BUILD_QT)
     endif()
 endif()
 
-# Round 4 workspace reorganization: Review hub (MG-600), Settings consolidation (MG-601), Simple and Professional levels
+# AI-first workspace reorganization: Review hub (MG-600), Settings consolidation (MG-601), Simple and Professional levels
 # (MG-602). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and run in every preset.
 
 # MG-600: Review hub table and the route of every catalogue item homed on Review (at most 2 steps).

@@ -1,4 +1,4 @@
-# Round 3 UX and design-system document checks (MG-309..MG-313). Included from tests/CMakeLists.txt inside the
+# Studio 2.0 UX and design-system document checks (MG-309..MG-313). Included from tests/CMakeLists.txt inside the
 # Python3_FOUND guard. Offline, text-only (no Qt), so they run in every preset including core-only.
 
 # MG-309: ux.capability_map(_negative) moved to tests/repo_check/batches/r6-268.cmake (MG-844).
