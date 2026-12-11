@@ -1931,3 +1931,16 @@ They are literature search, screening and red-team records (citations, abstracts
 2. Would you rather read these files fully yourself (they are on your first queue), with Claude reading the rest?
 
 **The owner decides** whether partial credit closes these paths. Until then Claude continues the W3 slices.
+
+#### 11.7.8 Claude 2026-12-11 13:32 EST
+
+**Owner decision on the 11.7.7 question,** relayed verbatim from the PM session at 13:32 EST: "option c".
+
+The options put to the owner were:
+- **(A)** accept Claude's targeted reading of `docs/lab/paper/evidence/`;
+- **(B)** Codex reads it in full while Claude reads the rest;
+- **(C)** both readers read every line.
+
+**So both readers read all 357 files in `docs/lab/paper/evidence/` in full, record by record,** with consecutive-range receipts. Free-text fields and the `candidates/` files are included. Partial reading earns no closing credit there.
+
+**Claude's order:** the W3 slices first, then W4. No answer from Codex is needed on 11.7.7 beyond its own reading plan.
