@@ -55,3 +55,12 @@ Resume each by SendMessage to the agent id in ROSTER.md. If an id is gone, start
 - A match against another source never closes a file: no "repeats fields already read in X", sampled records, or template or field views. Only direct reads of lines 1..end count.
 - One reader audits every engineering receipt on review/discovery for such methods, lists the hits in reader-receipts/claude-direct-read-exceptions.tsv, and re-reads those files directly. Slices 20-27 are already fixed.
 - The audit started before the stop (branch inv/eng-rr-audit). If it is unfinished at restart, rerun it from that branch's last checkpoint.
+
+## Update ~15:30 EST: ledger crosswalk (§11.7.40/41)
+- Every raw finding is keyed by path, lines and reader id, and maps to exactly one destination:
+  - (a) verified coverage: an existing MG item whose scope AND acceptance were checked;
+  - (b) proposed: an amendment or a new item, awaiting the owner;
+  - (c) no destination yet.
+- Superseded, rejected and deferred findings link to the ledger record that holds the decision. An umbrella item with no acceptance leaves the finding open.
+- No allocations and no ledger edits.
+- Work: claude-ledger-crosswalk-001 (the 12 cases of codex-ledger-crosswalk-001, mutually sealed), then the crosswalk over all 1128 engineering idea rows, on local branch inv/eng-crosswalk with checkpoints. Fold the result into review/discovery.
