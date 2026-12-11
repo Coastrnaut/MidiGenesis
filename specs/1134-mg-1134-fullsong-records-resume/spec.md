@@ -61,7 +61,7 @@ refused before any chain is built.
 **Why this priority**: a paid study cell that is resumed with different settings, or that resends an uncertain request,
 is not the registered cell and may be paid twice.
 
-**Independent Test**: `fullsong.fsc_resume` (tests/qt/fs/fsc_resume.cpp), mock adapter only, both variants.
+**Independent Test**: `fullsong.fsc_resume` (tests/qt/fs/fsc_records.cpp, slot `resume`), mock adapter only, both variants.
 
 **Acceptance Scenarios**:
 
@@ -143,7 +143,7 @@ resumes once after a planted stop, keeps the song and writes the aligned record;
 before any paid cell.
 
 **Independent Test**: `fullsong.fsc_qualify_mock` (always runs) and `fullsong.fsc_qualify_local` (loopback; skipped with
-its skip code, never counted as passed, when no local server answers).
+its skip code, never counted as passed, unless `MG1134_LOCAL_QUALIFY=1` is set and a local server answers).
 
 **Acceptance Scenarios**:
 
@@ -152,8 +152,9 @@ its skip code, never counted as passed, when no local server answers).
 2. **Given** a reachable LM Studio server on 127.0.0.1, **When** the local qualification runs, **Then** it uses
    `--provider local`, every request goes to the loopback host, the song is kept, and a resume after a planted stop sends
    no request twice.
-3. **Given** no reachable local server, **When** the local qualification runs, **Then** it exits with the test's skip code
-   and prints why; the test is reported skipped, not passed.
+3. **Given** no reachable local server, or `MG1134_LOCAL_QUALIFY` not set to 1, **When** the local qualification runs,
+   **Then** it exits with the test's skip code and prints why; the test is reported skipped, not passed (gates and agents
+   never drive a local model that another lane may be using).
 
 ### Edge Cases
 
