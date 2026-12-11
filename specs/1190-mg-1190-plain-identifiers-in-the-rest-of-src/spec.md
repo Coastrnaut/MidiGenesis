@@ -26,6 +26,24 @@ main" and the default build branch `round8/integ` in `src/cli/studio_listen.cpp`
 rounding helper `round4` in `src/orchestration/independent_critic.cpp` (other meaning: four decimals). No CLI command
 name, option name or MCP tool name carries a round word.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where do the before and after command-name lists come from? → A: The studio registration table as printed into
+  the command catalog page (`docs/lab/reference/cli/command-catalog.md`, command and option columns), the top-level
+  `midigenesis --help` command list, and the MCP tool names the MCP server lists; all three are captured before the
+  first edit and after the last, sorted, into `commands-before.txt` and `commands-after.txt`.
+- Q: Do the CMake files under `src/` belong to this feature or to MG-1192? → A: To this feature: `src/CMakeLists.txt`,
+  `src/cli_ws/CMakeLists.txt`, `src/cli/studio/studio_sources.cmake` and any other CMake file under `src/`; MG-1192
+  keeps `cmake/`, the root `CMakeLists.txt`, presets and workflows.
+- Q: Does changing help text break anything recorded? → A: Help text is not persisted; only the generated catalog page
+  repeats it, and that page is regenerated in the same change (FR-003). No recorded run reads help text.
+- Q: How are Qt GUI tests run for the targeted check? → A: With `QT_QPA_PLATFORM=offscreen` and a timeout, as every
+  GUI test of this repository; GUI binaries are never started on screen.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are engineers reading the CLI, MCP, workspace and studio code, people reading command help, and scripts and
@@ -86,7 +104,8 @@ keep their bytes; a rename of any of them needs a versioned migration that still
 ### Functional Requirements
 
 - **FR-001**: The area MUST be every tracked file under the `src/` folders listed in Input (all of `src/` except
-  MG-1189's seven core folders).
+  MG-1189's seven core folders), including the CMake files under `src/` (`src/CMakeLists.txt`, `src/cli_ws/CMakeLists.txt`,
+  `src/cli/studio/studio_sources.cmake`).
 - **FR-002**: The rules of MG-1189 MUST apply unchanged: identifiers with a round word renamed with every user and no
   alias; history comments reworded keeping the MG id; round-prefixed plan ids dropped beside an MG id, else kept as
   `plan-id`; persisted strings kept or migrated with a versioned migration and a load test; test-name and dated-path
@@ -107,6 +126,9 @@ keep their bytes; a rename of any of them needs a versioned migration that still
   `summary-after.txt` and `kept-lines.tsv` (`path line reason owner`); before files are taken before the first edit.
 - **FR-009**: After the change the area's live lines MUST equal the kept-lines rows not marked `other-meaning`, and the
   touched ratchet rows MUST be lowered with `--lower-ratchet`.
+
+- **FR-010**: GUI tests in the targeted run MUST use `QT_QPA_PLATFORM=offscreen` with a timeout; the command lists
+  of FR-008 MUST come from the catalog page, `midigenesis --help` and the MCP tool list, sorted.
 
 ### Key Entities
 
