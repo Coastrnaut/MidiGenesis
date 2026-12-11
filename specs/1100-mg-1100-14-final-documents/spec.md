@@ -18,6 +18,25 @@ candidate). Owner 2026-12-10 (CLAUDE.md): the documentation system is parked unt
 its features are specified now, never deleted, and this spec folder is a protected parked source (MG-1099 amendment
 002). Files: the new manual volumes, README.md text, and the test READMEs folded into the testing volume.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: Where do the new volumes live? → A: Flat under `docs/`: `user-guide.md`, `composer-guide.md`, `reference.md`,
+  `engineering.md`, `testing.md`, `history.md`, `samples.md`, `research-guide.md`; the reserve slot, if used, also sits
+  in `docs/`.
+- Q: How does the check know which code blocks are commands? → A: Fenced blocks tagged `sh` or `powershell` are
+  commands and are run; example output uses `text` and is never run; MGL examples use `mgl` and are validated, not run.
+- Q: How many volumes are planned against the cap of 9? → A: 8 named volumes plus 1 reserve slot (MG-1099 planning
+  case range 8-11 trimmed to the cap); the reserve is used only with a recorded lead reason.
+- Q: What happens to the volumes if the parked documentation system (manual) is later approved? → A: Nothing in this
+  feature: the volumes are plain Markdown that a later owner-approved manual can read in place; no generator, needs or
+  MyST markup is added now.
+- Q: Which offline environment runs the command blocks? → A: The qualified candidate's Release binaries under the
+  offline probe (`mg_repo_check offline-probe watch`), on a temporary clean profile, with no key and no network.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are: a first-time musician who wants an offline song and a MIDI file; a composer who wants recipes and
@@ -133,11 +152,14 @@ feature; a planted publication claim fails.
 - **FR-002**: MG-1100 MUST add at most 9 new documentation files (MG-1099 count record section 9), so that the total
   stays at most 39; README.md, CONTRIBUTING.md, THIRD_PARTY_NOTICES.md and research's own files are edited or
   referenced, not added.
-- **FR-003**: The new volumes MUST be: user guide, composer guide, reference, engineering guide, testing volume,
-  history, samples guide, research guide, and one reserve slot used only when another volume would exceed a readable
+- **FR-003**: The new volumes MUST be `docs/user-guide.md`, `docs/composer-guide.md`, `docs/reference.md`,
+  `docs/engineering.md`, `docs/testing.md`, `docs/history.md`, `docs/samples.md` and `docs/research-guide.md`, plus one
+  reserve slot in `docs/` used only when another volume would exceed a readable
   size; the reserve stays unused unless the lead records why.
-- **FR-004**: Every command block in README.md, the user guide, the composer guide, the reference and the engineering
-  guide MUST be runnable offline against the qualified candidate and MUST be checked by the documentation check
+- **FR-004**: Every fenced block tagged `sh` or `powershell` (`text` blocks are output and never run; `mgl` blocks
+  are validated) in README.md, the user guide, the composer guide, the reference and the engineering
+  guide MUST be runnable offline (offline probe, clean profile, no key) against the qualified candidate's Release
+  binaries and MUST be checked by the documentation check
   (MG-1053 count and link checks plus the command checks of this feature).
 - **FR-005**: Every composer example MUST state MidiGenesis version, seed and steps and print the resulting MIDI
   digest; a quality label MUST cite a MG-1097 qualification row or be removed.
