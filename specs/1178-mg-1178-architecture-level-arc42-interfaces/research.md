@@ -1,7 +1,7 @@
 # Research: Architecture level
 
 ## R1. arc42 skeleton, not template text
-- Decision: use the eleven arc42 section names in order; write our own content.
+- Decision: use the twelve arc42 section names in order; write our own content.
 - Rationale: arc42 gives a familiar map; its template licence differs from authored content (steer 11.8.3).
 
 ## R2. Interface list without building the product in docs CI

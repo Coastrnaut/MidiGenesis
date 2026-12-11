@@ -134,18 +134,27 @@ passes.
   handle credentials, consent, outbound connections, spend, file writes outside the project or MIDI timing arithmetic
   MUST be `high`; a `high` component MUST be refined by at
   least one detailed-design record (`risk-design` otherwise); `low` and `medium` components need none.
-- **FR-005**: The architecture page `manual/architecture/architecture.md` MUST hold the arc42 section headings in order; an empty section MUST say "not yet
-  written".
+- **FR-005**: The architecture page `manual/architecture/architecture.md` MUST hold the twelve arc42 section headings in
+  this order: introduction and goals, constraints, context and scope, solution strategy, building block view, runtime
+  view, deployment view, cross-cutting concepts, architecture decisions, quality requirements, risks and technical debt,
+  and glossary (twelve headings, as arc42 numbers them); a missing or misordered heading fails with `arc42-order`; an empty section MUST
+  say "not yet written".
 - **FR-006**: Architecture decisions MUST be `decision` records with context, decision, consequences and status
-  (`proposed`, `accepted`, `superseded`); a superseded decision keeps its id and is linked by `supersedes`.
+  (`proposed`, `accepted`, `superseded`); a superseded decision keeps its id and is linked by `supersedes`; a decision missing a field or with another status word fails with
+  `decision-fields`.
 - **FR-007**: The rule check MUST report counts: pilot requirements, mapped, gaps, components, interfaces, high-risk
-  components, detailed-design records, decisions.
+  components, detailed-design records, decisions; the rule check over the architecture page and interface table MUST
+  finish in under 5 seconds for the pilot.
 - **FR-008**: Each wave (1 for the pilot, 4 for each later subsystem) MUST reach 0 `req-unmapped` findings for its
-  subsystem before that wave is accepted.
-- **FR-009**: The feature MUST NOT change product code, tests, build files, `specs/` or the ledgers, and no product build,
-  test or runtime reads the architecture.
-- **FR-010**: The feature MUST ship planted fixtures: an unmapped requirement, a stale gap, a component without
-  interfaces, an unknown interface, a high-risk component without detailed design, a decision missing consequences.
+  subsystem before that wave is accepted; adding a later wave MUST NOT reopen or change the accepted records of earlier
+  waves (a changed earlier record is a new commit reviewed like any other and must still pass).
+- **FR-009**: The feature MUST NOT change product code, tests, build files, `specs/` or the ledgers; the docs job never
+  builds or runs the product; any path holding `holdout` is refused; no product build, test or runtime reads the
+  architecture.
+- **FR-010**: The feature MUST ship 6 planted fixtures, each failing with one named finding: an unmapped requirement
+  (`req-unmapped`), a stale gap (`gap-stale`), a component without interfaces and an unknown interface (each
+  `interface-unknown`), a high-risk component without detailed design (`risk-design`) and a decision missing consequences
+  (`decision-fields`).
 - **FR-011**: The feature MUST raise the metamodel to version 4 (the fields and rules of the clarifications) and extend
   the one rule check with `--interfaces FILE`; no second checker is written.
 
@@ -169,7 +178,9 @@ passes.
 
 ## Assumptions
 
-- Parked: starts after rc.2, the owner's unpark and MG-1177.
+- Parked: starts after rc.2 and the owner's unpark; predecessors MG-1171 (metamodel, rule check), MG-1172 (docs
+  command), MG-1173 (docs job), MG-1177 (pilot system requirements); MG-1168 supplies the `--list-commands` output used
+  for the hand refresh.
 - The pilot is the MG-1176 subsystem (MIDI input and output by default); Wave 4 repeats the work per subsystem.
 - The recorded interface list is refreshed by hand from existing tool output (MG-1168 `--list-commands` and the MCP
   tool list); no new product command is added for it, and the docs job never builds or runs the product.
