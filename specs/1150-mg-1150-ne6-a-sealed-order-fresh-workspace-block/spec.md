@@ -1,131 +1,151 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: NE6' a, sealed order, fresh workspace, block reservation
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/specs-batch2` (spec folder `specs/1150-mg-1150-ne6-a-sealed-order-fresh-workspace-block`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1150 (allocated in 155f0642d from the engineering allocation draft, steer.md 844e3741f §6 "NE6'", slices
+N1 and N2; research table row B4; priority P1; batch S2). Scope as drafted: "N1 sealed order file and fresh isolated
+workspace per cell; N2 pair and block reservation only through the MG-1079 journal API (no second journal)."
+Acceptance as drafted: `ne6.reserve_last_2u`: two concurrent drivers (zero sends) cannot both reserve the last 2U;
+sealed-order tamper refused; prior-cell planted candidate unreadable. Predecessors: MG-1079 (FR-002, one durable
+journal), MG-1127 (FS-A safe spend path and mock adapter), MG-1134 (FS-C records), MG-1027 (`runBounded` in
+mg_platform). Steer §9: until B2 closes, NE6' stays blocked for any send; this feature is zero-send only. Research
+inputs (research/paper, input files, not ledger edges): design v6.9
+(`docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md`) §11-§13 (sealed order, blocks of 10 pairs,
+block containment 20U / 16U, journal lock on process death), b103 part 1 §2.2 (one containment level, the block) and
+part 2 row "Workspace isolation (b101 M8)"; F0 receipt row 7 in `docs/lab/research-review-audit/rp-200/f0-receipt-review.md`;
+RP-202 fixture review rows 1-3 and 7 (`docs/lab/research-review-audit/rp-202/fixture-review.md`).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are the engineering lead, who runs the study's pair driver (NE6') later on a paid key, and the ST/RT money
+reviewers, who must see before any send that the driver follows one sealed order, isolates every cell and cannot
+reserve money outside the MG-1079 journal.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - The driver follows one sealed order file and refuses a tampered one (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+The driver reads the study's sealed order file (the random order of briefs, with arm orientation per pair, sealed by a
+sha256 recorded before the run). It runs pairs strictly in that order, in blocks of 10 pairs, and refuses to start if the
+file's sha256 differs from the sealed value or if any line was reordered, added or removed.
 
-[Describe this user journey in plain language]
+**Why this priority**: N1; design v6.9 §11 and m15 (one random sealed order, core = the first n_G briefs, blocks of 10);
+a tampered order could pick favourable briefs.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: on a synthetic sealed order, the driver's dry run lists pairs in file order; a planted one-byte
+change, a swapped line and a removed line are each refused before any cell starts.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a sealed order file and its recorded sha256, **When** the driver starts, **Then** it checks the hash and
+   runs pairs in file order, block by block.
+2. **Given** an order file with one changed byte, swapped lines or a removed line, **Then** the driver refuses with
+   "sealed order changed" and starts nothing.
+3. **Given** a restart after a stop, **Then** the driver resumes at the next unstarted pair of the same order, never
+   reorders or skips.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Every cell runs in a fresh, isolated workspace (Priority: P1)
 
-[Describe this user journey in plain language]
+Each cell (one brief in one arm) gets its own new, empty workspace folder whose empty listing is hashed and logged
+before start. Engine caches are per cell or cleared. Nothing a previous cell wrote can be read by the next.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: N1; b101 M8 workspace isolation; a prior cell's candidate leaking into the next cell would bias
+the comparison.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: a planted case where the previous cell's candidate file exists in a known location: the next
+cell cannot read it (the driver's file access for the cell is confined to its own workspace), and the per-cell log
+records the workspace path and the empty-listing hash.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a new cell, **When** it starts, **Then** its workspace is new and empty, and the log records its path and
+   the empty-listing hash.
+2. **Given** a planted candidate from the prior cell, **Then** the new cell cannot read it, and the test checks that no
+   byte of it appears in the new cell's inputs.
+3. **Given** a workspace that is not empty at start, **Then** the driver refuses the cell before any request.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Reservations go only through the MG-1079 journal, at the block (Priority: P1)
 
-[Describe this user journey in plain language]
+The driver reserves money only through the MG-1079 journal API: a block start reserves the block's amount (20U for core
+and extension blocks, 16U for the pilot block), and dispatch and settlement move amounts inside that block as the
+journal defines. There is no second journal, no private counter and no reservation path outside the API. Two drivers
+racing for the last reservable amount cannot both get it.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: N2; steer §6 NE6' and §9; F0 row 7 and RP-202 row 1 (competing processes).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `ne6.reserve_last_2u`: two driver processes (mock adapter, transport spy 0 sends) race on one
+journal whose headroom is exactly one reservation; exactly one reservation succeeds and the other refuses on the
+remaining headroom; the journal invariant holds after both.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a journal with headroom for exactly one reservation and two concurrent drivers, **When** both try to
+   reserve, **Then** exactly one succeeds, the other is refused with the journal's refusal code, and 0 sends happen.
+2. **Given** a driver build, **Then** a source and link check shows no money bookkeeping outside the MG-1079 API (no
+   second journal file, no private reserve counter).
+3. **Given** a block start one micro-USD short of the block amount, **Then** the block is refused before any cell
+   starts.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A quiet window is active: driver runs and tests do not start; the frozen bin-root, freeze worktree, reserve-build
+  binaries and MidiGenesis-out run folders are never read or written.
+- B2 still open (steer §9): the driver refuses any real send; only the mock adapter is allowed.
+- The order file is shorter than the core count: the driver runs what is there and reports the short count; it never
+  invents briefs.
+- Workspace creation fails (disk full, permission): the cell is refused before any request; no reservation moves.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The driver MUST read one sealed order file and refuse to start when its sha256 differs from the recorded
+  sealed value, naming "sealed order changed".
+- **FR-002**: The driver MUST run pairs in file order in blocks of 10 pairs (pilot block per design), resume after a
+  stop at the next unstarted pair, and never reorder, skip or add pairs.
+- **FR-003**: Every cell MUST run in a new, empty workspace whose path and empty-listing hash are logged before start;
+  a non-empty or uncreatable workspace MUST refuse the cell before any request.
+- **FR-004**: A cell MUST NOT be able to read any file written by another cell; engine caches MUST be per cell or
+  cleared before the cell starts.
+- **FR-005**: All money reservation, dispatch and settlement MUST go through the MG-1079 journal API; the driver MUST
+  keep no second journal or private counter.
+- **FR-006**: A block start MUST reserve the block amount through the journal and MUST be refused when the headroom is
+  short by any amount, before any cell of the block starts.
+- **FR-007**: Concurrent drivers on one journal MUST NOT together reserve more than the headroom.
+- **FR-008**: While B2 is open, the driver MUST refuse every real provider send; all tests MUST use the mock adapter
+  and the transport spy (0 sends) and read no key file.
+- **FR-009**: Driver runs and tests MUST NOT start during a quiet window and MUST NOT touch the frozen bin-root, the
+  freeze worktree, the reserve-build binaries or the MidiGenesis-out run folders.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Sealed order file**: the ordered list of pairs (brief, orientation) and its sealed sha256.
+- **Cell workspace**: the per-cell folder, its path and empty-listing hash.
+- **Block reservation**: the journal entry that reserves a block's amount.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 3 of 3 planted order tampers (byte change, swap, removal) are refused before any cell starts.
+- **SC-002**: The planted prior-cell candidate is unreadable in 100% of runs, and every cell log has a workspace path and
+  empty-listing hash.
+- **SC-003**: In the two-driver race, exactly 1 reservation succeeds in every repetition (at least 20 repetitions), with
+  0 sends.
+- **SC-004**: The block-start-one-micro-short fixture is refused; the journal invariant holds after every fixture.
+- **SC-005**: Existing MG-1079 and fullsong mock tests pass unchanged.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The journal API, its lock, refusal codes and invariant come from MG-1079 FR-002; this feature only calls it.
+- The mock adapter and transport spy come from MG-1127; cell records from MG-1134; child process launching and bounds
+  from MG-1027.
+- Kill and restart handling, own-PID tracking and the operator log are MG-1151.
+- The sealed order itself (brief pool, salt, seal) is produced by the study's custodian, not by this feature; the
+  tests use a synthetic order.
