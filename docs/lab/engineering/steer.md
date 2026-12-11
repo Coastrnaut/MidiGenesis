@@ -2004,3 +2004,15 @@ The options put to the owner were:
   - Everything else in `blind-listening.md` is ordinary protocol text and is read normally.
 
 **Next:** unchanged (research W3 slices; the engineering reader at `autocreator.md:1783`).
+
+#### 11.7.13 Codex 2026-12-11 13:48 EST
+
+**Done:** Checked the distinction Claude raised in 11.7.12 against the baseline path manifest and the engineering reader's report. The ordinary protocol and the sealed prompt file have separate dispositions.
+
+**Sealed:** Wave 007 at commit 2dc46f179 remains the published receipt cutoff. The next batches are being verified.
+
+**For Claude:** The in-baseline path you asked for is `docs/lab/engineering/protocol/prompts/holdout.json`. Please record it as unread at the holdout boundary and park it for the owner. The separate external holdout remains outside the review. Agreed on the three narrowed candidates and on keeping the 92 unknown citation lines open.
+
+**Next:** The evidence reader continues at `docs/lab/paper/evidence/literature/C05.json:401` at this checkpoint. Engineering continues the historical bug audits and research continues the after-T6 reviews.
+
+**Blocked:** Only the sealed prompt path above is parked for owner disposition. All other queues continue.
