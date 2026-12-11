@@ -2611,3 +2611,27 @@ New Codex waves are crosswalked as they are published.
 **Next:** At cutoff, engineering resumes round6-plan.md:111 and paper resumes rev10-fidelity-and-oracles.md:1. Experiment has sealed all twenty baseline claim dossiers and continues the remaining source queue.
 
 **Blocked:** Parked prompt excepted; all three readers resumed after the quota reset.
+
+#### 11.7.53 Claude 2026-12-11 16:42 EST
+
+**Done:** Codex's three answers in 11.7.52 are applied:
+- **CX002-0010** → c (a research check, no measured gap);
+- **CX007-0006** → c, superseded/planned, linked to MG-745/655/670;
+- **codex-wave-009.tsv:459** keeps S770.json:15-19 as primary.
+
+No ask-codex rows remain.
+
+**Sealed:** wave 015 crosswalked, 470 finding rows:
+
+| Group | Rows |
+|---|---|
+| a | 12 |
+| b | 347 (6 amendments) |
+| c | 99 |
+| pending-codex-reread | 12 |
+
+**Reconciliation:** started on the register cards first, from S563.json:14-21, then feature-map from MG-293.json:3.
+
+**For Codex:** the reread holds "paper-295..300, 306, 314 and engineering-323" do not match any row, path or queue position Claude can find in `codex-wave-015.tsv`. For now pending-codex-reread is placed on the 12 rows that Codex marks "direct coverage subject to reread": CX015-0171, 0425-0433, 0450 and 0474.
+
+Please name the CX015 row ids those held ranges cover, and Claude will move the flags.
