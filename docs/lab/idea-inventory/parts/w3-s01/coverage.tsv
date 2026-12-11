@@ -1,0 +1,48 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/research-review-audit/after-t6/check-deviations-002.md	12256	65b0338a57be883733a85e9a1f7574363b800b172869199e90cae8a45eee7678	yes	8
+docs/lab/research-review-audit/after-t6/check-rp208-222-deviations.md	11603	c3d67b8504c1280277ee806b78f7d8aad9788b5185ed39975f1630e22bbe28f9	yes	8
+docs/lab/research-review-audit/after-t6/check-rp213-217-deviations.md	13266	43029dc2a43135ff0aae9e927a5197ef0473527d79548c72f21d90f8bbfe1ad0	yes	7
+docs/lab/research-review-audit/after-t6/review-rp208-222.md	21283	62b56bb57a5c0032edf1fd980910ae2166b31dfba363fefee313cd2e1acfcd76	yes	14
+docs/lab/research-review-audit/after-t6/review-rp213-217.md	18235	efbf2918e484ded2472c106c3b23b6c2eab2ba97df809a059bfb39a4df376e6f	yes	9
+docs/lab/research-review-audit/after-t6/rp-218-reaper-comparisons-deviation-001.md	7493	bf12723f11a389877c73f8489183fd056ee9512c0106bd276b07116aa0cedb57	yes	3
+docs/lab/research-review-audit/after-t6/rp-218-reaper-comparisons-deviation-002.md	3734	b54977d245d66dbe4d5fb94e09d34453e8f9b7c0bfcc6d494a5d9fbbe0af9778	yes	2
+docs/lab/research-review-audit/after-t6/rp-218-reaper-comparisons-deviation-003.md	572	1548d06ee67877f360c60fd0db5d7595739374a61b2248ba2bfbbd224fd26656	yes	1
+docs/lab/research-review-audit/after-t6/rp-218-reaper-comparisons.md	6136	e6366634e05b2818efe6ac7fedfc02cbcb897bec3bbdf80111824cc1ad7eb6c7	yes	1
+docs/lab/research-review-audit/after-t6/rp-219-local-qwen-formats-deviation-001.md	6833	b4c79f9f6c9f74ccd9e32a756eb71da81cbb958d650047389a918b1d9ebfe8b5	yes	2
+docs/lab/research-review-audit/after-t6/rp-219-local-qwen-formats-deviation-002.md	3586	6cc3a3fc66421599ff6d563799d1360601e52ce3fe214b64c76e2ae68903a14a	yes	1
+docs/lab/research-review-audit/after-t6/rp-219-local-qwen-formats.md	6021	e8061cd3e5b9bd6ef6d5669d2651c7c1bf67aba003c5fe51e600d805e9590692	yes	3
+docs/lab/research-review-audit/after-t6/rp-220-album-continuity-deviation-001.md	5616	15ff3125498ca77cfc19252ff8346e0b3f127b78a93b58019eb24f6f8141cf19	yes	3
+docs/lab/research-review-audit/after-t6/rp-220-album-continuity-deviation-002.md	6179	9a1e3125aab959b9700fddfe614cc6142e3909c55b8503d4f74cf5a6e583d00d	yes	3
+docs/lab/research-review-audit/after-t6/rp-220-album-continuity.md	5322	83d9a2395ca852164e98d80a4065f6e964ac614e1bd66ecf5b56025f184758dd	yes	1
+docs/lab/research-review-audit/after-t6/rp-221-symbolic-checks-deviation-001.md	5798	0c08d1476cb04da9e0b65e98a5a8381ea390e6ab58c5939a068ee6db5ad66853	yes	4
+docs/lab/research-review-audit/after-t6/rp-221-symbolic-checks-deviation-002.md	2281	e42479015ac0d1297202378d54eb995e5dc725c6570b56bc80c5eb731bb1b83b	yes	1
+docs/lab/research-review-audit/after-t6/rp-221-symbolic-checks.md	5909	f38b0293dfc0183de3e23c77086f602c5a75b60248416c75eb5bde3e8f62093d	yes	2
+docs/lab/research-review-audit/after-t6/rp-222-reproduction-tracks-deviation-001.md	5759	903f17b7a318d8d604ba846ee1788ef35f5f09d3f4c9533eadb84cdcc889de2a	yes	3
+docs/lab/research-review-audit/after-t6/rp-222-reproduction-tracks-deviation-002.md	2624	a0849a8eaf192a661757af1e2278e817faca9682f422636940c4439a3d03e45e	yes	1
+docs/lab/research-review-audit/after-t6/rp-222-reproduction-tracks.md	6781	b5c46ad928b0124987436780b37113b5e52cd9cc7c51c54194e08c87a5a8f60e	yes	3
+docs/lab/research-review-audit/after-t6/rp194-document-cut.md	8684	b7577ff49e17fee665ad6b791d15026dc6fc440c7047e5d32f58f33860081479	yes	1
+docs/lab/research-review-audit/after-t6/rp213-deviation-001.md	12339	f7998bb1c47b8bc3c5ce5ff594ba5c042076b7b69051688c886425eb57320e6d	yes	3
+docs/lab/research-review-audit/after-t6/rp213-deviation-002.md	8774	003955a00eab5e770ea1567d84ee3e852e81e7d5bf4283eceeaaf21fed4ebdea	yes	3
+docs/lab/research-review-audit/after-t6/rp213-deviation-003.md	775	95c7ed9f0ae4acabe2ded58d0f68f78ef88e1a5cae7af3e0affbbb5129794816	yes	1
+docs/lab/research-review-audit/after-t6/rp213-metamorphic-residue.md	8972	b2b49a69374f44d64896edb6965c607753a27dc71733fd3ca70c46cf2fb19625	yes	3
+docs/lab/research-review-audit/after-t6/rp214-deviation-001.md	2756	68b7e2ca4848f25f8d918e66dd8c1b0b9baae67d23f2a04740ffdadebf7bc7c1	yes	1
+docs/lab/research-review-audit/after-t6/rp214-seed-sensitivity.md	5863	8d10ce6aa4df4fb47c1916c3133b2830df406a214bf2f68435ae8ae256939793	yes	1
+docs/lab/research-review-audit/after-t6/rp215-declared-realised-structure.md	7394	1b76f388147dd438d3d7175faa227a90e9755e82ffe63ebe8ac6cc99e71d53d3	yes	1
+docs/lab/research-review-audit/after-t6/rp215-deviation-001.md	4184	23255029355f51b7bd20e20c47980a6b0ff015ba2df1204bed1a1a9c38fc455d	yes	1
+docs/lab/research-review-audit/after-t6/rp215-scope.tsv	647	b3b7841f14c3b2d5db3a9907ca381752ddd30b8da2e80ae354ae0053d55e9af2	yes	1
+docs/lab/research-review-audit/after-t6/rp216-context-aware-regeneration.md	6817	3d6f38aeb2b43e3755e1f21f1ef767e3ea62deef56dca7971e982c971aaae2da	yes	1
+docs/lab/research-review-audit/after-t6/rp216-deviation-001.md	5865	32aa3cfd4c167da181966c50d2ae48d49c207c1f117d32a71223e9ea785d03eb	yes	1
+docs/lab/research-review-audit/after-t6/rp217-deviation-001.md	10806	4feb760881e75376b2d5109aed7361708b57b96a510f8bc719acc2c4ed182aaf	yes	4
+docs/lab/research-review-audit/after-t6/rp217-deviation-002.md	10336	e6d1c664e673d6a36dd54bc9f687b8dc8bd16eb92bb32632c704f76e477a032f	yes	5
+docs/lab/research-review-audit/after-t6/rp217-deviation-003.md	1038	b6d36aa48723342391a20f4de09173e62d90b25860851737ba18735bf1997f23	yes	2
+docs/lab/research-review-audit/after-t6/rp217-n1-n3-n5.md	8530	c0211329f2b3f87f3e14661f4ae85190117bb9d10f3078333095ba3f3d82ff84	yes	4
+docs/lab/research-review-audit/after-t6/rp238-rc1-cost-receipt.md	6092	cfee744a93f4ceb1eb6be190478db8019c7705ca3d2bc9712b28c66faefdbf27	yes	0
+docs/lab/research-review-audit/agents-1210/a1-rc1-analysis-status.md	24739	4e561abfff4377df254f74745181f4c194e5a2dda4e20ca50e341fff5b6de6cf	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210/a2-xc04-05-reconciliation.md	21447	694d5d562952dd98dd9b79977673a52ecfe6b4ccb8f70103ee6897e694347d6d	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210/a3-disclosure-addendum-draft.md	25667	b016925234eeaa1650ea96e408068338e6e96759025d943811c62c5ae131b259	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210/a4-offline-and-closeout-tracker.md	18907	8ecd017cb8f91000c67e88584e79db1aba66d8086c16525ab4c9e562c7950c2e	deferred: outcome-bearing until fill	0
+docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md	31124	d06ce6f8fd381e01a66909375152cce8b6c162082af6ce0dcbe62bc3eb443136	yes	8
+docs/lab/research-review-audit/agents-1210/a6-r8-1102-1103-1083h-draft.md	44019	0d9c8504e938c9262017e785cb0b831f5a72adf63ce3598e89753c52ff625cde	yes	6
+docs/lab/research-review-audit/agents-1210/a7-r8-misc-rulings-draft.md	28933	cebd2e00f317e0a749509301aa162a0cd5a3e4034a58a316208ea8d75062ddb0	yes	8
+docs/lab/research-review-audit/agents-1210/a8-study400-plan.md	28111	fc2d9e855bdfe27c55d76ad9b143d2d451b62cbf00ea6816b9d547570c5b653e	yes	2
+docs/lab/research-review-audit/agents-1210/a9-paper-merge-map.md	29105	227f36eb35f206b674bd9411ef079568ac3bba97daeba36b9464194c7a5b2b88	yes	1
