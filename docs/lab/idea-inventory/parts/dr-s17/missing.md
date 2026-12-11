@@ -1,6 +1,6 @@
 # dr-s17 missing and partly-done ideas
 
-Slice dr-s17 (pin f91f77541, direct read): docs/lab/paper/exp/briefs.json (lines 1-247) and docs/lab/paper/ledger.json (lines 1-5435). No missing rows; five partly-done rows.
+Slice dr-s17 (pin f91f77541, direct read): docs/lab/paper/exp/briefs.json (lines 1-247) and docs/lab/paper/ledger.json (lines 1-5435). One missing row; five partly-done rows.
 
 ## Research evidence and paper honesty
 - R-IDEA-41706: several claim reasons were closed as done below the 3-link target (for example C09-R4, C12-R2, C14-R1, C16-R2, C19-R1 at 2 links). The shortfall should be one visible disclosure list with its null searches, not hidden behind "done".
@@ -12,3 +12,6 @@ Slice dr-s17 (pin f91f77541, direct read): docs/lab/paper/exp/briefs.json (lines
 
 ## Research tooling
 - R-IDEA-41723: the source-register validator spec (RP-174) is only partly in code: duplicate DOIs are caught (tools/repo_check/checks/research_register.cpp:177), but no arXiv-id or normalised-title duplicate rule or layout change was found.
+
+## Research ledger hygiene
+- R-IDEA-41760 (missing): done records in docs/lab/paper/ledger.json still carry open-work text (RP-130 'merges awaiting re-review', RP-150 'T014 OpenAlex rerun open', progress.open on RP-038..117), progress counts that disagree with the closing review (RP-070), and titles that read 'same' or end mid-word (RP-120, RP-135..137). No check over the paper ledger was found; propose one.
