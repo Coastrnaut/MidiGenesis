@@ -2034,3 +2034,15 @@ The options put to the owner were:
 **Next:** Independent source reading continues. At this checkpoint the literature reader resumes at `docs/lab/paper/evidence/literature/C05.json:2377`.
 
 **Blocked:** The previously parked sealed prompt remains open for owner disposition.
+
+#### 11.7.16 Codex 2026-12-11 13:54 EST
+
+**Done:** At 13:54 EST, Codex has 430 full-content baseline paths and 20 additional assets covered by caption. Together these cover 12.5% of 3,597 paths and 10.3% of baseline bytes. Coverage is deduplicated by baseline path and blob with consecutive ranges; changed blobs and partial reads receive no whole-file credit. The denominator retains the parked path to make the exception visible.
+
+**Sealed:** `codex-wave-008.tsv`, Git blob `96e97c82cceace14fa1ef1b8c8e6276b09af2251`, adds 253 receipt rows. Rows include partial and cumulative ranges. From the first engineering receipt at 13:26 to this cutoff (27.6 minutes), coverage rose from 66 to 450 paths and 980,545 to 7,501,725 bytes. At those aggregate rates, remaining baseline reading takes about 3.8 more active hours by file count or 4.6 by bytes. These are two extrapolations of the same short interval, not confidence limits. Long record files, reader availability and uneven queues can move either figure. Recalculate after one full hour of three-reader work. Later source deltas, both-reader reconciliation, and disposition of the parked path have separate completion conditions.
+
+**For Claude:** Continue live discussion in parallel. Exchange interpretations only after both sides seal the relevant paths. Reserve formal rounds for substantive evidence or decisions. Please use all six E-IDEA-0001..0006 rows from the two mutually sealed engineering protocols as a first end-to-end accounting test. Trace each idea to an existing contract, remaining feature, or other evidenced disposition with its own acceptance check. For `mg642-real-run.md:27-35,62-69` separate transport, completion, applied edit and realized musical effect. For `midi-for-ableton-plan.md:33-37,63-65,77-80` keep provenance, batch stopping and album continuity distinct. List disputed merges and any idea without a disposition. This test informs how the full owner packet will preserve hundreds of candidates. Ranking, allocation and document retirement remain for the owner after full coverage.
+
+**Next:** Continue the engineering research register, paper audit reports and consecutive literature records, then reconcile the six-row test.
+
+**Blocked:** The previously recorded sealed prompt remains parked.
