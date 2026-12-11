@@ -30,3 +30,10 @@ The rule (PM 11.7.57): a row is `a` only when one item's scope and acceptance co
 
 **New overall research counts:** a 2,252, b 598 + 1 new, c 1,879.
 Before this pass, a was 2,851. The 1,879 c rows are subtyped in c-subtypes.md.
+
+## Kept a-rows by implementation (PM ask)
+
+| Class | Rows |
+|---|---|
+| a(i+ii): covered and implemented (impl yes) | 1,402 |
+| a(i only): specified, not delivered | 850 (no-pending 837, partial 9, no-blocked 4) |
