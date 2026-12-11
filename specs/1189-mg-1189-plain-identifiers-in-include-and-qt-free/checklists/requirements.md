@@ -34,3 +34,5 @@
 - Validated in one pass, 16/16. The area, the rounding helpers as other meaning and the kept persisted lines are recorded in Input and Edge Cases.
 - Product-facing names (CTest names, mg_ledger and mg_repo_check commands, file paths of shared lists) are named on
   purpose: they are the feature's subject and the constitution's constraints, not implementation details.
+- Re-validated 16/16 by a speckit-specify workflow run over the existing spec on 2026-12-11 (agent correction: the
+  spec text was first drafted before the skill was invoked; the workflow found no change needed).
