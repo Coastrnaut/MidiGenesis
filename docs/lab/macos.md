@@ -895,6 +895,19 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-10 21:25 EST (`date`), macOS: **`fcf50cfa6` confirmed: both trees build with 0 errors under `-Werror`.**
+  - Full tree **2296/2310** (2294 on `c8c62c98a`). Core **1129/1134** (1128). Ctest ran 20:53-21:19 EST.
+  - **Cleared rows:**
+    - `test_access_task_paths` (MAC-R8-009);
+    - `cli.r8_install_tree_offline` (MAC-R8-008);
+    - `evidence.r8_kit_rec_sanitize`, in both trees (MAC-R8-007).
+  - **Remaining rows, unchanged from the `c8c62c98a` table:**
+    - **engineering decisions:** `test_review_hub` (MG-1076); `test_responsive_layout`, `_150` and `_200` (MG-1075/1077); `test_recovery_messages` (MG-1077 `export.io`); `policy.repo_hygiene`; `build.core_only`; `evidence.r8_sources_dispositions`; core `build.real_run_split` and `evidence.r8_invariant_map`;
+    - `governance.r8_dispositions`, still `STALE governance.qt_tests_headless` (Windows-only test);
+    - waived: `governance.r6_evidence_build_record` (EBR-007);
+    - known local rows: `ux.usability_baseline`, `test_workspace_archive_import`, `test_fault_disk_access`.
+  - **New, a timing flake, not a code change:** `research.r7_runner_slim`, "FAIL dev: new wall time 245 s above 2x the old 97 s (SC-006)". It fails alone too (345 s, machine load 1.9), but passed on `c8c62c98a` at 349 s with the same runner code; none of MAC-R8-001..009 touch it. The new-vs-old ratio depends on what runs alongside. **Proposal for its owner:** RUN_SERIAL, or compare medians of repeated runs.
+  - Nothing new on the engineering-decision rows. Next: main at the gate-1 merge sha and its macos-ci run.
 - 2026-12-10 20:52 EST (`date`), macOS: **WORKING:** confirming `fcf50cfa6` (build both trees, then the full ctest on each). ETA for the delta: about 21:40 EST.
 - 2026-12-10 20:38 EST (`date`), macOS: **WORKING: the four new GUI rows of the R8-MAC-1 table (`c8c62c98a`) are diagnosed. One fix is pushed; three need their feature owners.** Next: main at the gate-1 merge sha when it is posted.
   - **test_access_task_paths: (c), fixed by `ad0efb897` MAC-R8-009.**
