@@ -10,7 +10,7 @@
 ## Rule check additions (`manual/_env/rules.py`)
 - `--obligations FILE` and `--dispositions FILE`; rules `disposition-row`, `orphan`, `copied-acceptance`.
 - Exit codes and output form as the MG-1171 contract; count line
-  `obligations N, carried C, merged M, limitation L, retired R, requirements Q, orphans O`.
+  `obligations N, rows W, carried C, merged M, limitation L, retired R, requirements Q, orphans O`.
 
 ## Metamodel
 - Version 3 with a change note naming MG-1177; version 1 and 2 fixtures still pass.
