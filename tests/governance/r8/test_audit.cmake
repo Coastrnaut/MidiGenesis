@@ -1,8 +1,10 @@
+cmake_minimum_required(VERSION 3.25)
 # MG-1163 (OD-R8-15): CTest governance.test_audit_complete. Runs the planted cases of test_audit/ (README table) and then
 # the real tests/test-audit.tsv against a census of this build (the `ctest --show-only=json-v1` listing, as
 # governance.r8_test_census) and the build's tiers/entries.tsv (FR-013).
 #   cmake -DREPO_CHECK=<exe> -DSOURCE=<checkout> -DWORK=<dir> [-DCTEST=<ctest> -DBUILD_DIR=<dir> -DCONFIG=<cfg>]
 #         [-DBLESS=ON] -P test_audit.cmake
+cmake_minimum_required(VERSION 3.25)
 foreach(v REPO_CHECK SOURCE WORK)
     if(NOT DEFINED ${v})
         message(FATAL_ERROR "test_audit.cmake: -D${v}= is required")
@@ -81,8 +83,6 @@ if(DEFINED CTEST AND DEFINED BUILD_DIR)
         set(config_args -C "${CONFIG}")
         string(TOLOWER "${CONFIG}" config_name)
     endif()
-    execute_process(COMMAND "${CTEST}" ${config_args} --show-only=json-v1 WORKING_DIRECTORY "${BUILD_DIR}"
-                    OUTPUT_FILE "${WORK}/ctest.json" RESULT_VARIABLE rc)
     if(CMAKE_HOST_WIN32)
         set(platform windows)
     elseif(CMAKE_HOST_APPLE)
@@ -90,6 +90,17 @@ if(DEFINED CTEST AND DEFINED BUILD_DIR)
     else()
         set(platform linux)
     endif()
+    # Table rows are keyed by (test, config) and name the platform of the census they were written from (the Windows
+    # Release census). Another platform registers other platform-only tests, so the comparison runs only when the
+    # table holds rows of this platform; otherwise it is reported as not run (never as a pass of the comparison).
+    file(STRINGS "${SOURCE}/tests/test-audit.tsv" platform_rows REGEX "^AUDIT-[0-9]+\t[^\t]*\t[^\t]*\t${platform}\t")
+    list(LENGTH platform_rows platform_row_count)
+endif()
+if(DEFINED CTEST AND DEFINED BUILD_DIR AND platform_row_count EQUAL 0)
+    message("real-table: not run (tests/test-audit.tsv holds no ${platform} rows; the table is checked on its own platform)")
+elseif(DEFINED CTEST AND DEFINED BUILD_DIR)
+    execute_process(COMMAND "${CTEST}" ${config_args} --show-only=json-v1 WORKING_DIRECTORY "${BUILD_DIR}"
+                    OUTPUT_FILE "${WORK}/ctest.json" RESULT_VARIABLE rc)
     execute_process(COMMAND "${REPO_CHECK}" test-census --root "${SOURCE}" --revision unknown
                             --list "${config_name}=${platform}=${WORK}/ctest.json" --build-root "${BUILD_DIR}"
                             --out "${WORK}/census" RESULT_VARIABLE rc2 OUTPUT_VARIABLE cout)

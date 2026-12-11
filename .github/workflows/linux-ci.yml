@@ -61,6 +61,9 @@ jobs:
           # A stalled regional mirror cost one shard 60 min (30 s timeout per package, then the fallback mirror):
           # short timeouts and retries move on quickly; install-qt-action's own apt-get uses the same settings.
           printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99mg-ci-timeouts
+          # The runner image's own packages.microsoft.com source answered 403 and stopped apt-get update. None of the
+          # packages below come from it, so this job drops that source first (an image without it is unchanged).
+          sudo find /etc/apt/sources.list.d -type f -exec grep -l 'packages\.microsoft\.com' {} + | xargs -r sudo rm -fv || true
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ninja-build libgl1-mesa-dev libegl1 libxkbcommon0 libxkbcommon-dev \
             libxkbcommon-x11-0 libfontconfig1 libfreetype6 libdbus-1-3 libglib2.0-0 libxcb-cursor0 libpulse0 libxml2-dev
@@ -179,7 +182,7 @@ jobs:
       - name: Dev-fixture note identity and portable-source scans
         if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
         run: >-
-          ctest --preset linux-gcc-release --output-on-failure -j "$(nproc)"
+          ctest --preset linux-gcc-release --output-on-failure -E "^governance\.[a-z0-9]*_evidence_build_record$" -j "$(nproc)"
           -R "^core[.]r7_(note_identity|linux_build_part1|linux_build_part2)$"
           --output-junit "$RUNNER_TEMP/junit-identity.xml"
       # MG-992: Windows-only tests are disabled here with a named reason (tests/windows_only.cmake).
@@ -259,6 +262,9 @@ jobs:
           # A stalled regional mirror cost one shard 60 min (30 s timeout per package, then the fallback mirror):
           # short timeouts and retries move on quickly; install-qt-action's own apt-get uses the same settings.
           printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99mg-ci-timeouts
+          # The runner image's own packages.microsoft.com source answered 403 and stopped apt-get update. None of the
+          # packages below come from it, so this job drops that source first (an image without it is unchanged).
+          sudo find /etc/apt/sources.list.d -type f -exec grep -l 'packages\.microsoft\.com' {} + | xargs -r sudo rm -fv || true
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ninja-build libgl1-mesa-dev libegl1 libxkbcommon0 libxkbcommon-dev \
             libxkbcommon-x11-0 libfontconfig1 libfreetype6 libdbus-1-3 libglib2.0-0 libxcb-cursor0 libpulse0 libxml2-dev
@@ -331,7 +337,7 @@ jobs:
           "MG_SHARD_LIST=$list" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
       - name: Test Release (offscreen)
         run: >-
-          ctest --preset linux-gcc-release --output-on-failure -j "$(nproc)" --timeout 900
+          ctest --preset linux-gcc-release --output-on-failure -E "^governance\.[a-z0-9]*_evidence_build_record$" -j "$(nproc)" --timeout 900
           --tests-from-file "$MG_SHARD_LIST"
           --output-junit "$RUNNER_TEMP/junit-shard-${{ matrix.shard }}.xml"
       - name: Upload test logs

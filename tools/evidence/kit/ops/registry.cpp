@@ -18,14 +18,6 @@ OpOutcome opRegenContext(const OpContext& c);
 namespace prom {
 OpOutcome opSectionSketch(const OpContext& ctx);  // MG-1046, promote/corpus.cpp
 }
-namespace scoped {  // MG-1109, ops/scoped/
-PrepOutcome prepareS(const OpContext& c);
-PrepOutcome prepareSNolock(const OpContext& c);
-PrepOutcome prepareW(const OpContext& c);
-OpOutcome opS(const OpContext& c);
-OpOutcome opSNolock(const OpContext& c);
-OpOutcome opW(const OpContext& c);
-}  // namespace scoped
 
 namespace {
 std::vector<Operation>& table() {
@@ -37,9 +29,6 @@ std::vector<Operation>& table() {
             {"null_base", 1, "M4", "none", "the brief's base notes", "base.mid (SMF of the base song)", false, 1024 * 1024, std::nullopt, &opNullBase},
             {"regen_basic", 1, "none", "none", "the brief seed (fixture song), the definition seed", "song.mid (lead regenerated in bars 2-3, basic arm)", false, 1024 * 1024, std::nullopt, &opRegenBasic},
             {"regen_context", 1, "none", "none", "the brief seed (fixture song), the definition seed; params motif, register_low, register_high", "song.mid (lead regenerated in bars 2-3, context arm)", false, 1024 * 1024, std::nullopt, &opRegenContext},
-            {"scoped_S", 1, "M1", "paid", "the brief's stored S request (base plan, scope, lock table L)", "song.mid (the revised plan applied with the locks L)", true, 1024 * 1024, std::nullopt, &scoped::opS, &scoped::prepareS, 2},
-            {"scoped_S_nolock", 1, "M3", "paid", "the brief's stored S request bytes unchanged", "song.mid (the revised plan applied over the lock-free copy L0)", true, 1024 * 1024, std::nullopt, &scoped::opSNolock, &scoped::prepareSNolock, 2},
-            {"scoped_W", 1, "M2", "paid", "the brief's stored W request (S without the scope member)", "song.mid (the revised plan applied over the lock-free copy L0)", true, 1024 * 1024, std::nullopt, &scoped::opW, &scoped::prepareW, 2},
             {"section_sketch", 1, "none", "none", "the corpus brief's key, mode, metre, tempo and section plan", "song.mid (melody and drums)", false, 1024 * 1024, std::nullopt, &prom::opSectionSketch},
         };
         std::sort(r.begin(), r.end(), [](const Operation& a, const Operation& b) { return std::tie(a.id, a.version) < std::tie(b.id, b.version); });
@@ -87,7 +76,7 @@ std::optional<std::string> Transport::send(const std::string& request) {
     ++mockCalls;
     const std::string key = attemptId + "-" + std::to_string(++seq);
     std::optional<std::string> reply;
-    if (mode == "mock") reply = mockReplies.count(key) ? mockReplies.at(key) : "mock response to " + request + "\n";
+    if (mode == "mock") reply = "mock response to " + request + "\n";
     else if (mode == "replay" && replayResponses.count(key)) reply = replayResponses.at(key);
     if (reply && !recordDir.empty()) {
         mg::Json doc = mg::Json::object();

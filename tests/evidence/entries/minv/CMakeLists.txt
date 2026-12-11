@@ -56,11 +56,14 @@ set_tests_properties(evidence.r8_inv_by_construction PROPERTIES LABELS evidence 
 add_test(NAME evidence.r8_inv_by_construction_mutant COMMAND mg_core_tests r8_inv_by_construction ${_mg_minv_args} --mutate c-differs
          --work "${CMAKE_CURRENT_BINARY_DIR}/r8_inv_by_construction_mutant")
 set_tests_properties(evidence.r8_inv_by_construction_mutant PROPERTIES LABELS evidence TIMEOUT 900 WILL_FAIL TRUE)
+# The invariant map names cli.* and studio tests, which exist only in the Qt build.
+if(MIDIGENESIS_BUILD_QT)
 add_test(NAME evidence.r8_invariant_map
          COMMAND "${CMAKE_COMMAND}" "-DREPO=${PROJECT_SOURCE_DIR}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}"
                  "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DCONFIG=$<CONFIG>" -P "${CMAKE_CURRENT_LIST_DIR}/invariant_map.cmake")
 set_tests_properties(evidence.r8_invariant_map PROPERTIES LABELS evidence TIMEOUT 300
                      FAIL_REGULAR_EXPRESSION "invariant_map: FAIL")
+endif()
 add_test(NAME evidence.r8_invariant_map_selftest
          COMMAND "${CMAKE_COMMAND}" "-DREPO=${PROJECT_SOURCE_DIR}"
                  "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_invariant_map_selftest"

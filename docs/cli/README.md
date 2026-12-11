@@ -510,6 +510,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | listen.render_failed | 5 |
 | listen.sheet | 5 |
 | listen.* | 7 |
+| capability.* | 7 |
 | studio.consent.* | 8 |
 | studio.budget.* | 9 |
 | studio.provider.* | 10 |

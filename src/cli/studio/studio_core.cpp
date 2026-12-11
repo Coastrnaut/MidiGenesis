@@ -172,6 +172,8 @@ int exitCodeFor(std::string_view codeView) {
             return kExitValidation;
         return kExitRefused;
     }
+    // MG-1155: capability.unsupported|unknown|changed, refused before any send.
+    if (startsWith(code, "capability.")) return kExitRefused;
     // MG-767 (R6-096): the studio auto group and the session and loop codes it passes through (no new exit code).
     if (startsWith(code, "orch.auto.") || startsWith(code, "orch.session.") || startsWith(code, "orch.controls.") ||
         startsWith(code, "orch.cancel.")) {

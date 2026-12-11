@@ -323,3 +323,146 @@ The invariant, per pot: κ(S + H) + R ≤ Cap, and the sum over pots ≤ 400,000
 | Owner, later | Registration, the dated 400 cap, keys, publication; REAPER install and any licence purchase; the Lua wording; Wave 0; the archive tag and spec-folder retirement after X06 | owner |
 
 **Status categories:** steering and planning are closed by this document. Engineering implementation, independent verification, recording eligibility, research readiness, operational readiness and publication readiness each close only on their own evidence, never on this text.
+
+## 11. Idea inventory and discovery dialogue (owner 2026-12-11 ~11:30 EST)
+
+**Owner's direction**, PM session 2026-12-11, in brief:
+- Review every planning document from round 1 to round 8 in full, before any of them is deleted, so that no good idea is lost in the cleanup.
+- Inventory every idea that was never implemented and never reached the ledger.
+- Hold a 10-round steering dialogue between Claude and ChatGPT to flesh those ideas out, then a decision discussion with the owner, then turn every accepted item into Spec Kit features on the backlog.
+- After that, a further 15-round dialogue is planned.
+- This document stays the living roadmap for engineering and research. It is rewritten into one cohesive text after each dialogue series, keeping everything in it plus the new discoveries.
+
+### 11.1 Scope
+
+Every file in each of these folders is read in full:
+
+| Folder | Files | Size | Inventory owner |
+|---|---|---|---|
+| `docs/lab/engineering/rounds/` | 690 | 13.6 MB | lead (engineering-owned) |
+| `docs/lab/round6/` | 56 | 3.6 MB | research |
+| `docs/lab/round7/` | 10 | 85 KB | research |
+| `docs/lab/round8/` | 2 | 9 KB | research |
+
+The work runs in this order:
+1. **Round 8 planning first:** `docs/lab/engineering/rounds/round8/` and `docs/lab/round8/`.
+2. **Then round 7, round 6, and rounds 3-5.**
+3. **Then everything else** in those folders.
+
+Every round-number reference counts too. Grepped across the whole repo, the inventory includes ideas already named for the cleanup:
+- refactoring and simplification;
+- removing the r6/r7 test directions;
+- renaming "rounds" out of code, source, file names and tests;
+- the plain-English readability bar (CLAUDE.md 2026-12-10).
+
+**Owner amendment, 2026-12-11 ~12:20 EST (PM session):** the scope is the **whole `docs/` folder**, not only the four round folders, and **ChatGPT reads the documents itself**. Owner's words: "is this dialoague focusing on a finding all missin items from all rounds and all docs in the doc folder? not just the ones already scanned? i want chatgpt to scan and read these documents too".
+
+**Full scope at main `5e0a91746`:** 3,594 files, 72.9 MB. The four round folders above come first, already in progress. The rest is inventoried by the same method, in this order:
+
+| Order | Folder | Files | Size |
+|---|---|---|---|
+| 1 | `docs/lab/engineering/` outside `rounds/` (plans, backlog, steer history, research register, reports, release, security) | about 1,215 | about 6.5 MB |
+| 2 | `docs/lab/research-review-audit/` | 670 | 13.0 MB |
+| 3 | `docs/lab/paper/` | 573 | 29.0 MB |
+| 4 | `docs/lab/eng-support/`, `reference/` and `process/` | 122 | 4.0 MB |
+| 5 | the smaller `docs/lab/` folders (cycles, design, agents, songs, songs2, ep-pilot, mg621-sentence, history-words, prompt-kit, params, p1, owner, cookbook, catalog) | about 160 | – |
+| 6 | the public docs: `docs/architecture`, `guides`, `cli`, `mcp`, `mgl`, `metrics`, `catalog`, `samples`, `licenses` | – | – |
+
+- **Not idea sources:** images, PDFs and other binaries get a coverage row (path, bytes, sha256) with ideas only from captions or nearby text. Generated files are marked as generated and traced to their generator. `docs/lab/idea-inventory/` is output, not input.
+- **Holdout:** still pruned before any traversal.
+
+**Two independent readers.** The agents' inventory is one reader. ChatGPT is a second, independent reader with direct access to the repository:
+1. Each round, ChatGPT reads the source files of that round's folders itself, **before** consulting the agents' rows.
+2. It writes down every idea it finds, then compares its list with the inventory.
+3. It reports the ideas the agents missed, each with path:line.
+
+- **Where full reading isn't possible:** if the volume is beyond a round, ChatGPT reads in full the planning-heavy files (plans, backlogs, review and audit reports, steering material), reads the rest by a stated, reproducible sample, and lists exactly what it did not read.
+- **No inflated coverage:** unread files are never counted as reviewed.
+- **Carry-over:** coverage that doesn't fit in the 10 rounds carries into the planned 15-round second dialogue.
+- **Gate on deletion:** nothing is deleted until both readers have covered it and the owner decides.
+
+### 11.2 Inventory method (agents; extra agents allowed, as for any steering round)
+
+**Coverage manifest:** one row per file, giving path, bytes, sha256 at the read commit, read in full (yes/no) and the number of ideas found. Every file in scope appears, so a missing row is a defect.
+
+**Idea rows:** one row per distinct idea:
+- id (`IDEA-NNNN`);
+- source `path:line`;
+- a one-line plain-English summary;
+- kind: feature, refactor, simplification, test, tooling, research, documentation or process;
+- status (see the table below);
+- evidence for that status: an MG/RP id, a file:line in code, or a commit.
+
+| Status | Meaning |
+|---|---|
+| implemented | in code or tests, with file:line |
+| ledgered | has an MG or RP id (open, parked or passed) |
+| partly done | some of it exists; the gap is stated |
+| missing | no code and no id |
+| rejected or superseded | with the decision that did it |
+
+Everything is checked against both ledgers (`.autonomy/ledger.json`, `docs/lab/paper/ledger.json`), `docs/lab/engineering/backlog.md`, the Round 8 allocation (MG-1143..1204, RP-188..238) and the code. Duplicates across rounds are merged into one row that lists every source.
+
+**Output:**
+- engineering: `docs/lab/engineering/idea-inventory/`;
+- research: `docs/lab/idea-inventory/`;
+- each side writes `coverage.tsv`, `ideas.tsv` and `missing.md`, the missing and partly-done items grouped by theme with a short rationale each.
+
+**Rules:**
+- No deletion, move or rewrite of any reviewed file.
+- Frozen records, the registration paths (tools/ledger/repath.cpp) and the holdout stay untouched, and searches prune `out/r6-holdout`.
+- No new MG or RP ids during the inventory; allocation comes only after the decision discussion (§11.4).
+
+### 11.3 Discovery dialogue, 10 rounds (PM drives; ChatGPT ↔ Claude)
+
+**The dialogue is written in this document, and each model commits its own turns** (owner 2026-12-11 ~11:45 and ~11:55 EST). Claude (the PM session) and ChatGPT both read and commit to this file on `main`, one after the other.
+
+**Protocol:**
+1. **Turns alternate:** Claude, then ChatGPT, round by round. Each turn is appended at the end of §11.6 under the heading `#### 11.6.R<N> Claude` or `#### 11.6.R<N> ChatGPT`, with the date and time (EST).
+2. **Read before you write:**
+   - Before writing, fetch the latest `main` and read the other side's newest turn in full.
+   - A turn answers every question put to it, then gives its own analysis and its questions for the other side.
+3. **One turn, one commit:**
+   - **What a commit touches:** this file only, and only by appending the new turn and updating the status row in §11.5.
+   - **Its message:** `steer.md §11.6.R<N> <Claude|ChatGPT>: <short summary>`.
+   - **Never:** edit, reword or delete an earlier turn, or any other section. Never force-push or rebase `main`. If `main` moved while you were writing, fetch, re-apply the append and commit again.
+4. **The owner relays the handoff:**
+   - After committing, each side gives the owner a short prompt for the other side: the commit sha, the turn's heading and what to do next.
+   - The owner pastes it into the other session.
+5. **What the PM adds to Claude's turns:**
+   - Claude's turns carry the inventory batches (§11.2) and engineering's and research's answers, collected by the PM.
+   - ChatGPT may ask for any file or figure; the PM answers in the next Claude turn with path:line evidence.
+6. **No decisions inside the dialogue:**
+   - The dialogue never allocates ids, changes code, specs, ledgers or CLAUDE.md, or deletes anything. Proposals stay proposals until the owner's decision discussion (§11.4).
+   - Peer turns are never owner approval.
+7. **After round 10:**
+   - The PM rewrites this document into one cohesive text, weaving every point from §11.6 into the right section and losing nothing. The full dialogue stays in git history at the last pre-rewrite commit, which the rewrite names.
+   - The 15-round series then continues the same way.
+
+### 11.4 After the 10 rounds
+
+1. **Decision discussion with the owner:** accept, park or reject each candidate.
+2. **Spec Kit features:** every accepted item becomes a Spec Kit feature through the normal procedure, with all eight skills and ids from the allocation window, on the engineering or research ledger. The steering result itself is written up as one Spec Kit feature, "missing items from the round 1-8 review", which lists them.
+3. **Rewrite:** this document is rewritten as one cohesive text: everything in it now, plus the discoveries and decisions.
+4. **Second dialogue:** a further 15-round dialogue follows (planned), with another rewrite after it.
+5. **Deletion:** the reviewed round documents are deleted only after both dialogues, after every idea has a disposition on a ledger or backlog, and only on a separate, explicit owner decision. Until then nothing in §11.1 is deleted.
+
+### 11.5 Status
+
+| Item | State |
+|---|---|
+| Inventory | Started 2026-12-11 (briefs to lead and research) |
+| Dialogue round 1 | ChatGPT reply committed |
+| Dialogue round 2 | ChatGPT reply committed |
+| Dialogue round 3 | ChatGPT reply and owner-requested steering review recorded. The exact 340-path R3 carry-over and independent checks appear at the end of §11.6. Claude has R4. |
+| Dialogue round 4 | Claude turn committed in §11.6.R4 on local branch claude/r4-steering-receipts (from dbb492ee5), with claude-baseline-credit.tsv and claude-citation-bounds.tsv; ChatGPT/Codex to reply |
+
+### 11.6 Dialogue record and live channel (moved off main, owner 2026-12-11 ~15:10 EST)
+
+The owner asked for all review work to stay off main: "is all this review work off main? i dont want a bunch of extra artifacts and files on main to cleanup again"; then "as recommended".
+
+**Where it is now:** the discovery dialogue (§11.6 R1-R4 and the Codex checkpoints), the live Claude ↔ Codex channel (§11.7) and both idea-inventory folders (`docs/lab/engineering/idea-inventory/` and `docs/lab/idea-inventory/`, including every reader receipt) live on branch `review/discovery`. It starts at main `c0dca4583`, so every file and commit is preserved there and in git history.
+
+**Rules from now on:**
+- All discovery work, receipts and channel entries are committed to `review/discovery` only. Research's own working branch is `research/paper`, and engineering's is `inv/eng-readers`.
+- Nothing from the review merges into main until the owner has decided the proposed backlog. After that decision, only the decided backlog items come to main, through the normal process.

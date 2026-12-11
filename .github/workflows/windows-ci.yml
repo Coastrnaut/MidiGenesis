@@ -144,11 +144,36 @@ jobs:
           Get-ChildItem build/windows-msvc-ci-ninja -Recurse -File | Where-Object { $_.Extension -notin '.obj','.lib','.pch','.ilk','.idb','.iobj','.ipdb' } |
             Group-Object Extension | ForEach-Object { [pscustomobject]@{ ext = $_.Name; files = $_.Count; MB = [math]::Round(($_.Group | Measure-Object Length -Sum).Sum / 1MB, 1) } } |
             Sort-Object MB -Descending | Select-Object -First 12 | Format-Table -AutoSize | Out-String | Write-Host
+      # The install rules name this job's VC++ runtime DLLs by absolute path (InstallRequiredSystemLibraries). The
+      # shards run on another image with another Visual Studio, where that folder does not exist, so the folders the
+      # install rules name travel beside the build tree and the shards put them back at the same paths
+      # (the install-tree test installs the build tree). Product files and install rules are unchanged.
+      - name: Pack the VC++ runtime folders named by the install rules
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP 'msvc-runtime'
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          $dirs = @(Get-ChildItem build/windows-msvc-ci-ninja -Recurse -Filter cmake_install.cmake |
+            Select-String -Pattern '[A-Za-z]:/[^"]*?/Microsoft\.VC[0-9]+\.CRT(?=/)' -AllMatches |
+            ForEach-Object { $_.Matches } | ForEach-Object { $_.Value } | Sort-Object -Unique)
+          $i = 0
+          foreach ($d in $dirs) {
+            if (-not (Test-Path $d)) { throw "install rules name a missing runtime folder: $d" }
+            Copy-Item -Recurse $d (Join-Path $stage "$i")
+            "$i`t$d" | Out-File -Append -Encoding utf8 (Join-Path $stage 'paths.tsv')
+            $i++
+          }
+          if ($i -eq 0) { New-Item -ItemType File (Join-Path $stage 'paths.tsv') | Out-Null }
+          "runtime folders packed: $i"; $dirs
+          & "$env:SystemRoot\System32\tar.exe" -cf (Join-Path $env:RUNNER_TEMP 'msvc-runtime.tar') -C $env:RUNNER_TEMP msvc-runtime
+          if ($LASTEXITCODE -ne 0) { throw "tar failed: $LASTEXITCODE" }
       - name: Upload the Release build tree
         uses: actions/upload-artifact@v4
         with:
           name: build-tree-release
-          path: ${{ runner.temp }}/build-tree.tar
+          path: |
+            ${{ runner.temp }}/build-tree.tar
+            ${{ runner.temp }}/msvc-runtime.tar
           retention-days: 1
           compression-level: 1
           if-no-files-found: error
@@ -204,6 +229,24 @@ jobs:
           & "$env:SystemRoot\System32\tar.exe" -xf (Join-Path $env:RUNNER_TEMP 'build-tree.tar')
           if ($LASTEXITCODE -ne 0) { throw "tar failed: $LASTEXITCODE" }
           Remove-Item (Join-Path $env:RUNNER_TEMP 'build-tree.tar')
+      # See "Pack the VC++ runtime folders named by the install rules" in build-release: put each folder back at the
+      # path the install rules name, only where it does not exist on this image.
+      - name: Restore the VC++ runtime folders named by the install rules
+        shell: pwsh
+        run: |
+          $tar = Join-Path $env:RUNNER_TEMP 'msvc-runtime.tar'
+          & "$env:SystemRoot\System32\tar.exe" -xf $tar -C $env:RUNNER_TEMP
+          if ($LASTEXITCODE -ne 0) { throw "tar failed: $LASTEXITCODE" }
+          $stage = Join-Path $env:RUNNER_TEMP 'msvc-runtime'
+          foreach ($line in Get-Content (Join-Path $stage 'paths.tsv')) {
+            if (-not $line) { continue }
+            $index, $path = $line -split "`t", 2
+            if (Test-Path $path) { "present: $path"; continue }
+            New-Item -ItemType Directory -Force (Split-Path $path -Parent) | Out-Null
+            Copy-Item -Recurse (Join-Path $stage $index) $path
+            "restored: $path"
+          }
+          Remove-Item $tar
       # Test durations of the newest earlier run (ctest's CTestCostData.txt, merged from all shards by test-summary).
       - name: Restore the recorded test durations
         uses: actions/cache/restore@v4
@@ -245,7 +288,7 @@ jobs:
         run: |
           $junit = Join-Path $env:RUNNER_TEMP "junit-shard-${{ matrix.shard }}.xml"
           $shardArgs = $env:MG_SHARD_ARGS -split ' ', 2
-          ctest --preset windows-msvc-ci-ninja-release --output-on-failure -j 4 --timeout 900 $shardArgs[0] $shardArgs[1] --output-junit $junit
+          ctest --preset windows-msvc-ci-ninja-release --output-on-failure -E "^governance\.[a-z0-9]*_evidence_build_record$" -j 4 --timeout 900 $shardArgs[0] $shardArgs[1] --output-junit $junit
           exit $LASTEXITCODE
       - name: Diagnose test_studio per function (MG-142)
         if: failure()

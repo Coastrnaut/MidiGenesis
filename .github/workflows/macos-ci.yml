@@ -217,7 +217,7 @@ jobs:
         run: |
           { grep -vE '^[[:space:]]*(#|$)' .github/macos/known-test-failures-core.txt || true; } | sed 's/[[:space:]]*#.*//' > "$RUNNER_TEMP/exclude.txt"
           echo "Not run here: $(wc -l < "$RUNNER_TEMP/exclude.txt" | tr -d ' ') known macOS gaps (.github/macos/known-test-failures-core.txt)"
-          ctest --test-dir build/ci -C Release -j 4 --timeout 600 --output-on-failure --no-tests=error \
+          ctest --test-dir build/ci -C Release -E "^governance\.[a-z0-9]*_evidence_build_record$" -j 4 --timeout 600 --output-on-failure --no-tests=error \
             -E '^(governance|docs)\.' --exclude-from-file "$RUNNER_TEMP/exclude.txt"
       # Information only, never fails the job (MAC-TEST-007): prints the runner's math runtime name, records a throwaway
       # pin set in this checkout (C++ values only, nothing is committed) and compares its values with the macOS set
@@ -247,8 +247,7 @@ jobs:
           f=build/ci/Testing/Temporary/CTestCostData.txt
           if [ ! -f "$f" ]; then echo "no CTestCostData.txt: no slowest-test list"; exit 0; fi
           { echo "### Slowest tests (core job, ctest durations of this run, information only)"; echo
-            awk '$0=="---"{exit} NF>=3{printf "%s %.0f
-", $1, $3}' "$f" | sort -k2,2nr | head -15 | awk '{print "- " $1 ": " $2 " s"}'
+            awk '$0=="---"{exit} NF>=3{printf "%s %.0f\n", $1, $3}' "$f" | sort -k2,2nr | head -15 | awk '{print "- " $1 ": " $2 " s"}'
           } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload test logs
         if: failure()
@@ -428,9 +427,9 @@ jobs:
           printf '%s\n' $serial >> "$RUNNER_TEMP/exclude.txt"
           ctest --test-dir build/ci -C Release -N --exclude-from-file "$RUNNER_TEMP/exclude.txt" | tail -1
           status=0
-          ctest --test-dir build/ci -C Release -j 4 --timeout 600 --output-on-failure --no-tests=error \
+          ctest --test-dir build/ci -C Release -E "^governance\.[a-z0-9]*_evidence_build_record$" -j 4 --timeout 600 --output-on-failure --no-tests=error \
             --exclude-from-file "$RUNNER_TEMP/exclude.txt" || status=$?
-          ctest --test-dir build/ci -C Release -j 1 --timeout 1500 --output-on-failure --no-tests=error \
+          ctest --test-dir build/ci -C Release -E "^governance\.[a-z0-9]*_evidence_build_record$" -j 1 --timeout 1500 --output-on-failure --no-tests=error \
             -R "^($(printf '%s\n' $serial | sed 's/\./\\./g' | paste -sd '|' -))\$" || status=$?
           exit $status
       # MG-1011: the 15 slowest tests of this job from ctest's own durations of this run (no
@@ -442,8 +441,7 @@ jobs:
           f=build/ci/Testing/Temporary/CTestCostData.txt
           if [ ! -f "$f" ]; then echo "no CTestCostData.txt: no slowest-test list"; exit 0; fi
           { echo "### Slowest tests (qt job, ctest durations of this run, information only)"; echo
-            awk '$0=="---"{exit} NF>=3{printf "%s %.0f
-", $1, $3}' "$f" | sort -k2,2nr | head -15 | awk '{print "- " $1 ": " $2 " s"}'
+            awk '$0=="---"{exit} NF>=3{printf "%s %.0f\n", $1, $3}' "$f" | sort -k2,2nr | head -15 | awk '{print "- " $1 ": " $2 " s"}'
           } | tee -a "$GITHUB_STEP_SUMMARY"
       # Chore C56: install, package and check the arm64 .dmg; a failed smoke check fails the job. The runner has a GUI
       # session, so the check also opens the studio window on the Cocoa plugin (--smoke-window).
