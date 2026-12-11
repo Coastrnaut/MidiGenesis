@@ -26,9 +26,12 @@ RP-202 fixture review rows 1-3 and 7 (`docs/lab/research-review-audit/rp-202/fix
 Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
 
 - Q: The drafted test says "the last 2U", but the design reserves only at the block (pairs reserve nothing); what
-  does the driver reserve? → A: The block only (design v6.9 §13, b103 §2.2). `ne6.reserve_last_2u` keeps its name and
-  runs two variants: headroom of exactly one block amount, and a test block of one pair (2U) so the drafted "last 2U"
-  case is checked literally; the driver never reserves per pair or per cell.
+  does the driver reserve? → A: The whole block amount is authoritative (research answer, lead relay, design v6.9 §13,
+  research/paper b8eba8be9): "Core and extension blocks reserve 20U (10 pairs), the pilot block 16U, a dev round
+  2sU_dev (= 16U_dev at s = 8), the verification block V"; "Pairs and cells reserve nothing: dispatch moves kappa x w_ue
+  from R_block to H"; "A block starts iff Cap_p - [kappa(S_p + H_p) + R_p] >= mU, the global sum + mU stays within the
+  operating cap and the §11 headroom holds." No 2U variant exists. `ne6.reserve_last_2u` keeps its name and checks that
+  each block-start test uses that block's m (20, 16, 16_dev or V); the driver never reserves per pair or per cell.
 - Q: Where does the driver get the sealed sha256 to compare against? → A: Only from the run's protocol or freeze record,
   given by an explicit option; a hash file lying beside the order file is never trusted.
 - Q: How is "the prior cell's candidate is unreadable" shown? → A: The previous cell's workspace is closed (made
@@ -89,25 +92,30 @@ records the workspace path and the empty-listing hash.
 
 ### User Story 3 - Reservations go only through the MG-1079 journal, at the block (Priority: P1)
 
-The driver reserves money only through the MG-1079 journal API: a block start reserves the block's amount (20U for core
-and extension blocks, 16U for the pilot block), and dispatch and settlement move amounts inside that block as the
+The driver reserves money only through the MG-1079 journal API: a block start reserves the block's amount mU (20U for
+core and extension blocks, 16U for the pilot block, 16U_dev for a dev round at s = 8, V for the verification block), and
+a block starts only when Cap_p - [kappa(S_p + H_p) + R_p] >= mU, the global sum plus mU stays within the operating cap
+and the §11 headroom holds. Pairs and cells reserve nothing; dispatch and settlement move amounts inside that block as the
 journal defines. There is no second journal, no private counter and no reservation path outside the API. Two drivers
 racing for the last reservable amount cannot both get it.
 
 **Why this priority**: N2; steer §6 NE6' and §9; F0 row 7 and RP-202 row 1 (competing processes).
 
-**Independent Test**: `ne6.reserve_last_2u`: two driver processes (mock adapter, transport spy 0 sends) race on one
-journal whose headroom is exactly one block amount (and, as a second variant, a one-pair test block of 2U); exactly one reservation succeeds and the other refuses on the
-remaining headroom; the journal invariant holds after both.
+**Independent Test**: `ne6.reserve_last_2u`: for each block kind (core/extension m = 20, pilot 16, dev 16_dev,
+verification V) the block-start test uses that block's m: headroom of exactly mU starts the block and headroom one
+micro-USD short is refused; and two driver processes (mock adapter, transport spy 0 sends) racing on a journal whose
+headroom is exactly one block's mU get exactly one start, the other refused; the journal invariant holds after each.
 
 **Acceptance Scenarios**:
 
-1. **Given** a journal with headroom for exactly one reservation and two concurrent drivers, **When** both try to
+1. **Given** a journal with headroom for exactly one block's mU and two concurrent drivers, **When** both try to
    reserve, **Then** exactly one succeeds, the other is refused with the journal's refusal code, and 0 sends happen.
 2. **Given** a driver build, **Then** a source and link check shows no money bookkeeping outside the MG-1079 API (no
    second journal file, no private reserve counter).
 3. **Given** a block start one micro-USD short of the block amount, **Then** the block is refused before any cell
    starts.
+4. **Given** each block kind (core, extension, pilot, dev round, verification), **Then** its block-start check uses
+   that kind's m (20, 20, 16, 16_dev, V) and no other amount.
 
 ### Edge Cases
 
@@ -134,9 +142,10 @@ remaining headroom; the journal invariant holds after both.
   listed with its sha256 in the cell log, and engine caches MUST be per cell or cleared before the cell starts.
 - **FR-005**: All money reservation, dispatch and settlement MUST go through the MG-1079 journal API; the driver MUST
   keep no second journal or private counter.
-- **FR-006**: The driver MUST reserve only at the block (never per pair or per cell); a block start MUST reserve the
-  block amount through the journal and MUST be refused when the headroom is
-  short by any amount, before any cell of the block starts.
+- **FR-006**: The driver MUST reserve only at the block (never per pair or per cell); a block start MUST reserve that
+  block kind's amount mU (core and extension 20U, pilot 16U, dev round 16U_dev at s = 8, verification V) through the
+  journal, and MUST be refused, before any cell of the block starts, unless Cap_p - [kappa(S_p + H_p) + R_p] >= mU, the
+  global sum plus mU stays within the operating cap and the §11 headroom holds.
 - **FR-007**: Concurrent drivers on one journal MUST NOT together reserve more than the headroom.
 - **FR-008**: While B2 is open, the driver MUST refuse every real provider send; all tests MUST use the mock adapter
   and the transport spy (0 sends) and read no key file.
@@ -156,7 +165,8 @@ remaining headroom; the journal invariant holds after both.
 - **SC-001**: 3 of 3 planted order tampers (byte change, swap, removal) are refused before any cell starts.
 - **SC-002**: The planted prior-cell candidate is unreadable in 100% of runs, and every cell log has a workspace path and
   empty-listing hash.
-- **SC-003**: In the two-driver race, exactly 1 reservation succeeds in every repetition (at least 20 repetitions), with
+- **SC-003**: Every block kind's start check uses its own m (5 of 5 kinds); in the two-driver race on one block's mU,
+  exactly 1 block start succeeds in every repetition (at least 20 repetitions), with
   0 sends.
 - **SC-004**: The block-start-one-micro-short fixture is refused; the journal invariant holds after every fixture.
 - **SC-005**: Existing MG-1079 and fullsong mock tests pass unchanged.

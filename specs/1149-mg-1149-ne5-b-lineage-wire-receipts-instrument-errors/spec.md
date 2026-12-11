@@ -26,6 +26,9 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
 - Q: The drafted acceptance names "13 + 7" planted cases, but q10-cases-v2.md has 45 song rows; which set is the
   test? → A: All rows of q10-cases-v2.md (its 13 b85r6 rows and 7 R7 fixtures in 28 variant rows are the drafted
   "13 + 7"; the X rows, pilot and sensitivity dry runs are added). A later case file is a new frozen version.
+- Q: Is the drafted "13 + 7" still the case count? → A: No; research answer (lead relay, research/paper b8eba8be9):
+  keep all 45 song rows of q10-cases-v2.md (blob fdf8cb3a…107263); "13 + 7" was stale. The pilot and sensitivity dry
+  runs and the X02 swap file are kept beside them.
 - Q: Where do the expected values for the fixtures come from? → A: From one expectation file transcribed from
   q10-cases-v2.md that records the source file's sha256; the test refuses to run when the recorded sha256 differs from
   the case file's.
@@ -195,6 +198,8 @@ in the binary (or in the rule file) is refused with a named reason.
 
 ## Assumptions
 
+- Dependency: the sidecar fields, the tool-result receipt fields and the wire `result` record fields NE5' reads must be
+  specified by MG-1134; this feature cannot be implemented before that field list is fixed.
 - The sidecar fields, tool-result log and window-outcome records come from MG-1134; the endpoint, its identity hash and
   the SMF multiset come from MG-1148.
 - q10-rule-v2.md and q10-cases-v2.md are research input files (RP-198), read at the named hashes; a later version is a
