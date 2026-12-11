@@ -1,0 +1,2 @@
+key.tsv sha256 6dd66535f83b0ddc911b738c57a466e81abaf73f33bb627fe2c845d3acf3a438
+The key is sealed: never show key.tsv to a reviewer. Verify with: sha256sum key.tsv
