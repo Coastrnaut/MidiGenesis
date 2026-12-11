@@ -19,7 +19,7 @@
 
 **Independent test**: no registered name or label has a round token; count equal.
 
-- [ ] T004 [US1] Rename every registration and label in tests/**/CMakeLists.txt and tests/**/*.cmake per the map (FR-001, FR-014)
+- [ ] T004 [US1] Rename every registration and label in tests/**/CMakeLists.txt and tests/**/*.cmake per the map (FR-001, FR-014); a registration inside a protected file is not edited and is reported to the lead (Edge Cases)
 - [ ] T005 [US1] Update the live readers in the same change: .github/workflows/*.yml, .github/macos/known-test-failures-core.txt, gate list and waiver files, CMakePresets.json filters, maintained docs (FR-015)
 - [ ] T006 [US1] Implement `mg_ledger test-names --build-dir DIR [--map FILE]` in tools/ledger/: segment token rule from FR-001 (split at `.` and `_`; `round`, `round`+digits, `r`+digits), duplicate old, unregistered new, collision; exit 0/1/2; plain string steps (FR-005)
 - [ ] T007 [US1] Register `governance.test_names_plain` and `governance.test_names_plain_negative` in tests/governance/test_names/test_names.cmake; write `names-after.txt` and `labels-after.txt`; counts equal (FR-004, SC-001, SC-005)

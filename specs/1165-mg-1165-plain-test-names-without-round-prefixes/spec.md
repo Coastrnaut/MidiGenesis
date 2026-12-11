@@ -107,6 +107,8 @@ spec folder and nothing pinned by the paper (6e97dd06, Table A1).
   RP-233 whole-word rule and name-segment rule (segments split on `.` and `_`).
 - Two old tests that would get the same plain name: the map gives distinct names; a collision fails the check.
 - A test retired by MG-1087 before this feature: it appears in the map as retired, not renamed.
+- A registration or reader that lives inside a protected file (FR-007): the file is not edited; implementation stops
+  for that name and reports it to the lead, because FR-001 and FR-007 cannot both hold for it.
 - Fixture paths or test data folders that contain round names: out of scope here (MG-1187, MG-1188); only test names
   and labels change.
 - Test names that external tools or CI filter by: updated in the same change (MG-1164 named groups make this a label
