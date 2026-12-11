@@ -1,0 +1,68 @@
+id	subtype	heuristics	reason
+R-IDEA-43336	c-theme	H2	H2 inventory evidence says "unverified"
+R-IDEA-43507	c-theme	H1	H1 inventory evidence type is "inference stated in the manuscript text"
+R-IDEA-43901	c-theme	H1	H1 inventory evidence type is "observed result plus inference"
+R-IDEA-43916	c-theme	H1	H1 inventory evidence type is "inference from code"
+R-IDEA-44202	c-theme	H1	H1 inventory evidence type is "observed result plus inference"
+R-IDEA-44259	c-research	H1	H1 inventory evidence type is "inference"
+R-IDEA-40261	c-none	H3	H3 cited source has no line numbers
+R-IDEA-40902	c-none	H2	H2 inventory evidence says "gap not verified"
+R-IDEA-40908	c-theme	H2	H2 inventory evidence says "gap not verified"
+R-IDEA-41400	c-theme	H1	H1 inventory evidence type is "inference from code"
+R-IDEA-41405	c-theme	H1	H1 inventory evidence type is "inference"
+R-IDEA-41409	c-theme	H1	H1 inventory evidence type is "inference"
+R-IDEA-41412	c-theme	H2	H2 inventory evidence says "unverified"
+R-IDEA-41418	c-theme	H1	H1 inventory evidence type is "inference"
+R-IDEA-41500	c-research	H1	H1 inventory evidence type is "inference from the generated files (no same-reason double count is present at the pin"
+R-IDEA-41628	c-theme	H2	H2 inventory evidence says "unverified"
+R-IDEA-41644	c-theme	H2	H2 inventory evidence says "not verified"
+R-IDEA-41685	c-theme	H2	H2 inventory evidence says "not verified"
+R-IDEA-41686	c-none	H2	H2 inventory evidence says "not verified"
+R-IDEA-41706	c-research	H2	H2 inventory evidence says "not verified"
+R-IDEA-41707	c-research	H2	H2 inventory evidence says "not verified"
+R-IDEA-41903	c-research	H1	H1 inventory evidence type is "inference from the record"
+R-IDEA-42412	c-research	H1	H1 inventory evidence type is "inference"
+R-IDEA-42413	c-research	H1	H1 inventory evidence type is "inference"
+R-IDEA-43105	c-theme	H1	H1 inventory evidence type is "inference"
+R-IDEA-43108	c-research	H1	H1 inventory evidence type is "inference"
+R-IDEA-43112	c-none	H1	H1 inventory evidence type is "inference"
+R-IDEA-43117	c-theme	H1	H1 inventory evidence type is "inference"
+R-IDEA-30214	c-research	H2	H2 inventory evidence says "not verified"
+R-IDEA-30318	c-none	H2	H2 inventory evidence says "gap not verified"
+R-IDEA-30321	c-theme	H2	H2 inventory evidence says "not located"
+R-IDEA-30408	c-research	H1	H1 inventory evidence type is "inference)"
+R-IDEA-30431	c-research	H1	H1 inventory evidence type is "inference)"
+R-IDEA-30438	c-none	H1	H1 inventory evidence type is "inference)"
+R-IDEA-30765	c-research	H2	H2 inventory evidence says "not verified"
+R-IDEA-32198	c-research	H1	H1 inventory evidence type is "protocol and inference) 258-384, 395-448, 601-616"
+R-IDEA-6500	c-theme	H2	H2 inventory evidence says "not verified"
+R-IDEA-6513	c-research	H2	H2 inventory evidence says "not verified"
+R-IDEA-7521	c-research	H2	H2 inventory evidence says "not verified"
+R-IDEA-7534	c-research	H2	H2 inventory evidence says "not verified"
+R-IDEA-7763	c-none	H2	H2 inventory evidence says "gap not verified"
+R-IDEA-10128	c-none	H1	H1 inventory evidence type is "inference from cited source)"
+R-IDEA-10135	c-none	H1	H1 inventory evidence type is "inference)"
+R-IDEA-10140	c-none	H1	H1 inventory evidence type is "inference)"
+R-IDEA-10151	c-none	H1	H1 inventory evidence type is "inference)"
+R-IDEA-10154	c-none	H1	H1 inventory evidence type is "inference)"
+R-IDEA-11612	c-theme	H3	H3 cited source has no line numbers
+R-IDEA-11613	c-theme	H3	H3 cited source has no line numbers
+R-IDEA-11614	c-theme	H3	H3 cited source has no line numbers
+R-IDEA-11618	c-none	H3	H3 cited "line" is a section number (6.5)
+R-IDEA-11626	c-theme	H3	H3 cited "line" is a section number (3.14)
+R-IDEA-11629	c-research	H3	H3 cited "line" is a section number (3.15)
+R-IDEA-11630	c-theme	H3	H3 cited source has no line numbers
+R-IDEA-11631	c-theme	H3	H3 cited source has no line numbers
+R-IDEA-11632	c-theme	H3	H3 cited source has no line numbers
+R-IDEA-11637	c-theme	H3	H3 cited source has no line numbers
+R-IDEA-11638	c-theme	H3	H3 cited source has no line numbers
+R-IDEA-11640	c-theme	H3	H3 cited source has no line numbers
+R-IDEA-11641	c-none	H3	H3 cited source has no line numbers
+R-IDEA-11642	c-theme	H3	H3 cited source has no line numbers
+R-IDEA-11643	c-theme	H3	H3 cited source has no line numbers
+R-IDEA-11647	c-theme	H3	H3 cited "line" is a section number (3.10)
+R-IDEA-11648	c-theme	H3	H3 cited "line" is a section number (3.13)
+R-IDEA-11649	c-theme	H3	H3 cited "line" is a section number (3.6)
+R-IDEA-11652	c-none	H3	H3 cited "line" is a section number (4.1)
+R-IDEA-23317	c-research	H2	H2 inventory evidence says "not verified"
+R-IDEA-23709	c-theme	H2	H2 inventory evidence says "unverified"

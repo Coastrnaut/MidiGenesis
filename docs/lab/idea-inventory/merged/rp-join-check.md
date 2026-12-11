@@ -1,0 +1,106 @@
+# RP join and completeness check (Codex 11.7.69 item 2)
+
+Date: 2026-12-11, research/paper worktree. Static read only, nothing committed.
+
+Inputs:
+- research: merged/c-subtypes.tsv (1,879 rows), merged/rp-mapping.tsv;
+- engineering and Codex: origin/review/discovery claude-c-subtypes-001.tsv (620 rows: 535 findings, 84 residuals, 1 seal), merged/rp-mapping-eng.tsv and rp-mapping-eng-addendum-67.tsv;
+- docs/lab/paper/findings/*.tsv (59 tables: 20 RP-239..258 tables and 39 addenda tables, 1,894 rows);
+- docs/lab/paper/ledger.json (252 records).
+
+Row-level result: merged/rp-join-check.tsv. Its columns are key, source, rp, status, findings_at and section.
+
+## Task 1: two-way join
+
+| Source set | Source rows | Linked to one findings row and an RP in the ledger | Not linked |
+|---|---|---|---|
+| research c-research | 451 | 451 | 0 |
+| research c-none | 951 (944 ids + 7 ids listed twice) | 951 | 0 |
+| research c-theme residuals coded `c` | 22 (21 rows) | 0 | 22 |
+| eng/Codex c-research | 269 | 269 | 0 |
+| eng/Codex c-none | 223 | 223 | 0 |
+| eng/Codex residuals with a `c` or `r` destination | 15 | 9 covered through the research row they quote (all in RP-253) | 6 |
+| **Total** | **1,931** | **1,894 rows, plus 9 covered** | **28** |
+
+- **Links:** every one of the 1,894 findings rows has exactly one source key: 1,402 research and 492 eng/Codex, including 142 addenda rows in 39 addenda tables. All 59 RP ids are in ledger.json. Each link's RP equals the RP in rp-mapping.tsv or rp-mapping-eng(+addendum-67).tsv. For the 112 c-research rows on an RP route, it also equals the RP that the route in c-subtypes.tsv cites (0 mismatches).
+- **Duplicates:**
+  - No key appears in two findings tables or twice in one table.
+  - Seven research ids are listed twice in c-subtypes.tsv, from two slices each: R-IDEA-4174, 6213, 7615, 7618, 8000, 8059 and 8060. Their findings rows carry them as `<key>` and `<key>:copy2` in the same table. That makes them double-counted c-none rows, not a join error. Suggestion: drop the second occurrence in c-subtypes.tsv and the `:copy2` rows, which gives 1,395 research rows.
+- **Orphans:**
+  - No findings row lacks a source key.
+  - No RP id is missing from the ledger.
+  - No rp-mapping key lacks a source row.
+  - The only orphans are source rows that have no findings row: the 22 residuals and the 6 eng residuals listed below.
+- **Missing c-theme residuals coded `c`:** 22 residuals in 21 research rows have no findings row and no RP: R-IDEA-0047, 43950, 41308#2, 41349#2, 41354#3, 41669#2, 41689#2, 42315#2, 31416, 31440, 31463, 31508, 6219, 6267, 6498, 6500#2, 7077#1, 7077#2, 7588, 7593, 11945 and 13023.
+  - Most are owner-only checks or owner decisions: second-Windows-account transcript check, real-speaker preview, Claude Desktop handshake, empty private PDF, audit scope, one ledger versus two.
+  - The rest are paper or docs statements: EU AI Act 50(2), 12-TET scope, corpus baselines, durable archive, chord-fit calibration.
+  - They need a findings row, most likely in RP-250 (records and publication) or RP-257, or an explicit owner-only list.
+  - R-IDEA-6309 and R-IDEA-7587 keep a first-pass `=> c` in the route column, but their current residuals are coded `b:MG-865` and `b:MG-963`. They are not counted.
+- **Eng/Codex residuals with no findings row:**
+  - RS-045 quotes R-IDEA-30321, which is c-theme on the research side, so it is not covered.
+  - RS-068: estimator accuracy and drum energy range.
+  - RS-071: preserving an imperfect fragment.
+  - RS-072: novice choice overload, owner rule.
+  - RS-073: scope and visibility across workspace levels.
+  - RS-083: reports separate eligibility, edit and judgement.
+  - All six have an empty reopen_if and destination_pending in the receipt.
+- **Information only (not counted above):** 13 research c-theme residuals are coded `b:RP-NNN`. That is a research-ledger target written as `b`. The rows are R-IDEA-44019, 31415, 32297 (2), 6509, 7244, 7245, 7298 (2), 7300, 7671, 13018 and 13020. All the RPs they name are in the ledger, but none has an addenda row. Either recode them as `r:RP-NNN` with an addenda row, or leave them as amendments.
+
+### Codex wave 018 onward (separate section)
+
+No source or findings row is from wave 018 or later. claude-c-subtypes-001.tsv ends at CS-0535 (the seal row), and review/discovery, fetched 2026-12-11, holds crosswalks only up to codex-016-017. The receipt file is unchanged since a3583aa1d. This section is empty until Claude covers wave 018.
+
+## Task 2: completeness
+
+The check before the fix covered 1,894 rows:
+- (a) a further-analysis question was retrievable for 1,752 rows, from the "Research question" and "Further analysis" text in the descriptions of RP-239..258. It was missing for the 142 addenda rows, because the older RP records (RP-001..RP-236) have no question text.
+- (b) a disposition-changing observation was stated in no row and in no RP description. Acceptance lists only the three end states. reopen_if names a trigger event, not the result that would change the disposition. So (b) was missing for all 1,894 rows.
+- (c) reopen_if was present in all 1,894 rows, as were summary and rationale.
+
+So 1,894 rows lacked at least one of the three before the fix.
+
+**Fix (mechanical):** every table gets column 9 `analysis_question` and column 10 `would_change_if`. Columns 1-8 are byte-unchanged.
+- `analysis_question`:
+  - RP-239..258 rows: the RP's research question plus a row question. For c-research rows the row question applies the RP's further analysis to the summary. For c-none rows it asks whether the summary still holds against the cited lines, the run evidence and current records.
+  - Addenda rows: "Within RP-NNN (title): does RP-NNN's recorded work settle ...?"
+  - For the 67 Codex wave 016/017 rows whose summary is only a crosswalk pointer ("CX016-0195 (claude-ledger-crosswalk...)"), the question uses the acceptance_to_cover text of that crosswalk row.
+- `would_change_if`: one rule per rationale category, filled per row with the row's own RP or MG id where the category names one. For example:
+  - "Already ledgered as MG-x" becomes "MG-x is withdrawn, fails or does not cover the row".
+  - "Route already cites RP-x" becomes "RP-x's result leaves the row uncovered or contradicts it".
+  - Metric-validity, literature, matched-run, listening, statistics, records, copy/licence, offline-privacy, Done, Superseded, Decision record, Partly done and funding each get their own rule.
+  - No row needed the generic fallback.
+- After the fix, 0 rows lack (a), (b) or (c).
+- **Open:** the 67 pointer-only summaries in column 5 still carry no content. Column 5 was left unchanged on purpose.
+
+**Source spot check:** one row per findings table (59) and one per c-none folder group (20) was checked against its cited lines, opened in the working tree or on review/discovery for eng paths. One random row was taken per table or group, preferring citations of 12 lines or fewer.
+- Results: 67 match, 7 partial, 4 line drift or wrong anchor, 1 not checkable (the owner folder, which the brief bars).
+- Partial:
+  - RP-025: the range holds the RP-025 record, and the "open before citing" list sits elsewhere.
+  - RP-190 / R-IDEA-10436: a multi-source row whose findings row keeps only its first source, and the silent-span rule is in part-1-design-v6.5.md:91, not in v6.3-changes.md:11.
+  - RP-251: the cited evidence supports a derived proposal.
+  - RP-236 / CS-0515 and RP-246 / CS-0498: the summary is a crosswalk pointer only.
+  - DR docs/lab/paper: the deviation-log line motivates the proposed test.
+  - DR docs/lab/songs: build.py:1 anchors a whole-lab summary.
+- Line drift or wrong anchor:
+  - RP-189 / R-IDEA-13022: cited 187, content at 186.
+  - RP-255 / R-IDEA-43637: cited 102, content at 104.
+  - DR docs/lab/round6 / R-IDEA-31657: cited experiments-r6.md:23, content at 22.
+  - DR research-review-audit / R-IDEA-11618: the "line" 6 is a section number (6.5), so it points at a blank line, and the content is in rev14-new-study-protocol-draft.md:333-336.
+  - These are anchor errors. The summaries are right.
+- The rows that need a mechanical source-anchor fix are R-IDEA-13022, 43637, 31657, 11618 and 10436. Columns 3-4 were not edited.
+
+## Task 3: inferred c-subtypes
+
+No provenance column exists:
+- c-subtypes.tsv, c-subtypes.md and the scratchpad first pass (outNN.tsv, out02.v1.bak, outNN.v2.tsv, cpNN.txt, bN.txt, crows.tsv) record neither "inferred" nor "read from lines" per row.
+- The brief told the slice agents to decide "from summary AND detail" and said they "do not need to open repo files at all". Strictly, then, all 1,879 subtypes come from the inventory text, not from cited lines.
+- The v1 to v2 amendment changed routes and residuals only. Subtypes in out02.v1.bak and out02.tsv are identical, 0 of 316 changed.
+
+merged/c-subtypes-inferred.tsv lists the 67 rows whose inventory basis was itself inferred or unread. This matches Codex's "about 60". The three heuristics do not overlap:
+- **H1 (26 rows):** the inventory evidence type is inference: "inference", "inference from code" or "observed result plus inference".
+- **H2 (21 rows):** the evidence or detail says "not verified", "gap not verified", "not located" or "unverified".
+- **H3 (20 rows):** the cited source has no line numbers (13), or its "line" is a section number such as `:6.5` (7).
+
+By subtype: 34 c-theme, 18 c-research, 15 c-none.
+
+One more check, outside this list: 236 rows of slice02 were joined to their ids by row position (j.sh with b1-b3 and b6-b8), not by id. Of the 124 non-none rows, 110 share words with their summary. The other 14 are theme rows routed to broad RPs (RP-030, RP-218, RP-222) and are aligned, so no misalignment was found.
