@@ -99,28 +99,38 @@ its ratchet; a match in a research-kept path (RP-233 row) passes.
   if the new path has no round word.
 - The allow-list itself, the term lists and the ratchet file hold round words: they are kept by allow-list rows
   (`this-inventory`).
-- An allow-list row that covers nothing is reported as stale (warning, not failure) so the list shrinks over time.
-- A new allow-list row needs a known reason; adding a row to hide live wording in a live area is visible in review
-  because the reason must be one of the frozen-record reasons.
+- An allow-list row that covers nothing is reported as `stale allow-list row: <kind> <value>` (warning; the exit code
+  is unaffected) so the list shrinks over time.
+- A new allow-list row needs a reason from MG-1184's published reason list (FR-005 there); adding a row to hide live
+  wording in a live area is visible in review because every reason names a kept-record kind.
+- An area present in the tree but missing from the ratchet file has allowed values 0.
+- A base revision without the ratchet file (the change that first adds it) skips the "only goes down" rule.
 - Holdout paths are never read.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: CTest MUST register `governance.no_round_wording`, which runs MG-1184's matching (same term lists,
-  allow-list, other-meaning list and registration paths) over the tracked files and fails when any area's live line
-  count is above its ratchet value.
+- **FR-001**: CTest MUST register `governance.no_round_wording`, which runs `mg_repo_check round-wording --check`
+  (MG-1184's matching: same term lists, allow-list, other-meaning list and registration paths) over the tracked files
+  and fails when any area's live line count or live path count is above its ratchet value.
 - **FR-002**: The check's rules (term lists, other-meaning phrases, allow-list, ratchet) MUST be plain text files with
   one plain string or tab-separated row per line; no rules file may contain a regular expression or a wildcard.
-- **FR-003**: The ratchet file MUST hold one row per area (`area<TAB>live_lines<TAB>live_paths`), start at MG-1184's
+- **FR-003**: The ratchet file `docs/lab/history-words/engineering-ratchet.tsv` MUST hold one row per area (`area<TAB>live_lines<TAB>live_paths`), start at MG-1184's
   measured live counts, and only go down: the check, given a base revision, fails when any value is higher than at the
-  base; `--lower-ratchet` may rewrite it only to measured lower values.
+  base or when a row added since the base holds a value above 0; `--lower-ratchet` may rewrite only values that the
+  measurement shows lower, never raises a value and never adds a non-zero row. The base revision comes from the
+  environment variable `MG_ROUND_RATCHET_BASE` (gates and CI set it to the merge base with main) or `--base REV`;
+  when neither is given it is `HEAD`.
 - **FR-004**: A failure MUST print each offending area with its count and allowed value and each live (file, line,
-  word), new lines first, so the author can fix them without running another tool.
-- **FR-005**: When an area is below its ratchet value the check MUST pass and print the lower value it can be set to.
-- **FR-006**: The check MUST use the one allow-list file shared with research (MG-1184 FR-005); it MUST NOT keep a
-  second list of its own.
+  word), lines in files changed against the base revision (`git diff --name-only`) first, so the author can fix them
+  without running another tool.
+- **FR-005**: When an area is below its ratchet value the check MUST pass and print
+  `ratchet can be lowered: <area> <old> -> <new>`; when every value is 0 and nothing is live it prints
+  `0 live round matches`.
+- **FR-006**: The check MUST use the one shared allow-list of MG-1184 FR-005 (the union of
+  `docs/lab/history-words/research-allow-list.tsv` and `engineering-allow-list.tsv`); it MUST NOT keep a second list
+  of its own. Its areas are MG-1184's FR-003 areas.
 - **FR-007**: The check MUST cover docs/lab (including research's Python files) as areas, so RP-235's acceptance is
   the docs/lab area count reaching 0.
 - **FR-008**: Planted fixtures MUST exist and run as the separate CTest `governance.no_round_wording_planted`: a live "round9" fails, the same
@@ -128,7 +138,11 @@ its ratchet; a match in a research-kept path (RP-233 row) passes.
   passes with the lower-value hint.
 - **FR-009**: The final state of the feature line (after MG-1186..1195 and RP-235) MUST be every ratchet value 0;
   from then on any live match fails.
-- **FR-010**: The check MUST be read-only and MUST NOT read holdout paths.
+- **FR-010**: The check MUST be read-only (the one exception is `--lower-ratchet` writing the ratchet file) and MUST
+  NOT read holdout paths.
+- **FR-011**: Exit codes MUST be 0 on pass, 1 when an area is over its values or a ratchet value was raised, and 2 on a
+  bad rules file, ratchet file (duplicate area, negative or non-integer value) or option.
+- **FR-012**: The real-tree check MUST finish in under 30 seconds on the Windows machine of record.
 
 ### Key Entities
 
@@ -138,7 +152,8 @@ its ratchet; a match in a research-kept path (RP-233 row) passes.
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: The planted "round9" fixture fails and the allow-listed copy passes, every run.
-- **SC-002**: On the tree at the feature's merge the check passes with ratchet values equal to the measured live counts
+- **SC-002**: On the tree at the feature's merge the check passes with ratchet values equal to the live counts measured
+  by MG-1184's `--write-baseline` on that tree
   (no area above its value).
 - **SC-003**: 0 regular expressions or wildcards in the check's rules files.
 - **SC-004**: At the end of the feature line every ratchet value is 0 and the check prints "0 live round matches".
@@ -146,8 +161,9 @@ its ratchet; a match in a research-kept path (RP-233 row) passes.
 
 ## Assumptions
 
-- The ratchet file lives beside the shared allow-list and term lists (MG-1184 chooses the folder); it is
-  engineering-owned, with research editing only its own docs/lab row.
+- The ratchet file lives beside the shared allow-list and term lists in `docs/lab/history-words/` and is named
+  `engineering-ratchet.tsv` (engineering's files are `engineering-*`); it is engineering-owned, with research editing
+  only its own docs/lab row (the one stated exception to the rule that each side edits only its own files).
 - The check's CTest name `governance.no_round_wording` is product-facing and allocated; its own name and command name
   are kept through allow-list `name` rows (reason `check-name`, MG-1184 FR-007).
 - The base revision for the "only goes down" rule is the merge base with main in gates and CI; locally it is HEAD.
