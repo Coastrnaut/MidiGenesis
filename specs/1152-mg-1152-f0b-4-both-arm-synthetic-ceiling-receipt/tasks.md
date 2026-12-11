@@ -46,7 +46,7 @@ builds and ctest only through the build token at below-normal priority, never in
   `script_exhausted`, G2/G4 codes); print one canonical JSON line `mg.f0b4.path-result/1` with `label` "mock",
   `end` one of `ceiling|done|other`, `requests`, `booked_worst_micro_usd`, `next_worst_micro_usd`, `spy_sends`;
   write no file
-- [ ] T006 Register `qt.real_f0b4_path_mock` in tests/qt/CMakeLists.txt (inside the existing real-run test block, so it
+- [ ] T006 Written together with T004-T005 and failing without them (constitution V): register `qt.real_f0b4_path_mock` in tests/qt/CMakeLists.txt (inside the existing real-run test block, so it
   exists only when `mg_real_run` is built) with a driver tests/qt/real_f0b4_path_mock.cmake running the four `gen-*`
   and four `pplus-*` scripts and asserting the expected `end`, `spy_sends` 0 and exit 0, plus the no-`--mock yes`
   refusal (exit 7) and a key-option usage error (exit 2)
@@ -66,10 +66,13 @@ builds and ctest only through the build token at below-normal priority, never in
 
 - [ ] T009 [US1] Write the CTest driver tests/evidence/f0b4/f0b4_receipt_test.cmake: create a temporary git repository,
   copy planted scripts, generate a domain `mg.f0b4.domain/1` with 40 `gen` and 40 `pplus` entries (ids `g01..g40`,
-  `p01..p40`) choosing how many use the ceiling scripts, commit it, then run `mg_evidence f0b4-receipt --mock` with
+  `p01..p40`) choosing how many use the ceiling scripts and including one `*-other-g4` path per arm, commit it, then run `mg_evidence f0b4-receipt --mock` with
   `--now-utc`; case `pass_4_4` (4 ceiling stops per arm) expects exit 0 and the receipt fields of
   contracts/receipt-schema.md with `ceiling_stops + done + len(other_ends) == paths_run == 40`, `label` "mock",
-  `spy_sends_total` 0 (the `g1` fields are asserted from US2 on); register `evidence.r8_f0b4_receipt` in tests/evidence/CMakeLists.txt only when the
+  `spy_sends_total` 0 (the `g1` fields are asserted from US2 on); assert FR-011 by scanning the receipt bytes for
+  no drive letter or leading `/` path, no user name from the environment, no `key`/`api` field and no provider name;
+  assert FR-002 by running with a fresh temporary working folder and checking that after the run it holds no new file
+  other than the receipt (no ledger, spend or journal file); register `evidence.r8_f0b4_receipt` in tests/evidence/CMakeLists.txt only when the
   `mg_real_run` target exists
 - [ ] T010 [US1] Implement domain loading in tools/evidence/f0b4_receipt.cpp: `schema` exactly `mg.f0b4.domain/1`
   (else `f0b4.domain_schema`), `arms` exactly `gen` and `pplus`, ids `[a-z0-9-]` 1-64 chars unique per arm, scripts
