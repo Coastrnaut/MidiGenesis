@@ -161,7 +161,7 @@ Before the **free native pilot** (master plan A5, nine-brief dev panel, before r
 
 ### 2.2 Arm names and the mechanism map (S9-5, revised 297361a3a)
 
-The REV-14 protocol names arms S, W, S-nolock, R0, E0 and Q. The Round 8 master plan section 7.3 names B (basic
+The REV-14 protocol names arms S, W, S-nolock, R0, E0 and Q. The engineering master plan section 7.3 names B (basic
 lock-and-replace), C (contextual), A (whole-song technical control) and optional D. The oracles do not depend on arm
 names. The fidelity fields and controls do, so they are keyed on mechanisms. The S9-5 clause maps every arm of both
 designs to exactly one mechanism. At P06 the protocol keeps the rows of the chosen design.

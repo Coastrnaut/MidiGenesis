@@ -19,7 +19,7 @@ The lead merges them between gates.
 ## How to measure
 
 - Throughput: passes per hour from the ledger. Critical chain: the longest predecessor chain over open items. The
-  MG-769 freeze waits on Round 7 items through its `next_action` text, not through ledger edges, so add its chain by
+  MG-769 freeze waits on the platform and tooling items through its `next_action` text, not through ledger edges, so add its chain by
   hand.
 - Machine: CPU, run queue, disk idle and paging over two minutes (`Get-Counter`), memory commit against its limit,
   and the top processes by private memory. LM Studio's `llama-server` holds about 31 GB when a model is loaded. Only
