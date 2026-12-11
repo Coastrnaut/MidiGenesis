@@ -56,3 +56,42 @@ both lists were drawn again on the corrected inventory. The first draw is not us
 The inventory columns, then `stratum`, `binary_status` (`matched` when a copy of the binary with the recorded sha256 was
 found and its sha256 re-computed on disk, else `binary-unmatched`), `binary_location` (bin-root, reserve-build folder
 or lane build folder; never run, only hashed) and `difficult`. Rows are in the order drawn.
+
+## 7. Protocol v5 redraw (written before the v5 lists were drawn)
+
+Protocol: `../paired-rerun-protocol-v5.md` §4. Same inventory (sha256 `5d2134bb...` above). Sections 1-6 describe the v1
+draw, kept as `sample-80-uniform-v1.tsv` (sha256 `efb29bc275e3e6958b5f9866ef6f7449af304d9ae84a90b55de8023705d6d9a8`) and
+`sample-80-failure-v1.tsv` (sha256 `69c5c7b0d1b818dbf2ee72b1754ac932435b9f99fb7d77c75ad85be4d110a43e`); they are not used.
+The v5 lists are `sample-80-uniform.tsv` and `sample-80-failure.tsv`. Changes from sections 1-6, nothing else:
+
+1. **Exclusions:** the strata `X38-MG286/local-llm` and `X38-MG286/local-llm-tools` (local Qwen, not the Claude API) are
+   removed before allocation. The X38-MG286 Claude strata (`claude-direct-mgl`, `claude-tools`) stay. The X38 MG-375 and
+   MG-642 rows stay out (prompt built into the binary).
+2. **Allocation:** the section 3 rule, run on the remaining strata (80 pairs; the 4 pairs the local strata had are
+   re-spread by the same square-root rule, so the X38-MG286 line keeps its pairs through its Claude strata).
+3. **aisong strata** (every stratum whose arm starts with `aisong`): uniform draw in both samples. In the failure-enriched
+   sample their weight is 1 for every cell (no 3:1); the section 5 draw procedure is unchanged otherwise.
+4. **Seeds:** uniform `random.Random(20261214)`; failure-enriched `random.Random(20261215)`. Same stratum order, same
+   `cell_key` sort, same procedures as sections 4 and 5.
+5. **inclusion_probability** (failure-enriched file, one column per cell): the exact probability that the cell is drawn
+   in its stratum under the weights used there. Weight-1 strata (or strata whose cells all share one weight): a_s / n_s.
+   3:1 strata: computed exactly from the sequential draw of section 5 with the cells of each weight class exchangeable:
+   P(not drawn) by recursion over (difficult left, easy left, draws left), each draw choosing the given cell with
+   probability w / (3 * difficult left + easy left). The uniform file gets the same column, a_s / n_s.
+6. **Loop-ablation subset** (`ablation-subset.tsv`), drawn from the v5 uniform sample only, `rng = random.Random(20261216)`:
+   - success = `status` ok, failure = `status` not ok;
+   - for the failures, then for the successes: group the class's sampled cells by line; sort the line names
+     (code-point order) and `rng.shuffle` that list; then go round the shuffled lines, each round taking from every line
+     that still has cells one cell chosen by `rng.choice` over its remaining cells sorted by `cell_key`, until 6 cells are
+     taken or the class is used up;
+   - 6 failures and 6 successes (12 cells), at most one per line until every line of the class has given one.
+
+## 8. Offline extraction (`offline-extract.tsv`)
+
+For every cell in either v5 sample, read only from the archived records (no call, no binary run):
+- `last_validated_draft`: bench cells, the kept plan `mgl/<arm>_<prompt>_<seed>.mgl` in the cell's folder with its
+  sha256 (recomputed; checked against the cell's `mgl_sha256`); aisong cells, the committed revision id with its
+  `score_hash`, else the validated plan hash (`plan.provenance.mglHash`); `none` when no draft validated.
+- `first_divergence`: the first validation error or refused proposal, as `request <n>: <class>`; sources named per row.
+- `failure_stage`: plan, first commit, validation, export, cap or none. Mapping: ok cell = none; bench error `bench.real.invalid_plan` or an `mgl.*`/`lint.*` class, or an aisong plan `refused` = validation; `tool.loop_limit`, a provider failure such as `response.truncated`, or an aisong plan `provider_failed` = plan; a cap, budget, credit or spend refusal or halt = cap; an aisong plan proposed but not committed = first commit; committed but no kept song = export. In the v5 samples only none, plan and validation occur.
+- Where the records lack data: the validator message of a request that was followed by a repair turn is not archived (the answer text is, in the checkpoint), so such rows say "class not archived"; claude-tools tool results (and any check_draft errors inside the loop) are not archived; aisong role-level request indexes are not archived; R2-A-high-n6 has no checkpoint. Provider-side events (truncation, tool-loop failures) go in `other_first_event`, not in `first_divergence`.
