@@ -11,6 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OUT = Path("C:/GIT/MidiGenesis/out/claude-code-arm")
 BRIEFS = HERE.parent / "paper/exp/briefs.json"
+TUNING = HERE.parent / "engineering/protocol/prompts/tuning.json"  # P-ids used by the API lines
 MODEL = "claude-opus-5-5"
 KEY_VARS = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
 TIME_LIMIT_S = 1800
@@ -70,7 +71,10 @@ def main():
         sys.exit("an API key variable is set; cell not started")
     if cell.exists():
         sys.exit(f"{cell} exists; cells are never overwritten")
-    brief = next(b for b in json.loads(BRIEFS.read_text(encoding="utf-8"))["briefs"] if b["brief_id"] == o.brief)
+    if o.brief.startswith("P"):
+        brief = {"prose": next(q["text"] for q in json.loads(TUNING.read_text(encoding="utf-8"))["prompts"] if q["id"] == o.brief)}
+    else:
+        brief = next(b for b in json.loads(BRIEFS.read_text(encoding="utf-8"))["briefs"] if b["brief_id"] == o.brief)
     cell.mkdir(parents=True)
     project = cell / "project"
     rc, out, err = ws(o.bin, "create", str(project), "--title", f"{o.run} {o.brief}", "--json")
