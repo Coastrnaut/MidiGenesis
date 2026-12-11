@@ -93,7 +93,7 @@ A committed old -> new path map covers every moved file; the 39 record files are
 
 **Acceptance Scenarios**:
 
-1. **Given** the map, **When** this feature's check runs, **Then** 130 of 130 old paths resolve to tracked new paths.
+1. **Given** the map, **When** this feature's check runs, **Then** every moved file's old path resolves to a tracked new path (130 less any pinned file that stays).
 
 ### Edge Cases
 
