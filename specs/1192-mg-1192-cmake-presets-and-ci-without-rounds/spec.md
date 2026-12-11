@@ -1,131 +1,121 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: CMake, presets and CI without rounds
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/specs-r1` (spec folder `specs/1192-mg-1192-cmake-presets-and-ci-without-rounds`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1192 (allocated from the engineering allocation draft, section F3; priority P2; kind new; batch R1).
+Owner, PM session 2026-12-10 18:14/18:15 EST: remove round wording from all live files, frozen kept. Scope as drafted:
+"cmake/*.cmake, CMakePresets.json, root CMakeLists.txt, .github workflows." Acceptance as drafted: "must match
+`governance.no_round_wording` = 0 in its area and `ctest -N` test count old = new; all three CIs green". Predecessors:
+MG-1185 (check and ratchet), MG-1164 and research RP-233 (shared allow-list). Related: MG-1165 renames CTest names with
+an old -> new name map; this feature follows that map wherever these files name tests.
+
+Measured on `55de8ff06` (read-only; MG-1184 baseline, raw lines before allow-list and other-meaning rules): cmake 116
+lines in 41 files, .github 31 lines in 4 files, CMakePresets.json 2 lines, root CMakeLists.txt 5 lines. The matches
+fall into five kinds:
+
+1. Round wording in comments ("Round 7 L2", "Round 8 F27-C") and round-plan ids next to an MG id (`R6-265`,
+   `R8F27-AC02`, `R8F04-AC01`).
+2. CTest names quoted in comments, regexes passed to ctest, serial lists and known-failure lists (for example
+   `governance.r6_pin_manifest`, `core.r7_(note_identity|...)`, `research.r6_e15` in
+   `.github/macos/known-test-failures-core.txt`).
+3. Test-program sub-command names (`r7_stats_check`, `r6_studio_catalog_check`).
+4. Persisted schema strings (`mg.r8.integration/1`, 4 lines) and paths of kept records
+   (`docs/lab/engineering/rounds/round6/...`, `tests/repo_check/drivers/r6-269-tool-check.cmake`).
+5. Other meanings (`[math]::Round(`, "round like it", `ROUND_TRIP`, "round trip", "fix round F1").
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are engineers reading the build and CI files, and the three CIs and the gate, which must behave exactly as
+before.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Build and CI files read without rounds (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+A reader of `cmake/`, the presets, the root CMake file and the workflows sees MG ids and plain descriptions, not round
+names or round-plan ids.
 
-[Describe this user journey in plain language]
+**Why this priority**: these files are the entry point for anyone building the project.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: the round-wording inventory reports 0 live rows in the four areas; kind 4 and 5 rows are kept or
+other-meaning with a reason.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the changed tree, **When** `governance.no_round_wording` runs, **Then** areas cmake, .github,
+   CMakePresets.json and CMakeLists.txt each report 0 live lines and their ratchet values are 0.
+2. **Given** a comment "MG-841 (R6-265): gate runner", **When** the change is applied, **Then** it reads "MG-841: gate
+   runner" (the MG id is kept, the round-plan id dropped).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Same tests, same CI results (Priority: P1)
 
-[Describe this user journey in plain language]
+The rename changes no behaviour: the same tests are registered, presets keep their names, and the Windows, Linux and
+macOS CIs pass on the change.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the build and CI files drive every gate; a silent change would hide failures.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `ctest -N` before and after give the same count and names; three CI runs on the change are
+green.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** configured Release builds before and after, **When** `ctest -N` runs, **Then** count and sorted names are
+   identical.
+2. **Given** the change pushed to its branch, **When** windows-ci, linux-ci and macos-ci run, **Then** all three pass.
+3. **Given** the preset list before and after, **When** `cmake --list-presets` runs, **Then** the preset names are
+   identical (only descriptions or display names change).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Test names (kind 2) and test-program sub-command names (kind 3) are evidence keys: they change only through
+  MG-1165's old -> new name map (and a matching sub-command map with the old sub-command kept as an alias), in the
+  same change as or after MG-1165; until then they stay counted by the ratchet.
+- A ctest regex that names an old test must select the same tests after the rename; the plan compares the selected
+  name lists before and after for every such regex.
+- Persisted schema strings (`mg.r8.integration/1`): a new version without a round marker is written, the old one is
+  still read, and a test loads a file with the old string.
+- Paths of kept records (docs/lab/engineering/rounds/..., registration paths) stay as they are; MG-1195 moves records
+  and repoints these readers.
+- CI workflow file names and job names already carry no round marker; they stay.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Round wording and round-plan ids in comments (kind 1) in cmake/*.cmake (including cmake/owner/),
+  CMakePresets.json, the root CMakeLists.txt and .github/** MUST be removed or reworded; MG ids MUST be kept.
+- **FR-002**: Test names (kind 2) and test-program sub-command names (kind 3) MUST change only by MG-1165's old -> new
+  map; every renamed sub-command keeps its old name as an alias; each ctest regex selects the same test list before
+  and after.
+- **FR-003**: Persisted schema strings with a round marker MUST move to a new version without one; readers MUST accept
+  the old version, proven by a test that loads an old-version file.
+- **FR-004**: Paths of kept records and registration paths (kind 4) MUST NOT change here; they stay allow-listed.
+- **FR-005**: Other meanings (kind 5) MUST be classified `other-meaning` by MG-1184's phrase list (adding `round_trip`
+  and `[math]::Round(` if not already there), not reworded.
+- **FR-006**: Preset names, workflow file names, job names and build outputs MUST be unchanged; `ctest -N` count old =
+  new with identical names.
+- **FR-007**: windows-ci, linux-ci and macos-ci MUST be green on the change before it is merged.
+- **FR-008**: After the change the ratchet values for the four areas MUST be 0.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Sub-command map row**: old test-program sub-command, new name (old kept as alias).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 0 live round matches in the four areas (raw baseline 154 lines in 47 files).
+- **SC-002**: Test count and names identical; preset names identical (difference 0).
+- **SC-003**: 3 of 3 CIs green on the change.
+- **SC-004**: An old-version integration review file still loads (1 planted test passes).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-1165 lands before or with this feature; if it has not, kinds 2 and 3 wait and the feature ships kinds 1, 3
+  (aliases), 4 and 5, leaving those lines on the ratchet.
+- MG-1164's ownership of round-named readers in engineering docs is not affected; this feature edits only the four
+  areas.
+- Build outputs are byte-identical because only comments, descriptions and string constants with aliases change.
