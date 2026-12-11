@@ -147,7 +147,7 @@ jobs:
       # The install rules name this job's VC++ runtime DLLs by absolute path (InstallRequiredSystemLibraries). The
       # shards run on another image with another Visual Studio, where that folder does not exist, so the folders the
       # install rules name travel beside the build tree and the shards put them back at the same paths
-      # (cli.r8_install_tree_offline installs the build tree). Product files and install rules are unchanged.
+      # (the install-tree test installs the build tree). Product files and install rules are unchanged.
       - name: Pack the VC++ runtime folders named by the install rules
         shell: pwsh
         run: |
