@@ -131,23 +131,30 @@ carried or merged, to one `req`.
 - **FR-002**: The feature MUST list every legacy obligation (each FR and SC, including amendments) of the pilot
   subsystem's spec folders (named in `manual/requirements/pilot-folders.txt`), read in place through git at one pinned
   commit by the docs command's `obligations` step, without changing `specs/`.
-- **FR-003**: The feature MUST hold one disposition table, `manual/requirements/obligation-dispositions.tsv`, with exactly one row per listed obligation, giving folder,
-  obligation id, alias (MG-1171 alias form), pinned commit, disposition and target or reason.
+- **FR-003**: The feature MUST hold one disposition table, `manual/requirements/obligation-dispositions.tsv`, with
+  exactly one row per listed obligation, giving folder, obligation id, alias (MG-1171 alias form), pinned commit,
+  disposition and target or reason. Obligations are keyed by folder and id: when an amendment restates an id of its
+  spec, the amendment's text replaces the spec's text and it stays one obligation (the row notes the amendment); an id
+  that appears only in an amendment is its own obligation. So every alias stays in the form
+  `MG_<feature number>_<FR or SC>_<number>`.
 - **FR-004**: The allowed dispositions MUST be `carried` (to one or more `req` ids), `merged` (to one `req` id),
   `limitation` (to one `limitation` id) and `retired` (with a reason, a signer `owner` or `lead`, and a date; rows marked
   `protected` for privacy, security, consent, credentials or spend need signer `owner`); any other word fails.
-- **FR-005**: The check MUST fail on a missing obligation row, a duplicate row, an unknown disposition, a target id that
-  does not exist, or a `retired` row without reason or signer.
+- **FR-005**: The check MUST fail (finding `disposition-row`) on a missing obligation row, a duplicate row, an unknown
+  disposition, a target id that does not exist, a `retired` row without reason, signer or date, a `protected` row signed
+  by `lead`, or a pinned commit in the table that differs from the commit the obligations were read at.
 - **FR-006**: The rule check MUST report as `orphan` any `req` without a `derives_from` link and any `need` that neither
   has a deriving `req` nor carries "none yet" (MG-1176), and the pilot MUST end with 0 orphans.
 - **FR-007**: A `req`'s acceptance statement MUST NOT equal the text of the obligation it carries after lower-casing and
   joining runs of spaces (finding `copied-acceptance`); it is written for the requirement.
 - **FR-008**: Every `req` that carries or merges an obligation MUST list that obligation's alias.
-- **FR-009**: The check MUST report counts: obligations listed, per disposition, `req` records, orphans.
-- **FR-010**: The feature MUST NOT edit, move or delete any `specs/` folder, ledger, product file or test; no product
-  build, test or runtime reads the new records.
-- **FR-011**: The feature MUST ship planted fixtures: a missing row, an unknown disposition, a retired row without
-  signer, a target that does not exist, an orphan `req`, a copied acceptance.
+- **FR-009**: The check MUST report counts: obligations listed, rows, per disposition, `req` records, orphans; the
+  obligations step and the rule check together MUST finish in under 10 seconds for the pilot.
+- **FR-010**: The feature MUST NOT edit, move or delete any `specs/` folder, ledger, product file or test; `specs/` is
+  read only through git; any path holding `holdout` is refused; no product build, test or runtime reads the new records.
+- **FR-011**: The feature MUST ship 6 planted fixtures, each failing with one named finding: a missing row, an unknown
+  disposition, a retired row without signer and a target that does not exist (each `disposition-row`), an orphan `req`
+  (`orphan`) and a copied acceptance (`copied-acceptance`).
 - **FR-012**: The feature MUST raise the MG-1171 metamodel to version 3 (mandatory `req` fields `acceptance` and
   `verification`; rules `orphan`, `disposition-row`, `copied-acceptance`) and extend the one rule check with
   `--obligations FILE` and `--dispositions FILE`; no second checker is written.

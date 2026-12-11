@@ -7,7 +7,7 @@
 - Links: `derives_from` to at least one `need` (else `orphan`).
 
 ## Obligation (row of generated `build/docs-inputs/obligations.tsv`)
-- `folder` (full spec folder name), `id` (`FR-NNN` or `SC-NNN`, or `amendments/NNN.md:FR-NNN` for an amendment item),
+- `folder` (full spec folder name), `id` (`FR-NNN` or `SC-NNN`; an amendment that restates an id replaces its text, see spec FR-003),
   `text`, `commit`.
 
 ## Disposition row (row of `manual/requirements/obligation-dispositions.tsv`)
