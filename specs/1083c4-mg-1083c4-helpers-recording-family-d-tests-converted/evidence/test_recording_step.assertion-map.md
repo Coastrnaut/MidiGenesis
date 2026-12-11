@@ -43,4 +43,20 @@ instead of a crash; the old test crashed with a traceback (also a failure).
 
 ## Reach
 
-(filled from evidence/mutation-log.txt and evidence/mutation-log-paired.txt, T010)
+From evidence/mutation-log.txt (T008, runner mutants of run_experiment.py in scratch clones) and
+evidence/mutation-log-partd.txt (T009, paired expected-value mutants of part d). Every tree agrees (same verdict on both sides).
+
+| Mutant | Old | New | New ids reached |
+|--------|-----|-----|-----------------|
+| base | pass | pass | - |
+| m_listing_path | pass | pass | - (not reachable from the dry run: both sides tolerate it) |
+| m_listing_hash | pass | pass | - (as above) |
+| m_index_hash | pass | pass | - (as above) |
+| m_argv | pass | pass | - (as above) |
+| m_hash_refusal | fail | fail | RR-001, RR-002, RS-019 |
+| m_tf_source | fail | fail | RR-002, RS-019 |
+| m_reordered | fail | fail | RR-006, RS-019 |
+| PR1 verdict word (paired) | fail (1) | fail (1 of 48) | RS-021 |
+| PR2 call order (paired) | fail (1) | fail (1 of 48) | RS-015 |
+
+The four surviving runner mutants survive on both sides alike: no check the old test had is lost.
