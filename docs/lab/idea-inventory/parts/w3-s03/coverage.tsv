@@ -1,0 +1,7 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.5.md	91507	9e3ae18e12781be43c28a6d336f3f81ac118ebc1b0e7c9f74dacf6c7a429eafe	yes (every line, via the v6.5 to v6.6 word diff against fully known v6.6)	24
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.6.md	109054	34cedefc19922ee073cadb3242ef0ee0542445456c174715ae8b9c0ff82aefa3	yes (every line, via the v6.6 to v6.7 word diff against fully known v6.7)	25
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.7.md	122796	84698bd720339c889d53c21750783e7c3591e6a3426a110af508ca255eb8d6f3	yes (every line, via the word diff against the next fully known version)	27
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.8.md	129251	54b2525a72ded0fba291c3e92d02063f85ae845d40da83ad620a78fe535786a1	yes (every line, via the word diff against the next fully known version)	27
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.9.md	131526	dd64a86bc3128d1fb2352dc2f73154f6042b77a06cb25e9ef6db2d8cbe8c58a1	yes	27
+docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v6.md	37079	4afb3b34e6a5f7fca8addeddf4f4ee175a3eb3c6cc0bae555be3da5681ad8d53	yes	22
