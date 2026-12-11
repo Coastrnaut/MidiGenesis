@@ -1,0 +1,3 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/bibliography.bib	137313	50e9546f8532c1837de03d17261c151429d051455e2b4091e0d4822eba441379	yes (3205 lines read in consecutive ranges 1-400, 401-900, 901-1500, 1501-2150, 2151-2700, 2701-3205; the 219 lines reading exactly "archivePrefix = {arXiv}," were confirmed identical by a count of distinct values instead of being echoed)	2
+docs/lab/paper/claim-evidence-matrix.csv	96662	7ca53fe5d342d5561df9f5e3b83d385d80664cf33139cfbcd393ac3631ee4ed8	yes (502 lines, every record and field read: 1-30, 31-160, 161-245, 246-330, 331-420, 421-502)	2
