@@ -109,7 +109,8 @@ completes all eight skills and its rollback restores the earlier state.
 
 - A spec folder with a non-standard file (amendments, contracts, research): projected as-is, read in place.
 - A spec folder whose name holds `holdout` or any holdout path: never read.
-- A large spec tree (more than 1,000 folders): the build reads only what the page set lists; it never writes beside them.
+- A large spec tree (more than 1,000 folders): every tracked folder is still projected within the FR-003 time bound;
+  pages are written only under the build folder, never beside the spec files.
 - A gated feature's spec folder: read only; never edited (CLAUDE.md "never edit a gated feature's specs/ folder").
 - The pilot's planted feature lives in its own temporary folder named in the amendment and is removed by the rollback,
   never mixed with real features.
@@ -160,7 +161,7 @@ completes all eight skills and its rollback restores the earlier state.
 
 - **SC-001**: After a docs build, 100% of files under `specs/` have unchanged bytes.
 - **SC-002**: 0 projected or rendered files are committed after a build.
-- **SC-003**: 100% of spec folders on the page set appear as projected pages.
+- **SC-003**: 100% of tracked spec folders appear as projected pages.
 - **SC-004**: Without an amendment the pilot starts 0 times; with one, 8 of 8 skills complete on the planted feature and
   the rollback restores the earlier bytes.
 - **SC-005**: Each of the 3 planted fixtures fails with its named finding.
