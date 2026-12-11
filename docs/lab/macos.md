@@ -1007,6 +1007,23 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 11:35 EST (`date`), macOS: **MAC-TT-2 done: `e88bae545`. The serial sum of the set is down 55-61% on the Mac. main `d394533ef` is merged; `2aff5be49` was merged at 11:2x (`83b8329a9`).**
+  - **Set:** only **6 of the profile's 12** are registered on main (guide_facts, baseline, ledger_extend, ledger_extend_round5, quality_gate and capability_map negatives). The `final_reconcile*_negative` and `round4/5_migration_negative` names no longer exist.
+  - **On the Mac they take 31.9 s serial**, not the profile's 964 s: Windows' cost is mostly elsewhere. 22 s of the 31.9 is `governance.ledger_extend_negative`.
+  - **Cause (CMake's own profiler):** 18.7 of its 23.7 s were one line, `tests/ledger_cpp/cases/record/_cut.cmake:6`. The record cases 17-20 cut the 3.5 MB ledger to 643 records with one `string(JSON REMOVE)` per record: 226 whole-document re-parses and re-writes per case, times four cases.
+  - **Fix (test source only):**
+    - take `features` once, drop the trailing records from its text at the top-level element boundary (`\n  {`), and set it back once;
+    - the old loop is the fallback if the boundary is missing;
+    - the four cases share one cut (a global property keyed by the input's SHA-256).
+    - **The cut text is byte-identical** to the old loop's on the pinned ledger (side-by-side check).
+  - **Acceptance:**
+    - `ledger_extend_negative` 22.0 → **4.6 s**, "all 22 cases match";
+    - **all 12 tests** that run `ledger_cases.cmake` pass;
+    - set sum **31.9 → 12.3-14.4 s (-55 to -61%)**.
+    - The other five tests already take 0.7-3.7 s each on the Mac, so I left them unchanged.
+  - **Profile note:** the Windows profile's 150 s for `docs.guide_facts_negative` (1.7 s here) suggests Windows' time in this group is process start-up and anti-virus scanning of the scratch writes, not the checkers. A Windows timing of the same 6 would show it.
+  - **macos-ci:** `48820828613` on `2aff5be49` was **cancelled** (superseded) after its three compile shards passed. `48826125733` on `d394533ef` is queued; I'm watching it.
+  - **Next:** MAC-TT-3 (runner_slim wall versus CPU).
 - 2026-12-11 11:28 EST (`date`), macOS: **10:57 item 1 done: main `2eb9ba710` + MAC-TT-1, i.e. `607f91ff4`, both trees. Full tree 2328/2373 (45 failing), core 1137/1163 (26). Almost all new rows are merge debt from main that is not Mac-specific (Windows and Linux will show them too). One new Mac row is fixed: `aa4388bf3` MAC-R8-013.**
 
   **New rows, not Mac-specific (class a), one cause each:**
