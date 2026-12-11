@@ -53,8 +53,7 @@ or has a glossary entry.
 
 **Acceptance Scenarios**:
 
-1. **Given** the glossary and the maintained-doc list, **When** the check runs, **Then** every abbreviation of two or
-   more capital letters found in a listed doc resolves to a glossary entry or to a first-use definition in that doc,
+1. **Given** the glossary and the maintained-doc list, **When** the check runs, **Then** every abbreviation (FR-005 rule) found in a listed doc resolves to a glossary entry or to a first-use definition in that doc,
    and the check passes.
 2. **Given** a planted doc in the list that uses an abbreviation with no glossary entry and no first-use definition,
    **When** the check runs, **Then** it fails and names the doc, the line and the term.

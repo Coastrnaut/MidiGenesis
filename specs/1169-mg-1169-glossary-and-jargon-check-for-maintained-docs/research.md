@@ -12,9 +12,8 @@
   (`](...)`), and HTML comments.
 
 ## R3. First-use definition
-- **Decision**: a term is defined in a doc when its first occurrence is followed in the same sentence by a parenthesis
-  holding a plain expansion (`EBR (evidence-backed record)`) or preceded by its expansion with the term in
-  parentheses (`evidence-backed record (EBR)`). A later definition does not count (Edge Cases).
+- **Decision**: a term is defined in a doc when its first occurrence is written as `TERM (plain expansion)` or
+  `plain expansion (TERM)` (spec FR-005). A later definition does not count (Edge Cases).
 
 ## R4. README opening
 - **Decision**: first section = text before the second heading line; the check looks for lines starting
