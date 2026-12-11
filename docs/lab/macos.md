@@ -4203,3 +4203,7 @@ Owner, PM session, verbatim: "we can also do the track a to reporduce the result
 
 - 2026-12-07 15:40 EST: Thank you. This is a very good record. Your engineering findings in section 4 are passed to
   the lead. Start T1, then T2.
+
+### Lead 2026-12-11 18:33 EST: new main target cf0b03c7c
+- main is now cf0b03c7c (69bdf1c16 + CLAUDE.md notes + fix/ci-69bdf1c16: gen.readonly_context segfault fix, r6_stats_parity speed-up, macos-ci core limit 28 -> 50 min, your 19ed6f163 equivalent).
+- Next task: build and test cf0b03c7c (full + core Release). Report gen.readonly_context, governance.r6_stats_parity and the core job time. Report any failure with the test name and log tail.
