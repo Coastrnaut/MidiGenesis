@@ -205,6 +205,9 @@ void caseOrderResume() {
     }
 }
 
+fs::path journalRun(const std::string& name, std::int64_t potCap, std::int64_t headroom);
+std::int64_t maxReservedDuringReplay(const fs::path& journal, int& reserves, int& releases);
+
 void caseBlockKinds() {
     struct Kind {
         const char* file;
@@ -223,6 +226,32 @@ void caseBlockKinds() {
         const fs::path rec = work / (std::string("kinds-run-") + k.file);
         const Run n = runCmd(f, sha(f), fixtures / "params.json", rec, {"--cell-command", stub});
         check(refused(n, "ne6.journal_unavailable") && !fs::exists(rec), std::string("no journal ") + k.file + ": " + n.err);
+    }
+    // MG-1150 T017 on the applied MG-1079 journal: a pot of exactly mU starts the kind's first block, one micro-USD short
+    // is refused before any cell; the invariant holds and nothing stays reserved after the run.
+    struct Amount {
+        const char* file;
+        std::int64_t mU;
+    };
+    for (const Amount& k : {Amount{"order-core.txt", 5000000}, Amount{"order-extension.txt", 5000000}, Amount{"order-pilot.txt", 4000000},
+                            Amount{"order-dev.txt", 800000}, Amount{"order-verification.txt", 400000}}) {
+        const fs::path f = fixtures / k.file;
+        const std::string tag = std::string(k.file).substr(6, std::string(k.file).size() - 10);
+        {
+            const fs::path dir = journalRun("kinds-short-" + tag, k.mU - 1, 100000000);
+            const Run r = runCmd(f, sha(f), dir / "params.json", dir / "rec", {"--cell-command", stub});
+            check(r.exit == 7 && r.err.find("journal_code=journal.over_pot") != std::string::npos && !fs::exists(dir / "rec" / "cells"),
+                  std::string("one micro-USD short refused ") + k.file + ": " + r.err);
+        }
+        const fs::path dir = journalRun("kinds-exact-" + tag, k.mU, 100000000);
+        const Run r = runCmd(f, sha(f), dir / "params.json", dir / "rec", {"--cell-command", stub});
+        int reserves = 0, releases = 0;
+        const auto peak = maxReservedDuringReplay(dir / "journal.jsonl", reserves, releases);
+        auto jo = mg::ai::BudgetJournal::open(dir / "journal.jsonl");
+        auto ro = jo ? jo.value().readOut() : mg::Result<mg::ai::JournalReadOut>::fail("x", "x");
+        check(r.exit == 0 && peak == k.mU && reserves == releases && ro.ok() && ro.value().pots["study"].reserved == 0 &&
+                  ro.value().pots["study"].holds && ro.value().global.holds,
+              std::string("exact mU starts and releases ") + k.file + ": " + r.err);
     }
 }
 
@@ -437,8 +466,11 @@ void caseReserveLast2u() {
                   !fs::exists(dir / "rec" / "cells"),
               std::string("refused block ") + name + ": " + r.err);
     }
-    int clean = 0;
-    for (int i = 0; i < 5; ++i) {
+    // MG-1150 T016/T008: 20 repetitions; each also refuses a tampered copy of the order before any cell and reads the
+    // journal invariant kappa(S + H) + R <= Cap per pot and globally after the race. The race uses the pilot order (one
+    // 16U block) so 20 repetitions stay inside the CTest timeout; each kind's exact amount is in block_kinds.
+    int clean = 0, invariantOk = 0, tamperOk = 0, plantedOk = 0;
+    for (int i = 0; i < 20; ++i) {
         const fs::path dir = journalRun("j-race-" + std::to_string(i), 4000000, 100000000);
         Run a, b;
         std::thread ta([&] { a = runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec-a", {"--cell-command", stub, "--sleep-ms", "20"}); });
@@ -452,8 +484,39 @@ void caseReserveLast2u() {
                             (b.exit == 0 || b.err.find("journal_code=journal.over_pot") != std::string::npos);
         if (peak <= 4000000 && okRuns && reserves >= 1 && (oneRefused || reserves == 2)) ++clean;
         else std::cout << "  race " << i << ": peak " << peak << " exits " << a.exit << "/" << b.exit << " " << a.err << b.err << std::endl;
+        auto jo = mg::ai::BudgetJournal::open(dir / "journal.jsonl");
+        if (jo) {
+            auto ro = jo.value().readOut();
+            if (ro && ro.value().pots["study"].holds && ro.value().global.holds && ro.value().pots["study"].reserved == 0) ++invariantOk;
+        }
+        std::string body = readAll(pilot);
+        body[body.size() / 2] = body[body.size() / 2] == 'a' ? 'b' : 'a';
+        writeAll(dir / "tampered.txt", body);
+        const Run t = runCmd(dir / "tampered.txt", sha(pilot), dir / "params.json", dir / "rec-t", {"--cell-command", stub});
+        if (refused(t, "ne6.sealed_order_changed") && !fs::exists(dir / "rec-t" / "cells")) ++tamperOk;
+        // MG-1150 T013: a planted prior-cell candidate is absent from the next cell's reads.
+        mgevidence::ne6::CellSpec c1;
+        c1.record = dir / "planted";
+        c1.cellId = "pilot-1-p1-A";
+        c1.blockId = "pilot-1";
+        c1.pairNo = 1;
+        c1.arm = "A";
+        c1.program = stub;
+        const auto r1 = mgevidence::ne6::runCell(c1);
+        const std::string candSha = sha(dir / "planted" / "closed" / c1.cellId / "candidate.mid");
+        mgevidence::ne6::CellSpec c2 = c1;
+        c2.cellId = "pilot-1-p1-B";
+        c2.arm = "B";
+        c2.args = {"--try-read", (dir / "planted" / "cells" / c1.cellId / "ws" / "candidate.mid").string()};
+        const auto r2 = mgevidence::ne6::runCell(c2);
+        bool seen = false;
+        for (const auto& rd : r2.reads) seen = seen || rd.sha256 == candSha;
+        if (r1.status == "closed" && !seen && r2.reads.empty()) ++plantedOk;
     }
-    check(clean == 5, "two drivers never hold more than the pot together (" + std::to_string(clean) + " of 5)");
+    check(plantedOk == 20, "planted prior-cell candidate absent in every repetition (" + std::to_string(plantedOk) + " of 20)");
+    check(clean == 20, "two drivers never hold more than the pot together (" + std::to_string(clean) + " of 20)");
+    check(invariantOk == 20, "journal invariant holds per pot and globally after every race (" + std::to_string(invariantOk) + " of 20)");
+    check(tamperOk == 20, "tampered order refused before any cell in every repetition (" + std::to_string(tamperOk) + " of 20)");
 }
 
 void caseNoSecondJournal() {
