@@ -8,7 +8,7 @@ mg_apply_flags(shell_guided_tour_check)
 add_test(NAME core.shell_guided_tour COMMAND mg_core_tests shell_guided_tour_check)
 set_tests_properties(core.shell_guided_tour PROPERTIES PASS_REGULAR_EXPRESSION "shell_guided_tour_check: OK" TIMEOUT 300)
 
-# MG-603: the tour window starts studio windows (offscreen); serial like the other studio suites.
+# MG-603: the tour window starts studio windows (offscreen); RESOURCE_LOCK qt-offscreen like the other studio suites (MG-1197).
 if(TEST test_guided_tour)
-    set_tests_properties(test_guided_tour PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    set_tests_properties(test_guided_tour PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
 endif()

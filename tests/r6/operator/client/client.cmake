@@ -34,7 +34,9 @@ if(Python3_FOUND)
             set_property(TEST ${_name} APPEND PROPERTY ENVIRONMENT "MG_EVIDENCE=$<TARGET_FILE:mg_evidence>")
         endif()
         if(_name STREQUAL "cli.r6_operator_authored_replay" OR _name STREQUAL "cli.r6_studio_client_cli_parity")
-            # Heavy multi-process runs that timed out under gate load (CE, CF, INTEG2): run them alone.
+            # Heavy multi-process runs that timed out under gate load (CE, CF, INTEG2): run them alone. MG-1197 review: kept
+            # RUN_SERIAL; each writes only below its own WORK folder and shares no file, folder, port or registry key, so
+            # no named RESOURCE_LOCK applies. The reason is CPU contention; MG-1200 (slowest tests) splits or lightens them.
             set_property(TEST ${_name} PROPERTY RUN_SERIAL TRUE)
         endif()
         if(_name STREQUAL "governance.r6_studio_client_catalog")

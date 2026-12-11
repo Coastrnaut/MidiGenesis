@@ -20,14 +20,14 @@ mg_apply_flags(shell_start_screen_check)
 add_test(NAME core.shell_start_screen COMMAND mg_core_tests shell_start_screen_check)
 set_tests_properties(core.shell_start_screen PROPERTIES PASS_REGULAR_EXPRESSION "shell_start_screen_check: OK" TIMEOUT 300)
 
-# MG-586: the start screen dialog starts studio windows (offscreen); serial like the other studio suites.
+# MG-586: the start screen dialog starts studio windows (offscreen); RESOURCE_LOCK qt-offscreen like the other studio suites (MG-1197).
 if(TEST test_start_screen)
-    set_tests_properties(test_start_screen PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    set_tests_properties(test_start_screen PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
 endif()
 
 # Round 4 integration (follow-up of MG-586, MG-590, MG-592): the real connection wiring end to end with labelled mocks
 # (scripted models list, scripted adapter behind the real factory chain, mock loopback servers on random ports).
-# Starts studio windows over on-disk song workspaces: serial.
+# Starts studio windows over on-disk song workspaces: RESOURCE_LOCK qt-offscreen (MG-1197).
 if(TEST test_ai_connection_e2e)
-    set_tests_properties(test_ai_connection_e2e PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    set_tests_properties(test_ai_connection_e2e PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
 endif()

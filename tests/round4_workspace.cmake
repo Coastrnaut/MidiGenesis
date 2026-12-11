@@ -9,13 +9,13 @@ add_test(NAME core.shell_pages COMMAND mg_core_tests shell_pages_check)
 set_tests_properties(core.shell_pages PROPERTIES PASS_REGULAR_EXPRESSION "shell_pages_check: OK" TIMEOUT 300)
 
 if(MIDIGENESIS_BUILD_QT)
-    # Studio windows (single transport): serial like the other shell suites.
+    # Studio windows (single transport): RESOURCE_LOCK qt-offscreen like the other shell suites (MG-1197).
     foreach(_mg_r4_test IN ITEMS test_studio_pages test_panels_tab)
         if(TEST ${_mg_r4_test})
-            set_tests_properties(${_mg_r4_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+            set_tests_properties(${_mg_r4_test} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
         endif()
     endforeach()
-    # test_panels_tab failed under parallel load and passed on the rerun (chore 2026-12-05): serial already, so a wider
+    # test_panels_tab failed under parallel load and passed on the rerun (chore 2026-12-05): under the qt-offscreen lock (MG-1197), with a wider
     # bound for the window start-up under machine-wide load (other slots and gates).
     if(TEST test_panels_tab)
         set_tests_properties(test_panels_tab PROPERTIES TIMEOUT 600)
@@ -42,7 +42,7 @@ set_tests_properties(core.shell_settings PROPERTIES PASS_REGULAR_EXPRESSION "she
 # MG-601: the Settings window in a Studio 2.0 window (offscreen; scripted local detection, no provider contact).
 if(TEST test_settings_window)
     target_compile_definitions(test_settings_window PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
-    set_tests_properties(test_settings_window PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    set_tests_properties(test_settings_window PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
 endif()
 
 # MG-602: Simple and Professional level rule; the run-time tables equal the rule over the catalogue; no hidden data.
@@ -55,11 +55,11 @@ set_tests_properties(core.shell_levels PROPERTIES PASS_REGULAR_EXPRESSION "shell
 # MG-602: levels in a Studio 2.0 window per level against the catalogue (offscreen).
 if(TEST test_levels)
     target_compile_definitions(test_levels PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
-    set_tests_properties(test_levels PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    set_tests_properties(test_levels PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
 endif()
 
-# MG-600: the Review hub in a Studio 2.0 window (offscreen); serial like the other studio suites.
+# MG-600: the Review hub in a Studio 2.0 window (offscreen); RESOURCE_LOCK qt-offscreen like the other studio suites (MG-1197).
 if(TEST test_review_hub)
     target_compile_definitions(test_review_hub PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
-    set_tests_properties(test_review_hub PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    set_tests_properties(test_review_hub PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
 endif()
