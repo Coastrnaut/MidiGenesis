@@ -21,7 +21,7 @@
 **Goal**: `check-lock` refuses every planted fixture and passes the real lock. **Independent test**: quickstart steps 1-2.
 
 - [ ] T005 [US2] Implement the `check-lock` step in `manual/_env/docs.py`: rules unpinned, unhashed, hash-mismatch, no-licence-row, orphan-licence-row, unreviewed-licence; output `<file>: <package>: <rule>: <plain message>`; exit 0/1/2; under 10 s (contracts/docs-command.md, FR-004)
-- [ ] T006 [US2] Run `python -I manual/_env/docs.py check-lock --lock <fixture>` for each fixture of T002 and record that each fails with its planted rule; record the real lock passing, in `specs/1172-mg-1172-locked-docs-environment/evidence.md`
+- [ ] T006 [US2] Run `python -I manual/_env/docs.py check-lock --lock <fixture>` for each fixture of T002 (for `hash-mismatch/` also pass `--wheels manual/_env/fixtures/lock/hash-mismatch/` so its planted wheel is hashed) and record that each fails with its planted rule; record the real lock passing, in `specs/1172-mg-1172-locked-docs-environment/evidence.md`
 
 ## Phase 4: User Story 1 - One command builds the manual from a checkout (P1)
 
