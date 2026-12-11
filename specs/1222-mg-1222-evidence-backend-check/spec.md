@@ -17,6 +17,19 @@ version and flags recorded per cell." This is stricter than research v2 §4, whi
 and written approval: under Q5 no analysis unit may pool the two backends, and "naming the split" means every analysis
 unit declares one backend and the CLI cells form their own arm.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (CLAUDE.md overnight standing authorization): recommended defaults, recorded as reversible lead decisions.
+
+- Q: Can a plan opt in to pooling after a parity check, as research v2 §4 allowed? → A: No. Owner Q5 is strict; the
+  plan has no pooling switch. A later owner ruling would need a new feature.
+- Q: How is a cell referenced when one cell id has two attempts (a switched cell)? → A: `<cell_id>#<attempt>`; each
+  attempt is a separate record and is placed once (unit or excluded).
+- Q: Does a mock cell count as evidence in the counts? → A: Counts include every cell as given; the report also states
+  how many are `mock: true` (`mock_cells`), so a write-up can never mistake a mock count for evidence.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Refuse an analysis that pools API and CLI cells (Priority: P1)
@@ -77,7 +90,7 @@ unit) passes and reports `switched_cells: 1`.
 **Acceptance Scenarios**:
 
 1. **Given** the switched-line fixture, **When** the check runs with an output path, **Then** it passes and the report
-   holds per-backend counts and `switched_cells: 1`; a second run gives the same bytes.
+   holds per-backend counts, `mock_cells` and `switched_cells: 1`; a second run gives the same bytes.
 
 ### Edge Cases
 
@@ -110,7 +123,7 @@ unit) passes and reports `switched_cells: 1`.
 - **FR-008**: On fail the check MUST exit 5 and still write the report (with `--out`) listing every defect in plan order;
   on pass it MUST exit 0.
 - **FR-009**: The report (`mg.evidence.backend_check_report/1`) MUST hold the result, the defects, per-arm per-backend
-  cell counts, the excluded count and `switched_cells` (cell ids with an attempt on each backend); same input, same
+  cell counts, the excluded count, `mock_cells` and `switched_cells` (cell ids with an attempt on each backend); same input, same
   bytes.
 - **FR-010**: The check MUST NOT read any other file, any environment variable or credential file, start a program or
   use a network (Q6, offline default).
