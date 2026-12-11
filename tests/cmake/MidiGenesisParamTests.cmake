@@ -72,7 +72,7 @@ set(MG_TEMP_LEAK_SUBJECTS core.r6_studio_plan_apply core.round5_journeys core.mc
     governance.r6_runner_refuses_unvalidated_method governance.r6_journal_resume
     governance.r6_repo_check_helpers governance.r6_ledger_cpp_roundtrip core.mcp_authoring_standalone core.mcp_standalone
     mcp.end_to_end cli.r6_journeys core.r6_theory_voice_checkers
-    governance.r6_repo_check_helpers_shard2 governance.r6_repo_check_helpers_shard3)
+    governance.repo_check_helpers_shard2 governance.repo_check_helpers_shard3)
 set(MG_TEMP_LEAK_EXTENDED_SUBJECTS research.r6_e51)
 
 # mg_test_stamp_command(<test> <out var> <command> [args...])

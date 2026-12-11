@@ -2,7 +2,7 @@
 //   mg_repo_check list
 //   mg_repo_check self-test [--root DIR] [--shard K/N]
 //     --shard K/N (MAC-TT-1): run only shard K of N. The units (the helper cases, named "helpers", and each subcommand's
-//     self-test) are sorted by name and dealt round-robin, so every platform splits them the same way and the N shards
+//     self-test) are sorted by name and dealt out in turn, so every platform splits them the same way and the N shards
 //     together run every case exactly once.
 //   mg_repo_check <subcommand> [--root DIR] [--files FILE] [--self-test] [subcommand arguments]
 // Exit 0 passed, 1 defects or failed self-test cases, 2 usage or input errors.
