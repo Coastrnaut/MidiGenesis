@@ -2,3 +2,4 @@ path	bytes	sha256	read_in_full	ideas_found
 docs/lab/research-review-audit/agents-1210b/q9-q11/q9-cases.md	12844	3bdcf1c033cd68ebb4eebf4d744903637559d8c83908fc3e91db3c616683cf6c	yes (lines 1-126, consecutive ranges, every case row)	R-IDEA-43000; R-IDEA-43001; R-IDEA-43002; R-IDEA-43010
 docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v2.md	14768	01474f7d74ff0771fa3d8e2bffc97dce049fadee3b6a03c34b1c42f71ff2405e	yes (lines 1-197, consecutive ranges)	R-IDEA-43001..R-IDEA-43011
 docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule.md	13079	c222abda05aa008c514d1ae4ecd4e6a8101bae85e24ba7354ea27367368f3d95	yes (lines 1-181, consecutive ranges)	R-IDEA-43001..R-IDEA-43010; R-IDEA-43012
+docs/lab/research-review-audit/rp-209/research-rows-delta.tsv	29693	e25dac8e440e15a1d1f41510ba7450cc6898e3f0248f3eca0a1311c678ed29ca	yes (lines 1-105, every record and every field)	R-IDEA-43013..R-IDEA-43034; R-IDEA-43000; R-IDEA-43003; R-IDEA-43007; R-IDEA-43035; R-IDEA-43040
