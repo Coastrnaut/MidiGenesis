@@ -1,131 +1,120 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: CLI tool census (MG-1213)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1210-1214-cli-bridge` (spec folder `specs/1213-mg-1213-cli-tool-census`)
 
-**Created**: [DATE]
+**Created**: 2026-12-11
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1213 cli-tool-census. Record the tools offered and used per CLI cell and check they equal
+the API cell's tool set. Acceptance: census of a fake run equals the expected set; an extra or missing tool fails the
+check. Gap analysis feature B4: a no-send census proving the CLI cell is offered the same tool names, descriptions and
+projected schemas as the API request, recording the divergences (no strict)."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+Users: the research session, which must know that a CLI cell and an API cell offered the model the same tools before it
+compares them, and the lead, who checks the census before any CLI lane starts.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Offered tools equal the API tool set (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+For one cell, the census compares the tools the API request would carry with the tools the bridge lists to the CLI:
+names, descriptions and input schemas, tool by tool, through a digest per tool. Equal sets pass; an extra, missing or
+changed tool fails and is named.
 
-[Describe this user journey in plain language]
+**Why this priority**: without it, a difference between arms could come from different tools, not from the backend.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: census of each role's tool set through the bridge, then with a planted extra, a removed and an
+altered tool.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a role's API tool set and the bridge listing of the same set, **When** the census runs, **Then** every
+   digest is equal and the census passes.
+2. **Given** the bridge listing has one extra tool, **When** the census runs, **Then** it fails and names the extra tool.
+3. **Given** a tool is missing or its description or schema differs, **When** the census runs, **Then** it fails and
+   names it under missing or changed.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The CLI offers nothing else (Priority: P1)
 
-[Describe this user journey in plain language]
+When the CLI reports the tools it offers the model at session start, every one must be a bridge tool under its CLI name
+(`mcp__mgcell__<tool>`); any other tool (for example a built-in shell or file tool) fails the census.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the no-shell/file/network rule must be proven per cell, not assumed.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: a recorded session-start tool list with only bridge tools passes; the same list with a built-in
+tool fails.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a session-start tool list equal to the bridge tools' CLI names, **When** the census runs, **Then** it passes.
+2. **Given** a session-start list with one built-in tool, **When** the census runs, **Then** it fails naming that tool.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Tools used are recorded (Priority: P2)
 
-[Describe this user journey in plain language]
+The census records which tools the model actually called (from the host's record), in order, and fails if any called
+tool was not offered.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: research reports tool use per arm; a call outside the offered set would be a breach.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: a host record of calls gives the used list; a planted call outside the set fails.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a host record with calls to two offered tools, **When** the census runs, **Then** it lists both, in order,
+   and passes.
+2. **Given** a used tool outside the offered set, **When** the census runs, **Then** it fails naming it.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- An empty tool set on both sides: passes (plan-only cells have no bridge; the census records `tools: 0`).
+- Duplicate names on one side: fails (`duplicate`).
+- No session-start list available (older CLI or fake without it): recorded as `cli_offered: not_reported`, not a pass
+  of that check and not a failure; research decides whether such cells count.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The census MUST compute, for each tool on each side, a digest (SHA-256 of the canonical JSON of name,
+  description and input schema) and compare the two sides by name.
+- **FR-002**: The census MUST fail when any tool is extra, missing, changed or duplicated, and MUST name each.
+- **FR-003**: When a session-start tool list is given, the census MUST fail on any name that is not the CLI name of an
+  offered bridge tool, and MUST record `not_reported` when none is given.
+- **FR-004**: The census MUST record the tools called, in order, and fail on any called tool that was not offered.
+- **FR-005**: The census MUST record the divergences of the CLI backend: input schemas are not enforced as strict by the
+  CLI (the host still validates every input), and the per-turn call limit is a whole-loop cap (MG-1211).
+- **FR-006**: The census MUST be produced without sending anything to any provider and without starting the real CLI;
+  its record carries `backend: cli` and the `mock` flag of the run it describes.
+- **FR-007**: The census record MUST be one JSON object with stable keys (contract `contracts/census.md`) so the cell
+  record (MG-1215) can embed it.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Census record**: backend, mock, pass, tools (count), expected and offered digests, extra, missing, changed,
+  duplicate, cli_offered (list or `not_reported`), cli_unexpected, used, used_not_offered, divergences.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: For every one of the 20 role tool sets, the census of the API set against the bridge listing passes with 0
+  differences.
+- **SC-002**: Each planted fault (extra, missing, changed, built-in tool offered, unoffered call) fails the census in 100%
+  of cases and names the planted tool.
+- **SC-003**: The census sends 0 provider requests and starts 0 CLI processes.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Owner ruling on the CLI defaults (relayed by the PM about 17:40 EST on 2026-12-11, verbatim "yea approved as
+  recommended"): CLI cells form a separate arm, never pooled, with the CLI version recorded per cell (Q5; the census is
+  part of that record); Claude Code credentials are never touched (Q6); transcripts stay in out/ run folders, only hashes
+  committed (Q7; the census holds digests, no transcript text); isolation flags recorded on every cell (Q8; the
+  session-start check above is the tool part of that proof).
+- The GEN T arm's tool subset (`--tool-subset gen-t`, built in tests/tools/real_validation.cpp) is censused by the same
+  function once MG-1215 wires the census into the run; this feature's tests cover the 20 role sets and synthetic sets.
+- The session-start tool list comes from the CLI stream's `system/init` event, parsed by MG-1212.
