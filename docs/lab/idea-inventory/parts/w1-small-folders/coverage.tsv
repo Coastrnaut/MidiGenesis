@@ -1,0 +1,227 @@
+path	bytes	sha256_of_blob_bytes	read_in_full	ideas_found
+docs/lab/agents/README.md	3933	3f2edf79556f2572da25b0a49370fdc2f0ce8551fbfa95099a1a8ec70f155ea6	yes	6
+docs/lab/agents/build-engineer.md	6495	34a87c3e2ee43020474901dca3944e874dd6dfd01e4d0a953139459166bc655b	yes	11
+docs/lab/agents/engineering-lead.md	7284	680e440baf7cde86ba8bbab0a85ed2c95bb3058bee140f0b92c78451aa807390	yes	12
+docs/lab/agents/project-manager.md	7426	385286a5a437733c1cfbefbf7a91ae3cf7d13a045468beb4d05ea728b33aa510	yes	10
+docs/lab/agents/readiness/mg-769-readiness.md	22179	33725cecd4395f5c7e7fa4b9e6e9ce36e9cd565c484cf6b1c830233dc223d447	yes	8
+docs/lab/agents/research-lead.md	8168	e25ae22295ecdd5a6304368045fd400e1c0cf876ea80d8eb7e6cc9bd7deedfb7	yes	15
+docs/lab/agents/steering/2026-12-06.md	29484	1a9285340277206accbd9d46a18e4570f877f751c6d4ea57e78a6887414090bb	yes	22
+docs/lab/agents/steering/freeze-readiness-template.md	6142	c8b8112c68159a12ca90982fcac8276d640881df6397571be83a1c67136daf30	yes	4
+docs/lab/agents/steering/round7-research-design.md	9505	2a696a13bd54530c49f89cd4ebdb91342eb0cf3b1a79c73af1129e4d68c402f6	yes	17
+docs/lab/catalog/integration.md	5793	318b1327111768bbf8f4110788124284e2968ff38fb5ca9da4d2c19dfcec3db0	yes	2
+docs/lab/catalog/semantic-diversity.md	24106	5ef1920a2a474605f93339570d531eb0c204ac8e7aeb701f3f893ebe2a1f72a6	yes	2
+docs/lab/cookbook/listening_pairs.py	3666	c26c839c06342977170dee1449133e7de8ca677a0733abbde48e60fa60048f84	yes	1
+docs/lab/cookbook/score.py	7879	1921f2b57b559d63854d7f68e617bd268b9ce06db04a6cbb1b4b1e45363ddc5a	yes	1
+docs/lab/cookbook/sweep.py	4134	21ddfc1b7dd5b500d15764da6ded8a119e61bb098ebf907854c8f5d08b0cf718	yes	1
+docs/lab/cycles/c01_lead_pop_bands/brief.json	796	d7717791f25bc5cc6c2dce47c57f1946c64379cbccfb3fdd37b7afd602cfe0ea	yes	1
+docs/lab/cycles/c01_lead_pop_bands/report.json	31851	ac8b1afcfe9c01e1a724064f87e7c3f53cd182fdc8053a859b55388c34d49cdd	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c01_lead_pop_bands/report.md	3597	faea75823640f8c1c99bddae433732021a6f7f61333b12c62ca62e76870697db	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c01_lead_pop_bands/review.json	522	8969cddcaa922f850cdbc4bb22dc8ded5475794c2008748b54345b6ecb30d375	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c02_bass_common_practice/brief.json	733	69c3ef9a866c689f442a7566394323e98ae7b030081c63322cc4fb51d8fd34c4	yes	1
+docs/lab/cycles/c02_bass_common_practice/report.json	12634	dcafa5af4975c2115c134774933f3f9c02da042777d7489b41be7d8b235a8567	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c02_bass_common_practice/report.md	3370	52fccb311a537744d103cd3cc50082cb61cea23fe8f6a5da860656da06cb98aa	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c02_bass_common_practice/review.json	466	95eb217639bdcdff850626d59511e1466db283ac687c40530680ebdb3f1a88ed	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c03_drums_electronic/brief.json	721	8ec234a0860f7c25d546736d7ce87257eefe16df948067eba58d719c1db6616f	yes	1
+docs/lab/cycles/c03_drums_electronic/report.json	20530	e178a186611d9ba78aa03e47c324ae58f3627f050fd65df6c35a3673015c8515	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c03_drums_electronic/report.md	3418	c356aec790cb37b10067a5b203b2eec5435ec1d1d7d458ad59c816ad0fdc66e0	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c03_drums_electronic/review.json	489	1263b5491dda3b856f615a48157f6f41626692b090d4d2720ecd727ef56adf67	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c04_sequence_stepwise/brief.json	780	51217535997743ffc677d0666f8eb214587482604128c92e731d149a5f294c8b	yes	1
+docs/lab/cycles/c04_sequence_stepwise/report.json	22403	7d044dfcc19ff06ea0537dc3ac688c6a6ecbdb0855bb4fc8cc58089fb31a02be	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c04_sequence_stepwise/report.md	3361	4d921515de39e2f8ce240b3515d43f9a278493bb450d91630aa6183c4fa806e1	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c04_sequence_stepwise/review.json	554	57c720fe53fc66b06fab23892ef718c4fa5032707e481926619d7347f4ae01ab	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c05_arpeggio_register/brief.json	773	30ccc46dce2a2df44a05cd2b6fe9f521cfa4ff639d2d26b9c0d543287f48adb0	yes	1
+docs/lab/cycles/c05_arpeggio_register/report.json	28020	c81c068ac6127e3a81c3d5d63780539da560efdd4eefaebfac3e47642a24b47a	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c05_arpeggio_register/report.md	3371	1abe7647f2790f136eb2b4e8c28950bda55deb7c497bda867c2996d35151b6ec	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c05_arpeggio_register/review.json	491	3b433fdf4eaf81a909455ddba890452d918865fb4b61e1b77d13cba550b4b7b8	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c06_lead_leap_band/brief.json	870	9a4c166063bb0f014223cccf731d3deefb9aea6bd7eb8f4d630d051beb98401e	yes	1
+docs/lab/cycles/c06_lead_leap_band/report.json	29712	f1121adbd5519ac4b3f83314962fa663607d2cd50efd7a67d9c5390cf38fbdef	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c06_lead_leap_band/report.md	3403	6300f089e0a75c0ea9f4ef1b4ee7e04b6ac7378afa70d1db9d96d3da8778e9c1	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c06_lead_leap_band/review.json	514	0579ee4fe58c6a0f15c799ce1f102e57f5cba4b8e153ae94355f67fb9ab70c70	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c07_bass_interval_band/brief.json	838	9fc3f469eda1ea5e95d8ec4ac77ad34c08a136d4075156b205d8ee48028f2e76	yes	1
+docs/lab/cycles/c07_bass_interval_band/report.json	12067	c842b6518c70a66272362976043d759e7f3ba3d5e2a6609c78654d9e49afe730	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c07_bass_interval_band/report.md	3204	84bbcb4d01315f0da76f2ad3c9043fab9925d2cb7ca43bab1851532e78438a82	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c07_bass_interval_band/review.json	510	2a56078ef71fe973022d1f258eff8ac04a8f549bbc2796e332301fe4693f33f8	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c08_drums_syncopation_band/brief.json	752	8a56059a746fdb4d9899a9537fa5d206ebfe01e63e13b9c1fa19ab09f7ca7ffb	yes	1
+docs/lab/cycles/c08_drums_syncopation_band/report.json	18998	e89e97d8927716d38f8f32c23602212dd0807396b7380749b0cf90ecde7cda62	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c08_drums_syncopation_band/report.md	3313	f31a1cb2d3481b45007eab8050258f5d16a54093045603fc59f27fb5d16090e6	deferred: outcome-bearing until fill	0
+docs/lab/cycles/c08_drums_syncopation_band/review.json	511	dd8b3209c67ba201d0d4044f51d37b635cd8effe281cdae8d7de6e017e9cc2f2	deferred: outcome-bearing until fill	0
+docs/lab/design/orchestration/agent-coordination.md	6818	19da627f98e85d29ead266b0ea5ba4e8714a9d97f4a1b88b8ad841411f256564	yes	5
+docs/lab/design/orchestration/bass-specialist.md	3299	53e68d6a9f5b0739b6607592fd4df538af0652b1de7888614ae3ecf955facf7f	yes	3
+docs/lab/design/orchestration/composition-state.md	3394	2cfd325a990c042cfc0905389e77e36bf38b73f962ac412f626c99a7a6caca25	yes	2
+docs/lab/design/orchestration/context-compression.md	3451	3079caa0fac2a4e6a025d08ddbc2b68dae6aeb1b446d5828c386fa9e4aa50380	yes	2
+docs/lab/design/orchestration/counterpoint-specialist.md	5297	3f58b7179c06fbbdce8602d628185ed1cf436d0107cbd009b13abe1f29f69c60	yes	4
+docs/lab/design/orchestration/critique-iteration.md	3752	4e4ff605d721fc33f5409d6c8dfcb9065c2584881114df363ab88504ee8fce29	yes	3
+docs/lab/design/orchestration/expression-specialist.md	5491	b1b958f45dca841aa6f8f9da2b9c0a91d0aba21647c65c5b2d8484b657cdcb50	yes	4
+docs/lab/design/orchestration/form-specialist.md	5861	2448d956748097cf6dc99601b1ee972c066837f96ee141459f773fb7f88dae5f	yes	3
+docs/lab/design/orchestration/genre-specialist.md	5920	5b10a8158bc2162d07278f85898e2e78dce51daaecbd1fdb464a723676a576e8	yes	4
+docs/lab/design/orchestration/harmony-specialist.md	4360	1cb3e56795158fa487397cf73f982c03da548a91a01179b2718293ac5e68d929	yes	3
+docs/lab/design/orchestration/independent-critic.md	3697	0e3abf27dad8e8651b33388ca3ed15969695366e63c5bc332b5ac2585192e2b8	yes	3
+docs/lab/design/orchestration/lead-composer.md	4931	ab820fede43c977de6bf0a42735729db094bdd2fa128073d39ba03285071002b	yes	3
+docs/lab/design/orchestration/melody-specialist.md	3901	6a07a862891fa71bf1b2de0b2c7fdb54ee1c9893fbb2c69caa2f8ccb79201052	yes	2
+docs/lab/design/orchestration/music-theorist.md	3495	4757f62cedcafe7a36012a9f3e04652ea1a34a5207aa310e1a2cfb3e9c996d10	yes	2
+docs/lab/design/orchestration/orchestrator.md	4660	a60fb20af6e4529747af75f166bf2e754df686c82b5a84253fa19630ec21c773	yes	4
+docs/lab/design/orchestration/percussion-specialist.md	3511	33b1a9143390a1be8fcc53266f0c2731f3f0804ef1fd24479be8cdc064f015f3	yes	5
+docs/lab/design/orchestration/revision-specialist.md	4470	5c732d257beba1aa307cae9d79a2a2094863a5740a37ee9966f6dd58846b7128	yes	3
+docs/lab/design/orchestration/rhythm-specialist.md	4273	c3088ae58a57cceb74d9f2c01f2dbedbcc026c8e3e7f117341e1b0347fa71c8f	yes	3
+docs/lab/design/orchestration/transition-specialist.md	5601	fea9a7114ca7e74b6c891c5004eaa7a794b83ac1ea351c9c48f69c54bae33707	yes	4
+docs/lab/ep-pilot/01_ignition.mgl	2634	de3a22efd27acf23560e3a22aec1e94c35e5cd4e813d8230551e9d85aa6fa786	yes	1
+docs/lab/ep-pilot/02_long_watch.mgl	2045	4aee8172ab55bce9e08b555441767951dd00fc7c8aadeb72b05de904f40ce712	yes	1
+docs/lab/ep-pilot/03_squall_line.mgl	2779	d8813bd8a865262599f46fb1b7daed3d91d7c96ee3089452b3a23644291c2522	yes	1
+docs/lab/ep-pilot/04_first_light.mgl	2221	0e3be3d914c42f9a73cd16994cd1b9e3fd0e9266bc2b26c1b853fdabd2bcbb65	yes	1
+docs/lab/ep-pilot/BIBLE.md	6652	fccaefb4167b8bd3fe82e8ade36f3a28811e1f7d8968cc0fe3647974888185df	yes	3
+docs/lab/ep-pilot/REPORT.md	12651	2d238240fd4e21e8d83ef28ae476ba2a5b59c2e92fff262fc395b77a710de7f4	deferred: outcome-bearing until fill	0
+docs/lab/ep-pilot/build.py	17700	150a23e852a61686c69bcb3b423fa93b74ee8fb5674f987307a685aa3f7ff2c2	yes	5
+docs/lab/ep-pilot/midi/01_ignition_s1.mid	38576	670d1f01c52189a7b49bcae92b64cb7ef496f77049f81962512e40b4f52b5253	n/a (binary)	0
+docs/lab/ep-pilot/midi/02_long_watch_s1.mid	19315	706b88121f7c623ae5a9e29e050302f02d8ecd67f9d49336578201a1ef6188b0	n/a (binary)	0
+docs/lab/ep-pilot/midi/03_squall_line_s1.mid	35780	831906813e69c974d15868cb2bc977f0dd6e6b52df6f3d69b6c1ec5403f5de94	n/a (binary)	0
+docs/lab/ep-pilot/midi/04_first_light_s1.mid	16710	0ace4b8b9c73a53346ca78559f513f2dd5124719d7902542e1dbea6f8aaf8487	n/a (binary)	0
+docs/lab/history-words/README.md	786	b3436d196e03cf681f0fbcf520a2b303f515a8c0fda0505fe535ab1eb793474a	yes	1
+docs/lab/history-words/engineering-allow-list.tsv	1870	e078ad24b1beaff8ee7484361d4b6cdfbd902f506703daa81c1558b007827779	yes	1
+docs/lab/history-words/engineering-joined-terms.txt	83	59d892cfada136636bd4e15745f5ed5026f312b529ced77a4cc9c5cdae98dc88	yes	1
+docs/lab/history-words/engineering-other-meanings.txt	144	e7611050f868c851ca7a23f460bfb2cfa27ab5d0ce445f8d719fea31988ac5ca	yes	1
+docs/lab/history-words/engineering-path-map.tsv	21119	48d7c8abcc75cf1d6e40e850b8b7d693113248410b3b7629394b8a19054f8294	yes	1
+docs/lab/history-words/engineering-ratchet.tsv	1326	fac4875a63b8cdb28e6eeb2b15e8918565cda18fcca2eb398b0edd70912cc716	yes	1
+docs/lab/history-words/research-allow-list.tsv	2640	ac8d63452554c90282b5e6f9fc67b824d05f4584ebd105b7b2f03c577ca66a55	yes	1
+docs/lab/history-words/research-terms.txt	183	0fda001247c46a5ea83c447e43c6defd8c06fd50de4dc86be4d43d0ac3323e8f	yes	1
+docs/lab/history-words/wave-1-record.md	6744	772dd0dcba0700bb3ca2a9730aae6246397c2d4497ff687981e4959cf4677b2a	yes	3
+docs/lab/history-words/wave-2-record.md	8052	8b7632942b42437c021f4885da252ca9e41e5851726677d19fc604587504673a	yes	4
+docs/lab/history-words/wave-3-record.md	8294	75eb6adebfbc9eaa4d30cb0b5e6a886b6eacf8865f3e5b4250d1a7569b596cef	yes	2
+docs/lab/mg621-sentence/README.md	181	11fca0d786b016ec1673067d143870f7d14045a2c2dbe59de97dcfca4cb2a6fd	yes	1
+docs/lab/mg621-sentence/reference_recurrence.json	31072	106d025296d812c58d9bc6b7ff93b2ef5255bacff48d33de064b0afe043cbcd3	deferred: outcome-bearing until fill	0
+docs/lab/mg621-sentence/reference_recurrence.py	6525	960a8c7b32529329aa955cb0eac0271b16f11003625e7ffef8045263e52acc02	yes	1
+docs/lab/mg621-sentence/results.json	226692	764a194fd902635b07d664d07790fe3fd1817633aafdd809b3b13bd625158b29	deferred: outcome-bearing until fill	0
+docs/lab/mg621-sentence/sentence_lab.py	30045	567461eeb2bea27508655972f17281b35c6532e11c971686afc0e4b8dc9eca00	no (docstrings, variant table, guard and summary functions read; note-placement internals skimmed)	2
+docs/lab/owner/listening-loop.md	4237	57a8228f487619ccb85dbcd8a7f7784df267a7cb037717000d36894c4d593749	yes	2
+docs/lab/owner/owner-validation.md	7979	f2155073c1f987e36c93d9b9473fa899d1f6c0cc113d4c743ff4dfcd94ad33ea	yes	6
+docs/lab/p1/PLAN.md	157	2f5aaa9619d35202858168677af01c9b2db8c4721367ad2f50864c1411058e68	yes	1
+docs/lab/p1/RESULTS.md	11182	dd47afd71281920f0ae665df33b1f5e1741fdf7d9a38b611fc6ab96a519cd44d	deferred: outcome-bearing until fill	0
+docs/lab/p1/extract.py	3018	b873ff66d19aa6cec46194fc44cfe0f2ab668a94a1e8ddfcf95ead9e8d80018a	yes	1
+docs/lab/params/REPORT.md	10663	5cd00a6e41fab8283489b47d250c34640f7f4ced36ed18cda213e6197383fd3b	deferred: outcome-bearing until fill	0
+docs/lab/params/refine.py	2050	ac2cefb192460718c12ab2fdb8b74df65b853181865075f365c851fd3299176b	yes	1
+docs/lab/params/sweep.py	12378	ab3fa57011224d8a84051c781e60af1c5e0b5a5ff5e525155cd2f1a735d16e10	yes	2
+docs/lab/params/tables.py	3172	ba1f87411a5c622bcb6307a98034d159d5d28486b42e72cb661befb10f2c4f1c	yes	1
+docs/lab/process/cleanup-2026-12/docs-inventory.md	175204	9f8adea56640f856caeeabadf7ebbdb84b303243c4568f76e3e42aa775ffcc5f	yes (prose sections in full; 93-row table and inbound-reference appendix read as data: verdict, staleness and critical-reference columns)	6
+docs/lab/process/cleanup-2026-12/lab-inventory.csv	443196	82bad9d987853d391ec8638f2b79f26a6ef8629a62c7032b995b76b69f780d92	schema + free text	1
+docs/lab/process/cleanup-2026-12/path-map.md	3445	a09772267c5d8642422cd187cd12fb78a9fd77da41b004754ce0a7897d35b6ac	yes	1
+docs/lab/process/cleanup-2026-12/scripts-inventory.md	67347	8530b3c128369af756f15be6872ae29554bc1fbfa252825f19810721c7fe0eae	yes (prose sections in full; 115-row table read as data: verdict and caller columns)	4
+docs/lab/process/cpp-tooling-renames.md	9346	127ddfd26d69e8d619a1e22f18d26dc8fa3cbc297ebfdacc2c52f56c06b94fd1	yes	3
+docs/lab/process/documentation-modernization.md	29833	556fc10ddf7e2b14a5aa6e7c9a1555ef46a84acbfdf400db878a34d0dd70d3ca	yes	68
+docs/lab/process/rp186-engineering-followup.md	31616	e58b5f369f468f5bdcdae7d4a1b114065c8582e384911869d6c908e29d082e4d	yes	3
+docs/lab/process/scripts-consolidation-plan.md	12798	ba2a4f53d587b86756bd695ecb9084cd8c359d296e9bf211bf7c17547679657a	yes	17
+docs/lab/process/speckit.md	2916	ac36d5459d15e093b5e9d2426448eb529e9087e1ad727448939f19327abfcb7e	yes	2
+docs/lab/process/stale-script-refs-rp181.md	6949	9b0d0c1ee28e81bc60d5ff76964b8d30727025acc4c2c299dcefbf7c30f6955b	yes	1
+docs/lab/prompt-kit/01-album-bible.md	4555	31d1ba4f36fe7a1efcc13900ad93084ece9ad0b241998aabaa262b90b07748c7	yes	2
+docs/lab/prompt-kit/02-tracklist-arc.md	3398	2e026d8cf4e936e7a263c000cf737f7c7b1a19b71c1d8e0548b80aa87775c420	yes	3
+docs/lab/prompt-kit/03-s0-song-spec.md	3697	78f2ea100434fe3cd94e91dc53c9c374519d6cb6d66c6a331dffdc607be5f849	yes	3
+docs/lab/prompt-kit/04-s1-mgl-plan.md	4197	9f41f03ee214567a072101e7aaf2dbf6e1da26b59548a8564c58cb8d06a10b49	yes	3
+docs/lab/prompt-kit/05-s2-hook-themes.md	5324	d83c17538d90def966b9fcd59a0aa4794f6a28e4e0d9cad8a72e1eab34b1e064	yes	2
+docs/lab/prompt-kit/06-s5-critique-diff.md	5678	eb55dff23b4711f0be2470081f2d29a144f862c14b760f9b01e90576ce129a27	yes	3
+docs/lab/prompt-kit/07-pairwise-judge.md	3380	830b494c4f7545010dddc20281b263ecad85886820c0939886b204dcd4202143	yes	2
+docs/lab/prompt-kit/README.md	171	742b9faf8382a1760acb8013f9d6d8aa67035fa5035f631d69e166a5f6a4eb8f	yes	1
+docs/lab/prompt-kit/test-protocol.md	178	d8376b7d234b11e015139349f0f5bbdcbbb46698795a2ab9ba2ac82cf9808417	yes	1
+docs/lab/reference/README.md	2007	8f5f3e49b342c72907c4bacb3687d491cf23a50d5d81e880273deb1701bc52e6	yes	1
+docs/lab/reference/architecture/adr/0001-qt-free-network-free-core.md	1090	2d3e43c157fdbf1f10779b5fcdea8eb3541e86de9bb81926d8909e28290ea620	yes	1
+docs/lab/reference/architecture/adr/0002-mgl-in-core.md	628	7b02423b7ead19ca5ce3d2b917d3a15e59e185b0474238c9b679bd4a21ed8f75	yes	1
+docs/lab/reference/architecture/adr/0003-orchestration-state-in-core.md	748	f24b0b25f1d607cdc4318a4f0052c945aa1ea33e53f34c6bc1bb8b557f221f43	yes	1
+docs/lab/reference/architecture/adr/0004-provider-transport-in-service-layer.md	922	9e78f7c064022adfbe52574a0c0e87a4301ace0152cd451265a1503790f3ad7a	yes	1
+docs/lab/reference/architecture/adr/0005-mcp-tool-service-process.md	933	6654d43ce8a05ece2f33a7e130c42c8d0d7dcc8936dfc3b214cc9f09e7417783	yes	1
+docs/lab/reference/architecture/adr/0006-cli-and-studio-composition.md	838	73da1752cb0784e48206fcce72d95e9db106fb241f5025e68a7f78ac16e86ba5	yes	1
+docs/lab/reference/architecture/adr/0007-unified-provider-factory.md	3396	943c649194969eea986bcd4157b546703e94ec713ad6d092d310940488ef8546	yes	1
+docs/lab/reference/architecture/adr/0008-workspace-single-authority.md	2642	e7b0e0d1a8583bc3cb7fa146360ca0dfe1fcfd83058764d420d8abaea94ce76b	yes	1
+docs/lab/reference/architecture/boundaries.md	5598	156a6cbcc52147e47b7db73f01357f1a184311683d2185f70fb26cf34ccaf96c	yes	2
+docs/lab/reference/architecture/portability.md	11170	35e87b96139e9898bebf9b1297c6575d5c50b5be0e8bd745e002e5d05e5fc662	yes	6
+docs/lab/reference/catalog/README.md	3214	11961e2255e776674f37d43e229889cd1c210bc606cdfe32ddb8008ef63fc0f7	yes	1
+docs/lab/reference/catalog/engine-limits.md	26949	53beb9dbc306bc64415f3a4adb8f7c328e334ed95903816b1562013f961e5a56	yes	4
+docs/lab/reference/catalog/strategies.md	98011	dfd9bc045bf4568196915253157eace1f75b97c8973943547cd9350fadb5e4f0	schema + free text	2
+docs/lab/reference/cli/command-catalog.md	409127	89dbae677d26451e6c305a4f4831615ece44650fc2ecd500ecca3aeacdd3cf5d	schema + free text	3
+docs/lab/reference/cli/cookbook-experiments.md	8833	27dbd0c7a08653350c2af368217ac9b0afe1fcc50a6d4f404833e6b7d950161b	yes	8
+docs/lab/reference/cli/parity-map.json	62675	23f349a01796c87a561997d9054f10b2150760cda673315835d96a9434eb40e5	schema + free text	4
+docs/lab/reference/cli/parity-report.md	20699	7d87361696515cfed24c9df2158207911aaf1fde041895c255243791f9dd971b	yes	7
+docs/lab/reference/cli/studio-action-audit.json	63902	f974b80c0f85099c12481c69ad81fdd14cafbe31a36d012e82adbd1120ac58a3	schema + free text	1
+docs/lab/reference/cli/studio-action-audit.md	35994	ed2639c4995d82e0a3dda540a121b4393b09454d46664cb95829b76131080860	yes	3
+docs/lab/reference/cli/studio-cli.md	16398	1f56518ecb68c3cc83c5962b26716d49bc7744bbc5c74678dff27fa11972ce15	yes	13
+docs/lab/reference/evolution/mutation-catalog.md	17860	a8131c4201ba33d043f4239dabf2c77257a0adf2a63697ad5906a5965c989e3b	yes	8
+docs/lab/reference/guides/ai-composer.md	34741	51ca914f9409d9686d22d5883723236bf604d1a39d83477d6052071915719118	yes	15
+docs/lab/reference/guides/api-mcp-setup.md	5305	8becd3fc3d6f6d7d2adf7e75c2ae4be48b040b6c7786c6adcd24e805ae7d52d6	yes	6
+docs/lab/reference/guides/arrangement-templates.md	38056	9ed2273591ec550d2841580a991fe91a88a31e3164560862452080315e4ae5c9	yes	2
+docs/lab/reference/guides/build.md	19478	6309064a553ca57a8bf70c7f58382e6f2e3af11082077237907a758c34186945	yes	11
+docs/lab/reference/guides/campaigns.md	8150	c9f7eda55ee6f1b8455cd8a5c66069697fe9ade778bcb5b161536f8504627c0d	yes	4
+docs/lab/reference/guides/composer-session.md	3488	28ae13a1ac371f88395249f44c082779c5b23bf410ea41e1871e0d7ba601066b	yes	3
+docs/lab/reference/guides/daw-compatibility.md	7389	0b509c41744d147458107c3ad14f0088101ac0609999f965d5af2d5e18f1709e	yes	8
+docs/lab/reference/guides/developer-architecture.md	20804	de6f2c134ca55819ccdc338ac75a83a4c2a062e4e4e08a750b946a9841c672a6	yes	10
+docs/lab/reference/guides/engines.md	10540	cac0cdb50f0167ba6df337df14fc5012a8d6e4fb289565b29596de78d36dbd19	yes	9
+docs/lab/reference/guides/generator-browser.md	4697	7248cf46bbab1694a92e197cce73e481b051f43d57bbbc893cba26cb7191d053	yes	3
+docs/lab/reference/guides/generator-pipelines.md	6907	9bb60e03ed127c632045fb0d40fc65c3d00760123220094f5bee7f32d797fef1	yes	2
+docs/lab/reference/guides/genre-profiles.md	23803	29c9836dc827d0ee88d36f9779c0b2a50534a2a510441a8f48fa0d065ecc2688	yes	3
+docs/lab/reference/guides/instrument-preview.md	4374	2d2b9db6515aa46243f92ed2a90448dca4c032d66429dd819450ee5c8db45107	yes	5
+docs/lab/reference/guides/pairwise-judge.md	4212	5f7b786915371364f71a127a4bbf6982bde6a82d481758744088767f0b335e84	yes	4
+docs/lab/reference/guides/privacy-security.md	26571	371dc578480ead805de2c9acf3f3a79c1525533ae498e4e2550e9ca7742477e1	yes	14
+docs/lab/reference/guides/professional.md	17364	77edd2ea5b4ca999f559c944cacfd38fa53177adaa88e1b9dd98dd29416ff14c	yes	14
+docs/lab/reference/guides/prompt-aliases.md	10454	e42a615d8f3137cfcf32f82d9daa4ce1fd66250b85b1c99cc133ade57a945f07	yes	6
+docs/lab/reference/guides/provider-operations.md	56276	10d54bf12a6654d1a62d88efeba195aadd32c662446f22f540f30db56d7c072e	yes	24
+docs/lab/reference/guides/provider-privacy-notice.md	10105	18981222d3748b91739fccdbe9451137d767a38bfafd4fcdcc7245d17f8e0820	yes	7
+docs/lab/reference/guides/quickstart.md	13400	9fe4ba376338341b0529381dc34a1f4316b49c88caa9bcdf10398c94b52f8109	yes	11
+docs/lab/reference/guides/regression-library.md	7136	bd1f8fdc2c5467213816ff02b9517a865f82ebc21ce23cbdf06cd9e711ac9a76	yes	6
+docs/lab/reference/guides/song-and-album.md	23872	e2ddc0176e74c15f935c4d35f706b4ed57d269508687b6f88c3b785e1c7ff92f	yes	16
+docs/lab/reference/guides/troubleshooting.md	7532	4d4df2a97e5d299dffe62c8979a538d1a97b1a0d500b1ffc2a2fde677d31aba3	yes	9
+docs/lab/reference/guides/tutorial.md	8922	6e337c483111486cab708796a5c0c067eb781e1b45d0051e9b770e36c9e82735	yes	9
+docs/lab/reference/guides/visual-bridge.md	10805	120b2ed3a67f1da7f191a84a58c362ae1fd8f085e8d1b12fb2f19a563b5ba9d9	yes	8
+docs/lab/reference/guides/workspace-cli.md	19083	c05063426ff08eeb1090bec616bfedbe12471546fd01225280d45b5af27a72a4	yes	13
+docs/lab/reference/guides/workspace-format.md	16392	62e17045d2c144eb2b00a949bb6f81b7cd5fd53679b78cdd86f30764f4e72f9c	yes	13
+docs/lab/reference/mcp/end-to-end.md	5875	7ee9f4dfd7ed6e8a3afa54aa767cb7b1389fc03c5c827a5cf30daa13dd59f2bd	yes	3
+docs/lab/reference/mcp/host-configuration.md	8697	da6766f2e7e3011ec0dcbc8f55d0a263434ba072f849d9c50dff52e918259d75	yes	5
+docs/lab/reference/mcp/protocol.md	56473	46176640a389c3be7e8963e072d1a50cf65ff48217eb7a227d5c2751c34ba021	yes	28
+docs/lab/reference/metrics/README.md	2541	ea197e4906834b9bc73d5867ba68fb75ee6902b501dc8a48c1e27c15d414634d	yes	1
+docs/lab/reference/metrics/calibration.md	4308	c167bde9c8cd5477138ab1b70221014607eb9705759406d36ff89260927c9f22	yes	2
+docs/lab/reference/metrics/evaluation-view.md	2663	fdf5033d7c2db9c2b2355f9e6d57a133f709da81262623953458568a29a56cc6	yes	1
+docs/lab/reference/metrics/metric-catalog.md	88638	a5d1a89013fbb0fc58f325472361db66694a354a325795573de0fa2df23034c9	schema + free text	3
+docs/lab/reference/metrics/preferences.md	3173	642b71121e5a60fa860fadac919c2692cb2eb5a58158f4abfb3516ec0bbd5558	yes	2
+docs/lab/reference/metrics/ranking.md	6805	d9ad9ac87aa236a13edb08d87a50f4999e25e4119e9ee5df75063e96653bd94d	yes	4
+docs/lab/reference/mgl/README.md	12689	52cf89e43c3b66248cfe2d6df0250df1b48f42047e8f44c36c29095d4a1ed9b7	yes	14
+docs/lab/reference/mgl/coverage-matrix.md	24512	7089165c840cadfa33f07e271e28174c7009c8ec66b86306d78c4eceb8534660	schema + free text	1
+docs/lab/reference/mgl/grammar.md	17832	7c662c7130e2a694b7ed1b22424c65eb0142f6e97ea4d8ca454d96acdfb2bdbf	yes	7
+docs/lab/reference/mgl/model-reference.md	7376	15eb37c4fa8000a5f3076562d7780bacbe5a57d391af957c77376fbe75b7385f	yes	2
+docs/lab/reference/production/daw-import-checklist.md	4517	59ac1015dd42987ad86c0ba648eaabd9c0da6c68451a9e9700d19785648529b6	yes	3
+docs/lab/reference/production/midi-production-export.md	4222	a0b3fde2cab66cc500683465a0607104a430c9ca5533d6d49ec65f924554bf42	yes	4
+docs/lab/reference/root/CONTRIBUTING.md	5976	2f6fdab98422023e0a215fe47c76dc27d8f513df9ee300059c448435eecdf7ca	yes	5
+docs/lab/reference/root/README.md	11459	e77ffe70bce32f69d6d36d18bca378223602d7916e351d5741f95d7f648ef98c	yes	13
+docs/lab/reference/samples/README.md	3875	2ddb59fb5de792ffb4328db1b05cd4e5f800a5557cbb18dec65c0549a6c2e8d2	yes	3
+docs/lab/songs/TRIAL.md	165	0c9a9698982cae5c9ee0c8e9617b78e5caa37281c703dde163bb7ea1baf4e8b1	yes	1
+docs/lab/songs/build.py	10929	121ae1f9ccbb7f2fbbca1ebf5de40b64ccdec19b8f4f39e548ccdcae2c7d2516	yes	1
+docs/lab/songs/fit.py	2641	07d34f9a83fc5666bb66bd88ef069c8c3298bf6333f9c9047053393b44766ef4	yes	1
+docs/lab/songs/folk_hill_road_E.mgl	709	f3f6d5e47ce0d7460cec4516a3fca685f1773be4b28710c561129c6a83a5712c	yes	1
+docs/lab/songs/folk_hill_road_H.mgl	1098	c4d03469e8173f1fbf7c65ced5de1f8f5e3caa0b96cc0d9e68f74a242df28fa1	yes	1
+docs/lab/songs/lofi_window_seat_E.mgl	839	4634cd2ee3c808700a43ed1d7dd08b77089c0b5e36741ba48524e57604708c0e	yes	1
+docs/lab/songs/lofi_window_seat_H.mgl	1265	4e394b7d7e2a3a3939667b6dbeea6ab60d85a668157abb06810b04e2395e9e0a	yes	1
+docs/lab/songs/midi/folk_hill_road_E_s1.mid	11151	6b0c67aa2d9f18ff427840b022074924d14b0bddf3550696b884b10e83f79cbe	n/a (binary)	0
+docs/lab/songs/midi/folk_hill_road_H_s1.mid	11195	8a647f7f38c69217a6791f13a4e949b506497e718cf65437304d2cc940900c01	n/a (binary)	0
+docs/lab/songs/midi/lofi_window_seat_E_s1.mid	19584	b69907cb65bb57de48362d54f10b55bfc8f69e674ea239ee15bbf2f916d3262b	n/a (binary)	0
+docs/lab/songs/midi/lofi_window_seat_H_s1.mid	19914	11f91540b68621e04d361d7fb7160320fee5d0558dbea1540e7259e5794a9c68	n/a (binary)	0
+docs/lab/songs/midi/pop_paper_planes_E_s1.mid	28596	eeb0d5f19e72d8392d13c131373fbd3e7cbe0c879000ad12308e0cf43aedc5db	n/a (binary)	0
+docs/lab/songs/midi/pop_paper_planes_H_s1.mid	30698	7947e9b535381dd0f40cb0103a2259db1c0e6c5811c3e9c00bc3400d52fe1b87	n/a (binary)	0
+docs/lab/songs/midi/synthwave_night_drive_E_s1.mid	31617	3b24af259dddf1682a1713f2560d1272fb751e666ffec90bb7edc7f6a947d175	n/a (binary)	0
+docs/lab/songs/midi/synthwave_night_drive_H_s1.mid	31936	f8215d4433b74fb2f14af75c90001d06832300335ce039bd441845e8c73b55c5	n/a (binary)	0
+docs/lab/songs/pop_paper_planes_E.mgl	1425	762509eb3c2a8658ec23143d2128684cc12ea1d658189b136f04c115bd022240	yes	1
+docs/lab/songs/pop_paper_planes_H.mgl	2191	a3c9d98838f751689d67eb466ce7437bbd8a677e1850bc1a391a50c3c531b27f	yes	1
+docs/lab/songs/synthwave_night_drive_E.mgl	1058	2eb242168ebdacb50c649deb3fbed1405194792d4aca0a301236359deec2bba6	yes	1
+docs/lab/songs/synthwave_night_drive_H.mgl	1363	ccb112ea1d4ccccb542a481aac3074bce71f71aab504f6602b66e16cb9862c05	yes	1
+docs/lab/songs2/NOTES.md	10117	b3b4052e67c8a211c5ecbc0b7027485b1a63fca3dc06d1ceee113703816f2b94	deferred: outcome-bearing until fill	0
+docs/lab/songs2/boombap_corner_light_E.mgl	1037	68f6adc92d3fe951bfa5142555ac63e70ecd485a5d1a6090c8f382422ebac75f	yes	1
+docs/lab/songs2/boombap_corner_light_H.mgl	1481	fb100d6c795e8ee565a5f645565e73154ddd62d4391eedd0d69dfd9db6708009	yes	1
+docs/lab/songs2/build.py	15151	4bb8c76503f9168cff0f2b84204fb63ceda55c62d6408760e92134a85091935c	yes	2
+docs/lab/songs2/cinematic_first_light_E.mgl	1003	382dd396c3a570ec7238e254f6fabd1602e8d56e85cc428a47be97e2bc5ce56f	yes	1
+docs/lab/songs2/cinematic_first_light_H.mgl	1630	adba102f7d2d1c386c6898f595633c5812721253ee128681423619ab15c2427e	yes	1
+docs/lab/songs2/collide.py	1269	8b710d17343c36ca6cc7c165ee591d9e0896fd5b8dd824963e33055ca1da3f2c	yes	1
+docs/lab/songs2/deephouse_after_hours_E.mgl	1041	ad4408fb05ae0190badeb652329946948f5183a1d22cb6a8a397195938ab06ca	yes	1
+docs/lab/songs2/deephouse_after_hours_H.mgl	1370	c06bfef0f571f84932e4edbd5b9f943261961e05dfe0f311eeffe74b68d3abdd	yes	1
+docs/lab/songs2/melody.py	1647	643c123b9656a7d84773931c2b6696a6438b80210863d5cf72afd6ddf803bcc6	yes	1
+docs/lab/songs2/midi/boombap_corner_light_E_s1.mid	15685	9df8027cd1ad5face6c4b2df39078d9105c9f2e578cb6d32cee777bb645200c1	n/a (binary)	0
+docs/lab/songs2/midi/boombap_corner_light_H_s1.mid	15006	8e5e0e7de7434d766da7c8103c297679a9fff03bfc2421bdea01ee51508d63f1	n/a (binary)	0
+docs/lab/songs2/midi/cinematic_first_light_E_s1.mid	8691	55fd5bb82e54544c9aa01ba9055c44e21db282ddcd0db61b38de405418c964a2	n/a (binary)	0
+docs/lab/songs2/midi/cinematic_first_light_H_s1.mid	9343	7da089de59a233e3e0a0c2a4526cf1b6ba05234d54d490d715e317b7548be04b	n/a (binary)	0
+docs/lab/songs2/midi/deephouse_after_hours_E_s1.mid	15618	c295186baea0a63db7fe5c95aac0aab60056440fe229e65877a439be6039f9f9	n/a (binary)	0
+docs/lab/songs2/midi/deephouse_after_hours_H_s1.mid	16082	9f465b5a640884c8134d9ba2e3372de15da677da3324e5eb37c8f9e308952947	n/a (binary)	0
+docs/lab/songs2/midi/neosoul_slow_hours_E_s1.mid	12075	d3361b09833efa8cb188500f6c83d29fa0368b9988e18bfb3f2ad9bec7761fa1	n/a (binary)	0
+docs/lab/songs2/midi/neosoul_slow_hours_H_s1.mid	12046	5fc6ffa4f83aaea95097a10594e174be9c5bc6e0d27a1f17dfe824ffdf4dcd07	n/a (binary)	0
+docs/lab/songs2/neosoul_slow_hours_E.mgl	1050	f12af98afc7fcc0078ecf2e021d3cd7999b1d4e6bdf29cc42c7855dd8a5986dc	yes	1
+docs/lab/songs2/neosoul_slow_hours_H.mgl	1431	371fc733d02d93e348541dd4bd57e29649a4535c3ee943b3f9eef072bf0fcdeb	yes	1
