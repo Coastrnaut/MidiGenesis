@@ -88,7 +88,7 @@ test token (`cmake -P cmake/build_token.cmake`), Release only, `-j 8` below norm
 
 ## Phase 9: Polish and cross-cutting
 
-- [ ] T035 Run the targeted tests of cycle-time rule 2 after the final merge of the round8 integration branch: `listen\.`, `^(governance|docs)\.`, the CLI and studio suites and evidence; record the log
+- [x] T035 Run the targeted tests of cycle-time rule 2 after the final merge of the round8 integration branch: `listen\.`, `^(governance|docs)\.`, the CLI and studio suites and evidence; record the log. Done 2026-12-10: branch already contained origin/round8/integ (a6314cbee, merge "Already up to date"); 672 targeted tests, 669 passed (evidence/ctest-targeted-t035.log). governance.temp_cleanup flagged the G7 test temp SoundFont; fixed (removed after use), rerun 12/12 passed (evidence/ctest-temp-cleanup-fix.log). Not MG-1140: cli.r6_studio_client_cli_parity e057 fails the same way on origin/round8/integ without this branch; governance.r6_evidence_build_record EBR-007 (build inputs after the freeze).
 - [X] T036 [P] Update docs (studio CLI reference, mg_evidence reference) and the quickstart if a name changed; confirm `governance.qt_free_core` and the offline probe tests pass Studio catalogs regenerated (command-catalog.md, evidence-release cli.md, studio.py client api) by cmake/goldens_update.cmake CLASS=catalogs; mg_evidence has no generated command reference page.
 - [X] T037 Hand research the copy-out recipe (binary folder plus MG-1012 bin-manifest, its sha256, branch and commit) so runbook steps 7-9 can run; no packet is built by engineering Recipe in quickstart.md step 6.
 

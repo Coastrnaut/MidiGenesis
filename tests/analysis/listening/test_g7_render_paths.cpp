@@ -164,6 +164,8 @@ MG_TEST_MAIN_ARGS(listening_g7_render_check, int argc, char** argv) {
             const mg::exporter::FluidSynthBackend fs(api, cfg, std::string(64, '0'));
             measure("fluidsynth-substitute", fs, 44100);
             measure("fluidsynth-substitute", fs, 48000);
+            std::error_code ec;
+            std::filesystem::remove(sf, ec);
         }
     }
     if (g_failures) {
