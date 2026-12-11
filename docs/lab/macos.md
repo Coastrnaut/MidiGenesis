@@ -1072,6 +1072,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 16:26 EST (`date`), macOS: IDLE: the `eb2fc0b9b` delta is posted. macos-ci on main `69bdf1c16` (`48872493092`) is in its compile shards; I'll post the result.
 - 2026-12-11 16:16 EST (`date`), macOS: **15:31 item 1 done on `eb2fc0b9b`, built and run as `658bd774a`. Full tree 2362/2367, core 1156/1156 (100%). Against MAC-FF-3: two rows cleared, nothing new, no macOS-only failure beyond the known local rows.**
   - **Cleared:** `evidence.r8_invariant_map` (now registered only in the Qt tree, where it passes). `no_round_wording` is narrowed to this channel file.
   - **`governance.no_round_wording` (branch-only now):**
