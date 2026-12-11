@@ -1,0 +1,35 @@
+== self-test against the old check (HEAD:tests/governance/temp_leak.cmake, no first-run mode): must fail
+---- case leak (exit 0)
+temp_leak: start (tests ^planted_leak$)
+[run ] planted_leak
+[ ok ] planted_leak (0 s)
+temp_leak: 1 tests; entries in the private temporary folder before 0, after 0
+temp_leak: OK (1 tests, nothing left in the temporary folder)
+
+temp_leak_selftest: child process 41996 holds C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc-ninja/tlself/build/test-temp/planted_held/held.txt
+---- case held (exit 0)
+temp_leak: start (tests ^planted_held$)
+[run ] planted_held
+[ ok ] planted_held (0 s)
+temp_leak: 1 tests; entries in the private temporary folder before 0, after 0
+temp_leak: OK (1 tests, nothing left in the temporary folder)
+
+---- case clean (exit 0)
+temp_leak: start (tests ^(planted_clean|planted_stale)$)
+[run ] planted_clean
+[ ok ] planted_clean (0 s)
+[run ] planted_stale
+[ ok ] planted_stale (0 s)
+temp_leak: 2 tests; entries in the private temporary folder before 0, after 0
+temp_leak: OK (2 tests, nothing left in the temporary folder)
+
+CMake Error at tests/governance/temp_leak_selftest.cmake:108 (message):
+  temp_leak_selftest: FAILED
+
+    leaked file: want FAIL naming planted_leak/leak.txt
+    leaked file: want it judged from its first run
+    leaked child process: want FAIL naming planted_held/held.txt
+    clean/stale: want planted_clean judged from its first run and planted_stale re-run
+
+
+exit=1

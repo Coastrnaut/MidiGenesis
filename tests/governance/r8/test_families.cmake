@@ -8,10 +8,11 @@
 #   - test families: OUTSIDE <test> <dir>             a case folder outside <build>/test-temp/
 #   - test families: SHARED <dir> <test1> <test2>      two tests with the same TEMP folder
 #   - pass: test families: OK <f> families, <c> cases
-# MODE=reset empties every folder below DIR (which must be named test-temp) and prints the number of removed entries.
+# MODE=reset empties every folder below DIR (which must be named test-temp) and prints the number of removed entries;
+# with -DSTAMP_DIR=<build>/temp-leak it also writes the invocation marker STAMP_DIR/invocation.start (MG-1199).
 #
 #   cmake -DCTEST=<ctest> -DBUILD_DIR=<dir> [-DCONFIG=<cfg>] [-DLIST=<tsv>] -P tests/governance/r8/test_families.cmake
-#   cmake -DMODE=reset -DDIR=<build>/test-temp -P tests/governance/r8/test_families.cmake
+#   cmake -DMODE=reset -DDIR=<build>/test-temp [-DSTAMP_DIR=<build>/temp-leak] -P tests/governance/r8/test_families.cmake
 #   cmake -DSELF_TEST=ON -DWORK=<folder> -P tests/governance/r8/test_families.cmake
 cmake_minimum_required(VERSION 3.25)
 
@@ -141,6 +142,17 @@ if(MODE STREQUAL "reset")
     endif()
     test_temp_reset("${DIR}" _n)
     message(STATUS "test temp reset: removed ${_n} entries")
+    if(STAMP_DIR)
+        # MG-1199: mark the start of this ctest invocation for governance.temp_leak; a subject's "ran" stamp counts
+        # only when it carries this run_id (tests/cmake/mg_test_stamp_run.cmake).
+        string(TIMESTAMP _s "%s" UTC)
+        string(TIMESTAMP _f "%f" UTC)
+        string(TIMESTAMP _utc "%Y-%m-%dT%H:%M:%S.%fZ" UTC)
+        string(RANDOM LENGTH 12 ALPHABET "0123456789abcdef" _rand)
+        file(MAKE_DIRECTORY "${STAMP_DIR}")
+        file(WRITE "${STAMP_DIR}/invocation.start" "run_id=${_s}${_f}-${_rand}\nstart_utc=${_utc}\nstart_us=${_s}${_f}\n")
+        message(STATUS "test temp reset: invocation marker ${STAMP_DIR}/invocation.start (run_id ${_s}${_f}-${_rand})")
+    endif()
     return()
 endif()
 

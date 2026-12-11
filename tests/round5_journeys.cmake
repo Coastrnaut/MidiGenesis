@@ -7,8 +7,10 @@
 mg_test_program(mg_core_tests round5_journeys_check core_standalone/round5_journeys_check.cpp)
 target_link_libraries(round5_journeys_check PRIVATE mg_mcp)
 mg_apply_flags(round5_journeys_check)
-add_test(NAME core.round5_journeys COMMAND mg_core_tests round5_journeys_check "${MG_FIXTURE_DIR}/round5_journeys"
+# MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+mg_test_stamp_command(core.round5_journeys _mg_stamped_cmd mg_core_tests round5_journeys_check "${MG_FIXTURE_DIR}/round5_journeys"
          --actual-dir "${CMAKE_CURRENT_BINARY_DIR}/round5_journeys_actual")
+add_test(NAME core.round5_journeys COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.round5_journeys PROPERTIES PASS_REGULAR_EXPRESSION "round5_journeys_check: OK journeys=5" TIMEOUT 300)
 
 # Build-independent oracle checker (labels, stages, numbering, privacy, canonical form) and its negative self-test.

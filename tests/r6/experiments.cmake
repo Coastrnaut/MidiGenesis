@@ -209,7 +209,9 @@ mg_r7_converted_test(
     ALLOW_LINKS hb_test_support
     FIXTURES tests/r6/pipeline/bundle/golden-manifest.json tests/r6/pipeline/bundle/fixture-run
     OLD_HARNESS tests/r6/pipeline/bundle/test_bundle_canonical.py)
-add_test(NAME governance.r6_bundle_canonical COMMAND mg_core_tests r6_bundle_canonical ${_mg_hb_args})
+# MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+mg_test_stamp_command(governance.r6_bundle_canonical _mg_stamped_cmd mg_core_tests r6_bundle_canonical ${_mg_hb_args})
+add_test(NAME governance.r6_bundle_canonical COMMAND ${_mg_stamped_cmd})
 set_tests_properties(governance.r6_bundle_canonical PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_bundle_canonical: OK" TIMEOUT 900)
 mg_r7_converted_test(
     NAME governance.r6_bundle_verify
@@ -322,7 +324,9 @@ mg_r7_converted_test(
     FIXTURES tests/r6/pipeline/orchestrator/fixtures
     OLD_HARNESS tests/r6/pipeline/resume/test_journal_kill_points.py)
 foreach(_mg_jn IN ITEMS atomic resume torn_record)
-    add_test(NAME governance.r6_journal_${_mg_jn} COMMAND mg_core_tests r6_journal_${_mg_jn} ${_mg_hb_args})
+    # MG-1199: governance.r6_journal_resume runs through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+    mg_test_stamp_command(governance.r6_journal_${_mg_jn} _mg_stamped_cmd mg_core_tests r6_journal_${_mg_jn} ${_mg_hb_args})
+    add_test(NAME governance.r6_journal_${_mg_jn} COMMAND ${_mg_stamped_cmd})
     set_tests_properties(governance.r6_journal_${_mg_jn} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_journal_${_mg_jn}: OK" TIMEOUT 900)
 endforeach()
@@ -1124,7 +1128,9 @@ mg_r7_converted_test(
     ALLOW_LINKS r7_entry_cases
     FIXTURES tests/r6/e51/recorded
     OLD_HARNESS tests/r6/e51/test_e51.py)
-add_test(NAME research.r6_e51 COMMAND mg_core_tests r6_e51 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e51")
+# MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
+mg_test_stamp_command(research.r6_e51 _mg_stamped_cmd mg_core_tests r6_e51 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e51")
+add_test(NAME research.r6_e51 COMMAND ${_mg_stamped_cmd})
 set_tests_properties(research.r6_e51 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e51: OK" TIMEOUT 600
                      FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
