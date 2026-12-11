@@ -89,7 +89,7 @@ remains, and fails naming any that does.
 
 A committed old -> new path map covers every moved file; the 39 record files are not edited.
 
-**Independent Test**: each of the 130 old paths appears once in the map with an existing new path.
+**Independent Test**: each moved file's old path appears once in the map with an existing new path; pinned files that stay are allow-listed instead.
 
 **Acceptance Scenarios**:
 
