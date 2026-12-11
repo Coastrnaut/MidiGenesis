@@ -32,5 +32,5 @@
 ## Notes
 
 - Validated in one pass, 16/16.
-- Product-facing names (CTest names, the crosswalk file, registry files, entry ids) are the feature's subject and
+- Product-facing names (CTest names, the guide file, host names, the summary schema) are the feature's subject and
   constitution constraints, not implementation details.

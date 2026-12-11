@@ -21,6 +21,30 @@ Measured on `2aff5be49` (read-only): the DAW guide `docs/lab/reference/guides/da
 `.autonomy/evidence/MG-104/`, which is gitignored, so `governance.daw_reaper_reports` has no data on a clean clone.
 The product writes `daw_import_checklist.md` (production_midi.cpp around line 602) saying "pending human validation".
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where are the tracked comparison summaries kept? → A: `tests/daw/evidence/<host>-<yyyymmdd>-v<export version>.json`
+  (schema `mg.daw.summary/1`, a few KB each); the raw host reports stay in `.autonomy/evidence/MG-1091/` on the
+  measurement host, backed up by the owner's evidence backup rule, and are named in the summary by sha256.
+- Q: How does the claim check recognise a support claim without pattern knowledge? → A: The generated table sits
+  between the plain marker lines `<!-- mg:daw-table begin -->` and `<!-- mg:daw-table end -->`. Outside it, a line that
+  names a host (REAPER, Ableton, Live, FL Studio, Cubase, Logic) together with one of the words "supported",
+  "supports", "works", "qualified", "compatible" or "tested" is a claim; it passes only when that host's current-version
+  row is `passed`, or when the same line also says "not run", "pending" or "failed". Plain word matching, case
+  ignored, no patterns.
+- Q: Which tool and tests carry the checks? → A: `mg_repo_check daw-support` with `--generate` (prints the table) and
+  `--check` (table equality, claims, version gate, summary hashes); CTest `governance.daw_support` and its planted
+  self-test `governance.daw_support_selftest`; the existing `governance.daw_reaper_reports` reads `tests/daw/evidence/`.
+- Q: How does the product's pack checklist know which hosts are qualified, given that no product code reads docs? →
+  A: A small compiled-in list of qualified hosts per export version beside the checklist text; `governance.daw_support`
+  checks that list equals the generated table's `passed` rows for the current export version.
+- Q: What is the standard handoff the checklist describes (R8F22-AC05)? → A: The export folder written by the export
+  dialog, opened with the system file browser ("Open folder"); no drag-and-drop and no Open in REAPER claim.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are people who export a song and open it in a DAW, the owner or operator who runs the host checks, and
@@ -91,7 +115,7 @@ with "manual" as its method; the pack checklist text lists only `passed` hosts a
 
 - REAPER not installed on the host: the run is "not run", never pass.
 - A summary whose hashes do not match its listed inputs: rejected by the check, the row stays at its previous state.
-- A guide sentence that mentions a host only to say "not run" or "pending": not a claim.
+- A guide line that mentions a host only to say "not run", "pending" or "failed": not a claim.
 - Live cannot read programs, controllers or the tempo map: these are listed as unreadable, not as passed.
 - Raw host reports stay local (large, may hold profile paths); only small redacted summaries are tracked.
 - Open in REAPER (deferred, owner approval): not part of this feature.
@@ -100,20 +124,23 @@ with "manual" as its method; the pack checklist text lists only `passed` hosts a
 
 ### Functional Requirements
 
-- **FR-001**: Each qualification run MUST produce a small comparison summary tracked in the repository with host,
+- **FR-001**: Each qualification run MUST produce a small comparison summary tracked under `tests/daw/evidence/`
+  (schema `mg.daw.summary/1`) with host,
   host version, method (`scripted` or `manual`), SMF export version, run date, input file hashes, finding count,
   edit-roundtrip result, unreadable fields, and the sha256 of the local raw report bundle; profile paths are redacted.
 - **FR-002**: A generator MUST build the guide's support table (host x export version: `passed`, `failed`, `not run`,
   with method, host version and date) from the tracked summaries only; the guide's table MUST equal the generated one.
-- **FR-003**: A claim check MUST fail on any sentence in the guide or the pack checklist text that claims support for
-  a host or export version whose generated row is not `passed`, naming the sentence.
+- **FR-003**: A claim check MUST fail on any line outside the generated table, in the guide or the pack checklist
+  text, that names a host together with a claim word ("supported", "supports", "works", "qualified", "compatible",
+  "tested") while that host's current-version row is not `passed`, unless the same line says "not run", "pending" or
+  "failed"; it names the file and line.
 - **FR-004**: The version gate MUST require the newest scripted REAPER summary to match the current SMF export
   version with 0 findings and a passing edit roundtrip before any current-version REAPER claim; older-version rows stay
   with their version shown.
 - **FR-005**: An Ableton manual checklist MUST list the steps (import, edit one note, export, reimport), the files to
   keep, the fields to observe and the fields Live cannot read; a manual run's summary uses method `manual`.
-- **FR-006**: The pack's DAW import checklist text MUST name the export version, the qualified hosts and the standard
-  export/open folder handoff, say "not run" for unqualified hosts, and never claim drag-and-drop or Open in REAPER.
+- **FR-006**: The pack's DAW import checklist text MUST name the export version, the qualified hosts (from a compiled-in
+  list that `governance.daw_support` checks against the generated table) and the standard export/open folder handoff, say "not run" for unqualified hosts, and never claim drag-and-drop or Open in REAPER.
 - **FR-007**: The governance REAPER report check MUST read the tracked summaries so it has data on a clean clone, and
   MUST report "not run" (not pass) when no summary exists.
 - **FR-008**: Planted negatives MUST exist for FR-002 (table drift), FR-003 (unsupported claim), FR-004 (stale version,
