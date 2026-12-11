@@ -120,6 +120,19 @@ private slots:
         QCOMPARE(rec["transcript_sha256"].asString(), rec["stdout_sha256"].asString());
         QCOMPARE(readAll(tmp.filePath("out/run-1/cell-007.jsonl")), readAll(fixture("success.jsonl")));
     }
+    void recordFallsBackToPreflightValues() {
+        // MG-1209 FR-006: with nothing configured, the record carries the run's preflight auth mode and program hash.
+        QTemporaryDir tmp;
+        ClaudeCodeCliConfig c = fakeCli(tmp.filePath("r.json"));
+        c.authMode.clear();
+        c.binarySha256.clear();
+        ClaudeCodeCliProvider p(c);
+        QVERIFY(p.send(single()).ok);
+        const Json rec = p.lastCellRecord();
+        QCOMPARE(QString::fromStdString(rec["auth_mode"].asString()), QString("subscription (no API-key variables set)"));
+        QCOMPARE(QString::fromStdString(rec["binary_sha256"].asString()), QString::fromStdString(cliBinarySha256(fakeProgram())));
+        QCOMPARE(rec["binary_sha256"].asString().size(), std::size_t(64));
+    }
     void voidCellMarked() {
         QTemporaryDir tmp;
         ClaudeCodeCliProvider p(fakeCli(tmp.filePath("r.json"), "void_tools.jsonl"));

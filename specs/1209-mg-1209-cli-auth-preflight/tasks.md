@@ -36,3 +36,7 @@ T001 -> T002 -> US1 -> US2 -> US3 (same files); T008 last.
 ## Strategy
 
 MVP is US1 (the billing guard); US2 records the auth mode (Q2); US3 guards Q6.
+
+## Phase 7: Convergence
+
+- [X] T009 Add a provider case with empty configured auth mode and binary hash: the cell record carries the run's auth mode and the fake's SHA-256 in tests/qt/test_claude_cli_provider.cpp per US2/AC2, FR-006 (partial)
