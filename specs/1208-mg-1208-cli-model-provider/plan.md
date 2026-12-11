@@ -1,113 +1,52 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MG-1208 CLI model provider
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-1205-1209-cli-adapter` | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`ClaudeCodeCliProvider` (include/midigenesis/qt/claude_cli.h, src/qt/claude_cli_provider.cpp) implements
+`mg::ai::ModelProvider` over `runClaudeCli` (MG-1206) and `parseCliStream` (MG-1207): single-turn check, embedded
+consent check, pinned-model check, one bounded run, parse, cell record (`cliCellRecordJson`, schema
+`mg.claude_cli.cell_record/1`). The provider factory gains `std::optional<ClaudeCodeCliConfig> claudeCli` and entry point
+`ExperimentCli` ("experiment_cli"); the CLI is refused for other entry points (`factory.cli_entry`) and with key ring,
+accounts or payload approval (`factory.cli_options`); the chain is not billable per token; `previewPayload` returns a
+CLI preview. The architecture rule `provider-adapter-factory-only` adds `ClaudeCodeCliProvider` and allows
+src/qt/claude_cli_provider.cpp (definition) besides the factory.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20, CMake 3.28+
+**Primary Dependencies**: mg_qtsupport (QProcess runner MG-1206, provider factory), mg_core (parser MG-1207)
+**Storage**: transcript file only, in the caller's run folder (Q7)
+**Testing**: `test_claude_cli_provider` (Qt test, GUI-less) against the fake claude; existing `test_provider_factory*`
+and `governance.*` architecture checks as touched-area tests
+**Target Platform**: Windows of record; Linux/macOS compile
+**Project Type**: library (service layer)
+**Performance Goals**: none beyond the run limits
+**Constraints**: CLI only on `experiment_cli`/`test`; no automatic resend; no reply/prompt text in records; Qt stays out
+of mg_core
+**Scale/Scope**: header additions, 1 new source, factory edits (about 40 lines), 1 rule edit, 1 test
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- II Offline default: nothing runs until an experiment lane builds a CLI chain with consent (Q2). PASS.
+- III Safe integrations: same validation, audit, privacy, budget and consent layers; no silent switch (Q4). PASS.
+- VI Honest evidence: `isMock` from the configuration; records carry backend/arm cli and CLI version (Q5). PASS.
+- VII Privacy: no credentials read (Q6); transcripts only to out/ with hashes (Q7). PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/qt/claude_cli.h             # + ClaudeCodeCliConfig, ClaudeCodeCliProvider, cliCellRecordJson
+src/qt/claude_cli_provider.cpp                  # new
+include/midigenesis/qt/provider_factory.h       # + ExperimentCli, claudeCli option, cli config in AdapterSpec/chain
+src/qt/provider_factory.cpp                     # third adapter choice, refusals, preview
+docs/architecture/dependency-rules.json         # factory-only rule covers the CLI provider
+tests/qt/test_claude_cli_provider.cpp           # new
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
