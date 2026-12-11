@@ -165,7 +165,8 @@ subject and passes on an extended run.
 - **FR-001**: Every default subject MUST run with TEMP, TMP and TMPDIR pointing to its own per-test temporary root
   `<build>/test-temp/<subject name>`, created at configure time, and MUST keep its name, labels, timeout and pass
   expression unchanged. Its command MUST run through the per-test temp helper's stamp runner, which writes
-  `<build>/temp-leak/<subject name>.ran` (run id, start and end UTC time, exit code) and passes the child's output and
+  `<build>/temp-leak/<subject name>.ran` (run id, start and end UTC time, exit code, and whether the registered pass
+  expression matched, or exit 0 when there is none) and passes the child's output and
   exact exit code through unchanged; the original command and its arguments stay as registered today.
 - **FR-002**: MG-1034's setup test `governance.r8_test_temp_reset` (fixture `mg_test_temp`) MUST empty every subject's
   per-test root and write `<build>/temp-leak/invocation.start` (run id, UTC time) before any subject runs, and every subject MUST require that fixture (FIXTURES_REQUIRED), so a filtered

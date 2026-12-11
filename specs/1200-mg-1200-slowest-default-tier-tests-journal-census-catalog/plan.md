@@ -83,6 +83,9 @@ include/midigenesis/core/platform.h, src/platform/platform.cpp   runCommand: cwd
 tests/core_standalone/ (beside r7_platform_seam_check) new core.platform_run_command_threads (4 threads, own cwd/env)
 ```
 
+**Registration**: governance.r6_journal_reference is a new program with no old Python harness, so it is registered with
+`mg_test_program` plus `add_test`, not `mg_r7_converted_test`.
+
 **Structure Decision**: tests/r6/experiments.cmake and tests/r6/hb are also in MG-1198's area; this feature edits only
 the journal block and adds one constructor (disjoint lines). Whichever of MG-1198 and MG-1200 lands first merges first;
 the other merges main before its final tests (build engineer review).

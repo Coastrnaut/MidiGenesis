@@ -17,7 +17,8 @@ the build token, tests through the test pool, `-j 8` below-normal; stop only pro
 ## Phase 2: Foundational
 
 - [ ] T003 Add the stamp runner (tests/cmake/mg_test_stamp_run.cmake or the launcher) and `mg_test_stamp_wrap(<test>)`
-  to tests/cmake/MidiGenesisParamTests.cmake (writes `<build>/temp-leak/<test>.ran`: run_id, start_utc, end_utc, exit;
+  to tests/cmake/MidiGenesisParamTests.cmake (writes `<build>/temp-leak/<test>.ran`: run_id, start_utc, end_utc, exit, pass — the registered pass
+  expression applied to the passed-through output, or exit 0 when there is none;
   output and exact exit code passed through), and make `MODE=reset` in tests/governance/r8/test_families.cmake write
   `<build>/temp-leak/invocation.start`; tell MG-1034's owner (its files)
 - [ ] T004 In tests/governance/CMakeLists.txt, remove research.r6_e51 from `_mg_temp_leak_tests` (17 names, FR-007
@@ -47,7 +48,7 @@ the build token, tests through the test pool, `-j 8` below-normal; stop only pro
 **Independent test**: default-tier run of the 17 subjects plus the check: `first-run 17, re-run 0`, OK, under 30 s.
 
 - [ ] T008 [US1] In tests/governance/temp_leak.cmake add the first-run path: read `${BUILD}/temp-leak/invocation.start`
-  and each `<subject>.ran`; a complete stamp newer than the marker marks it ran, its exit code passed/failed; list each ran-and-passed subject's
+  and each `<subject>.ran`; a complete stamp newer than the marker marks it ran, its `pass` field passed/failed; list each ran-and-passed subject's
   root (minus the mg_ledger cache file), "cannot judge" for ran-and-failed, old re-run path unchanged for the rest
   (FR-003..FR-006, FR-012)
 - [ ] T009 [US1] In tests/governance/temp_leak.cmake write `${BUILD}/temp_leak/leftovers.txt` (subject, relative path,

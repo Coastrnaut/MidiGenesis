@@ -84,8 +84,10 @@ feature (gate-time plan, wave A).
 2. **Ordering.** `governance.temp_leak` gets DEPENDS on every default subject. DEPENDS orders without pulling, so a
    filtered subject run never starts the check (research R2).
 3. **Check.** temp_leak.cmake reads `invocation.start` and each subject's `.ran` stamp; a complete stamp newer than the
-   marker marks it run, its exit code (judged against the pass expression the stamp runner recorded, or 0) marks
-   passed/failed. For each run subject: failed → "cannot judge"; passed → list the
+   marker marks it run, and its `pass` field (the runner applies the subject's registered pass expression to the output it
+   passes through, or exit code 0 when there is none) marks passed/failed. The re-run path's commands, read from the
+   listing, now start with the stamp runner; a re-run rewrites that subject's stamp, which is accepted (TEMP still points
+   to the private folder). For each run subject: failed → "cannot judge"; passed → list the
    root (minus the mg_ledger cache file). For each subject not run: the old re-run path unchanged. Leftovers go to
    `<build>/temp_leak/leftovers.txt`; the files stay. Summary line as today plus "first-run N, re-run M".
 4. **Extended.** `governance.temp_leak_extended` runs the same script with `-DTESTS=^research\.r6_e51$`, labels

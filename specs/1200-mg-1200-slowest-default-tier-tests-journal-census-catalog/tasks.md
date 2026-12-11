@@ -46,8 +46,9 @@ together equal the 60 points of T002; KPT/JAT ids unchanged.
 - [ ] T008 [US1] Change tests/r6/pipeline/resume/journal_atomic.cpp the same way (adopt copy, read labels/root),
   JAT-001..007 unchanged
 - [ ] T009 [US1] In the journal block of tests/r6/experiments.cmake: register governance.r6_journal_reference
-  (FIXTURES_SETUP r6_journal_reference, LABELS governance, TIMEOUT 900, pass `r6_journal_reference: OK`) through
-  mg_r7_converted_test like its siblings; 8 shards `--shard K/8 --fixture <dir>` with names
+  (FIXTURES_SETUP r6_journal_reference, LABELS governance, TIMEOUT 900, pass `r6_journal_reference: OK`) with
+  `mg_test_program(mg_core_tests r6_journal_reference ...)` plus `add_test` (it has no old Python harness, so not through
+  mg_r7_converted_test); 8 shards `--shard K/8 --fixture <dir>` with names
   governance.r6_journal_kill_points, `_2`..`_8`, FIXTURES_REQUIRED r6_journal_reference, PROCESSORS 2, TIMEOUT 3600,
   same pass expression; only `_3` RUN_SERIAL with MG-1197's reason (all others parallel, `_7` included); governance.r6_journal_atomic gets
   `--fixture` and FIXTURES_REQUIRED; one-line pointer comment to EVD/test-name-map.md

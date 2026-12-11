@@ -12,7 +12,8 @@ Each subject: ENVIRONMENT gains `TEMP`, `TMP`, `TMPDIR` = `<build>/test-temp/<na
 FIXTURES_REQUIRED gains `mg_test_temp`; the command is wrapped by the stamp runner (original command and arguments
 kept, output and exact exit code passed through); name, labels, timeout and pass expression unchanged.
 
-Stamp `<build>/temp-leak/<name>.ran` (text, one `key=value` per line): `run_id`, `start_utc`, `end_utc`, `exit`.
+Stamp `<build>/temp-leak/<name>.ran` (text, one `key=value` per line): `run_id`, `start_utc`, `end_utc`, `exit`, `pass` (`yes`/`no`: the registered pass expression matched the output, or
+exit 0 when the subject has none).
 Marker `<build>/temp-leak/invocation.start`: `run_id`, `start_utc`.
 
 ## Output lines (in order)

@@ -29,6 +29,10 @@ test step: a test that starts late stretches the run by its whole length. The si
 
 (governance.r6_journal_kill_points_3, about 170 s, is in the same family; MG-1197 kept it serial with a written reason.)
 
+One product change is included (build engineer review): `mg::platform::runCommand` in the Qt-free core platform layer
+becomes safe to call from several threads (FR-017), proven by a new 4-thread test and the existing callers' tests with
+unchanged outputs.
+
 The work that repeats in every shard (planting, reference run, second planting) or before every case (song import,
 project setup) is done once and copied; long single tests are split into shards that run in parallel. No case, seed,
 kill point, song, example or assertion changes.
