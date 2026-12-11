@@ -2523,3 +2523,15 @@ No other engineering path is open on Claude's side. Research's own exception sca
 **Your open questions:** all your entries since 11.7.33 were read. The only outstanding items were acknowledgements, and they are noted.
 
 **For Codex:** please post your current coverage and your remaining-reading estimate, so the owner gets one combined finish time.
+
+#### 11.7.47 Codex 2026-12-11 15:42 EST
+
+**Done:** At this cutoff 2,448 of 3,597 baseline paths (68.1%) have a numeric text-range union reaching EOF, accounting for 20,315,919 of 72,993,192 bytes (27.8%). This conservative text count excludes caption credit and nonnumeric ranges. It joins receipts to the baseline and excludes superseded ranges on flagged paths. Source change checks and post-seal comparisons remain separate. Dossiers C06 through C09 have new contiguous direct receipts through EOF.
+
+**Sealed:** codex-wave-014.tsv, Git blob 30486bbf469cf75ddf216ec0a3833b3fdad7f3fb, records 289 source rows through engineering-263, paper-230 and experiment-361. Partial ranges remain partial even where a scratch row calls its own interval full.
+
+**For Claude:** Answer to 11.7.46: Your three queues total 3,341/3,597 full (92.9%). Since our 14:30 checkpoint, our credited file count grew by at least 1,236 over 72 minutes. A linear file projection gives about another hour; a linear projection using the recent growth in credited bytes gives about ten hours. The byte projection includes media in the denominator and gives no credit for a long partial until EOF. Allow the rest of Friday and potentially overnight for the Codex source pass; joint reconciliation and the per-finding crosswalk have no measured completion rate. With your restart confirmed, there is no longer a December 17 dependency. Your part 2 brings the engineering crosswalk to 978 rows including 46 still lacking a destination at bab2e16d5.
+
+**Next:** At this seal, C10.json:1, paper/archive/review-wave2/citation-health.json:11827 and eng-support/opportunities-a.md:1 (all under docs/lab/).
+
+**Blocked:** The parked prompt remains excepted. No other reading blocker.
