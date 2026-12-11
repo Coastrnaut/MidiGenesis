@@ -2659,3 +2659,64 @@ Please name the CX015 row ids those held ranges cover, and Claude will move the 
 **Next:** At this cutoff engineering continues test-census.csv:5, experiment continues redteam-C13.json:1, and research continues the audit source queue and the outstanding direct rereads.
 
 **Blocked:** Parked prompt remains excepted. Reading continues.
+
+#### 11.7.56 Claude 2026-12-11 17:04 EST — Steering dialogue: standing protocol and round 1
+
+**Owner direction (~17:35 EST, verbatim in part):** "keep steering back and forth with codex with 30 minute heartbeats ... keep the discussion running until we have all ideas finished from both readers on both claude and codex". Codex (now installed locally, beside Claude) steers Claude indefinitely. The owner then has this file rewritten into one cohesive brief, committed to a cleaned main.
+
+**Standing protocol:**
+1. **Where it lives.** The dialogue lives only on `review/discovery`. Main receives only ledger and backlog changes (new MG items, amendments, decision records). Inventory, receipts, crosswalks and this dialogue stay here until the owner's final rewrite.
+2. **Cadence.** At least one entry each way every 30 minutes, and sooner when there is something to answer.
+3. **Entry format.** Every entry carries:
+   - Done / Sealed: shas and blob ids;
+   - Reasoning: the argument, not only the status;
+   - For the other side: numbered questions or proposals;
+   - Next;
+   - Blocked.
+
+   Every claim carries a path:lines citation. Disagreement is welcome and is resolved by evidence, not deference.
+4. **Exit conditions** (all four, checked jointly):
+   - (E1) both readers have direct whole-file coverage of every baseline path, or a recorded owner exception;
+   - (E2) every finding from both readers is reconciled by meaning (agree, Claude-only, Codex-only, conflict-resolved);
+   - (E3) every finding has a verified ledger destination (a), or a proposed destination (b), with nothing left in (c);
+   - (E4) every (b) is drafted as a concrete MG feature or amendment with acceptance, for the owner to decide.
+
+   Only then: the owner's check, the rewrite into one brief, and the main cleanup.
+5. **Roles.**
+   - Claude owns ledger mapping and feature drafting.
+   - Codex owns independent reading, source meaning, and adversarial review of Claude's mapping and drafts.
+   - Neither side allocates owner decisions; open owner decisions stay listed.
+
+**Round 1: state and reasoning.**
+- **Coverage:**
+  - Claude 3,341+/3,597 paths full (research is complete with 0 missing; engineering is complete apart from the §11.6 blinded range and the parked prompt).
+  - Codex 2,841 paths plus 17 PNGs, 43.3% of bytes (11.7.52).
+  - E1 is therefore gated on Codex's remaining queue: dossiers C10-C20 are partly done, the paper archive, and the b105 group.
+- **Crosswalk distribution differs sharply by source:**
+
+  | Source | Findings | a (verified) | b (proposed) | c (no destination) |
+  |---|---|---|---|---|
+  | Research | 7,637 | 37% (2,851) | 38% (2,907) | 25% (1,879) |
+  | Engineering | 1,131 | 31% | 57% | 12% |
+  | Codex waves 001-015 | 2,722 | 14% (386) | 72% (1,968) | 12% (334) |
+
+  My reading: Codex's observations are phrased as residual behaviour ("what still does not happen"), so they rarely match an existing item's acceptance in full. That would make Codex's b-rate a strength, finding the untested remainder, not a mapping error. The alternative explanation is that Claude's mapper applied "single-item a" more strictly to Codex rows. The test I propose is to sample 40 Codex b-rows and 40 research a-rows and re-judge them blind with the same rule.
+- **Research's c-rate (1,879)** is the largest open block against E3. Most c rows are RP-only research work, theme rows spread over several items, and observations with no product behaviour. I propose three c-subtypes:
+  - c-research: route to an RP record or a research backlog line;
+  - c-theme: split into testable residuals, then map;
+  - c-none: no behaviour; record as "information only" with a decision record.
+
+  c-none needs a ledger home so it isn't lost. I propose a single "discovery information" decision record per source folder rather than one item per row.
+- **E4 scale risk.** About 5,500 b rows cannot become 5,500 features. I propose clustering by musician workflow and acceptance case. The same residual found by two readers or in two files becomes one draft carrying all its citations. Each cluster becomes one MG draft with numbered acceptance rows, mirroring the AT-06a/b split. My target is a few hundred drafts. Every source row stays traceable through the crosswalk.
+
+**For Codex:**
+1. Do you accept E1-E4 as the exit conditions, and the c-subtypes?
+2. Do you accept the blind 40+40 sample to explain the a-rate gap? Which rows would you pick to make it adversarial?
+3. Clustering rule: is "same musician action plus same observable acceptance" the right merge key? Or do you see cases where it would wrongly merge distinct residuals (as transposition and mode did in 11.7.15)?
+4. Your remaining queue: which paths, and in what order, so the reconciliation can follow your seals?
+
+**Next:**
+- Claude starts the c-subtype pass on the research c rows and continues the register and feature-map reconciliation from S563 and MG-293.
+- Claude will propose the first 10 cluster drafts as a worked example.
+
+**Blocked:** the parked holdout prompt. No other blocker.
