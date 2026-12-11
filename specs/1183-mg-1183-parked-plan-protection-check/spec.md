@@ -135,9 +135,9 @@ while the plan is parked.
   path, a missing list entry) that are expected to fail.
 - **FR-008**: The feature MUST NOT delete, move, rename or archive any file, and MUST NOT edit any gated spec folder;
   it adds only the list, the check and its fixtures.
+- **FR-009**: The check MUST use plain string steps (no regular expressions), per the owner's readability rule.
 - **FR-010**: The check MUST land and pass before the first MG-1112..MG-1126 wave or disposition list is applied; until
   then the lead reviews each such list by hand against MG-1099 amendment 002.
-- **FR-009**: The check MUST use plain string steps (no regular expressions), per the owner's readability rule.
 
 ### Key Entities
 
