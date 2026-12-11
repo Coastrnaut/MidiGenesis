@@ -15,6 +15,25 @@ manifest beside the MG-1156 receipt). The comparison reads stem and mix audio fi
 or claims anything about how the mix sounds. Without receipt evidence from a sandbox run the host part is NOT RUN
 (MG-1142 semantics). Owner rules: no manual DAW steps; REAPER is owner-gated (allocation table E).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: What is the tolerance? → A: The mix reconstructs when the residual RMS is at least 60 dB below the mix RMS and the
+  residual peak is at or below -60 dBFS, per channel. For scale: a +1 dB error on one of four equal stems leaves a
+  residual about 24 dB below the mix, and a one-sample shift of a 100 Hz tone about 38 dB below, so both fail clearly.
+  The value is fixed now, before any host run.
+- Q: How are the synthetic planted cases made? → A: Generated at test time from fixed tones and seeded noise (fixed seed
+  recorded in the test), 48 kHz 32-bit float stereo, four stems plus their exact sum as the mix; no audio file is
+  committed.
+- Q: Which audio files are accepted? → A: Only uncompressed WAV with 32-bit floating-point samples, as the MG-1158 policy
+  requires; any other format gives `not_run (policy: format)`.
+- Q: How is the "largest contributor" named? → A: The stem whose samples are most strongly correlated with the residual
+  (absolute normalised correlation at zero lag), reported with that value; it is a pointer for the reader, not a
+  verdict.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the lead and research, who need evidence that the stems MidiGenesis asks the host to render add up to
@@ -90,7 +109,7 @@ named operator evidence folder, and without one it is NOT RUN (skipped), never p
 - **FR-001**: A reconstruction command MUST read a stems manifest, sum the stems per channel and sample, subtract the
   mix and report peak and RMS residual in dBFS and relative to the mix's RMS.
 - **FR-002**: The verdict MUST be `reconstructs` when the residual is within the stated tolerance and
-  `does not reconstruct` otherwise, naming the stem whose removal most reduces the residual.
+  `does not reconstruct` otherwise, naming the largest contributor (FR-011).
 - **FR-003**: The tolerance MUST be stated in the report and fixed before any host run; it MUST NOT be changed after a
   run value is seen.
 - **FR-004**: Policy checks (sample rate, channels, length, start, floating-point format, no master processing) MUST run
@@ -100,6 +119,15 @@ named operator evidence folder, and without one it is NOT RUN (skipped), never p
 - **FR-006**: The host part MUST read the latest MG-1158 render in a named evidence folder; without one it MUST print
   NOT RUN and exit 77.
 - **FR-007**: Reports MUST contain measurements only, with no listening or quality claims.
+
+- **FR-008**: The tolerance MUST be: residual RMS at least 60 dB below the mix RMS and residual peak at or below
+  -60 dBFS, per channel, fixed before any host run.
+- **FR-009**: Synthetic planted cases MUST be generated at test time from fixed tones and seeded noise (seed recorded),
+  four stems plus their exact sum, with no committed audio files.
+- **FR-010**: Only uncompressed 32-bit float WAV MUST be accepted; other formats MUST give
+  `not_run (policy: format)`.
+- **FR-011**: The largest contributor MUST be the stem with the highest absolute normalised zero-lag correlation with
+  the residual, reported with its value.
 
 ### Key Entities
 
@@ -119,5 +147,5 @@ named operator evidence folder, and without one it is NOT RUN (skipped), never p
 
 - MG-1158's policy (floating point, no master processing, equal settings) makes the mix a plain sum of the stems in
   principle; this feature measures how close the host gets.
-- The tolerance value is set in clarify and recorded before the first host run.
+- The tolerance value is fixed in FR-008 before the first host run.
 - Audio files are read with the project's existing audio reading code; no new dependency is downloaded.

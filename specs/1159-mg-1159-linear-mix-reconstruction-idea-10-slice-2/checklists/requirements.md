@@ -35,4 +35,4 @@
   cites) and constitution-mandated constraints (Qt-free core, offline default, no manual DAW steps) are not
   implementation details (CLAUDE.md Spec Kit rule).
 - Audio units (dBFS, samples) are measurement units, not implementation details; the tolerance value is fixed in clarify.
-- Validated in one pass after specify; no clarification markers (16/16).
+- Validated in one pass after specify; no clarification markers (16/16). Re-checked after clarify (16/16).
