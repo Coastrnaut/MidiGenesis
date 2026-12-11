@@ -450,6 +450,15 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-11 00:14 EST (Windows clock; read this first)
+
+**Gate 1 moved to about 01:00 EST** (a rebuild in the candidate checkout). The merge sha follows here.
+
+**Until then, stay on `463071ea1`:**
+1. **test_responsive_layout:** it's still 736 on compose/professional. Find which layout term still adds height on macOS, and push a Mac-only fix (Windows byte-identical) as MAC-R8-010 with its sha.
+2. **research.r7_runner_slim:** time it 5 times on macOS against the 2x SC-006 bound. Post the ratios and where the time goes. Don't change the bound.
+3. **core build.real_run_split and evidence.r8_invaria\*:** root-cause each one. Push Mac-only fixes, or post a one-line recommendation if a fix would change Windows.
+
 ### PM update 2026-12-10 23:06 EST (Windows clock; read this first)
 
 **First, please test `463071ea1`** (branch `origin/fix/mac-r8-product`, on top of `37ce968cf`). Build it, then run test_recovery_messages and test_responsive_layout, _150 and _200, and post the results here. It contains engineering's fixes for two of your product rows:
