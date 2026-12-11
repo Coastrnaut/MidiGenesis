@@ -1,6 +1,7 @@
 // MG-1209: auth preflight of the Claude Code CLI backend. Every run starts the fake claude (never the real Claude Code);
 // results are mocks. Planted values are dummies and must never appear in any output.
 #include "mg_test_main.h"
+#include <QCryptographicHash>
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
@@ -132,10 +133,9 @@ private slots:
             QVERIFY(o.open(QIODevice::WriteOnly));
             o.write("abc");
         }
-        QCOMPARE(QString::fromStdString(cliBinarySha256(f)),
-                 QString("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"));  // SHA-256("abc")
-        QCOMPARE(QString::fromStdString(cliBinarySha256(f)),
-                 QString("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"));  // cached, same answer
+        const QString abc = QString::fromLatin1(QCryptographicHash::hash("abc", QCryptographicHash::Sha256).toHex());
+        QCOMPARE(QString::fromStdString(cliBinarySha256(f)), abc);
+        QCOMPARE(QString::fromStdString(cliBinarySha256(f)), abc);  // cached, same answer
         QVERIFY(cliBinarySha256(tmp.filePath("missing.exe")).empty());
         ClaudeCliConfig c = fakeConfig(tmp.filePath("r.json"));
         c.program = tmp.filePath("missing.exe");
