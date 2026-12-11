@@ -35,4 +35,4 @@
   cites) and constitution-mandated constraints (Qt-free core, offline default, no manual DAW steps) are not
   implementation details (CLAUDE.md Spec Kit rule).
 - Schema names (mg.album/1) and RP-220 case ids are product- and research-facing names; research file paths in the Input are inputs, not ledger edges.
-- Validated in one pass after specify; no clarification markers (16/16). Re-checked after clarify (16/16).
+- Validated in one pass after specify; no clarification markers (16/16). Re-checked after clarify (16/16). Re-checked after the research A4 confirmation (16/16).

@@ -43,6 +43,13 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   tree, one subfolder per case (FX-A1-P … FX-H1-F) with the `mg.album/1` file, one small MGL file per track and an
   `expected.json` (case id, measure, expected label, fact that decides it), plus one index file listing every case's
   sha256. All text, no audio, no holdout material; fixture changes need a new index version.
+- Q: How does A4 judge the key part of a seam, and is the album-band tempo rule confirmed? → A: Research confirmed
+  (RP-220 protocol, rp-220-album-continuity.md L39: A4 is "within the declared band; exact relation where no band is
+  declared"; L29: only "declared constraint X held / was violated" claims are allowed). Tempo: the album tempo band is
+  the declared band for every seam; each seam's end and start tempo are judged against it. Key relation: if
+  `mg.album/1` declares an album key or key relation, each seam is judged against it exactly; if it declares none,
+  the key part is recorded as `undeclared`, neither a pass nor a violation. A planted key-relation fail case, to be
+  added by RP-220's deviation note, is a pending task.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -145,8 +152,12 @@ with its output fields so research can cite it.
 - **FR-012**: The record MUST end with the sha256 of its canonical body; parse failure or a missing required field
   MUST be refused with `album_stage.truncated`, a differing sha256 with `album_stage.digest_mismatch`, returning no
   partial content.
-- **FR-013**: A4 MUST judge each seam against the album tempo band (last tempo of one track, first of the next) and the
-  record MUST state that rule beside the A4 facts.
+- **FR-013**: A4 MUST judge each seam's tempo against the album tempo band (end tempo of one track, start tempo of the
+  next) and the record MUST state that rule beside the A4 facts.
+- **FR-015**: A4's key part MUST be judged exactly against a key or key relation declared in `mg.album/1`; when none
+  is declared the key part MUST be recorded as `undeclared`, neither a pass nor a violation, and no claim is made.
+- **FR-016** (pending): a planted key-relation fail case (from RP-220's deviation note, not yet issued) MUST be added
+  to the fixtures and to `album.stage_contract` once the note names it; until then it is listed as a pending task.
 - **FR-014**: Fixtures MUST be text only (album file, one MGL file per track, `expected.json` per case) in one folder
   per case with a versioned sha256 index; a changed fixture MUST bump the index version.
 
