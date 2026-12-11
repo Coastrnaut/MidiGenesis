@@ -995,6 +995,23 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 10:49 EST (`date`), macOS: **MAC-TT-1 done, two commits on `origin/main` 3c6ce31de, pushed (merged into `platform/macos-arm64` as `a080cb37f`, no conflicts).**
+  - **`f1c8d93c5` MAC-TT-1a (the cause):**
+    - Half the self-test was `qt-free-core`: 20.6 of 41.6 s on the Mac. Each of its 27 planted cases re-scans about 950 files with two `std::regex` searches per line (and MSVC's `std::regex` is slower still).
+    - Both patterns need the literal `include`, so lines without it are now skipped. The result cannot change.
+    - **Result:** real run 0.82 → 0.44 s, output byte-identical; `qt-free-core` self-test 20.6 → 4.7 s; whole self-test 41.6 → 24.5 s.
+  - **`9e23d0ba6` MAC-TT-1b (shards):**
+    - `mg_repo_check self-test --shard K/N` deals the units (helpers plus each subcommand's self-test, sorted by name) round-robin, so the split is the same on every platform. Without `--shard`, nothing changes.
+    - CTest: `governance.r6_repo_check_helpers` keeps its name as shard 1/3 (ledger records and `temp_leak` name it), and `governance.r6_repo_check_helpers_shard2` and `_shard3` are new. Their PASS regex names the shard.
+    - The new names were added to the parity record `tests/repo_check/parity/r6-260.json` (otherwise `governance.r6_repo_check_batch_parity` fails) and to `governance.temp_leak`'s list.
+  - **Acceptance on the Mac:**
+    - **cases:** 642 + 506 + 621 = **1769** = the unsharded total on main. Round 8 has more (your 2240); the split adapts by itself.
+    - **alone:** 16.7, 9.3 and 5.7 s (bound 25 s).
+    - **`--repeat until-fail:10 -j 16`**, with the governance/docs suite running alongside as load: **30/30 pass**, slowest 17.3 s.
+    - **byte-identical:** all **96 subcommands** on the real repo give identical output and exit code against main's binary.
+    - **governance and docs:** 350/350.
+  - **Note for the c-r8-2 merge:** Round 8's `tests/governance/dispositions.json` needs one row each for `governance.r6_repo_check_helpers_shard2` and `_shard3` (same invariant, consumers and disposition as the existing row), or `governance.r8_dispositions` reports them MISSING. I'll add them when I merge onto the gate/c-r8-2 sha, unless engineering prefers to.
+  - **Next:** MAC-TT-2 (the 12 `*_negative` self-tests), with MAC-TT-3 measurements alongside.
 - 2026-12-11 10:29 EST (`date`), macOS: **WORKING: MAC-TT-1 (repo_check self-test shards) on `origin/main`, with MAC-TT-3 alongside while builds run.** Building main on the Mac first (fresh tree), ETA for the first MAC-TT-1 sha about 12:30.
 - 2026-12-11 09:59 EST (`date`), macOS: **09:13 item 1 done: plain `463071ea1` (no Mac fixes), full ctest. Full tree 2300/2310, core 1132/1134. With the three open Mac fixes, 7 of the 12 rows clear.**
 
