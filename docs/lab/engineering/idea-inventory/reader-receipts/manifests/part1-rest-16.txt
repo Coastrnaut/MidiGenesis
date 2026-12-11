@@ -1,0 +1,13 @@
+docs/lab/engineering/release/final-reconciliation.md
+docs/lab/engineering/release/quality-gate.json
+docs/lab/engineering/release/final-reconciliation.json
+docs/lab/engineering/release/release-readiness.json
+docs/lab/engineering/metrics-studies/round2-families.md
+docs/lab/engineering/metrics-studies/validity-study.json
+docs/lab/engineering/security/security.md
+docs/lab/engineering/security/threat-model.md
+docs/lab/engineering/security/threat-register.json
+docs/lab/engineering/licenses-review/distribution-claims.json
+docs/lab/engineering/licenses-review/packaging-review.md
+docs/lab/engineering/licenses-review/review-register.md
+docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1
