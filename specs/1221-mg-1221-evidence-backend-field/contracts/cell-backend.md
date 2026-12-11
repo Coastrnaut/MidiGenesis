@@ -1,7 +1,7 @@
 # Contract: mg.evidence.cell_backend/1 (MG-1221)
 
-One JSON object per line. Unknown fields are ignored; secret-like names (`api_key`, `token`, `authorization`,
-`credential`, `password`, case-insensitive substring) are refused (`backend_fields.secret_field`, value never printed).
+One JSON object per line. Unknown fields are ignored; secret-like top-level names (lower-cased name contains `api_key`,
+`apikey`, `auth_token`, `access_token`, `authorization`, `credential`, `password` or `secret`) are refused (`backend_fields.secret_field`, value never printed).
 
 | Field | Backends | Rule | Code when wrong |
 |---|---|---|---|

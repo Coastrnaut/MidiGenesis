@@ -107,8 +107,9 @@ same bytes on a second run.
   nothing.
 - A line that is not a JSON object is refused (`backend_fields.parse`), naming the line number.
 - Two records with the same cell id and attempt are refused (`backend_fields.duplicate`).
-- A record holding a field whose name looks like a secret (`api_key`, `token`, `authorization`, `credential`, `password`)
-  is refused (`backend_fields.secret_field`) and the value is never printed (Q6).
+- A record holding a top-level field whose name looks like a secret (contains `api_key`, `apikey`, `auth_token`,
+  `access_token`, `authorization`, `credential`, `password` or `secret`; usage counters such as `output_tokens` are
+  not secret-like) is refused (`backend_fields.secret_field`) and the value is never printed (Q6).
 - `cli_version` `not_reported` is accepted only on a mock cell (`mock: true`); on a non-mock cell it is refused
   (`backend_fields.cli_version_unreported`), because the owner asked for the version per cell (Q5).
 - `loop_turn_budget` outside 1..32 or not an integer is refused (`backend_fields.range`).
