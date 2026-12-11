@@ -26,6 +26,10 @@ if(MIDIGENESIS_BUILD_QT)
 
     mg_test_program(mg_core_tests mock_worker tools/mock_worker.cpp)
     mg_apply_flags(mock_worker)
+    # MG-1205: fake claude executable for the Claude Code CLI backend tests (Qt-free; replays fixtures, never a model).
+    mg_test_program(mg_core_tests fake_claude_cli tools/fake_claude_cli.cpp)
+    target_link_libraries(fake_claude_cli PRIVATE mg_core)
+    mg_apply_flags(fake_claude_cli)
     # The adversarial worker attacks the Win32 job-object sandbox (MG-096) and is Win32 code throughout.
     if(WIN32)
         mg_test_program(mg_core_tests adversarial_worker tools/adversarial_worker.cpp)
@@ -38,6 +42,11 @@ if(MIDIGENESIS_BUILD_QT)
         mg_add_qtest(mg_qt_tests ${n} ${src})
         target_link_libraries(${n} PRIVATE mg_qtsupport Qt6::Network Qt6::Sql Qt6::Multimedia)
         target_compile_definitions(${n} PRIVATE MG_MOCK_WORKER="$<TARGET_FILE:mg_core_tests>" MG_MOCK_WORKER_PROGRAM="mock_worker" MG_ADVERSARIAL_WORKER="$<TARGET_FILE:mg_core_tests>" MG_ADVERSARIAL_WORKER_PROGRAM="adversarial_worker" MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
+        # MG-1205..1209: Claude Code CLI backend tests start the fake claude (mg_core_tests fake_claude_cli).
+        if(n MATCHES "^test_claude_cli")
+            target_compile_definitions(${n} PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
+                MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+        endif()
     endforeach()
     # test_sandbox measures CPU-time and wall-time kills of a sandboxed worker (wall limit 6 s, whole case < 10 s); under a
     # full parallel run the worker is starved and the case fails with no output (gates I and M, 2026-12-04; passes alone).
