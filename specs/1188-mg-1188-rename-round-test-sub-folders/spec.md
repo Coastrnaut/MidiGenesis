@@ -1,131 +1,127 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Rename round test sub-folders
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/specs-r1` (spec folder `specs/1188-mg-1188-rename-round-test-sub-folders`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1188 (allocated from the engineering allocation draft, section F3; priority P2; kind new; batch R1).
+Owner, PM session 2026-12-10 18:14/18:15 EST: remove round wording from all live files, frozen kept. Scope as drafted:
+"tests/governance/r6, r7, r8, tests/ledger_cpp/r8, tests/journeys/r6 (128 files) by purpose. Research B25: tests/r6 and
+tests/r7 (3,301 files) lose their round names through MG-1033's capability moves; this row checks none remain."
+Acceptance as drafted: "`governance.no_round_wording` = 0 in its area and `ctest -N` test count old = new; 0
+tests/r[5-8] or tests/round* folders remain after MG-1033." Predecessors: MG-1185 (check and ratchet), MG-1033
+(tests/r6, tests/r7 capability moves) and research RP-233 (shared allow-list).
+
+Measured on `55de8ff06` (read-only, holdout excluded; "live readers" are tracked files outside specs/, .autonomy and
+docs/lab that name the folder path, "records" are files in docs/lab and .autonomy that do):
+
+| Folder | Files | Live readers | Records |
+|---|---|---|---|
+| tests/governance/r6 | 1 | 0 | 3 |
+| tests/governance/r7 | 31 | 28 | 17 |
+| tests/governance/r8 | 88 | 37 | 11 |
+| tests/ledger_cpp/r8 | 6 | 1 | 0 |
+| tests/journeys/r6 | 4 | 5 | 8 |
+| **Total** | **130** (drafted 128) | 71 | 39 |
+
+Top-level round folders still present before MG-1033: `tests/r6` (3,220 files), `tests/r7` (71), `tests/r8` (1; not in
+the drafted row, added here).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are engineers navigating `tests/` and the gate, which must run the same tests after the moves.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Purpose names for the five sub-folders (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+Each of the five folders moves to a name that says what its tests check (for example `tests/governance/r8` to the
+capability its checks guard, split into several folders where its files guard different things). Every live reader
+points at the new path.
 
-[Describe this user journey in plain language]
+**Why this priority**: these folders hold the governance and ledger checks engineers read most.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: after the change none of the five paths exists, every moved file's blob hash is unchanged
+unless it had to change a path inside it, and the test list is identical.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the moved tree, **When** the round-wording inventory runs, **Then** it reports 0 path rows under
+   tests/governance, tests/ledger_cpp and tests/journeys.
+2. **Given** a configured Release build before and after, **When** `ctest -N` lists tests, **Then** the counts are
+   equal and the sorted names identical.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - No top-level round test folder remains (Priority: P1)
 
-[Describe this user journey in plain language]
+After MG-1033 lands, the check of this feature confirms that no `tests/r5`..`tests/r8` or `tests/round<N>` folder
+remains, and fails naming any that does.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: research B25 asked for a guard so the 3,301 moved files do not come back under round names.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: a planted `tests/r9x/` is not a round folder (passes); a planted `tests/r7/a.cmake` fails.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted file under `tests/r7/`, **When** the check runs, **Then** it fails and names `tests/r7/`.
+2. **Given** the tree after MG-1033 and this feature, **When** the check runs, **Then** it reports 0 round folders under
+   tests/.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Records still resolve (Priority: P2)
 
-[Describe this user journey in plain language]
+A committed old -> new path map covers every moved file; the 39 record files are not edited.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: each of the 130 old paths appears once in the map with an existing new path.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the map, **When** this feature's check runs, **Then** 130 of 130 old paths resolve to tracked new paths.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A file pinned by a recorded hash or named in a `*frozen.json` or on the registration list stays where it is with a
+  pointer (README naming the new folder); the allow-list keeps it with its reason. The plan lists any such file before
+  moving.
+- CTest names registered from these folders (for example `governance.r8_*`, `research.r7_equiv_*`) are evidence keys:
+  this feature does not rename them; MG-1165 does with its old -> new name map.
+- Expected-output fixtures that print their own path: the expected text changes with the path, and the change is
+  shown in the diff with the map.
+- Fixture folders `tests/fixtures/r6|r7|r8|round5` are MG-1187's, not this feature's.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The 130 files of the five folders MUST move (history-preserving) to purpose-named folders with no round
+  marker; file contents MUST change only where they name their own or a sibling's path, or carry a round marker in a
+  comment or internal variable.
+- **FR-002**: Every live reader (71 at measurement) MUST point at the new paths; records (39) MUST NOT be edited.
+- **FR-003**: The registered CTest names MUST be unchanged: `ctest -N` count old = new and identical sorted lists. No
+  CTest name or label is renamed here.
+- **FR-004**: A committed old -> new path map (one row per moved file) MUST ship with the change.
+- **FR-005**: The no-round-wording check MUST fail when any `tests/r5/`..`tests/r8/` or `tests/round<N>/` folder
+  exists (plain folder-name comparison against the term list), and MUST pass with 0 such folders after MG-1033.
+- **FR-006**: Registration paths, gated specs/ folders, `*frozen.json`-named and hash-pinned files MUST NOT be renamed;
+  `mg_ledger registration-unchanged` passes.
+- **FR-007**: After the change the tests-area ratchet value MUST be lowered by the removed live lines and path rows.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Path map row**: old path, new path.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 0 of the five round sub-folders remain (5 before).
+- **SC-002**: Test count and names identical (difference 0).
+- **SC-003**: 130 of 130 old paths resolve through the map; 0 record files changed.
+- **SC-004**: After MG-1033, 0 top-level round test folders (3 before: r6, r7, r8).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Purpose names follow MG-1033's capability layout so tests sit next to the capability they guard.
+- If MG-1033 has not landed when this feature is implemented, FR-005's "0 folders" part waits for it and the check
+  starts in ratchet mode for those folders (MG-1185).
+- Old CTest names stay until MG-1165 and count against the ratchet until then.
