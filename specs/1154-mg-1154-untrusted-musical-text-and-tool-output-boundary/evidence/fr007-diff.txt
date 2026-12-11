@@ -1,0 +1,3 @@
+# FR-007: files changed by S3's own commits under the privacy and redaction paths
+# (git log --no-merges bd48256d53caf7624c87db43a134d42cc1b25c72^..HEAD on src/ai/consent/privacy*, include/midigenesis/ai/privacy*, secret_scan*)
+(no S3 commit touches these paths)

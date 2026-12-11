@@ -12,6 +12,19 @@ foreach(v REPO WORK REAL GEN)
     endif()
 endforeach()
 set(CHECK "${REPO}/cmake/OracleIndependence.cmake")
+# A tool path recorded in the build tree may not exist where the tests run (CI test shards run on another runner
+# image than the build job, with another Visual Studio): take the same program name from PATH instead.
+foreach(_tool_var CXX MAKE)
+    if(${_tool_var} AND NOT EXISTS "${${_tool_var}}")
+        get_filename_component(_tool_name "${${_tool_var}}" NAME)
+        find_program(_tool_path NAMES "${_tool_name}" NO_CACHE)
+        if(_tool_path)
+            message("-- oracle isolation: ${_tool_var} ${${_tool_var}} does not exist here; using ${_tool_path} from PATH")
+            set(${_tool_var} "${_tool_path}")
+        endif()
+        unset(_tool_path)
+    endif()
+endforeach()
 set(failures "")
 
 # fresh disposable build folder under the build tree on every run

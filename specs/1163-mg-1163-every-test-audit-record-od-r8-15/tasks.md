@@ -69,7 +69,7 @@ table passes; unsigned under `no` passes with the count.
 
 - [ ] T013 At the recording gate: add the core Release rows with `--write` from the gate's core build listing (agents
   never build the core presets, B6), so SC-004 covers both gate configurations
-- [ ] T014 Run targeted tests: `^governance\.(test_audit_complete|r8_test_census|r8_dispositions|r8_repo_check_list)$`,
+- [X] T014 Run targeted tests: `^governance\.(test_audit_complete|r8_test_census|r8_dispositions|r8_repo_check_list)$`,
   the tiers tests, `^(governance|docs)\.`; save logs in the evidence folder
 
 ## Dependencies

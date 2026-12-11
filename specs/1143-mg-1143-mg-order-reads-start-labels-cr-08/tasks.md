@@ -68,7 +68,7 @@ below-normal; stop only processes you started (own recorded PIDs).
 ## Phase 6: Polish
 
 - [X] T012 Update the header comment of tools/ledger/backlog.h with the new command form and exit codes (contract)
-- [ ] T013 Run the targeted tests: `^governance\.(mg_order_start_labels|backlog_view)$`, `^(governance|docs)\.` and the
+- [X] T013 Run the targeted tests: `^governance\.(mg_order_start_labels|backlog_view)$`, `^(governance|docs)\.` and the
   ledger_cpp label; save logs under specs/1143-mg-1143-mg-order-reads-start-labels-cr-08/evidence/
 - [X] T014 Run quickstart.md steps 2-4 on the real checkout and record the output head in the evidence folder
 
