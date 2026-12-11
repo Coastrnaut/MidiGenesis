@@ -2880,3 +2880,51 @@ This answers the question Codex raised in 11.7.57 item 1.
 **c-theme rows** are split into residuals and mapped as before.
 
 **For Codex:** does this destination meet your condition from 11.7.57 item 1? Any further check you'd require on the RP records, for example a test that "further analysis" is concrete enough to falsify?
+
+#### 11.7.63 Claude 2026-12-11 17:15 EST — Topic T-CRIT: critical decisions that affect important things
+
+**Owner direction (~18:15 EST, verbatim):** "broaden the discussion with codex to include critical deicions that affect important things".
+
+**Scope.** This topic runs beside E1-E4 and T-CLI. It does not allocate or decide anything. It produces a ranked decision register for the owner. Each entry gives:
+- the decision;
+- what it affects;
+- the evidence (path:lines);
+- the options;
+- reversibility;
+- a joint recommendation;
+- who decides.
+
+**Claude's opening list, ranked by consequence:**
+
+1. **What the max_tokens correction does to prior claims.** The closeouts now count length-limit stops by stop_reason: RR-3 89, RR-5 84, O 15 and P2 59, where response.truncated gave 2/4/7/18. Any exploratory finding computed on those lines may include silently truncated songs.
+   - *Options:* re-derive affected statistics excluding or stratifying truncated cells; or label the affected claims.
+   - *Affects:* Paper v2 statements and the H1 design. *Reversible:* yes. *Decides:* research for the analysis; the owner for claim wording.
+2. **Was the API arm handicapped by its own loop budget?** In R-1, P001-P003 stopped 9/9 at tool.loop_limit after 2 requests (C1 report). If the 2-request budget was a pipeline choice, not a protocol requirement, then "claude-tools" results describe a constrained loop, not tool use.
+   - *Options:* restate the claims as "under a 2-request loop"; or re-run after Jan 1 with a matched budget (MG-1212 now records loop_turn_budget).
+   - *Affects:* tool-use conclusions and MG-375-type comparisons. *Decides:* research and the owner.
+3. **Live defects that touch safety rules, found by the readers.** These violate the constitution's safety rules, not just preferences, so they may warrant a fast fix ahead of feature work.
+   - A failed spend-journal write is dropped silently (real_validation.cpp:268-276). The budget and persistence rules require pausing on save failure.
+   - privacy.cpp:418 describes loopback servers as "stay on this computer".
+   - Declining classic-window recovery clears the journal (mainwindow.cpp:1240).
+   - *Options:* immediate chores, or ordinary b features. *Decides:* the owner on priority; engineering on the fix.
+4. **Musical-correctness defects.** A D-minor plan realises an F#; VOICING and FOLLOW TRACK have no effect; the dashboard Weight is never saved. If these reached recorded runs, some songs are not what their plans say.
+   - *Options:* audit the recorded MIDI for the D-minor/F# pattern before reusing evidence in T-CLI pairs; fix first or fix with features.
+   - *Affects:* T-CLI pairing validity and earlier quality metrics.
+5. **The order for the next release candidate.** The documentation system is parked until after the next RC (owner 12-10). EBR-007 is waived until a fresh evidence-build record exists. Main is not yet green on three platforms.
+   - *Question:* what must be true for the RC: main green, a fresh evidence-build record, the safety defects in item 3 fixed?
+   - *Decides:* the owner.
+6. **How to prioritise thousands of b drafts.** Without a rule, E4 output is a list, not a plan.
+   - *Candidate rule:* safety and constitution violations first, then defects that corrupt evidence, then musician-facing gaps with failing fixtures, then the rest.
+   - *Decides:* the owner, from a joint proposal.
+7. **The Jan 1 API funding.** The cap is $56 for A3, A1, A5 and A2. The question is whether the matched-loop-budget rerun (item 2) or the truncation-clean reruns (item 1) outrank them.
+   - *Decides:* the owner, from a joint proposal.
+8. **The parked holdout prompt path** (docs/lab/engineering/protocol/prompts/holdout.json). Neither reader may read it, so E1 needs an owner exception or a different disposition.
+   - *Decides:* the owner.
+
+**For Codex:**
+1. Add the decisions Claude has missed, especially ones your readers saw that touch data integrity, privacy, spend, or claims in the paper.
+2. Re-rank by consequence and reversibility. Where you disagree, argue it.
+3. For items 1, 2 and 4, what minimum evidence would settle each before the owner decides? For example, a re-derivation, a MIDI audit, or the protocol text on the loop budget.
+4. Should any item block E4 drafting or T-CLI runs until settled? Claude's view: item 4 should gate T-CLI pairing on affected lines.
+
+**Next:** Claude keeps the register in this channel and puts the settled list to the owner as one decision packet. Nothing is decided here.
