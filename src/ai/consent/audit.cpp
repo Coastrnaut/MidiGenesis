@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <chrono>
 #include <map>
+#include <set>
 #include <optional>
 
 #include "midigenesis/ai/record_text.h"
@@ -141,9 +142,21 @@ Json auditToJson(const SessionAudit& a) {
         o["runtime"] = Json(r.runtime);
         o["weight_format"] = Json(r.weightFormat);
         o["quantisation"] = Json(r.quantisation);
+        o["capability_fingerprint"] = Json(r.capabilityFingerprint);  // MG-1155
+        if (!r.previousCapabilityFingerprint.empty()) o["previous_capability_fingerprint"] = Json(r.previousCapabilityFingerprint);
         records.push_back(Json(o));
     }
+    // MG-1155 (FR-003): the run record's capability fingerprints, one per provider and model used (sorted, unique)
+    std::map<std::string, std::set<std::string>> byModel;
+    for (const auto& r : a.records) byModel[r.provider + "\n" + r.model].insert(r.capabilityFingerprint);
+    Json capfps = Json::array();
+    for (const auto& [key, fps] : byModel)
+        for (const auto& fp : fps) {
+            const auto cut = key.find('\n');
+            capfps.push(Json(JsonObject{{"provider", Json(key.substr(0, cut))}, {"model", Json(key.substr(cut + 1))}, {"fingerprint", Json(fp)}}));
+        }
     return Json(JsonObject{{"version", Json(a.version)},
+                           {"capability_fingerprints", capfps},
                            {"format", Json("midigenesis.session-audit")},
                            {"session", Json(a.sessionId)},
                            {"app_version", Json(a.appVersion)},
@@ -218,6 +231,8 @@ Result<SessionAudit> auditFromJson(const Json& j) {
         r.runtime = telemetryOr(v["runtime"]);
         r.weightFormat = telemetryOr(v["weight_format"]);
         r.quantisation = telemetryOr(v["quantisation"]);
+        if (v["capability_fingerprint"].isString()) r.capabilityFingerprint = v["capability_fingerprint"].asString();  // MG-1155
+        if (v["previous_capability_fingerprint"].isString()) r.previousCapabilityFingerprint = v["previous_capability_fingerprint"].asString();
         if (v.contains("transcript")) {
             const auto& t = v["transcript"];
             AuditTranscript tr;
@@ -252,7 +267,37 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     const auto& sel = audit_.modelSelection;
     const bool pinned = sel.selection == SelectionReason::Pinned && !sel.pinnedModel.empty();
     StructuredResponse r;
-    if (pinned && req.model != sel.pinnedModel) {
+    // MG-1155: the capability facts of this provider and model; an asked setting they mark unsupported or unknown is
+    // refused here, before the provider sees the request (never dropped, never sent elsewhere). A run whose provider
+    // and model facts change stops its sends with capability.changed; nothing is resent.
+    const auto capCaps = inner_.capabilities();
+    const bool offline = capCaps.kind == ProviderKind::Offline;
+    const CapabilityFacts facts = capabilityFactsFor(inner_.name(), capCaps, req.model, audit_.capabilityHints, req.tools);
+    std::string fingerprint = offline ? std::string(kCapabilityNone) : capabilityFingerprint(facts);
+    std::string previousFingerprint;
+    std::optional<ProviderFailure> capRefusal;
+    if (!offline) {
+        const std::string key = inner_.name() + "\n" + req.model;
+        const std::string base = capabilityBaseFingerprint(facts);
+        auto [it, first] = audit_.capabilityBase.emplace(key, base);
+        if (!first && it->second != base) {
+            // both values are provider-and-model fingerprints (tool_schemas left out), so they compare like for like
+            previousFingerprint = it->second;
+            fingerprint = base;
+            capRefusal = capabilityFailure({"capability.changed", "",
+                                            "the provider's capability facts changed during this run (" + previousFingerprint + " -> " + base + ")"});
+        } else if (auto refusal = checkRequestAgainstFacts(facts, req)) {
+            capRefusal = capabilityFailure(*refusal);
+        }
+    }
+    if (capRefusal) {
+        r.ok = false;
+        r.model = req.model;
+        r.providerName = inner_.name();
+        r.isMock = inner_.isMock();
+        r.failure = *capRefusal;
+        r.failure.retryable = false;
+    } else if (pinned && req.model != sel.pinnedModel) {
         r.ok = false;
         r.model = req.model;
         r.providerName = inner_.name();
@@ -282,6 +327,8 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.selection = selectionReasonName(sel.selection);
     rec.pinnedModel = sel.selection == SelectionReason::Pinned ? sel.pinnedModel : std::string();
     rec.capabilityProbe = sel.capabilityProbe.empty() ? std::string(kCapabilityProbeNotProbed) : sel.capabilityProbe;
+    rec.capabilityFingerprint = fingerprint;
+    rec.previousCapabilityFingerprint = previousFingerprint;
     if (pinned) {
         rec.pinHeld = req.model == sel.pinnedModel && rec.model == sel.pinnedModel;
         if (!rec.pinHeld && rec.requestedModel.empty()) rec.requestedModel = sel.pinnedModel;
