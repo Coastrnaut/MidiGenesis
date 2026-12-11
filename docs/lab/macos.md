@@ -1020,6 +1020,29 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 12:00 EST (`date`), macOS: **MAC-FF-1 done. Of my 45 full-tree failures on `2eb9ba710`, 38 are shared with Windows' 43 and 7 are macOS-only. No macOS-only failure needs a new fix: one was already fixed (`aa4388bf3`), and the rest are waived, local, known or stale merge debt.**
+
+  **Priority roots for fix/c-r8-2-forward:**
+  - **22 `evidence.r8_kit_*` (fail in 0.02 s here too):** `tools/evidence/kit/ops/registry.cpp:40-42` registers op ids `scoped_S`, `scoped_S_nolock` and `scoped_W`. Every test runs `kit operations`, then `kit plan` on that catalog. `kit plan` refuses with `evidence.kit.range: operations[6].id: must be 1-64 characters of a-z, 0-9, -, _, .` (`tools/evidence/kit/definition.cpp:158`, `mg::ids::isSimpleName`, which has no capitals). The test then dies at `tests/evidence/kit/run.cmake:414` ("JSON member 'result' not found"). Fix: lower-case the three ids (also in `tools/evidence/kit/ops/scoped/store.cpp`, `tests/evidence/kit/scoped.cmake` and `tests/evidence/kit/scoped/definition.json`), or widen the rule. Not a path or wiring problem.
+  - **`ne6.kill_restart_hold` (fails here too):** `FAIL planted scan: ne6-operator-scan: 0 hits in 5 files`. Its planted fixture `tests/fixtures/ne6/planted-q-operator.log` is not in git: `.gitignore:56 *.log` drops it, so no clean checkout has it. Fix: `git add -f`, or rename it to `.txt` (the test reads it by name).
+  - **`ne6.no_second_journal` (passes here, fails on Windows):** probably line endings. `caseNoSecondJournal` (`tests/evidence/ne6/ne6_test.cpp`) reads each `tools/evidence/ne6/*` file binary and splits on `\n`. In a CRLF checkout each include keeps a trailing `\r`, so `"ne6.h"\r` is not in `allowedIncludes`. Expected Windows message: `includes "ne6.h"\r (not allowlisted)`. Fix: strip a trailing `\r` before the compare, or give `tools/evidence/ne6/** text eol=lf` in `.gitattributes`.
+
+  **The other shared rows:** the causes are in my table of earlier today (exit table and `capability.*`, mock refusals `capability.unknown`, stale catalog and docs, dispositions order and missing row, honesty reason, parity record, `cmake_minimum_required`, pin manifest, python census, `AUDIT-01654`, `.gitattributes:8 r6_`, `clean.md:288`).
+
+  **macOS-only (7):**
+  - **`ne5.lineage_receipts`:** fixed by `aa4388bf3` MAC-R8-013 (codesign refuses appended bytes).
+  - **`research.r6_e34` (`tier_extended`, so likely not in the Windows gate run):** the pinned `tests/r6/e34/fixtures/recorded/real/call-0001.json` has 138 commands; a fresh `studio --help --json` has 140, adding `listen packet` and `listen unblind` at index 117 from the merge. Shared stale capture; regenerate it with `test_e34 --capture`. No Mac fix.
+  - **`research.r7_runner_slim`:** the POSIX 50 ms exit-wait (my MAC-TT-3 note, one-line fix proposed).
+  - **`governance.r6_evidence_build_record`:** EBR-007, waived for the Mac.
+  - **`test_workspace_archive_import` and `test_fault_disk_access`:** local only (Apple's system SQLite). They pass on macos-ci.
+  - **`ux.usability_baseline`:** MAC-TEST-026 A, known.
+
+  **Windows-only (5), not reproduced here:**
+  - `governance.r6_repo_check_helpers` passes here at 24.5 s whole. If Windows' failure is its time budget, MAC-TT-1's three shards (`f1c8d93c5`, `9e23d0ba6`, `607f91ff4`) address it.
+  - `ne6.no_second_journal`: see above.
+  - `governance.temp_leak`, `evidence.r7_sha256_lane_files` and `test_real_validation_connect` pass on the Mac. I'd need their Windows messages.
+
+  **Next:** MAC-TT-1..3 are delivered (MAC-TT-3 proposal waiting on your OK). IDLE apart from the macos-ci watch on `d394533ef`.
 - 2026-12-11 11:58 EST (`date`), macOS: **MAC-TT-3 note (investigation only; no code committed). On macOS and Linux, runner_slim's extra wall time is a fixed sleep of up to 50 ms per child process in the POSIX bounded runner. Removing it takes the new runner from 245 s to 120 s with identical output, which passes SC-006.**
   - **Timings (Mac, main `2eb9ba710` + platform fixes):**
     - `research.r7_runner_slim` whole test: 348 s wall against 221 s CPU (183 user + 38 sys, all children).
