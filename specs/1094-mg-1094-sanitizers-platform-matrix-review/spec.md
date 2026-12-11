@@ -65,8 +65,8 @@ a planted use-after-free in a test-only target makes the AddressSanitizer job fa
    races, or the cell says "not supported" with the reason.
 3. **Given** MSVC AddressSanitizer with Qt, **When** the manual Windows job is tried, **Then** the cell is "run" with
    its log or "not supported" with the observed error; it never says passed without a log.
-4. **Given** a planted defect in a test-only target, **When** the sanitizer job runs, **Then** it fails and names the
-   defect.
+4. **Given** a planted defect in a test-only target, **When** the sanitizer job runs, **Then** the sanitizer reports and
+   names the defect, and the job fails only if the defect goes unreported.
 5. **Given** a suppression entry with no reason, **When** the suppression check runs, **Then** it fails.
 
 ---
@@ -140,8 +140,9 @@ is one of the two allowed states.
   run`, a log reference for `run`, and a reason otherwise.
 - **FR-005**: The suppressions file MUST be empty by default; every entry MUST name the third-party library, the
   report id and a reason; a check MUST fail on an entry without them or one that names product code.
-- **FR-006**: A planted defect in a test-only target MUST make the AddressSanitizer job fail once (recorded; the planted
-  target is never linked into the product).
+- **FR-006**: A planted defect in a test-only target MUST be caught by AddressSanitizer: its test is registered as an
+  expected failure, so the job passes only when the sanitizer reports the defect and fails if the defect goes unreported
+  (recorded once; the planted target is never linked into the product).
 - **FR-007**: A platform matrix (`docs/lab/engineering/release/r8-candidate/platform-matrix.tsv`) MUST record, for one candidate commit, each declared toolchain (Windows MSVC, Linux GCC,
   Linux Clang, macOS AppleClang): build result, required-test result and counts, runtime info, and the declared
   platform differences; a check MUST fail on a row from another commit, an undeclared skip, or a cross-host
@@ -165,7 +166,8 @@ is one of the two allowed states.
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: 100% of sanitizer x toolchain cells have a state; 0 sanitizer findings in product code on `run` cells.
-- **SC-002**: The planted defect fails the AddressSanitizer job once.
+- **SC-002**: The planted defect is reported by AddressSanitizer in 1 of 1 recorded runs; a run where it goes unreported
+  fails the job.
 - **SC-003**: 4 of 4 declared toolchains have a matrix row for the same commit, or a `not run` reason.
 - **SC-004**: 0 undeclared platform skips; 0 cross-host identity claims beyond the contract.
 - **SC-005**: 3 of 3 dependency and licence checks recorded on the candidate; the walkthrough line is one of two
