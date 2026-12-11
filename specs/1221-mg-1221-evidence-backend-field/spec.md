@@ -148,6 +148,8 @@ same bytes on a second run.
   secrets are refused without printing their values.
 - **FR-011**: The contract `mg.evidence.cell_backend/1` MUST be written down in the feature's contracts so the
   producers (mg_real_run cells, MG-1215..1219, and the lane switch, MG-1220) can follow it.
+- **FR-012**: Every test fixture MUST be synthetic (no real CLI or API cell) and every fixture cell MUST carry
+  `mock: true`; no fixture is evidence.
 
 ### Key Entities
 
