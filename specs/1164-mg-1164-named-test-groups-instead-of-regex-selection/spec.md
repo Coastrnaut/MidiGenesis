@@ -39,8 +39,8 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
 - Q: What are the group names? → A: One label `governance_docs` on every test whose name starts with `governance.` or
   `docs.`; tier labels `tier_fast`, `tier_gate`, `tier_extended`, `tier_release` (none contained in another); one test
   preset per Release configure preset named `<configure-preset>-governance-docs` (for example
-  `windows-msvc-release-governance-docs`); the existing full and core presets keep their names and exclude by the
-  `governance_docs` label.
+  `windows-msvc-release-governance-docs`); the existing full and core presets keep their names, and the core presets
+  exclude by the `governance_docs` label (planning found no pattern filter on the full Release presets; see FR-001).
 - Q: How is the `governance_docs` label kept in step with the test names? → A: The check compares, with a plain
   "starts with" test, the set of registered tests named `governance.*`/`docs.*` with the set carrying the label; any
   difference fails and is listed.
@@ -77,7 +77,7 @@ the same commit; the lists are equal.
    exactly the tests the old governance/docs pattern selected run (list diff = 0).
 2. **Given** a configured Release build, **When** the contributor runs any tier group (fast, gate, extended, release)
    by name, **Then** exactly the tests the old anchored tier-label pattern selected run (list diff = 0).
-3. **Given** the full and core test presets that today exclude governance/docs tests by a name pattern, **When** they
+3. **Given** the core test presets that today exclude governance/docs tests by a name pattern (FR-001), **When** they
    run after the change, **Then** they select the same tests as before, with the exclusion expressed by a plain label.
 
 ---
@@ -165,8 +165,9 @@ new command.
 - **FR-007**: `governance.no_regex_test_selection` MUST scan CMakePresets.json, cmake/*.cmake, .github/workflows,
   CLAUDE.md (engineering sections) and maintained engineering docs, and fail on any `ctest -R`/`-E` with a pattern
   argument, any pattern-valued preset filter, and any `grep -E`/`-P` command a reader is asked to type, naming file and
-  line. A pattern argument is any value given to `-R`, `-E`, `-L` or `-LE` by a person or written in a file; the
-  gate's `-E` value built at run time by the tool from exact waived names is not a pattern argument.
+  line. A pattern argument is any value given to `-R` or `-E` (always a pattern), or a value given to `-L` or `-LE`
+  that holds a character outside the FR-003 list; a plain label such as `-L governance_docs` is allowed. The gate's
+  `-E` value built at run time by the tool from exact waived names is the one listed exception.
 - **FR-008**: The check MUST list the one allowed exception (the gate's exact-name waiver exclusion) and every excluded
   path with the rule that excludes it (research docs under docs/lab outside the engineering-owned list; frozen or dated
   records: experiments-r6.md, deviations.md, rulings, preregistration text).

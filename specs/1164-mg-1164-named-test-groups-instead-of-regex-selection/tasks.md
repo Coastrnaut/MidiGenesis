@@ -29,7 +29,7 @@
 
 **Independent test**: clean tree passes; each planted file fails with file and line.
 
-- [ ] T009 [US2] Implement tools/repo_check/checks/test_selection.cpp: scan scope of FR-016 (CLAUDE.md minus "Research lead", never `specs/`); findings for `-R`/`-E`/`-L`/`-LE` pattern arguments, preset filter values outside `a-z 0-9 _ -`, `grep -E`/`-P` commands; label containment (FR-004); `--build-dir` label set comparison (FR-014); exception and excluded paths listed by rule (FR-008); exit 0/1/2, under 10 s (FR-018); no regex in the check
+- [ ] T009 [US2] Implement tools/repo_check/checks/test_selection.cpp: scan scope of FR-016 (CLAUDE.md minus "Research lead", never `specs/`); findings for `-R`/`-E` values and `-L`/`-LE` values outside the FR-003 characters (FR-007 pattern argument), preset filter values outside `a-z 0-9 _ -`, `grep -E`/`-P` commands; label containment (FR-004); `--build-dir` label set comparison (FR-014); exception and excluded paths listed by rule (FR-008); exit 0/1/2, under 10 s (FR-018); no regex in the check
 - [ ] T010 [US2] Create tests/governance/test_selection/planted/ (preset, CMake script, workflow, doc, label-containment case) and register both CTests in tests/governance/test_selection/test_selection.cmake (FR-012)
 
 ## Phase 5: User Story 3 - Docs use the named commands (P2)
