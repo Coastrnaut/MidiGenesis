@@ -89,3 +89,7 @@ Conflicts: none.
 Batch 22: 50 paths, MG-543.json through MG-606.json, 50 rows.
 Outcomes: agree 50, claude-only 0, codex-only 0, conflict 0.
 Conflicts: none.
+
+Batch 23: 26 paths, MG-607.json through MG-876.json, 26 rows.
+Outcomes: agree 26, claude-only 0, codex-only 0, conflict 0.
+Conflicts: none.
