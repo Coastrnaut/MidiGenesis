@@ -35,10 +35,10 @@ the drafted row, added here).
 
 Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
 
-- Q: Where does the old -> new path map go? → A: The shared append-only file `docs/lab/history-words/path-map.tsv`
-  (`old_path new_path feature`, MG-1186's default); this feature appends one row per moved file.
+- Q: Where does the old -> new path map go? → A: The shared append-only file `docs/lab/history-words/engineering-path-map.tsv`
+  (`old_path new_path feature`, MG-1186's file; engineering's files in the shared folder are named `engineering-*`); this feature appends one row per moved file.
 - Q: What happens to a file that a recorded hash, a `*frozen.json` or the registration list pins? → A: It stays at its
-  old path; an allow-list row (`file`, its path, reason `hash-pin`, `frozen-record` or `registration`) keeps it, and a
+  old path; an allow-list row (`file`, its path, reason `hash-pin`, `frozen-record` or `registration` from MG-1184's published list) keeps it, and a
   short README in its folder points to the new folder. "0 in its area" counts live matches after the allow-list, so a
   kept file does not block the feature; the map gets no row for it.
 - Q: Is the "no top-level round test folder" guard a new CTest? → A: No. It is part of `governance.no_round_wording`
@@ -110,19 +110,26 @@ A committed old -> new path map covers every moved file; the 39 record files are
 
 ### Functional Requirements
 
-- **FR-001**: The 130 files of the five folders MUST move (history-preserving) to purpose-named folders with no round
-  marker; file contents MUST change only where they name their own or a sibling's path, or carry a round marker in a
+- **FR-001**: Every tracked file of the five folders (130 at the measurement on `55de8ff06`, plus any file added to them
+  before the move, for example MG-1184/1185 fixtures under tests/governance/r8) MUST move (history-preserving,
+  `git mv`) to the purpose-named folder given in the plan's research R1 table, with no round marker; file contents MUST change only where they name their own or a sibling's path, or carry a round marker in a
   comment or internal variable.
-- **FR-002**: Every live reader (71 at measurement) MUST point at the new paths; records (39) MUST NOT be edited.
+- **FR-002**: Every live reader MUST point at the new paths; records MUST NOT be edited. A live reader is a tracked
+  file outside specs/, .autonomy and docs/lab that names a moved path, plus living files under docs/lab/engineering;
+  a record is any other file under docs/lab or .autonomy that names one (71 and 39 at measurement). The lists are
+  re-taken with plain fixed-string `git grep` at implement time.
 - **FR-003**: The registered CTest names MUST be unchanged: `ctest -N` count old = new and identical sorted lists. No
   CTest name or label is renamed here.
 - **FR-004**: The change MUST append one row per moved file to the shared append-only path map
-  `docs/lab/history-words/path-map.tsv` (`old_path new_path feature`); pinned files that stay get no row.
-- **FR-005**: `governance.no_round_wording` (no new CTest) MUST fail when any `tests/r5/`..`tests/r8/` or `tests/round<N>/` folder
-  exists (plain folder-name comparison against the term list), and MUST pass with 0 such folders after MG-1033.
+  `docs/lab/history-words/engineering-path-map.tsv` (`old_path new_path feature`); pinned files that stay get no row.
+- **FR-005**: `governance.no_round_wording` (no new CTest) counts every path under a folder whose name matches MG-1184's
+  word lists (plain comparison, no regex) as a live path row. Until MG-1033 lands, the `tests` ratchet allows the
+  measured rows of `tests/r6`, `tests/r7` and `tests/r8`, so the check passes; after MG-1033 and the ratchet lowered to
+  0 for them, any `tests/r5/`..`tests/r8/` or `tests/round<N>/` folder fails the check.
 - **FR-006**: Registration paths, gated specs/ folders, `*frozen.json`-named and hash-pinned files MUST NOT be renamed;
   `mg_ledger registration-unchanged` passes.
-- **FR-007**: After the change the tests-area ratchet value MUST be lowered by the removed live lines and path rows.
+- **FR-007**: After the change the `tests` ratchet values MUST be lowered to the live lines and paths measured by
+  MG-1184's `--summary` after the move (`--lower-ratchet`).
 
 ### Key Entities
 
@@ -132,12 +139,17 @@ A committed old -> new path map covers every moved file; the 39 record files are
 
 - **SC-001**: 0 of the five round sub-folders remain (5 before).
 - **SC-002**: Test count and names identical (difference 0).
-- **SC-003**: Every moved file (130 less any pinned file that stays) resolves through the map; 0 record files changed.
-- **SC-004**: After MG-1033, 0 top-level round test folders (3 before: r6, r7, r8).
+- **SC-003**: Every moved file resolves through the map; 0 record files changed (`git diff --name-only` against the
+  base lists no record file; `mg_ledger registration-unchanged` passes).
+- **SC-004**: After MG-1033 (not this feature's work), 0 top-level round test folders (3 before: r6, r7, r8); this
+  feature only provides the check.
 
 ## Assumptions
 
-- Purpose names follow MG-1033's capability layout so tests sit next to the capability they guard.
+- Purpose names are the plan's research R1 table (MG-1033 has not landed); when MG-1033 moves them again it adds its
+  own map rows.
+- Depends on MG-1184 (word lists, inventory), MG-1185 (check, ratchet), MG-1186 (the map file) and MG-1033 (top-level
+  folders).
 - If MG-1033 has not landed when this feature is implemented, FR-005's "0 folders" part waits for it and the check
   starts in ratchet mode for those folders (MG-1185).
 - Old CTest names stay until MG-1165 and count against the ratchet until then.
