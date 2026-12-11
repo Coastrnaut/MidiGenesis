@@ -19,6 +19,27 @@ on `feat/mg-1127-1133-gen`): the mock window scripts (`window_ok`, `window_repai
 `song_cap_usd`, `charged_usd`, `credit_gate_usd`, `stop_reason` (its FR-009). Its clarification: "MG-1134's settings line
 binds a resume to the same cap."
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: What may the settings line hold, given that checkpoints sit beside study records? → A: Only option values and
+  hashes: no file paths (no ledger, key-ring, workspace or home path), no key material and no prompt text; the system
+  suffix and the brief are recorded as their sha256, the share by its name and the budget profile by its hash.
+- Q: How are decimal settings such as the song cap compared on a resume? → A: As their canonical text: USD amounts with
+  exactly 6 fraction digits, integers in decimal, flags as `yes`/`no`; two runs match only when every recorded text is
+  equal.
+- Q: How does a test plant a stop in a fullsong run? → A: With the existing test-only kill hook (`--kill-send N
+  --kill-ms M`, mock mode only, as the bench and aisong already use), extended to fullsong, and with MG-1127's
+  `window_uncertain` script; there is no new planted-stop option and the hook is refused without `--mock yes`.
+- Q: When does the local Qwen qualification pass if the local model writes poor windows? → A: It passes when the record,
+  resume and kept-song rules hold (FR-001..FR-007), whatever `generation.status` the model reaches; a run that commits no
+  song passes only its record and resume checks and reports the missing song as `failed`, never as kept.
+- Q: How large is a qualification run? → A: Two windows (`--windows keys:` with the first two keys of the reference form),
+  `--repairs 1`, `--critique 0`, per variant; local runs use `--timeout 900` and the test's own 900 s CTest timeout.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the research lead, who runs the fullsong study arms (P = `plan_only`, T = `tool_use`) and must be able to
@@ -154,8 +175,10 @@ its skip code, never counted as passed, when no local server answers).
 - **FR-001**: A fullsong run with `--checkpoint F` MUST, when F is new or empty, write as its first line one settings line
   (`event` = `settings`, schema `mg.fullsong_checkpoint/1`) holding: provider, model, variant, window selection, repairs,
   critique rounds, workers, max tokens, effort, timeout, check-draft, rich tools, no-think, mock and mock script, seed,
-  song cap (or null), share, budget profile hash (or null), tool-turn bound and system suffix; it MUST be flushed to disk
-  before the first request is dispatched.
+  song cap (or null), share name (or null), budget profile hash (or null), tool-turn bound, brief sha256 (or null) and
+  system suffix sha256, each as canonical text (USD with 6 fraction digits, integers in decimal, flags `yes`/`no`); it
+  MUST hold no file path, key material or prompt text, and MUST be flushed to disk before the first request is
+  dispatched.
 - **FR-002**: When F already has content, the run MUST read its first line as the settings line and compare every
   recorded setting with this run's values before any chain, ledger, workspace or song file is touched; any difference
   exits 2 with `real.checkpoint_settings_mismatch` and the name of the first differing setting (in FR-001 order); no
@@ -182,6 +205,10 @@ its skip code, never counted as passed, when no local server answers).
 - **FR-008**: The qualification tests MUST run both variants on the mock adapter every time, and on local Qwen only over
   a loopback address with `--provider local`; when no loopback server answers, the local test exits with its CTest skip
   code and is never reported as passed. No qualification run reads a key file or sends to a paid provider.
+- **FR-008a**: The test-only kill hook (`--kill-send N --kill-ms M`) MUST be accepted by fullsong only with `--mock yes`
+  (exit 2 otherwise); qualification runs are two windows (`--windows keys:` with the reference form's first two keys),
+  `--repairs 1`, `--critique 0`, per variant, and a local qualification passes on FR-001..FR-007 alone, whatever
+  `generation.status` the local model reaches.
 - **FR-009**: Tests MUST use temporary folders, mock adapters, planted stops and planted checkpoints only (local Qwen as
   in FR-008), and MUST NOT touch the frozen bin-root, the freeze worktree, the reserve build, the MidiGenesis-out folders
   or out/r6-holdout.
