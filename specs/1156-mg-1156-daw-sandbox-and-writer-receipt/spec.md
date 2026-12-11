@@ -23,6 +23,27 @@ asked for; the lead runs the scripted host steps as Windows operator. Owner rule
 automated with REAPER scripts); the REAPER install, any licence purchase and the script-language wording need the owner
 (allocation table E) and gate Windows execution of MG-1156..1159; no "tested in Live" claims.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: How does the tool know a sandbox is configured? → A: Only from an explicit operator setting naming the REAPER
+  executable (the existing owner runner's setting); the tool never searches the disk for REAPER and never installs it.
+  No setting, or a setting naming a missing file, means NOT RUN.
+- Q: Where is each receipt written and can it be replaced? → A: As `receipt.json` in a new run folder per run under the
+  operator's output folder (folder name: EST date-time plus the first 8 characters of the first input's sha256); a
+  receipt is never overwritten; a rerun makes a new folder.
+- Q: What identifies the host build? → A: The version string REAPER reports to the script at run time plus the sha256 of
+  the executable file; both are required receipt fields.
+- Q: When is an output marked `host` rather than `writer`? → A: Only when the import script itself wrote the output after
+  loading the input in REAPER and the output records the input's sha256; every file produced by MidiGenesis tools,
+  before or after the host step, is `writer`.
+- Q: Does CTest ever start REAPER? → A: No. `daw.sandbox_receipt` validates the latest receipt in an operator evidence
+  folder when one is named (otherwise NOT RUN, exit 77); a separate always-running test `daw.sandbox_receipt_planted`
+  checks the planted good and bad receipts with no host.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the lead (Windows operator), who runs the scripted host step, and research (RP-218), who compares only
@@ -134,6 +155,16 @@ defined event class.
 - **FR-009**: No host claim (in docs, reports or help text) MUST be made for any output without a valid receipt.
 - **FR-010**: Installing REAPER, buying a licence and wording the script-language choice MUST stay owner decisions; this
   feature installs and buys nothing.
+
+- **FR-011**: A sandbox MUST count as configured only through the explicit operator setting naming the REAPER
+  executable; the tool MUST NOT search for or install REAPER; a missing setting or file MUST give NOT RUN.
+- **FR-012**: Each run MUST write `receipt.json` in a new run folder (EST date-time plus the first 8 characters of the
+  first input's sha256) and MUST NOT overwrite an existing receipt.
+- **FR-013**: The host build MUST be recorded as REAPER's reported version string plus the executable's sha256.
+- **FR-014**: An output MUST be marked `host` only when the import script wrote it after loading the input in REAPER and
+  it records the input's sha256; all other outputs MUST be `writer`.
+- **FR-015**: CTest MUST NOT start REAPER: `daw.sandbox_receipt` validates the latest receipt in a named operator
+  evidence folder (NOT RUN otherwise) and `daw.sandbox_receipt_planted` always checks the planted receipts.
 
 ### Key Entities
 
