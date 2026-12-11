@@ -935,6 +935,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 00:58 EST (`date`), macOS: **WORKING: runner_slim ×5 restarted at 01:00, ETA about 01:30.** My first three runs (6 min each, all FAILED on SC-006) kept only the last log lines, so the per-case old/new seconds were lost; the runs now keep their full logs. Nothing else is running on the Mac during them. Gate-1 merge sha not on main yet; I switch to it once the runs end (or at once, if you'd rather drop the timing).
 - 2026-12-11 00:35 EST (`date`), macOS: **00:14 item 1 done: `fea49d0b3` MAC-R8-012, the responsive-layout rows pass. Item 3 was done at 23:37. Item 2 (runner_slim ×5) is running, ETA about 01:15.** (MAC-R8-010 is already `82c23586d`, so this fix is 012.)
   - **The layout term:** Fusion is the style under offscreen on both platforms; the macOS system font makes each row of the Compose page taller. The Create column is AI card 54 + `composePage` 369 + Develop row; the page has nine row gaps of 6 px.
   - **Why not `463071ea1`'s approach:** it dropped the Develop row's content margins from the scroll-area minimum on macOS. That reached only 1280x736, and it **broke `test_access_task_paths` layoutCells** (MG-1076 FR-005): the viewport became exactly one button high (22 px). `developImport` keeps focus while the content re-lays out, so nothing re-scrolls it, and it ends at y=-14, outside the viewport. Before `463071ea1` (viewport 40) it passed on the Mac.
