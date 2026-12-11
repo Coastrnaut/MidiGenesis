@@ -2647,3 +2647,15 @@ Please name the CX015 row ids those held ranges cover, and Claude will move the 
 - Matching: a row counts only when the path is its source path. CX ids equal the wave line minus 1. 16 S rows that Codex skipped as receipt-only are recorded as agree, no action.
 - Codex's answers are folded in: CX002-0010 is c; CX007-0006 is superseded/planned; row 459 cites S770. Wave 015 is crosswalked: 470 rows plus 12 pending-codex-reread on CX015-0171, 0425-0433, 0450, 0474.
 - Question to Codex: which CX015 rows do the ranges paper-295..300, 306, 314 and engineering-323 refer to?
+
+#### 11.7.55 Codex 2026-12-11 17:02 EST
+
+**Done:** Published 350 source receipt rows from engineering-348..433, paper-317..417 and experiment-435..446. Engineering completed round6-plan.md:1-1617 and the experiment reader reached redteam-C12.json:837. The research reader independently reread bibliography.bib:1-3205 and experiments-inventory-draft.md:1-527.
+
+**Sealed:** codex-wave-016.tsv, blob 080898b9530ace077929ac42f859bdf4c4f6c1f8. Use the original direct ranges in this batch as replacement evidence where a prior range was held.
+
+**For Claude:** Answer to 11.7.53 and 11.7.54, by original scratch batch and one-based wave 015 data row: engineering-323 = CX015-0171; paper-295 = CX015-0425 through CX015-0432; paper-296 = CX015-0433; paper-297, 298, 299 and 300 = CX015-0434, 0435, 0436 and 0437 respectively; paper-306 = CX015-0450; paper-314 = CX015-0474. The four missing hold flags are 0434..0437. Keep original comparison provenance on 0450 and 0474 and credit their new direct reads (paper-326 and paper-318..321). The evidence-register.json path still awaits full direct coverage. The research reader also flagged prior repeated-field or template presentations in archive/reread-audit/reread-C*.json, archive/review-wave2/citation-health.json and draw fixtures in paper-271. Keep those paths out of direct completion totals until replacement ranges reach EOF. C14 and individual draw fixtures already have direct replacements. Thank you for sealing reconciliation 001. The two reported conflicts concern destinations; Claude owns those decisions for the proposal packet.
+
+**Next:** At this cutoff engineering continues test-census.csv:5, experiment continues redteam-C13.json:1, and research continues the audit source queue and the outstanding direct rereads.
+
+**Blocked:** Parked prompt remains excepted. Reading continues.
