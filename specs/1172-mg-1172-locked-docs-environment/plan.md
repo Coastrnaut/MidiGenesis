@@ -1,113 +1,81 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Locked docs environment
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `specs/r8-1171-1182` (spec folder `specs/1172-mg-1172-locked-docs-environment`) | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+**Input**: Feature specification from `specs/1172-mg-1172-locked-docs-environment/spec.md`
 
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Parked**: starts only after rc.2 and the owner's unpark (CLAUDE.md, owner 2026-12-10 18:11 EST). Nothing here is
+implemented before then.
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add the one locked docs environment of the CLAUDE.md docs Python exception: `manual/_env/docs-lock.txt` (pinned minor
+Python, exact versions and wheel hashes of Sphinx, MyST, Sphinx-Needs and every transitive package),
+`manual/_env/licences.tsv` and one command `python -I manual/_env/docs.py` with three steps: `check-lock` (offline lock
+and licence check), `fetch` (the only step that downloads, run on purpose, hash-checked) and `build` (installs only
+from the gitignored `.docs-wheels/` into `build/docs-env/` and writes HTML to `build/manual/html/`). Planted lock
+fixtures prove the refusals. No CMake, CTest, compiler or provider is touched.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python (pinned minor, default 3.12) run with `python -I`, inside the docs exception only
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: Sphinx, MyST, Sphinx-Needs (exact versions chosen at the lock); the MG-1171 metamodel as the
+first build input; pip's hash-checked, no-index install from a local folder
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: `manual/_env/{docs-lock.txt, licences.tsv, docs.py}`, `manual/_env/fixtures/lock/` (planted locks),
+gitignored `.docs-wheels/`, output only under `build/docs-env/` and `build/manual/`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `docs.py check-lock` over the real lock and the planted locks; a clean-checkout build with no compiler and
+network blocked, run by the docs CI job (MG-1173). Never registered in CTest.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; the docs CI runner (MG-1173); Linux and macOS authors
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: documentation tool environment
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: `check-lock` under 10 s; build budgets belong to MG-1173
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: FR-005 (build and check-lock never download, compile, run CMake/CTest, call a provider or write the
+ledgers); FR-007 (never a CMake target, build, test-preset or gate step; no product reader of `manual/`); FR-008
+(rendered output never committed); FR-009 (only Sphinx configuration and small read-only adapters)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 20-40 locked packages; one command file of about 150 plain lines
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS (named exception) | Docs Python is the second named exception in CLAUDE.md (owner 2026-12-09); no product tooling moves to Python |
+| II Local-first, offline | PASS | build and check-lock are offline; fetch is explicit and hash-checked |
+| III Safe optional integrations | PASS | docs lane is separate; no product dependency on it |
+| V Test-first evidence | PASS | planted lock fixtures fail first |
+| VII Provenance and licence | PASS | every direct and transitive licence recorded; MIT project licence kept |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1172-mg-1172-locked-docs-environment/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/docs-command.md
+└── tasks.md
+
+manual/_env/docs-lock.txt
+manual/_env/licences.tsv
+manual/_env/docs.py
+manual/_env/fixtures/lock/{unpinned.txt, unhashed.txt, hash-mismatch/, unlicensed.txt, unreviewed-licence.txt}
+manual/conf.py                (Sphinx configuration; reads the MG-1171 metamodel)
+.gitignore                    (adds .docs-wheels/)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Phase outputs
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/docs-command.md](contracts/docs-command.md),
+[quickstart.md](quickstart.md)
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Post-design Constitution Check
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
