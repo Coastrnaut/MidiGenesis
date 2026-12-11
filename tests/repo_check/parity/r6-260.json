@@ -363,7 +363,9 @@
     {
       "check": "self-test",
       "tests": [
-        "governance.r6_repo_check_helpers"
+        "governance.r6_repo_check_helpers",
+        "governance.r6_repo_check_helpers_shard2",
+        "governance.r6_repo_check_helpers_shard3"
       ],
       "replaces": [],
       "cases": []
