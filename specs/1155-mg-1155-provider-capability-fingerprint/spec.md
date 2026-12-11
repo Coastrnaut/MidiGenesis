@@ -16,6 +16,21 @@ use) from model metadata; MG-657 writes the pinned model id and capability probe
 Neither gives one comparable identity for "what this provider and model were offered and accept". The GEN adapter census
 (MG-1145, study subset with projected-schema and handler digests) stays separate and is not replaced.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: How is the fingerprint formed and versioned? → A: sha256 of the canonical JSON of the capability facts (sorted
+  keys, no whitespace, UTF-8), recorded as `mg.capfp/1:<hex>`; a change to the fact list raises the version.
+- Q: What happens if the fingerprint changes in the middle of a run? → A: Sends for that run stop with the reason
+  "capability changed", both fingerprints are recorded, and nothing is resent automatically; the person (or the lead,
+  for an experiment) starts a new run.
+- Q: Is a fact that is unknown but not needed by the request a reason to refuse? → A: No. Only a request that asks for a
+  setting whose fact is unsupported or unknown is refused; unknown facts are still recorded as "unknown" in the
+  fingerprint input.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a musician using Claude or a local model in the studio, CLI or MCP, and the engineering lead and research,
@@ -101,6 +116,10 @@ never stands in for the other.
 - **FR-006**: The GEN census (MG-1145) MUST be unchanged by this feature.
 - **FR-007**: `ai.capability_fingerprint` MUST use mock metadata and a transport spy only and MUST show: equal facts give
   equal fingerprints, a changed fact changes it, an unsupported tool setting is refused before send with spy = 0.
+- **FR-008**: The fingerprint MUST be sha256 over the canonical JSON of the facts (sorted keys, no whitespace, UTF-8),
+  recorded as `mg.capfp/1:<hex>`; a changed fact list MUST raise the version.
+- **FR-009**: If the fingerprint changes during a run, further sends of that run MUST stop with the reason "capability
+  changed", both fingerprints MUST be recorded, and nothing MUST be resent automatically.
 
 ### Key Entities
 
