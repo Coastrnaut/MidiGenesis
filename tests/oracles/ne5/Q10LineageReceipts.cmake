@@ -125,12 +125,16 @@ get_filename_component(exe_name "${NE5}" NAME)
 get_filename_component(exe_dir "${NE5}" DIRECTORY)
 file(COPY_FILE "${NE5}" "${WORK}/changed/${exe_name}")
 file(COPY_FILE "${exe_dir}/mg_oracle_ne5.sources" "${WORK}/changed/mg_oracle_ne5.sources")
-file(APPEND "${WORK}/changed/${exe_name}" "x")
 if(APPLE)
-    execute_process(COMMAND codesign -s - -f "${WORK}/changed/${exe_name}" RESULT_VARIABLE rc)
+    # MAC-R8-013: codesign refuses a Mach-O with bytes appended after it ("main executable failed strict validation"),
+    # so on macOS the copy is changed by an ad-hoc signature under another identifier instead: its bytes and SHA-256
+    # differ from the built binary and it still runs. Other platforms append a byte as before.
+    execute_process(COMMAND codesign -s - -f -i mg-ne5-changed-copy "${WORK}/changed/${exe_name}" RESULT_VARIABLE rc)
     if(NOT rc STREQUAL "0")
         message(FATAL_ERROR "codesign of the changed binary copy failed (exit ${rc})")
     endif()
+else()
+    file(APPEND "${WORK}/changed/${exe_name}" "x")
 endif()
 ne5(rc t "${WORK}/changed/${exe_name}" q10 ${common} --case "${Q}/cases/Q10-B01" --out "${WORK}/v1")
 if(rc STREQUAL "7" AND t MATCHES "^ne5\\.version\\.changed_binary: " AND NOT EXISTS "${WORK}/v1")
