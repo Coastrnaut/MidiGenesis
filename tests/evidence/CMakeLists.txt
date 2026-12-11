@@ -473,3 +473,6 @@ foreach(_tb check refusals)
                      -P "${CMAKE_CURRENT_LIST_DIR}/token_bound/${_tb}.cmake")
     set_tests_properties(${_tb_name} PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "${_tb_pass}")
 endforeach()
+
+# MG-1220..1224: Claude Code CLI experiment backend, group D (lane switch, backend fields and check, runbook).
+include("${CMAKE_CURRENT_LIST_DIR}/cli_backend/cli_backend.cmake")
