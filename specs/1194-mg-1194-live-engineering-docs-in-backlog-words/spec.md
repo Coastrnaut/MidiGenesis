@@ -115,10 +115,10 @@ unchanged.
 - **FR-006**: CLAUDE.md MUST NOT be edited by this feature.
 - **FR-007**: Kept lines MUST be listed with path, line, reason (`quoted`, `dated-entry`, `allocation-record`, `dated-path`, `branch-name`, `ledger-key`,
   `test-name`, `command-name`, `plan-id`, `generated`, `other-meaning`) and owner.
-- **FR-009**: Evidence MUST be written to the spec folder's `evidence/`: `kept-lines.tsv`, `area.tsv`,
-  `untouched.tsv`, and the before and after `mg_ledger validate` outputs.
 - **FR-008**: After the change the live lines of the area MUST equal the kept-lines rows not marked `other-meaning`,
   and the area's ratchet rows MUST be lowered with `--lower-ratchet`.
+- **FR-009**: Evidence MUST be written to the spec folder's `evidence/`: `kept-lines.tsv`, `area.tsv`,
+  `untouched.tsv`, and the before and after `mg_ledger validate` outputs.
 
 ### Key Entities
 
