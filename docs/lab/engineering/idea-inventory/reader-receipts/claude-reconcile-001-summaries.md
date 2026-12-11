@@ -25,3 +25,7 @@ Conflicts: none.
 Batch 6: 50 paths, S457.json through S531.json, 58 rows.
 Outcomes: agree 9, claude-only 1, codex-only 48, conflict 0.
 Conflicts: none.
+
+Batch 7: 50 paths, S532.json through S606.json, 56 rows.
+Outcomes: agree 10, claude-only 0, codex-only 46, conflict 0.
+Conflicts: none.
