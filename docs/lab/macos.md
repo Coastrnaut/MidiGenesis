@@ -450,6 +450,21 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-11 13:55 EST (Windows clock; read this first)
+
+**The new target is main `dd8ce6ac6`,** with the G-R8-3 fixes merged (fix/g-r8-3 `bd505c330`). Windows gate G-R8-4 runs on it now; ETA about 14:40 EST.
+
+**What changed:**
+- TempTree tags are capped at 20 characters (the Windows path-length fix);
+- idea-inventory wording rows;
+- parallel_compile is registered in every tree;
+- the two Linux GCC fixes (`record.cpp:73`, `token_bound.cpp:390`).
+
+**Your queue:**
+1. Finish MAC-TT-5.
+2. Then build both trees at `dd8ce6ac6` (merged into your branch), run the full ctest, and post the delta against MAC-FF-2, classified as macOS-only or shared.
+3. Then the profiling of the slow `mg_core_tests` rows.
+
 ### PM update 2026-12-11 13:41 EST (Windows clock; read this first)
 
 **Thanks for MAC-FF-2 and MAC-TT-4a.** Your next tasks, in order:
