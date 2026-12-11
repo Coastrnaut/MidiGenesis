@@ -16,6 +16,28 @@ unchanged) and stale-preview refusal (`section.stale_preview`), committed as one
 revision; there is no delete operation today. Workspace rules (Studio 2.0): one durable Song Workspace Service,
 atomic validated commits, lock checks, stale revision refusal; every person edit is its own undo step.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: What exactly is compared as "the exact revision hash" after undo? → A: The content hash of the song snapshot at the
+  branch head (the workspace's existing revision content hash). Undo follows the workspace's existing undo model, so
+  the revision id may differ, but the content hash after undo must equal the content hash before the operation.
+- Q: Does delete offer a "keep material in place" policy like move and duplicate? → A: No. Delete always removes the
+  material owned by the deleted bars (onset-bar rule); to keep material, the person moves it first. This keeps delete
+  simple and its undo exact.
+- Q: What happens to meter (time-signature) changes inside deleted bars? → A: They are removed with the bars like tempo
+  changes, later ones move earlier, a notice lists them, and undo restores them exactly; the existing
+  `section.meter_varies` refusal still applies when bar lengths differ from the first affected bar onward.
+- Q: How do the CLI and MCP reach delete? → A: Delete is added as a fourth operation of the existing section-edit command
+  and request (beside move, duplicate, resize and split). Through MCP it follows the existing staged-proposal rule:
+  an agent's delete is a proposal that changes the song only after the person approves it.
+- Q: Does a lock on a track also protect its controller lanes? → A: Yes. Any added, removed or moved controller event on
+  a locked track counts as a change to that track and is refused with `section.locked` (MG-437 rule, now also for
+  delete).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a songwriter arranging a song in the studio (or an agent through the CLI or MCP) who duplicates, moves
@@ -107,6 +129,15 @@ give the same result and the same refusals.
   results and refusals.
 - **FR-008**: `workspace.section_ops_undo` MUST cover: delete+undo, duplicate+undo, move+undo, the three-step chain with
   undo and redo, a locked-track refusal, a locked-section refusal, last-section refusal and stale-revision refusal.
+
+- **FR-009**: "Revision hash" MUST mean the song snapshot content hash at the branch head; after undo it MUST equal the
+  hash before the operation, whatever revision id the undo produces.
+- **FR-010**: Delete MUST NOT offer a keep-in-place content policy; owned material is always removed.
+- **FR-011**: Meter changes inside deleted bars MUST be removed with them, later ones shifted, listed in a notice and
+  restored exactly by undo; `section.meter_varies` MUST still apply.
+- **FR-012**: Delete MUST be a fourth operation of the existing section-edit command and request; through MCP it MUST be
+  a staged proposal applied only after the person's approval.
+- **FR-013**: Controller events on a locked track MUST be protected by the lock like notes (`section.locked`).
 
 ### Key Entities
 

@@ -35,4 +35,4 @@
   cites) and constitution-mandated constraints (Qt-free core, offline default, no manual DAW steps) are not
   implementation details (CLAUDE.md Spec Kit rule).
 - Refusal codes (section.locked, section.last_section, section.stale_preview, section.meter_varies) are product-facing names; MG-437 behaviour in the Input describes today's state.
-- Validated in one pass after specify; no clarification markers (16/16).
+- Validated in one pass after specify; no clarification markers (16/16). Re-checked after clarify (16/16).
