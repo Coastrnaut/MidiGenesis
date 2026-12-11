@@ -1,0 +1,2 @@
+mg_id	ledger_state	attempts	row_ref	finding	verdict_spec	verdict_impl	verdict_impl_evidence	section
+MG-648	pass	1	docs/lab/idea-inventory/merged/a-recheck/a-i-only.tsv:257	R-IDEA-13118	yes	partial	MG-648 pass (1 attempt) on origin/main ledger; report-every-drop is gated (SC-001); keeping chord-member durations, velocities and percussion where MusicXML allows is not implemented (ideas.tsv R-IDEA-13118 status "partly done", dup R-IDEA-22500 cites src/export/package.cpp:216-273). A change to a passed item is a new id (cycle-time rule 8)	partial (passed item, residual clause)
