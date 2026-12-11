@@ -78,14 +78,14 @@ specs/1096-mg-1096-first-offline-song-latency-pop/
 ```text
 tests/qt/test_first_offline_song.cpp          new journey test (positive + planted negative modes)
 tests/qt/CMakeLists.txt                        two add_test lines (ux.first_offline_song, ux.first_offline_song_negative)
-tests/release/first_song_record/               record schema fixture and planted records (stale SHA, timed != untimed,
+tests/fixtures/first_song_record/               record schema fixture and planted records (stale SHA, timed != untimed,
                                                60 s stated as achieved) for the record check
-tests/qt/test_first_offline_song.cpp --timing  timing mode (refuses without the quiet-window release file)
+  (timing: `mg_studio_tests first_offline_song --timing`, same program) (refuses without the quiet-window release file)
 ```
 
 **Structure Decision**: journey assertions live beside the existing studio journeys in tests/qt (owner of
 ux.studio2_first_song); the record check is a mode of the same test program so no new target or preset is added.
-The planning note names `journey assertions` as the only owned files; the tests/release fixture folder is data for
+The planning note names `journey assertions` as the only owned files; the tests/fixtures/first_song_record/ folder is data for
 those assertions.
 
 ## Complexity Tracking

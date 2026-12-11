@@ -11,12 +11,12 @@ owner task run only after Sat Dec 12 23:59 EST in released quiet windows (start 
 ## Phase 1: Setup
 
 - [ ] T001 Confirm MG-1066, MG-1056 and MG-1073 are on the candidate and note their SHAs in specs/1096-mg-1096-first-offline-song-latency-pop/plan.md divergence note (no plan FR/SC change)
-- [ ] T002 [P] Create the record fixture folder tests/release/first_song_record/ with a README-free valid record `valid.json` following data-model.md (`schema` "mg.first_song_record/1")
+- [ ] T002 [P] Create the record fixture folder tests/fixtures/first_song_record/ with a README-free valid record `valid.json` following data-model.md (`schema` "mg.first_song_record/1")
 
 ## Phase 2: Foundational
 
 - [ ] T003 Add the record reader and validator (journey, timing, human_task rules from data-model.md "Validation rules") to tests/qt/test_first_offline_song.cpp as a `record` mode
-- [ ] T004 [P] Add planted records to tests/release/first_song_record/: `stale_human_sha.json`, `timed_differs.json`, `not_measured_no_reason.json`, `achieved_field.json`, `spy_nonzero.json`
+- [ ] T004 [P] Add planted records to tests/fixtures/first_song_record/: `stale_human_sha.json`, `timed_differs.json`, `not_measured_no_reason.json`, `achieved_field.json`, `spy_nonzero.json`
 - [ ] T005 Register `ux.first_offline_song_record` in tests/qt/CMakeLists.txt (TIMEOUT 300) requiring every planted record to be refused and `valid.json` accepted
 
 **Checkpoint**: record contract enforced before any journey code.
@@ -30,7 +30,7 @@ owner task run only after Sat Dec 12 23:59 EST in released quiet windows (start 
 - [ ] T008 [US1] Read transport counter deltas (attempts, hostLookups, networkObjects) before and after the journey from include/midigenesis/qt/transport_counters.h and require all 0 (FR-003)
 - [ ] T009 [US1] Assert the visible offline announcement text and that no provider is contacted or retried (FR-004) in tests/qt/test_first_offline_song.cpp
 - [ ] T010 [US1] Read the exported file with the independent reader tests/oracles/fileformat/smf.cpp and compare (track, pitch, start, end, velocity, channel) multisets with the auditioned sketch; set `events_equal` (FR-005)
-- [ ] T011 [US1] Register `ux.first_offline_song` and `ux.first_offline_song_negative` in tests/qt/CMakeLists.txt, each run as `mg_repo_check offline-probe watch --deny-loopback --expect-exit 0 -- <journey>` with QT_QPA_PLATFORM=offscreen, RESOURCE_LOCK qt-offscreen, TIMEOUT 300; probe exit 2 makes the journey `not_run` with reason "network block unavailable" (FR-001, FR-003, FR-006)
+- [ ] T011 [US1] Register `ux.first_offline_song` and `ux.first_offline_song_negative` in tests/qt/CMakeLists.txt, each run as `mg_repo_check offline-probe watch --deny-loopback --expect-exit 0 -- mg_studio_tests first_offline_song [--plant-call]` with QT_QPA_PLATFORM=offscreen, RESOURCE_LOCK qt-offscreen, TIMEOUT 300; the negative passes only when the journey verdict is `failed` naming the planted step (the planted call goes to the probe proxy sink, so the probe may also report exit 1); probe exit 2 makes the journey `not_run` with reason "network block unavailable" (FR-001, FR-003, FR-006)
 - [ ] T012 [US1] Write the journey part of the record (`block_mechanism` "offline-probe watch", `probe_exit`, spy deltas, steps, `audio_output`) to the record path named by `--out`, bound to `candidate_sha` (FR-013)
 
 ## Phase 4: User Story 2 - Generation, render and preview timed apart (P2)
@@ -46,14 +46,14 @@ owner task run only after Sat Dec 12 23:59 EST in released quiet windows (start 
 
 **Independent test**: `ux.first_offline_song_record` refuses `stale_human_sha.json` and accepts a template row left as `not_evaluated`.
 
-- [ ] T017 [P] [US3] Add the human-task template row (time_min, help, kept_material, frustration, next_change, sha) to tests/release/first_song_record/human_task_template.json with `status` "not_evaluated"
+- [ ] T017 [P] [US3] Add the human-task template row (time_min, help, kept_material, frustration, next_change, sha) to tests/fixtures/first_song_record/human_task_template.json with `status` "not_evaluated"
 - [ ] T018 [US3] Ensure the record writer copies the owner row only from the owner's file and sets `stale` when its sha differs from the candidate (FR-011); the tool never fills owner fields
 
 ## Phase 6: Polish
 
 - [ ] T019 Run the feature tests through the test token: `ctest --preset agent-ninja-release -R "^ux\.first_offline_song" --timeout 900`, plus `^(governance|docs)\.` and the tests/qt area (cycle-time rule 2)
 - [ ] T020 Run quickstart.md steps 1-2 and record the result; hand the record path to MG-1097
-- [ ] T021 Confirm no file outside tests/qt/test_first_offline_song.cpp, tests/qt/CMakeLists.txt and tests/release/first_song_record/ changed (FR-012)
+- [ ] T021 Confirm no file outside tests/qt/test_first_offline_song.cpp, tests/qt/CMakeLists.txt and tests/fixtures/first_song_record/ changed (FR-012)
 
 ## Dependencies
 

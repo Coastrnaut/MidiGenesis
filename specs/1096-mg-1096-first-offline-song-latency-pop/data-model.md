@@ -36,3 +36,7 @@
 - passed journey requires probe_exit 0, all spy deltas 0, offline_announced, events_equal, bars <= 8.
 - measured timing requires host_id, quiet_window_id, >= 1 cold and the warm count, timed_equals_untimed.
 - human_task.status observed requires sha == candidate_sha, else stale.
+
+## QuietWindowRelease (input, written by the PM, read only)
+- `window_id`, `host_id`, `start`, `end` (ISO-8601 with offset); the timing mode runs only when the current host equals
+  `host_id` and the current time is inside [start, end); any missing field means "not measured: release incomplete".
