@@ -1,1 +1,1 @@
-last_fully_read :1-100; 101-200; 201-303 (file already multi-line JSON, 302 lines plus final newline)  next 16
+last_fully_read :1-50 (file already multi-line JSON)  next 18
