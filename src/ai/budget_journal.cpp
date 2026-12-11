@@ -283,6 +283,38 @@ Result<State> replay(const fs::path& path) {
             if (s.header.pots.count(pot) && amt.isInt() && amt.asInt() > 0 && j.value()["event"].asString() == "reserve")
                 if (!addOk(s.quarantinedHeld[pot], amt.asInt(), s.quarantinedHeld[pot])) s.overflow = true;
         }
+        else {
+            // A partial line (torn write): its reserve amount still counts as held when it can be read from the text,
+            // on its pot when that is readable too, else on every pot (the safe side: never under-counted).
+            const std::string text(line);
+            auto field = [&](const std::string& key) -> std::string {
+                const std::string k = "\"" + key + "\":";
+                const auto at = text.find(k);
+                if (at == std::string::npos) return {};
+                std::size_t i = at + k.size();
+                if (i < text.size() && text[i] == '"') {
+                    const auto end = text.find('"', i + 1);
+                    return end == std::string::npos ? std::string() : text.substr(i + 1, end - i - 1);
+                }
+                std::size_t e = i;
+                while (e < text.size() && text[e] >= '0' && text[e] <= '9') ++e;
+                // a number is readable only when something follows it (a cut inside the digits is not trusted)
+                return e > i && e < text.size() ? text.substr(i, e - i) : std::string();
+            };
+            const std::string amount = field("amount_micros");
+            if (field("event") == "reserve" && !amount.empty() && amount.size() <= 18) {
+                const I64 a = std::stoll(amount);
+                const std::string pot = field("pot");
+                if (a > 0) {
+                    if (s.header.pots.count(pot)) {
+                        if (!addOk(s.quarantinedHeld[pot], a, s.quarantinedHeld[pot])) s.overflow = true;
+                    } else {
+                        for (const auto& [p, cap] : s.header.pots)
+                            if (!addOk(s.quarantinedHeld[p], a, s.quarantinedHeld[p])) s.overflow = true;
+                    }
+                }
+            }
+        }
         if (!alreadyRead) {
             already = quarantinedLineNumbers(qpath);
             alreadyRead = true;
