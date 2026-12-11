@@ -71,7 +71,7 @@ by process name or command line, Windows outputs of existing commands byte-ident
 respected (FR-008)
 
 **Scale/Scope**: 2 seam functions plus one callback, one lock-file and resume path in the driver, one sink, one scan
-command, one CTest with 15 cases; about 4-5 h (one group with MG-1150)
+command, one CTest with 16 cases; about 4-5 h (one group with MG-1150)
 
 ## Constitution Check
 

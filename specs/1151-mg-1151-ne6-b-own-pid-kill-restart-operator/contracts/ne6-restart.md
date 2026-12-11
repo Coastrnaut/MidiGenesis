@@ -37,7 +37,7 @@ Exit codes: 0 run ended normally, 3 refused to start or resume, 4 study-level ha
 
 1. child killed `before_reserve`; 2. `after_reserve`; 3. `after_dispatch`; 4. `after_settle`; 5. driver killed
 `holding_lock`: for each, open holds byte-equal before and after restart, same cell id and order position, spy 0 sends
-total; case 3 ends with `stopped: held request`; case 5 shows `lock_holder_dead` before `journal_replayed` before any
+total; every started child has its PID file line and cell-log line (pid and start time); case 3 ends with `stopped: held request`; case 5 shows `lock_holder_dead` before `journal_replayed` before any
 check line.
 6. decoy process with the child's program name started by the test: alive after the driver stop; every recorded child
 gone. 7. reused PID (PID file line with a wrong start time): `PID reused`, process untouched. 8. PID file removed before
@@ -45,7 +45,8 @@ restart: `ne6.halt.unknown_children`, exit 3, 0 sends. 9. two restarts in a row:
 10. corrupt journal before restart: `ne6.halt.journal_replay`, exit 4, 0 sends. 11. kill during workspace creation: no
 journal change, new empty workspace. 12. operator scan on the clean mock run (sealed records contain Q fields): rc 0, 0
 hits. 13. planted Q line copied into the operator folder: rc 1 naming file and line. 14. `status.json` keys equal the
-operator record field set. 15. q-fields.txt sha256 equals the pin.
+operator record field set. 15. q-fields.txt sha256 equals the pin. 16. restart while the
+recorded lock holder (a live test process) is alive: `ne6.lock_held`, exit 3, lock file unchanged, 0 sends.
 
 The test checks the quiet-window marker first and skips (CTest skip code) when a quiet window is active; it uses only
 temporary folders under the build tree.

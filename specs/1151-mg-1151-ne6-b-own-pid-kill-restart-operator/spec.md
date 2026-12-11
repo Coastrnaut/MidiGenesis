@@ -108,6 +108,7 @@ output finds 0 Q fields; a planted operator line with a Q field makes the scan f
 - A kill during workspace creation (before any reservation): no journal change; the cell restarts in a new empty
   workspace (MG-1150 rules).
 - Two restarts in a row: the second replays the same journal and changes nothing.
+- A restart while the recorded lock holder is still alive: the new driver refuses to start (no send, lock untouched).
 - The PID file is missing or unreadable on restart: the driver refuses to stop anything and halts with "unknown
   children", with no send.
 - A quiet window is active: driver runs and tests do not start; the frozen bin-root, freeze worktree, reserve-build
@@ -122,9 +123,12 @@ output finds 0 Q fields; a planted operator line with a Q field makes the scan f
 - **FR-002**: The driver MUST stop only processes whose PID and start time match its own records; it MUST NOT find or
   stop processes by name or command line, and MUST log and skip a reused PID.
 - **FR-003**: A killed child or crashed driver MUST leave every reservation and every dispatched, unsettled request
-  held in the MG-1079 journal at its worst case; nothing is released by a kill.
-- **FR-004**: On restart the driver MUST confirm and log that the recorded lock holder is dead, replay the journal from
-  its last flushed entry, and only then check, dispatch or start a block; an inconsistent replay MUST halt with no send.
+  held in the MG-1079 journal at its worst case (the request's w_ue); nothing is released by a kill. A hold is
+  released only through the MG-1079 journal API, by settlement of the request or by the end of its block.
+- **FR-004**: On restart the driver MUST confirm and log that the recorded lock holder is dead (its recorded PID is not
+  alive, or is alive with a different start time), replay the journal from its last flushed entry, and only then check,
+  dispatch or start a block; an inconsistent replay MUST halt with no send (study-level halt). When the recorded holder
+  is still alive, the new driver MUST refuse to start with no send and leave the lock alone.
 - **FR-005**: A restart MUST resume the same cell (same cell id and order position) and MUST NOT resend any held or
   uncertain request; a cell with a held request MUST close as "stopped: held request" with no further send, and a cell
   with nothing held MUST continue from its last checkpoint.
@@ -133,14 +137,16 @@ output finds 0 Q fields; a planted operator line with a Q field makes the scan f
 - **FR-007**: A scan of every file in the run's operator folder and the captured console output, for the whole field
   names in a pinned Q field list (Q1..Q11, composite Q, per-arm Q counts) as JSON keys or `name=value` / `name: value`
   text, MUST be part of `ne6.kill_restart_hold` and MUST
-  fail on a planted Q line, naming the file and line.
+  fail on a planted Q line, naming the file and line. The list file's sha256 is pinned in the test, so a changed list
+  fails until the pin is updated in the same change.
 - **FR-008**: All tests MUST use the mock adapter and the transport spy (0 sends), read no key file, and MUST NOT start
   during a quiet window or touch the frozen bin-root, freeze worktree, reserve-build binaries or MidiGenesis-out run
   folders.
 
 ### Key Entities
 
-- **Run PID file**: the run's list of its own children (PID, start time, cell id).
+- **Run PID file**: the run's list of its own children (PID, start time, cell id, role, start time stamp); it holds
+  no Q value, key, credential or per-arm fact.
 - **Hold**: a reservation or a dispatched, unsettled request kept at its worst case in the journal.
 - **Operator output**: console, operator log and status file shown to the operator.
 
