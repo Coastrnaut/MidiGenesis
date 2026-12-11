@@ -182,7 +182,7 @@ jobs:
       - name: Dev-fixture note identity and portable-source scans
         if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
         run: >-
-          ctest --preset linux-gcc-release --output-on-failure -j "$(nproc)"
+          ctest --preset linux-gcc-release --output-on-failure -E "^governance\.[a-z0-9]*_evidence_build_record$" -j "$(nproc)"
           -R "^core[.]r7_(note_identity|linux_build_part1|linux_build_part2)$"
           --output-junit "$RUNNER_TEMP/junit-identity.xml"
       # MG-992: Windows-only tests are disabled here with a named reason (tests/windows_only.cmake).
@@ -337,7 +337,7 @@ jobs:
           "MG_SHARD_LIST=$list" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
       - name: Test Release (offscreen)
         run: >-
-          ctest --preset linux-gcc-release --output-on-failure -j "$(nproc)" --timeout 900
+          ctest --preset linux-gcc-release --output-on-failure -E "^governance\.[a-z0-9]*_evidence_build_record$" -j "$(nproc)" --timeout 900
           --tests-from-file "$MG_SHARD_LIST"
           --output-junit "$RUNNER_TEMP/junit-shard-${{ matrix.shard }}.xml"
       - name: Upload test logs

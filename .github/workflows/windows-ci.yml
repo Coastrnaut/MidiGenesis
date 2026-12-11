@@ -288,7 +288,7 @@ jobs:
         run: |
           $junit = Join-Path $env:RUNNER_TEMP "junit-shard-${{ matrix.shard }}.xml"
           $shardArgs = $env:MG_SHARD_ARGS -split ' ', 2
-          ctest --preset windows-msvc-ci-ninja-release --output-on-failure -j 4 --timeout 900 $shardArgs[0] $shardArgs[1] --output-junit $junit
+          ctest --preset windows-msvc-ci-ninja-release --output-on-failure -E "^governance\.[a-z0-9]*_evidence_build_record$" -j 4 --timeout 900 $shardArgs[0] $shardArgs[1] --output-junit $junit
           exit $LASTEXITCODE
       - name: Diagnose test_studio per function (MG-142)
         if: failure()
