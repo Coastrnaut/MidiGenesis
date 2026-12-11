@@ -182,6 +182,8 @@ def main():
             target = (lane["class"], lane["name"])
         elif binary == ring["frozen_binary_sha256"]:
             target = ("(a)", ring["name"])
+            if lane["class"] == "(d)":  # research ruling 141: the recorded binary decides, the lane name is flagged
+                flags.append("lane name %s, frozen binary: %s" % (lane["name"], run))
         elif lane["class"] == "(d)":
             target = ("(d)", lane["name"])
         elif binary is None:

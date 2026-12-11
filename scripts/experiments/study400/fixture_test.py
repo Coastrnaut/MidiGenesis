@@ -89,6 +89,11 @@ def build(root, negative):
         "reserve-build/v2-evidence/ref-8555/s1/out/wire.jsonl": wire(1, 1500, 25000),
         "reserve-build/8555d5e46/defaults-identity/absent/out/wire.jsonl": wire(1, 1600, 26000, model="local-qwen"),
         "rc1/offline/E44-r2-analysis/x/wire.jsonl": wire(1, 1700, 27000),
+        # ruling 141: a named (d) lane whose run records the frozen binary is (a), flagged
+        "reserve-build/v2-evidence/ref-8555/s2/out/wire.jsonl": wire(1, 600, 12000),
+        "reserve-build/v2-evidence/operator-binary.log":
+            "2026-12-10 11:00:00 EST binary_sha256=%s expected=%s args=--out %sreserve-build/v2-evidence/ref-8555/s2/out\n"
+            % (FROZEN, FROZEN, OUT),
         # outside, skipped or not a request record
         "x38/MG-286/run/wire.jsonl": wire(1, 9999, 99999),
         "evidence/MG-286/regen-20261208T183354Z/seed-7/wire.jsonl": wire(1, 9999, 99999),
@@ -131,7 +136,7 @@ def main():
     record = open(results + "/roots.txt", encoding="utf-8").read()
     pairs = record.split("\n\n")[0].splitlines()[1:]
     want = [
-        "(a) key ring lane (frozen binary): midi/M0/s1; midi/M0/s2; rc1-supp/RR/RR-2; rc1-supp/RR/RR-2-a2; rp031/stage2/c-P001",
+        "(a) key ring lane (frozen binary): midi/M0/s1; midi/M0/s2; rc1-supp/RR/RR-2; rc1-supp/RR/RR-2-a2; reserve-build/v2-evidence/ref-8555/s2/out; rp031/stage2/c-P001",
         "(b) lane O: midi/O/p01_lofi-1_s1_O",
         "(c) lane P1: midi-production/P1/r001_p1-0001_s1",
         "(d) lane E44-r2-analysis (rc1/offline): rc1/offline/E44-r2-analysis/x",
@@ -153,14 +158,17 @@ def main():
           "(c) midi-production/P1/r001_p1-0001_s1 [1 records; binary %s" % FROZEN in record
           and "key key-4 from midi-production/P1/state/before-1.json" in record and "midi-production/P1" not in pairs[0])
     check("ruling 140: frozen binary, key 4, not P1 -> (a)", "midi/M0/s2" in pairs[0])
+    check("ruling 141: reserve-build lane with frozen binary -> (a), flagged",
+          "reserve-build/v2-evidence/ref-8555/s2/out" in pairs[0]
+          and "flag: lane name lane reserve-build v2-evidence, frozen binary: reserve-build/v2-evidence/ref-8555/s2/out" in record)
     check("(d) key not recorded is flagged with the files searched",
           "flag: KEY NOT RECORDED: midi-production/P5/r01 (searched midi-production/P5/r01-spend-before.json," in record)
     check("x38 outside with the ruling's reason", "outside every class: x38 (ran 2026-12-08, before the freeze)" in record)
-    check("counted 16 records, 1 late", "counted 16 in 16 run folders, at or after T_cut 1" in record)
+    check("counted 17 records, 1 late", "counted 17 in 17 run folders, at or after T_cut 1" in record)
 
     rc, _ = run("manifest.py", "--repo", repo, "--roots", results + "/roots.txt", "--t-cut", T_CUT, "--out", results + "/manifest.txt")
     manifest = [l for l in open(results + "/manifest.txt", encoding="utf-8").read().splitlines() if not l.startswith("#")]
-    check("manifest exit 0, 14 files listed", rc == 0 and len(manifest) == 14)
+    check("manifest exit 0, 15 files listed", rc == 0 and len(manifest) == 15)
     check("manifest leaves out x38, evidence, holdout, late, uncommitted",
           not any(line.split("  ")[2].startswith(s) for line in manifest
                   for s in ("x38/", "evidence/", "holdout/", "midi/O/p02_", "midi/O/p03_")))
@@ -168,11 +176,11 @@ def main():
     rc, out = run("extract_profile.py", "--repo", repo, "--manifest", results + "/manifest.txt", "--model", MODEL, "--out", results + "/profile.json")
     profile = json.load(open(results + "/profile.json", encoding="utf-8"))
     check("extraction exit 0", rc == 0)
-    check("extraction n = 14 requests of the model (13 answered, 1 without result; local model left out)",
-          profile["n"] == 14 and profile["requests_without_a_result_line"] == 1 and profile["output_tokens"]["count"] == 13)
-    check("extraction nearest-rank percentiles", profile["output_tokens"] == {"count": 13, "p50": 1200, "p90": 2000, "p99": 3000}
+    check("extraction n = 15 requests of the model (14 answered, 1 without result; local model left out)",
+          profile["n"] == 15 and profile["requests_without_a_result_line"] == 1 and profile["output_tokens"]["count"] == 14)
+    check("extraction nearest-rank percentiles", profile["output_tokens"] == {"count": 14, "p50": 1100, "p90": 2000, "p99": 3000}
           and profile["latency_ms"]["p99"] == 40000)
-    check("extraction effort counts", profile["effort_counts"] == {"absent": 9, "high": 1, "medium": 4})
+    check("extraction effort counts", profile["effort_counts"] == {"absent": 10, "high": 1, "medium": 4})
     check("no fallback when n > 0", profile["fallback_used"] is False and "fallback" not in profile)
     rc, _ = run("extract_profile.py", "--repo", repo, "--manifest", results + "/manifest.txt", "--model", "no-such-model", "--out", results + "/zero.json")
     zero = json.load(open(results + "/zero.json", encoding="utf-8"))
@@ -189,7 +197,7 @@ def main():
           "midi/M0/s4" in negative_pairs[1] and "flag: KEY NOT RECORDED: midi/M0/s4 (searched midi/M0/s4-spend-before.json," in neg)
     check("ring run without a binary is (d) binary not recorded, files searched listed",
           "(d) lane MIDI M0..M6 (binary not recorded): midi/M1/y" in negative_pairs
-          and "flag: BINARY NOT RECORDED: midi/M1/y (searched midi/operator-binary.log, rc1-supp/operator-binary.log)" in neg)
+          and "flag: BINARY NOT RECORDED: midi/M1/y (searched midi/operator-binary.log, rc1-supp/operator-binary.log, reserve-build/v2-evidence/operator-binary.log)" in neg)
     check("post-freeze file in no lane is classed (d), not outside",
           "(d) lane unlisted evidence/MG-1000 (binary not recorded): evidence/MG-1000/20261211T003829Z" in negative_pairs
           and "flag: UNLISTED LANE: evidence/MG-1000/20261211T003829Z" in neg)
