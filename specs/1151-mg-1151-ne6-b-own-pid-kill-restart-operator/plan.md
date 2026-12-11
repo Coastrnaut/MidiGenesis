@@ -1,113 +1,131 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: NE6' b, own-PID kill and restart keeping the hold, operator log without Q
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/specs-w1151` (implementation branch later `feat/mg-1150-1151-ne6`) | **Date**: 2026-12-10 |
+**Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+**Input**: Feature specification from `specs/1151-mg-1151-ne6-b-own-pid-kill-restart-operator/spec.md`
 
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Window**: zero-send only (steer §9: NE6' stays blocked for any send until B2 closes). Implementation, builds and tests
+never start during a quiet window (E06/E13/E29/E41/E46/E49) and never read or write the frozen bin-root, the freeze
+worktree, the reserve-build binaries or the MidiGenesis-out run folders.
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+MG-1151 adds three things to the NE6' pair driver that MG-1150 introduces (sealed order, fresh workspace per cell,
+block reservation through the MG-1079 journal API):
+
+1. **Own-PID tracking (N3, US1)**: every child the driver starts is started through MG-1027's `runBounded` with a new
+   optional `onStarted(pid, startTime)` callback, called while the child is still suspended (Windows: created suspended,
+   assigned to the job, callback, then resumed; POSIX: the child waits on a start pipe the parent closes after the
+   callback). The callback appends `{pid, start_time, cell_id, role}` to the run's PID file `operator/pids.jsonl`
+   (flushed) and to the cell log. Two new platform seam functions: `processStartTime(pid)` (Windows
+   `GetProcessTimes` creation time; Linux `/proc/<pid>/stat` field 22; macOS `proc_pidinfo` PROC_PIDTBSDINFO start
+   time) and `stopRecordedProcess(pid, startTime)` (stops the process only when the live start time equals the recorded
+   one; returns `stopped`, `not_alive` or `pid_reused`). No lookup by name or command line anywhere (FR-002).
+2. **Kill and restart keep the hold (N3, US2)**: the driver holds the MG-1079 journal lock as a lock file
+   `journal.lock` holding `{pid, start_time}`; a restarted driver logs `lock_holder_dead` only after
+   `processStartTime` shows the recorded holder is gone (or reused), then replays the journal from its last flushed
+   entry through the MG-1079 API, and only then checks, dispatches or starts a block (FR-004). A failed replay is a
+   study-level halt `ne6.halt.journal_replay` with no send. Resume reads the last cell record: a cell with a held
+   (dispatched, unsettled) request closes as `stopped: held request` with no send; a cell with nothing held continues
+   from its last checkpoint with the same cell id and order position (FR-005). Nothing in the driver releases a
+   reservation on a kill; release happens only at block end or settlement through the MG-1079 API (FR-003).
+3. **Operator output without Q (N4, US3)**: the driver writes operator-facing output only through one writer
+   (`OperatorSink`: console, `operator/operator.log`, `operator/status.json`) whose record type has fields for pooled
+   cost, block and cell progress and stop class only; Q values go only to the sealed records (MG-1134). The new command
+   `mg_evidence ne6-operator-scan --run <dir> --console <file> --fields <list>` scans every file in the run's operator
+   folder plus the captured console for the whole names of the pinned Q field list (`tests/fixtures/ne6/q-fields.txt`,
+   sha256 pinned in the test) as JSON keys or `name=value` / `name: value` text; rc 0 with `0 hits`, rc 1 naming
+   `file:line:field` for each hit, rc 2 on an unreadable input (FR-006, FR-007).
+
+The CTest `ne6.kill_restart_hold` runs the driver on the mock adapter with the transport spy (0 sends) through a test
+kill hook (inert unless given): it kills the child at each of the four crash points and kills the driver while it holds
+the journal lock, restarts, and checks journal holds byte-equal before and after, same cell id and order position, spy
+0 sends; it then runs the decoy and PID-reuse cases and the operator scan (clean run: 0 hits; planted Q line: rc 1
+naming file and line).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC of record; GCC/Clang on Linux and AppleClang on macOS as dev platforms)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-1150 NE6' driver (sealed order, workspaces, block reservation), MG-1079 journal API
+(reserve, dispatch, settle, replay, lock), MG-1027 `runBounded` (mg_platform), MG-1127 mock adapter and transport spy,
+MG-1134 sealed cell records; mg_core JSON (`Json::parseStrict`), sha256 helper
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: run folder files: `operator/pids.jsonl`, `operator/operator.log`, `operator/status.json`, `journal.lock`,
+cell logs (MG-1150) and the MG-1079 journal (unchanged format)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `ne6.kill_restart_hold` (one test, cases listed in [contracts/ne6-restart.md](contracts/ne6-restart.md));
+platform cases `core.platform_process_start_time` and `core.platform_stop_recorded` in the existing platform test
+program; regression: MG-1150's `ne6.reserve_last_2u`, MG-1079's budget tests and MG-1027's `core.util_run_bounded_*`
+unchanged (SC-005)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record); Linux x64 and macOS arm64 (dev, same tests)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: developer/evidence tool (mg_evidence) plus a platform seam addition
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: none measured (no timing claims)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: zero sends (spy = 0), no key file read, no network, Qt-free (mg_evidence and mg_platform), no lookup
+by process name or command line, Windows outputs of existing commands byte-identical, quiet windows and frozen paths
+respected (FR-008)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 2 seam functions plus one callback, one lock-file and resume path in the driver, one sink, one scan
+command, one CTest with 16 cases; about 4-5 h (one group with MG-1150)
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+| Principle | Check | Status |
+|-----------|-------|--------|
+| I Native toolchains, platform seams | OS process calls only in src/platform files; no `_WIN32` outside the seam | PASS |
+| II Offline, deterministic core | no network, no Qt in mg_platform/mg_evidence; mock adapter only | PASS |
+| III Safe optional integrations | no send while B2 is open; no resend after restart; no silent release; held requests stay held | PASS |
+| IV MIDI correctness | not touched | N/A |
+| V Test-first, evidence | `ne6.kill_restart_hold` cases written before the driver changes; planted negatives (decoy, reused PID, planted Q line, corrupt journal) | PASS |
+| VI Honest claims | mock runs labelled mock; no claim about paid behaviour | PASS |
+| VII Privacy, provenance | operator files carry no Q, no key, no credential; PID file holds pids, start times and cell ids only | PASS |
+| Scope rules | zero-send, quiet windows, frozen bin-root and run folders untouched | PASS |
+
+Post-design re-check (after research, data model and contracts): unchanged, all PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1151-mg-1151-ne6-b-own-pid-kill-restart-operator/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/ne6-restart.md
+├── checklists/
+└── tasks.md            (/speckit-tasks)
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/core/platform.h      processStartTime, stopRecordedProcess, StopOutcome; BoundedOptions::onStarted
+src/platform/platform_windows.cpp         Windows implementations (GetProcessTimes, OpenProcess/TerminateProcess)
+src/platform/platform_posix.cpp           POSIX implementations (start pipe for onStarted; kill(pid, SIGKILL) after check)
+src/platform/host_info_macos.cpp          macOS start time (proc_pidinfo), beside the existing libproc code
+tools/evidence/<NE6' driver files of MG-1150> PID file, journal.lock, restart/resume, OperatorSink
+tools/evidence/ne6_operator_scan.cpp      NEW: `mg_evidence ne6-operator-scan`
+tools/evidence/commands.cpp               register the command
+tests/fixtures/ne6/q-fields.txt           NEW: pinned Q field list
+tests/fixtures/ne6/planted-q-operator.log NEW: planted Q line
+tests/evidence/ne6/kill_restart_hold.cmake NEW: the CTest script (cases of contracts/ne6-restart.md)
+tests/core/util/platform_process_check.cpp extend (start time, stop recorded, reused PID)
+tests/evidence/CMakeLists.txt, tests/core/CMakeLists.txt append
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the driver files are the ones MG-1150 creates under tools/evidence (one group branch with
+MG-1150, so the names are fixed there; divergence note if MG-1150 names them differently). OS process code goes only in
+the platform seam files.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violations.
