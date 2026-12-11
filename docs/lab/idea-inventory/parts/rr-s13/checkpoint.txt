@@ -1,1 +1,1 @@
-last_fully_read docs/lab/prompt-kit/06-s5-critique-diff.md:102  next 16
+last_fully_read docs/lab/prompt-kit/test-protocol.md:1  next 19
