@@ -1,113 +1,66 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: File and function size report, no quota
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/specs` (spec folder `specs/1167-mg-1167-file-and-function-size-report-no-quota`) | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1167-mg-1167-file-and-function-size-report-no-quota/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add `mg_repo_check size-report` that walks the tracked C++ and CMake files of the four areas, counts physical and code
+lines, finds functions with a plain brace scanner (C++) and `function()/endfunction()` / `macro()/endmacro()` pairs
+(CMake), and writes a deterministic Markdown report (totals, 20 longest files, 20 longest functions, excluded and
+pinned paths, scanner limits, change since the committed copy). `governance.size_report` runs it and passes whenever the
+report is written. A `--write` form refreshes `docs/lab/engineering/reports/size-report.md`. No quota anywhere.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 in `mg_repo_check` (standard library, no regex)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-1006 classification and exclusion rules; MG-1029/1030 read the report
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: report in the build folder (`<build>/reports/size-report.md`); committed copy `docs/lab/engineering/reports/size-report.md`; fixtures `tests/governance/size_report/fixtures/`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `governance.size_report` (real tree), `governance.size_report_fixtures` (planted trees with expected reports)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS CI
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: report tool
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: under 30 s over about 3,000 files
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: deterministic bytes (no date or time in the body; the commit comes from an option); no threshold wording; pinned files only marked
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: src/, include/, tools/, tests/ C++ and all CMake files
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS | C++ subcommand |
+| II Deterministic | PASS | sorted output, no clock |
+| V Test-first evidence | PASS | planted fixtures with expected report text |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1167-mg-1167-file-and-function-size-report-no-quota/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/size-report.md
+└── tasks.md
+
+tools/repo_check/checks/size_report.cpp
+tests/governance/size_report/{fixtures/, size_report.cmake}
+docs/lab/engineering/reports/size-report.md (committed copy, written by --write)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Phase outputs
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/size-report.md](contracts/size-report.md), [quickstart.md](quickstart.md)
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Post-design Constitution Check
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.

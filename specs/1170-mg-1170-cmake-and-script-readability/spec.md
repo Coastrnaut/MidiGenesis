@@ -67,8 +67,8 @@ header fails.
 
 **Acceptance Scenarios**:
 
-1. **Given** the tree at delivery, **When** `governance.script_headers` runs, **Then** every `cmake/*.cmake` and every
-   tracked `scripts/experiments/**/*.py` starts with a purpose comment and the check passes.
+1. **Given** the tree at delivery, **When** `governance.script_headers` runs, **Then** every non-exempt top-level `cmake/*.cmake` and every
+   non-exempt tracked `scripts/experiments/**/*.py` starts with a purpose comment and the check passes.
 2. **Given** a planted CMake or Python file with no header comment, **When** the check runs, **Then** it fails naming
    the file.
 3. **Given** a file named in any `*frozen.json` or the registration list, **When** the check runs, **Then** it is
@@ -133,7 +133,7 @@ planted feature gives the same step list and logs before and after.
 
 **Acceptance Scenarios**:
 
-1. **Given** `cmake/gate.cmake`, **When** the check runs, **Then** every function it defines appears in the header list
+1. **Given** `cmake/gate.cmake`, **When** the check runs, **Then** every function and macro it defines appears in the header list
    and every listed name is defined.
 2. **Given** the change, **When** the gate's existing tests run, **Then** they pass unchanged.
 
@@ -151,11 +151,16 @@ planted feature gives the same step list and logs before and after.
 
 ### Functional Requirements
 
-- **FR-001**: Every `cmake/*.cmake` file and every tracked `scripts/experiments/**/*.py` file MUST start with a purpose
-  comment stating what the file does and how it is run, except files on the exempt list (FR-008).
-- **FR-002**: Every `scripts/experiments/eNN/analysis.py` MUST be at most 120 lines.
-- **FR-003**: `cmake/gate.cmake` MUST list every function it defines in its header comment with a one-line purpose, and
-  the list MUST match the defined functions exactly.
+- **FR-001**: Every tracked top-level `cmake/*.cmake` file and every tracked `scripts/experiments/**/*.py` file MUST
+  start with a purpose comment stating what the file does and how it is run, except files on the exempt list (FR-008).
+  A purpose comment is the file's first non-blank lines (after an optional `#!` line): a `#` comment block, or a Python
+  module docstring, with at least one line that does not only repeat the file name.
+- **FR-002**: Every step script (`scripts/experiments/eNN/analysis.py`) MUST be at most 120 lines, its purpose
+  comment included. Step scripts already open with a module docstring, so FR-001 adds no lines to them.
+- **FR-003**: `cmake/gate.cmake` MUST list every `function(...)` and `macro(...)` it defines (28 and 5 at this base) in
+  its header comment with a one-line purpose, and the list MUST match the definitions exactly. Any change to gate.cmake
+  MUST leave a gate dry run on a planted feature with the same step list and logs, and the gate's existing tests
+  passing.
 - **FR-004**: CTest `governance.script_headers` MUST check FR-001..FR-003 and fail naming the file and rule; it MUST
   include planted failures (no header, 121-line step script, gate function missing from the header list) checked by
   `governance.script_headers_negative`; it runs as `mg_repo_check script-headers`.
@@ -163,16 +168,23 @@ planted feature gives the same step list and logs before and after.
   search shows no importer on the removal commit.
 - **FR-006**: WP2, WP3 and WP4 (step scripts `e02`, `e31`, `e63`, `e11`, `e13`, `e48`, `e10`, `e29`, `e52`, `e57`) MUST
   be applied with the RP-226 equivalence test of their change kind (B, E, D), giving byte-identical `steps.json` and
-  result files on dev inputs.
+  result files on dev inputs. The old side is the output of the same entry test on the same dev inputs, captured on the
+  commit before the edit. Each comparison (file, old hash, new hash) is logged in the feature's `evidence.md`. WP3's
+  explicit input files are data files named on the command line, not new Python.
 - **FR-007**: WP5-WP10 MUST be applied only after their retention rule ends (R4-R10 in RP-226); until then each is
   recorded in the spec's deferred list with its rule and trigger. Each move to C++ gives byte-identical outputs on dev,
-  synthetic and planted inputs, with the old side loaded from a git export of the old revision.
+  synthetic and planted inputs, with the old side loaded from a git export of the old revision. The deferred list is a
+  `## Deferred work packets` table in this spec's `evidence.md` (packet, files, retention rule, trigger).
 - **FR-008**: The feature MUST NOT edit any file named in any `*frozen.json`, the registration list, a running lane's
   binaries or scripts, or a dated record; such files are on the exempt list
   `tests/governance/script_headers/exempt.txt` (path and reason per line), which the check reads and reports; a listed
   path that does not exist fails the check.
 - **FR-009**: No new Python file is added; new logic goes to existing C++ commands (`studio`, `mg_evidence`) per CLAUDE.md.
 - **FR-010**: The check itself MUST use plain string steps (no regular expressions).
+- **FR-011**: `mg_repo_check script-headers` MUST exit 0 with no findings, 1 with findings, and 2 on a bad option or an
+  unreadable exempt list, and MUST finish in under 10 seconds on the tree.
+- **FR-012**: The negative test's planted set MUST hold exactly three cases: a CMake file with no header, a 121-line
+  step script, and a gate file with a function missing from its header list.
 
 ### Key Entities
 
@@ -184,11 +196,12 @@ planted feature gives the same step list and logs before and after.
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of the 42 `cmake/*.cmake` files and of the non-exempt `scripts/experiments` Python files carry a
-  header comment at delivery.
+- **SC-001**: 100% of the non-exempt top-level `cmake/*.cmake` files (42 at this base) and of the non-exempt
+  `scripts/experiments` Python files carry a header comment at delivery.
 - **SC-002**: 0 step scripts over 120 lines.
-- **SC-003**: The 5 regex sites in the step scripts (WP2) drop to 0; the scripts/experiments regex total falls from 121
-  by at least those 5, and by every site in removed code.
+- **SC-003**: The 5 regex sites in the step scripts (WP2) drop to 0; the scripts/experiments regex total (counted by the
+  RP-226 method, a fixed-string search for `re.` calls, at f0f2188cb: 121) falls by at least those 5, and by every site
+  in removed code.
 - **SC-004**: 100% of changed entries give byte-identical `steps.json` and result files before and after on dev inputs.
 - **SC-005**: Each planted failure makes the check fail with the file named.
 

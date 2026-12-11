@@ -82,7 +82,7 @@ stays readable even if the live steer.md changes.
 2. **Given** a planted tree with one protected path removed, **When** the check runs, **Then** it fails naming the path.
 3. **Given** the steer section 11 source, **When** the check runs, **Then** commit 3294afcef is reachable and the
    section 11 text is readable from it; an unreachable commit fails the check.
-4. **Given** `docs/lab/engineering/backlog.md`, **When** the check runs, **Then** its DV rows (DV-01..DV-12) are present.
+4. **Given** `docs/lab/engineering/backlog.md`, **When** the check runs, **Then** its DV rows (DV-01..DV-12) are present (FR-003 rule).
 
 ---
 
@@ -121,12 +121,21 @@ while the plan is parked.
 - **FR-001**: The repository MUST hold one protected-source list (`tests/docs/parked_plan/protected.tsv`) naming every
   parked source: the steer section 11 text
   (by commit 3294afcef and path), `docs/lab/engineering/backlog.md` with its DV rows, MG-1099 amendment 002, and the spec
-  folders of MG-1086, MG-1099, MG-1100, MG-1112..MG-1126 and MG-1171..MG-1183.
+  folders of MG-1086, MG-1099, MG-1100, MG-1112..MG-1126 and MG-1171..MG-1183. Spec folders are named in full
+  (`specs/NNNN-mg-NNNN-<slug>`), never by number alone, because some numbers hold two folders (1112-1116); a parked id
+  whose folder does not exist yet is listed as `id:MG-NNNN` and its folder replaces that row at bind.
 - **FR-002**: CTest `docs.parked_plan_protected` MUST fail when any wave list or disposition list of MG-1112..MG-1126
-  gives a protected source (or a parent folder of one) a retire, merge, move or archive disposition.
-- **FR-003**: The check MUST fail when a protected path is missing from the head tree, when commit 3294afcef is
-  unreachable, or when a DV row is missing from backlog.md.
-- **FR-004**: The check MUST fail when a parked-phase ledger feature's spec folder is missing from the protected list.
+  gives a protected source (or a parent folder of one) one of the dispositions `retire`, `merge`, `move` or `archive`
+  (exact words). A wave path P touches a protected path Q when Q equals P or Q starts with P followed by `/`. Any other
+  disposition (for example an in-place reader re-point) is allowed when the path still exists afterwards. When no wave
+  list exists yet, there are zero rows to check and this rule passes.
+- **FR-003**: The check MUST fail when a protected path is missing from the head tree, when a protected spec folder has
+  no `spec.md`, when commit 3294afcef is
+  unreachable or its `docs/lab/engineering/steer.md` has no line starting `## 11`, or when backlog.md holds neither the
+  range `DV-01..DV-12` nor each handle `DV-01` to `DV-12` (either form counts as 12 of 12 DV handles).
+- **FR-004**: The check MUST fail when a parked-phase ledger feature (its `phase` field starts with
+  `Parked documentation`) has neither its spec folder nor its `id:MG-NNNN` row on the protected list, or has a spec
+  folder while the list still holds only its `id:` row.
 - **FR-005**: The check MUST fail when a path of the delivery set (`tests/docs/parked_plan/delivery-set.txt`) is missing
   from the protected list, unless `tests/docs/parked_plan/unparked.tsv` names it with the owner's words, time (EST) and
   session.
@@ -138,6 +147,8 @@ while the plan is parked.
 - **FR-009**: The check MUST use plain string steps (no regular expressions), per the owner's readability rule.
 - **FR-010**: The check MUST land and pass before the first MG-1112..MG-1126 wave or disposition list is applied; until
   then the lead reviews each such list by hand against MG-1099 amendment 002.
+- **FR-011**: The check MUST exit 0 with no findings, 1 with findings and 2 on a bad option or an unreadable list file,
+  MUST finish in under 10 seconds, and MUST read only tracked files and git objects (never `out/r6-holdout`).
 
 ### Key Entities
 
@@ -152,13 +163,17 @@ while the plan is parked.
 
 - **SC-001**: 0 protected sources appear with a retire, merge, move or archive disposition in any wave or disposition
   list at delivery.
-- **SC-002**: 100% of protected paths exist in the head tree and 12 of 12 DV rows are present.
+- **SC-002**: 100% of protected paths exist in the head tree and 12 of 12 DV handles are present (FR-003).
 - **SC-003**: Each of the 3 planted negative cases fails the check with the planted file named.
-- **SC-004**: When the plan is unparked after rc.2, every parked source listed at delivery is still present (0 losses).
+- **SC-004**: When the plan is unparked after rc.2, every parked source listed at delivery is still present (0 losses),
+  measured by the last run of this check before unparking.
+- **SC-005**: At delivery `git diff --name-status` for the feature shows only added (`A`) files and the CMake include
+  line: no `D` or `R` entries (FR-008).
 
 ## Assumptions
 
-- Wave lists live under `tests/fixtures/r8_waves/` (MG-1125 clarification) and the count record's disposition list in
+- Wave lists live under `tests/fixtures/r8_waves/` (MG-1125 clarification; absent at this base) and the count record's disposition list in
   `specs/1099-mg-1099-documentation-consolidation-below-40-docs/disposition-list.tsv`; the check reads both.
-- MG-1099 amendment 002 is written in the same batch (S6) as this spec.
+- MG-1099 amendment 002 is written in the same batch (S6) as this spec (present at this base as
+  `specs/1099-mg-1099-documentation-consolidation-below-40-docs/amendments/002.md`).
 - The check is build-independent and runs in the docs suite.

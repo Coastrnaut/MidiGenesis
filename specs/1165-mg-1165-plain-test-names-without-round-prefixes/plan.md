@@ -1,113 +1,68 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Plain test names without round prefixes
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/specs` (spec folder `specs/1165-mg-1165-plain-test-names-without-round-prefixes`) | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1165-mg-1165-plain-test-names-without-round-prefixes/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+After MG-1033's moves and MG-1087's retirements, take the baseline of registered names and labels with a round token
+(about 680 names), build `tests/test-rename-map.tsv` from the MG-1163 audit capabilities, rename every registration and
+label in one change, update every live place that names a test (CI workflows, gate lists, CMake presets, maintained
+docs), teach `mg_ledger` record, premerge and evidence to resolve old names through the map, and guard the result with
+a new `mg_ledger test-names` command run as `governance.test_names_plain`. Protected files change 0 bytes.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: CMake (registrations), C++20 (`mg_ledger` name lookup and check)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-1033 (moves), MG-1087 (retirements, relabel), MG-1163 (audit capabilities), MG-1164 (named groups), RP-233 terms and allow-list, now in `docs/lab/history-words/` (MG-1184: research-terms.txt and the union of the allow-lists)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: `tests/test-rename-map.tsv`; planted fixtures `tests/governance/test_names/planted/`; evidence lists in the feature folder
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `governance.test_names_plain` and `governance.test_names_plain_negative`; manifest resolution report; protected-set hash diff
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS CI
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: build configuration rename plus ledger tool lookup
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: check under 30 s (it lists registered tests from a configured tree)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: FR-007 protected set unchanged; research docs not edited; ledger records and manifests not rewritten
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 680 names plus labels; every recorded gate manifest under `.autonomy/evidence` and tracked manifests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS | C++ in mg_ledger |
+| II Deterministic | PASS | map sorted; same test count |
+| VII Provenance | PASS | records keep old names; resolved by map, never rewritten |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1165-mg-1165-plain-test-names-without-round-prefixes/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/{rename-map.md, test-names-check.md}
+└── tasks.md
+
+tests/test-rename-map.tsv
+tests/**/CMakeLists.txt and *.cmake (registrations and labels)
+tools/ledger/ (name lookup in record, premerge, evidence; new `test-names` command)
+tests/governance/test_names/{planted/, test_names.cmake}
+.github/workflows/*.yml, CMakePresets.json, gate lists, maintained docs naming tests
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Phase outputs
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/rename-map.md](contracts/rename-map.md), [contracts/test-names-check.md](contracts/test-names-check.md), [quickstart.md](quickstart.md)
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Post-design Constitution Check
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
