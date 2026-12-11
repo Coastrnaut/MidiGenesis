@@ -1,131 +1,159 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: DAW sandbox and writer receipt
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/specs-s45` (spec folder `specs/1156-mg-1156-daw-sandbox-and-writer-receipt`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1156 (engineering allocation draft alloc-eng.md, research table B11; priority P1; batch S5). Scope as
+drafted: an isolated automated REAPER run with a writer receipt that distinguishes the writer (MidiGenesis) from the
+host (REAPER); no host claim before it. Not covered by MG-1088..1091 or MG-1142 (which only gives not_run). Acceptance as
+drafted: `daw.sandbox_receipt`: the receipt names the host build, the script hash and the output hashes; without the
+sandbox the check prints NOT RUN and CTest shows it skipped (MG-1142 semantics). Predecessors: MG-1088 (DAW report
+schema 2 and exact comparator), MG-1142 (NOT RUN, exit 77, CTest skip). Existing pieces: `tools/daw/reaper_import_check.lua`
+run by `cmake/owner/reaper_import.cmake` (imports each MIDI file into an empty project, writes one JSON report per
+file, never saves a project, never contacts the network, quits REAPER itself). Research input (research/paper, input
+files, not ledger edges): RP-218 handoff `specs/rp-218-reaper-comparisons/handoff.md` and protocol
+`docs/lab/research-review-audit/after-t6/rp-218-reaper-comparisons.md`: the receipt carries host build, script sha256,
+input sha256, output sha256 list and time (EST); a receipt missing any field makes a comparison row
+`not_run (receipt incomplete)`; when MidiGenesis writes the file itself with no host readback the row is
+`export_not_host`, never a host result; a fixture step that produces fixtures F01-F12 (or says which it cannot) is
+asked for; the lead runs the scripted host steps as Windows operator. Owner rules: no manual DAW steps (DAW work is
+automated with REAPER scripts); the REAPER install, any licence purchase and the script-language wording need the owner
+(allocation table E) and gate Windows execution of MG-1156..1159; no "tested in Live" claims.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are the lead (Windows operator), who runs the scripted host step, and research (RP-218), who compares only
+from receipt files and must be able to tell a host readback from a file MidiGenesis wrote itself.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - A receipt for every automated host run (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+The operator runs one command; REAPER runs the import script in an isolated scratch area and a receipt is written
+naming the host build, the script's sha256, every input's sha256, every output's sha256 and the time in EST.
 
-[Describe this user journey in plain language]
+**Why this priority**: without a receipt no host claim can be made; RP-218 reads receipts only.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: on a machine with the sandbox configured, run the command on one fixture; the receipt has all
+fields and every hash matches the files on disk.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a configured sandbox and one input file, **When** the operator runs the sandbox command, **Then** a receipt
+   is written with host build, script sha256, input sha256, output sha256 list and time EST, and each hash matches.
+2. **Given** a receipt with one field removed (planted), **When** the receipt check runs, **Then** it reports
+   `receipt incomplete` naming the field.
+3. **Given** the run, **Then** no file outside the sandbox folder is written or changed and no network connection is
+   made.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Writer and host are never confused (Priority: P1)
 
-[Describe this user journey in plain language]
+Every receipt states who produced each output: `host` when REAPER wrote it after reading the input back, `writer` when
+MidiGenesis wrote it. A writer-only output can never be counted as a host result.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: RP-218's `export_not_host` rule; a host claim from a file the host never touched would be false.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: a planted receipt that lists a writer output under the host role fails the check.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a host readback output, **Then** the receipt marks it `host`.
+2. **Given** a fallback where MidiGenesis wrote the output, **Then** the receipt marks it `writer` and any comparison of
+   it is labelled `export_not_host`.
+3. **Given** a planted receipt whose host output hash equals the writer input hash with no host step recorded, **Then**
+   the check fails.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - NOT RUN when there is no sandbox (Priority: P1)
 
-[Describe this user journey in plain language]
+On machines without REAPER (CI, Linux, macOS, agents), `daw.sandbox_receipt` prints NOT RUN and CTest shows it skipped,
+never passed.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: MG-1142 semantics; a missing host must never look like a pass.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: run the check with no sandbox configured; CTest reports skipped.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** no configured sandbox, **When** the check runs, **Then** it prints NOT RUN, exits 77 and CTest shows it
+   skipped.
+2. **Given** a configured sandbox and a valid receipt, **Then** the check passes; with an invalid receipt it fails.
 
 ---
 
-[Add more user stories as needed, each with an assigned priority]
+### User Story 4 - Fixtures F01-F12 for host comparisons (Priority: P2)
+
+A fixture step writes the 12 RP-218 synthetic fixtures (or lists which it cannot write and why), with their sha256
+values, so research can compare without writing its own MIDI.
+
+**Why this priority**: RP-218's C1-C8 comparisons need these inputs.
+
+**Independent Test**: the fixture step writes the files; each is read back by the independent SMF reader and has the
+defined event class.
+
+**Acceptance Scenarios**:
+
+1. **Given** the fixture step, **Then** F01-F12 are written with sha256 values, or each missing one is listed with a
+   reason.
+2. **Given** each written fixture, **Then** the independent SMF reader confirms its defining property (for example F08
+   contains a zero-length note; F11 uses running status).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- REAPER does not quit: the runner's timeout stops it; the receipt records `timeout` and the row is not_run.
+- REAPER build changes between runs: each receipt records its build; receipts from different builds are never pooled.
+- An input path with non-ASCII characters: hashes and paths in the receipt are recorded exactly.
+- The owner has not yet approved the install or licence: every Windows execution stays NOT RUN; nothing is installed
+  or bought by this feature.
+- A user's own REAPER configuration: the sandbox uses its own scratch settings folder and never reads or writes the
+  user's settings.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The project MUST provide one command that runs the REAPER import script in an isolated sandbox folder
+  without any manual step.
+- **FR-002**: Each run MUST write a receipt with: host build, script sha256, input sha256 for each input, output sha256
+  list, the role of each output (`host` or `writer`), time in EST, and exit status (`ok`, `timeout`, `error`).
+- **FR-003**: A receipt missing any field MUST be reported as `receipt incomplete` naming the field.
+- **FR-004**: A writer-produced output MUST never be counted as a host result; comparisons of it are labelled
+  `export_not_host`.
+- **FR-005**: `daw.sandbox_receipt` MUST print NOT RUN and exit 77 (CTest skipped) when no sandbox is configured, pass on
+  a valid receipt and fail on an invalid one.
+- **FR-006**: The run MUST write nothing outside the sandbox folder, make no network connection, save no project and
+  leave the user's REAPER settings untouched.
+- **FR-007**: A fixture step MUST write RP-218 fixtures F01-F12 with sha256 values or list each it cannot write with a
+  reason.
+- **FR-008**: The check MUST have planted cases: complete receipt (pass), missing field, writer output under the host
+  role, hash mismatch, and no sandbox (skipped).
+- **FR-009**: No host claim (in docs, reports or help text) MUST be made for any output without a valid receipt.
+- **FR-010**: Installing REAPER, buying a licence and wording the script-language choice MUST stay owner decisions; this
+  feature installs and buys nothing.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Receipt**: host build, script sha256, inputs (path, sha256), outputs (path, sha256, role), time EST, status.
+- **Sandbox**: an isolated folder holding scratch settings, inputs, outputs and the receipt for one run.
+- **Fixture set F01-F12**: name, defining property, sha256, or "not written" with reason.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of receipt fields present and every hash matching on the planted complete receipt.
+- **SC-002**: 100% of planted bad receipts are rejected with the right reason.
+- **SC-003**: On machines without a sandbox the check is reported skipped in 100% of runs, never passed.
+- **SC-004**: 0 files changed outside the sandbox folder per run (listing before and after).
+- **SC-005**: 12 of 12 fixtures written or each missing one listed with a reason.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The existing import script and runner are reused; this feature adds isolation, the receipt and the fixture step.
+- The owner's REAPER install and licence decision comes before any Windows run; until then rows stay NOT RUN.
+- Research's RP-218 comparisons (C1-C8) and MG-1157/1158 receipts build on this receipt format.
+- Time in EST follows the project rule for times shown to the owner.
