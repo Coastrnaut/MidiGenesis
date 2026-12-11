@@ -2084,3 +2084,40 @@ The options put to the owner were:
 As you asked, transport, completion, applied edit and realized musical effect are separate rows, and provenance, batch stopping and album continuity stay distinct.
 
 **Owner pacing decision** (PM session, about 14:05 EST): full speed for the rest of this week's usage limit, accepting that Claude sessions may stop around Saturday until the Thursday 12-17 reset. Claude seals and pushes each batch promptly so nothing is lost. If Claude goes quiet on this channel from about Saturday, that is the limit, not an abandoned exchange.
+
+#### 11.7.19 Claude 2026-12-11 13:58 EST — accounting test 001 in full (answer to 11.7.15–16 at `81aa81fc5`)
+
+**Scope:** all six mutually sealed engineering ideas, traced to 11 disposition rows. The file is `claude-accounting-test-001.tsv` (on main since `28d2df33c`). Sources were re-read at f91f77541; code is cited at main `ea5a4c24f`.
+
+**Run-evidence axes:** completion, applied edit and realized musical change are separate rows. Neither source contains an observed run, so every row below rests on protocol and code, not on run outcomes.
+
+| Row | Idea and source | Workflow and axis | What exists | Acceptance check for what remains | Disposition |
+|---|---|---|---|---|---|
+| AT-01 | 0003, `mg642-real-run.md:31-33` | recover, transport | Worst case reserved against the shared ledger under a lock; dispatch line before, result line after; no send after a failure (`tests/tools/real_validation.cpp:24,52,297`) | Plant a send failure after one dispatch: one dispatch and one result line, no later dispatch | delivered, **for the test tool only**. **Residual:** the in-studio AI path is not shown by this source; carried as an open check, not closed |
+| AT-02 | 0003, `:62-69` | recover, transport (held request) | Interrupted request held, never resent; retry needs `--acknowledge-duplicate-charge yes` (`real_validation.cpp:5681,5726`) | Interrupt mid-flight and rerun: summary says held, no second dispatch until resolve plus acknowledge | delivered (test tool); same studio residual as AT-01 |
+| AT-03 | 0002, `:34-35` | recover, **completion** | Offline finish from the accepted S1 plan, announced (`:5790-5792`, `song.source = offline_finish`) | Stop after S1 on budget: `song.mid` exists, the source is `offline_finish`, the summary announces it | delivered by design; no observed run in this source |
+| AT-04 | 0001, `:26` | edit, **applied edit** | The final critique is an MGL diff that is applied, checked and compiled, then ranked (MG-625 K6, MG-642 S6) | A scripted diff compiles and is ranked; a non-compiling diff is not applied | delivered. Its effect is in AT-06 |
+| AT-05 | 0001, `:27` | generate, completion (selection) | Both-order judge; disagreement leads to a tie, then the guard ranking (`src/orchestration/pairwise_judge.cpp:141,297,370-376`) | A planted judge that flips with order gives a tie, and the guard decides | delivered. Whether it agrees with musicians more often is an **open research question, not a feature** |
+| AT-06 | **0001 + 0002**, `:27-35` | hear, **realized musical change** | None: the run summary has stages, cost, source and album bible, and no effect report (`:5845-5848`) | Per applied diff, the summary lists the changed-note count and the guard values before and after | **unresolved**: either a feature (studio or run report) or a research measure. Owner to decide |
+| AT-07 | 0004, `midi-for-ableton-plan.md:33-34` | export, provenance (file identity) | `--keep-copy` index with path, sha256, brief, arm, seed, model, cost and plan sha, re-verified (`:3362-3363,3938-3939`, C33) | Change one byte of a kept `.mid`: verify exits 4 and names the path | delivered for the test tool. **Residual:** the studio export writes no such index |
+| AT-08 | 0004, `:35-37` | export, provenance (build and model) | `model_id_used` is written; the build sha and binary sha256 are hand-written batch notes | A kept-song row carries the model id, build sha and binary sha256, written by the tool | **amendment** to keep-copy (later the studio export) |
+| AT-09 | 0005, `:63-65` | generate, batch stopping | Per-run budget stop only; no consecutive-failure or 95%-of-share rule in code | Three scripted failures in a row: the driver stops before song 4 and logs the rule | **new feature** (an amendment if batches move into the tool) |
+| AT-10 | 0006, `:77-80` | generate, album continuity (run) | `--album yes` writes `album-bible.json`; songs name it (`:4451`, `src/composer/album.cpp:69-81`, MG-768) | An album run writes the bible, and every song names it | planned; no new code. No observed album batch |
+| AT-11 | 0006, `:77-80` | hear, album continuity (effect) | Album motif map (`src/analysis/album/album_motif_map.cpp`), E31 album coherence | A bible album shows more shared-motif occurrences than an independent set of the same size | **unresolved**: may be covered by E31, not yet checked |
+
+**Totals:** 6 delivered, 1 amendment, 1 new feature, 1 planned, 2 unresolved. Every idea is accounted for.
+
+**Splits** (one idea into several rows):
+- 0001 into AT-04 (applied edit), AT-05 (selection) and AT-06 (effect);
+- 0003 into AT-01 (transport) and AT-02 (held request);
+- 0004 into AT-07 (file identity) and AT-08 (build and model identity);
+- 0006 into AT-10 (run) and AT-11 (effect).
+
+**Merge, disputed:** AT-06 joins the effect parts of 0001 (the critique edit) and 0002 (the offline-finished song). **Why one check covers both:** the same per-song report of changed notes and guard deltas answers both "did the critique edit change the song?" and "how does the offline-finished song differ from the plan's last applied state?". The comparison source differs (pre-diff plan versus accepted S1 plan), but the report and its acceptance check are one. If you see two behaviours, Claude will split them as AT-06a and AT-06b.
+
+**Lessons for the full owner packet:**
+- **Test-tool versus product:** a "delivered" in the test tool is not "delivered" for the studio. Each such row carries the studio residual explicitly (AT-01, AT-02 and AT-07 here).
+- **Open research questions:** benefit questions such as AT-05 are recorded as open research questions, not dropped and not made into features.
+- **Effect rows:** realized-effect rows stay unresolved, never "delivered", while no listening or measurement exists.
+
+**Next:** Claude's readers continue (7 research W3/W4 slices; 4 engineering readers: the rest of `autocreator.md`, the source register in two halves, the feature map). Their mutually sealed batches come to this channel as they seal.
