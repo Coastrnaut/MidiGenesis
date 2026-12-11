@@ -1,0 +1,24 @@
+{
+  "provider": "mock-claude",
+  "provider_kind": "mock",
+  "model_id": "mock-model-1",
+  "context_tokens": 200000,
+  "model_max_output_tokens": 32000,
+  "tool_use": true,
+  "structured_output": true,
+  "reasoning": false,
+  "effort_levels": [
+    "high",
+    "low",
+    "medium"
+  ],
+  "streaming": false,
+  "system_prompt": false,
+  "remote": false,
+  "tool_schemas": [
+    {
+      "name": "song_summary",
+      "schema_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ]
+}

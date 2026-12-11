@@ -20,6 +20,7 @@
 //   mg_ledger [--root DIR] real ID STATE [--note T] [--evidence FILE] [--kind K]   real-validation sub-gate state
 //   mg_ledger [--root DIR] summary           state counts and planned, not appended ids
 //   mg_ledger [--root DIR] backlog [--state S]   the open features with predecessors and labels (CR-19, backlog.h)
+//                                 --recordable: ids recordable under the open start labels (MG-1143, backlog.h)
 //   mg_ledger [--root DIR] allocate [--count N] | --apply --name T --slug S --deps L --scope T --acceptance T --note T
 //                                 the next free MG id; dry run by default (CR-19, backlog.h)
 //   mg_ledger [--root DIR] spec-history map|show|verify|audit ...   reachable spec history (MG-1003, spec_history.h)
@@ -70,6 +71,7 @@ int usage(const std::string& why) {
                          "       mg_ledger [--root DIR] extend --round N [--dry-run] [--baseline-rev REV] [--manifest P]"
                          " [--write-manifest | --check-manifest]\n"
                          "       mg_ledger [--root DIR] backlog [--state S | --write | --check] [--out FILE]\n"
+                         "       mg_ledger [--root DIR] backlog --recordable [--open-labels LIST] [--json]\n"
                          "       mg_ledger [--root DIR] allocate [--count N] [--apply --name T --slug S --deps LIST"
                          " --scope T --acceptance T --note T [--phase T] [--manifest P]]\n", why.c_str());
     return 2;

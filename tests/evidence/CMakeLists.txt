@@ -234,6 +234,15 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
     set_tests_properties(evidence.r7_reproduce_tracks PROPERTIES LABELS evidence TIMEOUT 900
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_reproduce_tracks: OK"
                          FAIL_REGULAR_EXPRESSION "FAIL ")
+    # MG-1162: `mg_evidence reproduce label` on planted legs (every origin and outcome label, the patched and claim
+    # refusals, the conflict flag, byte-compared records, two runs each)
+    add_test(NAME evidence.reproduce_labels
+             COMMAND ${CMAKE_COMMAND} "-DMG_EVIDENCE=$<TARGET_FILE:mg_evidence>"
+                     "-DCASES=${CMAKE_CURRENT_LIST_DIR}/reproduce_labels" "-DREPO=${PROJECT_SOURCE_DIR}"
+                     "-DSCRATCH=${CMAKE_BINARY_DIR}/test-temp/evidence.reproduce_labels"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/reproduce_labels.cmake")
+    set_tests_properties(evidence.reproduce_labels PROPERTIES LABELS evidence TIMEOUT 300
+                         PASS_REGULAR_EXPRESSION "reproduce_labels.cmake: all cases ok")
     # MG-955: `mg_evidence release assemble|check` against evidence.py release on MG-826's planted root (manifest,
     # README and outputs byte for byte, planted assemble failures and check cases, refs unchanged)
     add_test(NAME evidence.r7_release

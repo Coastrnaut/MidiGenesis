@@ -4,6 +4,7 @@
 #include "entries/entry.h"
 #include "journal.h"
 #include "op.h"
+#include "reproduce_label.h"
 #include "run.h"
 #include "sources.h"
 
@@ -28,6 +29,7 @@ std::vector<Command> builtinCommands() {
     all.push_back(runall::runAllCommand());                                 // MG-950 (journal.h)
     all.push_back(cleanroomCommand());                                      // MG-953 (cleanroom.cpp)
     all.push_back(reproduceCommand());                                      // MG-954 (reproduce.cpp)
+    all.push_back(reproduceLabelCommand());                                 // MG-1162 (reproduce_label.cpp)
     all.push_back(releaseCommand());                                        // MG-955 (release.cpp)
     all.push_back(op::opCommand());                                         // MG-956..959 (op.h)
     for (auto& c : op::opToolCommands()) all.push_back(std::move(c));      // MG-963 (op_tools.cpp)

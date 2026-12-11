@@ -1,0 +1,13 @@
+{
+  "text": "",
+  "tool_calls": [
+    {
+      "name": "song.propose_change",
+      "input": {
+        "kind": "transaction",
+        "change": "{\"ops\":[{\"op\":\"adjust_track\",\"track\":\"MEL\",\"program\":41}]}",
+        "reason": "brighter lead"
+      }
+    }
+  ]
+}

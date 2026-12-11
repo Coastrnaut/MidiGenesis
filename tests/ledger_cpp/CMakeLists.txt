@@ -98,6 +98,13 @@ set_tests_properties(governance.owner_review PROPERTIES PASS_REGULAR_EXPRESSION 
 add_test(NAME governance.backlog_view COMMAND mg_ledger --root "${PROJECT_SOURCE_DIR}" backlog --check)
 set_tests_properties(governance.backlog_view PROPERTIES PASS_REGULAR_EXPRESSION "backlog view up to date" TIMEOUT 120
     LABELS "governance;ledger_cpp")
+# MG-1143 (CR-08): backlog --recordable reads the start labels (planted roots, then this checkout's label file)
+add_test(NAME governance.mg_order_start_labels
+    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DCASES_DIR=${_mg_ledger_dir}/start_labels"
+            "-DREPO=${PROJECT_SOURCE_DIR}" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/start_labels"
+            -P "${_mg_ledger_dir}/start_labels.cmake")
+set_tests_properties(governance.mg_order_start_labels PROPERTIES PASS_REGULAR_EXPRESSION "start_labels.cmake: all cases ok"
+    TIMEOUT 120 LABELS "governance;ledger_cpp")
 add_test(NAME governance.baseline_integrity COMMAND mg_ledger --root "${PROJECT_SOURCE_DIR}" baseline check)
 set_tests_properties(governance.baseline_integrity PROPERTIES
     PASS_REGULAR_EXPRESSION "136/136 historical records unchanged; evidence [0-9]+ checked, [0-9]+ not available locally, 0 mismatched"

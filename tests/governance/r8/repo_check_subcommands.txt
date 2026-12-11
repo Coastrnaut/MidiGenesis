@@ -103,6 +103,7 @@ style-band-sources
 task-analysis
 task-success
 temp-cleanup
+test-audit
 test-census
 test-honesty
 test-select
