@@ -1,131 +1,127 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Plain-English comments on public interfaces
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/specs-s45` (spec folder `specs/1168-mg-1168-plain-english-comments-on-public-interfaces-from`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1168 (engineering allocation draft alloc-eng.md, from the Round 8 plan R8F09; priority P2; batch S4).
+Scope as drafted: every declaration in public headers (include/) and every tools/ command entry has a one-line comment
+saying what it does in plain words; musical-intent comments per R8F09. Acceptance as drafted:
+`governance.header_comments`: 0 uncommented public declarations; a planted uncommented one fails. Predecessors:
+MG-1029 (product target split and moves of analysis, midi, export, ai), MG-1030 (moves of generators, orchestration,
+cli, mcp). Context (F09 planning, `docs/lab/engineering/rounds/round8/planning/F09-capability-layout.md`): about 531
+public headers today; many comments record history ("which MG added what") rather than musical intent; workspace schema
+SQL files are sha256-pinned and must not be edited, not even their comments; F09's Q3 default limited comment cleanup
+to files a feature already touches, and this feature is the explicit pass for public declarations only. tools/ command
+entries: the commands of mg_ledger, mg_evidence, mg_repo_check and job_run.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are a contributor with basic programming skills browsing the public headers or a tool's command list, who
+needs to know what each item does without reading its implementation or its history.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Every public declaration says what it does (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+A contributor opens any public header and sees, directly above each public declaration, a one-line plain-English
+comment saying what it does; for musical functions, the comment says the musical intent (for example "picks the next
+chord so the bass moves by step where possible").
 
-[Describe this user journey in plain language]
+**Why this priority**: the public headers are the map of the product; R8F09 asks for intent comments.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: run the check on the repository (0 uncommented) and on a planted header with one uncommented
+declaration (fails, naming file, line and declaration).
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the public headers after the pass, **When** `governance.header_comments` runs, **Then** it reports 0
+   uncommented public declarations and passes.
+2. **Given** a planted header with one uncommented public function, **Then** the check fails and names the file, line
+   and declaration.
+3. **Given** a comment that is only a feature id or a history note (for example "MG-123 added this"), **Then** it does
+   not count as a plain-English comment and the check fails for that declaration.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Every tool command says what it does (Priority: P1)
 
-[Describe this user journey in plain language]
+A contributor lists a tool's commands and each command entry has a one-line plain-English description, both in the
+source and in the tool's help output.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the tools are used daily by the lead and agents; their command lists are the entry point.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: every registered command of each tool has a description line; a planted command without one
+fails.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** each tool's command table, **Then** every command has a non-empty one-line description.
+2. **Given** a planted command entry without a description, **Then** the check fails and names the tool and command.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Pinned files stay unchanged (Priority: P1)
 
-[Describe this user journey in plain language]
+The pass changes no pinned file: workspace schema SQL files, the 23 registration paths, frozen records and anything
+whose bytes a record pins.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: their hashes are evidence.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the protected file set has 0 changed bytes after the pass.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the protected file set, **Then** the diff is empty; any public declaration inside a pinned file is listed
+   as "pinned, not commented" and does not fail the check.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Overloads and closely related declarations grouped under one comment: one comment covering a contiguous group counts
+  for the group.
+- Enum values, struct fields and constants inside a commented type: the type's comment counts for them unless they are
+  separately public functions.
+- Declarations generated by macros: the macro use needs the comment.
+- Private and detail namespaces and implementation headers under src/ are not public and are not checked.
+- A comment that only restates the name (for example "Gets the tempo." for `getTempo`) is allowed; the rule is one
+  plain line, not a quality grade.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Every public declaration (functions, classes, structs, enums, type aliases, constants and variables at
+  namespace or public class scope) in include/ MUST have a one-line plain-English comment directly above it.
+- **FR-002**: A comment that consists only of feature ids, dates, spec paths or history notes MUST NOT count.
+- **FR-003**: Musical functions' comments SHOULD state musical intent; history notes found in touched comments MUST be
+  removed (the ledger keeps history).
+- **FR-004**: Every command entry of mg_ledger, mg_evidence, mg_repo_check and job_run MUST have a one-line description
+  shown in its help output.
+- **FR-005**: `governance.header_comments` MUST fail on any uncommented public declaration or command entry, naming
+  file, line and item.
+- **FR-006**: Pinned files (workspace schema SQL, registration paths, frozen and pinned records) MUST NOT be edited; their
+  declarations MUST be listed as "pinned" and MUST NOT fail the check.
+- **FR-007**: The check MUST have planted fixtures: an uncommented public function, a history-only comment, a command
+  without a description, a grouped overload set (passes) and a declaration in a detail namespace (passes).
+- **FR-008**: The pass MUST change comments only; built binaries' behaviour and every test result MUST be unchanged.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Public declaration**: file, line, kind, name, comment text or none, pinned flag.
+- **Command entry**: tool, command name, description.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 0 uncommented public declarations and 0 commands without a description (check output).
+- **SC-002**: 0 comments that consist only of ids or history count as comments.
+- **SC-003**: 0 changed bytes in pinned files.
+- **SC-004**: Every planted fixture gives its expected result.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-1029/1030 have moved headers and code first, so comments are written once in their final place.
+- "Public" means under include/ and outside detail or internal namespaces; src/ headers are internal.
+- Tool commands are the registered sub-commands of each tool's command table.
+- No product behaviour changes.
