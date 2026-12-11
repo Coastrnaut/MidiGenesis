@@ -146,7 +146,8 @@ the three measures and the budget verdict.
 - Lookalike words in product files are not findings: a comment such as `named/manual/bad` (a piece that does not
   start with `manual/`) or a file name such as `check_claims_docs.py` (no `_env/docs.py`) passes; both occur in the
   tree today.
-- The network link audit (external links) runs as a separate, non-required job and never blocks the required docs job.
+- The network link audit (external links) runs as a separate, non-required job and never blocks the required docs job;
+  when it fails or the network is down, the required job's result is unchanged.
 - The job never reruns or schedules product CI and never downloads product build artifacts except approved test and
   manifest artifacts named by an exact run (MG-1174).
 - The job never reads `out/r6-holdout`, run folders or credentials, and never writes the ledgers.
@@ -156,7 +157,8 @@ the three measures and the budget verdict.
 ### Functional Requirements
 
 - **FR-001**: There MUST be one docs CI job, separate from the Windows, Linux and macOS product jobs, that uses only the
-  locked docs environment and docs command of MG-1172.
+  locked docs environment and docs command of MG-1172, and runs its checks in this order: lock check, no-compiler
+  check, build, metamodel rules, internal references, inputs, independence, measures, then the planted fixtures.
 - **FR-002**: The docs job MUST build the manual with warnings treated as errors and fail on any warning.
 - **FR-003**: The docs job MUST run the MG-1171 metamodel rule check and fail on any finding.
 - **FR-004**: The docs job MUST check every internal reference (page, record id, anchor) offline and fail on any broken
@@ -165,13 +167,15 @@ the three measures and the budget verdict.
   path outside it, or any path under `out/` or `.claude/`, holding `holdout`, or holding credentials, even when listed.
 - **FR-006**: An independence check (`docs.py independence`, plain word list, no regular expressions) MUST fail when any product build file, preset, product CI workflow, gate script,
   product source or product test reads, names or depends on `manual/` or the docs environment, or when any CMake target,
-  build step, test-preset step or gate step refers to documentation.
-- **FR-007**: The feature MUST ship planted fixtures: a product build file reading `manual/`, a gate step running the
-  docs command, a page including a path outside the allowlist, a broken internal reference and a metamodel break; each
-  MUST fail its check.
+  build step, test-preset step or gate step refers to documentation. The only exceptions are the allowed mentions named
+  with file and reason in `manual/_env/independence-allowed.txt` (the product workflows' ignored-path line).
+- **FR-007**: The feature MUST ship 5 planted fixtures, each failing its own check: a product build file reading
+  `manual/` (independence), a gate step running the docs command (independence), a page including a path outside the
+  allowlist (inputs), a broken internal reference (references) and a metamodel break (rules).
 - **FR-008**: Every docs job run MUST record the cold build time, warm build time, peak memory and record count and
   compare them with the budget (cold at most 120 s for 2,000 records and 300 s for 10,000, warm at most 30 s, peak at
-  most 2 GiB); over budget MUST be reported as "over budget, review" for the lead, not hidden.
+  most 2 GiB); over budget MUST be reported as "over budget, review" for the lead, not hidden, and MUST NOT fail the
+  job.
 - **FR-009**: The docs job MUST NOT build the product, run CTest, call a provider, read live run trees, read
   `out/r6-holdout`, write the ledgers or schedule or rerun product CI.
 - **FR-010**: Product CI jobs and the gate MUST NOT require, wait for or read anything from the docs job; the docs job
@@ -194,12 +198,12 @@ the three measures and the budget verdict.
 - **SC-001**: The docs job is green on the delivery commit with 0 warnings, 0 rule findings, 0 broken internal references
   and 0 input findings.
 - **SC-002**: Each of the 5 planted fixtures of FR-007 fails its check, naming the planted file.
-- **SC-003**: The independence check finds 0 product files, targets, presets or gate steps that refer to `manual/`, the
-  docs environment or documentation.
+- **SC-003**: The independence check (`docs.py independence`) finds 0 product files, targets, presets or gate steps
+  that refer to `manual/`, the docs environment or documentation.
 - **SC-004**: Every docs job run reports the 3 measures and a budget verdict for the real manual; default-branch runs
   also report them for the 2,000-record fixture, and the first such measurement is recorded in the feature's evidence.
-- **SC-005**: Product CI time on a change with no documentation file is unchanged by this feature (the docs job adds 0
-  steps to product jobs).
+- **SC-005**: The product workflows' job and step lists are unchanged by this feature: comparing them before and after,
+  the only difference is the one ignored-path line for `manual/**` in each.
 
 ## Assumptions
 
