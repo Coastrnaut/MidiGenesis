@@ -18,6 +18,26 @@ REAPER's built-in synth (ReaSynth). MG-1159 (linear-mix reconstruction) builds o
 manual DAW steps; the REAPER install and licence are owner-gated (allocation table E); no listening or quality claims
 (audio is measured, never judged).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: What are the default render settings? → A: 48,000 Hz, 32-bit floating-point WAV, stereo, every stem gain 0 dB,
+  master gain 0 dB, no master-bus effects, no dither and no normalisation, render from song start to the last note end
+  plus a fixed 2-second tail. Floating point keeps sums free of clipping for MG-1159.
+- Q: How is each stem rendered relative to the mix? → A: Each role is rendered alone (all other roles muted) with exactly
+  the same settings, start and length as the full mix, so stems can be summed sample by sample.
+- Q: How is latency recorded? → A: The host's reported total delay for the render, in samples, with the host's own delay
+  compensation switched on; with the built-in synth the expected value is 0 and any other value is recorded, not
+  corrected by MidiGenesis.
+- Q: Where is the stems manifest written? → A: As `stems.json` in the MG-1156 run folder beside `receipt.json`; it is never
+  overwritten.
+- Q: What does the stems fixture pack contain? → A: RP-218 fixture F02 (drums on channel 10, bass, chords, melody; 4/4,
+  16 bars) plus a fifth role "pad" with no notes, so the silent-stem rule is exercised; expected stem set: drums, bass,
+  chords, melody, pad.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the lead (Windows operator) who runs the scripted render, research (RP-218 C7), and MG-1159, which needs
@@ -98,6 +118,15 @@ by a fixture step with sha256 values, closing review item 218-3 for C7.
 - **FR-007**: The fixture step MUST write a stems fixture pack and planted manifests (missing stem, extra stem, missing
   latency field) with sha256 values; a planted-manifest test MUST run without a host on every platform.
 - **FR-008**: No report or help text MUST make a listening or quality claim about the stems.
+
+- **FR-009**: Default policy MUST be 48,000 Hz, 32-bit float WAV, stereo, 0 dB per-stem and master gain, no master-bus
+  effects, no dither, no normalisation, length = last note end plus 2 seconds.
+- **FR-010**: Each stem MUST be rendered with all other roles muted and exactly the mix's settings, start and length.
+- **FR-011**: Latency MUST be the host's reported total render delay in samples with host delay compensation on; it is
+  recorded, never corrected by MidiGenesis.
+- **FR-012**: The manifest MUST be `stems.json` in the MG-1156 run folder and MUST NOT be overwritten.
+- **FR-013**: The stems fixture pack MUST be F02 plus a fifth role "pad" with no notes; the expected stem set is drums,
+  bass, chords, melody, pad.
 
 ### Key Entities
 
