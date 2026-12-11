@@ -106,20 +106,33 @@ never stands in for the other.
 
 ### Functional Requirements
 
-- **FR-001**: MidiGenesis MUST compute a capability fingerprint per provider and model over a canonical form of its
-  capability facts (provider, model id, context window, output limit, supported settings, offered tool schema set).
+- **FR-001**: MidiGenesis MUST compute a capability fingerprint per provider and model over a canonical form of exactly
+  these capability facts (version 1): `provider`, `provider_kind`, `model_id`, `context_tokens`,
+  `model_max_output_tokens`, `tool_use`, `structured_output`, `reasoning`, `effort_levels` (sorted), `streaming`,
+  `system_prompt`, `remote` and `tool_schemas` (sorted `{name, schema_sha256}` of the offered tool set); each value is the
+  known value or the string `unknown`.
 - **FR-002**: The same facts MUST give a byte-equal fingerprint; any change of one fact MUST change it.
-- **FR-003**: The fingerprint MUST be written into the audit and run records beside the pinned model id (MG-657).
-- **FR-004**: A request asking for a setting that the capability facts mark unsupported or unknown MUST be refused before
-  any send with a named reason; the setting MUST NOT be dropped silently and the provider MUST NOT be switched.
+- **FR-003**: The fingerprint MUST be written into every audit record as the field `capability_fingerprint` beside
+  `pinned_model` (MG-657; the value `none` for the offline provider) and into the run's `result.json` as
+  `capability_fingerprints` (one per provider and model used).
+- **FR-004**: A request asking for a setting (tools, structured output, an effort value, or `max_tokens` above
+  `model_max_output_tokens`) that the capability facts mark unsupported or unknown MUST be refused before any send with
+  the reason `capability.unsupported` or `capability.unknown` naming the setting; the setting MUST NOT be dropped silently and the provider MUST NOT be switched.
 - **FR-005**: The fingerprint input MUST contain no secret; it MUST pass the MG-1031 boundary scanner.
 - **FR-006**: The GEN census (MG-1145) MUST be unchanged by this feature.
-- **FR-007**: `ai.capability_fingerprint` MUST use mock metadata and a transport spy only and MUST show: equal facts give
+- **FR-007**: `ai.capability_fingerprint` MUST use mock metadata and a transport spy only (no provider contacted, no key
+  read) and MUST show: equal facts give
   equal fingerprints, a changed fact changes it, an unsupported tool setting is refused before send with spy = 0.
 - **FR-008**: The fingerprint MUST be sha256 over the canonical JSON of the facts (sorted keys, no whitespace, UTF-8),
-  recorded as `mg.capfp/1:<hex>`; a changed fact list MUST raise the version.
-- **FR-009**: If the fingerprint changes during a run, further sends of that run MUST stop with the reason "capability
-  changed", both fingerprints MUST be recorded, and nothing MUST be resent automatically.
+  recorded as `mg.capfp/1:<hex>`; a changed fact list MUST raise the version (`mg.capfp/2:<hex>`, and so on).
+- **FR-009**: If the fingerprint changes during a run, further sends of that run MUST stop with the reason
+  `capability.changed`, both fingerprints MUST be recorded, and nothing MUST be resent automatically.
+
+- **FR-010**: The new audit field MUST be added to the recorded-field lists (`kAuditRecordFields` and the "Recorded
+  fields" list of docs/guides/privacy-security.md) in the same change, and every historical audit fixture that changes
+  MUST be listed with its old and new hash in the evidence (an explicit fixture version change).
+- **FR-011**: While MG-1145 has not landed on the base, the GEN census check of FR-006 MUST be reported as pending in
+  the evidence, and the recording gate MUST run it once MG-1145 is present.
 
 ### Key Entities
 
@@ -142,4 +155,6 @@ never stands in for the other.
 - Capability facts come from what MG-588 already derives from model metadata and provider capability; this feature adds
   no new provider call.
 - Offline default and consent are unchanged: computing a fingerprint never contacts a provider by itself.
+- The transport spy is MG-1078's (not a ledger predecessor of this feature); until it lands the test uses a counting
+  stand-in adapter, and the recording gate uses MG-1078's spy.
 - Start label X06 (backlog wave 4/G18); spec work runs now on a branch, implement waits for its predecessors.
