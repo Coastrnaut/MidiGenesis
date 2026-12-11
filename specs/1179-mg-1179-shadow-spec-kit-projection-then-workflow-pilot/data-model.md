@@ -1,7 +1,7 @@
 # Data model: Shadow projection and pilot
 
 ## Specs hash list (`build/docs-inputs/specs-hashes.txt`)
-- One line per tracked file under `specs/`: `<sha256><TAB><path>`; sorted by path; paths holding `holdout` skipped.
+- One line per tracked file under `specs/`, `.specify/` and `.claude/skills/speckit-*`: `<sha256><TAB><path>`; sorted by path; paths holding `holdout` skipped.
 
 ## Projected page (`build/docs-inputs/specs-pages/<folder>.md`)
 - Title: folder name and MG id; ledger status (read-only, MG-1175); one include per Markdown file in the folder, by path;

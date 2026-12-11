@@ -127,19 +127,22 @@ completes all eight skills and its rollback restores the earlier state.
   `spec-copy` when a tracked file outside `specs/` has the same SHA-256 as a tracked spec file of at least 200 bytes.
 - **FR-003**: The projection MUST show, for every tracked folder under `specs/` and within 60 seconds, the spec, plan, tasks, checklists, amendments and any other
   Markdown file in the folder, under the folder's own name and MG id.
-- **FR-004**: For pilot folders, each FR and SC id MUST link to its disposition row and `req` record (MG-1177) when one
+- **FR-004**: For pilot folders (those listed in `manual/requirements/pilot-folders.txt`, MG-1177), each FR and SC id MUST link to its disposition row and `req` record (MG-1177) when one
   exists; folders outside the pilot show no traceability links.
 - **FR-005**: Each projected page MUST show the feature's ledger status read-only (MG-1175 adapter); the projection never
   writes the ledger.
-- **FR-006**: The eight Spec Kit skills, their templates and scripts, and `.specify/` MUST stay unchanged by the shadow
-  part.
+- **FR-006**: The eight Spec Kit skills (`.claude/skills/speckit-*`), their templates and scripts, and `.specify/` MUST
+  stay unchanged by the shadow part; the `specs-guard` hash list also covers these paths, and any difference fails with
+  `specs-changed`.
 - **FR-007**: The pilot MUST NOT start without an owner amendment file `amendments/NNN.md` in this feature's folder that
   quotes the owner's words and time and names the output change and the planted feature folder; the `pilot-check` step
   MUST refuse with `pilot-unapproved` otherwise. This feature never writes that file.
 - **FR-008**: The pilot MUST run all eight skills on one planted feature, cover bind, checklists, analyze, converge, gate
-  and rollback, record its result as a `decision` record, and delete no record.
+  and rollback, record its result as a `decision` record, and delete no record; its rollback commit MUST restore
+  `specs/`, `.specify/` and the skill files to the hash list taken before the pilot (shown by `specs-guard --after`
+  against that list), and remove the planted folder.
 - **FR-009**: Paths holding `holdout` MUST NOT be read; the projection reads only the inputs on the docs input allowlist
-  (MG-1173).
+  (MG-1173); no step builds the product, runs CTest, calls a provider or writes a ledger.
 - **FR-010**: The feature MUST ship 3 planted fixtures, each failing with one named finding: a build that writes into
   `specs/` (`specs-changed`), a committed copy of a spec file (`spec-copy`), a pilot started without an amendment
   (`pilot-unapproved`).
