@@ -36,12 +36,12 @@ quiet window; host runs (T009, T012) are owner/operator steps on the measurement
 **Independent test**: checklist file exists; pack text lists only `passed` hosts.
 
 - [ ] T010 [P] [US3] Write `tools/daw/ableton/CHECKLIST.md`: import, edit one note, export, reimport; files to keep; fields to observe; fields Live cannot read (programs, controllers, tempo map) listed as unreadable; how to fill a `manual` summary
-- [ ] T011 [US3] In `src/export/production_midi.cpp` change only the DAW checklist text: name the export version, list hosts from a compiled-in `{export_version, hosts}` list, say "not run" for others, describe opening the export folder, no drag-and-drop or Open in REAPER claim; update the expected text in the export tests
+- [ ] T011 [US3] In `src/export/production_midi.cpp` change only the DAW checklist text: name the export version, list hosts from a compiled-in `{export_version, hosts}` list, say "not run" for others, describe opening the export folder, no drag-and-drop or Open in REAPER claim; update the expected text in the export tests; the export test writes the fixture's `daw_import_checklist.md` and `governance.daw_support` runs the claim rule on it with `--pack-text` (FR-003)
 - [ ] T012 [US3] Owner/operator step (optional): one Ableton manual run following T010, summary with method `manual` committed under `tests/daw/evidence/`
 
 ## Phase 6: Polish
 
-- [ ] T013 Build Release; through the test token run `ctest -R "^governance\.daw_|^(governance|docs)\.|^export\."` and touched-area tests; all pass; exported `.mid` sha256 equal T001's; write quickstart results to `evidence/quickstart.txt`
+- [ ] T013 Build Release; confirm `daw-support --check` finishes under 5 s; through the test token run `ctest -R "^governance\.daw_|^(governance|docs)\.|^export\."` and touched-area tests; all pass; exported `.mid` sha256 equal T001's; write quickstart results to `evidence/quickstart.txt`
 
 ## Dependencies
 
