@@ -1,131 +1,121 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: File and function size report (no quota)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/specs-s45` (spec folder `specs/1167-mg-1167-file-and-function-size-report-no-quota`)
 
-**Created**: [DATE]
+**Created**: 2026-12-10
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1167 (engineering allocation draft alloc-eng.md, from the Round 8 plan R8F09; priority P2; batch S4).
+Scope as drafted: a report of file and function lengths for src/, tools/, tests/ C++ and cmake/, listing the longest
+files and functions as refactor candidates. No line quota (the master plan's R8F09 and
+`docs/lab/engineering/rounds/round8/planning/F09-capability-layout.md` "no line quota" stand); the report informs splits
+under MG-1029/1030. Acceptance as drafted: `governance.size_report` always passes; it writes a report with counts, the
+20 longest files and functions, and the change since the last report; a planted 81-line function appears in the list.
+Predecessors: MG-1006 (LOC classification, docs-read trace, regex census, dependency graph), MG-1029 (product target
+split and moves). Context (F09 planning, today): hotspot translation units such as `src/theory/fixtures_v1.cpp` 3,795
+lines, `tools/repo_check/checks/round6_migration.cpp` 2,361 and `src/workspace_qt/sqlite_store.cpp` 2,234; tools 132 +
+153 + 46 files in repo_check, evidence and ledger; tests 1,318 C++ files.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are the lead and the agents planning splits under MG-1029/1030, who want to see where the long files and
+functions are and whether they are shrinking, without any quota forcing edits.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - See the longest files and functions (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+A contributor runs the size report and reads the totals per area and the 20 longest files and 20 longest functions,
+each with its path, name and length.
 
-[Describe this user journey in plain language]
+**Why this priority**: it is the input for the refactor splits; without it splits are chosen by impression.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: run the report on a fixture tree with known file and function lengths; the lists and counts match
+the hand-computed values.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the repository, **When** `governance.size_report` runs, **Then** it writes the report and passes.
+2. **Given** a fixture tree containing a planted 81-line function, **Then** the function appears in the longest-function
+   list with length 81.
+3. **Given** a fixture tree with known per-area totals, **Then** the reported totals equal them.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - See the change since the last report (Priority: P2)
 
-[Describe this user journey in plain language]
+The report compares itself with the previous committed report and shows, for each area and for the listed items, the
+change in lines, items that entered or left the lists, and files that moved.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: shows whether the refactor is working without setting a target.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: produce two reports from two fixture trees; the change section lists exactly the planted
+differences.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a previous report and a tree where one function shrank by 20 lines, **Then** the change section shows -20
+   for it.
+2. **Given** no previous report, **Then** the change section says "first report" and the check still passes.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - No quota, ever (Priority: P1)
 
-[Describe this user journey in plain language]
+The report never fails a build or gate on size and never says a file is "too long"; it only lists.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the master plan rejects line quotas; a quota would push mechanical splits.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: a tree with a 10,000-line function still passes.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** any tree, **Then** `governance.size_report` exits with pass unless the report itself cannot be written.
+2. **Given** the report text, **Then** it uses "longest" and "candidate" wording only, with no limit or threshold.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Generated files, third-party code and fixture data files are excluded by a listed path rule and counted separately.
+- Functions defined inside macros or lambdas: counted at the enclosing named function unless they have their own name.
+- Pinned files (workspace schema SQL, registration paths) are listed like any other file; the report never suggests
+  editing them and marks them "pinned".
+- A file that cannot be read: listed under "skipped" with the reason; the check still passes.
+- Ties in length: ordered by path, then by name.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The report MUST cover C++ files in src/, include/, tools/ and tests/ and CMake files in cmake/ and every
+  CMakeLists.txt.
+- **FR-002**: It MUST give per-area totals (files, lines, functions) and the 20 longest files and the 20 longest
+  functions with path, name and length.
+- **FR-003**: It MUST compare with the previous committed report and list per-area changes, items entering or leaving
+  the lists, and length changes of listed items.
+- **FR-004**: `governance.size_report` MUST pass whenever the report is written, whatever the sizes; it MUST fail only
+  if the report cannot be produced.
+- **FR-005**: The report MUST contain no quota, limit or threshold wording.
+- **FR-006**: Excluded paths (generated, third-party, fixture data) MUST be listed with the rule that excludes them.
+- **FR-007**: Pinned files MUST be marked "pinned" in the lists.
+- **FR-008**: The check MUST have planted fixtures: an 81-line function, a known-total tree, and a shrunk function for
+  the change section.
+- **FR-009**: Output MUST be deterministic for the same tree (same bytes on two runs).
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Size report**: date, commit, per-area totals, longest files, longest functions, excluded paths, change section.
+- **Listed item**: path, function name (for functions), length, pinned flag.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The planted 81-line function appears with length 81 (fixture).
+- **SC-002**: Per-area totals equal the hand-computed fixture totals exactly.
+- **SC-003**: Two runs on the same tree give byte-identical reports.
+- **SC-004**: The check passes on a tree with a 10,000-line function (no quota).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-1006's LOC classification supplies the area split (product, tooling, tests, build) and the exclusion rules.
+- The report is produced on demand and by the check; MG-1029/1030 read it when choosing splits.
+- "Function length" is counted from the line of the function's name to its closing brace, inclusive.
