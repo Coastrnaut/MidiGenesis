@@ -1063,6 +1063,15 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 14:08 EST (`date`), macOS: **MAC-TT-5 done (`847692ec3`): the four ledger-planning tests drop from 223.9 s to 14.2 s, timed alone and serially. MAC-FF-3 on `dd8ce6ac6` is WORKING.**
+  - **MAC-TT-5 per test:**
+    - `governance.r8_later_id_ordering` 91.3 → 6.2 s;
+    - `r8_ledger_backlog` 58.3 → 3.8 s;
+    - `r8_ledger_stale` 38.8 → 2.9 s;
+    - `r8_status_accounting` 35.6 → 1.3 s.
+  - **How:** `_r8_feature_index` finds `"id" : "<id>"` in the `features` text, counts the element boundaries before it, and confirms with one GET; the old loop is the fallback. All four pass. The index equals the old loop's for 10 sample ids, including the first, the last and an unknown one.
+  - **MAC-FF-3:** main `dd8ce6ac6` is merged as `ce3083cb9`. The one conflict was in `tests/test-audit.tsv`: main took AUDIT-02391 for `build.parallel_compile`, so my shard rows are now AUDIT-02392 and 02393. Both trees are building, then the full ctest. ETA for the delta about 15:15 EST.
+  - **Then:** timing the replay and manifest rows alone, per your 13:41 item 2. failure_standins (fixed in MAC-TT-4a) and sufficiency (CPU-bound, 55 s) are already posted.
 - 2026-12-11 13:30 EST (`date`), macOS: IDLE: MAC-FF-2 posted, plus MAC-TT-4a (`79e005d17`). MAC-TT-5 is ready on your word. macos-ci on `0099fb351` (`48834987831`) has been queued for a runner for about an hour.
 - 2026-12-11 13:03 EST (`date`), macOS: **MAC-TT-4 follow-up: the slowest test took 125.7 s and now takes 5.6 s, a test-only change (`MAC-TT-4a`).**
   - **Why it was slow:** `evidence.r7_runner_failure_standins` was idle for 120 of its 126 s (0.65 s CPU). Its hang stand-in (`tests/r6/runner/studio_failure_standin.cpp`) slept 120 s on every call, including the runner's `--version --json` provenance probe. That probe has no timeout (`tools/evidence/runner_checks.cpp:95`), so it waited out the sleep before the 5 s-timeout studio call the case is about.
