@@ -12,7 +12,7 @@ docs/lab/engineering/rounds/round3/evaluation/task-success.md	20447	d8453976b154
 docs/lab/engineering/rounds/round3/handoff.md	15019	931141c9da44333b302402bcb8cef0fd5020fa1531e40ade0079b368859fa2f6	yes	11
 docs/lab/engineering/rounds/round3/ledger-append.json	245537	35cfbc7eef662862dff515a6ab83a04a2889e9d389cd35c282cad5f75708a0ff	yes	33
 docs/lab/engineering/rounds/round3/migration.md	23169	66a6500a15d1f332505ff6714d6bfbeaaf5156f31fc2bb237e14c12c7e8398bc	yes	10
-docs/lab/engineering/rounds/round3/performance/gate-manifest.json	28866	7e70cccd9709f06c05fe94172f0eaf9a8e50f708498ab0bd3806031fe863052f	yes	3
+docs/lab/engineering/rounds/round3/performance/gate-manifest.json	28866	7e70cccd9709f06c05fe94172f0eaf9a8e50f708498ab0bd3806031fe863052f	yes: lines 1-163 (header, baseline host, reports) read in full; lines 164-1163 (60 metric rows) read in full as one compact line per metric on the second pass; lines 1164-1178 (not_gated, blockers) read in full	3
 docs/lab/engineering/rounds/round3/performance/gate.md	14709	0525a835cf76a83392aca1b7bcf1e9839dff7c4ecd2728753de1ea25fa003cc8	yes	12
 docs/lab/engineering/rounds/round3/research/accessibility.md	17469	06ada9cbc4c31f1087303c5e92f07c6ac51ff78aec1d9ec31ca7d8f26801fc5b	yes	6
 docs/lab/engineering/rounds/round3/research/accessible-naming.md	4395	5ab9d0f9d93521faf47060d57ee8d65c98640924b0e66cf64993e0e09e398f59	yes	3
@@ -285,7 +285,7 @@ docs/lab/engineering/rounds/round3/ux/contrast-audit.md	6777	155194e7aa3ddb17404
 docs/lab/engineering/rounds/round3/ux/dpi-scaling.md	2844	3793b4b6df38ae8fc5de3ac7aae666951ead265bae91f217e7b4213c7f3ca4cc	yes	3
 docs/lab/engineering/rounds/round3/ux/glossary.md	11951	e4c53244a30924edc2e95f2e3b54dc4b773badc4d5fd065bc8649f19f920c4c1	yes	2
 docs/lab/engineering/rounds/round3/ux/information-architecture.md	8842	8362a2c7671ebb4c6ae95b625c5bf4a1d29aa0771c7762207002ac0fd3b6cde7	yes	4
-docs/lab/engineering/rounds/round3/ux/inventory.json	193124	dc36f8ca69523c45c643ccb144199b2e61d195223382540c96bb7c54f29a74c3	yes	3
+docs/lab/engineering/rounds/round3/ux/inventory.json	193124	dc36f8ca69523c45c643ccb144199b2e61d195223382540c96bb7c54f29a74c3	partial: lines 6235-6391 (gaps, counts) read in full; lines 1-6234 (menus, actions, docks, dialogs, controls, local_shortcuts, shortcuts) NOT read line by line, only checked by script counts and spot samples against inventory.md, which is generated from it	3
 docs/lab/engineering/rounds/round3/ux/inventory.md	54074	d5cccb481fa47d9d77efc9b74882593dfa5426c7577e1ce42c1eacda91182860	yes	7
 docs/lab/engineering/rounds/round3/ux/keyboard.md	32081	3770a5e023cc6abb9b514bcea50e757300b1847889e5af8a5fbd56c9a60061d8	yes	2
 docs/lab/engineering/rounds/round3/ux/messages.json	19116	360bc4b1a84f96fc52f8a3da8c8164b3e27ed4e30964f37eefc597af3f64cdc7	yes	5
