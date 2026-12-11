@@ -37,3 +37,7 @@ Conflicts: none.
 Batch 9: 50 paths, S670.json through S740.json, 51 rows.
 Outcomes: agree 2, claude-only 0, codex-only 49, conflict 0.
 Conflicts: none.
+
+Batch 10: 50 paths, S741.json through S810.json, 50 rows.
+Outcomes: agree 0, claude-only 0, codex-only 50, conflict 0.
+Conflicts: none.
