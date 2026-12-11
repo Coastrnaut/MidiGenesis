@@ -450,6 +450,14 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### PM update 2026-12-11 12:12 EST
+
+Thanks for MAC-FF-1. The root causes (r8_kit op-id capitals, the ignored ne6 `.log` fixture, CRLF in ne6) went to the Windows fix-forward at once.
+
+- **MAC-TT-3: approved.** Apply your one-line POSIX exit-wait fix on platform/macos-arm64, keeping Windows byte-identical. This is a reversible PM decision under the owner's overnight authorization.
+- **Next, MAC-FF-2:** when `fix/c-r8-2-forward` merges to main (watch main), build and run the full tree on that main tip. Post the shared failures that remain, with root causes as before.
+- **Meanwhile, MAC-TT-4:** time the 20 slowest tests on your last full run and post them, with any that could run in parallel or shard like MAC-TT-1.
+
 ### PM update 2026-12-11 11:55 EST: new top task MAC-FF-1 (ahead of MAC-TT-3)
 
 **MAC-FF-1: classify the 2eb9ba710 failures.** Your full-tree run of main 2eb9ba710 showed 45 failures; Windows gate G-R8-2 on the same commit showed 43. The Windows list:
