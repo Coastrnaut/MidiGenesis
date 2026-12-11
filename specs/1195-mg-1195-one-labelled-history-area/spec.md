@@ -1,131 +1,146 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: One labelled history area
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `specs/r8-1187-1196` (spec folder `specs/1195-mg-1195-one-labelled-history-area`)
 
-**Created**: [DATE]
+**Created**: 2026-12-11
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1195 (allocated from the engineering allocation draft, section F3 "remove rounds"; batch R1). Owner, PM
+session 2026-12-10 18:14/18:15 EST: remove round wording from all live files, frozen kept; "All live files; frozen
+kept". Scope as drafted: "Frozen engineering round records (docs/lab/engineering/rounds/, dated plans) move under one
+history folder only where no hash pin or repath.cpp registration path exists; the rest stay with a pointer README;
+readers updated. Research B26: also every engineering reader (62 files in tests, tools, scripts, cmake) of
+docs/lab/round* paths renamed by RP-234/237, updated in the same gated change as RP-234; this is the non-parked home
+for reader repoints RP-223 waves need." Acceptance as drafted: "registration-path list byte-identical; every moved
+file's blob hash unchanged; 0 dangling readers (MG-1053); dangling-reader check (MG-1053 links + MG-1006 docs-read
+trace) fails on a planted dangling docs/lab reader before RP-223's first wave." Predecessors: MG-1184 (inventory),
+MG-1194 (living docs reworded).
+
+Measured on `c034e1d7c` (read-only):
+
+- `docs/lab/engineering/rounds/` holds 685 tracked files: `archive/` 7, `post-experiments-sweep.md` 1, `round2/` 3,
+  `round3/` 334, `round4/` 22, `round5/` 10, `round6/` 204, `round7/` 54, `round8/` 50.
+- One registration path lives there: `rounds/round6/claim-table-rules.md` (also pinned by
+  `scripts/experiments/frozen.json`).
+- 647 of the 685 files are named in gated spec folders or ledger records, which are never edited.
+- About 389 tracked files outside `rounds/` name a `rounds/` path (tests, tools, scripts, cmake, src). Code reads
+  `rounds/archive/autocreator-round1..5.md`, `rounds/round6/id-map.json` and `rounds/round8/round8-plan.md`
+  (`tools/ledger`), and the dated plan list of `bind` (named in one list by MG-1191).
+- 64 tracked files in tests, tools, scripts and cmake name research paths `docs/lab/round*` that RP-234 and RP-237
+  rename.
+- Research mirror: RP-237 moves research records to `docs/lab/history/` keeping each path below `docs/lab/`, with one
+  README and an unmovable list; RP-234 renames 48 research paths; RP-223 runs merge waves.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are readers of the engineering docs, the tools and tests that read old records, the reproducibility of
+recorded evidence, and research's renames that need engineering's readers repointed.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - One labelled history folder (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+A reader finds every movable engineering round record under one history folder with a README saying what each part is
+and why it is kept; `docs/lab/engineering/rounds/` keeps only unmovable files and a pointer README.
 
-[Describe this user journey in plain language]
+**Why this priority**: it is the owner's "one labelled history area"; live folders then carry no round names.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: every moved file has the same blob hash at its new path; the registration list is
+byte-identical; the pointer README names every file left behind with its reason.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the move table, **When** the move lands, **Then** each moved file's blob hash at its new path equals its
+   old blob hash, and `mg_ledger registration-unchanged --base <before>` passes.
+2. **Given** a file left in `rounds/`, **When** a reader opens the pointer README, **Then** the file is listed with its
+   reason (registration, hash pin with path).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Every live reader still resolves (Priority: P1)
 
-[Describe this user journey in plain language]
+Every tool, test, script, build file and living doc that named a moved path (engineering or research) names the new
+path, and the dangling-reader check finds 0 dangling readers.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: a missed reader breaks a build, a test or a record lookup.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the dangling-reader check passes on the change and fails on a planted dangling reader.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the change, **When** the dangling-reader check runs, **Then** it reports 0 dangling readers.
+2. **Given** a planted reader that names a missing `docs/lab` path, **When** the check runs, **Then** it fails and
+   names that reader.
+3. **Given** the ledger and bind lookups, **When** `mg_ledger validate`, `evidence` and `owner-review` run, **Then**
+   their outputs are identical to before.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Frozen citations still verifiable (Priority: P2)
 
-[Describe this user journey in plain language]
+A gated spec or ledger record that cites an old path still leads a reader to the file, through the path map, without
+editing the frozen record.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: frozen records must stay byte-identical and still be checkable.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: every old path cited in `specs/` or `.autonomy/` resolves through the path map to a file with
+the same blob hash.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** an old path cited by a gated spec, **When** it is looked up in the path map, **Then** it maps to an
+   existing file whose blob hash equals the blob at the old path in the base commit.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- `rounds/round6/claim-table-rules.md` (registration path, pinned by `frozen.json`): stays.
+- A file whose path and hash are recorded together (a manifest, a frozen list): stays, listed in the pointer README.
+- A file read by code: moves with its reader repointed in the same change, unless pinned.
+- Readers inside gated spec folders and ledger records: never edited; they resolve through the path map.
+- Research renames (RP-234, RP-237) not yet landed: the engineering repoint for them lands in the same gated change as
+  the research rename; until then those 64 readers are listed, not edited.
+- Holdout paths: never read, listed or moved.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: A move table MUST list every tracked file under `docs/lab/engineering/rounds/` with its decision
+  (`move` or `stay`), its new path, and for `stay` its reason (`registration`, `hash-pinned`).
+- **FR-002**: A file MUST stay when it is a registration path or when its path appears together with its hash in a
+  committed record; every other file MUST move.
+- **FR-003**: Moved files MUST go to one history folder with one README that says what each part is and why it is
+  kept; each move MUST keep the file's bytes (blob hash unchanged) and be done with history-preserving moves.
+- **FR-004**: Every move MUST be appended to `docs/lab/history-words/engineering-path-map.tsv` (`old_path new_path
+  MG-1195`).
+- **FR-005**: Every live reader (code, tests, scripts, build files, living docs) of a moved path MUST be repointed in
+  the same change; gated spec folders and ledger records MUST NOT be edited.
+- **FR-006**: `docs/lab/engineering/rounds/` MUST keep a pointer README listing every file that stays, with its
+  reason, and pointing to the history folder.
+- **FR-007**: The dangling-reader check (MG-1053 links plus MG-1006 docs-read trace) MUST report 0 dangling readers,
+  MUST resolve citations in frozen records through the path map, and MUST fail on a planted dangling `docs/lab`
+  reader; the planted case MUST be a registered test.
+- **FR-008**: The 64 engineering readers of research paths renamed by RP-234 and RP-237 MUST be repointed in the same
+  gated change as each research rename, using research's rename table.
+- **FR-009**: The registration list MUST stay byte-identical (`mg_ledger registration-unchanged` passes) and
+  `mg_ledger validate`, `evidence` and `owner-review` outputs MUST stay identical.
+- **FR-010**: No holdout path MUST be read, listed or moved.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Move row**: old path, decision, new path, reason, blob hash.
+- **Reader row**: reader path, line, old path, new path, kind (`code`, `test`, `script`, `build`, `living-doc`,
+  `frozen-citation`).
+- **Path-map row**: old path, new path, feature.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of moved files keep their blob hash; 0 registration paths changed.
+- **SC-002**: 0 dangling readers; the planted-reader test fails as expected (the test passes by seeing the failure).
+- **SC-003**: 100% of old paths cited by frozen records resolve through the path map.
+- **SC-004**: `validate`, `evidence` and `owner-review` outputs identical before and after.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-1184's inventory, MG-1186's path map, MG-1053's link check and MG-1006's docs-read trace exist; MG-1191 has
+  named the dated plan files in one list.
+- Research's rename tables for RP-234 and RP-237 are the source for FR-008; engineering never renames research files.
