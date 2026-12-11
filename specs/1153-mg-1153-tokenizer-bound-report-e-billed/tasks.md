@@ -10,14 +10,14 @@ freeze worktree, reserve-build binaries or MidiGenesis-out run folders. No provi
 
 ## Phase 1: Setup
 
-- [ ] T001 Compare the 14-column list in specs/1153-mg-1153-tokenizer-bound-report-e-billed/data-model.md with the usage and E fields specified by MG-1134 (its specs/ folder once it exists); record "same" or the differences in specs/1153-mg-1153-tokenizer-bound-report-e-billed/research.md D1, and edit data-model.md and contracts/token-bound.md before any parser code if names differ; if MG-1134 is not yet specified, record "MG-1134 unspecified, provisional list kept" and continue (plan, Dependencies)
-- [ ] T002 Create the fixture folder tests/evidence/token_bound/fixtures/ with prices.json (`mg.token_bound.prices/1`, `dated` 2026-12-01, input 15000000 and output 75000000 micro-USD per Mtok, allowed classes `input`, `cache_read`, `cache_write_5m`, `output`, allowed tiers `standard`/`none`, fee `web_search` 10000) and ended-lanes.tsv (header `lane<TAB>end_record_sha256`, lanes `L1` and `L2` with 64-lowercase-hex planted hashes); both formats exactly as in contracts/token-bound.md and data-model.md
+- [X] T001 Compare the 14-column list in specs/1153-mg-1153-tokenizer-bound-report-e-billed/data-model.md with the usage and E fields specified by MG-1134 (its specs/ folder once it exists); record "same" or the differences in specs/1153-mg-1153-tokenizer-bound-report-e-billed/research.md D1, and edit data-model.md and contracts/token-bound.md before any parser code if names differ; if MG-1134 is not yet specified, record "MG-1134 unspecified, provisional list kept" and continue (plan, Dependencies)
+- [X] T002 Create the fixture folder tests/evidence/token_bound/fixtures/ with prices.json (`mg.token_bound.prices/1`, `dated` 2026-12-01, input 15000000 and output 75000000 micro-USD per Mtok, allowed classes `input`, `cache_read`, `cache_write_5m`, `output`, allowed tiers `standard`/`none`, fee `web_search` 10000) and ended-lanes.tsv (header `lane<TAB>end_record_sha256`, lanes `L1` and `L2` with 64-lowercase-hex planted hashes); both formats exactly as in contracts/token-bound.md and data-model.md
 
 ## Phase 2: Foundational
 
-- [ ] T003 Add tools/evidence/token_bound.cpp with `Command tokenBoundCommand()` (name `token-bound`, options `--check`, `--in`, `--prices`, `--ended-lanes`, `--out`, `--json`), argument checks (exit 2 `evidence.usage.argument`, including a missing `--check`) and the forbidden-path refusal (exit 7 `token_bound.forbidden_path` when a lower-cased path contains `holdout`, `bin-root`, `freeze` or `reserve-build`, before any file is opened), per contracts/token-bound.md steps 1-2
-- [ ] T004 Register `tokenBoundCommand()` in tools/evidence/commands.cpp (`builtinCommands()`, comment `// MG-1153 (token_bound.cpp)`) and add token_bound.cpp to the mg_evidence sources in tools/evidence/CMakeLists.txt
-- [ ] T005 Add the test scaffolding in tests/evidence/CMakeLists.txt: `evidence.r8_token_bound` running tests/evidence/token_bound/check.cmake (PASS_REGULAR_EXPRESSION `r8_token_bound: OK`) and `evidence.r8_token_bound_refusals` running tests/evidence/token_bound/refusals.cmake (`r8_token_bound_refusals: OK`), label `evidence`, TIMEOUT 300, each with `-DEXE=$<TARGET_FILE:mg_evidence>`, `-DSRC` and its own `-DWORK` under `${CMAKE_BINARY_DIR}/evidence/`
+- [X] T003 Add tools/evidence/token_bound.cpp with `Command tokenBoundCommand()` (name `token-bound`, options `--check`, `--in`, `--prices`, `--ended-lanes`, `--out`, `--json`), argument checks (exit 2 `evidence.usage.argument`, including a missing `--check`) and the forbidden-path refusal (exit 7 `token_bound.forbidden_path` when a lower-cased path contains `holdout`, `bin-root`, `freeze` or `reserve-build`, before any file is opened), per contracts/token-bound.md steps 1-2
+- [X] T004 Register `tokenBoundCommand()` in tools/evidence/commands.cpp (`builtinCommands()`, comment `// MG-1153 (token_bound.cpp)`) and add token_bound.cpp to the mg_evidence sources in tools/evidence/CMakeLists.txt
+- [X] T005 Add the test scaffolding in tests/evidence/CMakeLists.txt: `evidence.r8_token_bound` running tests/evidence/token_bound/check.cmake (PASS_REGULAR_EXPRESSION `r8_token_bound: OK`) and `evidence.r8_token_bound_refusals` running tests/evidence/token_bound/refusals.cmake (`r8_token_bound_refusals: OK`), label `evidence`, TIMEOUT 300, each with `-DEXE=$<TARGET_FILE:mg_evidence>`, `-DSRC` and its own `-DWORK` under `${CMAKE_BINARY_DIR}/evidence/`
 
 **Checkpoint**: `mg_evidence --help` lists `token-bound`; the command refuses forbidden paths and missing options.
 
@@ -28,14 +28,14 @@ freeze worktree, reserve-build binaries or MidiGenesis-out run folders. No provi
 
 ### Tests for User Story 1
 
-- [ ] T006 [P] [US1] Write planted usage fixtures in tests/evidence/token_bound/fixtures/: pass.tsv (4 rows, every margin > 0, lane L1), one-fail.tsv (row `r03` with E one micro-USD under B_ue), tie.tsv (E = B_ue), cache-write-1h.tsv (non-zero `cache_write_1h`), size-tier.tsv (`size_tier` = `long_context`), fee.tsv (`fees` = `web_search:2`, E covers the fee exactly), no-usage.tsv (one compared row plus one row of all `-` usage, tier and fee fields), all-excluded.tsv (only `-` rows); header exactly the 14 columns of data-model.md in order, B_ue values computed by hand in a comment-free companion file expected-margins.txt
-- [ ] T007 [US1] Write tests/evidence/token_bound/check.cmake: run each T006 fixture and assert exit code and error code per quickstart.md (0 pass, tie, fee, no-usage; 7 `token_bound.row_fail` naming `r03` for one-fail; 7 `token_bound.class_unpriced` naming `cache_write_1h` and `size_tier=long_context`; 7 `token_bound.none_compared` for all-excluded), assert the per-row margins equal expected-margins.txt, and print `r8_token_bound: OK`; it must fail before T008-T010 exist
+- [X] T006 [P] [US1] Write planted usage fixtures in tests/evidence/token_bound/fixtures/: pass.tsv (4 rows, every margin > 0, lane L1), one-fail.tsv (row `r03` with E one micro-USD under B_ue), tie.tsv (E = B_ue), cache-write-1h.tsv (non-zero `cache_write_1h`), size-tier.tsv (`size_tier` = `long_context`), fee.tsv (`fees` = `web_search:2`, E covers the fee exactly), no-usage.tsv (one compared row plus one row of all `-` usage, tier and fee fields), all-excluded.tsv (only `-` rows); header exactly the 14 columns of data-model.md in order, B_ue values computed by hand in a comment-free companion file expected-margins.txt
+- [X] T007 [US1] Write tests/evidence/token_bound/check.cmake: run each T006 fixture and assert exit code and error code per quickstart.md (0 pass, tie, fee, no-usage; 7 `token_bound.row_fail` naming `r03` for one-fail; 7 `token_bound.class_unpriced` naming `cache_write_1h` and `size_tier=long_context`; 7 `token_bound.none_compared` for all-excluded), assert the per-row margins equal expected-margins.txt, and print `r8_token_bound: OK`; it must fail before T008-T010 exist
 
 ### Implementation for User Story 1
 
-- [ ] T008 [US1] In tools/evidence/token_bound.cpp parse prices.json strictly (`mg.token_bound.prices/1`; unknown or missing keys exit 7 `token_bound.prices_invalid`) and the ended-lanes list ("sha256 64 lowercase hex; duplicate lanes refused", exit 7 `token_bound.lanes_invalid`)
-- [ ] T009 [US1] In tools/evidence/token_bound.cpp parse usage rows per data-model.md ("decimal digits only; no sign, no point"; `request_id` "non-empty, unique in the file"; `fees` "`none`, `-` or `name:count;name:count`") and classify each row as compared or excluded (all usage, tier and fee fields `-`)
-- [ ] T010 [US1] In tools/evidence/token_bound.cpp implement check (i) (non-zero count of a class outside `allowed_usage_classes`, a tier value outside `allowed_tiers`, or an unknown fee name fails the row with the class named) and B_ue per contracts/token-bound.md (per-class ceil, checked uint64 multiply/add, signed checked margin), then exit 0 / 5 with `token_bound.row_fail`, `token_bound.class_unpriced` or `token_bound.none_compared`, listing every failing request id and reason in the message
+- [X] T008 [US1] In tools/evidence/token_bound.cpp parse prices.json strictly (`mg.token_bound.prices/1`; unknown or missing keys exit 7 `token_bound.prices_invalid`) and the ended-lanes list ("sha256 64 lowercase hex; duplicate lanes refused", exit 7 `token_bound.lanes_invalid`)
+- [X] T009 [US1] In tools/evidence/token_bound.cpp parse usage rows per data-model.md ("decimal digits only; no sign, no point"; `request_id` "non-empty, unique in the file"; `fees` "`none`, `-` or `name:count;name:count`") and classify each row as compared or excluded (all usage, tier and fee fields `-`)
+- [X] T010 [US1] In tools/evidence/token_bound.cpp implement check (i) (non-zero count of a class outside `allowed_usage_classes`, a tier value outside `allowed_tiers`, or an unknown fee name fails the row with the class named) and B_ue per contracts/token-bound.md (per-class ceil, checked uint64 multiply/add, signed checked margin), then exit 0 / 5 with `token_bound.row_fail`, `token_bound.class_unpriced` or `token_bound.none_compared`, listing every failing request id and reason in the message
 
 **Checkpoint**: `evidence.r8_token_bound` outcome cases pass (report content checked in US3).
 
@@ -46,12 +46,12 @@ freeze worktree, reserve-build binaries or MidiGenesis-out run folders. No provi
 
 ### Tests for User Story 2
 
-- [ ] T011 [P] [US2] Write refusal fixtures in tests/evidence/token_bound/fixtures/: extra-q10.tsv, extra-score.tsv, missing-column.tsv (no `cache_read`), unended-lane.tsv (lane `L9`), overflow.tsv (count 18446744073709551615 at a non-zero rate), negative.tsv, non-integer.tsv (`12.5`), empty.tsv (header only), duplicate-id.tsv, field-count.tsv, partial-usage.tsv (some usage fields `-`)
-- [ ] T012 [US2] Write tests/evidence/token_bound/refusals.cmake: each T011 fixture gives the exit code and error code of contracts/token-bound.md step 6-8 (7 `token_bound.extra_column` naming `q10`/`score`, 7 `token_bound.missing_column`, 7 `token_bound.lane_not_ended`, 7 `token_bound.overflow`, 7 `token_bound.bad_value`, 7 `token_bound.no_rows`, 7 `token_bound.partial_usage`), a missing `--check` exits 2, a `--in` path containing `holdout` exits 7 `token_bound.forbidden_path`, and no `--out` file exists after any refusal; print `r8_token_bound_refusals: OK`
+- [X] T011 [P] [US2] Write refusal fixtures in tests/evidence/token_bound/fixtures/: extra-q10.tsv, extra-score.tsv, missing-column.tsv (no `cache_read`), unended-lane.tsv (lane `L9`), overflow.tsv (count 18446744073709551615 at a non-zero rate), negative.tsv, non-integer.tsv (`12.5`), empty.tsv (header only), duplicate-id.tsv, field-count.tsv, partial-usage.tsv (some usage fields `-`)
+- [X] T012 [US2] Write tests/evidence/token_bound/refusals.cmake: each T011 fixture gives the exit code and error code of contracts/token-bound.md step 6-8 (7 `token_bound.extra_column` naming `q10`/`score`, 7 `token_bound.missing_column`, 7 `token_bound.lane_not_ended`, 7 `token_bound.overflow`, 7 `token_bound.bad_value`, 7 `token_bound.no_rows`, 7 `token_bound.partial_usage`), a missing `--check` exits 2, a `--in` path containing `holdout` exits 7 `token_bound.forbidden_path`, and no `--out` file exists after any refusal; print `r8_token_bound_refusals: OK`
 
 ### Implementation for User Story 2
 
-- [ ] T013 [US2] In tools/evidence/token_bound.cpp check the header against the exact 14-column list in order (extra column exit 7 `token_bound.extra_column`, missing exit 7 `token_bound.missing_column`, each naming the column) before reading any row, and refuse rows per contract step 7 (bad value, partial usage, duplicate id, field count, unended lane exit 7 `token_bound.lane_not_ended`) and overflow per step 8, with no report written on any refusal
+- [X] T013 [US2] In tools/evidence/token_bound.cpp check the header against the exact 14-column list in order (extra column exit 7 `token_bound.extra_column`, missing exit 7 `token_bound.missing_column`, each naming the column) before reading any row, and refuse rows per contract step 7 (bad value, partial usage, duplicate id, field count, unended lane exit 7 `token_bound.lane_not_ended`) and overflow per step 8, with no report written on any refusal
 
 **Checkpoint**: `evidence.r8_token_bound_refusals` passes.
 
@@ -60,15 +60,15 @@ freeze worktree, reserve-build binaries or MidiGenesis-out run folders. No provi
 **Goal**: deterministic report with label, field list, input hashes and bound versions; no writing option.
 **Independent Test**: report carries the label, field list, three input sha256 values and bound versions; reruns are byte-equal; `--help` shows no writing option other than `--out`.
 
-- [ ] T014 [P] [US3] Add tests/evidence/token_bound/fixtures/expected-pass.json (the canonical `mg.token_bound.report/1` for pass.tsv, written by hand from data-model.md) and extend tests/evidence/token_bound/check.cmake: the pass.tsv report equals expected-pass.json byte for byte, two runs give byte-equal reports, the report holds `label` "scale reference, not tuning", `field_list`, `inputs` with three sha256 values and base names only, and `bound_versions`; `mg_evidence token-bound --help` lists only the options of T003
-- [ ] T015 [US3] In tools/evidence/token_bound.cpp write the report per data-model.md (canonical JSON via canonjson.h, rows in input order, `min_margin`, `counts`, `result`, no timestamps, no absolute paths) on exit 0 and 5 only, and put `result`, `counts`, `min_margin` and the report sha256 in the `--json` envelope
+- [X] T014 [P] [US3] Add tests/evidence/token_bound/fixtures/expected-pass.json (the canonical `mg.token_bound.report/1` for pass.tsv, written by hand from data-model.md) and extend tests/evidence/token_bound/check.cmake: the pass.tsv report equals expected-pass.json byte for byte, two runs give byte-equal reports, the report holds `label` "scale reference, not tuning", `field_list`, `inputs` with three sha256 values and base names only, and `bound_versions`; `mg_evidence token-bound --help` lists only the options of T003
+- [X] T015 [US3] In tools/evidence/token_bound.cpp write the report per data-model.md (canonical JSON via canonjson.h, rows in input order, `min_margin`, `counts`, `result`, no timestamps, no absolute paths) on exit 0 and 5 only, and put `result`, `counts`, `min_margin` and the report sha256 in the `--json` envelope
 
 **Checkpoint**: both CTests pass; quickstart.md table holds.
 
 ## Phase 6: Polish and cross-cutting
 
 - [ ] T016 Run the targeted tests (cycle-time rule 2) through the test token: `ctest --preset agent-ninja-release -R "^evidence\.r8_token_bound|^evidence\.r7_skeleton$|^governance\.r7_evidence_no_qt$" --timeout 900` and `-R "^(governance|docs)\."`; record logs for the gate; repeat the T001 column comparison against MG-1134 and stop for a spec edit if it now differs
-- [ ] T017 Update specs/1153-mg-1153-tokenizer-bound-report-e-billed/quickstart.md if any fixture name or code changed during implementation
+- [X] T017 Update specs/1153-mg-1153-tokenizer-bound-report-e-billed/quickstart.md if any fixture name or code changed during implementation
 
 ## Dependencies
 
@@ -86,3 +86,12 @@ freeze worktree, reserve-build binaries or MidiGenesis-out run folders. No provi
 
 MVP = Phases 1-3 (bound check with exit 0/5). Then US2 refusals, then US3 report determinism. One commit per task
 group; the feature's own tests plus the targeted set before handing back.
+
+## Implement notes (2026-12-10, slot-1 group S2)
+
+- T007's text says "7 `token_bound.row_fail`"; the contract, the quickstart and the MG-1023 table (lead decision:
+  5 fail, 7 refusal) say 5. The test asserts 5 for `row_fail`, `class_unpriced` and `none_compared`, and 7 for every
+  input refusal.
+- The tests read error codes from the `--json` envelope (`"code": ...`). Without `--json`, the CLI prints only
+  `error: <message>` (MG-906 output rules).
+- T017: quickstart.md needed no change.
