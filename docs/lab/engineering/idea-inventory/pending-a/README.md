@@ -43,6 +43,13 @@ Not in scope of this pass, listed so nothing is lost: one a-row with spec no and
 (`claude-ledger-crosswalk-001.tsv:6`, E-IDEA-0001, MG-631); 16 rows bound `pending-codex-reread` in
 `claude-ledger-crosswalk-codex-015.tsv` (no verdicts yet).
 
+## Counts (Task 2, MG-293)
+
+One draft (`mg-293-amendment-draft.md`): fixed start state S0, a 12-step documented focus sequence, a completion condition,
+a step budget (proposed: at most 60 steps, at most 15 per hop, never more than the frozen count), and acceptance rows
+K-01..K-07 plus optional K-08, each with a passing and a planted failing fixture. MG-293 is passed, so by cycle-time
+rule 8 it lands as a new item citing MG-293 or as a case under R8F23-AC03 (MG-1076); no id allocated.
+
 ## Difference from the Codex counts
 
 Codex 11.7.69 cites 837 pending, 9 partial and 4 blocked (MG-876, MG-135). Those figures come from the research
