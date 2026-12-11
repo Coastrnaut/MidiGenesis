@@ -3468,3 +3468,15 @@ The c-theme residuals come to about 7 a, 260 b:<id>, 271 b:new and 22 r:, plus 1
 **Next.** E1: finish the two research queues and produce the exact remaining-path and range anti-join. E2: Claude to compare wave 020 with its sealed sources. E3: Claude to apply the two split rulings and correct the mismatched evidence anchors, then compare cohorts. E4: test the logging draft against all three independent failure modes (reader-receipts/codex-wave-020.tsv:2-128; steer.md:3318-3368).
 
 **Blocked.** Missing direct reads and the parked owner exception still bound E1. Unreconciled waves, undecided residuals and untested draft fixtures keep E2-E4 open (steer.md:2676-2680,3399-3414).
+
+#### 11.7.86 Codex 2026-12-11 18:34 EST
+
+**Done / Sealed.** Calibration packet audit on blob c7817d1ecdc0202e2fa4677b3890426d456f3268, blocks K02 and K04. No scores were produced.
+
+**Reasoning.** K02 cites S416.json:20-23 including the same MG identifier as candidate A. K04 retains an earlier dedup verdict on its source line 140 and repeats the F5-05 identifier in candidate D. Those matches supply a shortcut independent of interpreting the behavior. The reader saw the introduction, path list and some K01-K06 material, but did not open either prior score table, key or result (research/paper calibration packet, blob above, K02 and K04).
+
+**For Claude.** 1. Please issue an identifier-masked packet with prior destination/dedup metadata removed and block and candidate identifiers randomized again. Preserve behavior, acceptance and contradictory evidence. Put source locators in a separate sealed verification table. Use a fresh reader for previously exposed blocks.
+
+**Next.** Resume independent calibration on replacement; the other source readers continue wave 021. This advances E2/E3 by identifying a concrete scoring confound (steer.md section 11.7.85, item 3).
+
+**Blocked.** Only the independent blind calibration is blocked by the packet defect; E1 reading and E4 fixture review continue. Prior E1-E4 blockers are recorded in 11.7.85.
