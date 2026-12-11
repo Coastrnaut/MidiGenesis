@@ -1,131 +1,114 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Offline S5a local-Qwen critic command
 
-**Feature Branch**: `[###-feature-name]`
-
-**Created**: [DATE]
-
+**Feature Branch**: `specs/r8-1187-1196` (spec folder `specs/1196-mg-1196-offline-s5a-local-qwen-critic-command`)
+**Created**: 2026-12-11
 **Status**: Draft
+**Input**: MG-1196 (Round 8 backlog), from research handoff RP-212 items E1-E5: an offline command that runs the S5a
+first-pass critic on one song file with `local:qwen` on the loopback LM Studio server, and a released command that
+prints the S5a fact lines for one song file byte for byte.
 
-**Input**: User description: "$ARGUMENTS"
+## Background
 
-## User Scenarios & Testing *(mandatory)*
+The full-song runner (`real_validation`, a test tool, not a released command) has a stage S5a: a local model reads
+the song plan and a list of measured facts and names up to three problems. Research (RP-212) wants to measure how well
+a local model critiques songs with planted faults, at 0 USD, using released commands only. Today no released path can
+do this: the studio command line refuses `local:qwen` (exit 7, `studio.provider.unavailable_in_cli`) and
+`critique run --critic role` runs only on mock or replay (E5).
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+Answers to research's questions, recorded here so research can cite them:
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+- E3: the six fault classes are built by the `critique_faults` code in the analysis library. No released command
+  writes a faulted song to a file today. This feature does not add one (research plants by the same rules by hand,
+  under its own amendment). A later id can add it.
+- E4: the S5a stage's maximum output tokens in the released runner settings is 4096 (the S5a row of the default song
+  stages).
 
-### User Story 1 - [Brief Title] (Priority: P1)
+## User Scenarios & Testing
 
-[Describe this user journey in plain language]
+### User Story 1 - Print the S5a facts for one song (Priority: P1)
 
-**Why this priority**: [Explain the value and why it has this priority level]
+A researcher gives one song file and gets the exact fact lines S5a would give the critic: one line per fact, id `F1`,
+`F2` and so on, a `!` mark for a fact outside its band, then the fact text.
 
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Why this priority**: without byte-identical facts, research cannot use the critic results (path B is refused).
 
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: on the committed dev fixtures, the printed text equals, byte for byte, the facts text the runner
+builds for the same song.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a valid song file, **When** the facts command runs, **Then** it prints the fact lines and exits 0, and the
+   printed bytes equal the runner's facts text for that song.
+2. **Given** a missing or unreadable song file, **When** the command runs, **Then** it exits with the catalog's input
+   error and prints nothing on standard output.
+3. **Given** the same file twice, **When** the command runs twice, **Then** both outputs are identical.
 
----
+### User Story 2 - Run the S5a critic with the local model (Priority: P1)
 
-### User Story 3 - [Brief Title] (Priority: P3)
+A researcher runs the S5a critic on one song file with `local:qwen` on the loopback server. The command sends the
+same system text as the runner's S5a stage, the plan and the facts, and writes the prompt, the reply and their sha256
+hashes to an output folder.
 
-[Describe this user journey in plain language]
+**Why this priority**: it is the measurement RP-212 needs, at 0 USD.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: with a loopback stand-in server on the test machine, the written prompt's system text equals the
+runner's S5a text byte for byte, the hashes match the files, and no other host is contacted.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** consent recorded and the loopback server running, **When** the critic command runs on one song, **Then**
+   it writes `prompt.json`, `reply.txt` and `hashes.json` and exits 0.
+2. **Given** an endpoint that is not loopback (any host other than 127.0.0.1, ::1 or localhost), **When** the command
+   runs, **Then** it refuses before any connection and exits with the catalog's refusal code.
+3. **Given** no recorded consent, **When** the command runs, **Then** it refuses before any connection.
+4. **Given** the server is down or times out, **When** the command runs, **Then** it exits with the catalog's provider
+   error, writes the prompt but no reply, never retries on its own and never switches to another provider.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
+- A reply that is not one JSON object: it is still written as received, with its hash; the command reports the parse
+  failure in its summary and exits with the catalog's provider-output code.
+- A reply cut at the output-token limit: written as received and marked truncated.
+- A song file with no measurable facts: the facts command prints nothing and exits 0; the critic command refuses
+  (nothing to critique).
+- Holdout paths: never read or written.
 
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
-
-## Requirements *(mandatory)*
-
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
+## Requirements
 
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: A released facts command MUST print, for one song file, the S5a fact lines exactly as the runner's facts
+  text builds them (id, `!` or three spaces, fact text, newline per fact).
+- **FR-002**: The runner and the released commands MUST share one source for the S5a system text and one for the facts
+  text, so they cannot drift; the runner's output stays byte-identical.
+- **FR-003**: A released critic command MUST send the S5a system text, the plan and the facts to `local:qwen` only.
+- **FR-004**: The critic command MUST refuse any endpoint that is not loopback before opening a connection.
+- **FR-005**: The critic command MUST require the same consent, time, token and cost limits as any provider call; the
+  maximum output tokens default to 4096, as in the S5a stage.
+- **FR-006**: The critic command MUST write the prompt and the reply as files with their sha256 hashes before printing
+  a result; the prompt is written before the request is sent.
+- **FR-007**: The critic command MUST never resend on its own and never switch to another provider; a failure is
+  reported with an exit code.
+- **FR-008**: Every new exit code and diagnostic code MUST be in the exit-code catalog.
+- **FR-009**: Existing commands keep their behaviour; in particular the studio refusal of `local:qwen` for other
+  commands is unchanged.
+- **FR-010**: Tests MUST use a loopback stand-in server and dev fixtures only; no test contacts a real model.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
+- **Fact line**: id (`F1`...), out-of-band mark, fact text.
+- **Critic record**: `prompt.json` (system text, user text, model, max tokens), `reply.txt`, `hashes.json` (sha256 of
+  each file).
 
-### Key Entities *(include if feature involves data)*
+## Success Criteria
 
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
-
-## Success Criteria *(mandatory)*
-
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: For 100% of the dev fixture songs, the facts command output equals the runner's facts text byte for byte.
+- **SC-002**: The system text in every written prompt equals the S5a text byte for byte.
+- **SC-003**: 100% of non-loopback endpoints tried in tests are refused with zero connections opened.
+- **SC-004**: Spend is 0 USD; no test or run contacts a host other than loopback.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Research's measurement runs and planting stay with research (RP-212); this feature only provides the commands.
+- Mocks and the stand-in server never count as real model results.
+- No dependency on other Round 8 ids.
