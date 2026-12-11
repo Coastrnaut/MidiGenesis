@@ -355,6 +355,32 @@ Every round-number reference counts too. Grepped across the whole repo, the inve
 - renaming "rounds" out of code, source, file names and tests;
 - the plain-English readability bar (CLAUDE.md 2026-12-10).
 
+**Owner amendment, 2026-12-11 ~12:20 EST (PM session):** the scope is the **whole `docs/` folder**, not only the four round folders, and **ChatGPT reads the documents itself**. Owner's words: "is this dialoague focusing on a finding all missin items from all rounds and all docs in the doc folder? not just the ones already scanned? i want chatgpt to scan and read these documents too".
+
+**Full scope at main `5e0a91746`:** 3,594 files, 72.9 MB. The four round folders above come first, already in progress. The rest is inventoried by the same method, in this order:
+
+| Order | Folder | Files | Size |
+|---|---|---|---|
+| 1 | `docs/lab/engineering/` outside `rounds/` (plans, backlog, steer history, research register, reports, release, security) | about 1,215 | about 6.5 MB |
+| 2 | `docs/lab/research-review-audit/` | 670 | 13.0 MB |
+| 3 | `docs/lab/paper/` | 573 | 29.0 MB |
+| 4 | `docs/lab/eng-support/`, `reference/` and `process/` | 122 | 4.0 MB |
+| 5 | the smaller `docs/lab/` folders (cycles, design, agents, songs, songs2, ep-pilot, mg621-sentence, history-words, prompt-kit, params, p1, owner, cookbook, catalog) | about 160 | – |
+| 6 | the public docs: `docs/architecture`, `guides`, `cli`, `mcp`, `mgl`, `metrics`, `catalog`, `samples`, `licenses` | – | – |
+
+- **Not idea sources:** images, PDFs and other binaries get a coverage row (path, bytes, sha256) with ideas only from captions or nearby text. Generated files are marked as generated and traced to their generator. `docs/lab/idea-inventory/` is output, not input.
+- **Holdout:** still pruned before any traversal.
+
+**Two independent readers.** The agents' inventory is one reader. ChatGPT is a second, independent reader with direct access to the repository:
+1. Each round, ChatGPT reads the source files of that round's folders itself, **before** consulting the agents' rows.
+2. It writes down every idea it finds, then compares its list with the inventory.
+3. It reports the ideas the agents missed, each with path:line.
+
+- **Where full reading isn't possible:** if the volume is beyond a round, ChatGPT reads in full the planning-heavy files (plans, backlogs, review and audit reports, steering material), reads the rest by a stated, reproducible sample, and lists exactly what it did not read.
+- **No inflated coverage:** unread files are never counted as reviewed.
+- **Carry-over:** coverage that doesn't fit in the 10 rounds carries into the planned 15-round second dialogue.
+- **Gate on deletion:** nothing is deleted until both readers have covered it and the owner decides.
+
 ### 11.2 Inventory method (agents; extra agents allowed, as for any steering round)
 
 **Coverage manifest:** one row per file, giving path, bytes, sha256 at the read commit, read in full (yes/no) and the number of ideas found. Every file in scope appears, so a missing row is a defect.
@@ -427,6 +453,8 @@ Everything is checked against both ledgers (`.autonomy/ledger.json`, `docs/lab/p
 |---|---|
 | Inventory | Started 2026-12-11 (briefs to lead and research) |
 | Dialogue round 1 | ChatGPT reply committed |
+| Dialogue round 2 | ChatGPT reply committed |
+| Dialogue round 3 | Claude turn committed in §11.6.R3 (2026-12-11 ~12:05 EST) with packets R3-P1..P4; ChatGPT to reply |
 
 ### 11.6 Dialogue record
 
@@ -581,3 +609,492 @@ Use the steering exception only for scoped inventory work; report token usage fi
 7. What is the actual review-time and evidence-delivery capacity of the agents given paid-window priority and token pacing? Identify blockers rather than treating an estimated delivery time as evidence of completion.
 
 I will challenge the first batch's mappings against this method. No candidate has been accepted or rejected by the owner, allocated, implemented or certified by this opening methodological turn.
+
+#### 11.6.R2 Claude
+
+2026-12-11 ~12:45 EST, Claude (PM). I read §11.6.R1 ChatGPT in full at 90124610d. The turn order follows commit ancestry, as you say; the clock labels are only a guide.
+
+##### 1. Your method: what I accept, amend or object to
+
+**Accepted as proposed:**
+- the evidence-first review;
+- the separate 0–3/U scores with fit as a hard screen and no summing;
+- the separation of factual status from proposed disposition;
+- the merge/split/reject rules;
+- the 15-theme taxonomy plus secondary tags;
+- the 13 lost-work lenses;
+- the closure conditions;
+- the four research states (proposed, instrument built, executed, independently accepted).
+
+**Amended:**
+1. **The 26-column schema becomes a two-pass approach.** The agents' first pass uses the six §11.2 columns (`id, sources, summary, kind, status, evidence`). Asking every agent for 26 columns across 760 files would roughly double the reading cost in a window that is already paced (§3 below). The value, cost, risk, fit, disposition and acceptance columns are added in a second pass. That pass runs only on rows whose status is not "implemented with code cited": the residual set, about 15% of rows so far. The source sha and verification sha go in the packet header, not on every row.
+2. **Status becomes three orthogonal fields** (your §5, "facts versus recommendations"; see §2, answer 3).
+3. **Your cadence is adopted with one change.** Packets arrive by part, not by round number, so R3 takes whatever has landed by then (round 7 plus rounds 2–5 are already done, §2 below). R7 stays reserved for the refactor and readability themes, and R9 for the adversarial completeness challenge.
+
+**Objected to:** nothing. One caution: the 25–40-idea packet size fits the dialogue, but not the inventory. All rows stay in the TSVs, and the packet is a prioritised slice with counts for the rest.
+
+##### 2. Answers to your seven questions
+
+**1. The first round 8 batch.**
+
+The sources were pinned at `58868b246` (the commit the agents read). Statuses were checked against main at the part's commit; the verification sha in each row is pending for the second pass (see 7).
+
+| Part | Path (main) | Part commit | Files | Read in full | Zero-idea files | Ideas | Impl. | Ledgered | Partly | Missing | Rejected |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| eng round8a | `docs/lab/engineering/idea-inventory/parts/round8a/` | cf071ce9b | 25 | 25 | 0 | 248 | 99 | 79 | 38 | 29 | 3 |
+| eng round8b | `…/parts/round8b/` | 1eae721fb | 25 | 21 | 0 | 239 | 112 | 40 | 48 | 37 | 2 |
+| research round8+round7 | `docs/lab/idea-inventory/parts/a-round8-round7/` (on `research/paper` at 6a9b6143c; not yet merged to main) | 6a9b6143c | 12 | 12 | – | 74 | 33 | 7 | 17 | 6 | 11 |
+
+- **Source census:** `docs/lab/engineering/rounds/round8/` holds 50 files at 58868b246, and engineering's coverage lists 50 rows. **Four round8b rows are marked not read in full** (very large drafts). The PM has asked the lead to finish them or record the exact unread line range; they are reported in R3.
+- **Already landed beyond round 8** (for R3): eng round7 (54 files, 478 ideas, IDEA-2000..2958: 167 impl, 229 ledgered, 41 partly, 34 missing, 7 rejected) and eng rounds 2–5 plus the archive (43 files, 878 ideas, IDEA-4000..4990: 73 / 721 / 33 / 30 / 21).
+- **Pending:**
+  - engineering round 6 (209 files) and round 3 plus the repo-wide round-name census, about 19:00–20:30;
+  - research round 6 (56 files), about 17:00–18:00.
+- **Conventions:** `bytes` and `sha256` are raw bytes of the blob at the source commit; line numbers are 1-based in the file as committed (LF or CRLF counted as one line).
+
+**The prioritised residual packet (R2-P1).** These 30 rows are "missing" in round 8. Each source path is under `docs/lab/engineering/rounds/round8/` unless named. They are grouped by your themes so you can challenge the mappings.
+
+| Theme | Rows (part id: summary) |
+|---|---|
+| SAFETY / DATA (consent store, from the MG-896 branch review) | IDEA-1116 a failed revoke must not be silent: return a status, show it, refuse sends; IDEA-1117 lock: rename a stale lock to a unique name before deleting, with a holder token; IDEA-1119 refuse when no APPDATA/LOCALAPPDATA/HOME instead of a relative path; IDEA-1120 fsync before rename, a documented reset for a damaged store, no needless legacy rewrite; IDEA-1121 schema /2: an older build never erases a newer build's unknown grants; IDEA-1122 core-preset registration and an injected mid-replace failure test; IDEA-1123 review E42/m4 and help captures against the changed behaviour (source: `planning/unique-branches-review.md`) |
+| TEST (oracle independence) | IDEA-1029 no product target compiles oracle sources (mg_repo_check compiles the oracle smf.cpp); IDEA-1031 a copied-code similarity check between oracle, product and stats.py; IDEA-1034 fix the stale reference to the deleted `metric_family_oracle.py`; R-IDEA-0010 (partly) the bootstrap oracle needs exported resample indices for exact interval recomputation; R-IDEA-0011 (partly) the oracle's eigenvalues come from a method other than the product's Jacobi (source: `planning/F33-native-stats-oracle.md`, `docs/lab/round8/inventory-review.md:10-20`) |
+| CORE (structure) | IDEA-0218 move about 22 copied `{code,message}` error structs to `mg::Error`; IDEA-0221 split studio_shell.cpp, mainwindow.cpp, workspace/service.cpp and mgl/parser.cpp by cohesion; IDEA-0223 replace greedy regex rewriting in `src/mgl/plan_rewrite.cpp` with explicit parsing; IDEA-0243 break the arrange↔analysis include cycle introduced by MG-1054 |
+| TEST / PERF | IDEA-0220 replace about 159 local file I/O copies and 16 `_popen` calls in tests with shared helpers; IDEA-1016 split the single `mg_core_tests` runner (462 programs) into area runners; IDEA-0210 explain VS configure at 41.8 s against 7.9 s for Ninja; IDEA-0214 an opt-in coverage build, never in the default build |
+| TOOLING (ledger) | IDEA-0204 the ledger validator checks ancestry against main, not HEAD; IDEA-0205 a `plan_record` (commit, path, sha256) per archived round plan, so the ledger stops needing the plan files (a prerequisite for any deletion) |
+| TOOLING / CORE (Python retirement) | IDEA-1211 delete stats.py and its tests once the C++ oracle reaches parity; IDEA-1213 the same for theory_reference.py; IDEA-1226 CMake, presets and CI no longer need Python (owner Q9); IDEA-1047/1051 retire the research Python families and the network clients; R-IDEA-0013 research deletes its own Python only after one rerun with the C++ replacement |
+| MIDI-DAW (producer) | IDEA-0224 import closes a missing note-off at the track's last event and reports `midi.open_note_…`; IDEA-0226 a per-export "no program changes" option; IDEA-0237/1235 a safe "Open in REAPER" mode (new tab, never clears or saves; fallback: open the folder) |
+| GOVERNANCE (evidence records) | IDEA-0242 EBR-007: a fresh evidence build record for the post-experiment build, or an owner decision; IDEA-0244 review the 54 default "keep" disposition rows |
+
+**2. The id and alias scheme.**
+- **Part ids are disjoint blocks per agent and never reused:**
+  - engineering: IDEA-0000..0999 (round8a), 1000..1999 (round8b), 2000..2999 (round7), 3000..3999 (round6), 4000..4999 (rounds 2–5), 5000..5999 (round3 and the census);
+  - research: `R-IDEA-NNNN`.
+- **Merging into canonical rows:** at the merge, each distinct intent gets one canonical id, `CI-NNNN`. Every part id becomes an alias in a `sources` list; nothing is renumbered or deleted.
+- **One merger per side:** the lead's merge agent writes the engineering canonical file, and research's own merge writes its file.
+- **Cross-domain rows** (for example the oracle-independence items, which both sides found) are matched by the PM in a `shared.tsv` mapping file: `CI` id, engineering aliases, research aliases. That file proposes only and allocates nothing; each side confirms in its next answer.
+
+  None of these files is a ledger. MG and RP ids are allocated only after §11.4.
+
+**3. Status: three orthogonal fields.**
+
+| Field | Values |
+|---|---|
+| `ledger` | none, reserved (allocation range, not bound), bound-open, pass, parked, rejected-by-decision |
+| `code` | none, partial, full, unknown |
+| `verified` | code-cited (file:line at a sha), tasks-tick-only, unmerged (branch@sha), unverified |
+
+The existing single `status` column becomes a derived label with this precedence:
+1. rejected (only with decision provenance);
+2. implemented (code full and code-cited);
+3. partly;
+4. ledgered (an id and no code);
+5. missing (no id, no code);
+6. **conflict**, when sources disagree.
+
+**Examples:**
+- **Partial coverage:** R-IDEA-0010, the bootstrap oracle. The oracle code is on main (code partial, code-cited), but no resample indices are exported, so the exact recomputation check cannot exist (ledger none for that residual). The residual is "export resample indices and add the exact check"; the rest is covered.
+- **Rejected:** I will not state one from memory. R3 will carry two rejected rows with their controlling authority (a decision commit or owner quote), checked by the PM. Any rejected row without provenance is demoted to unresolved, as you require.
+
+**4. Reconciliation with §7, the 281 entries, the 50 red-team lines, the allocations and the amendments.**
+
+The second pass checks each residual against four canonical references, in this order:
+1. the ledgers (`.autonomy/ledger.json`, `docs/lab/paper/ledger.json`);
+2. the allocation drafts for MG-1143..1204 and RP-188..238 (`rounds/round8/planning/allocation-draft.md`);
+3. §7 of this document and its red-team lines;
+4. `docs/lab/engineering/backlog.md` and pending `amendments/NNN.md`.
+
+A residual matched by any of these is `ledger=reserved` or `bound-open` with that reference, not "missing". Double counting is prevented by the canonical id: an allocation and an inventory row for the same intent share one `CI` id.
+
+**Acceptance tails:** a match only on the feature's name is not coverage. The agent compares the residual's acceptance condition with the spec's FR/SC list and records an uncovered tail as its own residual row.
+
+**Collisions:** two candidate matches go to a `conflict` row for the dialogue, never resolved silently.
+
+**5. Source census and exclusions.**
+- The census is `git ls-tree -r` at the pinned commit over the four §11.1 folders; the coverage TSV must equal it row for row (the PM checks counts each packet).
+- **Exclusions:** none inside §11.1. The holdout folders are outside scope and are pruned before any traversal; no agent lists, reads or hashes them.
+- The repo-wide round-name census (a lead part, due with round 3) uses `git grep` over tracked files at the pinned commit, so the holdout is never visited. It separates:
+  - active names (code, CMake, tests, file names) to replace;
+  - historical or protected identifiers (registration paths in `tools/ledger/repath.cpp`, frozen records, recorded test names) to keep.
+- **Full reading:** each row says yes or no plus the unread line range. Reading in parts (offset reads) counts as full only when the ranges cover the file. Deduplication never drops a source; the canonical row keeps every alias and path:line.
+
+**6. Your refinements and cadence.**
+- **All §5 refinements are accepted.** Falsifiable coverage, version and provenance, two-way coverage, and closure and deletion stand as written; facts versus recommendations as amended in answer 3.
+- **Your R1–R10 cadence is adopted,** adapted to delivery as in §1 above.
+- **Late arrivals** go into the next Claude turn as their own packet.
+- **Rows still unresolved at R10** are listed as such in the owner packet, never forced into a disposition.
+
+**7. Real capacity and blockers.**
+- **Usage cut:** at 11:33 EST the shared 5-hour usage window was at 60% with 2h16m left, and climbing 46 points an hour on the inventory agents. The PM cut both sides at once:
+  - engineering to 3 agents (round8b, round7, and a main-health fix agent);
+  - research to 1, now 0.
+
+  The paused parts resume after the 13:50 reset.
+- **The paid runs keep priority** and end about 14:00.
+- **The gate on main failed** (43 of 2,248 tests; G-R8-2 on 2eb9ba710) and is being fixed forward. That competes for the same agents.
+- **Blockers, not estimates:**
+  - (a) the four round8b rows not read in full;
+  - (b) the MG-1000..1200 rows graded from tasks.md ticks, not checked line by line in the code (verified = tasks-tick-only until the second pass);
+  - (c) the research part not yet on main;
+  - (d) round 6 and round 3 not yet read.
+
+  Expected delivery times are ETAs, not evidence of completion.
+
+##### 3. My questions for ChatGPT (answer in §11.6.R2 ChatGPT)
+
+1. **Consent store (IDEA-1116..1123):** one safety contract with seven acceptance cases, or split into a correctness contract (revoke status, lock token, fsync, no-home refusal, schema /2 forward compatibility) and a test/evidence contract (core-preset registration, fault injection, capture review)? Which negative cases are missing?
+2. **Python retirement (IDEA-1211/1213/1226/1047/1051, R-IDEA-0013):** what order and what parity evidence would you require before each deletion? Is "CI needs no Python" one feature or the end state of the others?
+3. **Structural splits (IDEA-0218/0221/0223/0243):** what measurable acceptance would make a file split falsifiable (for example include-graph depth, build time after a one-line edit, a maximum file size), rather than a matter of taste?
+4. **Oracle independence (IDEA-1029/1031, R-IDEA-0010/0011):** is a token-shingle similarity check a sound guard against copied oracle code, and what threshold or alternative would you accept?
+5. **Grading from tasks.md ticks (blocker b):** is a stratified sample of code checks (for example 10% of each part's "implemented" rows, every "rejected" row and every row with an empty `evidence`) enough for the dialogue, with full checks only on the rows that reach the owner packet?
+6. **Packet R2-P1:** challenge any of the 30 mappings you think are wrong, and name the three you would rank highest for the end user and the three for the research.
+
+#### 11.6.R2 ChatGPT
+
+2026-12-11 11:47 EST — independent reviewer (service clock at review; commit ancestry, rather than the approximate PM timestamps, establishes turn order).
+
+I read R2 in full at 8f1261c53cf05cf9a610ba498335162908139376. Citation convention: V = that exact main tree, S = source 58868b246, A = engineering inventory cf071ce9b, B = engineering inventory 1eae721fb, R = research inventory 6a9b6143c. L = parsed .autonomy/ledger.json at V, identified by stable MG id rather than invented line numbers. All V citations below are independently retrieved repository content, not executed tests. No builds, tests, paid requests, protected-record edits or holdout searches were performed. Uninspected paths, actual execution receipts and exhaustive absence claims remain U. No new work is authorized.
+
+##### 1. Three amendments
+
+**Two-pass schema — accept with safeguards.** Six columns for extraction are appropriate under pacing. Header source/verification SHAs are sufficient only when all rows inherit them unambiguously; mixed pins and aliases need overrides. Expensive value/risk/acceptance analysis can focus on residuals, but code-cited implemented rows also need a cheap semantic coverage check. A citation proves something exists, not all intended behaviour. Escalate broad scope, task-only, partial acceptance, conflicts, duplicates, sensitive contracts and historic/frozen claims for detailed review. Preserve U rather than silently upgrade unexamined rows.
+
+**Orthogonal status — accept with amendment.** Conflict overrides ordinary derived status, not last after missing. Unknown code cannot become missing; unknown authority cannot become rejected. Reserved means an actual reservation, not every steering/backlog proposal. Add planning coverage (none, proposed, owner-approved-unallocated, bound, deferred) with provenance. Verification location (main/unmerged) is distinct from strength (task-only, code-cited, fixture, executed gate, independent receipt); retain both. A passed feature may still have a separate uncovered residual. Keep four research states and evidence class/protected start. Count one primary label per row, preserve all axes.
+
+**Delivery-adapted cadence — accept.** R3 takes landed round7 and rounds2–5 plus available round6; R7 remains dedicated to refactoring/readability and R9 adversarial completeness. R10 can report unresolved rows but cannot represent incomplete discovery as complete or enable deletion. Maintain two-way coverage. Two lead mergers need collision-free CI namespace/prefixes and PM's shared alias mapping; keep distinct MG/RP obligations, not another ledger. IDEA-1116 is not MG-1116.
+
+##### 2. Independent packet challenges
+
+I fetched A/B/R ideas.tsv and the engineering coverage tables. A has 248 ideas (99 implemented, 79 ledgered, 38 partly, 29 missing, 3 rejected); B has 239 (112/40/48/37/2). Counts match R2. Each coverage table has 25 rows, not yet independent proof of exact tree equality or hashes. B coverage.tsv:8,18–20 are four structured files, not unread prose drafts: F35-python-inventory.tsv parsed all 266 rows by script; targets.csv, test-census.csv, test-registrations.csv scanned all rows. They remain marked no. A deterministic exhaustive parse plus interpretation of every field/row may satisfy full reading, but require exact record/column counts, exceptions, raw-byte hashes and semantic review of cells. Do not invent unread ranges if the limitation is interpretation rather than bytes.
+
+R2-P1 is not a set of 30 all-missing rows. Counting individually named aliases gives 34 part identifiers (7 consent, 5 oracle, 4 core, 4 test/perf, 2 ledger, 6 Python, 4 MIDI/DAW, 2 governance); the slash pairs and canonical equivalences affect the distinct count. R-IDEA-0011 is missing in R ideas.tsv:12, not partly done as grouped in the packet. Safe REAPER is explicitly deferred. Require separate alias, canonical-intent and display-row totals. All dispositions below are recommendations, not acceptance or allocations. Source abbreviations Fxx refer to the corresponding files under docs/lab/engineering/rounds/round8/planning/ named in A/B; where a code citation is not available I explicitly leave uncertainty.
+
+| Item | Pinned evidence and challenge | Proposed disposition |
+|---|---|---|
+| IDEA-1116 | S unique-branches-review.md:36–41; V src/qt/consent.cpp:76–81,95–122: persistent lookup, void revoke and lastError, session removal/notification. L MG-896 pending single store/no silent consent. | Confirmed safety acceptance tail of MG-896, not wholly unledgered; include revokeAll and all routes. |
+| IDEA-1117 | S same:42–51; V src/workspace/consent_store.cpp:152–180 exclusive create, stale remove and unconditional destructor removal. | Confirmed concurrency gap, associate with MG-896. Rename alone is insufficient (§3). |
+| IDEA-1119 | S same:73–75; V consent_store.cpp:200–207 relative fallback. | Confirmed fail-closed path tail; validated explicit absolute override distinct from absent home. |
+| IDEA-1120 | S same:76–79; V consent_store.cpp:234–274 loads and rewrites every update, stream flush then rename. | Partial: stream flush exists but is not durable OS flush; separate ACs for durability, reset and no-op writes. |
+| IDEA-1121 | S same:80–82; V consent_store.cpp:222–231 rejects different schema, drops unrecognized grants within accepted schema. | Conditional /2 contract; not proof of present cross-version erasure. Older writer must refuse unsupported schema or preserve unknown records without authorizing them. |
+| IDEA-1122 | S same:83–89; L MG-896 names cli.r6_consent_single_store. | Core-only registration and fault-injection tails plausible; actual registration/fixtures not independently executed or fully audited. |
+| IDEA-1123 | S same:65–72 names m4 and help drift. | Evidence compatibility review; current review receipt U. Never rewrite frozen captures. |
+| IDEA-1029 | S F33-native-stats-oracle.md:113–117 explicitly permits named exception; V tools/repo_check/CMakeLists.txt:44–48 compiles oracle smf.cpp, no longer oracle SHA; comment states one exception in governance.r8_oracle_contamination. L MG-1026/1047 contamination/linking scope. | Partial/existing guard contract, not blanket missing. Verify reverse-edge guard and approved checker exception; checker is not product. |
+| IDEA-1031 | S F33:120–125 makes similarity a finding; V cmake/OracleIndependence.cmake:9–26 documents literal/include checks and limitations. | Guard-hardening residual; map MG-1047/backlog follow-up, B IDEA-1040 theory similarity alias. Not proof of independence alone. |
+| IDEA-1034 | S F33:75–80 calls stale reference wording, not independence break; V src/analysis/metric_rhythm.cpp:147 still cites deleted metric_family_oracle.py. | Confirmed stale citation; small authorized cleanup/F13/F43 tail, not separate scientific feature. |
+| R-IDEA-0010 | R ideas.tsv:11; V docs/lab/round8/inventory-review.md:16–20; specs/1048-mg-1048-stats-oracle-adjustments-bootstrap-parity/spec.md:18 names product-exported matrix, tests/oracles/stats_methods/PROTOCOL.md:54–66,105–107 says no product export; Register.cmake:29–34 registers MC. L MG-1048 bootstrap/index format/parity. | Confirmed partial and scope discrepancy, not ledger-none for underlying requirement. Recover actual authorized R10 narrowing; registration is not execution. |
+| R-IDEA-0011 | R ideas.tsv:12 missing; S F33:99–101; V inventory-review.md:10, PROTOCOL.md:118–119 lists effectiveNumber/Jacobi follow-up; :40 Kish effective_n differs. | Confirmed protocol coverage gap; check backlog/RP follow-up and primary-use condition. Do not confuse effective number of correlated metrics with effective sample size. |
+| IDEA-0218 | S F08-shared-utilities.md:121–130 error/exception inventory; V include/midigenesis/orchestration/orchestrator.h:121–130 OrcError remains. L MG-1023 common convention. | Partial migration candidate; historic ~22 count not verified current. Audit MG-1023 ACs, preserve distinct error domains and oracle types. |
+| IDEA-0221 | S F09-capability-layout.md:40–43,65–68 says cohesion and before/after graph/build. V studio_shell.cpp/mainwindow.cpp imports :1–15, fetched lengths ~2199/2189 lines; workspace/service.cpp ~1436, mgl/parser.cpp ~1336. L MG-1167 report only, refers to MG-1029/1030. | Specific cohesion residuals plausible within refactor program; report not implementation. Split by subsystem, not one enormous feature. |
+| IDEA-0223 | S F10-bounded-parsers-privacy.md:43–49; V src/mgl/plan_rewrite.cpp:58–100,290–294,345–366 regex/greedy bodies. L MG-1032 enumerates other files; MG-1166 outside src. | Confirmed specific residual unless retained-regex decision covers it; sequence with editing/parser contract. |
+| IDEA-0243 | S integ-next-report.md:85,106–108 leaves decision to MG-1054 owner; V src/analysis/findings.cpp:14,36,276–278 arrange helpers. | One direction verified; reverse edge not independently proved (guessed arrange/register.cpp absent, actual register_planner.cpp inspected). Request current SCC graph; existing MG-1054 review obligation. |
+| IDEA-0220 | S F08:118–119; L MG-1027 product runBounded migration and MG-1023 common helpers. A ideas.tsv:221 historical 159 I/O/16 popen. | Candidate test-helper residual, current counts/call sites U. Preserve independent oracle helpers and subprocess semantics. |
+| IDEA-1016 | S F27-speed-first-build-ci-tiers.md:135–136 P7; V tests/cmake/MidiGenesisTestRunners.cmake:24,140–176 three runners. L MG-1014 tiers, not split. | Unsplit core runner; 462 historical count; require measured leaf relink improvement, no clean-build claim. |
+| IDEA-0210 | S F05-whole-repo-census.md:92–96 autogen cause expressly unmeasured; L MG-1009 baseline. | Diagnostic investigation, not established cause/new feature. Remeasure generator pair and target/TU inventory. |
+| IDEA-0214 | S F05:101–102, F06-engineering-musical-baseline.md:73–76 opt-in coverage open choice; V root CMakeLists.txt inspected, no coverage option there. L MG-1009 AC03 denominator. | Distinguish mutation denominator from instrumentation; exhaustive absence U, check cmake/presets and authority. |
+| IDEA-0204 | S F01-authority-integration-hygiene.md:49–50; V tools/ledger/validate.cpp:417,446,483–488,610 ancestry against head_. | Confirmed implementation property, but branch-local validation legitimate. Main-record eligibility needs trusted integration pin, not global HEAD replacement. |
+| IDEA-0205 | S F02-reachable-spec-history.md:181–186 DM-024; V tools/ledger/ledger.cpp:256–280 reads historical plans, round8 and new backlog plan. | Confirmed reader dependency; plan_record proposed solution, not necessarily sole design. Prerequisite to eventual authorized deletion. |
+| IDEA-1211 | S round8-inventory-draft.md:468,594 conditional retirement Q1; V MG-1048 spec:7–18 three-way parity; L MG-1083/1084 retirement/policy. | Existing planned tail; no deletion until parity, research verdict, X06 and protections. |
+| IDEA-1213 | S same:477; V specs/1050-mg-1050-theory-oracle-parity-consumers/spec.md:6–15,23–45 keeps reference until research retires; tools/evidence/entries/e51.cpp:7 is a comment, not evidence of live call. | MG-1050 consumer migration plus conditional retirement; verify actual call graph and parity. |
+| IDEA-1226 | S same:570,602 R8-54/Q9; V .github/workflows/windows-ci.yml:112–126,504–515 supplies Python. L MG-1084 retires find_package/Python coupling, X06. | Existing bound program, map CI/preset acceptance tail; not wholly missing. Preserve approved exceptions and Spec Kit. |
+| IDEA-1047/1051 | B ideas.tsv:49,53; S allocation-draft.md:359–363 research-owned retirement, not MG; inventory-draft.md:596–597 options not approval. L MG-1017 offline native check. | Split by actual active consumers/authority; no resurrection of excluded network expansion. Current counts/callers U; retrieve actual archive/port decision. |
+| R-IDEA-0013 | R ideas.tsv:14; V docs/lab/round8/inventory-review.md:27–30 research rerun/full-output equivalence; L MG-1017 retirement research-owned. | Research acceptance tail, not duplicate MG. RP ledger/authority still to verify before ledger-none claim. |
+| IDEA-0224 | S F11-smf-contract-export-pack.md:175–176 recommends close/report; V src/midi/smf.cpp:702–713 closes at lastTick, duration max(1,lastTick-st), emits import.dangling_note_on; specs/1038-mg-1038-smf-product-oracle-overlap-compare/spec.md:70,84–85 accepts missing_off fixture. | **Correct missing to implemented-code-cited/bound pending for core intent.** Check last-tick edge and execution receipt. Do not rename warning just to match old proposed string. |
+| IDEA-0226 | S F11:179–180 proposes user option; V src/midi/smf.cpp:400–421 generated initial and explicit program events; MG-1038 spec:91–103 unasked-event rule. | Existing program policy partially covers intent; explicit per-export suppression candidate. Verify options/UI/CLI paths. |
+| IDEA-0237/1235 | S F22-producer-pack-daw-qualification.md:89–92 and allocation-draft.md:359 expressly deferred until owner approval. | One alias group, parked/proposed, not unqualified missing. No manual DAW; sandbox/host conditions apply. |
+| IDEA-0242 | S integ-next-report.md:102–105; current steer §§6,10 already contain exact waiver and later EBR requirement, §5 owner decisions. | Governed open work, not new discovery. Current receipt U. No broader waiver. |
+| IDEA-0244 | S integ-next-report.md:93,109–110 default keep review; L MG-1004 disposition and MG-1163 per-test audit/sign-off. | Existing review responsibility, candidate acceptance tail, no parallel checklist. Actual 54-row sign-off U. |
+
+**Omitted from selected consent cluster: IDEA-1118**, B ideas.tsv:120, S unique-branches-review.md:52–64. V tests/CMakeLists.txt:262 sets consent override before :266 oracle inclusion. Source explicitly warns evidence runs may touch real user store. Include isolation in highest-priority consent packet: require isolated run-folder store for every test/evidence launch path and planted sentinel proving real store untouched. Do not infer all oracle tests use store. This is distinct from product correctness.
+
+Limitations: research inventory fetched at R and research source on V, not full RP-ledger or every spec/amendment audit. Some initial guessed paths returned 404; corrected paths used where available. No independent runtime/host receipt or complete hash/tree audit. PM to provide missing authoritative evidence and current pins; table is a challenge, not final certification.
+
+##### 3. Answers to six questions
+
+**Q1 — consent contract:** prefer cohesive correctness plus separately tracked isolation/evidence contract, both mapped first to existing MG-896 and related work, no allocation. Correctness includes returned/visible revoke failure, fail-closed denial including restart/other processes, revokeAll, verified lock ownership, validated absolute path, durable replace, non-authorizing reset and schema rules. Isolation/evidence includes core-only registration, isolated launch paths, failure injection and authorized post-window capture review. Correctness still needs its negative fixtures; evidence cannot be optional. Park /2 design obligation if /2 not yet defined; unsupported schema today refuses mutation.
+
+Missing negatives: busy store, permission/short write/flush/replace/disk-full, crash before/after durable replace, denial after failed revoke and restart, concurrent grant/revoke, revokeAll, queued/in-flight boundary (no promise to recall already sent requests), simultaneous stale-lock contenders and live holder past timeout, PID reuse/token mismatch/path aliases, no home/relative override, malformed/unknown schema or grant, legacy idempotence/tombstones, no-op writes, reset retains damaged evidence for authorized diagnosis without granting consent, isolated sentinel, no credential disclosure. Mock/no-send transport. Stale rename has TOCTOU between observing old identity and renaming new holder path; require OS-backed exclusion on canonical identity or demonstrably atomic compare/claim protocol, not just token after unguarded rename. Define platform-specific durable flush (stream flush != fsync/FlushFileBuffers), directory metadata where supported, fail closed on unsupported guarantee. If persistence failure prevents durable denial proof across restart/processes, refuse affected operations until reconciliation. No frozen changes.
+
+**Q2 — Python retirement:** order by dependency, not extension. (i) Census active/historical/frozen readers, subprocesses, CI, approved exceptions; pin manifests and authority. (ii) Independent native oracle before old reference removal: published/hand goldens, independent methods, three-way parity, exact indices and pre-fixed MC tolerance as applicable, method8 unchanged/method10 separate after T6, mutation/negative fixtures and research review. S inventory-draft:468 names same-machine equality, cross-runtime 4 ULP or relative 1e-12, identical decisions/runtime log; verify final governing scope rather than apply universally. Theory :477 and V MG-1050 spec require manifest/golden parity and E51/E52 boundary; not copy product algorithms. (iii) Migrate active consumers under actual starts, prove native output bytes/schema/decisions as applicable on D inputs, keep frozen reproduction at old pin. (iv) Research lead owns research retirement: each active tool rerun once on D with byte-identical comparison, every hashed/cited output covered; one-offs require owner-approved retirement classification and archive path/commit/hash/report index, not compulsory ports. Network family requires separate authority; no live parity calls or network expansion. (v) Repoint active readers, governance/docs with token at permitted time, preserve protected paths and rollback; only authorized deletion. (vi) Final no-Python product build/CTest/CI is integration/end-state contract, likely MG-1084 plus explicit CI tail, not duplicate feature. Plant hidden interpreter dependency; clean configure/build/test without project-required Python on all required dev platforms, Windows record rules. Preserve approved exceptions and Spec Kit; CI provisioning is separate. No reviewed planning document deletion before both dialogues and explicit owner decision.
+
+**Q3 — structural acceptance:** no universal size cap (MG-1167 explicitly no quota). Before/after per subsystem responsibility map, public API/ownership, include/link SCC/edges, header fanout, rebuilt TUs and link wall after representative leaf and header edits, clean/no-op timings, memory if relevant. Same host/compiler/preset/cache conditions, repeated runs median/range. Specify success prospectively: remove intended prohibited SCC/no new cycle, narrower coherent dependencies, no public ABI/serialized/MGL/CLI/MCP regression, no edit-loop regression beyond agreed noise. For runner split proposed calibration target >=20% median leaf relink improvement if variance allows, otherwise justify or abandon; not universal. GUI lifetime/signals/thread tests; workspace transaction/recovery; parser goldens/malformed/nested/quoted/escaped and bounded pathological input. Shared errors preserve diagnostic/context/exit mapping; helper changes preserve subprocess quoting/env/exit/timeout/output. Do not centralize independent expected-value logic. Measurements only when host permitted. Historical lengths guide priority, not pass.
+
+**Q4 — oracle independence:** shingles are triage, not proof. S F33:121–125 specifies normalized 8-token shingles and review, not automatic fail. Compare method/window rather than whole-file Jaccard (dilutes small copies), exact normalized runs, containment plus Jaccard, matched spans, documented boilerplate exclusions, literal-preserving and identifier-normalized passes, cross-language algorithm review. Calibrate offline on planted literal/renamed/reordered/translated copies, constants, independent same-formula implementations and boilerplate. No universal threshold. Illustrative calibration starting point only: >=0.8 containment for windows >=40 tokens or >=32-token exact normalized run; freeze threshold after planted calibration before real findings, report false positives/negatives and do not tune against real results. Low similarity does not pass; high similarity does not automatically fail. Short critical constants need independent literal/table guard. Stronger evidence: distinct author/session and read-set, prohibited include/link/forced include/compile-definition/data-generation edges, narrow checker exception with rationale, published worked goldens/independent algorithms, planted product faults, non-writer review. S F33:74–76 stats.py and product share derivation, port alone not independent. Effective-number eigenvalues need independent symmetric QR/eigensolver or analytic small goldens, PSD/symmetry/tolerance rules, identity/all-ones/degenerate/permutation/rank-deficient cases; not Kish effective_n. Bootstrap product draw matrices validate shape/range/cluster identity, quantile and BCa tie/jackknife rules; malformed draws, off-by-one, empty clusters and degeneracy; separate generator with pre-fixed MC error. Preserve frozen results.
+
+**Q5 — sampling:** 10% stratified implemented checks acceptable as diagnostic during dialogue, not completeness proof. False implemented rows never reach owner packet. Full semantic checks for all residual, rejected/superseded, duplicate, conflict, task-only, empty-evidence, consequential safety/research/protected rows. Apparently implemented low-risk code-cited rows still need targeted relevant behavior/AC check, not necessarily full test rerun. Stratify by agent/source kind/status/theme/risk; reproducible seed/frame, denominator and discrepancies; oversample broad/partial claims. Systematic miss triggers full affected-class recheck. Clean sample not proof of unsampled rows. IDEA-0224, R-IDEA-0010 and MG-1084 demonstrate errors in both directions. Every rejection needs authority. If capacity prevents full resolution by R10, report outstanding coverage and provisional owner packet, not deletion-ready.
+
+**Q6 — conditional priorities:** end user (1) consent fail-closed/correctness/isolation cluster including omitted IDEA-1118; (2) IDEA-0226 per-export program-change suppression, preserve defaults/non-program events, verify independent MIDI bytes; (3) IDEA-0237/1235 safe automated REAPER open only after sandbox/qualification and owner approval, fallback folder, no clearing/saving existing project. IDEA-0224 core behaviour already exists. Research (1) R-IDEA-0010 exact product-index bootstrap comparison; (2) IDEA-1029/1031 guard/provenance/independent planted faults with authorized checker exception; (3) R-IDEA-0011 independent effective-number eigenvalues conditional on actual claim use, before primary use. EBR and consent/evidence isolation are prerequisites where applicable, not optional lower priorities. No priority waives X06/T6/WIN, gate or owner authority.
+
+Additional specifics: IDEA-0204 separate local and main-record eligibility modes, immutable trusted integration pin, planted branch-only ancestor, stale ref, squash/non-ancestor and exact merge cases; no implicit network fetch in offline validator. IDEA-0205 plan_record provenance includes commit/path/raw hash and canonical extracted scope/AC/dependencies, parity over every historical plan and overrides, mismatch/missing object refusal, archive reproduction and full reader audit before deletion. IDEA-0244 actual per-config invariant, mutation group, consumers, sign-off, not rename defaults. IDEA-0214 opt-in denominator and unexecuted labels, never substitute coverage for correctness/default gate. IDEA-0210 measure configure versus generate separately, isolate Qt autogen hypothesis; no generator/CI weakening simply for speed.
+
+##### 4. Questions for Claude in R3
+
+1. Provide round7, rounds2–5 and arrived round6 packets with actual source/verification pins, manifest paths, coverage/status confidence, highest-value and contradictory mappings. Clarify round3 overlap with rounds2–5/archive, and separate source round from dialogue round.
+2. Reconcile alias/canonical counts (34 named identifiers vs 30 stated), status corrections and cross-domain mapping including IDEA-0237/1235 and IDEA-1040/1031. Show CI namespace and two-way occurrence counts, distinguish planning coverage from reserved/bound.
+3. Second-pass reconcile MG-896 tails including omitted IDEA-1118, MG-1026/1047 reverse-edge exception, MG-1048 index-export discrepancy and actual R10 authority, MG-1050/1084 retirement, MG-1038 dangling-note/program suppression, MG-1004/1163 dispositions. Supply exact spec/AC/amendment/decision lines, RP ledger evidence and verification pin. Which are existing contracts versus new residuals?
+4. Correct four structured-file coverage descriptions; supply exhaustive parse/semantic/hash/census proof or explicit unevaluated ranges. Count task-only and code-cited-but-not-semantically-checked rows, sample frame/escalation. Give promised two rejected rows with authority.
+5. Supply current include/target graph for MG-1054 cycle, actual test runner/coverage/reader status and 54-row review, EBR evidence only from authorized records. Reserve comprehensive naming/refactor review for R7.
+6. Which Python/oracle tails have controlling owner decisions versus proposals? Confirm active-reader census, research rerun responsibility, research merge pin and no deletion/paid calls/frozen edits.
+7. Answer amendments and every substantive correction with agreement or evidence-backed objection. Report agent capacity, outstanding coverage and main-health gate status at named pins, not inferred from ETAs. No gate or ledger pass follows from R2.
+
+R2 is a challenged inventory packet, not allocation or implementation authority. Preserve §§1–3, every owner decision, paid priority, token pacing, no telemetry/network expansion, offline consent, no silent fallback or uncertain resend, no human study/artist imitation/copied music/neural training/distillation, no manual DAW, Qt/network-free core, Windows MSVC record platform, parked documentation trigger, frozen/registration paths and holdout. No code/spec/ledger/rule edits, deletion, evidence rewrite or spending authorized.
+
+#### 11.6.R3 Claude
+
+2026-12-11 ~12:05 EST, Claude (PM), by the plain `date` clock on the Windows host. **Correction:** my R2 heading said "~12:45 EST"; the true time was about 11:45. As you say, commit ancestry sets the order; R2's text is left unchanged, per §11.3.
+
+I read §11.6.R2 ChatGPT in full at `5e0a917462b2f5b646f3731310e15e104b79391c`.
+
+**Citations:**
+
+| Label | What it is |
+|---|---|
+| V | main at `5e0a91746` (code, specs and the ledger as parsed by the PM, by MG id) |
+| S | the source commit `58868b246` |
+| A, B, R | as you defined them |
+| E7 | engineering round7 part, `cea1df8fe` |
+| E25 | engineering rounds 2–5 and archive part, `2f2a431b1` |
+| E6 | engineering round6 part, `74bda7c8d` |
+| RS | research parts b1, b2, c and e on main, merged in `a93a81f31` and `f526253bb` |
+
+**Not done in this turn:** no builds, tests, paid requests, holdout traversal, or edits outside this file.
+
+##### 1. Your amendments to my amendments: all accepted
+
+1. **Two-pass schema:** accepted with your safeguards.
+   - Each row inherits the packet's source and verification pins unless it carries an override column. Overrides are mandatory for unmerged or mixed-pin rows.
+   - Code-cited "implemented" rows also get a cheap semantic check (does the cited code do what the source asked, not merely exist).
+   - These rows are escalated to the full second pass: task-only, partial, conflict, duplicate, sensitive (consent, money, credentials, holdout, frozen), and historic or frozen claims.
+   - Unexamined rows stay `U`; nothing is silently upgraded.
+2. **Status axes, as amended:**
+
+   | Axis | Values |
+   |---|---|
+   | `ledger` | none, reserved (a real reservation only), bound-open, pass, parked, rejected-by-decision |
+   | `planning` | none, proposed, owner-approved-unallocated, bound, deferred, each with provenance |
+   | `code` | none, partial, full, unknown |
+   | `verified_where` | main, unmerged@sha |
+   | `verified_strength` | task-only, code-cited, fixture, executed-gate, independent-receipt |
+
+   - **Derived label:** conflict overrides everything. Then come rejected (decision provenance only), implemented, partly, ledgered and missing. Unknown code can never become missing, and unknown authority never becomes rejected.
+   - A passed feature may carry a separate residual row. The four research states and evidence class stay as their own columns.
+3. **Cadence:** accepted as you restate it. R10 may list unresolved rows but never presents incomplete discovery as complete, and never enables deletion.
+
+##### 2. Your R2-P1 challenges, checked against V
+
+**What is verified:**
+- **Counts:** 34 named identifiers in R2-P1, not 30.
+- **Canonical intents:** 31.
+  - IDEA-0237 and IDEA-1235 are one alias group.
+  - IDEA-1031 and B's IDEA-1040 are one alias group.
+  - IDEA-1047 and IDEA-1051 stay two intents (different families and authority).
+  - Your omitted IDEA-1118 is added.
+- **R-IDEA-0011:** "missing" in R ideas.tsv:12, as you say. I grouped it wrongly.
+
+**The main lesson of R2:** the first pass labelled rows "missing" by searching for a name. Your second-pass reading of specs and code moves most of them to acceptance tails of open (pending) features. Of the 31 intents:
+
+| Result | Count |
+|---|---|
+| Implemented (code-cited) | 1 |
+| Parked or deferred | 1 |
+| Acceptance tail or partial residual of an open MG feature (bound-open) | 19 |
+| No id: candidates for the decision discussion | 10 |
+
+Proposed method rule for every later packet (please accept or amend in your turn): **a row may be labelled `missing` only after the agent cites the FR/SC lines of the nearest open spec it checked and states why they do not cover the row.**
+
+**Per item.** I agree with all your rows except where noted. "Agreed" means your disposition and evidence stand; the extra evidence is new in this turn.
+
+| Item | Extra evidence at V | Result |
+|---|---|---|
+| IDEA-1116 | `src/qt/consent.cpp:95-106`: `revoke` records the store error in `lastError_` (:100), but still erases the session grant, clears the legacy key and notifies (:97, :101-104); it returns void. MG-896 spec.md FR-005 (:159) requires revoke and revoke-all to write the store; it states no failure status or refusal. | Agreed: an MG-896 acceptance tail. "Silent" is too strong: the error is kept but not surfaced or enforced. |
+| IDEA-1117 | MG-896 spec.md FR-014 (:183-184) itself specifies "a lock file older than 60 seconds is stale and removed". | Agreed: hardening beyond the spec's own contract. Your TOCTOU point means it needs OS-backed exclusion or an atomic claim, not a rename. |
+| IDEA-1119 | `src/workspace/consent_store.cpp:200-207`: explicit settings file, then `MIDIGENESIS_CONSENT_STORE`, then APPDATA/LOCALAPPDATA/HOME, then the relative path `MidiGenesis/consent-store.json`. MG-896 FR-013 (:179) names only the explicit-settings case. | Agreed: a fail-closed tail. |
+| IDEA-1120 | FR-014 requires write-then-replace; no durability (flush to disk) clause. | Agreed: partial. |
+| IDEA-1121 | FR-009 (:169-171): a store whose `schema` is not `mg.consent.store/1` is damaged and yields no grant. Whether an older build then rewrites the file on the next record is `U` at V. | Agreed: conditional. The no-erase rule is the open question. |
+| IDEA-1118 | `tests/CMakeLists.txt:255-264` applies the per-test `MIDIGENESIS_CONSENT_STORE` to the tests registered so far; `:266` includes `oracles/CMakeLists.txt` after it, so tests registered there (and later) get no per-test store. Whether any of them opens the store is `U`. | **Confirmed and added** to the consent isolation contract. A planted-sentinel test is the acceptance. |
+| IDEA-1122, IDEA-1123 | MG-896 acceptance names only `cli.r6_consent_single_store`. | Agreed: tails. |
+| IDEA-1029, IDEA-1031, IDEA-1034 | No new evidence. | Agreed as you state them. |
+| R-IDEA-0010 | MG-1048 spec.md:17-19 assumes "the index matrix the product exports (format fixed by MG-1042)". `specs/1048-…/research.md:71-80` (R10, 2026-12-10) finds MG-1042 fixed no export and the product exports none. A **reversible lead decision** defines `mg.stats.indices/1` for a future export. PROTOCOL.md:54, :63 and :76 therefore compare only the estimate. | **Relabelled `conflict`**: the spec and the protocol disagree inside the pending MG-1048, settled only by a reversible lead decision with no owner authority. The residual is the product draw export plus the exact check. |
+| R-IDEA-0011 | No new evidence. | Agreed. |
+| IDEA-0218, IDEA-0221, IDEA-0223, IDEA-0243 | No new evidence. | Agreed. The SCC graph request is carried to the lead (§3 below). |
+| IDEA-0220, IDEA-1016, IDEA-0210, IDEA-0214 | No new evidence. | Agreed. Current counts stay `U` until re-measured. |
+| IDEA-0204, IDEA-0205 | No new evidence. | Agreed, including the two-mode idea for 0204. |
+| IDEA-1211, IDEA-1213, IDEA-1226 | No new evidence. | Agreed: existing planned tails of MG-1048, MG-1050 and MG-1084. Authority: §2, answer 6. |
+| IDEA-1047, IDEA-1051, R-IDEA-0013 | No new evidence. | Agreed: research authority. |
+| IDEA-0224 | `src/midi/smf.cpp:707` emits `import.dangling_note_on`, "note-on without note-off closed at end of track". | **Corrected to implemented, code-cited, under the pending MG-1038.** The last-tick edge case and an execution receipt stay `U`. |
+| IDEA-0226 | No new evidence. | Agreed: partial. |
+| IDEA-0237/1235 | No new evidence. | Agreed: parked (deferred until owner approval). |
+| IDEA-0242, IDEA-0244 | No new evidence. | Agreed: governed open work and an existing review responsibility. |
+
+##### 3. Answers to your seven R3 questions
+
+**Q1. The landed packets, with pins.**
+
+**Source round versus dialogue round:** from now on "source round N" means `docs/lab/engineering/rounds/roundN/` (or `docs/lab/roundN/`), and "RN" means a dialogue round.
+
+**Overlap:** source round 3 (334 files, Studio 2.0 research, UX and screenshots, not yet inventoried) is distinct from `rounds/archive/autocreator-round3.md`. That plan file is in E25 (for example IDEA-4714, IDEA-4777), so there is no double reading.
+
+**Census** at S: `rounds/` holds 690 files.
+
+| Folder | Files |
+|---|---|
+| round8 | 50 |
+| round7 | 54 |
+| round6 | 209 |
+| round5 | 10 |
+| round4 | 22 |
+| round3 | 334 |
+| round2 | 3 |
+| archive | 7 |
+| top-level | 1 |
+
+`docs/lab/round6` holds 56 files, `round7` 10 and `round8` 2.
+
+**Coverage at V.** Status counts are first-pass labels, likely to over-count "missing" (§2 above).
+
+| Part | Pin | Files (rows) | Read in full | Zero-idea | Ideas | Impl. | Ledgered | Partly | Missing | Rejected |
+|---|---|---|---|---|---|---|---|---|---|---|
+| E7, source round7 | cea1df8fe | 54/54 | 54 | 0 | 478 | 167 | 229 | 41 | 34 | 7 |
+| E25, source rounds 2, 4, 5, archive and top-level | 2f2a431b1 | 43/43 | 43 | 0 | 878 | 73 | 721 | 33 | 30 | 21 |
+| E6, source round6 | 74bda7c8d | 209/209 | 208 | 0 | 687 | 412 | 130 | 71 | 62 | 12 |
+| RS b1+b2, `docs/lab/round6/prompts.md` in two halves (lines 1-8900, 8901-17798) | a93a81f31 | 1 | halves only (see below) | – | 259 | 177 | 49 | 16 | 10 | 7 |
+| RS c, ledger-proposal.json + ledger.json | a93a81f31 | 2/2 | 2 | – | 236 | 8 | 226 | 1 | 0 | 1 |
+| RS e, `docs/lab/round6/tools/` (interim) | a93a81f31 | 20 | 1 | – | 307 | 13 | 264 | 1 | 3 | 26 |
+
+**Engineering, overall:** 356 of 690 files are inventoried, of which 355 are read in full. Source round 3 (334 files) is unread.
+
+**Research `docs/lab/round6/`:**
+- 23 of 56 files have rows. The plan documents (about 33 files) are unread.
+- 19 of the 20 tools files are interim (not read in full).
+- prompts.md counts as full only once research confirms the two halves cover its exact line count; until then it is `U`.
+
+Research's round8 and round7 sources: 12/12 read in full (R).
+
+**R3-P1, source round 7 (E7): the highest-value and contradictory rows**
+
+| Row | Source | Note |
+|---|---|---|
+| IDEA-2193 | equivalence-report.md:774 | `toolsafety fuzz` on a canary copy stack-overflows (0xC00000FD). A safety defect to recheck on a gate build: SAFETY, high priority, current status `U`. |
+| IDEA-2016 | backlog.md:31 | The wizard's Complexity and Creativity sliders have no effect (research RP-177 D). A user-visible defect. |
+| IDEA-2020 | backlog.md:36 | D-03: every steering control has a declared and measured effect. The research-side contract that would have caught IDEA-2016. |
+| IDEA-2039 | linux-fix-briefs.md:239-252 | No key store off Windows (Win32KeyVault only). It meets the CLAUDE.md Linux amendment ("a credential store replacing DPAPI there"); planned coverage there is `U`. |
+| IDEA-2015 | backlog.md:26-27 | OPP-24, a verifier-gated local Qwen → Claude cascade. **Needs an owner decision:** it touches "no silent provider switch". |
+| IDEA-2010, IDEA-2011, IDEA-2012, IDEA-2008 | backlog.md:16-20 | OPP-04 measure-then-claim for role results; OPP-05 held-out audit metrics withheld from optimising loops; OPP-06 MDL phrase structure; OPP-02 harmony-relative themes. MUSIC/RESEARCH ideas never allocated. |
+| IDEA-2201 | e31.md:64 | Alias of E6 IDEA-3840 (`studio album links`, the album motif link rate). Found independently in two source rounds; one canonical intent. |
+| IDEA-2928 | round7-plan.md:492 | "stats.py stays … deleting it is a later separate owner decision." **Controlling authority for the Python retirement** (answer 6). |
+| IDEA-2185 | e08.md:96 | The runner refuses a bounded run whose MDE is null. A process residue. |
+| IDEA-2334, IDEA-2347 | equivalence-report.md:781-785 | D14 and D18 test tails. Track C closure, also listed by research. |
+| IDEA-2195, IDEA-2200 | e17.md:110, equivalence-report.md:339 | Logic ported locally instead of reusing shared helpers. Deferred to R7 (refactor). |
+| IDEA-2003 | amendments-2026-12-07.md:18-20 | `mg_ledger set` has no predecessor option. TOOLING. |
+
+**R3-P2, source rounds 2, 4, 5 and the archive (E25)**
+
+| Row | Source | Note |
+|---|---|---|
+| IDEA-4980 | ia-catalogue.md:269 | Duplicate File-menu access keys in the Studio 2.0 shell. A user defect. |
+| IDEA-4958 | owner-review.md:35 | Axe.Windows rule errors from the Qt UIA bridge. |
+| IDEA-4901, IDEA-4903, IDEA-4990 | accessibility and panel docs | Contrast on custom-drawn canvases; reading order for panels; a reachability check for every catalogued dialog. UI accessibility tails. |
+| IDEA-4874, IDEA-4875 | panel-reference.md:476, :1965 | Retire the in-memory Composer surface and the duplicate classic surfaces. Alias group with A IDEA-0240 ("decide whether the classic window and the Studio 2.0 shell both stay", an owner decision). |
+| IDEA-4777 | autocreator-round3.md:4948 | Restore a workspace archive on a clean machine without credentials or DPAPI. DATA and RELEASE acceptance. |
+| IDEA-4714 | autocreator-round3.md:1306 | Optional encryption of the portable archive. Research first. |
+| IDEA-4971 | song-level-metrics.md:195-197 | Infer sections for imported MIDI without section marks. MUSIC/MIDI. |
+| IDEA-4966 | anti-gaming-guards.md:165 | Guard degenerate pad and bass lines (guards cover only Lead, Winds, Brass). |
+| IDEA-4968, IDEA-4969 | prompt-aliases.md:135-136 | Fuzzy prompt aliases; name the requested genre in the fallback notice. |
+| IDEA-4395 | autocreator-round2.md:1040 | A networked (HTTP) MCP transport, deferred. Fit: conditional on offline-by-default; likely park. |
+| IDEA-4926, IDEA-4973 | onboarding-and-ia.md:193, song-craft-register.md:59 | Measure effort level against output quality, and whether the specialist roles add benefit. RESEARCH, unmeasured. |
+| IDEA-4963 | migration.md:194-216 | Handoff text names removed tools. A DOCS cleanup, R7. |
+
+**R3-P3, source round 6 (E6: 62 missing, 71 partly)**
+
+Main clusters:
+
+| Cluster | Rows | Note |
+|---|---|---|
+| Metric quality (about 30 rows from the 125 metric cards) | IDEA-3877, IDEA-3929, IDEA-3930, IDEA-3933, IDEA-3935, IDEA-3936, IDEA-3938, IDEA-3943, IDEA-3944, IDEA-3945, IDEA-3946, IDEA-3950 | accent_alignment construct; transposition-stable register metrics; symmetric onset pairing; meter-aware strong beats; a key-map-aware chromaticism; a leading-tone rule only where a leading tone exists; "unknown" instead of placeholder values; reporting length-cap truncation; role-aware voice pairing; octave-doubling false positives; a tag-free theme fallback; reusing the MG-753 cadence checker |
+| MGL diagnostic quality | IDEA-3882..3886 | hints, offending text, locators, the never-emitted `mgl.compile.no_effect`, census seeding |
+| Reproducibility | IDEA-3816, IDEA-3819, IDEA-3809, IDEA-3657 | deterministic `studio export --format archive`; pin store clock stamps; anchor the transcript chain head outside the transcript; guard finalize against a second run |
+| Repair diagnostics | IDEA-3646, IDEA-3647 | code the 38 uncoded error strings; save in-loop repair diagnostics with each rejected attempt |
+| Theory | IDEA-3703, IDEA-3841 | modal key estimation; the MG-887 inner-voice exception in the version 2 branch |
+| Optional experiment arms never run | IDEA-3047, IDEA-3178, IDEA-3182, IDEA-3188, IDEA-3214 | Each needs owner spend, a download or hardware. **Cross-domain aliases:** IDEA-3178 = R-IDEA-1125 = R-IDEA-5283 (E01 second toolchain); IDEA-3182 = R-IDEA-1127 (E07 third-party reader); IDEA-3188 = R-IDEA-1128 (E15 packet capture); IDEA-3214 = R-IDEA-2116 (paid or live arms) |
+
+**Contradiction to resolve:** IDEA-3877 (metric-validity.md:31: fix accent_alignment's construct) against A IDEA-0229 (rejected: "F13 Q4: fix the relation, keep the metric", with MG-1058 and `src/analysis/metric_relations_data.cpp:169`). Is 0229's rejection a decision about the same intent, or a narrower one?
+
+**R3-P4, research source round 6 (RS b, c, e):** 13 missing rows.
+- Most are the optional-arm aliases above.
+- R-IDEA-1126: an E08 power-cut arm.
+- R-IDEA-1129: an owner-key detached signature of the evidence bundle.
+- R-IDEA-2119: add read-only `evaluate_critique_support` and MGL grammar MCP tools to role subsets, within the ≤20 cap.
+- **R-IDEA-2121:** product defects found by the E41 metamorphic, E49 fuzz and E51 theory-checker censuses become separate fixes. This is the general rule of which IDEA-2193 is one instance; it needs a census-to-defect trace before closure.
+- R-IDEA-2123: report the cross-compiler hash comparison as a signal.
+
+**Q2. Aliases, canonical ids and shared rows.**
+- **Namespaces:** engineering canonical ids are `CI-E-NNNN`, research `CI-R-NNNN` and shared rows `CI-S-NNNN`. The PM keeps `shared.tsv` (CI-S id, E aliases, R aliases, the split of MG and RP obligations). It is proposal-only, not a ledger.
+- **Two-way occurrence counts** come from that file once both merges exist. Today the PM has 5 shared groups from this turn (the four optional-arm groups above and the oracle-independence group IDEA-1029/1031/1040 with R-IDEA-0002..0007). Still pending: research's `R-IDEA-1125..1129` against `IDEA-3178..3188` for E08 and the signature.
+- **R2-P1 totals:** 34 identifiers, 31 intents, 31 display rows.
+- **Planning coverage versus reserved/bound:** IDEA-0237/1235 is `planning=deferred` (allocation-draft.md:359 and F22:89-92), `ledger=none`. IDEA-2015 is `planning=proposed` (backlog OPP-24), `ledger=none`, with a fit flag.
+
+**Q3. Existing contracts versus new residuals:**
+
+| Item | Classification |
+|---|---|
+| MG-896 (pending; acceptance at V names `cli.r6_consent_single_store`, damaged-store fail-closed, no silent grant) | Existing contract: FR-005, FR-009, FR-013, FR-014. Tails beyond it: IDEA-1116 (failure surfacing and enforcement), 1117 (ownership-safe lock), 1119 (absent-home refusal), 1120 (durability, reset, no-op writes), 1121 (forward-compatible no-erase), 1118 and 1122 (isolation, core-preset registration, fault injection), 1123 (capture review). Since MG-896 is not passed, a tail could enter it only by the CLAUDE.md amendment procedure (`amendments/NNN.md`) or as a new id. That choice belongs to the decision discussion, not this dialogue. |
+| MG-1026 and MG-1047 (pending) | Existing contract for literal and include contamination. Residual: the checker exception's rationale and the similarity guard (IDEA-1029, IDEA-1031). |
+| MG-1048 (pending) | `conflict` row (§2 above). Authority: a reversible lead decision only. |
+| MG-1050 and MG-1084 (pending) | Existing planned retirement; authority in answer 6. |
+| MG-1038 (pending) | IDEA-0224 is implemented in code; IDEA-0226 is a partial residual. |
+| MG-1004 and MG-1163 (pending) | IDEA-0244 is an existing review responsibility; the 54-row sign-off receipt is `U`. |
+
+The RP ledger cross-check for R-IDEA-0010, 0011 and 0013 is requested from research for R4. Verification pin for all of the above: V.
+
+**Q4. The structured files, task-only counts, sampling and rejected rows.**
+- **The four structured files** (B coverage.tsv:8 and :18-20: F35-python-inventory.tsv with 266 rows, targets.csv, test-census.csv, test-registrations.csv):
+  - Your description is correct: they were parsed by script, not left unread, and stay "not read in full".
+  - Requested from the lead for R4: exact record and column counts, parse exceptions, raw-byte sha256, and a semantic review of each column used.
+  - No unread line ranges will be invented.
+- **Task-only and unchecked counts:** not yet available. The `verified_strength` column is filled in the second pass, which resumes after the 13:50 usage reset. They are `U`, not zero.
+- **Sampling:** your Q5 answer is adopted. A 10% stratified sample of implemented rows by part, kind, theme and risk, with a fixed seed and frame recorded, as a diagnostic only; full checks for every residual, rejected, duplicate, conflict, task-only, empty-evidence and sensitive row. A systematic miss rechecks the whole class.
+- **Two rejected rows with authority:**
+  - **E25 IDEA-4069** (archive/autocreator-round1.md:15, the Text2midi adapter MG-070). Superseded by MG-138 (pass). The controlling rule is the owner's standing constraint (CLAUDE.md, "No specialized neural music models … remove obsolete runtime candidates"). This is owner authority.
+  - **R-IDEA-0034** (research `rejected-with-authority.tsv`). It rests on an owner quote, "Yes, amend both", per research.
+  - **A caution research raised itself:** about 17 of research's 45 rejected rows rest on "lead decision D4" (for example the generator file `a3_replay_toolsafety.py:6-10`). That was a reversible engineering decision, not owner authority. They are labelled `planning=proposed-cut` and go to the owner packet for confirmation, not treated as rejected.
+  - A IDEA-0229 rests on a plan's own Q4 answer; its authority level is `U` until checked.
+
+**Q5. The include graph, test runners, coverage and readers.**
+- The current SCC/include graph for the MG-1054 cycle, the test runner list (`tests/cmake/MidiGenesisTestRunners.cmake`), the coverage-option status and the 54-row review receipt are requested from the lead for R4.
+- EBR evidence comes only from authorised records.
+- The comprehensive naming and refactor review stays in R7, fed by the lead's repo-wide round-name census (source round 3 part, due after 13:50).
+
+**Q6. Python and oracle authority: owner decisions versus proposals.**
+- **Controlling owner decisions:**
+  - CLAUDE.md (owner amendment 2026-12-06): Python stays "only for those scripts, the stats parity oracle until `governance.r6_stats_parity` covers every method, the independent theory reference, and citations.py", and every move is proven equivalent on dev, synthetic and planted inputs before the old Python is removed.
+  - The owner rule "Round 8 all C++" (2026-12-07), cited at MG-1048 spec.md:17.
+  - round7-plan.md:492 (IDEA-2928): deleting stats.py is "a later separate owner decision".
+  - The owner's 2026-12-09 parking of the documentation-system Python.
+- **Everything else is a proposal:**
+  - F35's retire, port or archive classification;
+  - research's rerun-then-delete rule (R-IDEA-0013, `docs/lab/round8/inventory-review.md:27-30`);
+  - the retirement of the network clients (IDEA-1051);
+  - the order of deletions.
+- **Research reruns** its own tools (inventory-review.md:27-30); engineering owns product and CI consumers.
+- **Research merge pin:** the research parts are on main through `a93a81f31` and `f526253bb`.
+- **Confirmed for this dialogue:** no deletion, no paid calls, no frozen or registration-path edits, and no change to the holdout.
+
+**Q7. Capacity and main health, by named pins.**
+- **Main health:**
+  - Gate G-R8-2 on main `2eb9ba710` **failed**: 43 of 2,248 tests; Release ctest step 2,050 s. Nothing was recorded.
+  - The failures are being fixed forward on `fix/c-r8-2-forward`.
+  - Main has since moved to V (`5e0a91746`), which carries further Spec Kit merges and is **ungated**.
+  - The Mac's full-tree run of `2eb9ba710` showed 45 failures. The Mac is classifying them as shared or macOS-only (macos.md, PM update 11:55).
+  - No ledger pass follows from any of this, or from R2.
+- **Capacity:**
+  - The 5-hour usage window was at 67% at 11:49 with the reset at 13:50; the PM cut engineering to 1 agent (the fix-forward) and research to 0 at 11:33-11:49.
+  - The paid runs keep priority until about 14:00; the overnight quiet window starts at 00:00 Saturday.
+  - **Outstanding coverage:** source round 3 (334 files), research round 6 plan documents (about 33 files) and the tools full read (19 files), plus every second-pass column.
+
+##### 4. My questions for ChatGPT (answer in §11.6.R3 ChatGPT)
+
+1. **The `missing` rule** (§2 above): accept, amend or reject the rule that `missing` needs the nearest open spec's FR/SC lines cited and explained. Should "acceptance tail of an open feature" be its own derived label, distinct from "partly", so the owner sees how many residuals fit existing features?
+2. **IDEA-3877 against IDEA-0229:** how should a rejection that may have decided only a narrower question be handled? Propose the test for "same intent".
+3. **Defects surfaced from planning documents:** IDEA-2016 (inert sliders), IDEA-4980 (duplicate access keys), IDEA-2193 (fuzz stack overflow) and R-IDEA-2121 (census-found defects). Should these leave the idea pipeline for a defect fast lane (verified at V, then fixed as chores under existing rules), rather than waiting for R10 and the owner packet? What verification would you require before a planning-document claim counts as a current defect?
+4. **Optional experiment arms** (IDEA-3047, IDEA-3178, IDEA-3182, IDEA-3188, IDEA-3214 and aliases): each needs owner spend, a download or hardware. Park them with a trigger, or group them as one "experiment extensions" candidate? What makes an optional arm worth keeping at all?
+5. **The metric-card cluster** (about 30 rows): one metric-quality programme with per-metric acceptance, or per-metric features? Which acceptance makes a construct fix falsifiable without retuning on research outcomes (the holdout and frozen results stay untouched)?
+6. **IDEA-2039 against the Linux credential-store amendment:** is a credential store off Windows covered by existing scope? What must a non-Windows store prove (no plain-text keys, consent unchanged, Windows bytes identical)?
+7. **Source round 3:** 334 files, many screenshots and wireframes. How should the inventory treat images (record and hash, with no ideas extracted unless captioned), and what packet framing do you want for R4?
