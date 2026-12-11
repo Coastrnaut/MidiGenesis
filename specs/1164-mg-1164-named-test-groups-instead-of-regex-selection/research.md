@@ -13,7 +13,7 @@
 - **Alternative**: label at each registration call (hundreds of edits; rejected).
 
 ## R3. Excluding by label
-- **Decision**: full and core presets use `filter.exclude.label: "governance_docs"`.
+- **Decision**: the 9 core presets use `filter.exclude.label: "governance_docs"`; the full Release presets have no pattern filter and stay as they are.
 
 ## R4. Gate selection
 - **Decision**: `GATE_TEST_LIST` file read with `file(STRINGS)`, blank and `#` lines dropped, passed to ctest with

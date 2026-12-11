@@ -3,7 +3,6 @@
 | Group | Command | Selects |
 |---|---|---|
 | governance and docs | `ctest --preset windows-msvc-release-governance-docs` or `ctest --preset windows-msvc-release -L governance_docs` | every test named `governance.*` or `docs.*` |
-| full Release without governance/docs | `ctest --preset windows-msvc-release` (unchanged name) | as before, excluding label `governance_docs` |
 | core without governance/docs | `ctest --preset windows-msvc-core-release` / `-debug` (unchanged names) | as before |
 | tiers | `ctest --preset <p> -L tier_fast` (also `tier_gate`, `tier_extended`, `tier_release`) and the existing tier presets | as before |
 

@@ -144,30 +144,38 @@ new command.
 ### Functional Requirements
 
 - **FR-001**: The project MUST provide a named way (a test preset or a plain label) to select each group that is
-  selected by a pattern today: governance-and-docs tests; full Release tests without governance/docs; core tests
-  without governance/docs (Release and Debug); tiers fast, gate, extended and release.
+  selected by a pattern today: governance-and-docs tests (the commands in CLAUDE.md and docs); core tests without
+  governance/docs (the 9 core test presets with a name-pattern exclusion at this base: windows-msvc, windows-msvc-ninja,
+  linux-gcc and linux-clang core debug and release, and macos-appleclang-core-release); tiers fast, gate, extended and
+  release (the 12 tier presets: agent-ninja, windows-msvc and windows-msvc-ninja, one per tier). The full Release
+  presets have no pattern filter at this base and keep their selection unchanged.
 - **FR-002**: Each named group MUST select exactly the same tests as the pattern it replaces on the same commit
-  (sorted name list diff = 0), checked once on every configure preset that had the pattern.
-- **FR-003**: Preset filters MUST use plain label or name values only: letters, digits, underscore and hyphen, with no
-  pattern characters.
+  (sorted name list diff = 0), checked on every test preset named in FR-001 that the platform can list (Windows presets
+  on Windows; Linux and macOS presets from their CI jobs' `-N` listings), plus the governance-and-docs group against
+  `ctest --preset windows-msvc-release -N -R "^(governance|docs)\."` captured once before the change.
+- **FR-003**: Preset filters MUST use plain label or name values only: lower-case letters `a` to `z`, digits `0` to
+  `9`, underscore and hyphen; any other character fails the check.
 - **FR-004**: Label names used for groups MUST NOT be contained in one another, so that plain matching selects only the
   intended labels.
 - **FR-005**: cmake/gate.cmake MUST select tests by named group or by an exact name list file; the free-form pattern
   argument MUST be removed; the waived-test exclusion stays an exact-name list built by the tool.
 - **FR-006**: The linux-ci and macos-ci workflows (and any other workflow under .github/workflows) MUST run tests by
-  preset or label name.
+  preset or label name. At this base this covers macos-ci.yml's core job `-E '^(governance|docs)\.'` and its
+  `grep -vE '^(governance|docs)\.'` name listing (both become the `governance_docs` label).
 - **FR-007**: `governance.no_regex_test_selection` MUST scan CMakePresets.json, cmake/*.cmake, .github/workflows,
   CLAUDE.md (engineering sections) and maintained engineering docs, and fail on any `ctest -R`/`-E` with a pattern
   argument, any pattern-valued preset filter, and any `grep -E`/`-P` command a reader is asked to type, naming file and
-  line.
+  line. A pattern argument is any value given to `-R`, `-E`, `-L` or `-LE` by a person or written in a file; the
+  gate's `-E` value built at run time by the tool from exact waived names is not a pattern argument.
 - **FR-008**: The check MUST list the one allowed exception (the gate's exact-name waiver exclusion) and every excluded
   path with the rule that excludes it (research docs under docs/lab outside the engineering-owned list; frozen or dated
   records: experiments-r6.md, deviations.md, rulings, preregistration text).
 - **FR-009**: The 12 engineering-owned doc lines from RP-227 MUST be rewritten to named commands (or the doc retired),
   with an old-to-new list in the change record.
-- **FR-010**: CLAUDE.md engineering sections MUST use named groups; the lead drafts the text and commits it only after
-  the owner confirms it in the lead session; the research section is not edited.
-- **FR-011**: One maintained reference MUST list every named group with its name, what it selects in plain words and
+- **FR-010**: CLAUDE.md engineering sections MUST use named groups; the text is drafted below ("Draft CLAUDE.md
+  wording"); the lead commits it only after the owner confirms it in the lead session; no feature agent edits CLAUDE.md;
+  the research section is not edited (its governance/docs command changes through RP-236).
+- **FR-011**: One maintained reference (`docs/reference/test-groups.md`) MUST list every named group with its name, what it selects in plain words and
   the command to run it, so research can cite stable names.
 - **FR-012**: The check MUST have planted failing fixtures for each scanned file kind (preset, CMake script, workflow,
   maintained doc) and a planted label-containment case.
@@ -175,7 +183,11 @@ new command.
   other), labels `tier_fast`, `tier_gate`, `tier_extended`, `tier_release`, and test presets
   `<configure-preset>-governance-docs` for each Release configure preset.
 - **FR-014**: The check MUST fail when the set of tests named `governance.*`/`docs.*` (compared with "starts with")
-  differs from the set carrying the `governance_docs` label, listing each difference.
+  differs from the set carrying the `governance_docs` label, listing each difference. It reads the configured Release
+  build tree given by `--build-dir` (`ctest --show-only=json-v1`); without a build tree this part is skipped and the
+  report says so.
+- **FR-018**: The check MUST exit 0 with no findings, 1 with findings and 2 on a bad option or unreadable input, and
+  MUST finish in under 10 seconds.
 - **FR-015**: The gate MUST accept `GATE_TEST_LIST` (file of exact names, one per line, blank and `#` lines ignored) or
   `GATE_TEST_LABEL` (one plain label); `GATE_TEST_REGEX` MUST stop the gate with a message naming the replacement.
 - **FR-016**: "Maintained docs" for the scan MUST be repository-root `*.md`, `docs/**` outside `docs/lab/`, the 10
@@ -196,17 +208,18 @@ new command.
 
 - **SC-001**: 0 pattern-based test selections remain in the scanned files (check output).
 - **SC-002**: For every replaced pattern, the before/after test list diff is 0 on every affected preset.
-- **SC-003**: The 12 RP-227 engineering-owned lines and every CLAUDE.md engineering test command use named commands
-  (old-to-new list complete, 12 + CLAUDE.md rows).
+- **SC-003**: The 12 RP-227 engineering-owned lines and the 4 CLAUDE.md engineering test commands of the draft below
+  use named commands (old-to-new list complete, 16 rows; the CLAUDE.md rows land when the lead commits the confirmed
+  text).
 - **SC-004**: Each of the 4 planted fixture kinds and the label-containment case fails the check; the clean repository
   passes.
-- **SC-005**: A reader can run the governance and docs tests by copying one command that contains no pattern
-  characters.
+- **SC-005**: A reader can run the governance and docs tests by copying one command whose filter values use only the
+  FR-003 characters (`ctest --preset windows-msvc-release-governance-docs`).
 
 ## Assumptions
 
-- MG-1014's tier labels exist (or are added by this feature under the same names) before the tier presets are
-  switched; MG-1036's dependency-aware selection keeps working because it selects by name list, not pattern.
+- MG-1014's tier labels exist at this base (12 tier presets filter on `tier_fast`, `tier_gate`, `tier_extended`,
+  `tier_release`); MG-1087's relabel uses these groups as a follow-on and is not part of this delivery; MG-1036's dependency-aware selection keeps working because it selects by name list, not pattern.
 - Plain label filtering in CTest still matches substrings; FR-004 makes that equal to exact matching for the group
   labels.
 - "Maintained docs" is defined in FR-016 (the RP-227 engineering-owned list plus docs outside docs/lab that are not
@@ -214,3 +227,16 @@ new command.
 - Research repoints its own docs (round6/prompts.md, paper/baseline.md, CLAUDE.md research section via RP-236) after
   this feature lands; this feature does not edit them.
 - No product build, runtime or ledger behaviour changes; only test selection and documentation.
+
+## Draft CLAUDE.md wording
+
+Drafted here only (lead brief: never edit CLAUDE.md from a feature branch). The lead shows this to the owner in the lead
+session and commits it only after the owner confirms; the "Research lead" section is not touched. Line numbers are at
+this spec's base.
+
+| Line | Now | Draft |
+|---|---|---|
+| 83 | (`ctest -R ...`) | (by the feature's label or a file of exact test names) |
+| 95-96 | After each merge run `ctest --preset windows-msvc-release -R "^(governance\|docs)\." -j 8` on main. | After each merge run `ctest --preset windows-msvc-release-governance-docs -j 8` on main. |
+| 100 | plus `ctest --preset windows-msvc-release -R "^(governance\|docs)\."` | plus `ctest --preset windows-msvc-release-governance-docs` |
+| 121-122 | (a) each feature's own tests (the feature regexes), (b) `^(governance\|docs)\.` | (a) each feature's own tests (its label or a file of exact test names), (b) the governance-docs group (`-L governance_docs`) |

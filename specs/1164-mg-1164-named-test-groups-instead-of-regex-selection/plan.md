@@ -32,7 +32,7 @@ lead commits it after the owner confirms.
 
 **Constraints**: same test set per preset (diff 0); CLAUDE.md never edited by the implementing agent before owner confirmation, research section never; research docs and records not edited or scanned
 
-**Scale/Scope**: 8 name-pattern filters and 12 tier-label pattern filters in CMakePresets.json (lines 451-907 at this base); gate.cmake `-R`/`-E` at lines 566-573; macos-ci.yml line 221 `-E '^(governance|docs)\.'`; CLAUDE.md engineering lines 83, 96, 100, 122 (line 385 is the research section, untouched); 12 RP-227 doc lines
+**Scale/Scope**: 9 core test presets with a name-pattern exclusion and 12 tier presets with an anchored label filter in CMakePresets.json; gate.cmake `-R`/`-E` at lines 566-573; macos-ci.yml line 221 `-E '^(governance|docs)\.'`; CLAUDE.md engineering lines 83, 96, 100, 122 (line 385 is the research section, untouched); 12 RP-227 doc lines
 
 ## Constitution Check
 
