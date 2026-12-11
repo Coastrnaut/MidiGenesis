@@ -160,8 +160,9 @@ its skip code, never counted as passed, unless `MG1134_LOCAL_QUALIFY=1` is set a
 
 - A planted stop between writing the settings line and the first dispatch: the rerun accepts the same settings and sends
   the first request (no answer and no dispatch were recorded).
-- A torn last line in the checkpoint (crash while writing): ignored as today; a torn settings line (the file's only line)
-  is treated as missing (exit 2), never as "no settings".
+- A torn last line in the checkpoint (crash while writing): ignored as today when it is an answer or dispatch line; a torn
+  or unreadable first line is refused as `real.checkpoint_settings_invalid` (exit 2), never treated as "no settings"
+  and never replaced.
 - Two settings lines in one file: refused as `real.checkpoint_settings_invalid` (exit 2).
 - A setting that does not change the requests or limits (output folder, songs root, work folder, keep-copy target) may
   differ between runs and is not recorded.
@@ -208,7 +209,7 @@ its skip code, never counted as passed, unless `MG1134_LOCAL_QUALIFY=1` is set a
   variable, or when no loopback server answers, the local test exits with its CTest skip code (77) and is never reported
   as passed. No qualification run reads a key file or sends to a paid provider.
 - **FR-008a**: The test-only kill hook (`--kill-send N --kill-ms M`) MUST be accepted by fullsong only with `--mock yes`
-  (exit 2 otherwise); qualification runs are two windows (`--windows keys:` with the reference form's first two keys),
+  (exit 2 with `real.option_conflict` otherwise); qualification runs are two windows (`--windows keys:` with the reference form's first two keys),
   `--repairs 1`, `--critique 0`, per variant, and a local qualification passes on FR-001..FR-007 alone, whatever
   `generation.status` the local model reaches.
 - **FR-009**: Tests MUST use temporary folders, mock adapters, planted stops and planted checkpoints only (local Qwen as
