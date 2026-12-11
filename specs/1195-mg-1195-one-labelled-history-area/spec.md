@@ -32,6 +32,25 @@ Measured on `c034e1d7c` (read-only):
 - Research mirror: RP-237 moves research records to `docs/lab/history/` keeping each path below `docs/lab/`, with one
   README and an unmovable list; RP-234 renames 48 research paths; RP-223 runs merge waves.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where is the history folder and how are paths kept? → A: `docs/lab/engineering/history/`, keeping each path
+  below `docs/lab/engineering/rounds/` (so `rounds/round6/x.md` becomes `history/round6/x.md`), mirroring RP-237's
+  `docs/lab/history/`.
+- Q: Does `docs/lab/engineering/autocreator.md` (a dated plan) move? → A: No. CLAUDE.md names it and the ledger reads
+  it as the default plan; it stays and the history README points to it. Moving it needs a CLAUDE.md change by the
+  owner.
+- Q: Does `rounds/round8/` move although parts are recent? → A: Yes, like the others, unless a file is pinned; its
+  code readers (`round8-plan.md` in `tools/ledger`) are repointed in the same change.
+- Q: Must the engineering moves wait for research's RP-234? → A: No. The engineering moves land on their own; only the
+  64 readers of research paths wait, each landing in the same gated change as its research rename.
+- Q: Which citations count as frozen and resolve through the path map? → A: Text in `specs/` folders, in `.autonomy/`
+  and inside the history folder itself; all other readers are live and are repointed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are readers of the engineering docs, the tools and tests that read old records, the reproducibility of
@@ -108,7 +127,8 @@ the same blob hash.
   (`move` or `stay`), its new path, and for `stay` its reason (`registration`, `hash-pinned`).
 - **FR-002**: A file MUST stay when it is a registration path or when its path appears together with its hash in a
   committed record; every other file MUST move.
-- **FR-003**: Moved files MUST go to one history folder with one README that says what each part is and why it is
+- **FR-003**: Moved files MUST go to `docs/lab/engineering/history/`, keeping their path below
+  `docs/lab/engineering/rounds/`, with one README that says what each part is and why it is
   kept; each move MUST keep the file's bytes (blob hash unchanged) and be done with history-preserving moves.
 - **FR-004**: Every move MUST be appended to `docs/lab/history-words/engineering-path-map.tsv` (`old_path new_path
   MG-1195`).
@@ -117,7 +137,7 @@ the same blob hash.
 - **FR-006**: `docs/lab/engineering/rounds/` MUST keep a pointer README listing every file that stays, with its
   reason, and pointing to the history folder.
 - **FR-007**: The dangling-reader check (MG-1053 links plus MG-1006 docs-read trace) MUST report 0 dangling readers,
-  MUST resolve citations in frozen records through the path map, and MUST fail on a planted dangling `docs/lab`
+  MUST resolve citations in frozen records (text in `specs/`, `.autonomy/` and the history folder) through the path map, and MUST fail on a planted dangling `docs/lab`
   reader; the planted case MUST be a registered test.
 - **FR-008**: The 64 engineering readers of research paths renamed by RP-234 and RP-237 MUST be repointed in the same
   gated change as each research rename, using research's rename table.
@@ -141,6 +161,7 @@ the same blob hash.
 
 ## Assumptions
 
+- `docs/lab/engineering/autocreator.md` stays in place (named by CLAUDE.md, read by the ledger as the default plan).
 - MG-1184's inventory, MG-1186's path map, MG-1053's link check and MG-1006's docs-read trace exist; MG-1191 has
   named the dated plan files in one list.
 - Research's rename tables for RP-234 and RP-237 are the source for FR-008; engineering never renames research files.
