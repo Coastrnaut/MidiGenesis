@@ -50,6 +50,14 @@ Engineering plans, round folders, release, security, research register and repor
   always announced (never silent); no silent switch from one remote provider to another; no automatic resend of
   uncertain requests. Pasting a Claude API key may connect with the newest Opus and derived parameters (MG-587/588);
   a running loopback LM Studio model may be auto-detected and offered (MG-589).
+  Owner amendment 2026-12-11 (~17:25 EST, PM session: "approved as recommended"; confirmed in the lead session,
+  "Yes, add both"): exception to "unsupported consumer-account automation": experiment lanes may run Claude Code CLI
+  headless mode (`claude -p`) on the owner's subscription (MG-1205..1224, research amendment v2 f663de224). Conditions:
+  research's isolation flags, never `--bare`; the run refuses to start when any API-key variable is set and logs the auth
+  mode; a lane stops when weekly usage rises 5 points or reaches 85%; we never read, copy or log Claude Code's stored
+  credentials or other secrets. Only lanes started with an explicit CLI backend use it, never the in-app path. CLI cells
+  are a separate arm, never pooled with API cells, with the CLI version and flags recorded per cell; transcripts stay in
+  out/ run folders and only their hashes are committed (owner ~17:40 EST via PM, "yea approved as recommended").
 - No specialized neural music models, training, tokenizer expansion or distillation in active scope. Preserve historical specs/evidence; remove obsolete runtime candidates and paths with migration tests (MG-138). Claude via official API or local stdio MCP, local Qwen optional. Core remains Qt/network-free.
 - Research primary literature and official APIs; record source, claims, limitations, provenance and independent fixtures in docs/lab/engineering/research/round2-musical-intelligence.md and the source register. No copied music/corpora or fabricated listening.
 - Implement MGL, musical tool registry/MCP, 20 role profiles, localized critique, >=250 strategies and >=100 metrics. Enforce track/chord/note locks, transactional changes and user approvals. Preserve historical fixture hashes or version changes explicitly.
@@ -89,7 +97,10 @@ Engineering plans, round folders, release, security, research register and repor
 - **Gates skip Debug**: always use `cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-NNN -P cmake/gate.cmake` (or
   `cmake --workflow --preset gate`), whose default steps are configure, build-release, test-release, core-configure,
   core-build-release, core-test-release (owner 2026-12-04: the local gate no longer builds Debug; CI keeps the Debug compile check for the full and the core
-  build. Owner 2026-12-03: core tests run on the Release core build). CI skips docs-only pushes (docs/lab/**,
+  build. Owner 2026-12-03: core tests run on the Release core build; owner amendment 2026-12-11, build-engineer session
+  16:52 EST "yes to MG-1201, narrow the core test step", confirmed in the lead session "Yes, add both": once MG-1201 is
+  merged, core-test-release runs only core., unit., regression., policy. and perf. tests; the other duplicates run in
+  test-release, and governance.qt_free_core and the configure-time mg_core link check stay). CI skips docs-only pushes (docs/lab/**,
   specs/rp-*/**, top-level *.md) and caches compiles with sccache (owner 2026-12-05: local Ninja agent builds use
   sccache too, see the slot rules; this reverses the Dec 4 CI-only decision). Round 5 scope is frozen (owner
   2026-12-04): new fixes get Round 6 IDs. After each merge run `ctest --preset windows-msvc-release -R
