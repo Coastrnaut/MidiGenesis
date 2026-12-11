@@ -21,6 +21,21 @@ census in CLI cell records (MG-1213), all left to this feature by group B."
 - Q7: transcripts only in `out/` run folders, never committed; their hashes are recorded.
 - Q8: the isolation flags and variables are recorded on every CLI cell.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (CLAUDE.md "Work autonomously"): recommended defaults, recorded as reversible lead decisions.
+
+- Q: The single-turn fake (group A) and the tool-loop fake (group B) are different test programs; how does a mock run
+  name both? → A: `--cli-program` (+ `--cli-program-args`) runs single-turn requests; mock runs may add
+  `--cli-loop-program`/`--cli-loop-program-args` for tool loops and `--cli-bridge-program`/`--cli-bridge-args` for the
+  bridge (mock only); a real run uses `--cli-program` for both and this `mg_real_run` with `tool-bridge` as the bridge.
+- Q: What loop turn budget applies when `--loop-turn-budget` is not given? → A: the run's current default (fullsong 8,
+  gen-t its turn bound, aisong the role policy's limit); the record always holds the effective value.
+- Q: Where do CLI cell records go? → A: one line per CLI cell in `<out>/cli-cells.jsonl` (schema `mg.rv.cli_cell/1`),
+  next to `result.json` and `wire.jsonl`; the result record counts them.
+
 ## User Scenarios & Testing *(mandatory)*
 
 Users: the lead and the lane drivers that start `mg_real_run` cells, and the research session that reads the records.
@@ -93,7 +108,8 @@ CLI. The result record holds `loop_turn_budget` and `turns_counted_by`; a loop w
 
 - `--cli-program` missing or not a file on a CLI run that is not a dry run: exit 2 `real.cli_program`, nothing started.
 - `--cli-version` missing on a CLI run: exit 2 `real.cli_version` (the CLI is never run to ask for it).
-- `--cli-program-args` without `--mock yes`: exit 2 (a test seam only).
+- `--cli-program-args`, `--cli-loop-program[-args]` or `--cli-bridge-program`/`--cli-bridge-args` without `--mock yes`:
+  exit 2 (test seams only).
 - `--cli-*` options with the API backend: exit 2 `real.backend_options`.
 - The `tool-bridge` subcommand without `--pipe NAME`: exit 2; it never reads a file, starts a process or opens a network
   connection; it serves only the named local pipe.
