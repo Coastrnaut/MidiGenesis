@@ -10,48 +10,51 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is each acceptance id R8F43-AC01..AC05 traced to a user story and FR? [Traceability, Spec §US1-US5]
-- [ ] CHK002 Are all new volume paths listed, with the reserve slot's use rule? [Completeness, Spec §FR-003]
-- [ ] CHK003 Is the fate of the test READMEs (fold, delete after readers go, fixtures stay) stated? [Completeness, Spec §FR-008]
-- [ ] CHK004 Is a sources section per volume required, tied to MG-1099's disposition list? [Completeness, Spec §FR-009]
+- [x] CHK001 Is each acceptance id R8F43-AC01..AC05 traced to a user story and FR? [Traceability, Spec §US1-US5]
+- [x] CHK002 Are all new volume paths listed, with the reserve slot's use rule? [Completeness, Spec §FR-003]
+- [x] CHK003 Is the fate of the test READMEs (fold, delete after readers go, fixtures stay) stated? [Completeness, Spec §FR-008]
+- [x] CHK004 Is a sources section per volume required, tied to MG-1099's disposition list? [Completeness, Spec §FR-009]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "command block" defined so a reader knows which blocks run and which do not? [Clarity, Spec §FR-004, §Clarifications]
-- [ ] CHK006 Is the offline environment for running blocks defined? [Clarity, Spec §FR-004]
-- [ ] CHK007 Is "unbacked quality label" defined by what backs it? [Clarity, Spec §FR-005]
+- [x] CHK005 Is "command block" defined so a reader knows which blocks run and which do not? [Clarity, Spec §FR-004, §Clarifications]
+- [x] CHK006 Is the offline environment for running blocks defined? [Clarity, Spec §FR-004]
+- [x] CHK007 Is "unbacked quality label" defined by what backs it? [Clarity, Spec §FR-005]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is the 9-file cap consistent with the plan's 14-file title and the F43 note, with the supersession explained? [Consistency, Spec §FR-002, §Assumptions]
-- [ ] CHK009 Is the command check's placement consistent with the rule that documentation is never a CMake target, test-preset or gate step? [Consistency, Spec §FR-011, Plan §Summary]
-- [ ] CHK010 Is the parking rule (after the next RC and X06) consistent across status, FR-001 and the plan? [Consistency, Spec §FR-001]
+- [x] CHK008 Is the 9-file cap consistent with the plan's 14-file title and the F43 note, with the supersession explained? [Consistency, Spec §FR-002, §Assumptions]
+- [x] CHK009 Is the command check's placement consistent with the rule that documentation is never a CMake target, test-preset or gate step? [Consistency, Spec §FR-011, Plan §Summary]
+- [x] CHK010 Is the parking rule (after the next RC and X06) consistent across status, FR-001 and the plan? [Consistency, Spec §FR-001]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Can the count cap be measured with an existing check? [Measurability, Spec §SC-002]
-- [ ] CHK012 Is every planted negative (stale command, invented name, unbacked label, publication claim) named? [Measurability, Spec §SC-005]
+- [x] CHK011 Can the count cap be measured with an existing check? [Measurability, Spec §SC-002]
+- [x] CHK012 Is every planted negative (stale command, invented name, unbacked label, publication claim) named? [Measurability, Spec §SC-005]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Are protected or live-pinned sources at X06 given an outcome? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 Is a source change after qualification given a reopen rule? [Recovery, Spec §Edge Cases]
-- [ ] CHK015 Is the "tenth volume needed" case given an outcome? [Edge Case, Spec §Edge Cases]
-- [ ] CHK016 Is research's late delivery handled without engineering writing research text? [Edge Case, Spec §Edge Cases, §FR-010]
+- [x] CHK013 Are protected or live-pinned sources at X06 given an outcome? [Edge Case, Spec §Edge Cases]
+- [x] CHK014 Is a source change after qualification given a reopen rule? [Recovery, Spec §Edge Cases]
+- [x] CHK015 Is the "tenth volume needed" case given an outcome? [Edge Case, Spec §Edge Cases]
+- [x] CHK016 Is research's late delivery handled without engineering writing research text? [Edge Case, Spec §Edge Cases, §FR-010]
 
 ## Ownership, Independence and Publication
 
-- [ ] CHK017 Is it stated that MG-1100 never writes the paper, AssertionOutline or study protocol? [Coverage, Spec §FR-010]
-- [ ] CHK018 Is the internal status and owner authorization for publication stated? [Coverage, Spec §US5]
-- [ ] CHK019 Is "no product build, test or runtime reads the volumes" stated with a way to show it? [Coverage, Spec §FR-007, §SC-004]
-- [ ] CHK020 Is protection of the parked plan and this spec folder stated? [Coverage, Spec §FR-012]
+- [x] CHK017 Is it stated that MG-1100 never writes the paper, AssertionOutline or study protocol? [Coverage, Spec §FR-010]
+- [x] CHK018 Is the internal status and owner authorization for publication stated? [Coverage, Spec §US5]
+- [x] CHK019 Is "no product build, test or runtime reads the volumes" stated with a way to show it? [Coverage, Spec §FR-007, §SC-004]
+- [x] CHK020 Is protection of the parked plan and this spec folder stated? [Coverage, Spec §FR-012]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK021 Are MG-1099, MG-1097, MG-1053 and MG-1052 named with what each supplies? [Dependency, Spec §Input, §Assumptions, Plan §Technical Context]
-- [ ] CHK022 Are owner decisions that belong to other features (CLAUDE.md count, specs/ deletion, registration files) excluded from scope? [Scope, Spec §Assumptions]
+- [x] CHK021 Are MG-1099, MG-1097, MG-1053 and MG-1052 named with what each supplies? [Dependency, Spec §Input, §Assumptions, Plan §Technical Context]
+- [x] CHK022 Are owner decisions that belong to other features (CLAUDE.md count, specs/ deletion, registration files) excluded from scope? [Scope, Spec §Assumptions]
 
 ## Notes
+
+- Review 2026-12-11 (lead agent): 22/22 met after two fixes: CHK009 FR-011 now also excludes CTest and test-preset
+  steps for the command check; CHK021 the Assumptions name MG-1052 as the proof for FR-007.
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation

@@ -172,7 +172,8 @@ feature; a planted publication claim fails.
   from (from MG-1099's disposition list), so the AC06 map of MG-1099 stays complete.
 - **FR-010**: The research guide MUST only point to research's files and state their internal status; MG-1100 MUST NOT
   write or edit the paper, the AssertionOutline or the study protocol.
-- **FR-011**: The volumes MUST NOT be a CMake target, build step or gate step, and no Sphinx or other generator is
+- **FR-011**: The volumes and their command check MUST NOT be a CMake target, build step, CTest, test-preset step or
+  gate step (the check runs by hand or in the separate docs CI job), and no Sphinx or other generator is
   used (the documentation system stays parked).
 - **FR-012**: The parked documentation plan and this spec folder MUST NOT be deleted or archived by any wave
   (MG-1099 amendment 002).
@@ -195,7 +196,8 @@ feature; a planted publication claim fails.
 
 ## Assumptions
 
-- MG-1053 (count and link checks) and MG-1099's dispositions are in place before implement.
+- MG-1053 (count and link checks), MG-1052 (docs-absent disposable candidate and its read trace, the proof for
+  FR-007) and MG-1099's dispositions are in place before implement.
 - The F43 planning note's 14-file list is superseded by the MG-1099 cap: README, CONTRIBUTING, licence notices and the
   four research files are counted elsewhere (governance, legal, research's 19), leaving the volumes above.
 - Owner decisions about CLAUDE.md, specs/ deletion and registration files belong to MG-1099/MG-1086, not here.
