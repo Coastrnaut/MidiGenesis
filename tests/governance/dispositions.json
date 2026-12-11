@@ -4439,6 +4439,30 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.test_audit_complete",
+      "invariant": "MG-1163 (OD-R8-15): tests/test-audit.tsv has exactly one row per test x configuration of this build's census, unique AUDIT ids, valid dispositions and sign-offs (required with signoff_required: yes), governance rows citing dispositions.json have a row there, and every extended or release tier entry names a table id",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "16 planted cases in tests/governance/r8/test_audit/ (missing and duplicate pair, duplicate id, empty column, unsigned, bad disposition and sign-off, missing dispositions row, unknown tier id)",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.test_audit_selftest",
+      "invariant": "MG-1163: the test-audit id, sign-off and cell-escape helpers",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "its own self-test cases",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.threat_model",
       "invariant": "MG-144 threat register, generated threat model and tool-surface policy",
       "consumers": [

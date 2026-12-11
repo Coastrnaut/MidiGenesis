@@ -1,0 +1,6 @@
+AUDIT-00003	30.5	governance.alpha	core
+AUDIT-00006	30.5	governance.alpha	release
+AUDIT-00001	2.25	ai.beta	core
+AUDIT-00004	2.25	ai.beta	release
+AUDIT-00002	unknown	core.gamma	core
+AUDIT-00005	unknown	core.gamma	release

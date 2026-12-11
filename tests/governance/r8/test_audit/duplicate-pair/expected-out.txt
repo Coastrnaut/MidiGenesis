@@ -1,0 +1,2 @@
+DEFECT duplicate-pair ai.beta core
+test audit: 1 defects
