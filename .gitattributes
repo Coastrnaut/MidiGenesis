@@ -184,3 +184,5 @@ tests/r6/*/fixtures/MANIFEST.json -text
 # `mg_evidence fixtures e32 --check` (research.r6_e32_fixtures) compares them byte for byte with their regeneration
 tests/fixtures/r6/album-reuse/** -text
 tests/fixtures/r6/album-briefs/** -text
+# study400 (400 USD study, H1 red team B2): scripts and committed records hashed as git blobs; LF in every checkout
+scripts/experiments/study400/** text eol=lf

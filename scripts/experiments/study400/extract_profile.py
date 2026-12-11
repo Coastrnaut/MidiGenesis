@@ -1,34 +1,57 @@
-"""400 USD study, design v7.1 sections 20 and 21 item 1: the G1 profile extraction script. Writer and runner: EL.
+"""400 USD study, design v7.1 sections 20 and 21 item 1 (red team of the H1 step B2, B3, B5): the G1 profile
+extraction script. Writer and runner: EL.
 
-Its sha256 goes into H1 before it runs. It reads the H1 manifest (manifest.py output) and, from every listed file,
-only these fields of every request of the study's model id, pooled, with no status, lane, arm, brief, effort or
-outcome filter:
-  output_tokens  the "output_tokens" field of the request's result line;
-  latency_ms     the "wall_ms" field of the same result line (the wire log's name for the request's latency);
-  effort         the "effort" field of the request's dispatch line, "absent" when the line has none (never
-                 inferred from any other field or file; research ruling 139 item 4).
-To find those it also reads, per line, only "event" (dispatch or result), "id" (pairs a result with its dispatch)
-and, on dispatch lines, "model" (the study's model id). No other field is read.
+Its sha256 (git blob) goes into H1 before it runs. It reads the H1 manifest (manifest.py output) and, from every
+listed file at the manifest's pinned output-repository commit, only the fields design section 21 item 1 names, for
+every request of the study's model id, pooled, with no status, lane, arm, brief, effort or outcome filter:
+  output_tokens, latency_ms, effort
+A field that a request's lines do not carry under exactly that name is "absent"; nothing is renamed or inferred from
+another field or file (research ruling 139 item 4).
+
+Which lines form one request: a dispatch line whose "model" is the study's model id opens a request; the next result
+line with the same "id" in the same file belongs to it. "event", "id" and "model" are read only for that.
 
 Rules, in order:
-  1. Every listed file must exist and hash to the manifest's sha256; else the run stops with exit 1 and publishes
-     nothing.
-  2. A request = a dispatch line whose model is --model. Its result line is the next result line with the same id in
-     the same file. A request with no result line has no output_tokens or latency_ms; it is counted only as
-     "requests without a result line" and adds no value to either percentile.
-  3. Published values only: n, and for output_tokens and latency_ms the p50, p90 and p99 by the nearest-rank rule
-     (the value at position ceil(p/100 * count) of the sorted values), plus the count of requests per effort value.
-  4. Fallback (design section 21 item 1) only when n = 0: output 3000 tokens, latency p99 120,000 ms.
+  1. The script refuses to run when its file differs from its git blob at HEAD (B2); its hash is the blob's sha256.
+  2. Every listed file is read as the git blob at the manifest's pinned commit (B5) and must hash to the manifest's
+     sha256; else the run stops with exit 1 and publishes nothing.
+  3. Published values (section 21 item 1 only): n (the number of requests); for output_tokens and latency_ms the
+     p50, p90 and p99 by the nearest-rank rule (the value at position ceil(p/100 * count) of the sorted values
+     present), or "absent" when no request carries the field; and the count of requests per effort value, "absent"
+     counted as "absent".
+  4. Fallback (section 21 item 1) only when n = 0: output 3000 tokens, latency p99 120,000 ms.
+The output also logs, outside the published values, the script hash, the manifest sha256, the model id and the fields
+read, for the RT extraction check.
 
-Usage: python -I extract_profile.py --repo DIR --manifest FILE --model claude-opus-5-5 --out FILE
-Exit: 0 profile written; 1 a listed file is missing or does not match the manifest; 2 usage error.
+Usage: python -I extract_profile.py --repo DIR --manifest FILE --model <lock-field model id> --out FILE
+Exit: 0 profile written; 1 the manifest is INVALID or a listed file does not match it; 2 usage error, including a
+script that differs from its committed blob.
 """
 import argparse
 import hashlib
 import json
 import math
 import os
+import re
+import subprocess
 import sys
+
+FIELDS = ("output_tokens", "latency_ms", "effort")
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-C", repo] + list(args), capture_output=True, check=True).stdout
+
+
+def committed_self_sha256():
+    here = os.path.dirname(os.path.abspath(__file__))
+    top = git(here, "rev-parse", "--show-toplevel").decode().strip()
+    rel = os.path.relpath(os.path.abspath(__file__), top).replace("\\", "/")
+    blob = git(top, "cat-file", "blob", "HEAD:" + rel)
+    with open(__file__, "rb") as f:
+        if f.read() != blob:
+            sys.exit("this script differs from its committed blob at HEAD; commit it (eol=lf) before running")
+    return hashlib.sha256(blob).hexdigest()
 
 
 def nearest_rank(values, p):
@@ -38,37 +61,30 @@ def nearest_rank(values, p):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--repo", required=True, help="the output repository checkout the manifest names")
+    ap.add_argument("--repo", required=True, help="the output repository the manifest names")
     ap.add_argument("--manifest", required=True)
-    ap.add_argument("--model", required=True)
+    ap.add_argument("--model", required=True, help="the H1 lock-field model id")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
-    header, listed = [], []
-    with open(a.manifest, encoding="utf-8") as f:
-        for line in f:
-            line = line.rstrip("\n")
-            if line.startswith("#"):
-                header.append(line)
-            elif line:
-                sha, _mtime, path = line.split("  ", 2)
-                listed.append((sha, path))
-    if any("INVALID" in h for h in header[:1]):
+    script_sha = committed_self_sha256()
+    with open(a.manifest, "rb") as f:
+        manifest_bytes = f.read()
+    text = manifest_bytes.decode("utf-8")
+    if " INVALID" in text.splitlines()[0]:
         print("the manifest is marked INVALID; nothing extracted")
         return 1
+    rev = re.search(r"^# output repository: .* at pinned commit ([0-9a-f]{40})$", text, re.MULTILINE).group(1)
+    listed = [line.split("  ", 2) for line in text.splitlines()[1:] if line and not line.startswith("#")]
 
-    output_tokens, latency_ms, effort, no_result = [], [], {}, 0
-    for sha, path in listed:
-        full = os.path.join(a.repo, path)
-        if not os.path.isfile(full):
-            print("listed file missing: " + path)
-            return 1
-        with open(full, "rb") as f:
-            data = f.read()
+    values = {"output_tokens": [], "latency_ms": []}
+    effort, n = {}, 0
+    for sha, _added, path in listed:
+        data = git(a.repo, "cat-file", "blob", "%s:%s" % (rev, path))
         if hashlib.sha256(data).hexdigest() != sha:
             print("listed file does not match the manifest sha256: " + path)
             return 1
-        open_requests = {}  # id -> effort, for dispatch lines of the study's model still waiting for a result
+        open_requests = {}  # id -> effort of a dispatch of the study's model still waiting for its result line
         for raw in data.decode("utf-8", errors="replace").splitlines():
             try:
                 line = json.loads(raw)
@@ -76,43 +92,31 @@ def main():
                 continue
             if not isinstance(line, dict):
                 continue
-            event = line.get("event")
-            if event == "dispatch" and line.get("model") == a.model:
-                if line.get("id") in open_requests:
-                    no_result += 1
-                open_requests[line.get("id")] = str(line["effort"]) if "effort" in line else "absent"
-            elif event == "result" and line.get("id") in open_requests:
-                value = open_requests.pop(line.get("id"))
+            if line.get("event") == "dispatch" and line.get("model") == a.model:
+                n += 1
+                value = str(line["effort"]) if "effort" in line else "absent"
                 effort[value] = effort.get(value, 0) + 1
-                if isinstance(line.get("output_tokens"), (int, float)):
-                    output_tokens.append(line["output_tokens"])
-                if isinstance(line.get("wall_ms"), (int, float)):
-                    latency_ms.append(line["wall_ms"])
-        for value in open_requests.values():
-            effort[value] = effort.get(value, 0) + 1
-            no_result += 1
+                open_requests[line.get("id")] = True
+            elif line.get("event") == "result" and open_requests.pop(line.get("id"), None):
+                for name in values:
+                    if isinstance(line.get(name), (int, float)) and not isinstance(line.get(name), bool):
+                        values[name].append(line[name])
 
-    n = sum(effort.values())
-    with open(a.manifest, "rb") as f:
-        manifest_sha = hashlib.sha256(f.read()).hexdigest()
-    with open(__file__, "rb") as f:
-        script_sha = hashlib.sha256(f.read()).hexdigest()
     profile = {
-        "schema": "study400.g1_profile/1",
-        "extraction_script_sha256": script_sha,
-        "manifest_sha256": manifest_sha,
-        "manifest_header": header,
-        "model": a.model,
-        "fields_read": ["output_tokens", "latency_ms (wire field wall_ms)", "effort"],
+        "schema": "study400.g1_profile/2",
+        "log": {
+            "writer": "EL",
+            "extraction_script_sha256_git_blob": script_sha,
+            "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
+            "model": a.model,
+            "fields_read": list(FIELDS),
+        },
         "n": n,
-        "requests_without_a_result_line": no_result,
         "effort_counts": dict(sorted(effort.items())),
-        "fallback_used": n == 0,
     }
-    for name, values in (("output_tokens", output_tokens), ("latency_ms", latency_ms)):
-        profile[name] = {"count": len(values)}
-        if values:
-            profile[name].update({"p%d" % p: nearest_rank(values, p) for p in (50, 90, 99)})
+    for name, found in values.items():
+        profile[name] = {"p%d" % p: nearest_rank(found, p) for p in (50, 90, 99)} if found else "absent"
+    profile["fallback_used"] = n == 0
     if n == 0:
         profile["fallback"] = {"output_tokens": 3000, "latency_ms_p99": 120000}
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)

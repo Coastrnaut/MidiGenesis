@@ -1,15 +1,16 @@
-"""400 USD study, design v7.1 section 21 item 1 roots rule (b194-C1, research rulings 137 and 139): the EL roots
-record.
-Writer: EL.
+"""400 USD study, design v7.1 section 21 item 1 roots rule (b194-C1, research rulings 137-141; red team of the H1
+step B1, B2, B5): the EL roots record. Writer: EL.
 
-It turns the RC1 lane list (rc1_lanes.json) into the roots record that research copies byte for byte into the
-H1 lock-block field "manifest roots". It reads paths, modification times, and from each run's records only two
-fields: the binary sha256 and the active key. It never reads request content.
+It turns the RC1 lane list (rc1_lanes.json) into the roots record. EL commits the record in a path with eol=lf; the
+H1 lock-block field "manifest roots" holds the sha256 of that committed file's git blob (B1), which this script prints.
+It reads paths, first-add commit times, and from each run's records only two fields: the binary sha256 and the
+active key. It never reads request content. Everything comes from one pinned commit of the output repository (B5),
+never from a working tree.
 
 Rules, in order:
-  1. Request-record files are the committed files (`git ls-tree -r HEAD` of the output repository) named
-     "wire.jsonl" or "wire-<anything>.jsonl", the same names as manifest.py. Holdout folders are skipped by name.
-     Only files whose checkout modification time is before T_cut count (note N-c: the checkout is named in the record).
+  1. Request-record files are the files of the pinned commit (`git ls-tree -r <rev>`) named "wire.jsonl" or
+     "wire-<anything>.jsonl", the same names as manifest.py. Holdout folders are skipped by name. Only files whose file
+     time (committer time of the first commit that added the path, as in manifest.py) is before T_cut count.
   2. A record's run folder is the folder that holds it. Its lane is the first lane in rc1_lanes.json with a folder
      pattern that matches ("midi/M*": * matches inside one folder name). Only the "outside" entries (made before the
      freeze) are left out; a run in no lane is classed as an unlisted lane (rule 4) and flagged.
@@ -24,14 +25,15 @@ Rules, in order:
      "<lane> (not the frozen ring)" or "<lane> (binary not recorded)". Nothing stays unclassed.
   5. Roots (note N-b, ruling 137 item 2): every run folder of a class, sorted, joined with "; ", never a parent
      folder. A class with no counted record gets the root "none". Classes come in the order (a), (b), (c), (d).
-  6. Only a committed record missing from the checkout makes the record INVALID (exit 1). Flags do not.
+  6. Only a request-record path with no first-add commit makes the record INVALID (exit 1). Flags do not.
 
-Usage: python -I roots_record.py --repo DIR --lanes rc1_lanes.json --t-cut 2026-12-11T09:00:00-05:00 --out FILE
+Usage: python -I roots_record.py --repo DIR --rev SHA --lanes rc1_lanes.json --t-cut 2026-12-11T03:00:00-05:00 --out FILE
 Exit: 0 record written and valid; 1 record written but INVALID (see its problem lines); 2 usage error.
 """
 import argparse
 import datetime
 import fnmatch
+import hashlib
 import json
 import os
 import re
@@ -52,18 +54,49 @@ def match_folder(folder, pattern):
     return len(have) >= len(want) and all(fnmatch.fnmatchcase(h, w) for h, w in zip(have, want))
 
 
-def read_text(repo, path):
-    with open(os.path.join(repo, path), encoding="utf-8", errors="replace") as f:
-        return f.read()
+def git(repo, *args):
+    return subprocess.run(["git", "-C", repo] + list(args), capture_output=True, check=True).stdout
 
 
-def operator_log_lines(repo, paths):
+class Source:
+    """Reads files of one pinned commit through one `git cat-file --batch` process."""
+
+    def __init__(self, repo, rev):
+        self.rev = rev
+        self.p = subprocess.Popen(["git", "-C", repo, "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+
+    def text(self, path):
+        self.p.stdin.write(("%s:%s\n" % (self.rev, path)).encode("utf-8"))
+        self.p.stdin.flush()
+        header = self.p.stdout.readline().split()
+        if header[-1] == b"missing":
+            return ""
+        data = self.p.stdout.read(int(header[2]))
+        self.p.stdout.read(1)
+        return data.decode("utf-8", errors="replace")
+
+
+def first_add_times(repo, rev):
+    """path -> committer time (seconds) of the first commit up to rev that added it, for request-record names."""
+    out = git(repo, "-c", "core.quotepath=off", "log", "--reverse", "--diff-filter=A", "--format=@%ct", "--name-only",
+              rev, "--", ":(glob)**/wire.jsonl", ":(glob)**/wire-*.jsonl",
+              ":(exclude,glob)**/holdout/**", ":(exclude,glob)**/r6-holdout/**").decode("utf-8")
+    times, current = {}, None
+    for line in out.splitlines():
+        if line.startswith("@"):
+            current = int(line[1:])
+        elif line and line not in times:
+            times[line] = current
+    return times
+
+
+def operator_log_lines(src, paths):
     """(out folder, binary sha256, cited file) for every operator-binary.log line that has both fields."""
     lines = []
     for path in paths:
         if path.split("/")[-1] != "operator-binary.log":
             continue
-        for line in read_text(repo, path).splitlines():
+        for line in src.text(path).splitlines():
             sha = re.search(r"binary_sha256=([0-9a-f]{64})", line)
             out = re.search(r"--out (\S+)", line)
             if sha and out:
@@ -72,10 +105,10 @@ def operator_log_lines(repo, paths):
     return lines
 
 
-def find_binary(run, lane, log_lines, repo):
+def find_binary(run, lane, log_lines, src):
     record = lane.get("binary_record")
     if record:
-        for line in read_text(repo, record["file"]).splitlines():
+        for line in src.text(record["file"]).splitlines():
             if record["line_has"] in line:
                 sha = re.search(r"[0-9a-f]{64}", line)
                 if sha:
@@ -115,11 +148,11 @@ def key_candidates(run):
     return found
 
 
-def find_key(run, committed, repo):
+def find_key(run, committed, src):
     candidates = key_candidates(run)
     for path in candidates:
         if path in committed:
-            key = re.search(r"active\W{0,4}(key-\d+)", read_text(repo, path))
+            key = re.search(r"active\W{0,4}(key-\d+)", src.text(path))
             if key:
                 return key.group(1), path + " (key ring active)"
     return None, "searched " + ", ".join(candidates)
@@ -127,7 +160,8 @@ def find_key(run, committed, repo):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--repo", required=True)
+    ap.add_argument("--repo", required=True, help="the output repository")
+    ap.add_argument("--rev", required=True, help="the pinned output-repository commit")
     ap.add_argument("--lanes", required=True)
     ap.add_argument("--t-cut", required=True, help="ISO time with a UTC offset")
     ap.add_argument("--out", required=True)
@@ -138,11 +172,12 @@ def main():
         sys.exit("--t-cut needs a UTC offset, for example -05:00")
     with open(a.lanes, encoding="utf-8") as f:
         cfg = json.load(f)
-    head = subprocess.run(["git", "-C", a.repo, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-    committed = [p for p in subprocess.run(["git", "-C", a.repo, "ls-tree", "-r", "-z", "--name-only", "HEAD"],
-                                           capture_output=True, check=True).stdout.decode("utf-8").split("\0") if p]
+    rev = git(a.repo, "rev-parse", "--verify", a.rev + "^{commit}").decode().strip()
+    committed = [p for p in git(a.repo, "ls-tree", "-r", "-z", "--name-only", rev).decode("utf-8").split("\0") if p]
     committed_set = set(committed)
-    log_lines = operator_log_lines(a.repo, committed)
+    src = Source(a.repo, rev)
+    times = first_add_times(a.repo, rev)
+    log_lines = operator_log_lines(src, committed)
     ring = cfg["ring_rule"]
 
     runs, late, problems = {}, 0, []  # run folder -> record count
@@ -150,10 +185,9 @@ def main():
         parts = path.split("/")
         if "holdout" in parts[:-1] or "r6-holdout" in parts[:-1] or not is_request_record(parts[-1]):
             continue
-        full = os.path.join(a.repo, path)
-        if not os.path.isfile(full):
-            problems.append("MISSING in checkout: " + path)
-        elif datetime.datetime.fromtimestamp(os.stat(full).st_mtime, datetime.timezone.utc) < t_cut:
+        if times.get(path) is None:
+            problems.append("no first-add commit found: " + path)
+        elif datetime.datetime.fromtimestamp(times[path], datetime.timezone.utc) < t_cut:
             run = "/".join(parts[:-1])
             runs[run] = runs.get(run, 0) + 1
         else:
@@ -171,8 +205,8 @@ def main():
                 continue
             lane = {"lane": "unlisted " + "/".join(run.split("/")[:2]), "class": "ring"}
             flags.append("UNLISTED LANE: %s (classed by its binary)" % run)
-        binary, binary_src = find_binary(run, lane, log_lines, a.repo)
-        key, key_src = find_key(run, committed_set, a.repo)
+        binary, binary_src = find_binary(run, lane, log_lines, src)
+        key, key_src = find_key(run, committed_set, src)
         if binary is None:
             flags.append("BINARY NOT RECORDED: %s (%s)" % (run, binary_src))
         if key is None:
@@ -200,9 +234,10 @@ def main():
     for k in keys:
         lines.append("%s %s: %s" % (k[0], k[1], "; ".join(sorted(classes[k])) or "none"))
     lines.append("")
-    lines.append("Basis: T_cut %s; output repository checkout %s at HEAD %s (mtime source, note N-c); request-record files ="
-                 " committed wire.jsonl and wire-*.jsonl; counted %d in %d run folders, at or after T_cut %d."
-                 % (a.t_cut, os.path.abspath(a.repo).replace("\\", "/"), head, sum(runs.values()), len(runs), late))
+    lines.append("Basis: T_cut %s; output repository %s at pinned commit %s; file time = committer time of the first"
+                 " commit that added the path; request-record files = wire.jsonl and wire-*.jsonl; counted %d in %d run"
+                 " folders, at or after T_cut %d." % (a.t_cut, os.path.abspath(a.repo).replace("\\", "/"), rev,
+                                                     sum(runs.values()), len(runs), late))
     lines.append("Class (a) rule (rulings 137, 139): binary sha256 %s (%s), read from the run's records; the key is cited"
                  " where recorded (ring keys %s)." % (ring["frozen_binary_sha256"], ring["source"], ", ".join(ring["ring_keys"])))
     lines.append("N-b: every run folder is listed; no parent folder is a root.")
@@ -219,11 +254,13 @@ def main():
     lines += ["problem: " + p for p in problems]
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-    with open(a.out, "w", encoding="utf-8", newline="\n") as f:
-        f.write("\n".join(lines) + "\n")
+    data = ("\n".join(lines) + "\n").encode("utf-8")
+    with open(a.out, "wb") as f:
+        f.write(data)
     for k in keys:
         print("%s %s: %d run folders" % (k[0], k[1], len(classes[k])))
     print("counted %d, late %d, flags %d, problems %d -> %s" % (sum(runs.values()), late, len(flags), len(problems), a.out))
+    print("record sha256 (equals its git blob once committed under eol=lf): " + hashlib.sha256(data).hexdigest())
     return 1 if problems else 0
 
 

@@ -1,23 +1,31 @@
-"""400 USD study, design v7.1 section 21 item 1 (b183-G5): the G1 profile manifest script. Writer: EL.
+"""400 USD study, design v7.1 section 21 item 1 (b183-G5; red team of the H1 step B1, B2, B5): the G1 profile
+manifest script. Writer: EL.
 
-It lists every RC1 request-record file under the locked manifest roots whose mtime is before T_cut, with its
+It lists every RC1 request-record file under the locked manifest roots whose file time is before T_cut, with its
 sha256. Nothing is chosen by hand and nothing is filtered by status, lane, arm, brief, effort or outcome.
 
 Rules, in order:
-  1. The roots come from the roots record (roots_record.py output, copied into the H1 lock block): every line
-     that starts with "(" and holds ": " gives one class; the text after the last ": " is a list of folders split on "; ".
-     "none" means the class has no folder.
-  2. A request-record file is a file named "wire.jsonl" or "wire-<anything>.jsonl" (the studio's provider request
+  1. Roots (B1): read from the committed roots record file itself, given as <repo> and <rev>:<path>. The H1 lock value
+     is the sha256 of that file's git blob, printed in the header. Every class line of the record counts: the lines
+     after the first line and before the first blank line, each "(<class>) <name>: <folder>; <folder>; ...", split at
+     the last ": "; "none" means the class has no folder.
+  2. One pinned commit of the output repository (B5), given with --rev and taken after the paid lanes ended. Every
+     file list, file time and byte comes from that commit (`git ls-tree`, `git log`, `git cat-file`), never from a
+     working tree.
+  3. A request-record file is a file named "wire.jsonl" or "wire-<anything>.jsonl" (the studio's provider request
      log, the same names src/analysis/corpus.cpp reads).
-  3. Only committed files count: the file list is `git ls-tree -r HEAD` of the output repository (paths only).
-  4. A file is listed when it lies under a root, exists in the checkout, its bytes equal the committed blob, and its
-     modification time (from the checkout named in the header, design note N-c) is before T_cut.
-  5. Holdout folders are never read: a path with a folder named "holdout" or "r6-holdout" is skipped by name.
+  4. File time = the committer time of the first commit that added the path, up to --rev. A file is listed when it
+     lies under a root and its file time is before T_cut.
+  5. Holdout folders are never read: a path with a folder named "holdout" or "r6-holdout" is skipped by name (standing
+     safety rule, not a hand selection).
+  6. Every hash is taken over git blob bytes (B2), this script's own hash included: the script refuses to run when its
+     file differs from its blob at HEAD of the repository that holds it.
 It reads file bytes only to hash them; it parses no record content.
 
-Usage: python -I manifest.py --repo DIR --roots FILE --t-cut 2026-12-11T09:00:00-05:00 --out FILE
-Exit: 0 manifest written; 1 a listed root holds a committed request-record file that is missing from the checkout or
-differs from its committed blob (the manifest is still written, marked INVALID); 2 usage error.
+Usage: python -I manifest.py --repo DIR --rev SHA --roots-repo DIR --roots REV:PATH --t-cut 2026-12-11T03:00:00-05:00 --out FILE
+Output: a writer line and "#" header lines, then one line per file: "<sha256>  <file time, UTC>  <path>", sorted by path.
+Exit: 0 manifest written; 1 the roots record is marked INVALID or a listed path has no first-add commit (the manifest
+is still written, marked INVALID); 2 usage error, including a script that differs from its committed blob.
 """
 import argparse
 import datetime
@@ -27,91 +35,126 @@ import subprocess
 import sys
 
 
+def git(repo, *args):
+    return subprocess.run(["git", "-C", repo] + list(args), capture_output=True, check=True).stdout
+
+
+def committed_self_sha256():
+    here = os.path.dirname(os.path.abspath(__file__))
+    top = git(here, "rev-parse", "--show-toplevel").decode().strip()
+    rel = os.path.relpath(os.path.abspath(__file__), top).replace("\\", "/")
+    blob = git(top, "cat-file", "blob", "HEAD:" + rel)
+    with open(__file__, "rb") as f:
+        if f.read() != blob:
+            sys.exit("this script differs from its committed blob at HEAD; commit it (eol=lf) before running")
+    return hashlib.sha256(blob).hexdigest()
+
+
 def is_request_record(name):
     return name == "wire.jsonl" or (name.startswith("wire-") and name.endswith(".jsonl"))
 
 
-def read_roots(path):
+def read_roots(text):
     roots = []
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            line = line.rstrip("\n")
-            if line.startswith("(") and ": " in line:
-                for root in line.rsplit(": ", 1)[1].split("; "):
-                    root = root.strip().strip("/")
-                    if root and root != "none":
-                        roots.append(root)
+    for line in text.split("\n\n")[0].splitlines()[1:]:
+        if line.startswith("(") and ": " in line:
+            for root in line.rsplit(": ", 1)[1].split("; "):
+                root = root.strip().strip("/")
+                if root and root != "none":
+                    roots.append(root)
     return roots
 
 
-def under(path, root):
-    return path == root or path.startswith(root + "/")
+def first_add_times(repo, rev):
+    """path -> committer time (seconds) of the first commit up to rev that added it, for request-record names."""
+    out = git(repo, "-c", "core.quotepath=off", "log", "--reverse", "--diff-filter=A", "--format=@%ct", "--name-only",
+              rev, "--", ":(glob)**/wire.jsonl", ":(glob)**/wire-*.jsonl",
+              ":(exclude,glob)**/holdout/**", ":(exclude,glob)**/r6-holdout/**").decode("utf-8")
+    times, current = {}, None
+    for line in out.splitlines():
+        if line.startswith("@"):
+            current = int(line[1:])
+        elif line and line not in times:
+            times[line] = current
+    return times
 
 
-def git_blob_id(data):
-    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+class Blobs:
+    """Reads blobs at one revision through one `git cat-file --batch` process."""
+
+    def __init__(self, repo):
+        self.p = subprocess.Popen(["git", "-C", repo, "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+
+    def read(self, rev, path):
+        self.p.stdin.write(("%s:%s\n" % (rev, path)).encode("utf-8"))
+        self.p.stdin.flush()
+        header = self.p.stdout.readline().split()
+        if header[-1] == b"missing":
+            return None
+        data = self.p.stdout.read(int(header[2]))
+        self.p.stdout.read(1)
+        return data
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--repo", required=True)
-    ap.add_argument("--roots", required=True)
+    ap.add_argument("--repo", required=True, help="the output repository")
+    ap.add_argument("--rev", required=True, help="the pinned output-repository commit")
+    ap.add_argument("--roots-repo", required=True, help="the repository holding the committed roots record")
+    ap.add_argument("--roots", required=True, help="REV:PATH of the committed roots record")
     ap.add_argument("--t-cut", required=True, help="ISO time with a UTC offset")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
+    script_sha = committed_self_sha256()
     t_cut = datetime.datetime.fromisoformat(a.t_cut)
     if t_cut.tzinfo is None:
         sys.exit("--t-cut needs a UTC offset, for example -05:00")
-    roots = read_roots(a.roots)
-    head = subprocess.run(["git", "-C", a.repo, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-    tree = subprocess.run(["git", "-C", a.repo, "ls-tree", "-r", "-z", "HEAD"], capture_output=True, check=True).stdout
+    rev = git(a.repo, "rev-parse", "--verify", a.rev + "^{commit}").decode().strip()
+    roots_blob = git(a.roots_repo, "cat-file", "blob", a.roots)
+    roots_text = roots_blob.decode("utf-8")
+    roots = read_roots(roots_text)
+    names = git(a.repo, "ls-tree", "-r", "-z", "--name-only", rev).decode("utf-8").split("\0")
+    times = first_add_times(a.repo, rev)
+    blobs = Blobs(a.repo)
 
     listed, late, problems = [], 0, []
-    for entry in tree.split(b"\0"):
-        if not entry:
-            continue
-        meta, path = entry.decode("utf-8").split("\t", 1)
-        blob = meta.split()[2]
+    if " INVALID" in roots_text.splitlines()[0]:
+        problems.append("the roots record is marked INVALID")
+    for path in names:
         parts = path.split("/")
-        if "holdout" in parts[:-1] or "r6-holdout" in parts[:-1]:
+        if not path or "holdout" in parts[:-1] or "r6-holdout" in parts[:-1] or not is_request_record(parts[-1]):
             continue
-        if not is_request_record(parts[-1]) or not any(under(path, r) for r in roots):
+        if not any(path.startswith(r + "/") for r in roots):
             continue
-        full = os.path.join(a.repo, path)
-        if not os.path.isfile(full):
-            problems.append("missing in checkout: " + path)
+        if times.get(path) is None:
+            problems.append("no first-add commit found: " + path)
             continue
-        with open(full, "rb") as f:
-            data = f.read()
-        if git_blob_id(data) != blob:
-            problems.append("differs from committed blob: " + path)
-            continue
-        mtime = datetime.datetime.fromtimestamp(os.stat(full).st_mtime, datetime.timezone.utc)
-        if mtime >= t_cut:
+        added = datetime.datetime.fromtimestamp(times[path], datetime.timezone.utc)
+        if added >= t_cut:
             late += 1
             continue
-        listed.append((path, hashlib.sha256(data).hexdigest(), mtime.strftime("%Y-%m-%dT%H:%M:%S.%fZ")))
+        listed.append((path, hashlib.sha256(blobs.read(rev, path)).hexdigest(), added.strftime("%Y-%m-%dT%H:%M:%SZ")))
 
     listed.sort()
-    with open(__file__, "rb") as f:
-        script_sha = hashlib.sha256(f.read()).hexdigest()
     lines = [
-        "# G1 profile manifest (design v7.1 section 21 item 1)" + (" INVALID" if problems else ""),
-        "# manifest script sha256: " + script_sha,
-        "# output repository checkout (mtime source, note N-c): " + os.path.abspath(a.repo).replace("\\", "/"),
-        "# output repository HEAD: " + head,
+        "Writer: EL. G1 profile manifest (design v7.1 section 21 item 1)" + (" INVALID" if problems else ""),
+        "# manifest script sha256 (git blob): " + script_sha,
+        "# roots record: %s in %s, sha256 (git blob) %s" % (a.roots, os.path.abspath(a.roots_repo).replace("\\", "/"),
+                                                          hashlib.sha256(roots_blob).hexdigest()),
+        "# output repository: %s at pinned commit %s" % (os.path.abspath(a.repo).replace("\\", "/"), rev),
+        "# file time: committer time of the first commit that added the path",
         "# T_cut: " + a.t_cut,
         "# roots: " + ("; ".join(roots) if roots else "none"),
-        "# listed: %d; committed request-record files under the roots with mtime at or after T_cut: %d; problems: %d"
-        % (len(listed), late, len(problems)),
+        "# listed: %d; under the roots with file time at or after T_cut: %d; problems: %d" % (len(listed), late, len(problems)),
     ]
     lines += ["# problem: " + p for p in problems]
-    lines += ["%s  %s  %s" % (sha, mtime, path) for path, sha, mtime in listed]
+    lines += ["%s  %s  %s" % (sha, added, path) for path, sha, added in listed]
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
-    print("\n".join(lines[:7 + len(problems)]))
+    print(lines[0])
+    print(lines[-1] if not listed else "listed %d, late %d, problems %d -> %s" % (len(listed), late, len(problems), a.out))
     return 1 if problems else 0
 
 

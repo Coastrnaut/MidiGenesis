@@ -1,5 +1,5 @@
 """Planted-fixture test of roots_record.py, manifest.py and extract_profile.py (design v7.1 section 21 item 1,
-research ruling 137). It builds a small git repository shaped like MidiGenesis-out under --root, runs the three
+research rulings 137-141, red team of the H1 step B1, B2, B3, B5). It builds a small git repository shaped like MidiGenesis-out under --root, runs the three
 scripts on it and compares the results with the planted answer. Nothing is sent and the real output repository is
 never read.
 
@@ -7,6 +7,7 @@ Usage: python -I fixture_test.py --root C:/GIT/MidiGenesis-tmp/study400/fixture
 Exit: 0 every check passed; 1 a check failed (printed).
 """
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -47,9 +48,8 @@ def wire(i, out_tokens, wall_ms, effort=None, model=MODEL, result=True):
 
 
 def build(root, negative):
-    if os.path.isdir(root):
-        shutil.rmtree(root, onexc=lambda func, path, _: (os.chmod(path, 0o666), func(path)))
-    os.makedirs(root)
+    """Writes the planted output repository: one commit dated before T_cut, one after it (the late file), then the
+    pinned revision, then one more commit after the pin. Returns the pinned commit."""
     files = {
         # class (a): frozen binary on a ring key, read from each run's own run manifest
         "midi/M0/s1/wire.jsonl": wire(1, 1000, 20000, "medium"),
@@ -77,8 +77,7 @@ def build(root, negative):
         # (b) and (c) stay theirs under the shared midi/ parent
         "midi/O/p01_lofi-1_s1_O/wire.jsonl": wire(1, 1100, 21000, "medium"),
         "midi/O/before-1.json": '{"key_ring": {"active": "key-5"}}\n',
-        "midi/O/p02_pop-1_s1_O/wire.jsonl": wire(1, 1, 1),  # made after T_cut
-        "reserve-build/v2-tools-off-65bcd68d7/bin-manifest.sha256": "128b46a9" + "0" * 56 + " *mg_qt_tests.exe\n",
+                "reserve-build/v2-tools-off-65bcd68d7/bin-manifest.sha256": "128b46a9" + "0" * 56 + " *mg_qt_tests.exe\n",
         "midi-production/P1/r001_p1-0001_s1/wire-claude.jsonl": wire(1, 1200, 22000, "medium"),
         "midi-production/P1/state/before-1.json": '{"key_ring": {"active": "key-4"}}\n',
         "reserve-build/v2p-streams-0a05f7f21/bin-manifest.sha256": FROZEN + " *./mg_qt_tests.exe\n",  # P1 on the frozen binary
@@ -106,19 +105,48 @@ def build(root, negative):
         files["midi/M1/y/wire.jsonl"] = wire(1, 1, 1)  # ring lane, no binary in any record
     for path, text in files.items():
         write(root, path, text)
-    git = ["git", "-C", root, "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "-c", "core.autocrlf=false"]
-    subprocess.run(git[:3] + ["init", "-q"], check=True)
     write(root, ".gitattributes", "* -text\n")
-    subprocess.run(git + ["add", "-A"], check=True)
-    subprocess.run(git + ["commit", "-q", "-m", "planted"], check=True)
-    for path in files:
-        os.utime(os.path.join(root, path), (OLD, LATE if path.startswith("midi/O/p02") else OLD))
+    commit(root, OLD, "planted")
+    write(root, "midi/O/p02_pop-1_s1_O/wire.jsonl", wire(1, 1, 1))  # first added after T_cut
+    commit(root, LATE, "late")
+    pinned = git_out(root, "rev-parse", "HEAD").strip()
+    write(root, "midi/O/p01_lofi-1_s1_O/wire-extra.jsonl", wire(1, 5, 5))  # committed after the pin (old date)
+    commit(root, OLD, "after the pin")
     write(root, "midi/O/p03_uncommitted/wire.jsonl", wire(1, 1, 1))
+    return pinned
+
+
+def git_out(repo, *args):
+    return subprocess.run(["git", "-C", repo] + list(args), capture_output=True, check=True, text=True).stdout
+
+
+def commit(repo, when, message, autocrlf="false"):
+    env = dict(os.environ, GIT_AUTHOR_DATE="@%d +0000" % when, GIT_COMMITTER_DATE="@%d +0000" % when)
+    base = ["git", "-C", repo, "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "-c", "core.autocrlf=" + autocrlf]
+    if not os.path.isdir(os.path.join(repo, ".git")):
+        subprocess.run(["git", "-C", repo, "init", "-q"], check=True)
+    subprocess.run(base + ["add", "-A"], check=True, env=env)
+    subprocess.run(base + ["commit", "-q", "-m", message], check=True, env=env)
+
+
+def fresh(path):
+    if os.path.isdir(path):
+        shutil.rmtree(path, onexc=lambda func, p, _: (os.chmod(p, 0o666), func(p)))
+    os.makedirs(path)
 
 
 def run(script, *args):
     p = subprocess.run([sys.executable, "-I", os.path.join(HERE, script)] + list(args), capture_output=True, text=True)
-    return p.returncode, p.stdout
+    return p.returncode, p.stdout + p.stderr
+
+
+def commit_record(records, src, name):
+    """Commits a roots record into the records repository (autocrlf=true, eol=lf rule) and returns REV:PATH."""
+    if not os.path.isdir(os.path.join(records, ".git")):
+        write(records, ".gitattributes", "* text eol=lf\n")
+    shutil.copyfile(src, os.path.join(records, name))
+    commit(records, OLD, "roots record " + name, autocrlf="true")
+    return git_out(records, "rev-parse", "HEAD").strip() + ":" + name
 
 
 def main():
@@ -127,13 +155,15 @@ def main():
     root = os.path.abspath(ap.parse_args().root).replace("\\", "/")
     if "/MidiGenesis-tmp/study400/" not in root + "/":
         sys.exit("--root must be under C:/GIT/MidiGenesis-tmp/study400/")
-    repo, results = root + "/repo", root + "/results"
-    os.makedirs(results, exist_ok=True)
+    repo, results, records = root + "/repo", root + "/results", root + "/records"
+    for folder in (repo, results, records):
+        fresh(folder)
     lanes = os.path.join(HERE, "rc1_lanes.json")
 
-    build(repo, negative=False)
-    rc, _ = run("roots_record.py", "--repo", repo, "--lanes", lanes, "--t-cut", T_CUT, "--out", results + "/roots.txt")
-    record = open(results + "/roots.txt", encoding="utf-8").read()
+    pinned = build(repo, negative=False)
+    rc, out = run("roots_record.py", "--repo", repo, "--rev", pinned, "--lanes", lanes, "--t-cut", T_CUT, "--out", results + "/roots.txt")
+    record_bytes = open(results + "/roots.txt", "rb").read()
+    record = record_bytes.decode("utf-8")
     pairs = record.split("\n\n")[0].splitlines()[1:]
     want = [
         "(a) key ring lane (frozen binary): midi/M0/s1; midi/M0/s2; rc1-supp/RR/RR-2; rc1-supp/RR/RR-2-a2; reserve-build/v2-evidence/ref-8555/s2/out; rp031/stage2/c-P001",
@@ -164,32 +194,77 @@ def main():
     check("(d) key not recorded is flagged with the files searched",
           "flag: KEY NOT RECORDED: midi-production/P5/r01 (searched midi-production/P5/r01-spend-before.json," in record)
     check("x38 outside with the ruling's reason", "outside every class: x38 (ran 2026-12-08, before the freeze)" in record)
-    check("counted 17 records, 1 late", "counted 17 in 17 run folders, at or after T_cut 1" in record)
+    check("B5: pinned commit, first-add times: counted 17, 1 late, the post-pin file unseen",
+          "at pinned commit %s" % pinned in record and "counted 17 in 17 run folders, at or after T_cut 1" in record
+          and "wire-extra" not in record)
 
-    rc, _ = run("manifest.py", "--repo", repo, "--roots", results + "/roots.txt", "--t-cut", T_CUT, "--out", results + "/manifest.txt")
-    manifest = [l for l in open(results + "/manifest.txt", encoding="utf-8").read().splitlines() if not l.startswith("#")]
+    # B1: the manifest reads the committed roots record file; its lock value is that blob's sha256
+    roots_ref = commit_record(records, results + "/roots.txt", "roots-record.txt")
+    blob = subprocess.run(["git", "-C", records, "cat-file", "blob", roots_ref], capture_output=True, check=True).stdout
+    check("B1/B2: committed roots record blob = the bytes roots_record.py wrote, under autocrlf=true",
+          blob == record_bytes and hashlib.sha256(blob).hexdigest() in out)
+    margs = ["--repo", repo, "--rev", pinned, "--roots-repo", records, "--roots", roots_ref, "--t-cut", T_CUT]
+    rc, _ = run("manifest.py", *margs, "--out", results + "/manifest.txt")
+    text = open(results + "/manifest.txt", encoding="utf-8").read()
+    manifest = [l for l in text.splitlines()[1:] if not l.startswith("#")]
+    paths = [line.split("  ")[2] for line in manifest]
     check("manifest exit 0, 15 files listed", rc == 0 and len(manifest) == 15)
-    check("manifest leaves out x38, evidence, holdout, late, uncommitted",
-          not any(line.split("  ")[2].startswith(s) for line in manifest
-                  for s in ("x38/", "evidence/", "holdout/", "midi/O/p02_", "midi/O/p03_")))
+    check("B1: the header names the roots record blob sha256 (the lock value)",
+          "sha256 (git blob) %s" % hashlib.sha256(blob).hexdigest() in text)
+    check("B1: all four classes survive (a folder of each in the listing)",
+          all(any(p.startswith(f + "/") for p in paths) for f in
+              ("rc1-supp/RR/RR-2", "midi/O/p01_lofi-1_s1_O", "midi-production/P1/r001_p1-0001_s1", "midi-production/P5/r01", "midi/T2/house-1_s1")))
+    check("manifest leaves out x38, evidence, holdout, late, uncommitted, post-pin",
+          not any(p.startswith(s) for p in paths for s in ("x38/", "evidence/", "holdout/", "midi/O/p02_", "midi/O/p03_"))
+          and not any("wire-extra" in p for p in paths))
+    check("B5: file time = first-add commit time", all(line.split("  ")[1] == "2026-12-10T17:00:00Z" for line in manifest))
+    rc, _ = run("manifest.py", *margs, "--out", results + "/manifest-again.txt")
+    check("B5: the same --rev gives a byte-equal manifest", rc == 0 and open(results + "/manifest-again.txt", "rb").read() == text.encode("utf-8"))
 
     rc, out = run("extract_profile.py", "--repo", repo, "--manifest", results + "/manifest.txt", "--model", MODEL, "--out", results + "/profile.json")
     profile = json.load(open(results + "/profile.json", encoding="utf-8"))
     check("extraction exit 0", rc == 0)
-    check("extraction n = 15 requests of the model (14 answered, 1 without result; local model left out)",
-          profile["n"] == 15 and profile["requests_without_a_result_line"] == 1 and profile["output_tokens"]["count"] == 14)
-    check("extraction nearest-rank percentiles", profile["output_tokens"] == {"count": 14, "p50": 1100, "p90": 2000, "p99": 3000}
-          and profile["latency_ms"]["p99"] == 40000)
-    check("extraction effort counts", profile["effort_counts"] == {"absent": 10, "high": 1, "medium": 4})
+    check("B3: published values are section 21's only",
+          sorted(profile) == ["effort_counts", "fallback_used", "latency_ms", "log", "n", "output_tokens", "schema"]
+          and profile["log"]["fields_read"] == ["output_tokens", "latency_ms", "effort"])
+    check("extraction n = 15 requests of the model (local model left out)", profile["n"] == 15)
+    check("extraction nearest-rank percentiles", profile["output_tokens"] == {"p50": 1100, "p90": 2000, "p99": 3000})
+    check("B3: latency_ms not in the logs (they carry wall_ms) is absent, never renamed", profile["latency_ms"] == "absent")
+    check("extraction effort counts, missing effort = absent", profile["effort_counts"] == {"absent": 10, "high": 1, "medium": 4})
     check("no fallback when n > 0", profile["fallback_used"] is False and "fallback" not in profile)
     rc, _ = run("extract_profile.py", "--repo", repo, "--manifest", results + "/manifest.txt", "--model", "no-such-model", "--out", results + "/zero.json")
     zero = json.load(open(results + "/zero.json", encoding="utf-8"))
     check("fallback only at n = 0", rc == 0 and zero["n"] == 0 and zero["fallback"] == {"output_tokens": 3000, "latency_ms_p99": 120000})
+    with open(results + "/manifest-tampered.txt", "w", encoding="utf-8", newline="\n") as f:
+        f.write(text.replace(manifest[0][:64], "0" * 64, 1))
+    rc, _ = run("extract_profile.py", "--repo", repo, "--manifest", results + "/manifest-tampered.txt", "--model", MODEL, "--out", results + "/neg-profile.json")
+    check("extraction refuses a file that does not match the manifest", rc == 1 and not os.path.exists(results + "/neg-profile.json"))
 
-    # negative cases: a frozen-binary run without a key, a post-freeze file in no lane, a file changed after the manifest
+    # B2: blob hashes stable under core.autocrlf=true with the eol=lf rule
+    eol, clone = root + "/eol", root + "/eol-clone"
+    fresh(eol)
+    shutil.rmtree(clone, ignore_errors=True)
+    write(eol, ".gitattributes", "scripts/experiments/study400/** text eol=lf\n")
+    os.makedirs(os.path.join(eol, "scripts/experiments/study400"))
+    shutil.copyfile(os.path.join(HERE, "manifest.py"), os.path.join(eol, "scripts/experiments/study400/manifest.py"))
+    write(eol, "control/ctl.py", "x = 1\ny = 2\n")
+    commit(eol, OLD, "eol", autocrlf="true")
+    subprocess.run(["git", "-c", "core.autocrlf=true", "clone", "-q", eol, clone], check=True)
+    checked_out = open(os.path.join(clone, "scripts/experiments/study400/manifest.py"), "rb").read()
+    eol_blob = subprocess.run(["git", "-C", clone, "cat-file", "blob", "HEAD:scripts/experiments/study400/manifest.py"],
+                              capture_output=True, check=True).stdout
+    control = open(os.path.join(clone, "control/ctl.py"), "rb").read()
+    check("B2: under autocrlf=true the eol=lf script checks out byte-equal to its blob (control file gets CRLF)",
+          checked_out == eol_blob and b"\r" not in checked_out and b"\r\n" in control)
+    attr = subprocess.run(["git", "-C", HERE, "check-attr", "eol", "--", "manifest.py", "extract_profile.py"],
+                          capture_output=True, text=True, check=True).stdout
+    check("B2: this repository gives the study400 scripts eol=lf", attr.count("eol: lf") == 2)
+
+    # negative cases: a frozen-binary run without a key, a post-freeze file in no lane, a ring run without a binary
     repo = root + "/repo-negative"
-    build(repo, negative=True)
-    rc, _ = run("roots_record.py", "--repo", repo, "--lanes", lanes, "--t-cut", T_CUT, "--out", results + "/neg-roots.txt")
+    fresh(repo)
+    pinned = build(repo, negative=True)
+    rc, _ = run("roots_record.py", "--repo", repo, "--rev", pinned, "--lanes", lanes, "--t-cut", T_CUT, "--out", results + "/neg-roots.txt")
     neg = open(results + "/neg-roots.txt", encoding="utf-8").read()
     negative_pairs = neg.split("\n\n")[0].splitlines()
     check("missing run records classify, never invalidate: exit 0", rc == 0 and " INVALID" not in negative_pairs[0])
@@ -201,12 +276,6 @@ def main():
     check("post-freeze file in no lane is classed (d), not outside",
           "(d) lane unlisted evidence/MG-1000 (binary not recorded): evidence/MG-1000/20261211T003829Z" in negative_pairs
           and "flag: UNLISTED LANE: evidence/MG-1000/20261211T003829Z" in neg)
-    with open(os.path.join(repo, "midi/O/p01_lofi-1_s1_O/wire.jsonl"), "a", encoding="utf-8") as f:
-        f.write("tampered\n")
-    rc, _ = run("manifest.py", "--repo", repo, "--roots", results + "/roots.txt", "--t-cut", T_CUT, "--out", results + "/neg-manifest.txt")
-    check("manifest INVALID on a file changed after commit", rc == 1)
-    rc, _ = run("extract_profile.py", "--repo", repo, "--manifest", results + "/manifest.txt", "--model", MODEL, "--out", results + "/neg-profile.json")
-    check("extraction refuses a file that no longer matches the manifest", rc == 1 and not os.path.exists(results + "/neg-profile.json"))
     print("%d checks failed" % len(failures))
     return 1 if failures else 0
 
