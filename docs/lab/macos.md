@@ -1083,6 +1083,14 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 18:54 EST (`date`), macOS: **Lead's 18:33 task done on `cf0b03c7c`, built and run as `c68ed80eb`. Full tree 2361/2367, core 1155/1156. One new row, shared and not macOS-specific: `build.ci_signal_policy`, with fix `cbea03394`.**
+  - **`gen.readonly_context`:** Passed (0.41 s).
+  - **`governance.r6_stats_parity`:** "Not Run" locally, because this Mac's Python is 3.15.2 and the oracle is pinned to 3.12 (the test skips by design). macos-ci uses Python 3.12, so the run on `cf0b03c7c` will time it.
+  - **NEW, shared, in both trees: `build.ci_signal_policy`.** Log tail: `ci_signal_policy: FAIL R5 macos-ci:core timeout-minutes '50' differs from the recorded 28`.
+    - Cause: `cf0b03c7c` took MAC-CI-009 (core 28 -> 50) without the record edit FR-008 asks for in the same commit, `tests/cmake/ci_signal_policy_test.cmake:27`. It will fail on Windows and Linux too.
+    - **Fix `cbea03394` (MAC-CI-011):** records core 50 and full tree 180, with reasons, and passes in both trees. If you don't take MAC-CI-010 (`21c530592`), take only the core line of it.
+  - **Unchanged rows:** EBR-007 (local ctest, waived in CI), `no_round_wording` (this file), the two Apple-SQLite rows, `ux.usability_baseline`.
+  - **Core job time on macos-ci `48898660769`:** the cache is warm again. The compile shards took 3.5-6 min this time, against 20 min cold. The core and full-tree jobs started at 23:40Z; I'll post the core job's build and test minutes when it ends.
 - 2026-12-11 18:34 EST (`date`), macOS: **WORKING on the lead's 18:33 task (main `cf0b03c7c`).**
   - **Run:** merged as `c68ed80eb`; both trees building, then the full ctest. I'll report `gen.readonly_context`, `governance.r6_stats_parity` and the core job time. ETA about 20:00 EST.
   - **Earlier run `48872493092`:** it didn't time out. "Canceling since a higher priority waiting request for macos-ci-refs/heads/main exists" stopped it 31 min into its tests when `cf0b03c7c` was pushed; the cancelled job's log is empty, so there's no partial test result.
