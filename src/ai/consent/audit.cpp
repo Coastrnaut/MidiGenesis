@@ -280,7 +280,8 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
         const std::string key = inner_.name() + "\n" + req.model;
         const std::string base = capabilityBaseFingerprint(facts);
         auto [it, first] = audit_.capabilityBase.emplace(key, base);
-        if (!first && it->second != base) {
+        if (audit_.capabilityStopped || (!first && it->second != base)) {
+            audit_.capabilityStopped = true;
             // both values are provider-and-model fingerprints (tool_schemas left out), so they compare like for like
             previousFingerprint = it->second;
             fingerprint = base;

@@ -155,6 +155,7 @@ struct SessionAudit {
     // per provider and model (a later different one stops the run's sends with capability.changed).
     CapabilityHints capabilityHints;
     std::map<std::string, std::string> capabilityBase;
+    bool capabilityStopped = false;  // set by the first capability.changed refusal: every later send is refused too
 };
 
 Json auditToJson(const SessionAudit& a);
