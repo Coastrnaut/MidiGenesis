@@ -19,6 +19,30 @@ licences recorded; no automatic network downloads in a normal build); CLAUDE.md 
 **Core rule**: the docs environment holds only Sphinx configuration and small read-only adapters. It never builds the
 product, runs CTest, calls a provider or writes ledger status, and no other Python is added under this exception.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where do the lock, the licence record and the docs command live, and where does the local wheel set come from? →
+  A: In `manual/_env/`: `docs-lock.txt` (one line per package: exact version and wheel hash), `licences.tsv`
+  (`package<TAB>version<TAB>licence<TAB>source`) and `docs.py`, the one docs command. The wheel set lives in the
+  gitignored folder `.docs-wheels/` at the repository root. It is filled only by a separate, explicit, hash-checked
+  `fetch` step that a person (or the docs CI job, as its own named step) runs on purpose; the `build` and `check-lock`
+  steps never fetch anything.
+- Q: How is the docs command run and what does it answer? → A: `python -I manual/_env/docs.py check-lock|fetch|build`.
+  `build` installs only from `.docs-wheels/` into a private environment under `build/docs-env/` and writes HTML to
+  `build/manual/html/`. Exit codes: 0 done with no findings, 1 findings (lock check) or build failure, 2 bad option or
+  unreadable file. `check-lock` finishes in under 10 seconds.
+- Q: Which Python version is pinned? → A: One exact minor version recorded in the lock's first line (initial default
+  3.12, chosen at the lock); the command compares major and minor and stops on any other.
+- Q: Which licences are accepted without review? → A: MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, PSF-2.0 and
+  MPL-2.0. Any other licence fails the lock check unless `licences.tsv` marks the row `reviewed` with the lead's
+  decision note; this keeps the MIT project licence safe and is reversible by editing the list.
+- Q: Does the docs command delete or rewrite anything outside its own output? → A: No. It writes only under
+  `build/docs-env/` and `build/manual/`; it reads `manual/`, `specs/` in place and the files its adapters are given.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are documentation authors who build the manual on their own machine, the docs CI job (MG-1173) that builds it
@@ -107,11 +131,14 @@ lock entry without a licence row fails the lock check.
   fixture pilot has passed (steer 11.10 Q1).
 - **FR-003**: The repository MUST hold one licence record with, for every locked package, its name, version, licence
   name and licence source.
-- **FR-004**: A lock check MUST fail on: an entry without one exact version, an entry without a wheel hash, a wheel
-  whose bytes do not match its hash, a locked package without a licence row, and a licence row for a package not in the
-  lock.
-- **FR-005**: There MUST be exactly one documented local docs command that installs only from the locked local wheel
-  set and builds the HTML manual into the build folder; it MUST NOT download anything, call a compiler, CMake, CTest or
+- **FR-004**: A lock check (`docs.py check-lock`) MUST fail on: an entry without one exact version, an entry without a
+  wheel hash, a wheel whose bytes do not match its hash, a locked package without a licence row, a licence row for a
+  package not in the lock, and a licence outside the accepted list that is not marked `reviewed`. It MUST exit 0 with no
+  findings, 1 with findings and 2 on a bad option or unreadable file, and finish in under 10 seconds.
+- **FR-005**: There MUST be exactly one documented local docs command (`python -I manual/_env/docs.py`) whose `build`
+  step installs only from the locked local wheel set (`.docs-wheels/`) and builds the HTML manual into
+  `build/manual/html/`; only its separate, explicitly run `fetch` step may download wheels, hash-checked against the
+  lock. The `build` and `check-lock` steps MUST NOT download anything, call a compiler, CMake, CTest or
   any provider, or write the ledgers.
 - **FR-006**: The docs command MUST stop with a plain message (naming the item) when the Python version, a wheel, or a
   hash does not match the lock.
@@ -127,8 +154,8 @@ lock entry without a licence row fails the lock check.
 
 - **Lock entry**: package name, exact version, wheel file name, wheel hash, direct or transitive.
 - **Licence row**: package name, version, licence name, licence source.
-- **Local wheel set**: the wheel files the docs command installs from (kept outside the committed tree or in an approved
-  cache; never fetched by the command).
+- **Local wheel set**: the wheel files in the gitignored `.docs-wheels/` folder that `build` installs from; filled
+  only by the explicit `fetch` step.
 - **Lock finding**: lock file, package, rule, plain message.
 
 ## Success Criteria *(mandatory)*
@@ -148,5 +175,4 @@ lock entry without a licence row fails the lock check.
 - The feature is parked: it starts only after rc.2 and the owner's unpark.
 - The CLAUDE.md docs Python exception is already in place (owner 2026-12-09) and is the only authority for this Python.
 - The metamodel of MG-1171 is the first input the docs build reads; the docs CI job (MG-1173) reuses this docs command.
-- Where the local wheel set is kept (an approved cache path) is settled in clarify; it is never downloaded by the
-  command itself.
+- The pinned Python minor version starts at 3.12 and is confirmed when the lock is first made.
