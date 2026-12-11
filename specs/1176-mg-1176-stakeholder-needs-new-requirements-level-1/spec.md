@@ -152,11 +152,11 @@ and what a need asks for that the code does not do.
   the manual refers to them (steer 11.10 Q9).
 - **FR-009**: The feature MUST NOT change `specs/`, the ledgers, product code, tests or test registration, and the needs
   MUST NOT be read by any product build, test or runtime.
+- **FR-010**: The feature MUST ship planted fixtures: a need without source, a need with neither link nor note, a need
+  with both, a workflow step naming no need, an inventory row without class.
 - **FR-011**: The feature MUST raise the metamodel to version 2 with a change note (optional `need` field `coverage`,
   rules `need-uncovered`, `need-coverage-stale`, `need-source`, `workflow-step`, `inventory-row`) and extend the MG-1171
   rule check with `--workflows FILE` and `--inventory FILE`; no second checker is written.
-- **FR-010**: The feature MUST ship planted fixtures: a need without source, a need with neither link nor note, a need
-  with both, a workflow step naming no need, an inventory row without class.
 
 ### Key Entities
 

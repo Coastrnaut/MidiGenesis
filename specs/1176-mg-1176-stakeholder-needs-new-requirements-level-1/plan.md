@@ -1,113 +1,79 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Stakeholder needs (new requirements, level 1)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `specs/r8-1171-1182` (spec folder `specs/1176-mg-1176-stakeholder-needs-new-requirements-level-1`) | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+**Input**: Feature specification from `specs/1176-mg-1176-stakeholder-needs-new-requirements-level-1/spec.md`
 
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Parked**: starts only after rc.2, the owner's unpark and Wave 0 acceptance (MG-1171..MG-1175). Nothing here is
+implemented before then.
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Write the product's stakeholder needs top-down as `need` records in `manual/requirements/stakeholder-needs.md`, the
+intended workflows in `manual/requirements/workflows.tsv` and a recovery inventory of the pilot subsystem (MIDI I/O by
+default) in `manual/requirements/recovery-inventory.tsv`. Raise the MG-1171 metamodel to version 2 (optional `need`
+field `coverage = "none yet"`, rules `need-uncovered`, `need-coverage-stale`, `need-source`, `workflow-step`,
+`inventory-row`) and extend the one rule check with `--workflows` and `--inventory`. Research's RP-230 inputs are cited
+as sources, never copied.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: authored Markdown (MyST) and plain tab-separated tables; the MG-1171 rule check (Python 3.12
+standard library, docs exception)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-1171 metamodel and rule check; MG-1172 docs command (`rules` step passes the two tables);
+MG-1173 docs job; RP-230 research inputs
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: `manual/requirements/{stakeholder-needs.md, workflows.tsv, recovery-inventory.tsv}`;
+`manual/metamodel/metamodel.toml` (version 2); fixtures under `manual/metamodel/fixtures/needs-*/`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: the rule check over the five planted fixtures and the real manual; never registered in CTest
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: docs environment and docs CI job only
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: documentation content plus a metamodel extension
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: rule check over the real needs and tables in under 5 s
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: FR-002 (sources are goals, never code alone); FR-008 (research originals stay in place); FR-009 (no
+`specs/`, ledger, product or test change; no product reader); no regular expressions
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 20-60 needs (no quota), 6-10 workflows, one pilot subsystem inventory (about 30-80 rows)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS (named exception) | only the docs exception's checker is extended |
+| II Local-first, offline | PASS | needs include the offline-default and consent goals; nothing runs a provider |
+| VI Honest quality | PASS | "none yet" keeps gaps visible; no fabricated listening; observed behaviour is not canonised |
+| VII Provenance | PASS | every need has a source kind; research originals referenced in place |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1176-mg-1176-stakeholder-needs-new-requirements-level-1/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/needs-rules.md
+└── tasks.md
+
+manual/requirements/stakeholder-needs.md
+manual/requirements/workflows.tsv
+manual/requirements/recovery-inventory.tsv
+manual/metamodel/metamodel.toml                      (version 2)
+manual/metamodel/fixtures/needs-no-source/, needs-uncovered/, needs-stale-note/, needs-bad-step/, needs-bad-row/
+manual/_env/rules.py                                 (extended: --workflows, --inventory, five rules)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Phase outputs
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/needs-rules.md](contracts/needs-rules.md),
+[quickstart.md](quickstart.md)
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Post-design Constitution Check
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
