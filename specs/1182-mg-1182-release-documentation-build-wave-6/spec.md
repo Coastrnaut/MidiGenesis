@@ -22,6 +22,28 @@ step; no product build, test or runtime reads `manual/`); DOCMOD AC-018 (zero br
 **Core rule**: this feature builds release documentation for review only. It publishes nothing, uploads nothing, creates
 no tag or release and commits no rendered output.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where is the redaction allowlist kept and what does it hold? → A: One plain tab-separated file in the manual
+  source tree, `manual/release-allowlist.tsv`, with rows of three kinds: `allow<TAB>path` (a page or file that may
+  appear), `cleared<TAB>path<TAB>owner words<TAB>time EST<TAB>session` (a research summary cleared for public release)
+  and `blocked<TAB>path` (a path that may never be mentioned or linked). It is read only by the docs environment.
+- Q: Which paths are blocked from the start? → A: `out/r6-holdout`, `MidiGenesis-holdout-backup`, `.autonomy/evidence`,
+  `MidiGenesis-out`, `.claude/`, any credential store or key file location named in the product's credential code, and
+  `out/` run folders; more rows may be appended, none removed without the owner's words.
+- Q: How does the release build know the final audit passed? → A: It requires the signed release audit file
+  `tests/fixtures/wave_audits/release-<version>.tsv` (MG-1181 format) with its signature statement
+  `0 unmapped obligations`, and a release record line naming the batch gate in which `governance.wave_loss_audit` passed
+  for the same commit. The docs environment only reads these files; it runs no product tool and no CTest.
+- Q: Where does the output go? → A: `build/docs/release/<version>/html/` and, with the PDF option,
+  `build/docs/release/<version>/pdf/`; the build folder is ignored by git and nothing there is committed.
+- Q: How fast must the release HTML build be? → A: The DV-03 proposed budget applies: a cold HTML build of at most
+  120 seconds for 2,000 needs and at most 2 GiB peak memory on the Windows machine of record; the PDF has no time bound.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead preparing a release candidate, the owner who decides whether and where the documents
@@ -104,10 +126,14 @@ folder.
 ### Functional Requirements
 
 - **FR-001**: The local docs command and the docs CI job MUST offer a release build that takes a version and builds the
-  manual at the current commit as HTML in the build folder, with the version and source commit on every page.
+  manual at the current commit as HTML in `build/docs/release/<version>/html/` (PDFs in `.../pdf/`), with the version
+  and source commit on every page; nothing in the build folder is committed.
+- **FR-011**: A cold release HTML build MUST take at most 120 seconds for 2,000 needs and at most 2 GiB peak memory on
+  the Windows machine of record (DV-03 budget); the PDF has no time bound.
 - **FR-002**: The release build MUST treat every warning as an error and MUST fail on any broken internal link (AC-018,
   AC-019), naming the page and the link.
-- **FR-003**: The release build MUST include only pages and files listed on one redaction allowlist, and MUST fail
+- **FR-003**: The release build MUST include only pages and files listed on one redaction allowlist
+  (`manual/release-allowlist.tsv`, rows `allow`, `cleared` and `blocked`; starting blocked paths as in Clarifications), and MUST fail
   before writing output when a page outside the allowlist is included or linked, or when an allowlisted page mentions a
   blocked path from the allowlist's blocked-path list (AC-024).
 - **FR-004**: Research originals MUST appear only as internal curated references unless the allowlist marks a summary
@@ -116,7 +142,10 @@ folder.
   its title page (AC-020).
 - **FR-006**: The release build MUST NOT publish, upload, tag, release or commit anything, and MUST make no network
   connection; external links are listed for the separate link audit job and not followed.
-- **FR-007**: The release build MUST refuse to run when the release commit has no passing MG-1181 final audit.
+- **FR-007**: The release build MUST refuse to run when the release commit has no passing MG-1181 final audit: the
+  signed file `tests/fixtures/wave_audits/release-<version>.tsv` with the statement `0 unmapped obligations` and a
+  release record line naming the gate where `governance.wave_loss_audit` passed for that commit. The docs environment
+  only reads these files.
 - **FR-008**: The release build MUST be reproducible: two builds of the same commit and version give identical output
   files.
 - **FR-009**: The release build MUST run only in the locked docs environment (MG-1172) and the docs CI job (MG-1173);
