@@ -104,7 +104,9 @@ public:
 };
 
 QWidget* focus() { return QApplication::focusWidget(); }
+#ifndef Q_OS_MACOS  // MAC-R8-005: only the non-macOS case below calls it
 void settle() { for (int i = 0; i < 5; ++i) QCoreApplication::processEvents(); }
+#endif
 
 bool waitFor(const std::function<bool()>& f, int ms) {
     QElapsedTimer t;
