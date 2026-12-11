@@ -45,6 +45,12 @@ import sys
 OUT_PREFIX = re.compile(r"^[A-Za-z]:/GIT/MidiGenesis-out/", re.IGNORECASE)
 
 
+def fail(text):
+    """Usage error or blob mismatch: print the reason, exit 2."""
+    print(text)
+    sys.exit(2)
+
+
 def is_request_record(name):
     return name == "wire.jsonl" or (name.startswith("wire-") and name.endswith(".jsonl"))
 
@@ -188,7 +194,7 @@ def main():
 
     t_cut = datetime.datetime.fromisoformat(a.t_cut)
     if t_cut.tzinfo is None:
-        sys.exit("--t-cut needs a UTC offset, for example -05:00")
+        fail("--t-cut needs a UTC offset, for example -05:00")
     with open(a.lanes, encoding="utf-8") as f:
         cfg = json.load(f)
     rev = git(a.repo, "rev-parse", "--verify", a.rev + "^{commit}").decode().strip()
@@ -199,7 +205,7 @@ def main():
     log_lines = operator_log_lines(src, committed)
     ring = cfg["ring_rule"]
 
-    runs, run_files, late, problems = {}, {}, 0, []  # run folder -> record count, record paths
+    runs, run_files, late, problems, late_files = {}, {}, 0, [], []  # run folder -> record count, record paths
     for path in committed:
         parts = path.split("/")
         if "holdout" in parts[:-1] or "r6-holdout" in parts[:-1] or not is_request_record(parts[-1]):
@@ -212,12 +218,13 @@ def main():
             run_files.setdefault(run, []).append(path)
         else:
             late += 1
+            late_files.append("%s (first added %s)" % (path, datetime.datetime.fromtimestamp(times[path], datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
 
     order = ["(a)", "(b)", "(c)", "(d)"]
     classes = {}  # (class, name) -> {run folder: citation}
     for c in order[:1]:
         classes[(c, ring["name"])] = {}
-    flags, outside_notes = [], []
+    flags, outside_notes = ["COMMITTED AFTER T_cut, listed and not counted: " + f for f in late_files], []
     for run in sorted(runs):
         lane = next((l for l in cfg["lanes"] if any(match_folder(run, p) for p in l["folders"])), None)
         if lane is None:
@@ -260,7 +267,7 @@ def main():
             classes.setdefault((lane["class"], lane["name"]), {})
 
     keys = sorted(classes, key=lambda k: (order.index(k[0]), k[1]))
-    lines = ["manifest roots (EL roots record, design v7.1 section 21 item 1 roots rule, research rulings 137, 139 and 140)" + (" INVALID" if problems else "")]
+    lines = ["Writer: EL. manifest roots (EL roots record, design v7.1 section 21 item 1 roots rule, research rulings 137, 139 and 140)" + (" INVALID" if problems else "")]
     for k in keys:
         lines.append("%s %s: %s" % (k[0], k[1], "; ".join(sorted(classes[k])) or "none"))
     lines.append("")

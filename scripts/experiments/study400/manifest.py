@@ -35,6 +35,12 @@ import subprocess
 import sys
 
 
+def fail(text):
+    """Usage error or blob mismatch: print the reason, exit 2."""
+    print(text)
+    sys.exit(2)
+
+
 def git(repo, *args):
     return subprocess.run(["git", "-C", repo] + list(args), capture_output=True, check=True).stdout
 
@@ -46,7 +52,7 @@ def committed_self_sha256():
     blob = git(top, "cat-file", "blob", "HEAD:" + rel)
     with open(__file__, "rb") as f:
         if f.read() != blob:
-            sys.exit("this script differs from its committed blob at HEAD; commit it (eol=lf) before running")
+            fail("this script differs from its committed blob at HEAD; commit it (eol=lf) before running")
     return hashlib.sha256(blob).hexdigest()
 
 
@@ -109,7 +115,7 @@ def main():
     script_sha = committed_self_sha256()
     t_cut = datetime.datetime.fromisoformat(a.t_cut)
     if t_cut.tzinfo is None:
-        sys.exit("--t-cut needs a UTC offset, for example -05:00")
+        fail("--t-cut needs a UTC offset, for example -05:00")
     rev = git(a.repo, "rev-parse", "--verify", a.rev + "^{commit}").decode().strip()
     roots_blob = git(a.roots_repo, "cat-file", "blob", a.roots)
     roots_text = roots_blob.decode("utf-8")
@@ -118,7 +124,7 @@ def main():
     times = first_add_times(a.repo, rev)
     blobs = Blobs(a.repo)
 
-    listed, late, problems = [], 0, []
+    listed, late, problems, late_files = [], 0, [], []
     if " INVALID" in roots_text.splitlines()[0]:
         problems.append("the roots record is marked INVALID")
     for path in names:
@@ -133,6 +139,7 @@ def main():
         added = datetime.datetime.fromtimestamp(times[path], datetime.timezone.utc)
         if added >= t_cut:
             late += 1
+            late_files.append("%s (first added %s)" % (path, added.strftime("%Y-%m-%dT%H:%M:%SZ")))
             continue
         listed.append((path, hashlib.sha256(blobs.read(rev, path)).hexdigest(), added.strftime("%Y-%m-%dT%H:%M:%SZ")))
 
@@ -149,6 +156,7 @@ def main():
         "# listed: %d; under the roots with file time at or after T_cut: %d; problems: %d" % (len(listed), late, len(problems)),
     ]
     lines += ["# problem: " + p for p in problems]
+    lines += ["# committed after T_cut, not listed: " + f for f in late_files]
     lines += ["%s  %s  %s" % (sha, added, path) for path, sha, added in listed]
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:

@@ -1,5 +1,5 @@
 """Planted-fixture test of roots_record.py, manifest.py and extract_profile.py (design v7.1 section 21 item 1,
-research rulings 137-145, red team of the H1 step B1, B2, B3, B5). It builds a small git repository shaped like MidiGenesis-out under --root, runs the three
+research rulings 137-145 and the runbook-v2 check items, red team of the H1 step B1, B2, B3, B5). It builds a small git repository shaped like MidiGenesis-out under --root, runs the three
 scripts on it and compares the results with the planted answer. Nothing is sent and the real output repository is
 never read.
 
@@ -143,7 +143,7 @@ def commit(repo, when, message, autocrlf="false"):
     if not os.path.isdir(os.path.join(repo, ".git")):
         subprocess.run(["git", "-C", repo, "init", "-q"], check=True)
     subprocess.run(base + ["add", "-A"], check=True, env=env)
-    subprocess.run(base + ["commit", "-q", "-m", message], check=True, env=env)
+    subprocess.run(base + ["commit", "-q", "--allow-empty", "-m", message], check=True, env=env)
 
 
 def fresh(path):
@@ -166,7 +166,14 @@ def commit_record(records, src, name):
     return git_out(records, "rev-parse", "HEAD").strip() + ":" + name
 
 
-def extraction_cases(root, results):
+def extract(records, repo, manifest_file, model, out, t_cut=T_CUT):
+    """Commits the manifest into the records repository and runs the extraction on its git blob (check item 2)."""
+    ref = commit_record(records, manifest_file, os.path.basename(manifest_file))
+    return run("extract_profile.py", "--repo", repo, "--manifest-repo", records, "--manifest", ref, "--t-cut", t_cut,
+               "--model", model, "--out", out)
+
+
+def extraction_cases(root, results, records):
     """Ruling 144 item 2 (time cut) and ruling 145 (p99-only label) on a small repository with a hand-written manifest."""
     repo = root + "/repo-extract"
     fresh(repo)
@@ -187,7 +194,7 @@ def extraction_cases(root, results):
     with open(results + "/manifest-extract.txt", "w", encoding="utf-8", newline="\n") as f:
         f.write("Manifest (fixture, hand-written for the extraction cases)\n# output repository: %s at pinned commit %s\n# T_cut: %s\n%s\n"
                 % (repo, rev, T_CUT, "\n".join(rows)))
-    rc, out = run("extract_profile.py", "--repo", repo, "--manifest", results + "/manifest-extract.txt", "--model", MODEL, "--out", results + "/profile-extract.json")
+    rc, out = extract(records, repo, results + "/manifest-extract.txt", MODEL, results + "/profile-extract.json")
     prof = json.load(open(results + "/profile-extract.json", encoding="utf-8"))
     cut = prof["log"]["time_cut"]
     check("extraction cases exit 0, n = 23 (21 + b's 1 + c's 1)", rc == 0 and prof["n"] == 23)
@@ -248,6 +255,9 @@ def main():
           and "flag: lane name lane reserve-build v2-evidence, frozen binary: reserve-build/v2-evidence/ref-8555/s2/out" in record)
     check("(d) key not recorded is flagged with the files searched",
           "flag: KEY NOT RECORDED: midi-production/P5/r01 (searched midi-production/P5/r01-spend-before.json," in record)
+    check("check item 3: the roots record's first line starts 'Writer: EL'", record.startswith("Writer: EL"))
+    check("check item 4: a lane record committed after T_cut is listed and flagged in the roots record",
+          "flag: COMMITTED AFTER T_cut, listed and not counted: midi/O/p02_pop-1_s1_O/wire.jsonl (first added 2026-12-11T17:00:00Z)" in record)
     check("x38 outside with the ruling's reason", "outside every class: x38 (ran 2026-12-08, before the freeze)" in record)
     check("ruling 144 item 3: MG-286 records before the freeze stay outside, cited",
           "  outside: evidence/MG-286/regen-20261208T183354Z/seed-7 (every record line before 2026-12-09T16:05:58-05:00; newest 2026-12-08T18:33:54+00:00)" in record
@@ -267,6 +277,8 @@ def main():
     manifest = [l for l in text.splitlines()[1:] if not l.startswith("#")]
     paths = [line.split("  ")[2] for line in manifest]
     check("manifest exit 0, 15 files listed", rc == 0 and len(manifest) == 15)
+    check("check item 4: the manifest lists the late lane record as committed after T_cut",
+          "# committed after T_cut, not listed: midi/O/p02_pop-1_s1_O/wire.jsonl (first added 2026-12-11T17:00:00Z)" in text)
     check("B1: the header names the roots record blob sha256 (the lock value)",
           "sha256 (git blob) %s" % hashlib.sha256(blob).hexdigest() in text)
     check("B1: all four classes survive (a folder of each in the listing)",
@@ -279,9 +291,31 @@ def main():
     rc, _ = run("manifest.py", *margs, "--out", results + "/manifest-again.txt")
     check("B5: the same --rev gives a byte-equal manifest", rc == 0 and open(results + "/manifest-again.txt", "rb").read() == text.encode("utf-8"))
 
-    rc, out = run("extract_profile.py", "--repo", repo, "--manifest", results + "/manifest.txt", "--model", MODEL, "--out", results + "/profile.json")
+    rc, out = extract(records, repo, results + "/manifest.txt", MODEL, results + "/profile.json")
     profile = json.load(open(results + "/profile.json", encoding="utf-8"))
     check("extraction exit 0", rc == 0)
+    check("check item 3: the run record prints PIN and T_cut",
+          profile["log"]["pin"] == pinned and profile["log"]["t_cut"] == T_CUT)
+    check("check item 2: the extraction hashes the manifest's git blob",
+          profile["log"]["manifest_sha256_git_blob"] == hashlib.sha256(text.encode("utf-8")).hexdigest())
+    for bad, why in (("2026-12-11T00:00:00Z", "not the -05:00 form"), ("2026-12-11T01:00:00-05:00", "differs from the manifest")):
+        rc, _ = extract(records, repo, results + "/manifest.txt", MODEL, results + "/bad-tcut.json", t_cut=bad)
+        check("check item 1: --t-cut %s -> exit 2, nothing written" % why, rc == 2 and not os.path.exists(results + "/bad-tcut.json"))
+    crlf = root + "/records-crlf"
+    fresh(crlf)
+    write(crlf, ".gitattributes", "* text
+")
+    with open(crlf + "/manifest.txt", "wb") as f:
+        f.write(text.encode("utf-8").replace(b"
+", b"
+"))
+    commit(crlf, OLD, "crlf manifest", autocrlf="true")
+    rc, _ = run("extract_profile.py", "--repo", repo, "--manifest-repo", crlf, "--manifest", "HEAD:manifest.txt", "--t-cut", T_CUT,
+                "--model", MODEL, "--out", results + "/profile-crlf.json")
+    crlf_profile = json.load(open(results + "/profile-crlf.json", encoding="utf-8")) if rc == 0 else {}
+    check("check item 2: a CRLF working copy of the manifest -> the LF blob is read and hashed, same profile",
+          rc == 0 and crlf_profile["log"]["manifest_sha256_git_blob"] == profile["log"]["manifest_sha256_git_blob"]
+          and crlf_profile["n"] == profile["n"])
     check("B3: published values are section 21's only, with the ruling 145 count",
           sorted(profile) == ["effort_counts", "fallback_used", "latency_ms", "latency_timeouts_and_cancels_excluded", "log", "n", "output_tokens", "schema"]
           and profile["log"]["fields_read"] == ["output_tokens", "latency_ms", "effort"])
@@ -305,12 +339,12 @@ def main():
           " non-streamed HTTP POST, client-side end-to-end (DNS/TLS/JSON included), retries and rollover outside the timer")
     check("extraction effort counts, missing effort = absent", profile["effort_counts"] == {"absent": 13, "high": 1, "medium": 4})
     check("no fallback when n > 0", profile["fallback_used"] is False and "fallback" not in profile)
-    rc, _ = run("extract_profile.py", "--repo", repo, "--manifest", results + "/manifest.txt", "--model", "no-such-model", "--out", results + "/zero.json")
+    rc, _ = extract(records, repo, results + "/manifest.txt", "no-such-model", results + "/zero.json")
     zero = json.load(open(results + "/zero.json", encoding="utf-8"))
     check("fallback only at n = 0", rc == 0 and zero["n"] == 0 and zero["fallback"] == {"output_tokens": 3000, "latency_ms_p99": 120000})
     with open(results + "/manifest-tampered.txt", "w", encoding="utf-8", newline="\n") as f:
         f.write(text.replace(manifest[0][:64], "0" * 64, 1))
-    rc, _ = run("extract_profile.py", "--repo", repo, "--manifest", results + "/manifest-tampered.txt", "--model", MODEL, "--out", results + "/neg-profile.json")
+    rc, _ = extract(records, repo, results + "/manifest-tampered.txt", MODEL, results + "/neg-profile.json")
     check("extraction refuses a file that does not match the manifest", rc == 1 and not os.path.exists(results + "/neg-profile.json"))
 
     # B2: blob hashes stable under core.autocrlf=true with the eol=lf rule
@@ -332,6 +366,9 @@ def main():
     attr = subprocess.run(["git", "-C", HERE, "check-attr", "eol", "--", "manifest.py", "extract_profile.py"],
                           capture_output=True, text=True, check=True).stdout
     check("B2: this repository gives the study400 scripts eol=lf", attr.count("eol: lf") == 2)
+    top = git_out(HERE, "rev-parse", "--show-toplevel").strip()
+    attr = git_out(top, "check-attr", "eol", "--", "docs/lab/research-review-audit/agents-1210b/h1-record/manifest.txt")
+    check("check item 2: h1-record files (manifest, records) get eol=lf", attr.strip().endswith("eol: lf"))
 
     # negative cases: a frozen-binary run without a key, a post-freeze file in no lane, a ring run without a binary
     repo = root + "/repo-negative"
@@ -352,7 +389,7 @@ def main():
     check("ruling 144 item 3: MG-375 records after the freeze -> (d), flagged",
           "(d) lane evidence MG-286/MG-375/MG-642 (records not before the freeze): evidence/MG-375/regen-20261210T170000Z" in negative_pairs
           and "flag: OUTSIDE ENTRY NOT SHOWN BEFORE THE FREEZE: evidence/MG-375/regen-20261210T170000Z" in neg)
-    extraction_cases(root, results)
+    extraction_cases(root, results, records)
     print("%d checks failed" % len(failures))
     return 1 if failures else 0
 

@@ -25,17 +25,19 @@ line with the same "id" in the same file belongs to it. "event", "id" and "model
 
 Rules, in order:
   1. The script refuses to run when its file differs from its git blob at HEAD (B2); its hash is the blob's sha256.
-  2. Every listed file is read as the git blob at the manifest's pinned commit (B5) and must hash to the manifest's
+  2. The manifest is read as the git blob REV:PATH in --manifest-repo and hashed as that blob (no working file).
+     --t-cut (YYYY-MM-DDTHH:MM:00-05:00) must equal the manifest's T_cut; else exit 2.
+  2b. Every listed file is read as the git blob at the manifest's pinned commit (B5) and must hash to the manifest's
      sha256; else the run stops with exit 1 and publishes nothing.
   3. Published values (section 21 item 1 only): n (the number of requests); for output_tokens and latency_ms the
      p50, p90 and p99 by the nearest-rank rule (the value at position ceil(p/100 * count) of the sorted values
      present), or "absent" when no request carries the field; and the count of requests per effort value, "absent"
      counted as "absent".
   4. Fallback (section 21 item 1) only when n = 0: output 3000 tokens, latency p99 120,000 ms.
-The output also logs, outside the published values, the script hash, the manifest sha256, the model id and the fields
-read, for the RT extraction check.
+The output also logs, outside the published values, the script hash, the manifest REV:PATH and blob sha256, PIN
+(the pinned output-repository commit), T_cut, the model id and the fields read, for the RT extraction check.
 
-Usage: python -I extract_profile.py --repo DIR --manifest FILE --model <lock-field model id> --out FILE
+Usage: python -I extract_profile.py --repo DIR --manifest-repo DIR --manifest REV:PATH --t-cut T --model <lock-field model id> --out FILE
 Exit: 0 profile written; 1 the manifest is INVALID or a listed file does not match it; 2 usage error, including a
 script that differs from its committed blob.
 """
@@ -55,6 +57,12 @@ LATENCY_SOURCE = ("tests/tools/real_validation.cpp:472-474,517 at 3190b5597: one
 LATENCY_EXCLUDED_KINDS = ("timeout", "cancelled")
 
 
+def fail(text):
+    """Usage error or blob mismatch: print the reason, exit 2."""
+    print(text)
+    sys.exit(2)
+
+
 def git(repo, *args):
     return subprocess.run(["git", "-C", repo] + list(args), capture_output=True, check=True).stdout
 
@@ -66,7 +74,7 @@ def committed_self_sha256():
     blob = git(top, "cat-file", "blob", "HEAD:" + rel)
     with open(__file__, "rb") as f:
         if f.read() != blob:
-            sys.exit("this script differs from its committed blob at HEAD; commit it (eol=lf) before running")
+            fail("this script differs from its committed blob at HEAD; commit it (eol=lf) before running")
     return hashlib.sha256(blob).hexdigest()
 
 
@@ -91,21 +99,26 @@ def nearest_rank(values, p):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", required=True, help="the output repository the manifest names")
-    ap.add_argument("--manifest", required=True)
+    ap.add_argument("--manifest-repo", required=True, help="the repository holding the committed manifest")
+    ap.add_argument("--manifest", required=True, help="REV:PATH of the committed manifest (its git blob is read and hashed)")
+    ap.add_argument("--t-cut", required=True, help="T_cut as YYYY-MM-DDTHH:MM:00-05:00; must equal the manifest's")
     ap.add_argument("--model", required=True, help="the H1 lock-field model id")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
     script_sha = committed_self_sha256()
-    with open(a.manifest, "rb") as f:
-        manifest_bytes = f.read()
+    if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:00-05:00", a.t_cut):
+        fail("--t-cut must have the form YYYY-MM-DDTHH:MM:00-05:00")
+    manifest_bytes = git(a.manifest_repo, "cat-file", "blob", a.manifest)
     text = manifest_bytes.decode("utf-8")
     if " INVALID" in text.splitlines()[0]:
         print("the manifest is marked INVALID; nothing extracted")
         return 1
     rev = re.search(r"^# output repository: .* at pinned commit ([0-9a-f]{40})$", text, re.MULTILINE).group(1)
     listed = [line.split("  ", 2) for line in text.splitlines()[1:] if line and not line.startswith("#")]
-    t_cut = datetime.datetime.fromisoformat(re.search(r"^# T_cut: (\S+)$", text, re.MULTILINE).group(1))
+    if re.search(r"^# T_cut: (\S+)$", text, re.MULTILINE).group(1) != a.t_cut:
+        fail("--t-cut differs from the manifest's T_cut")
+    t_cut = datetime.datetime.fromisoformat(a.t_cut)
     left_out, affected = 0, []
     timeouts_and_cancels = 0
 
@@ -148,7 +161,10 @@ def main():
         "log": {
             "writer": "EL",
             "extraction_script_sha256_git_blob": script_sha,
-            "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
+            "manifest": a.manifest,
+            "manifest_sha256_git_blob": hashlib.sha256(manifest_bytes).hexdigest(),
+            "pin": rev,
+            "t_cut": a.t_cut,
             "model": a.model,
             "fields_read": list(FIELDS),
             "time_cut": {"t_cut": t_cut.isoformat(), "lines_left_out": left_out, "files_affected": affected},
