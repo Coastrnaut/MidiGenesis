@@ -191,7 +191,10 @@ def extraction_cases(root, results, records):
         # runbook v3 item 6: a null effort counts as "absent"
         "f/wire.jsonl": wire(1, 2400, 24000).replace('"max_tokens": 3000', '"max_tokens": 3000, "effort": null', 1),
         # ruling 146: a build outside the allow-list: output_tokens used, latency absent and counted by build
-        "g/wire.jsonl": wire(1, 2500, 77777),
+        "g/wire.jsonl": wire(1, 2500, 77777),  # build 0a05f7f21 (listed)
+        "h/wire.jsonl": wire(1, 2600, 66661),  # build 65bcd68d7 (listed)
+        "i/wire.jsonl": wire(1, 2700, 66662),  # build 8555d5e46 (listed)
+        "j/wire.jsonl": wire(1, 2800, 66663),  # build 1234567ab (not listed)
         # ruling 145 both labels: model label-model, 8 answered + 1 timeout + 1 cancel = 2/10 -> p90 and p99 labelled
         "d/wire.jsonl": "".join(wire(i, 10, 100 * i, model="label-model") for i in range(1, 9))
                         + wire(9, 0, 9, model="label-model", kind="timeout") + wire(10, 0, 9, model="label-model", kind="cancelled"),
@@ -201,9 +204,10 @@ def extraction_cases(root, results, records):
     write(repo, ".gitattributes", "* -text\n")
     commit(repo, OLD, "extraction cases")
     rev = git_out(repo, "rev-parse", "HEAD").strip()
-    roots = "Writer: EL. fixture roots record\n(a) r: a; b; c; d; e; f; g\n\n" + "".join(
+    roots = "Writer: EL. fixture roots record\n(a) r: a; b; c; d; e; f; g; h; i; j\n\n" + "".join(
         "  (a) %s [1 records; binary x from y; key key-3 from z; build %s]\n" % (f, "0a05f7f21" if f == "g" else "3190b5597")
-        for f in "abcdef") + "  (a) g [1 records; binary x from y; key key-3 from z; build 0a05f7f21]\n"
+        for f in "abcdef") + "".join("  (a) %s [1 records; binary x from y; key key-3 from z; build %s]\n" % fb for fb in
+                                     (("g", "0a05f7f21"), ("h", "65bcd68d7"), ("i", "8555d5e46"), ("j", "1234567ab")))
     with open(results + "/roots-extract.txt", "w", encoding="utf-8", newline="\n") as f:
         f.write(roots)
     roots_ref = commit_record(records, results + "/roots-extract.txt", "roots-extract.txt")
@@ -215,14 +219,19 @@ def extraction_cases(root, results, records):
     rc, out = extract(records, repo, results + "/manifest-extract.txt", MODEL, results + "/profile-extract.json")
     prof = json.load(open(results + "/profile-extract.json", encoding="utf-8"))
     cut = prof["log"]["time_cut"]
-    check("extraction cases exit 0, n = 26 (a 21, b 1, c 1, e 1, f 1, g 1; d is another model)", rc == 0 and prof["n"] == 26)
+    check("extraction cases exit 0, n = 29 (a 21, b 1, c 1, e 1, f 1, g 1, h 1, i 1, j 1; d is another model)", rc == 0 and prof["n"] == 29)
     check("runbook v3 item 4: utc with no offset is unreadable: file cut there, no crash",
           33333 not in prof["output_tokens"].values() and "e/wire.jsonl" in prof["log"]["time_cut"]["files_affected"])
-    check("runbook v3 item 6: a null effort counts as absent", prof["effort_counts"] == {"absent": 26})
-    check("ruling 146: build outside the allow-list: tokens used, latency absent, counted by build",
-          prof["log"]["latency_ms_mapping"]["result_rows_absent_by_build"] == {"0a05f7f21": 1}
-          and 77777 not in prof["latency_ms"].values() and prof["log"]["files_by_build"] == {"0a05f7f21": 1, "3190b5597": 6}
-          and prof["log"]["latency_ms_mapping"]["source_by_build"]["0a05f7f21"] == "not traced; latency_ms absent")
+    check("runbook v3 item 6: a null effort counts as absent", prof["effort_counts"] == {"absent": 29})
+    lat = list(prof["latency_ms"].values())
+    check("step 4f: a row from each listed build maps (3190b5597 a..f, 0a05f7f21, 65bcd68d7, 8555d5e46)",
+          prof["log"]["latency_ms_mapping"]["builds_allowed"] == ["3190b5597", "65bcd68d7", "0a05f7f21", "8555d5e46"]
+          and 77777 in lat and 66661 in lat and 66662 in lat
+          and prof["log"]["files_by_build"] == {"0a05f7f21": 1, "1234567ab": 1, "3190b5597": 6, "65bcd68d7": 1, "8555d5e46": 1})
+    check("ruling 146 / step 4f: a row from an unlisted build: tokens used, latency absent, counted by build",
+          prof["log"]["latency_ms_mapping"]["result_rows_absent_by_build"] == {"1234567ab": 1} and 66663 not in lat
+          and 2800 in prof["output_tokens"].values()
+          and prof["log"]["latency_ms_mapping"]["source_by_build"]["1234567ab"] == "not traced; latency_ms absent")
     check("runbook v3 item 8: the latency source is listed per build commit",
           prof["log"]["latency_ms_mapping"]["source_by_build"]["3190b5597"].startswith("tests/tools/real_validation.cpp")
           and prof["log"]["latency_ms_mapping"]["builds_allowed"] == ["3190b5597"])
@@ -354,7 +363,7 @@ def main():
     check("ruling 144 item 2: event, id and model only select; never published",
           not any('"%s"' % f in published for f in ("event", "id", "model")) and MODEL not in published)
     check("ruling 146: rows of builds outside the allow-list counted by build, not in latency",
-          profile["log"]["latency_ms_mapping"]["result_rows_absent_by_build"] == {"65bcd68d7": 3, "8555d5e46": 1, "not recorded": 6}
+          profile["log"]["latency_ms_mapping"]["result_rows_absent_by_build"] == {"not recorded": 6}
           and profile["latency_timeouts_and_cancels_excluded"] == 0 and "labels" not in profile["latency_ms"])
     check("ruling 146: each row's build recorded from the roots record",
           profile["log"]["files_by_build"] == {"3190b5597": 7, "65bcd68d7": 3, "8555d5e46": 2, "not recorded": 3})
@@ -362,7 +371,7 @@ def main():
     check("extraction nearest-rank percentiles (output_tokens, failed requests included)",
           profile["output_tokens"] == {"p50": 1000, "p90": 2000, "p99": 3000})
     check("ruling 143: latency_ms := wall_ms of answered result rows",
-          {k: profile["latency_ms"][k] for k in ("p50", "p90", "p99")} == {"p50": 20000, "p90": 40000, "p99": 40000})
+          {k: profile["latency_ms"][k] for k in ("p50", "p90", "p99")} == {"p50": 21000, "p90": 30000, "p99": 40000})
     check("ruling 143 exclusion: failed_before_sending row (wall_ms 1) left out of latency", profile["latency_ms"]["p50"] != 1 and 1 not in profile["latency_ms"].values())
     check("ruling 143 exclusion: timeout row (wall_ms 999999) left out of latency", 999999 not in profile["latency_ms"].values())
     check("ruling 143 exclusion: cancelled row (wall_ms 888888) left out of latency", 888888 not in profile["latency_ms"].values())

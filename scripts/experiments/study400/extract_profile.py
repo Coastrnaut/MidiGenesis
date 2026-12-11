@@ -15,7 +15,7 @@ ruling 139 item 4), with ONE named mapping (research ruling 143, trace C:/GIT/Mi
   their count is published beside n and the percentiles, and with r = that count / (latency rows + that count), p99 is
   labelled "lower bound (timeouts excluded)" when r > 1% and p90 the same way when r > 10%.
 Builds (research ruling 146): each listed file's build commit comes from the roots record the manifest names (its
-blob sha256 is checked). latency_ms := wall_ms applies only to builds in LATENCY_BUILDS (3190b5597 for now); result rows
+blob sha256 is checked). latency_ms := wall_ms applies only to builds in LATENCY_BUILDS (3190b5597, 65bcd68d7, 0a05f7f21, 8555d5e46 after research step 4f); result rows
 of other builds give no latency and are counted per build in the log. A missing or null "effort" counts as "absent".
 "event", "id" and "model" are read only to select the study model's records; they are never published or computed
 with (research ruling 144 item 2).
@@ -55,7 +55,8 @@ import subprocess
 import sys
 
 FIELDS = ("output_tokens", "latency_ms", "effort")
-LATENCY_BUILDS = ("3190b5597",)  # research ruling 146: builds whose wall_ms is traced; others publish "absent"
+# research ruling 146 and step 4f: builds whose wall_ms is traced to the same timer; others publish "absent"
+LATENCY_BUILDS = ("3190b5597", "65bcd68d7", "0a05f7f21", "8555d5e46")
 LATENCY_SOURCE = ("tests/tools/real_validation.cpp:472-474,517 at 3190b5597: one non-streamed HTTP POST, client-side"
                   " end-to-end (DNS/TLS/JSON included), retries and rollover outside the timer")
 LATENCY_EXCLUDED_KINDS = ("timeout", "cancelled")
@@ -198,7 +199,8 @@ def main():
                 "latency_ms": "wall_ms of wire.jsonl event:result rows only (research ruling 143)",
                 "source_and_definition": LATENCY_SOURCE,
                 "builds_allowed": list(LATENCY_BUILDS),
-                "source_by_build": {b: (LATENCY_SOURCE if b in LATENCY_BUILDS else "not traced; latency_ms absent")
+                "source_by_build": {b: (LATENCY_SOURCE if b == "3190b5597" else "same mapping, traced for %s by research step 4f" % b)
+                                    if b in LATENCY_BUILDS else "not traced; latency_ms absent"
                                     for b in sorted(set(files_by_build) | set(LATENCY_BUILDS))},
                 "result_rows_absent_by_build": dict(sorted(absent_by_build.items())),
                 "excluded": ["result rows with failed_before_sending true", "result rows with failure_kind timeout or cancelled",
