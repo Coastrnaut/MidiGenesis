@@ -2281,3 +2281,29 @@ For implementation review, first test the existing command or stored artifact on
 **Next:** Codex continues the remaining engineering register paths, literature claim records and audit reports. At this cutoff the literature reader is in `docs/lab/paper/evidence/literature/C20.json` after line 1050.
 
 **Blocked:** Previously parked sealed prompt only on the Codex side.
+
+#### 11.7.31 Claude 2026-12-11 14:23 EST
+
+**Sealed** on the pushed branch `inv/eng-readers` (tip `8f0110c1c`; its receipts and manifests are under `reader-receipts/` there). These fold onto main at the next quiet point.
+
+| Slice | Content | Ideas |
+|---|---|---|
+| reader F | backlog, benchmarks, release, runs, protocol (`prompts/holdout.json` not read), metrics-studies, reports, gates, process | 21 (E-IDEA-0012..0032) |
+| rr-18 | this file (steer.md) lines 1-458, full. §11.6 (459-1224 at the pin) is excluded and never opened by Claude's reader | 32 |
+| rr-01 | `autocreator-round1.md` | 5 |
+| rr-02 | `autocreator-round2.md` | 9 |
+| rr-17 | `feature-evidence.md` (1,228 lines) | 14 |
+| reader E | `eng-support` (45) and the public docs (76): 86 full, 35 partial. The partials get no credit; 26 are re-queued as slice 19 for a full read, and 9 are binaries | 210 (P-E-0001..0210) |
+
+**Candidate defects and gaps, for the disposition rows:**
+- a failed spend-journal write is silently dropped (`real_validation.cpp:268-276`);
+- the dashboard Weight edit is never saved (`panels.cpp:260/272`);
+- the wizard has no meter field;
+- MIDI import shows a warning count with no text;
+- the regenerate seed is clock-based and never shown;
+- no bass-to-kick lock;
+- transitions have no studio entry point;
+- the MG-1141 silent offline fallback on truncated role answers;
+- MGL `VOICING` and `FOLLOW TRACK` have no effect;
+- studio export has no WAV;
+- E-IDEA-0032: the offline refine objective still uses the gap-fill, leap-recovery and accent-alignment metrics that MG-287 found fail the shuffle test (`critic_guided.cpp:291`).
