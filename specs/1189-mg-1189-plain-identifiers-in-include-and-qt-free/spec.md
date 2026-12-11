@@ -48,7 +48,8 @@ it), and every user whose saved projects and recorded outputs must keep loading 
 ### User Story 1 - Plain comments and names in headers and core (Priority: P1)
 
 History tags in comments lose their round word but keep the feature id (for example "MG-922 (Round 7 G4)" becomes
-"MG-922 (G4)"), and any identifier carrying a round word gets a name that says what it does.
+"MG-922 (G4)"), and any identifier carrying a round word gets a name that says what it does (planning found none apart
+from the six-decimal rounding helpers, which keep their names as other-meaning uses).
 
 **Why this priority**: the headers are the first code a reader meets; most matches are these comments.
 
@@ -106,30 +107,41 @@ migration test exists for every renamed persisted key.
 - **FR-003**: Every comment in the area that carries a round word only as history (a round tag next to a feature id or
   a plan section) MUST be reworded without the round word and keep the feature id; a round-prefixed plan id is dropped
   when the comment names the MG id, else kept and listed with reason `plan-id`.
-- **FR-010**: A renamed identifier MUST NOT keep an old-name alias; every user in the repository MUST be updated in
-  the same change.
 - **FR-004**: A string that is persisted or compared with recorded bytes (project, workspace or schema keys, manifest
   keys, generated page text, path constants of frozen files) MUST keep its bytes, unless the plan names it for a
   rename; a renamed persisted key MUST come with a versioned migration that reads the old key and a test that loads
   an old file through it.
 - **FR-005**: Lines that name a CTest test (MG-1165's) or a path under `docs/lab/engineering/rounds/` (MG-1195's) MUST
   stay as they are and are reported as follow-ups; other-meaning uses MUST be added to MG-1184's other-meaning list.
-- **FR-006**: The set of registered CTest names MUST be unchanged (`ctest -N` count and sorted names identical).
+- **FR-006**: The set of registered CTest names MUST be unchanged: `ctest --preset windows-msvc-release -N`, test-name
+  lines sorted, count and list identical.
 - **FR-007**: The Qt-free core rule MUST hold: no change adds an include or link of Qt to the core folders, and
   `governance.qt_free_core` passes.
 - **FR-008**: Outputs MUST be unchanged: every golden, frozen and hash-pinned output test passes unchanged, and the
-  old-project load tests pass.
+  old-project load tests pass (at least `core.workspace_legacy_import_standalone`, `core.workspace_archive_import_standalone`,
+  `core.project_large_import` and `mcp.stdio_legacy`).
 - **FR-009**: After the change the inventory MUST report 0 live rows in the area outside the lines of FR-004 and
   FR-005, and the touched ratchet rows MUST be lowered to the after counts (`--lower-ratchet`).
+
+- **FR-010**: A renamed identifier MUST NOT keep an old-name alias; every user in the repository MUST be updated in
+  the same change.
+- **FR-011**: Evidence MUST be kept in this spec folder's `evidence/`: `ctest-before.txt` and `ctest-after.txt`
+  (Release preset, test-name lines sorted), `summary-before.txt` and `summary-after.txt` (inventory `--summary`) and
+  `kept-lines.tsv` (FR-005 lines with reasons); the before files are taken before the first edit, the after files on
+  the final commit.
+- **FR-012**: A comment that holds both a history tag and a test name or dated path MUST lose only the history tag; the
+  test name or path stays (FR-005).
 
 ### Key Entities
 
 - **Rename row**: old identifier, new identifier, kind (function, constant, type, variable), files changed.
-- **Kept line**: file, line, reason (persisted, test name, dated path, other meaning, plan id).
+- **Kept line**: file, line, reason (persisted, test name, dated path, other meaning, plan id), owner; listed in
+  `evidence/kept-lines.tsv`.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 0 live round-word identifiers and history comments in the area after the change.
+- **SC-001**: 0 live round-word identifiers and history comments in the area after the change: the inventory
+  `--summary` rows for the area equal the number of rows in `evidence/kept-lines.tsv`.
 - **SC-002**: Test count and names identical before and after (difference 0).
 - **SC-003**: 100% of the existing golden, frozen-output and old-project load tests pass with no expected file changed.
 - **SC-004**: Every renamed persisted key (if any) has one migration test that loads an old file.
