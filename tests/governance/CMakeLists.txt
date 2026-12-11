@@ -895,6 +895,12 @@ add_test(NAME governance.r8_extended_tier COMMAND ${CMAKE_COMMAND} "-DREPO=${PRO
     -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/extended_tier.cmake")
 set_tests_properties(governance.r8_extended_tier PROPERTIES LABELS governance TIMEOUT 600
     PASS_REGULAR_EXPRESSION "extended tier: OK \\(")
+# MG-1198 (gate-time plan step 6 part b): the tests taken off RUN_SERIAL keep the lock of their shared resource; reads
+# this build's registry, runs no test, and refuses a planted listing without the multiplicity lock.
+add_test(NAME governance.r8_serial_locks_b COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}"
+    "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>" -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/serial_locks_b.cmake")
+set_tests_properties(governance.r8_serial_locks_b PROPERTIES LABELS governance TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "serial_locks_b: OK \\(")
 
 # MG-1018 (Round 8 F07-1, R8F07-AC01/AC06): the canonical resources tree. r8_resources_digests compares the moved files
 # with hand-entered digests and the configure-generated sources with the file bytes; r8_resources_manifest runs the

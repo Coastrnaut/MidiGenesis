@@ -6,8 +6,8 @@
 
 ## Summary
 
-Apply the spec's decision table: six registrations (nine tests counting the three multiplicity parts and
-test_credentials_multikey) drop RUN_SERIAL; five take a named RESOURCE_LOCK (`mg709-multiplicity-evidence`,
+Apply the spec's decision table: five registrations (eight tests counting the three multiplicity parts and
+test_credentials_multikey) drop RUN_SERIAL; six take a named RESOURCE_LOCK (`mg709-multiplicity-evidence`,
 `windows-credential-store`, `qt-offscreen`) and two need none. evidence.r6_fz01_freeze_tools and evidence.r7_run_entry
 keep RUN_SERIAL with a written reason. A new cmake -P check, governance.r8_serial_locks_b, holds the table of converted
 tests and expected locks and fails on a missing lock, including a planted listing. Proof: before/after property listing,
