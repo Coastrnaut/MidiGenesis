@@ -143,7 +143,9 @@ kills a real process on a planted run and checks that the resumed run sends noth
 - **FR-004**: The registry readers MUST report a retired id as `retired` with its commit (never as missing), and the
   entry-registration hashing MUST stay correct for the kept entries.
 - **FR-005**: Each of the six `kit-operation` entries MUST be registered as a versioned operation in the kit's operation
-  registry with its source entry id, and its entry form retired under FR-001..FR-003 once the operation passes
+  registry with its source entry id (`entry_e03_adherence/1`, `entry_e07_export_roundtrip/1`,
+  `entry_e26_bundle_census/1`, `entry_e32_near_duplicate/1`, `entry_e59_trivial_controls/1`,
+  `entry_e65_genre_adherence/1`), and its entry form retired under FR-001..FR-003 once the operation passes
   FR-006.
 - **FR-006**: Each migrated operation MUST have a parity test on dev, synthetic or planted inputs against the entry's
   Round 7 equivalence record values (copied by hand into the fixture with source path and commit), or a redesign note approved by research; each MUST have a planted negative that it
