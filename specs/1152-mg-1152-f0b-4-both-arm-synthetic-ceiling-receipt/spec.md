@@ -1,0 +1,143 @@
+# Feature Specification: F0b-4 both-arm synthetic ceiling receipt
+
+**Feature Branch**: `round8/specs-p0-batch1` (spec folder `specs/1152-mg-1152-f0b-4-both-arm-synthetic-ceiling-receipt`)
+
+**Created**: 2026-12-10
+
+**Status**: Draft
+
+**Input**: MG-1152 (allocated in 155f0642d from the engineering allocation draft, steer.md 844e3741f §8 B1 item 1;
+research table row B1; priority P1; batch S1). Scope as drafted: "0 USD mock receipt at one ceiling for both arms;
+denominator and domain committed before pricing; G1 rule (at most 4 of 40 paths stop on the ceiling in each arm).
+Feeds B1 item 1 (RT-reviewed). Guard: execution (not specify) pauses in quiet windows (E06/E13/E29/E41/E46/E49) and
+never touches the frozen bin-root." Acceptance as drafted: `mg_evidence f0b4-receipt --mock` exits 0 with spy = 0;
+receipt JSON has per-arm cap-stop counts and the pre-pricing domain hash; a planted 5/40 arm reports G1 fail.
+Research sources (research/paper): b102/part-1-methods.md (G1: at most 10% of the declared synthetic ordinary GEN paths
+and of P+ paths reach C; RT reviews representativeness independently of the path builder), b102/part-2 §5.3 (P-line
+cost fields only as a labelled scale reference), RP-190 (domain and denominator), RP-191 (owner floor record, committed
+1f799af77 at 18:40 EST, dated before any price receipt). Predecessors: MG-1147 (G6 GEN mock), MG-1127 (W pricing,
+request-byte bound), MG-1133 (study inputs, F16 form).
+
+This specification produces no receipt and no price. It only defines the command that will.
+
+## User Scenarios & Testing *(mandatory)*
+
+The users are the research lead and the red team (RT), who must close study-method item B1 before any pricing of the
+study, and the engineering lead, who runs the receipt at 0 USD. Steer §8 B1 item 1 needs "the lead's both-arm F0b-4
+synthetic receipt at the same ceiling (G1: at most 4 of 40 paths stop on the ceiling in each arm, denominator and
+domain fixed before pricing, RT-reviewed)".
+
+### User Story 1 - One receipt shows both arms at one ceiling, with no money spent (Priority: P1)
+
+A command runs the declared synthetic paths of both arms (GEN tools and P+) on the mock adapter at one ceiling C and
+writes a receipt with the cap-stop count per arm.
+
+**Why this priority**: it is the receipt B1 item 1 asks for.
+
+**Independent Test**: `mg_evidence f0b4-receipt --mock` on a planted 40-path domain per arm exits 0, the transport spy
+counts 0 sends, and the receipt JSON lists per arm the number of paths that stopped on C out of 40.
+
+**Acceptance Scenarios**:
+
+1. **Given** a committed domain file with 40 declared paths per arm and one ceiling C, **When** the command runs,
+   **Then** each path runs once on the mock adapter at C in its arm, and the receipt records per arm: paths run, paths
+   stopped on C, the stopped path ids, and C.
+2. **Given** any run, **Then** no key file is read, no provider is built, no ledger or spend file changes and the spy
+   counts 0 sends.
+3. **Given** the same inputs twice, **Then** the two receipts are byte-equal apart from the run time field.
+
+---
+
+### User Story 2 - The G1 rule is applied per arm (Priority: P1)
+
+The receipt states G1 pass only when at most 4 of 40 paths stop on C in each arm separately.
+
+**Why this priority**: G1 is the B1 gate; a pooled count would hide one arm's stops.
+
+**Independent Test**: planted domains with 4/40 and 4/40 give pass; 5/40 in one arm and 0/40 in the other give fail
+naming that arm.
+
+**Acceptance Scenarios**:
+
+1. **Given** cap-stop counts 4 and 4, **Then** G1 is pass and the exit code is 0.
+2. **Given** 5 in one arm, **Then** G1 is fail naming the arm and its count, and the exit code is 1.
+3. **Given** a domain whose path count per arm is not the declared denominator (for example 39), **Then** the command
+   refuses with exit 2 before running anything.
+
+---
+
+### User Story 3 - Domain and denominator are fixed before any price (Priority: P1)
+
+The receipt can only be made from a domain file that was committed before the receipt, and it records that file's hash
+and commit so RT can check the order.
+
+**Why this priority**: steer §8 B1 ("denominator and domain fixed before pricing"); RP-191's floor is dated before any
+price receipt.
+
+**Independent Test**: an uncommitted or modified domain file is refused; the receipt carries the domain sha256 and the
+commit that added it.
+
+**Acceptance Scenarios**:
+
+1. **Given** a domain file that is not committed, or differs from its committed blob, **Then** the command refuses
+   (exit 2) and writes no receipt.
+2. **Given** a committed domain file, **Then** the receipt records its path, sha256, blob id, commit id and commit time,
+   and the denominator (40 per arm).
+3. **Given** P-line cost or process fields are used as a scale reference, **Then** they come only from a pre-fixed field
+   list named in the domain file and are labelled by build and route in the receipt, never used to choose C.
+
+### Edge Cases
+
+- A path that ends for another reason (invalid answer, refusal by a G2/G4 code): counted as "not stopped on C" and
+  listed with its reason; only ceiling stops count for G1.
+- A path whose first request already exceeds C: it is a ceiling stop.
+- C given with more precision than micro-USD: refused (exit 2); C is integer micro-USD.
+- A quiet window is active: the command does not start and says so; it never reads or writes the frozen bin-root.
+- An arm with no declared paths: refused (exit 2).
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: `mg_evidence f0b4-receipt --mock` MUST run every declared synthetic path of both arms (GEN tools and P+)
+  once on the mock adapter at one ceiling C given in integer micro-USD.
+- **FR-002**: The command MUST read no key file, build no provider, change no ledger or spend file and send nothing
+  (spy 0); without `--mock` it MUST refuse (exit 2).
+- **FR-003**: The receipt JSON MUST record per arm: denominator, paths run, paths stopped on C, stopped path ids, other
+  ends with reasons; plus C, the study binary sha256, the GEN census hash (MG-1145) and the domain file record (FR-006).
+- **FR-004**: G1 MUST be pass only when the ceiling stops are at most 4 of 40 in each arm separately; the exit code is 0
+  on pass and 1 on fail, and a fail names the arm and count.
+- **FR-005**: A domain whose path count per arm differs from the declared denominator MUST be refused (exit 2) before
+  anything runs.
+- **FR-006**: The domain file MUST be committed and unmodified; the receipt MUST record its path, sha256, blob id,
+  commit id and commit time; otherwise exit 2 and no receipt.
+- **FR-007**: P-line cost and process fields MAY appear only from a pre-fixed field list named in the domain file, labelled
+  by build and route, and MUST NOT be inputs to C.
+- **FR-008**: Two runs on the same inputs MUST give byte-equal receipts apart from the run time.
+- **FR-009**: The command MUST NOT start during a quiet window and MUST NOT touch the frozen bin-root or the
+  reserve-build binaries.
+- **FR-010**: All tests MUST use planted domains and the mock adapter (0 real sends).
+
+### Key Entities
+
+- **Synthetic path**: one declared, scripted sequence of model and tool turns of ordinary GEN or P+ use.
+- **Domain file**: the committed list of synthetic paths per arm, the denominator and the scale-reference field list.
+- **Ceiling C**: one per-song cost ceiling in integer micro-USD, the same for both arms.
+- **Receipt**: the JSON record of one run with per-arm counts and the G1 verdict.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: On a planted domain the command exits 0 with 0 sends and a receipt holding both arms' counts.
+- **SC-002**: 2 of 2 G1 cases are classified correctly (4/4 pass; 5/0 fail naming the arm).
+- **SC-003**: 3 of 3 refusal cases (wrong denominator, uncommitted domain, modified domain) exit 2 with no receipt.
+- **SC-004**: Two runs on the same inputs give byte-equal receipts apart from the run time.
+
+## Assumptions
+
+- The synthetic paths themselves (which scripts, how representative) are declared by research and reviewed by RT
+  independently of the path builder; engineering builds the command and the planted test domains only.
+- C's value is chosen by research and the owner at F0 exit; this feature takes C as an input and never proposes one.
+- The GEN mock (MG-1147), P+ variant (MG-1144) and W pricing (MG-1127) exist before implement.
+- The real receipt is made only after this feature passes, in a non-quiet window, on the study build.
