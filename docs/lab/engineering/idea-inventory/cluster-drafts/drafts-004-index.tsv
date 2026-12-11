@@ -1,0 +1,7 @@
+row_id	draft	source_file	source	reader
+T-0001	DRAFT-T1	origin/research/paper:docs/lab/claude-code-arm/tcrit/truncation.md	truncation.md §4 Recovery after a truncation; §7 item 2	research read-only agent
+T-0002	DRAFT-T1	docs/lab/research-review-audit/rc1-disclosure-register.md	rc1-disclosure-register.md:1451-1462 (item 56)	research
+T-0003	DRAFT-T1	docs/lab/engineering/idea-inventory/tcrit/tcrit-evidence-001.md	tcrit-evidence-001.md §2	engineering review lane
+T-0004	DRAFT-T2	origin/research/paper:docs/lab/claude-code-arm/tcrit/truncation.md	truncation.md §2; §4; §7 item 3	research read-only agent
+T-0005	DRAFT-T2	docs/lab/engineering/backlog.md	backlog.md:107	lead code read 2026-12-09
+T-0006	DRAFT-T2	docs/lab/engineering/idea-inventory/tcrit/tcrit-evidence-001.md	tcrit-evidence-001.md §1	engineering review lane
