@@ -62,7 +62,7 @@ the hand-computed values.
 ### User Story 2 - See the change since the last report (Priority: P2)
 
 The report compares itself with the previous committed report and shows, for each area and for the listed items, the
-change in lines, items that entered or left the lists, and files that moved.
+change in lines, items that entered or left the lists (a moved file shows as one leaving and one entering).
 
 **Why this priority**: shows whether the refactor is working without setting a target.
 
@@ -94,7 +94,7 @@ The report never fails a build or gate on size and never says a file is "too lon
 
 - Generated files, third-party code and fixture data files are excluded by a listed path rule and counted separately.
 - Functions defined inside macros or lambdas: counted at the enclosing named function unless they have their own name.
-- Pinned files (workspace schema SQL, registration paths) are listed like any other file; the report never suggests
+- Pinned files (registration paths, files named in frozen lists) are listed like any other file; the report never suggests
   editing them and marks them "pinned".
 - A file that cannot be read: listed under "skipped" with the reason; the check still passes.
 - Ties in length: ordered by path, then by name.
@@ -120,7 +120,7 @@ The report never fails a build or gate on size and never says a file is "too lon
   "threshold", "too long", "exceeds" or "maximum" appears in its output; it uses "longest" and "candidate".
 - **FR-006**: Excluded paths (generated, third-party, fixture data) MUST be listed with the rule that excludes them.
 - **FR-007**: Pinned files MUST be marked "pinned" in the lists. Pinned means named in the 23 registration paths
-  (`mg_ledger registration-paths`), in any tracked `*frozen.json`, or a workspace schema SQL file.
+  (`mg_ledger registration-paths`), or in any tracked `*frozen.json` (only C++ and CMake files are listed, so schema SQL files never appear).
 - **FR-008**: The check MUST have planted fixtures, each with an expected report file the test compares byte for byte:
   an 81-line function, a known-total tree, a shrunk function with a previous report for the change section, and a
   10,000-line function (passes).

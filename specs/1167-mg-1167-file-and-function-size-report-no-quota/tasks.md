@@ -21,7 +21,7 @@
 **Independent test**: fixture reports equal their expected files; 81-line function listed with 81.
 
 - [ ] T005 [US1] Implement the C++ function scanner (skip comments, string, character and raw-string literals; name line to closing brace inclusive; lambdas and macro bodies in the enclosing function) and CMake `function`/`macro` blocks; list known limits (FR-012)
-- [ ] T006 [US1] Write the report: `commit` line from `--commit` (default `unknown`), totals, 20 longest files and functions ranked by lines then path then name, pinned marks from registration paths, `*frozen.json` and schema SQL, excluded and skipped lists; output to `<build>/reports/size-report.md`; no date (FR-002, FR-007, FR-009, FR-010)
+- [ ] T006 [US1] Write the report: `commit` line from `--commit` (default `unknown`), totals, 20 longest files and functions ranked by lines then path then name, pinned marks from registration paths, `*frozen.json`, excluded and skipped lists; output to `<build>/reports/size-report.md`; no date (FR-002, FR-007, FR-009, FR-010)
 - [ ] T007 [US1] Register `governance.size_report` (real tree) and `governance.size_report_fixtures` (byte compare with expected files) in tests/governance/size_report/size_report.cmake
 
 ## Phase 4: User Story 2 - See the change since the last report (P2)
