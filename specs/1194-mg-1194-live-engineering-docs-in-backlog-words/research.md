@@ -8,7 +8,7 @@ Measured read-only on `c034e1d7c`.
 |---|---|
 | Public docs (5 files) | reword |
 | `docs/mcp/tool-catalog.md` | generated; never hand-edited; its one line is kept (`generated`) with its source named, and changes only through a later regeneration |
-| `docs/lab/engineering/README.md`, `steer.md`, `backlog.md`, `backlog/README.md`, `backlog/backlog.md`, `backlog/claude-md-proposal.md` | reword living prose; keep quotes and dated entries |
+| `docs/lab/engineering/README.md`, `steer.md`, `backlog.md`, `backlog/backlog.md`, `backlog/claude-md-proposal.md` | reword living prose; keep quotes and dated entries |
 | `backlog/plan.md` | reword the page introduction only; MG allocation entries (`#### MG-NNNN` blocks) kept (`allocation-record`) |
 | Runbooks (`process/*.md`, `security/*.md`, four release runbooks) | reword |
 | `autocreator.md`, `release/final-reconciliation*`, `release/release-readiness.json`, `release/quality-gate.json` | untouched (dated or generated records) |

@@ -50,7 +50,7 @@ specs/1194-mg-1194-live-engineering-docs-in-backlog-words/
 
 README.md, docs/cli/README.md, docs/mgl/README.md, docs/mgl/grammar/versioning.md, docs/guides/engines.md
 docs/lab/engineering/{README.md, backlog.md, steer.md}
-docs/lab/engineering/backlog/{README.md, plan.md (introduction only), backlog.md, claude-md-proposal.md}
+docs/lab/engineering/backlog/{plan.md (introduction only), backlog.md, claude-md-proposal.md}
 docs/lab/engineering/process/*.md, docs/lab/engineering/security/*.md
 docs/lab/engineering/release/{packaging.md, release-readiness.md, release-readiness-gate.md, offline-regression.md}
 ```

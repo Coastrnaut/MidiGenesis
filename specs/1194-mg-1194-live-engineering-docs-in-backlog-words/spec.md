@@ -85,8 +85,12 @@ unchanged.
 
 ### Edge Cases
 
-- A verbatim owner quote (text in quotation marks with an owner attribution and time) that says "round": kept,
+- A verbatim owner quote (text in quotation marks with an owner attribution or time) that says "round": kept,
   reason `quoted`.
+- A dated entry (a line or list item that starts with a date or records a dated owner decision): kept, reason
+  `dated-entry`.
+- `backlog/claude-md-proposal.md` quotes proposed CLAUDE.md text: the quoted text is kept (`quoted`); only its own
+  explanation is reworded.
 - A link to a dated record path (`docs/lab/engineering/rounds/...`): kept, reason `dated-path`, owner MG-1195.
 - A branch name such as `round8/integ`, a ledger key, a test name or a command name: kept with reasons
   `branch-name`, `ledger-key`, `test-name` (MG-1165) and `command-name` (MG-1191).
@@ -99,8 +103,9 @@ unchanged.
 
 ### Functional Requirements
 
-- **FR-001**: The area MUST be the public and living files listed in the Input table (public docs, living engineering
-  docs and release runbooks), plus any README file under `docs/` outside `docs/lab/engineering/` dated folders.
+- **FR-001**: The area MUST be exactly the 17 files of the Input table's groups "Public docs" (5), "Living engineering
+  docs" (8) and "Release runbooks" (4). A further file the inventory finds is listed in evidence as a note for a later
+  feature, never added silently.
 - **FR-002**: Round names in the area MUST be replaced by "current work", "feature backlog", a plain date or an MG id,
   whichever keeps the sentence true.
 - **FR-003**: Dated records, generated records and data files of the Input table MUST keep their bytes.
@@ -110,6 +115,8 @@ unchanged.
 - **FR-006**: CLAUDE.md MUST NOT be edited by this feature.
 - **FR-007**: Kept lines MUST be listed with path, line, reason (`quoted`, `dated-entry`, `allocation-record`, `dated-path`, `branch-name`, `ledger-key`,
   `test-name`, `command-name`, `plan-id`, `generated`, `other-meaning`) and owner.
+- **FR-009**: Evidence MUST be written to the spec folder's `evidence/`: `kept-lines.tsv`, `area.tsv`,
+  `untouched.tsv`, and the before and after `mg_ledger validate` outputs.
 - **FR-008**: After the change the live lines of the area MUST equal the kept-lines rows not marked `other-meaning`,
   and the area's ratchet rows MUST be lowered with `--lower-ratchet`.
 
@@ -120,9 +127,11 @@ unchanged.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: Live lines in the area equal the non-other-meaning kept-lines rows (0 unexplained round words).
-- **SC-002**: 0 broken links in the area.
-- **SC-003**: 0 dated, generated or data files changed; 0 verbatim quotes changed.
+- **SC-001**: Area live lines reported by `mg_repo_check round-wording --summary` equal the rows of
+  `evidence/kept-lines.tsv` not marked `other-meaning` (0 unexplained round words).
+- **SC-002**: 0 broken links (`docs.links` passes).
+- **SC-003**: 0 dated, generated or data files changed (`evidence/untouched.tsv` rows equal), 0 quotes changed, and
+  `mg_ledger validate` output identical.
 
 ## Assumptions
 
