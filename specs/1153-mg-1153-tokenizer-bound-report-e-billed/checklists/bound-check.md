@@ -10,45 +10,55 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is the B_ue formula defined per usage class, with the rate applied to each class and the fee term? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Is the rounding rule (where "rounded up" applies: per class or per row) specified? [Gap, Spec §FR-001]
-- [ ] CHK003 - Is the format of the usage file (separator, header, encoding, row per request) specified? [Completeness, Spec §Clarifications]
-- [ ] CHK004 - Is the format of the dated price table and of its allowed-class list specified? [Gap, Spec §Key Entities]
-- [ ] CHK005 - Is the format of the ended-lanes list specified? [Completeness, Spec §FR-006]
-- [ ] CHK006 - Are all report fields listed (field list, input hashes, bound version, minimum margin, counts, label)? [Completeness, Spec §FR-005]
-- [ ] CHK007 - Is the exact pre-fixed column list named, not only its groups? [Clarity, Spec §FR-003]
+- [x] CHK001 - Is the B_ue formula defined per usage class, with the rate applied to each class and the fee term? [Completeness, Spec §FR-001]
+- [x] CHK002 - Is the rounding rule (where "rounded up" applies: per class or per row) specified? [Gap, Spec §FR-001]
+- [x] CHK003 - Is the format of the usage file (separator, header, encoding, row per request) specified? [Completeness, Spec §Clarifications]
+- [x] CHK004 - Is the format of the dated price table and of its allowed-class list specified? [Gap, Spec §Key Entities]
+- [x] CHK005 - Is the format of the ended-lanes list specified? [Completeness, Spec §FR-006]
+- [x] CHK006 - Are all report fields listed (field list, input hashes, bound version, minimum margin, counts, label)? [Completeness, Spec §FR-005]
+- [x] CHK007 - Is the exact pre-fixed column list named, not only its groups? [Clarity, Spec §FR-003]
 
 ## Requirement Clarity
 
-- [ ] CHK008 - Is "appears" in check (i) defined (for example a non-zero count)? [Ambiguity, Spec §FR-003a]
-- [ ] CHK009 - Is "no reported usage" defined as a concrete row form, and is a partly missing row distinguished from it? [Clarity, Spec §FR-004]
-- [ ] CHK010 - Is the unit of E and B_ue (integer micro-USD) stated consistently? [Clarity, Spec §FR-001, Assumptions]
-- [ ] CHK011 - Are the exit codes for refusals (as opposed to row failures) specified? [Gap, Spec §FR-002]
-- [ ] CHK012 - Is the "forbidden path" rule stated so it can be applied without reading folder contents? [Clarity, Spec §Edge Cases]
+- [x] CHK008 - Is "appears" in check (i) defined (for example a non-zero count)? [Ambiguity, Spec §FR-003a]
+- [x] CHK009 - Is "no reported usage" defined as a concrete row form, and is a partly missing row distinguished from it? [Clarity, Spec §FR-004]
+- [x] CHK010 - Is the unit of E and B_ue (integer micro-USD) stated consistently? [Clarity, Spec §FR-001, Assumptions]
+- [x] CHK011 - Are the exit codes for refusals (as opposed to row failures) specified? [Gap, Spec §FR-002]
+- [x] CHK012 - Is the "forbidden path" rule stated so it can be applied without reading folder contents? [Clarity, Spec §Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK013 - Is the exit-1-on-failure rule consistent with the mg_evidence exit table, or is the deviation recorded? [Consistency, Spec §FR-002]
-- [ ] CHK014 - Do the fixture list (FR-007) and the success criteria (SC-001, SC-002) cover the same planted cases? [Consistency]
-- [ ] CHK015 - Is a file whose rows are all excluded treated consistently with "never treated as a pass"? [Consistency, Spec §Edge Cases, FR-002]
-- [ ] CHK016 - Are User Story 2 refusals and FR-003/FR-006 consistent about refusing before any computation? [Consistency, Spec §US2]
+- [x] CHK013 - Is the exit-1-on-failure rule consistent with the mg_evidence exit table, or is the deviation recorded? [Consistency, Spec §FR-002]
+- [x] CHK014 - Do the fixture list (FR-007) and the success criteria (SC-001, SC-002) cover the same planted cases? [Consistency]
+- [x] CHK015 - Is a file whose rows are all excluded treated consistently with "never treated as a pass"? [Consistency, Spec §Edge Cases, FR-002]
+- [x] CHK016 - Are User Story 2 refusals and FR-003/FR-006 consistent about refusing before any computation? [Consistency, Spec §US2]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK017 - Is every acceptance scenario written as Given/When/Then with an observable exit code or named output? [Measurability, Spec §US1-US3]
-- [ ] CHK018 - Is "byte-equal reports" (SC-003) achievable, i.e. are timestamps and absolute paths excluded from the report? [Measurability, Spec §SC-003]
-- [ ] CHK019 - Are the CTest names that prove the acceptance named in the plan? [Traceability, Plan §Technical Context]
+- [x] CHK017 - Is every acceptance scenario written as Given/When/Then with an observable exit code or named output? [Measurability, Spec §US1-US3]
+- [x] CHK018 - Is "byte-equal reports" (SC-003) achievable, i.e. are timestamps and absolute paths excluded from the report? [Measurability, Spec §SC-003]
+- [x] CHK019 - Are the CTest names that prove the acceptance named in the plan? [Traceability, Plan §Technical Context]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK020 - Are duplicate request ids and wrong field counts per row addressed? [Edge Case, Gap]
-- [ ] CHK021 - Are overflow, negative and non-integer counts addressed, including in the margin (signed) arithmetic? [Edge Case, Spec §FR-004]
-- [ ] CHK022 - Is a tier marker outside the allowed list (planted size-tier premium) covered by a requirement and a fixture? [Coverage, Spec §FR-003a, FR-007]
-- [ ] CHK023 - Is an unknown fee name covered by check (i)? [Coverage, Spec §FR-003a]
+- [x] CHK020 - Are duplicate request ids and wrong field counts per row addressed? [Edge Case, Gap]
+- [x] CHK021 - Are overflow, negative and non-integer counts addressed, including in the margin (signed) arithmetic? [Edge Case, Spec §FR-004]
+- [x] CHK022 - Is a tier marker outside the allowed list (planted size-tier premium) covered by a requirement and a fixture? [Coverage, Spec §FR-003a, FR-007]
+- [x] CHK023 - Is an unknown fee name covered by check (i)? [Coverage, Spec §FR-003a]
 
 ## Non-Functional, Safety and Dependencies
 
-- [ ] CHK024 - Are no-network, no-provider and no-write-of-settings requirements stated? [Completeness, Spec §FR-006]
-- [ ] CHK025 - Is the outcome-blind guard (no Q or outcome field) stated with a named refusal? [Completeness, Spec §US2]
-- [ ] CHK026 - Is the dependency on MG-1134 for the field names documented with what happens if they differ? [Dependency, Spec §Assumptions, Plan §Dependencies]
-- [ ] CHK027 - Is the boundary with MG-1079 (billed money check (ii)) and with the later real-data receipt documented? [Assumption, Spec §Assumptions]
+- [x] CHK024 - Are no-network, no-provider and no-write-of-settings requirements stated? [Completeness, Spec §FR-006]
+- [x] CHK025 - Is the outcome-blind guard (no Q or outcome field) stated with a named refusal? [Completeness, Spec §US2]
+- [x] CHK026 - Is the dependency on MG-1134 for the field names documented with what happens if they differ? [Dependency, Spec §Assumptions, Plan §Dependencies]
+- [x] CHK027 - Is the boundary with MG-1079 (billed money check (ii)) and with the later real-data receipt documented? [Assumption, Spec §Assumptions]
+
+## Notes
+
+- Review 2026-12-10 (feature agent, before analyze): all 27 items met after spec edits. Fixed in spec.md: When clauses
+  in every acceptance scenario (CHK017); FR-001 per-class rounding, signed margin and format references (CHK002-005);
+  FR-002 all-excluded file exits 1 and refusal exit codes (CHK011, CHK013, CHK015); FR-003 bound version and the pinned
+  14-column list (CHK007); FR-003a "appears" = non-zero count (CHK008); FR-004 partial usage, duplicate id, field count
+  and forbidden paths (CHK009, CHK012, CHK020); FR-007 no-usage and empty fixtures (CHK014). Exit-1 deviation from the
+  mg_evidence exit table is recorded in research.md D2.
+- `/speckit-implement` reads checklist state but does not modify markers.
