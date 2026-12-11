@@ -20,6 +20,26 @@ CMakeLists; `Python3_EXECUTABLE` named in 40 test CMake files; the root CMakeLis
 `PYTHONDONTWRITEBYTECODE=1` on every test (MG-769 amendment 001, FZ-02 safeguard 2); the Windows and macOS CI
 workflows install Python and pass it to CMake.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where do the policy check, its exception file and its tests live? → A: One read-only repository-check subcommand
+  (`python-policy`) beside MG-1082's `python-census`, reading `tests/governance/r8/python_exceptions.tsv`; registered
+  as `governance.r8_no_python` with the planted self-test `governance.r8_no_python_selftest`.
+- Q: How does the check see test command lines without running a build inside the check? → A: The registered test
+  passes the build's test listing (`ctest --show-only=json-v1` from the build tree, written by a `cmake -P` driver
+  before the check) to the check as a file; the check reads only that file and the tracked-file list.
+- Q: Does the policy replace MG-1082's census check? → A: No. The census stays as the per-file record; the policy is
+  the closing guard and fails on any census row that is not gone, an allowed exception or historical (FR-011).
+- Q: May a test run the Ableton host script? → A: No. The exception admits the file only; no build file, test or CI
+  step may run it (it runs inside Ableton Live). A test naming it with an interpreter is an FR-002 finding.
+- Q: Which CI steps stop installing Python? → A: Every setup-python step and every Python path passed to CMake in
+  `windows-ci`, `linux-ci` and `macos-ci`; a later docs-only CI job of the parked documentation system (CLAUDE.md
+  owner amendment 2026-12-09/10) is added by its own feature and is not a product job.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the owner (the "all C++ except Spec Kit" direction of 2026-12-07), engineers adding tests or tools,
@@ -105,13 +125,16 @@ named in the retirement record.
 - A text file that only mentions Python (docs, comments): not a finding; only tracked files with a Python extension and
   test commands count.
 - The REAPER Lua host script: not Python, allowed separately.
+- A test that runs the Ableton host script with an interpreter: an FR-002 finding (the exception admits the file
+  only; it runs inside Ableton Live).
+- The test listing cannot be read: the check exits with its own error status, never a pass.
 - Holdout paths: never listed, read or walked.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: A governance policy check MUST fail when any tracked file with a Python extension (`.py`, `.pyw`, any
+- **FR-001**: A governance policy check (`governance.r8_no_python`) MUST fail when any tracked file with a Python extension (`.py`, `.pyw`, any
   letter case) lies outside the allowed places, naming each file.
 - **FR-002**: The policy check MUST fail when any registered test's command line or launcher names a Python
   interpreter (`python`, `python3`, `py` launcher, a path ending in `python` or `python.exe`, or the
@@ -123,11 +146,11 @@ named in the retirement record.
   (owner direction or CLAUDE.md rule) and its class (`spec-kit`, `daw-host`, `historical`, `parked`). The check MUST
   fail on an unapproved entry, a stale entry (admits no file) and a historical file whose sha256 changed or which
   became active.
-- **FR-005**: The check MUST have registered planted negative cases for FR-001, FR-002 and FR-004 that pass only when
-  the check fails and names the planted item.
+- **FR-005**: The check MUST have registered planted negative cases (`governance.r8_no_python_selftest`) for FR-001,
+  FR-002 and FR-004 that pass only when the check fails and names the planted item.
 - **FR-006**: Once the policy check passes on the tree, `find_package(Python3)`, every `Python3_EXECUTABLE` use and
-  the `PYTHONDONTWRITEBYTECODE` setter MUST be removed from build and test files, and the CI workflows MUST stop
-  installing Python for the product build and tests; any later docs-only CI job of the parked documentation system is
+  the `PYTHONDONTWRITEBYTECODE` setter MUST be removed from build and test files, and the `windows-ci`, `linux-ci`
+  and `macos-ci` workflows MUST drop every setup-python step and every Python path passed to CMake; any later docs-only CI job of the parked documentation system is
   outside this rule.
 - **FR-007**: A retirement record MUST list each removed coupling line (file, line, last commit) with the reason it is
   safe and, for each removed check, the native test that keeps its assertions (R8F35-AC06).
