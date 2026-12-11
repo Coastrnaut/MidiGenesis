@@ -1,1 +1,3 @@
 path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/evidence/literature/redteam-C16.json	44435	3b724635eb6f8a30eaf8517ac73687185cba4d710d4605a0eaae8a8c6a361d39	yes (multi-line JSON as committed, 484 lines; python -m json.tool gives the same 484 lines; every line read)	5
+docs/lab/paper/evidence/literature/screening-C07.csv	10695	c562017ebb96503b397a213d870f0b6abdb8be58b19c42a2e2e9c9fe57ee832d	2	yes (63 lines, every row read)

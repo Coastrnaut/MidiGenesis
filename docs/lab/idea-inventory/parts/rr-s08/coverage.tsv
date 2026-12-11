@@ -1,2 +1,14 @@
 path	bytes	sha256	read_in_full	ideas_found
 docs/lab/paper/deviations.md	98565	e831df9aada9ef19f130733b572732529ac5028e81952f8de7ed9fb22a4f68fd	yes	24
+docs/lab/paper/exp/briefs.py	1982	96b6fa836c74057a1d8ebb14f45c20e69a7473469a8b1e0c324b700cdff21906	yes	1
+docs/lab/paper/exp/common.py	3203	bf1b876d9c198cbde19ed9dec408f48e11a54a5085df9e7ab570a703196f8719	yes	1
+docs/lab/paper/exp/posthoc_genre.py	5407	9775001367e374f8ae4e763ee3eee2b78bd3f916f4ce74bfb92c3d2d8c2d8d43	yes	2
+docs/lab/paper/exp/posthoc_x3_levels.py	5419	cc01afe68fe68c1c9107bc203d08ace41455e45d2f1532b5a9286ecd73298326	yes	1
+docs/lab/paper/exp/posthoc_x5_losses.py	5409	e49b9eb1269f97212b838ff5e05b4c8cd02b44edf2fd2c2f579dc31813b407e6	yes	1
+docs/lab/paper/exp/posthoc_x7_null.py	5861	a82705d56961bf4935db28bfeb4286256c123ee6703a4b56a869410279a9d39f	yes	1
+docs/lab/paper/exp/stats.py	4621	1b924fc97b0ed661fa45735186d7a7e13becb7b5b8717274e85e4e3ddf71d095	yes	1
+docs/lab/paper/exp/x12_analyze.py	4467	909c6c018ea436f074d6c8533731b2952e59044058f12ee61574f922bd2d87d8	yes	1
+docs/lab/paper/exp/x12_run.py	5298	09a8c178e0b0c7702888f0576cc67bf7a100c1160afe9a4c6667f3a2bf495a00	yes	2
+docs/lab/paper/exp/x3_run.py	5655	a42bed0cfc30c4ae5982de4cddddb277a9399f1cc6918de56a81540dcf31f5d6	yes	1
+docs/lab/paper/exp/x4_run.py	15160	232453de0f0bf7599a993cb171b0dc9a94e15033b0811c85fda07c384f5b2ef0	yes	2
+docs/lab/paper/exp/x567_run.py	12032	b232068c50f93cdd0c9c67af1c2803fd855b429930252c3344470554f21b0b1e	yes	4

@@ -7,3 +7,6 @@ docs/lab/paper/tools/oa.py	13464	9bc2875415517622181554befefe66ed3d8ade0c7a02764
 docs/lab/paper/tools/reread_audit.py	25661	86a38638f8e48cc1439c9d997a7cc4c84a8833a908a4d8bea309bc34c65e35eb	yes	1
 docs/lab/paper/tools/test_integrate_redteam.py	2096	483066909eba4beb470458cbb0f34a1119d570f17c86e23ef8a084614d316863	yes	1
 docs/lab/paper/v2/README.md	148	e94d5c1aa4e16a2e8ad9a39581334dbd58edfefc24475dfae4d6e89d9676435e	yes	0
+docs/lab/paper/v2/decision-rules.md	10109	0167073dc26c1ef423de0ee4e58a86adcf638d8fa4daf4c8d3d44017880babcd	yes	2
+docs/lab/paper/v2/deviation-log.md	153157	6cb194f67ff752df401ead4918ab0b76310874755b641f6d7c6ee448fbd2c29c	deferred: outcome-bearing until fill	1
+docs/lab/paper/v2/equivalence-checklist.md	36394	f12dc807cca63d1e1801867910a24bbbfac0e85b17f624196b6dd2b30ccd80da	yes	3

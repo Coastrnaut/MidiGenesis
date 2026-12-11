@@ -2,3 +2,4 @@ path	bytes	sha256	read_in_full	ideas_found
 docs/lab/paper/evidence/literature/review-round3-C19.json	34951	af86beef46c0545a667c2347a91005a25085d2794610cfff4cb5b23c94f5e8ca	yes (multi-line JSON as committed, 369 lines, every line read; no reformat needed)	4
 docs/lab/paper/evidence/literature/review-round3-C20.json	35774	422cecbc1b916676a8946646d5c0a5191489aef789763ea0c89c13626758ee24	yes (multi-line JSON as committed, 241 lines, every line read; no reformat needed)	3
 docs/lab/paper/evidence/literature/review-round4-C01.json	39457	bdb02c2d36fb33fd8dd6fbb1e8df4eb00e18a8c4a27cd009b4206dcddf2d4e2c	yes (multi-line JSON as committed, 460 lines, every line read; no reformat needed)	2
+docs/lab/paper/evidence/literature/review-round4-C02.json	36376	b3977be4dc56f87818c7114cd43bce6ede26ce487b413f74ab3ad1d8d1dfe37d	yes (multi-line JSON as committed, 365 lines, every line read; no reformat needed)	2

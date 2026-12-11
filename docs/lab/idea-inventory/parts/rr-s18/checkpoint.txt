@@ -1,1 +1,1 @@
-last_fully_read docs/lab/round6/paper-code-mismatches.md:293  next 3
+last_fully_read docs/lab/round6/power-recheck.md:90  next 4 (done)

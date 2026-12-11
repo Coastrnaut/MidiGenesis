@@ -1,2 +1,3 @@
 path	bytes	sha256	read_in_full	ideas_found
 docs/lab/paper/evidence/literature/screening-redteam-C02.csv	84236	8eac652fcd27e14b4029c12159a8cae2484ac2ab3e0c3b74dfa6aed53b51b9b7	yes (CSV, 482 lines, every line read in consecutive ranges)	3
+docs/lab/paper/evidence/literature/screening-redteam-C03-R3.csv	99488	a7ddee413563038f0919fd312933e6aa3ffacf6540f134071b435f70ca009305	yes (CSV, 576 lines, every line read in consecutive ranges, one 4 KB free-text title read in full)	5

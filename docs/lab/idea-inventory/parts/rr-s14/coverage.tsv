@@ -1,0 +1,12 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/reference/cli/studio-action-audit.md	35994	ed2639c4995d82e0a3dda540a121b4393b09454d46664cb95829b76131080860	yes (328 lines, every line read in consecutive ranges)	1
+docs/lab/reference/cli/studio-cli.md	16398	1f56518ecb68c3cc83c5962b26716d49bc7744bbc5c74678dff27fa11972ce15	yes (161 lines, every line read in consecutive ranges)	3
+docs/lab/reference/evolution/mutation-catalog.md	17860	a8131c4201ba33d043f4239dabf2c77257a0adf2a63697ad5906a5965c989e3b	yes (221 lines, every line read in consecutive ranges)	4
+docs/lab/reference/guides/ai-composer.md	34741	51ca914f9409d9686d22d5883723236bf604d1a39d83477d6052071915719118	yes (341 lines, every line read in consecutive ranges)	5
+docs/lab/reference/guides/api-mcp-setup.md	5305	8becd3fc3d6f6d7d2adf7e75c2ae4be48b040b6c7786c6adcd24e805ae7d52d6	yes (70 lines, every line read in consecutive ranges)	1
+docs/lab/reference/guides/arrangement-templates.md	38056	9ed2273591ec550d2841580a991fe91a88a31e3164560862452080315e4ae5c9	yes (133 lines, every line read in consecutive ranges)	2
+docs/lab/reference/guides/build.md	19478	6309064a553ca57a8bf70c7f58382e6f2e3af11082077237907a758c34186945	yes (275 lines, every line read in consecutive ranges)	3
+docs/lab/reference/guides/campaigns.md	8150	c9f7eda55ee6f1b8455cd8a5c66069697fe9ade778bcb5b161536f8504627c0d	yes (125 lines, every line read in consecutive ranges)	3
+docs/lab/reference/guides/composer-session.md	3488	28ae13a1ac371f88395249f44c082779c5b23bf410ea41e1871e0d7ba601066b	yes (71 lines, every line read in consecutive ranges)	2
+docs/lab/reference/guides/daw-compatibility.md	7389	0b509c41744d147458107c3ad14f0088101ac0609999f965d5af2d5e18f1709e	yes (85 lines, every line read in consecutive ranges)	2
+docs/lab/reference/guides/developer-architecture.md	20804	de6f2c134ca55819ccdc338ac75a83a4c2a062e4e4e08a750b946a9841c672a6	yes (217 lines, every line read in consecutive ranges)	3

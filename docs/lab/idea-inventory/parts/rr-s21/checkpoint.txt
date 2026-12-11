@@ -1,1 +1,1 @@
-last_fully_read docs/lab/round6/tools/blocks/a5_metamorphic_validity.py:740  next 4
+last_fully_read docs/lab/round6/tools/blocks/a6_cost_critique.py:529  next 5

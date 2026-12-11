@@ -6,3 +6,7 @@ docs/lab/paper/evidence/literature/screening-C01.csv	17204	ed1b7d831708ab0a68c21
 docs/lab/paper/evidence/literature/redteam-C15.json	47393	0d38f61a93874b4480579b2379364ba377bfe2afda78a657a90cd9f83e1e466a	4	yes (multi-line JSON as committed, 558 lines; python -m json.tool gives the same 558 lines; every line read)
 docs/lab/paper/evidence/literature/screening-C02.csv	12618	caf4c943dfc7270c2a11532ef55476c92ea9e0e5549ca2c6c6724b3efd51710f	yes (63 lines, every row read)	3
 docs/lab/paper/evidence/literature/screening-C03.csv	20376	241baf87b40d6c0ff775762b890d5043d405ad98008727235efbfb0e4106f142	yes (84 lines, every row read)	3
+docs/lab/paper/evidence/literature/screening-C04.csv	17380	dae5d7c0b021362fee44a6ac9c055f41fcc5feb2d91e824e4306c08e8be9a47b	yes (87 lines, every row read)	4
+docs/lab/paper/evidence/literature/redteam-C16-R2.json	27174	890133bfae4a12d78282c9988a4f8cbb9be7f6c013b6653481d389d33e4a593e	2	yes (multi-line JSON as committed, 280 lines; python -m json.tool gives the same 280 lines; every line read)
+docs/lab/paper/evidence/literature/screening-C05.csv	15093	14193854edc05a2d44b01790fd5477ef91e1ac2cab623f8a5791faafaf5e48c8	yes (70 lines, every row read)	3
+docs/lab/paper/evidence/literature/screening-C06.csv	14730	360fb9b07b139c6bbf8c96f477988248a14d8adaa168309f9d44b4f05dfed3bf	yes (75 lines, every row read)	3
