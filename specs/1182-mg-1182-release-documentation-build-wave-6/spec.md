@@ -1,131 +1,152 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Release documentation build (wave 6)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `specs/r8-1171-1182` (spec folder `specs/1182-mg-1182-release-documentation-build-wave-6`)
 
-**Created**: [DATE]
+**Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Draft (PARKED: starts after rc.2; never deleted or archived; specified now, not implemented before then)
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1182 (allocated in 155f0642d from the engineering allocation draft alloc-eng.md; phase "Parked
+documentation (starts after rc.2; never deleted or archived)"; wave 6; predecessors MG-1173 (docs CI job) and MG-1181
+(loss audit); kind "PARKED (publication needs owner)"). Scope as drafted: "Versioned HTML, PDF on demand, redaction
+allowlist, offline link integrity; publication is a separate owner action". Acceptance as drafted: "clean HTML build;
+planted private path blocked by the allowlist". Sources: `docs/lab/engineering/backlog.md` wave plan row 6 ("Release
+docs, independent final audit, versioned HTML/PDF"; publication separately authorized; no spec folders retired by
+default), steer 11.10 Q7 (one manual, honest count) and Q9 (research originals stay in place, internal curated
+references, public summaries separately authorized; read at 3294afcef); CLAUDE.md documentation exception (locked docs
+environment, separate docs CI job, one local docs command; documentation never a CMake target, build, test-preset or gate
+step; no product build, test or runtime reads `manual/`); DOCMOD AC-018 (zero broken required links), AC-019
+(warning-controlled HTML build), AC-020 (PDF manuals), AC-024 (zero unauthorized restricted disclosures), AC-025
+(publication rights verified).
+
+**Core rule**: this feature builds release documentation for review only. It publishes nothing, uploads nothing, creates
+no tag or release and commits no rendered output.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are the engineering lead preparing a release candidate, the owner who decides whether and where the documents
+are published, and any later reader of a release's documentation, who must find the version matching their release.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - A versioned HTML manual for one release (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+For a given release version and source commit, the local docs command and the docs CI job build the manual as HTML in
+the build folder, labelled with the version and the source commit, with warnings treated as errors and every internal
+link resolved offline.
 
-[Describe this user journey in plain language]
+**Why this priority**: This is the drafted acceptance ("clean HTML build"); every other output depends on it.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: build the release HTML for a planted version at a fixed commit; the build passes with 0 warnings
+and 0 broken internal links, and every page shows the version and commit.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a clean checkout at the release commit, **When** the release build runs, **Then** it produces HTML in the
+   build folder with 0 warnings and 0 broken internal links, and each page shows the version and source commit.
+2. **Given** a manual page with a broken internal link, **When** the release build runs, **Then** it fails naming the
+   page and the link.
+3. **Given** the same commit and version built twice, **When** the outputs are compared, **Then** they are identical
+   apart from listed build-time fields (none by default).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Nothing private leaves in the release documents (Priority: P1)
 
-[Describe this user journey in plain language]
+Only pages and files on the redaction allowlist may appear in the release output. A planted private path (for example a
+holdout path, a provider credential location, a private run folder or a research original not cleared for public
+summary) makes the build fail before any output is written.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: This is the drafted acceptance ("planted private path blocked by the allowlist") and AC-024.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: plant a page that includes or links a private path; the build fails naming the page and the path.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a page that is not on the allowlist, **When** the release build runs, **Then** it fails naming the page.
+2. **Given** an allowlisted page that mentions a blocked path (for example `out/r6-holdout`), **When** the release build
+   runs, **Then** it fails naming the page and the blocked path, and no release output is written.
+3. **Given** an allowlisted page that links a research original, **When** the release build runs, **Then** the link is
+   accepted only if the allowlist names it as cleared; otherwise the build fails.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - PDF on demand and no publication (Priority: P2)
 
-[Describe this user journey in plain language]
+A PDF of the release manual is built only when asked for with an explicit option; nothing is published or uploaded by
+any build, and publication is recorded only as a separate owner action.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: PDF is useful for review but slow; publication is an owner decision (CLAUDE.md).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: run the release build without the PDF option (no PDF produced) and with it (one PDF produced);
+in both runs, with networking disabled, the build makes 0 outbound connections and writes nothing outside the build
+folder.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the release build without the PDF option, **When** it runs, **Then** no PDF is produced.
+2. **Given** the PDF option, **When** the release build runs, **Then** one PDF per manual is produced in the build
+   folder with the version and commit on its title page.
+3. **Given** any release build, **When** it runs, **Then** it makes no network connection and writes only inside the
+   build folder; no file is committed, uploaded, tagged or released.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A release build started from a commit that has no passing MG-1181 final audit fails with a plain message; it does not
+  build without the audit.
+- A version string that is not of the form used by the release record (for example `v0.1.0-rc.2`) is refused.
+- An external (network) link is not checked by the required build; it is listed in a report for the separate link
+  audit job and never followed.
+- A page excluded by the allowlist but linked from an allowlisted page: the link fails the build (no dangling public
+  link to private material).
+- The build never reads `out/r6-holdout`, its backup, `.autonomy/evidence` contents or any MidiGenesis-out run folder.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The local docs command and the docs CI job MUST offer a release build that takes a version and builds the
+  manual at the current commit as HTML in the build folder, with the version and source commit on every page.
+- **FR-002**: The release build MUST treat every warning as an error and MUST fail on any broken internal link (AC-018,
+  AC-019), naming the page and the link.
+- **FR-003**: The release build MUST include only pages and files listed on one redaction allowlist, and MUST fail
+  before writing output when a page outside the allowlist is included or linked, or when an allowlisted page mentions a
+  blocked path from the allowlist's blocked-path list (AC-024).
+- **FR-004**: Research originals MUST appear only as internal curated references unless the allowlist marks a summary
+  as cleared for public release by a separate owner authorization (steer 11.10 Q9).
+- **FR-005**: A PDF MUST be built only when an explicit PDF option is given, one per manual, with version and commit on
+  its title page (AC-020).
+- **FR-006**: The release build MUST NOT publish, upload, tag, release or commit anything, and MUST make no network
+  connection; external links are listed for the separate link audit job and not followed.
+- **FR-007**: The release build MUST refuse to run when the release commit has no passing MG-1181 final audit.
+- **FR-008**: The release build MUST be reproducible: two builds of the same commit and version give identical output
+  files.
+- **FR-009**: The release build MUST run only in the locked docs environment (MG-1172) and the docs CI job (MG-1173);
+  it is never a CMake target, build step, test-preset step or gate step, and no product build, test or runtime reads its
+  output or `manual/`.
+- **FR-010**: Publication MUST be a separate owner action recorded with the owner's words, time (EST) and session; this
+  feature does not perform it.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Release build request**: version, source commit, PDF option.
+- **Redaction allowlist**: allowed pages and files, cleared research summaries (with their owner authorization), blocked
+  paths.
+- **Release output**: HTML tree and optional PDFs in the build folder, with version and commit.
+- **Finding**: page, path or link, rule, plain message.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The release HTML build passes with 0 warnings and 0 broken internal links.
+- **SC-002**: Each planted private-path case (page outside the allowlist, blocked path mention, uncleared research link)
+  fails the build, and no release output is written.
+- **SC-003**: Two builds of the same commit and version produce byte-identical output.
+- **SC-004**: 0 outbound connections, 0 committed rendered files and 0 tags or releases result from any release build.
+- **SC-005**: A reader can match release documentation to its release by version and commit on 100% of pages.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Parked: starts only after rc.2 and the owner's unpark; wave 6 comes after the subsystem waves and the final audit.
+- MG-1172 provides the locked environment and the local docs command; MG-1173 the docs CI job and its offline link
+  check; MG-1181 the audit records.
+- Where the documents are published (if ever) is the owner's separate decision (DOCMOD-10).
