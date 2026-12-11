@@ -109,7 +109,8 @@ CLI backend code never opens Claude Code's credential store (owner Q6).
 - **FR-003** (API-key read or copy): a line is a defect when it names an API-key variable (`ANTHROPIC_API_KEY`,
   `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`, `AWS_BEARER_TOKEN_BEDROCK`, or any `ANTHROPIC_` name ending in `_KEY`
   or `_TOKEN`) together with a value read or copy on the same line: `getenv(`, `qgetenv(`, `qEnvironmentVariable(`,
-  `.value(`, `insert(`, `setenv(`, `putenv(`, `export ` or an assignment `=` to an env entry (`env[`, `environment[`).
+  `.value(`, `insert(`, `setenv(`, `putenv(` or an env entry (`env[`, `environment[`); in a shell file in scope, an
+  API-key name with `$`, `export ` or `=` on the same line (a presence check in a driver uses the C++ preflight instead).
 - **FR-004** (credential files, Q6): a line naming `.credentials.json` is a defect.
 - **FR-005**: comment lines (`//`, `#`, `*` first) and lines carrying `cli-auth: allow <reason>` with a non-empty reason
   are not defects; the marker without a reason is a defect.
