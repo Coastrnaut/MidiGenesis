@@ -22,6 +22,37 @@ and parking amendment; Round 8 amendment 002.
 provider, reads live run trees or writes ledger status, and no product job, CMake target, test preset or gate step
 depends on it or reads `manual/`.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where does the docs job live and when does it run? → A: In its own workflow file `.github/workflows/docs-ci.yml`
+  on a Linux runner, on pushes and pull requests that touch `manual/**`, `specs/**`, the two ledgers, or any file on the
+  independence scan list (FR-006), plus a manual start. Its build step runs with a search path that holds only the docs
+  environment and basic system tools and first confirms that no C++ compiler is found. The product workflows add
+  `manual/**` to their existing list of ignored paths, so a manual-only change starts no product job.
+- Q: Which program runs the independence check, and how does it decide that a product file "refers to" the manual? →
+  A: A read-only `independence` step of the MG-1172 docs command (`python -I manual/_env/docs.py independence`). It
+  reads the files on a plain scan list (`manual/_env/independence-scan.txt`: every `CMakeLists.txt` and `*.cmake`,
+  `CMakePresets.json`, the three product workflows, `cmake/gate.cmake`, and everything under `src/`, `tools/` and
+  `tests/`) and fails on any line that contains one of the plain words listed in `manual/_env/independence-words.txt`
+  (`manual/`, `manual\`, `docs.py`, `docs-ci`). The only allowed mentions are the product workflows' ignored-path line
+  for `manual/**`, each named with its file and reason in `manual/_env/independence-allowed.txt`. No regular
+  expressions.
+- Q: What is on the input allowlist? → A: The plain list `manual/_env/inputs.txt`: `manual/`, `specs/` (read in place),
+  `.autonomy/ledger.json` and `docs/lab/paper/ledger.json` (read-only), and `build/docs-inputs/` (approved artifacts
+  copied there by MG-1174). Always refused, even if listed: `out/`, `.claude/`, any path holding `holdout`, and
+  credential files.
+- Q: How are the budgets measured without slowing every run? → A: Every run measures the real manual. A synthetic
+  2,000-record fixture, generated into `build/` by the docs command's `synth` step, is measured on every run of the
+  default branch and on manual start; the 10,000-record measure runs on manual start only. Over budget never fails the
+  job; it writes "over budget, review" in the job summary and the run log.
+- Q: Is the docs job a required check, and can it block product work? → A: It is required only for changes that touch
+  documentation files (`manual/**`); product jobs, gates and merges of product-only changes never wait on it, and the
+  gate never reads its result.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are documentation authors who push documentation changes, the engineering lead who keeps product CI and gates
@@ -126,9 +157,9 @@ the three measures and the budget verdict.
 - **FR-003**: The docs job MUST run the MG-1171 metamodel rule check and fail on any finding.
 - **FR-004**: The docs job MUST check every internal reference (page, record id, anchor) offline and fail on any broken
   one; external links are checked only by a separate, non-required link audit job.
-- **FR-005**: The docs job MUST read only allowlisted inputs and fail naming any page that includes a path outside the
-  allowlist.
-- **FR-006**: An independence check MUST fail when any product build file, preset, product CI workflow, gate script,
+- **FR-005**: The docs job MUST read only the inputs on `manual/_env/inputs.txt` and fail naming any page that includes a
+  path outside it, or any path under `out/` or `.claude/`, holding `holdout`, or holding credentials, even when listed.
+- **FR-006**: An independence check (`docs.py independence`, plain word list, no regular expressions) MUST fail when any product build file, preset, product CI workflow, gate script,
   product source or product test reads, names or depends on `manual/` or the docs environment, or when any CMake target,
   build step, test-preset step or gate step refers to documentation.
 - **FR-007**: The feature MUST ship planted fixtures: a product build file reading `manual/`, a gate step running the
@@ -139,7 +170,8 @@ the three measures and the budget verdict.
   most 2 GiB); over budget MUST be reported as "over budget, review" for the lead, not hidden.
 - **FR-009**: The docs job MUST NOT build the product, run CTest, call a provider, read live run trees, read
   `out/r6-holdout`, write the ledgers or schedule or rerun product CI.
-- **FR-010**: Product CI jobs and the gate MUST NOT require, wait for or read anything from the docs job.
+- **FR-010**: Product CI jobs and the gate MUST NOT require, wait for or read anything from the docs job; the docs job
+  is a required check only for changes that touch `manual/**`.
 - **FR-011**: Every failure MUST name the file (and line or record id where one applies) and the broken rule in plain
   words.
 
@@ -160,8 +192,8 @@ the three measures and the budget verdict.
 - **SC-002**: Each of the 5 planted fixtures of FR-007 fails its check, naming the planted file.
 - **SC-003**: The independence check finds 0 product files, targets, presets or gate steps that refer to `manual/`, the
   docs environment or documentation.
-- **SC-004**: Every docs job run reports the 3 measures and a budget verdict; the first 2,000-record measurement is
-  recorded in the feature's evidence.
+- **SC-004**: Every docs job run reports the 3 measures and a budget verdict for the real manual; default-branch runs
+  also report them for the 2,000-record fixture, and the first such measurement is recorded in the feature's evidence.
 - **SC-005**: Product CI time on a change with no documentation file is unchanged by this feature (the docs job adds 0
   steps to product jobs).
 
