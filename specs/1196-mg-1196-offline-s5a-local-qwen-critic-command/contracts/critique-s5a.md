@@ -14,3 +14,10 @@
   provider-output code), truncated reply (written, `truncated: true`).
 - Never resends; never switches provider; cost cap 0 USD.
 - Every code is listed in the exit-code catalog.
+
+## Research ruling §165 part 2
+
+- S5a system text and facts output sha256-equal to commit `3190b5597`'s on dev fixtures.
+- real_validation's S5a request body bytes unchanged on a dev fixture (byte check only).
+- `hashes.json` field `build` (product version, commit); a run on an MG-1196 build is a new segment.
+- Only `local:qwen` accepted; other providers refused with `studio.provider.unavailable_in_cli`; no remote fallback.

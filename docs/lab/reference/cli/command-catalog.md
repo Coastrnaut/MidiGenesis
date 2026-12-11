@@ -17796,6 +17796,14 @@ Parameter schema:
       "minimum": 0,
       "type": "integer"
     },
+    "newcombe_method": {
+      "description": "paired form: Newcombe 1998 paired interval method, 8 (default, plain phi) or 10 (corrected phi)",
+      "enum": [
+        8,
+        10
+      ],
+      "type": "integer"
+    },
     "p0": {
       "description": "single form: null rate of the binomial test (default 0.5)",
       "maximum": 1,
@@ -17888,7 +17896,7 @@ Output schema (`result`):
       "type": "number"
     },
     "risk_difference": {
-      "description": "stats.py risk_difference (independent) or paired_risk_difference (paired) row",
+      "description": "stats.py risk_difference (independent) or paired row: paired_risk_difference (Newcombe method 8, default) or paired_risk_difference_m10 (newcombe_method 10)",
       "type": "object"
     },
     "rule_of_three": {

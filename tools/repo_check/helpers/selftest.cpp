@@ -13,7 +13,11 @@
 
 namespace mg::repo_check {
 
+// Gate fix 2026-12-11: the folder name keeps at most 20 characters of the tag. Long case tags ("rel_" plus a case name) under
+// a deep build folder (a gate worktree inside a worktree) pushed planted files past the Windows 260-character path
+// limit, so copied ADRs and claim registers were silently missing. The random suffix keeps names unique.
 TempTree::TempTree(std::string_view tag) {
+    tag = tag.substr(0, 20);
     std::random_device rd;
     std::mt19937_64 gen((static_cast<std::uint64_t>(rd()) << 32) ^ rd());
     std::error_code ec;

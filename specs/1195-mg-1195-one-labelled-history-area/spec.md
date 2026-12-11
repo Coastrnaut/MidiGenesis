@@ -49,7 +49,34 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
 - Q: Must the engineering moves wait for research's RP-234? → A: No. The engineering moves land on their own; only the
   64 readers of research paths wait, each landing in the same gated change as its research rename.
 - Q: Which citations count as frozen and resolve through the path map? → A: Text in `specs/` folders, in `.autonomy/`
-  and inside the history folder itself; all other readers are live and are repointed.
+  and inside the history folder itself; all other readers are live and are repointed. (Widened by research ruling
+  §165, below.)
+
+### Session 2026-12-11 (research ruling §165)
+
+Research ruling §165 (`docs/lab/research-review-audit/rulings-2026-12-10.md` on `research/paper`, commit `1f1cf7887`,
+2026-12-11 ~12:15 EST) accepts the looser move rule on five conditions (a-e), all required. Each answer below is a
+documented reversible default of this autonomous run.
+
+- Q: Which files count as "hash-pinned" and stay? → A: Read broadly (§165 a): a file named together with a sha256 in
+  any manifest, frozen, preregistration or ledger-evidence record; every run-of-record input or output (experiment
+  manifests, out-repo indexes); every file `scripts/experiments/frozen.json` names; every one of `repath.cpp`'s 23
+  registration paths; the paper's pin records; and every path under `specs/`. When unsure whether a file is in this
+  set, it stays (conservative default).
+- Q: Where is the path map with hashes kept? → A: A new file `docs/lab/history-words/engineering-history-map.tsv`
+  with columns `old_path new_path sha256_before sha256_after feature`, one row per moved file. The shared three-column
+  `engineering-path-map.tsv` (MG-1186) keeps its format and gets no MG-1195 rows; every resolver reads both files.
+  Reason: changing the shared file's columns would touch other features' rows.
+- Q: Which records are "frozen or gated" for the citation check (§165 c)? → A: `specs/`, `.autonomy/` (main ledger
+  and evidence records), research's `docs/lab/paper/ledger.json`, the history folder, and every tracked `docs/lab`
+  file whose name contains `deviation`, `rulings` or `closeout`. Holdout paths are never walked.
+- Q: In what order do readers switch and files move (§165 d)? → A: Two commits in one gated change: first the
+  map-aware readers (tools, `mg_ledger premerge`, the frozen-spec check, the docs tests) and the new governance test,
+  with an empty map; then the moves, the map rows and the plain-text repoints of live readers. No file moves before the
+  readers can resolve the map.
+- Q: Which closeout and report shells stay (§165 e)? → A: The 4 gate-pinned closeout and report shells (files a gate
+  record pins while their fill is pending) stay with reason `pinned-shell` until their fill is committed; a later
+  change may move them. Engineering never moves a research/paper file; those move only in research commits.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -113,6 +140,10 @@ the same blob hash.
 
 - `rounds/round6/claim-table-rules.md` (registration path, pinned by `frozen.json`): stays.
 - A file whose path and hash are recorded together (a manifest, a frozen list): stays, listed in the pointer README.
+- A run-of-record input or output, a paper pin record, a `frozen.json` entry or a gate-pinned shell awaiting its fill:
+  stays with its reason (FR-002); a file the rule cannot decide also stays.
+- A frozen record states a hash for a cited path and the file moved: the governance test compares that hash with the
+  bytes at the mapped new path (FR-013).
 - A file read by code: moves with its reader repointed in the same change, unless pinned.
 - Readers inside gated spec folders and ledger records: never edited; they resolve through the path map.
 - Research renames (RP-234, RP-237) not yet landed: the engineering repoint for them lands in the same gated change as
@@ -126,17 +157,26 @@ the same blob hash.
 ### Functional Requirements
 
 - **FR-001**: A move table MUST list every tracked file under `docs/lab/engineering/rounds/` with its decision
-  (`move` or `stay`), its new path, and for `stay` its reason (`registration`, `hash-pinned`).
-- **FR-002**: A file MUST stay when it is a registration path or is hash-pinned: its path and its sha256 or blob hash
-  appear together (on one line or in one JSON object) in a committed file. A citation by path alone does not pin a
-  file; it resolves through the path map. Every other file MUST move. (This is less strict than RP-237, where any
-  spec or ledger citation pins a record; under that rule 647 of the 685 engineering files would stay.)
+  (`move` or `stay`), its new path, and for `stay` its reason (`registration`, `hash-pinned`, `run-of-record`,
+  `frozen-json`, `paper-pin`, `pinned-shell`).
+- **FR-002**: A file MUST stay when any of these holds (research ruling §165 a): it is one of `repath.cpp`'s 23
+  registration paths (`registration`); it is named in `scripts/experiments/frozen.json` (`frozen-json`); its path is
+  named together with a sha256 or blob hash (on one line or in one JSON object) in any manifest, frozen,
+  preregistration or ledger-evidence record (`hash-pinned`); it is a run-of-record input or output, including
+  experiment manifests and out-repo indexes (`run-of-record`); it is a paper pin record (`paper-pin`); it is one of
+  the 4 gate-pinned closeout or report shells whose fill is not yet committed (`pinned-shell`); or it lies under
+  `specs/` (never in this move's scope). When the rule cannot decide a file, it stays. A citation by path alone does
+  not pin a file; it resolves through the path map. Every other file MUST move. (This is less strict than RP-237, where
+  any spec or ledger citation pins a record; under that rule 647 of the 685 engineering files would stay. Research
+  accepted it in ruling §165 on the conditions in FR-002, FR-004, FR-013, FR-014 and FR-015.)
 - **FR-003**: Moved files MUST go to `docs/lab/engineering/history/`, keeping their path below
   `docs/lab/engineering/rounds/`, with one README that says what each part is and why it is
   kept (one section per subfolder: `archive`, `round2`..`round8`, `post-experiments-sweep.md`, with dates and what
   each holds); each move MUST keep the file's bytes (blob hash unchanged) and be done with history-preserving moves.
-- **FR-004**: Every move MUST be appended to `docs/lab/history-words/engineering-path-map.tsv` (`old_path new_path
-  MG-1195`).
+- **FR-004**: Every move MUST be appended to one committed path map, `docs/lab/history-words/engineering-history-map.tsv`
+  (columns `old_path new_path sha256_before sha256_after feature`, feature `MG-1195`), where `sha256_before` is the
+  file's sha256 at the old path in the base commit and `sha256_after` its sha256 at the new path; the two MUST be equal
+  (research ruling §165 b). The shared `engineering-path-map.tsv` keeps its three columns and gets no MG-1195 rows.
 - **FR-005**: Every live reader (code, tests, scripts, build files, living docs) of a moved path MUST be repointed in
   the same change; gated spec folders and ledger records MUST NOT be edited.
 - **FR-006**: `docs/lab/engineering/rounds/` MUST keep a pointer README listing every file that stays, with its
@@ -151,18 +191,35 @@ the same blob hash.
   gate records), using research's rename table.
 - **FR-009**: The registration list MUST stay byte-identical (`mg_ledger registration-unchanged` passes) and
   `mg_ledger validate`, `evidence` and `owner-review` outputs MUST stay identical.
-- **FR-010**: No holdout path MUST be read, listed or moved.
-- **FR-011**: The moves, the path-map rows and the live-reader repoints MUST land in one commit; if the dangling-reader
-  check fails on it, the commit is not merged (nothing is left half moved).
+- **FR-010**: No holdout path MUST be read, walked, listed or moved.
+- **FR-011**: The moves, the path-map rows and the plain-text live-reader repoints MUST land in one commit, after the
+  FR-014 commit; if the dangling-reader check or the FR-013 test fails on it, the commit is not merged (nothing is
+  left half moved).
 - **FR-012**: Evidence MUST be written to the spec folder's `evidence/`: `move-table.tsv`, `readers.tsv`,
-  `research-readers.tsv`, and before and after captures of `validate`, `evidence` and `owner-review`.
+  `research-readers.tsv`, `frozen-citations.tsv`, and before and after captures of `validate`, `evidence` and
+  `owner-review`.
+- **FR-013**: A registered governance test `governance.history_path_map` MUST check (research ruling §165 c): every
+  map row's old path is absent and new path present at HEAD, and `sha256_after` equals both `sha256_before` and the
+  sha256 of the file at the new path; and every path cited in a frozen or gated record (`specs/`, `.autonomy/`
+  including the main ledger, `docs/lab/paper/ledger.json`, the history folder, and every tracked `docs/lab` file whose
+  name contains `deviation`, `rulings` or `closeout`) resolves directly or through the map to an existing file whose
+  sha256 matches any hash the citing record states for it. A citation that resolves to nothing, or to bytes that do
+  not match a stated hash, MUST fail the test and be named. A fixture variant MUST show the test failing on a planted
+  unresolved citation and on a planted map row with unequal hashes.
+- **FR-014**: Every reader that resolves cited paths (`mg_ledger premerge`, the frozen-spec check, the docs tests and
+  the other tools found in `evidence/readers.tsv` that resolve paths) MUST read the path map, and MUST land in the
+  same gated change as the moves but in a commit before any file moves (research ruling §165 d). After the move commit
+  no code reader of a moved file names its old path.
+- **FR-015**: Safety (research ruling §165 e): engineering MUST NOT move any research/paper file (those move only in
+  research commits, between research's open-lane commits); the 4 gate-pinned closeout and report shells MUST stay in
+  place until their fill is committed; FR-010 holds for every search and check of this feature.
 
 ### Key Entities
 
-- **Move row**: old path, decision, new path, reason, blob hash.
+- **Move row**: old path, decision, new path, reason (FR-002 stay reasons or `-`), blob hash, sha256.
 - **Reader row**: reader path, line, old path, new path, kind (`code`, `test`, `script`, `build`, `living-doc`,
   `frozen-citation`).
-- **Path-map row**: old path, new path, feature.
+- **Path-map row** (`engineering-history-map.tsv`): old path, new path, sha256 before, sha256 after (equal), feature.
 
 ## Success Criteria *(mandatory)*
 
@@ -171,6 +228,12 @@ the same blob hash.
 - **SC-003**: 100% of old paths found by a text search of `specs/`, `.autonomy/` and the history folder resolve
   through the path map to a file with the same blob hash.
 - **SC-004**: `validate`, `evidence` and `owner-review` outputs identical before and after.
+- **SC-005**: 100% of path-map rows have `sha256_before` = `sha256_after` = the sha256 at the new path; 0 files with a
+  §165 a stay reason moved; 0 research/paper files and 0 holdout paths touched.
+- **SC-006**: `governance.history_path_map` passes with 0 unresolved citations across all frozen and gated records, and
+  its fixture variant fails on the planted unresolved citation and the planted unequal-hash row.
+- **SC-007**: The commit that makes readers map-aware precedes the move commit in the gated change (`git log` order);
+  0 code readers name a moved old path after the move commit.
 
 ## Assumptions
 

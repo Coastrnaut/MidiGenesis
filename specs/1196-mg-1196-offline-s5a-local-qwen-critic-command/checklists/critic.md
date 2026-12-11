@@ -40,7 +40,17 @@
 - [x] CHK018 Are research's E3 and E4 questions answered with sources, and is fault planting stated as out of scope? [Scope, Spec §Background]
 - [x] CHK019 Is it stated that tests use only a loopback stand-in server and that mock results never count as real? [Assumption, Spec §FR-010, Assumptions]
 
+## Research ruling §165 conditions (added 2026-12-11)
+
+- [x] CHK020 Is the byte-identity reference fixed to commit 3190b5597 for both the S5a system text and the facts output on dev fixtures, with where the reference values live? [Clarity, Spec §FR-011, SC-005]
+- [x] CHK021 Is the real_validation S5a request-byte check defined (what is captured, how, before and after) and stated as a byte check that never counts mock output as a result? [Completeness, Spec §FR-012, SC-006]
+- [x] CHK022 Is the new-segment rule for MG-1196 builds stated, with the build identity recorded, and is the frozen bin-root/freeze worktree left untouched? [Completeness, Spec §FR-013]
+- [x] CHK023 Are loopback-only local:qwen under offline-default consent, no silent remote fallback, and the Claude-path rule stated? [Safety, Spec §FR-014, Clarifications §165]
+
 ## Review notes (2026-12-11)
 
 All 19 met after spec fixes: CHK006 and CHK007 loopback definition and check order in FR-004; CHK013 hashes.json
 written with an empty reply hash when no reply; CHK016 new codes named in FR-008. The rest were met as written.
+
+Second review (research ruling §165, 2026-12-11): CHK020-CHK023 added and met after spec fixes FR-011..FR-014 and
+SC-005..SC-007. 23/23 ticked.

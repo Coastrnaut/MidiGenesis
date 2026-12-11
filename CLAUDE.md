@@ -215,6 +215,15 @@ Engineering plans, round folders, release, security, research register and repor
 - **At most 10 remote branches during active development** (owner 2026-12-10, PM session 19:04 EST: "why are there 30 branches on github? ... we should have at most 10 branches during active agent developemnt if the agents are pushing to github"; confirmed in the lead session, "Yes, add it"). Agents push only to their own feature branch; the lead deletes each branch from GitHub right after it is merged; batch branches are folded into one candidate branch per gate instead of being pushed separately; the remote branch count is checked at every heartbeat. Permanent branches (main, research/paper, platform/macos-arm64) and branches of running paid lanes are kept until their lanes end.
 - **Keep the Mac busy** (owner 2026-12-10, PM session ~19:18 EST: "remember to keep the mac busy and checking at every hearthbeat, this will keep the mac working"; confirmed in the lead session, "Yes, add it"). At every heartbeat the lead and the PM read docs/lab/macos.md on platform/macos-arm64, post each new gate candidate and merge sha there as the Mac's next build target, and post a replacement target before deleting any branch the Mac builds. A Mac with no new post for a heartbeat gets a new task posted at once.
 - **Overnight standing authorization** (owner 2026-12-10 ~22:06 EST in the PM session and ~22:40 EST in the lead session: "keep working all through the night, use your best judgement for things, dont stop to prompt me ... do this uninterrupted without pausing for me to make choices or approvals. remember this"; owner in the lead session ~22:50 EST: "edit claude anyway"). During unattended runs the lead asks the owner nothing: CLAUDE.md lesson wording, deviation items with research rulings, merges and gates proceed on best judgement, each recorded as a lead decision under this authorization and reported in the next summary. Real blockers (spend above approved caps, tags, releases or publication, destructive git, evidence or holdout deletion, credentials, frozen-record rewrites) park only that item; everything else keeps moving.
+- **Two lanes always move in parallel** (owner 2026-12-11 ~13:29 EST, PM session: "are research and engineering both idling?
+  why are we working towards the documents audit and engineering towards the next gate? learn the lesson and remember it
+  and commit it to claude"; confirmed in the lead session, "yes, add it to claude and push"). The document audit (two-reader
+  discovery, steer.md §11) and engineering's gate path are separate lanes. The audit runs as a side lane: research's readers
+  plus at most one engineering reader agent. The lead's main line stays the next gate: fixes, the gate run and records. The
+  PM never moves a session's main line onto the PM's current topic. At every heartbeat the PM checks that each session's
+  main line is active (a gate running or being fixed; research reading slices) and restarts an idle lane at once. Lesson:
+  on 12-11, from about 12:40 to 13:30, the PM pointed both sessions at the audit; the G-R8-3 fixes waited for the window
+  reset, no gate ran, and research waited.
 - **Keep CI green**: GitHub Actions (`windows-ci`) must keep building and passing on main. After pushes, check
   `gh run list --branch main` at the next natural checkpoint and fix failures in a scoped commit; never wait or
   block on CI before continuing work.
@@ -397,6 +406,14 @@ class names in a spec are.
 - Steering through the PM (owner 2026-12-08): all steering runs through the PM session under steer.md §10. Research
   reports to the PM (owner 2026-12-09: "resume full working with 6 to 8 agents", doc-only agents, no builds or tokens during the runs). It keeps its own verdicts: certificate B on the exact
   candidate SHA, the FZ rulings and the run-readiness matrix. Approvals are still relayed verbatim with the time.
+- Never look idle (owner 2026-12-11 13:30 EST, relayed verbatim by the PM: "are research and engineering both idling? why
+  are we working towards the documents audit and engineering towards the next gate? learn the lesson and remember it and
+  commit it to claude"). Lesson: research ran one or two background agents and ended its turns while they worked, so the
+  session showed "waiting for input" and looked idle. Research's main line (now the documents audit) runs back to back
+  in parallel with engineering's gates: the next batch is launched in the same turn the last one lands, the lead itself
+  works an unblocked item (a ruling, a check, a merge request, a draft) instead of ending a turn only to wait, and the
+  agent count is paced by the token-budget rule toward about 100% of each window, not held at one. Questions go to the
+  PM at once; everything else is decided on best judgement and recorded.
 
 ## Resume
 Read `.autonomy/ledger.json` → `current` feature and `next_action`, the latest
