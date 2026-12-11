@@ -1,113 +1,72 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: One labelled history area
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `specs/r8-1187-1196` (spec folder `specs/1195-mg-1195-one-labelled-history-area`) | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1195-mg-1195-one-labelled-history-area/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Build the move table for the 685 files under `docs/lab/engineering/rounds/` (research R1), move every movable file
+with `git mv` to `docs/lab/engineering/history/` keeping its path below `rounds/`, append each move to the path map,
+repoint every live reader found by the reader search (R2), teach the dangling-reader check to resolve frozen
+citations through the path map and register a planted-reader test (R3), and land the research-path reader repoints
+only together with each research rename (R4).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Markdown and JSON records (moved, not edited); C++20 in `tools/ledger` and `tools/repo_check` for reader repoints and the check; CMake test registrations
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-1184 (inventory), MG-1186 (path map), MG-1053 (`governance.r8_docs_spec_absence_fixture`, `docs.links`), MG-1006 (`governance.r8_read_trace_fixture`), MG-1191 (named dated-plan list), MG-1194
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: `docs/lab/history-words/engineering-path-map.tsv` (append-only); `evidence/` of this spec folder
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `ctest -N` names identical except one new planted-reader test; targeted `ledger_cpp.`, `evidence.`, `repo_check.`, `^(governance|docs)\.`; before/after `mg_ledger validate`, `evidence`, `owner-review`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS read the same paths
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: repository layout change with reader repoints
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: N/A
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: blob hashes unchanged; registration list byte-identical; gated specs and `.autonomy/` never edited; holdout never touched; RP-234/237 reader repoints only in the same gated change as the rename
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: up to 685 moves, about 389 reader files, 64 research-path readers
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| II Deterministic | PASS | ledger and report outputs proven identical |
+| V Test-first evidence | PASS | planted-reader test registered before the move |
+| VII Provenance | PASS | bytes kept, path map records every move, frozen records untouched |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1195-mg-1195-one-labelled-history-area/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/move-and-reader-rules.md
+├── evidence/ (written at implement)
+└── tasks.md
+
+docs/lab/engineering/history/            (new: moved records + README.md)
+docs/lab/engineering/rounds/README.md    (pointer README; unmovable files stay)
+docs/lab/history-words/engineering-path-map.tsv
+tools/ledger/*, tools/evidence/*, tools/repo_check/*, tests/**, scripts/**, cmake/*, src/** (reader repoints)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: one history folder for engineering; research keeps its own `docs/lab/history/` (RP-237).
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Phase outputs
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/move-and-reader-rules.md](contracts/move-and-reader-rules.md), [quickstart.md](quickstart.md)
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Post-design Constitution Check
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Item | Why | Simpler option rejected |
+|---|---|---|
+| Path-map resolution in the dangling-reader check | 647 of 685 files are cited by frozen records that may not be edited | leaving every cited file in place would move almost nothing |
