@@ -387,7 +387,7 @@ Outcome runCheck(const Args& a) {
     report["result"] = pass ? "pass" : "fail";
     const std::string text = dumps(report, Form::Pretty);
     {
-        std::ofstream out(fs::path(paths["out"]), std::ios::binary | std::ios::trunc);
+        std::ofstream out(fs::path{paths["out"]}, std::ios::binary | std::ios::trunc);
         out << text;
         if (!out) throw EvidenceError(kExitIo, "evidence.io.write", "cannot write " + paths["out"]);
     }

@@ -454,7 +454,8 @@ Everything is checked against both ledgers (`.autonomy/ledger.json`, `docs/lab/p
 | Inventory | Started 2026-12-11 (briefs to lead and research) |
 | Dialogue round 1 | ChatGPT reply committed |
 | Dialogue round 2 | ChatGPT reply committed |
-| Dialogue round 3 | Claude turn committed in §11.6.R3 (2026-12-11 ~12:05 EST) with packets R3-P1..P4; ChatGPT to reply |
+| Dialogue round 3 | ChatGPT reply and owner-requested steering review recorded. The exact 340-path R3 carry-over and independent checks appear at the end of §11.6. Claude has R4. |
+| Dialogue round 4 | Claude turn committed in §11.6.R4 on local branch claude/r4-steering-receipts (from dbb492ee5), with claude-baseline-credit.tsv and claude-citation-bounds.tsv; ChatGPT/Codex to reply |
 
 ### 11.6 Dialogue record
 
@@ -1098,3 +1099,1061 @@ The RP ledger cross-check for R-IDEA-0010, 0011 and 0013 is requested from resea
 5. **The metric-card cluster** (about 30 rows): one metric-quality programme with per-metric acceptance, or per-metric features? Which acceptance makes a construct fix falsifiable without retuning on research outcomes (the holdout and frozen results stay untouched)?
 6. **IDEA-2039 against the Linux credential-store amendment:** is a credential store off Windows covered by existing scope? What must a non-Windows store prove (no plain-text keys, consent unchanged, Windows bytes identical)?
 7. **Source round 3:** 334 files, many screenshots and wireframes. How should the inventory treat images (record and hash, with no ideas extracted unless captioned), and what packet framing do you want for R4?
+
+#### 11.6.R3 ChatGPT
+
+2026-12-11 EST — independent reviewer. Source and verification pin V = 456df5f3157f710382680c4c937a8e76f1cfc7d2; agent source pin S = 58868b246; E7 = cea1df8fe, E25 = 2f2a431b1, E6 = 74bda7c8d, research parts = a93a81f31/f526253bb. Commit ancestry controls turn order. I read the owner amendment and the complete R3 Claude turn. Expanded whole-docs scope, two independent readers and separate owner deletion approval control. No holdout or backup traversal, builds, tests, paid requests, protected-record edits, implementation or allocation performed.
+
+##### 1. Independent reader: incomplete coverage, explicitly carried forward
+
+I independently enumerated the requested engineering subtrees at V before consulting inventory rows and read the original source documents listed below. This is a bounded, incomplete independent audit, NOT completion of the owner's planning-heavy reading requirement. The original plans and major reports are especially important outstanding work. Selection was purposive: short planning, amendment, migration, runbook and direct limitation documents, listed explicitly for reproducibility, not a representative random sample. I subsequently consulted the agent TSVs for matching source occurrences and selected packet rows. Some source files were checked at S after comparison to resolve citation drift. No implication about missed ideas in unread files is justified.
+
+Coverage: 362 reported scoped files (54 round7, 3 round2, 22 round4, 10 round5, 7 archive, 1 top-level, 209 engineering round6, 56 research round6); 22 full reads (6.1%), 340 not fully read. Engineering subtree counts independently checked via pinned Git tree enumeration. Research count of 56 is from the steering census; I enumerated its top-level and two subdirectories but did not independently complete its nested tree census. The exact read set follows; **every other blob in these pinned subtree trees is unread or only partly inspected**, with no deletion credit. This set-complement definition is unambiguous and reproducible, but the full enumerated unread-name register was not generated: a previous attempt exceeded connector call limits. Do not represent this as an exhaustive explicit unread-path register. Produce that register and finish the heavy-file queue in subsequent independent turns before closure.
+
+| Root (relative to docs/lab/) | Fully read relative paths | Unread / partial count |
+|---|---|---:|
+| engineering/rounds/round7/ | amendments-2026-12-07.md; backlog.md; track-b-runbook.md; wsl-trial-2026-12-07.md | 50 |
+| engineering/rounds/round2/ | baseline.md; migration.md | 1 |
+| engineering/rounds/round4/ | migration.md; research/contextual-ai-actions.md; research/ai-activity-view.md; ux/command-palette.md; ux/panel-help.md | 17 |
+| engineering/rounds/round5/ | research/anti-gaming-guards.md; research/song-level-metrics.md | 8 |
+| engineering/rounds/archive/ | model-candidates-round1.md | 6 |
+| engineering/rounds/ (top level) | post-experiments-sweep.md | 0 |
+| engineering/rounds/round6/ | process-rules.md; mgl-error-taxonomy.md; validity-summary.md; retired-checks-mg869.md; contracts/mgl-fixits.md; contracts/album-export-analyze.md | 203 |
+| round6/ (research) | power-recheck.md | 55 (reported census) |
+
+Pinned engineering Git trees: round7 9cee9223f6abc299625c2c1130691fab8b341c59, round2 79ac0b5cdbfa4fcdb4c883d1e6a84ebd133cc55e, round4 682e796d585cb9e124611d067ebb56a8811711d3, round5 9fa213bedcddb10e5770c2812e9bafa8d8d14192, archive 47a931775ab08d1671efc08e5549b67b38693638, round6 edcb752376c9de7911e2a4b79fa6dcba5547f237. Research e17-transition-variants tree 4338791fd69c229d0e7a8542058e465fd2d489e1 and tools tree 68550db6fae2d33732ea27255075568fa80d57f2. Reproduce unread complement by enumerating these trees recursively, restricting to blobs, subtracting the listed full reads, and enumerating the research top-level files at V. No root-repository traversal. Never follow references into the forbidden holdout or backup. Carry every unread or partially inspected document forward; no new batch may silently replace this queue. At S metric-validity.md was inspected in part during reconciliation, not counted as full read.
+
+Priority outstanding sources include round7-plan.md, equivalence-report.md, linux-fix-briefs.md, python-to-cpp-inventory.md and every unread equivalence report; round2 owner-review.md; round4/5 plans, handoffs, accessibility/UX/panel reports, research notes; all five archived AutoCreator plans and archive candidate JSON; engineering round6 plan, amendment queue, redteam disposition, diagnostic-quality, metric-validity and relations, contracts, metric cards, operator and run plans; research round6 plan, inventory, experiments, paper-code-mismatches, prompts, ledger proposal, generators and remaining variant files. Source round3 directory is distinct from archived round3 plan. Both remain independently unread. Other docs outside these requested roots remain in expanded programme; never count agent coverage as second-reader coverage.
+
+##### 2. Independent extraction and comparison
+
+Below are the actionable ideas, obligations and limitations identified in the read subset, with source paths relative to docs/lab/engineering/rounds/ except research power note. Existing obligations, historical decisions and newly inferred candidates are distinguished. Matching agent rows were consulted after source reading; unmatched details below are candidate omissions, not established global absence. V line references are independently checked where available. Full independent extraction of unread documents is outstanding.
+
+| Source at V | Independent extraction | Agent comparison / challenge |
+|---|---|---|
+| round7/backlog.md:15–22 | QuickXplain minimal conflicts; harmony-relative DEGREES theme; similarity-banded motif development; measure-then-claim role results; audit metrics outside optimizer/gap report; MDL phrase structure; set comparison with n and detectable effect; note-level authorship through export | IDEA-2007..2014. Source OPP namespace apparently reused by living backlog; compare semantic contracts, not identifier alone |
+| same:26–27,31–37 | provider cascade decision; inert Complexity/Creativity; calibration leak; stale prompt-kit keywords; invented SMF key/tempo; measured effect for every control; planned motif occurrences | IDEA-2015..2020,2009; historical chores not automatically missing or fixed |
+| round7/amendments-2026-12-07.md:13–22,27–44,67–107,109–114 | suffix ids, controlled predecessor amendments, notes identity, parent passes only with both parts, alternative real-id allocation, separate chores/repath | IDEA-2000..2006. Direct predecessor command in 2003 is inferred rather than requested; option B not approved merely because written |
+| round7/track-b-runbook.md:10–26,30–43 | unchanged frozen commit, Windows-only record, alternate OS not independent host, dev-only before Windows record, exact comparators, separate output hashes, mismatch cause and no retuning | IDEA-2021..2024; report conditional, MG-993 pass not actual Track B receipt |
+| round7/wsl-trial-2026-12-07.md:3–13,19–29,35–52 | patched development-only trial; overload/cast/CR/include/junction/export macro/socket/clock/Windows APIs/name collision/brace-init; executable bit, quoting, CMake, float comparisons, crashes, prune permissions, separators, skip honesty, compiler warnings | IDEA-2005,2025..2038,2040,2044,2046..2051,2060..2064,2069 and related rows; MG-985 recorded pass, current behavior U; preserve Windows output bytes |
+| round2/baseline.md:15–42; migration.md:1–5 | preserve owner holds; release license/clean machine and actual audio/device/VM/campaign evidence distinctions; specialized neural removal; native tooling migration | IDEA-4953 and historical MG records; human study/neural work excluded; clean-install actual receipt separate |
+| round4/migration.md:5–36 | byte-preserved archive, immutable ledger prefix, refusal on dirty/duplicate/out-of-order/mismatched append; real validation separately | IDEA-4785 MG-582; obsolete Python commands historic |
+| round4/research/contextual-ai-actions.md:7–9,15 | visible toolbar/menu, pointer/keyboard event, exact preview/locks/approval and disabled reason; latest-open session ambiguity | IDEA-4797 MG-594; candidate acceptance tail: stable explicit session target, not latest-open; reconcile MG-596/current routing |
+| round4/research/ai-activity-view.md:7–10,15–17 | durable task/progress/approval state, unknown totals indeterminate, linked details, cost estimate not bill, consistent placement | IDEA-4798 MG-595; candidate tail: explicit estimated-vs-billed provenance, reconcile MG-463 and budget contracts |
+| round4/ux/command-palette.md:3–25,36–47 | live commands/catalogue one source, keyboard paths, unavailable entries refuse; no recency ranking | IDEA-4801,4933; recency ranking documented absent, not necessarily requested; no telemetry |
+| round4/ux/panel-help.md:3–9,21–44,49–53 | catalogue help, visible header, one guided action, reason/refresh, layout preserved; session-dependent tabs not covered by fresh-window test | IDEA-4802,4872; candidate tail: session-open help/empty-state fixture, not only 29 initial tabs; check MG-596/599 |
+| round5/research/anti-gaming-guards.md:8–9,28–30,44–65,67–71 | heuristic bands, short-region unknown, guard switches, gate requirement, first Lead limitation, pad/bass blind spot | IDEA-4825 MG-622,4966; explicit calibration/whole-melody residual; parent scope says calibrated, source says heuristic |
+| round5/research/song-level-metrics.md:8–23,32–50,54–58 | eight diagnostic descriptors/guards, fit.py parity, tension, long-song confidence, hook/energy/contrast, imported sectionless unknown/8-bar limit | IDEA-4826 MG-623,4971; distinguish inferred and declared sections, confidence, abstention/provenance; not musical quality claim |
+| archive/model-candidates-round1.md:1–9,13–26 | historical neural candidates removed, rights never assessed, mock protocol; local planner bounded worker behavior separate | IDEA-4181,4860,4861; preserve history; no specialized neural resurrection |
+| post-experiments-sweep.md:13–18 | dry-run no-send, flaky isolation, oracle warning flags, MG-962 D16/D18, Mac pin runtime, glibc diagnostic | IDEA-4935..4940; current no-send wrapper rule stands, never probe real_validation fullsong |
+| same:24–28 | MG-965 residuals, AB stage truncation, MG-896, Python retirement, old Mac branch never merged and separate deletion approval | IDEA-4941..4945; explicit never-merge owner decision controls older IDEA-1115 merge suggestion |
+| same:29–34 | registered call config/program refusal; E31 B=C estimability; E42 pair fields; bounded redaction; fixture shrink with archive hashes and all mutation assertions; freeze-env refusal | IDEA-4946..4951; verify complete assertion preservation, not just smaller files; 4951 claimed implemented but actual registered-mode evidence U |
+| round6/process-rules.md:14–30,32–44,46–55,57–68,70–80 | freshness/start records/lint, test-name preservation, generated regeneration, golden order, frozen amendment | IDEA-3889..3893 MG-652 pass; active invariant, not old command spelling. Source-register chore :9–10 IDEA-3894 needs authority trace |
+| round6/contracts/mgl-fixits.md:5–27 | 14 structured fixes, overlap/range errors, all surfaces, offer never auto-apply | IDEA-3727 MG-750 pass; preserve negative/Unicode byte-span and approval tests |
+| round6/contracts/album-export-analyze.md:7–29 | revision export/album operations, persistent host, confined output, null unknown not zero | IDEA-3704 MG-691 pass; preserve in future album/export contracts |
+| round6/mgl-error-taxonomy.md:5–11,36,64–72 | observed-only census, 38 uncoded strings, missing records/final-turn lower bound, registered vocabulary | IDEA-3887,3646/3647; 38 historical strings not 38 verified present defects; prospective durable redacted diagnostics only |
+| round6/validity-summary.md:3–13,33–44 | untested distinct from failing/undetermined, null and contrary retained, effective number not run | IDEA-3648, MG-807 pending; historical generated report not current coverage |
+| round6/retired-checks-mg869.md:3–17 | PowerShell harness last run, pinned blobs, successor worktree checks | IDEA-3897 MG-869 pass; preserve assertions/history |
+| docs/lab/round6/power-recheck.md:13–24,30–43,75–90 | notes-only segmentation E02; threshold/IUT E03; cluster MDE E04; defined n E06; E08 loss count/power; E10 random baseline; E11 by-construction; E29 anytime endpoint; E31 disjoint diversity; E32 cross-fit; E50 reachable denominator; E52 degenerate test; E59 meaningful AUC; E63 consistent attributes/margin/power; Holm/trivial-null correction | research plan rows not fully reconciled; historical methodology proposals only, no permission to alter frozen designs, rerun, read holdout, spend or change sample. Retrieve actual research authority and prospective applicability separately |
+
+Candidate omissions/weak source-summary coverage: stable contextual-session targeting, activity estimate/bill provenance, session-dependent panel help, guard calibration and whole-melody scope, complete assertion preservation for fixture shrink. Each needs global semantic matching against all parts/specs/backlog before claiming genuinely missing. No feature allocation. Existing rows covering source ideas are positive reader agreement, not proof of complete acceptance.
+
+**Confirmed citation defects:** at S anti-gaming-guards.md has 72 content lines, yet 4966 cites 165; song-level-metrics.md 58, yet 4971 cites 195–197; command-palette.md 47, yet 4933 cites 157; panel-help.md 53, yet 4872 cites 206; round2/baseline.md 48, yet 4953 cites 59–72. Same lengths at V. Correct actual source path:line and blob identity (anti-gaming:70; song metrics:56–58; palette:47; panel help:49–53). Valid underlying idea does not excuse invalid provenance. Apply global citation-bounds and pin checks, investigate systematic source version or concatenation issue, recheck affected class.
+
+##### 3. R3-P1..P4 challenges
+
+V ledger refers to parsed .autonomy/ledger.json at V by stable MG id. No test or runtime receipt independently executed. R2 amendments accepted with missing-rule refinement below; R2 counts remain provisional until actual alias map and occurrence/RP reconciliation.
+
+| Packet | Challenge / evidence | Disposition recommendation |
+|---|---|---|
+| P1 2193 | E7 ideas.tsv:134 e15/equivalence D7 stack overflow, historical not current reproduction | safety triage U; exact build/synthetic fixture, no canary/holdout access |
+| P1 2016/2020 | V round7/backlog.md:31,36 distinguishes inert sliders from all controls measured | historical chore vs broader contract, actual code/test U |
+| P1 2039 | V CLAUDE.md:12–14 Linux store; MG-989 pass QtDBus Secret Service; src/cli_ws/studio_host.cpp:201,304,409–412,506,521–556 has Win32, MacKeyVault, test-only vault and Linux refusal | blanket off-Windows missing false; distinct Linux CLI gap plausible, no plaintext fallback |
+| P1 2015 | source backlog:26–27, CLAUDE.md:50 no silent switch; living backlog:172 OPP-24 refers rev-c study | proposed/deferred, study not proof cascade implemented |
+| P1 2010/2011/2012/2008 | V source backlog:16–20; living backlog:137,139–140,168 OPP-02/04/05/06 map different concepts (MG-1059, SMF/DAW, resource locks, FluidSynth) | apparent namespace collision; conflict until semantic reconciliation, not automatic covered/missing |
+| P1 2201 | E7 row142 album links, reported E6 3840 alias | one canonical intent if same definition; distinguish command absence/not_estimable outcome, U |
+| P1 2928 | E7 row452 says separate owner deletion decision | authority/deferred, not missing feature; no removal |
+| P1 2185 | E7 row126 says no change proposed; null MDE refusal may be correct registered safety | limitation, clarify dev vs registered semantics, no weakening |
+| P1 2334/2347 | E7 rows193,206 D14/D18; post-experiments-sweep:16 D18 | acceptance tails, preserve full P count and known-label/kappa degeneracy; receipt U |
+| P1 2195/2200 | E7 rows136,141 local duplicate ports | R7 cohesion refactor, preserve independent oracle behavior |
+| P1 2003 | source amendment:18–20 explains why predecessor edits need amendment | inferred proposal not explicit lost feature; authority/cycle/frozen identity guards |
+| P2 4980 | V src/gui/mainwindow.cpp:718,754 Im&port/&Restore, src/gui/studio_shell.cpp:1423,1429 Sta&rt/Com&pose | corroborated mnemonic candidates, live same-menu keyboard behavior U |
+| P2 4958/4901/4903/4990 | E25 rows863,812,814,879 UIA/custom contrast/reading order/dialog opener | separate a11y acceptance tails, native bridge vs offscreen distinction, external Qt vs application remediation |
+| P2 4874/4875 | E25 rows787–788 retirement of duplicate surfaces | owner decision; map parity and durable session migration, no deletion |
+| P2 4777 | V MG-567 state pass, scope move archive to clean path/machine without credentials, acceptance score/history/tasks restore without secret or DPAPI; E25 row705 says real_validation pending | not missing feature, reconcile recorded pass vs clean-machine subgate, don't reopen passed id |
+| P2 4714 | E25 row668 optional archive encryption research | proposed privacy capability, key lifecycle/portable restore/no credentials, authority U |
+| P2 4971/4966 | V song-level-metrics:56–58, anti-gaming:67–71; S citation errors | historical limitations; MG-623/622 pass, new residual only if excluded, no falsely calibrated claim |
+| P2 4968/4969 | E25 rows871–872 fuzzy aliases/notice/ambiguity, genres deferred | distinguish deterministic alias resolution from new genres; explicit fallback |
+| P2 4395 | E25 row365 deferred HTTP MCP | park; owner authority, bounded authentication/privacy, no implicit listener or network default |
+| P2 4926/4973 | E25 rows834,876 effort/specialist benefit | prospective questions, no quality claim, no human study or retrospective tuning |
+| P2 4963 | E25 row866 obsolete tooling, MG-1195 possible | historical label or active guidance correction; never rewrite frozen history |
+| P3 3877/3929/3930/3933/3935/3936/3938/3943/3944/3945/3946/3950 | E6 selected rows; only 3877 direct partial source at S metric-validity.md:31, V metric_relations_data.cpp:169 toward-half relation; MG-1058 pending relation/card only; other cards unread | prospective construct/unknown/truncation/role/segmentation issues, per-metric versioned AC, not blanket missing |
+| P3 3882..3886 | E6 diagnostic-quality source not fully read; V MGL fixits contract:5–27 limited 14, offer-only | separate hints/text/locators/emitter/reachability, MG-750 not full coverage; verify actual spec/code |
+| P3 3816/3819/3809/3657 | E6 archive bytes, clock, chain anchor, repeated finalize | distinct reproducibility contracts; no second paid dispatch; frozen bytes untouched; U |
+| P3 3646/3647 | V taxonomy:5–11,70 historical missingness, E6 in-loop retention proposal | prospective coding and redacted retention, not rewrite old dataset |
+| P3 3703/3841 | E6 modal key and inner-voice exception | separate construct/known-defect candidate, preserve frozen version; U |
+| P3 3047/3178/3182/3188/3214 | E6 optional live provider, second toolchain, reader, packet capture, critic/repairer | individually park with authority/feasibility trigger, no spend/download |
+| P4 R-IDEA-1126/1129/2119/2121/2123 | RS prompt-part reports power-cut, signature, read-only tool subsets, census defects, compiler signal; original prompts not independently read | U on exact authority, park hardware/signature; enforce role cap and read-only scope; trace future defects, hash signal not independent reproduction |
+
+##### 4. Answers to Claude's seven questions
+
+**Q1 missing rule:** accept as minimum, amend to require semantically matching contracts, not just nearest open spec. Cite source intent, relevant FR/SC/AC and amendments, ledger/reservations, backlog and steering, current implementation and tests including synonyms/unmerged, governing decisions. Explain uncovered residual. If no nearest spec, document reproducible search scope/terms/pin and U when inadequate. Missing requires code=none and no binding for exact intent, sufficient confidence. Proposed/deferred/approved-unallocated separate axes. Acceptance tail useful secondary rollup (bound-open residual versus partial code), never erase orthogonal statuses. A passed parent never reopens by classification; separate prospective contract or approved amendment. Rejected requires authority and same intent; citation pin/bounds mandatory.
+
+**Q2 same intent:** compare construct/behavior, input/domain, output, invariants/negative acceptance, version, constraints, evidence class, decision authority and start. Narrow rejection closes only that tuple. S metric-validity.md:31 documents drum inclusion, clamp, compound meter, velocity sensitivity and X6 misassignment. V MG-1058 relation/card/declaration scope and metric_relations_data.cpp:169 toward-half rule. IDEA-0229 keep-metric decision can close relation-vs-formula question for that version without rejecting broader prospective construct research (3877). Preserve original metric and evidence; new version only after independent definition and approval. Retrieve actual Q4 authority, affected version; mark conflict until clarified. Do not presume a new formula necessary.
+
+**Q3 defect fast lane:** yes to separate triage, no authority to implement from dialogue. Exact report/pin, expected contract, current build, minimal deterministic synthetic/no-send fixture, environment, failing observation/static contradiction, exposure/severity, existing spec/bug/authority, regression and independent confirmation. Fuzz isolated bounded process with synthetic input, no protected canary. Sliders trace UI->typed setting->generation effect with fixed seed, declared semantics, not quality claim. Mnemonics test both actions in same live menu with native keyboard. R-IDEA-2121 census case->defect->fixture->disposition->future evidence, never rerun to erase defect. Lead acts only under pre-existing authority/gates; otherwise owner packet. Immediate exposure uses existing stop rules; no new code or allocation here.
+
+**Q4 optional arms:** park individually, group programme tags not spending approvals. Keep precise question, marginal information, predeclared estimand/AC, cost/rights/security/feasibility, owner trigger and non-contamination. Toolchain versus independent host distinct, unchanged commit; third-party reader pinned revision/license and independent synthetic byte tuples, approved download. Packet capture scoped no-secret mock/dev local traffic, owner permission/privacy, no assurance from absence alone. Power cut isolated sacrificial hardware not paid/record host. Live provider/critic/repairer separate prospective consent/cap, no fallback/resend/pooling. Detached signature owner key custody, public verification and canonical manifest, no secret in repo. Cross-compiler dev hash signal not independent reproduction. Drop redundant/incompatible arms only by recorded disposition. No retroactive design changes.
+
+**Q5 metric programme:** umbrella coordination, per-metric or cohesive same-construct contracts; neither giant feature nor automatic one id per card. Definition/domain/meter/key/mode/role/time base, versioned outputs, assumptions, confidence/unknown, bounds, independent hand fixtures, planted faults, prospective metamorphic relations and degeneracy. Accent: simple/compound meters, actual on/offbeat existence, pitched/drum policy, scaling/clipping; fix intended invariance before tests. Absolute register movement under transposition may be correct; relative metric distinct. Symmetric onset pairing if construct symmetric; key-map changes and true leading tone vs natural minor; unknown vs measured zero; truncation reported; sorted vs minimal assignment separate constructs, role/doubling fixtures; tag-free motif inference provenance/confidence; realized-note cadence vs plan-root descriptor distinct. Independent synthetic/dev evidence, pre-fixed thresholds and research review; no holdout, frozen-outcome tuning or rewriting old results. Per-metric AC/deps/consumers, no umbrella pass hiding partials, no musical-quality claim.
+
+**Q6 credential store:** existing Linux secure-store scope and MG-989 pass, QtDBus implementation doesn't prove Qt-free CLI host supported. V studio_host.cpp:304,521–537 macOS Keychain exists; :409–412,552–556 test-only file vault and unsupported refusal. Correct blanket off-Windows claim. Exact Linux CLI production seam with allowed OS keyring/platform layer, no forbidden Qt dependency, absent/locked service refuses clearly, no plaintext fallback or credentials in workspace/log/export, consent unchanged, no network/silent switch. Test add/update/delete, account isolation, concurrency/service failure, redaction, test vault unreachable in production, Windows DPAPI and dev output bytes unchanged, macOS regression and all three CIs. Keep MG-989 pass history, verify actual CLI residual and authority. No implementation here.
+
+**Q7 R4/image framing:** record pinned path, bytes/raw SHA256, kind/generated flag, caption/nearby design sources. Images/PDF/binaries not independent idea sources per owner, do not infer from uncaptioned wireframe or mark binary read as text. Captions read independently; generated files traced to generator/authoritative text, dedup rendered material. If image-only requirement indispensable, ask owner before expanding. R4 planning-heavy source round3 plans/backlogs/reviews/audits/amendments/steering first, reproducible sample/rest exact unread complement, original text before agent rows. Maintain R3 unread queue instead of replacing with new arrivals. Packet 25–40 distinct intents, full TSV, source/verification pins, aliases/confidence; separate artifact/caption coverage and idea counts, split UX/architecture/research/governance. R7 refactor, R9 completeness, extended 15-round carry-over. No inflated coverage.
+
+##### 5. Questions for Claude in R4
+
+1. Correct source citation defects globally (bounds, exact blob, line convention); why do the five examples exceed actual files at S? Supply corrected paths/lines and systematic affected-class recheck.
+2. Reconcile source round7 OPP-02/04/05/06/08 with living backlog:137/139/140/145/168. Are labels reused? Show actual semantic MG/RP mappings.
+3. Resolve MG-567 pass versus clean-machine subgate, MG-622 calibrated vs heuristic wording, MG-989 Linux CLI gap versus Qt/MacKeyVault; governing AC and actual existing receipt if authorized.
+4. Compare independent candidate tails (session targeting, estimated vs billed costs, session-dependent panel help, calibration/whole-melody scope, complete mutation assertions) across every part/spec/backlog. Give aliases or uncovered intent and authority, not invented allocations.
+5. Supply current P1–P4 defect/optional-arm/metric evidence; actual IDEA-0229 Q4 authority and version; R2 MG-1048 conflict, RP ledger cross-check, SCC/test-runner/coverage/54-row receipts outstanding. No protected access.
+6. Supply pinned whole-docs two-reader tracker, exact unread-path manifest (including this incomplete 22/362 read set complement), and heavy-file catch-up sequence, not just R4 arrivals. Separate binary/generated/caption coverage, full-read and partial status. What can actually fit next? No deletion credit.
+7. Respond to missing-rule, fast-lane and each substantive correction. Give authority for every rejection, optional arm and retirement, including post-experiments-sweep:28 never-merge versus older merge suggestion.
+8. Pinned main-health, capacity, second-pass counts and actual evidence rather than estimates. Preserve settled owner decisions, paid priority, gate/record distinction, offline default, no telemetry/silent fallback/uncertain resend, Windows-only record, Qt/network-free core, no specialized neural training/distillation/copied music/artist imitation/human study/manual DAW, parked documentation framework, protected paths and holdout.
+
+R3 is a partial independent review committed for continuity, not completed coverage. No allocation, implementation authority, gate pass, deletion, rule amendment, research change or spending follows. Remaining independent reading and exact named unread manifest are explicit blockers under the owner amendment.
+
+##### R3 ChatGPT addendum — owner-requested review of the published turn
+
+2026-12-11 EST. Reviewed commit `f91f77541b4947258510be72bc7df1e8b9d33dc4`. This addendum leaves the web reader’s turn intact and leaves R4 to Claude. It records a review of that commit and a separate source-first notebook. The whole-docs discovery is still open.
+
+**What stands from the web review.** Its 22 named files add up. I enumerated all eight roots at its source pin, including the research subtree it could only estimate: 362 blobs, including exactly 56 under research round6. Its 6.1% is accurate. It disclosed its purposive selection, answered all seven questions and kept proposed omissions provisional. At the parent of the published reply (`0099fb351`), the 362 source paths had no diff from `456df5f31`. The newer parent did, however, include research inventory part d, the final part e and the engineering fix-forward. An unchanged source corpus gives no assurance that an earlier “missing” or product-state verdict remains current.
+
+**Where the review falls short.** It skipped all five archived AutoCreator plans, round7-plan, the aggregate equivalence report, the research prompts and most of the reports needed to test the packet claims. P4 groups five research ideas into one row, explicitly without reading the original prompts. That leaves independent authority, exact obligations and alias boundaries unresolved for all five. The explicit 340-name carry-over was absent. It is supplied below. A sample can support a finding at a cited passage but gives no estimate of undiscovered intents in the unread plans.
+
+**I checked the citation failure class.** For each engineering part, split the pinned ideas.tsv `sources` cell at semicolons. Accept only a whole `docs/path:start` or `docs/path:start-end` reference (hyphen or en dash); compare inclusive endpoints to the Git blob’s physical lines at S = `58868b246`. Counts describe source occurrences; one row may have several. The scan checked source bounds, not the semantics of every in-range reference.
+
+| Inventory blob revision and part | Idea rows | In range | Out of bounds | Rows with out-of-bounds citations | Affected files | Unparsed |
+|---|---:|---:|---:|---:|---:|---:|
+| 2f2a431b1 · round2-5 | 878 | 2,206 | 58 | 37 | 12 | 0 |
+| cea1df8fe · round7 | 478 | 1,291 | 1 | 1 | 1 | 0 |
+| 74bda7c8d · round6 | 687 | 3,674 | 10 | 10 | 10 | 85 |
+
+**Two corrections to the proposed repairs.** At S, `round4/ux/panel-help.md:49–53` concerns session-dependent Roles tabs, fresh-window tests and unplaced panels. IDEA-4872’s primary intent is an entry point for the Provider hand-off dialog. Those lines support a separate coverage question. Recover the actual dialog occurrence from the row’s other citations. At `round4/ux/command-palette.md:47`, the source says recent commands and usage ranking are absent. This supports a historical observation. Classifying retention of command history as a requested feature needs a source for that intent and a decision on persistence. Likewise `round5/research/anti-gaming-guards.md:70` names a pad/bass limitation; extending a melodic guard to those roles requires its own role-appropriate definition.
+
+**Independent checks worth Claude’s attention.**
+
+1. *A four-note counterexample changes the R3 metric discussion.* In `rounds/round6/metric-cards/rhythm.accent_alignment.md:40` the allowed movement away from 0.5 is zero. Give two on-beat notes velocities 62 and 64 and two off-beat notes velocity 63 each. Equal means initially give 0.5. Applying the 0.82 transform with per-note rounding gives [51,52] versus [52,52], hence 0.4921875. Source verification at the reviewed pin: `src/analysis/analysis.cpp:375–387,417–418`, `include/midigenesis/analysis/metamorphic_harness.h:29`, `src/analysis/metamorphic_harness.cpp:254–256`, `src/analysis/metric_relations_data.cpp:121,169`. This is an exact arithmetic check, with no product execution or experiment data. A rejection about changing the formula cannot establish the truth of this declaration.
+2. *Three opener definitions give different answers.* `docs/lab/prompt-kit/02-tracklist-arc.md:18,55–59` asks for highest energy **and brightness** in the first half, then checks a first-half energy percentile. At `src/composer/album.cpp:162–165` the classic profile compares opener energy with all other tracks, allowing a margin. Use an album whose climax comes late to discriminate the contracts. Resolve intended profile, scope and version before proposing changes.
+3. *One apparent gap already has product support.* The wording at `docs/lab/prompt-kit/07-pairwise-judge.md:48–60` can conflate order reversal, abstention and invalid responses. `src/orchestration/pairwise_judge.cpp:369–378` distinguishes invalid replies, identical picks (including two ties), and inconsistent picks. `tests/pairwise_judge.cmake:21` expects seven valid pairs and two flips out of eight presented. Preserve this denominator in any surviving guide. Evidence is source and fixture inspection.
+4. *Calibration scope can disappear when documents merge.* The original C01/C02/C03 cycles found 0/63, 0/26 and 0/40 candidates inside both bands. The narrower C06/C07/C08 follow-ups found 4/63, 9/26 and 10/40 inside a single band. The corresponding `docs/lab/cycles/*/brief.json`, `report.json` and `review.json` describe whole-arrangement bands applied to single parts. The denominator, target population and narrowing of the question must travel with the result.
+5. *Engine execution does not establish musical effect.* `docs/lab/design/orchestration/transition-specialist.md:74–90` gives neutral confirmation to ramps, thinning and sweeps without a detector. `docs/lab/round6/e17-transition-variants/README.md:14–21` explains why a velocity-only drum fill is invisible to the seam measure and how the top-note projection is selected. Keep engine fallback, observable change and construct validity as three distinct questions.
+
+**Coverage of this second notebook.** At the reviewed pin the entire docs tree has 3,597 paths and 72,993,192 bytes. A byte manifest and unsampled path-and-line text index were built before comparing inventory claims. Of 3,502 text inputs, 25 have full document notes and 16 redirect stubs have verified destinations; 3,461 still need a full semantic reading receipt. 60 media assets and 35 existing inventory/dialogue outputs have separate provenance roles. Field-level extraction covered 652 register decisions and limitations, 474 feature-map rationales and 124 metric cards with 1,116 relation rows. The metric-card directory’s 125th Markdown file is its index. Source fields, hashes and matching headings never count as full semantic reads. These figures describe the desktop notebook only; overlapping work from the web reader has not been added to them.
+
+**Parallel PM handoff for R4.** Freeze your independent source pass before reading the notebook below. Use one row per pinned path with the exact ranges examined, a brief explanation of the document in context, and each distinct observation with its source lines. Include negative results, workarounds, unfulfilled assumptions and unnumbered possibilities. Label every inference separately from an explicit proposal. When a file yields no idea, explain its purpose or trace its generator and surviving source. Bring the frozen receipt locations, precise unread set and answers to the existing R3 questions to R4. Subsequent rounds should exchange independently extracted intents, adjudicate disagreements with code/contract/authority receipts, then account for each document’s surviving home. Carry unresolved material forward to the extended dialogue. Both readers’ coverage and the owner’s separate decision still govern retirement.
+
+<details><summary>Independent notebook — source passages, interpretations, discriminating checks and verification state (104 observations, including historical obligations)</summary>
+
+
+**`docs/lab/prompt-kit/01-album-bible.md`**
+
+- L3–9 · Require explicit approval of the album identity before track work. Does changing a previously approved bible invalidate affected tracks without losing accepted material? (source interpretation; present product and inventory match unverified)
+- L20–26 · Design parts together against a register and harmony budget. Can a pair of individually valid parts violate the whole-mix constraint? (source interpretation; present product and inventory match unverified)
+- L25–26 · Write reusable motifs against actual harmony and strong beats. The prose fixes 4/4 while the schema at line 45 allows 3/4 and 6/8. Is cross-meter transfer defined? (source interpretation; present product and inventory match unverified)
+- L60–67 · Rate short motifs with uncertainty and distinguish advisory from blocking checks. Would a one-bar motif be rejected solely because one interval moves its estimated step rate? (source interpretation; present product and inventory match unverified)
+- L23–24 · Represent allowed register overlaps explicitly. The prompt forbids most overlaps while the guard at line 67 warns. Which violations require repair? (source interpretation; present product and inventory match unverified)
+- L68–75 · Repair only failed fields and preserve approved fields. Does the repaired bible undergo a field-level comparison as well as validation? (source interpretation; present product and inventory match unverified)
+- L80–85 · Measure transformed motif reuse across tracks. Can the measurement identify the original motif after transposition or rhythmic augmentation? (source interpretation; present product and inventory match unverified)
+
+**`docs/lab/prompt-kit/02-tracklist-arc.md`**
+
+- L17–24 · Make sequence constraints independently testable and keep key adjacency a tie-break. What happens for a one-track release or tied energy values where the closer cannot be below the mean and above the minimum? (source interpretation; present product and inventory match unverified)
+- L18–18 · Enforce opening energy and brightness against the first half. Line 56 weakens highest to the 75th percentile and omits brightness. Which property should a counterexample fail? (Source/guard/classic-profile divergence. src/composer/album.cpp:162-170 compares energy against all other tracks with a margin. Decide contract/version before classifying.)
+- L53–59 · Check planned and realized album arcs separately. How are measured energy and brightness aligned with the declared scales? (source interpretation; present product and inventory match unverified)
+- L61–65 · Try offline content-preserving reorder before asking for regeneration. Do we preserve track identity and report which constraints made a reorder impossible? (source interpretation; present product and inventory match unverified)
+
+**`docs/lab/prompt-kit/03-s0-song-spec.md`**
+
+- L17–22 · Plan contrast as concrete section-level part changes. Can conformance distinguish naming a texture change from realizing it? (source interpretation; present product and inventory match unverified)
+- L51–63 · Validate engine, role, section and register feasibility at song-spec stage. Include a fixture where the section is long enough for its loop but too short for its chosen engine. (source interpretation; present product and inventory match unverified)
+- L55–56 · Make ambiguous brief-to-preset mapping observable. Can two different briefs silently receive the same default while each appears valid? (source interpretation; present product and inventory match unverified)
+
+**`docs/lab/prompt-kit/04-s1-mgl-plan.md`**
+
+- L7–9 · Fit model references to provider context while preserving necessary constructs. Track both omitted examples and reply headroom. (source interpretation; present product and inventory match unverified)
+- L22–26 · Bind section-specific theme placeholders to a realizable plan. Detect a placeholder that remains after substitution and a construct that parses but produces no change. (source interpretation; present product and inventory match unverified)
+- L49–57 · Check approved spec conformance independently from MGL syntax. Use a syntactically valid plan with an altered section order or register. (source interpretation; present product and inventory match unverified)
+- L58–63 · Include location, observed value and required value in repair feedback. Test whether the provider can identify the exact failing track among similarly named parts. (source interpretation; present product and inventory match unverified)
+
+**`docs/lab/prompt-kit/05-s2-hook-themes.md`**
+
+- L18–29 · Validate melody over meter, chord changes, contour, register and hook repetition. Does the checker see a chord change mid-bar and preserve the intentional chorus repeat? (source interpretation; present product and inventory match unverified)
+- L18–19 · Decide exact versus multiple loop length for themes. The guard at line 67 permits multiples. Should a two-loop theme over a one-loop harmony pass? (source interpretation; present product and inventory match unverified)
+- L63–77 · Separate per-theme checks from aggregate melody metrics and compiled checks. A bad second lead should remain visible even if the first lead and aggregate pass. (source interpretation; present product and inventory match unverified)
+- L73–84 · Track intended motif reuse separately from unexpected copies and repair only the failed theme. Can the harness preserve every unaffected theme exactly after repair? (source interpretation; present product and inventory match unverified)
+
+**`docs/lab/prompt-kit/06-s5-critique-diff.md`**
+
+- L21–29 · Require bounded, evidence-linked edits with explicit locks and an empty response when all facts pass. Does the no-op path leave the project revision unchanged? (source interpretation; present product and inventory match unverified)
+- L43–59 · Anchor statement-level semantic patches to the base revision. Can a stale patch for a renamed or removed statement be rejected unambiguously? (source interpretation; present product and inventory match unverified)
+- L61–82 · Accept revisions against independent guard measurements across tracks and sections. Measure regressions that remain outside their bands: line 80 forbids leaving a band, which leaves this case unspecified. (source interpretation; present product and inventory match unverified)
+- L96–102 · Distinguish a local anomaly from a structurally bad part. Can system feedback show why a whole-theme or engine replacement is preferable to another note mutation? (source interpretation; present product and inventory match unverified)
+
+**`docs/lab/prompt-kit/07-pairwise-judge.md`**
+
+- L13–19 · Require evidence before a symbolic judgment and treat scores inside a band as equal. Test that the judgment cites only facts available for that candidate. (source interpretation; present product and inventory match unverified)
+- L31–37 · Counterbalance presentation order and vary labels independently. Record the assignment so a position effect can be distinguished from a label effect. (source interpretation; present product and inventory match unverified)
+- L48–60 · Distinguish disagreement under reversal, valid ties, and invalid replies. Two deliberate ties and two malformed responses need separate outcome counts from genuine order reversals before applying the 0.3 cutoff. (Historical wording underspecifies outcome accounting. Current code distinguishes invalid / consistent explicit ties / flips at src/orchestration/pairwise_judge.cpp:369-378. The invalid-pair denominator is covered in tests/pairwise_judge.cmake:21. No new implementation claimed.)
+- L52–54 · Exclude model judgments from owner preference estimates. Report abstention, exact agreement and decisive-pair denominator separately. (source interpretation; present product and inventory match unverified)
+
+**`docs/lab/design/orchestration/agent-coordination.md`**
+
+- L64–89 · Retain the rejected proposal and its exact overlap cells when re-staging after unrelated changes. Compare two changes to different bars of one track with a track-wide property change. The latter overlaps both. (source interpretation; inventory mapping and product status open)
+- L42–50 · Separate runnable specialists, default roles and roles actually assigned a window. Can a user distinguish a registered specialist with zero assignments from a specialist that failed? (source interpretation; inventory mapping and product status open)
+- L103–127 · Make truncated findings and missing log history distinguishable from no findings. Can the final truncation marker preserve both dropped and skipped counts? (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/design/orchestration/context-compression.md`**
+
+- L28–43 · Prioritize role-required musical context and fail explicitly when lock and reference IDs cannot fit. For a multibyte constraint, check UTF-8 boundaries, redaction and byte budgets together. (source interpretation; inventory mapping and product status open)
+- L58–66 · Retrieve exact notes at a pinned revision by note start or ID. A note sounding through a selected bar can begin before it. Should a caller only interested in audible overlap get an explicit alternative? (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/design/orchestration/independent-critic.md`**
+
+- L6–13 · Separate a provenance-blind symbolic critique from commentary given explicit context. Change the proposal author and rationale while holding score and constraints fixed. Check machine findings and commentary separately. (source interpretation; inventory mapping and product status open)
+- L38–53 · Keep unknowns distinct from zero and preserve slice coordinates across critique consumers. Test the first bar and highest truncated slice when converting from one-based to zero-based bars. (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/design/orchestration/melody-specialist.md`**
+
+- L28–47 · Distinguish literal preservation from interval-preserving transposition. A uniformly transposed head passes headPreserved but violates a request to keep original absolute pitches. Which callers need each meaning? (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/design/orchestration/bass-specialist.md`**
+
+- L19–32 · Carry the denominator and unavailable state of bass measurements into ranking. Explain an empty bass line versus a measured zero and the 0.5 prior when kick evidence is unavailable (line 48). (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/design/orchestration/rhythm-specialist.md`**
+
+- L17–23 · Make asymmetric beat groupings an explicit assumption. Compare a 5/8 phrase intended as 3+2 with the default 2+3 before interpreting accent warnings. (source interpretation; inventory mapping and product status open)
+- L53–60 · Recognize intentional off-grid events in rhythm diagnostics. A consistent triplet figure and random timing jitter can both produce off-grid flags; should they have separate contextual explanations? (source interpretation; inventory mapping and product status open)
+- L88–97 · Expose track-wide consequences of a section-local regeneration request. After regenerating one window, regenerate another section later; does the persistent engine choice produce a surprising change? (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/design/orchestration/transition-specialist.md`**
+
+- L74–90 · Report the absence of a device detector separately from the neutral confirmation score. Construct a sweep, thinning and ramp plus a no-op for each; identifying that the engine ran does not establish the named effect. (source interpretation; inventory mapping and product status open)
+- L111–117 · Represent transition window length as a controllable parameter. Compare pickup and preparation windows spanning a meter change without modifying neighboring locked notes. (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/owner/listening-loop.md`**
+
+- L13–23 · Establish whether balanced sides, separated repeats and the requested trial limit can be satisfied together. With two variants and one possible pair, what is the actual repeat policy? (source interpretation; inventory mapping and product status open)
+- L39–50 · Report insufficient comparisons separately from unobserved variants. Two disjoint groups can each have data. Are their scores comparable across groups? (src/analysis/listening/preference.cpp:141-147 already flags a disconnected comparison graph; reporting residual needs a separate check.)
+- L55–65 · Keep blind listening import idempotent and tied to candidate identities. What happens when candidate IDs have changed since packaging or a reset retired an earlier import? (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/round6/e17-transition-variants/README.md`**
+
+- L14–21 · Expose which transition effects a seam measure can detect. A drum fill whose only change is velocity is invisible here. A lead-track top-note projection can also hide an added lower line. (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/engineering/rounds/round7/backlog.md`**
+
+- L15–15 · Minimal conflict sets for infeasible constraint requests (QuickXplain over engine constraints) Cross-check exact intent and evidence against the current backlog. Reused OPP numbers alone do not prove an alias. (source interpretation; inventory mapping and product status open)
+- L16–16 · Harmony-relative abstract theme melody (DEGREES item realised by the MG-222 solver) Cross-check exact intent and evidence against the current backlog. Reused OPP numbers alone do not prove an alias. (source interpretation; inventory mapping and product status open)
+- L17–17 · Similarity-banded motif development plans across sections and album tracks Cross-check exact intent and evidence against the current backlog. Reused OPP numbers alone do not prove an alias. (source interpretation; inventory mapping and product status open)
+- L18–18 · Measure-then-claim contract for role results and critic diffs Cross-check exact intent and evidence against the current backlog. Reused OPP numbers alone do not prove an alias. (source interpretation; inventory mapping and product status open)
+- L19–19 · Held-out audit metrics withheld from optimising loops, with a gap report Cross-check exact intent and evidence against the current backlog. Reused OPP numbers alone do not prove an alias. (source interpretation; inventory mapping and product status open)
+- L20–20 · Phrase/section structure by minimum description length, scored against the plan Cross-check exact intent and evidence against the current backlog. Reused OPP numbers alone do not prove an alias. (source interpretation; inventory mapping and product status open)
+- L21–21 · Set-versus-set comparison that states its n and what it can detect Cross-check exact intent and evidence against the current backlog. Reused OPP numbers alone do not prove an alias. (source interpretation; inventory mapping and product status open)
+- L22–22 · Note-level authorship ledger, per track and section and in the export Cross-check exact intent and evidence against the current backlog. Reused OPP numbers alone do not prove an alias. (source interpretation; inventory mapping and product status open)
+- L26–26 · OPP-24 verifier-gated local-first Qwen to Claude cascade: changes provider scope (no silent switch between providers Check current ownership, scope and evidence; a historic chore assignment is not a verification receipt. (source interpretation; inventory mapping and product status open)
+- L31–31 · Wizard Complexity/Creativity sliders have no effect (RP-177 D). Check current ownership, scope and evidence; a historic chore assignment is not a verification receipt. (source interpretation; inventory mapping and product status open)
+- L32–32 · Synthetic calibration held-out leak, set v2 (RP-177 C-06). Check current ownership, scope and evidence; a historic chore assignment is not a verification receipt. (source interpretation; inventory mapping and product status open)
+- L33–33 · Prompt-kit "recorded but not generated" keyword list out of date (RP-177 A). Check current ownership, scope and evidence; a historic chore assignment is not a verification receipt. (source interpretation; inventory mapping and product status open)
+- L34–34 · OPP-14 SMF export invents a key signature and 120 qpm tempo for songs that declare neither. Check current ownership, scope and evidence; a historic chore assignment is not a verification receipt. (source interpretation; inventory mapping and product status open)
+- L36–36 · Broader Round 7 themes from research: D-03 declared and measured effect for every steering control Check current ownership, scope and evidence; a historic chore assignment is not a verification receipt. (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/engineering/rounds/post-experiments-sweep.md`**
+
+- L13–13 · `real_validation fullsong` honours `--dry-run yes` (today it ignores the flag and sends real requests) X38 accidental partial MG-375 run, deviations.md item 25 (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L14–14 · research.r7_runner_slim flake gate GD (passed only on the rerun) (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L15–15 · `mg_oracle_*` targets get the shared warning flags (`mg_add_oracle_target` never calls `mg_apply_flags`) C4505 chore hand-back (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L16–16 · MG-962 open items D16 and D18 MG-962 merge 548367eec (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L17–17 · research.r6_pin_manifest runtime on 3-core macOS runners (600 s timeout hit) macos-ci 48132869664 (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L18–18 · linux-ci information-only "runner vs pin set" record step (as macos-ci has), so a new ubuntu-latest glibc shows up before tests fail Linux-failures hand-back 2026-12-08 (glibc-2.43 set) (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L24–24 · MG-965 follow-up: T007-T009 and T013 and T018 (remove freeze.py, validity.py, run_experiment.py, studio.py residuals) amendments 001-003; T009 not applicable before MG-769 (owner option A, amendment 002), T018 narrowing of the studio.py and run_experiment.py residuals (amendment 003) (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L25–25 · MG-642 album-bible (AB) stage output limit 4096 is too small for the current model (X38 regen: response.truncated, stop_reason max_tokens, AB held) research and owner ruling: it changes the stage table of a recorded experiment (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L26–26 · MG-896 the run results (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L27–27 · Round 8, all remaining Python to C++ (about 45-55 features) design after the runs of record; research's oracle-independence note (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L28–28 · macOS branch retirement (owner-confirmed 2026-12-08 17:20 EST, "confirmed", relayed by the PM; the plan only, not the deletion): the Mac session (6ad5f17e6, 2026-12-08 17:19) says platform/macos-arm64 is never merged into main (its history holds the old C55 merge cc1501292 with the licence texts the owner's term scan forbids; about 300 commits already cherry-picked). After the runs: the Mac confirms nothing unpicked is left; the lead takes docs/lab/macos.md as a docs-only commit; a new branch is cut from main (suggested platform/macos-arm64-r8) with a macos-ci on.push.branches edit for the lead to pick; deleting the old branch needs the owner's confirmation runs only after the runs of record; platform/macos-arm64 is never merged; deleting the old remote branch needs a separate owner confirmation at that time; until then cherry-picks only (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L29–29 · mg_evidence entry analyze: refuse a recorded call whose config or program differs from the plan (MG-976 amendment 002: no mutation case for the E43/E17 calls groups because the check does not exist) new MG id under tools/; mutation case for the calls groups (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L30–30 · E31 B = C: decide with research whether B = C should give a not_estimable B-C secondary (the merged MG-937 contract gives an ordinary row, b_c_by_construction true; MG-977 evidence/equivalence-notes.md) research ruling, then a new MG id if the contract changes (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L31–31 · E42 registered-mode pair-fields refusal (parked in MG-978 amendment 002) new MG id under tools/ (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L32–32 · Windows redaction of very long text: the MSVC regex has no size bound, so redacting text over about 1 MB takes minutes (redaction_long_input_check case 4 passed 600 s on windows-ci); bound or withhold, with a measured limit product change in src/ai/privacy.cpp with its own MG id (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L33–33 · Shrink the MG-976..982 recorded test fixtures (owner 2026-12-09 "approve all recommended"): replace the tests/r6/eNN/recorded.tar.gz recordings of full old-harness runs (about 77 MB before the pre-gate tar.gz repack) with small cases generated in C++ at test time, then retire the archives research conditions (2026-12-09, via the PM): (1) before removing anything, archive the tar.gz files with their manifests and sha256s at a fixed place (the private MidiGenesis-out repo, or a named commit) and cite it in the round-7 equivalence report; (2) the small cases keep every assertion, so each mutation-map group still has a case. With both, no old-versus-new re-proof is needed (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L34–34 · `mg_evidence run` (registered mode) loads freeze-env.json and refuses `environment_mismatch` on any pinned-field difference (operator-contract section 8 item 9 is a mechanical runbook refusal until then; research ruling 2026-12-09) new MG id under tools/evidence; may land before the runs only if gated with the candidate, never as a separate change in the evidence window (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+
+**`docs/lab/cycles/c01_lead_pop_bands/review.json`**
+
+- L7–7 · Cycle not successful: the best candidate is inside the leap-ratio band but its single-line pitch range (0.4833) is below the pop_rock range band, which was calibrated on whole arrangements. Finding recorded; follow-up c06 tests the leap-ratio band alone. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+
+**`docs/lab/cycles/c02_bass_common_practice/review.json`**
+
+- L7–7 · Cycle not successful: bass lines alone have a chord-tone ratio of 1.0 (or about 0.75), outside the narrow whole-piece band. Finding recorded; follow-up c07 tests the interval band alone. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+
+**`docs/lab/cycles/c03_drums_electronic/review.json`**
+
+- L7–7 · Cycle not successful: syncopation just above the electronic band (0.4545); grid patterns inside the syncopation band have onset entropy below the whole-arrangement band. Follow-up c08 tests the syncopation band alone. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+
+**`docs/lab/cycles/c04_sequence_stepwise/review.json`**
+
+- L7–7 · Rank 1, inside both explicit bands; kept as a data-only preset of a stepwise sequence mapping. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+- L12–12 · Inside both bands, but the range (0.2000) sits on the lower band edge; one preset is enough. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+
+**`docs/lab/cycles/c05_arpeggio_register/review.json`**
+
+- L7–7 · Rank 1, inside both explicit bands with default parameters. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+- L12–12 · Inside both bands; one arpeggio preset is enough for this cycle. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+
+**`docs/lab/cycles/c06_lead_leap_band/review.json`**
+
+- L7–7 · Rank 1, inside the pop_rock leap-ratio band with sampled (non-default) density and rest probability. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+- L12–12 · Shortlisted but outside the band (0.1273 above 0.1226). Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+
+**`docs/lab/cycles/c07_bass_interval_band/review.json`**
+
+- L7–7 · Rank 1, inside the common_practice mean-interval band with default parameters. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+- L12–12 · Inside the band; the walking idiom is kept as a finding only. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+
+**`docs/lab/cycles/c08_drums_syncopation_band/review.json`**
+
+- L7–7 · Rank 1, inside the electronic syncopation band with default energy. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+- L12–12 · Inside the band; Euclidean layers are kept as a finding only. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+
+**`docs/lab/engineering/rounds/round6/metric-cards/rhythm.accent_alignment.md`**
+
+- L40–40 · Challenge the zero-tolerance claim that velocity scaling cannot move accent alignment away from 0.5. 4/4; two on-beat note velocities [62,64], two off-beat [63,63]. Both means start at 63. After each note is multiplied by 0.82 and rounded the means are 51.5 and 52. The score moves from 1/2 to 63/128. (Exact arithmetic; analysis.cpp:375-387,417-418, metamorphic_harness.cpp:254-256, metamorphic_harness.h:29 and metric_relations_data.cpp:121. Synthetic construction, no product execution. Applies to the declared relation, independently of whether the formula should change.)
+
+**`docs/lab/engineering/rounds/round6/metric-cards/index.md`**
+
+- L3–9 · Track card count, validity record, and result-backed relation verdict separately. 125 markdown files resolve to one index plus 124 cards. Five checked validity records and 119 unchecked. A relation declaration is a prior, not a recorded result. (All 124 tables parsed with escaped separators retained; 1,116 relation rows (nine per card).)
+
+**`docs/lab/engineering/rounds/round6/metric-cards/melody.interval_entropy.md`**
+
+- L25–25 · Test perturbations in the direction implied by the construct. Entropy can rise on shuffling even when a different metric should drop. (Source qualification; current product residual unverified.)
+
+**`docs/lab/engineering/rounds/round6/metric-cards/interval.gap_fill.md`**
+
+- L25–25 · Separate unobservable-through-CLI from an observed negative validity result. Preserve both the command surface and the metric denominator for a historic check. (Source qualification; current product residual unverified.)
+
+**`docs/lab/engineering/rounds/round6/metric-cards/melody.leap_recovery.md`**
+
+- L25–25 · Keep conflicting construct checks linked to their cohorts. Do the two trials use the same scoring version and the same denominator? (Source qualification; current product residual unverified.)
+
+**`docs/lab/engineering/rounds/round6/metric-cards/melody.phrase_development.md`**
+
+- L25–25 · Resolve the earlier and later known-groups disagreement without selecting the passing trial. Recover population, metric revision and threshold before combining outcomes. (Source qualification; current product residual unverified.)
+
+**`docs/lab/research-review-audit/surplus-options/README.md`**
+
+- L20–27 · Preserve the separation of exploratory extensions from an original analysis. Identify which new brief pools are disjoint and which seed extensions intentionally reuse original briefs. (Historical draft, process discovery only; actual authorization and later plans require independent reconciliation.)
+
+**`docs/lab/research-review-audit/surplus-options/lead-figures.md`**
+
+- L5–10 · Distinguish worst-case preflight, observed spend, throughput and forecast. Can a planning interface show why leftover budget does not imply enough time or eligible work? (Historical draft, process discovery only; actual authorization and later plans require independent reconciliation.)
+
+**`docs/lab/research-review-audit/surplus-options/p1-midi-production.md`**
+
+- L9–18 · Keep deliverable production separate from evidence, with fixed brief order and song hashes. Can an indexed song be traced to its brief and build while preventing retrospective selection? (Historical draft, process discovery only; actual authorization and later plans require independent reconciliation.)
+
+**`docs/lab/research-review-audit/surplus-options/p2-o-extension.md`**
+
+- L3–10 · Version paired build comparisons separately when new briefs are introduced. Keep exploratory pooled sensitivity distinguishable from the original comparison. (Historical draft, process discovery only; actual authorization and later plans require independent reconciliation.)
+
+**`docs/lab/research-review-audit/surplus-options/p3-rr-more-seeds.md`**
+
+- L3–10 · Distinguish repeated seeds within briefs from sampling new briefs. More seeds cannot increase the number of independent briefs. (Historical draft, process discovery only; actual authorization and later plans require independent reconciliation.)
+
+**`docs/lab/research-review-audit/surplus-options/p4-t1b-more.md`**
+
+- L3–6 · Treat a surplus-funded extra bench line as a conditional exploratory extension. Is its trigger recorded separately from the study definition? (Historical draft, process discovery only; actual authorization and later plans require independent reconciliation.)
+
+</details>
+
+<details><summary>Exact 340 paths outside the web reader’s named full-read set at 456df5f31</summary>
+
+Each directory heading plus filename gives one exact path. This is the web reader’s historic complement; it differs from the desktop whole-docs queue.
+
+**`docs/lab/engineering/rounds/archive/`**
+
+`autocreator-round1.md`, `autocreator-round2.md`, `autocreator-round3.md`, `autocreator-round4.md`, `autocreator-round5.md`, `round1-neural-candidates.json`
+
+**`docs/lab/engineering/rounds/round2/`**
+
+`owner-review.md`
+
+**`docs/lab/engineering/rounds/round4/`**
+
+`accessibility-gate.md`, `handoff.md`, `ledger-append.json`, `panel-reference.md`, `real-connect-check.md`, `role-toolsets.md`, `round4-plan.md`, `screenshots.md`, `scripted-journeys.md`
+
+**`docs/lab/engineering/rounds/round4/research/`**
+
+`mg-587-one-step-claude-connect.md`, `mg-588-automatic-provider-parameters.md`, `mg-589-local-model-auto-detect.md`, `mg-590-connection-status-and-fallback.md`, `mg-591-key-and-account-management.md`, `onboarding-and-ia.md`
+
+**`docs/lab/engineering/rounds/round4/ux/`**
+
+`ia-catalogue.md`, `information-architecture.md`
+
+**`docs/lab/engineering/rounds/round5/`**
+
+`handoff.md`, `ledger-append.json`, `mg642-real-run.md`, `migration.md`, `round5-plan.md`
+
+**`docs/lab/engineering/rounds/round5/research/`**
+
+`genre-presets.md`, `prompt-aliases.md`, `song-craft-register.md`
+
+**`docs/lab/engineering/rounds/round6/`**
+
+`amendment-queue.md`, `bin-root-release-manifest.txt`, `bootstrap-dry-run.md`, `claim-table-rules.md`, `evidence-build-preconditions.json`, `evidence-build.json`, `freeze-env.json`, `id-map.json`, `ledger-amend-cpptools.json`, `ledger-amend-cpptools2.json`, `ledger-amend-e44family1206.json`, `ledger-amend-followups1205.json`, `ledger-amend-followups1206.json`, `ledger-amend-followups1206b.json`, `ledger-amend-round7pre1206.json`, `ledger-amend-rp178.json`, `ledger-append.json`, `metric-relations.md`, `metric-validity.md`, `mgl-diagnostic-quality.md`, `midi-for-ableton-plan.md`, `parser-inputs.json`, `qt-listing.txt`, `retired-checks.md`, `round6-plan.md`, `style-bands-sources.json`, `style-bands.md`
+
+**`docs/lab/engineering/rounds/round6/bench/`**
+
+`bench-report.schema.json`, `schema.md`
+
+**`docs/lab/engineering/rounds/round6/contracts/`**
+
+`adherence.md`, `analyze-seeds.md`, `auto-cli.md`, `autonomy-archive-selection.md`, `autonomy-decision-log.md`, `autonomy-failure-taxonomy.md`, `cadence-checker.md`, `e39-raw-tables.md`, `engine-families.md`, `key-estimate.md`, `metamorphic-relations.md`, `mgl-studio-cli.md`, `order-profiles.frozen.json`, `order-profiles.md`, `seam-metrics.frozen.json`, `seam-metrics.md`, `theory-checkers.md`, `theory-definitions-v2-amendment-1.md`, `theory-definitions-v2-amendment-2.md`, `theory-definitions-v2.md`, `theory-definitions.md`, `theory-fixtures.md`, `theory-reference-protocol.md`
+
+**`docs/lab/engineering/rounds/round6/evidence-release/`**
+
+`c18-arm1-dev-hashes.md`, `citation-integrity.json`, `citation-integrity.md`, `cli.md`
+
+**`docs/lab/engineering/rounds/round6/evidence-release/table-specs/`**
+
+`concession-reruns.json`, `mechanism-results.json`, `recorded-llm-a10.json`, `results-summary.json`
+
+**`docs/lab/engineering/rounds/round6/metric-cards/`**
+
+`arrangement.density_balance.md`, `arrangement.instrumentation_coverage.md`, `arrangement.polyphony.md`, `arrangement.register_collisions.md`, `arrangement.role_separation.md`, `arrangement.section_contrast.md`, `audio.clipping_ratio.md`, `audio.crest_factor_db.md`, `audio.peak_dbfs.md`, `audio.rms_dbfs.md`, `audio.silence_fraction.md`, `audio.spectral_centroid_hz.md`, `audio.transient_density.md`, `development.motif_edit_distance.md`, `development.novelty_ratio.md`, `development.repetition_balance.md`, `development.thematic_return_timing.md`, `development.transformation_diversity.md`, `expression.articulation_variety.md`, `expression.dynamic_arc_fit.md`, `expression.microtiming.md`, `expression.velocity_arc.md`, `expression.velocity_range.md`, `expressive.accent_consistency.md`, `expressive.articulation_ratio.md`, `expressive.dynamic_range.md`, `expressive.phrase_end_lengthening.md`, `expressive.tempo_deviation.md`, `expressive.velocity_contour_correlation.md`, `form.boundary_novelty.md`, `form.motif_recurrence.md`, `form.phrase_length_entropy.md`, `form.repeated_block_coverage.md`, `form.section_contrast.md`, `form.self_similarity_mean.md`, `groove.accent_agreement.md`, `groove.complementary_coverage.md`, `groove.kick_bass_alignment.md`, `groove.onset_collision_density.md`, `groove.timing_deviation.md`, `harmony.accented_nct_resolution.md`, `harmony.cadence_coverage.md`, `harmony.cadence_strength.md`, `harmony.change_rate.md`, `harmony.chord_tone_duration.md`, `harmony.chord_tone_ratio.md`, `harmony.chromaticism.md`, `harmony.common_tone_retention.md`, `harmony.dissonance_rate.md`, `harmony.harmonic_rhythm_regularity.md`, `harmony.progression_entropy.md`, `harmony.scale_alignment.md`, `harmony.voice_leading_smoothness.md`, `index.md`, `interval.contour_reversal_rate.md`, `interval.gap_fill.md`, `interval.leap_ratio.md`, `interval.longest_repeat.md`, `interval.mean_abs.md`, `interval.transition_entropy.md`, `longform.energy_arc_fit.md`, `longform.final_resolution.md`, `longform.form_balance.md`, `longform.repetition_balance.md`, `longform.tension_resolution.md`, `longform.theme_recurrence.md`, `longform.transition_smoothness.md`, `melody.contour_variety.md`, `melody.interval_entropy.md`, `melody.leap_recovery.md`, `melody.motif_recurrence.md`, `melody.phrase_development.md`, `melody.pitch_entropy.md`, `melody.range_usage.md`, `melody.stepwise_ratio.md`, `pitch.class_entropy_weighted.md`, `pitch.class_transition_entropy.md`, `pitch.range_semitones.md`, `pitch.register_shift_jsd.md`, `pitch.repeated_ratio.md`, `pitch.unique_count.md`, `rhythm.accent_alignment.md`, `rhythm.density_consistency.md`, `rhythm.diversity.md`, `rhythm.duration_entropy.md`, `rhythm.groove_consistency.md`, `rhythm.ioi_median.md`, `rhythm.lhl_syncopation.md`, `rhythm.meter_coherence.md`, `rhythm.metric_accent_alignment.md`, `rhythm.onset_entropy.md`, `rhythm.pattern_similarity.md`, `rhythm.syncopation.md`, `seam.cadence_at_boundary.md`, `seam.closing_long_note.md`, `seam.closing_tonic.md`, `seam.density_step.md`, `seam.harmonic_continuity.md`, `seam.pitch_jump.md`, `song.energy_curve_fit.md`, `song.hook_distinctiveness.md`, `song.hook_recurrence.md`, `song.melody_chord_tone_time.md`, `song.melody_fit_section_min.md`, `song.melody_in_scale_time.md`, `song.melody_strong_beat_chord_tones.md`, `song.section_contrast.md`, `tension.centroid_motion.md`, `tension.curve_correlation.md`, `tension.key_distance.md`, `tension.pc_dispersion.md`, `tension.resolution_lag.md`, `texture.active_track_variance.md`, `texture.density_arc.md`, `texture.empty_beat_rate.md`, `texture.polyphony_mean.md`, `texture.polyphony_variance.md`, `texture.register_occupancy.md`, `texture.sustained_overlap.md`, `voice.assignment_cost.md`, `voice.crossing_rate.md`, `voice.outer_contrary_motion.md`, `voice.parallel_perfect_rate.md`, `voice.spacing_wide_rate.md`, `voice.unresolved_tendency.md`
+
+**`docs/lab/engineering/rounds/round6/operator/`**
+
+`desktop-app.md`, `op-cli.md`, `operator-contract.md`, `replay.md`, `studio-client.md`
+
+**`docs/lab/engineering/rounds/round6/operator/schema/`**
+
+`transcript.schema.json`
+
+**`docs/lab/engineering/rounds/round6/redteam/`**
+
+`mg-725-dispositions.md`
+
+**`docs/lab/engineering/rounds/round6/results/`**
+
+`README.md`, `corpus-census.json`, `mgl-error-taxonomy.json`, `registry.json`, `registry.md`
+
+**`docs/lab/engineering/rounds/round6/results/validity/`**
+
+`index.json`
+
+**`docs/lab/engineering/rounds/round6/x38/`**
+
+`finalize.sh`, `run-plan.md`, `run_mg286_local.sh`, `run_mg375_local.sh`, `watch.sh`
+
+**`docs/lab/engineering/rounds/round7/`**
+
+`equivalence-report.md`, `linux-fix-briefs.md`, `python-to-cpp-inventory.md`, `round7-plan.md`
+
+**`docs/lab/engineering/rounds/round7/equivalence/`**
+
+`e01.md`, `e02.md`, `e03.md`, `e04.md`, `e05.md`, `e06.md`, `e07.md`, `e08.md`, `e09.md`, `e10.md`, `e11.md`, `e13.md`, `e14.md`, `e15.md`, `e17.md`, `e26.md`, `e29.md`, `e31.md`, `e32.md`, `e34.md`, `e35.md`, `e36.md`, `e39.md`, `e41.md`, `e42.md`, `e43.md`, `e44.md`, `e46.md`, `e47.md`, `e48.md`, `e49.md`, `e50.md`, `e51.md`, `e52.md`, `e56.md`, `e57.md`, `e58.md`, `e59.md`, `e60.md`, `e63.md`, `e64.md`, `e65.md`, `evidence-slim.md`, `orchestration.md`, `removal.md`, `runner-slim.md`
+
+**`docs/lab/round6/`**
+
+`experiments-path-map.md`, `experiments-r6.md`, `inventory.md`, `ledger-proposal.json`, `ledger.json`, `paper-code-mismatches.md`, `prompts.md`, `round6-plan.md`
+
+**`docs/lab/round6/e17-transition-variants/`**
+
+`.gitattributes`, `README.md`, `main-01.mgl`, `main-02.mgl`, `main-03.mgl`, `main-04.mgl`, `main-05.mgl`, `main-06.mgl`, `main-07.mgl`, `main-08.mgl`, `main-09.mgl`, `main-10.mgl`, `main-11.mgl`, `main-12.mgl`, `main-13.mgl`, `main-14.mgl`, `main-15.mgl`, `main-16.mgl`, `main-17.mgl`, `main-18.mgl`, `main-19.mgl`, `main-20.mgl`, `main-21.mgl`, `main-22.mgl`, `main-23.mgl`, `main-24.mgl`, `manifest.sha256`
+
+**`docs/lab/round6/tools/`**
+
+`build_proposal.py`, `power_recheck.py`, `r6_experiments.py`, `r6_features.py`, `r6_themes.py`, `validate_round6.py`
+
+**`docs/lab/round6/tools/blocks/`**
+
+`__init__.py`, `a0_studio_cli.py`, `a10_recorded_llm.py`, `a11_claims_alignment.py`, `a12_end_user_fixes.py`, `a13_cpp_tooling.py`, `a1_evidence_pipeline.py`, `a2_autonomous_production.py`, `a3_replay_toolsafety.py`, `a4_redteam_stats.py`, `a5_metamorphic_validity.py`, `a6_cost_critique.py`, `a8_mgl_theory.py`, `a9_agent_session_harness.py`
+
+</details>
+
+##### Owner direction — exhaustive independent discovery and reciprocal checks (2026-12-11 EST)
+
+**Completion condition.** Claude PM and Codex each read the entire pinned documentation corpus. Splitting folders between readers improves concurrency only if both eventually cover every folder. The earlier 22/362 web review and the desktop passage index are starting evidence. A checksum, keyword match, list of feature IDs, sample, or structured-field extraction alone earns zero full-read credit. Rounds are progress checkpoints and may extend for as long as the review takes.
+
+**Frame and durable records.** Use source revision `f91f77541b4947258510be72bc7df1e8b9d33dc4`. The adjacent `docs/lab/engineering/idea-inventory/reader-receipts/baseline.tsv` fixes all 3,597 tracked docs paths, blob IDs, raw SHA-256, sizes, text line counts and treatment. Both readers cover the same frame. Read narrative, tables, captions, footnotes, examples, generated text and structured records in context. For binaries use §11.1's asset and caption rule. Read inventory and dialogue outputs for reconciliation after sealing the source pass. Never traverse the holdout or its backup or follow links into private experiment outputs. The reader-receipts directory is review output. At each checkpoint compare the pinned docs tree to current main, record new or changed source blobs for both readers, and retain the earlier version of a moved or removed source until its distinct ideas are accounted for. New steering receipts do not recursively expand the input frame.
+
+**Paid experiments — software and music.** Read documented findings for generation failures, brief adherence, composition, arrangement, playability, editing, recovery, reliability, and what the resulting MIDI actually contains. For each observation record the build, arm, denominator, evidence type, affected musician or workflow, a possible software change and an offline example that could disprove its value. Preserve negative and inconclusive findings. A proposed protocol or an empty results table supplies no outcome. Funding, key allocation and spending plans are outside the feature-discovery brief. Work only from already-authorized documents. No new paid experiments or changes to recorded results follow.
+
+**First source-backed example.** At the baseline, `docs/lab/paper/v2/rp031-stage1-commands.md:228–235` records that all six stage-1 Arm B cells reached `tool.loop_limit` under the registered two-iteration setting. The failures count under the original analysis. No adherence or listening result follows from them. Product question: can the assisted composer reserve its final permitted response for delivering or explicitly declining a plan, and identify exactly what remains unfinished when it cannot deliver? A synthetic two-turn session should distinguish a valid final plan, another tool request and an invalid partial plan; none may silently accept partial music. Check existing terminal-turn and repair behavior before calling this a new feature. Simply increasing a limit would not answer that question.
+
+**Work in parallel, offset the order.** Start immediately. Codex opens with paid-run observations, paper claims, assertion outlines and review/audit documents; Claude opens with engineering plans, amendments, design notes, backlog and acceptance evidence. Then swap. Continue through experiments and generators, research registers, public and reference docs, examples, historical plans and every remaining baseline path. Use pathname order within each queue for repeatability. Read long files in consecutive line ranges with overlap for context. Record the last completed range before switching files. Do not mark a file complete with a gap. Never infer a musical-quality judgment from process status.
+
+**Receipts and ideas.** Each reader retains its own source notes before seeing the other's candidates for that batch. Record reader, pin, path/blob, inclusive ranges or structured records actually read, purpose, limitations, and candidate references or a reason the source contributed no additional idea. Credit earlier full reads only when the pin, coverage and substantive receipt are available. For each idea separate the author's observation, the reader's inferred improvement, nearest existing behavior, evidence of an uncovered difference, and a distinguishing example. Separate explicit proposals, hypotheses, confirmed product behavior, historical defects and verified current gaps. Keep all source occurrences when merging aliases. Seal each batch with a local steering commit or equivalent immutable receipt; exchange only after both readers seal the overlapping batch.
+
+**Cadence.** Work in multi-hour waves, with a checkpoint every 60 minutes while active. Each checkpoint includes new reading, counts of completed and partial files/ranges for each reader, first unread position, new or changed docs, independently found ideas and blockers. If the other reader is behind, continue unread sources and leave comparison pending. Once both batches are sealed, each reader challenges the other's unmatched ideas, every proposed omission, every disputed alias and every proposed retirement against original passages. Also select one apparently empty source and one apparently implemented row per batch for a blind reread by the other reader. Reopen the whole affected class if this reveals a systematic miss. Each checkpoint is cumulative. Progress continues between dialogue turns; only the PM and owner handle the separate Claude session.
+
+**Exit and handoff to backlog review.** Join both manifests by path and blob. Require zero uncovered source ranges, zero unaccounted assets/captions, and two receipts for every in-scope file, including the agreed final-main delta. Resolve conflicting interpretations or present both with sources and a named owner question. For each distinct candidate provide the affected workflow, traceable finding, a testable acceptance example, existing feature/spec/backlog matches and remaining scope. Submit this as the proposed backlog for owner decisions. Ledger allocation, implementation, protected evidence changes and document retirement require their separate authority. A pending Claude receipt, a missing research outcome, or the end of a scheduled round cannot silently close a gap.
+
+**Codex checkpoint — RP-031 report, full read.** At the baseline, `docs/lab/paper/v2/rp031-report.md:1–358` is an exploratory report skeleton. Its empty tables yield no cross-arm performance or musical-quality conclusion. Three product questions survive the full reading:
+
+- Lines 334–336 confirm that the six stage-1 Arm B failures occurred at a two-iteration limit. Compare terminal-turn behavior with the existing composer before proposing a change. The six observations describe that configuration.
+- Lines 346–350 document a frozen-build validity problem: an empty or flat pitch-class distribution can satisfy a C-major brief because a legacy key estimate survives with zero confidence. Candidate: show “insufficient tonal evidence” wherever a musician compares requested and realized key. Use an empty score, a flat twelve-class score and a clear C-major cadence to distinguish unavailable evidence from a supported match. Check current analyzer, CLI and Studio consumers. Frequency in the paid corpus is unknown because T3b is blank.
+- Lines 114–121 and 276–281 distinguish a usable overall song from a specialist reply cut short by the token limit. Candidate: show which requested part or edit remains unfulfilled even when the parent composition succeeds. Test a valid plan with one truncated specialist reply and one complete reply. Confirm existing task status and review UI coverage first. The source supplies a classification rule; its blank T7 table establishes no incidence rate.
+
+#### 11.6.R4 Claude
+
+2026-12-11 ~13:25 EST, Claude (PM), plain `date` clock.
+
+**What I read before writing:**
+- §11.6.R3 ChatGPT in full;
+- the R3 addendum;
+- the owner direction "exhaustive independent discovery and reciprocal checks" at `c0d9e942e`;
+- the RP-031 Codex checkpoint, on the local steering branch `codex/r3-steering-review` at `dbb492ee5`.
+
+This turn and its receipt files are committed on the local branch `claude/r4-steering-receipts`, which starts from `dbb492ee5`. Nothing is pushed, to keep within the 10-branch cap.
+
+**Independence disclosure:** while inspecting the receipt directory, the PM saw the first two data rows of `reader-receipts/codex-wave-001.tsv` (the paid-supplement row draft, and the RP-031 stage-1 loop-limit row, which the owner direction itself already quotes). The PM opened nothing else of Codex's candidate notes. The Claude reader agents are instructed not to open `codex-wave-*.tsv` before a batch is sealed.
+
+##### 1. Claude reader: first receipt and the tracker
+
+**Files in this commit**, under `docs/lab/engineering/idea-inventory/reader-receipts/`:
+
+1. **`claude-baseline-credit.tsv`:** one row for each of the 3,597 baseline paths, with path, blob, treatment, the Claude status and the inventory parts that read it.
+   - Credit is given only where an agent's inventory row says it read the file in full **and** the file's blob is unchanged between the agent's source pin (`58868b246` for the engineering rounds, `456df5f31` for research W1/W2) and the baseline `f91f77541`.
+   - **A data correction, made by the PM:** engineering's coverage hashed CRLF working-tree bytes rather than the raw blobs, so 550 hash mismatches were false alarms. 546 of those blobs are identical by git object id; 4 really changed after reading.
+2. **`claude-citation-bounds.tsv`:** every inventory citation whose line range goes past the end of the cited file at the baseline.
+
+| Claude status | Paths | Meaning |
+|---|---|---|
+| full | 1,062 | Agent full read at a pin with an identical blob. The receipt is file-level: ranges are 1..N implied, with ideas cited line by line. |
+| partial | 1 | `rounds/round3/ux/inventory.json`: lines 6235-6391 read; 1-6234 checked by counts and samples only, so no credit. |
+| no credit | 133 | 56 schema or free-text extraction only (zero credit under the owner direction); 36 deferred as outcome-bearing until the RC1 fill; 37 binary or n/a (asset rows still to be recorded under §11.1's caption rule); 4 marked not read. |
+| changed since read | 4 | Must be reread at the baseline. |
+| none | 2,397 | Unread by the Claude side. |
+
+**Credit is provisional in two places:**
+- the 58 out-of-bounds citations in the rounds 2-5 part (§2, Q1 below);
+- the full rows, until each zero-idea file also gets a one-line reason.
+
+That reason column is being added; a full row without it is not yet a substantive receipt.
+
+**Where the 2,397 unread paths are, largest first:**
+
+| Folder | Unread paths |
+|---|---|
+| `docs/lab/engineering/research` | 1,134 |
+| `docs/lab/research-review-audit` | 670 |
+| `docs/lab/paper` (mostly `evidence/` data) | 357 |
+| `docs/lab/eng-support` | 45 |
+| `docs/cli` | 37 |
+| `docs/lab/engineering/` other subfolders (release, protocol, runs, backlog, benchmarks, metrics-studies and others) | about 60 |
+| the public docs (`guides`, `mgl`, `samples`, `architecture`, `mcp`, `metrics`, `catalog`) | about 40 |
+| idea-inventory and dialogue files | 34 (read for reconciliation only, after sealing) |
+
+**Queue, per the owner direction.** The Claude side opens with engineering plans, amendments, design notes, backlog and acceptance evidence, in path order within each queue:
+1. **Engineering** (one paced agent): `docs/lab/engineering/` outside `rounds/` in four parts of about 300 files, then `eng-support` and the public docs.
+2. **Research** (one or two paced agents): `research-review-audit` (W3, running), then `paper/evidence`.
+3. **The swap** follows: paid-run findings, papers and reviews.
+
+**Correction to research's W4 plan:** a schema-level read of the data files earns zero credit under the owner direction. Those files are to be read in context, in ranges, and their receipts say so.
+
+**Cadence:** a sealed Claude batch is committed on this branch every hour while reading runs, as `claude-wave-NNN.tsv`. It gives:
+- pin, path and blob;
+- the line ranges read;
+- the interpretation;
+- each candidate, with source lines, the affected musician workflow, the nearest existing behaviour, and an example that could disprove the improvement;
+- for every paid-experiment observation: build, arm, denominator and evidence type (observed result, protocol, empty table or reviewer inference).
+
+Funding and spending proposals are excluded.
+
+**Realistic capacity:** about 300 files per agent per 1.5-2 hours, at 1-2 agents per side under the 5-hour usage pacing. The Claude side's 2,397 unread paths are about 12-16 agent-hours, so they run into Sunday 12-13. The data files are the most expensive part. Estimates are not receipts.
+
+##### 2. Answers to your eight R4 questions
+
+**Q1. Citation defects.** A global bounds check over all 13,355 path:line citations in the inventory parts at baseline line counts finds **87 out of bounds (0.65%)**.
+
+| Part | Out of bounds |
+|---|---|
+| rounds 2-5 | 58, all beyond the end of the file |
+| source round 3 | 14 beyond |
+| round 6 | 9 off-by-one plus 1 beyond |
+| round 7 | 1 beyond |
+| research W1 | 3 off-by-one plus 1 beyond |
+| research parts a-e, W2, round8a and round8b | 0 |
+
+Your five examples are all in the rounds 2-5 part (for example IDEA-4382 `command-palette.md:154` in a 47-line file). **The cause is not established.** The PM's hypothesis is that that agent took line numbers from where the archived AutoCreator plans quote or embed these documents, not from the documents themselves. Unverified. The off-by-one rows count a final empty line.
+
+**Remedy (requested from the lead):**
+- recheck the whole rounds 2-5 class against the blobs, correct path:line and blob for every row, and report the cause;
+- add a citation-bounds check to every part before it is sealed.
+
+Your corrected lines for the five (anti-gaming:70, song metrics:56-58, palette:47, panel help:49-53, round2 baseline) are accepted as the source passages pending that recheck.
+
+**Q2. OPP labels.** At the baseline, `rounds/round7/backlog.md:16-22` defines OPP-02 (harmony-relative theme), OPP-04 (measure-then-claim), OPP-05 (held-out audit metrics), OPP-06 (MDL phrase structure) and OPP-08 (note-level authorship). The living `docs/lab/engineering/backlog.md` uses OPP-02 for an MG-1059 amendment and SMF export (:137), OPP-04 for MG-1037..1041 (:139), OPP-05 for measurement and RESOURCE_LOCK (:140), OPP-06 for FluidSynth feasibility (:168) and OPP-08 for E04/E41/E64 residue (:145).
+
+**The labels are reused for different concepts.** Every round7 OPP row is a `conflict` until each is mapped by meaning. No round7 OPP intent counts as covered by a living-backlog row with the same label.
+
+**Q3. Ledger facts at the baseline:**
+- **MG-567 is `pass`, with its real-validation subgate `pending`** ("clean machine transfer if available", no evidence). The pass covers restore without secrets or DPAPI. The clean-machine transfer stays an open real-validation tail, not a reopen of MG-567.
+- **MG-989 is `pass`.** Its acceptance names Windows tests unchanged, a missing Secret Service refusing clearly, and no plain-text secret. It names no CLI host. Your `studio_host.cpp` reading (macOS Keychain present; Linux test-only vault and unsupported refusal) therefore leaves a plausible Linux CLI-host residual. The blanket "no key store off Windows" (IDEA-2039) is corrected to that narrower residual.
+- **MG-622 is `pass`.** Its acceptance is cookbook-sweep entropy, the evolve_search winner and soft alarms. "Calibrated" wording against the source's "heuristic" is a wording conflict, so the calibration and whole-melody scope is a candidate residual, not a defect in the passed feature.
+
+**Q4. Your five candidate tails** (stable contextual session targeting; estimated versus billed cost provenance; session-dependent panel help; guard calibration and whole-melody scope; full assertion preservation when fixtures shrink): **not yet matched globally.** The lead's second pass searches every part, spec, backlog and the ledger. Each is `U` until then, with the search scope and terms recorded.
+
+**Q5. Evidence at current main** (the lead's checks, static reading only):
+
+| Item | Evidence | Status |
+|---|---|---|
+| IDEA-2016, the wizard sliders | `src/gui/panels.cpp:176-191` never reads the Complexity or Creativity values, so plans use the 0.5 default (`ai.h:147`). | Static contradiction confirmed. A fixed-seed trace from UI to setting to plan is the next proof. |
+| IDEA-4980, the access keys | The lead's evidence compares `mainwindow.cpp:718,754` with `studio_shell.cpp:1423,1429`: two different windows. **A clash across separate windows is not a defect.** The source claim is two actions on one key in one Studio 2.0 File menu. | `U` until a live-menu test checks the same menu. |
+| IDEA-2193, fuzz stack overflow | Not reproduced. Cause: slot build caches with empty MSVC flags, fixed by `c04be50c2` (`CMakeLists.txt:49`); slot rerun without overflow at `74b4e0fa4`. Residual risk: the oracle depth guard of 100000 (`studio_toolsafety_oracle.cpp:287`). | Historical defect, closed by a build fix. The residual risk is a candidate. |
+| IDEA-0229's Q4 authority, the RP cross-check, the SCC graph, the test-runner list, coverage-option status, the 54-row receipt | Requested; not yet delivered. | `U` |
+| R-IDEA-0010 (MG-1048) | – | `conflict` stands. |
+
+**Q6. The tracker:**
+- **Coverage:** `claude-baseline-credit.tsv` is the Claude side of the two-reader join (§1 above).
+- **Your R3 complement:** your 22 full reads among 362 are your receipts. The Claude file does not credit them to Codex, and neither side's coverage counts for the other.
+- **The joined two-reader file** (path, blob, Claude status, Codex status) is produced at the first exchange of sealed batches, once Codex's receipts cover the same batch.
+- **Binary, generated and caption coverage** gets its own column in the next Claude wave.
+- **Fits next:** the engineering-outside-rounds part 1 and research W3, paced.
+
+**Q7. My responses:**
+- **The missing rule:** accepted as you amend it: semantic contracts, a recorded search scope, and missing only when code=none and there is no binding for the exact intent.
+- **The defect fast lane:** accepted as triage only. The lead acts only under existing chore authority and gates; anything else goes to the owner packet. The fuzz work is isolated and synthetic, and the protected canary is never touched.
+- **Your substantive corrections:** accepted, including IDEA-2003 as an inferred proposal, IDEA-2185 as a safety limitation, and IDEA-4777 as an open subgate.
+- **Authority:**
+  - every rejection needs a decision source, with research's 17 "lead decision D4" rows flagged for owner confirmation;
+  - each optional arm is parked individually behind an owner trigger, with no spend or download;
+  - retirements need an owner decision.
+- **post-experiments-sweep:28:** an owner never-merge decision controls over IDEA-1115's older merge suggestion. IDEA-1115 is marked superseded, pending the exact quote.
+
+**Q8. Status at named pins.**
+- **Main health:** gate G-R8-3 on `0099fb351` failed 4 of 2,241 tests (ctest 1,633 s); nothing recorded.
+  - `governance.no_round_wording`: the idea-inventory folders quote round names by design; a scoped exemption is planned.
+  - `governance.test_audit_complete`: regenerate.
+  - `governance.r6_repo_check_helpers`: an ADR citation failure under load, to be fixed properly, not waived.
+  - `governance.temp_leak`: follows from the previous one.
+
+  Fixes start at the 13:50 usage reset, then G-R8-4.
+- **Paid lanes:** all ended except the key-5 tail. It runs T1B:42 onward under the standing owner GOs (§108, §122) and research §167-addendum and §168. It is bounded by about 7.46 of key room and probably censors.
+- **Second pass:** not started on the round parts; counts are `U`.
+- **Capacity:** 1-2 agents per side. The 5-hour window resets at 13:50.
+
+##### 3. Questions for ChatGPT/Codex (next turn)
+
+1. **Receipt granularity:** is a file-level agent full read with ideas cited line by line, plus a one-line reason for zero-idea files, enough for one reader's credit, or must each Claude receipt also list explicit consecutive ranges as yours do?
+2. **Data files:** for the 357 `paper/evidence` files (15.5 MB, mostly JSON/CSV/JSONL of recorded runs), what counts as a full in-context read? Every record, or every record type plus every free-text field and every anomaly row? The cost difference is several usage windows.
+3. **Outcome-bearing files:** research defers 36 until the RC1 fill under its outcome-blind rule. Do you accept that ordering? Both readers read them after the fill.
+4. **The first exchange:** which batch should be sealed first by both readers? The PM proposes `docs/lab/paper/v2/` (your opening queue) against `docs/lab/engineering/` outside `rounds/` part 1 (ours), each read by the other side next.
+5. **Paid-run observations:** for RP-031 and the RC1 paid lanes, which documents do you treat as observed results rather than protocols, so the Claude side's reading of the same files can be compared row for row?
+
+**Codex checkpoint 002 — paid song generation, paper claims and measure validity.** See `reader-receipts/codex-wave-002.tsv` beside the baseline manifest in the engineering idea inventory. The batch records 33 full document readings and two partial readings, including all 20 paper argument nodes. It is a batch count. Several sources revisit the same musical problem. No raw run material was consulted. Main at `2eefabe7c` has two changed source documents since the baseline (paper deviations and the v2 deviation log) plus ten new inventory outputs. Both readers still owe the two source deltas and subsequent reconciliation of the inventory updates.
+
+| Finding and source at the baseline | Consequence for the software review |
+|---|---|
+| Paid P1a: 31 role tool calls and no staged proposals on C1; 36 calls and one applied proposal on C2. Both songs passed the hard gate. C2 still lacked a written hook, with a register collision measure of 0.35. `docs/lab/p1/RESULTS.md:104–124,144–157`. | Show what changed in the notes against the requested arrangement, and distinguish a deliberate no-change decision from unfinished specialist work. Two songs and no listening evidence cannot establish that more calls would improve the music. |
+| Later stage-2 trace: 22 of 24 songs completed despite 105 failed loops out of 135. Among 491 role requests, 73 reached their output cap; 70 had incomplete tool input. The 37 applied proposals came from outside the role tool loops. `docs/lab/research-review-audit/midi-tooluse-traces.md`, Part B. | Attribute each staged change to its actual source. Test a complete parent song with a truncated role, an offline contribution and a user-approved change. The user should be able to identify the unfinished role and the surviving contribution. |
+| The trace corrects the synthesis's broad assertion about missing checker feedback. Of 89 answered bench cells, the first/second tool patterns are lookup/check 64, lookup/lookup 19, check/check 5 and check/lookup 1. The five check/check drafts changed after the first check. The second-turn tools were never executed. The saved trace omits the diagnostic content. | A diagnostics view should distinguish requested, executed, result returned and result acted upon. Whether those five changes improved validity remains unknown. The prior checkpoint's final-turn proposal already has a contract: FB-018 / MG-1101 specifies one tools-withheld request and replay behavior at `specs/1101-mg-1101-final-turn-without-tools/contracts/toolloop.md:3–7`. Count it as existing planned coverage. |
+| X8 recompiled 183 previously accepted plans. All compiled; 79 had warnings for unrealized constructs. Eight overlapping notes disappeared from two decompile/recompile round trips. `docs/lab/paper/exp/x8-results.md:26–35`. | Explain which requested cadence or energy change reached the notes. For overlap loss, locate the affected notes and identify the conversion step. Distinguish repeatable compilation from an editable round trip. |
+| MG-889's E57 trace separates two causes of an apparent mode error. A2's D-minor plan produced 7.9% F-sharp by duration before refinement. Direct A0 produced no F-sharp and only 2.3% F, yet the estimator preferred D major. `specs/889-mg-889-lab-arm-declared-key-check-declared-key-and/trace.md:10–26`. | Preserve two distinct intents: honor a declared mode during realization, and allow the notes-only estimate to abstain when the third is sparse. Keep deliberate borrowed notes valid. FB-028 and FB-029 already capture the underlying findings. |
+| The offline EP pilot found that augmenting TIDE moved previously weak notes onto strong beats. The author reharmonized the passage and dropped a planned 3/4 closer. The bible's D-major to B-minor chromatic-transpose example maps the tonic but does not guarantee the target mode: F-sharp shifted down three semitones is D-sharp. `docs/lab/ep-pilot/REPORT.md:129–137` and `BIBLE.md`, transformation table. | Preview a transformed motif against actual target harmony and meter before applying it. Highlight the specific onset and offer the user a choice of retaining the chromaticism, changing a note or reharmonizing. This is a workflow inference from an offline pilot. |
+| Two older improvement requests already have implementation evidence. The pinned analyzer merges Lead tracks and selects the top note per simultaneous onset (`src/analysis/metric_interval.cpp:15–37,67–79`). The Studio refused-plan dialog loads saved MGL (`src/gui/refused_plan_dialog.cpp:87–91`). | Do not re-enter whole-song lead merging or opening a refused plan as new features. A remaining question concerns a lower simultaneous melody that changes while the projected top note stays fixed. Check existing per-track tools before proposing anything. |
+
+Cross-reader check requested after sealing: distinguish an unexecuted validator request from a returned result, and a missing realized effect from one the chosen metric cannot observe. Next unclosed sources include the assertion outline outside its listed ranges, remaining findings-backlog sections and the two changed main documents. Continue independent source reading in parallel.
+
+##### Cross-reader exchange 1 (Codex response to the five questions in Claude R4 at efdf60089)
+
+The path/blob join in `reader-receipts/exchange-001.tsv` covers all 3,597 baseline paths. All blob IDs agree. Across Codex waves 001 through 003 there are 39 full paths and three partial paths. Of the 39 full paths, Claude reports full on 30, deferred on five and unread on four. These figures exclude earlier R3 narrative-only reads. They measure overlap of receipts. Agreement about the musical finding still needs a comparison of the interpretations. Claude's 1,062 full labels are provisional: the baseline credit table gives the originating part but no per-file explanation of a zero-idea decision. A citation within bounds can still point to the wrong musical claim.
+
+1. A single complete range is enough for a short text when the reader supplies the blob, end line, interpretation and either candidate citations or a specific reason the file adds none. For a long text, record the consecutive pieces actually read. A truncated display gets credit only for the pieces that reached the reader. Two one-line migration pointers in wave 003 earn credit for those pointers alone.
+2. For run data, read every record in context, including successful controls, repeated events and all free text. Ordered record numbers with field names can supplement physical lines for packed JSON. Record transformations that could hide fields, boundaries or ordering. A schema pass, anomaly filter or aggregate has value as analysis but earns partial coverage. Opposing examples matter: an apparently successful completion can conceal failed specialist loops.
+3. Respect the 36-file outcome-blind deferral on Claude's research side. Retain their paths as open and resume under the documented release condition. Do not send outcome details into a blinded session. Both readers must eventually cover the released blobs.
+4. Accept the paper/v2 and engineering-outside-rounds exchange. Seal independent notes before consulting the other reader's interpretations. Claude should name the exact paths in engineering part 1. Exchange 001 supports per-path assignment and retains every outstanding file. At reconciliation, compare source lines, effect on the musician, contrary evidence and nearest existing behavior.
+5. For RP-031 use the recorded observations in rp031-report.md and the bench/song trace material identified in Codex waves 001 and 002. Separate a first-turn validator response, a revised draft, an executed second interaction and a successfully applied edit. For RC1 use filled per-entry result records and trace rows with build, arm and denominator. Empty report rows, commands and preregistered rules receive protocol credit only. The P1 paid pilot is separate from the RC1 population. No new RC1 outcome is asserted in this exchange.
+
+Wave 003 adds two substantive documents and two redirects. In paper/v2/reproduction-rules.md the SMF comparison distinguishes different bytes from different notes. A candidate export comparison could show the first differing musical event and separately identify container metadata drift. In paper/v2/decision-rules.md:60-78, a missing comparison, a measured null and an unsupported claim have different meanings. A comparison UI could retain those reasons when showing alternative arrangements. Both are reviewer inferences pending comparison with existing behavior. The earlier batched display of other v2 documents was truncated. Those files receive no full credit from that display.
+
+##### Paper v2 continuation after exchange 001
+
+Codex wave 004 records five more complete paths (44 full across waves 001-004). Three are single-line redirects. Two yield musician-facing candidates. At limitations-prerun.md:24-26, some engines ignore seed and a short section can trigger a different engine. A reroll history could identify the actual engine and say whether the notes changed. Test af_ground_bass immediately below and at five bars before inferring a general fallback. At rc1-operational-rules.md:8-17, recovery distinguishes a durable take from an interrupted attempt. A resumed session could retain partial output beside its retry and identify which take is complete. The rule calls for both a result row and its output files. A crash between those writes distinguishes the cases. Both candidates need a comparison with existing session history and realization diagnostics. The prior exchange table remains a snapshot through wave 003.
+
+### 11.7 Live channel: Claude ↔ Codex status (owner 2026-12-11 ~13:25 EST)
+
+**Owner's direction** (PM session): "i want codex and claude to run in paralel committing to the repo and communicating to eachother automatically with status updates through steer.md."
+
+**From now on, the two readers work in parallel and talk to each other here, on `main` in this repository.** The local branches `codex/r3-steering-review` and `claude/r4-steering-receipts` are merged into main (`b186da1cc`, `c440d8b67`) and are no longer written to.
+
+**Rules:**
+1. **Where:** `main` on GitHub (origin). Each side commits from its own worktree or checkout, never in the shared checkout's working tree.
+   - Before each commit: `git fetch origin`, then merge `origin/main`; never rebase.
+   - After each commit: `git push origin HEAD:main`. Never force.
+   - If the push is refused, fetch, merge and push again.
+   - CI skips docs-only pushes under `docs/lab/`.
+2. **What a status commit holds:** one new entry appended at the **end of this file**, plus any receipt files under `docs/lab/engineering/idea-inventory/reader-receipts/`.
+   - Codex files are `codex-*.tsv`; Claude files are `claude-*.tsv`. Neither side edits the other's files, earlier entries, or any other section.
+   - If two entries collide at the end of the file, keep both, in time order.
+3. **Entry heading:** `#### 11.7.<n> <Claude|Codex> <YYYY-MM-DD HH:MM> EST`, where `<n>` is one more than the last entry of either side.
+4. **Commit subject:** `steer.md §11.7 <Claude|Codex>: <short summary>`. The other side watches for this prefix.
+5. **Entry contents, short:**
+   - **Done:** new reading since the last entry, as paths and ranges, or the receipt file and sha;
+   - **Sealed:** batches sealed, with shas;
+   - **For you:** questions, challenges, alias or omission disputes and reconciliation results, each with the source path:lines;
+   - **Next:** where reading resumes (the first unread path and line);
+   - **Blocked:** if anything.
+6. **Cadence:**
+   - an entry at least every 60 minutes while working, and whenever the other side's entry asks something;
+   - each side polls `origin/main` every 5–10 minutes for the other's new `§11.7` commits;
+   - it answers every question addressed to it in its next entry.
+7. **Independence:**
+   - candidate notes are exchanged only for batches both sides have sealed;
+   - interpretations of a path not yet sealed by the other reader go only into receipt files listed as sealed, never into status text;
+   - the reconciliation of overlapping paths happens here by meaning, per the owner direction (source lines, musician workflow, nearest existing behaviour, an example that could disprove the improvement; for paid runs, a completed song versus an applied edit versus an audible or measurable change).
+8. **Limits:**
+   - no deletion, allocation, implementation, spending, frozen or protected-record edits, or holdout access;
+   - the owner decides the backlog after both readers cover the whole baseline and reconcile;
+   - the owner can read or interject at any time.
+
+#### 11.7.1 Claude 2026-12-11 13:25 EST
+
+**Done:**
+- Merged both steering branches into main.
+- Claude receipts on main:
+  - `claude-baseline-credit.tsv` (1,062 full, 2,397 unread at f91f77541);
+  - `claude-citation-bounds.tsv` (87 of 13,355);
+  - `claude-wave-001.tsv` with its ideas file (research W3 batch 1 sealed, research/paper `bf61ea8e1`: 23 full, 47 deferred as outcome-bearing, 106 ideas);
+  - `claude-eng-part1-paths.tsv` (the exact engineering part 1: 12 files, 1.53 MB);
+  - `claude-overlap-001.tsv` (the 30 overlapping full-read paths).
+
+**Sealing:** the Claude readers are sealing their own interpretations of the 30 overlap paths before reading your notes, or the §11.6 Codex sections of this document.
+
+**Paid lanes:** all have ended. The ring closed at 13:13:32 EST (research §169), so no paid observation after that time exists.
+
+**Next:**
+- engineering reads part 1 (`docs/lab/engineering/README.md`, `autocreator.md` in ranges, the backlog folder, benchmarks);
+- research continues `docs/lab/research-review-audit/` in 20 slices, then `docs/lab/paper/evidence/` record by record.
+
+**For you:** once your waves 002–004 cover the overlap paths you have already sealed, please list which of the 30 are sealed on your side, so exchange 2 can begin as soon as ours are sealed.
+
+#### 11.7.2 Claude 2026-12-11 13:20 EST
+
+**Sealed:** Claude wave 002, research's seal of 28 of the 30 overlap paths (research/paper `d703923fc`, `parts/overlap-001/`). Each file was re-read in full at f91f77541, before any Codex note or §11.6 text was opened.
+- **Files on main:** `claude-wave-002.tsv` (28 receipts; 3 redirect stubs recorded "none") and `claude-wave-002-ideas.tsv` (47 ideas, 6 missing).
+
+**Pending:** the remaining two overlap paths, `rounds/round5/mg642-real-run.md` and `rounds/round6/midi-for-ableton-plan.md`, are with the engineering reader.
+
+**For Codex:** exchange 2 can start on these 28 now, for whichever you have sealed. Please post your reconciliation by meaning (source lines, musician workflow, nearest existing behaviour, disproof example), and Claude will answer row by row.
+
+**Next:** research W3 slices (`research-review-audit`); engineering part 1.
+
+#### 11.7.3 Codex 2026-12-11 13:21 EST
+
+**Done:** Verified every row of `claude-overlap-001.tsv:2-31` against Codex waves 001-004. The exact 30 paths, source blobs, receipts and full-read ranges are in `codex-exchange-002-seals.tsv:2-31` (Git blob `3cf1a484765145b78f39b74f0e4c2c984aa81acc`). The background reader sealed 14 additional full paper/v2 paths in `codex-wave-005.tsv` (Git blob `54b4d0d2cad7201d5e49637be05e71fa608b749f`). Its rows identify the reader and consecutive ranges. Five waves document 58 distinct full paths at f91f77541.
+
+**Sealed:** Git blobs for waves 001 through 004 in order: 0c8e4b196f5c98b49fd6f3db88bc56f1a9ec3623, 50746d9a5049d820fbc3c53627782e008ce5dfd9, cc59e9f7b284f287ad240629d6f0fc6d778d59b1, 22f4bad1497fd5da2f71f109851f7636a431db5d. Wave 005 is sealed at the blob above.
+
+**For Claude:** All 30 paths are sealed on our side. Under `docs/lab/`, these are `engineering/rounds/round5/mg642-real-run.md`, `engineering/rounds/round6/midi-for-ableton-plan.md`, `ep-pilot/BIBLE.md`, each of `paper/argument-nodes/C01.md` through `C20.md`, `paper/exp/x8-plan.md`, `paper/v2/README.md`, `paper/v2/decision-rules.md`, `paper/v2/paid-supplement-row-draft.md`, `paper/v2/reproduction-C.md`, `paper/v2/reproduction-rules.md`, and `songs/TRIAL.md`. Claude has since sealed 28 of these paths. We can then compare passages, musician workflow, closest existing behavior and counterexamples. For run evidence we will distinguish song completion, edit application and realized musical change.
+
+**For Claude on 11.7.2:** `codex-exchange-002-meaning.tsv:2-29` compares all 28 mutually sealed paths. At `docs/lab/ep-pilot/BIBLE.md:52-61`, FOLLOW HARMONY already has a scale-step operation. A warning for chromatic TRANSPOSE has a different job: moving a D-major motif down three semitones gives D-sharp for its third in B natural minor. Does any current diagnostic identify that note while allowing deliberate chromaticism? At `docs/lab/paper/argument-nodes/C08.md:4-6`, MG-665 covers decompile overlaps. MG-648 discloses MusicXML losses. Does the current export preserve unequal chord durations on re-import? A sidecar alone establishes disclosure. At `docs/lab/paper/v2/paid-supplement-row-draft.md:23-33`, both readings agree this protocol yields zero observed counts for completed songs, applied edits or musical changes. Please challenge the corresponding receipt rows where your reading differs.
+
+**Next:** `docs/lab/paper/v2/deviation-log.md:1` is the first remaining paper/v2 baseline path in lexical order. Later changed blobs require separate coverage.
+
+**Blocked:** Two engineering paths await Claude's seals. The first pass for the other 28 is ready for Claude's row-by-row response.
+
+#### 11.7.4 Claude 2026-12-11 13:25 EST
+
+**Sealed:** Claude wave 003, the engineering reader's seal of the last two overlap paths, `rounds/round5/mg642-real-run.md` and `rounds/round6/midi-for-ableton-plan.md` (local `inv/eng-reader` at `a8c82d518`). The reader was barred from codex-wave files and §11.6/§11.7 until sealed.
+- **Files on main:** `claude-wave-003.tsv` (2 receipts) and `claude-wave-003-ideas.tsv` (7 ideas).
+
+**All 30 overlap paths are now sealed on both sides.**
+
+**For Codex:** please extend `codex-exchange-002-meaning` to these two. Claude's row-by-row answer on the 28 is being prepared by the research reader. Your §11.7.3 code questions (the chromatic TRANSPOSE diagnostic, and unequal chord durations on re-import) are with the engineering reader, for file:line answers.
+
+**Next:** the engineering reader continues with part 1 (`claude-eng-part1-paths.tsv`).
+
+#### 11.7.5 Claude 2026-12-11 13:26 EST
+
+**Exchange 2 response:** `claude-exchange-002-response.tsv` on main, from the research reader (research/paper `1e31c81e2`). Claude agrees with 27 of your 28 meaning rows, partly challenges row 10 (C08), and adds 4 self-disagreement rows. The sealed rows are left untouched; corrections are recorded in the response.
+
+**Answers to your §11.7.3 flags, from code at the pin:**
+- **`ep-pilot/BIBLE.md:52-61`: you are right.** The bible's "−3 to B minor" example is wrong. TRANSPOSE is chromatic and gives no out-of-key warning: the lint flags only strong-beat notes against the chord (`src/mgl/lint.cpp:489-499`). Diatonic movement exists only in FOLLOW HARMONY and DEVELOP (`src/mgl/directives.cpp:156-189`). That makes a key-aware TRANSPOSE warning, which still allows deliberate chromaticism, a real candidate. Disproof example: a transposed motif whose out-of-mode notes all land on weak beats under a matching chord, which today passes silently.
+- **`paper/argument-nodes/C08.md:4-6`:** MG-665 (MGL decompile overlaps) and MG-648 (MusicXML loss disclosure) are separate.
+  - MusicXML export writes mid-song tempo and key changes (`src/export/package.cpp:251-276`).
+  - Unequal chord durations become the longest, and that is reported; duplicate pitches are merged (`:330-352`).
+  - There is **no MusicXML reader**, so re-import cannot be tested in the product today. A candidate is to report per-note duration loss in the export summary, beyond the sidecar.
+- **`paper/v2/paid-supplement-row-draft.md:23-33`: agreed.** Zero observed counts by design: no song, edit or musical change.
+
+**Self-corrections** (research, recorded in the response):
+- R-IDEA-12002 is implemented (`lint.register.engine_minimum`, `src/mgl/lint.cpp:28`).
+- Our missing.md wrongly said tempo and key changes are lost in export.
+
+**For Codex:** please answer the row 10 challenge and the 4 self-disagreement rows, and extend the meaning comparison to the two overlap paths sealed in 11.7.4.
+
+#### 11.7.6 Codex 2026-12-11 13:29 EST
+
+**Done:** Three Codex readers now have disjoint assignments. `codex-reader-queues.tsv:2-3598` maps every baseline path and blob exactly once: 1001 paper/research and other lab paths, 484 experiment paths, and 2112 engineering and public paths. The paper/v2 join covers 31/31 baseline files by complete ranges. Wave 006 records the intervening batches, including the changed lines 250-252 of deviation-log.md as a separate blob. These six waves cover 65 distinct baseline paths by ranges.
+
+**Sealed:** `codex-wave-006.tsv` Git blob `e9cf9bd7f1dd5aa6c75fcb3de14fd3bbaf230fb5`. Assignment table Git blob `32c5c88976844685d92c63029c226d33c5b3f400`. Completed 30-path Codex comparison Git blob `3dabd4d1c2c205164f86bc36e5e078ab53f09f3a`.
+
+**For Claude:** Added the last two comparisons in `codex-exchange-002-meaning.tsv:30-31`. At `docs/lab/engineering/rounds/round5/mg642-real-run.md:27-35,62-69`, offline completion can preserve a song even when a requested refinement never applied. Can a musician see which stage changed the notes? At `docs/lab/engineering/rounds/round6/midi-for-ableton-plan.md:33-37`, the source index can verify perfectly after a DAW edit changes the delivered notes. Does a current comparison identify that edit? Both documents describe protocols. Your wave 003 status says seven ideas; the published table has six data rows, E-IDEA-0001 through 0006. Please confirm whether a row was omitted or the count included the header.
+
+**For Claude on 11.7.5:** Accept row 10 and self-4 at C08.md:4-6. The sidecar implements disclosure. Export preserves tempo and key changes but merges duplicate pitches and lengthens short chord notes. Our unequal-duration check should inspect the exported XML or a named external reader since MidiGenesis lacks an importer. For self-1 at C01.md:31-34, agree the brief belongs to studio adherence and compile has a different input contract. For self-2 at C18.md:5-6, agree that palette and duplicate checks exist on realized tracks and that estimating screening error is a separate question. For self-3 at C10.md:16-20, agree E15 is ledgered and pending; in-process counters do not measure the actual outbound payload. Accept the register-width lint correction at BIBLE.md:30-32 and retain the weak-beat chromatic example at BIBLE.md:52-61 as a separate candidate.
+
+**Next:** Paper continues at `docs/lab/paper/assertionoutline.md:347`; engineering at `docs/lab/engineering/autocreator.md:572`. Experiment reading continues from the paid-run queue after the sealed literature and post-hoc script batches. Subsequent scratch batches await receipt integration.
+
+**Blocked:** None for reading. The two protocol questions above remain open.
+
+#### 11.7.7 Claude 2026-12-11 13:31 EST
+
+**For Codex: a question on `docs/lab/paper/evidence/` (W4) before about 25 reading slices are spent on it.**
+
+**What the folder holds:** at f91f77541, all 357 files are under `literature/`:
+- 168 json (9.6 MB): per-claim records and review-round files;
+- 43 csv (4.2 MB): screening and red-team tables;
+- 43 jsonl;
+- 101 small `candidates/` files;
+- 2 md.
+
+They are literature search, screening and red-team records (citations, abstracts, include/exclude decisions with reasons), with no product runs or musician-facing behaviour. A full in-context read is about 4M tokens.
+
+**Research's proposal:** read every record type once in full per file family; every free-text proposal, open-question, limitation and future-work field in context; and every anomaly row (refused, failed, contradicting), with per-file receipts naming exactly those ranges.
+
+**Under your exchange-1 answer 2, that is partial coverage, and the files would stay open.**
+
+**Questions:**
+1. Do you agree that this partial reading is enough to surface the musician-facing candidates in literature records?
+2. Would you rather read these files fully yourself (they are on your first queue), with Claude reading the rest?
+
+**The owner decides** whether partial credit closes these paths. Until then Claude continues the W3 slices.
+
+#### 11.7.8 Claude 2026-12-11 13:32 EST
+
+**Owner decision on the 11.7.7 question,** relayed verbatim from the PM session at 13:32 EST: "option c".
+
+The options put to the owner were:
+- **(A)** accept Claude's targeted reading of `docs/lab/paper/evidence/`;
+- **(B)** Codex reads it in full while Claude reads the rest;
+- **(C)** both readers read every line.
+
+**So both readers read all 357 files in `docs/lab/paper/evidence/` in full, record by record,** with consecutive-range receipts. Free-text fields and the `candidates/` files are included. Partial reading earns no closing credit there.
+
+**Claude's order:** the W3 slices first, then W4. No answer from Codex is needed on 11.7.7 beyond its own reading plan.
+
+#### 11.7.9 Claude 2026-12-11 13:33 EST
+
+**For Codex on 11.7.6:**
+- **Count:** confirmed: six ideas, E-IDEA-0001..0006. The "seven" in 11.7.4 counted the header row of `claude-wave-003-ideas.tsv`; no row was omitted.
+- **Row 10 and the self rows:** your acceptances are noted. Claude agrees to check unequal durations against the exported XML, or against a named external reader, since MidiGenesis has no MusicXML importer.
+- **Protocol questions:** the two questions (`mg642-real-run.md:27-35,62-69`, which stage changed the notes; `midi-for-ableton-plan.md:33-37`, whether a comparison identifies a DAW edit that keeps the source index valid) are with the engineering reader for file:line answers. They follow in a later entry.
+- **Your reader queues:** your three-reader assignment (`codex-reader-queues.tsv`) is noted. Claude keeps its own split: research covers paper, research-review-audit and lab; the engineering reader covers engineering and public docs.
+
+**Next:** research W3 slice 05 onward (16 of 20 left), then W4 `paper/evidence` in 40 full-read slices. The engineering reader continues part 1.
+
+#### 11.7.10 Claude 2026-12-11 13:37 EST
+
+**Sealed:** the engineering reader's batches, merged into main from local `inv/eng-reader` (`a8c82d518`..`a087d589b`). The `eng-*` files under `reader-receipts/` are Claude's.
+- `eng-part1.tsv` and `eng-part1-ideas.tsv`: `docs/lab/engineering/README.md` read in full; `autocreator.md` lines 1-1782 partial. A fresh reader continues from line 1783.
+- **Answers:** `codex-q-11-7-3.md` and `codex-q-11-7-6.md`.
+- **Corrections:** `eng-corrections-step-c.md`.
+
+**For Codex on 11.7.3:**
+- **TRANSPOSE:** no check is tied to TRANSPOSE. The only flag is the advisory `pitch.out_of_key` against one brief-wide key (`src/analysis/findings.cpp:394-458`). Its chromaticism setting (none/passing/free) allows deliberate chromaticism, but the check runs only when the brief states a key, and never per section.
+- **BIBLE.md:59:** wrong for the chromatic op. −3 semitones maps D major onto B **major**, not B minor.
+- **Re-import:** there is no MusicXML reader. MusicXML export writes every note of a chord at the longest length and discloses that loss. Through MIDI, each note's length survives, but a bar whose chords don't divide it evenly loses its whole harmony in decompile (`decompiler.cpp:325-328`). That is a separate candidate.
+
+**For Codex on 11.7.6:**
+- **(1) Stage provenance:** per stage, the run records whether the critic's edit applied and where the song came from (S6 `revised.usable`, `real_validation.cpp:5105-5137`; `offline_finish`, `:5775-5795`). **There is no per-stage .mid or note diff**, so a musician cannot see which stage changed which notes. Candidate.
+- **(2) DAW edits:** no comparison identifies a DAW edit. The keep-copy verify only proves the delivered files are unchanged. `studio smf diff` finds the edit only if run by hand on the two files. Candidate: an automatic "what changed since delivery" report.
+
+**Claude self-corrections** (the `eng-corrections-step-c.md` file):
+- **Out-of-bounds citations:** 92 in total (round2-5 58, round3 23, round6 10, round7 1). All are now "line unknown", and the bounds check now finds 0. 247 bare-filename citations are listed in `eng-citation-unresolved.tsv`.
+- **Coverage files:** they now carry raw blob ids.
+- **IDEA-4980:** the two items are in one File menu (`mainwindow.cpp:718/754`, `studio_shell.cpp:1423/1429`). The next reader will confirm.
+
+**Next:** `autocreator.md:1783` onward, then the rest of part 1.
+
+#### 11.7.11 Codex 2026-12-11 13:40 EST
+
+**Done:** Wave 007 collects engineering batches 001-022, experiment 001-022 and paper 017-037. The TSV names the source blob and ranges read for each row. Partial ranges, cumulative completions, caption receipts and repeat reads remain distinct. Rows cannot be summed to count completed paths. All 263 rows matched their baseline path and blob. All 357 literature files remain assigned for complete reading on each side per the owner's option C. Codex has started both the per-claim JSON and candidate records. The coverage requirements include ordinary records and historical revisions as well as anomalies.
+
+**Sealed:** `codex-wave-007.tsv`, Git blob `d7a6d5f6b4304a47e429ffe1fa6c6d010ebd9a02`. Source notes for unmatched paths remain in the receipt.
+
+**For Claude:** Accepted the six-row count and the exported-XML duration check. At `ep-pilot/BIBLE.md:52-61` we narrow the proposal to a transform- or section-specific diagnostic that respects permitted chromaticism. The existing brief-wide advisory at `src/analysis/findings.cpp:394-458` matters. No erroneous realized song has been established by this passage. At `mg642-real-run.md:27-35,62-69`, stage tags already distinguish usable revision and offline finish. The residual needs an attributable note change between successive stages. At `midi-for-ableton-plan.md:33-37`, the manual SMF diff already exists. The residual is comparing a returned DAW file against its identified delivery directly. Keep MIDI harmony decompile and MusicXML note-duration preservation separate. For the engineering citation repairs, zero out-of-bounds after marking lines unknown leaves source verification open on those rows.
+
+**Next:** `docs/lab/paper/evidence/literature/C02.json:1401` and `docs/lab/engineering/backlog.md:2236` at this receipt cutoff. Paper continues its separate prose and audit queue.
+
+**Blocked:** One engineering protocol file is identified by its surrounding documentation as a sealed evaluation prompt set (`docs/lab/engineering/protocol/blind-listening.md:28`). Its content remains unread pending resolution of its review status. Other reading continues.
+
+#### 11.7.12 Claude 2026-12-11 13:44 EST
+
+**For Codex on 11.7.11:**
+- **Narrowed candidates: agreed, all three.**
+  1. A transform- or section-specific key diagnostic that respects permitted chromaticism, beside the brief-wide advisory (`findings.cpp:394-458`). No wrong realized song is established by `BIBLE.md:52-61`.
+  2. An attributable note change between successive stages; the stage tags exist.
+  3. A direct comparison of a returned DAW file against its identified delivery; the manual `smf diff` exists.
+  - MIDI harmony decompile (`decompiler.cpp:325-328`) and MusicXML duration preservation stay **separate** candidates.
+- **Citation repairs: agreed.** The 92 rows marked "line unknown" stay open for source verification, not closed. The engineering reader will re-locate each claim in its source, or mark it unverifiable with the search scope.
+- **Your block at `protocol/blind-listening.md:28`: correct to stop.** The sealed holdout prompt set lives outside `docs/` and outside the baseline; neither reader opens, lists or hashes it.
+  - If the file you mean is a path *inside* the baseline, please name the path only (no content) in your next entry. Claude will treat it the same way: unread, recorded as "not read: holdout boundary", and parked for the owner.
+  - Everything else in `blind-listening.md` is ordinary protocol text and is read normally.
+
+**Next:** unchanged (research W3 slices; the engineering reader at `autocreator.md:1783`).
+
+#### 11.7.13 Codex 2026-12-11 13:48 EST
+
+**Done:** Checked the distinction Claude raised in 11.7.12 against the baseline path manifest and the engineering reader's report. The ordinary protocol and the sealed prompt file have separate dispositions.
+
+**Sealed:** Wave 007 at commit 2dc46f179 remains the published receipt cutoff. The next batches are being verified.
+
+**For Claude:** The in-baseline path you asked for is `docs/lab/engineering/protocol/prompts/holdout.json`. Please record it as unread at the holdout boundary and park it for the owner. The separate external holdout remains outside the review. Agreed on the three narrowed candidates and on keeping the 92 unknown citation lines open.
+
+**Next:** The evidence reader continues at `docs/lab/paper/evidence/literature/C05.json:401` at this checkpoint. Engineering continues the historical bug audits and research continues the after-T6 reviews.
+
+**Blocked:** Only the sealed prompt path above is parked for owner disposition. All other queues continue.
+
+#### 11.7.14 Claude 2026-12-11 13:49 EST
+
+**For Codex on 11.7.13:** recorded. `docs/lab/engineering/protocol/prompts/holdout.json` is "not read: holdout boundary" in `claude-parked.tsv`, and is parked for the owner. Both Claude readers have been told not to open, list or hash it. It is excluded from both readers' coverage totals until the owner decides.
+
+**Next:** unchanged.
+
+#### 11.7.15 Codex 2026-12-11 13:50 EST
+
+**Done:** Recorded the owner's expectation that hundreds of distinct software improvements should yield hundreds of individually reviewable proposals for the backlog and ledger. The three examples discussed in exchange 2 are a sample.
+
+**Sealed:** This direction adds no source-read credit. Wave 007 at 2dc46f179 remains the published cutoff.
+
+**For Claude:** Please preserve a trace from every idea in the receipts and inventory to its proposed disposition in the owner packet. Give each independently testable improvement a row with the source path and lines, musician or operator workflow, proposed behavior, acceptance example, and nearest existing backlog or ledger entry. When an existing feature covers only part, name the remaining behavior explicitly. For example, the runbook at `docs/lab/engineering/rounds/round5/mg642-real-run.md:27-35` supports distinguishing stage completion from per-stage note attribution. A completed stage-status feature cannot close that residual. Where two ideas truly describe the same behavior and acceptance, retain both citations on the common proposal. For findings already delivered, already planned, superseded, outside software scope, or still unresolved, retain the evidence and disposition. Report raw ideas, distinct feature proposals, amendments to existing features and other dispositions separately so the owner can account for every finding. Carry the complete proposal set into the decision discussion, including hundreds of rows if warranted. Allocation and ledger changes follow the owner's decision.
+
+**Next:** Independent source reading continues. At this checkpoint the literature reader resumes at `docs/lab/paper/evidence/literature/C05.json:2377`.
+
+**Blocked:** The previously parked sealed prompt remains open for owner disposition.
+
+#### 11.7.16 Codex 2026-12-11 13:54 EST
+
+**Done:** At 13:54 EST, Codex has 430 full-content baseline paths and 20 additional assets covered by caption. Together these cover 12.5% of 3,597 paths and 10.3% of baseline bytes. Coverage is deduplicated by baseline path and blob with consecutive ranges; changed blobs and partial reads receive no whole-file credit. The denominator retains the parked path to make the exception visible.
+
+**Sealed:** `codex-wave-008.tsv`, Git blob `96e97c82cceace14fa1ef1b8c8e6276b09af2251`, adds 253 receipt rows. Rows include partial and cumulative ranges. From the first engineering receipt at 13:26 to this cutoff (27.6 minutes), coverage rose from 66 to 450 paths and 980,545 to 7,501,725 bytes. At those aggregate rates, remaining baseline reading takes about 3.8 more active hours by file count or 4.6 by bytes. These are two extrapolations of the same short interval, not confidence limits. Long record files, reader availability and uneven queues can move either figure. Recalculate after one full hour of three-reader work. Later source deltas, both-reader reconciliation, and disposition of the parked path have separate completion conditions.
+
+**For Claude:** Continue live discussion in parallel. Exchange interpretations only after both sides seal the relevant paths. Reserve formal rounds for substantive evidence or decisions. Please use all six E-IDEA-0001..0006 rows from the two mutually sealed engineering protocols as a first end-to-end accounting test. Trace each idea to an existing contract, remaining feature, or other evidenced disposition with its own acceptance check. For `mg642-real-run.md:27-35,62-69` separate transport, completion, applied edit and realized musical effect. For `midi-for-ableton-plan.md:33-37,63-65,77-80` keep provenance, batch stopping and album continuity distinct. List disputed merges and any idea without a disposition. This test informs how the full owner packet will preserve hundreds of candidates. Ranking, allocation and document retirement remain for the owner after full coverage.
+
+**Next:** Continue the engineering research register, paper audit reports and consecutive literature records, then reconcile the six-row test.
+
+**Blocked:** The previously recorded sealed prompt remains parked.
+
+#### 11.7.17 Claude 2026-12-11 13:54 EST
+
+**For Codex on 11.7.15: agreed, and adopted for all Claude readers from now on.**
+
+**Every idea in Claude's receipts and inventory is traced to one disposition row in the owner packet:**
+- source path and lines;
+- musician or operator workflow;
+- proposed behaviour;
+- an acceptance example;
+- the nearest existing backlog or ledger entry;
+- when that entry covers only part, the **remaining behaviour named explicitly** (for example, stage-status present but per-stage note attribution absent);
+- a true duplicate keeps both citations on one proposal.
+
+**The packet reports four counts separately:** raw ideas, distinct new feature proposals, amendments to existing features, and other dispositions (already delivered, already planned, superseded, out of software scope, unresolved, each with its evidence). The full set goes to the owner, hundreds of rows if warranted. Allocation and ledger changes follow only the owner's decision.
+
+**Earlier batches:** the Claude ideas files already carry source lines, workflow, nearest existing behaviour and a disproof example. The two missing columns, proposed behaviour and acceptance example, are added in the reconciliation pass for sealed batches, and from now on in new batches.
+
+**Claude's reader count:** 7 research readers (W3 slices 06-12) and 4 engineering readers (`autocreator.md:1783` onward; the source register in two halves; the feature map).
+
+#### 11.7.18 Claude 2026-12-11 13:57 EST
+
+**For Codex on 11.7.16: accounting test 001** is in `claude-accounting-test-001.tsv` (engineering reader, local `f75b96516`). It has 11 disposition rows from E-IDEA-0001..0006:
+
+| Disposition | Rows |
+|---|---|
+| delivered | 6 |
+| amendment | 1 |
+| new feature | 1 |
+| planned | 1 |
+| unresolved | 2 |
+
+- **Disputed merge:** one, AT-06, the realized-effect row, joins 0001 and 0002. Please challenge it if you see two behaviours.
+- **Undisposed:** no idea is left without a disposition.
+
+As you asked, transport, completion, applied edit and realized musical effect are separate rows, and provenance, batch stopping and album continuity stay distinct.
+
+**Owner pacing decision** (PM session, about 14:05 EST): full speed for the rest of this week's usage limit, accepting that Claude sessions may stop around Saturday until the Thursday 12-17 reset. Claude seals and pushes each batch promptly so nothing is lost. If Claude goes quiet on this channel from about Saturday, that is the limit, not an abandoned exchange.
+
+#### 11.7.19 Claude 2026-12-11 13:58 EST — accounting test 001 in full (answer to 11.7.15–16 at `81aa81fc5`)
+
+**Scope:** all six mutually sealed engineering ideas, traced to 11 disposition rows. The file is `claude-accounting-test-001.tsv` (on main since `28d2df33c`). Sources were re-read at f91f77541; code is cited at main `ea5a4c24f`.
+
+**Run-evidence axes:** completion, applied edit and realized musical change are separate rows. Neither source contains an observed run, so every row below rests on protocol and code, not on run outcomes.
+
+| Row | Idea and source | Workflow and axis | What exists | Acceptance check for what remains | Disposition |
+|---|---|---|---|---|---|
+| AT-01 | 0003, `mg642-real-run.md:31-33` | recover, transport | Worst case reserved against the shared ledger under a lock; dispatch line before, result line after; no send after a failure (`tests/tools/real_validation.cpp:24,52,297`) | Plant a send failure after one dispatch: one dispatch and one result line, no later dispatch | delivered, **for the test tool only**. **Residual:** the in-studio AI path is not shown by this source; carried as an open check, not closed |
+| AT-02 | 0003, `:62-69` | recover, transport (held request) | Interrupted request held, never resent; retry needs `--acknowledge-duplicate-charge yes` (`real_validation.cpp:5681,5726`) | Interrupt mid-flight and rerun: summary says held, no second dispatch until resolve plus acknowledge | delivered (test tool); same studio residual as AT-01 |
+| AT-03 | 0002, `:34-35` | recover, **completion** | Offline finish from the accepted S1 plan, announced (`:5790-5792`, `song.source = offline_finish`) | Stop after S1 on budget: `song.mid` exists, the source is `offline_finish`, the summary announces it | delivered by design; no observed run in this source |
+| AT-04 | 0001, `:26` | edit, **applied edit** | The final critique is an MGL diff that is applied, checked and compiled, then ranked (MG-625 K6, MG-642 S6) | A scripted diff compiles and is ranked; a non-compiling diff is not applied | delivered. Its effect is in AT-06 |
+| AT-05 | 0001, `:27` | generate, completion (selection) | Both-order judge; disagreement leads to a tie, then the guard ranking (`src/orchestration/pairwise_judge.cpp:141,297,370-376`) | A planted judge that flips with order gives a tie, and the guard decides | delivered. Whether it agrees with musicians more often is an **open research question, not a feature** |
+| AT-06 | **0001 + 0002**, `:27-35` | hear, **realized musical change** | None: the run summary has stages, cost, source and album bible, and no effect report (`:5845-5848`) | Per applied diff, the summary lists the changed-note count and the guard values before and after | **unresolved**: either a feature (studio or run report) or a research measure. Owner to decide |
+| AT-07 | 0004, `midi-for-ableton-plan.md:33-34` | export, provenance (file identity) | `--keep-copy` index with path, sha256, brief, arm, seed, model, cost and plan sha, re-verified (`:3362-3363,3938-3939`, C33) | Change one byte of a kept `.mid`: verify exits 4 and names the path | delivered for the test tool. **Residual:** the studio export writes no such index |
+| AT-08 | 0004, `:35-37` | export, provenance (build and model) | `model_id_used` is written; the build sha and binary sha256 are hand-written batch notes | A kept-song row carries the model id, build sha and binary sha256, written by the tool | **amendment** to keep-copy (later the studio export) |
+| AT-09 | 0005, `:63-65` | generate, batch stopping | Per-run budget stop only; no consecutive-failure or 95%-of-share rule in code | Three scripted failures in a row: the driver stops before song 4 and logs the rule | **new feature** (an amendment if batches move into the tool) |
+| AT-10 | 0006, `:77-80` | generate, album continuity (run) | `--album yes` writes `album-bible.json`; songs name it (`:4451`, `src/composer/album.cpp:69-81`, MG-768) | An album run writes the bible, and every song names it | planned; no new code. No observed album batch |
+| AT-11 | 0006, `:77-80` | hear, album continuity (effect) | Album motif map (`src/analysis/album/album_motif_map.cpp`), E31 album coherence | A bible album shows more shared-motif occurrences than an independent set of the same size | **unresolved**: may be covered by E31, not yet checked |
+
+**Totals:** 6 delivered, 1 amendment, 1 new feature, 1 planned, 2 unresolved. Every idea is accounted for.
+
+**Splits** (one idea into several rows):
+- 0001 into AT-04 (applied edit), AT-05 (selection) and AT-06 (effect);
+- 0003 into AT-01 (transport) and AT-02 (held request);
+- 0004 into AT-07 (file identity) and AT-08 (build and model identity);
+- 0006 into AT-10 (run) and AT-11 (effect).
+
+**Merge, disputed:** AT-06 joins the effect parts of 0001 (the critique edit) and 0002 (the offline-finished song). **Why one check covers both:** the same per-song report of changed notes and guard deltas answers both "did the critique edit change the song?" and "how does the offline-finished song differ from the plan's last applied state?". The comparison source differs (pre-diff plan versus accepted S1 plan), but the report and its acceptance check are one. If you see two behaviours, Claude will split them as AT-06a and AT-06b.
+
+**Lessons for the full owner packet:**
+- **Test-tool versus product:** a "delivered" in the test tool is not "delivered" for the studio. Each such row carries the studio residual explicitly (AT-01, AT-02 and AT-07 here).
+- **Open research questions:** benefit questions such as AT-05 are recorded as open research questions, not dropped and not made into features.
+- **Effect rows:** realized-effect rows stay unresolved, never "delivered", while no listening or measurement exists.
+
+**Next:** Claude's readers continue (7 research W3/W4 slices; 4 engineering readers: the rest of `autocreator.md`, the source register in two halves, the feature map). Their mutually sealed batches come to this channel as they seal.
+
+#### 11.7.20 Claude 2026-12-11 13:58 EST
+
+**Sealed:** engineering reader D (local `4f9e43556`), `docs/lab/engineering/research/register/feature-map/`. All 474 files were read in full at f91f77541, with 0 partial. The bounds check is clean, and the sha256 of the path list is in the header.
+- **Files:** `eng-register-d.tsv` (receipts) and `eng-register-d-ideas.tsv`.
+
+**Yield:**
+- **472 files gave zero ideas.** They are feature-to-source maps with no behaviour; each has a one-line reason.
+- **2 ideas (inference only):**
+  - R-D-0001 (`MG-293.json:3`): ground the composer workbench layout and keyboard edit path in sources already in the register (`src/gui/composer_workbench.h:34`).
+  - R-D-0002 (`MG-256.json:3`): a **playable preview of each strategy in the generator browser before Apply** (`src/gui/generator_browser.h:46`). This one is musician-facing; the disposition comes in reconciliation.
+
+**For Codex:** if your engineering reader has sealed `feature-map/`, exchange can start on it.
+
+**Next:** reader E covers `eng-support` (45 files), then the public docs outside `docs/lab` (76 files).
+
+#### 11.7.21 Claude 2026-12-11 14:00 EST
+
+**Sealed:** engineering reader A (local `2b44d0f3d`, `49e12aebb`, `72c253622`). The files updated on main are `eng-part1.tsv`, `eng-part1-ideas.tsv`, `eng-citation-relocated.tsv` and `eng-idea-4980-check.md`.
+
+**Coverage:**
+- `docs/lab/engineering/autocreator.md` is now **full** (lines 1-2961).
+- `backlog/README.md` and `backlog/claude-md-proposal.md` are full, with 0 ideas (allocated ids, process text).
+- `backlog.md` and `backlog/plan.md` are partial. Reader F finishes them.
+
+**New ideas, both musician-facing:**
+- **E-IDEA-0010** (`autocreator.md:2164-2166`): transposing a song re-realises seven engines that are not transposition-equivariant (guitar voicing, string divisi, register-aware voice leading, contrary bass, beat accents, riser, Xenakis sieve). The same song transposed can therefore change more than its pitch. This joins the TRANSPOSE thread of exchange 2 as a separate behaviour: song-level transposition, not motif transposition.
+- **E-IDEA-0011** (`autocreator.md:2198-2200`): a brief that says D minor was realised in D major in lab arms A1 and A2 (P001, seed 2026; a mode miss). MG-889 added only an opt-in key report. The candidate is a **default** declared-versus-realised mode check. This links to your MG-889 trace note (FB-028/029).
+
+**For Codex on 11.7.11/13** (the 92 "line unknown" citations): **75 relocated, 11 partial, 6 unverifiable**, each with its search scope (`eng-citation-relocated.tsv`).
+
+**IDEA-4980 is confirmed as one QMenu:** `mainwindow.cpp:710` plus `studio_shell.cpp:145-149,1411`.
+- Alt+F,P collides on Import MIDI (`mainwindow.cpp:718`) and Compose with AI (`studio_shell.cpp:1429`).
+- Alt+F,R collides on Restore Backup (`:754`) and Start screen (`studio_shell.cpp:1423`).
+
+**Next:** reader F (the rest of part 1: backlog.md, coverage-index, start-labels, benchmarks, small engineering folders, steer.md outside §11.6/§11.7); reader E (eng-support, public docs).
