@@ -67,6 +67,11 @@ combined (CLAUDE.md slot rule C). Without `-DPOOL` a command takes a build token
 runs). `-DPOOL=test` is the separate pool for `ctest` runs (`test-1..3.lock`, 2 while a gate runs,
 `MG_TEST_TOKEN_GATE_SLOTS` overrides), so test tails no longer hold builds back.
 
+Quick pool (owner 2026-12-10 ~20:00 EST, lead session, "Yes, add it"): `-DPOOL=quick` takes one of 2 tokens
+(`quick-1..2.lock`) for short targeted ctest runs, such as agent feature tests and research's governance/docs checks.
+A gate does not reduce it. The wrapper stops the command after 900 s of wall time (`-DQUICK_LIMIT` may lower that)
+and exits 124, so long runs belong in `-DPOOL=test`.
+
 ## State at 2026-12-08 ~6 PM EST
 
 - Current work shape (owner 2026-12-08): the lead sweep and the MG-979..982 sweep skip builds and tests until
