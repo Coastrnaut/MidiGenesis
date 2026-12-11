@@ -12,6 +12,15 @@ credential files. Acceptance: with a planted API-key variable the backend refuse
 launches and logs the auth mode. Sources: research amendment v2 (research/paper f663de224) section 3 (auth preflight:
 ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN and apiKeyHelper unset; log "auth: subscription"), gap analysis feature A5.
 
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: Which environment does the preflight check: the one MidiGenesis runs in, or the filtered one given to the child? → A: Both inputs that could reach the child before filtering: the parent environment (the invoker's environment source) and the caller's extra variables. The child filter of MG-1206 stays as a second guard.
+- Q: Should the preflight run once per lane or before every cell? → A: Before every cell, inside the invoker, so no run can start without it; the executable hash is cached by path, size and modification time so repeated cells do not re-read an unchanged file.
+- Q: Does a refused preflight count as a failed cell? → A: No; it is a refusal before start (the cell is not started, no record of a run, nothing resent), reported by the lane; it never switches key or backend (Q4).
+- Q: Where do the auth mode and the binary hash appear when the provider configuration leaves them empty? → A: The invoker returns them with every run result, and the cell record uses the run's values whenever the configuration's are empty.
+
 ## Background
 
 Claude Code chooses how it authenticates by itself. When an Anthropic API key or token variable, a third-party cloud
@@ -95,13 +104,13 @@ is never started.
 
 ### Functional Requirements
 
-- **FR-001**: The preflight MUST take the environment as name/value pairs and list every API-key variable by name
+- **FR-001**: The preflight MUST take the parent environment and the caller's extra variables as name/value pairs and list every API-key variable by name
   (sorted, without case-sensitive duplicates), never reading or returning values.
 - **FR-002**: When any API-key variable is present, the preflight MUST fail with `cli.api_key_env` (policy refused)
   naming the variables; the invoker MUST run the preflight first and start nothing on failure.
 - **FR-003**: When none is present, the preflight MUST return auth mode `subscription (no API-key variables set)`.
-- **FR-004**: The preflight MUST compute the SHA-256 of the executable file and fail with `cli.binary_unreadable` when it
-  cannot be read.
+- **FR-004**: The preflight MUST compute the SHA-256 of the executable file (cached by path, size and modification time)
+  and fail with `cli.binary_unreadable` when it cannot be read.
 - **FR-005**: The preflight MUST produce the preflight log line (format in Names) and the invoker MUST return it with the
   run result; the line holds no variable value.
 - **FR-006**: The auth mode, CLI version and binary hash MUST be available to the CLI provider configuration so every
