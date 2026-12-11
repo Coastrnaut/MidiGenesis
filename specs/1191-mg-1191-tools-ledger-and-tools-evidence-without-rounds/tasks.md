@@ -8,7 +8,7 @@ Builds and tests run through the build and test tokens at below-normal priority 
 ## Phase 1: Setup (before captures)
 
 - [ ] T001 Build Release once and write the before captures into `evidence/`: `ctest-before.txt` (sorted test names from `ctest --preset windows-msvc-release -N`), `validate-before.txt` (stdout, stderr and exit code of `mg_ledger validate`), `help-before.txt` (usage of `mg_ledger` with no arguments and of `round`, `amend-round6`, `extend`), `summary-before.txt` (`mg_repo_check round-wording --summary`)
-- [ ] T002 Write `evidence/bind-before.txt`: for every feature id in `.autonomy/ledger.json`, the plan file and first row line the bind lookup finds (read-only lookup mode, no scaffold written; the id list is the ledger order)
+- [ ] T002 Write `evidence/bind-before.txt`: for every feature id in `.autonomy/ledger.json`, the plan file and first row line the bind lookup finds; run `mg_ledger --root <temporary copy> bind` against a temporary copy of the repository files the lookup reads, so no scaffold or started.json lands in this checkout (the id list is the ledger order)
 - [ ] T003 Write `evidence/reports-before/`: `mg_ledger evidence` and `mg_ledger owner-review` written to a temporary output folder (never over the committed pages)
 
 ## Phase 2: Foundational
