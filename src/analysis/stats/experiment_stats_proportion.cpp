@@ -1,7 +1,8 @@
 // MG-900: the proportion part of scripts/experiments/stats.py, statement by statement (specs/900-*/research.md):
 // wilson, clopper_pearson, binomial_exact with _tails, rule_of_three, mcnemar_exact, fisher_exact, risk_difference,
-// paired_risk_difference, mcnemar_odds_ratio, power_binomial_less and binomial_mde. Python integers go through PyInt
-// (experiment_stats_int.cpp); float ** int through pymath::pow as CPython float_pow; sums over floats as CPython sum.
+// paired_risk_difference (method 8), paired_risk_difference_m10 (method 10, MG-1129), mcnemar_odds_ratio,
+// power_binomial_less and binomial_mde. Python integers go through PyInt (experiment_stats_int.cpp); float ** int
+// through pymath::pow as CPython float_pow; sums over floats as CPython sum.
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -220,8 +221,12 @@ Json riskDifference(std::int64_t k1, std::int64_t n1, std::int64_t k2, std::int6
     return effectRow("risk_difference", d, lo, hi, method, n1 + n2, n1 + n2, 0, level, extra);
 }
 
-Json pairedRiskDifference(std::int64_t a, std::int64_t b, std::int64_t c, std::int64_t d, double level) {
-    const std::string method = "newcombe_paired_score";
+namespace {
+// Newcombe 1998 (Stat Med 17:2635-2650, p. 2639) paired score interval. corrected = false is method 8 (plain phi,
+// stats.py paired_risk_difference, id newcombe_paired_score); corrected = true is method 10 (phi numerator
+// max(ad - bc - n/2, 0) when ad > bc, stats.py paired_risk_difference_m10). MG-1129.
+Json newcombePaired(std::int64_t a, std::int64_t b, std::int64_t c, std::int64_t d, double level, bool corrected) {
+    const std::string method = corrected ? "newcombe_paired_score_m10" : "newcombe_paired_score";
     const std::int64_t n = a + b + c + d;
     if (n <= 0) {
         Json extra = Json::object();
@@ -234,7 +239,9 @@ Json pairedRiskDifference(std::int64_t a, std::int64_t b, std::int64_t c, std::i
     const auto [l1, u1] = wilson(a + b, n, z);
     const auto [l2, u2] = wilson(a + c, n, z);
     const double den = static_cast<double>(a + b) * static_cast<double>(c + d) * static_cast<double>(a + c) * static_cast<double>(b + d);
-    const double phi = den > 0 ? static_cast<double>(a * d - b * c) / pymath::sqrt(den) : 0.0;
+    double num = static_cast<double>(a * d - b * c);
+    if (corrected && num > 0) num = pyMax(num - nf / 2, 0.0);
+    const double phi = den > 0 ? num / pymath::sqrt(den) : 0.0;
     const double diff = p1 - p2;
     const double dl1 = p1 - l1, du1 = u1 - p1, dl2 = p2 - l2, du2 = u2 - p2;
     const double lo = diff - pymath::sqrt(pyMax(0.0, powInt(dl1, 2) - 2 * phi * dl1 * du2 + powInt(du2, 2)));
@@ -243,6 +250,15 @@ Json pairedRiskDifference(std::int64_t a, std::int64_t b, std::int64_t c, std::i
     extra["phi"] = phi;
     extra["discordant"] = b + c;
     return effectRow("paired_risk_difference", diff, pyMax(-1.0, lo), pyMin(1.0, hi), method, n, n, 0, level, extra);
+}
+}  // namespace
+
+Json pairedRiskDifference(std::int64_t a, std::int64_t b, std::int64_t c, std::int64_t d, double level) {
+    return newcombePaired(a, b, c, d, level, false);
+}
+
+Json pairedRiskDifferenceM10(std::int64_t a, std::int64_t b, std::int64_t c, std::int64_t d, double level) {
+    return newcombePaired(a, b, c, d, level, true);
 }
 
 Json mcnemarOddsRatio(std::int64_t b, std::int64_t c, double level) {
