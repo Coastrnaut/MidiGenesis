@@ -37,8 +37,9 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   A: A read-only `independence` step of the MG-1172 docs command (`python -I manual/_env/docs.py independence`). It
   reads the files on a plain scan list (`manual/_env/independence-scan.txt`: every `CMakeLists.txt` and `*.cmake`,
   `CMakePresets.json`, the three product workflows, `cmake/gate.cmake`, and everything under `src/`, `tools/` and
-  `tests/`) and fails on any line that contains one of the plain words listed in `manual/_env/independence-words.txt`
-  (`manual/`, `manual\`, `docs.py`, `docs-ci`). The only allowed mentions are the product workflows' ignored-path line
+  `tests/`). It splits each line into pieces at spaces, quotes, brackets, commas, semicolons and equals signs, and
+  fails on a piece that starts with `manual/` or `manual\`, or contains `}/manual/`, `_env/docs.py` or `docs-ci` (the
+  plain rules of `manual/_env/independence-words.txt`). The only allowed mentions are the product workflows' ignored-path line
   for `manual/**`, each named with its file and reason in `manual/_env/independence-allowed.txt`. No regular
   expressions.
 - Q: What is on the input allowlist? → A: The plain list `manual/_env/inputs.txt`: `manual/`, `specs/` (read in place),
@@ -142,6 +143,9 @@ the three measures and the budget verdict.
   either way.
 - A change that touches only product files: the docs job still runs its independence check when a product build file,
   preset, product workflow or the gate script changes.
+- Lookalike words in product files are not findings: a comment such as `named/manual/bad` (a piece that does not
+  start with `manual/`) or a file name such as `check_claims_docs.py` (no `_env/docs.py`) passes; both occur in the
+  tree today.
 - The network link audit (external links) runs as a separate, non-required job and never blocks the required docs job.
 - The job never reruns or schedules product CI and never downloads product build artifacts except approved test and
   manifest artifacts named by an exact run (MG-1174).
