@@ -33,4 +33,4 @@
 
 - Product-facing names (CLI commands, label values, record fields, test names) are not implementation details (CLAUDE.md
   Spec Kit rule).
-- Validated in one pass after specify; no clarification markers. Re-checked after clarify (16/16).
+- Validated in one pass after specify; no clarification markers. Re-checked after clarify (16/16) and again after the research RP-222 gap additions FR-011..FR-015 (16/16).
