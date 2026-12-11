@@ -2,7 +2,10 @@
 
 Header `include/midigenesis/ai/budget_journal.h`, namespace `mg::ai`. Every call returns `mg::Status` or
 `mg::Result<T>`; it never throws. Every mutating call takes the journal lock (30 s bound), replays the file, checks,
-appends one line and flushes it to the device before returning success; on any failure nothing is appended.
+appends one line and flushes it to the device before returning success. A refused check appends nothing. After an I/O
+failure the caller sends nothing, and what is on disk is counted on the safe side: a failed open or write leaves no line,
+a short write leaves a partial line that is quarantined (its readable amount counted as held), and a failed flush may
+leave the complete line, which then stays counted as reserved (never under-counted) until it is settled or released.
 
 | call | success | failures |
 |---|---|---|

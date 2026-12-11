@@ -199,7 +199,11 @@ void caseWriteFaults() {
         CHECK(again.ok());
         if (!again) continue;
         auto ro = readOut(again.value());
-        CHECK(ro.pots["p"].reserved == 0);  // nothing counted from the failed append
+        // Nothing is under-counted: a failed flush may leave the whole line (counted as reserved), a short write a
+        // quarantined partial line (its amount counted as held); open, write and disk-full leave nothing.
+        if (fault == F::Flush) CHECK(ro.pots["p"].reserved == 100 && ro.pots["p"].held == 0);
+        else if (fault == F::ShortWrite) CHECK(ro.pots["p"].reserved == 0 && ro.pots["p"].held == 100);
+        else CHECK(ro.pots["p"].reserved == 0 && ro.pots["p"].held == 0);
         if (fault == F::ShortWrite) {
             CHECK(again.value().quarantinedAtOpen() == 1);  // the half line is quarantined, never skipped
             fs::path q = p;

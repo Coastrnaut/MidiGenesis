@@ -204,8 +204,9 @@ its skip code, never counted as passed, unless `MG1134_LOCAL_QUALIFY=1` is set a
 - **FR-007**: A failure to write the kept song MUST set `final.song_kept` false, `generation.error` to
   `real.song_not_kept` and exit 3; it never deletes or rewrites another file in the songs folder.
 - **FR-008**: The qualification tests MUST run both variants on the mock adapter every time, and on local Qwen only over
-  a loopback address with `--provider local`; when no loopback server answers, the local test exits with its CTest skip
-  code and is never reported as passed. No qualification run reads a key file or sends to a paid provider.
+  a loopback address with `--provider local`, and only when the operator sets `MG1134_LOCAL_QUALIFY=1`; without that
+  variable, or when no loopback server answers, the local test exits with its CTest skip code (77) and is never reported
+  as passed. No qualification run reads a key file or sends to a paid provider.
 - **FR-008a**: The test-only kill hook (`--kill-send N --kill-ms M`) MUST be accepted by fullsong only with `--mock yes`
   (exit 2 otherwise); qualification runs are two windows (`--windows keys:` with the reference form's first two keys),
   `--repairs 1`, `--critique 0`, per variant, and a local qualification passes on FR-001..FR-007 alone, whatever
