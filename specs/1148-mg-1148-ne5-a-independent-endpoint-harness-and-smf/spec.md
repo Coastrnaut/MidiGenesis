@@ -18,6 +18,21 @@ byte fixtures and error offsets), MG-1038 (product/oracle overlap compare), MG-1
 ("checker links no mg_core product code"). MG-1149 (NE5' b: lineage, wire receipts, instrument-error classes, frozen
 version) builds on this harness.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: When does a declared window count as "missing" in the exported SMF? → A: When no exported note has its on tick
+  inside the window's half-open tick range [start, end), computed from the window list in the run records and the SMF
+  division; a window list that is absent or unreadable fails the song as "missing record" (fail-closed).
+- Q: Which tracks can make a song fail as "empty track"? → A: Only tracks named in the song's role map; a track with no
+  note events that is not in the role map (for example a tempo or meta-only track) is ignored and listed in the report.
+- Q: What form does the multiset report take? → A: Two files per song: a tab-separated multiset file (one line per
+  distinct canonical event followed by its count, header line with the endpoint hash) and a small JSON report with the
+  endpoint hash, input sha256 values, failures and a pass/fail verdict; neither file is ever overwritten.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the research lead, who decides Q10 for each initiated song from raw records with a checker that shares no
@@ -98,10 +113,14 @@ hand-written expected multiset byte for byte; planted missing-window and empty-t
 - **FR-004**: NE5' MUST parse the exported SMF with the independent oracle parser and build the multiset of canonical
   events (role, channel, track, on tick, off tick, pitch, velocity) with multiplicity, using raw ticks and the SMF
   header division (no quantisation).
-- **FR-005**: The multiset output MUST be deterministic: a stable sort order over all tuple fields, one line per event
-  with its multiplicity, and byte-equal output for byte-equal inputs.
-- **FR-006**: NE5' MUST fail a song with a named reason when a declared window has no exported note ("missing window"),
-  when a role-mapped track has no notes ("empty track"), when a note is unclosed or a note-off unmatched, when a
+- **FR-005**: The multiset output MUST be deterministic: a tab-separated file with a header line carrying the endpoint
+  hash, then one line per distinct canonical event (stable sort over all tuple fields) followed by its count, and
+  byte-equal output for byte-equal inputs. A JSON report beside it MUST record the endpoint hash, the sha256 of every
+  input, the failures found and the verdict.
+- **FR-006**: NE5' MUST fail a song with a named reason when no exported note has its on tick inside a declared
+  window's tick range [start, end) ("missing window"), when the window list is absent or unreadable ("missing record"),
+  when a track named in the role map has no note events ("empty track"; tracks outside the role map are ignored and
+  listed), when a note is unclosed or a note-off unmatched, when a
   track's role is unmapped, or when the oracle refuses the file (with its byte offset).
 - **FR-007**: `ne5.independent_multiset` MUST compare the multiset output on hand-typed fixtures with hand-written
   expected multisets byte for byte, and MUST include the planted missing-window, empty-track and corrupt-file cases.
