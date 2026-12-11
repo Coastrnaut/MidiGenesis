@@ -23,6 +23,22 @@ Answers to research's questions, recorded here so research can cite them:
 - E4: the S5a stage's maximum output tokens in the released runner settings is 4096 (the S5a row of the default song
   stages).
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: What is "one song file"? → A: one MGL plan file (`.mgl`). The facts come from compiling and measuring it offline
+  the way the runner's S3 and S4 stages do (seed 1 unless `--seed` is given); the plan text sent is the file's text.
+- Q: Where do the commands live? → A: in the studio command line as `studio critique facts` and `studio critique s5a`,
+  the existing critique command family; `s5a` is the only studio command that accepts `local:qwen`.
+- Q: How is consent given for a loopback call? → A: the existing local-provider consent record; without it the command
+  refuses (exit code of `studio.consent.required`); there is no prompt in the command line.
+- Q: What are the default limits? → A: 4096 output tokens, 300 seconds, 0 USD cost cap (local), one request per run.
+- Q: Which endpoint is used? → A: the configured LM Studio base URL; default `http://127.0.0.1:1234`; host must be
+  127.0.0.1, ::1 or localhost after resolution, and redirects are refused.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Print the S5a facts for one song (Priority: P1)
@@ -77,21 +93,22 @@ runner's S5a text byte for byte, the hashes match the files, and no other host i
 
 ### Functional Requirements
 
-- **FR-001**: A released facts command MUST print, for one song file, the S5a fact lines exactly as the runner's facts
+- **FR-001**: A released facts command (`studio critique facts --song <file.mgl> [--seed N]`) MUST print, for one song file, the S5a fact lines exactly as the runner's facts
   text builds them (id, `!` or three spaces, fact text, newline per fact).
 - **FR-002**: The runner and the released commands MUST share one source for the S5a system text and one for the facts
   text, so they cannot drift; the runner's output stays byte-identical.
-- **FR-003**: A released critic command MUST send the S5a system text, the plan and the facts to `local:qwen` only.
+- **FR-003**: A released critic command (`studio critique s5a --song <file.mgl> --out <folder> [--seed N]`) MUST send the S5a system text, the plan and the facts to `local:qwen` only.
 - **FR-004**: The critic command MUST refuse any endpoint that is not loopback before opening a connection.
 - **FR-005**: The critic command MUST require the same consent, time, token and cost limits as any provider call; the
-  maximum output tokens default to 4096, as in the S5a stage.
+  maximum output tokens default to 4096, as in the S5a stage; the time limit defaults to 300 seconds and the cost
+  cap is 0 USD.
 - **FR-006**: The critic command MUST write the prompt and the reply as files with their sha256 hashes before printing
   a result; the prompt is written before the request is sent.
 - **FR-007**: The critic command MUST never resend on its own and never switch to another provider; a failure is
   reported with an exit code.
 - **FR-008**: Every new exit code and diagnostic code MUST be in the exit-code catalog.
-- **FR-009**: Existing commands keep their behaviour; in particular the studio refusal of `local:qwen` for other
-  commands is unchanged.
+- **FR-009**: Existing commands keep their behaviour; in particular the studio refusal of `local:qwen` for every
+  command other than `critique s5a` is unchanged.
 - **FR-010**: Tests MUST use a loopback stand-in server and dev fixtures only; no test contacts a real model.
 
 ### Key Entities
