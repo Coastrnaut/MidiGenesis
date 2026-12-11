@@ -1,7 +1,7 @@
 # Contract: `mg_repo_check regex-budget`
 
 ```text
-mg_repo_check regex-budget [--root DIR]
+mg_repo_check regex-budget [--root DIR] [--base-size N]
 ```
 
 - Scans src/, tools/, tests/, cmake/ and `docs/lab/eng-support/tools/*.py`; skips listed generated, vendored and frozen

@@ -137,7 +137,8 @@ gives the same output on its planted inputs before and after.
   example input it accepts.
 - **FR-004**: `governance.regex_budget` (run as `mg_repo_check regex-budget`) MUST fail on any pattern use outside the
   allowlist, on an allowlist whose row count differs from its `size N` line or whose N is larger than the N on the
-  merge base (the recorded size; a commit may lower N, never raise it), and on an entry missing its comment or example;
+  merge base (the recorded size; a commit may lower N, never raise it; a planted tree with no history passes it as
+  `--base-size N`), and on an entry missing its comment or example;
   it MUST report the allowlist size. It exits 0 with no findings, 1 with findings and 2 on a bad option or an
   unreadable allowlist, and finishes in under 30 seconds.
 - **FR-005**: Every converted check MUST give identical verdicts and output on planted pass and fail inputs before and

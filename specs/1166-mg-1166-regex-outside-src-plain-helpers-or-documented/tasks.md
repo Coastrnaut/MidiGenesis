@@ -15,7 +15,7 @@
 ## Phase 2: Foundational
 
 - [ ] T004 Add include/midigenesis/core/plain_text.h and src/core/plain_text.cpp (`mg::text`: starts_with, ends_with, split_on, trim, all_digits, all_hex, equals, is_one_of, between; one-line comment each; standard library only) and tests/core/plain_text_test.cpp registered as `core.plain_text` (FR-002, FR-015)
-- [ ] T005 Implement tools/repo_check/checks/regex_budget.cpp (`mg_repo_check regex-budget`): FR-011 counting with enclosing-function attribution, allowlist `size N` vs rows and vs the merge-base N, comment and example required, skip list, protected registration paths reported, src/ reported as MG-1032-owned until it lands, reader rows (FR-013); exit 0/1/2, under 30 s; add `regex-budget` to tests/governance/r8/repo_check_subcommands.txt (FR-004)
+- [ ] T005 Implement tools/repo_check/checks/regex_budget.cpp (`mg_repo_check regex-budget`): FR-011 counting with enclosing-function attribution, allowlist `size N` vs rows and vs the merge-base N (or `--base-size N` for planted trees), comment and example required, skip list, protected registration paths reported, src/ reported as MG-1032-owned until it lands, reader rows (FR-013); exit 0/1/2, under 30 s; add `regex-budget` to tests/governance/r8/repo_check_subcommands.txt (FR-004)
 - [ ] T006 Register `governance.regex_budget` and `governance.regex_budget_negative` in tests/governance/regex_budget/regex_budget.cmake
 
 ## Phase 3: User Story 1 - Checks read text with plain named steps (P1)
