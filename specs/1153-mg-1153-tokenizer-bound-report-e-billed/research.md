@@ -1,0 +1,84 @@
+# Research: MG-1153 tokenizer bound report
+
+All decisions are documented reversible defaults (autonomous run, no blocking questions).
+
+## D1 Pre-fixed column list (provisional until MG-1134)
+
+- **Decision**: the usage file header is exactly, in this order: `request_id`, `lane`, `bound_version`, `e_micro_usd`,
+  `input`, `cache_read`, `cache_write_5m`, `cache_write_1h`, `output`, `size_tier`, `service_tier`, `priority_tier`,
+  `batch_tier`, `fees`. Order is fixed so the header comparison is one exact string match per column.
+- **Rationale**: spec FR-003 lists these groups; the two cache-write durations are the ones the provider reports today;
+  `bound_version` gives the report the "bound version named in the rows" (FR-005).
+- **Alternatives**: free column order (rejected: harder to refuse unknown columns and to read); one generic
+  `cache_write` column (rejected: §13 prices cache durations separately, and F0 plants a cache-write premium).
+- **Divergence**: MG-1134 owns the real field names. If they differ, the contract's list is edited before the gate
+  (plan, Dependencies).
+
+## D2 Exit codes
+
+- **Decision**: 0 = every compared row passes check (i) and E >= B_ue; 1 = at least one row fails (report written,
+  every failing row named in the envelope); 2 = usage (missing option, no `--check`); 3 = I/O (cannot read or write);
+  5 = validation refusal of the input (column, value, overflow, empty, price table); 7 = policy refusal (lane not on the
+  ended list, forbidden path). Refusals write no report.
+- **Rationale**: rc 0/1 is the allocated acceptance (`mg_evidence token-bound --check`: rc 0 / rc 1 naming the row).
+  In the mg_evidence exit table 1 is otherwise "internal"; the envelope's error code (`token_bound.row_fail` or
+  `token_bound.class_unpriced`) separates a check failure from an internal error, and the tests assert the code, not
+  only the number.
+- **Alternatives**: exit 5 for row failures (the `listening-check` convention; rejected because it contradicts the
+  allocated acceptance and the spec FR-002).
+
+## D3 Price table format
+
+- **Decision**: strict JSON, schema `mg.token_bound.prices/1`: `dated` (YYYY-MM-DD), `input_micro_usd_per_mtok`,
+  `output_micro_usd_per_mtok` (integers), `allowed_usage_classes` (list from `input`, `cache_read`, `cache_write_5m`,
+  `cache_write_1h`, `output`), `allowed_tiers` (object: marker -> list of allowed values), `fees` (object: fee name ->
+  integer micro-USD per unit, every listed fee is allowed). Unknown keys refuse the table.
+- **Rationale**: B_ue needs only the uncached input rate and the output rate plus the allowed lists; JSON is parsed by
+  the existing strict parser.
+- **Alternatives**: MG-1127's table directly (not specified yet); TSV (rejected: nested allowed lists).
+
+## D4 Check (i) semantics
+
+- **Decision**: a usage class "appears" when its count is non-zero; a non-zero count in a class not in
+  `allowed_usage_classes` fails the row with `token_bound.class_unpriced` naming the class. A tier marker value not in
+  its allowed list fails the row the same way (`<marker>=<value>`). A fee name not in `fees` fails the row.
+- **Rationale**: §13 "an excluded class that appears anyway fails check (i)"; a zero count is not an appearance.
+
+## D5 B_ue arithmetic and rounding
+
+- **Decision**: B_ue = sum over the input-side classes (`input`, `cache_read`, `cache_write_5m`, `cache_write_1h`) of
+  ceil(count x input rate / 1,000,000) + ceil(`output` x output rate / 1,000,000) + sum of fee count x fee price, all in
+  unsigned 64-bit micro-USD with checked multiply and add. Rounding up is per class (the stricter of per-class and
+  per-row, so the check can only get harder).
+- **Alternatives**: one ceil per row (rejected: can be up to 4 micro-USD lower).
+
+## D6 Rows without reported usage
+
+- **Decision**: a row whose nine usage and tier columns are all `-` and whose `fees` is `-` is "no reported usage":
+  excluded, counted in `counts.excluded_no_usage`, never a pass. A row with only some `-` values is refused (5,
+  `token_bound.partial_usage`). An empty `fees` value meaning "no fees" is written `none`.
+
+## D7 Ended lanes
+
+- **Decision**: `--ended-lanes FILE` is tab-separated, header `lane<TAB>end_record_sha256`, one line per ended lane,
+  sha256 as 64 lowercase hex. Every row's `lane` must be listed, else exit 7 `token_bound.lane_not_ended`. The command
+  does not open end records; it records the list's own sha256 in the report.
+
+## D8 Forbidden paths
+
+- **Decision**: any of `--in`, `--prices`, `--ended-lanes`, `--out` whose lower-cased path contains `r6-holdout`,
+  `holdout`, `bin-root`, `freeze` or `reserve-build` is refused (7, `token_bound.forbidden_path`) before any file is
+  opened.
+- **Rationale**: spec Edge Cases; same pattern as MG-1140 `listening-check` (path-name test, no folder walk).
+
+## D9 Report determinism
+
+- **Decision**: canonical JSON (sorted keys, LF, no timestamps, input files named by sha256 and base name only), rows
+  in input order. Byte-equal reruns are tested (SC-003) and the all-pass fixture's report is compared with a committed
+  expected file.
+
+## D10 Scope notes
+
+- F0 receipt row 9 mentions "actual E_avail used"; that belongs to the real-data receipt step, not to this command
+  (spec Assumptions), and is not added here.
+- The billed money check (billed <= kappa x B_ue, check (ii)) stays with MG-1079.
