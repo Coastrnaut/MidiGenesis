@@ -26,6 +26,15 @@ snapshot, refusals). It adds three things, all mock-only and behind the GEN rout
 Two CTest names carry the acceptance: `gen.replay_no_cache` (US1, census replay included) and `gen.mock_f16_complete`
 (US2 and US3, receipts included).
 
+### Requirement coverage
+
+| Test | Covers |
+|---|---|
+| `gen.replay_no_cache` | FR-001, FR-002, FR-003, FR-004 (census replay), FR-012, SC-001, SC-004 |
+| `gen.mock_f16_complete` | FR-005, FR-006, FR-007, FR-008, FR-009, FR-011, FR-013, SC-002, SC-003 |
+| MG-1145 guard tests (reused, not duplicated) + the two entry points calling the guard | FR-010 |
+| existing fullsong, tool-loop and toolsafety suites unchanged | SC-005 |
+
 ## Technical Context
 
 **Language/Version**: C++20 (MSVC on Windows of record; GCC/Clang on Linux; Apple Clang on macOS)

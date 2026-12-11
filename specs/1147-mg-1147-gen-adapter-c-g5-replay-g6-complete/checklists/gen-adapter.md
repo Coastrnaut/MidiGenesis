@@ -14,52 +14,57 @@ mock completeness first, then receipts and safety.
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is the identity of a replayable call (which logged fields together determine the output) fully listed? [Completeness, Spec §FR-001, US1-1]
-- [ ] CHK002 - Is it specified where the snapshot used for replay comes from and what happens when it is missing? [Gap, Spec §FR-001]
-- [ ] CHK003 - Is the behaviour defined when a handler digest at replay time differs from the logged one? [Gap, Spec §FR-001]
-- [ ] CHK004 - Are all receipt fields named, including the fields for refused calls? [Completeness, Spec §FR-008, US3-1/US3-2]
-- [ ] CHK005 - Is the content of the completeness verdict (counts, failed window ids, verdict word) specified? [Completeness, Spec §FR-006]
-- [ ] CHK006 - Is the "run's input ceiling" in FR-007 tied to a named bound and a failure outcome? [Clarity, Spec §FR-007]
+- [x] CHK001 - Is the identity of a replayable call (which logged fields together determine the output) fully listed? [Completeness, Spec §FR-001, US1-1]
+- [x] CHK002 - Is it specified where the snapshot used for replay comes from and what happens when it is missing? [Gap, Spec §FR-001]
+- [x] CHK003 - Is the behaviour defined when a handler digest at replay time differs from the logged one? [Gap, Spec §FR-001]
+- [x] CHK004 - Are all receipt fields named, including the fields for refused calls? [Completeness, Spec §FR-008, US3-1/US3-2]
+- [x] CHK005 - Is the content of the completeness verdict (counts, failed window ids, verdict word) specified? [Completeness, Spec §FR-006]
+- [x] CHK006 - Is the "run's input ceiling" in FR-007 tied to a named bound and a failure outcome? [Clarity, Spec §FR-007]
 
 ## Requirement Clarity
 
-- [ ] CHK007 - Is "byte-equal" defined by a stated comparison (output hash) rather than left to interpretation? [Clarity, Spec §FR-001, SC-001]
-- [ ] CHK008 - Is "no cache at any scope" stated so that within-cell reuse is also excluded? [Clarity, Spec §FR-002, Clarifications]
-- [ ] CHK009 - Is "disjoint fixture sets" defined (what must not be shared)? [Ambiguity, Spec §FR-003]
-- [ ] CHK010 - Is "model-written" defined, including the MG-1101 final turn and the exclusion of native fill? [Clarity, Spec §US2-1, Edge Cases]
-- [ ] CHK011 - Is "within the frozen repairs" quantified (number of repairs)? [Clarity, Spec §FR-006, Clarifications]
+- [x] CHK007 - Is "byte-equal" defined by a stated comparison (output hash) rather than left to interpretation? [Clarity, Spec §FR-001, SC-001]
+- [x] CHK008 - Is "no cache at any scope" stated so that within-cell reuse is also excluded? [Clarity, Spec §FR-002, Clarifications]
+- [x] CHK009 - Is "disjoint fixture sets" defined (what must not be shared)? [Ambiguity, Spec §FR-003]
+- [x] CHK010 - Is "model-written" defined, including the MG-1101 final turn and the exclusion of native fill? [Clarity, Spec §US2-1, Edge Cases]
+- [x] CHK011 - Is "within the frozen repairs" quantified (number of repairs)? [Clarity, Spec §FR-006, Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK012 - Is N = 3 per attempt stated consistently across US2, FR-005 and the research design (b19 §2.2)? [Consistency, Spec §FR-005]
-- [ ] CHK013 - Is the arm scope (T arm only) consistent between Clarifications, US2 and FR-005/FR-006? [Consistency]
-- [ ] CHK014 - Do the receipt-count rule (FR-009) and refused-call receipts (FR-008) agree on whether refused calls count as tool calls? [Consistency, Spec §FR-008/FR-009]
+- [x] CHK012 - Is N = 3 per attempt stated consistently across US2, FR-005 and the research design (b19 §2.2)? [Consistency, Spec §FR-005]
+- [x] CHK013 - Is the arm scope (T arm only) consistent between Clarifications, US2 and FR-005/FR-006? [Consistency]
+- [x] CHK014 - Do the receipt-count rule (FR-009) and refused-call receipts (FR-008) agree on whether refused calls count as tool calls? [Consistency, Spec §FR-008/FR-009]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK015 - Does every success criterion have a planted negative that must fail (cache hit, 15/16, missing receipt)? [Measurability, Spec §SC-001..SC-003]
-- [ ] CHK016 - Are the two acceptance test names (`gen.replay_no_cache`, `gen.mock_f16_complete`) mapped to the FRs they cover? [Traceability, Plan §Summary]
-- [ ] CHK017 - Is census replay (FR-004) given a measurable outcome and a covering test? [Measurability, Spec §SC-004]
+- [x] CHK015 - Does every success criterion have a planted negative that must fail (cache hit, 15/16, missing receipt)? [Measurability, Spec §SC-001..SC-003]
+- [x] CHK016 - Are the two acceptance test names (`gen.replay_no_cache`, `gen.mock_f16_complete`) mapped to the FRs they cover? [Traceability, Plan §Summary]
+- [x] CHK017 - Is census replay (FR-004) given a measurable outcome and a covering test? [Measurability, Spec §SC-004]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK018 - Are tools using a random source covered (seed logged, non-replayable tools not offerable)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK019 - Is the output-larger-than-retention case covered so replay does not depend on kept bytes? [Edge Case, Spec §Edge Cases]
-- [ ] CHK020 - Is the behaviour of runs without the GEN route (byte-identical records) stated? [Coverage, Spec §Edge Cases, SC-005]
+- [x] CHK018 - Are tools using a random source covered (seed logged, non-replayable tools not offerable)? [Edge Case, Spec §Edge Cases]
+- [x] CHK019 - Is the output-larger-than-retention case covered so replay does not depend on kept bytes? [Edge Case, Spec §Edge Cases]
+- [x] CHK020 - Is the behaviour of runs without the GEN route (byte-identical records) stated? [Coverage, Spec §Edge Cases, SC-005]
 
 ## Non-Functional: Safety and Isolation
 
-- [ ] CHK021 - Is 0 real sends and no key-file read required for every mock and replay path? [Security, Spec §FR-011, US2-4]
-- [ ] CHK022 - Is the quiet-window refusal specified for both new entry points (mock run and replay), with an owner of the guard? [Coverage, Spec §FR-010, Plan R8]
-- [ ] CHK023 - Is the frozen bin-root and reserve-build exclusion specified for reads and writes? [Security, Spec §FR-010]
-- [ ] CHK024 - Are receipts required to hold no secrets or raw transcripts beyond MG-1134's retention rule? [Security, Gap]
+- [x] CHK021 - Is 0 real sends and no key-file read required for every mock and replay path? [Security, Spec §FR-011, US2-4]
+- [x] CHK022 - Is the quiet-window refusal specified for both new entry points (mock run and replay), with an owner of the guard? [Coverage, Spec §FR-010, Plan R8]
+- [x] CHK023 - Is the frozen bin-root and reserve-build exclusion specified for reads and writes? [Security, Spec §FR-010]
+- [x] CHK024 - Are receipts required to hold no secrets or raw transcripts beyond MG-1134's retention rule? [Security, Gap]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK025 - Are the predecessor seams (MG-1145 census/digest, MG-1146 snapshot/codes, MG-1134 log, MG-1133 form, MG-1101 final turn) each named with what is consumed? [Dependency, Spec §Assumptions]
-- [ ] CHK026 - Is the downstream consumer MG-1152 and what it reuses from this feature stated? [Dependency, Spec §Input]
+- [x] CHK025 - Are the predecessor seams (MG-1145 census/digest, MG-1146 snapshot/codes, MG-1134 log, MG-1133 form, MG-1101 final turn) each named with what is consumed? [Dependency, Spec §Assumptions]
+- [x] CHK026 - Is the downstream consumer MG-1152 and what it reuses from this feature stated? [Dependency, Spec §Input]
 
 ## Notes
+
+- Reviewed 2026-12-10 (autonomous run): CHK002, CHK003 -> spec FR-012 added; CHK005, CHK011 -> FR-006 counts and
+  repairs stated; CHK006 -> FR-007 names the bound and `gen.input_ceiling`; CHK009 -> FR-003 defines disjoint; CHK014
+  -> FR-009 counts refused calls; CHK016 -> plan coverage table; CHK024 -> FR-013 added; CHK025 -> Assumptions name
+  MG-1101 and the MG-1145 guard. All other items met as written.
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation
