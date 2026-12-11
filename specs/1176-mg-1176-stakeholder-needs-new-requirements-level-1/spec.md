@@ -160,7 +160,9 @@ and what a need asks for that the code does not do.
   (`inventory-row`).
 - **FR-011**: The feature MUST raise the metamodel to version 2 with a change note (optional `need` field `coverage`,
   rules `need-uncovered`, `need-coverage-stale`, `need-source`, `workflow-step`, `inventory-row`) and extend the MG-1171
-  rule check with `--workflows FILE` and `--inventory FILE`; no second checker is written.
+  rule check with `--workflows FILE` and `--inventory FILE`; no second checker is written. The new field reaches the
+  real manual's records export (`build/manual/html/needs.json`) through the docs configuration that derives its
+  settings from the metamodel (MG-1171 FR-001, FR-011).
 
 ### Key Entities
 

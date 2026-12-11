@@ -13,7 +13,7 @@ planted fixtures, written before the rule extensions. Nothing here is a CMake ta
 
 ## Phase 2: Foundational
 
-- [ ] T003 Raise `manual/metamodel/metamodel.toml` to version 2 with a change note naming MG-1176: optional `need` field `coverage` whose only allowed value is "none yet", and rules `need-uncovered`, `need-coverage-stale`, `need-source`, `workflow-step`, `inventory-row` (FR-011)
+- [ ] T003 Raise `manual/metamodel/metamodel.toml` to version 2 with a change note naming MG-1176: optional `need` field `coverage` whose only allowed value is "none yet", and rules `need-uncovered`, `need-coverage-stale`, `need-source`, `workflow-step`, `inventory-row`; confirm that the docs configuration (`manual/conf.py`, MG-1172) derives the new `coverage` field from the metamodel so it appears in `build/manual/html/needs.json`, which the rule check reads for the real manual (FR-011)
 - [ ] T004 Write the five planted fixtures with `expected.txt`: `needs-no-source` (`fail need-source`), `needs-uncovered` (`fail need-uncovered`), `needs-stale-note` (`fail need-coverage-stale`), `needs-bad-step` (`fail workflow-step`), `needs-bad-row` (`fail inventory-row`) (FR-010)
 
 ## Phase 3: User Story 1 - Needs written once, top-down (P1)
