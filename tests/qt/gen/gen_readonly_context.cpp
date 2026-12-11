@@ -429,7 +429,8 @@ private slots:
         // The real GEN set offers neither.
         mgrv::testing::plantGenTools({});
         QCOMPARE(census(path("real.json"), guardArgs()), 0);
-        for (const auto& e : readJson(path("real.json"))["entries"].asArray())
+        const Json real = readJson(path("real.json"));  // named: a temporary here would be freed before the loop body runs
+        for (const auto& e : real["entries"].asArray())
             for (const auto& t : e["tools"].asArray()) {
                 const std::string n = t["name"].asString();
                 QVERIFY2(n != "metrics_catalog" && n.rfind("evaluate_", 0) != 0, n.c_str());
