@@ -273,7 +273,8 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
         sys = std::generic_category().message(err);
     };
     if (failAt == AppendFault::Open) return 1;
-    const int fd = ::open(path.c_str(), O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC, 0666);
+    // A durable append uses O_DSYNC: each write returns once its bytes are on the device (no separate fsync).
+    const int fd = ::open(path.c_str(), O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC | (flush ? O_DSYNC : 0), 0666);
     if (fd < 0) {
         lastError();
         return 1;
@@ -299,10 +300,9 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
         ::close(fd);
         return 2;
     }
-    if (failAt == AppendFault::Flush || (flush && ::fsync(fd) != 0)) {
-        if (failAt != AppendFault::Flush) lastError();
+    if (failAt == AppendFault::Flush) {  // test fault: the bytes are written, the flush is reported failed
         ::close(fd);
-        return err == ENOSPC ? 4 : 3;
+        return 3;
     }
     if (::close(fd) != 0) {
         lastError();

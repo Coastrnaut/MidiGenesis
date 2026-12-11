@@ -132,3 +132,8 @@ stays small because the S1 group edits the same file.
 - [X] T022 Settle a dispatched request that failed before sending as `not_sent` (not `rate_limited`) in `journalSettle` of tests/tools/real_validation.cpp per FR-007 (contradicts)
 - [ ] T023 Record the validation-tool half of B2 (a real_validation `--dry-run`/`--mock` run through the journal with MG-1127's transport spy showing 0 sends) in evidence/b2-zero-send.md per FR-016 (partial); with the journal cached per path in real_validation it measures 3.4 ms
 - [X] T024 Keep the validation tool within SC-007 (MG-1079: under 5 ms per request with a 10,000-line spend file): `BudgetJournal::reserveAndDispatch` writes a request's reserve and dispatch lines under one lock in one flushed append, and real_validation uses it. Before this change, three flushes per request measured 7.1-8.2 ms run alone. Case `reserve_and_dispatch` in tests/ai/budget/budget_journal_check.cpp per SC-007, FR-004 (partial); with the journal cached per path in real_validation it measures 3.4 ms
+- T024 follow-up (gate G-R8-8, SC-007 at 5.7 ms with RUN_SERIAL): a durable append now writes through
+  (Windows FILE_FLAG_WRITE_THROUGH, POSIX O_DSYNC) instead of a FlushFileBuffers/fsync of the whole file, and a
+  settlement line is not flushed (a lost one stays held at its worst case). There were 10 paired runs under the test token
+  against main's path (journal skipped through a temporary switch, not committed). In the pairs where main measured
+  under 5 ms, the branch cost +0.04 to +2.7 ms more (median about +1 ms); the median over all pairs was +0.3 ms.
