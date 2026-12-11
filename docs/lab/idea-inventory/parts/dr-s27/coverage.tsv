@@ -1,2 +1,8 @@
 path	bytes	sha256	read_in_full	ideas_found
 docs/lab/research-review-audit/agents-1210b/b105/part-1-design-v7.1.md	144136	4e378387e3a878bd21c35b83691baa3332775a2b2d4b592cc8352683f47b57c6	yes (lines 1-1087 in consecutive ranges 1-140, 141-330, 331-520, 521-700, 701-880, 881-1087)	R-IDEA-42700..R-IDEA-42728
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/A/key.json	12658	e2c9fa3fc409489811c9dcb5687e3e354db6d4880d248f670f04e4929f55995a	yes (lines 1-483: 1-150, 151-483)	R-IDEA-42729..R-IDEA-42730
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/B/key.json	13646	1ba95aa57e8323265e21ca763835fe3ebd2eacc81cd24f153b6d490652a85172	yes (lines 1-518: 1-60, 61-518)	R-IDEA-42729..R-IDEA-42730
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/C/key.json	12822	3d39d326faeb008dc2a4a93c4e40635f34d7e944c34fb3b9594e3b6725ba6c79	yes (lines 1-490: 1-40, 41-490)	R-IDEA-42729..R-IDEA-42730
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/D/key.json	3886	ca71fee95eababaff02ae66b288c951cd62084b1c4f72c7b0ead16f1fe9a9d93	yes (lines 1-149)	R-IDEA-42729..R-IDEA-42730
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G3/key.json	12658	225d613d3ec9d5c66ddb1a3596f65a46cc4f9648fcdbac80e60c4725391953d1	yes (lines 1-483)	R-IDEA-42729..R-IDEA-42730
+docs/lab/research-review-audit/agents-1210b/b130-draw-fixture/G5/key.json	3171	bd75f0af679a78d8eb6bcdb637b36ea5c26df3d101b44888cdc8c4b67a0a904a	yes (lines 1-124)	R-IDEA-42729..R-IDEA-42730
