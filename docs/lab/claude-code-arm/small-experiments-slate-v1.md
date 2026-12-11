@@ -49,3 +49,8 @@ Status: proposal, 2026-12-11. Owner (relayed verbatim by the PM, ~17:10 EST): "h
   - Each cell carries the void rule from amendment v2.
   - C1 comes before every other CLI item.
 - Before C1, the lead names a copied binary folder. Until engineering's backend lands, a thin measuring script under docs/lab drives `claude -p` against the existing MCP server (no product change).
+
+## Owner decision (relayed verbatim by the PM, ~17:25 EST 2026-12-11): "approved as recommended"
+
+1. **Claude Code CLI:** headless Claude Code on the subscription is approved for experiments. The CLAUDE.md amendment is by the lead. C1 is released when the lead posts the amendment sha. Conditions: amendment v2 isolation, no API key in the environment, the init void rule, and the weekly stop at +5 points or 85%. C2 and later follow C1's report.
+2. **API cap:** 56 USD from the Jan 1 funding, for A3, A1, A5 and A2 only. No sends before the new keys exist after Jan 1. Each item keeps its own cap (A3 8, A1 25, A5 3, A2 20) inside the 56.
