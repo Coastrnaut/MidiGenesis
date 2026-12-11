@@ -19,6 +19,31 @@ signature, instrument programs, motif-finder output and track order for a realis
 constraints only (A1 track count and order, A2 tempo per track, A3 key per track, A4 seam relation, A5 shared motif,
 A6 instrument palette, H1 hook-copy guard); no quality claims; holdout albums are never read.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Which released command writes the record and shows the realised facts? → A: A new `stage` subcommand in the
+  existing `studio album` command group (beside arc, motifs, relations, sequence, duplicates and export), taking a
+  project and an album revision and writing one record file. This is the command named to research for per-track
+  tempo, key signature, programs, motif-finder output and track order.
+- Q: What is the record's schema id and how are versions handled? → A: `mg.album.stage/1`. Reading accepts only that
+  exact id; any other id is refused with `album_stage.unknown_version` naming it. A later layout gets a new id and a
+  migration test; old records are never rewritten.
+- Q: How is a truncated or damaged record recognised? → A: The record ends with the sha256 of its canonical body. A
+  record that does not parse, lacks a required field, or whose stored sha256 differs from the body is refused with
+  `album_stage.truncated` (parse or missing field) or `album_stage.digest_mismatch`; no partial content is returned.
+- Q: Can all 14 RP-220 cases be expressed in the album format, and how is A4 (seam tempo) declared? → A: All 14 are
+  expressible. `mg.album/1` declares per-track planned tempo and key and the album tempo band, but no separate seam
+  rule, so A4 uses the album tempo band for both sides of each seam (last tempo of track n and first tempo of track
+  n+1). The record states this rule beside the A4 facts, and research may label A4 as "seam judged by album band".
+- Q: Where do the fixtures live and what do they contain? → A: In one fixtures folder for this feature in the tests
+  tree, one subfolder per case (FX-A1-P … FX-H1-F) with the `mg.album/1` file, one small MGL file per track and an
+  `expected.json` (case id, measure, expected label, fact that decides it), plus one index file listing every case's
+  sha256. All text, no audio, no holdout material; fixture changes need a new index version.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are research (RP-220), who check each declared album constraint against what was realised, the OPP-26
@@ -112,6 +137,18 @@ with its output fields so research can cite it.
 - **FR-007**: The command's help MUST list every record field in plain words.
 - **FR-008**: The command MUST refuse inputs inside the sealed holdout folder.
 - **FR-009**: The record and help text MUST make no quality or listening claims.
+
+- **FR-010**: The command MUST be a `stage` subcommand of the existing `studio album` command group, writing one
+  `mg.album.stage/1` record for a given project and album revision.
+- **FR-011**: Reading MUST accept only `mg.album.stage/1` and refuse any other id with `album_stage.unknown_version`;
+  a new layout MUST use a new id with a migration test.
+- **FR-012**: The record MUST end with the sha256 of its canonical body; parse failure or a missing required field
+  MUST be refused with `album_stage.truncated`, a differing sha256 with `album_stage.digest_mismatch`, returning no
+  partial content.
+- **FR-013**: A4 MUST judge each seam against the album tempo band (last tempo of one track, first of the next) and the
+  record MUST state that rule beside the A4 facts.
+- **FR-014**: Fixtures MUST be text only (album file, one MGL file per track, `expected.json` per case) in one folder
+  per case with a versioned sha256 index; a changed fixture MUST bump the index version.
 
 ### Key Entities
 
