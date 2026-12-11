@@ -33,3 +33,14 @@ Resume each by SendMessage to the agent id in ROSTER.md. If an id is gone, start
 ## 5. Standing checks after restart
 - Heartbeat, usage pacing, remote branch count of 10 or fewer, the macos.md channel, and `out-autocommit.sh` backup loop (bi19vugpz; restart if it is not running).
 - Quiet window: qw-arm3 waits for Sat 12-12 00:00 EST. If the stop covers Saturday, research decides how the quiet entries are re-run.
+
+## Update 2026-12-11 ~14:55 EST (reboot planned at the limit)
+- G-R8-4 (dd8ce6ac6) failed only governance.no_round_wording: CLAUDE.md had 46 lines against an allowance of 45. Fixed in 18b137381, which raises the ratchet to 46 for the owner-directed two-lanes rule.
+- **G-R8-5 runs on 18b137381** (log `.claude/worktrees/gate-r8-5.log`). If it has not finished when the reboot happens, rerun it on the same sha after restart with the command in section 1 (`-DGATE_COMMIT=18b137381`). If it passed, record it as section 1 says.
+- CI on dd8ce6ac6 is red:
+  - windows: build.core_only nested configure fails, plus r8_oracle_isolation;
+  - linux: no_round_wording, test_audit_complete, and an apt 403 from packages.microsoft.com;
+  - both: EBR-007.
+  A fix agent works on local branch fix/ci-dd8ce6ac6, which is not pushed. Merge it when its report is in, then run the next gate.
+- The reader lane is COMPLETE: inv/eng-readers 9534301b0 covers all 668 re-read paths, slices 16-27, and 1128 idea rows. Nothing is left to read for engineering, apart from 9 binaries recorded "binary: not read".
+- The §163 per-key table for keys 1-5 was sent to research (C:/GIT/MidiGenesis-tmp/s163-per-key-table.md); research has started its closeout fill.
