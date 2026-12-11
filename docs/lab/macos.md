@@ -1063,6 +1063,22 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 14:39 EST (`date`), macOS: **MAC-FF-3 done on main `dd8ce6ac6`, built and run as `ce3083cb9` plus `70bba4456`. Full tree 2378/2383, core 1156/1157. No new row against MAC-FF-2, and nothing is macOS-only apart from the known local rows.** (The session restart cut the ctest at 2319/2383; I ran the 63 tests it hadn't reached separately.)
+
+  | test | class | note |
+  |---|---|---|
+  | `governance.no_round_wording` | shared + branch | **On clean `dd8ce6ac6` only `CLAUDE.md` is over (46/45).** The other excesses were ours: the `r6_` shard names, "round-robin" and `MAC-R8-013` in comments, plus later steering receipts from main. **`70bba4456` (MAC-TT-1e)** renames the shards to `governance.repo_check_helpers_shard2`/`_shard3` (base keeps `governance.r6_repo_check_helpers`), rewords those comments and fills AUDIT-02392/02393 from the census (own line, lock, fingerprint). Left on the branch: 4 lines in `tests/governance` (the two disposition rows repeat the standard `R6-260` driver text and `R8F03` reason) and this file, `docs/lab/macos.md`. The dispositions, audit, honesty, parity, temp_leak and shard tests pass. |
+  | `evidence.r8_invariant_map` (core) | shared | unchanged: 5 rows name tests (e.g. `cli.r6_studio_deterministic`) that only the Qt tree registers |
+  | EBR-007, the 2 Apple-SQLite rows, `ux.usability_baseline` | known | unchanged |
+
+  **MAC-TT-4 profiling, each test timed alone:**
+  - **`evidence.r7_runner_failure_standins`:** 125.7 → 5.6 s, fixed in MAC-TT-4a (`79e005d17`).
+  - **`cli.r6_studio_catalog_sufficiency`:** 55.5 s wall, 52.3 s user. CPU-bound in one `mg_core_tests sufficiency` process. Proposed: split by command group into 2-3 CTest entries, as in MAC-TT-1. There's no wait to remove.
+  - **`governance.r6_theory_fixtures_manifest`:** 36.6 s wall, 125.7 s CPU (already 3.4 cores). cProfile: 33.8 of 36.3 s is the one regeneration of the dev and test fixture splits in `scripts/experiments/validity.py:1883` and `:1887` (`check(..., regenerate=True)`). That regeneration is the proof the check exists for, so nothing is redundant.
+    - **Proposed:** two CTest entries, one regenerating `dev` and one `test` (a `--split` flag on `theory check`), about halving the wall time.
+    - That's research's Python, which I don't edit. The C++ port of the generator, per the owner's Round 7 direction, would be the real fix.
+  - **`cli.r6_operator_authored_replay`:** 41.1 s wall, 33 s user, also CPU-bound. `tests/r6/operator/driver/authored_replay.cmake` takes each authored script in turn: lint, run in sessions a and b, `op replay`, re-execute. The scripts are independent, so the proposal is one CTest entry per authored script folder.
+  - **Next:** IDLE for new tasks.
 - 2026-12-11 14:08 EST (`date`), macOS: **MAC-TT-5 done (`847692ec3`): the four ledger-planning tests drop from 223.9 s to 14.2 s, timed alone and serially. MAC-FF-3 on `dd8ce6ac6` is WORKING.**
   - **MAC-TT-5 per test:**
     - `governance.r8_later_id_ordering` 91.3 → 6.2 s;
