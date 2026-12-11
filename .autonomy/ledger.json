@@ -102476,9 +102476,64 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1196",
+      "name": "Offline S5a local-Qwen critic command and facts-text printer",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-1196-offline-s5a-local-qwen-critic-command",
+      "spec_path": "specs/1196-mg-1196-offline-s5a-local-qwen-critic-command",
+      "scope": "Offline S5a local-Qwen critic command (loopback only, 0 USD, frozen kS5aSystem prompt) plus a released facts-text printer. Source: research RP-212 handoff E1-E5 (research/paper c37055734, specs/rp-212-local-qwen-critique-calibration/handoff.md)",
+      "acceptance": "As drafted in the RP-212 handoff E1-E5 acceptance; loopback only, zero outbound non-loopback connections, 0 USD",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T01:06:22+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Allocated from the engineering allocation draft alloc-eng.md 'Next allocation' (proposed, post-T6 batch) so that the gate-time ids MG-1197.. follow it contiguously (reversible decision of the MG-1197 slot agent). Fallback until then: research loopback script fixed by an amendment before the first send"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1197",
+      "name": "RUN_SERIAL GUI and big serial tests to RESOURCE_LOCK",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1014",
+        "MG-1087"
+      ],
+      "slug": "mg-1197-run-serial-gui-and-big-serial-tests-to-resource-lock",
+      "spec_path": "specs/1197-mg-1197-run-serial-gui-and-big-serial-tests-to-resource-lock",
+      "scope": "Gate-time plan step 6a (owner PM session 19:40 EST): Qt/GUI tests that are RUN_SERIAL only because they start offscreen studio windows drop RUN_SERIAL and take one shared RESOURCE_LOCK qt-offscreen; cli.r6_studio_client_cli_parity, cli.r6_operator_authored_replay and governance.r6_journal_kill_points_3 take named RESOURCE_LOCKs only where the shared resource can be named, else stay serial with a written reason. Test names, Windows outputs and coverage unchanged",
+      "acceptance": "ctest -R <converted> --repeat until-fail:20 -j 24 green plus one neighbour set; governance/docs and build.tier* pass; test list identical before and after; serial count and serial wall from CTestCostData recorded before and after",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-11T01:06:26+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Allocated for the owner's 19:40 EST goal (PM session): 'get the tests rework and stripped down so the build is less than 20 or 25 minutes again with testing'. Priority P1. Kind: new. Predecessors MG-1014, MG-1087 (extended tier, branch round8/mg-1014-1087-tier)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-11T00:05:57+00:00",
+  "updated_utc": "2026-12-11T01:06:26+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -102664,13 +102719,13 @@
   "round8": {
     "baseline_revision": "ceb5804e46eb5aff1e2a21d32af81c0daaaf23b0",
     "baseline_count": 993,
-    "new_count": 196,
+    "new_count": 198,
     "baseline_records_sha256": "2326fe64d55ce8f862c2b0c7209749c4a9219c7f43cad62dc9bdeaffdc4041a9",
     "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
     "historical_plan": "docs/lab/engineering/autocreator.md",
     "append_manifest": "docs/lab/engineering/rounds/round8/ledger-append.json",
     "owner_plan": "docs/lab/engineering/rounds/round8/round8-master-plan.md",
-    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 196 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
+    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 198 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
     "first_id": "MG-1000",
     "reserved_ids": "MG-994..MG-999"
   }
