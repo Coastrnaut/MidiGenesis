@@ -319,7 +319,9 @@ int runCheck(const Options& o, const Census& c) {
         if (++ids[id] == 2) defects.push_back("DEFECT duplicate-id " + id);
         const Key k{r[tcol("test")], r[tcol("config")]};
         if (++pairs[k] == 2) defects.push_back("DEFECT duplicate-pair " + k.first + " " + k.second);
-        for (const auto& col : kFactColumns)
+        // structural columns (always required); other facts may be empty in the census (needs_review without a
+        // previous census, registration of an unresolved test)
+        for (const char* col : {"test", "config", "platform", "status"})
             if (r[tcol(col)].empty()) defects.push_back("DEFECT empty-column " + id + " " + col);
         if (c.configs.count(k.second)) {
             const bool inCensus = c.facts.count(k) > 0;

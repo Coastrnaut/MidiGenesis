@@ -1,0 +1,36 @@
+{
+  "entry_counts": {
+    "failed": 0,
+    "not reproduced": 0,
+    "reproduced": 2,
+    "reproduced within tolerance": 1
+  },
+  "entry_verdicts": [
+    {
+      "entry": "E01",
+      "verdict": "reproduced"
+    },
+    {
+      "entry": "E02",
+      "verdict": "reproduced within tolerance"
+    },
+    {
+      "entry": "E03",
+      "verdict": "reproduced"
+    }
+  ],
+  "input_manifest_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+  "input_set": "tests/fixtures/r6/dev",
+  "label_conflict": "no",
+  "leg_id": "W",
+  "log_path": "logs/W.log",
+  "log_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+  "manifest_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+  "origin_label": "same-host",
+  "os": "windows",
+  "outcome_label": "tolerance",
+  "patch_status": "none",
+  "schema": "mg.reproduce_leg/1",
+  "source_sha": "@SHA@",
+  "toolchain": "MSVC 19.44"
+}
