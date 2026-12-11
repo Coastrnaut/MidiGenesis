@@ -1,113 +1,45 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: CLI tool-loop runner (MG-1212)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-1210-1214-cli-bridge` | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`runCliToolLoop(tools, opts, CliRunnerOptions, CliInvoker&) -> CliLoopOutcome {ToolLoopResult, record}` starts a
+BridgeHost + BridgeHostServer (MG-1211), writes the MCP configuration into a fresh `QTemporaryDir` (system temp, outside
+the repository), builds the argv, and runs the CLI through an interim `CliInvoker` whose run loop pumps the host server.
+A minimal stream reader maps the stream-json lines to the loop result; the census (MG-1213) and the loop budget fields go
+into the record. `makeCliToolLoopRunner(...)` adapts it to the `orch::ToolLoopRunner` seam. A test program
+`cli_bridge_fake_claude` stands in for the CLI: it reads the MCP configuration, starts the real bridge, speaks MCP to it
+and emits stream-json from a JSON script (`mock: true`).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 | **Primary Dependencies**: mg_core, mg_cli_bridge, Qt 6 Core (QProcess, QTemporaryDir) |
+**Storage**: temporary folder per loop, removed at the end | **Testing**: tests/qt/test_cli_tool_loop.cpp with the fake |
+**Target Platform**: Windows, Linux, macOS | **Constraints**: never the real `claude`, never `--bare`, allow-listed child
+env, kill only our own child | **Scale/Scope**: about 600 lines including the fake
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status |
+|---|---|
+| II Offline core | Pass: mg_core unchanged; the runner lives in the test tree (mg_real_run links it in MG-1215) |
+| III Safe integrations | Pass: tools via the bridge only; no resend; pinned model; announced switches are not in the runner |
+| IV Privacy/credentials | Pass: allow-listed env, no credential file read, prompt hashed in the record |
+| VI Honest quality | Pass: fake CLI only, `mock: true` |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tests/tools/cli_bridge/cli_tool_loop.h/.cpp     # runner, invoker seam, stream reader, records
+tests/tools/cli_bridge/bridge_fake_cli.cpp      # cli_bridge_fake_claude test program
+tests/qt/test_cli_tool_loop.cpp
+tests/qt/cli_bridge.cmake
+tests/fixtures/mg1212/*.json                     # fake session scripts (synthetic)
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Item | Why | Simpler alternative rejected |
+|---|---|---|
+| Interim invoker + stream reader | MG-1206/1207 (group A) are on another branch | waiting would idle the slot; the seam is small and replaced later |
