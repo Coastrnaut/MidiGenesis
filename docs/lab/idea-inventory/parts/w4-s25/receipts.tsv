@@ -1,0 +1,2 @@
+pin	path	blob	line_ranges_read	interpretation	ideas
+f91f77541	docs/lab/paper/evidence/literature/review-round5-C08.json	8c92547b41a6cd9e91687a4dd04967535d955701	1-130; 131-325 (file is already multi-line JSON, no reformat needed; long lines read in full)	Round-5 independent re-review of claim C08 (lossy format conversion): link and contrary verdicts, reason counts, argument notes, red-team coverage, code-alignment check of the MusicXML and SMF writers, node review, wording proposals and closure.	R-IDEA-22500..R-IDEA-22503

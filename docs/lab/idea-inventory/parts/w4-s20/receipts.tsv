@@ -1,0 +1,2 @@
+pin	path	blob	line_ranges_read	interpretation	ideas
+f91f77541	docs/lab/paper/evidence/literature/review-round15-ethics.json	38d04c80ff0cf050a2a63aac84fd043c5ecac389	1-160; 161-311 (already multi-line JSON, no reformat needed)	RP-179 round-15 independent verification of the ethics referee's 10 literature candidates and five objection premises (genre default, MOTIF channel, AI statement, song.notes, export marks).	R-IDEA-22000..R-IDEA-22006

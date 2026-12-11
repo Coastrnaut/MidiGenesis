@@ -1,0 +1,2 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/evidence/literature/review-round5-C08.json	23880	597c91a1aeaed64f55216970972f199c1bc79dc8c81d415a4ef8c2758ca7ac01	yes (multi-line JSON as committed, 325 lines, every line read in consecutive ranges)	4

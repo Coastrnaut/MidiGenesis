@@ -1,0 +1,4 @@
+pin	path	blob	line_ranges_read	interpretation	ideas
+f91f77541	docs/lab/reference/guides/visual-bridge.md	8b885d34e8d531a63155e32152740d92ef144818	1-150	Reference guide: visual-events and visual-feed interchange, AV package export, projectM opt-in host, VisualCore and fractal bridge not done	R-IDEA-31500, R-IDEA-31501
+f91f77541	docs/lab/reference/guides/workspace-cli.md	dae2cc4bb6c20f8cb1d3307d32079864425735cc	1-234	Reference guide to the midigenesis_ws command line: commands, safety rules, import, library, health, albums, compose rounds, merge/promote, exit codes, ws MCP	R-IDEA-31502, R-IDEA-31503, R-IDEA-31504
+f91f77541	docs/lab/reference/guides/workspace-format.md	7992b4bd213a468c296f6eefe5d977b64d81c5b5	1-222	Reference guide to the song workspace storage: folder, schema by migration, version rules, crash recovery, backups, archive, upgrades, restore procedure, verified examples	R-IDEA-31502, R-IDEA-31505, R-IDEA-31506, R-IDEA-31507
