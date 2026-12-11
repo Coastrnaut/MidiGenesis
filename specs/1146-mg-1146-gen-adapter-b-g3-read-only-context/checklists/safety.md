@@ -13,58 +13,64 @@ metric-leak enforcement, snapshot identity and refusals, test evidence.
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are all write paths a handler could reach (workspace mutation, draft-branch candidate, file write, export, registry call of a non-read-only tool) named in the requirements or plan? [Completeness, Spec §FR-004]
-- [ ] CHK002 - Is the source and format of the guard-family list (file, pin by path and sha256, validation rules) specified? [Completeness, Spec §FR-005]
-- [ ] CHK003 - Is the diagnostic code for an invalid or mismatched guard-family list named? [Completeness, Spec §FR-005, Gap]
-- [ ] CHK004 - Are the census columns this feature adds (snapshot read, metric families, constraints) defined with allowed values? [Completeness, Spec §FR-006]
-- [ ] CHK005 - Is the diagnostic code for a hidden tool-only constraint named? [Completeness, Spec §FR-007]
-- [ ] CHK006 - Are the identity fields of a validated snapshot (cell, window, revision hash, facts hash) defined? [Completeness, Spec §FR-001]
+- [x] CHK001 - Are all write paths a handler could reach (workspace mutation, draft-branch candidate, file write, export, registry call of a non-read-only tool) named in the requirements or plan? [Completeness, Spec §FR-004]
+- [x] CHK002 - Is the source and format of the guard-family list (file, pin by path and sha256, validation rules) specified? [Completeness, Spec §FR-005]
+- [x] CHK003 - Is the diagnostic code for an invalid or mismatched guard-family list named? [Completeness, Spec §FR-005, Gap]
+- [x] CHK004 - Are the census columns this feature adds (snapshot read, metric families, constraints) defined with allowed values? [Completeness, Spec §FR-006]
+- [x] CHK005 - Is the diagnostic code for a hidden tool-only constraint named? [Completeness, Spec §FR-007]
+- [x] CHK006 - Are the identity fields of a validated snapshot (cell, window, revision hash, facts hash) defined? [Completeness, Spec §FR-001]
 
 ## Requirement Clarity
 
-- [ ] CHK007 - Is "hidden state" defined in a measurable way (for example a content hash differing from the validated facts hash)? [Clarity, Spec §FR-003]
-- [ ] CHK008 - Is the order in which the three snapshot refusals are checked specified, so a snapshot failing two checks gets one defined code? [Clarity, Spec §FR-003]
-- [ ] CHK009 - Is it clear that a handler swallowing an inner refusal still produces an outer refusal (fail closed)? [Clarity, Spec §FR-004]
-- [ ] CHK010 - Is "compute a guard-family scoring metric" bounded to defined entry points, with any residual (self-implemented formula) stated? [Clarity, Spec §FR-005]
-- [ ] CHK011 - Is the content of a refusal text (code, tool, inner handler or family) specified? [Clarity, Spec §FR-008]
+- [x] CHK007 - Is "hidden state" defined in a measurable way (for example a content hash differing from the validated facts hash)? [Clarity, Spec §FR-003]
+- [x] CHK008 - Is the order in which the three snapshot refusals are checked specified, so a snapshot failing two checks gets one defined code? [Clarity, Spec §FR-003]
+- [x] CHK009 - Is it clear that a handler swallowing an inner refusal still produces an outer refusal (fail closed)? [Clarity, Spec §FR-004]
+- [x] CHK010 - Is "compute a guard-family scoring metric" bounded to defined entry points, with any residual (self-implemented formula) stated? [Clarity, Spec §FR-005]
+- [x] CHK011 - Is the content of a refusal text (code, tool, inner handler or family) specified? [Clarity, Spec §FR-008]
 
 ## Requirement Consistency
 
-- [ ] CHK012 - Is the "read-only only" scope consistent with b85 §6.3 condition 3 ("read or propose") and the reason for the narrower choice recorded? [Consistency, Spec §Clarifications]
-- [ ] CHK013 - Do FR-002 (no optional schema property) and MG-1145's projected-schema digest requirements agree (context binding leaves digests unchanged)? [Consistency, Spec §FR-002]
-- [ ] CHK014 - Do the census requirements here extend, rather than contradict, MG-1145's census fields? [Consistency, Spec §FR-006]
-- [ ] CHK015 - Are the exit codes consistent with MG-1145 (exit 2 for bad input before send, exit 3 for a failed census condition)? [Consistency, Spec §FR-005]
+- [x] CHK012 - Is the "read-only only" scope consistent with b85 §6.3 condition 3 ("read or propose") and the reason for the narrower choice recorded? [Consistency, Spec §Clarifications]
+- [x] CHK013 - Do FR-002 (no optional schema property) and MG-1145's projected-schema digest requirements agree (context binding leaves digests unchanged)? [Consistency, Spec §FR-002]
+- [x] CHK014 - Do the census requirements here extend, rather than contradict, MG-1145's census fields? [Consistency, Spec §FR-006]
+- [x] CHK015 - Are the exit codes consistent with MG-1145 (exit 2 for bad input before send, exit 3 for a failed census condition)? [Consistency, Spec §FR-005]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK016 - Does each success criterion state a countable outcome (n of n cases, spy count, revision hash equality)? [Measurability, Spec §SC-001..SC-004]
-- [ ] CHK017 - Is "returns no metric value" objectively checkable from the tool result? [Measurability, Spec §SC-003]
-- [ ] CHK018 - Is the regression set for SC-005 named precisely enough to run? [Measurability, Spec §SC-005]
-- [ ] CHK019 - Is every user story given Given/When/Then scenarios? [Acceptance Criteria, Spec §User Stories]
+- [x] CHK016 - Does each success criterion state a countable outcome (n of n cases, spy count, revision hash equality)? [Measurability, Spec §SC-001..SC-004]
+- [x] CHK017 - Is "returns no metric value" objectively checkable from the tool result? [Measurability, Spec §SC-003]
+- [x] CHK018 - Is the regression set for SC-005 named precisely enough to run? [Measurability, Spec §SC-005]
+- [x] CHK019 - Is every user story given Given/When/Then scenarios? [Acceptance Criteria, Spec §User Stories]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK020 - Are requirements defined for a stateless tool (allowed, listed as stateless)? [Coverage, Spec §Edge Cases]
-- [ ] CHK021 - Is the behaviour of a refused call inside the loop (counted, turn bound) defined? [Coverage, Spec §FR-008]
-- [ ] CHK022 - Is the MG-1101 final no-tool turn excluded explicitly? [Coverage, Spec §Edge Cases]
-- [ ] CHK023 - Is the failure of snapshot validation at window start assigned to an owning feature? [Coverage, Spec §Edge Cases]
-- [ ] CHK024 - Are work items a handler hands to another thread covered by the read-only and metric checks? [Coverage, Gap]
-- [ ] CHK025 - Is the behaviour of runs without the GEN route (unchanged) stated? [Coverage, Gap]
+- [x] CHK020 - Are requirements defined for a stateless tool (allowed, listed as stateless)? [Coverage, Spec §Edge Cases]
+- [x] CHK021 - Is the behaviour of a refused call inside the loop (counted, turn bound) defined? [Coverage, Spec §FR-008]
+- [x] CHK022 - Is the MG-1101 final no-tool turn excluded explicitly? [Coverage, Spec §Edge Cases]
+- [x] CHK023 - Is the failure of snapshot validation at window start assigned to an owning feature? [Coverage, Spec §Edge Cases]
+- [x] CHK024 - Are work items a handler hands to another thread covered by the read-only and metric checks? [Coverage, Gap]
+- [x] CHK025 - Is the behaviour of runs without the GEN route (unchanged) stated? [Coverage, Gap]
 
 ## Non-Functional (Security, Privacy, Evidence)
 
-- [ ] CHK026 - Do the requirements forbid key-file reads, provider construction and real sends in all tests (mock adapter, spy 0)? [Security, Spec §FR-009]
-- [ ] CHK027 - Is it stated that the song revision must be unchanged after a refused write? [Security, Spec §SC-002]
-- [ ] CHK028 - Are `metrics_catalog` and `evaluate_*` excluded by name? [Security, Spec §FR-005]
-- [ ] CHK029 - Is the Qt-free core constraint respected by where the guard lives? [Constitution, Plan §Structure]
-- [ ] CHK030 - Are the test names (`gen.readonly_context`, `gen.no_hidden_constraint`) named in the spec or plan? [Traceability, Plan §Technical Context]
+- [x] CHK026 - Do the requirements forbid key-file reads, provider construction and real sends in all tests (mock adapter, spy 0)? [Security, Spec §FR-009]
+- [x] CHK027 - Is it stated that the song revision must be unchanged after a refused write? [Security, Spec §SC-002]
+- [x] CHK028 - Are `metrics_catalog` and `evaluate_*` excluded by name? [Security, Spec §FR-005]
+- [x] CHK029 - Is the Qt-free core constraint respected by where the guard lives? [Constitution, Plan §Structure]
+- [x] CHK030 - Are the test names (`gen.readonly_context`, `gen.no_hidden_constraint`) named in the spec or plan? [Traceability, Plan §Technical Context]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK031 - Is the interface consumed from MG-1133 written down, with a divergence rule if MG-1133 lands with different names? [Dependency, Plan §Dependencies]
-- [ ] CHK032 - Is the ownership split with MG-1145 (census, caps) and MG-1147 (replay, mock F16, receipts) stated? [Dependency, Spec §Assumptions]
-- [ ] CHK033 - Is the assumption that research freezes the guard-family list recorded together with how tests run before it exists (planted list)? [Assumption, Spec §Clarifications]
+- [x] CHK031 - Is the interface consumed from MG-1133 written down, with a divergence rule if MG-1133 lands with different names? [Dependency, Plan §Dependencies]
+- [x] CHK032 - Is the ownership split with MG-1145 (census, caps) and MG-1147 (replay, mock F16, receipts) stated? [Dependency, Spec §Assumptions]
+- [x] CHK033 - Is the assumption that research freezes the guard-family list recorded together with how tests run before it exists (planted list)? [Assumption, Spec §Clarifications]
 
 ## Notes
 
 - `/speckit-implement` reads checklist state but does not modify markers.
+- Review 2026-12-10 (feature agent): 33/33 met. Fixed in spec.md first: CHK003 (FR-005 names `gen.guard_list_invalid`),
+  CHK005 (FR-007 names `gen.hidden_constraint`), CHK009 (FR-004 fail closed), CHK024 (FR-004 covers worker threads),
+  CHK025 (new FR-010). Met in the design artifacts: CHK004/CHK015 (contracts census columns and exit codes), CHK007/CHK008
+  (data-model GenContext check order and facts hash), CHK010 (research D3 entry points and residual), CHK011
+  (data-model Refusal), CHK018 (quickstart regression run), CHK029/CHK030 (plan structure and test names), CHK031
+  (contracts "Consumed from MG-1133" and plan divergence note).
