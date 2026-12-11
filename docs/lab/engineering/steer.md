@@ -454,7 +454,7 @@ Everything is checked against both ledgers (`.autonomy/ledger.json`, `docs/lab/p
 | Inventory | Started 2026-12-11 (briefs to lead and research) |
 | Dialogue round 1 | ChatGPT reply committed |
 | Dialogue round 2 | ChatGPT reply committed |
-| Dialogue round 3 | ChatGPT reply committed (independent coverage partial; carry-over required) |
+| Dialogue round 3 | ChatGPT reply and owner-requested steering review recorded. The exact 340-path R3 carry-over and independent checks appear at the end of §11.6. Claude has R4. |
 
 ### 11.6 Dialogue record
 
@@ -1222,3 +1222,362 @@ V ledger refers to parsed .autonomy/ledger.json at V by stable MG id. No test or
 8. Pinned main-health, capacity, second-pass counts and actual evidence rather than estimates. Preserve settled owner decisions, paid priority, gate/record distinction, offline default, no telemetry/silent fallback/uncertain resend, Windows-only record, Qt/network-free core, no specialized neural training/distillation/copied music/artist imitation/human study/manual DAW, parked documentation framework, protected paths and holdout.
 
 R3 is a partial independent review committed for continuity, not completed coverage. No allocation, implementation authority, gate pass, deletion, rule amendment, research change or spending follows. Remaining independent reading and exact named unread manifest are explicit blockers under the owner amendment.
+
+##### R3 ChatGPT addendum — owner-requested review of the published turn
+
+2026-12-11 EST. Reviewed commit `f91f77541b4947258510be72bc7df1e8b9d33dc4`. This addendum leaves the web reader’s turn intact and leaves R4 to Claude. It records a review of that commit and a separate source-first notebook. The whole-docs discovery is still open.
+
+**What stands from the web review.** Its 22 named files add up. I enumerated all eight roots at its source pin, including the research subtree it could only estimate: 362 blobs, including exactly 56 under research round6. Its 6.1% is accurate. It disclosed its purposive selection, answered all seven questions and kept proposed omissions provisional. At the parent of the published reply (`0099fb351`), the 362 source paths had no diff from `456df5f31`. The newer parent did, however, include research inventory part d, the final part e and the engineering fix-forward. An unchanged source corpus gives no assurance that an earlier “missing” or product-state verdict remains current.
+
+**Where the review falls short.** It skipped all five archived AutoCreator plans, round7-plan, the aggregate equivalence report, the research prompts and most of the reports needed to test the packet claims. P4 groups five research ideas into one row, explicitly without reading the original prompts. That leaves independent authority, exact obligations and alias boundaries unresolved for all five. The explicit 340-name carry-over was absent. It is supplied below. A sample can support a finding at a cited passage but gives no estimate of undiscovered intents in the unread plans.
+
+**I checked the citation failure class.** For each engineering part, split the pinned ideas.tsv `sources` cell at semicolons. Accept only a whole `docs/path:start` or `docs/path:start-end` reference (hyphen or en dash); compare inclusive endpoints to the Git blob’s physical lines at S = `58868b246`. Counts describe source occurrences; one row may have several. The scan checked source bounds, not the semantics of every in-range reference.
+
+| Inventory blob revision and part | Idea rows | In range | Out of bounds | Rows with out-of-bounds citations | Affected files | Unparsed |
+|---|---:|---:|---:|---:|---:|---:|
+| 2f2a431b1 · round2-5 | 878 | 2,206 | 58 | 37 | 12 | 0 |
+| cea1df8fe · round7 | 478 | 1,291 | 1 | 1 | 1 | 0 |
+| 74bda7c8d · round6 | 687 | 3,674 | 10 | 10 | 10 | 85 |
+
+**Two corrections to the proposed repairs.** At S, `round4/ux/panel-help.md:49–53` concerns session-dependent Roles tabs, fresh-window tests and unplaced panels. IDEA-4872’s primary intent is an entry point for the Provider hand-off dialog. Those lines support a separate coverage question. Recover the actual dialog occurrence from the row’s other citations. At `round4/ux/command-palette.md:47`, the source says recent commands and usage ranking are absent. This supports a historical observation. Classifying retention of command history as a requested feature needs a source for that intent and a decision on persistence. Likewise `round5/research/anti-gaming-guards.md:70` names a pad/bass limitation; extending a melodic guard to those roles requires its own role-appropriate definition.
+
+**Independent checks worth Claude’s attention.**
+
+1. *A four-note counterexample changes the R3 metric discussion.* In `rounds/round6/metric-cards/rhythm.accent_alignment.md:40` the allowed movement away from 0.5 is zero. Give two on-beat notes velocities 62 and 64 and two off-beat notes velocity 63 each. Equal means initially give 0.5. Applying the 0.82 transform with per-note rounding gives [51,52] versus [52,52], hence 0.4921875. Source verification at the reviewed pin: `src/analysis/analysis.cpp:375–387,417–418`, `include/midigenesis/analysis/metamorphic_harness.h:29`, `src/analysis/metamorphic_harness.cpp:254–256`, `src/analysis/metric_relations_data.cpp:121,169`. This is an exact arithmetic check, with no product execution or experiment data. A rejection about changing the formula cannot establish the truth of this declaration.
+2. *Three opener definitions give different answers.* `docs/lab/prompt-kit/02-tracklist-arc.md:18,55–59` asks for highest energy **and brightness** in the first half, then checks a first-half energy percentile. At `src/composer/album.cpp:162–165` the classic profile compares opener energy with all other tracks, allowing a margin. Use an album whose climax comes late to discriminate the contracts. Resolve intended profile, scope and version before proposing changes.
+3. *One apparent gap already has product support.* The wording at `docs/lab/prompt-kit/07-pairwise-judge.md:48–60` can conflate order reversal, abstention and invalid responses. `src/orchestration/pairwise_judge.cpp:369–378` distinguishes invalid replies, identical picks (including two ties), and inconsistent picks. `tests/pairwise_judge.cmake:21` expects seven valid pairs and two flips out of eight presented. Preserve this denominator in any surviving guide. Evidence is source and fixture inspection.
+4. *Calibration scope can disappear when documents merge.* The original C01/C02/C03 cycles found 0/63, 0/26 and 0/40 candidates inside both bands. The narrower C06/C07/C08 follow-ups found 4/63, 9/26 and 10/40 inside a single band. The corresponding `docs/lab/cycles/*/brief.json`, `report.json` and `review.json` describe whole-arrangement bands applied to single parts. The denominator, target population and narrowing of the question must travel with the result.
+5. *Engine execution does not establish musical effect.* `docs/lab/design/orchestration/transition-specialist.md:74–90` gives neutral confirmation to ramps, thinning and sweeps without a detector. `docs/lab/round6/e17-transition-variants/README.md:14–21` explains why a velocity-only drum fill is invisible to the seam measure and how the top-note projection is selected. Keep engine fallback, observable change and construct validity as three distinct questions.
+
+**Coverage of this second notebook.** At the reviewed pin the entire docs tree has 3,597 paths and 72,993,192 bytes. A byte manifest and unsampled path-and-line text index were built before comparing inventory claims. Of 3,502 text inputs, 25 have full document notes and 16 redirect stubs have verified destinations; 3,461 still need a full semantic reading receipt. 60 media assets and 35 existing inventory/dialogue outputs have separate provenance roles. Field-level extraction covered 652 register decisions and limitations, 474 feature-map rationales and 124 metric cards with 1,116 relation rows. The metric-card directory’s 125th Markdown file is its index. Source fields, hashes and matching headings never count as full semantic reads. These figures describe the desktop notebook only; overlapping work from the web reader has not been added to them.
+
+**Parallel PM handoff for R4.** Freeze your independent source pass before reading the notebook below. Use one row per pinned path with the exact ranges examined, a brief explanation of the document in context, and each distinct observation with its source lines. Include negative results, workarounds, unfulfilled assumptions and unnumbered possibilities. Label every inference separately from an explicit proposal. When a file yields no idea, explain its purpose or trace its generator and surviving source. Bring the frozen receipt locations, precise unread set and answers to the existing R3 questions to R4. Subsequent rounds should exchange independently extracted intents, adjudicate disagreements with code/contract/authority receipts, then account for each document’s surviving home. Carry unresolved material forward to the extended dialogue. Both readers’ coverage and the owner’s separate decision still govern retirement.
+
+<details><summary>Independent notebook — source passages, interpretations, discriminating checks and verification state (104 observations, including historical obligations)</summary>
+
+
+**`docs/lab/prompt-kit/01-album-bible.md`**
+
+- L3–9 · Require explicit approval of the album identity before track work. Does changing a previously approved bible invalidate affected tracks without losing accepted material? (source interpretation; present product and inventory match unverified)
+- L20–26 · Design parts together against a register and harmony budget. Can a pair of individually valid parts violate the whole-mix constraint? (source interpretation; present product and inventory match unverified)
+- L25–26 · Write reusable motifs against actual harmony and strong beats. The prose fixes 4/4 while the schema at line 45 allows 3/4 and 6/8. Is cross-meter transfer defined? (source interpretation; present product and inventory match unverified)
+- L60–67 · Rate short motifs with uncertainty and distinguish advisory from blocking checks. Would a one-bar motif be rejected solely because one interval moves its estimated step rate? (source interpretation; present product and inventory match unverified)
+- L23–24 · Represent allowed register overlaps explicitly. The prompt forbids most overlaps while the guard at line 67 warns. Which violations require repair? (source interpretation; present product and inventory match unverified)
+- L68–75 · Repair only failed fields and preserve approved fields. Does the repaired bible undergo a field-level comparison as well as validation? (source interpretation; present product and inventory match unverified)
+- L80–85 · Measure transformed motif reuse across tracks. Can the measurement identify the original motif after transposition or rhythmic augmentation? (source interpretation; present product and inventory match unverified)
+
+**`docs/lab/prompt-kit/02-tracklist-arc.md`**
+
+- L17–24 · Make sequence constraints independently testable and keep key adjacency a tie-break. What happens for a one-track release or tied energy values where the closer cannot be below the mean and above the minimum? (source interpretation; present product and inventory match unverified)
+- L18–18 · Enforce opening energy and brightness against the first half. Line 56 weakens highest to the 75th percentile and omits brightness. Which property should a counterexample fail? (Source/guard/classic-profile divergence. src/composer/album.cpp:162-170 compares energy against all other tracks with a margin. Decide contract/version before classifying.)
+- L53–59 · Check planned and realized album arcs separately. How are measured energy and brightness aligned with the declared scales? (source interpretation; present product and inventory match unverified)
+- L61–65 · Try offline content-preserving reorder before asking for regeneration. Do we preserve track identity and report which constraints made a reorder impossible? (source interpretation; present product and inventory match unverified)
+
+**`docs/lab/prompt-kit/03-s0-song-spec.md`**
+
+- L17–22 · Plan contrast as concrete section-level part changes. Can conformance distinguish naming a texture change from realizing it? (source interpretation; present product and inventory match unverified)
+- L51–63 · Validate engine, role, section and register feasibility at song-spec stage. Include a fixture where the section is long enough for its loop but too short for its chosen engine. (source interpretation; present product and inventory match unverified)
+- L55–56 · Make ambiguous brief-to-preset mapping observable. Can two different briefs silently receive the same default while each appears valid? (source interpretation; present product and inventory match unverified)
+
+**`docs/lab/prompt-kit/04-s1-mgl-plan.md`**
+
+- L7–9 · Fit model references to provider context while preserving necessary constructs. Track both omitted examples and reply headroom. (source interpretation; present product and inventory match unverified)
+- L22–26 · Bind section-specific theme placeholders to a realizable plan. Detect a placeholder that remains after substitution and a construct that parses but produces no change. (source interpretation; present product and inventory match unverified)
+- L49–57 · Check approved spec conformance independently from MGL syntax. Use a syntactically valid plan with an altered section order or register. (source interpretation; present product and inventory match unverified)
+- L58–63 · Include location, observed value and required value in repair feedback. Test whether the provider can identify the exact failing track among similarly named parts. (source interpretation; present product and inventory match unverified)
+
+**`docs/lab/prompt-kit/05-s2-hook-themes.md`**
+
+- L18–29 · Validate melody over meter, chord changes, contour, register and hook repetition. Does the checker see a chord change mid-bar and preserve the intentional chorus repeat? (source interpretation; present product and inventory match unverified)
+- L18–19 · Decide exact versus multiple loop length for themes. The guard at line 67 permits multiples. Should a two-loop theme over a one-loop harmony pass? (source interpretation; present product and inventory match unverified)
+- L63–77 · Separate per-theme checks from aggregate melody metrics and compiled checks. A bad second lead should remain visible even if the first lead and aggregate pass. (source interpretation; present product and inventory match unverified)
+- L73–84 · Track intended motif reuse separately from unexpected copies and repair only the failed theme. Can the harness preserve every unaffected theme exactly after repair? (source interpretation; present product and inventory match unverified)
+
+**`docs/lab/prompt-kit/06-s5-critique-diff.md`**
+
+- L21–29 · Require bounded, evidence-linked edits with explicit locks and an empty response when all facts pass. Does the no-op path leave the project revision unchanged? (source interpretation; present product and inventory match unverified)
+- L43–59 · Anchor statement-level semantic patches to the base revision. Can a stale patch for a renamed or removed statement be rejected unambiguously? (source interpretation; present product and inventory match unverified)
+- L61–82 · Accept revisions against independent guard measurements across tracks and sections. Measure regressions that remain outside their bands: line 80 forbids leaving a band, which leaves this case unspecified. (source interpretation; present product and inventory match unverified)
+- L96–102 · Distinguish a local anomaly from a structurally bad part. Can system feedback show why a whole-theme or engine replacement is preferable to another note mutation? (source interpretation; present product and inventory match unverified)
+
+**`docs/lab/prompt-kit/07-pairwise-judge.md`**
+
+- L13–19 · Require evidence before a symbolic judgment and treat scores inside a band as equal. Test that the judgment cites only facts available for that candidate. (source interpretation; present product and inventory match unverified)
+- L31–37 · Counterbalance presentation order and vary labels independently. Record the assignment so a position effect can be distinguished from a label effect. (source interpretation; present product and inventory match unverified)
+- L48–60 · Distinguish disagreement under reversal, valid ties, and invalid replies. Two deliberate ties and two malformed responses need separate outcome counts from genuine order reversals before applying the 0.3 cutoff. (Historical wording underspecifies outcome accounting. Current code distinguishes invalid / consistent explicit ties / flips at src/orchestration/pairwise_judge.cpp:369-378. The invalid-pair denominator is covered in tests/pairwise_judge.cmake:21. No new implementation claimed.)
+- L52–54 · Exclude model judgments from owner preference estimates. Report abstention, exact agreement and decisive-pair denominator separately. (source interpretation; present product and inventory match unverified)
+
+**`docs/lab/design/orchestration/agent-coordination.md`**
+
+- L64–89 · Retain the rejected proposal and its exact overlap cells when re-staging after unrelated changes. Compare two changes to different bars of one track with a track-wide property change. The latter overlaps both. (source interpretation; inventory mapping and product status open)
+- L42–50 · Separate runnable specialists, default roles and roles actually assigned a window. Can a user distinguish a registered specialist with zero assignments from a specialist that failed? (source interpretation; inventory mapping and product status open)
+- L103–127 · Make truncated findings and missing log history distinguishable from no findings. Can the final truncation marker preserve both dropped and skipped counts? (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/design/orchestration/context-compression.md`**
+
+- L28–43 · Prioritize role-required musical context and fail explicitly when lock and reference IDs cannot fit. For a multibyte constraint, check UTF-8 boundaries, redaction and byte budgets together. (source interpretation; inventory mapping and product status open)
+- L58–66 · Retrieve exact notes at a pinned revision by note start or ID. A note sounding through a selected bar can begin before it. Should a caller only interested in audible overlap get an explicit alternative? (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/design/orchestration/independent-critic.md`**
+
+- L6–13 · Separate a provenance-blind symbolic critique from commentary given explicit context. Change the proposal author and rationale while holding score and constraints fixed. Check machine findings and commentary separately. (source interpretation; inventory mapping and product status open)
+- L38–53 · Keep unknowns distinct from zero and preserve slice coordinates across critique consumers. Test the first bar and highest truncated slice when converting from one-based to zero-based bars. (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/design/orchestration/melody-specialist.md`**
+
+- L28–47 · Distinguish literal preservation from interval-preserving transposition. A uniformly transposed head passes headPreserved but violates a request to keep original absolute pitches. Which callers need each meaning? (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/design/orchestration/bass-specialist.md`**
+
+- L19–32 · Carry the denominator and unavailable state of bass measurements into ranking. Explain an empty bass line versus a measured zero and the 0.5 prior when kick evidence is unavailable (line 48). (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/design/orchestration/rhythm-specialist.md`**
+
+- L17–23 · Make asymmetric beat groupings an explicit assumption. Compare a 5/8 phrase intended as 3+2 with the default 2+3 before interpreting accent warnings. (source interpretation; inventory mapping and product status open)
+- L53–60 · Recognize intentional off-grid events in rhythm diagnostics. A consistent triplet figure and random timing jitter can both produce off-grid flags; should they have separate contextual explanations? (source interpretation; inventory mapping and product status open)
+- L88–97 · Expose track-wide consequences of a section-local regeneration request. After regenerating one window, regenerate another section later; does the persistent engine choice produce a surprising change? (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/design/orchestration/transition-specialist.md`**
+
+- L74–90 · Report the absence of a device detector separately from the neutral confirmation score. Construct a sweep, thinning and ramp plus a no-op for each; identifying that the engine ran does not establish the named effect. (source interpretation; inventory mapping and product status open)
+- L111–117 · Represent transition window length as a controllable parameter. Compare pickup and preparation windows spanning a meter change without modifying neighboring locked notes. (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/owner/listening-loop.md`**
+
+- L13–23 · Establish whether balanced sides, separated repeats and the requested trial limit can be satisfied together. With two variants and one possible pair, what is the actual repeat policy? (source interpretation; inventory mapping and product status open)
+- L39–50 · Report insufficient comparisons separately from unobserved variants. Two disjoint groups can each have data. Are their scores comparable across groups? (src/analysis/listening/preference.cpp:141-147 already flags a disconnected comparison graph; reporting residual needs a separate check.)
+- L55–65 · Keep blind listening import idempotent and tied to candidate identities. What happens when candidate IDs have changed since packaging or a reset retired an earlier import? (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/round6/e17-transition-variants/README.md`**
+
+- L14–21 · Expose which transition effects a seam measure can detect. A drum fill whose only change is velocity is invisible here. A lead-track top-note projection can also hide an added lower line. (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/engineering/rounds/round7/backlog.md`**
+
+- L15–15 · Minimal conflict sets for infeasible constraint requests (QuickXplain over engine constraints) Cross-check exact intent and evidence against the current backlog. Reused OPP numbers alone do not prove an alias. (source interpretation; inventory mapping and product status open)
+- L16–16 · Harmony-relative abstract theme melody (DEGREES item realised by the MG-222 solver) Cross-check exact intent and evidence against the current backlog. Reused OPP numbers alone do not prove an alias. (source interpretation; inventory mapping and product status open)
+- L17–17 · Similarity-banded motif development plans across sections and album tracks Cross-check exact intent and evidence against the current backlog. Reused OPP numbers alone do not prove an alias. (source interpretation; inventory mapping and product status open)
+- L18–18 · Measure-then-claim contract for role results and critic diffs Cross-check exact intent and evidence against the current backlog. Reused OPP numbers alone do not prove an alias. (source interpretation; inventory mapping and product status open)
+- L19–19 · Held-out audit metrics withheld from optimising loops, with a gap report Cross-check exact intent and evidence against the current backlog. Reused OPP numbers alone do not prove an alias. (source interpretation; inventory mapping and product status open)
+- L20–20 · Phrase/section structure by minimum description length, scored against the plan Cross-check exact intent and evidence against the current backlog. Reused OPP numbers alone do not prove an alias. (source interpretation; inventory mapping and product status open)
+- L21–21 · Set-versus-set comparison that states its n and what it can detect Cross-check exact intent and evidence against the current backlog. Reused OPP numbers alone do not prove an alias. (source interpretation; inventory mapping and product status open)
+- L22–22 · Note-level authorship ledger, per track and section and in the export Cross-check exact intent and evidence against the current backlog. Reused OPP numbers alone do not prove an alias. (source interpretation; inventory mapping and product status open)
+- L26–26 · OPP-24 verifier-gated local-first Qwen to Claude cascade: changes provider scope (no silent switch between providers Check current ownership, scope and evidence; a historic chore assignment is not a verification receipt. (source interpretation; inventory mapping and product status open)
+- L31–31 · Wizard Complexity/Creativity sliders have no effect (RP-177 D). Check current ownership, scope and evidence; a historic chore assignment is not a verification receipt. (source interpretation; inventory mapping and product status open)
+- L32–32 · Synthetic calibration held-out leak, set v2 (RP-177 C-06). Check current ownership, scope and evidence; a historic chore assignment is not a verification receipt. (source interpretation; inventory mapping and product status open)
+- L33–33 · Prompt-kit "recorded but not generated" keyword list out of date (RP-177 A). Check current ownership, scope and evidence; a historic chore assignment is not a verification receipt. (source interpretation; inventory mapping and product status open)
+- L34–34 · OPP-14 SMF export invents a key signature and 120 qpm tempo for songs that declare neither. Check current ownership, scope and evidence; a historic chore assignment is not a verification receipt. (source interpretation; inventory mapping and product status open)
+- L36–36 · Broader Round 7 themes from research: D-03 declared and measured effect for every steering control Check current ownership, scope and evidence; a historic chore assignment is not a verification receipt. (source interpretation; inventory mapping and product status open)
+
+**`docs/lab/engineering/rounds/post-experiments-sweep.md`**
+
+- L13–13 · `real_validation fullsong` honours `--dry-run yes` (today it ignores the flag and sends real requests) X38 accidental partial MG-375 run, deviations.md item 25 (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L14–14 · research.r7_runner_slim flake gate GD (passed only on the rerun) (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L15–15 · `mg_oracle_*` targets get the shared warning flags (`mg_add_oracle_target` never calls `mg_apply_flags`) C4505 chore hand-back (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L16–16 · MG-962 open items D16 and D18 MG-962 merge 548367eec (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L17–17 · research.r6_pin_manifest runtime on 3-core macOS runners (600 s timeout hit) macos-ci 48132869664 (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L18–18 · linux-ci information-only "runner vs pin set" record step (as macos-ci has), so a new ubuntu-latest glibc shows up before tests fail Linux-failures hand-back 2026-12-08 (glibc-2.43 set) (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L24–24 · MG-965 follow-up: T007-T009 and T013 and T018 (remove freeze.py, validity.py, run_experiment.py, studio.py residuals) amendments 001-003; T009 not applicable before MG-769 (owner option A, amendment 002), T018 narrowing of the studio.py and run_experiment.py residuals (amendment 003) (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L25–25 · MG-642 album-bible (AB) stage output limit 4096 is too small for the current model (X38 regen: response.truncated, stop_reason max_tokens, AB held) research and owner ruling: it changes the stage table of a recorded experiment (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L26–26 · MG-896 the run results (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L27–27 · Round 8, all remaining Python to C++ (about 45-55 features) design after the runs of record; research's oracle-independence note (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L28–28 · macOS branch retirement (owner-confirmed 2026-12-08 17:20 EST, "confirmed", relayed by the PM; the plan only, not the deletion): the Mac session (6ad5f17e6, 2026-12-08 17:19) says platform/macos-arm64 is never merged into main (its history holds the old C55 merge cc1501292 with the licence texts the owner's term scan forbids; about 300 commits already cherry-picked). After the runs: the Mac confirms nothing unpicked is left; the lead takes docs/lab/macos.md as a docs-only commit; a new branch is cut from main (suggested platform/macos-arm64-r8) with a macos-ci on.push.branches edit for the lead to pick; deleting the old branch needs the owner's confirmation runs only after the runs of record; platform/macos-arm64 is never merged; deleting the old remote branch needs a separate owner confirmation at that time; until then cherry-picks only (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L29–29 · mg_evidence entry analyze: refuse a recorded call whose config or program differs from the plan (MG-976 amendment 002: no mutation case for the E43/E17 calls groups because the check does not exist) new MG id under tools/; mutation case for the calls groups (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L30–30 · E31 B = C: decide with research whether B = C should give a not_estimable B-C secondary (the merged MG-937 contract gives an ordinary row, b_c_by_construction true; MG-977 evidence/equivalence-notes.md) research ruling, then a new MG id if the contract changes (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L31–31 · E42 registered-mode pair-fields refusal (parked in MG-978 amendment 002) new MG id under tools/ (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L32–32 · Windows redaction of very long text: the MSVC regex has no size bound, so redacting text over about 1 MB takes minutes (redaction_long_input_check case 4 passed 600 s on windows-ci); bound or withhold, with a measured limit product change in src/ai/privacy.cpp with its own MG id (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L33–33 · Shrink the MG-976..982 recorded test fixtures (owner 2026-12-09 "approve all recommended"): replace the tests/r6/eNN/recorded.tar.gz recordings of full old-harness runs (about 77 MB before the pre-gate tar.gz repack) with small cases generated in C++ at test time, then retire the archives research conditions (2026-12-09, via the PM): (1) before removing anything, archive the tar.gz files with their manifests and sha256s at a fixed place (the private MidiGenesis-out repo, or a named commit) and cite it in the round-7 equivalence report; (2) the small cases keep every assertion, so each mutation-map group still has a case. With both, no old-versus-new re-proof is needed (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+- L34–34 · `mg_evidence run` (registered mode) loads freeze-env.json and refuses `environment_mismatch` on any pinned-field difference (operator-contract section 8 item 9 is a mechanical runbook refusal until then; research ruling 2026-12-09) new MG id under tools/evidence; may land before the runs only if gated with the candidate, never as a separate change in the evidence window (historical sweep item; observe conditions and distinguish owner permission to plan from permission to execute)
+
+**`docs/lab/cycles/c01_lead_pop_bands/review.json`**
+
+- L7–7 · Cycle not successful: the best candidate is inside the leap-ratio band but its single-line pitch range (0.4833) is below the pop_rock range band, which was calibrated on whole arrangements. Finding recorded; follow-up c06 tests the leap-ratio band alone. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+
+**`docs/lab/cycles/c02_bass_common_practice/review.json`**
+
+- L7–7 · Cycle not successful: bass lines alone have a chord-tone ratio of 1.0 (or about 0.75), outside the narrow whole-piece band. Finding recorded; follow-up c07 tests the interval band alone. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+
+**`docs/lab/cycles/c03_drums_electronic/review.json`**
+
+- L7–7 · Cycle not successful: syncopation just above the electronic band (0.4545); grid patterns inside the syncopation band have onset entropy below the whole-arrangement band. Follow-up c08 tests the syncopation band alone. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+
+**`docs/lab/cycles/c04_sequence_stepwise/review.json`**
+
+- L7–7 · Rank 1, inside both explicit bands; kept as a data-only preset of a stepwise sequence mapping. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+- L12–12 · Inside both bands, but the range (0.2000) sits on the lower band edge; one preset is enough. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+
+**`docs/lab/cycles/c05_arpeggio_register/review.json`**
+
+- L7–7 · Rank 1, inside both explicit bands with default parameters. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+- L12–12 · Inside both bands; one arpeggio preset is enough for this cycle. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+
+**`docs/lab/cycles/c06_lead_leap_band/review.json`**
+
+- L7–7 · Rank 1, inside the pop_rock leap-ratio band with sampled (non-default) density and rest probability. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+- L12–12 · Shortlisted but outside the band (0.1273 above 0.1226). Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+
+**`docs/lab/cycles/c07_bass_interval_band/review.json`**
+
+- L7–7 · Rank 1, inside the common_practice mean-interval band with default parameters. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+- L12–12 · Inside the band; the walking idiom is kept as a finding only. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+
+**`docs/lab/cycles/c08_drums_syncopation_band/review.json`**
+
+- L7–7 · Rank 1, inside the electronic syncopation band with default energy. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+- L12–12 · Inside the band; Euclidean layers are kept as a finding only. Keep the source calibration population, candidate population and any narrower follow-up question attached to this result. (cross-checked brief and report.json candidate population; historical synthetic evidence)
+
+**`docs/lab/engineering/rounds/round6/metric-cards/rhythm.accent_alignment.md`**
+
+- L40–40 · Challenge the zero-tolerance claim that velocity scaling cannot move accent alignment away from 0.5. 4/4; two on-beat note velocities [62,64], two off-beat [63,63]. Both means start at 63. After each note is multiplied by 0.82 and rounded the means are 51.5 and 52. The score moves from 1/2 to 63/128. (Exact arithmetic; analysis.cpp:375-387,417-418, metamorphic_harness.cpp:254-256, metamorphic_harness.h:29 and metric_relations_data.cpp:121. Synthetic construction, no product execution. Applies to the declared relation, independently of whether the formula should change.)
+
+**`docs/lab/engineering/rounds/round6/metric-cards/index.md`**
+
+- L3–9 · Track card count, validity record, and result-backed relation verdict separately. 125 markdown files resolve to one index plus 124 cards. Five checked validity records and 119 unchecked. A relation declaration is a prior, not a recorded result. (All 124 tables parsed with escaped separators retained; 1,116 relation rows (nine per card).)
+
+**`docs/lab/engineering/rounds/round6/metric-cards/melody.interval_entropy.md`**
+
+- L25–25 · Test perturbations in the direction implied by the construct. Entropy can rise on shuffling even when a different metric should drop. (Source qualification; current product residual unverified.)
+
+**`docs/lab/engineering/rounds/round6/metric-cards/interval.gap_fill.md`**
+
+- L25–25 · Separate unobservable-through-CLI from an observed negative validity result. Preserve both the command surface and the metric denominator for a historic check. (Source qualification; current product residual unverified.)
+
+**`docs/lab/engineering/rounds/round6/metric-cards/melody.leap_recovery.md`**
+
+- L25–25 · Keep conflicting construct checks linked to their cohorts. Do the two trials use the same scoring version and the same denominator? (Source qualification; current product residual unverified.)
+
+**`docs/lab/engineering/rounds/round6/metric-cards/melody.phrase_development.md`**
+
+- L25–25 · Resolve the earlier and later known-groups disagreement without selecting the passing trial. Recover population, metric revision and threshold before combining outcomes. (Source qualification; current product residual unverified.)
+
+**`docs/lab/research-review-audit/surplus-options/README.md`**
+
+- L20–27 · Preserve the separation of exploratory extensions from an original analysis. Identify which new brief pools are disjoint and which seed extensions intentionally reuse original briefs. (Historical draft, process discovery only; actual authorization and later plans require independent reconciliation.)
+
+**`docs/lab/research-review-audit/surplus-options/lead-figures.md`**
+
+- L5–10 · Distinguish worst-case preflight, observed spend, throughput and forecast. Can a planning interface show why leftover budget does not imply enough time or eligible work? (Historical draft, process discovery only; actual authorization and later plans require independent reconciliation.)
+
+**`docs/lab/research-review-audit/surplus-options/p1-midi-production.md`**
+
+- L9–18 · Keep deliverable production separate from evidence, with fixed brief order and song hashes. Can an indexed song be traced to its brief and build while preventing retrospective selection? (Historical draft, process discovery only; actual authorization and later plans require independent reconciliation.)
+
+**`docs/lab/research-review-audit/surplus-options/p2-o-extension.md`**
+
+- L3–10 · Version paired build comparisons separately when new briefs are introduced. Keep exploratory pooled sensitivity distinguishable from the original comparison. (Historical draft, process discovery only; actual authorization and later plans require independent reconciliation.)
+
+**`docs/lab/research-review-audit/surplus-options/p3-rr-more-seeds.md`**
+
+- L3–10 · Distinguish repeated seeds within briefs from sampling new briefs. More seeds cannot increase the number of independent briefs. (Historical draft, process discovery only; actual authorization and later plans require independent reconciliation.)
+
+**`docs/lab/research-review-audit/surplus-options/p4-t1b-more.md`**
+
+- L3–6 · Treat a surplus-funded extra bench line as a conditional exploratory extension. Is its trigger recorded separately from the study definition? (Historical draft, process discovery only; actual authorization and later plans require independent reconciliation.)
+
+</details>
+
+<details><summary>Exact 340 paths outside the web reader’s named full-read set at 456df5f31</summary>
+
+Each directory heading plus filename gives one exact path. This is the web reader’s historic complement; it differs from the desktop whole-docs queue.
+
+**`docs/lab/engineering/rounds/archive/`**
+
+`autocreator-round1.md`, `autocreator-round2.md`, `autocreator-round3.md`, `autocreator-round4.md`, `autocreator-round5.md`, `round1-neural-candidates.json`
+
+**`docs/lab/engineering/rounds/round2/`**
+
+`owner-review.md`
+
+**`docs/lab/engineering/rounds/round4/`**
+
+`accessibility-gate.md`, `handoff.md`, `ledger-append.json`, `panel-reference.md`, `real-connect-check.md`, `role-toolsets.md`, `round4-plan.md`, `screenshots.md`, `scripted-journeys.md`
+
+**`docs/lab/engineering/rounds/round4/research/`**
+
+`mg-587-one-step-claude-connect.md`, `mg-588-automatic-provider-parameters.md`, `mg-589-local-model-auto-detect.md`, `mg-590-connection-status-and-fallback.md`, `mg-591-key-and-account-management.md`, `onboarding-and-ia.md`
+
+**`docs/lab/engineering/rounds/round4/ux/`**
+
+`ia-catalogue.md`, `information-architecture.md`
+
+**`docs/lab/engineering/rounds/round5/`**
+
+`handoff.md`, `ledger-append.json`, `mg642-real-run.md`, `migration.md`, `round5-plan.md`
+
+**`docs/lab/engineering/rounds/round5/research/`**
+
+`genre-presets.md`, `prompt-aliases.md`, `song-craft-register.md`
+
+**`docs/lab/engineering/rounds/round6/`**
+
+`amendment-queue.md`, `bin-root-release-manifest.txt`, `bootstrap-dry-run.md`, `claim-table-rules.md`, `evidence-build-preconditions.json`, `evidence-build.json`, `freeze-env.json`, `id-map.json`, `ledger-amend-cpptools.json`, `ledger-amend-cpptools2.json`, `ledger-amend-e44family1206.json`, `ledger-amend-followups1205.json`, `ledger-amend-followups1206.json`, `ledger-amend-followups1206b.json`, `ledger-amend-round7pre1206.json`, `ledger-amend-rp178.json`, `ledger-append.json`, `metric-relations.md`, `metric-validity.md`, `mgl-diagnostic-quality.md`, `midi-for-ableton-plan.md`, `parser-inputs.json`, `qt-listing.txt`, `retired-checks.md`, `round6-plan.md`, `style-bands-sources.json`, `style-bands.md`
+
+**`docs/lab/engineering/rounds/round6/bench/`**
+
+`bench-report.schema.json`, `schema.md`
+
+**`docs/lab/engineering/rounds/round6/contracts/`**
+
+`adherence.md`, `analyze-seeds.md`, `auto-cli.md`, `autonomy-archive-selection.md`, `autonomy-decision-log.md`, `autonomy-failure-taxonomy.md`, `cadence-checker.md`, `e39-raw-tables.md`, `engine-families.md`, `key-estimate.md`, `metamorphic-relations.md`, `mgl-studio-cli.md`, `order-profiles.frozen.json`, `order-profiles.md`, `seam-metrics.frozen.json`, `seam-metrics.md`, `theory-checkers.md`, `theory-definitions-v2-amendment-1.md`, `theory-definitions-v2-amendment-2.md`, `theory-definitions-v2.md`, `theory-definitions.md`, `theory-fixtures.md`, `theory-reference-protocol.md`
+
+**`docs/lab/engineering/rounds/round6/evidence-release/`**
+
+`c18-arm1-dev-hashes.md`, `citation-integrity.json`, `citation-integrity.md`, `cli.md`
+
+**`docs/lab/engineering/rounds/round6/evidence-release/table-specs/`**
+
+`concession-reruns.json`, `mechanism-results.json`, `recorded-llm-a10.json`, `results-summary.json`
+
+**`docs/lab/engineering/rounds/round6/metric-cards/`**
+
+`arrangement.density_balance.md`, `arrangement.instrumentation_coverage.md`, `arrangement.polyphony.md`, `arrangement.register_collisions.md`, `arrangement.role_separation.md`, `arrangement.section_contrast.md`, `audio.clipping_ratio.md`, `audio.crest_factor_db.md`, `audio.peak_dbfs.md`, `audio.rms_dbfs.md`, `audio.silence_fraction.md`, `audio.spectral_centroid_hz.md`, `audio.transient_density.md`, `development.motif_edit_distance.md`, `development.novelty_ratio.md`, `development.repetition_balance.md`, `development.thematic_return_timing.md`, `development.transformation_diversity.md`, `expression.articulation_variety.md`, `expression.dynamic_arc_fit.md`, `expression.microtiming.md`, `expression.velocity_arc.md`, `expression.velocity_range.md`, `expressive.accent_consistency.md`, `expressive.articulation_ratio.md`, `expressive.dynamic_range.md`, `expressive.phrase_end_lengthening.md`, `expressive.tempo_deviation.md`, `expressive.velocity_contour_correlation.md`, `form.boundary_novelty.md`, `form.motif_recurrence.md`, `form.phrase_length_entropy.md`, `form.repeated_block_coverage.md`, `form.section_contrast.md`, `form.self_similarity_mean.md`, `groove.accent_agreement.md`, `groove.complementary_coverage.md`, `groove.kick_bass_alignment.md`, `groove.onset_collision_density.md`, `groove.timing_deviation.md`, `harmony.accented_nct_resolution.md`, `harmony.cadence_coverage.md`, `harmony.cadence_strength.md`, `harmony.change_rate.md`, `harmony.chord_tone_duration.md`, `harmony.chord_tone_ratio.md`, `harmony.chromaticism.md`, `harmony.common_tone_retention.md`, `harmony.dissonance_rate.md`, `harmony.harmonic_rhythm_regularity.md`, `harmony.progression_entropy.md`, `harmony.scale_alignment.md`, `harmony.voice_leading_smoothness.md`, `index.md`, `interval.contour_reversal_rate.md`, `interval.gap_fill.md`, `interval.leap_ratio.md`, `interval.longest_repeat.md`, `interval.mean_abs.md`, `interval.transition_entropy.md`, `longform.energy_arc_fit.md`, `longform.final_resolution.md`, `longform.form_balance.md`, `longform.repetition_balance.md`, `longform.tension_resolution.md`, `longform.theme_recurrence.md`, `longform.transition_smoothness.md`, `melody.contour_variety.md`, `melody.interval_entropy.md`, `melody.leap_recovery.md`, `melody.motif_recurrence.md`, `melody.phrase_development.md`, `melody.pitch_entropy.md`, `melody.range_usage.md`, `melody.stepwise_ratio.md`, `pitch.class_entropy_weighted.md`, `pitch.class_transition_entropy.md`, `pitch.range_semitones.md`, `pitch.register_shift_jsd.md`, `pitch.repeated_ratio.md`, `pitch.unique_count.md`, `rhythm.accent_alignment.md`, `rhythm.density_consistency.md`, `rhythm.diversity.md`, `rhythm.duration_entropy.md`, `rhythm.groove_consistency.md`, `rhythm.ioi_median.md`, `rhythm.lhl_syncopation.md`, `rhythm.meter_coherence.md`, `rhythm.metric_accent_alignment.md`, `rhythm.onset_entropy.md`, `rhythm.pattern_similarity.md`, `rhythm.syncopation.md`, `seam.cadence_at_boundary.md`, `seam.closing_long_note.md`, `seam.closing_tonic.md`, `seam.density_step.md`, `seam.harmonic_continuity.md`, `seam.pitch_jump.md`, `song.energy_curve_fit.md`, `song.hook_distinctiveness.md`, `song.hook_recurrence.md`, `song.melody_chord_tone_time.md`, `song.melody_fit_section_min.md`, `song.melody_in_scale_time.md`, `song.melody_strong_beat_chord_tones.md`, `song.section_contrast.md`, `tension.centroid_motion.md`, `tension.curve_correlation.md`, `tension.key_distance.md`, `tension.pc_dispersion.md`, `tension.resolution_lag.md`, `texture.active_track_variance.md`, `texture.density_arc.md`, `texture.empty_beat_rate.md`, `texture.polyphony_mean.md`, `texture.polyphony_variance.md`, `texture.register_occupancy.md`, `texture.sustained_overlap.md`, `voice.assignment_cost.md`, `voice.crossing_rate.md`, `voice.outer_contrary_motion.md`, `voice.parallel_perfect_rate.md`, `voice.spacing_wide_rate.md`, `voice.unresolved_tendency.md`
+
+**`docs/lab/engineering/rounds/round6/operator/`**
+
+`desktop-app.md`, `op-cli.md`, `operator-contract.md`, `replay.md`, `studio-client.md`
+
+**`docs/lab/engineering/rounds/round6/operator/schema/`**
+
+`transcript.schema.json`
+
+**`docs/lab/engineering/rounds/round6/redteam/`**
+
+`mg-725-dispositions.md`
+
+**`docs/lab/engineering/rounds/round6/results/`**
+
+`README.md`, `corpus-census.json`, `mgl-error-taxonomy.json`, `registry.json`, `registry.md`
+
+**`docs/lab/engineering/rounds/round6/results/validity/`**
+
+`index.json`
+
+**`docs/lab/engineering/rounds/round6/x38/`**
+
+`finalize.sh`, `run-plan.md`, `run_mg286_local.sh`, `run_mg375_local.sh`, `watch.sh`
+
+**`docs/lab/engineering/rounds/round7/`**
+
+`equivalence-report.md`, `linux-fix-briefs.md`, `python-to-cpp-inventory.md`, `round7-plan.md`
+
+**`docs/lab/engineering/rounds/round7/equivalence/`**
+
+`e01.md`, `e02.md`, `e03.md`, `e04.md`, `e05.md`, `e06.md`, `e07.md`, `e08.md`, `e09.md`, `e10.md`, `e11.md`, `e13.md`, `e14.md`, `e15.md`, `e17.md`, `e26.md`, `e29.md`, `e31.md`, `e32.md`, `e34.md`, `e35.md`, `e36.md`, `e39.md`, `e41.md`, `e42.md`, `e43.md`, `e44.md`, `e46.md`, `e47.md`, `e48.md`, `e49.md`, `e50.md`, `e51.md`, `e52.md`, `e56.md`, `e57.md`, `e58.md`, `e59.md`, `e60.md`, `e63.md`, `e64.md`, `e65.md`, `evidence-slim.md`, `orchestration.md`, `removal.md`, `runner-slim.md`
+
+**`docs/lab/round6/`**
+
+`experiments-path-map.md`, `experiments-r6.md`, `inventory.md`, `ledger-proposal.json`, `ledger.json`, `paper-code-mismatches.md`, `prompts.md`, `round6-plan.md`
+
+**`docs/lab/round6/e17-transition-variants/`**
+
+`.gitattributes`, `README.md`, `main-01.mgl`, `main-02.mgl`, `main-03.mgl`, `main-04.mgl`, `main-05.mgl`, `main-06.mgl`, `main-07.mgl`, `main-08.mgl`, `main-09.mgl`, `main-10.mgl`, `main-11.mgl`, `main-12.mgl`, `main-13.mgl`, `main-14.mgl`, `main-15.mgl`, `main-16.mgl`, `main-17.mgl`, `main-18.mgl`, `main-19.mgl`, `main-20.mgl`, `main-21.mgl`, `main-22.mgl`, `main-23.mgl`, `main-24.mgl`, `manifest.sha256`
+
+**`docs/lab/round6/tools/`**
+
+`build_proposal.py`, `power_recheck.py`, `r6_experiments.py`, `r6_features.py`, `r6_themes.py`, `validate_round6.py`
+
+**`docs/lab/round6/tools/blocks/`**
+
+`__init__.py`, `a0_studio_cli.py`, `a10_recorded_llm.py`, `a11_claims_alignment.py`, `a12_end_user_fixes.py`, `a13_cpp_tooling.py`, `a1_evidence_pipeline.py`, `a2_autonomous_production.py`, `a3_replay_toolsafety.py`, `a4_redteam_stats.py`, `a5_metamorphic_validity.py`, `a6_cost_critique.py`, `a8_mgl_theory.py`, `a9_agent_session_harness.py`
+
+</details>
