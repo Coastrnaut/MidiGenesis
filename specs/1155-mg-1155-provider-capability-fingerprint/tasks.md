@@ -47,7 +47,8 @@ refused with the named code and spy 0.
 - [ ] T008 [US2] Refusal cases in capability_fingerprint_check.cpp with the spy (MG-1078's or the stand-in): tools on
   `tool_use=false` -> `capability.unsupported tools`; `max_tokens` above `model_max_output_tokens` ->
   `capability.unsupported max_tokens`; structured output with `structured_output=unknown` -> `capability.unknown
-  structured_output`; an unasked unknown fact -> no refusal; supported request -> 1 mock send. Confirm the refusal cases
+  structured_output`; effort `xhigh` on a model whose `effort_levels` lack it -> `capability.unsupported effort`; an
+  unasked unknown fact -> no refusal; supported request -> 1 mock send. Confirm the refusal cases
   fail before T009
 - [ ] T009 [US2] Implement `checkRequestAgainstFacts()` and call it in the outer send layer in
   src/ai/provider/provider.cpp before transport for every route; the request is never altered and no other provider is
