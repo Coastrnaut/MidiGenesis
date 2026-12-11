@@ -1,5 +1,8 @@
 # MG-1204 T007: planted failure in each shard
 
+Run under the first draft shard names `<old name>_2.._4`; since 2026-12-11 ~17:20 EST shards 2..4 are
+`cli.studio_client_cli_parity.shardK` and `cli.operator_authored_replay.shardK` (same commands, WORK folders, cases).
+
 Plant (temporary, reverted with `git checkout` of the two scripts; no rebuild needed, both are CMake scripts):
 a `problem()` call for the first case of each shard in client_parity.cmake and for the first unit of each shard in
 authored_replay.cmake. Run 2026-12-11 ~14:15 EST on the merged build (f098fb1de), the 8 shards at -j 24 through the

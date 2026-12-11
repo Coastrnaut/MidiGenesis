@@ -1,5 +1,8 @@
 # MG-1204 T010: --repeat until-fail:20 proof
 
+Run under the first draft shard names `<old name>_2.._4`; since 2026-12-11 ~17:20 EST shards 2..4 are
+`cli.studio_client_cli_parity.shardK` and `cli.operator_authored_replay.shardK` (same commands, WORK folders, cases).
+
 Test list (12): the 8 shards, test_review_hub, test_levels, test_role_views_dock, test_ab_audition.
 Command: `ctest --preset agent-ninja-release --tests-from-file <list> --repeat until-fail:20 -j 24 --timeout 1800`
 through the test token, below normal.

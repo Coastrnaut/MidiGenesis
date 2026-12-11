@@ -26,8 +26,12 @@ MG-1200's ×20 proofs (specs/1200-…/evidence/repeat-20-serial.md) showed:
 - Q: Shard by what? → A: By case. Parity: case i (catalog examples in catalog order, then the five refusal cases)
   belongs to shard (i mod 4) + 1. Replay: unit u (the deduplicated songs in sorted order, then the three planted
   hazards) belongs to shard (u mod 4) + 1. Case folder names (e000…) and every assertion and message are unchanged.
-- Q: Names? → A: Shard 1 keeps the old name; shards 2-4 are `<old name>_2.._4`. The old-to-new map ships in the same
-  commit (evidence/test-name-map.md).
+- Q: Names? → A: Shard 1 keeps the old name; shards 2-4 are `cli.studio_client_cli_parity.shardK` and
+  `cli.operator_authored_replay.shardK` (K = 2..4). The old-to-new map ships in the same commit
+  (evidence/test-name-map.md). 2026-12-11 (lead): first drafted as `<old name>_2.._4`; renamed so the new names and
+  their tests/test-audit.tsv rows carry no history wording (governance.no_round_wording ratchet, area `tests` stays at
+  1402). The shards are recorded by the client feature file and registered from tests/operator_shards.cmake, so the
+  audit row's registration site is outside tests/r6.
 - Q: How much CPU does a shard reserve? → A: PROCESSORS 6 (build engineer), so at -j 24 the gate starts fewer
   neighbours beside a shard. COST is set to the shard's expected seconds, so the scheduler starts shards early.
 - Q: What counts as proof? → A: `ctest --repeat until-fail:20 -j 24` on the eight shards and test_review_hub beside
@@ -55,7 +59,8 @@ counts.
 **Acceptance Scenarios**:
 
 1. **Given** the configured suite, **When** the test list is shown, **Then** it has cli.r6_studio_client_cli_parity
-   and _2.._4, and cli.r6_operator_authored_replay and _2.._4. None is RUN_SERIAL. Each has PROCESSORS 6, a COST, and its
+   and cli.studio_client_cli_parity.shard2..4, and cli.r6_operator_authored_replay and
+   cli.operator_authored_replay.shard2..4. None is RUN_SERIAL. Each has PROCESSORS 6, a COST, and its
    own work folder and temporary folder.
 2. **Given** the eight shards, **When** they run, **Then** every case runs in exactly one shard. The summed counts
    equal the unsharded counts (the counts named in Clarifications).
@@ -104,7 +109,7 @@ test_review_hub runs under the qt-offscreen lock, as the other window tests do, 
 
 - **FR-001**: The parity and replay checks MUST accept `-DSHARD=K/N` and run only their own cases (the case rule in
   Clarifications). Without it they MUST run every case.
-- **FR-002**: Each check MUST be registered as 4 shards: the old name for shard 1, `_2.._4` for the others. Each shard
+- **FR-002**: Each check MUST be registered as 4 shards: the old name for shard 1, `cli.<check>.shard2..4` (no history wording) for the others. Each shard
   MUST have its own work folder and temporary folder, PROCESSORS 6, a COST and the old pass pattern, label and
   timeout, and MUST NOT be RUN_SERIAL.
 - **FR-003**: Case ids, assertions and messages MUST be unchanged. The summed shard counts MUST equal the unsharded run.
@@ -114,7 +119,9 @@ test_review_hub runs under the qt-offscreen lock, as the other window tests do, 
 - **FR-005**: The proof MUST be `ctest --repeat until-fail:20 -j 24` with a build or gate running on the machine, plus a
   planted-failure run in which every shard fails. A test that fails MUST stay serial with the observed reason.
 - **FR-006**: Files changed: tests/r6/operator/client, tests/r6/operator/driver, tests/gui/test_review_hub.cpp and
-  tests/studio_pages.cmake (where test_review_hub's properties are set), plus this feature's specs folder.
+  tests/studio_pages.cmake (where test_review_hub's properties are set), tests/operator_shards.cmake and its include in
+  tests/CMakeLists.txt (registration of shards 2..4), the generated tests/test-audit.tsv rows, plus this feature's
+  specs folder.
 - **FR-007**: No timeout, retry or product code change.
 
 ### Key Entities

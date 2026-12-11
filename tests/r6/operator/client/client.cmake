@@ -24,9 +24,10 @@ if(Python3_FOUND)
         list(GET _t 3 _label)
         list(GET _t 4 _timeout)
         string(REPLACE "/" "_" _work "${_script}")
-        # MG-1204: the two heavy client checks run as 4 case shards each (`-DSHARD=K/4`): shard 1 keeps the old name,
-        # shards 2..4 are <name>_2.._4, each with its own WORK folder and temporary root (old-to-new map:
-        # specs/1204-mg-1204-serial-tests-parallel/evidence/test-name-map.md). Instead of RUN_SERIAL (MG-1197 reason
+        # MG-1204: the two heavy client checks run as 4 case shards each (`-DSHARD=K/4`): shard 1 keeps the old name
+        # and is registered here; shards 2..4 are recorded below and registered by tests/operator_shards.cmake as
+        # cli.studio_client_cli_parity.shardK and cli.operator_authored_replay.shardK, each with its own WORK folder and
+        # temporary root (old-to-new map: specs/1204-mg-1204-serial-tests-parallel/evidence/test-name-map.md). Instead of RUN_SERIAL (MG-1197 reason
         # "CPU contention": each is a sequential Python driver starting one studio child at a time, sharing no file,
         # folder, port or registry key) each shard reserves PROCESSORS 6 of the gate's -j 24 slots; COST is its measured
         # seconds, so ctest starts the shards early.
@@ -43,8 +44,18 @@ if(Python3_FOUND)
             if(_heavy)
                 set(_shard_arg "-DSHARD=${_k}/4")
                 if(NOT _k EQUAL 1)
-                    set(_tn "${_name}_${_k}")
-                    set(_tw "${_work}_${_k}")
+                    # Recorded for tests/operator_shards.cmake (fields without semicolons, in this order).
+                    string(REGEX REPLACE "^cli[.][a-z0-9]+_" "cli." _base "${_name}")
+                    if(_script STREQUAL "client/client_parity")
+                        set(_cost 80)
+                    else()
+                        set(_cost 60)
+                    endif()
+                    set_property(GLOBAL APPEND PROPERTY MG1204_SHARDS "${_base}.shard${_k}")
+                    set_property(GLOBAL PROPERTY "MG1204_SHARD_${_base}.shard${_k}"
+                        "${_k}" "${CMAKE_CURRENT_BINARY_DIR}/mg752_${_work}_${_k}" "${_mg752_ws}"
+                        "${_mg752}/${_script}.cmake" "${_label}" "${_timeout}" "${_pass}" "${_cost}")
+                    continue()
                 endif()
             endif()
             add_test(NAME ${_tn}
@@ -61,7 +72,7 @@ if(Python3_FOUND)
                 file(MAKE_DIRECTORY "${_tmp}")
                 set_property(TEST ${_tn} APPEND PROPERTY ENVIRONMENT "TEMP=${_tmp};TMP=${_tmp};TMPDIR=${_tmp}")
                 set_property(TEST ${_tn} PROPERTY PROCESSORS 6)
-                if(_name STREQUAL "cli.r6_studio_client_cli_parity")
+                if(_script STREQUAL "client/client_parity")
                     set_property(TEST ${_tn} PROPERTY COST 80)
                 else()
                     set_property(TEST ${_tn} PROPERTY COST 60)

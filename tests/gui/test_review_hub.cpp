@@ -363,7 +363,7 @@ void TestReviewHub::commandKeyPathAndLevel() {
 }
 
 namespace {
-// Delivers every posted event and pending zero-time work, five rounds (MG-1204: posted events first, so a queued
+// Delivers every posted event and pending zero-time work, five passes (MG-1204: posted events first, so a queued
 // workspace or section change is applied before the test looks; the checks after a key press wait with QTRY_*).
 void settle() {
     for (int i = 0; i < 5; ++i) {

@@ -7,4 +7,6 @@
 - SHARD = K/N (1 ≤ K ≤ N): only cases/units with index mod N = K − 1 run. Case folders, problem lines and the OK line
   (`r6_studio_client_cli_parity: OK (…)`, `r6_operator_authored_replay: OK (…)`) are unchanged. The summary JSON gains
   `"shard": "K/N"`.
-- CTest names: `cli.r6_studio_client_cli_parity`, `_2`, `_3`, `_4`; `cli.r6_operator_authored_replay`, `_2`, `_3`, `_4`.
+- CTest names: `cli.r6_studio_client_cli_parity`, `cli.studio_client_cli_parity.shard2`, `.shard3`, `.shard4`;
+  `cli.r6_operator_authored_replay`, `cli.operator_authored_replay.shard2`, `.shard3`, `.shard4` (shards 2..4 registered
+  from tests/operator_shards.cmake).

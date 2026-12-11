@@ -1,5 +1,8 @@
 # MG-1204 T002/T006: unsharded counts against the summed shard counts
 
+Run under the first draft shard names `<old name>_2.._4`; since 2026-12-11 ~17:20 EST shards 2..4 are
+`cli.studio_client_cli_parity.shardK` and `cli.operator_authored_replay.shardK` (same commands, WORK folders, cases).
+
 Build: merged slot build (f098fb1de, Release, Ninja). Shards: the 8 tests at -j 24 through the test token, 14:12 EST,
 all passed (ctest "100% tests passed out of 8", 200.8 s wall). Unsharded: both scripts by hand with `-DSHARD=1/1` and the
 ctest command line and PATH of shard 1, through the test token, 14:57-15:03 EST, both rc 0. Gate G-R8-4 was running
