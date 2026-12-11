@@ -1,1 +1,1 @@
-last_fully_read docs/lab/paper/evidence/literature/screening-redteam-C01.csv:590  next done
+last_fully_read docs/lab/paper/evidence/literature/screening-redteam-C01.csv:590  next done (24/24)

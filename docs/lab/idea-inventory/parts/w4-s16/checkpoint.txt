@@ -1,1 +1,1 @@
-last_fully_read docs/lab/paper/evidence/literature/candidates/scout-theory/search-log.jsonl:41  next 58
+last_fully_read docs/lab/paper/evidence/literature/redteam-C01-R3R4.json:505  next 59

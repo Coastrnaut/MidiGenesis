@@ -1,1 +1,1 @@
-last_fully_read docs/lab/songs/lofi_window_seat_H.mgl:20  next 24
+last_fully_read docs/lab/songs/synthwave_night_drive_H.mgl:22  next 28

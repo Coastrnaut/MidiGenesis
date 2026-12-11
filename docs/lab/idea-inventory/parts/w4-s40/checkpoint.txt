@@ -1,1 +1,1 @@
-last_fully_read docs/lab/paper/evidence/literature/search-log-redteam-C16-R2.jsonl:46  next 7
+last_fully_read :1-120; 121-242 (file already multi-line JSON)  next 22
