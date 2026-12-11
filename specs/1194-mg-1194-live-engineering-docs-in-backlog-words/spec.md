@@ -29,6 +29,23 @@ word outside the dated engineering folders (`rounds`, `reports`, `research`, `be
 "CLAUDE.md wording is table E2" means CLAUDE.md is not edited here; its wording change is the owner-approved proposal
 `docs/lab/engineering/backlog/claude-md-proposal.md`.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Are the dated decision entries inside living docs (for example "Owner direction, PM session 2026-12-09 ...")
+  reworded? → A: No. An entry that records a dated decision or quotes the owner keeps its text (reasons `quoted` or
+  `dated-entry`); only the surrounding living prose is reworded.
+- Q: Are the MG allocation entries in `docs/lab/engineering/backlog/plan.md` reworded? → A: No. The ledger reads those
+  entries; they keep their bytes (reason `allocation-record`) so `mg_ledger validate` output stays the same. Only the
+  page's own introduction is reworded.
+- Q: Which files count as "runbooks"? → A: `docs/lab/engineering/process/*.md`, `docs/lab/engineering/security/*.md`
+  and the four release runbooks named in the Input table; other release files are dated or generated records.
+- Q: When the right replacement for a round name is unclear, which wins? → A: The plain date or MG id that keeps the
+  sentence true; "current work" only for the present, "feature backlog" only for planned work.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are newcomers reading the public docs, engineers and agents reading the living engineering docs, and the
@@ -87,10 +104,11 @@ unchanged.
 - **FR-002**: Round names in the area MUST be replaced by "current work", "feature backlog", a plain date or an MG id,
   whichever keeps the sentence true.
 - **FR-003**: Dated records, generated records and data files of the Input table MUST keep their bytes.
-- **FR-004**: Verbatim owner quotes MUST keep their text.
+- **FR-004**: Verbatim owner quotes, dated decision entries and the MG allocation entries of
+  `backlog/plan.md` MUST keep their text; `mg_ledger validate` output MUST be unchanged.
 - **FR-005**: Every link in the area MUST still resolve (MG-1053 link check passes).
 - **FR-006**: CLAUDE.md MUST NOT be edited by this feature.
-- **FR-007**: Kept lines MUST be listed with path, line, reason (`quoted`, `dated-path`, `branch-name`, `ledger-key`,
+- **FR-007**: Kept lines MUST be listed with path, line, reason (`quoted`, `dated-entry`, `allocation-record`, `dated-path`, `branch-name`, `ledger-key`,
   `test-name`, `command-name`, `plan-id`, `generated`, `other-meaning`) and owner.
 - **FR-008**: After the change the live lines of the area MUST equal the kept-lines rows not marked `other-meaning`,
   and the area's ratchet rows MUST be lowered with `--lower-ratchet`.
