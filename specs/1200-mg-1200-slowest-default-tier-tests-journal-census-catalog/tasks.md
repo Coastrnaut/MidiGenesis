@@ -1,0 +1,122 @@
+# Tasks: MG-1200 slowest default-tier tests (journal family, kill census, catalog sufficiency)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/test-registrations.md, quickstart.md
+**Tests**: the changed tests themselves plus planted mutation runs (FR-014); no new test-only switches.
+**Start condition**: MG-1197 has landed (journal block after its kill_points_3 edit; census after its tests/cli edit),
+and the first post-step-1 gate's cost data still shows each row on the tail (re-rank; a row no longer on the tail is
+dropped with a note in evidence/). Builds through the build token, tests through the test pool, `-j 8` below-normal,
+at most 4 helper processes per script; stop only processes you started (own recorded PIDs). EVD = specs/1200-mg-1200-slowest-default-tier-tests-journal-census-catalog/evidence.
+
+## Phase 1: Setup
+
+- [ ] T001 Merge the base (with MG-1197) into the slot branch; re-rank the six rows from the post-step-1 gate's
+  CTestCostData and write the result to EVD/rerank.md
+- [ ] T002 Save the before state: `ctest --show-only=json-v1` to EVD/listing-before.txt; current outputs of
+  governance.r6_journal_kill_points.._4 (point lists per shard), governance.r6_journal_atomic, the census summary line
+  and report, and the catalog count lines to EVD/before-outputs.md
+- [ ] T003 From the census report of T002, confirm every song has a partial per-line state (research R7); note in EVD/before-outputs.md
+
+## Phase 2: Foundational (journal support code)
+
+- [ ] T004 Add to tests/r6/hb/hb_pipeline_root.h and tests/r6/hb/hb_pipeline_root.cpp a PipelineRoot that adopts a
+  copied planted tree (copies a template folder into a new unique tmp folder, owns and removes it like a planted root);
+  tell MG-1198's agent about the added lines (shared folder)
+- [ ] T005 Add to tests/r6/pipeline/resume/journal_common.h the fixture reader: `--fixture <dir>` gives template path,
+  labels (labels.txt, one label per kill point in reference order), reference root (root.txt) and KPT-005 verdict
+  (kpt005.txt, `pass` or `fail: <message>`); missing file → the caller's *-000 id
+
+## Phase 3: User Story 1 - Journal family without repeated plantings (P1)
+
+**Independent test**: `ctest -R "governance\.r6_journal_(reference|kill_points|atomic)"` passes; the shards' point lists
+together equal the 60 points of T002; KPT/JAT ids unchanged.
+
+- [ ] T006 [US1] Write tests/r6/pipeline/resume/journal_reference.cpp (program r6_journal_reference, runner
+  mg_core_tests): plant template, copy it, run journal::reference on the copy, write labels.txt and root.txt, then
+  KPT-005 exactly as journal_kill_points.cpp does today (second three() planting, reference, root comparison, same
+  message), write kpt005.txt; print `r6_journal_reference: OK`
+- [ ] T007 [US1] Change tests/r6/pipeline/resume/journal_kill_points.cpp: with `--fixture`, adopt a copy of the template
+  instead of planting, read labels/root, check the KPT-005 verdict (fail KPT-005 when missing or failed), no own reference
+  or second planting; add `--list-points` printing this shard's point indexes; KPT-001..004, KPT-006, KPT-SC unchanged
+- [ ] T008 [US1] Change tests/r6/pipeline/resume/journal_atomic.cpp the same way (adopt copy, read labels/root),
+  JAT-001..007 unchanged
+- [ ] T009 [US1] In the journal block of tests/r6/experiments.cmake: register governance.r6_journal_reference
+  (FIXTURES_SETUP r6_journal_reference, LABELS governance, TIMEOUT 900, pass `r6_journal_reference: OK`) through
+  mg_r7_converted_test like its siblings; 8 shards `--shard K/8 --fixture <dir>` with names
+  governance.r6_journal_kill_points, `_2`..`_8`, FIXTURES_REQUIRED r6_journal_reference, PROCESSORS 2, TIMEOUT 3600,
+  same pass expression; `_3` and `_7` RUN_SERIAL with MG-1197's reason; governance.r6_journal_atomic gets
+  `--fixture` and FIXTURES_REQUIRED; one-line pointer comment to EVD/test-name-map.md
+- [ ] T010 [US1] Build; run `ctest -R governance.r6_journal_kill_points_5$` alone (fixture pulled in) and the whole
+  family; generate EVD/test-name-map.md from `--list-points` (old K/4 → new K/8 and (K+4)/8, union = 60 points)
+- [ ] T011 [US1] Planted reference failure (mutation in journal_reference.cpp): dependents "Not Run", ctest non-zero;
+  revert; record in EVD/planted.md
+- [ ] T012 [US1] `ctest -R "governance\.r6_journal_(reference|kill_points|atomic)" --repeat until-fail:20 -j 24` while
+  a slot build runs; record in EVD/repeat-20.md; on any failure switch T009 to 4 shards (names and point lists as today,
+  `_3` serial, no `_5`..`_8`), regenerate the map, repeat, and record the failed 8-shard run
+- [ ] T013 [US1] Commit the journal change with EVD/test-name-map.md and the journal rows of EVD/od-r8-15-rows.md
+  (test, change, reason, replacement) in the same commit
+
+## Phase 4: User Story 4 - Proof for every changed test (P1)
+
+**Independent test**: EVD/planted.md lists a failing mutation run per assertion family and the restored green run.
+
+- [ ] T014 [US4] Planted mutations, one at a time, each reverted: KPT-002 (wrong pause label), KPT-003 (resume
+  failure), KPT-004 (content root changed), KPT-005 (verdict file `fail`), JAT-002..007 (one per id) in the journal
+  sources; record patch, failing output, green rerun in EVD/planted.md
+
+## Phase 5: User Story 2 - Kill census in 4 song shards (P2)
+
+**Independent test**: the 4 census tests pass; summed counts equal T002's counts.
+
+- [ ] T015 [US2] Change tests/cli/studio/script/kill_census.cpp: `--songs A-B` (1-based inclusive, default 1-24);
+  import each song once into `<work>/template-NN`, compare inspect() of the template copy with one fresh import
+  (fail `main-NN copy differs from import`), copy the template to `<work>/song-NN` before every case instead of
+  importInto; seeds 20261203 + NN unchanged; sensitivity check per run; child mode unchanged (no helper exe)
+- [ ] T016 [US2] In the census block of tests/cli/CMakeLists.txt register cli.r6_studio_script_kill_census
+  (`--songs 1-6`) and `_2`, `_3`, `_4` (7-12, 13-18, 19-24), each its own work dir, same pass, TIMEOUT 1800 and
+  ENVIRONMENT; pointer comment to EVD/test-name-map.md
+- [ ] T017 [US2] Build; run the 4 shards at `-j 24`; sum their counts against T002 in EVD/census-counts.md; append the
+  census rows to EVD/test-name-map.md and EVD/od-r8-15-rows.md in the same commit
+- [ ] T018 [US2] Planted mutations: integrity error, lost version, partial state in an atomic run, copy-differs; record
+  in EVD/planted.md
+
+## Phase 6: User Story 3 - Catalog sufficiency pool (P2)
+
+**Independent test**: cli.r6_studio_catalog_sufficiency passes with the counts and EXPECT lines of T002.
+
+- [ ] T019 [US3] In tests/cli/studio/catalog/catalog_check.cpp check that mg::platform::runCommand is safe from several
+  threads without a working directory (unique temp files per call); record the finding in EVD/catalog-notes.md; if not,
+  keep `_popen` per worker
+- [ ] T020 [US3] In tests/cli/studio/catalog/catalog_check.cpp: a direct-start path (runCommand, stderr discarded) for
+  examples whose arguments contain none of `% ^ & | < > ! "` and are accepted as quotable, else the existing `_popen`
+  path; print `shell examples: N` and their names
+- [ ] T021 [US3] In tests/cli/studio/catalog/catalog_check.cpp: first pass assigns example numbers and `exN`/`reqN`
+  paths in catalog order; second pass dispatches to 4 workers, with every `keys` command example and every example
+  naming the key-ring ledger on lane 0 in order; outputs printed in example order; `{project}` set up once from the
+  catalog recipe into a template and copied per example
+- [ ] T022 [US3] Build; run the test; compare counts and EXPECT lines with T002 in EVD/catalog-notes.md; planted
+  mutation (one EXPECT made false) recorded in EVD/planted.md; OD-R8-15 row added
+
+## Phase 7: Polish & Cross-Cutting
+
+- [ ] T023 `ctest --show-only=json-v1` to EVD/listing-after.txt; diff with the before listing: only the added names of
+  SC-007 (and the changed commands/properties of the six tests)
+- [ ] T024 `ctest --preset agent-ninja-release -R "^(governance|docs)\.|^build\.tier" -j 8` plus the touched areas'
+  tests (tests/r6 pipeline/resume, tests/cli, CLI suites) through the test pool; EVD/targeted-tests.txt
+- [ ] T025 After two gates, copy the per-test times from the manifests into EVD/timing.md (SC-001, SC-002; measured only)
+
+## Dependencies
+
+- T001-T003 → T004-T005 → US1 (T006-T013) → US4 journal part (T014). US2 (T015-T018) and US3 (T019-T022) depend only
+  on Phase 1 and are independent of US1 and of each other.
+- Polish after all stories; T025 after two gates.
+
+## Parallel opportunities
+
+- [P]-eligible across stories: US2 (tests/cli/studio/script, census block) and US3 (tests/cli/studio/catalog) touch
+  different files from US1, but builds and test runs stay serialized through the tokens; the agent may do them in
+  either order.
+
+## Implementation strategy
+
+MVP = US1 + its US4 proofs (the largest saving, the longest test). Then US2, then US3, each a separate commit with its
+map and audit rows.
