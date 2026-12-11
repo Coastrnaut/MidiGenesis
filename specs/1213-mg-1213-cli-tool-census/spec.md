@@ -11,6 +11,20 @@ the API cell's tool set. Acceptance: census of a fake run equals the expected se
 check. Gap analysis feature B4: a no-send census proving the CLI cell is offered the same tool names, descriptions and
 projected schemas as the API request, recording the divergences (no strict)."
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (CLAUDE.md "Work autonomously"): recommended defaults, recorded as reversible lead decisions.
+
+- Q: Which side is the API tool set taken from: the tool definitions in memory, or the tools as the Claude request would
+  serialize them? → A: The definitions the API loop sends (name, description, input schema), projected to the same
+  three fields the bridge lists; `strict` is excluded from the digest and recorded as a divergence (FR-001, FR-005).
+- Q: Does the order of tools matter? → A: No, sets are compared by name; the order is recorded but a different order is
+  not a failure (the CLI may reorder) (FR-001).
+- Q: How is the digest's canonical JSON defined? → A: The project's canonical JSON dump (object keys sorted, no spaces) of
+  `{"description","inputSchema","name"}`, hashed with SHA-256 as lowercase hex (contracts/census.md) (FR-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 Users: the research session, which must know that a CLI cell and an API cell offered the model the same tools before it
