@@ -53,8 +53,8 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   only pointer for moved folders, so no round-named path is left behind; pointers exist only in pinned folders.
 - Q: What before and after evidence is kept? → A: In this spec folder's `evidence/`: the `ctest -N` lists, the content
   hash lists of moved and pinned files, and the inventory `--summary` output, each taken before and after (as MG-1186).
-- Q: How are the moves committed? → A: One move-only commit per old top folder (`r7`, `r8`, `round5`) with no content
-  edits, then one commit for reader updates, so git rename detection keeps each file's history.
+- Q: How are the moves committed? → A: One move-only commit per old top folder (`r7`, `r8`, `round5`) and one for
+  the eight sibling entries together, with no content edits, then one commit for reader updates, so git rename detection keeps each file's history.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -178,7 +178,8 @@ recorded files are not rewritten.
 - **FR-012**: Before and after evidence MUST be kept in this spec folder's `evidence/`: `ctest-before.txt` and
   `ctest-after.txt` (sorted test names), `hashes-before.tsv` and `hashes-after.tsv` (path and blob hash),
   `summary-before.txt` and `summary-after.txt` (inventory `--summary`) and `content-matches.txt` (FR-009); the before
-  files are taken before the first move commit and the after files after the reader commit; and the moves MUST be committed move-only, one commit per old top folder, before the reader
+  files are taken before the first move commit and the after files after the reader commit; and the moves MUST be committed move-only, one commit per old top folder (`r7`, `r8`, `round5`) and one for the eight sibling
+  entries together, before the reader
   edits.
 
 ### Key Entities

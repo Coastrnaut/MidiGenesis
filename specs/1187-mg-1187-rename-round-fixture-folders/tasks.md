@@ -23,7 +23,7 @@
 - [ ] T006 [US1] Move-only commit: `git mv` tests/fixtures/round5/mg620 to tests/fixtures/repair_variants and tests/fixtures/round5/pre-repair to tests/fixtures/pre_repair
 - [ ] T007 [US1] Move-only commit: `git mv` the eight sibling entries to tests/fixtures/{adherence,campaign_guard.json,decompile_overlap,export_bundle,registry_report,screen,style_bands,journeys}
 - [ ] T008 [US1] Reader commit: repoint every `live` reader from evidence/readers.md (test CMake and C++ under tests/, tools/evidence, tools/repo_check, live engineering docs) and the path rules of tests/fixtures/pins-manifest.json (hash values untouched)
-- [ ] T009 [US1] Capture `evidence/ctest-after.txt` and `evidence/hashes-after.tsv`; compare with the before files through the map (FR-005, FR-006) and run the targeted tests of every area with a changed reader plus `^(governance|docs)\.`
+- [ ] T009 [US1] Capture `evidence/ctest-after.txt` and `evidence/hashes-after.tsv`; compare with the before files through the map (FR-005, FR-006); confirm no old `move` path and no empty or redirect entry remains (FR-011) and run the targeted tests of every area with a changed reader plus `^(governance|docs)\.`
 
 ## Phase 4: User Story 2 - Pinned fixtures stay with a pointer (P1)
 
