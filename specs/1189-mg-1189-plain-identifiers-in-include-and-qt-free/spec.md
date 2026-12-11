@@ -141,7 +141,8 @@ migration test exists for every renamed persisted key.
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: 0 live round-word identifiers and history comments in the area after the change: the inventory
-  `--summary` rows for the area equal the number of rows in `evidence/kept-lines.tsv`.
+  `--summary` live lines for the area equal the rows of `evidence/kept-lines.tsv` whose reason is not
+  `other-meaning` (other-meaning lines are not live).
 - **SC-002**: Test count and names identical before and after (difference 0).
 - **SC-003**: 100% of the existing golden, frozen-output and old-project load tests pass with no expected file changed.
 - **SC-004**: Every renamed persisted key (if any) has one migration test that loads an old file.

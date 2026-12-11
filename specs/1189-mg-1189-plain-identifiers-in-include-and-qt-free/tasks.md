@@ -7,7 +7,7 @@
 ## Phase 1: Setup
 
 - [ ] T001 Capture `evidence/ctest-before.txt` (Release preset, test-name lines sorted) and `evidence/summary-before.txt` (inventory `--summary`) in specs/1189-mg-1189-plain-identifiers-in-include-and-qt-free/evidence/
-- [ ] T002 Re-check research R1 on the implementation base: list every non-comment match in include/ and src/{core,midi,theory,generators,analysis,evolution,export}; if an identifier other than `pyRound6`/`round6` carries a round word, add it to evidence/renames.tsv (`old new kind files`)
+- [ ] T002 Re-check research R1 on the implementation base: list every non-comment match in include/ and src/{core,midi,theory,generators,analysis,evolution,export}; if an identifier other than `pyRound6`/`round6` carries a round word, add it to evidence/renames.tsv (`old new kind files`); also list any project, workspace or schema key with a round word (research R4 found none)
 
 ## Phase 2: Foundational
 
@@ -17,12 +17,12 @@
 ## Phase 3: User Story 1 - Plain comments and names (P1)
 
 **Goal**: history comments without round words, MG ids kept.
-**Independent test**: inventory rows for the area = rows of kept-lines.tsv; test list identical; build warning-free.
+**Independent test**: inventory live lines for the area = kept-lines.tsv rows not marked `other-meaning`; test list identical; build warning-free.
 
 - [ ] T005 [P] [US1] Reword history comments in include/midigenesis/**.h by contracts/comment-rules.md (rules 1-4; a comment with a test name or dated path loses only the history tag)
 - [ ] T006 [P] [US1] Reword history comments in src/core, src/midi, src/theory, src/generators by the same rules
 - [ ] T007 [P] [US1] Reword history comments in src/analysis, src/evolution, src/export by the same rules (string literals untouched)
-- [ ] T008 [US1] Apply any rename from evidence/renames.tsv across the repository with no old-name alias (FR-010); skip when the file is empty
+- [ ] T008 [US1] Apply any rename from evidence/renames.tsv across the repository with no old-name alias (FR-010); for a persisted key, add a versioned migration that reads the old key and a test that loads an old file through it (FR-004, SC-004); skip when the file is empty
 - [ ] T009 [US1] Build Release (agent-ninja-release) and confirm no new warning
 
 ## Phase 4: User Story 2 - Saved files and recorded outputs unchanged (P1)
@@ -34,7 +34,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T011 Capture evidence/ctest-after.txt and evidence/summary-after.txt; compare test lists (identical) and check the area rows equal kept-lines.tsv rows
+- [ ] T011 Capture evidence/ctest-after.txt and evidence/summary-after.txt; compare test lists (identical) and check the area live lines equal the kept-lines.tsv rows not marked `other-meaning`
 - [ ] T012 Lower the `include` and `src` rows in docs/lab/history-words/engineering-ratchet.tsv with `--lower-ratchet`; `governance.no_round_wording` passes
 - [ ] T013 Run quickstart.md steps 1-5 and record results in evidence/records.md
 
