@@ -1,113 +1,41 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Tool bridge host (MG-1211)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-1210-1214-cli-bridge` | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`BridgeHost` is a pure message handler: `handle(Json) -> Json` over the cell's `ClientTool`s and the loop's
+`ToolLoopOptions`, applying the API loop's per-call rules (schema check with the same message, invalid-input count,
+clipping or byte bound, event notes, journal hooks) plus the whole-loop call cap and the stop rules. `BridgeHostServer`
+wraps it in a `QLocalServer` on a unique name and is pumped by the runner (`poll(ms)`), serving one connection.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 | **Primary Dependencies**: mg_core (`validateJsonSchema`, `ClientTool`, `ToolLoopOptions`,
+`ToolLoopJournal`), Qt 6 Core + Network (QLocalServer only) | **Storage**: none | **Testing**:
+tests/qt/test_cli_bridge_host.cpp (QtTest): side by side with `runToolLoop` over a scripted provider, using the real
+MG-611 song tools of a `RoleToolSession` (locked BASS track) and synthetic tools for limits | **Target Platform**: Windows,
+Linux, macOS | **Project Type**: test-tree tool library (mg_cli_bridge) | **Performance Goals**: negligible over the
+handler | **Constraints**: no network; API loop code unchanged | **Scale/Scope**: about 300 lines
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status |
+|---|---|
+| II Offline core | Pass: mg_core is only used, not changed; local socket only |
+| III Safe integrations | Pass: same handlers and locks; proposals stay staged (handlers stage, never apply) |
+| V Test-first | Pass: parity tests before host code |
+| VI Honest quality | Pass: scripted providers and handlers only; no real model |
+| VII Privacy | Pass: inputs are not logged; event notes are the API loop's notes |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tests/tools/cli_bridge/bridge_host.h/.cpp   # BridgeHost, BridgeHostServer
+tests/qt/test_cli_bridge_host.cpp
+tests/qt/cli_bridge.cmake                   # adds bridge_host.cpp and the test link
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
