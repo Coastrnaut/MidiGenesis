@@ -474,6 +474,13 @@
         "resources_manifest.cmake"
       ],
       "reason": "Round 8 group G5 drivers (MG-1018 resources digests and manifest refusals; MG-1019 corpus registry refusal; MG-1020 installed-tree run). Each counts its cases or checks, collects every problem and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any failed; only a run where every case passed prints its summary as the last line (`<driver>: OK (...)` with the counts), which is the pass pattern."
+    },
+    {
+      "id": "r8-extended-tier",
+      "programs": [
+        "extended_tier.cmake"
+      ],
+      "reason": "MG-1014/MG-1087 amendments/001.md: governance.r8_extended_tier counts its failures and ends with message(FATAL_ERROR) (non-zero exit, no OK line) when any check fails; the OK line, printed last, carries the all/default/extended/comparison counts and the preset counts, so the pattern only adds those values to the exit-code check."
     }
   ]
 }
