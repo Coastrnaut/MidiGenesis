@@ -38,7 +38,10 @@ if(MIDIGENESIS_BUILD_QT AND Python3_FOUND AND TARGET midigenesis_studio)
         ARGS pre-acceptance --studio $<TARGET_FILE:midigenesis_studio> --qt-bin "${MG_QT_BIN_DIR}"
              --out "${CMAKE_CURRENT_BINARY_DIR}/offline_pre_acceptance_$<CONFIG>.json"
         PASS_REGULAR_EXPRESSION "pre-acceptance: NO OUTBOUND CONNECTION")
-    set_tests_properties(release.offline_pre_acceptance PROPERTIES RUN_SERIAL TRUE)
+    # MG-1198: it starts the real studio offscreen, which reads the per-user settings store like the other studio window
+    # programs; RESOURCE_LOCK qt-offscreen (MG-1197) keeps it apart from them instead of RUN_SERIAL. Its connection watch
+    # follows the studio's own process tree, which no other test joins.
+    set_tests_properties(release.offline_pre_acceptance PROPERTIES RESOURCE_LOCK qt-offscreen)
 endif()
 
 # MG-571: release readiness gate (was scripts/release_readiness.py). The negative test is the former
