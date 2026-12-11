@@ -48,3 +48,5 @@ Every finding gets three extra columns per manifests/brief-crosswalk.md: finding
 
 ## Direct-read slices (15:50 EST)
 123 exception files in manifests/dr-s01..dr-s31.tsv (brief manifests/brief-dr.md, ID block dr-sNN R-IDEA-4NN00..4NN99). dr-s01..s15 launched (s01-06 at 15:50, s07-15 by 16:20); s16..s31 not started. Deferred outcome-bearing paths: claude-direct-read-deferred.tsv (110), read only after the fill.
+
+ID note: rr-s22 used R-IDEA-32300..32307 past its block (no rr-s23 exists, so no clash); accepted as is.
