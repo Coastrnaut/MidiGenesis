@@ -1,6 +1,6 @@
 # CLI paired rerun: protocol v1 (draft for PM review)
 
-Status: draft, 2026-12-11. Owner (relayed verbatim by the PM, ~17:55 EST), answering "can we use all the evidence from the frozen build as side by side data for comparison with claude code cli?": "not just frozen build, from all the previous runs". The protocol sits under cli-backend-amendment-v3.md, which makes the CLI a separate arm that is never pooled. Runs start only on the PM's GO after review.
+Status: draft, 2026-12-11. Owner (relayed verbatim by the PM, ~17:55 EST), answering "can we use all the evidence from the frozen build as side by side data for comparison with claude code cli?": "not just frozen build, from all the previous runs". The protocol sits under cli-backend-amendment-v3.md, which makes the CLI a separate arm that is never pooled. Runs start only after Codex has answered the T-CLI steering questions (review/discovery §11.7) and the PM gives the GO. Owner (~18:00 EST, relayed verbatim): "add the claude code cli to claude api evidence paid runs topic to a discussion for steering, we need to find a syngergistic way to use all those run evidence again".
 
 ## 1. Purpose
 
@@ -46,7 +46,10 @@ The recorded API cells, their logs and the MidiGenesis-out records are read only
 
 ## 7. Sampling and limits
 
-- First sample: 80 pairs, stratified by line x arm, square-root allocation, at least 1 per line, picked with `random.Random(20261212)` after sorting by cell key. The rule is written down in paired/sample-rule.md before the sample is listed.
+- Two first samples are proposed, and one is chosen at review. Both are written down in paired/sample-rule.md before the lists exist:
+  - uniform (sample-80-uniform.tsv): 80 pairs, stratified by line x arm, square-root allocation, at least 1 per line, `random.Random(20261212)` after sorting by cell key;
+  - failure-weighted (sample-80-failure.tsv): the same strata, with failed, loop-limit or max_tokens cells weighted 3:1 against finished cells, `random.Random(20261213)`, weighted without replacement. This uses the recorded failures as a difficulty index (T-CLI use 2).
+- The per-line inventory (cells, binary sha, whether a copy is findable, failure, loop-limit and truncation counts) is in paired/line-table.md.
 - After the first sample is reported, the study expands line by line, each by a new seeded rule written down before running.
 - Weekly stop, read with get_usage before each batch of 20 cells: stop when a batch has added more than 5 points, or weekly use reaches 85%. Every reading is logged.
 - One cell at a time. No resend of a CLI cell; a void or cli_error cell is reported, not retried, unless the protocol amendment for that line says otherwise.
@@ -56,3 +59,12 @@ The recorded API cells, their logs and the MidiGenesis-out records are read only
 - Song files stay in out/claude-code-arm/paired/<line>/.
 - Committed: paired/cell-inventory.tsv, sample-rule.md, sample-80.tsv, the per-pair results table (hashes, counts, metric deltas), and a report.
 - Every cell records the backend, host, auth mode, CLI version, isolation flags and binary sha (run_cell.py).
+
+## 9. Slots for the T-CLI steering answers
+
+Each item below stays open until Codex's answer is recorded here with its §11.7 citation:
+- Q-a: which T-CLI uses (paired, failure-targeted, `--max-turns` ablation 2/4/8/40, continuation from recorded drafts, wire files as replay fixtures for MG-1207/1217/1218, metric sensitivity) join this protocol, and which get their own.
+- Q-b: the choice between the uniform and failure-weighted first samples.
+- Q-c: how binary-unmatched pairs are treated (run on 69bdf1c16 and report apart, or skip).
+- Q-d: whether a `--max-turns` arm runs inside the paired sample, and on which subset.
+- Q-e: which metric set is used for the deltas, and its tolerance rules.
