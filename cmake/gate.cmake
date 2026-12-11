@@ -1191,7 +1191,7 @@ cmake_minimum_required(VERSION 3.25)
 set(_GATE_KNOWN_OPTIONS
     GATE_ACTION GATE_FEATURE GATE_STEPS GATE_RESUME GATE_COMMIT GATE_WORKTREE GATE_TEST_REGEX GATE_TEST_JOBS
     GATE_PRESET_FAMILY GATE_REPO GATE_TOKEN_DIR GATE_JOB_RUNNER GATE_PRUNE_TEMP
-    # chore CR-01 waiver gate (fix/g-r8-1-gate2, G-R8-1e; lead 2026-12-11: listed ahead of its merge)
+    # chore CR-01 waiver gate, from fix/g-r8-1-gate2 at G-R8-1e; listed ahead of its merge, lead 2026-12-11
     GATE_WAIVER_FILE
     # the gate workflow preset driver and its steps; no parentheses in these comments, the test reads this list
     GATE_RUN_ID GATE_STATE GATE_STEP GATE_CTEST_DRIVER GATE_REGISTERED_STEPS
