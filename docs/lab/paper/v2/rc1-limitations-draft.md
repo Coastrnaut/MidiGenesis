@@ -17,7 +17,7 @@ How to read the citations: each item ends with the committed files it rests on, 
   any held-out path (every search pruned it).
 - Seen while reading the cited protocols, and not used here: the RR protocol quotes figures from earlier lines as
   design background (the T1 estimate and its interval in section 1, measured costs in section 3), and item 3 of
-  section 9 of the RP-031 report shell states one stage 1 process fact about arm B. Neither is stated, used or summarised below.
+  section 9 of the RP-031 report shell states one stage 1 process fact about arm B. None is stated, used or summarised below.
 
 ## 1. How each item is set out
 
@@ -248,7 +248,7 @@ such a study, if the owner ever orders one.
   platforms); `docs/lab/paper/v2/rp031-report-v2.md`, section 9 item 7 (one host, one key ring, one provider window);
   `docs/lab/research-review-audit/after-t6/rp-222-reproduction-tracks.md`, section 1 (reproduction legs W, Linux and
   macOS, not run; origin labels; same project team always stated; a patched build is never called same-commit);
-  `docs/lab/research-review-audit/rr-replication-protocol.md`, sections 1-4 (RR-1 repeats T1 on new seeds only).
+  `docs/lab/research-review-audit/rr-replication-protocol.md`, sections 1-4 (RR-1 repeats T1 on new seed labels only).
 - **Can affect.** Every paid line ran on one Windows machine. Offline parts (realisation, adherence, ranking) are meant
   to be deterministic, but this has not been shown on another host or platform for these runs. The paid parts cannot be
   replayed exactly: the provider's answers vary, and the provider window has closed. RR-1 repeats T1 on fresh samples

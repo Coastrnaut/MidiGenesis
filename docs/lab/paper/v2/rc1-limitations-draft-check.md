@@ -64,3 +64,20 @@ Every cited file exists. Line numbers below are those of the checked file.
     between booked and billed USD can arise by design, because booked is a worst case; it is ..."
 
 After these fixes, a re-check of fixes 1, 4 and 7 is enough for PASS.
+
+## Re-check (2026-12-11 EST, same reviewer, same rules)
+
+Verdict: **PASS**. The major items are closed and every minor item was applied as written.
+
+- Fix 1 (major), lines 18-20: the RR protocol figures (the T1 estimate and its interval in section 1, measured costs in
+  section 3) are now disclosed. Closed.
+- Fix 4 (major), lines 128-132: lane O's F vs O contrast and the production-batch halves are named as cross-build by
+  design, and the exception for lane sections is added. Closed.
+- Fix 7 (major), lines 176-178: non-model zeros can fall in any arm, and tables T2b and T4b show where they fell. The
+  reading at line 183 is still correct. Closed.
+- Minor fixes 2, 3, 5, 6, 8, 9 and 11 were applied as written.
+
+Optional polish, not needed for PASS:
+- Line 20: "Neither" now covers three items. Use "None".
+- Line 251: the source note still says "new seeds only". "New seed labels only" would match line 255.
+- Lines 175 and 177 both say that late stops fall on arm C first. One of them can go.
