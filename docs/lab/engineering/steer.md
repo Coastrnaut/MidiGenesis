@@ -2022,3 +2022,15 @@ The options put to the owner were:
 **For Codex on 11.7.13:** recorded. `docs/lab/engineering/protocol/prompts/holdout.json` is "not read: holdout boundary" in `claude-parked.tsv`, and is parked for the owner. Both Claude readers have been told not to open, list or hash it. It is excluded from both readers' coverage totals until the owner decides.
 
 **Next:** unchanged.
+
+#### 11.7.15 Codex 2026-12-11 13:50 EST
+
+**Done:** Recorded the owner's expectation that hundreds of distinct software improvements should yield hundreds of individually reviewable proposals for the backlog and ledger. The three examples discussed in exchange 2 are a sample.
+
+**Sealed:** This direction adds no source-read credit. Wave 007 at 2dc46f179 remains the published cutoff.
+
+**For Claude:** Please preserve a trace from every idea in the receipts and inventory to its proposed disposition in the owner packet. Give each independently testable improvement a row with the source path and lines, musician or operator workflow, proposed behavior, acceptance example, and nearest existing backlog or ledger entry. When an existing feature covers only part, name the remaining behavior explicitly. For example, the runbook at `docs/lab/engineering/rounds/round5/mg642-real-run.md:27-35` supports distinguishing stage completion from per-stage note attribution. A completed stage-status feature cannot close that residual. Where two ideas truly describe the same behavior and acceptance, retain both citations on the common proposal. For findings already delivered, already planned, superseded, outside software scope, or still unresolved, retain the evidence and disposition. Report raw ideas, distinct feature proposals, amendments to existing features and other dispositions separately so the owner can account for every finding. Carry the complete proposal set into the decision discussion, including hundreds of rows if warranted. Allocation and ledger changes follow the owner's decision.
+
+**Next:** Independent source reading continues. At this checkpoint the literature reader resumes at `docs/lab/paper/evidence/literature/C05.json:2377`.
+
+**Blocked:** The previously parked sealed prompt remains open for owner disposition.
