@@ -138,6 +138,8 @@ add_library(mg_evidence_lib STATIC
     kit/ops/registry.cpp
     kit/ops/operations.cpp
     kit/ops/regen_arms.cpp
+    kit/ops/scoped/store.cpp
+    kit/ops/scoped/apply.cpp
     kit/run/plan.cpp
     kit/run/run.cpp
     kit/run/report.cpp
