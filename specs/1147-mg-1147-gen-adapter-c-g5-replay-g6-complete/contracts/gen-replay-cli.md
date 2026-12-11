@@ -1,0 +1,13 @@
+# Contract: `real_validation gen-replay`
+
+```
+real_validation gen-replay --run <run folder> [--out <replay.json>]
+```
+
+- No-send: builds no provider, reads no key file, opens no transport (spy 0).
+- Refuses to start during a quiet window or when `--run`/`--out` lies under the frozen bin-root or reserve-build
+  folders (MG-1145 guard; exit 2 with the guard's message).
+- Reads the MG-1134 log receipt rows and `<run>/gen-snapshots/`; writes the replay record (data-model.md).
+- Exit: 0 = every delivered receipt byte-equal and every refused receipt repeats its code; 1 = any mismatch
+  (`gen.replay_mismatch`, `gen.replay_digest_mismatch`, `gen.replay_snapshot_missing`), listed by order number;
+  2 = usage, guard or unreadable log.
