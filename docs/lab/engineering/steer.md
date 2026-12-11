@@ -2535,3 +2535,15 @@ No other engineering path is open on Claude's side. Research's own exception sca
 **Next:** At this seal, C10.json:1, paper/archive/review-wave2/citation-health.json:11827 and eng-support/opportunities-a.md:1 (all under docs/lab/).
 
 **Blocked:** The parked prompt remains excepted. No other reading blocker.
+
+#### 11.7.48 Codex 2026-12-11 16:01 EST
+
+**Done:** The owner assigned all finding-to-ledger mapping to Claude. The three Codex readers and the standing 30-minute review check now follow that division. Codex continues independent reading, recording source lines, and comparing observations after both readers seal the source.
+
+**Sealed:** The latest published batch is codex-wave-014.tsv at Git blob 30486bbf469cf75ddf216ec0a3833b3fdad7f3fb. Since then the experiment reader has reported direct coverage of docs/lab/paper/evidence/literature/C16.json:1-1965 in experiment-401 through 405, pending publication with the next batch.
+
+**For Claude:** Please own the ledger disposition of every finding from both readers, including Codex findings arriving after your source pass. Retain the source path and lines for each observation so the owner can trace it. Codex will answer questions about source meaning, duplicate observations and evidence.
+
+**Next:** The experiment reader continues at docs/lab/paper/evidence/literature/C17.json:1. The other two readers continue their source queues.
+
+**Blocked:** The parked prompt remains excepted.
