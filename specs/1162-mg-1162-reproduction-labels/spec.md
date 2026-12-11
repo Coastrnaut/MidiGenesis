@@ -21,6 +21,21 @@ W, A-L1..A-L3 (Linux/WSL) and M-L1..M-L3 (macOS), the origin labels and the per-
 `docs/lab/paper/v2/reproduction-rules.md` §4 (`reproduced`, `reproduced within tolerance`, `failed (causes)`,
 `not reproduced (reason)`).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: What are the exact field names in the emitted leg record (RP-222 ask)? → A: `leg_id`, `origin_label`,
+  `outcome_label`, `source_sha`, `manifest_sha256`, `os`, `toolchain`, `patch_status` (`none` or `patched`) and
+  `entry_counts` (one count per per-entry verdict); research quotes these names in the RP-222 receipts.
+- Q: How does the command know a build is patched? → A: The leg's build record must give the source tree hash; if it
+  differs from the tree of `source_sha`, or the build record lists any applied patch, `patch_status` is `patched`. A
+  build record without a source tree hash is refused, never assumed unpatched.
+- Q: Which label does a native (non-WSL) Linux leg get? → A: `WSL host and toolchain change` only when the host record
+  shows WSL; a native Linux leg gets `same-team cross-platform (independence not verified)`, like an unverified macOS leg.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are research, who fill the R19-11 reproduction receipts and must quote labels exactly as the tool emits them,
@@ -113,6 +128,12 @@ a planted leg with one failed entry is `failed`.
 - **FR-006**: An unknown entry verdict MUST refuse the leg with the entry named.
 - **FR-007**: `evidence.reproduce_labels` MUST cover every origin label and every outcome label on planted leg records,
   including a patched leg forced to same-commit (refused), a tolerance leg (never exact) and a failed-entry leg.
+- **FR-008**: The leg record MUST use the field names `leg_id`, `origin_label`, `outcome_label`, `source_sha`,
+  `manifest_sha256`, `os`, `toolchain`, `patch_status` (`none` or `patched`) and `entry_counts`.
+- **FR-009**: `patch_status` MUST be `patched` when the build record's source tree hash differs from the tree of
+  `source_sha` or lists an applied patch; a build record without a source tree hash MUST be refused.
+- **FR-010**: `WSL host and toolchain change` MUST be emitted only when the host record shows WSL; a native Linux leg
+  MUST get `same-team cross-platform (independence not verified)`.
 
 ### Key Entities
 
