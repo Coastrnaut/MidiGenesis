@@ -125,6 +125,9 @@ headroom is exactly one block's mU get exactly one start, the other refused; the
 - The order file is shorter than the core count: the driver runs what is there and reports the short count; it never
   invents briefs.
 - Workspace creation fails (disk full, permission): the cell is refused before any request; no reservation moves.
+- A block start is refused by the journal: the run stops with that code; no later block starts.
+- A resume names a different order file than the run started with: refused as "sealed order changed".
+- A block amount overflows int64 micro-USD: refused before any journal call.
 
 ## Requirements *(mandatory)*
 
@@ -133,24 +136,38 @@ headroom is exactly one block's mU get exactly one start, the other refused; the
 - **FR-001**: The driver MUST read one sealed order file and refuse to start when its sha256 differs from the sealed
   value given by the run's protocol or freeze record (never from a hash file beside the order file), naming "sealed
   order changed".
-- **FR-002**: The driver MUST run pairs in file order in blocks of 10 pairs (pilot block per design), resume after a
+- **FR-002**: The driver MUST run pairs in file order in blocks (10 pairs for core and extension blocks, 8 for the pilot block, s = 8 for a dev round,
+  no pairs for the verification block, design v6.9 §12-§13), resume after a
   stop at the next unstarted pair, and never reorder, skip or add pairs.
 - **FR-003**: Every cell MUST run in a new, empty workspace whose path and empty-listing hash are logged before start;
   a non-empty or uncreatable workspace MUST refuse the cell before any request.
 - **FR-004**: A cell MUST NOT be able to read any file written by another cell: the previous cell's workspace MUST be
   closed (read-only, moved under the run's record folder) before the next cell starts, every file a cell reads MUST be
   listed with its sha256 in the cell log, and engine caches MUST be per cell or cleared before the cell starts.
+  "Cannot read" means: the prior cell's files no longer exist at any path the next cell is given, the next cell's only
+  working folder is its own new workspace, and no prior-cell file's sha256 appears in the next cell's read list. This is
+  path confinement plus closing, not an operating-system sandbox; the limit is stated in the cell-isolation evidence
+  and no stronger claim is made.
 - **FR-005**: All money reservation, dispatch and settlement MUST go through the MG-1079 journal API; the driver MUST
   keep no second journal or private counter.
 - **FR-006**: The driver MUST reserve only at the block (never per pair or per cell); a block start MUST reserve that
   block kind's amount mU (core and extension 20U, pilot 16U, dev round 16U_dev at s = 8, verification V) through the
   journal, and MUST be refused, before any cell of the block starts, unless Cap_p - [kappa(S_p + H_p) + R_p] >= mU, the
-  global sum plus mU stays within the operating cap and the §11 headroom holds.
+  global sum plus mU stays within the operating cap and the §11 headroom holds. The rule is evaluated by the MG-1079
+  journal under its lock, never by the driver alone. At block end the driver MUST release the block's unspent remainder
+  through the journal (held requests stay encumbered). After a refused block start the driver MUST stop the run with the
+  journal's refusal code and start no later block of any kind.
 - **FR-007**: Concurrent drivers on one journal MUST NOT together reserve more than the headroom.
 - **FR-008**: While B2 is open, the driver MUST refuse every real provider send; all tests MUST use the mock adapter
   and the transport spy (0 sends) and read no key file.
 - **FR-009**: Driver runs and tests MUST NOT start during a quiet window and MUST NOT touch the frozen bin-root, the
-  freeze worktree, the reserve-build binaries or the MidiGenesis-out run folders.
+  freeze worktree, the reserve-build binaries or the MidiGenesis-out run folders. The operator signals a quiet window
+  with a flag file and lists the protected locations in a roots file, both named on the command line (no machine path is
+  built in); the driver refuses with `ne6.quiet_window` or `ne6.protected_path` before any journal or workspace work.
+- **FR-010**: All money amounts MUST be integer micro-USD; an amount that overflows MUST be refused (`ne6.amount_overflow`)
+  before any journal call.
+- **FR-011**: Driver logs and records MUST hold only paths, hashes, ids, codes and amounts: no key, credential, secret or
+  Q field.
 
 ### Key Entities
 
@@ -163,8 +180,9 @@ headroom is exactly one block's mU get exactly one start, the other refused; the
 ### Measurable Outcomes
 
 - **SC-001**: 3 of 3 planted order tampers (byte change, swap, removal) are refused before any cell starts.
-- **SC-002**: The planted prior-cell candidate is unreadable in 100% of runs, and every cell log has a workspace path and
-  empty-listing hash.
+- **SC-002**: In the planted case (run in each of the race test's repetitions), the prior cell's candidate sha256 appears
+  in 0 later cells' read lists and its old path cannot be opened by the next cell; 100% of cell log lines carry a
+  workspace path and empty-listing hash.
 - **SC-003**: Every block kind's start check uses its own m (5 of 5 kinds); in the two-driver race on one block's mU,
   exactly 1 block start succeeds in every repetition (at least 20 repetitions), with
   0 sends.

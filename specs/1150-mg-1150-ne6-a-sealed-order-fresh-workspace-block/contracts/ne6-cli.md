@@ -23,7 +23,8 @@ Order of checks, each before any later step (nothing is reserved or created when
 4. order hash / format -> `ne6.sealed_order_changed` / `ne6.order_invalid`; params -> `ne6.params_invalid`.
 5. `--resume` with a `run.json` of another order -> `ne6.sealed_order_changed`.
 6. Per block: amount mU (`ne6.amount_overflow` on overflow) -> MG-1079 journal block reservation; refusal ->
-   `ne6.block_refused` with `journal_code=<code>`; no cell of that block starts.
+   `ne6.block_refused` with `journal_code=<code>`; no cell of that block starts and the run stops (no later block of
+   any kind starts).
 7. Per cell: workspace exists or non-empty -> `ne6.workspace_not_empty`; cannot create -> `ne6.workspace_create_failed`;
    both before any request, with no journal movement.
 8. Cell child via `runBounded` (cwd = workspace, cache folder in the workspace); then close (read-only, moved under
@@ -45,11 +46,11 @@ holds no money state of its own.
 
 | Test | Checks |
 |---|---|
-| `ne6.reserve_last_2u` | two concurrent drivers on one block's mU: exactly 1 start, 1 `ne6.block_refused`, 20 repetitions, spy 0, invariant holds; 3 order tampers refused before any cell; planted prior-cell candidate absent from every later `reads` list and its old path not openable by the next cell |
+| `ne6.reserve_last_2u` | two concurrent drivers on one block's mU: exactly 1 start, 1 `ne6.block_refused`, 20 repetitions, spy 0, invariant holds; 3 order tampers refused before any cell; in every repetition the planted prior-cell candidate is absent from every later `reads` list and its old path is not openable by the next cell |
 | `ne6.block_kinds` | 5 kinds: exact mU starts, one micro-USD short refused; each check used that kind's m |
 | `ne6.cell_workspace` | new empty workspace logged with path and empty-listing hash; non-empty and uncreatable workspace refused before any request with no journal movement |
 | `ne6.order_resume` | dry run lists pairs in file order; resume continues at the next unstarted pair; short order reports short_count |
-| `ne6.guards` | non-mock adapter, quiet flag and protected-root cases refused before any work |
+| `ne6.guards` | non-mock adapter, quiet flag, protected-root and amount-overflow cases refused before any journal or workspace work; a log scan finds no key, secret or Q field |
 | `ne6.no_second_journal` | source and link check over tools/evidence/ne6 (research D9) |
 
 All with label `ne6`, temporary folders only, mock adapter, no key file.
