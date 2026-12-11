@@ -58,6 +58,10 @@ struct ChatTurn {
     std::string text;
     std::vector<ToolCall> toolCalls;      // MG-174: assistant turns only
     std::vector<ToolResult> toolResults;  // MG-174: user turns only; answers every call of the previous assistant turn
+    // MG-1214: assistant turns only: the answer's content blocks (thinking with signature, redacted_thinking, text,
+    // tool_use) in the order returned, kept so the next request sends the turn back unchanged. Empty unless the answer
+    // had a thinking or redacted_thinking block. Opaque: never logged, hashed, shown or written to a file.
+    std::vector<Json> contentBlocks;
 };
 // MG-611/MG-179 privacy fix: one track of the song a request is about, in track order. Read only by the privacy layer
 // (PrivacyFilteredProvider): with track names withheld it replaces `name` by `alias` ("<role> <n>", as in the score
@@ -135,6 +139,9 @@ struct StructuredResponse {
     bool isMock = false;
     std::string requestId;
     ProviderFailure failure;
+    // MG-1214: the answer's content blocks in order when it had a thinking or redacted_thinking block (see ChatTurn);
+    // empty otherwise and after a refusal or parse failure. Never logged, hashed, shown or written to a file.
+    std::vector<Json> contentBlocks;
 };
 
 std::optional<ProviderFailure> validateRequest(const StructuredRequest& req, const ProviderCapabilities& caps);

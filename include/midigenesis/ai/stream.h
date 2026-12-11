@@ -65,6 +65,7 @@ private:
     struct Block {
         std::string type;
         std::string text, id, name, json;
+        std::string signature, data;  // MG-1214: thinking signature; redacted_thinking data
         bool open = true;
         Json input;
     };
@@ -73,6 +74,7 @@ private:
     State state_ = State::Waiting;
     std::vector<Block> blocks_;
     std::string text_, model_, id_, stopRaw_, stopCategory_;
+    std::size_t thinkingBytes_ = 0;  // MG-1214: thinking counts against maxTextBytes but is never in text_
     TokenUsage usage_;
     std::size_t total_ = 0;
     int pings_ = 0, events_ = 0;

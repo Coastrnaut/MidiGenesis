@@ -1,0 +1,248 @@
+// MG-1212 test program `cli_bridge_fake_claude`: a stand-in for the Claude Code CLI (mock; never a real model). It takes
+// the CLI's print-mode arguments, reads the MCP configuration, starts the real tool bridge (MG-1210) as its MCP server,
+// and replays a scripted session (MG_FAKE_CLAUDE_SCRIPT, synthetic fixtures in tests/fixtures/mg1212) as stream-json
+// events, calling the bridge for every scripted tool call. Honours --max-turns (error_max_turns) and --resume (one final
+// answer without tools). It reports the names of key variables present in its environment in the init event
+// (`env_key_variables`, names only) so the runner's allow-list can be tested.
+#include "mg_test_main.h"
+
+#include <QCoreApplication>
+#include <QFile>
+#include <QProcess>
+#include <QProcessEnvironment>
+#include <memory>
+#include <optional>
+#include <cstdio>
+#include <iostream>
+#include <iterator>
+#include <string>
+
+#include "bridge_protocol.h"
+
+using namespace mg;
+using namespace mg::clibridge;
+
+namespace {
+void emitEvent(const Json& e) {
+    const std::string s = e.dump() + "\n";
+    std::fwrite(s.data(), 1, s.size(), stdout);
+    std::fflush(stdout);
+}
+Json readJsonFile(const QString& path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return Json();
+    auto p = Json::parse(f.readAll().toStdString());
+    return p.ok() ? p.value() : Json();
+}
+
+class McpClient {
+public:
+    bool start(const Json& server) {
+        QStringList args;
+        for (const auto& a : server["args"].asArray()) args << QString::fromStdString(a.asString());
+        proc_.start(QString::fromStdString(server["command"].asString()), args);
+        if (!proc_.waitForStarted(10000)) return false;
+        Json p = Json::object();
+        p["protocolVersion"] = kDefaultProtocolVersion;
+        if (!request("initialize", p)) return false;
+        const std::string note = R"({"jsonrpc":"2.0","method":"notifications/initialized"})" "\n";
+        proc_.write(note.data(), static_cast<qint64>(note.size()));
+        return true;
+    }
+    std::optional<Json> request(const std::string& method, const Json& params) {
+        Json m = Json::object();
+        m["jsonrpc"] = "2.0";
+        m["id"] = ++id_;
+        m["method"] = method;
+        m["params"] = params;
+        const std::string line = m.dump() + "\n";
+        proc_.write(line.data(), static_cast<qint64>(line.size()));
+        while (true) {
+            const int nl = buf_.indexOf('\n');
+            if (nl >= 0) {
+                const QByteArray l = buf_.left(nl);
+                buf_.remove(0, nl + 1);
+                auto parsed = Json::parse(l.toStdString());
+                if (parsed.ok() && parsed.value()["id"].asInt(-1) == id_) return parsed.value();
+                continue;
+            }
+            if (!proc_.waitForReadyRead(150000)) return std::nullopt;
+            buf_ += proc_.readAllStandardOutput();
+        }
+    }
+    void stop() {
+        proc_.closeWriteChannel();
+        if (!proc_.waitForFinished(10000)) proc_.kill();
+    }
+
+private:
+    QProcess proc_;
+    QByteArray buf_;
+    int id_ = 0;
+};
+
+std::string argAfter(int argc, char** argv, const char* name) {
+    for (int i = 1; i + 1 < argc; ++i)
+        if (std::string(argv[i]) == name) return argv[i + 1];
+    return {};
+}
+Json resultEvent(const std::string& subtype, bool isError, const std::string& text, int turns, const std::string& session) {
+    Json r = Json::object();
+    r["type"] = "result";
+    r["subtype"] = subtype;
+    r["is_error"] = isError;
+    r["result"] = text;
+    r["num_turns"] = turns;
+    r["session_id"] = session;
+    r["total_cost_usd"] = 0.0;
+    Json u = Json::object();
+    u["input_tokens"] = 100 * turns;
+    u["output_tokens"] = 20 * turns;
+    r["usage"] = u;
+    return r;
+}
+}  // namespace
+
+MG_TEST_MAIN_ARGS(cli_bridge_fake_claude, int argc, char** argv) {
+    std::unique_ptr<QCoreApplication> app;
+    if (!QCoreApplication::instance()) app = std::make_unique<QCoreApplication>(argc, argv);
+    const Json script = readJsonFile(QProcessEnvironment::systemEnvironment().value(QStringLiteral("MG_FAKE_CLAUDE_SCRIPT")));
+    if (!script.isObject()) return 2;
+    std::string stdinText((std::istreambuf_iterator<char>(std::cin)), std::istreambuf_iterator<char>());
+    const std::string pinned = argAfter(argc, argv, "--model");
+    const std::string model = script.contains("model") ? script["model"].asString() : pinned;
+    const int maxTurns = std::stoi(argAfter(argc, argv, "--max-turns").empty() ? "99" : argAfter(argc, argv, "--max-turns"));
+    const std::string session = script.contains("session") ? script["session"].asString() : "fake-session";
+    for (int i = 1; i < argc; ++i)
+        if (std::string(argv[i]) == "--bare") return 9;  // the runner must never pass it
+
+    Json init = Json::object();
+    init["type"] = "system";
+    init["subtype"] = "init";
+    init["session_id"] = session;
+    init["model"] = model;
+    init["claude_code_version"] = "fake-0";
+    Json keys = Json::array();
+    for (const auto& k : QProcessEnvironment::systemEnvironment().keys())
+        if (k.startsWith(QStringLiteral("ANTHROPIC_"))) keys.push(k.toStdString());
+    init["env_key_variables"] = keys;
+
+    const std::string resume = argAfter(argc, argv, "--resume");
+    if (!resume.empty()) {  // final turn without tools
+        init["tools"] = Json::array();
+        emitEvent(init);
+        Json a = Json::object();
+        a["type"] = "assistant";
+        Json m = Json::object();
+        m["id"] = "msg_final";
+        m["model"] = model;
+        Json c = Json::array();
+        Json t = Json::object();
+        t["type"] = "text";
+        t["text"] = script["resume_final"].asString();
+        c.push(t);
+        m["content"] = c;
+        a["message"] = m;
+        emitEvent(a);
+        emitEvent(resultEvent("success", false, script["resume_final"].asString(), 1, session));
+        return 0;
+    }
+
+    const Json cfg = readJsonFile(QString::fromStdString(argAfter(argc, argv, "--mcp-config")));
+    McpClient mcp;
+    if (!cfg.isObject() || !mcp.start(cfg["mcpServers"][kBridgeServerName])) return 3;
+    const auto listed = mcp.request("tools/list", Json::object());
+    Json tools = Json::array();
+    if (listed)
+        for (const auto& t : (*listed)["result"]["tools"].asArray()) tools.push(cliToolName(t["name"].asString()));
+    for (const auto& extra : script["init_extra_tools"].asArray()) tools.push(extra);
+    init["tools"] = tools;
+    emitEvent(init);
+
+    const auto& turns = script["turns"].asArray();
+    int turn = 0, callNo = 0;
+    for (const auto& st : turns) {
+        if (turn >= maxTurns) {
+            mcp.stop();
+            emitEvent(resultEvent("error_max_turns", true, "", turn, session));
+            return 0;
+        }
+        ++turn;
+        Json a = Json::object();
+        a["type"] = "assistant";
+        Json m = Json::object();
+        m["id"] = "msg_" + std::to_string(turn);
+        m["model"] = model;
+        m["stop_reason"] = "tool_use";
+        Json c = Json::array();
+        if (st.contains("text")) {
+            Json t = Json::object();
+            t["type"] = "text";
+            t["text"] = st["text"];
+            c.push(t);
+        }
+        std::vector<std::pair<std::string, Json>> calls;
+        for (const auto& call : st["calls"].asArray()) {
+            Json u = Json::object();
+            u["type"] = "tool_use";
+            const std::string id = "toolu_" + std::to_string(++callNo);
+            u["id"] = id;
+            u["name"] = cliToolName(call["name"].asString());
+            u["input"] = call["input"];
+            c.push(u);
+            calls.emplace_back(id, call);
+        }
+        m["content"] = c;
+        a["message"] = m;
+        emitEvent(a);
+        Json userContent = Json::array();
+        for (const auto& [id, call] : calls) {
+            Json params = Json::object();
+            params["name"] = call["name"];
+            params["arguments"] = call["input"];
+            const auto ans = mcp.request("tools/call", params);
+            Json tr = Json::object();
+            tr["type"] = "tool_result";
+            tr["tool_use_id"] = id;
+            if (ans && (*ans).contains("result")) {
+                tr["content"] = (*ans)["result"]["content"];
+                tr["is_error"] = (*ans)["result"]["isError"].asBool(false);
+            } else {
+                tr["content"] = ans ? (*ans)["error"]["message"].asString() : std::string("bridge closed");
+                tr["is_error"] = true;
+            }
+            userContent.push(tr);
+        }
+        Json ue = Json::object();
+        ue["type"] = "user";
+        Json um = Json::object();
+        um["content"] = userContent;
+        ue["message"] = um;
+        emitEvent(ue);
+    }
+    if (turn >= maxTurns) {
+        mcp.stop();
+        emitEvent(resultEvent("error_max_turns", true, "", turn, session));
+        return 0;
+    }
+    mcp.stop();
+    if (script["no_result"].asBool(false)) return 0;
+    ++turn;
+    Json a = Json::object();
+    a["type"] = "assistant";
+    Json m = Json::object();
+    m["id"] = "msg_" + std::to_string(turn);
+    m["model"] = model;
+    m["stop_reason"] = "end_turn";
+    Json c = Json::array();
+    Json t = Json::object();
+    t["type"] = "text";
+    t["text"] = script["final"].asString();
+    c.push(t);
+    m["content"] = c;
+    a["message"] = m;
+    emitEvent(a);
+    emitEvent(resultEvent("success", false, script["final"].asString(), turn, session));
+    (void)stdinText;
+    return 0;
+}

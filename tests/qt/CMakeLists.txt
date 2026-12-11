@@ -199,6 +199,8 @@ if(MIDIGENESIS_BUILD_QT)
 
     # Owner-approved real-provider validation runs (2026-12-01: MG-494 crash-resume, MG-375 full song). Contacts LM Studio
     # on loopback and, when asked, the Claude API under a hard spend cap, so it is never run by CTest.
+    # MG-1210..1213: the Claude Code CLI tool bridge (library, programs and test links).
+    include("${CMAKE_CURRENT_LIST_DIR}/cli_bridge.cmake")
     # MG-607: the commands live in a library so the mock-only test drives the same code in process (connect, aisong).
     add_library(mg_real_validation STATIC tools/real_validation.cpp tools/real_validation.h)
     target_link_libraries(mg_real_validation PUBLIC mg_provider_smoke mg_workspace_qt mg_mcp Qt6::Core Qt6::Network)
