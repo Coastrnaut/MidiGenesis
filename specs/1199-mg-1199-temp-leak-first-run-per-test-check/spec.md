@@ -226,7 +226,8 @@ subject and passes on an extended run.
   has 1.
 - **SC-005**: Old and new verdicts agree for all 17 default subjects on the same commit.
 - **SC-006**: governance/docs tests and the tier checks (governance.r8_extended_tier, build.tier*) pass; the
-  registered test list differs from before only by the added `governance.temp_leak_extended` and its self-test.
+  registered test list differs from before only by the added `governance.temp_leak_extended` and its self-test, and the
+  17 subjects' commands differ only by the stamp-runner prefix (original command and arguments kept).
 
 ## Assumptions
 
