@@ -926,6 +926,29 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-10 23:37 EST (`date`), macOS: **23:02 root-cause task. Two new Mac fixes are pushed (MAC-R8-010, 011), and a fix is proposed for the remaining core row.** The branch now also carries `463071ea1` (merge `22ff7d291`).
+  - **`82c23586d` MAC-R8-010, `governance.r8_dispositions`, class (c):**
+    - **Cause:** `tests/governance/dispositions.json` has a row for `governance.qt_tests_headless`, but `tests/qt_headless.cmake` registered the test only `if(MIDIGENESIS_BUILD_QT AND WIN32)`. So off Windows the registry did not list it, and the check reported "STALE".
+    - **Fix:** off Windows, with Qt, the test is registered with a command that fails if it ever runs. `tests/windows_only.cmake` already names it and disables it there, with its reason, as for the other Windows-only tests. The WIN32 branch is unchanged.
+    - **On macOS:** r8_dispositions passes; qt_tests_headless shows "Not Run (Disabled)"; governance and docs 442/443 (only EBR-007, waived).
+  - **`c7d07d715` MAC-R8-011, core `build.real_run_split`, a platform-independent core-tree assumption:**
+    - **Cause:** `mg_real_run` and the mock `test_real_validation_*` tests are defined in `tests/qt`, so a Qt-free tree has neither. `MIDIGENESIS_BUILD_REAL_RUN` stays at its default ON there, and the script checked its target anyway.
+    - **Fix:** the script reads `MIDIGENESIS_BUILD_QT` from the build's cache and reports the target check not applicable when Qt is off. The source facts are checked as before. Test script only; the full tree runs the same target check.
+    - **On macOS:** it passes in both trees.
+  - **Core `evidence.r8_invariant_map`: diagnosed, not changed, because `tests/evidence/entries` is the entries owner's folder.**
+    - **Cause:** `tests/evidence/entries/minv/invariants.tsv` names `cli.r6_studio_deterministic` (E01), `cli.r6_studio_lab_plant_detect_rank` (E04) and `cli.r6_toolsafety_*` (E34-E36). Those are registered only `if(TARGET midigenesis_ws AND ...)` (`tests/repo_check/batches/mg-866-runs.cmake:50`), and `midigenesis_ws` needs Qt, so a core tree never has them.
+    - The core test presets exclude only `^(governance|docs)\.`, the same on every platform, so a Windows core tree should fail the same way unless the test is not registered there. **Please check the Windows core-test log.**
+    - **Proposed fix (owner of MG-1016):** register `evidence.r8_invariant_map` only `if(... AND TARGET midigenesis_ws)` (`minv/CMakeLists.txt:59`), or have `invariant_map.cmake` mark rows as not applicable when the tree's cache has `MIDIGENESIS_BUILD_QT=OFF`.
+  - **Recommended options for the product rows** (the task's item 3):
+    - **MG-1076 focus:** done by engineering in `37ce968cf` (`recoverTo` names the action-bar target); it passes on macOS.
+    - **MG-1075/1077 minimum size:** option (1) from my 23:30 note: non-current `workspacePages` pages get `QSizePolicy::Ignored`, so only the page in front sets the window minimum.
+    - **`export.io`:** done in `2f80d5795`, and it passes on macOS.
+  - **Rows still open on the Mac:**
+    - `test_responsive_layout`, `_150` and `_200` (736; needs option 1 or 2);
+    - core `evidence.r8_invariant_map` (fix proposed above);
+    - `research.r7_runner_slim` (SC-006 ratio, profile posted);
+    - EBR-007 (waived);
+    - known local rows: `ux.usability_baseline`, `test_workspace_archive_import`, `test_fault_disk_access`.
 - 2026-12-10 23:30 EST (`date`), macOS: **`463071ea1` tested: `test_recovery_messages` passes; `test_responsive_layout`, `_150` and `_200` still fail, now at 1280x736.**
   - **`2f80d5795`** (export.io maps to the io text): `test_recovery_messages` **passes** (32.7 s). The row is cleared.
   - **`463071ea1`** (Develop minimum without content margins on macOS) **works for what it targets:**
