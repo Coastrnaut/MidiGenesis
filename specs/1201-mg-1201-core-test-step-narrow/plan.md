@@ -1,113 +1,71 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MG-1201 core test step narrowed to Qt-free-sensitive tests
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-1201-core-step-narrow` | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The gate's core-test-release step runs the core test preset with the include pattern
+`^(core|unit|regression|policy|perf)\.`. Before it runs, the gate lists the core inventory, writes the tests that run
+and the dropped tests into the run folder, and fails the step when a dropped test is not in the test-release
+inventory. A committed list of the dropped tests (446 at this revision) is held to the filter by two CTests: one in the
+full build (filter, format, presence in the Release suite) and one registered only in the Qt-free build, which runs
+inside the narrowed step and compares the build's own dropped tests with the list.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: CMake 3.25+ script mode (gate runner and the check); no C++ change.
+**Primary Dependencies**: ctest (`-N` listings), the existing gate runner cmake/gate.cmake.
+**Storage**: docs/lab/engineering/gates/core-step-dropped-tests.tsv (tab-separated, LF).
+**Testing**: CTest governance.gate_core_step_dropped_list, governance.gate_core_step_dropped_list_selftest,
+core.gate_core_step_dropped_list (Qt-free build only), governance.r6_gate_workflow_manifest_equal (commands fixture).
+**Target Platform**: Windows x64 (record); Linux/macOS families use the same filter.
+**Project Type**: build and gate tooling.
+**Performance Goals**: core test step from 1078 to 632 tests (plan row 5b: about 1.5-2 min less gate wall time).
+**Constraints**: portable CMake only in gate.cmake (no shell or OS calls); core test preset, CI workflows,
+governance.qt_free_core and the mg_core link check unchanged; agents never configure the core presets (B6).
+**Scale/Scope**: about 2400 registered tests; one list of 446 names.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native toolchains: CMake/CTest only; Windows remains the record. PASS.
+- II Offline, deterministic core: no core code touched; Qt-free guards unchanged (FR-009). PASS.
+- III Modular engines: n/a (tooling). PASS.
+- IV MIDI correctness: no MIDI path changes. PASS.
+- V Test-first, evidence: planted self-test cases (FR-008) written with the check; the commands fixture updated with the
+  gate change; targeted tests run. PASS.
+- VI Honest quality: the time saving is an estimate, measured on the next gate, not claimed (SC-005); the list's
+  source and its validation against the MG-769 core log are recorded (research.md). PASS.
+- VII Provenance and license: no third-party content. PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1201-mg-1201-core-test-step-narrow/
+├── plan.md  research.md  data-model.md  quickstart.md
+├── contracts/gate-core-step.md
+├── checklists/
+└── evidence/            (derivation note, targeted-test logs)
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+cmake/gate.cmake                                    core filter, -R on core-test-release, inventory/dropped files
+docs/lab/engineering/gates/core-step-dropped-tests.tsv   the dropped list
+tests/governance/gate_core_step/dropped_list.cmake  check (MODE=release|core|selftest)
+tests/governance/gate_core_step/gate_core_step.cmake registrations (one include line in tests/CMakeLists.txt)
+tests/governance/gate_core_step/planted/            self-test fixtures
+tests/r6/gate_workflow/fixtures/default-step-commands.txt (+ README)  recorded core-test-release command
+tests/test-audit.tsv                                 rows for the two new release-config tests
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the check lives in its own folder with its own include file, so no shared registration list
+grows beyond one include line.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
