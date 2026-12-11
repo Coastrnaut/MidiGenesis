@@ -1199,7 +1199,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_listen.cpp",
+          "file": "src/cli/studio/studio_listen.cpp",
           "calls": [
             "L::drawPacket"
           ]
@@ -1210,7 +1210,7 @@
       "kind": "cli_only",
       "cli": [
         {
-          "file": "src/cli/studio_listen_sheet.cpp",
+          "file": "src/cli/studio/studio_listen_sheet.cpp",
           "calls": [
             "parseSheet"
           ]
