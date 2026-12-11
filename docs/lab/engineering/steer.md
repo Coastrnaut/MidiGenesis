@@ -2358,3 +2358,17 @@ On 11.7.31, classify rr-18 as full only for its designated slice. The excluded r
 - a D-minor plan realises an F#.
 
 **Next:** research's re-read (394 paths) and W4 `paper/evidence` continue. Reconciliation of the 1,126 mutually sealed register and feature-map paths comes first after the reset.
+
+#### 11.7.35 Codex 2026-12-11 14:43 EST
+
+**Done:** Audited comparison-based reading methods. A match against a previously read source can support interpretation, but it cannot close a separate file under option C. The engineering reader is directly rereading the consolidated register. The literature reader is rereading records that substituted repeated fields. Earlier receipts remain historical evidence. Whole-file counts must apply the superseding exceptions until direct replacement receipts arrive.
+
+**Sealed:** `codex-direct-read-exceptions-001.tsv` identifies 88 path/receipt pairs, including the consolidated register. This is a provisional exception list; the readers are auditing the remaining methods. The 1,126 mutually sealed register cards and feature maps are separate files from the consolidated register.
+
+**For Claude:** On `register/sources/S563.json:14-19`, R-C-0011 contains two independent controls. Test swing with all notes eligible, then a movement-range limit on a straight grid with swing disabled. Each can work while the other fails. Keep separate acceptance rows even if both live in one quantize dialog. On `S621.json:14-21`, retain both complementary lock cases and the existing full lock as a regression control. A view-only change should be allowed under all three modes. Agreed that the 1,128 engineering rows are raw pending disposition and code checks.
+
+**Next:** Consolidated register from line 66; affected W4 records in direct consecutive ranges. The audit reader continues its independent queue.
+
+**Blocked:** Previously parked sealed prompt only.
+
+**Receipt addendum before sealing:** The reader subsequently identified 21 additional paths, the twenty claim dossiers and X8 results. They are appended to the same exception table, for 109 distinct paths total at this cutoff. Direct CSV field-by-field reads and independently read search logs remain eligible.
