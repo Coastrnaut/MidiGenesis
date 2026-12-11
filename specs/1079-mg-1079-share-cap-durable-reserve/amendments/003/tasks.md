@@ -126,3 +126,8 @@ stays small because the S1 group edits the same file.
   over its line budget (`governance.no_round_wording`), and four governance timeouts plus a `r6_drift_planted` timing
   check failed under machine load.
 - T020: evidence/b2-zero-send.md (the journal half; the validation-tool half waits for MG-1127's transport spy).
+
+## Phase 10: Convergence
+
+- [X] T022 Settle a dispatched request that failed before sending as `not_sent` (not `rate_limited`) in `journalSettle` of tests/tools/real_validation.cpp per FR-007 (contradicts)
+- [ ] T023 Record the validation-tool half of B2 (a real_validation `--dry-run`/`--mock` run through the journal with MG-1127's transport spy showing 0 sends) in evidence/b2-zero-send.md per FR-016 (partial)

@@ -611,10 +611,6 @@ void journalSettle(const QString& spendFile, const std::string& id, const ai::St
     else if (!r.ok && r.failure.kind == ai::FailureKind::RateLimited) o = ai::SettleOutcome::RateLimited;  // never a spend refusal
     else if (!r.ok && r.failure.kind == ai::FailureKind::SpendLimit) o = ai::SettleOutcome::SpendRefused;
     else if (!r.usage.reported) o = ai::SettleOutcome::Uncertain;  // sent without a known cost: held at its worst case
-    if (o == ai::SettleOutcome::NotSent) {
-        // a dispatched reservation cannot be settled not_sent before the dispatch line; it is charged 0 as rate-limited
-        o = ai::SettleOutcome::RateLimited;
-    }
     (void)j.value().settle(id, o, o == ai::SettleOutcome::Charged ? chargedMicros : 0);
 }
 
