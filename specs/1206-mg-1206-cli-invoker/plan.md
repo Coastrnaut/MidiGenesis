@@ -1,113 +1,54 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MG-1206 CLI invoker
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-1205-1209-cli-adapter` | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Qt-free builders in the core provider area build the command line and the child environment by rule
+(`buildCliArgs`, `buildCliEnvironment`, `isCredentialVariable` in include/midigenesis/ai/claude_cli.h,
+src/ai/provider/claude_cli_args.cpp). The Qt service layer (include/midigenesis/qt/claude_cli.h,
+src/qt/claude_cli.cpp) starts one child with QProcess in a fresh cell folder, writes the prompt to standard input,
+reads its output with wall-clock, idle, size and cancel limits, stops only its own child, optionally saves the output
+to a transcript folder with its SHA-256, and returns a CliRunResult. Tests drive the fake from MG-1205.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20, CMake 3.28+
+**Primary Dependencies**: mg_core (Json, Result, provider failure types), Qt Core (QProcess, QTemporaryDir,
+QCryptographicHash, QProcessEnvironment) in mg_qtsupport
+**Storage**: cell folder under the system temporary folder (removed); optional transcript file in a caller folder
+**Testing**: `test_claude_cli_invoker` (Qt test) against `mg_core_tests fake_claude_cli`
+**Target Platform**: Windows x64 of record; Linux/macOS compile the same code (QProcess is portable)
+**Project Type**: library (service layer)
+**Performance Goals**: stop within 1.5 s of a 1 s limit; cancel polled every 50 ms
+**Constraints**: Qt-free builders; no credential variable in the child; never `--bare`; own PID only; no file read
+outside the fixture/transcript paths; user prompt only on stdin
+**Scale/Scope**: 2 headers, 2 sources, 1 test, 2 fixtures
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native toolchains: C++/CMake. PASS.
+- II Offline default and Qt-free core: builders are Qt-free; the process start is in the optional Qt layer; nothing runs
+  unless a lane explicitly chose the CLI (owner Q2), enforced by MG-1208's factory rule. PASS.
+- III Safe integrations: allow-listed environment, empty cell folder outside any repository, bounded run, own-PID stop.
+  PASS.
+- V Test-first: tests on the fake first. PASS.
+- VII Privacy: credential variables never copied (Q6); output saved only to a caller-given out/ folder with its hash
+  (Q7). PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/ai/claude_cli.h       + CliInvocation, CliOptionalSupport, buildCliArgs, buildCliEnvironment,
+                                            isCredentialVariable, cliIsolationVariables
+src/ai/provider/claude_cli_args.cpp       builders (Qt-free)
+include/midigenesis/qt/claude_cli.h       ClaudeCliConfig, CliRunResult, runClaudeCli
+src/qt/claude_cli.cpp                     QProcess runner
+tests/qt/test_claude_cli_invoker.cpp      acceptance tests (fake)
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
