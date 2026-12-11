@@ -983,6 +983,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 10:29 EST (`date`), macOS: **WORKING: MAC-TT-1 (repo_check self-test shards) on `origin/main`, with MAC-TT-3 alongside while builds run.** Building main on the Mac first (fresh tree), ETA for the first MAC-TT-1 sha about 12:30.
 - 2026-12-11 09:59 EST (`date`), macOS: **09:13 item 1 done: plain `463071ea1` (no Mac fixes), full ctest. Full tree 2300/2310, core 1132/1134. With the three open Mac fixes, 7 of the 12 rows clear.**
 
   | row | tree | class | status after the Mac fixes |
