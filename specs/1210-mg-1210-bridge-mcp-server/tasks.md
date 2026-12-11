@@ -23,7 +23,7 @@
 
 ## Phase 5: User Story 3 - nothing else reachable (P1)
 
-- [ ] T007 [US3] Test cases `unlistedToolRefusedNotForwarded` (-32602, refusal notice without input, no call op), `otherMethodsNotFound` (resources/list, prompts/list → -32601), `malformedLineParseError` (-32700), `brokenPipeEndsBridge` in tests/qt/test_cli_bridge_server.cpp
+- [ ] T007 [US3] Test cases `unlistedToolRefusedNotForwarded` (-32602, refusal notice without input, no call op), `otherMethodsNotFound` (resources/list, prompts/list → -32601), `malformedLineParseError` (-32700), `oversizeLineRefused` (1 MiB bound), `brokenPipeEndsBridge` in tests/qt/test_cli_bridge_server.cpp
 - [ ] T008 [US3] Refusal paths, line bound, LocalSocketLink (QLocalSocket, 120 s wait, ends on close or malformed answer), `runToolBridge(pipe)` stdin/stdout loop, and the program tests/tools/cli_bridge/bridge_server_main.cpp (`cli_bridge_server --pipe NAME`)
 - [ ] T009 [US3] End-to-end case `processBridgeOverLocalPipe`: start `mg_qt_tests cli_bridge_server --pipe NAME` against a QLocalServer test host in tests/qt/test_cli_bridge_server.cpp; list and one call round-trip; closing the host ends the process with an error answer
 
