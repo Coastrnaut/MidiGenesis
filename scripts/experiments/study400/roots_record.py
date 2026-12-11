@@ -18,10 +18,10 @@ Rules, in order:
                operator-binary.log whose `--out` is the run folder or the nearest folder above it (field binary_sha256);
        key:    the first key snapshot found for the run folder (see key_candidates), field "active" of the key ring.
      When a field is not found it is written "not recorded" with the list of files searched, and the run is flagged.
-  4. Class: in a lane with "class": "ring", or in an unlisted lane, a run whose binary is the frozen binary is class (a)
-     (its key is cited when recorded); a run with another binary is class (d) "<lane> (not the frozen ring)"; a run
-     whose binary is not recorded is class (d) "<lane> (binary not recorded)". Every other lane has the fixed class it
-     names. Nothing stays unclassed.
+  4. Class, first match wins (research ruling 140): (b) lane O and (c) lane P1, by the lane's own driver records;
+     then (a) any other run whose binary is the frozen binary, on any key (the key is cited when recorded); then (d)
+     everything else after the freeze: a fixed (d) lane keeps its name, a ring or unlisted lane becomes
+     "<lane> (not the frozen ring)" or "<lane> (binary not recorded)". Nothing stays unclassed.
   5. Roots (note N-b, ruling 137 item 2): every run folder of a class, sorted, joined with "; ", never a parent
      folder. A class with no counted record gets the root "none". Classes come in the order (a), (b), (c), (d).
   6. Only a committed record missing from the checkout makes the record INVALID (exit 1). Flags do not.
@@ -178,10 +178,12 @@ def main():
         if key is None:
             flags.append("KEY NOT RECORDED: %s (%s)" % (run, key_src))
         cite = "binary %s from %s; key %s from %s" % (binary or "not recorded", binary_src, key or "not recorded", key_src)
-        if lane["class"] != "ring":
+        if lane["class"] in ("(b)", "(c)"):
             target = (lane["class"], lane["name"])
         elif binary == ring["frozen_binary_sha256"]:
             target = ("(a)", ring["name"])
+        elif lane["class"] == "(d)":
+            target = ("(d)", lane["name"])
         elif binary is None:
             target = ("(d)", "lane %s (binary not recorded)" % lane["lane"])
         else:
@@ -192,7 +194,7 @@ def main():
             classes.setdefault((lane["class"], lane["name"]), {})
 
     keys = sorted(classes, key=lambda k: (order.index(k[0]), k[1]))
-    lines = ["manifest roots (EL roots record, design v7.1 section 21 item 1 roots rule, research rulings 137 and 139)" + (" INVALID" if problems else "")]
+    lines = ["manifest roots (EL roots record, design v7.1 section 21 item 1 roots rule, research rulings 137, 139 and 140)" + (" INVALID" if problems else "")]
     for k in keys:
         lines.append("%s %s: %s" % (k[0], k[1], "; ".join(sorted(classes[k])) or "none"))
     lines.append("")

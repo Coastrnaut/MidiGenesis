@@ -81,7 +81,7 @@ def build(root, negative):
         "reserve-build/v2-tools-off-65bcd68d7/bin-manifest.sha256": "128b46a9" + "0" * 56 + " *mg_qt_tests.exe\n",
         "midi-production/P1/r001_p1-0001_s1/wire-claude.jsonl": wire(1, 1200, 22000, "medium"),
         "midi-production/P1/state/before-1.json": '{"key_ring": {"active": "key-4"}}\n',
-        "reserve-build/v2p-streams-0a05f7f21/bin-manifest.sha256": "d53f26ae" + "0" * 56 + " *./mg_qt_tests.exe\n",
+        "reserve-build/v2p-streams-0a05f7f21/bin-manifest.sha256": FROZEN + " *./mg_qt_tests.exe\n",  # P1 on the frozen binary
         # class (d) lanes, ruling 137 item 3 included
         "midi/O-ext/p01_p2-001_s1_O/wire.jsonl": wire(1, 1300, 23000),
         "midi/O-ext/before-1.json": '{"key_ring": {"active": "key-5"}}\n',
@@ -149,6 +149,10 @@ def main():
     check("class (a) cites binary and key fields", "(a) midi/M0/s1 [1 records; binary %s from midi/operator-binary.log (binary_sha256, --out midi/M0/s1); key key-3 from midi/M0/before-s1.json (key ring active)]" % FROZEN in record)
     check("(a) needs only the frozen binary: key-4 run is (a) with its key cited",
           "(a) midi/M0/s2 [1 records; binary %s" % FROZEN in record and "key key-4 from midi/M0/before-s2.json" in record)
+    check("ruling 140: P1, key 4, frozen binary -> (c)",
+          "(c) midi-production/P1/r001_p1-0001_s1 [1 records; binary %s" % FROZEN in record
+          and "key key-4 from midi-production/P1/state/before-1.json" in record and "midi-production/P1" not in pairs[0])
+    check("ruling 140: frozen binary, key 4, not P1 -> (a)", "midi/M0/s2" in pairs[0])
     check("(d) key not recorded is flagged with the files searched",
           "flag: KEY NOT RECORDED: midi-production/P5/r01 (searched midi-production/P5/r01-spend-before.json," in record)
     check("x38 outside with the ruling's reason", "outside every class: x38 (ran 2026-12-08, before the freeze)" in record)
