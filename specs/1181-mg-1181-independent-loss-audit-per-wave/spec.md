@@ -18,6 +18,31 @@ catalog); MG-1086 amendment 001 (signed waves of at most 10 folders); MG-1125 (d
 **Core rule**: the audit only reads and records. It never deletes, moves or edits the material it audits, and a wave
 without a passing audit does not land.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: Where are audit records kept and in what form? → A: One plain tab-separated file per wave,
+  `tests/fixtures/wave_audits/<wave-id>.tsv`, with one row per obligation (source record, obligation id, kind,
+  successor or disposition, meaning note) and a final signature block of `key<TAB>value` lines (auditor, time_est,
+  wave_sha256, statement). The wave id is the wave list's file name without extension (for example `wave-03`, or
+  `spec-wave-01` for spec retirement waves).
+- Q: How does the check know who wrote a wave? → A: From the wave's own records: the owner and approver columns of
+  MG-1125's `approvals.tsv` rows for documentation waves, and the approvals field of MG-1180's retirement catalog rows
+  for spec waves, plus a `writers` line the lead adds to each wave list naming every session that edited it.
+- Q: Which program runs the check and is it a documentation-system step? → A: A new `wave-audit` subcommand of the
+  existing Qt-free C++ repository checker (`mg_repo_check wave-audit --root DIR`), registered as CTest
+  `governance.wave_loss_audit` with a negative companion `governance.wave_loss_audit_negative` over planted trees. It
+  reads wave lists, spec folders and audit files, never `manual/`, so it is an engineering governance check, not a docs
+  CI step.
+- Q: How does the check know the audit listed every obligation? → A: For each spec folder the wave retires, the check
+  reads its spec.md and takes every line starting `- **FR-` or `- **SC-` as an obligation id; each must appear in the
+  audit. Limitations, qualifications and negative results cannot be found mechanically, so the auditor lists them by
+  hand and the signature statement covers them.
+- Q: How fast must the check be? → A: Under 30 seconds for 25 waves of 50 paths each on the Windows machine of record.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the auditor (a session that wrote nothing in the wave), the engineering lead who runs the wave and may not
@@ -95,24 +120,29 @@ one audit, and the release audit at the end (wave 6) is held to the same rule.
 
 ### Functional Requirements
 
-- **FR-001**: Each wave list (MG-1086 spec retirement waves, MG-1125 documentation waves, and the wave 6 release
-  check) MUST have exactly one audit record.
+- **FR-001**: Each wave list (files under `tests/fixtures/r8_waves/` for documentation waves and the spec retirement
+  wave lists of MG-1086, each carrying a `writers` line) (MG-1086 spec retirement waves, MG-1125 documentation waves, and the wave 6 release
+  check) MUST have exactly one audit record, `tests/fixtures/wave_audits/<wave-id>.tsv`.
 - **FR-002**: An audit record MUST list every obligation in the material the wave retires, merges or moves: each
   functional requirement, success criterion, limitation, qualification and negative or contrary result, with its
-  source record and id.
+  source record and id. For every retired spec folder, each line of its spec.md starting `- **FR-` or `- **SC-` MUST
+  appear as an obligation; other kinds are listed by the auditor.
 - **FR-003**: Each obligation MUST be mapped to a successor record id that exists, or to one of the dispositions
   `superseded` (with the superseding id) or `withdrawn` (with the owner's words, time in EST and session); negative or
   contrary results MUST NOT be `withdrawn`.
 - **FR-004**: An audit MUST carry a signature block: auditor session, time in EST, the SHA-256 of the wave list
   audited and the statement "0 unmapped obligations".
-- **FR-005**: The auditor session MUST NOT be named as a writer, approver or applier of the wave.
-- **FR-006**: An audit check MUST fail on: a wave without an audit, an unmapped obligation, a successor id that does
+- **FR-005**: The auditor session MUST NOT be named as a writer, approver or applier of the wave (the wave list's
+  `writers` line, MG-1125's `approvals.tsv` owner and approver columns, and MG-1180's catalog approvals field).
+- **FR-006**: An audit check (`mg_repo_check wave-audit`, CTest `governance.wave_loss_audit` with the negative companion
+  `governance.wave_loss_audit_negative`) MUST fail on: a wave without an audit, an unmapped obligation, a successor id that does
   not exist, a disallowed disposition, a missing or incomplete signature, an auditor who is a writer, and a wave list
   whose SHA-256 differs from the signed one.
 - **FR-007**: Every failure MUST name the wave, the source record and the obligation (if any) in plain words; the check
   MUST use plain string steps (no regular expressions).
 - **FR-008**: The audit check MUST exit 0 with no findings, 1 with findings and 2 on a bad option or unreadable input,
-  and MUST read only tracked files.
+  MUST read only tracked files (never `manual/` or `out/r6-holdout`), and MUST finish in under 30 seconds for 25 waves of
+  50 paths each on the Windows machine of record.
 - **FR-009**: Counting documents stays with MG-1126; this feature MUST NOT duplicate the count check.
 - **FR-010**: The feature MUST NOT delete, move or edit any audited material, wave list or spec folder.
 
