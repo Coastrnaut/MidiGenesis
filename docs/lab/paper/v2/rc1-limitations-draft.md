@@ -8,7 +8,9 @@ Status: draft, research, 2026-12-11 EST, written on research/paper. Doc-only: no
 0 USD.
 
 How to read the citations: each item ends with the committed files it rests on, as paths from the repository root.
-"Section" means a heading inside that file.
+"Section" means a heading inside that file. Terms such as lane, line, segment, cell, record attempt, room, ITT,
+per-protocol, censored, operational pause and "cancelled (host reboot)" are defined once, in the glossary (section 8)
+of `docs/lab/paper/v2/how-to-read-the-rc1-reports.md`.
 
 ## 0. Exposure statement
 
@@ -40,8 +42,9 @@ such a study, if the owner ever orders one.
   registered study).
 - **Can affect.** How much any single figure can be trusted. RP-031 runs one registered Holm family of three one-sided
   tests. Beside it sit T1, T1b, T2, RR-1..RR-5, P3, O and P2, each with its own rules, verdict sentences and sensitivity
-  rows. No error control spans these lanes. With this many contrasts, some will cross a threshold by chance alone. Some
-  lines were also added or changed while the window was running.
+  rows. No error control spans these lanes. With this many contrasts, some will cross a threshold by chance alone.
+  Several lines were added after their parent line or the registered study started, and the key rule changed during
+  the window (`surplus-options/README.md`; `CLAUDE.md`, "Paid key switching").
 - **Cannot affect.** The process facts (row classes, billed spend, times, key events): these are counts and log values,
   not tests. Nor does it change the rules inside each lane, which were fixed before that lane's results were opened.
 - **Reading.** If the reports show a contrast that meets its threshold, it is a pointer for planning, labelled
@@ -116,13 +119,12 @@ such a study, if the owner ever orders one.
 
 ### L5. Builds differ across lanes; keys differ across and within lanes
 
-- **Source.** `docs/lab/paper/v2/rc1-methods-draft.md`, sections 2 and 3; `docs/lab/research-review-audit/lanes/exploratory-closeouts-deviation-002.md`,
-  section 1.5 (five settings of a segment) and `exploratory-closeouts-deviation-003.md`, n-1 (unknown counts as
-  different); `docs/lab/research-review-audit/lanes/p1-scale-reference-fields.md` and
+- **Source.** `docs/lab/paper/v2/rc1-methods-draft.md`, sections 2 and 3, and section 5 (the per-segment rule, with
+  its sources in notes 002 and 003); `docs/lab/research-review-audit/lanes/p1-scale-reference-fields.md` and
   `p1-scale-reference-fields-deviation-002.md` (P1-a and P1-b differ in max_tokens);
   `CLAUDE.md`, "Paid key switching".
 - **Can affect.** Lanes were designed to run on the frozen build 3190b5597, the reserve build 8555d5e46, the optimised
-  build 65bcd68d7 and, for P1, a build the P1 field list labels "65bcd68d7 + p1-stream patch"; the optimised half of the MIDI production batches takes its
+  build 65bcd68d7 and, for P1, a build the P1 field list, fixed during the line, labels "65bcd68d7 + p1-stream patch"; the optimised half of the MIDI production batches takes its
   build from its batch records. Settings, keys and spending pots differ too. A difference between lanes mixes build,
   settings, key, brief set and time. A lane whose rows ran on two keys has two segments, and the key may stand in for
   time of day, account state or rate limits. Lane O's F vs O contrast and the production-batch halves compare builds
@@ -145,16 +147,22 @@ such a study, if the owner ever orders one.
   `docs/lab/research-review-audit/rp-031/fill-record-deviation-001.md`, R-2; `docs/lab/research-review-audit/agents-1210b/b95/o-plan.md`,
   section 4 ("cap priority for O").
 - **Can affect.** Rows that were never run or were cut short: not run (funds), not run (cap), not run (time), stopped
-  mid-cell. These are not spread at random. They fall late in the window, so they hit the arms and lines that run last
-  (in RP-031, the C2 and variance blocks, then arm C, which is the first of the four compared arms to be hit;
-  fill-record deviation 001, R-2; in lane O, the O-min rows skipped for cap priority). They are
-  also more likely for rows with high cost, which can go with long or hard briefs. So the rows that remain may not be a
+  mid-cell. These need not be spread at random. If such rows occur, the fixed order puts them late in the window, on the
+  arms and lines that run last (in RP-031 the C2 and variance blocks, then arm C, the first of the four compared arms in
+  that order; fill-record deviation 001, R-2; in lane O, any O-min rows skipped for cap priority). A host reboot or
+  other operational pause is another source of rows lost or moved late, and it is not random in time either: if a lane
+  was paused, the cells it could not reach before the hard stop are "not run (time)", and the planned order after the
+  pause is not the order run (Methods sections 1 and 5). Losses to a cap are also more likely for rows with high cost, which can go with long or hard briefs. So the rows that remain may not be a
   random sample of the rows planned: they are not "missing completely at random". If whether a row ran depends on its
   likely outcome (for example a costly route that also tends to fail or succeed more often), complete-pair figures are
   biased, and the direction cannot be known from the data alone. A censored row's cost is "at least" the cap, not a
-  known value, so cost means for the affected arm run low against what uncut rows would have cost.
+  known value, so cost means for the affected arm run low against what uncut rows would have cost. A censored row is
+  class 4 if the cap refused it before dispatch and class 6 if the cap cut it after dispatch (Methods section 5;
+  `lanes/p2-check-key5-release.md`, section A3).
 - **Cannot affect.** The balance line: planned n is always accounted for by class, so a loss cannot be hidden. Classes
-  3-7 are never imputed or mixed with finished rows.
+  3-7 are never mixed with finished rows. No value is imputed. The one exception is RP-031's pre-registered
+  intention-to-treat (ITT) line, which scores cells in classes 3-7 as 0; it is always shown beside the complete-case
+  line (see L7).
 - **Reading.** If the closeouts show few or no rows in classes 3-6, this item is small. If they show many, and they
   cluster in one arm, one line or the end of the window, every complete-pair figure for that unit is read as "among the
   rows that ran", and the RP-031 ITT and per-protocol columns are compared to see how much the gap matters. If the T1 or
@@ -171,11 +179,16 @@ such a study, if the owner ever orders one.
   `docs/lab/research-review-audit/rp-031/fill-record-deviation-001.md`, R-2 (tables T2b and T4b disclose the zeros
   that are not model outcomes; ITT rule unchanged); `docs/lab/paper/v2/rp031-report-v2.md` section 8, D34 (arm C admitted
   on measured cost).
-- **Can affect.** Under ITT, a cell lost to money, time or the provider scores the same 0 as a cell where the model
-  failed. Because arm C runs after A, B and D and was admitted on measured cost, late stops fall on arm C first. With the
-  registered direction "C greater", a non-model zero in arm C pulls C's ITT value down; one in A, B or D pulls that arm
-  down instead. Because stops near the end fall on arm C first (R-2), the net push is expected to be against C, but only
-  tables T2b and T4b show where the zeros fell. Fixed order also confounds arm with provider drift over the run.
+- **Can affect.** No value is imputed. The one exception is RP-031's pre-registered intention-to-treat (ITT) line, which
+  scores cells in classes 3-7 as 0; it is always shown beside the complete-case line. Under ITT, then, a cell lost to
+  money, time or the provider scores the same 0 as a cell where the model failed (Methods section 5 holds the one copy
+  of this rule). Arm C runs after A, B and D and was admitted on measured cost. With the registered direction "C
+  greater", a non-model zero in arm C pulls C's ITT value down; one in A, B or D pulls that arm down instead. If late
+  stops occur, the fixed order puts them on arm C first; in that case the net push would be against C, and only tables
+  T2b and T4b show where any zeros fell. If the ring was paused, cells cancelled by a host reboot rerun at the end of
+  their lane and cells never sent before the pause run later as attempt-1 cells (Methods sections 4.2 and 5), so the
+  arm order actually run can differ from the registered order, and which arm a late stop hits can shift with it. Fixed
+  order also confounds arm with provider drift over the run.
 - **Cannot affect.** The per-protocol column, which drops those cells, and the T2b and T4b tables, which count them
   apart. Nor does it touch the primary analyses of T1 or T2, where such cells are excluded or leave a block incomplete
   (T1's sensitivity row counts a last-key refusal as not accepted).
@@ -188,12 +201,15 @@ such a study, if the owner ever orders one.
 ### L8. Key switches and per-segment reporting
 
 - **Source.** `CLAUDE.md`, "Paid key switching" (automatic switching for lines designed earlier; per-lane keys from
-  2026-12-10 14:58 EST); `docs/lab/research-review-audit/lanes/exploratory-closeouts-deviation-002.md`, section 1.5;
-  `exploratory-closeouts-deviation-003.md`, n-1; `docs/lab/research-review-audit/lanes/p2-check-key5-release.md`, Part B
+  2026-12-10 14:58 EST); `docs/lab/paper/v2/rc1-methods-draft.md`, section 5 (the per-segment rule, the paper's one
+  copy); `docs/lab/research-review-audit/lanes/p2-check-key5-release.md`, Part B
   (key 5 released to the frozen ring only after O, P5 and P2 end).
-- **Can affect.** The key rule changed during the window. A line that switched keys has rows before and after the
-  switch; these were sent at different times and possibly under different account limits. Per-segment reporting stops
-  these from being averaged, but it also leaves smaller groups, and a per-segment figure has fewer rows behind it.
+- **Can affect.** The key rule changed during the window (the rule, not any line's run). A line that switched keys has
+  rows before and after the switch; these were sent at different times and possibly under different account limits.
+  Per-segment reporting stops these from being averaged, but it also leaves smaller groups, and a per-segment figure has
+  fewer rows behind it. Segments split only on a change of binary, model, effort, driver or key, so a host reboot or
+  other operational pause does not split one: if a lane was paused, rows before and after the pause sit in one segment
+  although they were sent at different times, and that time gap is not removed by per-segment reporting.
 - **Cannot affect.** Plain counts and USD totals, which may be shown as "line total (sum of segments)". Nor does a key
   switch change the model, build or prompt of a row.
 - **Reading.** If a line has one segment, its mean and maximum per cell are given once. If it has several, readers
@@ -213,7 +229,9 @@ such a study, if the owner ever orders one.
 - **Can affect.** Any time figure. Each request opens a new connection, so network and handshake time are inside every
   value. The per-cell wall time also spans local work, tool turns and any waits between requests. Times depend on the
   host, its network, provider load at that hour, and other lanes running on the same machine. They say nothing about the
-  model's own speed.
+  model's own speed. If a cell's wall time spans an operational pause, the pause sits inside the figure; such a cell is
+  flagged, or the pause is excluded, as the report states. An attempt cancelled by a host reboot has no result: it is
+  counted in the latency tables' timeout and cancel counts and in their denominators, never as a time value.
 - **Cannot affect.** Spend, row classes and every non-time outcome.
 - **Reading.** If wall times differ between arms, the difference includes the number of requests per cell and the
   local work between them, not just model time. If times differ between segments or lanes, host contention and time of
@@ -228,14 +246,21 @@ such a study, if the owner ever orders one.
   refusals are operational and their bookings corrected in reconciliation; a 429 is never a resend or a key switch);
   `docs/lab/research-review-audit/lanes/exploratory-closeouts-deviation-001.md`, section 1.2 (record attempt: the
   first attempt with model output, else the last); `docs/lab/research-review-audit/lanes/review-closeout-shells.md`,
-  T-7 (a class 6 first attempt stays the record; a later complete attempt is listed and never used).
+  T-7 (a class 6 first attempt stays the record; a later complete attempt is listed and never used; a later attempt can
+  exist only under a written ruling, for example after a host interruption, and it never replaces the record attempt);
+  `docs/lab/paper/v2/rc1-methods-draft.md`, section 5 (the reboot rule, the one exception named there).
 - **Can affect.** A rerun cell was sent later than planned, and possibly on another key, so it sits out of its planned
-  order and in a different provider state. Reruns are allowed only when nothing reached the model, so they do not
-  give a cell a second chance at a model outcome; but if refusals cluster in one arm or period, those cells move in
-  time together. Booked worst cases of refused attempts inflate booked spend until reconciled; billed spend is the
-  figure.
-- **Cannot affect.** Model outcomes: no cell that reached the model is ever resent, so no outcome can be replaced by a
-  better one. Nor does a 429 pause change any row.
+  order and in a different provider state. A cell refused for spend (a credit or usage limit) is operational, not a
+  study failure, and reruns once as the same cell on the lane's next approved key or at the end of the lane. A cell in
+  flight at an unplanned host reboot is booked at its worst case ("booked, not billed"), recorded "cancelled (host
+  reboot)", never scored, and rerun once as the same cell (attempt 2) at the end of its lane under the lane's 2.00 USD
+  floor; attempt 2 is its record attempt. This is the one case where a cell that may have been dispatched is sent
+  again, so it is the one case where a cell can get a second chance at a model outcome; the closeouts list every such
+  cell. A planned cell never sent before a pause is different: its later send is its first, an ordinary attempt 1, not
+  a resend. If refusals or reboot reruns cluster in one arm or period, those cells move in time together. Booked worst
+  cases of refused or cancelled attempts inflate booked spend until reconciled; billed spend is the figure.
+- **Cannot affect.** Model outcomes of cells that reached the model and were not cancelled by a reboot: they are never
+  resent, so no such outcome can be replaced by a better one. Nor does a 429 pause change any row.
 - **Reading.** If the closeouts list few operational attempts, this item is small. If they list many in one line, that
   line's order and time are less like the plan, and L8 and L9 apply more strongly. A gap between booked and billed USD
   can arise by design, because booked is a worst case; it is "unreconciled, under review" until closed, never 0.
@@ -249,9 +274,12 @@ such a study, if the owner ever orders one.
   `docs/lab/research-review-audit/after-t6/rp-222-reproduction-tracks.md`, section 1 (reproduction legs W, Linux and
   macOS, not run; origin labels; same project team always stated; a patched build is never called same-commit);
   `docs/lab/research-review-audit/rr-replication-protocol.md`, sections 1-4 (RR-1 repeats T1 on new seed labels only).
-- **Can affect.** Every paid line ran on one Windows machine. Offline parts (realisation, adherence, ranking) are meant
-  to be deterministic, but this has not been shown on another host or platform for these runs. The paid parts cannot be
-  replayed exactly: the provider's answers vary, and the provider window has closed. RR-1 repeats T1 on fresh samples
+- **Can affect.** Every paid line was designed to run on one Windows machine. If that host was restarted during the
+  window, each restart is disclosed as an operational pause in the lane logs and closeouts (stop and resume times per
+  lane), and the one host is then a source of interruptions as well as of timing. Offline parts (realisation,
+  adherence, ranking) are meant to be deterministic, but this has not been shown on another host or platform for these
+  runs. The paid parts cannot be replayed exactly: the provider's answers vary, and the provider window ends Sat
+  2026-12-12 23:59 EST. RR-1 repeats T1 on fresh samples
   under new seed labels, later in the window, on the same host, model, briefs and team, so it tests whether the result
   repeats on the same setup, not independent replication.
 - **Cannot affect.** The audit trail: every figure carries its build sha, binary sha256 and log line, so a reader can
@@ -287,3 +315,25 @@ file after the fixes.
 | 9. L11: fresh samples under new seed labels, same setup | Minor | Lines 254-256 |
 | 10. Pass items | Pass | No change |
 | 11. L10: gap "can arise by design" | Minor | Lines 240-241 |
+
+## Consistency fixes (2026-12-11)
+
+From `docs/lab/paper/v2/rc1-sections-consistency-check.md`; outcome blind, wording only, no rule changed.
+
+- Glossary: undefined terms point to the one glossary, section 8 of `how-to-read-the-rc1-reports.md` (header).
+- X-2: L6 and L7 carry the shared ITT sentence ("No value is imputed. The one exception ..."); L7 points to Methods
+  section 5 as the one copy of the rule.
+- C-6: L10's T-7 citation adds that a later attempt exists only under a written ruling and never replaces the record
+  attempt.
+- D-3: L5 and L8 cite Methods section 5 for the per-segment rule instead of restating it.
+- L-1: L6's late-row sentence made conditional ("If such rows occur, the fixed order puts them ...").
+- L-2: L7's arm C sentence made conditional ("if late stops occur ...; in that case the net push would be ...").
+- L-3: L11 "was designed to run on one Windows machine"; "the provider window ends Sat 2026-12-12 23:59 EST".
+- L-4: L8 "(the rule, not any line's run)". L1's added-lines sentence aligned with the reading guide (G-3).
+- M-1: L5 "a build the P1 field list, fixed during the line, labels ...".
+- G-4: L6 maps censored rows to class 4 (before dispatch) or class 6 (after dispatch), citing section A3.
+- Section 6 of the check (host reboots), stated as rules only: L6 (a pause as a non-random source of rows lost or moved
+  late), L7 (end-of-lane reruns and later attempt-1 sends can change the arm order run), L8 (a pause does not split a
+  segment; rows on either side differ in time), L9 (wall time spanning a pause flagged or excluded; cancelled attempts
+  in timeout and cancel counts and denominators), L10 (spend refusals and reboot-cancelled cells rerun once; a
+  never-sent cell's later send is attempt 1, not a resend), L11 (any host restart disclosed as an operational pause).

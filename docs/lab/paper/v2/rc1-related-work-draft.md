@@ -1,7 +1,14 @@
 # RC1 exploratory report: Related Work (draft)
 
-Status: draft, written before any RC1 result was read. It uses only sources already in the committed registers. Two
-kinds of id are used:
+**Label: exploratory, not evidence.** This section belongs with `docs/lab/paper/v2/rc1-methods-draft.md`. It holds no
+RC1 result.
+
+Status: draft, research, 2026-12-11 EST, written on research/paper before any RC1 result was read. Doc-only: nothing
+was built, run or sent; no token; 0 USD. Exposure: outcome blind; no rulings file, cells file, lane log, run output,
+MidiGenesis-out folder or held-out path was opened. Terms such as lane, segment and ITT are defined once, in the
+glossary (section 8) of `docs/lab/paper/v2/how-to-read-the-rc1-reports.md`.
+
+It uses only sources already in the committed registers. Two kinds of id are used:
 
 - `S<nnn>`: the engineering source register, `docs/lab/engineering/research/register/sources/S<nnn>.json`
   (summary in `docs/lab/engineering/research/source-register.md`).
@@ -67,8 +74,9 @@ availability rates and reviewer use of code (`url:jmlr.org/papers/v22/20-303.htm
 re-evaluated with an artist filter lost between 7 and 25 points of accuracy per system and changed which differences
 were significant (`arxiv:1306.1461`, [C20-R3]), a reminder that unplanned choices can move conclusions. No committed
 source covers the reporting norms for registered exploratory studies, HARKing, or analysis flexibility (the "garden of
-forking paths") directly: no committed source. RC1 is registered but labelled exploratory by owner decision, so these
-sources frame what it may and may not claim rather than supporting confirmatory claims.
+forking paths") directly. RP-031 is registered but labelled exploratory by owner decision, and the other RC1 lines are
+exploratory by protocol, so these sources frame what RC1 may and may not claim rather than supporting confirmatory
+claims.
 
 ## (e) Cost and reliability reporting for LLM API studies
 
@@ -83,6 +91,24 @@ greedy decoding (`doi:10.48550/arxiv.2506.09501`, [C11-R1]), some API endpoints 
 from the reference weights (`arxiv:2410.20247`, [C11-R2]), and prompt style alone moved scores by over 20 points
 (`arxiv:2405.14782`, [C11-R1]). Rate limits and spend-cap refusals come back as typed errors that a study must log
 (S071), and versioning gaps such as missing model identifiers are common in LLM research papers (`arxiv:2512.00651`,
-[C20-R4]). These sources are why the RC1 reading guide plans to report cost from provider token counts and not to pool
-rows across builds or keys. How refused or interrupted paid calls should be
-counted in a study's denominator has no committed source: no committed source.
+[C20-R4]). These sources are why the RC1 reading guide plans to report billed cost from the provider's logs, with the
+booked worst case beside it, and not to pool rows across builds or keys. How refused or interrupted paid calls should
+be counted in a study's denominator has no committed source. Nor does reporting host interruptions (for example a
+machine restart during a run) in API studies: no committed source. RC1 handles both by its own written rules: refused
+and reboot-cancelled cells are logged and rerun once as the same cell, and every operational pause is logged with
+its times (`docs/lab/paper/v2/rc1-methods-draft.md`, sections 1 and 5). No value is imputed. The one exception is
+RP-031's pre-registered intention-to-treat (ITT) line, which scores cells in classes 3-7 as 0; it is always shown
+beside the complete-case line.
+
+## Consistency fixes (2026-12-11)
+
+From `docs/lab/paper/v2/rc1-sections-consistency-check.md`; outcome blind, wording only.
+
+- R-3: label line, date and one-line exposure statement added in the Methods and Limitations form; glossary link added.
+- C-4: section (d) says RP-031 is registered but labelled exploratory by owner decision, and the other RC1 lines are
+  exploratory by protocol.
+- C-5: section (e) says billed cost from the provider's logs, with the booked worst case beside it.
+- R-2: the doubled "no committed source" phrases in sections (d) and (e) removed.
+- Section 6 of the check (host reboots): section (e) states that no committed source covers reporting host
+  interruptions in API studies, and points to the RC1 rules for refused and reboot-cancelled cells and operational
+  pauses; the shared ITT sentence is added there.
