@@ -1,0 +1,11 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-20200	docs/lab/paper/evidence/literature/C02.json:353-357:w4-s02	b:MG-753	-
+R-IDEA-20201	docs/lab/paper/evidence/literature/C02.json:206-212:w4-s02	b:new	-
+R-IDEA-20202	docs/lab/paper/evidence/literature/C02.json:487-500:w4-s02	a:MG-153	-
+R-IDEA-20203	docs/lab/paper/evidence/literature/C02.json:78:w4-s02	b:MG-622	-
+R-IDEA-20204	docs/lab/paper/evidence/literature/C02.json:1064:w4-s02	b:new	-
+R-IDEA-20205	docs/lab/paper/evidence/literature/C02.json:1268-1278:w4-s02	b:MG-750	-
+R-IDEA-20206	docs/lab/paper/evidence/literature/C02.json:1064:w4-s02	a:MG-787	-
+R-IDEA-20207	docs/lab/paper/evidence/literature/C02.json:377-381:w4-s02	a:MG-783	-
+R-IDEA-20208	docs/lab/paper/evidence/literature/C02.json:1392-1408:w4-s02	c	propose:frontier-model structured self-check before compile needs an LLM arm; deferred to a later study
+R-IDEA-20209	docs/lab/paper/evidence/literature/C02.json:4:w4-s02	b:MG-801	propose:perceptual validation of structure indicators is out of scope under the no-participant-study decision; construct checks on planted inputs only

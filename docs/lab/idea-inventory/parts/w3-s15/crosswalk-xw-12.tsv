@@ -1,0 +1,29 @@
+id	finding_key	crosswalk	decision_record
+R-IDEA-11500	docs/lab/research-review-audit/rev06-16-internal-paper-plan.md:1-255:w3-s15	b:RP-188	RP-188 (Figure 1 and Table 1 not in its acceptance)
+R-IDEA-11501	docs/lab/research-review-audit/rev06-16-internal-paper-plan.md:300-431:w3-s15	b:RP-189	RP-223; RP-194 (subfolder map open point 4 has no record)
+R-IDEA-11502	docs/lab/research-review-audit/rev06-16-internal-paper-plan.md:59-79:w3-s15	b:new	-
+R-IDEA-11503	docs/lab/research-review-audit/rev06-16-internal-paper-plan.md:41-46:w3-s15	b:new	-
+R-IDEA-11504	docs/lab/research-review-audit/rev06-manuscript-edits.md:252-256:w3-s15	b:new	R-IDEA-8077 (chord-symbol meta events rejected)
+R-IDEA-11505	docs/lab/research-review-audit/rev06-16-internal-paper-plan.md:144:w3-s15	c	-
+R-IDEA-11506	docs/lab/research-review-audit/rev06-16-internal-paper-plan.md:141:w3-s15	c	-
+R-IDEA-11507	docs/lab/research-review-audit/rev06-16-internal-paper-plan.md:142:w3-s15	b:new	-
+R-IDEA-11508	docs/lab/research-review-audit/rev06-16-internal-paper-plan.md:295:w3-s15	b:MG-1111	-
+R-IDEA-11509	docs/lab/research-review-audit/rev06-16-internal-paper-plan.md:150-156:w3-s15	b:new	-
+R-IDEA-11510	docs/lab/research-review-audit/rev06-16-internal-paper-plan.md:145:w3-s15	b:MG-782	MG-782 (convex-hull and unknown-value checks not in its spec)
+R-IDEA-11511	docs/lab/research-review-audit/rev08-toulmin.json:297-399:w3-s15	b:MG-1148	-
+R-IDEA-11512	docs/lab/research-review-audit/rev08-toulmin.json:2465-2542:w3-s15	b:new	-
+R-IDEA-11513	docs/lab/research-review-audit/rev08-toulmin.json:2198-2290:w3-s15	a:MG-775	MG-775
+R-IDEA-11514	docs/lab/research-review-audit/rev08-toulmin.json:2860-2935:w3-s15	c	MG-351 (hardware power-cut evidence kept separate); propose: power-cut and failed-fsync test stays deferred
+R-IDEA-11515	docs/lab/research-review-audit/rev08-toulmin.json:3068-3189:w3-s15	b:new	-
+R-IDEA-11516	docs/lab/research-review-audit/rev08-toulmin.json:6385-6470:w3-s15	b:new	-
+R-IDEA-11517	docs/lab/research-review-audit/rev08-toulmin.json:6209-6284:w3-s15	b:new	-
+R-IDEA-11518	docs/lab/research-review-audit/rev08-toulmin.json:6285-6384:w3-s15	a:MG-770	MG-770
+R-IDEA-11519	docs/lab/research-review-audit/rev08-toulmin.json:4182-4301:w3-s15	b:new	-
+R-IDEA-11520	docs/lab/research-review-audit/rev08-toulmin.json:1727-1822:w3-s15	c	docs/lab/paper/archive/review-wave2/objections.md:24
+R-IDEA-11521	docs/lab/research-review-audit/rev08-toulmin.json:6545-6650:w3-s15	b:RP-222	propose: second-machine X1/X8 census and outside build as a research reproduction leg
+R-IDEA-11522	docs/lab/research-review-audit/rev06-16-internal-paper-plan.md:432-456:w3-s15	c	-
+R-IDEA-11523	docs/lab/research-review-audit/rev08-manuscript-edits.json:1-67:w3-s15	c	-
+R-IDEA-11524	docs/lab/research-review-audit/rev07-matrix-check.csv:28:w3-s15	c	-
+R-IDEA-11525	docs/lab/research-review-audit/rev09-evidence-separation.csv:41:w3-s15	c	-
+R-IDEA-11526	docs/lab/research-review-audit/rev08-toulmin.json:5033-5132:w3-s15	b:MG-770	MG-770 (no-plan base rate not in its acceptance)
+R-IDEA-11527	docs/lab/research-review-audit/rev08-toulmin.json:2077-2194:w3-s15	b:MG-1104	-
