@@ -90,8 +90,8 @@ a first draft that is accepted gives exactly one request.
 1. **Given** a rejected draft with 25 issues, **When** the feedback turn is built, **Then** it holds the first 20 issue
    lines in the deterministic order (FR-005), each with code, path and message, inside the frozen feedback sentence.
 2. **Given** the per-attempt bound N (MG-1133 `--tool-turns`, with the MG-1101 final turn counted inside N), **When**
-   every draft is rejected, **Then** P+ sends at most N requests in the attempt, the last one asking for the final
-   answer, and then moves to the next repair attempt as today.
+   every draft is rejected, **Then** P+ sends at most N requests in the attempt (the Nth carries the same feedback
+   sentence, whose "answer again" asks for the final answer; no extra text), and then moves to the next repair attempt as today.
 3. **Given** a first draft that is accepted, **Then** it is final and no feedback turn is sent.
 4. **Given** `--variant` with any value other than `plan_only`, `plan_feedback` or `tool_use`, **Then** the run exits 2
    with a message naming the allowed values, before anything is read or sent.
@@ -153,7 +153,8 @@ validation result, the same information P+ gets.
 - **FR-001**: The full-song window loop MUST run exactly one validation call after every draft received inside a window
   attempt, in every arm (plan_only, plan_feedback, tool_use).
 - **FR-002**: The call MUST be the same check in every arm, with the same song version, window scope and draft as
-  inputs; no arm-specific validator, and no second route or GEN tool performs it.
+  inputs; no arm-specific validator, and no second route or GEN tool performs it. A validator override may exist only
+  as a test seam for the planted negative (SC-003) and MUST NOT be reachable from any CLI option.
 - **FR-003**: The issue text MUST come from one shared formatter used by the route, the P+ feedback turn and the
   `window_check_draft` tool, so the same draft gives byte-equal issue lines everywhere.
 - **FR-004**: The issue-text format MUST have a frozen hash (D1): the lower-case SHA-256 of the shared formatter's
@@ -165,7 +166,8 @@ validation result, the same information P+ gets.
   20; the full issue count is recorded in `result.json` only.
 - **FR-006**: A new strict variant `plan_feedback` (P+) MUST send no tools; after a rejected draft it MUST send one
   plain user turn holding the frozen feedback sentence with the issue lines, up to the per-attempt request bound N
-  (MG-1133), with the MG-1101 final turn counted inside N.
+  (MG-1133). The same N bounds arm T, where the MG-1101 final turn without tools is counted inside N; P+ has no final
+  turn of its own.
 - **FR-007**: `--variant` MUST accept only `plan_only`, `plan_feedback`, `tool_use` and the existing native `offline`;
   any other value MUST exit 2 with a message naming the allowed values before anything is read or sent.
 - **FR-008**: A strict `--check-draft-metric yes|no` option (default yes, today's behaviour) MUST turn off the metric
