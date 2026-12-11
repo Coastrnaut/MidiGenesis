@@ -52,7 +52,7 @@ of its projected schema as serialized in the request and a handler digest.
 
 **Why this priority**: G1; the protocol pins the tool set by these digests.
 
-**Independent Test**: `gen.census_digests`: run the census on the study build with the mock adapter; the census JSON
+**Independent Test**: `gen.census_digests`: run the census on the study build (it builds no provider and no adapter, mock or real); the census JSON
 lists every offered tool with both digests and its counts; the transport spy counts 0 sends; a planted schema change
 changes that tool's schema digest and nothing else.
 
@@ -133,7 +133,7 @@ code before any send; a planted over-bound tool result and a request beyond the 
   a request beyond either is refused before send.
 - **FR-009**: The census MUST list tools that cannot be projected or that collide by name as not offerable with a reason.
 - **FR-010**: Runs without the GEN route MUST be byte-identical to the build before this feature.
-- **FR-011**: All tests MUST use planted tool sets, the mock adapter and the transport spy (0 real sends).
+- **FR-011**: All tests MUST use planted tool sets and the transport spy (0 real sends); tests that run requests (US2) use the mock adapter, and the census builds no adapter at all.
 - **FR-012**: `real_validation gen-census` MUST exit 0 when the census is written and every limit and offerability
   condition holds, 3 when the census is written with a failed condition (listed in the document) or the run was
   refused before start (FR-005), and 2 on a usage error; it MUST refuse every option outside its own row, including
