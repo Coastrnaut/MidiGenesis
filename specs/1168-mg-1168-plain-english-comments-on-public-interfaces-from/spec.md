@@ -109,28 +109,40 @@ whose bytes a record pins.
 ### Functional Requirements
 
 - **FR-001**: Every public declaration (functions, classes, structs, enums, type aliases, constants and variables at
-  namespace or public class scope) in include/ MUST have a one-line plain-English comment directly above it.
+  namespace or public class scope) in include/ MUST have a one-line plain-English comment directly above it. Public
+  class scope means members after `public:`, or members before any access label in a `struct` (a `class` starts
+  private). Namespaces named `detail` or `internal`, or ending in `_detail`, are not public. A macro use that declares
+  something needs the comment on the macro use line.
 - **FR-002**: A comment that consists only of feature ids, dates, spec paths or history notes MUST NOT count.
-- **FR-003**: Musical functions' comments SHOULD state musical intent; history notes found in touched comments MUST be
-  removed (the ledger keeps history).
+- **FR-003**: Musical functions' comments SHOULD state musical intent (reviewed by hand; the check does not grade it);
+  history notes (feature ids, dates, "added by" wording) in any comment the pass touches MUST be removed, also when
+  enough words remain for the comment to count (the ledger keeps history).
 - **FR-004**: Every command entry of mg_ledger, mg_evidence, mg_repo_check and job_run MUST have a one-line description
-  shown in its help output.
-- **FR-005**: `governance.header_comments` MUST fail on any uncommented public declaration or command entry, naming
-  file, line and item.
-- **FR-006**: Pinned files (workspace schema SQL, registration paths, frozen and pinned records) MUST NOT be edited; their
-  declarations MUST be listed as "pinned" and MUST NOT fail the check.
+  shown in its help output. Other tools (for example under tools/daw and tools/release) are out of scope.
+- **FR-005**: `governance.header_comments` (run as `mg_repo_check header-comments`) MUST name file, line and item for
+  every uncommented public declaration or command entry, and fail as FR-009 sets out. It exits 0 when passing, 1 on a
+  failure and 2 on a bad option or unreadable input, and finishes in under 30 seconds.
+- **FR-006**: Pinned files MUST NOT be edited; their declarations MUST be listed as "pinned" and MUST NOT fail the
+  check. Pinned means named in the 23 registration paths (`mg_ledger registration-paths`), in any tracked
+  `*frozen.json`, or a workspace schema SQL file (none of these is a header today; the rule guards future moves).
 - **FR-007**: The check MUST have planted fixtures: an uncommented public function, a history-only comment, a command
-  without a description, a grouped overload set (passes) and a declaration in a detail namespace (passes).
-- **FR-008**: The pass MUST change comments only; built binaries' behaviour and every test result MUST be unchanged.
+  without a description, a grouped overload set (passes; a group is declarations on consecutive lines with no blank
+  line between), a declaration in a detail namespace (passes) and an uncommented declaring macro use (fails).
+- **FR-008**: The pass MUST change comments only in include/; in the four tools the only code change is the command
+  table of FR-012 (with a `--list-commands` option), and every existing help line keeps its meaning. Every test result
+  MUST be unchanged, shown by the targeted test runs before and after recorded in the feature's evidence.
 
 - **FR-009**: The check MUST record the baseline count and fail only on growth until the count first reaches 0; the
-  feature is recorded pass only at 0, after which any uncommented declaration fails.
+  feature is recorded pass only at 0, after which any uncommented declaration fails. The baseline lives in
+  `tools/repo_check/header-comments-baseline.txt` as one line `count N`; a commit may lower N, never raise it.
 - **FR-010**: A comment counts when it is a line or block comment ending on the line immediately above the declaration
   (template, attribute and export-macro lines in between allowed) or a trailing comment on the same line.
 - **FR-011**: A comment MUST still have at least three words after removing feature ids, dates, file paths and URLs,
-  otherwise it is history-only.
+  otherwise it is history-only. A feature id is a capital-letter prefix and a hyphen followed by digits (MG-123, RP-45);
+  a date is digits in the form 2026-12-10; a path is a word containing `/` or ending in a file extension; a URL starts
+  with `http`.
 - **FR-012**: Each tool command's description MUST come from one field in the tool's command table used by both the help
-  output and the check.
+  output and the check; the check reads it from each built tool's `--list-commands` output (`name<TAB>description`).
 
 ### Key Entities
 
@@ -141,14 +153,17 @@ whose bytes a record pins.
 
 ### Measurable Outcomes
 
-- **SC-001**: 0 uncommented public declarations and 0 commands without a description (check output).
+- **SC-001**: 0 uncommented public declarations and 0 commands without a description (check output) when the feature is
+  recorded pass (FR-009).
 - **SC-002**: 0 comments that consist only of ids or history count as comments.
 - **SC-003**: 0 changed bytes in pinned files.
 - **SC-004**: Every planted fixture gives its expected result.
 
 ## Assumptions
 
-- MG-1029/1030 have moved headers and code first, so comments are written once in their final place.
+- MG-1029/1030 have moved headers and code first, so comments are written once in their final place. Implement starts
+  only after both are recorded pass; if they slip, the check and command tables may land first, with the comment pass
+  waiting.
 - "Public" means under include/ and outside detail or internal namespaces; src/ headers are internal.
 - Tool commands are the registered sub-commands of each tool's command table.
 - No product behaviour changes.
