@@ -1,0 +1,8 @@
+# Crosswalk backfill brief (PM 2026-12-11 ~15:40, Codex §11.7.40/41; owner asked for speed)
+Research agent, doc-only. Work from C:/GIT/MidiGenesis/.claude/worktrees/research-paper (absolute paths). Do not commit.
+For each part folder in your list, read parts/<part>/ideas.tsv (all rows) and write a NEW file parts/<part>/crosswalk-<your batch id>.tsv (several batches may split one big part by row range) (do not edit ideas.tsv), header:
+id	finding_key	crosswalk	decision_record
+- finding_key: <source path>:<lines>:<part> taken from the row's source column.
+- crosswalk, exactly one of: `a:<MG/RP id>` only when you have read that ledger item's scope AND acceptance (in .autonomy/ledger.json or docs/lab/paper/ledger.json, and its specs/ folder if one exists) and both cover the finding; `b:<id>` (proposed amendment to a named item) or `b:new` (new item), awaiting the owner; `c` (no destination yet). An umbrella item whose acceptance does not match the finding gives b or c, never a.
+- decision_record: for rejected, superseded, research-only or deferred rows, the ledger record (MG/RP id or file:line) that holds the decision; if none, `propose:<one line>`. Otherwise `-`.
+No ledger edits, no id allocation. Never open holdout paths (out/r6-holdout, any holdout backup, MidiGenesis-out/holdout, docs/lab/engineering/protocol/prompts/holdout.json), codex-wave-*/codex-exchange-* files, reader-receipts/, steer.md or docs/lab/owner/**. git grep must add `-- ':!tests/fixtures' ':!*cells.jsonl' ':!*holdout*' ':!docs/lab/engineering/steer.md'`. Use only helpers named for your batch (xw-NN-*) in your own scratch subfolder. Write a checkpoint line per finished part to parts/<part>/crosswalk-<your batch id>.done. Report in under 8 lines: rows per part, counts of a/b/c.

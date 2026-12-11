@@ -1,0 +1,2 @@
+path	bytes	sha256	read_in_full	ideas_found
+docs/lab/paper/archive/review-wave2/oa-calls.jsonl	287511	563c36ee477d124f00eeb905fed51b3dedfbab8c7649d240c1e1e984354a3aa2	yes (706 JSONL records, every line read in consecutive ranges; all fields incl. path, status, cost, reason)	0

@@ -29,3 +29,5 @@ docs/lab/reference/architecture/adr/0008-workspace-single-authority.md	2642	e7b0
 docs/lab/reference/architecture/boundaries.md	5598	156a6cbcc52147e47b7db73f01357f1a184311683d2185f70fb26cf34ccaf96c	yes	1
 docs/lab/reference/architecture/portability.md	11170	35e87b96139e9898bebf9b1297c6575d5c50b5be0e8bd745e002e5d05e5fc662	yes	2
 docs/lab/reference/catalog/README.md	3214	11961e2255e776674f37d43e229889cd1c210bc606cdfe32ddb8008ef63fc0f7	yes	1
+docs/lab/reference/catalog/engine-limits.md	26949	53beb9dbc306bc64415f3a4adb8f7c328e334ed95903816b1562013f961e5a56	yes	2
+docs/lab/reference/cli/cookbook-experiments.md	8833	27dbd0c7a08653350c2af368217ac9b0afe1fcc50a6d4f404833e6b7d950161b	yes	3
